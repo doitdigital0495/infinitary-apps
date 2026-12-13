@@ -333,6 +333,9 @@ fun PhoneWorkspace(
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 command && event.key == Key.J && !event.isAltPressed && (wideWindow || tab == PhoneTab.Home) && sheet == PhoneSheet.None ->
                     CardQuestionKeys.step(back = event.isShiftPressed)
+                // Turns the shown card over to its thread or back, while Home shows with nothing over it.
+                command && event.key == Key.Backslash && (wideWindow || tab == PhoneTab.Home) && sheet == PhoneSheet.None &&
+                    CardTurnKeys.press() -> true
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
                 event.key == Key.Escape && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
