@@ -465,8 +465,11 @@ INF-5369 piece 6.
 ChatGPT can give a Codex account saved resets: each one, used on ChatGPT's own usage page, refills the allowance it covers before that allowance resets on its own.
 The Codex usage reading's `rate_limit_reset_credits` carries how many the account holds (`available_count`) and how many would apply now (`applicable_available_count`), and the row keeps them as `savedResets` (`quotaSavedResetsViewSchema` in `src/shared/quota.ts`, `codexSavedResets` in `src/core/quota/providers/codex.ts`).
 A reading without a count is unknown, never zero, and the row then carries no `savedResets`.
-OpenAI's own Codex client reads only the held count, so what decides whether a reset applies now is the provider's, read from the applicable count as sent: a reading may hold one that does not apply yet.
-It is a fact beside the windows, like credits: it never raises a window, and routing, the account pick and the first mate's pause read nothing from it.
+When the count is positive, the sensor makes a bounded read of ChatGPT's `GET /backend-api/wham/rate-limit-reset-credits`, the same details route the Codex client reads, with the same account credentials as the usage read.
+It keeps the dates it can read from available resets as `savedResets.expiresAtMs`, in epoch milliseconds, only when the details and usage counts agree.
+A failed details read leaves the allowance windows and the count intact, with expiry unreported; zero and unknown counts need no details read.
+The applicable count says which resets would take effect now: a reading may hold one that does not apply yet.
+Saved resets are a fact beside the windows, like credits: they never raise a window, and routing, the account pick and the first mate's pause read nothing from them.
 Infinitary uses one only when the captain chooses Use a saved reset, or on its own for an account whose Use saved resets on their own is on ("Saved resets on their own" below), and then through the Codex CLI the person installed, never by calling ChatGPT itself (`docs/codex-client.md`); the provider's own page (`SAVED_RESETS_PAGE`, `https://chatgpt.com/settings/usage` for Codex) stays the other way.
 
 - The Subscriptions row says the held count in one line under its meters, with the site where one is used (`savedResetsLine` in `src/renderer/src/settings/subscriptionsWords.ts`); none held, or an unknown count, says nothing.

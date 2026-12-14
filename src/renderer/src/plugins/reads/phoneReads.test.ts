@@ -65,6 +65,7 @@ describe("the phone's quota read for a panel", () => {
           stale: true,
           measuredAt: 1_794_990_000_000,
           detail: "Couldn't read this allowance just now.",
+          savedResets: { available: 2 },
           windows: [],
         },
       ],

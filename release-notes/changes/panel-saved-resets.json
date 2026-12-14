@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "panel-saved-resets",
+      "kind": "improvement",
+      "title": "Saved reset counts and expiry dates for quota panels",
+      "body": "Personal panels can read each Codex account's saved reset count and any expiry dates Codex reports, separately from scheduled allowance resets.",
+      "area": "subscriptions",
+      "noPicture": "This adds data to the existing panel quota read without changing a screen.",
+      "noDocsSite": "The quota and personal-panel contract manuals document the new fields; no screen or setup steps change.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

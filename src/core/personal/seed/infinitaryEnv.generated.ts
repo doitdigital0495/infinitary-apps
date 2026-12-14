@@ -208,6 +208,12 @@ declare module "@infinitary/contracts" {
     measuredAt?: number;
     /** What the sensor said about a read with no window; render it verbatim. */
     detail?: string;
+    /** Banked resets for this account, absent when the provider did not report a count. */
+    savedResets?: {
+      available: number;
+      /** Reported expiry instants, epoch ms. May list fewer dates than resets; never a window reset. */
+      expiresAtMs?: number[];
+    };
     windows: PanelQuotaWindow[];
   };
 
