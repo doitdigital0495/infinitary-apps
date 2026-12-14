@@ -1,13 +1,21 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
 import { BUILDS_URL } from "../src/core/update/releaseBuilds";
 import { publicBuildsUrl, releaseSource } from "../src/core/update/releaseSource";
 import { buildDownloadUrl, buildUpdateTarget } from "../src/core/update/updateChannels";
 import { createUpdateChecker } from "../src/core/update/updateChecker";
 import { scratchDir } from "./helpers/scratchDirs";
+
+vi.mock("../packaging/release-source.json", () => ({
+  default: {
+    repository: "infinitary-labs/infinitary-apps",
+    downloadBase: "https://downloads.getinfinitary.com/",
+    releasePage: "https://getinfinitary.com/alpha-downloads/",
+  },
+}));
 
 // INF-1613's approved Homebrew/Linux-only unblock must work even before the R2 domain exists.
 const version = "0.6.0";

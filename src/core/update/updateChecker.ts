@@ -37,7 +37,12 @@ import {
   parseBuilds,
   WINDOWS_INSTALLER,
 } from "./releaseBuilds";
-import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "./releaseSource";
+import {
+  allowUpstreamFallback,
+  PUBLIC_RELEASE_NAMES,
+  publicBuildsUrl,
+  releaseSource,
+} from "./releaseSource";
 import { createRootUpdater, type RootUpdater } from "./rootUpdater";
 import { createSourceUpdateChecker } from "./sourceUpdates";
 import {
@@ -436,14 +441,14 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       if (response.ok) mark?.answered();
     } catch (error) {
       // INF-1613: before the bucket/domain exists, newly released Linux copies still read the tap.
-      if (options.buildsUrl) throw error;
+      if (options.buildsUrl || !allowUpstreamFallback) throw error;
       fromTap = true;
       response = await fetchImpl(BUILDS_URL, {
         headers: { Accept: "application/json", ...REQUEST_HEADERS },
       });
     }
     // Keep historical downloads reachable before the new host's first publication.
-    if (response.status === 404 && !options.buildsUrl && !fromTap)
+    if (response.status === 404 && !options.buildsUrl && !fromTap && allowUpstreamFallback)
       response = await fetchImpl(BUILDS_URL, {
         headers: { Accept: "application/json", ...REQUEST_HEADERS },
       });

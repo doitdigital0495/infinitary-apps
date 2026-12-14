@@ -18,6 +18,7 @@ import { type LinuxInstallPlan, PACKAGE_TYPE_FILE } from "./linuxInstall";
 import type { MacUpdateDriver } from "./macUpdates";
 import { BUILDS_URL } from "./releaseBuilds";
 import { publicBuildsUrl } from "./releaseSource";
+
 import type { RootUpdater } from "./rootUpdater";
 import {
   buildDownloadUrl,
@@ -38,6 +39,14 @@ import {
 import { UpdateInstallProblem } from "./updateDownload";
 import { type CrewWorkForUpdate, createUpdateSaving } from "./updateWork";
 import type { WindowsInstallPlan } from "./windowsInstall";
+
+vi.mock("../../../packaging/release-source.json", () => ({
+  default: {
+    repository: "infinitary-labs/infinitary-apps",
+    downloadBase: "https://downloads.getinfinitary.com/",
+    releasePage: "https://getinfinitary.com/alpha-downloads/",
+  },
+}));
 
 const TARGETS_URL =
   "https://raw.githubusercontent.com/infinitary-labs/homebrew-tap/HEAD/infinitary-updates.json";
