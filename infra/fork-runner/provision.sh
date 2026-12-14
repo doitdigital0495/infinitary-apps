@@ -20,7 +20,14 @@ while IFS= read -r name; do [[ -f $bundle/$name && ! -L $bundle/$name ]] || { ec
 (cd "$bundle" && sha256sum --strict -c SHA256SUMS)
 
 if [[ $mode == --remove ]]; then
-  [[ -d $record && ! -L $record && $(stat -c '%u:%a' "$record") == 0:700 && -f $record/uid && ! -L $record/uid ]] || { echo 'No owned provisioning record exists' >&2; exit 1; }
+  [[ -d $record && ! -L $record && $(stat -c '%u:%a' "$record") == 0:700 ]] || { echo 'No owned provisioning record exists' >&2; exit 1; }
+  if [[ ! -e $record/uid && ! -L $record/uid ]]; then
+    if getent passwd fork-ci >/dev/null || getent group fork-ci >/dev/null; then echo 'The unrecorded account or group needs inspection' >&2; exit 1; fi
+    rmdir -- "$record" || { echo 'The incomplete provisioning record is not empty' >&2; exit 1; }
+    echo 'Removed the empty incomplete provisioning record'
+    exit 0
+  fi
+  [[ -f $record/uid && ! -L $record/uid ]] || { echo 'Invalid recorded account' >&2; exit 1; }
   uid=$(cat "$record/uid")
   [[ $uid =~ ^[0-9]+$ && $uid -ne 0 ]] || { echo 'Invalid recorded account' >&2; exit 1; }
   for checksum in mount.sha slice.sha manager.sha; do
@@ -31,12 +38,11 @@ if [[ $mode == --remove ]]; then
     if [[ -d $home/.local/share/infinitary-fork-ci ]]; then
       /usr/sbin/runuser -u fork-ci -- env -i HOME="$home" USER=fork-ci LOGNAME=fork-ci XDG_RUNTIME_DIR="/run/user/$uid" PATH=/usr/bin:/bin LANG=C.UTF-8 bash "$bundle/setup.sh" --remove
     fi
-    processes=$(ps -u "$uid" -o comm= || :)
-    processes=$(awk '$1 != "systemd" && $1 != "(sd-pam)" && $1 != "dbus-daemon" {print}' <<< "$processes")
-    [[ -z $processes ]] || { echo 'The dedicated account still has active processes' >&2; exit 1; }
     loginctl disable-linger fork-ci
     if systemctl is-active --quiet "user@$uid.service"; then systemctl stop "user@$uid.service"; fi
     if systemctl is-active --quiet forkci.slice; then systemctl stop forkci.slice; fi
+    processes=$(ps -u "$uid" -o comm= || :)
+    [[ -z $processes ]] || { echo 'The dedicated account still has active processes' >&2; exit 1; }
   fi
   if mountpoint -q "$home"; then
     source=$(findmnt -n -o SOURCE --mountpoint "$home")
@@ -58,6 +64,7 @@ if [[ $mode == --remove ]]; then
   systemctl daemon-reload
   if getent passwd fork-ci >/dev/null; then userdel fork-ci; fi
   if [[ -d $home && ! -L $home ]]; then rmdir -- "$home"; fi
+  rm -f -- "$record/home.img"
   if [[ -f $record/packages && -s $record/packages ]]; then
     if pgrep -x 'podman|conmon|slirp4netns|fuse-overlayfs' >/dev/null; then
       echo 'Container tooling is in use; the recorded packages were retained' >&2
@@ -70,7 +77,7 @@ if [[ $mode == --remove ]]; then
     done < <(awk '$1 == "Remv" {print $2}' <<< "$simulation")
     DEBIAN_FRONTEND=noninteractive apt-get remove -y "${installed[@]}"
   fi
-  rm -f -- "$record/home.img" "$record/uid" "$record/packages"
+  rm -f -- "$record/uid" "$record/packages"
   rmdir -- "$record"
   echo 'Removed the recorded fork-ci provisioning'
   exit 0
