@@ -326,6 +326,7 @@ export class ResourceSampler {
           processes: lastProcesses ?? [],
           owners: diskAndProcessOwners,
         });
+      const ioWaitFraction = ioWaitShare(firstWait, lastWait);
       let total = 0;
       let idle = 0;
       for (let index = 0; index < last.length; index++) {
@@ -338,16 +339,21 @@ export class ResourceSampler {
           if (!Number.isFinite(delta) || delta < 0) return unknown("interrupted");
           cpuTotal += delta;
         }
+        // These counters leave out iowait, so a processor that waited on the disk for the
+        // whole window moved none of them. Only when Linux's aggregate line counted I/O wait
+        // in the same window is a still processor a waiting one rather than a broken read;
+        // it then adds nothing to either side of the idle fraction, which leaves iowait out.
+        if (cpuTotal === 0 && ioWaitFraction !== undefined && ioWaitFraction > 0) continue;
         if (cpuTotal <= 0) return unknown("interrupted");
         total += cpuTotal;
         idle += after.idle - before.idle;
       }
+      if (total <= 0) return unknown("interrupted");
       const fseventsd =
         this.daemonWatched && this.daemon && performance.now() - this.daemon.at < 90_000
           ? this.daemon.reading
           : undefined;
       this.cpuWindow = { epoch: this.epoch, start, end: at };
-      const ioWaitFraction = ioWaitShare(firstWait, lastWait);
       return {
         ...stamp,
         status: "sampled",

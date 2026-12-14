@@ -234,6 +234,90 @@ describe("Linux I/O wait", () => {
     expect(reading).toMatchObject({ status: "sampled", cpu: { logicalCpus: 1 } });
     expect(reading.status === "sampled" && reading.cpu).not.toHaveProperty("ioWaitFraction");
   });
+
+  /**
+   * The review of this change: libuv's counters leave out iowait, so a processor
+   * that waited on the disk for a whole window moves none of them. Fixture: that
+   * VM's 16 processors and aggregate line, two seconds apart, with processor 7's
+   * 200 idle ticks counted as iowait instead, as the kernel counts an idle
+   * processor whose task waits on the disk. The VM's disk finished every write
+   * too fast to hold a processor that long, so no reading caught it whole.
+   */
+  describe("a processor that waited on the disk the whole window", () => {
+    const first = [
+      [182530, 0, 43300, 12353260, 0],
+      [203510, 0, 38350, 12362380, 0],
+      [208100, 0, 48540, 12340280, 0],
+      [131730, 0, 30670, 12424990, 0],
+      [223480, 0, 55680, 12308950, 0],
+      [189110, 0, 33560, 12386620, 0],
+      [292490, 0, 53310, 12252250, 0],
+      [245520, 0, 59260, 12302140, 0],
+      [575170, 0, 55900, 11970910, 0],
+      [401970, 0, 38570, 12167500, 0],
+      [221550, 0, 56460, 12324600, 0],
+      [178690, 0, 32720, 12399630, 0],
+      [272440, 0, 53310, 12279050, 0],
+      [219830, 1950, 37160, 12353180, 0],
+      [233850, 1940, 49880, 12319910, 0],
+      [164130, 670, 27910, 12420890, 0],
+    ];
+    const last = [
+      [182530, 0, 43300, 12355220, 0],
+      [203510, 0, 38350, 12364380, 0],
+      [208110, 0, 48550, 12342260, 0],
+      [131760, 0, 30680, 12426950, 0],
+      [223490, 0, 55680, 12310950, 0],
+      [189110, 0, 33560, 12388620, 0],
+      [292490, 0, 53310, 12254250, 0],
+      [245520, 0, 59260, 12302140, 0],
+      [575170, 0, 55900, 11972910, 0],
+      [401970, 0, 38570, 12169500, 0],
+      [221550, 0, 56470, 12326590, 0],
+      [178690, 0, 32720, 12401620, 0],
+      [272450, 0, 53320, 12281020, 0],
+      [219830, 1950, 37170, 12355180, 0],
+      [233910, 1940, 49900, 12321830, 0],
+      [164130, 670, 27910, 12422890, 0],
+    ];
+    const stat = [
+      "cpu  394416 457 71465 19696661 8442 0 19238 0 0 0",
+      "cpu  394428 457 71472 19699639 8646 0 19240 0 0 0",
+    ];
+    const sampler = (wait: boolean) => {
+      let clock = 0;
+      let read = 0;
+      let waitRead = 0;
+      return new ResourceSampler({
+        memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+        cpus: () =>
+          (read++ === 0 ? first : last).map(([user = 0, nice = 0, sys = 0, idle = 0, irq = 0]) => ({
+            model: "Recorded CPU",
+            speed: 0,
+            times: { user, nice, sys, idle, irq },
+          })),
+        ...(wait ? { cpuWait: () => cpuWaitFromStat(stat[waitRead++] ?? "") } : {}),
+        now: () => clock,
+        wait: async (ms) => {
+          clock += ms;
+        },
+      });
+    };
+
+    it("keeps the window, with the idle share of the other fifteen", async () => {
+      expect(await sampler(true).read()).toMatchObject({
+        status: "sampled",
+        cpu: { logicalCpus: 16, idleFraction: 29770 / 29960, ioWaitFraction: 204 / 3203 },
+      });
+    });
+
+    it("still refuses a still processor where no I/O wait was counted", async () => {
+      expect(await sampler(false).read()).toMatchObject({
+        status: "unknown",
+        reason: "interrupted",
+      });
+    });
+  });
 });
 
 /**
