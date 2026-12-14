@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
@@ -61,6 +63,47 @@ describe("fork release source", () => {
     expect(requests).toEqual([publicBuildsUrl, publicBuildsUrl]);
   });
 
+  it("keeps a checked build available while the fork feed is offline", async () => {
+    const version = "0.8.19-alpha.9001";
+    const dir = scratchDir("fork-offline-build-");
+    const folder = join(dir, version, "windows-x64");
+    const file = join(folder, "Infinitary.zip");
+    const bytes = Buffer.from("previously checked fork build");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(file, bytes);
+    const sha256 = createHash("sha256").update(bytes).digest("hex");
+    writeFileSync(`${file}.sha256`, `${sha256}\n`);
+    const published = new PublishedBuilds({
+      version,
+      dir,
+      fetchImpl: async () => {
+        throw new TypeError("offline");
+      },
+    });
+    expect(await published.get({ system: "windows", chip: "x64", kind: "zip" })).toEqual({
+      path: file,
+      sha256,
+    });
+  });
+
+  it("opens the fork releases page when its feed is offline", async () => {
+    const opened: string[] = [];
+    const checker = createUpdateChecker({
+      currentVersion: "0.8.19-alpha.9001",
+      channel: () => "alpha",
+      linux: { chip: "x64", package: "deb" },
+      fetchImpl: async () => {
+        throw new TypeError("offline");
+      },
+      openExternal: (url) => {
+        opened.push(url);
+      },
+    });
+    await checker.checkNow();
+    await checker.openReleasePage();
+    expect(opened).toEqual([releaseSource.releasesUrl]);
+  });
+
   for (const failure of ["offline", "missing"] as const) {
     it(`does not ask upstream for an update when the fork feed is ${failure}`, async () => {
       const requests: string[] = [];
@@ -91,11 +134,17 @@ describe("fork release source", () => {
           return new Response("missing", { status: 404 });
         },
       });
-      expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toBeNull();
-      expect(requests).toEqual([
-        publicBuildsUrl,
-        `${releaseSource.downloadBase}releases/v0.8.19-alpha.9001/infinitary-0.8.19-alpha.9001-linux-amd64.deb.sha256`,
-      ]);
+      const lookup = published.downloadFor({ system: "linux", chip: "x64", kind: "deb" });
+      if (failure === "offline") {
+        await expect(lookup).rejects.toThrow("could not be reached");
+        expect(requests).toEqual([publicBuildsUrl]);
+      } else {
+        await expect(lookup).resolves.toBeNull();
+        expect(requests).toEqual([
+          publicBuildsUrl,
+          `${releaseSource.downloadBase}releases/v0.8.19-alpha.9001/infinitary-0.8.19-alpha.9001-linux-amd64.deb.sha256`,
+        ]);
+      }
     });
   }
 });

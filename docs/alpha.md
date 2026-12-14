@@ -8,7 +8,9 @@ User instructions and migration precautions are in `docs/mac-installation.md`.
 ## How it holds together
 
 `packaging/release-source.json` selects the public download origin and hidden download page at build time.
-The selected download destination is `downloads.getinfinitary.com`; its Cloudflare storage configuration is separate from the source repository's visibility.
+Upstream selects `downloads.getinfinitary.com`; its Cloudflare storage configuration is separate from the source repository's visibility.
+Linux, Windows and joined-computer builds from another release source do not fall back to upstream's historical tap when that source is missing or unreachable.
+Upstream builds retain that fallback.
 The workflow keeps each immutable signed `v<version>` record on the active source repository using its own token.
 The source moves to the public development repository `infinitary-apps` at the cutover below; the preparation changes do not switch publication.
 Bucket-scoped R2 credentials publish the public copy only after storage is configured.
@@ -140,7 +142,6 @@ A Linux installation updates through the one update reader (`src/core/update/upd
   A stopped installer's notice names every requirement it said it could not meet, read from rpm's, dnf's, zypper's or apt's own words, and otherwise its last line (`stoppedInstallerProblem`).
   An rpm's command names `dnf`, or `zypper` with `--allow-unsigned-rpm` where the system has zypper and no dnf, as on openSUSE.
 - **Development and tests.**
-  Fork builds read only their configured release source; they do not fall back to upstream's historical tap when it is missing or unreachable. Upstream builds retain that fallback.
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_LINUX_PACKAGE` (with `APPIMAGE` for an AppImage), which point the reader at a stand-in download source and stand in for a package; a run from source on Linux without them reads what a Mac reads.
   Only an unpackaged run reads `INFINITARY_UPDATE_ROOT_COMMANDS`, a folder holding stand-in `sudo` and `pkexec` through which a stand-in deb or rpm reads and runs its own updater; without it a run from source has no updater of its own and never asks this computer's `sudo`.
 

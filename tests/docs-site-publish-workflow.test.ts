@@ -3,7 +3,6 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { hostEnv } from "../src/core/hostEnv";
-import { releaseSource } from "../src/core/update/releaseSource";
 import { loadYamlFile, workflowValue } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -39,9 +38,9 @@ const check = loadYamlFile(".github/workflows/docs-site.yml") as unknown as Work
 const job = publish.jobs.publish as Job;
 
 const OPERATOR = "kunchenguid";
-// The project that publishes is the one the releases come from (packaging/release-source.json).
+// The publishing workflow is restricted to the upstream repository.
 const mainPush = {
-  repository: releaseSource.repository,
+  repository: "infinitary-labs/infinitary-apps",
   ref: "refs/heads/main",
   actor: OPERATOR,
   event_name: "push",

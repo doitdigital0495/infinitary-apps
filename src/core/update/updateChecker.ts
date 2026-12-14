@@ -455,7 +455,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Update builds request failed: ${response.status}`);
     const data: unknown = await response.json();
-    const builds = parseBuilds(data, PUBLIC_RELEASE_NAMES) ?? parseBuilds(data);
+    const builds =
+      parseBuilds(data, PUBLIC_RELEASE_NAMES) ??
+      (allowUpstreamFallback || options.buildsUrl ? parseBuilds(data) : null);
     if (!builds) throw new Error("Update builds are invalid");
     const offer = buildOfferFor(builds, channel, where);
     return offer
@@ -587,7 +589,10 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   async function openReleasePage(): Promise<void> {
     const status = await getStatus();
     await openExternal(
-      status.releaseUrl ?? releasesPageFor(status.channel, readsBuilds ? TAP : tapNow()),
+      status.releaseUrl ??
+        (readsBuilds && !allowUpstreamFallback
+          ? releaseSource.releasesUrl
+          : releasesPageFor(status.channel, readsBuilds ? TAP : tapNow())),
     );
   }
 
@@ -646,7 +651,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
         version: offer.version,
         channel,
         download,
-        page: offer.url ?? releasesPageFor(channel, TAP),
+        page:
+          offer.url ??
+          (allowUpstreamFallback ? releasesPageFor(channel, TAP) : releaseSource.releasesUrl),
       };
       return (beforeReplace) => installWindows(plan, beforeReplace);
     }
