@@ -118,7 +118,11 @@ declare module "@infinitary/contracts" {
           cpu: {
             logicalCpus: number;
             idleFraction: number;
-            /** Linux only: the share of processor time spent waiting on I/O, 0 to 1. Absent means unknown. */
+            /**
+             * Linux only: the share of all processor time spent waiting on I/O, 0 to 1.
+             * \`idleFraction\` leaves that time out of its own count, so never add or
+             * subtract the two. Absent means unknown.
+             */
             ioWaitFraction?: number;
           };
           memory: {

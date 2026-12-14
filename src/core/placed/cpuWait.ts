@@ -21,8 +21,8 @@ export function cpuWaitFromStat(text: string): CpuWaitTimes | null {
 }
 
 /**
- * This computer's counters, or null where no system counts I/O wait: only
- * Linux does, and macOS and Windows count that time as idle. The read is
+ * This computer's counters, or null where the system keeps no I/O wait
+ * counter: only Linux's `/proc/stat` has one. The read is
  * synchronous on purpose, so it lands right beside `os.cpus()`, which reads
  * the same file the same way, and the two measure one window.
  */

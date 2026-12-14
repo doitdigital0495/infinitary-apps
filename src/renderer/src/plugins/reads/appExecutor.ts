@@ -276,9 +276,10 @@ export function firstmateReadApi(): ReadApi {
       if (name === "projects.list" && board) {
         return presentProjects(value as ProjectView[], projectBoard(board).tasks);
       }
-      // Panels receive installed memory, the one figure and pressure. The
-      // published reading keeps the raw counts; this projection is what
-      // stops a panel from computing its own RAM used.
+      // Panels receive installed memory, the one figure, pressure, I/O wait
+      // and the app data disk's bytes. The published reading keeps the raw
+      // counts and every volume; this projection is what stops a panel from
+      // computing its own RAM used or seeing where a volume sits.
       if (name === "computers.resources")
         return panelComputerResources(value as ComputerResourcesView);
       if (name === "quota.snapshot") return panelQuotaSnapshot(value as QuotaSnapshotView | null);

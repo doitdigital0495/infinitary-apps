@@ -658,7 +658,8 @@ The shared feed samples every two seconds while a task is active or a local decl
 
 - `ResourceSampler` measures CPU time deltas across a window of at least 250 milliseconds, no longer than five seconds, and reports the idle fraction and logical processor count.
   On Linux it also reads the aggregate line of `/proc/stat` right beside each processor read and reports the share of all processor time in the same window that the kernel counted as waiting on I/O (`ioWaitFraction`, `src/core/placed/cpuWait.ts`), as top's and vmstat's `wa` count it: iowait over user, nice, system, idle, iowait, irq, softirq and steal.
-  Readings from macOS and Windows, which count that time as idle, carry none; neither does a window whose iowait counter stepped backwards, which Linux allows on an idle processor, or whose `/proc/stat` did not read, and the rest of the reading stands.
+  The idle fraction comes from `os.cpus()`, which leaves out iowait, softirq and steal, so the two figures have different denominators and a panel shows them side by side, never adding or subtracting them.
+  Readings from macOS and Windows, which keep no such counter, carry none; neither does a window whose iowait counter stepped backwards, which Linux allows on an idle processor, or whose `/proc/stat` did not read, and the rest of the reading stands.
   A read within five seconds of the previous endpoint reuses that endpoint and measures the whole interval, finishing the minimum window if needed.
   The first read or one after a longer quiet spell takes a fresh quarter-second window.
   A timer can wake before its millisecond, so the sampler waits again until the window is finished, never reading an early wake as an interrupted window.

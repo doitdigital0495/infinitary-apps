@@ -175,7 +175,8 @@ A fresh `reading` carries `ageMs`, `memoryUsedBytes` when the reading has a figu
 Show `memoryUsedBytes` divided by installed memory as RAM used, and installed memory minus the figure as free.
 A missing figure is unknown: show RAM as unavailable, never as zero and never by adding the raw counts.
 `memoryPressure` is an optional Mac fact (`normal`, `warning` or `critical`); absent is not zero and not a capacity number.
-`observation.cpu.ioWaitFraction` is an optional Linux fact, 0 to 1: the share of processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
+`observation.cpu.ioWaitFraction` is an optional Linux fact, 0 to 1: the share of all processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
+The idle fraction leaves that waiting time out of its own count, so show the two side by side, never adding one to the other or taking one from it; readings from macOS and Windows carry no I/O wait.
 `disk` is the disk holding the app's own data folder, in bytes: show `usedBytes` of `totalBytes` as used, and `freeBytes` as free, never total minus used.
 Absent `ioWaitFraction` or `disk` is unknown: show it as unavailable, never as zero.
 These are computer readings, not task limits or guaranteed capacity.

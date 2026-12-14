@@ -118,7 +118,8 @@ A panel declares it in `reads` and calls `reads.subscribe("computers.resources",
 All subscribing screens and panels use the same core source and cache, not one sampler per panel.
 A fresh reading gives a panel installed memory, the one memory-used figure and, on a Mac, pressure.
 Show the figure as RAM used, and installed memory minus the figure as free.
-On Linux, `observation.cpu.ioWaitFraction` is the share of processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
+On Linux, `observation.cpu.ioWaitFraction` is the share of all processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
+The idle fraction leaves that waiting time out of its own count, so a panel shows the two side by side, never adding one to the other or taking one from it; readings from macOS and Windows carry no I/O wait.
 `disk` gives the disk holding the app's own data folder in bytes: `usedBytes` as df's Used, `freeBytes` as df's Avail and `totalBytes` as its size; show used of total, and free as `freeBytes`, never total minus used, which would count the file system's reserved space as free.
 A missing figure is unknown, never zero and never a panel's own math.
 Render unknown as unavailable, never zero usage or spare capacity.
