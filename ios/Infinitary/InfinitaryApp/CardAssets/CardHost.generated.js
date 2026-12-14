@@ -244646,7 +244646,9 @@ ${startersHtml()}`;
   });
   const quotaSavedResetsViewSchema = object({
     available: number().int().nonnegative(),
-    applicable: number().int().nonnegative().optional()
+    applicable: number().int().nonnegative().optional(),
+    /** Reported expiry instants, epoch ms; not every available reset has a reported date. */
+    expiresAtMs: array(number().int()).optional()
   });
   const quotaProviderViewSchema = object({
     /** Quota provider id: codex, grok, claude, copilot. */
@@ -244769,6 +244771,7 @@ ${startersHtml()}`;
     return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
   }
   function panelQuotaProvider(row) {
+    const savedResets = row.savedResets;
     return {
       provider: row.provider,
       label: row.label,
@@ -244778,6 +244781,12 @@ ${startersHtml()}`;
       stale: row.stale,
       ...row.measuredAt === void 0 ? {} : { measuredAt: row.measuredAt },
       ...row.detail === void 0 ? {} : { detail: row.detail },
+      ...savedResets === void 0 ? {} : {
+        savedResets: {
+          available: savedResets.available,
+          ...savedResets.expiresAtMs === void 0 ? {} : { expiresAtMs: savedResets.expiresAtMs }
+        }
+      },
       windows: row.windows.map(panelQuotaWindow)
     };
   }
