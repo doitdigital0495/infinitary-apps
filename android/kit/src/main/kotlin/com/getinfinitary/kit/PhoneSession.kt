@@ -203,13 +203,11 @@ class PhoneSession(
     private var stripPage: List<PhoneConversationRound>? = null
     /** The last turn as `stripPage` was read, which says which of its messages were sent since (`sentSince`). */
     private var stripReadAt: PhoneLastTurn? = null
-    /** The project `stripPage` was read for. */
-    private var stripFocus: String? = null
+    private var stripFocus: String? = null // the project `stripPage` was read for
     /** The project the conversation's reads ask for, which the screens set from the phone's focus (`focusConversation`). */
     private var conversationFocus: String? = null
     private var stripReading: Job? = null
-    /** Something the strip shows changed while a read was out, so one more read follows it. */
-    private var stripOwed = false
+    private var stripOwed = false // something the strip shows changed while a read was out, so one more read follows it
     /** False once this connection's computer refused the read: an older one, which answers it at no later ask. */
     private var conversationReadable = true
     private val _shownCard = MutableStateFlow<PhoneShown?>(null)
@@ -1606,8 +1604,7 @@ class PhoneSession(
         syncedBoard = null
         _notice.value = null; unprime()
         _cards.value = emptyList(); _threads.value = emptyMap(); _pastCards.value = emptyList(); _taskBoard.value = null; _computers.value = emptyList(); _intents.value = emptyList(); _feed.value = null; _lastTurn.value = null; syncedTurn = null
-        turn = null; stripPage = null; stripReadAt = null; stripFocus = null; conversationReadable = true
-        restrip()
+        turn = null; stripPage = null; stripReadAt = null; stripFocus = null; conversationReadable = true; restrip()
     }
 
     /** Reads the computer's crew grouping at each reach; a look push carries each later change. */
@@ -1709,14 +1706,10 @@ class PhoneSession(
                     stripPage = page; stripReadAt = turn; stripFocus = focus
                     restrip()
                 }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: PhoneError.Refused) {
-                if (current == generation) unreadable()
-            } catch (_: PhoneError.InvalidReply) {
-                if (current == generation) unreadable()
-            } catch (_: Exception) {
-                // Out of reach or a lost answer: the next reach reads again.
+            } catch (failed: Exception) {
+                if (failed is CancellationException) throw failed
+                // Out of reach or a lost answer keeps the page: the next reach reads again.
+                if ((failed is PhoneError.Refused || failed is PhoneError.InvalidReply) && current == generation) unreadable()
             }
             stripReading = null
             if (stripOwed) { stripOwed = false; readStrip() }
