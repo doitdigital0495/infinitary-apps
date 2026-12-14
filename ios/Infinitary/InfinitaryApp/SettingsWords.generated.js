@@ -22055,6 +22055,12 @@ ${events}` : prompt;
     totalBytes: bytes$1.positive(),
     /** Space the file system counts as used, as df's Used; absent from an older computer. */
     usedBytes: bytes$1.optional(),
+    /**
+     * This round's probe found the app's own data folder on this volume. A
+     * warning keeps the location it started with, so this, never `location`,
+     * says which volume holds that folder now; absent from an older computer.
+     */
+    holdsAppData: literal(true).optional(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
     diagnosing: boolean(),

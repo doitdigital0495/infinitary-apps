@@ -239486,6 +239486,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     totalBytes: bytes$1.positive(),
     /** Space the file system counts as used, as df's Used; absent from an older computer. */
     usedBytes: bytes$1.optional(),
+    /**
+     * This round's probe found the app's own data folder on this volume. A
+     * warning keeps the location it started with, so this, never `location`,
+     * says which volume holds that folder now; absent from an older computer.
+     */
+    holdsAppData: literal(true).optional(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
     diagnosing: boolean(),
@@ -240040,7 +240046,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function appDataDisk(disk) {
     if (!disk || disk.incomplete) return void 0;
-    const volume2 = disk.volumes.find((each) => each.location?.kind === "app-data");
+    const volume2 = disk.volumes.find((each) => each.holdsAppData === true);
     if (volume2?.usedBytes === void 0) return void 0;
     return {
       usedBytes: volume2.usedBytes,
@@ -246806,7 +246812,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         // Renew the shared core source's demand lease, never sample per subscription.
         pollMs: RESOURCE_DEMAND_RENEW_MS
       },
-      description: "Current CPU and memory readings for the computers that run work, with age or why unavailable."
+      description: "Current CPU, memory and disk readings for the computers that run work, with age or why unavailable."
     }),
     "observe.sessions": entry({
       channel: "inf:observe:sessions",
