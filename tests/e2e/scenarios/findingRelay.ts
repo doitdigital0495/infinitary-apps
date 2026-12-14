@@ -84,6 +84,7 @@ export const findingRelay: Scenario = () => {
               args: { from: reader, to: held, type: "blocks", remove: true },
             },
           ],
+          afterMs: 3000,
         };
       return { text: "Passed the finding on to the rerun." };
     }
