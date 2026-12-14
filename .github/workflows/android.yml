@@ -124,7 +124,16 @@ jobs:
           RERUN_TESTS: ${{ inputs.fill && github.ref == 'refs/heads/main' && steps.robolectric.outputs.cache-hit != 'true' }}
         run: |
           if [ "$RERUN_TESTS" = true ]; then set -- --rerun; fi
-          ./gradlew --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@"
+          # Diagnostic only: the build as if main's cache were 26 hours older, listing every repository address it names.
+          cat "${GRADLE_USER_HOME:-$HOME/.gradle}/gradle.properties"
+          status=0
+          ./gradlew --info -Dorg.gradle.internal.test.clockoffset=93600000 --stacktrace :kit:build :app:assembleDebug :app:testDebugUnitTest "$@" > "$RUNNER_TEMP/gradle-info.log" 2>&1 || status=$?
+          echo "::group::Lines naming a repository address"
+          grep -E "repo\.maven\.apache\.org|repo1\.maven\.org|dl\.google\.com|maven\.google\.com|plugins\.gradle\.org" "$RUNNER_TEMP/gradle-info.log" | head -300 || true
+          echo "::endgroup::"
+          grep -E "Resource missing|Failed to get resource|429|Could not HEAD|Could not GET" "$RUNNER_TEMP/gradle-info.log" | head -100 || true
+          tail -30 "$RUNNER_TEMP/gradle-info.log"
+          exit $status
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
