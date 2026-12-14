@@ -141,7 +141,10 @@ for kind in uid gid; do
 done
 p "${podman_args[@]}" build --tag localhost/infinitary-fork-ci "$state/build-context"
 rm -rf -- "$state/build-context"
-p "${podman_args[@]}" image inspect --format '{{.Id}}' localhost/infinitary-fork-ci > "$state/image.id"
+image_id=$(p "${podman_args[@]}" image inspect --format '{{.Id}}' localhost/infinitary-fork-ci)
+image_id=${image_id#sha256:}
+[[ $image_id =~ ^[0-9a-f]{64}$ ]] || { echo 'The built image ID is invalid' >&2; exit 1; }
+printf 'sha256:%s\n' "$image_id" > "$state/image.id"
 chmod 600 "$state/image.id"
 p "${podman_args[@]}" run --rm --read-only --read-only-tmpfs=false --network=none \
   --cpus=4 --memory=12g --pids-limit=1024 --shm-size=2g --timeout=120 \
