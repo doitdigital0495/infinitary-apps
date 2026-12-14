@@ -524,15 +524,6 @@ private fun CardPage(
             }
         }
     }
-    fun stepQuestion(step: Int, unpicked: Boolean, keyboard: Boolean) { drawnBody.get()?.question(step, unpicked, keyboard) }
-    // The shown card takes Ctrl+J and Ctrl+Shift+J while its body has a question to step to.
-    if (shown && drawsBody && CardAnswers.counts(card, reading) && CardAnswers.steps(reading) > 0) {
-        DisposableEffect(card.id) {
-            val owner = Any()
-            CardQuestionKeys.hold(owner) { stepQuestion(it, unpicked = false, keyboard = true) }
-            onDispose { CardQuestionKeys.release(owner) }
-        }
-    }
     // The body is built once for its offer, so its presses read whether the card is at the front now.
     val front by rememberUpdatedState(shown)
     val opens: (JsonElement) -> Unit = { if (front) presentation = it }
@@ -589,6 +580,20 @@ private fun CardPage(
     var faceOffer by rememberSaveable { mutableStateOf<String?>(null) }
     val messages = if (card.isPast) card.value["messages"].list else threads[card.id]["messages"].list
     val showsBack = turned && messages.isNotEmpty()
+    // A step from the back turns the card to its face, where the question is, as the iPhone's `stepQuestion` does.
+    fun stepQuestion(step: Int, unpicked: Boolean, keyboard: Boolean) {
+        if (showsBack) turned = false
+        drawnBody.get()?.question(step, unpicked, keyboard)
+    }
+    // The shown card takes Ctrl+J and Ctrl+Shift+J while its body has a question to step to and its face shows, as ⌘J on
+    // the iPhone.
+    if (shown && !showsBack && drawsBody && CardAnswers.counts(card, reading) && CardAnswers.steps(reading) > 0) {
+        DisposableEffect(card.id) {
+            val owner = Any()
+            CardQuestionKeys.hold(owner) { stepQuestion(it, unpicked = false, keyboard = true) }
+            onDispose { CardQuestionKeys.release(owner) }
+        }
+    }
     val offer = card.offerId ?: card.body
     val unread = readCount?.takeIf { !showsBack }?.let { read -> messages.drop(read).count { it["who"].text != "captain" } } ?: 0
     // INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
@@ -923,7 +928,7 @@ private fun CardPage(
                 leading = if (!back && ask != null && !chatting) {
                     { PhoneButton(PhoneCardWords.chat, enabled = refusal == null, tag = "card-chat") { chatting = true } }
                 } else null,
-                onStep = if (!back && drawsBody) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
+                onStep = if (drawsBody) { step, unpicked -> stepQuestion(step, unpicked, keyboard = false) } else null,
                 omitted = { back && ((ask != null && PhoneSecretAsk.isKeep(it)) || (bring != null && PhoneSecretBring.isBring(it))) },
             )
         }

@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
  * desktop's question stepper at a decision card's foot (docs/keyboard.md, "Moving between a card's questions") counts
  * the questions still to answer between a previous and a next arrow, which bring each question into the card's view and
  * go round at the ends, a tap on the count brings the next unanswered question, and Ctrl+J and Ctrl+Shift+J step with the
- * keyboard; a playable card steps the same way and a card of staged settings shows no stepper; a select the captain may
+ * keyboard, and the count on the card's back steps the same way, turning the card to its face; a playable card steps the same way and a card of staged settings shows no stepper; a select the captain may
  * skip counts as a default; and Google's four choices fit the screen as buttons that cover no other. The iPhone part's
  * plan and batch setup cards wait on the branch of pending journeys (docs/android.md): Chrome at times leaves parts of
  * their long bodies out of the accessibility tree for minutes, on fresh reads.
@@ -94,6 +94,21 @@ class CardQuestionsJourney : TalkJourney() {
             pressCtrl(KeyEvent.KEYCODE_J, shift = true)
             pressCtrl(KeyEvent.KEYCODE_J, shift = true)
             inView(questions[0], "Ctrl+Shift+J twice from the third question")
+        }
+        // As the iPhone's `stepQuestion`: a reply turns the card to its thread on the back, whose foot keeps the count,
+        // and a step from there turns the card to its face, where the question is.
+        fact("The back keeps the count, and its step turns the card to the question on its face") {
+            CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
+            tap(By.res("card-reply"))
+            // No shell reads this command, so quotes would be typed as words.
+            device.executeShellCommand("input text Which%sboat%sis%sfree?")
+            tap(By.res("card-send").enabled(true))
+            requireVisible(By.res("card-back"), "the card's back, which a reply turns to")
+            countReads("1 to answer")
+            picture("card-questions-back")
+            device.findObject(count).click()
+            requireSoon("The step from the back left the card on its back") { !device.hasObject(By.res("card-back")) }
+            inView(questions[1], "the back's count with the second question unanswered")
         }
     }
 
