@@ -37,16 +37,23 @@ apt-get --download-only --yes --no-allow-unauthenticated --no-install-recommends
   -o Dir::Cache::Archives="$stage/archives" install make gcc g++ libc6 libc6-dev
 
 shopt -s nullglob
-for package in "$stage"/archives/*.deb; do
-  dpkg-deb --extract "$package" "$stage/root"
+# A relocated GCC needs its own front ends, startup objects and headers even when APT finds them on the host.
+for driver in "$stage"/archives/{gcc,g++}-[0-9]*-x86-64-linux-gnu_*.deb; do
+  family=$(dpkg-deb -f "$driver" Package)
+  family=${family#*-}
+  major=${family%%-*}
+  version=$(dpkg-deb -f "$driver" Version)
+  (
+    cd "$stage/archives"
+    apt-get --no-allow-unauthenticated download \
+      "gcc-$major-x86-64-linux-gnu=$version" "cpp-$major-x86-64-linux-gnu=$version" \
+      "cpp-$major=$version" "libgcc-$major-dev=$version" "libstdc++-$major-dev=$version"
+  )
+  break
 done
 
-# APT can satisfy GCC's exact-version cpp dependency on the host, outside the relocated driver's lookup.
-for libexec in "$stage"/root/usr/libexec/gcc/x86_64-linux-gnu/*; do
-  host_cc1="${libexec#"$stage/root"}/cc1"
-  if [[ -d "$libexec" && ! -e "$libexec/cc1" && -x "$host_cc1" ]]; then
-    ln -s -- "$host_cc1" "$libexec/cc1"
-  fi
+for package in "$stage"/archives/*.deb; do
+  dpkg-deb --extract "$package" "$stage/root"
 done
 
 # GCC's linker names can point to runtime libraries APT found already installed on the host.
