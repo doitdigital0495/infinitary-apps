@@ -41,6 +41,14 @@ for package in "$stage"/archives/*.deb; do
   dpkg-deb --extract "$package" "$stage/root"
 done
 
+# APT can satisfy GCC's exact-version cpp dependency on the host, outside the relocated driver's lookup.
+for libexec in "$stage"/root/usr/libexec/gcc/x86_64-linux-gnu/*; do
+  host_cc1="${libexec#"$stage/root"}/cc1"
+  if [[ -d "$libexec" && ! -e "$libexec/cc1" && -x "$host_cc1" ]]; then
+    ln -s -- "$host_cc1" "$libexec/cc1"
+  fi
+done
+
 # GCC's linker names can point to runtime libraries APT found already installed on the host.
 for link in "$stage"/root/usr/lib/gcc/x86_64-linux-gnu/*/*.so; do
   [[ -L "$link" && ! -e "$link" ]] || continue
