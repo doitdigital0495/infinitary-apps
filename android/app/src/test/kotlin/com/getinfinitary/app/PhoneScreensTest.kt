@@ -1026,7 +1026,8 @@ class PhoneScreensTest {
     @Test fun aLongPressOnTheNewestMessageOffersEditWhoseSendReplacesIt() {
         val words = conversation["lastTurn"]["you"].text!!
         val computer = StandInComputer(mapOf(PhoneRequest.`lastTurn`.raw to freshTurn()))
-        inReach(computer, changes = listOf(PhoneContract.takeBackMessage))
+        // An empty stage: the replaced message's Reverted mark is the older round, which a card up hides (INF-13077).
+        inReach(computer, cards = JsonArray(emptyList()), changes = listOf(PhoneContract.takeBackMessage))
         until { shown("last-turn-revert") }
         compose.onNodeWithTag("last-turn-revert").assertContentDescriptionEquals(PhoneMessages.`shellLastTurnRevert`())
         compose.onNodeWithTag("last-turn-you", useUnmergedTree = true).performTouchInput { longClick() }
