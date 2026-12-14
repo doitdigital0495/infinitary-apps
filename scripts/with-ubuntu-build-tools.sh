@@ -41,6 +41,15 @@ for package in "$stage"/archives/*.deb; do
   dpkg-deb --extract "$package" "$stage/root"
 done
 
+# GCC's linker names can point to runtime libraries APT found already installed on the host.
+for link in "$stage"/root/usr/lib/gcc/x86_64-linux-gnu/*/*.so; do
+  [[ -L "$link" && ! -e "$link" ]] || continue
+  target="/$(realpath -m --relative-to="$stage/root" -- "$link")"
+  if [[ "$target" == /usr/lib/x86_64-linux-gnu/* && -f "$target" ]]; then
+    ln -sfn -- "$target" "$link"
+  fi
+done
+
 export PATH="$stage/root/usr/bin:$PATH"
 # Extracting the packages does not run update-alternatives for node-gyp's compiler names.
 command -v cc >/dev/null || ln -s "$(command -v gcc)" "$stage/root/usr/bin/cc"
