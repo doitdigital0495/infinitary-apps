@@ -6,6 +6,8 @@ set -euo pipefail
 account=$(getent passwd fork-ci)
 IFS=: read -r name _ uid gid _ home _ <<< "$account"
 [[ $name == fork-ci && $uid =~ ^[0-9]+$ && $uid -ne 0 && $gid =~ ^[0-9]+$ && $home == /* ]] || { echo 'The dedicated account is unavailable' >&2; exit 1; }
+read -r -a groups <<< "$(id -G fork-ci)"
+[[ ${#groups[@]} == 1 && ${groups[0]} == "$gid" ]] || { echo 'The dedicated account has supplementary groups' >&2; exit 1; }
 policy=$(LC_ALL=C /usr/bin/sudo -n -l -U fork-ci)
 [[ $policy =~ ^User\ fork-ci\ is\ not\ allowed\ to\ run\ sudo\ on\ [^[:space:]]+\.$ ]] || { echo 'The dedicated account may have sudo rights, or policy could not be verified' >&2; exit 1; }
 runtime=/run/user/$uid

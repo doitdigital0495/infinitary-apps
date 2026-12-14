@@ -13,7 +13,9 @@ files=(Containerfile README.md intake.py isrg-root-x1.pem job-entry.sh linux-che
 paths=()
 for file in "${files[@]}"; do paths+=("infra/fork-runner/$file"); done
 git archive "$commit" -- "${paths[@]}" | tar -xf - --strip-components=2 -C "$scratch"
-(cd "$scratch" && sha256sum "${files[@]}" > SHA256SUMS)
+chmod 755 "$scratch"
+chmod 644 "$scratch"/*
+(cd "$scratch" && sha256sum "${files[@]}" > SHA256SUMS && chmod 644 SHA256SUMS)
 tar -C "$scratch" --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner -cf - . | gzip -n > "$output"
 complete=true
 sha256sum "$output"

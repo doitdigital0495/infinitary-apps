@@ -36,6 +36,7 @@ with os.fdopen(fd, 'r+') as lock:
     runroot = os.path.join(runtime, 'fork-ci')
     if os.path.islink(runroot):
         raise SystemExit('The private runtime path is a symlink')
+    subprocess.run(command[:-2] + ['system', 'reset', '--force'], env=env, check=True)
     shutil.rmtree(state)
     if os.path.isdir(runroot):
         shutil.rmtree(runroot)
@@ -107,18 +108,25 @@ mkdir -p -m 700 "$HOME/.local/share"
 mkdir -m 700 "$state"
 exec 9>"$state/worker.lock"
 flock -n 9
+printf '%s\n' fork-ci-state-v1 > "$state/.fork-ci-state"
+chmod 600 "$state/.fork-ci-state"
 complete=false
 cleanup() {
   if [[ $complete != true ]]; then
-    p "${podman_args[@]}" rm --force --all >/dev/null 2>&1 || :
-    rm -rf -- "$state"
+    if [[ ! -d $state/storage ]] || p "${podman_args[@]}" system reset --force; then
+      rm -rf -- "$state"
+    else
+      echo 'Private storage cleanup failed; use --remove after resolving the error' >&2
+    fi
   fi
 }
 trap cleanup EXIT
 cp -- "$bundle"/{Containerfile,README.md,intake.py,isrg-root-x1.pem,job-entry.sh,linux-checks.sh,select-linux.mjs,setup.sh,verify-sudo.sh,worker.py,SHA256SUMS} "$state/"
 chmod 600 "$state"/*
-printf '%s\n' fork-ci-state-v1 > "$state/.fork-ci-state"
-chmod 600 "$state/.fork-ci-state"
+mkdir -m 700 "$state/build-context"
+for file in Containerfile isrg-root-x1.pem job-entry.sh linux-checks.sh select-linux.mjs; do
+  install -m 644 "$bundle/$file" "$state/build-context/$file"
+done
 [[ $(p "${podman_args[@]}" info --format '{{.Host.Security.Rootless}}') == true ]] || { echo 'Podman is not rootless' >&2; exit 1; }
 for kind in uid gid; do
   case $kind in uid) local_id=$(id -u);; gid) local_id=$(id -g);; esac
@@ -127,15 +135,18 @@ for kind in uid gid; do
   actual_map=$(p "${podman_args[@]}" unshare cat "/proc/self/${kind}_map" | awk '{print $1,$2,$3}')
   [[ $actual_map == "$expected_map" ]] || { echo "Unexpected $kind namespace mapping" >&2; exit 1; }
 done
-p "${podman_args[@]}" build --tag localhost/infinitary-fork-ci "$state"
+p "${podman_args[@]}" build --tag localhost/infinitary-fork-ci "$state/build-context"
+rm -rf -- "$state/build-context"
 p "${podman_args[@]}" image inspect --format '{{.Id}}' localhost/infinitary-fork-ci > "$state/image.id"
 chmod 600 "$state/image.id"
 p "${podman_args[@]}" run --rm --read-only --read-only-tmpfs=false --network=none \
   --cpus=4 --memory=12g --pids-limit=1024 --shm-size=2g --timeout=120 --cgroup-conf=cpu.weight=50 \
-  --tmpfs /work:rw,mode=1777,size=8g --tmpfs /tmp:rw,mode=1777,size=1g \
-  --tmpfs /home/job:rw,mode=1777,size=1g --tmpfs /run:rw,mode=755,size=64m \
+  --volume /work --volume /home/job --tmpfs /tmp:rw,suid,mode=1777,size=1g \
+  --tmpfs /run:rw,mode=755,size=64m \
   "$(cat "$state/image.id")" bash -euc '
     test "$(id -u):$(id -g)" = 2000:2000
+    test -r /opt/fork-ci/job-entry.sh && test -r /opt/fork-ci/linux-checks.sh && test -r /opt/fork-ci/select-linux.mjs
+    test -w /work && test -w /home/job
     test "$(sudo -n id -u):$(sudo -n id -g)" = 0:0
     test "$(cat /sys/fs/cgroup/memory.max)" = 12884901888
     test "$(cat /sys/fs/cgroup/cpu.weight)" = 50

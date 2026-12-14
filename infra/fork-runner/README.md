@@ -8,7 +8,7 @@ The controller accepts an owner-only approval file naming the fork, an allowlist
 
 The job runs the repository's existing Linux selectors and selected checks, not workflow YAML. It stops if the selection requires Mac, phone, unsupported workflow or sweep coverage. A successful Linux run is not proof of those checks. It does not replace the author's bare `pnpm check:changed` before a push.
 
-The worker uses a private Podman storage root, serializes jobs, caps each container at four CPUs, 12 GiB of memory, 1,024 processes and three hours, and sets its CPU weight to 50. Its writable job areas are bounded tmpfs mounts. The private log is limited to 16 MiB. The setup checks rootless mappings and container limits and stops if they cannot be enforced. Electron's sandbox is not weakened when it fails.
+The worker uses a private Podman storage root, serializes jobs, caps each container at four CPUs, 12 GiB of memory, 1,024 processes and three hours, and sets its CPU weight to 50. Its work and home directories use disposable volumes in the dedicated storage. The private log is limited to 16 MiB. The setup checks rootless mappings and container limits and stops if they cannot be enforced. Electron's sandbox is not weakened when it fails.
 
 ## Setup
 

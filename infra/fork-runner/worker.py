@@ -90,8 +90,8 @@ def run_job(approval, state, runtime):
                     "--cpus=4", "--memory=12g", "--pids-limit=1024", "--shm-size=2g", "--timeout=10800",
                     "--cgroup-conf=cpu.weight=50",
                     "--network=slirp4netns:allow_host_loopback=false",
-                    "--tmpfs", "/work:rw,mode=1777,size=8g", "--tmpfs", "/tmp:rw,mode=1777,size=1g",
-                    "--tmpfs", "/home/job:rw,mode=1777,size=1g", "--tmpfs", "/run:rw,mode=755,size=64m",
+                    "--volume", "/work", "--volume", "/home/job", "--tmpfs", "/tmp:rw,suid,mode=1777,size=1g",
+                    "--tmpfs", "/run:rw,mode=755,size=64m",
                     "--volume", f"{store}:/source:ro", image, "bash", "/opt/fork-ci/job-entry.sh",
                     request["commit"], request["base"]]
             log = state / (name + ".log")
@@ -133,7 +133,7 @@ def run_job(approval, state, runtime):
                         "base": request["base"], "checks": request["checks"], "log": str(log), "result": "passed"}
             finally:
                 if proc is not None and proc.poll() is None:
-                    subprocess.run([*command, "rm", "--force", name], env=env, stdin=subprocess.DEVNULL,
+                    subprocess.run([*command, "rm", "--force", "--volumes", name], env=env, stdin=subprocess.DEVNULL,
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, timeout=30)
                     proc.wait(timeout=30)
                 for sig, previous in old_handlers.items():

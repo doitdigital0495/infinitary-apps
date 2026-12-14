@@ -12,6 +12,7 @@ RUN rm -f /etc/apt/sources.list.d/ubuntu.sources \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 2000 job \
     && useradd --uid 2000 --gid 2000 --create-home --shell /bin/bash job \
+    && install -d -o job -g job -m 750 /work \
     && printf 'job ALL=(root) NOPASSWD: ALL\n' > /etc/sudoers.d/job \
     && chmod 0440 /etc/sudoers.d/job \
     && visudo -cf /etc/sudoers.d/job
