@@ -353,6 +353,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/failure-annotations.test.ts` | the real Playwright and Vitest configurations over one failing fixture test each, a generator's check in a scratch tree and the merge batch's stop steps in bash, as a check inside GitHub Actions runs them | 15 s (a Mac fastest 0.6 s a case; not yet measured on Linux) |
 | `tests/batch-read.test.ts` | real git: a project served from a folder, fetched by the merge batch's `Read the batch` step in bash as a check inside GitHub Actions runs it | 5 s default (Mac fastest 0.36 s) |
 | `tests/batch-confirm-action.test.ts` | the merge batch confirm's browser step in bash, as a check inside GitHub Actions runs it | 5 s default |
+| `tests/android-gradle-retries.test.ts` | each Android workflow's Gradle retries step in bash, as a check inside GitHub Actions runs it | 5 s default |
 | `tests/journey-groups.test.ts` | node running the journey groups command with a stand-in pnpm, and playwright --list over one spec | 5 s default; 60 s on the listing |
 | `tests/checks-mode.test.ts` | git with a scratch home's settings, the `test:phone` and `replay:gate` package scripts, the real Playwright runner over one spec, each refusing before setup | 5 s default, 30 s on the runner |
 | `tests/rebase-recheck.test.ts` | real git in scratch repositories: a pass kept, main moved on, and the branch rebased onto it | 5 s default (Mac slowest case 0.7 s) |

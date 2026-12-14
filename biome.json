@@ -725,6 +725,7 @@
         "!tests/failure-annotations.test.ts",
         "!tests/batch-read.test.ts",
         "!tests/batch-confirm-action.test.ts",
+        "!tests/android-gradle-retries.test.ts",
         "!tests/batch-regenerate.test.ts",
         "!tests/journey-groups.test.ts",
         "!tests/checks-mode.test.ts",

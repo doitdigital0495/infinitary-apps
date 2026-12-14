@@ -13,7 +13,8 @@ name: android
 # Gradle's cache, Robolectric's framework and the Tailscale library are saved only by android-cache.yml's fill on main,
 # which calls the checks job with fill set, so a branch, a batch or a release reads main's and never fills its own.
 # Without them every job downloads its plugins and libraries from public repositories, any of which can answer a burst
-# with 429 Too Many Requests.
+# with 429 Too Many Requests, and even with them Gradle asks again for a file it recorded missing once a day has passed,
+# so every job's builds give a refused download minutes to recover.
 run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.affected && inputs.parts == '' && 'android · affected request' || 'android' }}
 on:
   workflow_dispatch:
@@ -81,12 +82,15 @@ jobs:
         with:
           cache-read-only: ${{ !inputs.fill || github.ref != 'refs/heads/main' }}
       # Gradle asks again for a file a repository refused with 429 Too Many Requests twice, within three seconds, then
-      # stops reading that repository for the rest of the build; Maven Central's refusals outlast that. A fill that
-      # fails keeps nothing, so the fill's builds ask seven times over about five minutes (5 s, doubling). Both are
-      # Gradle's own system properties (ErrorHandlingModuleComponentRepository), which every build of this job reads
-      # from the Gradle home's gradle.properties; setup-gradle's cache leaves that file out.
-      - name: Give a refused download minutes to recover in the fill
-        if: ${{ inputs.fill }}
+      # stops reading that repository for the rest of the build; Maven Central's refusals outlast that. A job that
+      # restores main's cache asks too: once a day has passed, Gradle checks again for each file it recorded missing,
+      # such as the jar every plugin marker lacks, however whole the cache is. So every Gradle build here asks seven
+      # times over about five minutes (5 s, doubling). Both are Gradle's own system properties
+      # (ErrorHandlingModuleComponentRepository), which every build of the job reads from the Gradle home's
+      # gradle.properties; setup-gradle's cache leaves that file out. The step is written here, not in an action, since
+      # an action is read from the checked-out version, which can predate it.
+      - &retries
+        name: Give a refused download minutes to recover
         env:
           MAX_TENTATIVES: 7
           INITIAL_BACKOFF_MS: 5000
@@ -218,6 +222,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           cache-read-only: true
+      - *retries
       # The emulator runs at hardware speed only through the kernel's KVM, which the hosted image leaves to root.
       - name: Let the emulator use KVM
         run: |
