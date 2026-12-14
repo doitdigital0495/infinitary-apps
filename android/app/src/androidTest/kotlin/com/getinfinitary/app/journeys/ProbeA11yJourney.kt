@@ -18,7 +18,7 @@ class ProbeA11yJourney : TalkJourney() {
         launchJoined()
         Log.i(TAG, "a11y ${services()}")
         Log.i(TAG, "chromium ${chromiumState()}")
-        val rounds = args.getString("rounds")?.toIntOrNull() ?: 10
+        val rounds = args.getString("rounds")?.toIntOrNull() ?: 12
         val commands = (args.getString("cards") ?: "plan-careful-card,batch-setup-card").split(",")
         var misses = 0
         val healed = mutableListOf<String>()
@@ -42,8 +42,12 @@ class ProbeA11yJourney : TalkJourney() {
                     Log.i(TAG, "MISS-WAIT round=$round card=$command")
                     SystemClock.sleep((args.getString("missWait")?.toLongOrNull() ?: 5_000L))
                     Log.i(TAG, "after wait found=${has(want)} page=${js(PAGE_STATE)} ${web()}")
-                    // The DOM nudge goes first, since reading Blink's tree over DevTools may itself change it.
+                    // From the least to the most targeted: a paint-only change in the body, the host's iframe node, the
+                    // body's top elements, then every group; reading Blink's tree over DevTools goes last.
                     val nudges = listOf<Pair<String, () -> Unit>>(
+                        "child-paint" to { Log.i(TAG, "child-paint ${inBody(CHILD_PAINT)}"); Unit },
+                        "host-frame" to { Log.i(TAG, "host-frame ${js(HOST_FRAME)}"); Unit },
+                        "child-root" to { Log.i(TAG, "child-root ${inBody(CHILD_ROOT)}"); Unit },
                         "dom" to { Log.i(TAG, "dom before=${inBody(GROUPS)} nudged=${inBody(NUDGE)}"); Unit },
                         "blink-tree" to { Log.i(TAG, "blink ${blinkTree(want)}"); Unit },
                     )
@@ -225,6 +229,11 @@ class ProbeA11yJourney : TalkJourney() {
             "inner: innerWidth + 'x' + innerHeight})"
         const val GROUPS = "JSON.stringify([...document.querySelectorAll('fieldset,[role=group],ol,ul')].map(e => e.tagName + '/' + e.children.length + '/' + (e.textContent || '').trim().slice(0, 24)))"
         const val NUDGE = "(() => { let n = 0; for (const e of document.querySelectorAll('fieldset,[role=group],ol,ul,li,label,details,section,form,div')) { const s = document.createElement('span'); e.appendChild(s); s.remove(); n++ } return n })()"
+        const val CHILD_PAINT = "(() => { const s = document.documentElement.style; s.outline = '1px solid transparent'; " +
+            "setTimeout(() => { s.outline = '' }, 300); return 'outlined' })()"
+        const val HOST_FRAME = "(() => { const f = document.querySelector('iframe'); if (!f) return 'none'; const t = f.title; " +
+            "f.title = t + '.'; setTimeout(() => { f.title = t }, 300); return 'retitled' })()"
+        const val CHILD_ROOT = "(() => { for (const e of [document.documentElement, document.body]) { const s = document.createElement('span'); e.appendChild(s); s.remove() } return 'rooted' })()"
         const val HOST_STYLE = "(() => { document.body.style.outline = document.body.style.outline ? '' : '1px solid transparent'; return document.body.style.outline })()"
         const val FRAME_WIDTH = "(() => { const f = document.querySelector('iframe'); if (!f) return 'none'; " +
             "f.style.width = 'calc(100% - 1px)'; setTimeout(() => { f.style.width = '' }, 400); return 'narrowed' })()"
