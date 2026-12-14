@@ -76,16 +76,7 @@ export const findingRelay: Scenario = () => {
             },
           ],
         };
-      if (results.length === 1)
-        return {
-          calls: [
-            {
-              name: "link_tasks",
-              args: { from: reader, to: held, type: "blocks", remove: true },
-            },
-          ],
-          afterMs: 3000,
-        };
+      if (results.length === 1) return { text: "Passed the finding on; the wait stays." };
       return { text: "Passed the finding on to the rerun." };
     }
     if (body.includes(HELD_GOAL)) {
