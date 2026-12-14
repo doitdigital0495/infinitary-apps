@@ -328,18 +328,18 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
 
 /**
  * The volume holding the app's own data folder, where a computer keeps its
- * tasks and working copies unless a project lives elsewhere. Only a complete
- * reading names it: in an incomplete one a folder that did not answer can
- * leave that volume under another folder's location, or leave only an
- * earlier warning's copy of it. A volume from a computer that reads no used
- * space gives nothing, never size minus free, which counts the file system's
- * reserved space as used.
+ * tasks and working copies unless a project lives elsewhere: the one this
+ * round's probe found it on, never a disk warning's copy, which keeps the
+ * location and space it started with. An incomplete reading names none, since
+ * the folder may not have answered. A volume from a computer that reads no
+ * used space gives nothing, never size minus free, which counts the file
+ * system's reserved space as used.
  */
 function appDataDisk(
   disk: DiskResources | undefined,
 ): { usedBytes: number; freeBytes: number; totalBytes: number } | undefined {
   if (!disk || disk.incomplete) return undefined;
-  const volume = disk.volumes.find((each) => each.location?.kind === "app-data");
+  const volume = disk.volumes.find((each) => each.holdsAppData === true);
   if (volume?.usedBytes === undefined) return undefined;
   return {
     usedBytes: volume.usedBytes,

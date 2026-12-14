@@ -240,12 +240,22 @@ it("delivers a steady-low warning after the only work root disappears", async ()
   if (!volume) throw new Error("The native work volume was not read");
   const low = 10 * 1024 ** 3;
   const processes = { processes: [], owners: new Map<number, string>() };
-  watch.observe({ ...native, volumes: [{ ...volume, freeBytes: low }] }, [], 0, 1, processes);
+  const observed = watch.observe(
+    { ...native, volumes: [{ ...volume, freeBytes: low }] },
+    [],
+    0,
+    1,
+    processes,
+  );
+  // The review of the resources panel's disk: the volume holding the app data now is
+  // the one this round read it on, and a warning's copy of it is not.
+  expect(observed.volumes).toMatchObject([{ id: 1, holdsAppData: true }]);
   const absent = { volumes: [], incomplete: false };
   const reconnect = watch.observe(absent, [], 30_000, 2, processes);
   expect(reconnect.volumes).toMatchObject([
     { id: 1, state: "unknown", diagnosing: false, qualifying: { state: "low", freeBytes: low } },
   ]);
+  expect(reconnect.volumes[0]).not.toHaveProperty("holdsAppData");
   watch.acknowledge({ epoch: "d46b67d1-a5e2-41a2-aec4-4373fbc33d9e", through: 2, volumes: [1] });
   expect(watch.observe(absent, [], 32_000, 3, processes).volumes).toEqual([]);
 });
@@ -293,6 +303,8 @@ it("retains five minutes of rates and its cleanup selector across two roots on o
       qualifying: { state: "filling", freeBytes: 202.5 * gib },
     },
   ]);
+  // The review of the resources panel's disk: this round's probe read only the work area there.
+  expect(switched.volumes[0]).not.toHaveProperty("holdsAppData");
 });
 
 it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(

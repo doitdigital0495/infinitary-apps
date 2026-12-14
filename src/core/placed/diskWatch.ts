@@ -119,6 +119,7 @@ export class DiskWatch {
         freeBytes,
         totalBytes,
         ...(usedBytes === undefined ? {} : { usedBytes }),
+        ...(location?.kind === "app-data" ? { holdsAppData: true as const } : {}),
         location,
         volumeIdentity,
         needsBaseline,

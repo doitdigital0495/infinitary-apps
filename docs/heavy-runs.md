@@ -208,6 +208,7 @@ A volume is filling when both the five-minute and one-minute rates would fill it
 A volume under 20 GiB is low even when it is steady.
 A missing reading is unknown, not clear.
 Rate and diagnosis history follow the mounted filesystem when a different work folder supplies its reading; an undelivered warning keeps its original cleanup location.
+So the volume a reading's own probe found the app's data folder on carries `holdsAppData`, which that kept location never moves, and a personal panel's disk is that volume.
 While filling or low and falling, the computer compares open regular files every 30 seconds and uses the same process owners as the memory reading.
 It sends the task and root-relative file, program, size, growth and whether the writer also has it open to read.
 A file several programs hold open to write gives a row only when every writer agrees on its owner, one task’s folder or none, and the row names the writer the floor pause below would choose, one that also reads the file first.

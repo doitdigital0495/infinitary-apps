@@ -55,6 +55,7 @@ describe("a Linux work computer's panel reading", () => {
     freeBytes: 138_124_824_576,
     totalBytes: 166_853_431_296,
     usedBytes: 20_178_362_368,
+    holdsAppData: true as const,
     state: "unknown" as const,
     diagnosing: false,
     growth: [],
@@ -112,6 +113,33 @@ describe("a Linux work computer's panel reading", () => {
         },
         memory: { totalBytes: 25_195_655_168 },
       },
+    });
+  });
+
+  /**
+   * The review of this change: a disk warning keeps the location and space it
+   * started with, here that computer's reading of the same disk minutes earlier,
+   * and the volume holding the app data now carries the warning's location.
+   */
+  it("hands the disk this round's probe found, never a disk warning's copy", () => {
+    const warning = {
+      id: 2,
+      location: { kind: "app-data" as const },
+      volumeIdentity: "1".repeat(64),
+      freeBytes: 138_136_535_040,
+      totalBytes: 166_853_431_296,
+      usedBytes: 20_166_651_904,
+      state: "unknown" as const,
+      qualifying: { state: "filling" as const, freeBytes: 138_136_535_040 },
+      diagnosing: false,
+      growth: [],
+    };
+    const current = { ...volume, location: { kind: "work-area" as const } };
+    expect(
+      panelComputerResources(reading({ incomplete: false, volumes: [warning, current] }))
+        .computers[0]?.reading,
+    ).toMatchObject({
+      disk: { usedBytes: 20_178_362_368, freeBytes: 138_124_824_576, totalBytes: 166_853_431_296 },
     });
   });
 
