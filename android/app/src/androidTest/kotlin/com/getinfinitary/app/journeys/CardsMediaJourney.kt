@@ -29,8 +29,9 @@ import kotlin.math.min
  * picture opens the picture viewer; a tapped diagram opens with its caption, a double-tap enlarges it, a second fits it
  * again and a swipe down while fitted closes it; a proof log opens in the log reader with its text drawn; the body's
  * Play plays a recording to its end and Play again plays it once more; a clip plays in the strip under the body only on
- * its Listen press, holds on Pause and pauses when the app leaves; a reply and the first mate's answers join the card's
- * thread without moving the card; out of reach the card's own controls are off, the body's choice is refused and
+ * its Listen press, holds on Pause and pauses when the app leaves; a reply turns the card over to its thread on the back,
+ * where the first mate's answer joins it, and an answer that lands while the face shows neither moves nor turns the card;
+ * out of reach the card's own controls are off, the body's choice is refused and
  * nothing is replayed; a body choice leaves at the tap; a refused put-aside brings the card back with the computer's
  * words; a note's Got it closes it; a picture card that arrived while the phone was away asks for its picture once in
  * reach; the body follows the system's dark theme; the choices sit at the trailing edge with the default last; and a
@@ -186,13 +187,25 @@ class CardsMediaJourney : Journey() {
         // The reply wakes the first mate, whose answer joins the thread a turn later.
         reveal("the first mate's answer in the thread", By.res("card-thread").hasDescendant(By.text(answer)), timeout = LOG_MS)
         eventually("The computer's thread holds the reply") { threadHolds("captain", REPLY) }
+        // The send turned the card over to its thread on the back, as the iPhone's does (INF-1919).
+        requireVisible(By.res("card-back"), "the card's back, which the send turned to")
         picture("card-thread-sent")
+        // Card turns it back to its face, where an answer that lands only lights the latest line.
+        tap(By.res("thread-return"))
+        assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
         val answered = home("thread-answer")
-        reveal("the answer that landed in the thread", By.res("card-thread").hasDescendant(By.text(answered.getString("threadAnswer"))))
-        picture("card-thread")
+        val line = By.res("card-thread").hasDescendant(By.text(answered.getString("threadAnswer")))
+        reveal("the thread's latest line on the face", By.res("thread-cue"))
         toTop()
         requireVisible(By.res("card-title").text(chart), "A landing reply never moves the card")
+        assertFalse("A landing reply never turns the card\n${dump()}", device.hasObject(By.res("card-back")))
         requireVisible(By.res("card-aside"), "the chart's minus")
+        reveal("the thread's latest line on the face", By.res("thread-cue")).click()
+        reveal("the answer that landed in the thread", line)
+        picture("card-thread")
+        // Card turns it back to the face, where the body and its choice are.
+        tap(By.res("thread-return"))
+        assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
     }
 
     private fun refuseOutOfReach() {
