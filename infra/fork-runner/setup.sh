@@ -52,6 +52,7 @@ read -r policy_uid policy_pid policy_started extra < "$policy/uid"
 [[ $policy_uid == "$(id -u)" && $policy_pid =~ ^[0-9]+$ && $policy_started =~ ^[0-9]+$ && -z ${extra:-} && -d /proc/$policy_pid && $(stat -c '%u' "/proc/$policy_pid") == 0 && $(awk '{print $22}' "/proc/$policy_pid/stat") == "$policy_started" ]] || { echo 'The privileged policy verification is no longer active' >&2; exit 1; }
 [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || { echo 'Linux x86_64 is required' >&2; exit 1; }
 [[ $(getconf _NPROCESSORS_ONLN) -ge 2 ]] || { echo 'At least two CPUs are required' >&2; exit 1; }
+[[ $(systemctl show "user-$(id -u).slice" --property=CPUWeight --value) == 50 ]] || { echo 'The dedicated user slice must have CPUWeight 50' >&2; exit 1; }
 available_kib=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
 [[ $available_kib =~ ^[0-9]+$ && $available_kib -ge 12582912 ]] || { echo 'At least 12 GiB of available memory is required' >&2; exit 1; }
 [[ $(findmnt -n -o TARGET --target "$HOME") == "$HOME" ]] || { echo 'The dedicated home must be its own mounted filesystem' >&2; exit 1; }
@@ -140,7 +141,7 @@ rm -rf -- "$state/build-context"
 p "${podman_args[@]}" image inspect --format '{{.Id}}' localhost/infinitary-fork-ci > "$state/image.id"
 chmod 600 "$state/image.id"
 p "${podman_args[@]}" run --rm --read-only --read-only-tmpfs=false --network=none \
-  --cpus=4 --memory=12g --pids-limit=1024 --shm-size=2g --timeout=120 --cgroup-conf=cpu.weight=50 \
+  --cpus=4 --memory=12g --pids-limit=1024 --shm-size=2g --timeout=120 \
   --volume /work --volume /home/job --tmpfs /tmp:rw,suid,mode=1777,size=1g \
   --tmpfs /run:rw,mode=755,size=64m \
   "$(cat "$state/image.id")" bash -euc '
@@ -149,7 +150,6 @@ p "${podman_args[@]}" run --rm --read-only --read-only-tmpfs=false --network=non
     test -w /work && test -w /home/job
     test "$(sudo -n id -u):$(sudo -n id -g)" = 0:0
     test "$(cat /sys/fs/cgroup/memory.max)" = 12884901888
-    test "$(cat /sys/fs/cgroup/cpu.weight)" = 50
     awk "{if (\$1 == \"max\" || \$1 > 4 * \$2) exit 1}" /sys/fs/cgroup/cpu.max
     test "$(cat /sys/fs/cgroup/pids.max)" -le 1024
     test "$(df -B1 --output=size /dev/shm | tail -1 | awk "{print \$1}")" = 2147483648

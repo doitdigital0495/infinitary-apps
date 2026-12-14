@@ -88,7 +88,6 @@ def run_job(approval, state, runtime):
             name = "infinitary-fork-" + secrets.token_hex(12)
             args = [*command, "run", "--rm", "--name", name, "--read-only", "--read-only-tmpfs=false",
                     "--cpus=4", "--memory=12g", "--pids-limit=1024", "--shm-size=2g", "--timeout=10800",
-                    "--cgroup-conf=cpu.weight=50",
                     "--network=slirp4netns:allow_host_loopback=false",
                     "--volume", "/work", "--volume", "/home/job", "--tmpfs", "/tmp:rw,suid,mode=1777,size=1g",
                     "--tmpfs", "/run:rw,mode=755,size=64m",
