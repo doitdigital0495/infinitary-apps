@@ -73,7 +73,11 @@ describe("a Linux work computer's panel reading", () => {
             sequence: 8,
             status: "sampled",
             sampleMs: 2008,
-            cpu: { logicalCpus: 16, idleFraction: 0.9880557398805574, ioWaitFraction: 0.05243676742751388 },
+            cpu: {
+              logicalCpus: 16,
+              idleFraction: 0.9880557398805574,
+              ioWaitFraction: 0.05243676742751388,
+            },
             memory: {
               totalBytes: 25_195_655_168,
               freeBytes: 15_835_668_480,
@@ -101,7 +105,11 @@ describe("a Linux work computer's panel reading", () => {
         epoch: "c1b5e7a2-3f4d-4e8a-9b6c-2d1f0e9a8b7c",
         sequence: 8,
         sampleMs: 2008,
-        cpu: { logicalCpus: 16, idleFraction: 0.9880557398805574, ioWaitFraction: 0.05243676742751388 },
+        cpu: {
+          logicalCpus: 16,
+          idleFraction: 0.9880557398805574,
+          ioWaitFraction: 0.05243676742751388,
+        },
         memory: { totalBytes: 25_195_655_168 },
       },
     });

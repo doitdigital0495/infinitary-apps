@@ -226,7 +226,10 @@ describe("Linux I/O wait", () => {
 
   // Linux's proc documentation: the iowait field in /proc/stat decreases in certain conditions.
   it("leaves the share out when iowait steps backwards, keeping the rest of the reading", async () => {
-    const { sampler } = counting([busy[1] ?? "", "cpu  33272 457 11739 15871053 3370 0 2564 0 0 0"]);
+    const { sampler } = counting([
+      busy[1] ?? "",
+      "cpu  33272 457 11739 15871053 3370 0 2564 0 0 0",
+    ]);
     const reading = await sampler.read();
     expect(reading).toMatchObject({ status: "sampled", cpu: { logicalCpus: 1 } });
     expect(reading.status === "sampled" && reading.cpu).not.toHaveProperty("ioWaitFraction");

@@ -341,7 +341,11 @@ function appDataDisk(
   if (!disk || disk.incomplete) return undefined;
   const volume = disk.volumes.find((each) => each.location?.kind === "app-data");
   if (volume?.usedBytes === undefined) return undefined;
-  return { usedBytes: volume.usedBytes, freeBytes: volume.freeBytes, totalBytes: volume.totalBytes };
+  return {
+    usedBytes: volume.usedBytes,
+    freeBytes: volume.freeBytes,
+    totalBytes: volume.totalBytes,
+  };
 }
 
 /** The task record and pressure notice use the same literal, unit-labelled facts. */
