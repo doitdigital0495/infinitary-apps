@@ -9,7 +9,7 @@ scratch=$(mktemp -d)
 complete=false
 cleanup() { rm -rf -- "$scratch"; if [[ $complete != true ]]; then rm -f -- "$output"; fi; }
 trap cleanup EXIT
-files=(Containerfile README.md intake.py isrg-root-x1.pem job-entry.sh linux-checks.sh select-linux.mjs setup.sh verify-sudo.sh worker.py)
+files=(Containerfile README.md intake.py isrg-root-x1.pem job-entry.sh linux-checks.sh provision.sh select-linux.mjs setup.sh verify-sudo.sh worker.py)
 paths=()
 for file in "${files[@]}"; do paths+=("infra/fork-runner/$file"); done
 git archive "$commit" -- "${paths[@]}" | tar -xf - --strip-components=2 -C "$scratch"

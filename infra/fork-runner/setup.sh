@@ -52,7 +52,8 @@ read -r policy_uid policy_pid policy_started extra < "$policy/uid"
 [[ $policy_uid == "$(id -u)" && $policy_pid =~ ^[0-9]+$ && $policy_started =~ ^[0-9]+$ && -z ${extra:-} && -d /proc/$policy_pid && $(stat -c '%u' "/proc/$policy_pid") == 0 && $(awk '{print $22}' "/proc/$policy_pid/stat") == "$policy_started" ]] || { echo 'The privileged policy verification is no longer active' >&2; exit 1; }
 [[ $(uname -s) == Linux && $(uname -m) == x86_64 ]] || { echo 'Linux x86_64 is required' >&2; exit 1; }
 [[ $(getconf _NPROCESSORS_ONLN) -ge 2 ]] || { echo 'At least two CPUs are required' >&2; exit 1; }
-[[ $(systemctl show "user-$(id -u).slice" --property=CPUWeight --value) == 50 ]] || { echo 'The dedicated user slice must have CPUWeight 50' >&2; exit 1; }
+system_weight=$(systemctl show system.slice --property=CPUWeight --value)
+[[ $(systemctl show forkci.slice --property=CPUWeight --value) == 50 && $(systemctl show "user@$(id -u).service" --property=Slice --value) == forkci.slice && ( $system_weight == '[not set]' || $system_weight == 100 ) ]] || { echo 'The worker and system slices do not have the expected CPU weights' >&2; exit 1; }
 available_kib=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
 [[ $available_kib =~ ^[0-9]+$ && $available_kib -ge 12582912 ]] || { echo 'At least 12 GiB of available memory is required' >&2; exit 1; }
 [[ $(findmnt -n -o TARGET --target "$HOME") == "$HOME" ]] || { echo 'The dedicated home must be its own mounted filesystem' >&2; exit 1; }
@@ -78,6 +79,8 @@ for number in 1 2 3 4 5 6; do
   matches=()
   for unit in "${units[@]}"; do [[ $unit == *"fleet-ws-$number.service" ]] && matches+=("$unit"); done
   [[ ${#matches[@]} == 1 ]] || { echo "Cannot identify Fleet runner $number uniquely" >&2; exit 1; }
+  fleet_weight=$(systemctl show "${matches[0]}" --property=CPUWeight --value)
+  [[ $(systemctl show "${matches[0]}" --property=Slice --value) == system.slice && ( $fleet_weight == '[not set]' || $fleet_weight == 100 ) ]] || { echo "Fleet runner $number does not use the expected system slice and default CPU weight" >&2; exit 1; }
   directory=$(systemctl show "${matches[0]}" --property=WorkingDirectory --value)
   [[ $directory == /* && -d $directory ]] || { echo "Cannot inspect Fleet runner $number's directory" >&2; exit 1; }
   [[ ! -r $directory && ! -x $directory ]] || { echo "Fleet runner $number's directory is accessible" >&2; exit 1; }
@@ -93,7 +96,7 @@ done
 
 bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
-expected=$'Containerfile\nREADME.md\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
+expected=$'Containerfile\nREADME.md\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
 actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
 [[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
 while IFS= read -r name; do
@@ -122,7 +125,7 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-cp -- "$bundle"/{Containerfile,README.md,intake.py,isrg-root-x1.pem,job-entry.sh,linux-checks.sh,select-linux.mjs,setup.sh,verify-sudo.sh,worker.py,SHA256SUMS} "$state/"
+cp -- "$bundle"/{Containerfile,README.md,intake.py,isrg-root-x1.pem,job-entry.sh,linux-checks.sh,provision.sh,select-linux.mjs,setup.sh,verify-sudo.sh,worker.py,SHA256SUMS} "$state/"
 chmod 600 "$state"/*
 mkdir -m 700 "$state/build-context"
 for file in Containerfile isrg-root-x1.pem job-entry.sh linux-checks.sh select-linux.mjs; do

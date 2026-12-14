@@ -8,11 +8,11 @@ The controller accepts an owner-only approval file naming the fork, an allowlist
 
 The job runs the repository's existing Linux selectors and selected checks, not workflow YAML. It stops if the selection requires Mac, phone, unsupported workflow or sweep coverage. A successful Linux run is not proof of those checks. It does not replace the author's bare `pnpm check:changed` before a push.
 
-The worker uses a private Podman storage root, serializes jobs, and caps each container at four CPUs, 12 GiB of memory, 1,024 processes and three hours. The dedicated account's user slice has CPUWeight 50. Its work and home directories use disposable volumes in the dedicated storage. The private log is limited to 16 MiB. The setup checks rootless mappings and container limits and stops if they cannot be enforced. Electron's sandbox is not weakened when it fails.
+The worker uses a private Podman storage root, serializes jobs, and caps each container at four CPUs, 12 GiB of memory, 1,024 processes and three hours. A dedicated top-level slice has CPUWeight 50 beside the default-weight system slice. Its work and home directories use disposable volumes in the dedicated storage. The private log is limited to 16 MiB. The setup checks rootless mappings and container limits and stops if they cannot be enforced. Electron's sandbox is not weakened when it fails.
 
 ## Setup
 
-The account, its separately mounted approximately 100 GB home, subordinate IDs, user runtime, and Podman must already exist. Provisioning them, adding access, and running the setup on a machine each require their own approval. The setup refuses to continue when it cannot identify all six Fleet services, prove their directories inaccessible and on another filesystem, prove the account has no sudo rights, or find enough capacity.
+After separate approval, the privileged `provision.sh` prepares the locked account, its separately mounted 100 GiB home, subordinate IDs, user runtime, dedicated slice and missing Podman packages. Its `--dry-run` describes the changes; `--remove` checks its records before removing them. The setup refuses to continue when it cannot identify all six Fleet services, prove their directories inaccessible and on another filesystem, prove the account has no sudo rights, or find enough capacity.
 
 The no-sudo policy cannot be established by `sudo -n -l` as the account: a password prompt also occurs for an account with no rights. After separate approval, a privileged `verify-sudo.sh --dry-run` or `--install` reads the policy for `fork-ci`, creates a temporary root-owned verification marker, and runs the corresponding setup as that unprivileged user. The marker is removed when the command ends. The privileged verification must be repeated if sudo policy changes.
 
