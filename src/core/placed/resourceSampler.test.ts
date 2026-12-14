@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { ResourceMemory } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as platform from "../platform";
+import { cpuWaitFromStat } from "./cpuWait";
 import { DISK_BRAKE_SCAN_MS } from "./diskBrakeWindow";
 import { DiskPauses } from "./diskPauses";
 import type { ProcessPass } from "./processResources";
@@ -176,6 +177,59 @@ describe("accepted CPU refresh windows", () => {
     expect(refreshed).toMatchObject({ status: "sampled" });
     if (refreshed.status === "sampled") expect(refreshed.sampleMs).toBeGreaterThanOrEqual(250);
     expect(pauses).toEqual([69, 1]);
+  });
+});
+
+/**
+ * The captain's ask for I/O wait in the resources panel of a Linux work computer.
+ * Fixture: the aggregate lines of /proc/stat on that 16-processor Linux VM, two
+ * seconds apart, while a synced 4 KiB write kept the disk busy (vmstat read 5% wa).
+ */
+describe("Linux I/O wait", () => {
+  const busy = [
+    "cpu  33264 457 11666 15865115 3204 0 2463 0 0 0",
+    "cpu  33268 457 11703 15868084 3374 0 2517 0 0 0",
+    "cpu  33272 457 11739 15871053 3543 0 2564 0 0 0",
+  ];
+  const counting = (lines: string[]) => {
+    let clock = 0;
+    let index = 0;
+    return {
+      sampler: new ResourceSampler({
+        memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+        cpus: () => [
+          {
+            model: "Recorded CPU",
+            speed: 0,
+            times: { user: clock * 70, nice: 0, sys: 0, idle: clock * 60, irq: 0 },
+          },
+        ],
+        cpuWait: () => cpuWaitFromStat(lines[index++] ?? ""),
+        now: () => clock,
+        wait: async (ms) => {
+          clock += ms;
+        },
+      }),
+      later: (ms: number) => {
+        clock += ms;
+      },
+    };
+  };
+
+  it("reports each window's share from the lines read at its two ends, reusing the last end", async () => {
+    const { sampler, later } = counting(busy);
+    // Ticks of iowait over ticks of user through steal, between consecutive lines.
+    expect(await sampler.read()).toMatchObject({ cpu: { ioWaitFraction: 170 / 3234 } });
+    later(1750);
+    expect(await sampler.read()).toMatchObject({ cpu: { ioWaitFraction: 169 / 3225 } });
+  });
+
+  // Linux's proc documentation: the iowait field in /proc/stat decreases in certain conditions.
+  it("leaves the share out when iowait steps backwards, keeping the rest of the reading", async () => {
+    const { sampler } = counting([busy[1] ?? "", "cpu  33272 457 11739 15871053 3370 0 2564 0 0 0"]);
+    const reading = await sampler.read();
+    expect(reading).toMatchObject({ status: "sampled", cpu: { logicalCpus: 1 } });
+    expect(reading.status === "sampled" && reading.cpu).not.toHaveProperty("ioWaitFraction");
   });
 });
 

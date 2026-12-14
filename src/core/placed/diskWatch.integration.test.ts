@@ -133,14 +133,19 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
         volumeIdentity: identity,
         totalBytes: Number(after.blocks * after.bsize),
         freeBytes: expect.any(Number),
+        usedBytes: expect.any(Number),
       },
     ],
   });
   const free = [before, after].map(({ bavail, bsize }) => Number(bavail * bsize));
+  // The captain's ask for disk used in the resources panel: df's Used, every free block left out.
+  const used = [before, after].map(({ blocks, bfree, bsize }) => Number((blocks - bfree) * bsize));
   // Other work can allocate blocks between the two native observations.
   const tolerance = 16 * 1024 * 1024;
   expect(actual.volumes[0]?.freeBytes).toBeGreaterThanOrEqual(Math.min(...free) - tolerance);
   expect(actual.volumes[0]?.freeBytes).toBeLessThanOrEqual(Math.max(...free) + tolerance);
+  expect(actual.volumes[0]?.usedBytes).toBeGreaterThanOrEqual(Math.min(...used) - tolerance);
+  expect(actual.volumes[0]?.usedBytes).toBeLessThanOrEqual(Math.max(...used) + tolerance);
 });
 
 it("delivers a real mount reading from the reader's own worker when its first answer misses the round", async () => {

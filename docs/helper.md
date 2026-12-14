@@ -657,6 +657,8 @@ They are kept in memory and never load accounts or sign-ins just to answer a rea
 The shared feed samples every two seconds while a task is active or a local declared run remains, even with no screen subscriber; screen demand retains its existing lease.
 
 - `ResourceSampler` measures CPU time deltas across a window of at least 250 milliseconds, no longer than five seconds, and reports the idle fraction and logical processor count.
+  On Linux it also reads the aggregate line of `/proc/stat` right beside each processor read and reports the share of all processor time in the same window that the kernel counted as waiting on I/O (`ioWaitFraction`, `src/core/placed/cpuWait.ts`), as top's and vmstat's `wa` count it: iowait over user, nice, system, idle, iowait, irq, softirq and steal.
+  macOS and Windows count that time as idle, so their readings carry none; neither does a window whose iowait counter stepped backwards, which Linux allows on an idle processor, or whose `/proc/stat` did not read, and the rest of the reading stands.
   A read within five seconds of the previous endpoint reuses that endpoint and measures the whole interval, finishing the minimum window if needed.
   The first read or one after a longer quiet spell takes a fresh quarter-second window.
   A timer can wake before its millisecond, so the sampler waits again until the window is finished, never reading an early wake as an interrupted window.
@@ -697,8 +699,9 @@ A panel must declare that read in its manifest; the frame controller and persona
 An authenticated paired view may read it, but a work connection cannot ask it.
 Its `computers` array contains the home (`computerId: null`) and each paired work computer, with a label and the shared `ComputerResourceReading` shape from `src/shared/resources.ts`.
 Control-only devices are absent; an unreachable or older work computer stays present with an explicit unknown reason.
-A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, and the OS's separate memory observations.
-A panel is handed installed memory, that figure and Mac pressure, not the raw counts (`docs/personal-panels.md`).
+A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, Linux's I/O wait share, the OS's separate memory observations and the disk facts.
+A panel is handed installed memory, that figure, Mac pressure, the I/O wait share and the disk holding the app's own data folder, not the raw counts (`panelComputerResources`, `docs/personal-panels.md`).
+That disk comes from a complete disk reading's volume located at the app's data folder, with used, free and total bytes; an incomplete reading, a reading without disk facts or a volume without used space gives the panel no disk.
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 

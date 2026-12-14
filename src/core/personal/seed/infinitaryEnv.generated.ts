@@ -90,7 +90,8 @@ declare module "@infinitary/contracts" {
 
   /**
    * Physical-system observations, not task limits or available scheduling capacity.
-   * A panel sees installed memory, the one memory-used figure and Mac pressure.
+   * A panel sees installed memory, the one memory-used figure and Mac pressure,
+   * Linux's I/O wait share and the disk holding the app's own data.
    * It does not see the raw counts, so it cannot compute its own RAM used.
    * Unknown never means zero usage. A missing figure is unknown, never zero.
    * Ages come from the home's receiver, not a computer's wall clock.
@@ -102,12 +103,24 @@ declare module "@infinitary/contracts" {
         ageMs: number;
         /** Bytes of installed memory counted as used. Absent means unknown, never zero. */
         memoryUsedBytes?: number;
+        /**
+         * The disk holding the app's own data folder, in bytes: used as df's Used,
+         * free as df's Avail (what a program can still write) and the disk's size.
+         * Used plus free can fall short of total by the space the file system
+         * reserves. Absent means unknown, never zero.
+         */
+        disk?: { usedBytes: number; freeBytes: number; totalBytes: number };
         observation: {
           status: "sampled";
           epoch: string;
           sequence: number;
           sampleMs: number;
-          cpu: { logicalCpus: number; idleFraction: number };
+          cpu: {
+            logicalCpus: number;
+            idleFraction: number;
+            /** Linux only: the share of processor time spent waiting on I/O, 0 to 1. Absent means unknown. */
+            ioWaitFraction?: number;
+          };
           memory: {
             totalBytes: number;
             /** Absent when this reading did not carry a Mac pressure level. */

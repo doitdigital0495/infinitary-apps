@@ -15062,6 +15062,11 @@
                                   "type": "number",
                                   "minimum": 0,
                                   "maximum": 1
+                                },
+                                "ioWaitFraction": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
                                 }
                               },
                               "required": [
@@ -15316,6 +15321,11 @@
                                       "totalBytes": {
                                         "type": "integer",
                                         "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "usedBytes": {
+                                        "type": "integer",
+                                        "minimum": 0,
                                         "maximum": 9007199254740991
                                       },
                                       "state": {
@@ -82942,6 +82952,11 @@
                                       "type": "number",
                                       "minimum": 0,
                                       "maximum": 1
+                                    },
+                                    "ioWaitFraction": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 1
                                     }
                                   },
                                   "required": [
@@ -83196,6 +83211,11 @@
                                           "totalBytes": {
                                             "type": "integer",
                                             "exclusiveMinimum": 0,
+                                            "maximum": 9007199254740991
+                                          },
+                                          "usedBytes": {
+                                            "type": "integer",
+                                            "minimum": 0,
                                             "maximum": 9007199254740991
                                           },
                                           "state": {
@@ -172421,6 +172441,11 @@
                                   "type": "number",
                                   "minimum": 0,
                                   "maximum": 1
+                                },
+                                "ioWaitFraction": {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 1
                                 }
                               },
                               "required": [
@@ -172675,6 +172700,11 @@
                                       "totalBytes": {
                                         "type": "integer",
                                         "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "usedBytes": {
+                                        "type": "integer",
+                                        "minimum": 0,
                                         "maximum": 9007199254740991
                                       },
                                       "state": {
@@ -194973,6 +195003,11 @@
                             "exclusiveMinimum": 0,
                             "maximum": 9007199254740991
                           },
+                          "usedBytes": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -195506,6 +195541,11 @@
                       "type": "number",
                       "minimum": 0,
                       "maximum": 1
+                    },
+                    "ioWaitFraction": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
                     }
                   },
                   "required": [
@@ -195760,6 +195800,11 @@
                           "totalBytes": {
                             "type": "integer",
                             "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "usedBytes": {
+                            "type": "integer",
+                            "minimum": 0,
                             "maximum": 9007199254740991
                           },
                           "state": {

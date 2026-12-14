@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-disk-and-io-wait",
+      "kind": "improvement",
+      "area": "firstmate",
+      "title": "A panel you ask for can show each computer's disk and I/O wait",
+      "body": "A panel your first mate builds for you that shows your computers' processor and memory can now also show the disk Infinitary keeps its data on, as used, free and total space, and, on a Linux computer, the share of processor time spent waiting on the disk. Ask your first mate to add them to your panel.",
+      "noPicture": "Nothing on screen changes until you ask for a panel that shows them.",
+      "noDocsSite": "No docs site page lists the computer readings a panel you ask for can show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

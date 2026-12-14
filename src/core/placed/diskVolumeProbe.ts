@@ -22,10 +22,13 @@ const READ_ONE = `
     const currentMount = statSync(mountPath, { bigint: true });
     const freeBytes = Number(fs.bavail * fs.bsize);
     const totalBytes = Number(fs.blocks * fs.bsize);
+    // df's Used: blocks minus every free block, the reserved ones included, which bavail leaves out.
+    const usedBytes = Number((fs.blocks - fs.bfree) * fs.bsize);
     const stable = root(meta) === root(current) && root(mount) === root(currentMount);
     return stable && Number.isSafeInteger(freeBytes) && Number.isSafeInteger(totalBytes) &&
       freeBytes >= 0 && totalBytes > 0 && freeBytes <= totalBytes ? {
         device: meta.dev, freeBytes, totalBytes,
+        ...(Number.isSafeInteger(usedBytes) && usedBytes >= 0 && usedBytes <= totalBytes ? { usedBytes } : {}),
         mountIdentity: createHash("sha256").update(JSON.stringify([mountPath, root(mount), fs.type.toString()])).digest("hex"),
         volumeIdentity: createHash("sha256").update(root(current)).digest("hex"),
       } : undefined;
