@@ -1,0 +1,37 @@
+FROM docker.io/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
+
+ENV DEBIAN_FRONTEND=noninteractive
+COPY isrg-root-x1.pem /etc/ssl/certs/ca-certificates.crt
+# Historical snapshot metadata can expire; apt still verifies its Ubuntu signature.
+RUN rm -f /etc/apt/sources.list.d/ubuntu.sources \
+    && printf 'deb https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble main universe\ndeb https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble-updates main universe\ndeb https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble-security main universe\n' > /etc/apt/sources.list \
+    && apt-get -o Acquire::Check-Valid-Until=false update \
+    && apt-get install -y --no-install-recommends \
+    bash build-essential ca-certificates curl file git libasound2t64 libgbm1 libgtk-3-0 \
+    libicu74 libnss3 libssl3t64 pkg-config python3 sudo tar xz-utils xvfb \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 2000 job \
+    && useradd --uid 2000 --gid 2000 --create-home --shell /bin/bash job \
+    && printf 'job ALL=(root) NOPASSWD: ALL\n' > /etc/sudoers.d/job \
+    && chmod 0440 /etc/sudoers.d/job \
+    && visudo -cf /etc/sudoers.d/job
+
+RUN set -eux; \
+    curl -fsSL --proto '=https' -o /tmp/node.tar.xz https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz; \
+    echo 'e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17  /tmp/node.tar.xz' | sha256sum -c -; \
+    mkdir -p /opt/node; tar -xJf /tmp/node.tar.xz --strip-components=1 -C /opt/node; \
+    curl -fsSL --proto '=https' -o /tmp/pnpm.tgz https://registry.npmjs.org/pnpm/-/pnpm-11.1.2.tgz; \
+    echo '415a1cc25974731e75455c1468371be74c5aa5fb7621b50d4056d222451609f11412f23fd602e6169f1e060466641f798597e1be961a10688836a67b16569499  /tmp/pnpm.tgz' | sha512sum -c -; \
+    mkdir -p /opt/pnpm; tar -xzf /tmp/pnpm.tgz --strip-components=1 -C /opt/pnpm; \
+    ln -s /opt/pnpm/bin/pnpm.mjs /opt/node/bin/pnpm; \
+    rm /tmp/node.tar.xz /tmp/pnpm.tgz
+RUN set -eux; \
+    curl -fsSL --proto '=https' -o /tmp/go.tar.gz https://go.dev/dl/go1.27.4.linux-amd64.tar.gz; \
+    echo '7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840  /tmp/go.tar.gz' | sha256sum -c -; \
+    tar -xzf /tmp/go.tar.gz -C /opt; rm /tmp/go.tar.gz
+ENV PATH=/opt/node/bin:/opt/go/bin:$PATH
+COPY select-linux.mjs linux-checks.sh job-entry.sh /opt/fork-ci/
+
+USER job
+WORKDIR /home/job
+CMD ["bash"]

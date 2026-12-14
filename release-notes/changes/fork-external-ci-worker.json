@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-external-ci-worker",
+      "reason": "Adds isolated CI infrastructure for a fork without changing the app."
+    }
+  ]
+}
