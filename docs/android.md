@@ -152,6 +152,10 @@ The minus hears a press its card or the row took that way as its own tap once th
 A change runs on the session's own scope, so a card that leaves at the tap still hears its outcome.
 Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the choice with no intent (`PhoneSession.pressInPlace`), so the card stays on the row and the computer redraws it in place, and a refusal shows in the change notice.
 Replies keep their drafts per card, threads show under the card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
+A card's field takes photos from the library through Android's Photo Picker, its Add photos button inside the field's leading end, within the pictures the computer takes; they wait as chips above the field, kept per card while the app runs.
+A reply sends its words, photos and queued notes together, and a photo or note alone is a reply.
+A footer choice or a note's button carries the field's photos and queued notes in its value beside its answers (`choice-attachments`), and a line over the buttons names what goes in the Mac's words, such as "1 picture and 1 note go with your choice"; the field lets them go once the computer accepts.
+On a computer whose welcome leaves `choice-attachments` out, every button waits while a photo or note does, and the line says in the Mac's words to send it as a reply first (`PhoneChoiceCarry`, as the iPhone's).
 While a card's reply or a text box in its body holds the on-screen keyboard, the pager and the message box step aside, the box keeping its draft and photos, and the card grows down to the keyboard; they come back as the keyboard closes.
 The card's scroller keeps the field wholly in view with 16 dp under it wherever its shown height holds both (`PhoneTyping.rest`), and a person's own scroll while typing stays where they put it; the reply sits under the card's choices, so it always rests by that margin.
 A reply holding the keyboard grows no taller than the card shows, scrolling its own lines past that.
@@ -551,7 +555,7 @@ A journey back without some of its iPhone part's cards names them here with the 
 | `sent-rows` | `testSentPicturesAndFiles` | `SentRowsJourney` |
 | `tailscale` | `testTailscaleInApp` | `TailscaleJourney` |
 | `talk-tasks` | `testTasksAndSteer` | Phase 1, pending INF-11893, INF-11856 |
-| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845, INF-11876 |
+| `cards-carried` | `testCardChoiceCarries` | Phase 1, pending INF-11845 |
 | `talk-compose` | `testComposeAndSend` | Phase 1, pending INF-11857 |
 | `rest` | `testCharacterAndPastChoices` | Phase 1 |
 
