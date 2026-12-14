@@ -9,8 +9,12 @@ import { scratchDir } from "./helpers/scratchDirs";
 describe("fork release source", () => {
   it("points builds to the fork and its tailnet feed", () => {
     expect(releaseSource.repository).toBe("doitdigital0495/infinitary-apps");
-    expect(releaseSource.releasesUrl).toBe("https://github.com/doitdigital0495/infinitary-apps/releases");
-    expect(publicBuildsUrl).toBe("https://infinitary-vm.tail1dbb2d.ts.net/feeds/infinitary-builds.json");
+    expect(releaseSource.releasesUrl).toBe(
+      "https://github.com/doitdigital0495/infinitary-apps/releases",
+    );
+    expect(publicBuildsUrl).toBe(
+      "https://infinitary-vm.tail1dbb2d.ts.net/feeds/infinitary-builds.json",
+    );
   });
 
   it("offers and resolves a published fork build", async () => {
@@ -47,8 +51,13 @@ describe("fork release source", () => {
       dir: join(scratchDir("fork-release-source-"), "builds"),
       fetchImpl,
     });
-    expect(await checker.checkNow()).toMatchObject({ latestVersion: version, updateAvailable: true });
-    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toEqual(download);
+    expect(await checker.checkNow()).toMatchObject({
+      latestVersion: version,
+      updateAvailable: true,
+    });
+    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toEqual(
+      download,
+    );
     expect(requests).toEqual([publicBuildsUrl, publicBuildsUrl]);
   });
 
