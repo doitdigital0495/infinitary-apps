@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "ubuntu-native-build-tools",
+      "reason": "Adds a temporary toolchain for development checkouts on Ubuntu; the installed app does not change."
+    }
+  ]
+}

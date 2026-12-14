@@ -104,6 +104,16 @@ pnpm dev
 
 A run from source opens [your own saved data](docs/saved-data-compatibility.md#a-run-from-source), as the installed app does, so quit the installed app first. To run on throwaway data instead, set `INFINITARY_USER_DATA_DIR` to an empty folder. The pages under [`docs/`](docs/README.md) cover [updates from source](docs/alpha.md#updates-from-source) and [local code signing](docs/local-code-signing.md).
 
+On an Ubuntu 24.04 x64 development machine without `make` or a C/C++ toolchain, run the dependency install as a regular user:
+
+```sh
+node_root=$(node -p 'require("node:path").dirname(require("node:path").dirname(process.execPath))')
+NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR="$node_root" \
+  bash scripts/with-ubuntu-build-tools.sh pnpm install --frozen-lockfile
+```
+
+This requires Python 3, Node 24 with its matching headers under `include/node`, and the pnpm version pinned in `package.json`. Staging the tools also requires an installed `libc6-dev` and current Ubuntu package indexes. The helper uses the host's configured APT sources, exposes the tools only to the command it runs, and removes its temporary packages afterward. It does not install system packages or change your shell profile.
+
 ## Contributing
 
 Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the Contributor License Agreement, how a change is checked and how to report a security issue.
