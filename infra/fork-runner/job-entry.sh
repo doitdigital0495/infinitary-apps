@@ -7,7 +7,12 @@ base=${2:?A full approved base is required}
 export HOME=/home/job GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0
 mkdir -p /work
 cd /work
-git -c safe.directory=/source clone --no-local --no-checkout /source project
+git_config=$(mktemp /tmp/fork-ci-gitconfig.XXXXXXXX)
+trap 'rm -f -- "$git_config"' EXIT
+printf '[safe]\n\tdirectory = /source\n' > "$git_config"
+GIT_CONFIG_GLOBAL="$git_config" git clone --no-local --no-checkout /source project
+rm -f -- "$git_config"
+trap - EXIT
 cd project
 git checkout --detach "$commit"
 [[ $(git rev-parse HEAD) == "$commit" ]]
