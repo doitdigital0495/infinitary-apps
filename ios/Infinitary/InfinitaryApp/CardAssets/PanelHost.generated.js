@@ -239481,13 +239481,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     id: number().int().positive(),
     location: location.optional(),
     volumeIdentity: string().regex(/^[a-f0-9]{64}$/).optional(),
+    /** Space available to an ordinary program, as df's Avail. */
     freeBytes: bytes$1,
     totalBytes: bytes$1.positive(),
+    /** Space the file system counts as used, as df's Used; absent from an older computer. */
+    usedBytes: bytes$1.optional(),
     state: _enum(["unknown", "normal", "low", "filling"]),
     qualifying: object({ state: _enum(["low", "filling"]), freeBytes: bytes$1 }).optional(),
     diagnosing: boolean(),
     growth: array(diskGrowthSchema).max(8)
-  }).refine((reading) => reading.freeBytes <= reading.totalBytes);
+  }).refine(
+    (reading) => reading.freeBytes <= reading.totalBytes && (reading.usedBytes === void 0 || reading.usedBytes <= reading.totalBytes)
+  );
   const diskResourcesSchema = object({
     /** The platform could not read one or more of the known work locations. */
     incomplete: boolean(),
@@ -239911,7 +239916,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     cpu: object({
       logicalCpus: number().int().positive().max(65536),
       /** Mean idle share over a CPU-time delta, not a load average. */
-      idleFraction: number().min(0).max(1)
+      idleFraction: number().min(0).max(1),
+      /**
+       * Linux only: the share of all processor time in the same window that the
+       * kernel counted as waiting on I/O. Absent elsewhere, on an older computer,
+       * or when the counter stepped backwards.
+       */
+      ioWaitFraction: number().min(0).max(1).optional()
     }),
     memory: resourceMemorySchema,
     /** Absent on older computers. Task process identifiers do not cross the connection. */
@@ -240003,10 +240014,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   function panelReading(reading) {
     if (reading.status !== "fresh") return reading;
     const { memoryPressure } = reading.observation.memory;
+    const { ioWaitFraction } = reading.observation.cpu;
+    const disk = appDataDisk(reading.observation.disk);
     return {
       status: "fresh",
       ageMs: reading.ageMs,
       ...reading.memoryUsedBytes === void 0 ? {} : { memoryUsedBytes: reading.memoryUsedBytes },
+      ...disk ? { disk } : {},
       observation: {
         status: "sampled",
         epoch: reading.observation.epoch,
@@ -240014,13 +240028,24 @@ ${FRAME_KEYBOARD_SCRIPT}
         sampleMs: reading.observation.sampleMs,
         cpu: {
           logicalCpus: reading.observation.cpu.logicalCpus,
-          idleFraction: reading.observation.cpu.idleFraction
+          idleFraction: reading.observation.cpu.idleFraction,
+          ...ioWaitFraction === void 0 ? {} : { ioWaitFraction }
         },
         memory: {
           totalBytes: reading.observation.memory.totalBytes,
           ...memoryPressure === void 0 ? {} : { memoryPressure }
         }
       }
+    };
+  }
+  function appDataDisk(disk) {
+    if (!disk || disk.incomplete) return void 0;
+    const volume2 = disk.volumes.find((each) => each.location?.kind === "app-data");
+    if (volume2?.usedBytes === void 0) return void 0;
+    return {
+      usedBytes: volume2.usedBytes,
+      freeBytes: volume2.freeBytes,
+      totalBytes: volume2.totalBytes
     };
   }
   const panelSignInNameSchema = object({
