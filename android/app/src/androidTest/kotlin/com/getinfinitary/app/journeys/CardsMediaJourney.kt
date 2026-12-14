@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -190,8 +191,10 @@ class CardsMediaJourney : Journey() {
         // The send turned the card over to its thread on the back, as the iPhone's does (INF-1919).
         requireVisible(By.res("card-back"), "the card's back, which the send turned to")
         picture("card-thread-sent")
-        // Card turns it back to its face, where an answer that lands only lights the latest line.
-        tap(By.res("thread-return"))
+        // Ctrl+backslash turns it back to its face, as Command-backslash does in the iPhone's journey; on this short card
+        // the back's head, with its Card button, sits above the card's top edge. An answer that lands while the face shows
+        // only lights the latest line.
+        turnTheCard()
         assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
         val answered = home("thread-answer")
         val line = By.res("card-thread").hasDescendant(By.text(answered.getString("threadAnswer")))
@@ -203,10 +206,12 @@ class CardsMediaJourney : Journey() {
         reveal("the thread's latest line on the face", By.res("thread-cue")).click()
         reveal("the answer that landed in the thread", line)
         picture("card-thread")
-        // Card turns it back to the face, where the body and its choice are.
-        tap(By.res("thread-return"))
+        // Back to the face, where the body and its choice are.
+        turnTheCard()
         assertTrue("The face hides the back\n${dump()}", waitForGone(By.res("card-back")))
     }
+
+    private fun turnTheCard() = device.pressKeyCode(KeyEvent.KEYCODE_BACKSLASH, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
 
     private fun refuseOutOfReach() {
         home("offline")
