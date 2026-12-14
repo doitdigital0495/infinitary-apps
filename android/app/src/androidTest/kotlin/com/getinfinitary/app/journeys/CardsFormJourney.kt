@@ -107,6 +107,9 @@ class CardsFormJourney : Journey() {
         assertEquals("A drag up from the slider changed cards\n${dump()}", choiceColumn, shownColumn()?.resourceName)
         val after = reveal(By.text(Pattern.compile("Chart depth \\d+")), "the slider's depth after a drag up from it").text
         assertEquals("A drag up from the slider set its value\n${dump()}", moved, after)
+        // Back at its top, where the slider's drag found it, the card keeps South Basin in sight for the held press below:
+        // UiAutomator also reads the body's words scrolled out of the card, and a press on one of those lands outside it.
+        toTop()
         val row = requireVisible(By.res("card-row"), "the card row").visibleBounds
         device.swipe(row.centerX(), row.top + row.height() * 6 / 10, row.centerX() - 30, row.top + row.height() * 6 / 10 - 160, 40)
         device.waitForIdle()
