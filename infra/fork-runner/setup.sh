@@ -7,6 +7,8 @@ case "$1" in --dry-run|--install|--remove) mode=$1;; *) usage;; esac
 [[ $(id -u) != 0 && $(id -un) == fork-ci ]] || { echo 'A dedicated unprivileged fork-ci account is required' >&2; exit 1; }
 [[ ${HOME:-} == /* && -d $HOME && ! -L $HOME && -O $HOME ]] || { echo 'The dedicated home is not a trusted directory' >&2; exit 1; }
 [[ $(stat -c '%a' "$HOME") == 700 ]] || { echo 'The dedicated home must be private' >&2; exit 1; }
+bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+cd -- "$HOME"
 [[ ${XDG_RUNTIME_DIR:-} == /run/user/$(id -u) && -d $XDG_RUNTIME_DIR && ! -L $XDG_RUNTIME_DIR && -O $XDG_RUNTIME_DIR ]] || { echo 'The dedicated user runtime is unavailable' >&2; exit 1; }
 [[ -x /usr/bin/podman ]] || { echo 'Podman is unavailable' >&2; exit 1; }
 command -v python3 >/dev/null
@@ -94,7 +96,6 @@ for number in 1 2 3 4 5 6; do
   [[ -n $fleet_device && $fleet_device != "$worker_device" ]] || { echo "Fleet runner $number shares the worker filesystem" >&2; exit 1; }
 done
 
-bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
 expected=$'Containerfile\nREADME.md\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
 actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
