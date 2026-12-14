@@ -66,16 +66,10 @@ if [[ $mode == --remove ]]; then
   if [[ -d $home && ! -L $home ]]; then rmdir -- "$home"; fi
   rm -f -- "$record/home.img"
   if [[ -f $record/packages && -s $record/packages ]]; then
-    if pgrep -x 'podman|conmon|slirp4netns|fuse-overlayfs' >/dev/null; then
-      echo 'Container tooling is in use; the recorded packages were retained' >&2
-      exit 1
-    fi
     mapfile -t installed < "$record/packages"
-    simulation=$(LC_ALL=C apt-get -s remove "${installed[@]}")
-    while read -r removed; do
-      [[ " ${installed[*]} " == *" $removed "* ]] || { echo 'Package removal would affect additional packages' >&2; exit 1; }
-    done < <(awk '$1 == "Remv" {print $2}' <<< "$simulation")
-    DEBIAN_FRONTEND=noninteractive apt-get remove -y "${installed[@]}"
+    printf 'Shared packages remain installed. After checking their other uses, an administrator can remove them with:\n  sudo apt-get remove --'
+    printf ' %q' "${installed[@]}"
+    printf '\n'
   fi
   rm -f -- "$record/uid" "$record/packages"
   rmdir -- "$record"

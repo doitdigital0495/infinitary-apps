@@ -12,7 +12,7 @@ The worker uses a private Podman storage root, serializes jobs, and caps each co
 
 ## Setup
 
-After separate approval, the privileged `provision.sh` prepares the locked account, its separately mounted 100 GiB home, subordinate IDs, user runtime, dedicated slice and missing Podman packages. Its `--dry-run` describes the changes; `--remove` checks its records before removing them. The setup refuses to continue when it cannot identify all six Fleet services, prove their directories inaccessible and on another filesystem, prove the account has no sudo rights, or find enough capacity.
+After separate approval, the privileged `provision.sh` prepares the locked account, its separately mounted 100 GiB home, subordinate IDs, user runtime, dedicated slice and missing Podman packages. Its `--dry-run` describes the changes; `--remove` checks its records before removing the worker's resources. Shared packages remain installed, and removal prints an optional uninstall command for an administrator to assess. The setup refuses to continue when it cannot identify all six Fleet services, prove their directories inaccessible and on another filesystem, prove the account has no sudo rights, or find enough capacity.
 
 The no-sudo policy cannot be established by `sudo -n -l` as the account: a password prompt also occurs for an account with no rights. After separate approval, a privileged `verify-sudo.sh --dry-run` or `--install` reads the policy for `fork-ci`, creates a temporary root-owned verification marker, and runs the corresponding setup as that unprivileged user. The marker is removed when the command ends. The privileged verification must be repeated if sudo policy changes.
 
