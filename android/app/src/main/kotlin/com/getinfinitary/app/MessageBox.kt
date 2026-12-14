@@ -18,10 +18,13 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -60,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -112,13 +116,14 @@ private const val READING_MS = 15_000L
  * minute after the computer names the newest message, a revert icon beside it takes it back, and a long press on it
  * (or the context-menu key) offers Revert and Edit, whose send replaces it (docs/android.md, "The message box and the
  * Conversation").
+ * While the box holds the software keyboard, the keyboard-down button sits just before send, on send's center line.
  *
  * `short` is a phone on its side with the keyboard up, which leaves about two lines of room: the box drops its last rounds
  * and the update controls and grows to two lines at most. `aside` is the box stepped aside for a card's field, still
  * composed so its sending state stays; it then answers to `message-box-aside`, as the iPhone's composer answers to
  * `phone-composer-aside`, so a reading of the message box never finds it undrawn.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageBox(
     session: PhoneSession, draft: MessageDraft, focus: String?, hint: () -> Map<String, String>, haze: HazeState, frosted: Boolean, over: OverScene?,
@@ -147,6 +152,8 @@ fun MessageBox(
     var adding by remember { mutableIntStateOf(0) }
     val loading = adding > 0
     var sending by remember { mutableStateOf<String?>(null) }
+    var focused by remember { mutableStateOf(false) }
+    val hides = focused && WindowInsets.isImeVisible
 
     val turn = remember(lastTurn) { lastTurn?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
     // The sent words stand as the newest round until the computer's own last turn moves past the mark taken at the tap.
@@ -331,13 +338,18 @@ fun MessageBox(
                         lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = if (short) 2 else 6),
                         // A computer that lets the phone only read takes words alone, so there a copied picture offers no Paste.
                         modifier = (if (canChange) Modifier.contentReceiver { takePictures(it) } else Modifier)
-                            .fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input").onPreviewKeyEvent { event ->
+                            .fillMaxWidth().heightIn(min = 32.dp).focusRequester(input).testTag("message-input")
+                            .onFocusChanged { focused = it.isFocused }
+                            .onPreviewKeyEvent { event ->
                                 if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && (event.isCtrlPressed || event.isMetaPressed)) {
                                     send(); true
                                 } else false
                             },
                     )
                 }
+                // Send's circle is drawn 48 dp wide, Material's minimum touch size, 4 dp past each side of its 40 dp box, so 12 dp
+                // of room beside this circle leaves 8 dp between the two circles.
+                if (hides) HideKeyboardButton(circle = 40.dp, width = 40.dp + PhoneTheme.space3 * 2, height = 40.dp)
                 IconButton(
                     onClick = ::send, enabled = canSend,
                     modifier = Modifier.size(40.dp).background(if (canSend) palette.accent else palette.raised, CircleShape)
