@@ -227,7 +227,7 @@ The first read after joining or a reload learns the cards without announcing the
 
 ### The message box and the Conversation
 
-The message box floats over Home with the last two rounds above it, the older one dimmed and fading once the newest round is complete: a completed reply, or any card round.
+The message box floats over Home with the last two rounds above it, the older one dimmed and fading once the newest round is complete: a completed reply, or any card round; while a card is on the stage only the newest round shows, as on the iPhone.
 As on the iPhone (`docs/ios.md`, "Talk and tasks"), a round is a message, the captain's press of a card's own button or a line typed under a card: the session reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, when the cards, a card's thread or the last turn change, and when the project focus moves, and takes each message's reply line from the last turn (`PhoneSession.stripRounds`, `PhoneConversation.strip`); a computer that refuses the read gets the last turn's two messages.
 A round's bubble reads as the iPhone's and the Mac's (`docs/composer.md`, "The last turn"): a message that sent only pictures reads "A picture", and one that sent only files names its first file.
 A card round is one row, clear of the first mate's 24 dp mark column: the card mark and title, 8 dp, then Chose “…” or the typed words in the bubble, which keeps up to 55% of the row; while the first mate works on a newest card round that was no message, its ember mark stands in that column with no words.

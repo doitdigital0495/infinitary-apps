@@ -564,11 +564,11 @@ internal fun NewCardNotice(notice: PhoneNotice, haze: HazeState, frosted: Boolea
 }
 
 /**
- * Home: the stage's row of cards and, under it, the message box with its last two rounds. While a card's reply or a text
- * box in its body holds the keyboard, the pager and the message box step aside, the box keeping its draft and photos, and
- * the card grows down to 8 dp above the keyboard; they come back as the keyboard closes. On a phone on its side
- * (`onItsSide`) the message box draws no last rounds, and whenever the keyboard is up the pager steps aside, the message
- * box shortens and the card drops the 8 dp above and under it.
+ * Home: the stage's row of cards and, under it, the message box with its last two rounds, or the newest alone over a
+ * card. While a card's reply or a text box in its body holds the keyboard, the pager and the message box step aside, the
+ * box keeping its draft and photos, and the card grows down to 8 dp above the keyboard; they come back as the keyboard
+ * closes. On a phone on its side (`onItsSide`) the message box draws no last rounds, and whenever the keyboard is up the
+ * pager steps aside, the message box shortens and the card drops the 8 dp above and under it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -607,7 +607,7 @@ private fun HomeColumn(
             // shorter round's touch area up into the pager, and the node drawn on top keeps the overlap.
             HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f).zIndex(1f), panels, pagerKeys, frosted, openTask, keeper, onHidePast, typing, fieldPhotos, pagerAside = cardTyping || (keyboardUp && onItsSide), snug = keyboardUp && onItsSide) { inView = it }
             Box(Modifier.stepAside(cardTyping)) {
-                MessageBox(session, draft, focus, { PhoneMessageHint.fields(inView, recordTask()) }, haze, frosted, over, openConversation, pastCard = past, onItsSide = onItsSide, short = keyboardUp && onItsSide, aside = cardTyping)
+                MessageBox(session, draft, focus, cardUp = stage.isNotEmpty(), { PhoneMessageHint.fields(inView, recordTask()) }, haze, frosted, over, openConversation, pastCard = past, onItsSide = onItsSide, short = keyboardUp && onItsSide, aside = cardTyping)
             }
         }
     }

@@ -114,12 +114,12 @@ private const val READING_MS = 15_000L
 
 /**
  * The message box, the iPhone's `MessageComposer`: the last two rounds above it, the newer in full and the older at half
- * strength, then the box with Photos and Send. Each round's press opens the Conversation. The box clears at the tap and
- * the message stands as the newest round marked sending; a refusal puts the words and photos back. Ctrl or Meta with
- * Enter sends from a keyboard; dictation is the keyboard's own. A copied picture pastes in as one more photo. For a
- * minute after the computer names the newest message, a revert icon beside it takes it back, and a long press on it
- * (or the context-menu key) offers Revert and Edit, whose send replaces it (docs/android.md, "The message box and the
- * Conversation").
+ * strength, the newest alone while [cardUp] says Home's stage shows a card, then the box with Photos and Send. Each
+ * round's press opens the Conversation. The box clears at the tap and the message stands as the newest round marked
+ * sending; a refusal puts the words and photos back. Ctrl or Meta with Enter sends from a keyboard; dictation is the
+ * keyboard's own. A copied picture pastes in as one more photo. For a minute after the computer names the newest
+ * message, a revert icon beside it takes it back, and a long press on it (or the context-menu key) offers Revert and
+ * Edit, whose send replaces it (docs/android.md, "The message box and the Conversation").
  * While the box holds the software keyboard, the keyboard-down button sits just before send, on send's center line.
  *
  * `onItsSide` is a phone on its side, where the box draws no last rounds, as the iPhone's composer on its side, so the
@@ -131,8 +131,8 @@ private const val READING_MS = 15_000L
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageBox(
-    session: PhoneSession, draft: MessageDraft, focus: String?, hint: () -> Map<String, String>, haze: HazeState, frosted: Boolean, over: OverScene?,
-    openConversation: () -> Unit,
+    session: PhoneSession, draft: MessageDraft, focus: String?, cardUp: Boolean, hint: () -> Map<String, String>, haze: HazeState, frosted: Boolean,
+    over: OverScene?, openConversation: () -> Unit,
     pastCard: String? = null,
     onItsSide: Boolean = false,
     short: Boolean = false,
@@ -302,7 +302,7 @@ fun MessageBox(
         Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(horizontal = PhoneTheme.space4).padding(bottom = PhoneTheme.space2),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
-        if (!onItsSide) LastRounds(rounds, sending, busy, openConversation, revertible, revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit)
+        if (!onItsSide) LastRounds(rounds, sending, busy, cardUp, openConversation, revertible, revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit)
         // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces it;
         // the cross drops the mark and keeps the words, so the next send goes as a new message.
         if (replaces != null) {
@@ -379,7 +379,8 @@ fun MessageBox(
  * The last two rounds, the iPhone's strip (INF-6366): the session's rounds from the conversation page, so a card the
  * captain answered stands as a round beside the messages. A message round is the captain's bubble at the right, up to
  * three quarters of the column, and the first mate's line under it; a card round is one row, the card's mark and title
- * beside Chose “…” or the typed words. After 15 seconds of a complete newest round on screen the older round dissolves
+ * beside Chose “…” or the typed words. While a card is up only the newest round shows, as the iPhone's `lastTurn` draws
+ * it (INF-13077). After 15 seconds of a complete newest round on screen the older round dissolves
  * and keeps its room, so the box never moves. A press on either opens the Conversation. `revertible` names the newest
  * message while it may be taken back: the revert icon stands beside it then, and a long press on it offers Revert and
  * Edit; a card round offers neither.
@@ -389,13 +390,18 @@ private fun LastRounds(
     rounds: List<PhoneConversationRound>,
     sending: String?,
     busy: Boolean,
+    cardUp: Boolean,
     open: () -> Unit,
     revertible: String?,
     revert: (String) -> Unit,
     edit: (PhoneConversationRound, String) -> Unit,
 ) {
     val newest = sending?.let { PhoneConversationRound.held(PhoneLastRound(it, null), "sending") } ?: rounds.firstOrNull() ?: return
-    val older = if (sending != null) rounds.firstOrNull() else rounds.getOrNull(1)
+    val older = when {
+        cardUp -> null
+        sending != null -> rounds.firstOrNull()
+        else -> rounds.getOrNull(1)
+    }
     // The reading clock waits on the newest round's complete reply, or on nothing for a card round, and restarts when a
     // new round becomes the newest.
     val key = if (sending != null) null else PhoneConversation.fadeKey(newest)
