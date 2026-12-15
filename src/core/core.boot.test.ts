@@ -13,6 +13,7 @@ import { BATCHES_OFF_REFUSAL } from "@shared/repos";
 import { BATCHED_PULL_REQUESTS_OFFER } from "@shared/runbooks";
 import Database from "better-sqlite3";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { seedAccountRegistry, seedAccountRoot } from "../../tests/e2e/accountFixtures";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "../../tests/e2e/mockModels";
 import { fakeHost, listening, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { recordNewerMigration } from "../../tests/helpers/database";
@@ -1114,6 +1115,55 @@ describe("the idle ladder across a restart", () => {
     } finally {
       after.close();
     }
+  }, 60_000);
+});
+
+/**
+ * A test never starts a person's own Claude Code on their login (AGENTS.md,
+ * "Sign-ins"), so the shell a booted core runs under names none
+ * (tests/helpers/bootedCore.ts). The installed one here is a stand-in at the
+ * first place the core looks, ahead of any real one, that leaves a mark when
+ * anything starts it.
+ */
+describe("a Claude Code installed on the computer a booted core runs on", () => {
+  let core: Core | undefined;
+
+  afterEach(async () => {
+    await core?.dispose();
+    core = undefined;
+    await catalogRefreshesSettled();
+    vi.unstubAllEnvs();
+    delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+  });
+
+  it("is not started to read a Claude account's models", async () => {
+    const home = scratchDir("infinitary-core-installed-claude-");
+    const started = join(home, "started");
+    const bin = join(home, ".local", "bin");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, "claude"), `#!/bin/sh\n: > "${started}"\n`, { mode: 0o755 });
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("PI_OFFLINE", "1");
+    quotaFixture("infinitary-core-installed-claude-quota-");
+    const userDataDir = scratchDir("infinitary-core-claude-account-");
+    seedAccountRoot(userDataDir);
+    seedAccountRegistry(userDataDir, [
+      {
+        id: "acct_claude_home",
+        providerId: "anthropic-claude",
+        kind: "subscription_oauth",
+        label: "Claude",
+        enabled: true,
+        createdAt: 1,
+      },
+    ]);
+
+    core = await startCore(fakeHost(userDataDir).host);
+    const { servedModels } = core.services;
+    await servedModels.refresh("acct_claude_home");
+
+    expect(servedModels.lastFailure("acct_claude_home")).toBe("no_client");
+    expect(existsSync(started)).toBe(false);
   }, 60_000);
 });
 
