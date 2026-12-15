@@ -65,3 +65,40 @@ it("does not forward Pi turn cancellation to a bound tool", async () => {
   await execute("cancel-1", {}, controller.signal);
   expect(received).toBeUndefined();
 });
+
+// SCR-379 requires a pending panel capture to hear a Pi stop without changing other tools.
+it("forwards Pi cancellation only to an opted-in bound tool", async () => {
+  const { piToolsOf } = await import("./toolSpec");
+  const controller = new AbortController();
+  let received: AbortSignal | undefined;
+  const [tool] = piToolsOf([
+    boundTool({
+      name: "panel-picture-fixture",
+      label: "Panel picture",
+      description: "Observe capture cancellation.",
+      parameters: Type.Object({}),
+      cancelOnPiStop: true,
+      run: (_params, signal) => {
+        received = signal;
+        return { text: "Observed." };
+      },
+    }),
+  ]);
+  const execute = tool?.execute as (
+    id: string,
+    params: unknown,
+    signal: AbortSignal,
+  ) => Promise<unknown>;
+  await execute("picture-1", {}, controller.signal);
+  expect(received).toBe(controller.signal);
+  controller.abort();
+  expect(received?.aborted).toBe(true);
+});
+
+it("opts panel capture into Pi cancellation as SCR-379 requires", async () => {
+  const { capturePanelToolFor } = await import("./panelTools");
+  const tool = capturePanelToolFor().bind({
+    onCapturePanel: async () => ({ ok: false, id: "clock", reason: "stopped" }),
+  });
+  expect(tool?.cancelOnPiStop).toBe(true);
+});

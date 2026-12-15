@@ -164,6 +164,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The crewmate preset (`crewmateSessionSpec`) binds the entries to the crewmate's callbacks, and each session generates its own tools from the bound list: Pi's with `piToolsOf` (`src/core/pi/toolSpec.ts`), Claude's tool server with `claudeToolServer` (`src/core/claude/claudeTaskTools.ts`), which turns the same JSON Schema into zod and REFUSES a parameter kind it cannot carry rather than serving a looser schema.
   Claude passes an optional give-up signal to `ToolRun` only when the SDK handler's `extra.signal` aborts with the typed MCP `RequestTimeout` code.
   An ordinary Claude turn cancellation does not carry the give-up signal; on a work computer the home's stop order ends the waiting request instead (`docs/helper.md`, "Lost contact").
+  Pi turn cancellation likewise stays inside Pi, except `capture_panel` opts in so a stopped capture closes its hidden window; other tools do not hear it.
   A conversation on a work computer scopes the give-up signal to the invocation and combines it with its own callback deadline.
   Background completion-refusal records run outside that invocation's scope, so a cancelled card still leaves its refusal on the home.
   There are no hand-written Claude twins any more, so a rule reaches both runtimes in one edit and the self-source map lists the same set (`crewmateTools`).

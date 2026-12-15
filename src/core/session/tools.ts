@@ -710,6 +710,8 @@ export type BoundTool<N extends string = string, T extends TObject = TObject> = 
   label: string;
   description: string;
   parameters: T;
+  /** Pi turn cancellation is forwarded only to tools that explicitly opt in. */
+  cancelOnPiStop?: true;
   run: ToolRun;
 };
 
@@ -726,6 +728,7 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
   label: string;
   description: string;
   parameters: T;
+  cancelOnPiStop?: true;
   run: (params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>;
 }): BoundTool<N, T> {
   return {
@@ -733,6 +736,7 @@ export function boundTool<const N extends string, T extends TObject>(spec: {
     label: spec.label,
     description: spec.description,
     parameters: spec.parameters,
+    ...(spec.cancelOnPiStop ? { cancelOnPiStop: true } : {}),
     run: async (params, signal) => {
       try {
         return await (signal === undefined
@@ -852,6 +856,7 @@ export function crewmateTool<const N extends string, T extends TObject>(spec: {
   label: string;
   description: string;
   parameters: T;
+  cancelOnPiStop?: true;
   bind: (
     delegate: CrewmateToolDelegate,
   ) => ((params: Static<T>, signal?: AbortSignal) => ToolOutput | Promise<ToolOutput>) | undefined;

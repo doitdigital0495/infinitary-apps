@@ -129,6 +129,7 @@ export function placePanelToolFor(mode?: AppToolWordsMode) {
 export function capturePanelToolFor(mode?: AppToolWordsMode) {
   return crewmateTool({
     name: CAPTURE_PANEL_TOOL_NAME,
+    cancelOnPiStop: true,
     label: "Capture panel",
     description: capturePanelToolDescription(mode),
     parameters: Type.Object({

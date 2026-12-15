@@ -38,8 +38,8 @@ const captureWindows = new Set<BrowserWindow>();
  * desktop at all. Under a Wayland compositor a window that is never shown is
  * never given a frame, so the screenshot command on it never answers
  * (outside issue #1111); X11 takes the same path, so the Linux journeys,
- * which run on X11, check the one Linux path. Its scale is the display's
- * under the app's window, as a hidden window there draws at.
+ * which run on X11, check the one Linux path. The picture stream draws at
+ * device scale 1.
  */
 const DRAW_OFFSCREEN = hostPlatformProfile().system === "linux";
 
