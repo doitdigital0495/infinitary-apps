@@ -11,15 +11,13 @@ import type { HostPanelShot } from "./host";
 
 /** The window photographs a panel for its first mate (`window-panel-capture.md`). */
 const WINDOW_PANEL_CAPTURE = contractChange("window-panel-capture");
+const WINDOW_PANEL_CAPTURE_CANCEL = contractChange("window-panel-capture-cancel");
 
 /**
  * How long the first mate waits for the window's answer to one panel
- * picture: a physical limit. The window bounds each picture itself at 20 s
- * and says which step never answered (`CAPTURE_WAIT_MS`,
- * src/main/host/panelCaptureWait.ts), so this ends only a window that never
- * answers at all, such as one built before that bound.
+ * picture: a physical limit on the window's answer.
  */
-export const PANEL_CAPTURE_ANSWER_MS = 30_000;
+export const PANEL_CAPTURE_ANSWER_MS = 60_000;
 
 type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;
@@ -74,20 +72,33 @@ export class OwnWindow {
   async ask<K extends Kind>(
     ask: Extract<OwnWindowAsk, { kind: K }>,
     within?: { ms: number; words: string },
+    signal?: AbortSignal,
   ): Promise<AnswerOf<K>> {
+    signal?.throwIfAborted();
     if (!this.window) throw new Error(OWN_WINDOW_WORDS.noWindow);
     const id = randomUUID();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let abort: (() => void) | undefined;
     const answered = new Promise<OwnWindowAnswer>((resolve, reject) => {
       this.waiting.set(id, { kind: ask.kind, resolve, reject });
-      if (within)
-        timer = setTimeout(() => {
-          this.waiting.delete(id);
-          reject(new Error(within.words));
-        }, within.ms);
+      const stop = (error: unknown) => {
+        if (!this.waiting.delete(id)) return;
+        if (
+          ask.kind === "capture-panel" &&
+          listsChange(this.window?.changes, WINDOW_PANEL_CAPTURE_CANCEL)
+        )
+          this.send({ id, ask: { ...ask, cancel: true } });
+        reject(error);
+      };
+      abort = () => stop(signal?.reason ?? new Error("Panel capture was stopped"));
+      signal?.addEventListener("abort", abort, { once: true });
+      if (within) timer = setTimeout(() => stop(new Error(within.words)), within.ms);
     });
     this.send({ id, ask });
-    const answer = await answered.finally(() => clearTimeout(timer));
+    const answer = await answered.finally(() => {
+      clearTimeout(timer);
+      if (abort) signal?.removeEventListener("abort", abort);
+    });
     if (answer.kind === "failed") throw new Error(answer.message);
     return answer as AnswerOf<K>;
   }
@@ -97,10 +108,13 @@ export class OwnWindow {
    * `no-window` when none is open to ask. A window from before this ask
    * would never answer it, so it is refused in plain words instead.
    */
-  async capturePanel(input: {
-    panelId: string;
-    theme: "dark" | "light";
-  }): Promise<HostPanelShot | null | "no-window"> {
+  async capturePanel(
+    input: {
+      panelId: string;
+      theme: "dark" | "light";
+    },
+    signal?: AbortSignal,
+  ): Promise<HostPanelShot | null | "no-window"> {
     if (!this.window) return "no-window";
     if (!this.takesPanelCaptures())
       throw new Error(
@@ -113,6 +127,7 @@ export class OwnWindow {
         // i18n-exempt: served to the crewmate's capture_panel result.
         words: `Infinitary's window on this computer gave no answer within ${PANEL_CAPTURE_ANSWER_MS / 1000} seconds`,
       },
+      signal,
     );
     if (picture === "no-window") return "no-window";
     if (picture === "no-panel") return null;

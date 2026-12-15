@@ -123,7 +123,7 @@ describe("this computer's window, as a first mate a command started asks it", ()
           () => (settled = true),
         );
         const ended = expect(asked).rejects.toThrow(
-          "Infinitary's window on this computer gave no answer within 30 seconds",
+          "Infinitary's window on this computer gave no answer within 60 seconds",
         );
         await vi.advanceTimersByTimeAsync(PANEL_CAPTURE_ANSWER_MS - 1);
         expect(settled).toBe(false);
@@ -134,6 +134,19 @@ describe("this computer's window, as a first mate a command started asks it", ()
       } finally {
         vi.useRealTimers();
       }
+    });
+
+    it("sends cancellation to a compatible window when the caller aborts, as SCR-379 requests", async () => {
+      const { own, sent } = firstMate();
+      own.here(connection(["window-panel-capture", "window-panel-capture-cancel"]).viewer);
+      const controller = new AbortController();
+      const asked = own.capturePanel(panel, controller.signal);
+      controller.abort(new Error("capture stopped"));
+      await expect(asked).rejects.toThrow("capture stopped");
+      expect(sent[1]).toEqual({
+        id: sent[0]?.id,
+        ask: { kind: "capture-panel", ...panel, cancel: true },
+      });
     });
 
     it("hears from the window that it draws no such panel, or has no window of its own", async () => {

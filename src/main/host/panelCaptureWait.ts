@@ -1,6 +1,6 @@
 /**
  * The bound on one panel picture (`captureDockedPanel`): every step that
- * waits on Chromium shares one deadline, and the step still waiting when it
+ * waits on Chromium has its own deadline, and the step still waiting when it
  * passes names itself in the refusal, so a crewmate hears why there is no
  * picture instead of waiting with no end (outside issue #1111).
  */
@@ -17,13 +17,10 @@ const STEP_WORDS: Record<CaptureStep, string> = {
 };
 
 /**
- * How long one picture may take, from the first read of the docked panel to
- * the hidden copy's drawn frame: a physical limit. A draft's picture takes
- * about 2.6 s, nearly all of it the bounded wait for its frame, and a docked
- * panel's about 0.2 s; a hidden copy that has drawn nothing by this bound
- * draws nothing later (one under a Wayland compositor waited 25 minutes).
+ * How long each step may wait for Chromium. A hidden copy that has drawn
+ * nothing by this bound can otherwise wait indefinitely on Linux.
  */
-export const CAPTURE_WAIT_MS = 20_000;
+export const CAPTURE_WAIT_MS = 60_000;
 
 export function captureStopped(step: CaptureStep, waitMs: number): string {
   // i18n-exempt: served to the crewmate's capture_panel result, which model-served text keeps in English.
@@ -31,30 +28,31 @@ export function captureStopped(step: CaptureStep, waitMs: number): string {
 }
 
 export class CaptureDeadline {
-  private readonly ends: number;
-
   constructor(
     private readonly waitMs = CAPTURE_WAIT_MS,
-    private readonly now: () => number = Date.now,
-  ) {
-    this.ends = now() + waitMs;
-  }
+    private readonly signal?: AbortSignal,
+  ) {}
 
-  /** `work`'s answer, or a refusal naming `step` once the picture's deadline passes. */
-  step<T>(step: CaptureStep, work: Promise<T>): Promise<T> {
-    const left = Math.max(0, this.ends - this.now());
-    return new Promise<T>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(captureStopped(step, this.waitMs))), left);
-      work.then(
-        (value) => {
-          clearTimeout(timer);
-          resolve(value);
-        },
-        (error: unknown) => {
-          clearTimeout(timer);
-          reject(error);
-        },
-      );
-    });
+  /** `work`'s answer, or a refusal naming `step` once its deadline passes. */
+  async step<T>(step: CaptureStep, work: Promise<T>): Promise<T> {
+    this.signal?.throwIfAborted();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let abort: (() => void) | undefined;
+    try {
+      return await Promise.race([
+        work,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error(captureStopped(step, this.waitMs))),
+            this.waitMs,
+          );
+          abort = () => reject(this.signal?.reason ?? new Error("Panel capture was stopped"));
+          this.signal?.addEventListener("abort", abort, { once: true });
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+      if (abort) this.signal?.removeEventListener("abort", abort);
+    }
   }
 }

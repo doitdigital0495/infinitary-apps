@@ -102,8 +102,8 @@ export function piToolOf(tool: BoundTool): ToolDefinition {
         throw piError;
       }
     },
-    execute: async (_toolCallId, params) => {
-      const output = await tool.run(params);
+    execute: async (_toolCallId, params, signal) => {
+      const output = await tool.run(params, signal);
       return { content: toolContent(output), details: output.details ?? {} };
     },
   };

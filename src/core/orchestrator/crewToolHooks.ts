@@ -846,7 +846,8 @@ export class CrewToolHooks {
     return {
       onLintPanel: (input) => personal.lint(input),
       onPlacePanel: (input) => this.placePanel(task, personal, input.id),
-      onCapturePanel: (input) => personal.capture({ id: input.id, taskId: task.id }),
+      onCapturePanel: (input, signal) =>
+        personal.capture({ id: input.id, taskId: task.id }, signal),
       edits: (path) => personal.wrote(task.id, path),
     };
   }

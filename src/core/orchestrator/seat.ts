@@ -73,6 +73,34 @@ export type FirstmateThinkingLevel = ThinkingLevel;
  */
 export const FIRSTMATE_REQUEST_TIMEOUT_MS = 300_000;
 
+export const FIRSTMATE_TOOL_TIMEOUT_MS = 120_000;
+
+function boundedFirstmateTool(tool: BoundTool): BoundTool {
+  return {
+    ...tool,
+    run: async (params, signal) => {
+      const limit = new AbortController();
+      const combined = signal ? AbortSignal.any([signal, limit.signal]) : limit.signal;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          tool.run(params, combined),
+          new Promise<{ text: string }>((resolve) => {
+            timer = setTimeout(() => {
+              resolve({
+                text: "The 2-minute time limit cut this tool call; its outcome may be unknown and it may still be running.",
+              });
+              limit.abort();
+            }, FIRSTMATE_TOOL_TIMEOUT_MS);
+          }),
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+  };
+}
+
 /**
  * Last-resort wall-clock abort of one Firstmate prompt() still open
  * after 20 minutes. The per-request bound is what stops a runaway
@@ -336,7 +364,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
       ...(input.instructions ? { served: input.instructions } : {}),
     },
     builtins: "none",
-    tools,
+    tools: tools.map(boundedFirstmateTool),
     shape: {
       turns: "rolling",
       record: {

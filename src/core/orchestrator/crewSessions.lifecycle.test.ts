@@ -480,6 +480,35 @@ describe("CrewSupervisor", () => {
     ]);
   });
 
+  it.each(["interrupt", "cancel"] as const)(
+    "reports a crewmate that does not stop within 30 seconds on %s, as SCR-379 requests",
+    async (mode) => {
+      const crewmate = fakeCrewmate();
+      const stopped = deferred<void>();
+      crewmate.abort = vi.fn(() => stopped.promise);
+      const { supervisor, tasks } = setup(crewmate);
+      const { taskId } = await supervisor.intake.commission({
+        title: "long",
+        intent: intentOf("long running work"),
+      });
+      await tick();
+      const call = supervisor.sessions.interruptCrewmate(taskId, mode);
+      const ended = expect(call).rejects.toThrow("The crewmate did not stop within 30 seconds");
+      await vi.advanceTimersByTimeAsync(30_000);
+      await ended;
+      expect(
+        tasks
+          .timeline(taskId)
+          .filter((event) => event.kind === "interrupted")
+          .at(-1)?.data?.effect,
+      ).toBe("abort-failed");
+      expect(tasks.get(taskId)?.status).toBe("active");
+      stopped.resolve();
+      await tick();
+      expect(tasks.get(taskId)?.status).toBe("active");
+    },
+  );
+
   it("records a redacted abort failure without claiming the turn was aborted", async () => {
     const crewmate = fakeCrewmate();
     crewmate.abort = vi.fn(async () => {

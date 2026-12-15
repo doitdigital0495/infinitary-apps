@@ -5,7 +5,7 @@ import { hostPlatformProfile } from "@core/platform";
 import { COLOR_THEME_ATTRIBUTE, COLOR_THEME_SHEET } from "@shared/colorThemes";
 import { app, BrowserWindow, screen, type WebContents } from "electron";
 import { frontWindows } from "../windows";
-import { pngSize } from "./pageProtocol";
+import { pngSize, streamPicture } from "./pageProtocol";
 import {
   buildCaptureHtml,
   CAPTURE_WINDOW_BACKGROUND,
@@ -23,8 +23,8 @@ import { CaptureDeadline } from "./panelCaptureWait";
  * whole UI into the light theme (and back) on every `capture_panel`, because
  * the token files key `--bg-0` off `body`. The capture window is never shown:
  * it draws for the picture as a hidden capturer (`drawnPicture`), or on Linux
- * offscreen (`DRAW_OFFSCREEN`). Every wait shares one bound
- * (`CaptureDeadline`), whose refusal names the step that never answered.
+ * offscreen (`DRAW_OFFSCREEN`). Each wait has a bound (`CaptureDeadline`),
+ * whose refusal names the step that never answered.
  */
 
 /** A rail animates its width open; the box is read until two reads agree, bounded. */
@@ -306,19 +306,50 @@ function captureDocumentDir(): Promise<string> {
  * asks for no new one. A window that has just loaded its document and laid
  * it out may not have drawn it yet: that copy is the bare window background,
  * a blank picture that reads as a broken panel. Chromium's own screenshot
- * command, which the task browser and Playwright use on hidden windows too,
- * makes the page draw a new frame and copies that frame once it is drawn. It
- * counts itself as a hidden capturer, so the window draws without appearing.
+ * command makes the page draw a new frame without appearing. On Linux the
+ * task browser's picture stream avoids a screenshot command that can hang.
  */
-async function drawnPicture(contents: WebContents, deadline: CaptureDeadline): Promise<Buffer> {
+async function drawnPicture(
+  contents: WebContents,
+  deadline: CaptureDeadline,
+  size: { width: number; height: number },
+  signal?: AbortSignal,
+): Promise<Buffer> {
   contents.debugger.attach("1.3");
+  const state: { size: { width: number; height: number }; picture?: (png: Buffer) => void } = {
+    size,
+  };
+  const send = (method: string, params?: Record<string, unknown>) =>
+    contents.debugger.sendCommand(method, params);
+  const onMessage = (_event: Electron.Event, method: string, params: Record<string, unknown>) => {
+    if (method !== "Page.screencastFrame") return;
+    void send("Page.screencastFrameAck", { sessionId: params.sessionId }).catch(() => undefined);
+    state.picture?.(Buffer.from(String(params.data ?? ""), "base64"));
+  };
   try {
+    if (DRAW_OFFSCREEN) {
+      contents.debugger.on("message", onMessage);
+      await deadline.step(
+        "draw",
+        send("Emulation.setDeviceMetricsOverride", {
+          width: size.width,
+          height: size.height,
+          deviceScaleFactor: 1,
+          mobile: false,
+        }),
+      );
+      return await deadline.step(
+        "draw",
+        streamPicture(send, state, signal ?? new AbortController().signal),
+      );
+    }
     const shot = (await deadline.step(
       "draw",
-      contents.debugger.sendCommand("Page.captureScreenshot", { format: "png" }),
+      send("Page.captureScreenshot", { format: "png" }),
     )) as { data: string };
     return Buffer.from(shot.data, "base64");
   } finally {
+    contents.debugger.removeListener("message", onMessage);
     if (contents.debugger.isAttached()) contents.debugger.detach();
   }
 }
@@ -329,10 +360,11 @@ async function renderSnapshot(
   frames: CaptureFrame[],
   theme: CaptureTheme,
   deadline: CaptureDeadline,
+  signal?: AbortSignal,
 ): Promise<{ png: Buffer; width: number; height: number }> {
   const width = Math.max(1, Math.round(snapshot.width));
   const height = Math.max(1, Math.round(snapshot.height));
-  const file = join(await captureDocumentDir(), `${randomUUID()}.html`);
+  const file = join(await deadline.step("load", captureDocumentDir()), `${randomUUID()}.html`);
   const shot = new BrowserWindow({
     show: false,
     x: anchor.getPosition()[0],
@@ -363,19 +395,22 @@ async function renderSnapshot(
   });
   captureWindows.add(shot);
   try {
-    await writeFile(
-      file,
-      buildCaptureHtml({
-        css: snapshot.css,
-        panelHtml: snapshot.html,
-        frames,
-        theme,
-        colorTheme: snapshot.colorTheme,
-        colorSheet: snapshot.colorSheet,
-        width,
-        height,
-      }),
-      "utf8",
+    await deadline.step(
+      "load",
+      writeFile(
+        file,
+        buildCaptureHtml({
+          css: snapshot.css,
+          panelHtml: snapshot.html,
+          frames,
+          theme,
+          colorTheme: snapshot.colorTheme,
+          colorSheet: snapshot.colorSheet,
+          width,
+          height,
+        }),
+        { encoding: "utf8", signal },
+      ),
     );
     await deadline.step("load", shot.loadFile(file));
     await deadline.step(
@@ -385,7 +420,7 @@ async function renderSnapshot(
         true,
       ),
     );
-    const png = await drawnPicture(shot.webContents, deadline);
+    const png = await drawnPicture(shot.webContents, deadline, { width, height }, signal);
     return { png, ...pngSize(png) };
   } finally {
     captureWindows.delete(shot);
@@ -394,13 +429,16 @@ async function renderSnapshot(
   }
 }
 
-export async function captureDockedPanel(input: {
-  panelId: string;
-  theme: CaptureTheme;
-}): Promise<{ png: Buffer; width: number; height: number } | null | "no-window"> {
+export async function captureDockedPanel(
+  input: {
+    panelId: string;
+    theme: CaptureTheme;
+  },
+  signal?: AbortSignal,
+): Promise<{ png: Buffer; width: number; height: number } | null | "no-window"> {
   const win = appWindow();
   if (!win || win.isDestroyed()) return "no-window";
-  const deadline = new CaptureDeadline();
+  const deadline = new CaptureDeadline(undefined, signal);
   const box = await stablePanelBox(win, input.panelId, deadline);
   if (!box) return null;
   const snapshot = (await deadline.step(
@@ -415,5 +453,6 @@ export async function captureDockedPanel(input: {
     frames,
     input.theme,
     deadline,
+    signal,
   );
 }

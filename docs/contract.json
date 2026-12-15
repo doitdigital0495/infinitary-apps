@@ -177053,6 +177053,10 @@
                       "dark",
                       "light"
                     ]
+                  },
+                  "cancel": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [

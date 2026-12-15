@@ -75,6 +75,25 @@ describe("capture_panel's words when the capture finds no picture", () => {
     });
   });
 
+  it("passes the abort to a pending window capture, as SCR-379 requests", async () => {
+    const controller = new AbortController();
+    const started = Promise.withResolvers<void>();
+    const capture = tools(async (_input, signal) => {
+      started.resolve();
+      await new Promise<void>((_resolve, reject) =>
+        signal?.addEventListener("abort", () => reject(signal.reason), { once: true }),
+      );
+      throw new Error("capture unexpectedly continued");
+    }, "docked");
+    const result = capture.capture("tokyo-clock", "t-1", controller.signal);
+    await started.promise;
+    controller.abort(new Error("capture stopped"));
+    await expect(result).resolves.toMatchObject({
+      ok: false,
+      reason: expect.stringContaining("capture stopped"),
+    });
+  });
+
   it("passes on why the window could not take the picture, its words ended once", async () => {
     // INF-12575 read the crewmate's line end "Open it, then try again.." (outside issue #1111).
     const result = await tools(async () => {

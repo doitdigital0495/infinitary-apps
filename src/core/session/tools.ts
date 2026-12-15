@@ -543,7 +543,7 @@ export type CrewmateToolDelegate = {
    */
   onLintPanel?: (input: { id?: string }) => Promise<string>;
   onPlacePanel?: (input: { id?: string }) => Promise<PanelPlaceResult>;
-  onCapturePanel?: (input: { id: string }) => Promise<PanelCaptureResult>;
+  onCapturePanel?: (input: { id: string }, signal?: AbortSignal) => Promise<PanelCaptureResult>;
   /**
    * The pair where the project lives (git integration PR 1.2), handed to a
    * crewmate whose task ships a change: offer the branch as a proposed
