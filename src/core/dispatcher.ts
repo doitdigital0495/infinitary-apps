@@ -1511,19 +1511,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     rawArgs: unknown,
     viewer: BrowserViewer,
   ): Promise<unknown> => {
-    if (channel === "inf:cards:minimize") {
-      const [cardId, minimized, fromWindow] = parseInvokeRequest("inf:cards:minimize", rawArgs);
-      if (minimized) recordAside(cardId, fromWindow, viewer);
-      services.supervisor.cards.setMinimized(cardId, minimized);
-      return { ok: true };
-    }
-    if (channel === "inf:cards:close") {
-      const [cardId, , fromWindow] = parseInvokeRequest("inf:cards:close", rawArgs);
-      recordAside(cardId, fromWindow, viewer);
-      services.supervisor.close(cardId);
-      services.supervisor.cards.flushBroadcast();
-      return { ok: true };
-    }
     if (channel === "inf:browser:watch") {
       const [taskId] = parseInvokeRequest("inf:browser:watch", rawArgs);
       return browserViews.watch(viewer, taskId);
@@ -1568,13 +1555,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> => {
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
-    if (
-      viewer &&
-      (VIEWER_CHANNELS.has(channel) ||
-        channel === "inf:cards:minimize" ||
-        channel === "inf:cards:close") &&
-      (actor ?? { kind: "captain" }).kind === "captain"
-    )
+    if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
       return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).
     if (isPhoneAsk(channel))
@@ -1608,8 +1589,20 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return Promise.reject(
         new Error(`${channel} is not a request a computer that runs work asks.`),
       );
-    const routed = () =>
-      route(channel as Exclude<C, WorkInvokeChannel>, rawArgs, actor) as Promise<InvokeResponse<C>>;
+    const routed = () => {
+      if (viewer && (actor ?? { kind: "captain" }).kind === "captain") {
+        if (channel === "inf:cards:minimize") {
+          const [cardId, minimized, fromWindow] = parseInvokeRequest("inf:cards:minimize", rawArgs);
+          if (minimized) recordAside(cardId, fromWindow, viewer);
+        } else if (channel === "inf:cards:close") {
+          const [cardId, , fromWindow] = parseInvokeRequest("inf:cards:close", rawArgs);
+          recordAside(cardId, fromWindow, viewer);
+        }
+      }
+      return route(channel as Exclude<C, WorkInvokeChannel>, rawArgs, actor) as Promise<
+        InvokeResponse<C>
+      >;
+    };
     // The captain's own input names where it came from (docs/devices.md, "Where the captain is").
     const answer = isCaptainInput(channel, actor)
       ? () => services.captainPlaces.during(routed)
