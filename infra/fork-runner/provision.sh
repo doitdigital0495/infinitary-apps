@@ -21,6 +21,7 @@ while IFS= read -r name; do [[ -f $bundle/$name && ! -L $bundle/$name ]] || { ec
 
 if [[ $mode == --remove ]]; then
   [[ -d $record && ! -L $record && $(stat -c '%u:%a' "$record") == 0:700 ]] || { echo 'No owned provisioning record exists' >&2; exit 1; }
+  [[ ! -e $record/crew-key && ! -L $record/crew-key ]] || { echo 'Remove the crew key first: add-crew-key.sh --remove' >&2; exit 1; }
   if [[ ! -e $record/uid && ! -L $record/uid ]]; then
     if getent passwd fork-ci >/dev/null || getent group fork-ci >/dev/null; then echo 'The unrecorded account or group needs inspection' >&2; exit 1; fi
     rmdir -- "$record" || { echo 'The incomplete provisioning record is not empty' >&2; exit 1; }

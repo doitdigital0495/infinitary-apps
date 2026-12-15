@@ -1,6 +1,6 @@
 # External fork CI worker
 
-This bundle is for the fork's dedicated Linux worker. It does not configure GitHub Actions, register a runner, publish checks, change branch protection, or grant access to a machine. Those operations are separate from preparing this bundle.
+This bundle is for the fork's dedicated Linux worker. It does not configure GitHub Actions, register a runner, publish checks or change branch protection. It grants no access to a machine by itself; the optional crew-key step in the Crew key section is a separate privileged handoff, run only from the verified bundle, never from the copy under the worker's own state.
 
 ## Boundary
 
@@ -26,6 +26,9 @@ After `provision.sh` and `setup.sh`, the controller reaches the worker over SSH 
 
 - `add-crew-key.sh --dry-run` prints fork-ci's current shell and the SSH file sshd reads for it. It changes nothing.
 - `add-crew-key.sh --install "ssh-ed25519 KEY COMMENT"` sets fork-ci's shell to `/bin/bash`, writes one `restrict` key to `/etc/ssh/infinitary-fork-ci/authorized_keys` (root-owned), and adds `/etc/ssh/sshd_config.d/50-infinitary-fork-ci.conf` for user `fork-ci` only. It validates with `sshd -t`, reloads ssh, and rolls back if sshd does not read the key file. It refuses to overwrite any existing key file or drop-in.
-- `add-crew-key.sh --remove` undoes each recorded step: the shell, the drop-in (then reloads ssh), and the key file. It works after a failed install, because each step is recorded before it runs.
+- `add-crew-key.sh --remove` undoes each recorded step: the drop-in (then reloads ssh), the key file, and the shell. It removes only the recorded key line, refuses a key file someone replaced, and keeps its record when a step fails, so a retry finishes the undo. `provision.sh --remove` refuses to run while the crew key record exists: remove the key first.
+- The account and disk must match the provisioning record (UID and recorded backing image) before any change.
 
 The script never changes the Actions settings or any runner. The key is public and passed on the command line; the private half stays on the controller.
+
+The three planned checks stop at SSH. The end-to-end proof is the separately approved external pilot (INA-41): one pinned fork push checked on fleet-ci with GitHub Actions off, its exact-commit outcome and coverage, resource readings, and Fleet's six runners unchanged.
