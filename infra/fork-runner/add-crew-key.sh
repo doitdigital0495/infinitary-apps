@@ -131,8 +131,7 @@ addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); 
 [[ $(wc -l <<<"$addrs") == 1 && -n $addrs ]] || { echo 'This host needs exactly one global IPv4 address for the crew login; nothing changed' >&2; exit 1; }
 laddr=$addrs
 # sshd -T fails on a cold socket (ssh.socket listening, no sshd started since boot) because /run/sshd
-# does not exist yet. The check does not start sshd to get around that: a connection to the endpoint is
-# a network action no approved step covers. It refuses here and changes nothing.
+# does not exist yet. The check does not start sshd to get around that, so it refuses and changes nothing.
 sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
 ports=$(awk '$1 == "port" { print $2 }' <<<"$sshd_effective")
 [[ $(wc -l <<<"$ports") == 1 && -n $ports ]] || { echo 'sshd must listen on exactly one port; nothing changed' >&2; exit 1; }
@@ -211,9 +210,8 @@ case ${owner_name-} in
       grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
       loaded_config_is_current "$main" || { echo 'The running ssh.service sshd loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     else
-      # Cold socket: no sshd has run since boot, so no running policy exists to read. Socket activation would start
-      # sshd only for the crew's own login, so nothing here reads its policy; the install refuses until a separately
-      # approved read-back of the endpoint establishes it.
+      # Cold socket: no sshd has run since boot, so no running policy exists to read. The unit text is not a
+      # policy, so this refuses rather than read the unit as if sshd had loaded it.
       echo 'ssh.socket starts sshd on demand and no sshd is running, so the policy the crew reaches cannot be read yet; nothing changed' >&2; exit 1
     fi
     listen=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g')
