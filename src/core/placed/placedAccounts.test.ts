@@ -44,7 +44,6 @@ import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
 import type { ComputerAccounts } from "../helper/accounts";
 import { bindHere, ownAccounts } from "../helper/conversations";
-import { startComputerForges } from "../helper/forges";
 import { joinHome } from "../helper/join";
 import { PlacedTasks } from "../helper/placedTasks";
 import { type HelperRun, startHelper } from "../helper/run";
@@ -472,20 +471,27 @@ async function world(options: {
     // it starts (`loadOwnWork`). `startSignIns`'s own store would read the
     // model list and the allowance through the Claude client and login of the
     // machine running this test; its real `SignInHost` answers from the vault
-    // above instead, the one its conversations bind, and finds no GitHub CLI.
+    // above instead, the one its conversations bind. The home here reads that
+    // vault directly (its `signIns`) and refuses what the host reports, so
+    // the host's forges need hold nothing.
     signIns: (start) =>
       startSignIns({
         ...start,
         accounts: async () => computerAccounts,
-        forges: (forgeOptions) =>
-          startComputerForges({
-            ...forgeOptions,
-            clock: false,
-            cli: {
-              find: () => undefined,
-              token: async () => ({ problem: "missing", reason: "GitHub CLI is not installed" }),
-            },
-          }),
+        forges: () => ({
+          view: () => ({ signIns: [], hosts: [] }),
+          start: async () => {},
+          startBrowser: async () => {},
+          signInWithKey: async () => ({ ok: false, problem: "not-server", host: null }),
+          signInWithCli: async (host) => ({ ok: false, problem: "missing", host }),
+          cancel: () => {},
+          setCommitIdentity: () => {
+            throw new Error("No hosted connection here.");
+          },
+          signOut: () => {},
+          checkHealth: async () => {},
+          close: () => {},
+        }),
       }),
     conversations: async ({ dataDir: dir, ask }) => {
       const copies = new WorkingCopies(dir, { pool: false });
