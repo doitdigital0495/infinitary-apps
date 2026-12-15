@@ -15701,6 +15701,11 @@
                             "invalid",
                             "timeout"
                           ]
+                        },
+                        "ioWaitFraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
                         }
                       },
                       "required": [
@@ -83595,6 +83600,11 @@
                                 "invalid",
                                 "timeout"
                               ]
+                            },
+                            "ioWaitFraction": {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 1
                             }
                           },
                           "required": [
@@ -173088,6 +173098,11 @@
                             "invalid",
                             "timeout"
                           ]
+                        },
+                        "ioWaitFraction": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
                         }
                       },
                       "required": [
@@ -196184,6 +196199,11 @@
                     "unavailable",
                     "interrupted"
                   ]
+                },
+                "ioWaitFraction": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
                 }
               },
               "required": [

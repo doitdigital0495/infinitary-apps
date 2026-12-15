@@ -155,6 +155,11 @@ export const resourceObservationSchema = z.discriminatedUnion("status", [
     ...stamp,
     status: z.literal("unknown"),
     reason: z.enum(["unavailable", "interrupted"]),
+    /**
+     * Linux only: the aggregate wait share of a window whose per-processor
+     * counters were refused. It gives no processor capacity.
+     */
+    ioWaitFraction: z.number().min(0).max(1).optional(),
   }),
 ]);
 export type ResourceObservation = z.infer<typeof resourceObservationSchema>;
@@ -183,6 +188,8 @@ export const computerResourceReadingSchema = z.discriminatedUnion("status", [
       "invalid",
       "timeout",
     ]),
+    /** The wait share an unknown observation carried (`resourceObservationSchema`). */
+    ioWaitFraction: z.number().min(0).max(1).optional(),
   }),
 ]);
 export type ComputerResourceReading = z.infer<typeof computerResourceReadingSchema>;

@@ -237,11 +237,12 @@ describe("Linux I/O wait", () => {
 
   /**
    * The review of this change: libuv's counters leave out iowait, so a processor
-   * that waited on the disk for a whole window moves none of them. Fixture: that
-   * VM's 16 processors and aggregate line, two seconds apart, with processor 7's
-   * 200 idle ticks counted as iowait instead, as the kernel counts an idle
-   * processor whose task waits on the disk. The VM's disk finished every write
-   * too fast to hold a processor that long, so no reading caught it whole.
+   * that waited on the disk for a whole window moves none of them. Such a window
+   * stays refused, as it was before I/O wait was read, so it gives placement and
+   * admission no processor capacity, and it still carries the wait share, which
+   * the aggregate line counts on its own. Fixture: that VM's 16 processors and
+   * aggregate line, two seconds apart. The VM's disk finished every write too fast
+   * to hold a processor that long, so no reading caught it whole.
    */
   describe("a processor that waited on the disk the whole window", () => {
     const first = [
@@ -262,6 +263,8 @@ describe("Linux I/O wait", () => {
       [233850, 1940, 49880, 12319910, 0],
       [164130, 670, 27910, 12420890, 0],
     ];
+    // Processor 7's 200 idle ticks are counted as iowait instead, as the kernel
+    // counts an idle processor whose task waits on the disk.
     const last = [
       [182530, 0, 43300, 12355220, 0],
       [203510, 0, 38350, 12364380, 0],
@@ -284,19 +287,27 @@ describe("Linux I/O wait", () => {
       "cpu  394416 457 71465 19696661 8442 0 19238 0 0 0",
       "cpu  394428 457 71472 19699639 8646 0 19240 0 0 0",
     ];
-    const sampler = (wait: boolean) => {
+    // Every processor's 200 ticks counted as iowait, so none of their own counters
+    // moved; the aggregate line keeps the recorded window's two softirq ticks.
+    const allWaiting = [
+      "cpu  394416 457 71465 19696661 8442 0 19238 0 0 0",
+      "cpu  394416 457 71465 19696661 11642 0 19240 0 0 0",
+    ];
+    const sampler = (cores: { first: number[][]; last: number[][] }, lines?: string[]) => {
       let clock = 0;
       let read = 0;
       let waitRead = 0;
       return new ResourceSampler({
         memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
         cpus: () =>
-          (read++ === 0 ? first : last).map(([user = 0, nice = 0, sys = 0, idle = 0, irq = 0]) => ({
-            model: "Recorded CPU",
-            speed: 0,
-            times: { user, nice, sys, idle, irq },
-          })),
-        ...(wait ? { cpuWait: () => cpuWaitFromStat(stat[waitRead++] ?? "") } : {}),
+          (read++ === 0 ? cores.first : cores.last).map(
+            ([user = 0, nice = 0, sys = 0, idle = 0, irq = 0]) => ({
+              model: "Recorded CPU",
+              speed: 0,
+              times: { user, nice, sys, idle, irq },
+            }),
+          ),
+        ...(lines ? { cpuWait: () => cpuWaitFromStat(lines[waitRead++] ?? "") } : {}),
         now: () => clock,
         wait: async (ms) => {
           clock += ms;
@@ -304,18 +315,31 @@ describe("Linux I/O wait", () => {
       });
     };
 
-    it("keeps the window, with the idle share of the other fifteen", async () => {
-      expect(await sampler(true).read()).toMatchObject({
-        status: "sampled",
-        cpu: { logicalCpus: 16, idleFraction: 29770 / 29960, ioWaitFraction: 204 / 3203 },
+    it("refuses a still processor beside busy ones, carrying the window's wait share", async () => {
+      // Ticks of iowait over ticks of user through steal between the two lines.
+      expect(await sampler({ first, last }, stat).read()).toEqual({
+        epoch: expect.any(String),
+        sequence: 1,
+        status: "unknown",
+        reason: "interrupted",
+        ioWaitFraction: 204 / 3203,
       });
     });
 
-    it("still refuses a still processor where no I/O wait was counted", async () => {
-      expect(await sampler(false).read()).toMatchObject({
+    it("refuses a window where every processor waited, carrying the window's wait share", async () => {
+      expect(await sampler({ first, last: first }, allWaiting).read()).toEqual({
+        epoch: expect.any(String),
+        sequence: 1,
         status: "unknown",
         reason: "interrupted",
+        ioWaitFraction: 3200 / 3202,
       });
+    });
+
+    it("carries no share where the computer counts no I/O wait", async () => {
+      const reading = await sampler({ first, last }).read();
+      expect(reading).toMatchObject({ status: "unknown", reason: "interrupted" });
+      expect(reading).not.toHaveProperty("ioWaitFraction");
     });
   });
 });

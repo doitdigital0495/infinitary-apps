@@ -38,7 +38,7 @@ export type ResourceSamplerOptions = {
   /** The host supplies memory facts; core never reaches into Electron. A Mac read is async. */
   memory?: () => ResourceMemory | null | Promise<ResourceMemory | null>;
   cpus?: () => CpuInfo[];
-  /** Read beside each `cpus` read; null where the system counts no I/O wait (`readCpuWait`). */
+  /** Read beside each `cpus` read; null on macOS and Windows (`readCpuWait`). */
   cpuWait?: () => CpuWaitTimes | null;
   /** A pass carries when it began and ended, which the process window is measured from. */
   processes?: () => Promise<ProcessPass>;
@@ -250,10 +250,14 @@ export class ResourceSampler {
     this.processWindow = undefined;
     this.cpuWindow = undefined;
     const stamp = { epoch: this.epoch, sequence: ++this.sequence };
-    const unknown = (reason: "unavailable" | "interrupted"): ResourceObservation => ({
+    const unknown = (
+      reason: "unavailable" | "interrupted",
+      ioWaitFraction?: number,
+    ): ResourceObservation => ({
       ...stamp,
       status: "unknown",
       reason,
+      ...(ioWaitFraction === undefined ? {} : { ioWaitFraction }),
     });
     if (!this.options.memory) return unknown("unavailable");
     try {
@@ -327,28 +331,27 @@ export class ResourceSampler {
           owners: diskAndProcessOwners,
         });
       const ioWaitFraction = ioWaitShare(firstWait, lastWait);
+      // The wait share comes from the aggregate line, never these per-processor counters,
+      // so a window they refuse still carries it. These counters leave out iowait: a
+      // processor that waited on the disk the whole window moved none of them, and its
+      // window stays unknown, which gives placement and admission no processor capacity.
+      const refused = () => unknown("interrupted", ioWaitFraction);
       let total = 0;
       let idle = 0;
       for (let index = 0; index < last.length; index++) {
         const before = first[index]?.times;
         const after = last[index]?.times;
-        if (!before || !after) return unknown("interrupted");
+        if (!before || !after) return refused();
         let cpuTotal = 0;
         for (const field of ["user", "nice", "sys", "idle", "irq"] as const) {
           const delta = after[field] - before[field];
-          if (!Number.isFinite(delta) || delta < 0) return unknown("interrupted");
+          if (!Number.isFinite(delta) || delta < 0) return refused();
           cpuTotal += delta;
         }
-        // These counters leave out iowait, so a processor that waited on the disk for the
-        // whole window moved none of them. Only when Linux's aggregate line counted I/O wait
-        // in the same window is a still processor a waiting one rather than a broken read;
-        // it then adds nothing to either side of the idle fraction, which leaves iowait out.
-        if (cpuTotal === 0 && ioWaitFraction !== undefined && ioWaitFraction > 0) continue;
-        if (cpuTotal <= 0) return unknown("interrupted");
+        if (cpuTotal <= 0) return refused();
         total += cpuTotal;
         idle += after.idle - before.idle;
       }
-      if (total <= 0) return unknown("interrupted");
       const fseventsd =
         this.daemonWatched && this.daemon && performance.now() - this.daemon.at < 90_000
           ? this.daemon.reading

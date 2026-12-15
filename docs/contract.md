@@ -350,6 +350,7 @@ The read-only `inf:computer:resources` order in `resourceOrders` answers bounded
 The home may include a receipt of qualifying disk volumes from the same sampler epoch after the warning observer receives them.
 A sampled observation may carry disk space and bounded growth facts for each work volume, without absolute file paths, device numbers or process identifiers.
 A missing disk block means unknown.
+A Linux computer's observation may carry `ioWaitFraction`, its share of processor time waiting on I/O, even when it is unknown because a processor's times refused the window, and the unknown reading made from it keeps the share.
 A Mac's memory reading may carry inactive memory, speculative memory and macOS pressure, and a reading without them counts free, purgeable and file-backed bytes as free (`docs/routing.md`).
 A fresh reading may carry `memoryUsedBytes`, installed memory the home counts as used, by the one figure in `docs/routing.md`.
 The `computers.resources` panel read, the `inf:computers:resources` request and its push share these live observations (`docs/helper.md`, "Shared live readings").

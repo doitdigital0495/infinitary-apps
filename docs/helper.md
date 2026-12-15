@@ -657,14 +657,17 @@ They are kept in memory and never load accounts or sign-ins just to answer a rea
 The shared feed samples every two seconds while a task is active or a local declared run remains, even with no screen subscriber; screen demand retains its existing lease.
 
 - `ResourceSampler` measures CPU time deltas across a window of at least 250 milliseconds, no longer than five seconds, and reports the idle fraction and logical processor count.
-  On Linux it also reads the aggregate line of `/proc/stat` right beside each processor read and reports the share of all processor time in the same window that the kernel counted as waiting on I/O (`ioWaitFraction`, `src/core/placed/cpuWait.ts`), as top's and vmstat's `wa` count it: iowait over user, nice, system, idle, iowait, irq, softirq and steal.
-  The idle fraction comes from `os.cpus()`, which leaves out iowait, softirq and steal, so the two figures have different denominators and a panel shows them side by side, never adding or subtracting them.
-  Readings from macOS and Windows, which keep no such counter, carry none; neither does a window whose iowait counter stepped backwards, which Linux allows on an idle processor, or whose `/proc/stat` did not read, and the rest of the reading stands.
+  The idle fraction comes from each processor's user, nice, sys, idle and irq times in `os.cpus()`.
+  On Linux it also reads the aggregate `cpu` line of `/proc/stat` right beside each processor read and reports the share of all processor time in the same window that the kernel counted as waiting on I/O (`ioWaitFraction`, `src/core/placed/cpuWait.ts`), as top's and vmstat's `wa` count it: iowait over user, nice, system, idle, iowait, irq, softirq and steal.
+  The per-processor times leave out iowait, softirq and steal, so the two figures have different denominators and a panel shows them side by side, never adding or subtracting them.
+  Readings from macOS and Windows omit the field, as does a window whose iowait counter stepped backwards, which Linux allows on an idle processor, or whose `/proc/stat` did not read, and the rest of the reading stands.
   A read within five seconds of the previous endpoint reuses that endpoint and measures the whole interval, finishing the minimum window if needed.
   The first read or one after a longer quiet spell takes a fresh quarter-second window.
   A timer can wake before its millisecond, so the sampler waits again until the window is finished, never reading an early wake as an interrupted window.
   Process-time deltas use the corresponding process endpoints, so local declared-run accounting and task Use cover the same refresh interval.
   A missing CPU list, changed processor count, reset counter, empty delta or interrupted window is unknown, never idle.
+  A processor that waited on I/O the whole window moves none of its times, so its empty delta makes the window unknown and gives placement and admission no capacity.
+  When a processor's times refuse the window, the unknown observation still carries the wait share, and so does the unknown reading made from it.
 - The desktop host supplies memory facts in bytes through `HostCapabilities.resourceMemory`; work mode supplies the same adapter (`src/main/host/resourceMemory.ts`).
   Linux supplies `MemAvailable` separately from free memory.
   On Windows, Electron's free memory is Windows' available physical memory, the same estimate, so the adapter supplies it as both, with no swap (`docs/windows.md`, "Automatic on a Windows home").
@@ -703,6 +706,7 @@ Control-only devices are absent; an unreachable or older work computer stays pre
 A fresh reading carries receiver-owned `ageMs`, the one memory-used figure when the reading has one, CPU idle fraction and logical CPU count, Linux's I/O wait share, the OS's separate memory observations and the disk facts.
 A panel is handed installed memory, that figure, Mac pressure, the I/O wait share and the disk holding the app's own data folder, not the raw counts (`panelComputerResources`, `docs/personal-panels.md`).
 That disk comes from a complete disk reading's volume located at the app's data folder, with used, free and total bytes; an incomplete reading, a reading without disk facts or a volume without used space gives the panel no disk.
+An unknown reading may carry the I/O wait share of a window whose processor times were refused, and a panel is handed it as it is.
 A failed refresh retains its refusal in memory, so a cached reader sees the same unknown reason as the reader that requested it.
 An expired refusal or observation reads stale; no raw history is kept.
 

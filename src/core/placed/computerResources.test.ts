@@ -3,6 +3,7 @@ import type { FseventsdReading, ResourceObservation } from "@shared/resources";
 import { RESOURCE_ORDER } from "@shared/resources";
 import { describe, expect, it } from "vitest";
 import { ComputerResources } from "./computerResources";
+import { resourceCapacity } from "./resourceCapacity";
 import type { WorkDevices } from "./workDevices";
 
 /**
@@ -90,6 +91,43 @@ describe("the file change service reading follows Computer cleanup", () => {
     const { resources, workAsks } = resourcesFor(false, []);
     expect(daemonOf(await resources.refresh("older-mac"))).toBeUndefined();
     expect(workAsks).toEqual([[]]);
+    resources.dispose();
+  });
+});
+
+/**
+ * The captain's ask for I/O wait in a Linux work computer's resources panel, and
+ * the review that kept a window with a still processor from counting as capacity.
+ * The observation is the one resourceSampler.test.ts reads from a 16-processor
+ * Linux VM with processor 7 waiting on the disk the whole window.
+ */
+describe("a window whose processor counters were refused", () => {
+  it("hands on its wait share in an unknown reading that gives no capacity", async () => {
+    const resources = new ComputerResources({
+      local: { read: async () => sampled() },
+      work: {
+        ask: async () =>
+          ({
+            epoch: "4f0c2a8e-6b1d-4c3e-9a57-2d8f1e0b7c64",
+            sequence: 1,
+            status: "unknown",
+            reason: "interrupted",
+            ioWaitFraction: 204 / 3203,
+          }) satisfies ResourceObservation,
+        inReach: () => true,
+        version: () => ({ contract: PROTOCOL_VERSION, changes: [] }),
+        onWorkDevice: () => () => {},
+      } as unknown as WorkDevices,
+      now: () => 1_000,
+    });
+    const reading = await resources.refresh("linux-worker");
+    expect(reading).toEqual({
+      status: "unknown",
+      reason: "unavailable",
+      ioWaitFraction: 204 / 3203,
+    });
+    expect(resources.read("linux-worker")).toEqual(reading);
+    expect(resourceCapacity(reading)).toBeNull();
     resources.dispose();
   });
 });

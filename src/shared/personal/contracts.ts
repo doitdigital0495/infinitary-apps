@@ -144,6 +144,12 @@ export type PanelComputerResourceReading =
         | "unavailable"
         | "invalid"
         | "timeout";
+      /**
+       * Linux only: the share of all processor time spent waiting on I/O in a
+       * window whose per-processor counters did not add up, such as one where a
+       * processor waited on the disk the whole time. Absent means unknown.
+       */
+      ioWaitFraction?: number;
     };
 
 /** computers.resources: the home (null) and each paired work computer. */

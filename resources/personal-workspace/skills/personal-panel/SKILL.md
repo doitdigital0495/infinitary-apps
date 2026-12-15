@@ -176,7 +176,8 @@ Show `memoryUsedBytes` divided by installed memory as RAM used, and installed me
 A missing figure is unknown: show RAM as unavailable, never as zero and never by adding the raw counts.
 `memoryPressure` is an optional Mac fact (`normal`, `warning` or `critical`); absent is not zero and not a capacity number.
 `observation.cpu.ioWaitFraction` is an optional Linux fact, 0 to 1: the share of all processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
-The idle fraction leaves that waiting time out of its own count, so show the two side by side, never adding one to the other or taking one from it; readings from macOS and Windows carry no I/O wait.
+The idle fraction leaves that waiting time out of its own count, so show the two side by side, never adding one to the other or taking one from it; readings from macOS and Windows omit it.
+An unknown `reading` may carry `ioWaitFraction` too, when a processor waited on I/O the whole window; show it beside the unknown status.
 `disk` is the disk holding the app's own data folder, in bytes: show `usedBytes` of `totalBytes` as used, and `freeBytes` as free, never total minus used.
 Absent `ioWaitFraction` or `disk` is unknown: show it as unavailable, never as zero.
 These are computer readings, not task limits or guaranteed capacity.

@@ -154,6 +154,26 @@ describe("a Linux work computer's panel reading", () => {
       expect(fresh).not.toHaveProperty("disk");
     }
   });
+
+  /**
+   * The review of this change: a window whose processor counters were refused,
+   * here with processor 7 waiting on the disk the whole time, is unknown and
+   * still carries its wait share (computerResources.test.ts).
+   */
+  it("hands the wait share of a reading that is otherwise unknown", () => {
+    const unknown = { status: "unknown" as const, reason: "unavailable" as const };
+    expect(
+      panelComputerResources({
+        computers: [
+          {
+            computerId: "linux-worker",
+            label: "Linux worker",
+            reading: { ...unknown, ioWaitFraction: 204 / 3203 },
+          },
+        ],
+      }).computers[0]?.reading,
+    ).toEqual({ ...unknown, ioWaitFraction: 204 / 3203 });
+  });
 });
 
 describe("validMemoryUsedBytes", () => {
