@@ -244461,7 +244461,12 @@ ${startersHtml()}`;
     object({
       ...stamp,
       status: literal("unknown"),
-      reason: _enum(["unavailable", "interrupted"])
+      reason: _enum(["unavailable", "interrupted"]),
+      /**
+       * Linux only: the aggregate wait share of a window whose per-processor
+       * counters were refused. It gives no processor capacity.
+       */
+      ioWaitFraction: number().min(0).max(1).optional()
     })
   ]);
   const computerResourceReadingSchema = discriminatedUnion("status", [
@@ -244486,7 +244491,9 @@ ${startersHtml()}`;
         "unavailable",
         "invalid",
         "timeout"
-      ])
+      ]),
+      /** The wait share an unknown observation carried (`resourceObservationSchema`). */
+      ioWaitFraction: number().min(0).max(1).optional()
     })
   ]);
   object({
