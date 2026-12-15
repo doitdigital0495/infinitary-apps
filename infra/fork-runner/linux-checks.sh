@@ -7,6 +7,8 @@ git cat-file -e "$base^{commit}"
 git merge-base --is-ancestor "$base" HEAD
 export RUNNER_TEMP=/tmp
 export SCREEN=2560x1600x24
+export GOTMPDIR=/work/go-tmp
+mkdir -p "$GOTMPDIR"
 
 completed=()
 run_check() { local name=$1; shift; "$@"; completed+=("$name"); }
