@@ -130,7 +130,17 @@ crew_addr=$3
 addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }')
 [[ $(wc -l <<<"$addrs") == 1 && -n $addrs ]] || { echo 'This host needs exactly one global IPv4 address for the crew login; nothing changed' >&2; exit 1; }
 laddr=$addrs
-# sshd -T fails on a host with no /run/sshd (a cold boot before sshd has started): say why, not a silent exit.
+# A cold socket (ssh.socket listening, no sshd started since boot) cannot report its policy yet: sshd -T needs
+# /run/sshd, which sshd creates when it starts. One unauthenticated connection to the crew's endpoint starts sshd
+# through the socket, the same start the crew's own login causes; the policy is then read from that running sshd.
+# The connection changes no account, key or config. Its result is not trusted: the sshd -T read below decides.
+if ! sshd -T >/dev/null 2>&1; then
+  socket_port=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g' | tr ' ' '\n' | grep . | sed -n 's/.*:\([0-9][0-9]*\)$/\1/p' | sort -u)
+  [[ $(wc -l <<<"$socket_port") == 1 && -n $socket_port ]] || { echo 'ssh.socket must listen on exactly one port for the endpoint read-back; nothing changed' >&2; exit 1; }
+  command -v ssh >/dev/null || { echo 'The endpoint read-back needs the ssh client; nothing changed' >&2; exit 1; }
+  timeout 30 ssh -n -o BatchMode=yes -o PreferredAuthentications=none -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=10 -p "$socket_port" "fork-ci@$crew_addr" true >/dev/null 2>&1 || true
+fi
+# sshd -T fails on a host with no /run/sshd and no sshd started yet: say why, not a silent exit.
 sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
 ports=$(awk '$1 == "port" { print $2 }' <<<"$sshd_effective")
 [[ $(wc -l <<<"$ports") == 1 && -n $ports ]] || { echo 'sshd must listen on exactly one port; nothing changed' >&2; exit 1; }
