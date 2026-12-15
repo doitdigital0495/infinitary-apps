@@ -4,8 +4,8 @@ import type { CardMessage, CardObservation, CardObservationKind } from "@shared/
 import { cardWords } from "@shared/cardWords";
 import { reportSummary } from "@shared/feed";
 import { inLanguage } from "@shared/i18n/current";
-import * as m from "@shared/i18n/messages.generated";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import * as m from "@shared/i18n/messages.generated";
 import { pastEndingWords } from "@shared/pastCard";
 import { cutText } from "@shared/textCut";
 import {

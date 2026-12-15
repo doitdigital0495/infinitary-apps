@@ -209,10 +209,10 @@ export class HostCardStack {
    * (a provider outage across several turns) revises it in place rather
    * than stacking copies.
    */
-  addFirstmateFailureCard(body: string): void {
+  addFirstmateFailureCard(body: string, guarded = false): void {
     const existing = this.cards.get(FIRSTMATE_FAILURE_CARD_ID);
     this.put(
-      { ...firstmateFailureCard(body), createdAt: existing?.createdAt ?? this.host.now() },
+      { ...firstmateFailureCard(body, guarded), createdAt: existing?.createdAt ?? this.host.now() },
       { revise: existing !== undefined },
     );
   }

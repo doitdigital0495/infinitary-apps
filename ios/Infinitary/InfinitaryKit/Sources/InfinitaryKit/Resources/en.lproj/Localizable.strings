@@ -1989,6 +1989,7 @@
 "firstCrewmateNowWorks" = "A crewmate works";
 "firstCrewmatePutAway" = "You can put this card away. The work goes on, and you can ask me for something else meanwhile.";
 "firstCrewmateTitle" = "A crewmate is on it";
+"firstmateStoppedRecovery" = "Your first mate stopped.";
 "followOnXLead" = "Infinitary is on X: follow ";
 "followOnXTail" = " for news between releases.";
 "fseventsdAfter" = "The file change service went from %2$@ to %1$@. Infinitary will reopen its affected Claude Code sessions at their next turn.";

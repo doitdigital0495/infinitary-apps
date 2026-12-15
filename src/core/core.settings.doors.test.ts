@@ -67,10 +67,19 @@ describe("the doors that bring a card or a release note forward, driven through 
       "Launch review",
       "Review the launch.",
     );
-    const first = { show: () => {}, onGone: () => {}, deviceId: "paired-computer" };
-    const second = { show: () => {}, onGone: () => {}, deviceId: "paired-computer" };
-    await core.dispatch("inf:cards:minimize", ["launch-press", true], { kind: "captain" }, first);
-    await core.dispatch("inf:cards:minimize", ["launch-press", true], { kind: "captain" }, second);
+    const connection = { show: () => {}, onGone: () => {}, deviceId: "paired-computer" };
+    await core.dispatch(
+      "inf:cards:minimize",
+      ["launch-press", true, "d5c7e42e-843d-4c65-99f9-4182352ee00a"],
+      { kind: "captain" },
+      connection,
+    );
+    await core.dispatch(
+      "inf:cards:minimize",
+      ["launch-press", true, "d5c7e42e-843d-4c65-99f9-4182352ee00b"],
+      { kind: "captain" },
+      connection,
+    );
     const presses = new CardStore(core.services.recordDatabase)
       .observations("launch-press")
       .filter((entry) => entry.kind === "aside_press");

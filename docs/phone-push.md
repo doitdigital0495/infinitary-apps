@@ -59,7 +59,7 @@ A `pushes.json` or `push-fcm.json` that cannot be read is never written over, an
 ## When the computer sends
 
 A second `CardNotifier` (`src/core/notifications.ts`) sits beside the Mac's own on the same `inf:cards` broadcast seam (`cardNotifiers`, `src/core/phonePush.ts`), so a phone hears exactly the moments the Mac's notifications show: a new card on the stage, or a card whose author answered the captain's reply.
-A body revision, an ended card and the cards found at start are not news.
+A body revision, an ended card and the cards found at start are not news. A first-mate failure card also becomes news when the runaway guard newly stops the first mate; later error revisions alone are not news.
 
 - It sends only while the Notifications switch (Settings → General) is on.
 - It holds each moment while someone is at a computer that shows this first mate, and sends at once when nobody is (`PhoneHold`, `src/core/phoneHold.ts`).

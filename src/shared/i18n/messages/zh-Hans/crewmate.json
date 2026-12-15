@@ -65,7 +65,7 @@
   "crewmateQueued": "排队中",
   "crewmateReport": "汇报",
   "crewmateRoutedAgain": "{left} 已不在设置中的任何级别里，所以这个任务现在改用 {model}",
-  "crewmateRunawayRetry": "15 分钟后，或者当你发送消息或点击重试时，副手会再次尝试。",
+  "crewmateRunawayRetry": "15 分钟后，或者当你发送消息或点击重试时，大副会再次尝试。",
   "crewmateRunning": "运行中…",
   "crewmateSendsTo": "发给船员",
   "crewmateShowCard": "显示卡片",

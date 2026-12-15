@@ -136,6 +136,8 @@ export const cardActionSchema = z.object({
    * decision carries an answer's proposed next step - no separate kind.
    */
   default: z.boolean().optional(),
+  /** The first mate's retry action follows its runaway guard, for notification transitions. */
+  firstmateGuarded: z.boolean().optional(),
   /**
    * Published compatibility only: contract 4.65 retired non-closing actions,
    * and migration 73 removes them from open cards. Changes come by reply.

@@ -1435,7 +1435,7 @@
 "crewmateQueued" = "na fila";
 "crewmateReport" = "Relatório";
 "crewmateRoutedAgain" = "%1$@ não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa %2$@";
-"crewmateRunawayRetry" = "Seu primeiro oficial tentará novamente após 15 minutos, ou quando você enviar uma mensagem ou selecionar Tentar novamente.";
+"crewmateRunawayRetry" = "Seu imediato tentará novamente após 15 minutos, ou quando você enviar uma mensagem ou selecionar Tentar de novo.";
 "crewmateRunning" = "executando…";
 "crewmateSendsTo" = "ao tripulante";
 "crewmateShowCard" = "Mostrar o cartão";
@@ -1989,6 +1989,7 @@
 "firstCrewmateNowWorks" = "Um tripulante trabalha";
 "firstCrewmatePutAway" = "Você pode guardar este cartão. O trabalho continua, e enquanto isso você pode me pedir outra coisa.";
 "firstCrewmateTitle" = "Um tripulante está cuidando disso";
+"firstmateStoppedRecovery" = "Seu imediato parou.";
 "followOnXLead" = "O Infinitary está no X: siga ";
 "followOnXTail" = " para ver as novidades entre as versões.";
 "fseventsdAfter" = "O uso de memória do serviço de alterações de arquivos passou de %2$@ para %1$@. O Infinitary reabrirá as sessões afetadas do Claude Code no próximo turno.";

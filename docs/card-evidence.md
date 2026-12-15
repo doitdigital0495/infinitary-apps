@@ -87,7 +87,7 @@ A closed card reads as the version last seen with `pastCardEndingWords`; an open
 A purged card is absent.
 The row's link goes through the one door above for a closed card (`window.infinitary.cards.showPast`) and `focusCard` for an open one.
 The shared minus puts a card aside or reads a note without writing a closing feed line.
-An `aside_press` observation records each window's request to put an open card aside, including a request for one already aside; its window identifier lasts for the connection and its paired-computer identifier is present when known.
+An `aside_press` observation records each window's request to put an open card aside, including a request for one already aside; its window identifier lasts for the window and its paired-computer identifier is present when known; an older window falls back to its connection identifier.
 It remains evidence of the request even if the presentation does not move.
 `CrewSupervisor.close` emits neither a `You closed` task line nor a plain `captain dismissed` line; the saved card remains accessible through its record.
 

@@ -31,7 +31,7 @@ export function FirstmateRetry() {
         pointerEvents: "auto",
       }}
     >
-      <span>{m.crewmateStoppedFirstmate()}</span>
+      <span>{m.firstmateStoppedRecovery()}</span>
       <Button variant="ghost" size="sm" onClick={() => void act(card.id, retry.id)}>
         {m.cardBodyRetry()}
       </Button>

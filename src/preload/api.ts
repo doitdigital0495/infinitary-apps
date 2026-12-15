@@ -75,6 +75,7 @@ function serializedBoard(board: PushPayload<"inf:tasks">): string {
  * preload freezes it and exposes it as `window.infinitary`.
  */
 export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
+  const windowId = crypto.randomUUID();
   async function invoke<C extends InvokeChannel>(
     channel: C,
     ...args: InvokeRequest<C>
@@ -442,7 +443,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:cards:act", () =>
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
         ),
-      minimize: (cardId, minimized) => invoke("inf:cards:minimize", cardId, minimized),
+      minimize: async (cardId, minimized) => {
+        const home = await invoke("inf:app:healthcheck");
+        return home.changes?.includes("card-stack-sync")
+          ? invoke("inf:cards:minimize", cardId, minimized, windowId)
+          : invoke("inf:cards:minimize", cardId, minimized);
+      },
       close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
       noteDone: (cardId, submission, value) =>
         value

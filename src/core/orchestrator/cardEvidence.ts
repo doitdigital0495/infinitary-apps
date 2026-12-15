@@ -379,7 +379,7 @@ export class CardEvidence {
       source: "chrome",
       offerId: card.offerId,
       build: this.host.build,
-      payload: { windowId, ...(deviceId ? { deviceId } : {}) },
+      payload: { windowId, deviceId },
     });
   }
 

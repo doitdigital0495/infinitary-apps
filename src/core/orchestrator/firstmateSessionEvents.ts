@@ -176,8 +176,7 @@ export class FirstmateSessionEvents {
       }
     } else if (event.type === "turn_end" || event.type === "tool_end") {
       if (event.type === "turn_end" && !this.host.turn.failed) {
-        this.host.seat.runawayStreak = 0;
-        this.host.seat.runawayRefused = false;
+        this.host.seat.clearRunaway();
       }
       // `observed` is a request no accounting reader had a record for, kept for Observe.
       const usage = event.usage ?? event.observed;

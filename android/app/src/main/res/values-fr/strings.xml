@@ -2402,6 +2402,7 @@
     <string name="firstCrewmateNowWorks">Un équipier travaille</string>
     <string name="firstCrewmatePutAway">Vous pouvez ranger cette carte. Le travail continue, et vous pouvez me demander autre chose en attendant.</string>
     <string name="firstCrewmateTitle">Un équipier s\'en occupe</string>
+    <string name="firstmateStoppedRecovery">Votre second s’est arrêté.</string>
     <string name="followOnXLead">Infinitary est sur X : suivez\u0020</string>
     <string name="followOnXTail">\u0020pour les nouvelles entre les versions.</string>
     <string name="fseventsdAfter">La mémoire utilisée par le service de suivi des fichiers est passée de %2$s à %1$s. Infinitary rouvrira les sessions Claude Code concernées à leur prochain tour.</string>

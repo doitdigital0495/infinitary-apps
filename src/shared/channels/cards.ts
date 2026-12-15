@@ -70,7 +70,7 @@ export const cardChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string(), z.boolean()]),
+    request: z.tuple([z.string(), z.boolean(), z.string().uuid().optional()]),
     response: okSchema,
   },
   "inf:cards:show": {

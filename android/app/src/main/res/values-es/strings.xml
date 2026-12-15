@@ -2402,6 +2402,7 @@
     <string name="firstCrewmateNowWorks">Un tripulante trabaja</string>
     <string name="firstCrewmatePutAway">Puedes guardar esta tarjeta. El trabajo sigue, y mientras tanto puedes pedirme otra cosa.</string>
     <string name="firstCrewmateTitle">Un tripulante se encarga</string>
+    <string name="firstmateStoppedRecovery">Tu primer oficial se detuvo.</string>
     <string name="followOnXLead">Infinitary está en X: sigue a\u0020</string>
     <string name="followOnXTail">\u0020para enterarte de las novedades entre versiones.</string>
     <string name="fseventsdAfter">El servicio de cambios de archivos pasó de %2$s a %1$s. Infinitary volverá a abrir sus sesiones de Claude Code afectadas en su próximo turno.</string>

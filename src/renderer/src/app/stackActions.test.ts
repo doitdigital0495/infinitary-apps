@@ -19,6 +19,7 @@ import {
 } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, gesture, picture, resetShell, viewOfOlderHome } from "./storeTestKit";
+import { toggleCardsAside } from "./toggleCardsAside";
 
 /**
  * The window's project focus, as the stack reads it: the focused project and
@@ -1069,6 +1070,23 @@ describe("put every card aside or bring them back (INF-4002)", () => {
   };
   beforeEach(reset);
   afterEach(reset);
+
+  it("brings cards back when Retry is the only card on the stage (SCR-379)", () => {
+    const retry = ready("card-fm-turn-failure", {
+      author: "host",
+      actions: [
+        { id: "retry-firstmate", label: "Retry", effect: { kind: "host", op: "retry-firstmate" } },
+      ],
+    });
+    const other = ready("other", { minimized: true });
+    const minimize = vi.fn(async () => ({ ok: true as const }));
+    vi.stubGlobal("window", {
+      infinitary: { cards: { minimize, list: async () => [retry, other] } },
+    });
+    state().applyCards([retry, other]);
+    toggleCardsAside(state());
+    expect(minimize).toHaveBeenCalledWith("other", false);
+  });
 
   it("keeps the first mate Retry card when putting every card aside (SCR-379)", () => {
     const retry = ready("card-fm-turn-failure", {

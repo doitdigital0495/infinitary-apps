@@ -44,6 +44,8 @@ import {
   APP_UPDATE_LIVE,
   appUpdateAskSchema,
 } from "@shared/appFollow";
+import { cardStackVersion } from "@shared/cardStackVersion";
+import { cardsSnapshotSchema } from "@shared/cards";
 import {
   type FoldedInto16,
   hasSince16,
@@ -470,6 +472,7 @@ export class ViewBackend {
   private pairedCopyView: SecretsView | undefined;
   /** The other Mac's cards as last heard, named here, before this Mac's approver shapes them. */
   private cardsHeard: unknown;
+  private cardsFromHome: unknown;
   private readonly joined: JoinedHome;
   private readonly record: Joined;
   /**
@@ -643,7 +646,10 @@ export class ViewBackend {
       },
       onPush: (channel, pushed, replayed) => {
         // The first mate's own cards name its computer where they say this computer.
-        if (channel === "inf:cards") this.cardsHeard = namedCards(pushed, () => this.homeName());
+        if (channel === "inf:cards") {
+          this.cardsFromHome = pushed;
+          this.cardsHeard = namedCards(pushed, () => this.homeName());
+        }
         const payload = channel === "inf:cards" ? this.approver.shown(this.cardsHeard) : pushed;
         // A use or the captain's switch for this Mac changed there.
         if (channel === "inf:secrets:changed") void this.approver.refresh();
@@ -1048,6 +1054,15 @@ export class ViewBackend {
     const name = () => this.homeName();
     try {
       const homeChanges = this.link.state().homeChanges;
+      if (channel === "inf:cards:sync" && this.cardsFromHome !== undefined) {
+        const local = cardsSnapshotSchema.parse(this.approver.shown(this.cardsHeard));
+        if ((await cardStackVersion(local)) !== rawArgs[0])
+          return { stale: true } as InvokeResponse<C>;
+        const home = cardsSnapshotSchema.parse(this.cardsFromHome);
+        return (await this.link.invoke("inf:cards:sync", [
+          await cardStackVersion(home),
+        ])) as InvokeResponse<C>;
+      }
       if (channel === "inf:forges:projects-listed")
         return namedHere(
           channel,
@@ -1133,6 +1148,11 @@ export class ViewBackend {
           ...(copied ? { copied } : {}),
         };
         if (copied) this.pairedCopyView = answer as SecretsView;
+      }
+      if (channel === "inf:cards:list") {
+        this.cardsFromHome = answer;
+        this.cardsHeard = namedHere(channel, answer, name);
+        return this.approver.shown(this.cardsHeard) as InvokeResponse<C>;
       }
       return namedHere(channel, answer, name) as InvokeResponse<C>;
     } catch (caught) {

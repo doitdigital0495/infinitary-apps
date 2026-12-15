@@ -607,6 +607,33 @@ describe("FirstmateAgent", () => {
     expect(session.prompts[2]).toContain("are you there?");
   });
 
+  it("lets a captain's card answer clear the runaway guard (SCR-379)", async () => {
+    const { agent, session, supervisor } = setup();
+    await agent.converse("one");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("two");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    supervisor.cards.put({
+      id: "card-fm-schedule-choice",
+      author: "firstmate",
+      priority: 10,
+      title: "Choose a schedule",
+      meta: "firstmate",
+      body: "<p>When should the report run?</p>",
+      actions: [{ id: "morning", label: "In the morning", default: true }],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    supervisor.cardActions.act("card-fm-schedule-choice", "morning", "chrome");
+    await tick();
+    expect(session.prompts).toHaveLength(3);
+    expect(session.prompts[2]).toContain("In the morning");
+  });
+
   it("retries a guarded turn after 15 minutes, not before (SCR-379)", async () => {
     const { agent, session } = setup();
     await agent.converse("one");

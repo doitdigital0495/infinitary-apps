@@ -1435,7 +1435,7 @@
 "crewmateQueued" = "đang xếp hàng";
 "crewmateReport" = "Báo cáo";
 "crewmateRoutedAgain" = "%1$@ không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng %2$@";
-"crewmateRunawayRetry" = "Trợ tá sẽ thử lại sau 15 phút, hoặc khi bạn gửi tin nhắn hay nhấn Thử lại.";
+"crewmateRunawayRetry" = "Thuyền phó sẽ thử lại sau 15 phút, hoặc khi bạn gửi tin nhắn hay nhấn Thử lại.";
 "crewmateRunning" = "đang chạy…";
 "crewmateSendsTo" = "tới thủy thủ";
 "crewmateShowCard" = "Hiện thẻ";
@@ -1989,6 +1989,7 @@
 "firstCrewmateNowWorks" = "Một thủy thủ đang làm";
 "firstCrewmatePutAway" = "Bạn có thể cất thẻ này đi. Công việc vẫn tiếp tục, và trong lúc đó bạn có thể nhờ tôi việc khác.";
 "firstCrewmateTitle" = "Một thủy thủ đang xử lý";
+"firstmateStoppedRecovery" = "Thuyền phó của bạn đã dừng.";
 "followOnXLead" = "Infinitary có mặt trên X: theo dõi ";
 "followOnXTail" = " để xem tin tức giữa các bản phát hành.";
 "fseventsdAfter" = "Dịch vụ theo dõi thay đổi tệp đã giảm từ %2$@ xuống %1$@. Infinitary sẽ mở lại các cuộc trò chuyện Claude Code bị ảnh hưởng ở lượt tiếp theo.";

@@ -1852,7 +1852,7 @@
     <string name="crewmateQueued">в очереди</string>
     <string name="crewmateReport">Отчёт</string>
     <string name="crewmateRoutedAgain">Модели %1$s больше нет ни на одном уровне в Настройках, поэтому эта задача теперь использует модель %2$s</string>
-    <string name="crewmateRunawayRetry">Первый помощник повторит попытку через 15 минут, а также когда вы отправите сообщение или нажмёте «Повторить».</string>
+    <string name="crewmateRunawayRetry">Старпом повторит попытку через 15 минут, а также когда вы отправите сообщение или нажмёте «Повторить».</string>
     <string name="crewmateRunning">выполняется…</string>
     <string name="crewmateSendsTo">члену экипажа</string>
     <string name="crewmateShowCard">Показать карточку</string>
@@ -2484,6 +2484,7 @@
     <string name="firstCrewmateNowWorks">Член экипажа работает</string>
     <string name="firstCrewmatePutAway">Эту карточку можно убрать. Работа продолжается, а вы тем временем можете попросить меня о чём-то ещё.</string>
     <string name="firstCrewmateTitle">Член экипажа взялся за дело</string>
+    <string name="firstmateStoppedRecovery">Ваш старпом остановился.</string>
     <string name="followOnXLead">Infinitary есть в X: подписывайтесь на\u0020</string>
     <string name="followOnXTail">\u0020— там новости между выпусками.</string>
     <string name="fseventsdAfter">Служба изменений файлов: было %2$s, стало %1$s. Infinitary заново откроет затронутые разговоры Claude Code при их следующем ходе.</string>

@@ -52773,6 +52773,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${left} is on no level in Settings any more, so this task now uses ${model}`;
   }
+  function crewmateRunawayRetry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيحاول نائب القبطان مجددًا بعد 15 دقيقة، أو عند إرسال رسالة أو الضغط على إعادة المحاولة.`;
+      case "de":
+        return `Dein erster Offizier versucht es nach 15 Minuten erneut oder wenn du eine Nachricht sendest oder Erneut versuchen drückst.`;
+      case "es":
+        return `Tu primer oficial volverá a intentarlo después de 15 minutos, o cuando envíes un mensaje o pulses Reintentar.`;
+      case "fr":
+        return `Votre second réessaiera après 15 minutes, ou lorsque vous enverrez un message ou appuierez sur Réessayer.`;
+      case "ja":
+        return `15分後、またはメッセージを送信するか再試行を押すと、一等航海士が再試行します。`;
+      case "ko":
+        return `15분 후 또는 메시지를 보내거나 다시 시도를 누르면 일등항해사가 다시 시도합니다.`;
+      case "pt-BR":
+        return `Seu imediato tentará novamente após 15 minutos, ou quando você enviar uma mensagem ou selecionar Tentar de novo.`;
+      case "ru":
+        return `Старпом повторит попытку через 15 минут, а также когда вы отправите сообщение или нажмёте «Повторить».`;
+      case "vi":
+        return `Thuyền phó sẽ thử lại sau 15 phút, hoặc khi bạn gửi tin nhắn hay nhấn Thử lại.`;
+      case "zh-Hans":
+        return `15 分钟后，或者当你发送消息或点击重试时，大副会再次尝试。`;
+      case "zh-Hant":
+        return `15 分鐘後，或當你傳送訊息或按下重試時，大副會再次嘗試。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ŵîļļ ţŕý áĝáîñ áƒţéŕ 15 ɱîñûţéš, öŕ ŵĥéñ ýöû šéñð á ɱéššáĝé öŕ þŕéšš Ŕéţŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate will try again after 15 minutes, or when you send a message or press Retry.‬`;
+    }
+    return `Your first mate will try again after 15 minutes, or when you send a message or press Retry.`;
+  }
   function crewmateRunning() {
     switch (currentLanguage()) {
       case "ar":
@@ -71817,6 +71848,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A crewmate is on it‬`;
     }
     return `A crewmate is on it`;
+  }
+  function firstmateStoppedRecovery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف نائب القبطان.`;
+      case "de":
+        return `Dein Erster Offizier wurde angehalten.`;
+      case "es":
+        return `Tu primer oficial se detuvo.`;
+      case "fr":
+        return `Votre second s’est arrêté.`;
+      case "ja":
+        return `一等航海士が停止しました。`;
+      case "ko":
+        return `일등항해사가 중지됐어요.`;
+      case "pt-BR":
+        return `Seu imediato parou.`;
+      case "ru":
+        return `Ваш старпом остановился.`;
+      case "vi":
+        return `Thuyền phó của bạn đã dừng.`;
+      case "zh-Hans":
+        return `你的大副已停止。`;
+      case "zh-Hant":
+        return `你的大副已停止。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţöþþéð. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stopped.‬`;
+    }
+    return `Your first mate stopped.`;
   }
   function followOnXLead() {
     switch (currentLanguage()) {
@@ -217346,6 +217408,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateQueued,
     crewmateReport,
     crewmateRoutedAgain,
+    crewmateRunawayRetry,
     crewmateRunning,
     crewmateSendsTo,
     crewmateShowCard,
@@ -217912,6 +217975,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     firstCrewmateNowWorks,
     firstCrewmatePutAway,
     firstCrewmateTitle,
+    firstmateStoppedRecovery,
     followOnXLead,
     followOnXTail,
     fseventsdAfter,
@@ -223562,6 +223626,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateQueued": [],
     "crewmateReport": [],
     "crewmateRoutedAgain": ["left", "model"],
+    "crewmateRunawayRetry": [],
     "crewmateRunning": [],
     "crewmateSendsTo": [],
     "crewmateShowCard": [],
@@ -224128,6 +224193,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "firstCrewmateNowWorks": [],
     "firstCrewmatePutAway": [],
     "firstCrewmateTitle": [],
+    "firstmateStoppedRecovery": [],
     "followOnXLead": [],
     "followOnXTail": [],
     "fseventsdAfter": ["after", "before"],
@@ -229460,6 +229526,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * decision carries an answer's proposed next step - no separate kind.
      */
     default: boolean().optional(),
+    /** The first mate's retry action follows its runaway guard, for notification transitions. */
+    firstmateGuarded: boolean().optional(),
     /**
      * Published compatibility only: contract 4.65 retired non-closing actions,
      * and migration 73 removes them from open cards. Changes come by reply.
@@ -230136,6 +230204,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   strictObject({
     /** Absent on legacy offer sightings; those never acknowledge a released update. */
     updateId: string().max(64).optional()
+  });
+  ({
+    aside_press: strictObject({
+      windowId: string().max(64),
+      deviceId: string().max(128).optional()
+    })
   });
   const offeredKeySchema = object({
     key: string().min(1).max(32),

@@ -1645,7 +1645,7 @@
     <string name="crewmateQueued">待機中</string>
     <string name="crewmateReport">報告</string>
     <string name="crewmateRoutedAgain">%1$s は設定のどのレベルにもなくなったため、このタスクは今後 %2$s を使います</string>
-    <string name="crewmateRunawayRetry">15分後、またはメッセージを送信するか再試行を押すと、ファーストメイトが再試行します。</string>
+    <string name="crewmateRunawayRetry">15分後、またはメッセージを送信するか再試行を押すと、一等航海士が再試行します。</string>
     <string name="crewmateRunning">実行中…</string>
     <string name="crewmateSendsTo">乗組員へ</string>
     <string name="crewmateShowCard">カードを表示</string>
@@ -2238,6 +2238,7 @@
     <string name="firstCrewmateNowWorks">乗組員が作業中</string>
     <string name="firstCrewmatePutAway">このカードはしまって大丈夫です。作業は続きますし、その間にほかのことを頼むこともできます。</string>
     <string name="firstCrewmateTitle">乗組員が取りかかりました</string>
+    <string name="firstmateStoppedRecovery">一等航海士が停止しました。</string>
     <string name="followOnXLead">Infinitary は X にいます。リリースの合間のニュースは\u0020</string>
     <string name="followOnXTail">\u0020をフォローしてください。</string>
     <string name="fseventsdAfter">ファイル変更サービスのメモリ使用量は %2$s から %1$s になりました。Infinitary は影響を受けた Claude Code セッションを次のターンで開き直します。</string>

@@ -127,7 +127,7 @@ describe("CardNotifier", () => {
     expect(show).toHaveBeenCalledTimes(1);
   });
 
-  it("notifies when an already-open first-mate failure card is renewed (SCR-379)", () => {
+  it("notifies on the runaway guard, not on repeated provider error revisions (SCR-379)", () => {
     const { instance, show } = notifier();
     const failure = card({
       ...firstmateFailureCard("The first mate stopped."),
@@ -136,10 +136,27 @@ describe("CardNotifier", () => {
     instance.observe([]);
     instance.observe([failure]);
     instance.observe([{ ...failure, body: "The first mate stopped again.", offerId: "offer-two" }]);
+    expect(show).toHaveBeenCalledTimes(1);
+    instance.observe([
+      {
+        ...failure,
+        offerId: "offer-three",
+        actions: failure.actions.map((action) => ({ ...action, firstmateGuarded: true })),
+      },
+    ]);
     expect(show).toHaveBeenCalledTimes(2);
     expect(show).toHaveBeenLastCalledWith(
       expect.objectContaining({ kind: "card", cardId: failure.id }),
     );
+    instance.observe([
+      {
+        ...failure,
+        offerId: "offer-four",
+        body: "The first mate stopped again with another request ID.",
+        actions: failure.actions.map((action) => ({ ...action, firstmateGuarded: true })),
+      },
+    ]);
+    expect(show).toHaveBeenCalledTimes(2);
   });
 
   it("notifies when a card reaches the stage, not while it awaits its author", () => {

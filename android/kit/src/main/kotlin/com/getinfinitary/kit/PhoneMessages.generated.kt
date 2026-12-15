@@ -2076,6 +2076,7 @@ object PhoneMessages {
     fun `firstCrewmateNowWorks`(): String = PhoneWords.format("firstCrewmateNowWorks", listOf())
     fun `firstCrewmatePutAway`(): String = PhoneWords.format("firstCrewmatePutAway", listOf())
     fun `firstCrewmateTitle`(): String = PhoneWords.format("firstCrewmateTitle", listOf())
+    fun `firstmateStoppedRecovery`(): String = PhoneWords.format("firstmateStoppedRecovery", listOf())
     fun `followOnXLead`(): String = PhoneWords.format("followOnXLead", listOf())
     fun `followOnXTail`(): String = PhoneWords.format("followOnXTail", listOf())
     fun `fseventsdAfter`(`after`: String, `before`: String): String = PhoneWords.format("fseventsdAfter", listOf(`after`, `before`))

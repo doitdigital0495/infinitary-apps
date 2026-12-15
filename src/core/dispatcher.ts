@@ -1503,9 +1503,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewer: BrowserViewer,
   ): Promise<unknown> => {
     if (channel === "inf:cards:minimize") {
-      const [cardId, minimized] = parseInvokeRequest("inf:cards:minimize", rawArgs);
+      const [cardId, minimized, fromWindow] = parseInvokeRequest("inf:cards:minimize", rawArgs);
       if (minimized) {
-        let windowId = windowIds.get(viewer);
+        let windowId = fromWindow ?? windowIds.get(viewer);
         if (!windowId) {
           windowId = randomUUID();
           windowIds.set(viewer, windowId);

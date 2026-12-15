@@ -1989,6 +1989,7 @@
 "firstCrewmateNowWorks" = "Un équipier travaille";
 "firstCrewmatePutAway" = "Vous pouvez ranger cette carte. Le travail continue, et vous pouvez me demander autre chose en attendant.";
 "firstCrewmateTitle" = "Un équipier s'en occupe";
+"firstmateStoppedRecovery" = "Votre second s’est arrêté.";
 "followOnXLead" = "Infinitary est sur X : suivez ";
 "followOnXTail" = " pour les nouvelles entre les versions.";
 "fseventsdAfter" = "La mémoire utilisée par le service de suivi des fichiers est passée de %2$@ à %1$@. Infinitary rouvrira les sessions Claude Code concernées à leur prochain tour.";

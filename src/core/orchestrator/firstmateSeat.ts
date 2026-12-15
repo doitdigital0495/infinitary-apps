@@ -59,7 +59,7 @@ import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 
 /**
  * Consecutive flagship runaways (max_time_limit / token-generation /
- * turn-timeout) after which Firstmate refuses a new turn until Retry.
+ * turn-timeout) after which Firstmate waits for a message, Retry or the recovery deadline.
  * Does not change the captain's chosen flagship model.
  */
 const RUNAWAY_REFUSE_AFTER = 2;
@@ -261,8 +261,7 @@ export class FirstmateSeat {
     const session = this.session;
     this.detach();
     this.creating = undefined;
-    this.runawayStreak = 0;
-    this.runawayRefused = false;
+    this.clearRunaway();
     // Every backend keeps its own rolling session; the purge forgets them all.
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
@@ -1418,7 +1417,13 @@ export class FirstmateSeat {
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
     const body = this.runawayRefused ? `${message}\n\n${m.crewmateRunawayRetry()}` : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, this.runawayRefused);
+  }
+
+  clearRunaway(): void {
+    this.runawayStreak = 0;
+    this.runawayRefused = false;
+    this.runawayRetryAt = undefined;
   }
 
   /**

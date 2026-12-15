@@ -1989,6 +1989,7 @@
 "firstCrewmateNowWorks" = "Un tripulante trabaja";
 "firstCrewmatePutAway" = "Puedes guardar esta tarjeta. El trabajo sigue, y mientras tanto puedes pedirme otra cosa.";
 "firstCrewmateTitle" = "Un tripulante se encarga";
+"firstmateStoppedRecovery" = "Tu primer oficial se detuvo.";
 "followOnXLead" = "Infinitary está en X: sigue a ";
 "followOnXTail" = " para enterarte de las novedades entre versiones.";
 "fseventsdAfter" = "El servicio de cambios de archivos pasó de %2$@ a %1$@. Infinitary volverá a abrir sus sesiones de Claude Code afectadas en su próximo turno.";

@@ -1435,7 +1435,7 @@
 "crewmateQueued" = "في قائمة الانتظار";
 "crewmateReport" = "التقرير";
 "crewmateRoutedAgain" = "لم يعد %1$@ في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$@";
-"crewmateRunawayRetry" = "سيحاول مساعدك الأول مجددًا بعد 15 دقيقة، أو عند إرسال رسالة أو الضغط على إعادة المحاولة.";
+"crewmateRunawayRetry" = "سيحاول نائب القبطان مجددًا بعد 15 دقيقة، أو عند إرسال رسالة أو الضغط على إعادة المحاولة.";
 "crewmateRunning" = "قيد التشغيل…";
 "crewmateSendsTo" = "إلى فرد الطاقم";
 "crewmateShowCard" = "عرض البطاقة";
@@ -1989,6 +1989,7 @@
 "firstCrewmateNowWorks" = "فرد من الطاقم يعمل";
 "firstCrewmatePutAway" = "يمكنك إخفاء هذه البطاقة. يستمر العمل، ويمكنك أن تطلب مني شيئًا آخر في الأثناء.";
 "firstCrewmateTitle" = "أحد أفراد الطاقم يتولى الأمر";
+"firstmateStoppedRecovery" = "توقف نائب القبطان.";
 "followOnXLead" = "Infinitary موجود على X: تابع ";
 "followOnXTail" = " لمعرفة الأخبار بين الإصدارات.";
 "fseventsdAfter" = "تغير استخدام خدمة تغييرات الملفات للذاكرة من %2$@ إلى %1$@. سيعيد Infinitary فتح جلسات Claude Code المتأثرة في دورها التالي.";
