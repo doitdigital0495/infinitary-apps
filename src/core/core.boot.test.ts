@@ -19,6 +19,7 @@ import { recordNewerMigration } from "../../tests/helpers/database";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { PrivateSites } from "./browser/privateSites";
 import { WebSignIns } from "./browser/webSignIns";
+import { resolveClaudeExecutable } from "./claude/claudeCli";
 import { createKeyIdentity } from "./devices/identity";
 import { RemoteLoginRefusedError } from "./devices/remoteLogin";
 import { absentKeychain, type HostCapabilities, type HostTaskBrowser } from "./host";
@@ -1115,6 +1116,23 @@ describe("the idle ladder across a restart", () => {
       after.close();
     }
   }, 60_000);
+});
+
+/**
+ * A test never starts a person's own Claude Code on their login (AGENTS.md,
+ * "Sign-ins"), so the shell a booted core runs under names none
+ * (tests/helpers/bootedCore.ts). Only the lookup is asked, in a folder of the
+ * test's own: a core booted with that shell broken would start the real one.
+ */
+describe("a Claude Code installed on the computer a booted core runs on", () => {
+  it("is never found", () => {
+    const bin = scratchDir("infinitary-core-installed-claude-");
+    const installed = join(bin, process.platform === "win32" ? "claude.exe" : "claude");
+    writeFileSync(installed, "#!/bin/sh\n", { mode: 0o755 });
+
+    expect(resolveClaudeExecutable({ PATH: "" }, { homes: [bin] })).toBe(installed);
+    expect(resolveClaudeExecutable({ ...process.env, PATH: "" }, { homes: [bin] })).toBe(undefined);
+  });
 });
 
 /**

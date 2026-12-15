@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "booted-core-tests-without-installed-claude",
+      "reason": "The shell the whole-core tests boot under (tests/helpers/bootedCore.ts) now names no Claude Code by default, so those tests no longer start the one installed on the computer that runs them; only tests change, so nobody using Infinitary sees it."
+    }
+  ]
+}

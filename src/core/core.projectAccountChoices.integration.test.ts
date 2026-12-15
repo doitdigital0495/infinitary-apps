@@ -32,7 +32,6 @@ test("INF-8793: only opted-in limited accounts gain access to the newly created 
   );
   vi.stubEnv("HOME", home);
   vi.stubEnv("CFFIXED_USER_HOME", home);
-  vi.stubEnv("INFINITARY_CLAUDE_CLI", "/nonexistent-test-claude");
   vi.stubEnv("PI_OFFLINE", "1");
   const core = await startCore(fakeHost(home).host);
   try {
