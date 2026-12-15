@@ -28,7 +28,7 @@ import {
 } from "@shared/homeMove";
 import { REMOTE_ACCESS_DISABLED } from "@shared/managedPolicy";
 import { moveOutOfReach } from "@shared/recordBar";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { setup as cardServiceSetup } from "../../../tests/helpers/cardServiceHarness";
 import {
   destination,
@@ -1642,13 +1642,19 @@ describe("the record crossing in packs", () => {
 
   // Formal verification, property test: reading back a pack gives exactly the
   // bytes that were packed, and a pack with any byte changed keeps nothing.
-  it("keeps exactly the bytes each file of a pack names, and nothing of a pack with any byte changed", async () => {
+  it("keeps exactly the bytes each file of a pack names, and nothing of a pack with any byte changed", async ({
+    signal,
+  }) => {
     const seed = 9988;
     const random = seeded(seed);
     const pick = (n: number) => Math.floor(random() * n);
     const to = destination();
-    for (let index = 0; index < 150; index++) {
-      const move = randomUUID();
+    // Every kept pack crosses in one move and every refused one in another: each
+    // move opens a SQLite list of its own, and a new move for every pack spent
+    // over half the test's time opening them.
+    const move = randomUUID();
+    const other = randomUUID();
+    const check = async (index: number) => {
       const count = 1 + pick(24);
       const files: { path: string; bytes: Buffer }[] = [];
       let total = 0;
@@ -1677,8 +1683,7 @@ describe("the record crossing in packs", () => {
         differing.map((file) => file.path),
         `seed ${seed} case ${index}`,
       ).toEqual([]);
-      if (total === 0) continue;
-      const other = randomUUID();
+      if (total === 0) return;
       const listed = files.map((file) => ({
         path: file.path,
         size: file.bytes.length,
@@ -1693,8 +1698,19 @@ describe("the record crossing in packs", () => {
         `seed ${seed} case ${index} byte ${at}`,
       ).rejects.toThrow("did not arrive whole");
       expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR, other, "files"))).toEqual([]);
+    };
+    // A pack makes its move's folders, so one sent after a timeout would make the
+    // scratch folder again once cleanup had removed it: the rounds stop with the
+    // test, and its end waits for the one on its way.
+    let running = Promise.resolve();
+    onTestFinished(async () => {
+      await Promise.allSettled([running]);
+    });
+    for (let index = 0; index < 150 && !signal.aborted; index++) {
+      running = check(index);
+      await running;
     }
-  });
+  }, 20_000);
 });
 
 // Intent: INF-13018 Fix 3. After a move, two local servers started a Node the new
