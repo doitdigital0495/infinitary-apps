@@ -42,11 +42,14 @@ import { type HomeConnection, startConnection } from "../connection/connection";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
+import type { ComputerAccounts } from "../helper/accounts";
 import { bindHere, ownAccounts } from "../helper/conversations";
+import { startComputerForges } from "../helper/forges";
 import { joinHome } from "../helper/join";
 import { PlacedTasks } from "../helper/placedTasks";
 import { type HelperRun, startHelper } from "../helper/run";
 import { SessionHost } from "../helper/sessionHost";
+import { startSignIns } from "../helper/signIns";
 import { WorkingCopies } from "../helper/workingCopies";
 import { absentKeychain } from "../host";
 import { jobExitWake } from "../jobs/jobManager";
@@ -86,8 +89,10 @@ import { WorkDevices } from "./workDevices";
  * `noteCutOff` and serveability from the vault. Only the router is a stand-in.
  * On the computer, the real helper joined through the real pairing, its
  * `SessionHost` binding with the real `bindHere` and `ownAccounts` over a
- * vault of its own, and a real Claude session on a scripted client, whose own
- * classifier makes the cut-off that crosses the connection.
+ * vault of its own, which its real `SignInHost` answers from too, and a real
+ * Claude session on a scripted client, whose own classifier makes the cut-off
+ * that crosses the connection. No Claude client installed where the test runs
+ * is ever started.
  */
 
 // Integration (docs/test-cohorts.md): real git makes each side's workspace,
@@ -447,12 +452,41 @@ async function world(options: {
   );
   const noteCutOff = (accountId: string, cutOff: CutOff) =>
     allowance.noteCutOff(accountId, cutOff, null);
+  const computerAccounts: ComputerAccounts = {
+    vault: own.vault,
+    providers: () => [],
+    allowance: () => null,
+    readAllowance: async () => null,
+    setKeepGoingOnCredits: () => {},
+    noteCutOff,
+    recordClaudeRateLimit: () => {},
+    close: () => {},
+  };
   const bound: { described?: string | undefined; resolved?: string | undefined }[] = [];
   let run: HelperRun | undefined;
   const started = startHelper({
     dataDir,
     say: () => {},
     retryMs: [20],
+    // The computer holds a sign-in, so the helper loads its own sign-ins as
+    // it starts (`loadOwnWork`). `startSignIns`'s own store would read the
+    // model list and the allowance through the Claude client and login of the
+    // machine running this test; its real `SignInHost` answers from the vault
+    // above instead, the one its conversations bind, and finds no GitHub CLI.
+    signIns: (start) =>
+      startSignIns({
+        ...start,
+        accounts: async () => computerAccounts,
+        forges: (forgeOptions) =>
+          startComputerForges({
+            ...forgeOptions,
+            clock: false,
+            cli: {
+              find: () => undefined,
+              token: async () => ({ problem: "missing", reason: "GitHub CLI is not installed" }),
+            },
+          }),
+      }),
     conversations: async ({ dataDir: dir, ask }) => {
       const copies = new WorkingCopies(dir, { pool: false });
       const host = new SessionHost({

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-accounts-test-boxed-sign-ins",
+      "reason": "The placed accounts integration test now hands its work computer the sign-ins it composes itself, so running it on a computer with Claude Code installed and signed in no longer starts that client or reads its login; only a test changes, so nobody using Infinitary sees it."
+    }
+  ]
+}
