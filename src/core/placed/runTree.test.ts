@@ -75,6 +75,32 @@ describe("the processes a run owns", () => {
     expect(owners.has(5400)).toBe(false);
   });
 
+  it("rejects a parent number reused one start tick after the child, which a whole second would allow", () => {
+    const child = proc(5400, 6000, 5400, 140, 80);
+    const reused = proc(6000, 5001, 6000, 141, 10);
+    expect(new RunTree().owners([leader, shell, reused, child], [run]).has(5400)).toBe(false);
+  });
+
+  it("attributes a child whose parent only the window's first table shows", () => {
+    const tree = new RunTree();
+    const child = proc(5500, 5001, 5500, 150, 600);
+    tree.seed([leader, shell, child], [run]);
+    // By the newest table the shell is gone and the child belongs to init.
+    const orphan = proc(5500, 1, 5500, 150, 600);
+    expect(tree.owners([leader, orphan], [run]).get(5500)).toBe("run-a");
+  });
+
+  it("lists a living program of a run that left the line as departed, not owned", () => {
+    const tree = new RunTree();
+    const database = proc(5600, 5001, 5600, 160, 4096);
+    tree.owners([leader, shell, database], [run]);
+    const orphan = proc(5600, 1, 5600, 160, 4096);
+    expect(tree.owners([orphan], []).size).toBe(0);
+    expect(tree.departed().get(5600)).toBe("run-a");
+    expect(tree.owners([], []).size).toBe(0);
+    expect(tree.departed().size).toBe(0);
+  });
+
   it("gives a process to one run only, the one whose group it is in", () => {
     const other = { id: "run-b", pid: 7000, started: "linux:200" };
     const rows = [
@@ -104,6 +130,26 @@ describe("a run's resident memory", () => {
     ];
     const owners = new RunTree().owners(rows, [run]);
     expect(runMemory(rows, owners).get("run-a")).toBe((3 + 5 * 50 + 250) * MIB);
+  });
+
+  it("counts independent shared allocations separately once their proportional memory is read", () => {
+    // Four programs each map their own 1 GiB block: statm's shared figure alone cannot tell them apart.
+    const rows = [
+      leader,
+      ...[1, 2, 3, 4].map((n) => ({
+        ...proc(5100 + n, 5000, 5100 + n, 110 + n, 1100, 1024),
+        proportionalBytes: 1100 * MIB,
+      })),
+    ];
+    const owners = new RunTree().owners(rows, [run]);
+    expect(runMemory(rows, owners).get("run-a")).toBe((3 + 4 * 1100) * MIB);
+  });
+
+  it("falls back to the statm estimate for a program whose proportional memory was not read", () => {
+    const read = { ...proc(5101, 5000, 5101, 111, 300, 250), proportionalBytes: 140 * MIB };
+    const rows = [leader, read, proc(5102, 5000, 5102, 112, 300, 250)];
+    const owners = new RunTree().owners(rows, [run]);
+    expect(runMemory(rows, owners).get("run-a")).toBe((3 + 140 + 50 + 250) * MIB);
   });
 
   it("counts whole resident memory where the table has no shared figure", () => {

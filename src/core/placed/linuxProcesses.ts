@@ -12,11 +12,27 @@ import { Worker } from "node:worker_threads";
  * `/proc/uptime` once. Parsing stays with `processResources.ts`. Nothing else
  * is read, never a program's arguments or environment.
  */
+/**
+ * What one pass spends on proportional memory (`Pss` in smaps_rollup), which the kernel
+ * works out by walking a program's pages: at most this many programs and this long, so
+ * a large table cannot stretch the pass. Programs left unread keep the statm figures.
+ */
+export const PSS_MAX_PROGRAMS = 512;
+export const PSS_BUDGET_MS = 400;
+
 const PROC_PASS = `
 const { parentPort } = require("node:worker_threads");
 const { readdirSync, readFileSync, readlinkSync } = require("node:fs");
 const clock = () => Number(process.hrtime.bigint()) / 1e6;
-parentPort.on("message", (id) => {
+const pssOf = (pid) => {
+  try {
+    const match = /^Pss:\\s+(\\d+) kB/m.exec(readFileSync("/proc/" + pid + "/smaps_rollup", "utf8"));
+    return match ? Number(match[1]) * 1024 : undefined;
+  } catch {
+    return undefined;
+  }
+};
+parentPort.on("message", ({ id, pss: wanted }) => {
   const began = clock();
   const beganWall = Date.now();
   let uptime;
@@ -47,7 +63,14 @@ parentPort.on("message", (id) => {
     } catch {}
     entries.push(cwd === undefined ? [name, stat, statm] : [name, stat, statm, cwd]);
   }
-  parentPort.postMessage({ id, entries, uptime, began, ended: clock(), beganWall });
+  const pss = [];
+  const stop = clock() + ${PSS_BUDGET_MS};
+  for (const pid of wanted.slice(0, ${PSS_MAX_PROGRAMS})) {
+    if (clock() > stop) break;
+    const bytes = pssOf(pid);
+    if (bytes !== undefined) pss.push([pid, bytes]);
+  }
+  parentPort.postMessage({ id, entries, uptime, pss, began, ended: clock(), beganWall });
 });
 `;
 
@@ -55,6 +78,8 @@ parentPort.on("message", (id) => {
 export type ProcTable = {
   entries: [string, string, string, string?][];
   uptime?: string;
+  /** Proportional resident bytes of the programs asked for that were read within the budget. */
+  pss: Map<number, number>;
   /** Monotonic, on `performance.now()`'s scale in this thread. */
   began: number;
   ended: number;
@@ -66,6 +91,7 @@ type Answer = {
   failed?: string;
   entries?: ProcTable["entries"];
   uptime?: string;
+  pss?: [number, number][];
   began?: number;
   ended?: number;
   beganWall?: number;
@@ -102,7 +128,7 @@ class ProcThread {
     this.worker.unref();
   }
 
-  read(timeoutMs: number): Promise<Answer | undefined> {
+  read(timeoutMs: number, pss: readonly number[]): Promise<Answer | undefined> {
     const id = ++this.lastId;
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
@@ -117,7 +143,7 @@ class ProcThread {
         clearTimeout(timer);
         resolve(answer);
       });
-      this.worker.postMessage(id);
+      this.worker.postMessage({ id, pss });
     });
   }
 }
@@ -129,7 +155,10 @@ const forget = (lost: ProcThread) => {
 };
 
 /** The table's files, or undefined when /proc could not be listed or the pass took longer than `timeoutMs`. */
-export async function readProcTable(timeoutMs: number): Promise<ProcTable | undefined> {
+export async function readProcTable(
+  timeoutMs: number,
+  pss: readonly number[] = [],
+): Promise<ProcTable | undefined> {
   let reader: ProcThread;
   try {
     thread ??= new ProcThread(forget);
@@ -137,7 +166,7 @@ export async function readProcTable(timeoutMs: number): Promise<ProcTable | unde
   } catch {
     return undefined;
   }
-  const answer = await reader.read(timeoutMs);
+  const answer = await reader.read(timeoutMs, pss);
   if (
     !answer?.entries ||
     answer.began === undefined ||
@@ -148,6 +177,7 @@ export async function readProcTable(timeoutMs: number): Promise<ProcTable | unde
   return {
     entries: answer.entries,
     ...(answer.uptime === undefined ? {} : { uptime: answer.uptime }),
+    pss: new Map(answer.pss ?? []),
     began: onThisClock(answer.began),
     ended: onThisClock(answer.ended),
     beganWall: answer.beganWall,

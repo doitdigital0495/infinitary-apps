@@ -286,6 +286,44 @@ describe("accepted counted-once admission", () => {
     expect(line.snapshot().runs[1]?.state).toBe("running");
   });
 
+  // MIKO-167 part fork-whole-tree-peak: a run whose detached 4 GiB child outlives it must not
+  // turn the child's memory, already counted as the run's, into new outside use credited to
+  // the run that is still running.
+  it("does not credit a departed run's surviving child as new outside use", async () => {
+    const { line, rows, claim } = setup();
+    const idle = { ...reading, cpu: { ...reading.cpu, idleFraction: 1 } };
+    const used = (gib: number) => ({
+      ...idle,
+      memory: { ...idle.memory, availableBytes: (24 - gib) * 1024 ** 3 },
+    });
+    const outside = () => (line as unknown as { outsideUsed(): number | undefined }).outsideUsed();
+    const child = (parent: number) =>
+      rowAt(
+        processesFromPs(`  900  ${parent}  900 0:09.00  4194304 Tue Oct 27 11:03:40 2026\n`) ?? [],
+        0,
+      );
+    rows.push(child(118));
+    line.observe(used(5), rows);
+    await claim(0, 1, 10 * 1024 ** 3);
+    await claim(1, 1, 10 * 1024 ** 3);
+    line.observe(used(5), rows);
+    const before = outside();
+    // The first run's leader ends and its child, still 4 GiB, is left to init.
+    const leaderBytes = rowAt(rows, 0).residentBytes;
+    rows.splice(0, 1);
+    rows[rows.length - 1] = child(1);
+    const left = used(5);
+    line.observe(
+      {
+        ...left,
+        memory: { ...left.memory, availableBytes: left.memory.availableBytes + leaderBytes },
+      },
+      rows,
+    );
+    expect(line.snapshot().runs).toHaveLength(1);
+    expect(outside()).toBe(before);
+  });
+
   // INF-2228 approval explicitly replaces this obsolete persistent-CPU policy expectation.
   it("admits a second busy run after launch coverage, and debits that start on unchanged readings", async () => {
     const { line, rows, claim, clock, receipt, sample } = setup();

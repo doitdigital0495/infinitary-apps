@@ -174,15 +174,15 @@ describe("a run's measured peak", () => {
   it("counts a program the run started in another group, even after its parent exits", async () => {
     const f = await started();
     // A database started with setsid under the run's program (4310), then left to init.
-    const database = (parent: number) =>
-      processesFromPs(`  4400  ${parent}  4400 0:09.00  1048576 Tue Nov  3 21:25:12 2026\n`) ?? [];
-    f.readWith(database(4310));
-    f.readWith(database(1));
+    const child = (parent: number, kib: number) =>
+      processesFromPs(`  4400  ${parent}  4400 0:09.00  ${kib} Tue Nov  3 21:25:12 2026\n`) ?? [];
+    f.readWith(child(4310, 1024 * 1024));
+    // Its parent link is gone and it grows: only what was remembered still attributes it.
+    f.readWith(child(1, 2 * 1024 * 1024));
     f.read(3100 + 2800);
-    await f.line.forTask("INF-10498").peak(CALLER);
     f.end();
     const answer = await f.line.forTask("INF-10498").peak(CALLER);
-    expect(answer.peakBytes).toBe((5900 + 1048576) * kib);
+    expect(answer.peakBytes).toBe((5900 + 2 * 1024 * 1024) * kib);
   });
 
   it("says a run that ended before any reading was not measured", async () => {

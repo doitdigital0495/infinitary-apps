@@ -16,6 +16,7 @@ import {
   processResources,
   readProcesses,
   readProcessPass,
+  trackProportional,
 } from "./processResources";
 import { processRoots } from "./processRoots";
 import { type ProcessWindow, ResourceSampler } from "./resourceSampler";
@@ -241,6 +242,23 @@ describe("live task process observation", () => {
       expect(task?.residentBytes).toBeGreaterThan(0);
     } finally {
       process.kill(orphan, "SIGKILL");
+    }
+  });
+});
+
+describe("proportional memory on Linux", () => {
+  // MIKO-167 part fork-whole-tree-peak: a pass reads smaps_rollup's Pss only for programs named to it.
+  it.skipIf(process.platform !== "linux")("reads it for a named program and no other", async () => {
+    trackProportional([process.pid]);
+    try {
+      await readProcessPass();
+      const pass = await readProcessPass();
+      const mine = pass.rows?.find((row) => row.pid === process.pid);
+      expect(mine?.proportionalBytes).toBeGreaterThan(0);
+      expect(mine?.proportionalBytes).toBeLessThanOrEqual(mine?.residentBytes ?? 0);
+      expect(pass.rows?.find((row) => row.pid === process.ppid)?.proportionalBytes).toBeUndefined();
+    } finally {
+      trackProportional([]);
     }
   });
 });

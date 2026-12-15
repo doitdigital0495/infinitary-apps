@@ -1,9 +1,13 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
       "id": "heavy-run-whole-tree-peak",
-      "reason": "A heavy run's measured memory now counts the programs it started in other process groups and counts shared memory once; it is a figure in a crewmate's command output and the line's accounting, with no view or control a person notices."
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Heavy runs' memory readings now include the programs they start",
+      "body": "A heavy run's peak memory, printed on its last line, now counts the programs it started in other process groups, such as test databases, and counts shared memory on Linux once. Readings that were far too low now match real use, which changes how much room the line sees and the order runs wait in.",
+      "noPicture": "This changes a figure in a crewmate's command output and the order of waiting runs, not a dedicated view or control.",
+      "provenance": { "origin": "change" }
     }
   ]
 }

@@ -44,7 +44,7 @@ import {
   PEAK_WAIT_MS,
 } from "./loadRunCalls";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
-import { type ProcessReading, readProcesses } from "./processResources";
+import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
 import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
@@ -202,6 +202,8 @@ export class LoadLine {
   private readonly retiredEpochs = new Set<string>();
   private measuredMemory = new Map<string, number>();
   private readonly runTree = new RunTree();
+  /** What programs of runs that left the line still use; counted before, so not outside use. */
+  private departedMemory = 0;
   /** Whether the newest sampled reading came with a process table to measure groups by. */
   private memoryMeasured = false;
   /**
@@ -449,7 +451,7 @@ export class LoadLine {
     observation: ResourceObservation,
     processes: ProcessReading[] | null,
     started = this.now(),
-    _window?: ProcessWindow,
+    window?: ProcessWindow,
     cpuWindow?: CpuWindow,
   ): void {
     if (this.stopped || this.failure) return;
@@ -526,11 +528,17 @@ export class LoadLine {
         }
       }
       this.measuredMemory.clear();
+      this.departedMemory = 0;
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
+        // The window's first table shows links a program has lost by the newest one.
+        if (window) this.runTree.seed(window.first, this.held);
         const members = this.runTree.owners(processes, this.held);
+        trackProportional(members.keys());
         for (const [id, bytes] of runMemory(processes, members)) this.measuredMemory.set(id, bytes);
-        // Quiet stretches stay a reading of the run's own group (a run's work in another group is never quiet).
+        for (const bytes of runMemory(processes, this.runTree.departed()).values())
+          this.departedMemory += bytes;
+        // Quiet stretches keep reading the run's own group only, as before the whole tree was measured.
         const owners = new Map(
           processes.flatMap((row) => {
             const held = this.held.find((held) => held.pid === row.group);
@@ -1029,7 +1037,8 @@ export class LoadLine {
   }
 
   /**
-   * Memory counted as used less every held group's measured resident memory, from a
+   * Memory counted as used less every held run's measured resident memory (its whole tree)
+   * and what a departed run's surviving programs still use, from a
    * fresh reading with a process table. Without the table a group's own memory cannot
    * be told from memory outside it, so there is no figure.
    */
@@ -1041,7 +1050,7 @@ export class LoadLine {
     if (used === undefined) return undefined;
     let resident = 0;
     for (const bytes of this.measuredMemory.values()) resident += bytes;
-    return used - resident;
+    return used - resident - this.departedMemory;
   }
 
   private capacity(): LoadDemand | null {
@@ -1101,7 +1110,7 @@ export class LoadLine {
         remaining.memoryBytes += resident - Math.max(held.demand.memoryBytes, resident);
         unused.set(held.id, Math.max(0, held.demand.memoryBytes - resident));
       }
-      // Memory a run uses outside its group, such as a model server's or GPU-only buffers,
+      // Memory a run uses outside its tree, such as a model server's or GPU-only buffers,
       // is in the reading but not in its resident memory, so the line above charged it
       // once as used and again inside the declaration (INF-7518). Growth in that outside
       // memory since a run's admission is credited back up to its unused declaration,

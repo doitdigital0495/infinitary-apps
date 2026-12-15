@@ -1,7 +1,20 @@
 import type { ProcessReading } from "./processResources";
 
-/** A Mac's lstart stamp counts whole seconds, so a birth reads up to one second early. */
 const BIRTH_PRECISION_MS = 1000;
+
+/**
+ * Whether `parent` was born after `child`, so its number is a reuse and not the child's parent.
+ * Linux's boot-relative ticks compare exactly; a Mac's stamps count whole seconds, so a birth reads up to one second early.
+ */
+function bornAfter(parent: ProcessReading, child: ProcessReading): boolean {
+  if (parent.started.startsWith("linux:") && child.started.startsWith("linux:"))
+    return Number(parent.started.slice(6)) > Number(child.started.slice(6));
+  return (
+    parent.bornMs !== undefined &&
+    child.bornMs !== undefined &&
+    parent.bornMs - BIRTH_PRECISION_MS > child.bornMs
+  );
+}
 
 type Hold = { id: string; pid: number; started: string };
 
@@ -19,6 +32,25 @@ type Hold = { id: string; pid: number; started: string };
  */
 export class RunTree {
   private remembered = new Map<number, { started: string; id: string }>();
+  private departedNow = new Map<number, string>();
+
+  /**
+   * Programs of a run that has left the line and are still alive, by process number to the
+   * departed run: their memory was already counted as the run's, so it is not new outside use.
+   */
+  departed(): ReadonlyMap<number, string> {
+    return this.departedNow;
+  }
+
+  /**
+   * An older table (the first of a sampling window) shows parent links a program has lost by
+   * the newest one; it only adds to what is remembered and measures nothing.
+   */
+  seed(rows: readonly ProcessReading[], holds: readonly Hold[]): void {
+    const before = this.remembered;
+    this.owners(rows, holds);
+    for (const [pid, kept] of before) if (!this.remembered.has(pid)) this.remembered.set(pid, kept);
+  }
 
   owners(rows: readonly ProcessReading[], holds: readonly Hold[]): Map<number, string> {
     const byPid = new Map(rows.map((row) => [row.pid, row]));
@@ -53,12 +85,7 @@ export class RunTree {
         path.push(at);
         const parent: ProcessReading | undefined = byPid.get(at.parent);
         if (!parent || parent.pid <= 1) break;
-        if (
-          parent.bornMs !== undefined &&
-          at.bornMs !== undefined &&
-          parent.bornMs - BIRTH_PRECISION_MS > at.bornMs
-        )
-          break;
+        if (bornAfter(parent, at)) break;
         at = parent;
       }
       for (const step of path) resolved.set(step.pid, found);
@@ -69,34 +96,45 @@ export class RunTree {
       const id = above(row);
       if (id) owners.set(row.pid, id);
     }
+    const departed = new Map<number, string>();
     this.remembered = new Map(
       rows.flatMap((row) => {
         const id = owners.get(row.pid);
-        return id ? [[row.pid, { started: row.started, id }] as const] : [];
+        if (id) return [[row.pid, { started: row.started, id }] as const];
+        const kept = this.remembered.get(row.pid);
+        if (kept?.started !== row.started || ids.has(kept.id)) return [];
+        departed.set(row.pid, kept.id);
+        return [[row.pid, kept] as const];
       }),
     );
+    this.departedNow = departed;
     return owners;
   }
 }
 
 /**
- * Each run's resident memory with shared memory counted once where the table says how much
- * each program shares (Linux's statm): what each program holds alone, plus the largest
- * shared part among them, since programs of one database share its one block of memory.
- * Without that figure a program's whole resident memory counts.
+ * Each run's memory. A program whose proportional memory was read counts that, so a page
+ * several programs map counts once across them (a share with programs outside the run
+ * stays proportional). The others fall back to an estimate from the table's statm figures:
+ * what each holds alone plus the largest shared part among them, or whole resident memory
+ * where the table has no shared figure.
  */
 export function runMemory(
   rows: readonly ProcessReading[],
   owners: ReadonlyMap<number, string>,
 ): Map<string, number> {
-  const own = new Map<string, number>();
+  const total = new Map<string, number>();
   const shared = new Map<string, number>();
   for (const row of rows) {
     const id = owners.get(row.pid);
     if (!id) continue;
+    if (row.proportionalBytes !== undefined) {
+      total.set(id, (total.get(id) ?? 0) + row.proportionalBytes);
+      continue;
+    }
     const common = Math.min(row.sharedBytes ?? 0, row.residentBytes);
-    own.set(id, (own.get(id) ?? 0) + row.residentBytes - common);
+    total.set(id, (total.get(id) ?? 0) + row.residentBytes - common);
     shared.set(id, Math.max(shared.get(id) ?? 0, common));
   }
-  return new Map([...own].map(([id, bytes]) => [id, bytes + (shared.get(id) ?? 0)]));
+  return new Map([...total].map(([id, bytes]) => [id, bytes + (shared.get(id) ?? 0)]));
 }

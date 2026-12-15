@@ -194,7 +194,7 @@ describe("a declared run's end line", () => {
     expect(peakMiB).toBeGreaterThanOrEqual(300);
     expect(program.errors()).toMatch(
       new RegExp(
-        `peak memory ${peakMiB} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
+        `peak memory ${peakMiB} MiB measured of 1024 MiB declared \\(estimated resident memory of the programs the run started, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
       ),
     );
   });
@@ -206,7 +206,7 @@ describe("a declared run's end line", () => {
     expect(release?.readings).toBeGreaterThan(0);
     expect(errors).toMatch(
       new RegExp(
-        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
+        `^${ENDED}peak memory ${Math.ceil((release?.peakBytes ?? 0) / MIB)} MiB measured of 1024 MiB declared \\(estimated resident memory of the programs the run started, highest of ${release?.readings} readings?, one every 2 seconds\\)\\n$`,
       ),
     );
   });

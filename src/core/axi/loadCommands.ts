@@ -101,7 +101,7 @@ export function peakLine(peak: LoadPeak): string {
   const measured =
     peak.peakBytes === undefined || peak.readings === 0
       ? `peak memory not measured: the run ended before the line's first reading of it (${every}); ${declared}`
-      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (summed resident memory of the run's processes, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every})`;
+      : `peak memory ${Math.ceil(peak.peakBytes / MIB)} MiB measured of ${declared} (estimated resident memory of the programs the run started, highest of ${peak.readings} ${peak.readings === 1 ? "reading" : "readings"}, ${every})`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
   return peak.ended
     ? measured
