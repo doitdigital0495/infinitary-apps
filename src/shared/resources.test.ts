@@ -42,10 +42,9 @@ describe("panelComputerResources", () => {
 });
 
 /**
- * The captain's ask for I/O wait and disk in the resources panel of a Linux work
- * computer. Fixture: a reading of that 16-processor Linux VM during a synced write,
- * its ext4 volume holding the app's data at df's 20,178,362,368 used and
- * 138,124,824,576 available of 166,853,431,296 bytes; the volume identity is masked.
+ * Fixture: a reading of a 16-processor Linux VM during a synced write, its ext4
+ * volume holding the app's data at df's 20,178,362,368 used and 138,124,824,576
+ * available of 166,853,431,296 bytes; the volume identity is masked.
  */
 describe("a Linux work computer's panel reading", () => {
   const volume = {
@@ -157,8 +156,9 @@ describe("a Linux work computer's panel reading", () => {
 
   /**
    * Input: the unknown reading the receiver makes of a window whose processor
-   * times refused it, with processor 7 waiting on the disk throughout; it keeps
-   * the window's wait share of 204 iowait ticks in 3,203 (computerResources.test.ts).
+   * times refused it, with processor 7 adjusted to simulate waiting on the disk;
+   * it keeps the window's wait share of 204 iowait ticks in 3,203
+   * (computerResources.test.ts).
    */
   it("hands the wait share of a reading that is otherwise unknown", () => {
     const unknown = { status: "unknown" as const, reason: "unavailable" as const };

@@ -138,7 +138,7 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
     ],
   });
   const free = [before, after].map(({ bavail, bsize }) => Number(bavail * bsize));
-  // The captain's ask for disk used in the resources panel: df's Used, every free block left out.
+  // df's Used: every block the file system does not count as free.
   const used = [before, after].map(({ blocks, bfree, bsize }) => Number((blocks - bfree) * bsize));
   // Other work can allocate blocks between the two native observations.
   const tolerance = 16 * 1024 * 1024;
@@ -247,9 +247,8 @@ it("delivers a steady-low warning after the only work root disappears", async ()
     1,
     processes,
   );
-  // The captain's ask for the app data's disk in the resources panel: this round's probe
-  // read the app data root on this volume; the reconnect round below reads no volume, so
-  // the warning it keeps holds the old location without marking the app data.
+  // This round's probe read the app data root on this volume. The reconnect round below
+  // reads no volume, so the warning it keeps holds the old location without marking it.
   expect(observed.volumes).toMatchObject([{ id: 1, holdsAppData: true }]);
   const absent = { volumes: [], incomplete: false };
   const reconnect = watch.observe(absent, [], 30_000, 2, processes);

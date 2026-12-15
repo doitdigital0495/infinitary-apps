@@ -181,8 +181,7 @@ describe("accepted CPU refresh windows", () => {
 });
 
 /**
- * The captain's ask for I/O wait in the resources panel of a Linux work computer.
- * Fixture: the aggregate lines of /proc/stat on that 16-processor Linux VM, two
+ * Fixture: the aggregate lines of /proc/stat on a 16-processor Linux VM, two
  * seconds apart, while a synced 4 KiB write kept the disk busy (vmstat read 5% wa).
  */
 describe("Linux I/O wait", () => {
