@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-ci-crew-key",
+      "reason": "Internal CI work: a root script that gives the fork's CI worker account one restricted SSH key for the crew. Nothing in the app, its screens or its alpha changes."
+    }
+  ]
+}
