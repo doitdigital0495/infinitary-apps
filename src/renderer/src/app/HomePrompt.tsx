@@ -172,8 +172,19 @@ export const HomePrompt = memo(function HomePrompt() {
     shownStrip(s, cardUp).map(stripRoundHeight).join(","),
   );
   const heights = lastTurnHeights ? lastTurnHeights.split(",").map(Number) : [];
-  const laneRise = lastTurnRise(heights);
-  const lane = lastTurnLane(heights);
+  const retryRef = useRef<HTMLDivElement>(null);
+  const [retryHeight, setRetryHeight] = useState(0);
+  useLayoutEffect(() => {
+    const retry = retryRef.current;
+    if (!retry) return;
+    const measure = () => setRetryHeight(retry.getBoundingClientRect().height);
+    const observer = new ResizeObserver(measure);
+    observer.observe(retry);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+  const laneRise = lastTurnRise(heights) + retryHeight;
+  const lane = lastTurnLane(heights) + retryHeight;
   // The whole lane, for what sits above the input and must clear it (the gate).
   useEffect(() => {
     const root = document.documentElement;
@@ -325,7 +336,9 @@ export const HomePrompt = memo(function HomePrompt() {
           }}
         >
           <LastTurn />
-          <FirstmateRetry />
+          <div ref={retryRef}>
+            <FirstmateRetry />
+          </div>
         </div>
         <VoiceInput
           mode={recordingHere ? "recording" : "idle"}

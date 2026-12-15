@@ -245,6 +245,7 @@ A round is one thing the captain did and what came back: a message and the reply
   A message round is 44 px tall and a lone card row 22 px; the two rounds are 10 px apart and the newest is 10 px above the input's top edge, in the slot hung from that edge, so it never moves the input; the notices stay under the input.
   The lane is each shown round's height and its 10 px: 108 px with two message rounds, 76 px with a message and a card row, and 54 px with one message (`lastTurnLane`, `promptGeometry.ts`).
   The stage's air already held one 22 px line and its gap there, so while a turn shows the rest of the lane (`lastTurnRise`) rides in `--prompt-rise`: the first mate and the card lift by half of it, a tall card's cap shrinks by all of it, and the input's own growth gives up as much.
+  When the first mate stops, the Retry line adds its measured height to both the lane and the rise, so the last message and card pager keep separate rows.
   An expanded panel beside the input always clears the whole 108 px lane, so a message coming or dissolving never moves it.
 
 ## Paste and limits
