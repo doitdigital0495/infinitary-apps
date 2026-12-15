@@ -132,7 +132,7 @@ addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); 
 laddr=$addrs
 # sshd -T fails on a cold socket (ssh.socket listening, no sshd started since boot) because /run/sshd
 # does not exist yet. The check does not start sshd to get around that, so it refuses and changes nothing.
-sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
+sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tr -d '\r' | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
 ports=$(awk '$1 == "port" { print $2 }' <<<"$sshd_effective")
 [[ $(wc -l <<<"$ports") == 1 && -n $ports ]] || { echo 'sshd must listen on exactly one port; nothing changed' >&2; exit 1; }
 lport=$ports
@@ -159,15 +159,18 @@ loaded_config_is_current() {
     mtime=$(stat -c %Y "$f") || return 1
     (( mtime < start_epoch )) || return 1
   done
-  # The files above are the only config sshd reads unless an Include names another path, whose changes
-  # no check here sees. So only Ubuntu's default include passes: it reads *.conf entries, which the
-  # loop above already times. Any other Include, including one in a drop-in, refuses.
-  # read -a splits the words without globbing them, so the pattern itself is compared.
+}
+# The files loaded_config_is_current times are the only config sshd reads unless an Include names another path,
+# whose changes no check here sees. So only Ubuntu's default include passes: it reads *.conf entries, which
+# that check already times. Any other Include, including one in a drop-in, refuses. OpenSSH accepts the keyword
+# with a space or an equals sign after it, so both spellings are matched.
+includes_are_default() {
+  local targets t
   while read -r -a targets; do
     for t in "${targets[@]}"; do
       case $t in /etc/ssh/sshd_config.d/\*.conf) ;; *) return 1 ;; esac
     done
-  done < <(grep -h -i -E '^[[:space:]]*include[[:space:]]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/* 2>/dev/null | sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]+//')
+  done < <(grep -h -i -E '^[[:space:]]*include([[:space:]]|=)' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/* 2>/dev/null | sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]*=?[[:space:]]*//')
 }
 endpoint=$(ss -H -ltnp 2>/dev/null | awk -v a="$laddr:$lport" -v w="0.0.0.0:$lport" -v v="[::]:$lport" '$4 == a || $4 == w || $4 == v' | head -n 1)
 [[ -n $endpoint ]] || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
@@ -178,6 +181,7 @@ case ${owner_name-} in
     [[ $(readlink -f "/proc/$owner_pid/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The listener on the crew endpoint is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
     cmdline=$(tr '\0' ' ' 2>/dev/null < "/proc/$owner_pid/cmdline") && [[ -n $cmdline ]] || { echo 'The sshd on the crew endpoint has no readable command line; nothing changed' >&2; exit 1; }
     grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The sshd on the crew endpoint runs with -f or -o, which change its policy; nothing changed' >&2; exit 1; }
+    includes_are_default || { echo 'sshd reads a config file outside sshd_config.d/*.conf, which this check cannot time; nothing changed' >&2; exit 1; }
     loaded_config_is_current "$owner_pid" || { echo 'The sshd on the crew endpoint loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     ;;
   systemd)
@@ -208,6 +212,7 @@ case ${owner_name-} in
       [[ $(readlink -f "/proc/$main/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The running ssh.service process is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
       cmdline=$(tr '\0' ' ' 2>/dev/null < "/proc/$main/cmdline") && [[ -n $cmdline ]] || { echo 'The running ssh.service sshd has no readable command line; nothing changed' >&2; exit 1; }
       grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
+      includes_are_default || { echo 'sshd reads a config file outside sshd_config.d/*.conf, which this check cannot time; nothing changed' >&2; exit 1; }
       loaded_config_is_current "$main" || { echo 'The running ssh.service sshd loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     else
       # Cold socket: no sshd has run since boot, so no running policy exists to read. The unit text is not a
