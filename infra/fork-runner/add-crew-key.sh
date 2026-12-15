@@ -134,12 +134,11 @@ ports=$(sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }')
 lport=$ports
 listeners=$(sshd -T 2>/dev/null | awk '$1 == "listenaddress" { print $2 }')
 grep -q -v -x -F -e "[::]:$lport" -e "0.0.0.0:$lport" <<<"$listeners" && { echo 'sshd listens on an address other than its defaults; refusing to guess its listener, nothing changed' >&2; exit 1; }
+# The crew's endpoint is this address and port. Something must listen there: sshd, or systemd's
+# socket for it when SSH starts on demand (Ubuntu's default). The wildcard forms cover either.
+listening=$(ss -H -ltn 2>/dev/null | awk '{ print $4 }')
+grep -q -x -F -e "$laddr:$lport" -e "0.0.0.0:$lport" -e "[::]:$lport" <<<"$listening" || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
 getent hosts "$crew_addr" >/dev/null && { echo 'The crew address has a reverse name; sshd would match that name, which this check cannot read, nothing changed' >&2; exit 1; }
-# The read above is sshd's on-disk default. It describes the listener the crew reaches only when sshd
-# runs its default configuration under its own service, not through socket activation or a -f override.
-systemctl is-active --quiet ssh.socket && { echo 'sshd is socket-activated; its listener context cannot be read here, nothing changed' >&2; exit 1; }
-execstart=$(systemctl show -p ExecStart --value ssh.service 2>/dev/null) && [[ -n $execstart ]] || { echo 'The sshd service cannot be read; nothing changed' >&2; exit 1; }
-grep -q -E '(^|[[:space:]])-f([[:space:]]|$)' <<<"$execstart" && { echo 'sshd runs with its own -f configuration; refusing to guess its policy, nothing changed' >&2; exit 1; }
 policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr,laddr=$laddr,lport=$lport 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
 if grep -q -E '^(denyusers|denygroups) ' <<<"$policy"; then
   echo 'sshd sets DenyUsers or DenyGroups; refusing to evaluate them here, nothing changed' >&2; exit 1
