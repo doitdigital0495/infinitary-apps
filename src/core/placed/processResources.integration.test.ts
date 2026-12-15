@@ -247,69 +247,53 @@ describe("live task process observation", () => {
 });
 
 describe("proportional memory on Linux", () => {
-  // MIKO-167 part fork-whole-tree-peak: a pass reads smaps_rollup's Pss only for programs named to it,
-  // in the background, and joins the newest completed read by number and birth stamp.
-  const mine = async () => (await readProcessPass()).rows?.find((row) => row.pid === process.pid);
+  // MIKO-167 part fork-whole-tree-peak: a read gets smaps_rollup's Pss only for programs named to the
+  // process reader, in the background, and joins them by number and birth stamp.
+  // Two disposable programs hold 64 MiB each until killed; only one is named.
+  const holder = () =>
+    spawn(process.execPath, [
+      "-e",
+      "const m=Buffer.alloc(64*1024*1024,1);setInterval(()=>m[0]++,1000)",
+    ]);
+  const rowOf = async (pid: number) =>
+    (await readProcessPass()).rows?.find((row) => row.pid === pid);
 
-  it.skipIf(process.platform !== "linux")("reads it for a named program and no other", async () => {
-    const started = (await mine())?.started;
-    if (!started) throw new Error("the test process is in the table");
-    trackProportional([{ pid: process.pid, started }]);
-    try {
-      await vi.waitFor(async () => expect((await mine())?.proportionalBytes).toBeGreaterThan(0), {
-        timeout: 4_000,
-        interval: 50,
-      });
-      const row = await mine();
-      expect(row?.proportionalBytes).toBeLessThanOrEqual(row?.residentBytes ?? 0);
-      const parent = (await readProcessPass()).rows?.find((each) => each.pid === process.ppid);
-      expect(parent?.proportionalBytes).toBeUndefined();
-    } finally {
-      trackProportional([]);
-    }
-  });
-
-  it.skipIf(process.platform !== "linux")("never joins a figure to a reused number", async () => {
-    const started = (await mine())?.started;
-    if (!started) throw new Error("the test process is in the table");
-    trackProportional([{ pid: process.pid, started }]);
-    try {
-      await vi.waitFor(async () => expect((await mine())?.proportionalBytes).toBeDefined(), {
-        timeout: 4_000,
-        interval: 50,
-      });
-      // The same number under another birth stamp is another program: the figure read for the
-      // first never joins it, whatever the newest read holds.
-      const rows = (await readProcessPass()).rows ?? [];
-      expect(
-        rows.find((row) => row.pid === process.pid && row.started !== started),
-      ).toBeUndefined();
-      trackProportional([{ pid: process.pid, started: "linux:1" }]);
-      await vi.waitFor(
-        async () => {
-          await readProcessPass();
-        },
-        { timeout: 1_000 },
-      );
-    } finally {
-      trackProportional([]);
-    }
-  });
+  async function twoHolders() {
+    const named = holder();
+    const other = holder();
+    const ids = [named.pid, other.pid];
+    if (ids.some((id) => id === undefined)) throw new Error("the holders start");
+    // Both have grown into their 64 MiB before the figure is read.
+    await vi.waitFor(
+      async () => {
+        for (const id of ids)
+          expect((await rowOf(id as number))?.residentBytes).toBeGreaterThan(60 * 1024 ** 2);
+      },
+      { timeout: 4_000, interval: 50 },
+    );
+    return { named, other, namedPid: named.pid as number, otherPid: other.pid as number };
+  }
 
   it.skipIf(process.platform !== "linux")(
-    "hands the table over without waiting for the read",
+    "reads it for the named program, not its neighbour",
     async () => {
-      const started = (await mine())?.started;
-      if (!started) throw new Error("the test process is in the table");
-      // 512 numbers that name no program: the read has nothing to find, and the pass still answers at once.
-      trackProportional(Array.from({ length: 600 }, (_, n) => ({ pid: 4_000_000 + n, started })));
+      const { named, other, namedPid, otherPid } = await twoHolders();
       try {
-        const at = performance.now();
-        const pass = await readProcessPass();
-        expect(pass.rows?.length).toBeGreaterThan(0);
-        expect(performance.now() - at).toBeLessThan(400);
+        const started = (await rowOf(namedPid))?.started;
+        if (!started) throw new Error("the named holder is in the table");
+        trackProportional([{ pid: namedPid, started }]);
+        await vi.waitFor(
+          async () =>
+            expect((await rowOf(namedPid))?.proportionalBytes).toBeGreaterThan(60 * 1024 ** 2),
+          { timeout: 4_000, interval: 50 },
+        );
+        const neighbour = await rowOf(otherPid);
+        expect(neighbour).toBeDefined();
+        expect(neighbour?.proportionalBytes).toBeUndefined();
       } finally {
         trackProportional([]);
+        named.kill();
+        other.kill();
       }
     },
   );

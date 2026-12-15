@@ -32,16 +32,6 @@ type Hold = { id: string; pid: number; started: string };
  */
 export class RunTree {
   private remembered = new Map<number, { started: string; id: string }>();
-  private departedNow = new Map<number, string>();
-
-  /**
-   * Programs of a run that has left the line and are still alive, by process number to the
-   * departed run: their memory was already counted as the run's, so it is not new outside use.
-   */
-  departed(): ReadonlyMap<number, string> {
-    return this.departedNow;
-  }
-
   /**
    * An older table (the first of a sampling window) shows parent links a program has lost by
    * the newest one; it only adds to what is remembered and measures nothing.
@@ -96,24 +86,17 @@ export class RunTree {
       const id = above(row);
       if (id) owners.set(row.pid, id);
     }
-    const departed = new Map<number, string>();
     this.remembered = new Map(
       rows.flatMap((row) => {
         const id = owners.get(row.pid);
-        if (id) return [[row.pid, { started: row.started, id }] as const];
-        const kept = this.remembered.get(row.pid);
-        if (kept?.started !== row.started || ids.has(kept.id)) return [];
-        departed.set(row.pid, kept.id);
-        return [[row.pid, kept] as const];
+        return id ? [[row.pid, { started: row.started, id }] as const] : [];
       }),
     );
-    this.departedNow = departed;
     return owners;
   }
 }
 
-/** `estimate` is the statm figure whichever one `bytes` is, so a change of basis can be told from a change of use. */
-export type RunMeasure = { bytes: number; basis: "proportional" | "estimate"; estimate: number };
+export type RunMeasure = { bytes: number; basis: "proportional" | "estimate" };
 
 /**
  * Each run's memory and what it rests on. A run whose programs all have their proportional
@@ -131,7 +114,8 @@ export function runMeasure(
   const sums = new Map<string, { pss: number; all: boolean; own: number; shared: number }>();
   for (const row of rows) {
     const id = owners.get(row.pid);
-    if (!id) continue;
+    // A zombie holds no memory and has no proportional figure to read, so it never decides the basis.
+    if (!id || row.exited) continue;
     const sum = sums.get(id) ?? { pss: 0, all: true, own: 0, shared: 0 };
     const common = Math.min(row.sharedBytes ?? 0, row.residentBytes);
     sum.pss += row.proportionalBytes ?? 0;
@@ -144,12 +128,8 @@ export function runMeasure(
     [...sums].map(([id, sum]) => [
       id,
       sum.all
-        ? { bytes: sum.pss, basis: "proportional" as const, estimate: sum.own + sum.shared }
-        : {
-            bytes: sum.own + sum.shared,
-            basis: "estimate" as const,
-            estimate: sum.own + sum.shared,
-          },
+        ? { bytes: sum.pss, basis: "proportional" as const }
+        : { bytes: sum.own + sum.shared, basis: "estimate" as const },
     ]),
   );
 }

@@ -10,12 +10,13 @@ import { Worker } from "node:worker_threads";
  * The thread only reads: each numbered folder's `stat`, its `statm` and its
  * `cwd` link, one file at a time so a large table cannot exhaust file descriptors, and
  * `/proc/uptime` once. Parsing stays with `processResources.ts`. Nothing else
- * is read, never a program's arguments or environment.
+ * is read by this thread, never a program's arguments or environment. A second
+ * thread, below, reads proportional memory for the programs the load line names.
  */
 /**
- * What one pass spends on proportional memory (`Pss` in smaps_rollup), which the kernel
- * works out by walking a program's pages: at most this many programs and this long, so
- * a large table cannot stretch the pass. Programs left unread keep the statm figures.
+ * What one read of proportional memory (`Pss` in smaps_rollup) spends, which the kernel
+ * works out by walking a program's pages: at most this many programs and this long, off
+ * the table's path. A run with a program left unread counts its statm estimate instead.
  */
 export const PSS_MAX_PROGRAMS = 512;
 export const PSS_BUDGET_MS = 400;

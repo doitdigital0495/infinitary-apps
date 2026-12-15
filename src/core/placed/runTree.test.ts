@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { linuxProcess, type ProcessReading } from "./processResources";
+import { linuxProcess, type ProcessReading, withProportional } from "./processResources";
 import { RunTree, runMeasure, runMemory } from "./runTree";
 
 // Intent (MIKO-167 part fork-whole-tree-peak): a heavy run's measured memory covers every
@@ -90,17 +90,6 @@ describe("the processes a run owns", () => {
     expect(tree.owners([leader, orphan], [run]).get(5500)).toBe("run-a");
   });
 
-  it("lists a living program of a run that left the line as departed, not owned", () => {
-    const tree = new RunTree();
-    const database = proc(5600, 5001, 5600, 160, 4096);
-    tree.owners([leader, shell, database], [run]);
-    const orphan = proc(5600, 1, 5600, 160, 4096);
-    expect(tree.owners([orphan], []).size).toBe(0);
-    expect(tree.departed().get(5600)).toBe("run-a");
-    expect(tree.owners([], []).size).toBe(0);
-    expect(tree.departed().size).toBe(0);
-  });
-
   it("gives a process to one run only, the one whose group it is in", () => {
     const other = { id: "run-b", pid: 7000, started: "linux:200" };
     const rows = [
@@ -151,10 +140,16 @@ describe("a run's resident memory", () => {
     const rows = [leader, read, proc(5102, 5000, 5102, 112, 300, 250)];
     const owners = new RunTree().owners(rows, [run]);
     const measure = runMeasure(rows, owners).get("run-a");
-    expect(measure).toEqual({
-      bytes: (3 + 50 + 50 + 250) * MIB,
-      basis: "estimate",
-      estimate: (3 + 50 + 50 + 250) * MIB,
+    expect(measure).toEqual({ bytes: (3 + 50 + 50 + 250) * MIB, basis: "estimate" });
+  });
+
+  it("lets an exited program's missing proportional figure leave the run's basis alone", () => {
+    const zombie = { ...proc(5103, 5000, 5103, 113, 0), exited: true };
+    const rows = [{ ...leader, proportionalBytes: 3 * MIB }, zombie];
+    const owners = new RunTree().owners(rows, [run]);
+    expect(runMeasure(rows, owners).get("run-a")).toEqual({
+      bytes: 3 * MIB,
+      basis: "proportional",
     });
   });
 
@@ -162,5 +157,18 @@ describe("a run's resident memory", () => {
     const rows = [leader, { ...shell, sharedBytes: undefined }];
     const owners = new RunTree().owners(rows, [run]);
     expect(runMemory(rows, owners).get("run-a")).toBe(8 * MIB);
+  });
+});
+
+describe("a proportional figure's join", () => {
+  // Intent: a figure read for one program never lands on another that reuses its process number.
+  it("takes a figure for the same number and birth stamp only", () => {
+    const figures = new Map([["5000:linux:100", 700 * MIB]]);
+    expect(withProportional(proc(5000, 4900, 5000, 100, 800), figures).proportionalBytes).toBe(
+      700 * MIB,
+    );
+    expect(
+      withProportional(proc(5000, 1, 5000, 101, 800), figures).proportionalBytes,
+    ).toBeUndefined();
   });
 });

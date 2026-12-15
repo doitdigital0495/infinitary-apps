@@ -291,6 +291,15 @@ export function trackProportional(
   }
 }
 
+/** A figure read for a program joins its row only under the same number and birth stamp. */
+export function withProportional(
+  row: ProcessReading,
+  figures: ReadonlyMap<string, number>,
+): ProcessReading {
+  const bytes = figures.get(`${row.pid}:${row.started}`);
+  return bytes === undefined ? row : { ...row, proportionalBytes: bytes };
+}
+
 async function linuxPass(): Promise<ProcessPass> {
   const pageSize = await linuxConfigValue("PAGESIZE");
   const ticks = await linuxConfigValue("CLK_TCK");
@@ -313,8 +322,7 @@ async function linuxPass(): Promise<ProcessPass> {
   for (const [name, stat, statm, cwd] of table.entries) {
     const row = linuxProcess(Number(name), stat, statm, pageSize, ticks, bootMs);
     if (!row) continue;
-    const bytes = proportional.get(`${row.pid}:${row.started}`);
-    rows.push(bytes === undefined ? row : { ...row, proportionalBytes: bytes });
+    rows.push(withProportional(row, proportional));
     if (cwd) folders.set(row.pid, cwd.replace(/ \(deleted\)$/, ""));
   }
   return {

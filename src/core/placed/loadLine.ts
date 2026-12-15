@@ -50,7 +50,7 @@ import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
-import { type RunMeasure, RunTree, runMeasure } from "./runTree";
+import { RunTree, runMeasure } from "./runTree";
 import { windowsJobs } from "./windowsProcesses";
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
@@ -205,10 +205,8 @@ export class LoadLine {
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
   private measuredMemory = new Map<string, number>();
+  /** Whole-tree attribution for peak reporting only; admission and ordering read the group's memory. */
   private readonly runTree = new RunTree();
-  /** What programs of runs that left the line still use; counted before, so not outside use. */
-  private departedMemory = 0;
-  private lastMeasures = new Map<string, RunMeasure>();
   /** Whether the newest sampled reading came with a process table to measure groups by. */
   private memoryMeasured = false;
   /**
@@ -533,28 +531,26 @@ export class LoadLine {
         }
       }
       this.measuredMemory.clear();
-      this.departedMemory = 0;
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
-        // The window's first table shows links a program has lost by the newest one.
-        if (window) this.runTree.seed(window.first, this.held);
-        const members = this.runTree.owners(processes, this.held);
-        const measures = runMeasure(processes, members);
-        for (const [id, measure] of measures) this.measuredMemory.set(id, measure.bytes);
-        const departedMeasures = runMeasure(processes, this.runTree.departed());
-        for (const measure of departedMeasures.values()) this.departedMemory += measure.bytes;
-        trackProportional(
-          processes.filter((row) => members.has(row.pid) || this.runTree.departed().has(row.pid)),
-        );
-        this.shiftBaselines(new Map([...measures, ...departedMeasures]));
-        // Quiet stretches keep reading the run's own group only, as before the whole tree was measured.
         const owners = new Map(
           processes.flatMap((row) => {
             const held = this.held.find((held) => held.pid === row.group);
             return held ? [[row.pid, held.id] as const] : [];
           }),
         );
+        // Resident memory is a reading of this table alone; processor use needs a window.
+        for (const row of processes) {
+          const id = owners.get(row.pid);
+          if (id)
+            this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
+        }
         this.measureQuiet(processes, owners, this.latest.at);
+        // The peak, unlike admission and queue order, counts every program the run started.
+        if (window) this.runTree.seed(window.first, this.held);
+        const members = this.runTree.owners(processes, this.held);
+        const tree = runMeasure(processes, members);
+        trackProportional(processes.filter((row) => members.has(row.pid) && !row.exited));
         for (const held of this.held) {
           const bytes = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
@@ -565,10 +561,11 @@ export class LoadLine {
             reads: [],
             estimated: 0,
           };
-          const basis = measures.get(held.id)?.basis;
-          if (bytes > peak.bytes || peak.basis === undefined) peak.basis = basis;
-          if (basis === "estimate") peak.estimated++;
-          peak.bytes = Math.max(peak.bytes, bytes);
+          const measure = tree.get(held.id);
+          const treeBytes = measure?.bytes ?? bytes;
+          if (treeBytes > peak.bytes || peak.basis === undefined) peak.basis = measure?.basis;
+          if (measure?.basis === "estimate") peak.estimated++;
+          peak.bytes = Math.max(peak.bytes, treeBytes);
           peak.readings++;
           addReading(peak.reads, bytes);
           this.peaks.set(held.id, peak);
@@ -594,29 +591,6 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
-  }
-
-  /**
-   * A run's figure that changes only in what it rests on, such as proportional readings lost
-   * for a pass, moves outside use by the difference without any program using more or less.
-   * The baselines move with it, so the change is never credited as growth (a figure's first
-   * reading and a program's real exit move nothing).
-   */
-  private shiftBaselines(now: Map<string, RunMeasure>): void {
-    let shift = 0;
-    for (const [id, measure] of now) {
-      const before = this.lastMeasures.get(id);
-      if (!before || before.basis === measure.basis) continue;
-      // Only the difference between the two figures for the same programs at one reading
-      // moves the baselines; what the run really used more or less in between stays growth.
-      shift +=
-        measure.basis === "proportional"
-          ? measure.estimate - measure.bytes
-          : before.bytes - before.estimate;
-    }
-    this.lastMeasures = now;
-    if (shift === 0) return;
-    for (const [id, baseline] of this.baselines) this.baselines.set(id, baseline + shift);
   }
 
   /** Moves each running hold's quiet stretch on by one process table (`nextQuietStretch`). */
@@ -1077,8 +1051,7 @@ export class LoadLine {
   }
 
   /**
-   * Memory counted as used less every held run's measured resident memory (its whole tree)
-   * and what a departed run's surviving programs still use, from a
+   * Memory counted as used less every held group's measured resident memory, from a
    * fresh reading with a process table. Without the table a group's own memory cannot
    * be told from memory outside it, so there is no figure.
    */
@@ -1090,7 +1063,7 @@ export class LoadLine {
     if (used === undefined) return undefined;
     let resident = 0;
     for (const bytes of this.measuredMemory.values()) resident += bytes;
-    return used - resident - this.departedMemory;
+    return used - resident;
   }
 
   private capacity(): LoadDemand | null {
@@ -1150,7 +1123,7 @@ export class LoadLine {
         remaining.memoryBytes += resident - Math.max(held.demand.memoryBytes, resident);
         unused.set(held.id, Math.max(0, held.demand.memoryBytes - resident));
       }
-      // Memory a run uses outside its tree, such as a model server's or GPU-only buffers,
+      // Memory a run uses outside its group, such as a model server's or GPU-only buffers,
       // is in the reading but not in its resident memory, so the line above charged it
       // once as used and again inside the declaration (INF-7518). Growth in that outside
       // memory since a run's admission is credited back up to its unused declaration,

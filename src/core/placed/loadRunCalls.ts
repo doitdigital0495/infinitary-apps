@@ -60,7 +60,7 @@ export type LoadCancel = {
 };
 /**
  * What a run's wrapper prints when its program ends: the declaration beside the
- * highest summed resident memory the line's readings measured while it ran, absent
+ * highest estimated resident memory of the programs the run started that the line's readings measured, absent
  * when no reading measured it. `ended` is false while processes of its group still run.
  */
 export type LoadPeak = {

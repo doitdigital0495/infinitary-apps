@@ -746,10 +746,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // (the review of the whole-tree peak): the kernel walks a program's pages for each Pss read.
   "src/core/placed/linuxProcesses.ts": {
     PSS_MAX_PROGRAMS: physical(
-      "programs of a run past the 512th keep their statm estimate in that pass; the run's figure stays an estimate and the docs say so",
+      "a run with programs past the 512th read keeps the statm estimate for its whole peak reading; the peak stays an estimate and the docs say so",
     ),
     PSS_BUDGET_MS: physical(
-      "programs not read within 400 ms of a pass keep their statm estimate; the next pass reads the table again",
+      "a read still running 100 ms past 400 ms is dropped and the run's peak reading keeps the statm estimate; the next read starts once its thread has ended",
     ),
   },
   "src/core/placed/loadLine.ts": {

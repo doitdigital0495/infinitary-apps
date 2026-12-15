@@ -749,6 +749,7 @@ It reads one file at a time, so a large process table cannot exhaust open file d
 Each row keeps ps's meanings: parent, group and state from `stat`, resident pages from `statm` (as ps reads them) at the host's `PAGESIZE`, and cumulative processor ticks and the birth tick from `stat`, using the host's `CLK_TCK`, rather than the whole-second TIME that Linux ps reports; without `CLK_TCK` processor use and birth time are unknown, and without `PAGESIZE` the reading is.
 The birth tick reaches the wall clock through `/proc/uptime`, read as the pass begins.
 A pass that has not ended within the 5-second read limit is an unreadable table, and the next pass starts on a new thread.
+For programs the load line attributes to runs, a second thread reads proportional memory (`Pss`) in the background, never waited for by a pass, one read at a time within a program count and time bound, and joined to rows only by number and birth stamp; it feeds a run's reported peak only (`docs/heavy-runs.md`, "A run's whole tree").
 
 Every reader of the table, on every platform, shares passes (`readProcessPass`, `src/core/placed/sharedPass.ts`): a reader that asks while no pass runs begins one, and every reader that asks while one runs shares the next, which begins as soon as that one ends.
 No reader receives a pass that began before it asked, because a crew shell's claim (`claimShellGroup`, `src/core/placed/shellGroups.ts`) must see the shell that just started; so a burst of shell starts costs two passes at most, not one each.

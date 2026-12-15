@@ -28,7 +28,7 @@ The waiting wrapper prints line facts on standard error, leaving the admitted pr
 They include `waitedMinutes`, the whole minutes since the run joined the line; the wrapper prints the whole answer again only when the rest of it changes, and otherwise one `waitedMinutes` line at each fifth minute, so a long quiet wait still says how long it has waited.
 When a run that waited starts, the wrapper prints one `state: running` line naming the whole minutes it waited, counted to its admission, before the program starts, so a crewmate reading the last line never takes a started run for one still waiting; a run admitted at its first claim prints no start line.
 When a run's program has started and then ends, however it ends, the outer wrapper prints one last line on standard error after everything the program printed: the run's peak memory as the line measured it beside its declaration, such as `peak memory 3994 MiB measured of 2048 MiB declared (estimated resident memory of the programs the run started, highest of 41 readings, one every 2 seconds)`.
-The line keeps each running hold's highest summed resident memory from every reading, the same figure measured Use counts, and how many readings measured it; the figure is the run's estimate over the whole tree it started ("A run's whole tree"), not the panel's Use figure, which counts every program on the computer; the figure is in memory only, so after a restart a run counts from its first reading.
+The line keeps each running hold's highest estimated resident memory from every reading, and how many readings measured it; the estimate covers the whole tree the run started ("A run's whole tree") and is not the panel's Use figure, which counts every program on the computer, nor an exact measurement; the figure is in memory only, so after a restart a run counts from its first reading.
 A run that ended before any reading measured it says `peak memory not measured`, naming its declaration, and never prints a made-up figure.
 The wrapper asks with `peak --caller` and its own process number, the run's recorded caller (on Windows the number it named in its claims), the app answers it without a command process, as it answers claims ([AXI commands](axi-commands.md), "The command process"), and the line answers only the asking task's run.
 A cancelled run's release keeps the cancel as its reason whichever request or pass sees its group end first.
@@ -116,11 +116,11 @@ Until coverage the full startup declaration remains, even when aggregate use alr
 A covered living group still counts as admitted for the no-admitted-run exception.
 Later processor bursts may slow running work; admission neither predicts them nor stops existing work.
 Memory counts each admitted run once (INF-2165).
-The available-memory reading already lacks a running run's resident memory (its whole tree, "A run's whole tree"), so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
+The available-memory reading already lacks a running group's resident memory, so the line adds that measured resident memory back to the headroom and then reserves the larger of the run's declared and resident memory.
 Resident memory comes from the same process-table reading and needs no processor window.
 A run with no measured memory reserves its declaration with nothing added back.
-Memory a run uses outside its own tree's resident memory, such as a local model server the run did not start or GPU-only buffers, is in the reading but not in the run's measurement (INF-7518).
-So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held run's tree and every departed run's surviving programs, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
+Memory a run uses outside its own processes' resident memory, such as a local model server running in another process group or GPU-only buffers, is in the reading but not in the group's measurement (INF-7518).
+So the line remembers, when it first sees each run running with a readable process table, the memory counted as used outside every held group, and credits growth in that figure back to running runs, each up to its declaration less its resident memory.
 Runs take that credit newest first, each only from growth since its own start that newer runs did not take, so no growth is credited twice; without a process table there is no credit.
 Growth from programs outside the line can be taken for a run's declared memory, but never beyond the declarations of the runs running.
 This memory starts again at a restart: a restored run's credit counts from its first reading after it.
@@ -261,26 +261,23 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 
 ## A run's whole tree
 
-A run's measured memory covers every program the run started, not only the programs in its process group, since a database started with `setsid`, a program under `timeout` and a test runner's workers each start a group or session of their own (`src/core/placed/runTree.ts`).
+A run's reported peak covers every program the run started, not only the programs in its process group, since a database started with `setsid`, a program under `timeout` and a test runner's workers each start a group or session of their own (`src/core/placed/runTree.ts`).
+Only the peak, its journal fields and the printed last line use the whole tree: admission, queue order and release read the run's own group exactly as before, so a detached program changes neither what starts nor when a reservation ends.
 A program belongs to a run when its group is the run's group (unless the group leader's number was reused under another birth stamp), when it belonged to that run in an earlier reading under the same birth stamp, or when a program above it in the table does.
 The last two follow parent links through any number of programs; a parent born after its child is a reused number and breaks the walk, compared by exact start tick on Linux and to the whole second elsewhere.
-A run that leaves the line while a program it started lives on keeps that program's memory out of the outside use the line credits, since it was counted as the run's before.
 A program is attributed only while a reading shows its link to the run, directly or through a program above it, in the window's first table or its newest; a program whose parent had already exited before the line first saw it is not attributed, and one that left a table before it was reparented may be missed.
 Remembering by birth stamp keeps a program that was reparented to init after its parent exited, and a reused process number with a new birth stamp inherits nothing.
-A program belongs to one run: the first rule that names it wins, group before memory before parent, so no memory is counted for two runs.
-Only the measurement widens: when a run's program has ended, its quiet stretch, its processes left and its release all still read its own group ("A whole group's lifetime").
+A program belongs to one run: the first rule that names it wins, group before memory before parent.
 
-On Linux the line names the programs it attributes to runs, with their birth stamps, to the process reader (`trackProportional`), and each pass reads their proportional memory (`Pss` in `smaps_rollup`), which divides every page among the programs that map it, so a database's shared block counts once across its workers and independent shared blocks each count.
-The read runs in the background on a thread of its own, never waited for, so a pass hands its table to the resource receiver at once; passes join the newest completed read while it is under 10 seconds old, and a program it has no figure for rests on the estimate below.
-One read runs at a time, it reads at most `PSS_MAX_PROGRAMS` (512) programs and is dropped after `PSS_BUDGET_MS` (400 ms) plus a short grace, and a dropped read keeps the next from starting until its thread has ended, so stalled readers never pile up.
-A figure joins a program only under the same number and birth stamp, read before and after, so a reused number never takes another program's memory.
+On Linux the line names the programs it attributes to runs, with their birth stamps, to the process reader (`trackProportional`), and a read gets their proportional memory (`Pss` in `smaps_rollup`), which divides every page among the programs that map it, so a database's shared block counts once across its workers and independent shared blocks each count.
+The read runs in the background on a thread of its own and is never waited for, so a pass hands its table to the resource receiver at once; passes join the newest completed read while it is under 10 seconds old.
+One read runs at a time, it reads at most `PSS_MAX_PROGRAMS` (512) programs and is dropped after `PSS_BUDGET_MS` (400 ms) plus a short grace, and a dropped read keeps the next from starting until its thread has ended.
+A figure joins a program only under the same number and birth stamp, read before and after, and exited programs, which hold no memory, are neither read nor counted in the check below.
 A page shared with a program outside the run stays divided with it.
-A run counts proportional memory only when every program of it was read; otherwise the whole run counts an estimate from the table's statm figures, each program's resident memory less its shared part plus the largest shared part among them, never a mix, which would count a shared block twice.
-That estimate undercounts runs whose programs share different blocks.
-When a run's figure changes only in which of the two it rests on, the line moves the memory baselines by the difference between the two figures for the same programs at one reading, so the change is never credited as growth in outside use, while a run's real growth in the same reading stays its own and is never credited against another run's reservation, and the surviving programs of a run that left the line are measured the same way.
-The release and exit journal entries also name what the peak reading rested on (`peakBasis`) and how many readings rested on the estimate (`estimatedReadings`), so a later ask can tell fallback evidence from proportional readings; the printed peak is the same either way.
-Both figures are estimates of the run's own use, not the panel's Use figure, and a peak is not an exact measurement.
-A Mac or Windows table has no such figure, so each program's whole resident memory counts there.
+A run counts proportional memory only when every living program of it was read; otherwise the whole run counts an estimate from the table's statm figures, each program's resident memory less its shared part plus the largest shared part among them, never a mix, which would count a shared block twice.
+That estimate undercounts runs whose programs share different blocks, and a Mac or Windows table has no such figure, so each program's whole resident memory counts there.
+The release and exit journal entries name what the peak reading rested on (`peakBasis`) and how many readings rested on the estimate (`estimatedReadings`), so a later reader can tell fully read runs from ones whose busiest readings fell back; the printed peak is the same either way.
+The peak is an estimate and a bounded one, not an exact figure.
 
 ## A quiet run
 
@@ -330,7 +327,7 @@ Restored verified launches retain their startup charge until a current-lifetime 
 Older code ignores the additive launch field and restores the full declaration conservatively.
 Disposal ends observation, not running work, and leaves the saved reservations for restart reconciliation.
 
-Processes that escape the group, including work a system service starts, cannot be contained or stopped by a process-group reservation; the measurement follows the run's own parent links ("A run's whole tree"), but a service's child has no parent among the run's programs.
+Processes that escape the group, including work a system service starts, cannot be contained or attributed by a process-group reservation; the reported peak follows the run's own parent links ("A run's whole tree"), but a service's child has no parent among the run's programs.
 The caller includes that work's needs in its declaration and keeps the wrapped run alive until it finishes.
 This project's local virtual Macs borrow a virtual place through `borrow-virtual-mac` instead (`docs/testing.md`, "A virtual Mac as a runner").
 Their phone and journey gates reuse `BORROWED_PLACE` and do not ask this load line; the virtual Mac appears here only as measured load.
