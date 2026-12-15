@@ -42,10 +42,13 @@ elif [[ -e $keys || -L $keys ]]; then
 fi
 if [[ -d $HOME/.ssh && ! -L $HOME/.ssh ]]; then rmdir -- "$HOME/.ssh"; fi'
 
-# The worker creates .ssh itself and removes it again if its own write fails.
+# The worker creates .ssh itself and removes it again if its own write fails. It reports
+# "created" on its output only after its own mkdir succeeds, so root removes .ssh later
+# only when this install made it; a .ssh that already existed is never touched.
 install_script='set -Eeuo pipefail
 umask 077
 mkdir -- "$HOME/.ssh"
+echo created
 trap '"'"'rmdir -- "$HOME/.ssh"'"'"' ERR
 set -C
 printf "%s\n" "$1" > "$HOME/.ssh/authorized_keys"'
@@ -59,9 +62,13 @@ undo() {
     rm -f -- "$state/shell"
   fi
   if [[ -f $state/keys ]]; then
-    runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$cleanup" bash "restrict $(cat -- "$state/key")" \
-      || { echo 'The worker could not remove its key file or .ssh; the record is kept, so run add-crew-key.sh --remove again' >&2; exit 1; }
-    rm -f -- "$state/keys"
+    # Only a worker that reported its own .ssh creation owns .ssh; otherwise cleanup would
+    # touch a directory this install never made.
+    if grep -qx -- created "$state/worker" 2>/dev/null; then
+      runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$cleanup" bash "restrict $(cat -- "$state/key")" \
+        || { echo 'The worker could not remove its key file or .ssh; the record is kept, so run add-crew-key.sh --remove again' >&2; exit 1; }
+    fi
+    rm -f -- "$state/keys" "$state/worker"
   fi
   rm -f -- "$state/key"
   rmdir -- "$state" 2>/dev/null || true
@@ -131,7 +138,7 @@ fi
 
 [[ $mode == --install ]] || { echo "$usage" >&2; exit 2; }
 trap rollback ERR
-install -d -m 700 -- "$state"
+mkdir -m 700 -- "$state"
 printf '%s\n' "$key" > "$state/key"
 chmod 600 "$state/key"
 printf '%s\n' "$current_shell" > "$state/shell"
@@ -140,6 +147,8 @@ usermod -s /bin/bash fork-ci
 
 : > "$state/keys"
 chmod 600 "$state/keys"
-runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$install_script" bash "restrict $key"
+: > "$state/worker"
+chmod 600 "$state/worker"
+runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$install_script" bash "restrict $key" > "$state/worker"
 trap - ERR
 echo "Crew key added to fork-ci. sshd reads $keys for fork-ci; no service was reloaded."
