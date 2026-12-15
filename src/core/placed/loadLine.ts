@@ -127,7 +127,11 @@ export type LoadJournalEntry = {
   residentBytes?: number;
   /** A running hold's highest summed resident memory over the readings that measured it. */
   peakBytes?: number;
-  /** What the peak reading rested on, and how many readings rested on the estimate; the displayed peak is unchanged. */
+  /**
+   * What the reading that set the peak rested on: proportional when every living program of
+   * the run had its figure read, estimate otherwise. `estimatedReadings` counts the run's measured
+   * readings that fell back, so 0 means every reading was proportional; the displayed peak is unchanged.
+   */
   peakBasis?: "proportional" | "estimate";
   estimatedReadings?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */

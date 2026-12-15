@@ -270,13 +270,13 @@ Remembering by birth stamp keeps a program that was reparented to init after its
 A program belongs to one run: the first rule that names it wins, group before memory before parent.
 
 On Linux the line names the programs it attributes to runs, with their birth stamps, to the process reader (`trackProportional`), and a read gets their proportional memory (`Pss` in `smaps_rollup`), which divides every page among the programs that map it, so a database's shared block counts once across its workers and independent shared blocks each count.
-The read runs in the background on a thread of its own and is never waited for, so a pass hands its table to the resource receiver at once; passes join the newest completed read while it is under 10 seconds old.
+The read runs in the background on a thread of its own and is never waited for, so a pass hands its table to the resource receiver at once; passes join the newest completed read while it is under 10 seconds old, counted on a monotonic clock from when that read began.
 One read runs at a time, it reads at most `PSS_MAX_PROGRAMS` (512) programs and is dropped after `PSS_BUDGET_MS` (400 ms) plus a short grace, and a dropped read keeps the next from starting until its thread has ended.
 A figure joins a program only under the same number and birth stamp, read before and after, and exited programs, which hold no memory, are neither read nor counted in the check below.
 A page shared with a program outside the run stays divided with it.
 A run counts proportional memory only when every living program of it was read; otherwise the whole run counts an estimate from the table's statm figures, each program's resident memory less its shared part plus the largest shared part among them, never a mix, which would count a shared block twice.
 That estimate undercounts runs whose programs share different blocks, and a Mac or Windows table has no such figure, so each program's whole resident memory counts there.
-The release and exit journal entries name what the peak reading rested on (`peakBasis`) and how many readings rested on the estimate (`estimatedReadings`), so a later reader can tell fully read runs from ones whose busiest readings fell back; the printed peak is the same either way.
+The release and exit journal entries name what the reading that set the peak rested on (`peakBasis`: proportional when every living program of the run was read, estimate otherwise) and how many of the run's measured readings fell back to the estimate (`estimatedReadings`, 0 when every reading was proportional), so a later reader can tell fully read runs from ones whose busiest readings fell back; the printed peak is the same either way.
 The peak is an estimate and a bounded one, not an exact figure.
 
 ## A quiet run

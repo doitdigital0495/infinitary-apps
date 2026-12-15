@@ -261,23 +261,32 @@ describe("proportional memory on Linux", () => {
   async function twoHolders() {
     const named = holder();
     const other = holder();
-    const ids = [named.pid, other.pid];
-    if (ids.some((id) => id === undefined)) throw new Error("the holders start");
-    // Both have grown into their 64 MiB before the figure is read.
-    await vi.waitFor(
-      async () => {
-        for (const id of ids)
-          expect((await rowOf(id as number))?.residentBytes).toBeGreaterThan(60 * 1024 ** 2);
-      },
-      { timeout: 4_000, interval: 50 },
-    );
-    return { named, other, namedPid: named.pid as number, otherPid: other.pid as number };
+    const stop = () => {
+      named.kill();
+      other.kill();
+    };
+    try {
+      const ids = [named.pid, other.pid];
+      if (ids.some((id) => id === undefined)) throw new Error("the holders start");
+      // Both have grown into their 64 MiB before the figure is read.
+      await vi.waitFor(
+        async () => {
+          for (const id of ids)
+            expect((await rowOf(id as number))?.residentBytes).toBeGreaterThan(60 * 1024 ** 2);
+        },
+        { timeout: 4_000, interval: 50 },
+      );
+    } catch (error) {
+      stop();
+      throw error;
+    }
+    return { stop, namedPid: named.pid as number, otherPid: other.pid as number };
   }
 
   it.skipIf(process.platform !== "linux")(
     "reads it for the named program, not its neighbour",
     async () => {
-      const { named, other, namedPid, otherPid } = await twoHolders();
+      const { stop, namedPid, otherPid } = await twoHolders();
       try {
         const started = (await rowOf(namedPid))?.started;
         if (!started) throw new Error("the named holder is in the table");
@@ -292,8 +301,7 @@ describe("proportional memory on Linux", () => {
         expect(neighbour?.proportionalBytes).toBeUndefined();
       } finally {
         trackProportional([]);
-        named.kill();
-        other.kill();
+        stop();
       }
     },
   );
