@@ -1645,6 +1645,7 @@
     <string name="crewmateQueued">대기 중</string>
     <string name="crewmateReport">보고</string>
     <string name="crewmateRoutedAgain">%1$s이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 %2$s을(를) 사용합니다</string>
+    <string name="crewmateRunawayRetry">15분 후 또는 메시지를 보내거나 다시 시도를 누르면 퍼스트메이트가 다시 시도합니다.</string>
     <string name="crewmateRunning">실행 중…</string>
     <string name="crewmateSendsTo">선원에게</string>
     <string name="crewmateShowCard">카드 보기</string>

@@ -1503,6 +1503,7 @@ crewmateProgress
 crewmateQueued		
 crewmateReport		
 crewmateRoutedAgain	left,model	
+crewmateRunawayRetry		
 crewmateRunning		
 crewmateSendsTo		
 crewmateShowCard		

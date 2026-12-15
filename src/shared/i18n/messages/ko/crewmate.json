@@ -65,6 +65,7 @@
   "crewmateQueued": "대기 중",
   "crewmateReport": "보고",
   "crewmateRoutedAgain": "{left}이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 {model}을(를) 사용합니다",
+  "crewmateRunawayRetry": "15분 후 또는 메시지를 보내거나 다시 시도를 누르면 퍼스트메이트가 다시 시도합니다.",
   "crewmateRunning": "실행 중…",
   "crewmateSendsTo": "선원에게",
   "crewmateShowCard": "카드 보기",

@@ -34438,6 +34438,33 @@
         }
       }
     },
+    "inf:cards:sync": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "stale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stale"
+        ]
+      }
+    },
     "inf:cards:act": {
       "effect": "change",
       "reach": "views",

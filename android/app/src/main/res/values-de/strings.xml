@@ -1714,6 +1714,7 @@
     <string name="crewmateQueued">eingereiht</string>
     <string name="crewmateReport">Bericht</string>
     <string name="crewmateRoutedAgain">%1$s ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$s</string>
+    <string name="crewmateRunawayRetry">Dein erster Offizier versucht es nach 15 Minuten erneut oder wenn du eine Nachricht sendest oder Erneut versuchen drückst.</string>
     <string name="crewmateRunning">läuft …</string>
     <string name="crewmateSendsTo">an das Crewmitglied</string>
     <string name="crewmateShowCard">Karte anzeigen</string>

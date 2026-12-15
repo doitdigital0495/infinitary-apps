@@ -31,6 +31,7 @@ import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
+import { startCardStackSync } from "./cardStackSync";
 import { readCardsAgain } from "./cardsReadAgain";
 import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
@@ -537,6 +538,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     window.infinitary.policy?.onChange(setBrowserPolicy);
     readBrowserPolicy();
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
+    startCardStackSync(get);
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());
     window.infinitary.cards.onThread((thread) => get().applyThread(thread.cardId, thread.messages));

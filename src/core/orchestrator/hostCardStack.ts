@@ -102,6 +102,10 @@ export class HostCardStack {
       this.cards.has(id) &&
       this.host.cardStore.awaitingAuthor(id)
     ) {
+      const card = this.cards.get(id);
+      if (id === FIRSTMATE_FAILURE_CARD_ID && reason === "recovered" && card?.actions.length) {
+        this.put({ ...card, actions: [] }, { revise: true });
+      }
       return;
     }
     this.takeDown(id, reason);

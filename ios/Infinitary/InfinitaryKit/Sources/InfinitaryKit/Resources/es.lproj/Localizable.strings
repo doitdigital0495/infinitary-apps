@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "en cola";
 "crewmateReport" = "Informe";
 "crewmateRoutedAgain" = "%1$@ ya no está en ningún nivel de Configuración, así que esta tarea ahora usa %2$@";
+"crewmateRunawayRetry" = "Tu primer oficial volverá a intentarlo después de 15 minutos, o cuando envíes un mensaje o pulses Reintentar.";
 "crewmateRunning" = "en curso…";
 "crewmateSendsTo" = "para el tripulante";
 "crewmateShowCard" = "Mostrar la tarjeta";

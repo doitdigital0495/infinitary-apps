@@ -40,6 +40,13 @@ export const cardChannels = {
     request: z.tuple([]),
     response: cardsSnapshotSchema,
   },
+  "inf:cards:sync": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{64}$/)]),
+    response: z.object({ stale: z.boolean() }),
+  },
   // The last argument of act, close and reply is the shell's submission
   // metadata (`CardSubmission`): the gesture's id and the offer it had
   // mounted. The core reads it leniently and records it, refusing only a

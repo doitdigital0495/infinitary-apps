@@ -1783,6 +1783,7 @@
     <string name="crewmateQueued">en cola</string>
     <string name="crewmateReport">Informe</string>
     <string name="crewmateRoutedAgain">%1$s ya no está en ningún nivel de Configuración, así que esta tarea ahora usa %2$s</string>
+    <string name="crewmateRunawayRetry">Tu primer oficial volverá a intentarlo después de 15 minutos, o cuando envíes un mensaje o pulses Reintentar.</string>
     <string name="crewmateRunning">en curso…</string>
     <string name="crewmateSendsTo">para el tripulante</string>
     <string name="crewmateShowCard">Mostrar la tarjeta</string>

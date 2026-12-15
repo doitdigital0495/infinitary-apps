@@ -1070,6 +1070,24 @@ describe("put every card aside or bring them back (INF-4002)", () => {
   beforeEach(reset);
   afterEach(reset);
 
+  it("keeps the first mate Retry card when putting every card aside (SCR-379)", () => {
+    const retry = ready("card-fm-turn-failure", {
+      author: "host",
+      actions: [
+        { id: "retry-firstmate", label: "Retry", effect: { kind: "host", op: "retry-firstmate" } },
+      ],
+    });
+    const other = ready("other");
+    const close = vi.fn(async (_id: string) => ({ ok: true as const }));
+    vi.stubGlobal("window", {
+      infinitary: { cards: { close, minimize: close, list: async () => [retry, other] } },
+    });
+    state().applyCards([retry, other]);
+    state().putEveryCardAside();
+    expect(stackIds()).toEqual([retry.id]);
+    expect(close.mock.calls.map(([id]) => id)).toEqual([other.id]);
+  });
+
   it("drops every entry in one move, leaves held-back cards alone, and brings back what the focus lets through", async () => {
     const inf = ready("inf", { taskId: "inf-1" });
     const mate = ready("mate");

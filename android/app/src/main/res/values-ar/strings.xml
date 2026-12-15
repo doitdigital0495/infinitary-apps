@@ -1990,6 +1990,7 @@
     <string name="crewmateQueued">في قائمة الانتظار</string>
     <string name="crewmateReport">التقرير</string>
     <string name="crewmateRoutedAgain">لم يعد %1$s في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$s</string>
+    <string name="crewmateRunawayRetry">سيحاول مساعدك الأول مجددًا بعد 15 دقيقة، أو عند إرسال رسالة أو الضغط على إعادة المحاولة.</string>
     <string name="crewmateRunning">قيد التشغيل…</string>
     <string name="crewmateSendsTo">إلى فرد الطاقم</string>
     <string name="crewmateShowCard">عرض البطاقة</string>

@@ -588,6 +588,7 @@ describe("host cards", () => {
     cards.hostCards.withdrawHostCard(FIRSTMATE_FAILURE_CARD_ID, "recovered");
     expect(cards.has("card-fm-refused")).toBe(true);
     expect(cards.has(FIRSTMATE_FAILURE_CARD_ID)).toBe(true);
+    expect(cards.get(FIRSTMATE_FAILURE_CARD_ID)?.actions).toEqual([]);
 
     // Two kept replies: the answer to the first leaves the card up for the second.
     const second = cards.addMessage("card-fm-refused", "captain", "and the backup?").id;

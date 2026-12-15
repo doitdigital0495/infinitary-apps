@@ -386,6 +386,7 @@ export class FirstmateAgent {
       retryConverse: () => {
         this.seat.runawayRefused = false;
         this.seat.runawayStreak = 0;
+        this.seat.runawayRetryAt = undefined;
         this.seat.reopenForRetry();
         // The failed turn's words wait on the lane: Retry makes them due now.
         this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
@@ -545,6 +546,13 @@ export class FirstmateAgent {
       this.context.captainFilter = turn.projectFilter ?? undefined;
     const trimmed = text.trim();
     if (!trimmed && !images) return;
+    if (this.seat.runawayRefused) {
+      this.seat.runawayRefused = false;
+      this.seat.runawayStreak = 0;
+      this.seat.runawayRetryAt = undefined;
+      this.seat.reopenForRetry();
+      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    }
     // An accepted turn owns copies of its pictures before anything records
     // or acknowledges it, so a parked or retried turn still has its bytes.
     const attachments =
@@ -944,6 +952,17 @@ export class FirstmateAgent {
 
   /** A delivery-attempt poke (boot, the supervisor's shared tick). */
   pokeInbox(): void {
+    if (
+      this.seat.runawayRefused &&
+      this.seat.runawayRetryAt !== undefined &&
+      this.now() >= this.seat.runawayRetryAt
+    ) {
+      this.seat.runawayRefused = false;
+      this.seat.runawayStreak = 0;
+      this.seat.runawayRetryAt = undefined;
+      this.seat.reopenForRetry();
+      this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    }
     this.seat.checkSeat();
     void this.drainInbox();
   }

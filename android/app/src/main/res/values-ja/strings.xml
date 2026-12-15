@@ -1645,6 +1645,7 @@
     <string name="crewmateQueued">待機中</string>
     <string name="crewmateReport">報告</string>
     <string name="crewmateRoutedAgain">%1$s は設定のどのレベルにもなくなったため、このタスクは今後 %2$s を使います</string>
+    <string name="crewmateRunawayRetry">15分後、またはメッセージを送信するか再試行を押すと、ファーストメイトが再試行します。</string>
     <string name="crewmateRunning">実行中…</string>
     <string name="crewmateSendsTo">乗組員へ</string>
     <string name="crewmateShowCard">カードを表示</string>

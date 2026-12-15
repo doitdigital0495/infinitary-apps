@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "en attente";
 "crewmateReport" = "Rapport";
 "crewmateRoutedAgain" = "%1$@ n’est plus dans aucun niveau des Réglages, donc cette tâche utilise désormais %2$@";
+"crewmateRunawayRetry" = "Votre second réessaiera après 15 minutes, ou lorsque vous enverrez un message ou appuierez sur Réessayer.";
 "crewmateRunning" = "en cours…";
 "crewmateSendsTo" = "à l’équipier";
 "crewmateShowCard" = "Afficher la carte";

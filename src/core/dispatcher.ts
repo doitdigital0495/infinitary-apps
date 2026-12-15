@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
+import { cardStackVersion } from "@shared/cardStackVersion";
 import { isCustomApiProvider } from "@shared/customApi";
 import { computerPresenceOf } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
@@ -738,6 +739,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       signInActions["inf:accounts:custom:recheck"](accountId, deviceId),
 
     "inf:cards:list": () => services.supervisor.cards.ended.stack().map(withoutDisabledBrowser),
+    "inf:cards:sync": async (version) => {
+      const cards = services.supervisor.cards.ended.stack().map(withoutDisabledBrowser);
+      return { stale: (await cardStackVersion(cards)) !== version };
+    },
 
     // INF-2553: a captain's choice or close goes out to every view before its
     // result does, so a view settling its prediction on the next snapshot
@@ -1491,11 +1496,25 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // A view's watch of a task's browser (docs/task-browser.md, "The view"):
   // the captain's alone, wherever they sit, and its pictures go back to the
   // window or connection that asked.
+  const windowIds = new WeakMap<BrowserViewer, string>();
   const answerViewer = async (
     channel: CoreInvokeChannel,
     rawArgs: unknown,
     viewer: BrowserViewer,
   ): Promise<unknown> => {
+    if (channel === "inf:cards:minimize") {
+      const [cardId, minimized] = parseInvokeRequest("inf:cards:minimize", rawArgs);
+      if (minimized) {
+        let windowId = windowIds.get(viewer);
+        if (!windowId) {
+          windowId = randomUUID();
+          windowIds.set(viewer, windowId);
+        }
+        services.supervisor.cards.recordAsidePress(cardId, windowId, viewer.deviceId);
+      }
+      services.supervisor.cards.setMinimized(cardId, minimized);
+      return { ok: true };
+    }
     if (channel === "inf:browser:watch") {
       const [taskId] = parseInvokeRequest("inf:browser:watch", rawArgs);
       return browserViews.watch(viewer, taskId);
@@ -1540,7 +1559,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewer?: BrowserViewer,
   ): Promise<InvokeResponse<C>> => {
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
-    if (viewer && VIEWER_CHANNELS.has(channel) && (actor ?? { kind: "captain" }).kind === "captain")
+    if (
+      viewer &&
+      (VIEWER_CHANNELS.has(channel) || channel === "inf:cards:minimize") &&
+      (actor ?? { kind: "captain" }).kind === "captain"
+    )
       return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;
     // A paired phone's own word, handed only by that phone (`./phoneAsks.ts`).
     if (isPhoneAsk(channel))

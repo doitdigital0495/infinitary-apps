@@ -45,6 +45,10 @@ export const PLACED_SESSION_MEMBERS = {
   // The steer order's `first` (`steer-first.md`); an older computer is sent a steer.
   steerFirst: "serves",
   letGoIdle: "serves",
+  toolRunningAtTurnCut: {
+    stays: "one-record",
+    why: "the first mate's watched bounds run on the home, which owns its seat and classifies its turn failure",
+  },
   cutSummary: {
     stays: "one-record",
     why: "only the watched time bounds' watcher calls it (`BoundsWatcher`), and only the first mate's seat, which the home alone holds, opens with watched bounds; a crewmate's conversation there carries none (`bounds` carries only `retries`)",

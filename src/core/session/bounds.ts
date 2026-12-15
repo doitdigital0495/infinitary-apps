@@ -89,6 +89,7 @@ class Watch {
   private promptStartedAt = 0;
   private requestStartedAt = 0;
   private toolsInFlight = 0;
+  toolRunningAtTurnCut = false;
   /** A bound cut the running turn; nothing is checked until it closes. */
   private cut = false;
 
@@ -98,11 +99,12 @@ class Watch {
     private readonly clock: SessionClock,
   ) {}
 
-  promptStarted(): void {
+  promptStarted(resetCutFact = true): void {
     const now = this.clock.now();
     this.promptOpen = true;
     this.cut = false;
     this.toolsInFlight = 0;
+    if (resetCutFact) this.toolRunningAtTurnCut = false;
     this.promptStartedAt = now;
     this.requestStartedAt = now;
   }
@@ -128,7 +130,7 @@ class Watch {
       case "turn_closed":
         // The cut turn closed and the prompt goes on: its next turn runs
         // under bounds of its own.
-        if (this.cut) this.promptStarted();
+        if (this.cut) this.promptStarted(false);
         return;
       default:
         return;
@@ -139,6 +141,7 @@ class Watch {
     if (!this.promptOpen || this.cut) return;
     const { requestTimeoutMs = 0, turnTimeoutMs = 0 } = this.bounds;
     if (turnTimeoutMs > 0 && now - this.promptStartedAt >= turnTimeoutMs) {
+      this.toolRunningAtTurnCut = this.toolsInFlight > 0;
       this.cutWith(turnTimeoutErrorMessage(turnTimeoutMs));
     } else if (
       requestTimeoutMs > 0 &&
@@ -226,6 +229,10 @@ class WatchedSession implements ModelSession {
 
   isStreaming(): boolean {
     return this.inner.isStreaming();
+  }
+
+  toolRunningAtTurnCut(): boolean {
+    return this.watch.toolRunningAtTurnCut;
   }
 
   subscribe(listener: (event: SessionEvent) => void): () => void {

@@ -1150,6 +1150,11 @@ export class CardService {
     return this.requiredActions.presentRequiredAction(taskId);
   }
 
+  recordAsidePress(cardId: string, windowId: string, deviceId?: string): void {
+    const card = this.cards.get(cardId);
+    if (card) this.evidence.noteAsidePress(this.onTheStage(card), windowId, deviceId);
+  }
+
   /**
    * INF-476: saved presentation only, not a close, reply, gate or ladder
    * interaction. It reads and moves what the stage shows, so bringing a card

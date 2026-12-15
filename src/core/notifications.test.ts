@@ -5,6 +5,7 @@ import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/risk";
 import { describe, expect, it, vi } from "vitest";
 import { presentationCardBody } from "./forge/presentation";
 import { authorAnswer, CardNotifier, NOTICE_BODY_LIMIT, type NoticeFacts } from "./notifications";
+import { firstmateFailureCard } from "./orchestrator/hostCards";
 import { placePlanStrips, planPartsStrip, planStepsPanel } from "./orchestrator/planPartsStrip";
 import { pendingMergeLine } from "./orchestrator/settleWords";
 
@@ -124,6 +125,21 @@ describe("CardNotifier", () => {
     // A body update re-broadcasts the same ready card: no second ping.
     instance.observe([card({ id: "d1", title: "Pick a course" })]);
     expect(show).toHaveBeenCalledTimes(1);
+  });
+
+  it("notifies when an already-open first-mate failure card is renewed (SCR-379)", () => {
+    const { instance, show } = notifier();
+    const failure = card({
+      ...firstmateFailureCard("The first mate stopped."),
+      offerId: "offer-one",
+    });
+    instance.observe([]);
+    instance.observe([failure]);
+    instance.observe([{ ...failure, body: "The first mate stopped again.", offerId: "offer-two" }]);
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(show).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: "card", cardId: failure.id }),
+    );
   });
 
   it("notifies when a card reaches the stage, not while it awaits its author", () => {

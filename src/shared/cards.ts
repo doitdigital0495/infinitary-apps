@@ -1242,6 +1242,7 @@ export const CARD_OBSERVATION_KINDS = [
   "exit",
   "effect_receipt",
   "seen",
+  "aside_press",
 ] as const;
 export type CardObservationKind = (typeof CARD_OBSERVATION_KINDS)[number];
 
@@ -1494,6 +1495,10 @@ export const cardObservationPayloadSchemas = {
   exit: cardExitPayloadSchema,
   effect_receipt: cardEffectReceiptPayloadSchema,
   seen: cardSeenPayloadSchema,
+  aside_press: z.strictObject({
+    windowId: z.string().max(64),
+    deviceId: z.string().max(128).optional(),
+  }),
 } as const satisfies Record<CardObservationKind, z.ZodType>;
 
 export type CardObservationPayload<K extends CardObservationKind> = z.infer<

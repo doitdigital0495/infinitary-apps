@@ -1852,6 +1852,7 @@
     <string name="crewmateQueued">в очереди</string>
     <string name="crewmateReport">Отчёт</string>
     <string name="crewmateRoutedAgain">Модели %1$s больше нет ни на одном уровне в Настройках, поэтому эта задача теперь использует модель %2$s</string>
+    <string name="crewmateRunawayRetry">Первый помощник повторит попытку через 15 минут, а также когда вы отправите сообщение или нажмёте «Повторить».</string>
     <string name="crewmateRunning">выполняется…</string>
     <string name="crewmateSendsTo">члену экипажа</string>
     <string name="crewmateShowCard">Показать карточку</string>

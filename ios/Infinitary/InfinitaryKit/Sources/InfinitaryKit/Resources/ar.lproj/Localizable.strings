@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "في قائمة الانتظار";
 "crewmateReport" = "التقرير";
 "crewmateRoutedAgain" = "لم يعد %1$@ في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$@";
+"crewmateRunawayRetry" = "سيحاول مساعدك الأول مجددًا بعد 15 دقيقة، أو عند إرسال رسالة أو الضغط على إعادة المحاولة.";
 "crewmateRunning" = "قيد التشغيل…";
 "crewmateSendsTo" = "إلى فرد الطاقم";
 "crewmateShowCard" = "عرض البطاقة";

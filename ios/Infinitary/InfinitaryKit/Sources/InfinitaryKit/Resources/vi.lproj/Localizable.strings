@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "đang xếp hàng";
 "crewmateReport" = "Báo cáo";
 "crewmateRoutedAgain" = "%1$@ không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng %2$@";
+"crewmateRunawayRetry" = "Trợ tá sẽ thử lại sau 15 phút, hoặc khi bạn gửi tin nhắn hay nhấn Thử lại.";
 "crewmateRunning" = "đang chạy…";
 "crewmateSendsTo" = "tới thủy thủ";
 "crewmateShowCard" = "Hiện thẻ";

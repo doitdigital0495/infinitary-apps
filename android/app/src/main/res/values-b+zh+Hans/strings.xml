@@ -1645,6 +1645,7 @@
     <string name="crewmateQueued">排队中</string>
     <string name="crewmateReport">汇报</string>
     <string name="crewmateRoutedAgain">%1$s 已不在设置中的任何级别里，所以这个任务现在改用 %2$s</string>
+    <string name="crewmateRunawayRetry">15 分钟后，或者当你发送消息或点击重试时，副手会再次尝试。</string>
     <string name="crewmateRunning">运行中…</string>
     <string name="crewmateSendsTo">发给船员</string>
     <string name="crewmateShowCard">显示卡片</string>

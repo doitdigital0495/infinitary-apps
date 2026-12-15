@@ -15,6 +15,8 @@ export type BrowserViewer = {
   onGone(listener: () => void): void;
   /** The contract changes its connection's hello listed, for a viewer on one. */
   readonly changes?: readonly string[];
+  /** The paired computer this connection belongs to, when it has one. */
+  readonly deviceId?: string;
 };
 
 /** The browsers a viewer watches: this computer's and those of tasks on other computers. */

@@ -36,7 +36,8 @@ A busy multi-tool turn of short requests is allowed.
    A turn the host cut reuses this path via `rewriteTimedOutTurn`.
 4. Feed/card name the provider and full error (`Grok grok-4.6: Response incomplete: max_time_limit`).
    Auth classification still runs on the raw error.
-5. After two consecutive `max_time_limit` / token-generation / request-or-turn-timeout failures, idle turns refuse until Retry.
+5. After two consecutive `max_time_limit` / token-generation / request-or-turn-timeout failures, idle turns refuse until Retry, a captain message, or the 15-minute retry.
+   A whole-turn cut with a tool running does not count toward that guard.
    The captain's chosen flagship is not changed.
 
 ## The seat's bounds on both backends (one clock)
@@ -87,7 +88,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `FIRSTMATE_OPERATIONAL_THINKING_LEVEL` (`low`) is the Pi-native effort Pi actually sends on openai-responses / xAI; `FIRSTMATE_MAX_OUTPUT_TOKENS` still clamps `model.maxTokens` but xAI does not apply `max_output_tokens` to reasoning (Pi gap).
   `PI_PROVIDER_TIMEOUT_MS` is Pi's `retry.provider.timeoutMs`; a continuously streaming thinking loop can ignore it, so `FIRSTMATE_REQUEST_TIMEOUT_MS` aborts one uninterrupted inference internally (not a user-facing `inf:firstmate:abort`; `FIRSTMATE_TURN_TIMEOUT_MS` is only a loose last-resort backstop).
   Error-turn thinking is stripped from live session state so it cannot poison the next prompt.
-  Repeated `max_time_limit` / token-generation failures refuse the next idle turn until Retry; they do not change the captain's chosen flagship.
+  Repeated `max_time_limit` / token-generation failures refuse the next idle turn until Retry, a captain message, or the 15-minute retry; they do not change the captain's chosen flagship.
   The supervisor's shared tick still watchdogs through `checkQuiet` (feed line at 10 quiet minutes, informational card at 20).
   Pi gaps, abort granularity, and the reasoning bound: `docs/firstmate-runaway-hardening.md`.
 

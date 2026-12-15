@@ -27,6 +27,7 @@ import { scrollShownCard } from "./cardStage";
 import { mainInputHeld, recordingIntoMain } from "./composer";
 import { DiagnosticsNotice } from "./DiagnosticsNotice";
 import { focusTakenElsewhere } from "./focusRecovery";
+import { FirstmateRetry } from "./FirstmateRetry";
 import { useCommandKeys } from "./keyHints";
 import { LastTurn, useCardUp } from "./LastTurn";
 import { usePromptFoot } from "./promptFoot";
@@ -324,6 +325,7 @@ export const HomePrompt = memo(function HomePrompt() {
           }}
         >
           <LastTurn />
+          <FirstmateRetry />
         </div>
         <VoiceInput
           mode={recordingHere ? "recording" : "idle"}

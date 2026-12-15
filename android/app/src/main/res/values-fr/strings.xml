@@ -1783,6 +1783,7 @@
     <string name="crewmateQueued">en attente</string>
     <string name="crewmateReport">Rapport</string>
     <string name="crewmateRoutedAgain">%1$s n’est plus dans aucun niveau des Réglages, donc cette tâche utilise désormais %2$s</string>
+    <string name="crewmateRunawayRetry">Votre second réessaiera après 15 minutes, ou lorsque vous enverrez un message ou appuierez sur Réessayer.</string>
     <string name="crewmateRunning">en cours…</string>
     <string name="crewmateSendsTo">à l’équipier</string>
     <string name="crewmateShowCard">Afficher la carte</string>

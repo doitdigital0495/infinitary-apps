@@ -951,7 +951,16 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     putEveryCardAside: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;
-      const cards = stackOf(s).filter((entry) => !isHeldEntry(entry));
+      const cards = stackOf(s).filter(
+        (entry) =>
+          !isHeldEntry(entry) &&
+          !(
+            entry.author === "host" &&
+            entry.actions.some(
+              (action) => action.effect?.kind === "host" && action.effect.op === "retry-firstmate",
+            )
+          ),
+      );
       const ids = cards.map((card) => card.id);
       noteCardPress(ids);
       // Each held view hides as its own Hide does, its reading place let go.

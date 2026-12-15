@@ -437,6 +437,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     cards: {
       list: () => invoke("inf:cards:list"),
+      sync: (version) => invoke("inf:cards:sync", version),
       act: (cardId, actionId, source, value, submission) =>
         readableRequest("inf:cards:act", () =>
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
