@@ -1,0 +1,6 @@
+{
+  "entries": [],
+  "exclusions": [
+    { "id": "fork-runner-closed-parent-folders", "reason": "Changes only the fork's external CI worker setup scripts under infra/fork-runner; no part of the app a person uses changes." }
+  ]
+}
