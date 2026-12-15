@@ -138,6 +138,22 @@ grep -q -v -x -F -e "[::]:$lport" -e "0.0.0.0:$lport" <<<"$listeners" && { echo 
 # The policy read below describes the listener the crew reaches only if that listener runs sshd's
 # default configuration. Two owners qualify: sshd itself, started without -f, or systemd's socket for
 # ssh.service, which starts that same default sshd on demand (Ubuntu's default). Any other owner stops here.
+# A running sshd keeps the config it loaded when it started. Its policy matches the files on disk only if no
+# config file changed after that start, so this refuses when one did or when the start time cannot be read.
+loaded_config_is_current() {
+  local pid=$1 rest start_ticks btime ticks start_epoch f mtime
+  rest=$(sed 's/^.*) //' "/proc/$pid/stat" 2>/dev/null) || return 1
+  start_ticks=$(awk '{ print $20 }' <<<"$rest")
+  btime=$(awk '$1 == "btime" { print $2 }' /proc/stat)
+  ticks=$(getconf CLK_TCK) || return 1
+  [[ $start_ticks =~ ^[0-9]+$ && $btime =~ ^[0-9]+$ && $ticks =~ ^[1-9][0-9]*$ ]] || return 1
+  start_epoch=$(( btime + start_ticks / ticks ))
+  shopt -s nullglob
+  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*; do
+    mtime=$(stat -c %Y "$f") || return 1
+    (( mtime < start_epoch )) || return 1
+  done
+}
 endpoint=$(ss -H -ltnp 2>/dev/null | awk -v a="$laddr:$lport" -v w="0.0.0.0:$lport" -v v="[::]:$lport" '$4 == a || $4 == w || $4 == v' | head -n 1)
 [[ -n $endpoint ]] || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
 owner=$(sed -n 's/.*users:(("\([^"]*\)",pid=\([0-9]*\).*/\1 \2/p' <<<"$endpoint")
@@ -145,9 +161,9 @@ read -r owner_name owner_pid <<<"$owner" || true
 case ${owner_name-} in
   sshd)
     [[ $(readlink -f "/proc/$owner_pid/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The listener on the crew endpoint is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
-    if tr '\0' ' ' < "/proc/$owner_pid/cmdline" 2>/dev/null | grep -q -E '(^| )-[^ ]*[fo]'; then
-      echo 'The sshd on the crew endpoint runs with -f or -o, which change its policy; nothing changed' >&2; exit 1
-    fi
+    cmdline=$(tr '\0' ' ' 2>/dev/null < "/proc/$owner_pid/cmdline") && [[ -n $cmdline ]] || { echo 'The sshd on the crew endpoint has no readable command line; nothing changed' >&2; exit 1; }
+    grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The sshd on the crew endpoint runs with -f or -o, which change its policy; nothing changed' >&2; exit 1; }
+    loaded_config_is_current "$owner_pid" || { echo 'The sshd on the crew endpoint loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     ;;
   systemd)
     unit=$(systemctl show -p ExecStart --value ssh.service 2>/dev/null) && [[ -n $unit ]] || { echo 'The socket for the crew endpoint has no readable ssh.service; nothing changed' >&2; exit 1; }
@@ -169,11 +185,15 @@ case ${owner_name-} in
     # With Accept=no the socket is handed to ssh.service's own sshd, so that process's argv is the launch
     # the crew reaches. Its argv is read here, not the unit text, which leaves $SSHD_OPTS unexpanded.
     [[ $(systemctl show -p Accept --value ssh.socket 2>/dev/null) == no ]] || { echo 'ssh.socket does not hand its listener to ssh.service (Accept=no); nothing changed' >&2; exit 1; }
+    activated=$(systemctl show -p Service --value ssh.socket 2>/dev/null)
+    [[ -z $activated || $activated == ssh.service ]] || { echo "ssh.socket activates $activated, not ssh.service; nothing changed" >&2; exit 1; }
     main=$(systemctl show -p MainPID --value ssh.service 2>/dev/null)
     if [[ $main =~ ^[1-9][0-9]*$ ]]; then
-      # Continuous SSH: the running sshd's own argv is the launch the crew reaches.
+      # Continuous SSH: the running sshd's own argv and config are the launch and policy the crew reaches.
       [[ $(readlink -f "/proc/$main/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The running ssh.service process is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
-      tr '\0' ' ' < "/proc/$main/cmdline" 2>/dev/null | grep -q -E '(^| )-[^ ]*[fo]' && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
+      cmdline=$(tr '\0' ' ' 2>/dev/null < "/proc/$main/cmdline") && [[ -n $cmdline ]] || { echo 'The running ssh.service sshd has no readable command line; nothing changed' >&2; exit 1; }
+      grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
+      loaded_config_is_current "$main" || { echo 'The running ssh.service sshd loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     else
       # Cold socket activation: no sshd runs yet, so the next start runs the expanded unit checked above.
       [[ $main == 0 && $(systemctl show -p ActiveState --value ssh.service 2>/dev/null) == inactive ]] || { echo 'ssh.service has no running sshd and is not inactive; nothing changed' >&2; exit 1; }
