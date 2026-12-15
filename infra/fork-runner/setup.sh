@@ -83,7 +83,10 @@ for number in 1 2 3 4 5 6; do
   directory=$(systemctl show "${matches[0]}" --property=WorkingDirectory --value)
   directory=${directory#!}
   [[ -f $policy/fleet && ! -L $policy/fleet && $(stat -c '%u:%a' "$policy/fleet") == 0:644 ]] || { echo 'A privileged Fleet folder verification is required' >&2; exit 1; }
-  [[ $directory == /* && $(grep -cFx -- "$number $directory" "$policy/fleet" || true) == 1 ]] || { echo "Fleet runner $number's directory was not verified by the privileged check" >&2; exit 1; }
+  recorded=
+  # grep exits 1 for no match and 2 for an error; only a clean count of exactly one record passes.
+  if [[ $directory == /* && $directory != *$'\n'* ]]; then recorded=$(grep -cFx -- "$number $directory" "$policy/fleet") || [[ $? == 1 ]] || recorded=; fi
+  [[ ${recorded:-} == 1 ]] || { echo "Fleet runner $number's directory was not verified by the privileged check" >&2; exit 1; }
 done
 
 [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }

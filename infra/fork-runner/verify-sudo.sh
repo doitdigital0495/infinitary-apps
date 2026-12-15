@@ -32,40 +32,39 @@ read -r gid_start gid_end < <(range gid) || { echo 'Missing or ambiguous subordi
 worker_device=$(findmnt -n -o MAJ:MIN --target "$home")
 [[ -n $worker_device ]] || { echo 'Cannot identify the dedicated filesystem' >&2; exit 1; }
 # Returns 0 when a subordinate ID gets a permission matching $1 on this folder, 1 when it does not, 2 when the folder could not be inspected.
-# The kernel treats a subordinate ID as "other" unless an owner, group or ACL entry names it; a mapped owner can also chmod the folder, so its mode bits never count as a barrier.
+# The worker's own uid and gid are mapped into its containers too. The kernel treats a subordinate ID as "other" unless an owner, group or ACL entry names it; a mapped owner can also chmod the folder, so its mode bits never count as a barrier.
 admits() {
   local owner group acl
   read -r owner group < <(stat -c '%u %g' -- "$2") || return 2
   [[ $owner =~ ^[0-9]+$ && $group =~ ^[0-9]+$ ]] || return 2
   acl=$(getfacl -cnp -- "$2") || return 2
   [[ -n $acl ]] || return 2
-  awk -F: -v need="$1" -v owner="$owner" -v group="$group" -v us="$uid_start" -v ue="$uid_end" -v gs="$gid_start" -v ge="$gid_end" '
+  awk -F: -v need="$1" -v owner="$owner" -v group="$group" -v us="$uid_start" -v ue="$uid_end" -v gs="$gid_start" -v ge="$gid_end" -v wuid="$uid" -v wgid="$gid" '
     BEGIN {mask="rwx"}
     {split($3, a, /[ \t]/); p=a[1]}
     $1 == "mask" {mask=p; next}
     {type[NR]=$1; who[NR]=$2; perm[NR]=p}
     END {
-      if (owner>=us && owner<ue) found=1
+      if ((owner>=us && owner<ue) || owner==wuid) found=1
       for (i in type) {
         # Only user:: and other:: are exempt from the mask.
         m = (type[i]=="other" || (type[i]=="user" && who[i]=="")) ? "rwx" : mask
         eff=""; for (k=1; k<=3; k++) { c=substr("rwx", k, 1); eff = eff ((substr(perm[i], k, 1)==c && substr(m, k, 1)==c) ? c : "-") }
         if (eff !~ ("[" need "]")) continue
         if (type[i]=="other") found=1
-        if (type[i]=="user") {id=(who[i]=="" ? owner : who[i]); if (id ~ /^[0-9]+$/ && id>=us && id<ue) found=1}
-        if (type[i]=="group") {id=(who[i]=="" ? group : who[i]); if (id ~ /^[0-9]+$/ && id>=gs && id<ge) found=1}
+        if (type[i]=="user") {id=(who[i]=="" ? owner : who[i]); if (id ~ /^[0-9]+$/ && ((id>=us && id<ue) || id==wuid)) found=1}
+        if (type[i]=="group") {id=(who[i]=="" ? group : who[i]); if (id ~ /^[0-9]+$/ && ((id>=gs && id<ge) || id==wgid)) found=1}
       }
       exit !found
     }' <<< "$acl"
 }
-# Succeeds only when fork-ci demonstrably runs and is refused: test must exit 1, so a failure to launch counts as an error, not a denial.
+# Prints the probe's own verdict from inside fork-ci's session: a launch failure produces no verdict, so only an explicit DENIED counts as a refusal.
+# Returns 0 when both probes say DENIED, 1 when fork-ci can read or enter the folder, 2 when a probe gave no clear verdict.
 denied_to_fork_ci() {
-  local flag status
-  /usr/sbin/runuser -u fork-ci -- test -d / || return 2
+  local flag out
   for flag in -r -x; do
-    status=0
-    /usr/sbin/runuser -u fork-ci -- test "$flag" "$1" || status=$?
-    [[ $status == 1 ]] || return 1
+    out=$(/usr/sbin/runuser -u fork-ci -- /bin/sh -c 'if test "$1" "$2"; then echo ALLOWED; else echo DENIED; fi' sh "$flag" "$1") || return 2
+    case $out in ALLOWED) return 1;; DENIED) ;; *) return 2;; esac
   done
 }
 mapfile -t units < <(systemctl list-units --all --type=service --plain --no-legend | awk '{print $1}')
@@ -78,20 +77,27 @@ for number in 1 2 3 4 5 6; do
   directory=${directory#!}
   [[ $directory == /* ]] || { echo "Fleet runner $number has no absolute working directory" >&2; exit 1; }
   unit_directory=$directory
-  directory=$(realpath -e -- "$directory") && [[ -d $directory ]] || { echo "Cannot inspect Fleet runner $number's directory" >&2; exit 1; }
-  [[ $directory != *$'\n'* ]] || { echo "Fleet runner $number's directory name is not supported" >&2; exit 1; }
+  [[ $unit_directory != *$'\n'* ]] || { echo "Fleet runner $number's directory name is not supported" >&2; exit 1; }
+  # NUL-terminated read keeps every byte of the resolved path; command substitution would drop trailing newlines.
+  IFS= read -r -d '' directory < <(realpath -ez -- "$unit_directory") && [[ -d $directory && $directory != *$'\n'* ]] || { echo "Cannot inspect Fleet runner $number's directory" >&2; exit 1; }
   status=0
   denied_to_fork_ci "$directory" || status=$?
-  [[ $status != 2 ]] || { echo "Cannot test the dedicated account's access to Fleet runner $number's directory" >&2; exit 1; }
-  [[ $status == 0 ]] || { echo "Fleet runner $number's directory is accessible" >&2; exit 1; }
+  case $status in
+    0) ;;
+    1) echo "Fleet runner $number's directory is accessible" >&2; exit 1;;
+    *) echo "Cannot test the dedicated account's access to Fleet runner $number's directory" >&2; exit 1;;
+  esac
   reach=true
   path=$directory
   while :; do
     if [[ $path == "$directory" ]]; then need='rx'; else need='x'; fi
     status=0
     admits "$need" "$path" || status=$?
-    [[ $status != 2 ]] || { echo "Cannot inspect the path to Fleet runner $number's directory" >&2; exit 1; }
-    [[ $status == 0 ]] || { reach=false; break; }
+    case $status in
+      0) ;;
+      1) reach=false; break;;
+      *) echo "Cannot inspect the path to Fleet runner $number's directory" >&2; exit 1;;
+    esac
     [[ $path == / ]] && break
     path=$(dirname -- "$path")
   done
