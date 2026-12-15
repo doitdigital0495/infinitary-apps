@@ -53,8 +53,9 @@ trap '"'"'rmdir -- "$HOME/.ssh"'"'"' ERR
 set -C
 printf "%s\n" "$1" > "$HOME/.ssh/authorized_keys"'
 
-# Root restores the login shell first, so a failed file cleanup never leaves login enabled.
-# Each marker is removed only after its step succeeds, so a failed step is retried by --remove.
+# Root restores the login shell first: a failed file cleanup then still refuses login sessions,
+# though the key may keep authenticating until cleanup succeeds. Each marker is removed only
+# after its step succeeds, so a failed step is retried by --remove.
 undo() {
   if [[ -f $state/shell ]]; then
     previous=$(cat -- "$state/shell")
@@ -64,10 +65,17 @@ undo() {
   if [[ -f $state/keys ]]; then
     # Only a worker that reported its own .ssh creation owns .ssh; otherwise cleanup would
     # touch a directory this install never made.
-    if grep -qx -- created "$state/worker" 2>/dev/null; then
-      runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$cleanup" bash "restrict $(cat -- "$state/key")" \
-        || { echo 'The worker could not remove its key file or .ssh; the record is kept, so run add-crew-key.sh --remove again' >&2; exit 1; }
-    fi
+    # grep exits 0 when the worker reported creation and 1 when it did not; any other status
+    # (an unreadable or missing marker) keeps the record, since absence is not proven.
+    created_rc=0
+    grep -qx -- created "$state/worker" || created_rc=$?
+    case $created_rc in
+      0)
+        runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$cleanup" bash "restrict $(cat -- "$state/key")" \
+          || { echo 'The worker could not remove its key file or .ssh; the record is kept, so run add-crew-key.sh --remove again' >&2; exit 1; } ;;
+      1) ;;
+      *) echo 'The worker record cannot be read; nothing was removed and the record is kept' >&2; exit 1 ;;
+    esac
     rm -f -- "$state/keys" "$state/worker"
   fi
   rm -f -- "$state/key"
@@ -137,8 +145,10 @@ if [[ $mode == --dry-run ]]; then
 fi
 
 [[ $mode == --install ]] || { echo "$usage" >&2; exit 2; }
+# The record is claimed before rollback is armed: a failed claim means another step owns the
+# record, so this invocation must leave it and the account untouched.
+mkdir -m 700 -- "$state" 2>/dev/null || { echo 'Another crew key step holds the record; nothing changed' >&2; exit 1; }
 trap rollback ERR
-mkdir -m 700 -- "$state"
 printf '%s\n' "$key" > "$state/key"
 chmod 600 "$state/key"
 printf '%s\n' "$current_shell" > "$state/shell"
@@ -151,4 +161,4 @@ chmod 600 "$state/keys"
 chmod 600 "$state/worker"
 runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$install_script" bash "restrict $key" > "$state/worker"
 trap - ERR
-echo "Crew key added to fork-ci. sshd reads $keys for fork-ci; no service was reloaded."
+echo "Crew key added to fork-ci; no service was reloaded. Local install only: access is proven by the crew's login as fork-ci."
