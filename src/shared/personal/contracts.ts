@@ -145,9 +145,11 @@ export type PanelComputerResourceReading =
         | "invalid"
         | "timeout";
       /**
-       * Linux only: the share of all processor time spent waiting on I/O in a
-       * window whose per-processor counters did not add up, such as one where a
-       * processor waited on the disk the whole time. Absent means unknown.
+       * Linux only, 0 to 1: the share of all processor time spent waiting on I/O
+       * in a window whose per-processor times refused the sample, as when a
+       * processor waited on the disk the whole time. It is the only figure an
+       * unknown reading carries: CPU idle, RAM and disk stay unavailable.
+       * Absent means unknown.
        */
       ioWaitFraction?: number;
     };

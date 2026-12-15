@@ -120,8 +120,11 @@ A fresh reading gives a panel installed memory, the one memory-used figure and, 
 Show the figure as RAM used, and installed memory minus the figure as free.
 On Linux, `observation.cpu.ioWaitFraction` is the share of all processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
 The idle fraction leaves that waiting time out of its own count, so a panel shows the two side by side, never adding one to the other or taking one from it; readings from macOS and Windows omit it.
-An unknown reading may carry `ioWaitFraction` too, when a processor waited on I/O the whole window and its times refused the reading; show the wait share beside the unknown status.
 `disk` gives the disk holding the app's own data folder in bytes: `usedBytes` as df's Used, `freeBytes` as df's Avail and `totalBytes` as its size; show used of total, and free as `freeBytes`, never total minus used, which would count the file system's reserved space as free.
+A panel tells two kinds of missing apart.
+Inside a fresh reading, an absent `memoryUsedBytes`, `ioWaitFraction` or `disk` makes only that figure unavailable, and the rest of the reading stands.
+A reading whose `status` is `unknown` has no sample: show its `reason`, and show CPU idle, RAM and disk as unavailable.
+Such a reading may still carry `ioWaitFraction`, when a processor waited on I/O the whole window and its times refused the sample; show that share as a percentage beside the unknown status, and nothing else from it.
 A missing figure is unknown, never zero and never a panel's own math.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
