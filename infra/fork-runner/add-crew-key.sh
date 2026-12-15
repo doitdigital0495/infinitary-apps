@@ -29,34 +29,44 @@ check_account() {
   [[ $source == /dev/loop* && $(losetup -n -O BACK-FILE "$source") == "$image" ]] || { echo 'The fork-ci home is not the recorded disk image' >&2; exit 1; }
 }
 
-# Each step writes its marker before it acts, and a marker is removed only after its undo
-# succeeds. A failed undo therefore leaves a record that the next --remove retries.
+# The worker runs its own file operations; root never reads or writes inside the home.
+# Removal is refused unless the key file holds only the recorded line, and .ssh is removed
+# only when it is empty. The worker's exit status tells root whether cleanup finished.
+cleanup='set -Eeuo pipefail
+keys=$HOME/.ssh/authorized_keys
+if [[ -f $keys && ! -L $keys ]]; then
+  [[ $(cat -- "$keys") == "$1" ]] || { echo "the key file no longer holds only the recorded key" >&2; exit 3; }
+  rm -f -- "$keys"
+elif [[ -e $keys || -L $keys ]]; then
+  echo "the key path is not a plain file" >&2; exit 3
+fi
+if [[ -d $HOME/.ssh && ! -L $HOME/.ssh ]]; then rmdir -- "$HOME/.ssh"; fi'
+
+# The worker creates .ssh itself and removes it again if its own write fails.
+install_script='set -Eeuo pipefail
+umask 077
+mkdir -- "$HOME/.ssh"
+trap '"'"'rmdir -- "$HOME/.ssh"'"'"' ERR
+set -C
+printf "%s\n" "$1" > "$HOME/.ssh/authorized_keys"'
+
+# Root restores the login shell first, so a failed file cleanup never leaves login enabled.
+# Each marker is removed only after its step succeeds, so a failed step is retried by --remove.
 undo() {
-  if [[ -f $state/keys ]]; then
-    if [[ -e $keys || -L $keys ]]; then
-      [[ -f $keys && ! -L $keys && ! -L $ssh_dir && $(cat -- "$keys") == "restrict $(cat -- "$state/key")" ]] \
-        || { echo "$keys no longer holds only the recorded crew key; refusing to remove it" >&2; return 1; }
-      rm -f -- "$keys"
-    fi
-    rm -f -- "$state/keys"
-  fi
-  if [[ -f $state/ssh-dir ]]; then
-    if [[ -d $ssh_dir && ! -L $ssh_dir ]]; then
-      rmdir -- "$ssh_dir" || { echo "$ssh_dir is not empty; leaving it and keeping the record" >&2; return 1; }
-    fi
-    rm -f -- "$state/ssh-dir"
-  fi
   if [[ -f $state/shell ]]; then
     previous=$(cat -- "$state/shell")
     if [[ $(getent passwd fork-ci | cut -d: -f7) != "$previous" ]]; then usermod -s "$previous" fork-ci; fi
     rm -f -- "$state/shell"
   fi
+  if [[ -f $state/keys ]]; then
+    runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$cleanup" bash "restrict $(cat -- "$state/key")" \
+      || { echo 'The worker could not remove its key file or .ssh; the record is kept, so run add-crew-key.sh --remove again' >&2; exit 1; }
+    rm -f -- "$state/keys"
+  fi
   rm -f -- "$state/key"
   rmdir -- "$state" 2>/dev/null || true
 }
 
-# undo runs with exit-on-error still on: a failed removal stops here and keeps its record,
-# so --remove finishes the job.
 rollback() {
   trap - ERR
   echo 'Adding the crew key failed; rolling back. If this stops early, run add-crew-key.sh --remove.' >&2
@@ -86,14 +96,20 @@ ssh-keygen -l -f "$tmp" >/dev/null 2>&1 || { echo 'The key does not parse' >&2; 
 [[ ! -L $ssh_dir ]] || { echo "$ssh_dir is a symlink; refusing to use it" >&2; exit 1; }
 [[ ! -e $ssh_dir ]] || { echo "$ssh_dir already exists; refusing to change fork-ci's own key files" >&2; exit 1; }
 
-# sshd's effective policy for fork-ci, read the way sshd reads it. An unreadable policy stops
-# the install before any change, and a policy that does not read the account's own
-# authorized_keys is refused.
+# sshd's policy for fork-ci, read as sshd reads it. The key file must be one of the
+# AuthorizedKeysFile tokens exactly, so a longer path that merely ends the same way is refused.
+# An unreadable policy stops the install before any change.
 policy=$(sshd -T -C user=fork-ci,host=localhost,addr=127.0.0.1 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
 if grep -q -E '^authorizedkeyscommand ' <<<"$policy" && ! grep -q -E '^authorizedkeyscommand none$' <<<"$policy"; then
   echo 'sshd runs an AuthorizedKeysCommand for fork-ci; refusing to change its key sources' >&2; exit 1
 fi
-grep -q -E '^authorizedkeysfile .*\.ssh/authorized_keys( |$)' <<<"$policy" || { echo 'sshd does not read .ssh/authorized_keys for fork-ci' >&2; exit 1; }
+found=false
+if files=$(grep -E '^authorizedkeysfile ' <<<"$policy"); then
+  for token in ${files#authorizedkeysfile }; do
+    [[ $token == .ssh/authorized_keys ]] && found=true
+  done
+fi
+[[ $found == true ]] || { echo 'sshd does not read exactly .ssh/authorized_keys for fork-ci' >&2; exit 1; }
 if allowed=$(grep -E '^allowusers ' <<<"$policy"); then
   grep -q -E '(^| )fork-ci( |$)' <<<"$allowed" || { echo 'sshd AllowUsers does not allow fork-ci' >&2; exit 1; }
 fi
@@ -122,12 +138,8 @@ printf '%s\n' "$current_shell" > "$state/shell"
 chmod 600 "$state/shell"
 usermod -s /bin/bash fork-ci
 
-# The account writes its own key file, so root never writes into the worker-owned home.
-# noclobber makes the write fail if a file appeared since the check above.
-: > "$state/ssh-dir"
-chmod 600 "$state/ssh-dir"
 : > "$state/keys"
 chmod 600 "$state/keys"
-runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c 'set -Eeuo pipefail; umask 077; mkdir -- "$HOME/.ssh"; set -C; printf "%s\n" "$1" > "$HOME/.ssh/authorized_keys"' bash "restrict $key"
+runuser -u fork-ci -- env -i HOME="$home" PATH=/usr/bin:/bin bash -c "$install_script" bash "restrict $key"
 trap - ERR
 echo "Crew key added to fork-ci. sshd reads $keys for fork-ci; no service was reloaded."

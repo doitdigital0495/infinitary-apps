@@ -26,10 +26,11 @@ The controller reaches the worker over SSH as `fork-ci` with one crew key. This 
 
 - `add-crew-key.sh --dry-run` checks the account, disk and sshd policy, then lists the changes. It changes nothing.
 - `add-crew-key.sh --install "ssh-ed25519 KEY COMMENT"` sets fork-ci's shell to `/bin/bash` and creates `~fork-ci/.ssh/authorized_keys` as fork-ci, holding one `restrict` line. It refuses an existing `.ssh`, an existing key file, a key that is not one ed25519 line, or a policy that does not read `.ssh/authorized_keys`. Any failure during install rolls back what it changed.
-- `add-crew-key.sh --remove` removes that key file, then `.ssh` if it is empty, then restores the shell. It refuses a key file someone replaced and keeps its record, so a retry finishes the job.
+- `add-crew-key.sh --remove` restores the login shell first, then has fork-ci remove its key file and `.ssh` if it is empty. It refuses a key file someone replaced, and keeps its record when a step fails, so a retry finishes the job.
 - `provision.sh --remove` refuses to run while the crew key record exists: remove the key first.
+- The worker's home is writable by fork-ci, so root never reads or writes inside it: fork-ci creates and removes its own key file and `.ssh`.
 
-Proof: the script's control flow was checked in an isolated fixture (a user namespace with stand-in commands; 25 cases covering install, refusal, rollback and removal). That fixture does not show real ownership or real sshd behaviour. The one real install on fleet-ci, then a crew login read-back, is the captain's step.
+Procedure: the crew checks the key step in an isolated system with real file ownership and SSH before any privileged run. The captain runs `--install` once on the worker, with the crew's public key. The crew then logs in as fork-ci with its key and reads back that the login works. Run counts and results belong in the task record, not here.
 
 ## Why
 
