@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { computerSelectors, homeAttachment } from "../../../tests/helpers/accountSelectors";
 import { startStubApi } from "../../../tests/helpers/anthropicDialect";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { inertForges } from "../../../tests/helpers/inertForges";
 import { manualClock } from "../../../tests/helpers/manualClock";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import { homeWorkspace } from "../../../tests/helpers/placedHome";
@@ -614,20 +615,7 @@ async function world(options: { api?: boolean } = {}) {
           return start.tell(channel, args);
         },
         accounts: async () => computerAccounts,
-        forges: () => ({
-          view: () => ({ signIns: [], hosts: [] }),
-          start: async () => {},
-          startBrowser: async () => {},
-          signInWithKey: async () => ({ ok: false, problem: "not-server", host: null }),
-          signInWithCli: async (host) => ({ ok: false, problem: "missing", host }),
-          cancel: () => {},
-          setCommitIdentity: () => {
-            throw new Error("No hosted connection here.");
-          },
-          signOut: () => {},
-          checkHealth: async () => {},
-          close: () => {},
-        }),
+        forges: () => inertForges(),
       }),
     conversations: async ({ dataDir: dir, ask }) => {
       const copies = new WorkingCopies(dir, { pool: false });

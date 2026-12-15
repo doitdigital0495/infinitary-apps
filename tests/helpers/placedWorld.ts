@@ -16,7 +16,7 @@ import type { ComputerAccounts } from "../../src/core/helper/accounts";
 import type { BackgroundContext } from "../../src/core/helper/background";
 import { ComputerBrowsers } from "../../src/core/helper/browsers";
 import { cleanUp } from "../../src/core/helper/cleanUp";
-import { computerKnownHosts, type HeldForges } from "../../src/core/helper/forges";
+import { computerKnownHosts } from "../../src/core/helper/forges";
 import { joinHome } from "../../src/core/helper/join";
 import { PersonalCopy } from "../../src/core/helper/personalCopy";
 import type { PlacedTasks } from "../../src/core/helper/placedTasks";
@@ -45,6 +45,7 @@ import {
   writeAnthropicToolUse,
 } from "./anthropicDialect";
 import { claimedPort } from "./claimedPort";
+import { inertForges } from "./inertForges";
 import { piStubRuntime } from "./piStubRuntime";
 import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
@@ -354,21 +355,7 @@ export function signedInTo(
     recordClaudeRateLimit: () => {},
     close: () => {},
   } satisfies ComputerAccounts;
-  const forges = {
-    view: () => forgesView?.() ?? { signIns: [], hosts: [] },
-    start: async () => {},
-    startBrowser: async () => {},
-    signInWithKey: async () => ({ ok: false, problem: "not-server", host: null }),
-    // No GitHub CLI there.
-    signInWithCli: async (host) => ({ ok: false, problem: "missing", host }),
-    cancel: () => {},
-    setCommitIdentity: () => {
-      throw new Error("No hosted connection here.");
-    },
-    signOut: () => {},
-    checkHealth: async () => {},
-    close: () => {},
-  } satisfies HeldForges;
+  const forges = inertForges(forgesView);
   return (start: Parameters<typeof startSignIns>[0]) =>
     startSignIns({ ...start, accounts: async () => held, forges: () => forges });
 }
