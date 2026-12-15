@@ -130,10 +130,12 @@ crew_addr=$3
 addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }')
 [[ $(wc -l <<<"$addrs") == 1 && -n $addrs ]] || { echo 'This host needs exactly one global IPv4 address for the crew login; nothing changed' >&2; exit 1; }
 laddr=$addrs
-ports=$(sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }')
+# sshd -T fails on a host with no /run/sshd (a cold boot before sshd has started): say why, not a silent exit.
+sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
+ports=$(awk '$1 == "port" { print $2 }' <<<"$sshd_effective")
 [[ $(wc -l <<<"$ports") == 1 && -n $ports ]] || { echo 'sshd must listen on exactly one port; nothing changed' >&2; exit 1; }
 lport=$ports
-listeners=$(sshd -T 2>/dev/null | awk '$1 == "listenaddress" { print $2 }')
+listeners=$(awk '$1 == "listenaddress" { print $2 }' <<<"$sshd_effective")
 grep -q -v -x -F -e "[::]:$lport" -e "0.0.0.0:$lport" <<<"$listeners" && { echo 'sshd listens on an address other than its defaults; refusing to guess its listener, nothing changed' >&2; exit 1; }
 # The policy read below describes the listener the crew reaches only if that listener runs sshd's
 # default configuration. Two owners qualify: sshd itself, started without -f, or systemd's socket for
@@ -149,7 +151,8 @@ loaded_config_is_current() {
   [[ $start_ticks =~ ^[0-9]+$ && $btime =~ ^[0-9]+$ && $ticks =~ ^[1-9][0-9]*$ ]] || return 1
   start_epoch=$(( btime + start_ticks / ticks ))
   shopt -s nullglob
-  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*; do
+  # The folder's own time changes when a drop-in is removed, which no file's time shows.
+  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d /etc/ssh/sshd_config.d/*; do
     mtime=$(stat -c %Y "$f") || return 1
     (( mtime < start_epoch )) || return 1
   done
@@ -206,7 +209,11 @@ case ${owner_name-} in
     ;;
   *) echo 'The listener on the crew endpoint is neither sshd nor its socket; nothing changed' >&2; exit 1 ;;
 esac
-getent hosts "$crew_addr" >/dev/null && { echo 'The crew address has a reverse name; sshd would match that name, which this check cannot read, nothing changed' >&2; exit 1; }
+# A reverse name matters only when sshd looks names up for the login (usedns yes); sshd -T reports that setting.
+usedns=$(awk '$1 == "usedns" { print $2 }' <<<"$sshd_effective")
+if [[ $usedns != no ]] && getent hosts "$crew_addr" >/dev/null; then
+  echo 'The crew address has a reverse name; sshd would match that name, which this check cannot read, nothing changed' >&2; exit 1
+fi
 policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr,laddr=$laddr,lport=$lport 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
 if grep -q -E '^(denyusers|denygroups) ' <<<"$policy"; then
   echo 'sshd sets DenyUsers or DenyGroups; refusing to evaluate them here, nothing changed' >&2; exit 1
