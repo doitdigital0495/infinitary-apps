@@ -145,16 +145,16 @@ read -r owner_name owner_pid <<<"$owner" || true
 case ${owner_name-} in
   sshd)
     [[ $(readlink -f "/proc/$owner_pid/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The listener on the crew endpoint is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
-    if tr '\0' ' ' < "/proc/$owner_pid/cmdline" 2>/dev/null | grep -q -E '(^| )-f( |$)'; then
-      echo 'The sshd on the crew endpoint runs its own -f configuration; nothing changed' >&2; exit 1
+    if tr '\0' ' ' < "/proc/$owner_pid/cmdline" 2>/dev/null | grep -q -E '(^| )-[^ ]*[fo]'; then
+      echo 'The sshd on the crew endpoint runs with -f or -o, which change its policy; nothing changed' >&2; exit 1
     fi
     ;;
   systemd)
     unit=$(systemctl show -p ExecStart --value ssh.service 2>/dev/null) && [[ -n $unit ]] || { echo 'The socket for the crew endpoint has no readable ssh.service; nothing changed' >&2; exit 1; }
-    grep -q -E '(^| )-f( |$)' <<<"$unit" && { echo 'ssh.service runs with its own -f configuration; nothing changed' >&2; exit 1; }
+    grep -q -E '(^| )-[^ ]*[fo]' <<<"$unit" && { echo 'ssh.service runs sshd with -f or -o, which change its policy; nothing changed' >&2; exit 1; }
     # ExecStart shows $SSHD_OPTS unexpanded, so the unit's definition and its environment file decide what runs.
     catted=$(systemctl cat ssh.service 2>/dev/null) && [[ -n $catted ]] || { echo 'ssh.service has no readable definition; nothing changed' >&2; exit 1; }
-    grep -q -E '(^| )-f( |$)' <<<"$catted" && { echo 'ssh.service or a drop-in runs sshd with -f; nothing changed' >&2; exit 1; }
+    grep -q -E '(^| )-[^ ]*[fo]' <<<"$catted" && { echo 'ssh.service or a drop-in runs sshd with -f or -o; nothing changed' >&2; exit 1; }
     [[ $(grep -c -E '^[[:space:]]*ExecStart=' <<<"$catted") == 1 ]] || { echo 'ssh.service has more than one ExecStart, from a drop-in; nothing changed' >&2; exit 1; }
     grep -q -E '^[[:space:]]*Environment=' <<<"$catted" && { echo 'ssh.service sets its own environment; nothing changed' >&2; exit 1; }
     manager_env=$(systemctl show-environment 2>/dev/null) || { echo 'The systemd manager environment cannot be read; nothing changed' >&2; exit 1; }
@@ -170,9 +170,14 @@ case ${owner_name-} in
     # the crew reaches. Its argv is read here, not the unit text, which leaves $SSHD_OPTS unexpanded.
     [[ $(systemctl show -p Accept --value ssh.socket 2>/dev/null) == no ]] || { echo 'ssh.socket does not hand its listener to ssh.service (Accept=no); nothing changed' >&2; exit 1; }
     main=$(systemctl show -p MainPID --value ssh.service 2>/dev/null)
-    [[ $main =~ ^[1-9][0-9]*$ ]] || { echo 'ssh.service has no running sshd to read; nothing changed' >&2; exit 1; }
-    [[ $(readlink -f "/proc/$main/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The running ssh.service process is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
-    tr '\0' ' ' < "/proc/$main/cmdline" 2>/dev/null | grep -q -E '(^| )-f( |$)' && { echo 'The running ssh.service sshd was started with -f; nothing changed' >&2; exit 1; }
+    if [[ $main =~ ^[1-9][0-9]*$ ]]; then
+      # Continuous SSH: the running sshd's own argv is the launch the crew reaches.
+      [[ $(readlink -f "/proc/$main/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The running ssh.service process is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
+      tr '\0' ' ' < "/proc/$main/cmdline" 2>/dev/null | grep -q -E '(^| )-[^ ]*[fo]' && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
+    else
+      # Cold socket activation: no sshd runs yet, so the next start runs the expanded unit checked above.
+      [[ $main == 0 && $(systemctl show -p ActiveState --value ssh.service 2>/dev/null) == inactive ]] || { echo 'ssh.service has no running sshd and is not inactive; nothing changed' >&2; exit 1; }
+    fi
     listen=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g')
     [[ -n $listen ]] || { echo 'ssh.socket has no readable listen addresses; nothing changed' >&2; exit 1; }
     while read -r item; do
