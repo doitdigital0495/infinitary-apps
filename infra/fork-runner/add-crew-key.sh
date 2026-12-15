@@ -166,6 +166,13 @@ case ${owner_name-} in
       opts=$(sed -n 's/^[[:space:]]*SSHD_OPTS=//p' "$envfile" | tail -n 1 | tr -d "\"'")
       [[ -z $opts ]] || { echo "$envfile sets SSHD_OPTS, which sshd takes as arguments; nothing changed" >&2; exit 1; }
     done < <(sed -n 's/^[[:space:]]*\(EnvironmentFile=\)/\1/p' <<<"$catted")
+    # With Accept=no the socket is handed to ssh.service's own sshd, so that process's argv is the launch
+    # the crew reaches. Its argv is read here, not the unit text, which leaves $SSHD_OPTS unexpanded.
+    [[ $(systemctl show -p Accept --value ssh.socket 2>/dev/null) == no ]] || { echo 'ssh.socket does not hand its listener to ssh.service (Accept=no); nothing changed' >&2; exit 1; }
+    main=$(systemctl show -p MainPID --value ssh.service 2>/dev/null)
+    [[ $main =~ ^[1-9][0-9]*$ ]] || { echo 'ssh.service has no running sshd to read; nothing changed' >&2; exit 1; }
+    [[ $(readlink -f "/proc/$main/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The running ssh.service process is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
+    tr '\0' ' ' < "/proc/$main/cmdline" 2>/dev/null | grep -q -E '(^| )-f( |$)' && { echo 'The running ssh.service sshd was started with -f; nothing changed' >&2; exit 1; }
     listen=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g')
     [[ -n $listen ]] || { echo 'ssh.socket has no readable listen addresses; nothing changed' >&2; exit 1; }
     while read -r item; do
