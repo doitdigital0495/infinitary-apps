@@ -34,9 +34,14 @@ it("preserves paired secret controls and names when a stale stack is reread (SCR
   expect(first[0]?.actions.map((action) => action.id)).toEqual(["deny:calendar"]);
   expect(first[0]?.body).not.toContain("this computer");
   const version = await cardStackVersion(first);
-  expect(await view.shell.dispatch("inf:cards:sync", [version])).toEqual({ stale: false });
+  const firstSync = await view.shell.dispatch("inf:cards:sync", [version]);
+  expect(firstSync.stale).toBe(true);
+  expect(await view.shell.dispatch("inf:cards:sync", [firstSync.version])).toEqual({
+    stale: false,
+    version: firstSync.version,
+  });
   home.stage.cards = [{ ...secret, title: "Allow the planning calendar key" }];
-  expect(await view.shell.dispatch("inf:cards:sync", [version])).toEqual({ stale: true });
+  expect((await view.shell.dispatch("inf:cards:sync", [firstSync.version])).stale).toBe(true);
   const next = await view.shell.dispatch("inf:cards:list", []);
   expect(next[0]?.title).toBe("Allow the planning calendar key");
   expect(next[0]?.actions.map((action) => action.id)).toEqual(["deny:calendar"]);

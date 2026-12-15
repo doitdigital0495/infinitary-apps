@@ -1,6 +1,6 @@
 import { type Card, cardsSnapshotSchema } from "./cards";
 
-/** A digest of the same normalized snapshot at the home and in a window. */
+/** A digest of the snapshot normalized by this build's card contract. */
 export async function cardStackVersion(cards: Card[]): Promise<string> {
   const bytes = new TextEncoder().encode(JSON.stringify(cardsSnapshotSchema.parse(cards)));
   const digest = await crypto.subtle.digest("SHA-256", bytes);

@@ -2,6 +2,10 @@ import { cardStackVersion } from "@shared/cardStackVersion";
 import type { ShellGet } from "./store";
 
 const CARD_SYNC_MS = 10_000;
+const matched = new WeakMap<
+  ShellGet,
+  { snapshot: ReturnType<ShellGet>["ownedCards"]; version: string }
+>();
 
 /** A delayed reply cannot replace a newer snapshot already drawn in this window. */
 export async function syncCardStack(get: ShellGet): Promise<void> {
@@ -10,12 +14,20 @@ export async function syncCardStack(get: ShellGet): Promise<void> {
   const home = await window.infinitary.app.healthcheck();
   if (!home.changes?.includes("card-stack-sync")) return;
   const snapshot = get().ownedCards;
-  const version = await cardStackVersion(snapshot);
+  const last = matched.get(get);
+  const version = last?.snapshot === snapshot ? last.version : await cardStackVersion(snapshot);
   if (get().ownedCards !== snapshot) return;
   const answer = await sync(version);
-  if (!answer.stale || get().ownedCards !== snapshot) return;
+  if (get().ownedCards !== snapshot) return;
+  if (!answer.stale) {
+    matched.set(get, { snapshot, version: answer.version });
+    return;
+  }
   const cards = await window.infinitary.cards.list();
-  if (get().ownedCards === snapshot) get().applyCards(cards);
+  if (get().ownedCards === snapshot) {
+    get().applyCards(cards);
+    matched.set(get, { snapshot: get().ownedCards, version: answer.version });
+  }
 }
 
 export function startCardStackSync(get: ShellGet): void {

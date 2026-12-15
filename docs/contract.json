@@ -34461,10 +34461,15 @@
         "properties": {
           "stale": {
             "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           }
         },
         "required": [
-          "stale"
+          "stale",
+          "version"
         ]
       }
     },

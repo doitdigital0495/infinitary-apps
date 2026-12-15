@@ -132,8 +132,10 @@ export async function otherMac(
       return { ok: true };
     }
     if (channel === "inf:cards:list") return stage.cards;
-    if (channel === "inf:cards:sync")
-      return { stale: (await cardStackVersion(stage.cards)) !== (args as unknown[])[0] };
+    if (channel === "inf:cards:sync") {
+      const version = await cardStackVersion(stage.cards);
+      return { stale: version !== (args as unknown[])[0], version };
+    }
     if (channel === "inf:integrations:sign-in-return") {
       returns.push((args as unknown[])[0]);
       return { status: 200, page: "Signed in to Google." };

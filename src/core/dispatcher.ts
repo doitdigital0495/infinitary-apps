@@ -741,7 +741,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:cards:list": () => services.supervisor.cards.ended.stack().map(withoutDisabledBrowser),
     "inf:cards:sync": async (version) => {
       const cards = services.supervisor.cards.ended.stack().map(withoutDisabledBrowser);
-      return { stale: (await cardStackVersion(cards)) !== version };
+      const current = await cardStackVersion(cards);
+      return { stale: current !== version, version: current };
     },
 
     // INF-2553: a captain's choice or close goes out to every view before its

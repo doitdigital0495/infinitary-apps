@@ -212,10 +212,14 @@ describe("the connection serves the core to paired devices", () => {
     });
     const cards = (await view.invoke("inf:cards:list", [])) as Card[];
     expect(cards.find((card) => card.id === "card-fm-event-screen")?.actions).toEqual([]);
-    expect(await view.invoke("inf:cards:sync", [await cardStackVersion(cards)])).toEqual({
+    const first = await view.invoke("inf:cards:sync", [await cardStackVersion(cards)]);
+    expect(first.stale).toBe(true);
+    expect(await view.invoke("inf:cards:sync", [first.version])).toEqual({
       stale: false,
+      version: first.version,
     });
     await view.close();
+    await core.dispatch("inf:devices:remove", [grant.deviceId]);
   });
 
   // INF-2553 (the captain: "closing a card on the ios would not immediately take effect, but seems to rely on server

@@ -54,9 +54,9 @@ describe("the doors that bring a card or a release note forward, driven through 
       "Review the launch.",
     );
     const version = await cardStackVersion(await core.dispatch("inf:cards:list", []));
-    expect(await core.dispatch("inf:cards:sync", [version])).toEqual({ stale: false });
+    expect(await core.dispatch("inf:cards:sync", [version])).toEqual({ stale: false, version });
     await core.dispatch("inf:cards:minimize", ["launch-sync", true]);
-    expect(await core.dispatch("inf:cards:sync", [version])).toEqual({ stale: true });
+    expect((await core.dispatch("inf:cards:sync", [version])).stale).toBe(true);
     const cards = await core.dispatch("inf:cards:list", []);
     expect(cards.find((card) => card.id === "launch-sync")?.minimized).toBe(true);
   });

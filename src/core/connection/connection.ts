@@ -1,8 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Server as NetServer, Socket } from "node:net";
 import type { Duplex } from "node:stream";
-import { cardStackVersion } from "@shared/cardStackVersion";
-import { cardsSnapshotSchema } from "@shared/cards";
 import {
   channelIn,
   FIRST_SPELLING,
@@ -1042,30 +1040,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           actor,
           client.role === "view" ? viewerOf(client) : undefined,
         );
-        if (channel === "inf:cards:sync") {
-          const list = await dispatch(
-            "inf:cards:list",
-            [],
-            actor,
-            client.role === "view" ? viewerOf(client) : undefined,
-          );
-          const lookedList = lookFor(
-            "inf:cards:list",
-            withoutUnreadActions(list, client.actionReads),
-            client.unreadLook,
-          );
-          const compatible = decisionsFor(
-            "inf:cards:list",
-            pastCardFor("inf:cards:list", lookedList, client.changes),
-            client.changes,
-          );
-          const read = legacyCardSnapshot(compatible, client.cardReads);
-          const kinds = client.cardReads.fileKinds ? read : withoutFileKinds(read);
-          const drawn =
-            client.role === "view" ? terminalStepFor(kinds, terminalReadsOf(client)) : kinds;
-          const version = await cardStackVersion(cardsSnapshotSchema.parse(drawn));
-          return reply({ ok: true, value: { stale: version !== (frame.args as unknown[])[0] } });
-        }
         const looked = lookFor(
           channel,
           channel.startsWith("inf:cards")

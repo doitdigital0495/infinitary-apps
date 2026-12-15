@@ -443,12 +443,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:cards:act", () =>
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
         ),
-      minimize: async (cardId, minimized) => {
-        const home = await invoke("inf:app:healthcheck");
-        return home.changes?.includes("card-stack-sync")
-          ? invoke("inf:cards:minimize", cardId, minimized, windowId)
-          : invoke("inf:cards:minimize", cardId, minimized);
-      },
+      minimize: (cardId, minimized) =>
+        minimized
+          ? invoke("inf:cards:minimize", cardId, true, windowId)
+          : invoke("inf:cards:minimize", cardId, false),
       close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
       noteDone: (cardId, submission, value) =>
         value

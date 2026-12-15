@@ -45,7 +45,7 @@ export const cardChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().regex(/^[a-f0-9]{64}$/)]),
-    response: z.object({ stale: z.boolean() }),
+    response: z.object({ stale: z.boolean(), version: z.string().regex(/^[a-f0-9]{64}$/) }),
   },
   // The last argument of act, close and reply is the shell's submission
   // metadata (`CardSubmission`): the gesture's id and the offer it had
