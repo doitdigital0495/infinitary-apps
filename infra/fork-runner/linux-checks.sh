@@ -5,10 +5,10 @@ base=${1:?A full approved base commit is required}
 [[ $base =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid base commit' >&2; exit 2; }
 git cat-file -e "$base^{commit}"
 git merge-base --is-ancestor "$base" HEAD
-export RUNNER_TEMP=/tmp
+export TMPDIR=/work/tmp
+export RUNNER_TEMP="$TMPDIR"
 export SCREEN=2560x1600x24
-export GOTMPDIR=/work/go-tmp
-mkdir -p "$GOTMPDIR"
+mkdir -p "$TMPDIR"
 
 completed=()
 run_check() { local name=$1; shift; "$@"; completed+=("$name"); }
