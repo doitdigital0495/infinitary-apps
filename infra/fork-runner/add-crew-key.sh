@@ -156,6 +156,13 @@ loaded_config_is_current() {
     mtime=$(stat -c %Y "$f") || return 1
     (( mtime < start_epoch )) || return 1
   done
+  # The files above are the only config sshd reads unless an Include names another path, whose changes
+  # no check here sees. So an Include outside sshd_config.d refuses.
+  while IFS= read -r target; do
+    for t in $target; do
+      case $t in /etc/ssh/sshd_config.d/*) ;; *) return 1 ;; esac
+    done
+  done < <(grep -h -i -E '^[[:space:]]*include[[:space:]]' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/* 2>/dev/null | sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]+//')
 }
 endpoint=$(ss -H -ltnp 2>/dev/null | awk -v a="$laddr:$lport" -v w="0.0.0.0:$lport" -v v="[::]:$lport" '$4 == a || $4 == w || $4 == v' | head -n 1)
 [[ -n $endpoint ]] || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
