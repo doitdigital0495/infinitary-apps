@@ -1127,7 +1127,7 @@ describe("the idle ladder across a restart", () => {
 describe("a Claude Code installed on the computer a booted core runs on", () => {
   it("is never found", () => {
     const bin = scratchDir("infinitary-core-installed-claude-");
-    const installed = join(bin, "claude");
+    const installed = join(bin, process.platform === "win32" ? "claude.exe" : "claude");
     writeFileSync(installed, "#!/bin/sh\n", { mode: 0o755 });
 
     expect(resolveClaudeExecutable({ PATH: "" }, { homes: [bin] })).toBe(installed);
