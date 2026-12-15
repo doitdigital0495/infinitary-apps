@@ -157,6 +157,8 @@ case ${owner_name-} in
     grep -q -E '(^| )-f( |$)' <<<"$catted" && { echo 'ssh.service or a drop-in runs sshd with -f; nothing changed' >&2; exit 1; }
     [[ $(grep -c -E '^[[:space:]]*ExecStart=' <<<"$catted") == 1 ]] || { echo 'ssh.service has more than one ExecStart, from a drop-in; nothing changed' >&2; exit 1; }
     grep -q -E '^[[:space:]]*Environment=' <<<"$catted" && { echo 'ssh.service sets its own environment; nothing changed' >&2; exit 1; }
+    manager_env=$(systemctl show-environment 2>/dev/null) || { echo 'The systemd manager environment cannot be read; nothing changed' >&2; exit 1; }
+    grep -q -E '^SSHD_OPTS=' <<<"$manager_env" && { echo 'The systemd manager sets SSHD_OPTS, which sshd takes as arguments; nothing changed' >&2; exit 1; }
     while read -r envfile; do
       envfile=${envfile#EnvironmentFile=}; envfile=${envfile#-}
       [[ -e $envfile && ! -r $envfile ]] && { echo "$envfile is unreadable; nothing changed" >&2; exit 1; }
