@@ -133,8 +133,7 @@ export type LoadJournalEntry = {
    * the run had its figure read, estimate when some had none. Absent when no pass measured the
    * run's tree. `estimatedReadings` counts the passes that measured the tree without
    * proportional figures (one every 2 seconds, not programs); a pass with no tree measure is in
-   * neither figure, so it says nothing about passes that were skipped, and `readings` still
-   * counts every pass.
+   * neither figure and not in `readings`.
    */
   peakBasis?: PeakBasis;
   estimatedReadings?: number;
@@ -574,8 +573,8 @@ export class LoadLine {
               peak.basis = measure.basis;
             }
             if (measure.basis !== "proportional") peak.estimated++;
+            peak.readings++;
           }
-          peak.readings++;
           addReading(peak.reads, bytes);
           this.peaks.set(held.id, peak);
         }

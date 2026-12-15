@@ -263,7 +263,8 @@ describe("proportional memory on Linux", () => {
     // Resolves once every holder has exited, with the signal each one ended by.
     const stop = async () => {
       const ended = started.map((child) =>
-        child.exitCode !== null || child.signalCode !== null
+        // A holder that never started has no exit to wait for.
+        child.pid === undefined || child.exitCode !== null || child.signalCode !== null
           ? Promise.resolve(child.signalCode)
           : once(child, "exit").then(([, signal]) => signal as NodeJS.Signals | null),
       );
@@ -272,10 +273,15 @@ describe("proportional memory on Linux", () => {
     };
     try {
       // Each child is recorded as it starts, so a failure after the first still stops it.
-      started.push(holder());
-      started.push(holder());
+      for (let n = 0; n < 2; n++) {
+        const child = holder();
+        // A start that fails is reported asynchronously; the wait below turns it into the failure.
+        child.on("error", () => {});
+        started.push(child);
+      }
+      // Both starts settle before either is judged, so the sibling of a failed start is stopped too.
+      await Promise.all(started.map((child) => once(child, "spawn")));
       const ids = started.map((child) => child.pid);
-      if (ids.some((id) => id === undefined)) throw new Error("the holders start");
       // Both have grown into their 64 MiB before the figure is read.
       await vi.waitFor(
         async () => {
