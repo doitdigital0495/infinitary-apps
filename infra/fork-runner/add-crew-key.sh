@@ -58,9 +58,10 @@ trap '"'"'rmdir -- "$HOME/.ssh"'"'"' ERR
 set -C
 printf "%s\n" "$1" > "$HOME/.ssh/authorized_keys"'
 
-# Root restores the login shell first, so new login sessions are refused even if a later file cleanup
-# fails. Connections already open keep working, and a key that is still in place keeps authenticating
-# until cleanup succeeds. Each marker is removed only after its step succeeds, so a failed step is retried by --remove.
+# Root restores the login shell first, so new command sessions are refused even if a later file cleanup
+# fails. The shell does not stop key authentication: a key still in place keeps logging in until cleanup
+# succeeds. Connections already open keep working. Each marker is removed only after its step succeeds,
+# so a failed step is retried by --remove.
 undo() {
   if [[ -f $state/shell ]]; then
     previous=$(cat -- "$state/shell")
@@ -151,6 +152,18 @@ case ${owner_name-} in
   systemd)
     unit=$(systemctl show -p ExecStart --value ssh.service 2>/dev/null) && [[ -n $unit ]] || { echo 'The socket for the crew endpoint has no readable ssh.service; nothing changed' >&2; exit 1; }
     grep -q -E '(^| )-f( |$)' <<<"$unit" && { echo 'ssh.service runs with its own -f configuration; nothing changed' >&2; exit 1; }
+    # ExecStart shows $SSHD_OPTS unexpanded, so the unit's definition and its environment file decide what runs.
+    catted=$(systemctl cat ssh.service 2>/dev/null) && [[ -n $catted ]] || { echo 'ssh.service has no readable definition; nothing changed' >&2; exit 1; }
+    grep -q -E '(^| )-f( |$)' <<<"$catted" && { echo 'ssh.service or a drop-in runs sshd with -f; nothing changed' >&2; exit 1; }
+    [[ $(grep -c -E '^[[:space:]]*ExecStart=' <<<"$catted") == 1 ]] || { echo 'ssh.service has more than one ExecStart, from a drop-in; nothing changed' >&2; exit 1; }
+    grep -q -E '^[[:space:]]*Environment=' <<<"$catted" && { echo 'ssh.service sets its own environment; nothing changed' >&2; exit 1; }
+    while read -r envfile; do
+      envfile=${envfile#EnvironmentFile=}; envfile=${envfile#-}
+      [[ -e $envfile && ! -r $envfile ]] && { echo "$envfile is unreadable; nothing changed" >&2; exit 1; }
+      [[ -r $envfile ]] || continue
+      opts=$(sed -n 's/^[[:space:]]*SSHD_OPTS=//p' "$envfile" | tail -n 1 | tr -d "\"'")
+      [[ -z $opts ]] || { echo "$envfile sets SSHD_OPTS, which sshd takes as arguments; nothing changed" >&2; exit 1; }
+    done < <(sed -n 's/^[[:space:]]*\(EnvironmentFile=\)/\1/p' <<<"$catted")
     listen=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g')
     [[ -n $listen ]] || { echo 'ssh.socket has no readable listen addresses; nothing changed' >&2; exit 1; }
     while read -r item; do
