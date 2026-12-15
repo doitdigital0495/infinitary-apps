@@ -58,7 +58,7 @@ Crewmates and the decision models' questions carry no time bound and none of the
 | Failed-turn thinking | `stripFailedThinking` on resume and on a failed `turn_end` | the client's own hygiene (`resumed_from_incomplete_thinking`); nothing to strip host-side |
 | Quiet watchdog | seat events at every delta, tool edge and turn end | the same events; a client silent from the first byte still yields `turn_failed` at worst 420 s in (the bound's tick, then a tick for a client that does not answer its interrupt), inside the 10-minute quiet line |
 
-A crewmate interrupt or cancel also stops waiting after 30 seconds; an unconfirmed abort is recorded as failed, and the task is not claimed stopped.
+A crewmate interrupt or cancel waits for a start still running behind the first mate's answer, then stops waiting for the abort after 30 seconds; an unconfirmed abort is recorded as failed, and the task is not claimed stopped.
 A timed-out tool can still finish if it ignores its abort signal, so its result warns that its outcome may be unknown.
 The repeated-runaway refusal (point 5 above) reads the error text the seat reports, so both backends' timeout sentences feed it unchanged.
 
