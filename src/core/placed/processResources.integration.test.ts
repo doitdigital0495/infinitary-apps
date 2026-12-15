@@ -249,7 +249,9 @@ describe("live task process observation", () => {
 describe("proportional memory on Linux", () => {
   // MIKO-167 part fork-whole-tree-peak: a pass reads smaps_rollup's Pss only for programs named to it.
   it.skipIf(process.platform !== "linux")("reads it for a named program and no other", async () => {
-    trackProportional([process.pid]);
+    const started = (await readProcessPass()).rows?.find((row) => row.pid === process.pid)?.started;
+    if (!started) throw new Error("the test process is in the table");
+    trackProportional([{ pid: process.pid, started }]);
     try {
       await readProcessPass();
       const pass = await readProcessPass();
@@ -257,6 +259,11 @@ describe("proportional memory on Linux", () => {
       expect(mine?.proportionalBytes).toBeGreaterThan(0);
       expect(mine?.proportionalBytes).toBeLessThanOrEqual(mine?.residentBytes ?? 0);
       expect(pass.rows?.find((row) => row.pid === process.ppid)?.proportionalBytes).toBeUndefined();
+      // A number asked about under another birth stamp is a different program: no figure joins it.
+      trackProportional([{ pid: process.pid, started: "linux:1" }]);
+      await readProcessPass();
+      const reused = (await readProcessPass()).rows?.find((row) => row.pid === process.pid);
+      expect(reused?.proportionalBytes).toBeUndefined();
     } finally {
       trackProportional([]);
     }

@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { type ProcessResources, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { PSS_MAX_PROGRAMS, readProcTable } from "./linuxProcesses";
+import { PSS_MAX_PROGRAMS, readProcTable, readProportional } from "./linuxProcesses";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
@@ -267,15 +267,23 @@ export type ProcessPass = {
   folders?: Map<number, string>;
 };
 
-let proportionalTargets: number[] = [];
+let proportionalTargets: [number, number][] = [];
 
 /**
  * The programs whose proportional memory the next Linux passes read: the load line names
- * those it attributes to runs, so a pass never reads it for the whole table. A program born
- * since the line last named programs has only its statm figures until the next pass.
+ * those it attributes to runs, by number and birth stamp, so a pass never reads it for the whole
+ * table. A program born since the line last named programs has only its statm figures until
+ * the next pass.
  */
-export function trackProportional(pids: Iterable<number>): void {
-  proportionalTargets = [...pids].slice(0, PSS_MAX_PROGRAMS);
+export function trackProportional(
+  programs: Iterable<Pick<ProcessReading, "pid" | "started">>,
+): void {
+  proportionalTargets = [];
+  for (const { pid, started } of programs) {
+    const tick = /^linux:(\d+)$/.exec(started)?.[1];
+    if (tick !== undefined && proportionalTargets.length < PSS_MAX_PROGRAMS)
+      proportionalTargets.push([pid, Number(tick)]);
+  }
 }
 
 async function linuxPass(): Promise<ProcessPass> {
@@ -283,10 +291,7 @@ async function linuxPass(): Promise<ProcessPass> {
   const ticks = await linuxConfigValue("CLK_TCK");
   const asked = performance.now();
   const askedWall = Date.now();
-  const table =
-    pageSize === undefined
-      ? undefined
-      : await readProcTable(RESOURCE_READ_TIMEOUT_MS, proportionalTargets);
+  const table = pageSize === undefined ? undefined : await readProcTable(RESOURCE_READ_TIMEOUT_MS);
   if (!table || pageSize === undefined)
     return { rows: null, began: asked, ended: performance.now(), beganWall: askedWall };
   // Linux birth ticks count from boot; /proc/uptime, read as the pass began, places boot on the wall clock.
@@ -295,13 +300,19 @@ async function linuxPass(): Promise<ProcessPass> {
     table.uptime !== undefined && Number.isFinite(uptime) && uptime >= 0
       ? table.beganWall - uptime * 1000
       : undefined;
+  // Joined by number and birth stamp: a figure read for a program that has since exited is dropped.
+  const proportional = new Map(
+    (await readProportional(proportionalTargets)).map(
+      ([pid, tick, bytes]) => [`${pid}:linux:${tick}`, bytes] as const,
+    ),
+  );
   const rows: ProcessReading[] = [];
   const folders = new Map<number, string>();
   for (const [name, stat, statm, cwd] of table.entries) {
     const row = linuxProcess(Number(name), stat, statm, pageSize, ticks, bootMs);
     if (!row) continue;
-    const proportional = table.pss.get(row.pid);
-    rows.push(proportional === undefined ? row : { ...row, proportionalBytes: proportional });
+    const bytes = proportional.get(`${row.pid}:${row.started}`);
+    rows.push(bytes === undefined ? row : { ...row, proportionalBytes: bytes });
     if (cwd) folders.set(row.pid, cwd.replace(/ \(deleted\)$/, ""));
   }
   return {

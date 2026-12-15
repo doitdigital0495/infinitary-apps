@@ -270,9 +270,14 @@ Remembering by birth stamp keeps a program that was reparented to init after its
 A program belongs to one run: the first rule that names it wins, group before memory before parent, so no memory is counted for two runs.
 Only the measurement widens: when a run's program has ended, its quiet stretch, its processes left and its release all still read its own group ("A whole group's lifetime").
 
-On Linux the line names the programs it attributes to runs to the process reader (`trackProportional`), and each pass reads their proportional memory (`Pss` in `smaps_rollup`), which divides every page among the programs that map it, so a database's shared block counts once across its workers and independent shared blocks each count.
+On Linux the line names the programs it attributes to runs, with their birth stamps, to the process reader (`trackProportional`), and each pass reads their proportional memory (`Pss` in `smaps_rollup`), which divides every page among the programs that map it, so a database's shared block counts once across its workers and independent shared blocks each count.
+The read runs on a thread of its own after the process table is in hand, so a read that stalls costs only these figures: it reads at most `PSS_MAX_PROGRAMS` (512) programs and is dropped after `PSS_BUDGET_MS` (400 ms) plus a short grace, and the table is kept either way.
+A figure joins a program only under the same number and birth stamp, read before and after, so a reused number never takes another program's memory.
 A page shared with a program outside the run stays divided with it.
-A pass reads at most `PSS_MAX_PROGRAMS` (512) programs and spends at most `PSS_BUDGET_MS` (400 ms) on it; a program born since the line last named programs, past the limit, or unreadable keeps an estimate from its statm figures: its own resident memory less its shared part, plus the largest shared part among such programs, which undercounts runs whose programs share different blocks.
+A run counts proportional memory only when every program of it was read; otherwise the whole run counts an estimate from the table's statm figures, each program's resident memory less its shared part plus the largest shared part among them, never a mix, which would count a shared block twice.
+That estimate undercounts runs whose programs share different blocks.
+When a run's figure changes only in which of the two it rests on, the line moves the memory baselines by the difference, so the change is never credited as growth in outside use, and the surviving programs of a run that left the line are measured the same way.
+Both figures are estimates of the run's own use, not the panel's Use figure, and a peak is not an exact measurement.
 A Mac or Windows table has no such figure, so each program's whole resident memory counts there.
 
 ## A quiet run

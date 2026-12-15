@@ -324,6 +324,30 @@ describe("accepted counted-once admission", () => {
     expect(outside()).toBe(before);
   });
 
+  // A run's figure that only changes in what it rests on (every program's proportional
+  // memory read, or not) must not read as growth in outside use.
+  it("does not credit a change in how a run's memory is measured as outside use", async () => {
+    const { line, rows, claim } = setup();
+    const idle = { ...reading, cpu: { ...reading.cpu, idleFraction: 1 } };
+    const used = { ...idle, memory: { ...idle.memory, availableBytes: 19 * 1024 ** 3 } };
+    const inner = line as unknown as {
+      outsideUsed(): number | undefined;
+      baselines: Map<string, number>;
+    };
+    line.observe(used, rows);
+    const run = await claim(0, 1, 10 * 1024 ** 3);
+    line.observe(used, rows);
+    const gap = (inner.outsideUsed() ?? 0) - (inner.baselines.get(run.id) ?? 0);
+    // The same programs, the same use, now with proportional readings 20 MiB under their resident memory.
+    const read = rows.map((row) => ({
+      ...row,
+      proportionalBytes: row.residentBytes - 20 * 1024 ** 2,
+    }));
+    line.observe(used, read);
+    expect(inner.outsideUsed()).toBeGreaterThan(gap + (inner.baselines.get(run.id) ?? 0) - 1);
+    expect((inner.outsideUsed() ?? 0) - (inner.baselines.get(run.id) ?? 0)).toBe(gap);
+  });
+
   // INF-2228 approval explicitly replaces this obsolete persistent-CPU policy expectation.
   it("admits a second busy run after launch coverage, and debits that start on unchanged readings", async () => {
     const { line, rows, claim, clock, receipt, sample } = setup();

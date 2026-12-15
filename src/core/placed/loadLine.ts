@@ -49,7 +49,7 @@ import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
-import { RunTree, runMemory } from "./runTree";
+import { type RunMeasure, RunTree, runMeasure } from "./runTree";
 import { windowsJobs } from "./windowsProcesses";
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
@@ -204,6 +204,7 @@ export class LoadLine {
   private readonly runTree = new RunTree();
   /** What programs of runs that left the line still use; counted before, so not outside use. */
   private departedMemory = 0;
+  private lastMeasures = new Map<string, RunMeasure>();
   /** Whether the newest sampled reading came with a process table to measure groups by. */
   private memoryMeasured = false;
   /**
@@ -534,10 +535,14 @@ export class LoadLine {
         // The window's first table shows links a program has lost by the newest one.
         if (window) this.runTree.seed(window.first, this.held);
         const members = this.runTree.owners(processes, this.held);
-        trackProportional(members.keys());
-        for (const [id, bytes] of runMemory(processes, members)) this.measuredMemory.set(id, bytes);
-        for (const bytes of runMemory(processes, this.runTree.departed()).values())
-          this.departedMemory += bytes;
+        const measures = runMeasure(processes, members);
+        for (const [id, measure] of measures) this.measuredMemory.set(id, measure.bytes);
+        const departedMeasures = runMeasure(processes, this.runTree.departed());
+        for (const measure of departedMeasures.values()) this.departedMemory += measure.bytes;
+        trackProportional(
+          processes.filter((row) => members.has(row.pid) || this.runTree.departed().has(row.pid)),
+        );
+        this.shiftBaselines(new Map([...measures, ...departedMeasures]));
         // Quiet stretches keep reading the run's own group only, as before the whole tree was measured.
         const owners = new Map(
           processes.flatMap((row) => {
@@ -577,6 +582,23 @@ export class LoadLine {
     }
     // A reading can change a waiting run's reason without changing the saved line.
     this.notify();
+  }
+
+  /**
+   * A run's figure that changes only in what it rests on, such as proportional readings lost
+   * for a pass, moves outside use by the difference without any program using more or less.
+   * The baselines move with it, so the change is never credited as growth (a figure's first
+   * reading and a program's real exit move nothing).
+   */
+  private shiftBaselines(now: Map<string, RunMeasure>): void {
+    let shift = 0;
+    for (const [id, measure] of now) {
+      const before = this.lastMeasures.get(id);
+      if (before && before.basis !== measure.basis) shift += before.bytes - measure.bytes;
+    }
+    this.lastMeasures = now;
+    if (shift === 0) return;
+    for (const [id, baseline] of this.baselines) this.baselines.set(id, baseline + shift);
   }
 
   /** Moves each running hold's quiet stretch on by one process table (`nextQuietStretch`). */

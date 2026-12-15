@@ -112,29 +112,46 @@ export class RunTree {
   }
 }
 
+export type RunMeasure = { bytes: number; basis: "proportional" | "estimate" };
+
 /**
- * Each run's memory. A program whose proportional memory was read counts that, so a page
- * several programs map counts once across them (a share with programs outside the run
- * stays proportional). The others fall back to an estimate from the table's statm figures:
- * what each holds alone plus the largest shared part among them, or whole resident memory
- * where the table has no shared figure.
+ * Each run's memory and what it rests on. A run whose programs all have their proportional
+ * memory read counts the sum, so a page several programs map counts once across them (a share
+ * with programs outside the run stays divided). Any other run counts an estimate from the
+ * table's statm figures for all its programs, never a mix: a mix would count the shared
+ * block once in the read programs' shares and again in the unread ones' estimate. The
+ * estimate is what each program holds alone plus the largest shared part among them, or whole
+ * resident memory where the table has no shared figure.
  */
+export function runMeasure(
+  rows: readonly ProcessReading[],
+  owners: ReadonlyMap<number, string>,
+): Map<string, RunMeasure> {
+  const sums = new Map<string, { pss: number; all: boolean; own: number; shared: number }>();
+  for (const row of rows) {
+    const id = owners.get(row.pid);
+    if (!id) continue;
+    const sum = sums.get(id) ?? { pss: 0, all: true, own: 0, shared: 0 };
+    const common = Math.min(row.sharedBytes ?? 0, row.residentBytes);
+    sum.pss += row.proportionalBytes ?? 0;
+    sum.all &&= row.proportionalBytes !== undefined;
+    sum.own += row.residentBytes - common;
+    sum.shared = Math.max(sum.shared, common);
+    sums.set(id, sum);
+  }
+  return new Map(
+    [...sums].map(([id, sum]) => [
+      id,
+      sum.all
+        ? { bytes: sum.pss, basis: "proportional" as const }
+        : { bytes: sum.own + sum.shared, basis: "estimate" as const },
+    ]),
+  );
+}
+
 export function runMemory(
   rows: readonly ProcessReading[],
   owners: ReadonlyMap<number, string>,
 ): Map<string, number> {
-  const total = new Map<string, number>();
-  const shared = new Map<string, number>();
-  for (const row of rows) {
-    const id = owners.get(row.pid);
-    if (!id) continue;
-    if (row.proportionalBytes !== undefined) {
-      total.set(id, (total.get(id) ?? 0) + row.proportionalBytes);
-      continue;
-    }
-    const common = Math.min(row.sharedBytes ?? 0, row.residentBytes);
-    total.set(id, (total.get(id) ?? 0) + row.residentBytes - common);
-    shared.set(id, Math.max(shared.get(id) ?? 0, common));
-  }
-  return new Map([...total].map(([id, bytes]) => [id, bytes + (shared.get(id) ?? 0)]));
+  return new Map([...runMeasure(rows, owners)].map(([id, measure]) => [id, measure.bytes]));
 }

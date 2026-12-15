@@ -19,20 +19,14 @@ import { Worker } from "node:worker_threads";
  */
 export const PSS_MAX_PROGRAMS = 512;
 export const PSS_BUDGET_MS = 400;
+/** What a read already under way may take past the budget before its thread is dropped. */
+const PSS_GRACE_MS = 100;
 
 const PROC_PASS = `
 const { parentPort } = require("node:worker_threads");
 const { readdirSync, readFileSync, readlinkSync } = require("node:fs");
 const clock = () => Number(process.hrtime.bigint()) / 1e6;
-const pssOf = (pid) => {
-  try {
-    const match = /^Pss:\\s+(\\d+) kB/m.exec(readFileSync("/proc/" + pid + "/smaps_rollup", "utf8"));
-    return match ? Number(match[1]) * 1024 : undefined;
-  } catch {
-    return undefined;
-  }
-};
-parentPort.on("message", ({ id, pss: wanted }) => {
+parentPort.on("message", ({ id }) => {
   const began = clock();
   const beganWall = Date.now();
   let uptime;
@@ -63,14 +57,7 @@ parentPort.on("message", ({ id, pss: wanted }) => {
     } catch {}
     entries.push(cwd === undefined ? [name, stat, statm] : [name, stat, statm, cwd]);
   }
-  const pss = [];
-  const stop = clock() + ${PSS_BUDGET_MS};
-  for (const pid of wanted.slice(0, ${PSS_MAX_PROGRAMS})) {
-    if (clock() > stop) break;
-    const bytes = pssOf(pid);
-    if (bytes !== undefined) pss.push([pid, bytes]);
-  }
-  parentPort.postMessage({ id, entries, uptime, pss, began, ended: clock(), beganWall });
+  parentPort.postMessage({ id, entries, uptime, began, ended: clock(), beganWall });
 });
 `;
 
@@ -78,8 +65,6 @@ parentPort.on("message", ({ id, pss: wanted }) => {
 export type ProcTable = {
   entries: [string, string, string, string?][];
   uptime?: string;
-  /** Proportional resident bytes of the programs asked for that were read within the budget. */
-  pss: Map<number, number>;
   /** Monotonic, on `performance.now()`'s scale in this thread. */
   began: number;
   ended: number;
@@ -88,10 +73,10 @@ export type ProcTable = {
 
 type Answer = {
   id: number;
+  pss?: [number, number, number][];
   failed?: string;
   entries?: ProcTable["entries"];
   uptime?: string;
-  pss?: [number, number][];
   began?: number;
   ended?: number;
   beganWall?: number;
@@ -107,11 +92,15 @@ function onThisClock(hrMs: number): number {
 }
 
 class ProcThread {
-  readonly worker = new Worker(PROC_PASS, { eval: true });
+  readonly worker: Worker;
   private readonly waiting = new Map<number, (answer: Answer | undefined) => void>();
   private lastId = 0;
 
-  constructor(private readonly lost: (thread: ProcThread) => void) {
+  constructor(
+    script: string,
+    private readonly lost: (thread: ProcThread) => void,
+  ) {
+    this.worker = new Worker(script, { eval: true });
     this.worker.on("message", (answer: Answer) => {
       this.waiting.get(answer.id)?.(answer);
       this.waiting.delete(answer.id);
@@ -128,7 +117,7 @@ class ProcThread {
     this.worker.unref();
   }
 
-  read(timeoutMs: number, pss: readonly number[]): Promise<Answer | undefined> {
+  read(timeoutMs: number, request: object): Promise<Answer | undefined> {
     const id = ++this.lastId;
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
@@ -143,7 +132,7 @@ class ProcThread {
         clearTimeout(timer);
         resolve(answer);
       });
-      this.worker.postMessage({ id, pss });
+      this.worker.postMessage({ id, ...request });
     });
   }
 }
@@ -155,18 +144,15 @@ const forget = (lost: ProcThread) => {
 };
 
 /** The table's files, or undefined when /proc could not be listed or the pass took longer than `timeoutMs`. */
-export async function readProcTable(
-  timeoutMs: number,
-  pss: readonly number[] = [],
-): Promise<ProcTable | undefined> {
+export async function readProcTable(timeoutMs: number): Promise<ProcTable | undefined> {
   let reader: ProcThread;
   try {
-    thread ??= new ProcThread(forget);
+    thread ??= new ProcThread(PROC_PASS, forget);
     reader = thread;
   } catch {
     return undefined;
   }
-  const answer = await reader.read(timeoutMs, pss);
+  const answer = await reader.read(timeoutMs, {});
   if (
     !answer?.entries ||
     answer.began === undefined ||
@@ -177,9 +163,72 @@ export async function readProcTable(
   return {
     entries: answer.entries,
     ...(answer.uptime === undefined ? {} : { uptime: answer.uptime }),
-    pss: new Map(answer.pss ?? []),
     began: onThisClock(answer.began),
     ended: onThisClock(answer.ended),
     beganWall: answer.beganWall,
   };
+}
+
+/**
+ * Proportional memory is read on a thread of its own, after the table is in hand, so a
+ * read that stalls on a large program costs only these readings and never the table. Each
+ * program's start tick is read before and after its figure, and the figure is kept only for
+ * the program asked about, never a later one under a reused number.
+ */
+const PSS_PASS = `
+const { parentPort } = require("node:worker_threads");
+const { readFileSync } = require("node:fs");
+const clock = () => Number(process.hrtime.bigint()) / 1e6;
+const tickOf = (pid) => {
+  try {
+    const stat = readFileSync("/proc/" + pid + "/stat", "utf8");
+    return stat.slice(stat.lastIndexOf(")") + 1).trim().split(/\\s+/)[19];
+  } catch {
+    return undefined;
+  }
+};
+const pssOf = (pid) => {
+  try {
+    const match = /^Pss:\\s+(\\d+) kB/m.exec(readFileSync("/proc/" + pid + "/smaps_rollup", "utf8"));
+    return match ? Number(match[1]) * 1024 : undefined;
+  } catch {
+    return undefined;
+  }
+};
+parentPort.on("message", ({ id, wanted }) => {
+  const stop = clock() + ${PSS_BUDGET_MS};
+  const pss = [];
+  for (const [pid, tick] of wanted.slice(0, ${PSS_MAX_PROGRAMS})) {
+    if (clock() > stop) break;
+    if (tickOf(pid) !== String(tick)) continue;
+    const bytes = pssOf(pid);
+    if (bytes !== undefined && tickOf(pid) === String(tick)) pss.push([pid, tick, bytes]);
+  }
+  parentPort.postMessage({ id, pss });
+});
+`;
+
+let pssThread: ProcThread | undefined;
+const forgetPss = (lost: ProcThread) => {
+  if (pssThread === lost) pssThread = undefined;
+};
+
+/**
+ * Proportional bytes of the programs asked for, each `[pid, start tick, bytes]`, within the
+ * budget. A read still running a little past it is dropped with its thread: the answer is then
+ * empty and the caller keeps the table it already has.
+ */
+export async function readProportional(
+  wanted: readonly (readonly [number, number])[],
+): Promise<[number, number, number][]> {
+  if (!wanted.length) return [];
+  let reader: ProcThread;
+  try {
+    pssThread ??= new ProcThread(PSS_PASS, forgetPss);
+    reader = pssThread;
+  } catch {
+    return [];
+  }
+  const answer = await reader.read(PSS_BUDGET_MS + PSS_GRACE_MS, { wanted });
+  return answer?.pss ?? [];
 }

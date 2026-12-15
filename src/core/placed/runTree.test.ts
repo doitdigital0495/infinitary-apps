@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { linuxProcess, type ProcessReading } from "./processResources";
-import { RunTree, runMemory } from "./runTree";
+import { RunTree, runMeasure, runMemory } from "./runTree";
 
 // Intent (MIKO-167 part fork-whole-tree-peak): a heavy run's measured memory covers every
 // process the run started, not only its process group; a process belongs to one run.
@@ -135,7 +135,7 @@ describe("a run's resident memory", () => {
   it("counts independent shared allocations separately once their proportional memory is read", () => {
     // Four programs each map their own 1 GiB block: statm's shared figure alone cannot tell them apart.
     const rows = [
-      leader,
+      { ...leader, proportionalBytes: 3 * MIB },
       ...[1, 2, 3, 4].map((n) => ({
         ...proc(5100 + n, 5000, 5100 + n, 110 + n, 1100, 1024),
         proportionalBytes: 1100 * MIB,
@@ -145,11 +145,13 @@ describe("a run's resident memory", () => {
     expect(runMemory(rows, owners).get("run-a")).toBe((3 + 4 * 1100) * MIB);
   });
 
-  it("falls back to the statm estimate for a program whose proportional memory was not read", () => {
+  it("estimates the whole run when any program's proportional memory was not read", () => {
+    // Mixing would count the shared 250 MiB block in the read program's share and again in the estimate.
     const read = { ...proc(5101, 5000, 5101, 111, 300, 250), proportionalBytes: 140 * MIB };
     const rows = [leader, read, proc(5102, 5000, 5102, 112, 300, 250)];
     const owners = new RunTree().owners(rows, [run]);
-    expect(runMemory(rows, owners).get("run-a")).toBe((3 + 140 + 50 + 250) * MIB);
+    const measure = runMeasure(rows, owners).get("run-a");
+    expect(measure).toEqual({ bytes: (3 + 50 + 50 + 250) * MIB, basis: "estimate" });
   });
 
   it("counts whole resident memory where the table has no shared figure", () => {
