@@ -112,7 +112,8 @@ export class RunTree {
   }
 }
 
-export type RunMeasure = { bytes: number; basis: "proportional" | "estimate" };
+/** `estimate` is the statm figure whichever one `bytes` is, so a change of basis can be told from a change of use. */
+export type RunMeasure = { bytes: number; basis: "proportional" | "estimate"; estimate: number };
 
 /**
  * Each run's memory and what it rests on. A run whose programs all have their proportional
@@ -143,8 +144,12 @@ export function runMeasure(
     [...sums].map(([id, sum]) => [
       id,
       sum.all
-        ? { bytes: sum.pss, basis: "proportional" as const }
-        : { bytes: sum.own + sum.shared, basis: "estimate" as const },
+        ? { bytes: sum.pss, basis: "proportional" as const, estimate: sum.own + sum.shared }
+        : {
+            bytes: sum.own + sum.shared,
+            basis: "estimate" as const,
+            estimate: sum.own + sum.shared,
+          },
     ]),
   );
 }

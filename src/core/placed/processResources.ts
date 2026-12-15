@@ -3,7 +3,12 @@ import { promisify } from "node:util";
 import { type ProcessResources, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { PSS_MAX_PROGRAMS, readProcTable, readProportional } from "./linuxProcesses";
+import {
+  latestProportional,
+  PSS_MAX_PROGRAMS,
+  readProcTable,
+  requestProportional,
+} from "./linuxProcesses";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
@@ -300,12 +305,9 @@ async function linuxPass(): Promise<ProcessPass> {
     table.uptime !== undefined && Number.isFinite(uptime) && uptime >= 0
       ? table.beganWall - uptime * 1000
       : undefined;
-  // Joined by number and birth stamp: a figure read for a program that has since exited is dropped.
-  const proportional = new Map(
-    (await readProportional(proportionalTargets)).map(
-      ([pid, tick, bytes]) => [`${pid}:linux:${tick}`, bytes] as [string, number],
-    ),
-  );
+  // Never waited for, so the table reaches its receiver on time; figures join by number and birth stamp.
+  requestProportional(proportionalTargets);
+  const proportional = latestProportional();
   const rows: ProcessReading[] = [];
   const folders = new Map<number, string>();
   for (const [name, stat, statm, cwd] of table.entries) {

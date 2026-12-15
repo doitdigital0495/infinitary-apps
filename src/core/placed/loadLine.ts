@@ -42,6 +42,7 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  type PeakRecord,
 } from "./loadRunCalls";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
@@ -126,6 +127,9 @@ export type LoadJournalEntry = {
   residentBytes?: number;
   /** A running hold's highest summed resident memory over the readings that measured it. */
   peakBytes?: number;
+  /** What the peak reading rested on, and how many readings rested on the estimate; the displayed peak is unchanged. */
+  peakBasis?: "proportional" | "estimate";
+  estimatedReadings?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
   why?: string;
@@ -223,7 +227,7 @@ export class LoadLine {
    * Each running hold's highest summed resident memory, how many readings measured it,
    * and those readings sorted. In memory only: after a restart a run counts from its first reading.
    */
-  private readonly peaks = new Map<string, { bytes: number; readings: number; reads: number[] }>();
+  private readonly peaks = new Map<string, PeakRecord>();
   /** Each running hold's quiet stretch; in memory only, so a restart starts each again. */
   private readonly quiet = new Map<string, QuietStretch>();
   /** Running holds that left the line, kept until `until` so their wrapper can read their peak. */
@@ -555,7 +559,15 @@ export class LoadLine {
           const bytes = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
             continue;
-          const peak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
+          const peak = this.peaks.get(held.id) ?? {
+            bytes: 0,
+            readings: 0,
+            reads: [],
+            estimated: 0,
+          };
+          const basis = measures.get(held.id)?.basis;
+          if (bytes > peak.bytes || peak.basis === undefined) peak.basis = basis;
+          if (basis === "estimate") peak.estimated++;
           peak.bytes = Math.max(peak.bytes, bytes);
           peak.readings++;
           addReading(peak.reads, bytes);
@@ -594,7 +606,13 @@ export class LoadLine {
     let shift = 0;
     for (const [id, measure] of now) {
       const before = this.lastMeasures.get(id);
-      if (before && before.basis !== measure.basis) shift += before.bytes - measure.bytes;
+      if (!before || before.basis === measure.basis) continue;
+      // Only the difference between the two figures for the same programs at one reading
+      // moves the baselines; what the run really used more or less in between stays growth.
+      shift +=
+        measure.basis === "proportional"
+          ? measure.estimate - measure.bytes
+          : before.bytes - before.estimate;
     }
     this.lastMeasures = now;
     if (shift === 0) return;

@@ -348,6 +348,38 @@ describe("accepted counted-once admission", () => {
     expect((inner.outsideUsed() ?? 0) - (inner.baselines.get(run.id) ?? 0)).toBe(gap);
   });
 
+  // A run that really uses more in the same reading its figure changes basis stays growth:
+  // only the difference between the two figures for the same programs moves the baselines.
+  it("still counts a run's real growth when its figure changes basis in the same reading", async () => {
+    const { line, rows, claim } = setup();
+    const idle = { ...reading, cpu: { ...reading.cpu, idleFraction: 1 } };
+    const available = (gib: number) => ({
+      ...idle,
+      memory: { ...idle.memory, availableBytes: (24 - gib) * 1024 ** 3 },
+    });
+    const inner = line as unknown as {
+      outsideUsed(): number | undefined;
+      baselines: Map<string, number>;
+    };
+    line.observe(available(5), rows);
+    const run = await claim(0, 1, 10 * 1024 ** 3);
+    line.observe(available(5), rows);
+    const gap = (inner.outsideUsed() ?? 0) - (inner.baselines.get(run.id) ?? 0);
+    // The run's program grows by 1 GiB, now read proportionally at 20 MiB under its resident memory.
+    const grown = rows.map((row, index) =>
+      index === 0
+        ? {
+            ...row,
+            residentBytes: row.residentBytes + 1024 ** 3,
+            proportionalBytes: row.residentBytes + 1024 ** 3 - 20 * 1024 ** 2,
+          }
+        : row,
+    );
+    line.observe(available(6), grown);
+    // Used and the run's figure both rose by about 1 GiB: outside use is unchanged from the baseline's reading.
+    expect((inner.outsideUsed() ?? 0) - (inner.baselines.get(run.id) ?? 0)).toBe(gap);
+  });
+
   // INF-2228 approval explicitly replaces this obsolete persistent-CPU policy expectation.
   it("admits a second busy run after launch coverage, and debits that start on unchanged readings", async () => {
     const { line, rows, claim, clock, receipt, sample } = setup();

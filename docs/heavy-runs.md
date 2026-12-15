@@ -271,12 +271,14 @@ A program belongs to one run: the first rule that names it wins, group before me
 Only the measurement widens: when a run's program has ended, its quiet stretch, its processes left and its release all still read its own group ("A whole group's lifetime").
 
 On Linux the line names the programs it attributes to runs, with their birth stamps, to the process reader (`trackProportional`), and each pass reads their proportional memory (`Pss` in `smaps_rollup`), which divides every page among the programs that map it, so a database's shared block counts once across its workers and independent shared blocks each count.
-The read runs on a thread of its own after the process table is in hand, so a read that stalls costs only these figures: it reads at most `PSS_MAX_PROGRAMS` (512) programs and is dropped after `PSS_BUDGET_MS` (400 ms) plus a short grace, and the table is kept either way.
+The read runs in the background on a thread of its own, never waited for, so a pass hands its table to the resource receiver at once; passes join the newest completed read while it is under 10 seconds old, and a program it has no figure for rests on the estimate below.
+One read runs at a time, it reads at most `PSS_MAX_PROGRAMS` (512) programs and is dropped after `PSS_BUDGET_MS` (400 ms) plus a short grace, and a dropped read keeps the next from starting until its thread has ended, so stalled readers never pile up.
 A figure joins a program only under the same number and birth stamp, read before and after, so a reused number never takes another program's memory.
 A page shared with a program outside the run stays divided with it.
 A run counts proportional memory only when every program of it was read; otherwise the whole run counts an estimate from the table's statm figures, each program's resident memory less its shared part plus the largest shared part among them, never a mix, which would count a shared block twice.
 That estimate undercounts runs whose programs share different blocks.
-When a run's figure changes only in which of the two it rests on, the line moves the memory baselines by the difference, so the change is never credited as growth in outside use, and the surviving programs of a run that left the line are measured the same way.
+When a run's figure changes only in which of the two it rests on, the line moves the memory baselines by the difference between the two figures for the same programs at one reading, so the change is never credited as growth in outside use, while a run's real growth in the same reading stays its own and is never credited against another run's reservation, and the surviving programs of a run that left the line are measured the same way.
+The release and exit journal entries also name what the peak reading rested on (`peakBasis`) and how many readings rested on the estimate (`estimatedReadings`), so a later ask can tell fallback evidence from proportional readings; the printed peak is the same either way.
 Both figures are estimates of the run's own use, not the panel's Use figure, and a peak is not an exact measurement.
 A Mac or Windows table has no such figure, so each program's whole resident memory counts there.
 

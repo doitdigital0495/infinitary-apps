@@ -151,7 +151,11 @@ describe("a run's resident memory", () => {
     const rows = [leader, read, proc(5102, 5000, 5102, 112, 300, 250)];
     const owners = new RunTree().owners(rows, [run]);
     const measure = runMeasure(rows, owners).get("run-a");
-    expect(measure).toEqual({ bytes: (3 + 50 + 50 + 250) * MIB, basis: "estimate" });
+    expect(measure).toEqual({
+      bytes: (3 + 50 + 50 + 250) * MIB,
+      basis: "estimate",
+      estimate: (3 + 50 + 50 + 250) * MIB,
+    });
   });
 
   it("counts whole resident memory where the table has no shared figure", () => {

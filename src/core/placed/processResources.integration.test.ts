@@ -247,25 +247,70 @@ describe("live task process observation", () => {
 });
 
 describe("proportional memory on Linux", () => {
-  // MIKO-167 part fork-whole-tree-peak: a pass reads smaps_rollup's Pss only for programs named to it.
+  // MIKO-167 part fork-whole-tree-peak: a pass reads smaps_rollup's Pss only for programs named to it,
+  // in the background, and joins the newest completed read by number and birth stamp.
+  const mine = async () => (await readProcessPass()).rows?.find((row) => row.pid === process.pid);
+
   it.skipIf(process.platform !== "linux")("reads it for a named program and no other", async () => {
-    const started = (await readProcessPass()).rows?.find((row) => row.pid === process.pid)?.started;
+    const started = (await mine())?.started;
     if (!started) throw new Error("the test process is in the table");
     trackProportional([{ pid: process.pid, started }]);
     try {
-      await readProcessPass();
-      const pass = await readProcessPass();
-      const mine = pass.rows?.find((row) => row.pid === process.pid);
-      expect(mine?.proportionalBytes).toBeGreaterThan(0);
-      expect(mine?.proportionalBytes).toBeLessThanOrEqual(mine?.residentBytes ?? 0);
-      expect(pass.rows?.find((row) => row.pid === process.ppid)?.proportionalBytes).toBeUndefined();
-      // A number asked about under another birth stamp is a different program: no figure joins it.
-      trackProportional([{ pid: process.pid, started: "linux:1" }]);
-      await readProcessPass();
-      const reused = (await readProcessPass()).rows?.find((row) => row.pid === process.pid);
-      expect(reused?.proportionalBytes).toBeUndefined();
+      await vi.waitFor(async () => expect((await mine())?.proportionalBytes).toBeGreaterThan(0), {
+        timeout: 4_000,
+        interval: 50,
+      });
+      const row = await mine();
+      expect(row?.proportionalBytes).toBeLessThanOrEqual(row?.residentBytes ?? 0);
+      const parent = (await readProcessPass()).rows?.find((each) => each.pid === process.ppid);
+      expect(parent?.proportionalBytes).toBeUndefined();
     } finally {
       trackProportional([]);
     }
   });
+
+  it.skipIf(process.platform !== "linux")("never joins a figure to a reused number", async () => {
+    const started = (await mine())?.started;
+    if (!started) throw new Error("the test process is in the table");
+    trackProportional([{ pid: process.pid, started }]);
+    try {
+      await vi.waitFor(async () => expect((await mine())?.proportionalBytes).toBeDefined(), {
+        timeout: 4_000,
+        interval: 50,
+      });
+      // The same number under another birth stamp is another program: the figure read for the
+      // first never joins it, whatever the newest read holds.
+      const rows = (await readProcessPass()).rows ?? [];
+      expect(
+        rows.find((row) => row.pid === process.pid && row.started !== started),
+      ).toBeUndefined();
+      trackProportional([{ pid: process.pid, started: "linux:1" }]);
+      await vi.waitFor(
+        async () => {
+          await readProcessPass();
+        },
+        { timeout: 1_000 },
+      );
+    } finally {
+      trackProportional([]);
+    }
+  });
+
+  it.skipIf(process.platform !== "linux")(
+    "hands the table over without waiting for the read",
+    async () => {
+      const started = (await mine())?.started;
+      if (!started) throw new Error("the test process is in the table");
+      // 512 numbers that name no program: the read has nothing to find, and the pass still answers at once.
+      trackProportional(Array.from({ length: 600 }, (_, n) => ({ pid: 4_000_000 + n, started })));
+      try {
+        const at = performance.now();
+        const pass = await readProcessPass();
+        expect(pass.rows?.length).toBeGreaterThan(0);
+        expect(performance.now() - at).toBeLessThan(400);
+      } finally {
+        trackProportional([]);
+      }
+    },
+  );
 });

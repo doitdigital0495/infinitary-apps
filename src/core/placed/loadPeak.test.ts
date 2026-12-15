@@ -185,6 +185,16 @@ describe("a run's measured peak", () => {
     expect(answer.peakBytes).toBe((5900 + 2 * 1024 * 1024) * kib);
   });
 
+  // The journal keeps what each peak rested on, so a learned ask can tell fallback evidence
+  // from proportional readings; the displayed peak is the same either way.
+  it("writes what the peak reading rested on in the release entry", async () => {
+    const f = await started();
+    f.read(3 * 1024 * 1024);
+    f.end();
+    await f.line.forTask("INF-10498").peak(CALLER);
+    expect(f.release()).toMatchObject({ peakBasis: "estimate", estimatedReadings: 1, readings: 1 });
+  });
+
   it("says a run that ended before any reading was not measured", async () => {
     const f = await started();
     f.end();

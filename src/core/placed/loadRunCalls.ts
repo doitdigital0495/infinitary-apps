@@ -22,6 +22,15 @@ export const heldSchema = z.object({
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
 });
+export type PeakRecord = {
+  bytes: number;
+  readings: number;
+  reads: number[];
+  /** What the reading that set `bytes` rested on, and how many readings rested on the estimate. */
+  basis?: "proportional" | "estimate";
+  estimated: number;
+};
+
 export type Held = z.infer<typeof heldSchema>;
 
 // i18n-exempt: refusals the crewmate's command reads, served to a model in English
@@ -87,7 +96,7 @@ export type LoadRunHost = {
   stopGroup: () => (group: number, signal: "SIGTERM" | "SIGKILL") => void;
   cancelling: Set<string>;
   left: Map<string, string>;
-  peaks: Map<string, { bytes: number; readings: number; reads: number[] }>;
+  peaks: Map<string, PeakRecord>;
   verified: Map<string, number>;
   leftRuns: () => (LoadPeak & {
     taskId: string;
@@ -222,8 +231,19 @@ export class LoadRunCalls {
   }
 
   /** A running hold's peak for its journal entries; a waiting hold has none. */
-  peakFields(held: Held): { peakBytes?: number; readings?: number } {
-    return held.state === "running" ? this.peakOf(held) : {};
+  peakFields(held: Held): {
+    peakBytes?: number;
+    readings?: number;
+    peakBasis?: "proportional" | "estimate";
+    estimatedReadings?: number;
+  } {
+    if (held.state !== "running") return {};
+    const peak = this.host.peaks.get(held.id);
+    return {
+      ...this.peakOf(held),
+      ...(peak?.basis ? { peakBasis: peak.basis } : {}),
+      ...(peak ? { estimatedReadings: peak.estimated } : {}),
+    };
   }
 
   /**

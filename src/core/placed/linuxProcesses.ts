@@ -93,6 +93,8 @@ function onThisClock(hrMs: number): number {
 
 class ProcThread {
   readonly worker: Worker;
+  /** Settles when the worker thread has actually ended, which a terminate request alone does not mean. */
+  readonly exited: Promise<void>;
   private readonly waiting = new Map<number, (answer: Answer | undefined) => void>();
   private lastId = 0;
 
@@ -101,6 +103,7 @@ class ProcThread {
     private readonly lost: (thread: ProcThread) => void,
   ) {
     this.worker = new Worker(script, { eval: true });
+    this.exited = new Promise((resolve) => this.worker.once("exit", () => resolve()));
     this.worker.on("message", (answer: Answer) => {
       this.waiting.get(answer.id)?.(answer);
       this.waiting.delete(answer.id);
@@ -209,26 +212,46 @@ parentPort.on("message", ({ id, wanted }) => {
 `;
 
 let pssThread: ProcThread | undefined;
+let pssRunning = false;
 const forgetPss = (lost: ProcThread) => {
   if (pssThread === lost) pssThread = undefined;
 };
+let pssLatest = { at: 0, bytes: new Map<string, number>() };
+
+/** How long a completed read keeps joining passes: past it a figure is older than the program's use can be told by. */
+const PSS_KEEP_MS = 10_000;
 
 /**
- * Proportional bytes of the programs asked for, each `[pid, start tick, bytes]`, within the
- * budget. A read still running a little past it is dropped with its thread: the answer is then
- * empty and the caller keeps the table it already has.
+ * Starts a read of proportional memory for the programs asked about, `[pid, start tick]`
+ * each, without waiting for it: a pass never waits on it, so the table it collected still
+ * reaches its receiver in time. Only one read runs at a time, and a read that overran its
+ * budget keeps the next from starting until its thread has ended, so stalled readers never
+ * pile up; until then passes join the last completed read, if it is recent, or none.
  */
-export async function readProportional(
-  wanted: readonly (readonly [number, number])[],
-): Promise<[number, number, number][]> {
-  if (!wanted.length) return [];
+export function requestProportional(wanted: readonly (readonly [number, number])[]): void {
+  if (!wanted.length || pssRunning) return;
   let reader: ProcThread;
   try {
     pssThread ??= new ProcThread(PSS_PASS, forgetPss);
     reader = pssThread;
   } catch {
-    return [];
+    return;
   }
-  const answer = await reader.read(PSS_BUDGET_MS + PSS_GRACE_MS, { wanted });
-  return answer?.pss ?? [];
+  pssRunning = true;
+  void reader.read(PSS_BUDGET_MS + PSS_GRACE_MS, { wanted }).then(async (answer) => {
+    if (answer?.pss) {
+      pssLatest = {
+        at: Date.now(),
+        bytes: new Map(answer.pss.map(([pid, tick, bytes]) => [`${pid}:linux:${tick}`, bytes])),
+      };
+    } else {
+      await reader.exited;
+    }
+    pssRunning = false;
+  });
+}
+
+/** Proportional bytes of the newest completed read still recent, by `pid:linux:tick`. */
+export function latestProportional(): ReadonlyMap<string, number> {
+  return Date.now() - pssLatest.at <= PSS_KEEP_MS ? pssLatest.bytes : new Map();
 }
