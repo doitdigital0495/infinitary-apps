@@ -154,7 +154,9 @@ loaded_config_is_current() {
   start_epoch=$(( btime + start_ticks / ticks ))
   shopt -s nullglob
   # The folder's own time changes when a drop-in is removed, which no file's time shows.
+  # A symlink is refused: its own time says nothing about the file OpenSSH reads through it.
   for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d /etc/ssh/sshd_config.d/*; do
+    [[ ! -L $f ]] || return 1
     mtime=$(stat -c %Y "$f") || return 1
     (( mtime < start_epoch )) || return 1
   done
@@ -209,8 +211,10 @@ case ${owner_name-} in
       grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
       loaded_config_is_current "$main" || { echo 'The running ssh.service sshd loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     else
-      # Cold socket activation: no sshd runs yet, so the next start runs the expanded unit checked above.
-      [[ $main == 0 && $(systemctl show -p ActiveState --value ssh.service 2>/dev/null) == inactive ]] || { echo 'ssh.service has no running sshd and is not inactive; nothing changed' >&2; exit 1; }
+      # Cold socket: no sshd has run since boot, so no running policy exists to read. Socket activation would start
+      # sshd only for the crew's own login, so nothing here reads its policy; the install refuses until a separately
+      # approved read-back of the endpoint establishes it.
+      echo 'ssh.socket starts sshd on demand and no sshd is running, so the policy the crew reaches cannot be read yet; nothing changed' >&2; exit 1
     fi
     listen=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g')
     [[ -n $listen ]] || { echo 'ssh.socket has no readable listen addresses; nothing changed' >&2; exit 1; }
