@@ -944,9 +944,9 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
  * before the page took its new size, is passed over. Every frame stays the
  * picture's until Chrome has answered the stop, so none reaches a watcher.
  */
-export async function streamPicture(
+async function streamPicture(
   send: ProtocolSend,
-  state: Pick<ProtocolState, "size" | "picture">,
+  state: ProtocolState,
   signal: AbortSignal,
 ): Promise<Buffer> {
   const size = { ...state.size };

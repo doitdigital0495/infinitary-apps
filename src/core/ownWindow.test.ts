@@ -123,7 +123,7 @@ describe("this computer's window, as a first mate a command started asks it", ()
           () => (settled = true),
         );
         const ended = expect(asked).rejects.toThrow(
-          "Infinitary's window on this computer gave no answer within 60 seconds",
+          "Infinitary's window on this computer gave no answer within 30 seconds",
         );
         await vi.advanceTimersByTimeAsync(PANEL_CAPTURE_ANSWER_MS - 1);
         expect(settled).toBe(false);

@@ -188,7 +188,7 @@ describe("CrewSupervisor", () => {
   // INF-3060's batch send-back: a spawn's start now runs behind the first
   // mate's answer, so the captain's cancel can arrive before the crewmate
   // exists; it was refused ("task still queued") and the task ran on.
-  it("cancels a spawn whose start still runs behind the answer", async () => {
+  it("cancels after a start lasting over 30 seconds, as the captain chose in review", async () => {
     let reached!: () => void;
     const classifying = new Promise<void>((resolve) => {
       reached = resolve;
@@ -214,6 +214,17 @@ describe("CrewSupervisor", () => {
     expect(answer).toBe("starting");
     await classifying;
     const cancelling = supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    let settled = false;
+    void cancelling.then(
+      () => {
+        settled = true;
+      },
+      () => {
+        settled = true;
+      },
+    );
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(settled).toBe(false);
     release();
     await cancelling;
     crewmate.failPrompt("aborted");

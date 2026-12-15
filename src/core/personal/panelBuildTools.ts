@@ -12,20 +12,19 @@ import { extensionSources, isPanelFolder, workingTree } from "./liveWorkspace";
 import { mountLine, mountOf, type PanelMountsHolder } from "./panelMounts";
 
 async function captureRefresh(work: Promise<void>, signal?: AbortSignal): Promise<void> {
-  const limit = AbortSignal.timeout(60_000);
-  const stop = signal ? AbortSignal.any([signal, limit]) : limit;
-  stop.throwIfAborted();
+  if (!signal) return work;
+  signal.throwIfAborted();
   let onAbort: (() => void) | undefined;
   try {
     await Promise.race([
       work,
       new Promise<never>((_, reject) => {
-        onAbort = () => reject(stop.reason);
-        stop.addEventListener("abort", onAbort, { once: true });
+        onAbort = () => reject(signal.reason);
+        signal.addEventListener("abort", onAbort, { once: true });
       }),
     ]);
   } finally {
-    if (onAbort) stop.removeEventListener("abort", onAbort);
+    if (onAbort) signal.removeEventListener("abort", onAbort);
   }
 }
 

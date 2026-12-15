@@ -15,9 +15,9 @@ const WINDOW_PANEL_CAPTURE_CANCEL = contractChange("window-panel-capture-cancel"
 
 /**
  * How long the first mate waits for the window's answer to one panel
- * picture: a physical limit on the window's answer.
+ * picture: a physical limit beyond the window's own 20-second picture bound.
  */
-export const PANEL_CAPTURE_ANSWER_MS = 60_000;
+export const PANEL_CAPTURE_ANSWER_MS = 30_000;
 
 type Kind = OwnWindowAsk["kind"];
 type AnswerOf<K extends Kind> = Extract<OwnWindowAnswer, { kind: K }>;

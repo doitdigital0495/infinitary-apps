@@ -1192,21 +1192,10 @@ export class CrewSessions {
     // crewmate to stop until it has run: the stop or cancel waits for it,
     // then reaches the crewmate it started, or the record it left.
     const id = this.core.options.tasks.resolve(taskId)?.id ?? taskId;
-    const deadline = Date.now() + CREW_ABORT_WAIT_MS;
     // What an earlier send let through waits for Start or the next send (`CrewFacts.admit`).
     this.core.facts.revokeSends(id);
     const behind = this.core.starts.startingBehind(id);
-    if (behind && !this.core.tasks.get(taskId)) {
-      try {
-        await boundedCrewAbort(
-          behind.catch(() => undefined),
-          deadline - Date.now(),
-        );
-      } catch (caught) {
-        note("abort-failed", caught instanceof Error ? caught.message : String(caught));
-        throw caught;
-      }
-    }
+    if (behind && !this.core.tasks.get(taskId)) await behind.catch(() => undefined);
     const task = this.core.tasks.get(taskId);
     // A stop or a cancel reaches the crewmate: its spark flies first.
     this.core.steer.announceReach(taskId);
@@ -1253,7 +1242,7 @@ export class CrewSessions {
         note("requested");
         const undo = task.turn.request("cancel");
         try {
-          await boundedCrewAbort(task.session.abort(), deadline - Date.now());
+          await boundedCrewAbort(task.session.abort(), CREW_ABORT_WAIT_MS);
           note("aborted-turn");
         } catch (caught) {
           undo();
@@ -1286,7 +1275,7 @@ export class CrewSessions {
       // Read before the abort: the turn it ends may hand its next one in at once.
       const quiet = task.quietLevel > 0;
       try {
-        await boundedCrewAbort(task.session.abort(), deadline - Date.now());
+        await boundedCrewAbort(task.session.abort(), CREW_ABORT_WAIT_MS);
         note("aborted-turn");
         // A turn stopped after its quiet check counts toward the next quiet
         // wake's account, until the crewmate is at work again (`CrewToolHooks`).

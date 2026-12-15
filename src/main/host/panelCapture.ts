@@ -5,7 +5,7 @@ import { hostPlatformProfile } from "@core/platform";
 import { COLOR_THEME_ATTRIBUTE, COLOR_THEME_SHEET } from "@shared/colorThemes";
 import { app, BrowserWindow, screen, type WebContents } from "electron";
 import { frontWindows } from "../windows";
-import { pngSize, streamPicture } from "./pageProtocol";
+import { pngSize } from "./pageProtocol";
 import {
   buildCaptureHtml,
   CAPTURE_WINDOW_BACKGROUND,
@@ -23,7 +23,7 @@ import { CaptureDeadline } from "./panelCaptureWait";
  * whole UI into the light theme (and back) on every `capture_panel`, because
  * the token files key `--bg-0` off `body`. The capture window is never shown:
  * it draws for the picture as a hidden capturer (`drawnPicture`), or on Linux
- * offscreen (`DRAW_OFFSCREEN`). Each wait has a bound (`CaptureDeadline`),
+ * offscreen (`DRAW_OFFSCREEN`). Every wait shares one bound (`CaptureDeadline`),
  * whose refusal names the step that never answered.
  */
 
@@ -38,8 +38,8 @@ const captureWindows = new Set<BrowserWindow>();
  * desktop at all. Under a Wayland compositor a window that is never shown is
  * never given a frame, so the screenshot command on it never answers
  * (outside issue #1111); X11 takes the same path, so the Linux journeys,
- * which run on X11, check the one Linux path. The picture stream draws at
- * device scale 1.
+ * which run on X11, check the one Linux path. Its scale is the display's
+ * under the app's window, as a hidden window there draws at.
  */
 const DRAW_OFFSCREEN = hostPlatformProfile().system === "linux";
 
@@ -306,50 +306,19 @@ function captureDocumentDir(): Promise<string> {
  * asks for no new one. A window that has just loaded its document and laid
  * it out may not have drawn it yet: that copy is the bare window background,
  * a blank picture that reads as a broken panel. Chromium's own screenshot
- * command makes the page draw a new frame without appearing. On Linux the
- * task browser's picture stream avoids a screenshot command that can hang.
+ * command, which the task browser and Playwright use on hidden windows too,
+ * makes the page draw a new frame and copies that frame once it is drawn. It
+ * counts itself as a hidden capturer, so the window draws without appearing.
  */
-async function drawnPicture(
-  contents: WebContents,
-  deadline: CaptureDeadline,
-  size: { width: number; height: number },
-  signal?: AbortSignal,
-): Promise<Buffer> {
+async function drawnPicture(contents: WebContents, deadline: CaptureDeadline): Promise<Buffer> {
   contents.debugger.attach("1.3");
-  const state: { size: { width: number; height: number }; picture?: (png: Buffer) => void } = {
-    size,
-  };
-  const send = (method: string, params?: Record<string, unknown>) =>
-    contents.debugger.sendCommand(method, params);
-  const onMessage = (_event: Electron.Event, method: string, params: Record<string, unknown>) => {
-    if (method !== "Page.screencastFrame") return;
-    void send("Page.screencastFrameAck", { sessionId: params.sessionId }).catch(() => undefined);
-    state.picture?.(Buffer.from(String(params.data ?? ""), "base64"));
-  };
   try {
-    if (DRAW_OFFSCREEN) {
-      contents.debugger.on("message", onMessage);
-      await deadline.step(
-        "draw",
-        send("Emulation.setDeviceMetricsOverride", {
-          width: size.width,
-          height: size.height,
-          deviceScaleFactor: 1,
-          mobile: false,
-        }),
-      );
-      return await deadline.step(
-        "draw",
-        streamPicture(send, state, signal ?? new AbortController().signal),
-      );
-    }
     const shot = (await deadline.step(
       "draw",
-      send("Page.captureScreenshot", { format: "png" }),
+      contents.debugger.sendCommand("Page.captureScreenshot", { format: "png" }),
     )) as { data: string };
     return Buffer.from(shot.data, "base64");
   } finally {
-    contents.debugger.removeListener("message", onMessage);
     if (contents.debugger.isAttached()) contents.debugger.detach();
   }
 }
@@ -420,7 +389,7 @@ async function renderSnapshot(
         true,
       ),
     );
-    const png = await drawnPicture(shot.webContents, deadline, { width, height }, signal);
+    const png = await drawnPicture(shot.webContents, deadline);
     return { png, ...pngSize(png) };
   } finally {
     captureWindows.delete(shot);
