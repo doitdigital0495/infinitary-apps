@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { APPIMAGE_LIBRARIES } from "../../src/core/devices/farSystems";
 import { shellWord } from "../../src/core/devices/joinCommand";
 import type { SshProgram } from "../../src/core/devices/ssh";
+import { FIRSTMATE_PACKAGE_BIN, UBUNTU_PACKAGE_BIN } from "../../src/core/devices/ubuntuPackage";
 import { claimedPort } from "./claimedPort";
 import { scratchDir, socketScratchDir } from "./scratchDirs";
 
@@ -406,6 +407,14 @@ export async function startSshServer(
     // The other user's environment, as its shell would have it: assignments
     // before the remote command, which the home quoted word by word.
     const prefix = remote.map(([name, value]) => `${name}=${shellWord(value)}`).join(" ");
+    // A scratch HOME still sees the runner's /opt. Let package tests supply their own copy.
+    const absentPackages =
+      process.platform === "linux" && remote.length > 0
+        ? {
+            [UBUNTU_PACKAGE_BIN]: "/dev/null/infinitary",
+            [FIRSTMATE_PACKAGE_BIN]: "/dev/null/firstmate-3000",
+          }
+        : {};
     const program = join(dir, `ssh-${made}`);
     writeFileSync(
       program,
@@ -440,7 +449,7 @@ export async function startSshServer(
         "}",
         // A request on a control socket carries no remote command to prefix.
         'let command = args.includes("-O") ? undefined : args.pop();',
-        `for (const [from, to] of Object.entries(${JSON.stringify({ ...options.downloads, ...options.programs })})) if (command) command = command.split(from).join(to);`,
+        `for (const [from, to] of Object.entries(${JSON.stringify({ ...absentPackages, ...options.downloads, ...options.programs })})) if (command) command = command.split(from).join(to);`,
         // Another Mac cannot read the home computer's locality challenge.
         ...(options.elsewhere
           ? [
