@@ -30,7 +30,8 @@ for (const file of journeys) {
   if (needsMac(await readFile(file, "utf8"), file)) macJourneys.push(file);
 }
 const otherPaths = changed.filter((path) => /^(?:ios|android|docs-site|packaging|\.github)\//.test(path));
-const outside = reach.elsewhere.filter((item) => !item.where.startsWith("a browser test:"));
+const probes = reach.elsewhere.filter((item) => item.where.startsWith("a probe:")).map((item) => item.file);
+const outside = reach.elsewhere.filter((item) => !item.where.startsWith("a browser test:") && !item.where.startsWith("a probe:"));
 const exact = new Set(changed);
 const any = (patterns) => changed.some((path) => patterns.some((pattern) => pattern.endsWith("/") ? path.startsWith(pattern) : path === pattern));
 const docsSite = ["docs-site/", ".claude/skills/infinitary-design/tokens/colors.css", ".claude/skills/infinitary-design/tokens/fonts.css", ".claude/skills/infinitary-design/tokens/typography.css", ".claude/skills/infinitary-design/assets/fonts/", ".claude/skills/infinitary-design/assets/app-icon.svg", "scripts/docs-site-whats-new.ts", "src/shared/i18n/languages.ts", "release-notes/archive.json", "release-notes/releases/"];
@@ -57,4 +58,4 @@ const missing = [
   ...macJourneys.map((file) => `${file}: includes Mac-only journeys`),
   ...(journeys.length > JOURNEY_SELECTION_CAP ? ["Journey selection requires a separate sweep"] : []),
 ];
-console.log(JSON.stringify({ base, changed, paths: prRuns(changed), journeys, missing }, null, 2));
+console.log(JSON.stringify({ base, changed, paths: prRuns(changed), journeys, probes, missing }, null, 2));
