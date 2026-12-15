@@ -30,7 +30,7 @@ The controller reaches the worker over SSH as `fork-ci` with one crew key. This 
 - `provision.sh --remove` refuses to run while the crew key record exists: remove the key first.
 - The worker's home is writable by fork-ci, so root never reads or writes inside it: fork-ci creates and removes its own key file and `.ssh`.
 
-Procedure: the crew checks the key step in an isolated system with real file ownership and SSH before any privileged run. The captain runs `--install` once on the worker, with the crew's public key. The crew then logs in as fork-ci with its key and reads back that the login works. Run counts and results belong in the task record, not here.
+Procedure: the crew checks the key step before any privileged run, in an isolated system with real SSH: once with sshd started directly and once with sshd started by the socket. A config file changed after sshd started must make the dry run refuse, with account state unchanged. Before the install, the dry run reads the sshd policy on the crew's endpoint, and the install refuses when that read fails. The captain runs `--install` once on the worker, with the crew's public key. The crew then logs in as fork-ci with its key and reads back that the login works. Run counts and results belong in the task record, not here.
 
 ## Why
 
