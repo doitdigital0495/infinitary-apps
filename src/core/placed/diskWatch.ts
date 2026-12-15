@@ -88,7 +88,8 @@ export class DiskWatch {
     }
     const mounted = incomplete ? new Map(this.mountedByDevice) : new Map<bigint, string>();
     const reading = fresh.map((space) => {
-      const { device, freeBytes, totalBytes, location, mountIdentity, volumeIdentity } = space;
+      const { device, freeBytes, totalBytes, usedBytes, location, mountIdentity, volumeIdentity } =
+        space;
       if (this.mountedByDevice.get(device) !== mountIdentity) this.diagnosis.forget(device);
       mounted.set(device, mountIdentity);
       let volume = this.volumes.get(mountIdentity);
@@ -117,6 +118,8 @@ export class DiskWatch {
         state,
         freeBytes,
         totalBytes,
+        ...(usedBytes === undefined ? {} : { usedBytes }),
+        ...(location?.kind === "app-data" ? { holdsAppData: true as const } : {}),
         location,
         volumeIdentity,
         needsBaseline,
@@ -127,13 +130,14 @@ export class DiskWatch {
     for (const [identity, episode] of this.qualifying) {
       const volume = this.volumes.get(identity);
       if (!volume || present.has(identity) || episode.delivered) continue;
-      const { device, freeBytes, totalBytes, location, volumeIdentity } = episode.start;
+      const { device, freeBytes, totalBytes, usedBytes, location, volumeIdentity } = episode.start;
       reading.push({
         device,
         id: volume.id,
         state: "unknown" as const,
         freeBytes,
         totalBytes,
+        ...(usedBytes === undefined ? {} : { usedBytes }),
         location,
         volumeIdentity,
         needsBaseline: false,

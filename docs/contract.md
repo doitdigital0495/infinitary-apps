@@ -350,12 +350,13 @@ The read-only `inf:computer:resources` order in `resourceOrders` answers bounded
 The home may include a receipt of qualifying disk volumes from the same sampler epoch after the warning observer receives them.
 A sampled observation may carry disk space and bounded growth facts for each work volume, without absolute file paths, device numbers or process identifiers.
 A missing disk block means unknown.
+A Linux computer's observation may carry `ioWaitFraction`, its share of processor time waiting on I/O, even when it is unknown because a processor's times refused the window, and the unknown reading made from it keeps the share.
 A Mac's memory reading may carry inactive memory, speculative memory and macOS pressure, and a reading without them counts free, purgeable and file-backed bytes as free (`docs/routing.md`).
 A fresh reading may carry `memoryUsedBytes`, installed memory the home counts as used, by the one figure in `docs/routing.md`.
 The `computers.resources` panel read, the `inf:computers:resources` request and its push share these live observations (`docs/helper.md`, "Shared live readings").
 The request is read-only and open to paired views but not work connections, and a panel must declare the read to subscribe.
 The push goes to a view as a `live` frame, outside the numbering, and to a phone not at all (`computer-readings-live`, `docs/connection.md`, "Live pushes").
-The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure and Mac pressure, never the raw counts.
+The published reading keeps every raw count, and a panel is handed installed memory, the memory-used figure, Mac pressure, Linux's I/O wait share and the used, free and total bytes of the volume holding the app's data folder, never the raw counts, volume identities or locations.
 
 ### Files
 

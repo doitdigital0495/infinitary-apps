@@ -65,14 +65,27 @@ const volume = z
       .string()
       .regex(/^[a-f0-9]{64}$/)
       .optional(),
+    /** Space available to an ordinary program, as df's Avail. */
     freeBytes: bytes,
     totalBytes: bytes.positive(),
+    /** Space the file system counts as used, as df's Used; absent from an older computer. */
+    usedBytes: bytes.optional(),
+    /**
+     * This round's probe found the app's own data folder on this volume. A
+     * warning keeps the location it started with, so this, never `location`,
+     * says which volume holds that folder now; absent from an older computer.
+     */
+    holdsAppData: z.literal(true).optional(),
     state: z.enum(["unknown", "normal", "low", "filling"]),
     qualifying: z.object({ state: z.enum(["low", "filling"]), freeBytes: bytes }).optional(),
     diagnosing: z.boolean(),
     growth: z.array(diskGrowthSchema).max(8),
   })
-  .refine((reading) => reading.freeBytes <= reading.totalBytes);
+  .refine(
+    (reading) =>
+      reading.freeBytes <= reading.totalBytes &&
+      (reading.usedBytes === undefined || reading.usedBytes <= reading.totalBytes),
+  );
 export const diskResourcesSchema = z.object({
   /** The platform could not read one or more of the known work locations. */
   incomplete: z.boolean(),

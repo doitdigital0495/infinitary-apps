@@ -133,14 +133,19 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
         volumeIdentity: identity,
         totalBytes: Number(after.blocks * after.bsize),
         freeBytes: expect.any(Number),
+        usedBytes: expect.any(Number),
       },
     ],
   });
   const free = [before, after].map(({ bavail, bsize }) => Number(bavail * bsize));
+  // df's Used: every block the file system does not count as free.
+  const used = [before, after].map(({ blocks, bfree, bsize }) => Number((blocks - bfree) * bsize));
   // Other work can allocate blocks between the two native observations.
   const tolerance = 16 * 1024 * 1024;
   expect(actual.volumes[0]?.freeBytes).toBeGreaterThanOrEqual(Math.min(...free) - tolerance);
   expect(actual.volumes[0]?.freeBytes).toBeLessThanOrEqual(Math.max(...free) + tolerance);
+  expect(actual.volumes[0]?.usedBytes).toBeGreaterThanOrEqual(Math.min(...used) - tolerance);
+  expect(actual.volumes[0]?.usedBytes).toBeLessThanOrEqual(Math.max(...used) + tolerance);
 });
 
 it("delivers a real mount reading from the reader's own worker when its first answer misses the round", async () => {
@@ -235,12 +240,22 @@ it("delivers a steady-low warning after the only work root disappears", async ()
   if (!volume) throw new Error("The native work volume was not read");
   const low = 10 * 1024 ** 3;
   const processes = { processes: [], owners: new Map<number, string>() };
-  watch.observe({ ...native, volumes: [{ ...volume, freeBytes: low }] }, [], 0, 1, processes);
+  const observed = watch.observe(
+    { ...native, volumes: [{ ...volume, freeBytes: low }] },
+    [],
+    0,
+    1,
+    processes,
+  );
+  // This round's probe read the app data root on this volume. The reconnect round below
+  // reads no volume, so the warning it keeps holds the old location without marking it.
+  expect(observed.volumes).toMatchObject([{ id: 1, holdsAppData: true }]);
   const absent = { volumes: [], incomplete: false };
   const reconnect = watch.observe(absent, [], 30_000, 2, processes);
   expect(reconnect.volumes).toMatchObject([
     { id: 1, state: "unknown", diagnosing: false, qualifying: { state: "low", freeBytes: low } },
   ]);
+  expect(reconnect.volumes[0]).not.toHaveProperty("holdsAppData");
   watch.acknowledge({ epoch: "d46b67d1-a5e2-41a2-aec4-4373fbc33d9e", through: 2, volumes: [1] });
   expect(watch.observe(absent, [], 32_000, 3, processes).volumes).toEqual([]);
 });
@@ -288,6 +303,8 @@ it("retains five minutes of rates and its cleanup selector across two roots on o
       qualifying: { state: "filling", freeBytes: 202.5 * gib },
     },
   ]);
+  // This round's probe read only the work-area root, so the kept volume marks no app data.
+  expect(switched.volumes[0]).not.toHaveProperty("holdsAppData");
 });
 
 it.skipIf(process.platform !== "linux" && process.platform !== "darwin")(

@@ -47,6 +47,7 @@ import type { AppPaths } from "../paths";
 import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
+import { readCpuWait } from "../placed/cpuWait";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskComputerSample } from "../placed/diskWarning";
 import {
@@ -261,6 +262,7 @@ export async function startHomeDevices(options: {
               withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
             ),
       processes: readProcessPass,
+      cpuWait: readCpuWait,
       disk: {
         pauses: diskPausesAt(paths.userData),
         discovery: host.diskDiscovery,

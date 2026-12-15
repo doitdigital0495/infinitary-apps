@@ -10,6 +10,8 @@ export type VolumeSpace = {
   volumeIdentity: string;
   freeBytes: number;
   totalBytes: number;
+  /** Absent when the file system's counts did not make a used figure within its size. */
+  usedBytes?: number;
   location: DiskLocation;
 };
 export type VolumeRead = { volumes: VolumeSpace[]; incomplete: boolean };

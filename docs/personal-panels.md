@@ -113,11 +113,19 @@ These are read-time projections, not stored readiness or permission to start hel
 Each catalog line has a panel value or a ground from a closed set for having none (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`), and a name without a value is refused before anything is read.
 It re-reads when the preferences are pushed or a catalog change leaves its `personalized` line.
 
-`computers.resources` reads current CPU and memory observations for the home and each paired work computer, including receiver-owned age or an explicit unavailable reason (`PanelComputerResources`, `docs/helper.md`, "Shared live readings").
+`computers.resources` reads current CPU, memory and disk observations for the home and each paired work computer, including receiver-owned age or an explicit unavailable reason (`PanelComputerResources`, `docs/helper.md`, "Shared live readings").
 A panel declares it in `reads` and calls `reads.subscribe("computers.resources", listener)`; no server module or polling background task is needed.
 All subscribing screens and panels use the same core source and cache, not one sampler per panel.
 A fresh reading gives a panel installed memory, the one memory-used figure and, on a Mac, pressure.
 Show the figure as RAM used, and installed memory minus the figure as free.
+On Linux, `observation.cpu.ioWaitFraction` is the share of all processor time spent waiting on I/O over the reading's window; show it as a percentage of processor time.
+The idle fraction leaves that waiting time out of its own count, so a panel shows the two side by side, never adding one to the other or taking one from it; readings from macOS and Windows omit it.
+`disk` gives the disk holding the app's own data folder in bytes: `usedBytes` as df's Used, `freeBytes` as df's Avail and `totalBytes` as its size; show used of total, and free as `freeBytes`, never total minus used, which would count the file system's reserved space as free.
+A panel tells two kinds of missing apart.
+Inside a fresh reading, an absent `memoryUsedBytes`, `ioWaitFraction` or `disk` makes only that figure unavailable, and the rest of the reading stands.
+A reading whose `status` is `unknown` has no sample: show its `reason`, and show CPU idle, RAM and disk as unavailable.
+Such a reading may still carry `ioWaitFraction` whenever the per-processor times refused its window, for any reason, a processor that waited on I/O the whole window being one.
+Go by the field's presence, never by a guessed cause: when it is there, show that share as a percentage beside the unknown status, and nothing else from the reading.
 A missing figure is unknown, never zero and never a panel's own math.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.

@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { diskObservationSchema, diskReceiptSchema, diskResourcesSchema } from "./diskResources";
+import {
+  type DiskResources,
+  diskObservationSchema,
+  diskReceiptSchema,
+  diskResourcesSchema,
+} from "./diskResources";
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
@@ -130,6 +135,12 @@ const sampledResourceObservationSchema = z.object({
     logicalCpus: z.number().int().positive().max(65_536),
     /** Mean idle share over a CPU-time delta, not a load average. */
     idleFraction: z.number().min(0).max(1),
+    /**
+     * Linux only: the share of all processor time in the same window that the
+     * kernel counted as waiting on I/O. Absent elsewhere, on an older computer,
+     * or when the counter stepped backwards.
+     */
+    ioWaitFraction: z.number().min(0).max(1).optional(),
   }),
   memory: resourceMemorySchema,
   /** Absent on older computers. Task process identifiers do not cross the connection. */
@@ -144,6 +155,11 @@ export const resourceObservationSchema = z.discriminatedUnion("status", [
     ...stamp,
     status: z.literal("unknown"),
     reason: z.enum(["unavailable", "interrupted"]),
+    /**
+     * Linux only: the aggregate wait share of a window whose per-processor
+     * counters were refused. It gives no processor capacity.
+     */
+    ioWaitFraction: z.number().min(0).max(1).optional(),
   }),
 ]);
 export type ResourceObservation = z.infer<typeof resourceObservationSchema>;
@@ -172,6 +188,8 @@ export const computerResourceReadingSchema = z.discriminatedUnion("status", [
       "invalid",
       "timeout",
     ]),
+    /** The wait share an unknown observation carried (`resourceObservationSchema`). */
+    ioWaitFraction: z.number().min(0).max(1).optional(),
   }),
 ]);
 export type ComputerResourceReading = z.infer<typeof computerResourceReadingSchema>;
@@ -273,8 +291,9 @@ export function validMemoryUsedBytes(
 
 /**
  * What a panel is given for `computers.resources`: installed memory, the one
- * figure and Mac pressure. The raw counts stay on the published reading and
- * never reach a panel, so a panel cannot compute its own RAM used.
+ * figure and Mac pressure, I/O wait, and the disk holding the app's own data.
+ * The raw counts stay on the published reading and never reach a panel, so a
+ * panel cannot compute its own RAM used.
  */
 export function panelComputerResources(view: ComputerResourcesView): PanelComputerResources {
   return {
@@ -289,10 +308,13 @@ export function panelComputerResources(view: ComputerResourcesView): PanelComput
 function panelReading(reading: ComputerResourceReading): PanelComputerResourceReading {
   if (reading.status !== "fresh") return reading;
   const { memoryPressure } = reading.observation.memory;
+  const { ioWaitFraction } = reading.observation.cpu;
+  const disk = appDataDisk(reading.observation.disk);
   return {
     status: "fresh",
     ageMs: reading.ageMs,
     ...(reading.memoryUsedBytes === undefined ? {} : { memoryUsedBytes: reading.memoryUsedBytes }),
+    ...(disk ? { disk } : {}),
     observation: {
       status: "sampled",
       epoch: reading.observation.epoch,
@@ -301,12 +323,35 @@ function panelReading(reading: ComputerResourceReading): PanelComputerResourceRe
       cpu: {
         logicalCpus: reading.observation.cpu.logicalCpus,
         idleFraction: reading.observation.cpu.idleFraction,
+        ...(ioWaitFraction === undefined ? {} : { ioWaitFraction }),
       },
       memory: {
         totalBytes: reading.observation.memory.totalBytes,
         ...(memoryPressure === undefined ? {} : { memoryPressure }),
       },
     },
+  };
+}
+
+/**
+ * The volume holding the app's own data folder, where a computer keeps its
+ * tasks and working copies unless a project lives elsewhere: the one this
+ * round's probe found it on, never a disk warning's copy, which keeps the
+ * location and space it started with. An incomplete reading names none, since
+ * the folder may not have answered. A volume from a computer that reads no
+ * used space gives nothing, never size minus free, which counts the file
+ * system's reserved space as used.
+ */
+function appDataDisk(
+  disk: DiskResources | undefined,
+): { usedBytes: number; freeBytes: number; totalBytes: number } | undefined {
+  if (!disk || disk.incomplete) return undefined;
+  const volume = disk.volumes.find((each) => each.holdsAppData === true);
+  if (volume?.usedBytes === undefined) return undefined;
+  return {
+    usedBytes: volume.usedBytes,
+    freeBytes: volume.freeBytes,
+    totalBytes: volume.totalBytes,
   };
 }
 

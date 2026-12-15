@@ -89,7 +89,14 @@ export class ComputerResources {
     const ageMs = this.now() - held.started;
     // Age starts before the ask, conservatively including network travel and sampling.
     if (ageMs < 0 || ageMs > RESOURCE_MAX_AGE_MS) return { status: "unknown", reason: "stale" };
-    if (held.observation.status === "unknown") return { status: "unknown", reason: "unavailable" };
+    if (held.observation.status === "unknown") {
+      const { ioWaitFraction } = held.observation;
+      return {
+        status: "unknown",
+        reason: "unavailable",
+        ...(ioWaitFraction === undefined ? {} : { ioWaitFraction }),
+      };
+    }
     const used = memoryUsedBytes(held.observation.memory);
     return {
       status: "fresh",

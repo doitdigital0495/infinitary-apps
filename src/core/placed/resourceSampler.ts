@@ -12,6 +12,7 @@ import {
 } from "@shared/resources";
 import { hostPlatform } from "../platform";
 import type { Repeat } from "../restClock";
+import { type CpuWaitTimes, ioWaitShare } from "./cpuWait";
 import { DiskBrake } from "./diskBrake";
 import type { DiskTaskFolders } from "./diskFolders";
 import type { VolumeRead } from "./diskVolumes";
@@ -37,6 +38,8 @@ export type ResourceSamplerOptions = {
   /** The host supplies memory facts; core never reaches into Electron. A Mac read is async. */
   memory?: () => ResourceMemory | null | Promise<ResourceMemory | null>;
   cpus?: () => CpuInfo[];
+  /** Read beside each `cpus` read; null on macOS and Windows (`readCpuWait`). */
+  cpuWait?: () => CpuWaitTimes | null;
   /** A pass carries when it began and ended, which the process window is measured from. */
   processes?: () => Promise<ProcessPass>;
   fseventsd?: () => Promise<FseventsdReading | undefined>;
@@ -70,6 +73,7 @@ export class ResourceSampler {
   private baseline:
     | {
         cpus: CpuInfo[];
+        wait: CpuWaitTimes | null;
         at: number;
         processes: ProcessPass | undefined;
       }
@@ -246,10 +250,14 @@ export class ResourceSampler {
     this.processWindow = undefined;
     this.cpuWindow = undefined;
     const stamp = { epoch: this.epoch, sequence: ++this.sequence };
-    const unknown = (reason: "unavailable" | "interrupted"): ResourceObservation => ({
+    const unknown = (
+      reason: "unavailable" | "interrupted",
+      ioWaitFraction?: number,
+    ): ResourceObservation => ({
       ...stamp,
       status: "unknown",
       reason,
+      ...(ioWaitFraction === undefined ? {} : { ioWaitFraction }),
     });
     if (!this.options.memory) return unknown("unavailable");
     try {
@@ -257,6 +265,7 @@ export class ResourceSampler {
       void this.refreshDisk(diskTasks);
       this.readDaemon();
       const readCpus = this.options.cpus ?? cpus;
+      const readWait = this.options.cpuWait ?? (() => null);
       const now = this.options.now ?? (() => performance.now());
       const readProcess = this.options.processes;
       const previous = this.baseline;
@@ -268,6 +277,7 @@ export class ResourceSampler {
       if (firstProcesses)
         this.attribution.owners(firstProcesses, processRoots.read(), processRoots.readGroups());
       const first = reuse ? previous.cpus : readCpus();
+      const firstWait = reuse ? previous.wait : readWait();
       const start = reuse ? previous.at : now();
       const pause = this.options.wait ?? wait;
       // Timers can wake just before their requested millisecond, more than once.
@@ -276,6 +286,7 @@ export class ResourceSampler {
       const remaining = () => RESOURCE_SAMPLE_MS - (now() - start);
       while (remaining() > 0) await pause(Math.ceil(remaining()));
       const last = readCpus();
+      const lastWait = readWait();
       const at = now();
       const sampleMs = at - start;
       if (sampleMs < RESOURCE_SAMPLE_MS || sampleMs > RESOURCE_MAX_SAMPLE_MS)
@@ -285,7 +296,7 @@ export class ResourceSampler {
       const lastPass = readProcess ? await readProcess() : undefined;
       const lastProcesses = lastPass?.rows ?? null;
       this.lastProcesses = lastProcesses;
-      this.baseline = { cpus: last, at, processes: lastPass };
+      this.baseline = { cpus: last, wait: lastWait, at, processes: lastPass };
       // Each pass's own times, never when this sample asked: a shared pass may begin later.
       const firstAt = firstPass?.beganWall ?? 0;
       const processMs = firstPass && lastPass ? lastPass.ended - firstPass.ended : 0;
@@ -319,19 +330,25 @@ export class ResourceSampler {
           processes: lastProcesses ?? [],
           owners: diskAndProcessOwners,
         });
+      const ioWaitFraction = ioWaitShare(firstWait, lastWait);
+      // The wait share comes from the aggregate line, never these per-processor counters,
+      // so a window they refuse still carries it. These counters leave out iowait: a
+      // processor that waited on the disk the whole window moved none of them, and its
+      // window stays unknown, which gives placement and admission no processor capacity.
+      const refused = () => unknown("interrupted", ioWaitFraction);
       let total = 0;
       let idle = 0;
       for (let index = 0; index < last.length; index++) {
         const before = first[index]?.times;
         const after = last[index]?.times;
-        if (!before || !after) return unknown("interrupted");
+        if (!before || !after) return refused();
         let cpuTotal = 0;
         for (const field of ["user", "nice", "sys", "idle", "irq"] as const) {
           const delta = after[field] - before[field];
-          if (!Number.isFinite(delta) || delta < 0) return unknown("interrupted");
+          if (!Number.isFinite(delta) || delta < 0) return refused();
           cpuTotal += delta;
         }
-        if (cpuTotal <= 0) return unknown("interrupted");
+        if (cpuTotal <= 0) return refused();
         total += cpuTotal;
         idle += after.idle - before.idle;
       }
@@ -344,7 +361,11 @@ export class ResourceSampler {
         ...stamp,
         status: "sampled",
         sampleMs,
-        cpu: { logicalCpus: last.length, idleFraction: idle / total },
+        cpu: {
+          logicalCpus: last.length,
+          idleFraction: idle / total,
+          ...(ioWaitFraction === undefined ? {} : { ioWaitFraction }),
+        },
         memory,
         ...(disk ? { disk } : {}),
         ...(readProcess ? { processes } : {}),

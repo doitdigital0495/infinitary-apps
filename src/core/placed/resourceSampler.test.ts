@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { ResourceMemory } from "@shared/resources";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as platform from "../platform";
+import { cpuWaitFromStat } from "./cpuWait";
 import { DISK_BRAKE_SCAN_MS } from "./diskBrakeWindow";
 import { DiskPauses } from "./diskPauses";
 import type { ProcessPass } from "./processResources";
@@ -176,6 +177,169 @@ describe("accepted CPU refresh windows", () => {
     expect(refreshed).toMatchObject({ status: "sampled" });
     if (refreshed.status === "sampled") expect(refreshed.sampleMs).toBeGreaterThanOrEqual(250);
     expect(pauses).toEqual([69, 1]);
+  });
+});
+
+/**
+ * Fixture: the aggregate lines of /proc/stat on a 16-processor Linux VM, two
+ * seconds apart, while a synced 4 KiB write kept the disk busy (vmstat read 5% wa).
+ */
+describe("Linux I/O wait", () => {
+  const busy = [
+    "cpu  33264 457 11666 15865115 3204 0 2463 0 0 0",
+    "cpu  33268 457 11703 15868084 3374 0 2517 0 0 0",
+    "cpu  33272 457 11739 15871053 3543 0 2564 0 0 0",
+  ];
+  const counting = (lines: string[]) => {
+    let clock = 0;
+    let index = 0;
+    return {
+      sampler: new ResourceSampler({
+        memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+        cpus: () => [
+          {
+            model: "Recorded CPU",
+            speed: 0,
+            times: { user: clock * 70, nice: 0, sys: 0, idle: clock * 60, irq: 0 },
+          },
+        ],
+        cpuWait: () => cpuWaitFromStat(lines[index++] ?? ""),
+        now: () => clock,
+        wait: async (ms) => {
+          clock += ms;
+        },
+      }),
+      later: (ms: number) => {
+        clock += ms;
+      },
+    };
+  };
+
+  it("reports each window's share from the lines read at its two ends, reusing the last end", async () => {
+    const { sampler, later } = counting(busy);
+    // Ticks of iowait over ticks of user through steal, between consecutive lines.
+    expect(await sampler.read()).toMatchObject({ cpu: { ioWaitFraction: 170 / 3234 } });
+    later(1750);
+    expect(await sampler.read()).toMatchObject({ cpu: { ioWaitFraction: 169 / 3225 } });
+  });
+
+  // Linux's proc documentation: the iowait field in /proc/stat decreases in certain conditions.
+  it("leaves the share out when iowait steps backwards, keeping the rest of the reading", async () => {
+    const { sampler } = counting([
+      busy[1] ?? "",
+      "cpu  33272 457 11739 15871053 3370 0 2564 0 0 0",
+    ]);
+    const reading = await sampler.read();
+    expect(reading).toMatchObject({ status: "sampled", cpu: { logicalCpus: 1 } });
+    expect(reading.status === "sampled" && reading.cpu).not.toHaveProperty("ioWaitFraction");
+  });
+
+  /**
+   * libuv's per-processor counters leave out iowait, so a processor that waited
+   * on the disk for a whole window moves none of them. Such a window is unknown,
+   * which gives placement and admission no processor capacity, and it keeps the
+   * wait share the aggregate line counts on its own. Fixture: that VM's 16
+   * processors and aggregate line, two seconds apart. Its disk finished every
+   * write too fast to hold a processor that long, so the waiting processors are
+   * recorded ones whose idle ticks are counted as iowait instead.
+   */
+  describe("a processor that waited on the disk the whole window", () => {
+    const first = [
+      [182530, 0, 43300, 12353260, 0],
+      [203510, 0, 38350, 12362380, 0],
+      [208100, 0, 48540, 12340280, 0],
+      [131730, 0, 30670, 12424990, 0],
+      [223480, 0, 55680, 12308950, 0],
+      [189110, 0, 33560, 12386620, 0],
+      [292490, 0, 53310, 12252250, 0],
+      [245520, 0, 59260, 12302140, 0],
+      [575170, 0, 55900, 11970910, 0],
+      [401970, 0, 38570, 12167500, 0],
+      [221550, 0, 56460, 12324600, 0],
+      [178690, 0, 32720, 12399630, 0],
+      [272440, 0, 53310, 12279050, 0],
+      [219830, 1950, 37160, 12353180, 0],
+      [233850, 1940, 49880, 12319910, 0],
+      [164130, 670, 27910, 12420890, 0],
+    ];
+    // Processor 7's 200 idle ticks are counted as iowait instead, as the kernel
+    // counts an idle processor whose task waits on the disk.
+    const last = [
+      [182530, 0, 43300, 12355220, 0],
+      [203510, 0, 38350, 12364380, 0],
+      [208110, 0, 48550, 12342260, 0],
+      [131760, 0, 30680, 12426950, 0],
+      [223490, 0, 55680, 12310950, 0],
+      [189110, 0, 33560, 12388620, 0],
+      [292490, 0, 53310, 12254250, 0],
+      [245520, 0, 59260, 12302140, 0],
+      [575170, 0, 55900, 11972910, 0],
+      [401970, 0, 38570, 12169500, 0],
+      [221550, 0, 56470, 12326590, 0],
+      [178690, 0, 32720, 12401620, 0],
+      [272450, 0, 53320, 12281020, 0],
+      [219830, 1950, 37170, 12355180, 0],
+      [233910, 1940, 49900, 12321830, 0],
+      [164130, 670, 27910, 12422890, 0],
+    ];
+    const stat = [
+      "cpu  394416 457 71465 19696661 8442 0 19238 0 0 0",
+      "cpu  394428 457 71472 19699639 8646 0 19240 0 0 0",
+    ];
+    // Every processor's 200 ticks counted as iowait, so none of their own counters
+    // moved; the aggregate line keeps the recorded window's two softirq ticks.
+    const allWaiting = [
+      "cpu  394416 457 71465 19696661 8442 0 19238 0 0 0",
+      "cpu  394416 457 71465 19696661 11642 0 19240 0 0 0",
+    ];
+    const sampler = (cores: { first: number[][]; last: number[][] }, lines?: string[]) => {
+      let clock = 0;
+      let read = 0;
+      let waitRead = 0;
+      return new ResourceSampler({
+        memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+        cpus: () =>
+          (read++ === 0 ? cores.first : cores.last).map(
+            ([user = 0, nice = 0, sys = 0, idle = 0, irq = 0]) => ({
+              model: "Recorded CPU",
+              speed: 0,
+              times: { user, nice, sys, idle, irq },
+            }),
+          ),
+        ...(lines ? { cpuWait: () => cpuWaitFromStat(lines[waitRead++] ?? "") } : {}),
+        now: () => clock,
+        wait: async (ms) => {
+          clock += ms;
+        },
+      });
+    };
+
+    it("refuses a still processor beside busy ones, carrying the window's wait share", async () => {
+      // Ticks of iowait over ticks of user through steal between the two lines.
+      expect(await sampler({ first, last }, stat).read()).toEqual({
+        epoch: expect.any(String),
+        sequence: 1,
+        status: "unknown",
+        reason: "interrupted",
+        ioWaitFraction: 204 / 3203,
+      });
+    });
+
+    it("refuses a window where every processor waited, carrying the window's wait share", async () => {
+      expect(await sampler({ first, last: first }, allWaiting).read()).toEqual({
+        epoch: expect.any(String),
+        sequence: 1,
+        status: "unknown",
+        reason: "interrupted",
+        ioWaitFraction: 3200 / 3202,
+      });
+    });
+
+    it("carries no share where the computer counts no I/O wait", async () => {
+      const reading = await sampler({ first, last }).read();
+      expect(reading).toMatchObject({ status: "unknown", reason: "interrupted" });
+      expect(reading).not.toHaveProperty("ioWaitFraction");
+    });
   });
 });
 
