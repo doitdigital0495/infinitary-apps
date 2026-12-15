@@ -21,11 +21,12 @@ import { scratchDir } from "./scratchDirs";
 
 // A core reads its Claude accounts' model lists through the Claude Code
 // installed on the computer it runs on, so without this a booted one starts
-// that client on the login of whoever runs the tests. A path that is not there
-// is no client, and the core never looks past it (`resolveClaudeExecutable`).
-// Not `vi.stubEnv`: a read can start after its test has ended and taken its
-// stubs back. A test that needs a client names its own stand-in over this.
-process.env.INFINITARY_CLAUDE_CLI = "/nonexistent/claude";
+// that client on the login of whoever runs the tests. The core takes a folder
+// as no client and never looks past it (`resolveClaudeExecutable`), and unlike
+// a path presumed missing, a folder can never be a program. Not `vi.stubEnv`:
+// a read can start after its test has ended and taken its stubs back. A test
+// that needs a client names its own stand-in over this.
+process.env.INFINITARY_CLAUDE_CLI = process.cwd();
 
 // A booted core has the same separate read process as the desktop host.
 // Bundle its real entry once per file, before a core can start.
