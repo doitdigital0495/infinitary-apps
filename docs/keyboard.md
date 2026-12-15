@@ -344,7 +344,8 @@ The main process's own commands, the size keys, are never refused by the page.
   Its arrows go round past either end as the pager's do: ↓ on the last row lights the first, ↑ on the first lights the last, and any key given Move down or Move up, such as Vim's j and k, does the same; Home and End stop at the ends.
 - `cards.minimize`, Put card aside (⇧⌘M), puts a decision aside, reads a note or hides a window panel through its shared corner; it never ends work.
 - `cards.minimize-all`, Put every card aside or bring them back (⌥⇧⌘M, INF-4002), puts cards in the stack aside in one move while an unprotected card is shown, each through its own corner as `cards.minimize` would, and lands focus in the main message.
-  When only the first mate’s Retry card remains, or the stage is empty, it brings back every card put aside; cards the project focus holds back are neither put aside nor brought back. The Retry card is never put aside by this command.
+  When only the first mate’s Retry card remains, or the stage is empty, it brings back every card put aside; cards the project focus holds back are neither put aside nor brought back.
+  The Retry card is never put aside by this command.
   It refuses while Settings is open, in a view with changes off, and when no card is shown or put aside.
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.

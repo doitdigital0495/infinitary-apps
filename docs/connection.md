@@ -142,7 +142,9 @@ Pushes made while nothing listens are not kept.
 
 A replay sends only what the newest whole list leaves (`replayOf`, `src/core/connection/journal.ts`; INF-3750's option C).
 A card list (`inf:cards`) is pushed whole, so a later card list in the same replay replaces every earlier one.
-A desktop window also checks its card-stack digest every ten seconds with a home that lists `card-stack-sync`; when the digest differs, it reads the stack through the ordinary compatible card-list request. It remembers the home's digest with that local snapshot, so a newer home's fields and a paired view's local adaptations do not cause repeated reads. A paired view's list answer applies the same name and approver transformations as its pushes.
+A desktop window also checks its card-stack digest every ten seconds with a home that lists `card-stack-sync`; when the digest differs, it reads the stack through the ordinary compatible card-list request.
+It remembers the home's digest with that local snapshot, so a newer home's fields and a paired view's local adaptations do not cause repeated reads.
+A paired view's list answer applies the same name and approver transformations as its pushes.
 The window discards a late answer if a newer card push arrived while the check was in flight; older homes keep the existing push and reload path.
 A whole board (`inf:tasks`) replaces every earlier board and every change to one (`inf:tasks:delta`).
 Each replaced push goes as an empty push under its own number, on `inf:replaced` (`REPLACED_PUSH_CHANNEL`, `src/shared/connection.ts`) with a null payload, so a device's numbering stays whole, as the phone requires, and it reads nothing from it.
