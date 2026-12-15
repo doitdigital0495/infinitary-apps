@@ -3,8 +3,13 @@ set -Eeuo pipefail
 
 [[ $(id -u) == 0 ]] || { echo 'Adding the crew key requires a separately approved privileged command' >&2; exit 1; }
 usage='Usage: add-crew-key.sh --dry-run|--install "ssh-ed25519 KEY COMMENT" CREW_ADDRESS | --remove'
+valid_ipv4() {
+  [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+  local octet; local IFS=.
+  for octet in $1; do (( 10#$octet <= 255 )) || return 1; done
+}
 case ${1-} in
-  --dry-run|--install) [[ $# == 3 && $3 =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$usage" >&2; exit 2; } ;;
+  --dry-run|--install) [[ $# == 3 ]] && valid_ipv4 "$3" || { echo "$usage" >&2; exit 2; } ;;
   --remove) [[ $# == 1 ]] || { echo "$usage" >&2; exit 2; } ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
@@ -115,8 +120,18 @@ ssh-keygen -l -f "$tmp" >/dev/null 2>&1 || { echo 'The key does not parse' >&2; 
 # gives: the address sshd sees the crew's login from. The key file must be one of the
 # AuthorizedKeysFile tokens exactly, so a longer path that merely ends the same way is refused.
 # An unreadable policy stops the install before any change.
+# The context sshd would see for the crew's login: the crew's address, the address on
+# this host that the route to it uses (the listener sshd answers on), and the port.
+# host is the crew's address because its name is unknown; sshd itself uses the address
+# when a name does not resolve. A context with no local address or port is refused.
 crew_addr=$3
-policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
+laddr=$(ip -4 route get "$crew_addr" 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+lport=$(sshd -T 2>/dev/null | awk '$1 == "port" { print $2; exit }')
+[[ -n $laddr && -n $lport ]] || { echo 'sshd cannot read the local address or port for the crew route; nothing changed' >&2; exit 1; }
+policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr,laddr=$laddr,lport=$lport 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
+if grep -q -E '^(denyusers|denygroups) ' <<<"$policy"; then
+  echo 'sshd sets DenyUsers or DenyGroups; refusing to evaluate them here, nothing changed' >&2; exit 1
+fi
 if grep -q -E '^authorizedkeyscommand ' <<<"$policy" && ! grep -q -E '^authorizedkeyscommand none$' <<<"$policy"; then
   echo 'sshd runs an AuthorizedKeysCommand for fork-ci; refusing to change its key sources' >&2; exit 1
 fi
