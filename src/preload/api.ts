@@ -447,7 +447,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         minimized
           ? invoke("inf:cards:minimize", cardId, true, windowId)
           : invoke("inf:cards:minimize", cardId, false),
-      close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
+      close: (cardId, submission) => invoke("inf:cards:close", cardId, submission, windowId),
       noteDone: (cardId, submission, value) =>
         value
           ? invoke("inf:cards:note-done", cardId, submission, value)

@@ -89,6 +89,34 @@ describe("the doors that bring a card or a release note forward, driven through 
     expect(presses[0]?.payload).not.toEqual(presses[1]?.payload);
   });
 
+  it("records the current card corner's put-aside presses from both windows (SCR-379)", async () => {
+    core.services.supervisor.cards.hostCards.addSystemNoteCard(
+      "launch-corner",
+      "Launch review",
+      "Review the launch.",
+    );
+    const connection = { show: () => {}, onGone: () => {}, deviceId: "paired-computer" };
+    await core.dispatch(
+      "inf:cards:close",
+      ["launch-corner", undefined, "d5c7e42e-843d-4c65-99f9-4182352ee00a"],
+      { kind: "captain" },
+      connection,
+    );
+    await core.dispatch(
+      "inf:cards:close",
+      ["launch-corner", undefined, "d5c7e42e-843d-4c65-99f9-4182352ee00b"],
+      { kind: "captain" },
+      connection,
+    );
+    const presses = new CardStore(core.services.recordDatabase)
+      .observations("launch-corner")
+      .filter((entry) => entry.kind === "aside_press");
+    expect(presses.map((press) => press.payload)).toEqual([
+      { deviceId: "paired-computer", windowId: "d5c7e42e-843d-4c65-99f9-4182352ee00a" },
+      { deviceId: "paired-computer", windowId: "d5c7e42e-843d-4c65-99f9-4182352ee00b" },
+    ]);
+  });
+
   it("brings a closed card forward through the one show-card door for the captain and Firstmate alike", async () => {
     const events: FmEvent[] = [];
     const detach = core.events.subscribe((channel, payload) => {

@@ -84,7 +84,7 @@ export const cardChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string(), z.unknown().optional()]),
+    request: z.tuple([z.string(), z.unknown().optional(), z.string().uuid().optional()]),
     response: okSchema,
   },
   // A live note's own button (INF-2794, `Card.noteDone`): Done closes its

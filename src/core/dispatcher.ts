@@ -1498,6 +1498,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // the captain's alone, wherever they sit, and its pictures go back to the
   // window or connection that asked.
   const windowIds = new WeakMap<BrowserViewer, string>();
+  const recordAside = (cardId: string, fromWindow: string | undefined, viewer: BrowserViewer) => {
+    let windowId = fromWindow ?? windowIds.get(viewer);
+    if (!windowId) {
+      windowId = randomUUID();
+      windowIds.set(viewer, windowId);
+    }
+    services.supervisor.cards.recordAsidePress(cardId, windowId, viewer.deviceId);
+  };
   const answerViewer = async (
     channel: CoreInvokeChannel,
     rawArgs: unknown,
@@ -1505,15 +1513,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   ): Promise<unknown> => {
     if (channel === "inf:cards:minimize") {
       const [cardId, minimized, fromWindow] = parseInvokeRequest("inf:cards:minimize", rawArgs);
-      if (minimized) {
-        let windowId = fromWindow ?? windowIds.get(viewer);
-        if (!windowId) {
-          windowId = randomUUID();
-          windowIds.set(viewer, windowId);
-        }
-        services.supervisor.cards.recordAsidePress(cardId, windowId, viewer.deviceId);
-      }
+      if (minimized) recordAside(cardId, fromWindow, viewer);
       services.supervisor.cards.setMinimized(cardId, minimized);
+      return { ok: true };
+    }
+    if (channel === "inf:cards:close") {
+      const [cardId, , fromWindow] = parseInvokeRequest("inf:cards:close", rawArgs);
+      recordAside(cardId, fromWindow, viewer);
+      services.supervisor.close(cardId);
+      services.supervisor.cards.flushBroadcast();
       return { ok: true };
     }
     if (channel === "inf:browser:watch") {
@@ -1562,7 +1570,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     if (isWorkInvokeChannel(channel)) return answerWork(channel, rawArgs, actor);
     if (
       viewer &&
-      (VIEWER_CHANNELS.has(channel) || channel === "inf:cards:minimize") &&
+      (VIEWER_CHANNELS.has(channel) ||
+        channel === "inf:cards:minimize" ||
+        channel === "inf:cards:close") &&
       (actor ?? { kind: "captain" }).kind === "captain"
     )
       return answerViewer(channel, rawArgs, viewer) as Promise<InvokeResponse<C>>;

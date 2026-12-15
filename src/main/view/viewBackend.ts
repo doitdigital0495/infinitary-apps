@@ -1067,7 +1067,8 @@ export class ViewBackend {
           name,
         ) as InvokeResponse<C>;
       const compatibleArgs =
-        channel === "inf:cards:minimize" && !listsChange(homeChanges, CARD_STACK_SYNC)
+        (channel === "inf:cards:minimize" || channel === "inf:cards:close") &&
+        !listsChange(homeChanges, CARD_STACK_SYNC)
           ? forwarded.slice(0, 2)
           : forwarded;
       const args = panelReadArgsFor(
