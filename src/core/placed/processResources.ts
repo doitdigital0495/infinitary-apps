@@ -25,6 +25,8 @@ export type ProcessReading = {
   bornMs?: number;
   cpuMs?: number;
   residentBytes: number;
+  /** Linux only: the part of the resident memory the program shares (statm), which other programs may count too. */
+  sharedBytes?: number;
   /** A zombie retains its identity but cannot witness a living payload launch. */
   exited?: boolean;
   stopped?: boolean;
@@ -203,7 +205,9 @@ export function linuxProcess(
   const parent = Number(fields[1]);
   const group = Number(fields[2]);
   const born = fields[19];
-  const pages = Number(statm.trim().split(/\s+/)[1]);
+  const memory = statm.trim().split(/\s+/);
+  const pages = Number(memory[1]);
+  const sharedPages = Number(memory[2]);
   if (
     !Number.isSafeInteger(pid) ||
     pid <= 0 ||
@@ -224,6 +228,9 @@ export function linuxProcess(
     group,
     started: `linux:${born}`,
     residentBytes: pages * pageSize,
+    ...(Number.isSafeInteger(sharedPages) && sharedPages >= 0
+      ? { sharedBytes: sharedPages * pageSize }
+      : {}),
     ...(time
       ? {
           cpuMs: time.cpuMs,

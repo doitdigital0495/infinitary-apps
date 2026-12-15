@@ -86,6 +86,11 @@ async function started() {
       live = false;
       rows = wrapper();
     },
+    /** A reading with extra rows beside the group, such as a program the run started elsewhere. */
+    readWith: (extra: ProcessReading[]) => {
+      rows = [...wrapper(), ...group(3100 + 2800), ...extra];
+      line.observe(reading, rows);
+    },
     leaveHelper: (rssKib: number) => {
       rows = [
         ...wrapper(),
@@ -163,6 +168,22 @@ describe("a run's measured peak", () => {
       expect(release?.peakBytes).toBe(answer?.peakBytes);
       expect(f.journal().filter((entry) => entry.event === "release")).toHaveLength(1);
     });
+
+  // MIKO-167 part fork-whole-tree-peak: a Miko full check measured 75 MiB while its tree used
+  // 2,968 MiB, because its test databases start in a group of their own.
+  it("counts a program the run started in another group, even after its parent exits", async () => {
+    const f = await started();
+    // A database started with setsid under the run's program (4310), then left to init.
+    const database = (parent: number) =>
+      processesFromPs(`  4400  ${parent}  4400 0:09.00  1048576 Tue Nov  3 21:25:12 2026\n`) ?? [];
+    f.readWith(database(4310));
+    f.readWith(database(1));
+    f.read(3100 + 2800);
+    await f.line.forTask("INF-10498").peak(CALLER);
+    f.end();
+    const answer = await f.line.forTask("INF-10498").peak(CALLER);
+    expect(answer.peakBytes).toBe((5900 + 1048576) * kib);
+  });
 
   it("says a run that ended before any reading was not measured", async () => {
     const f = await started();

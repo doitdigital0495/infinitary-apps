@@ -49,6 +49,7 @@ import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
+import { RunTree, runMemory } from "./runTree";
 import { windowsJobs } from "./windowsProcesses";
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
@@ -200,6 +201,7 @@ export class LoadLine {
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
   private measuredMemory = new Map<string, number>();
+  private readonly runTree = new RunTree();
   /** Whether the newest sampled reading came with a process table to measure groups by. */
   private memoryMeasured = false;
   /**
@@ -526,18 +528,15 @@ export class LoadLine {
       this.measuredMemory.clear();
       this.memoryMeasured = !!processes && observation.status === "sampled";
       if (processes && observation.status === "sampled") {
+        const members = this.runTree.owners(processes, this.held);
+        for (const [id, bytes] of runMemory(processes, members)) this.measuredMemory.set(id, bytes);
+        // Quiet stretches stay a reading of the run's own group (a run's work in another group is never quiet).
         const owners = new Map(
           processes.flatMap((row) => {
             const held = this.held.find((held) => held.pid === row.group);
             return held ? [[row.pid, held.id] as const] : [];
           }),
         );
-        // Resident memory is a reading of this table alone; processor use needs a window.
-        for (const row of processes) {
-          const id = owners.get(row.pid);
-          if (id)
-            this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
-        }
         this.measureQuiet(processes, owners, this.latest.at);
         for (const held of this.held) {
           const bytes = this.measuredMemory.get(held.id);

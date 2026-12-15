@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "heavy-run-whole-tree-peak",
+      "reason": "A heavy run's measured memory now counts the programs it started in other process groups and counts shared memory once; it is a figure in a crewmate's command output and the line's accounting, with no view or control a person notices."
+    }
+  ]
+}
