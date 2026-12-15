@@ -8,8 +8,8 @@ case "$1" in --dry-run|--install|--remove) mode=$1;; *) usage;; esac
 [[ ${HOME:-} == /* && -d $HOME && ! -L $HOME && -O $HOME ]] || { echo 'The dedicated home is not a trusted directory' >&2; exit 1; }
 [[ $(stat -c '%a' "$HOME") == 700 ]] || { echo 'The dedicated home must be private' >&2; exit 1; }
 bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
-# The bundle is checked before any host check, so a damaged bundle is refused with nothing read beyond it.
-# Removal runs from the installed copy, whose files are stored 0600, so it skips the bundle checks.
+# Account and home checks come first. The bundle is then validated before any install-specific host check.
+# Removal skips the bundle checks, because the installed copy is stored 0600; removal must still work from that copy.
 if [[ $mode != --remove ]]; then
   [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
   expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'

@@ -58,9 +58,9 @@ trap '"'"'rmdir -- "$HOME/.ssh"'"'"' ERR
 set -C
 printf "%s\n" "$1" > "$HOME/.ssh/authorized_keys"'
 
-# Root restores the login shell first: a failed file cleanup then still refuses login sessions,
-# though the key may keep authenticating until cleanup succeeds. Each marker is removed only
-# after its step succeeds, so a failed step is retried by --remove.
+# Root restores the login shell first, so new login sessions are refused even if a later file cleanup
+# fails. Connections already open keep working, and a key that is still in place keeps authenticating
+# until cleanup succeeds. Each marker is removed only after its step succeeds, so a failed step is retried by --remove.
 undo() {
   if [[ -f $state/shell ]]; then
     previous=$(cat -- "$state/shell")
@@ -134,10 +134,31 @@ ports=$(sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }')
 lport=$ports
 listeners=$(sshd -T 2>/dev/null | awk '$1 == "listenaddress" { print $2 }')
 grep -q -v -x -F -e "[::]:$lport" -e "0.0.0.0:$lport" <<<"$listeners" && { echo 'sshd listens on an address other than its defaults; refusing to guess its listener, nothing changed' >&2; exit 1; }
-# The crew's endpoint is this address and port. Something must listen there: sshd, or systemd's
-# socket for it when SSH starts on demand (Ubuntu's default). The wildcard forms cover either.
-listening=$(ss -H -ltn 2>/dev/null | awk '{ print $4 }')
-grep -q -x -F -e "$laddr:$lport" -e "0.0.0.0:$lport" -e "[::]:$lport" <<<"$listening" || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
+# The policy read below describes the listener the crew reaches only if that listener runs sshd's
+# default configuration. Two owners qualify: sshd itself, started without -f, or systemd's socket for
+# ssh.service, which starts that same default sshd on demand (Ubuntu's default). Any other owner stops here.
+endpoint=$(ss -H -ltnp 2>/dev/null | awk -v a="$laddr:$lport" -v w="0.0.0.0:$lport" -v v="[::]:$lport" '$4 == a || $4 == w || $4 == v' | head -n 1)
+[[ -n $endpoint ]] || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
+owner=$(sed -n 's/.*users:(("\([^"]*\)",pid=\([0-9]*\).*/\1 \2/p' <<<"$endpoint")
+read -r owner_name owner_pid <<<"$owner" || true
+case ${owner_name-} in
+  sshd)
+    [[ $(readlink -f "/proc/$owner_pid/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The listener on the crew endpoint is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
+    if tr '\0' ' ' < "/proc/$owner_pid/cmdline" 2>/dev/null | grep -q -E '(^| )-f( |$)'; then
+      echo 'The sshd on the crew endpoint runs its own -f configuration; nothing changed' >&2; exit 1
+    fi
+    ;;
+  systemd)
+    unit=$(systemctl show -p ExecStart --value ssh.service 2>/dev/null) && [[ -n $unit ]] || { echo 'The socket for the crew endpoint has no readable ssh.service; nothing changed' >&2; exit 1; }
+    grep -q -E '(^| )-f( |$)' <<<"$unit" && { echo 'ssh.service runs with its own -f configuration; nothing changed' >&2; exit 1; }
+    listen=$(systemctl show -p Listen --value ssh.socket 2>/dev/null | sed 's/ ([A-Za-z]*)//g; s/,//g')
+    [[ -n $listen ]] || { echo 'ssh.socket has no readable listen addresses; nothing changed' >&2; exit 1; }
+    while read -r item; do
+      [[ $item =~ ^(\[::\]|0\.0\.0\.0):$lport$ ]] || { echo 'ssh.socket listens on an address other than the wildcard for this port; nothing changed' >&2; exit 1; }
+    done < <(tr ' ' '\n' <<<"$listen" | grep .)
+    ;;
+  *) echo 'The listener on the crew endpoint is neither sshd nor its socket; nothing changed' >&2; exit 1 ;;
+esac
 getent hosts "$crew_addr" >/dev/null && { echo 'The crew address has a reverse name; sshd would match that name, which this check cannot read, nothing changed' >&2; exit 1; }
 policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr,laddr=$laddr,lport=$lport 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
 if grep -q -E '^(denyusers|denygroups) ' <<<"$policy"; then
