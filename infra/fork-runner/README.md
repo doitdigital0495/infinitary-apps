@@ -22,13 +22,21 @@ The trusted controller invokes the installed `worker.py` with the path to the ow
 
 ## Crew key
 
-After `provision.sh` and `setup.sh`, the controller reaches the worker over SSH as `fork-ci` with one crew key. This step is separate from provisioning and writes nothing inside the worker's home:
+The controller reaches the worker over SSH as `fork-ci` with one crew key. This step is separate from provisioning. It uses the account's own SSH setup: no sshd setting is changed and no service is reloaded.
 
-- `add-crew-key.sh --dry-run` prints fork-ci's current shell and the SSH file sshd reads for it. It changes nothing.
-- `add-crew-key.sh --install "ssh-ed25519 KEY COMMENT"` sets fork-ci's shell to `/bin/bash`, writes one `restrict` key to `/etc/ssh/infinitary-fork-ci/authorized_keys` (root-owned), and adds `/etc/ssh/sshd_config.d/50-infinitary-fork-ci.conf` for user `fork-ci` only. It validates with `sshd -t`, reloads ssh, and rolls back if sshd does not read the key file. It refuses to overwrite any existing key file or drop-in.
-- `add-crew-key.sh --remove` undoes each recorded step: the drop-in (then reloads ssh), the key file, and the shell. It removes only the recorded key line, refuses a key file someone replaced, and keeps its record when a step fails, so a retry finishes the undo. `provision.sh --remove` refuses to run while the crew key record exists: remove the key first.
-- The account and disk must match the provisioning record (UID and recorded backing image) before any change.
+- `add-crew-key.sh --dry-run` checks the account, disk and sshd policy, then lists the changes. It changes nothing.
+- `add-crew-key.sh --install "ssh-ed25519 KEY COMMENT"` sets fork-ci's shell to `/bin/bash` and creates `~fork-ci/.ssh/authorized_keys` as fork-ci, holding one `restrict` line. It refuses an existing `.ssh`, an existing key file, a key that is not one ed25519 line, or a policy that does not read `.ssh/authorized_keys`. Any failure during install rolls back what it changed.
+- `add-crew-key.sh --remove` removes that key file, then `.ssh` if it is empty, then restores the shell. It refuses a key file someone replaced and keeps its record, so a retry finishes the job.
+- `provision.sh --remove` refuses to run while the crew key record exists: remove the key first.
 
-The script never changes the Actions settings or any runner. The key is public and passed on the command line; the private half stays on the controller.
+Proof: the script's control flow was checked in an isolated fixture (a user namespace with stand-in commands; 25 cases covering install, refusal, rollback and removal). That fixture does not show real ownership or real sshd behaviour. The one real install on fleet-ci, then a crew login read-back, is the captain's step.
 
-The three planned checks stop at SSH. The end-to-end proof is the separately approved external pilot (INA-41): one pinned fork push checked on fleet-ci with GitHub Actions off, its exact-commit outcome and coverage, resource readings, and Fleet's six runners unchanged.
+## Why
+
+- Why a key: the controller runs the worker's commands over SSH, and it needs a key the worker accepts without a password.
+- Why `fork-ci` writes its own key file: the home is writable by the worker, so root never writes into it.
+- Why the shell changes: sshd runs the account's login shell, and the account is provisioned with `nologin`. The controller needs a shell to run commands.
+- Why `restrict`: the key gets no port forwarding, agent forwarding or terminal.
+- Why no sshd change: the account's existing SSH setup already reads `.ssh/authorized_keys`, so no service reload is needed.
+- Why refuse rather than merge: an existing key file or policy could grant access the reviewed setup did not expect, so the install stops and asks.
+
