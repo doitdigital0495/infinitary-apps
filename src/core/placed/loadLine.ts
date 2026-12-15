@@ -129,11 +129,12 @@ export type LoadJournalEntry = {
   /** A running hold's highest summed resident memory over the readings that measured it. */
   peakBytes?: number;
   /**
-   * What the process-table pass that set the peak rested on: proportional when every living
-   * program of the run had its figure read, estimate when some had none, group when the pass had no
-   * whole-tree measure of the run. `estimatedReadings` counts the table passes (one every 2
-   * seconds, not programs) that measured the run without proportional figures, so 0 means every
-   * pass was proportional; the displayed peak is unchanged.
+   * What the table pass that set the peak rested on: proportional when every living program of
+   * the run had its figure read, estimate when some had none. Absent when no pass measured the
+   * run's tree. `estimatedReadings` counts the passes that measured the tree without
+   * proportional figures (one every 2 seconds, not programs); a pass with no tree measure is in
+   * neither figure, so it says nothing about passes that were skipped, and `readings` still
+   * counts every pass.
    */
   peakBasis?: PeakBasis;
   estimatedReadings?: number;
@@ -563,21 +564,17 @@ export class LoadLine {
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
             continue;
           const measure = tree.get(held.id);
-          const treeBytes = measure?.bytes ?? bytes;
-          const basis: PeakBasis = measure?.basis ?? "group";
-          const peak = this.peaks.get(held.id) ?? {
-            bytes: treeBytes,
-            basis,
-            readings: 0,
-            reads: [],
-            estimated: 0,
-          };
-          // The reported bytes and the basis they rest on are only ever set together.
-          if (treeBytes > peak.bytes) {
-            peak.bytes = treeBytes;
-            peak.basis = basis;
+          const peak = this.peaks.get(held.id) ?? { readings: 0, reads: [], estimated: 0 };
+          // A pass with no whole-tree measure of the run read a process identity the tree
+          // rejected (a reused number), so it sets no peak, basis or count; queue order still
+          // reads the group's bytes as before.
+          if (measure) {
+            if (measure.bytes > (peak.bytes ?? -1)) {
+              peak.bytes = measure.bytes;
+              peak.basis = measure.basis;
+            }
+            if (measure.basis !== "proportional") peak.estimated++;
           }
-          if (basis !== "proportional") peak.estimated++;
           peak.readings++;
           addReading(peak.reads, bytes);
           this.peaks.set(held.id, peak);

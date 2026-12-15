@@ -51,10 +51,11 @@ async function started() {
   const dir = scratchDir("load-peak-");
   let rows = [...wrapper(), ...group(3100 + 2800)];
   let live = true;
+  let clock = 0;
   const signals: string[] = [];
   const line = new LoadLine({
     stateFile: join(dir, "holds.json"),
-    now: () => 0,
+    now: () => clock,
     wallClock: () => 0,
     processes: async () => rows,
     groupExists: (pid) => pid === GROUP && live,
@@ -72,6 +73,10 @@ async function started() {
   return {
     line,
     signals,
+    /** The line's monotonic clock, in milliseconds. */
+    setClock: (ms: number) => {
+      clock = ms;
+    },
     id: run.id,
     journal,
     release: () => journal().find((entry) => entry.event === "release" && entry.hold === run.id),
@@ -183,6 +188,23 @@ describe("a run's measured peak", () => {
     f.end();
     const answer = await f.line.forTask("INF-10498").peak(CALLER);
     expect(answer.peakBytes).toBe((5900 + 2 * 1024 * 1024) * kib);
+  });
+
+  // INA-79: a table taken before the run asked keeps the run listed, but a group leader there
+  // with another birth stamp is another program under a reused number: its memory sets no
+  // peak and counts toward no basis, while queue order keeps reading the group as before.
+  it("leaves out an older table whose group leader is another program under a reused number", async () => {
+    const f = await started();
+    f.read(3 * 1024 * 1024);
+    f.setClock(-1);
+    const reborn = processesFromPs(
+      `  ${GROUP}  4210  ${GROUP} 0:00.03  ${9 * 1024 * 1024} Tue Nov  3 22:40:00 2026\n`,
+    );
+    f.line.observe(reading, [...wrapper(), ...(reborn ?? [])]);
+    f.end();
+    const answer = await f.line.forTask("INF-10498").peak(CALLER);
+    expect(answer.peakBytes).toBe(3 * 1024 * 1024 * kib);
+    expect(f.release()).toMatchObject({ peakBasis: "estimate", estimatedReadings: 1, readings: 2 });
   });
 
   // The journal keeps what each peak rested on, so a learned ask can tell fallback evidence

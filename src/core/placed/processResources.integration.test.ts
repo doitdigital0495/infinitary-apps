@@ -260,8 +260,15 @@ describe("proportional memory on Linux", () => {
 
   async function twoHolders() {
     const started: ChildProcess[] = [];
-    const stop = () => {
+    // Resolves once every holder has exited, with the signal each one ended by.
+    const stop = async () => {
+      const ended = started.map((child) =>
+        child.exitCode !== null || child.signalCode !== null
+          ? Promise.resolve(child.signalCode)
+          : once(child, "exit").then(([, signal]) => signal as NodeJS.Signals | null),
+      );
       for (const child of started) child.kill();
+      return Promise.all(ended);
     };
     try {
       // Each child is recorded as it starts, so a failure after the first still stops it.
@@ -278,7 +285,7 @@ describe("proportional memory on Linux", () => {
         { timeout: 4_000, interval: 50 },
       );
     } catch (error) {
-      stop();
+      await stop();
       throw error;
     }
     return { stop, namedPid: started[0]?.pid as number, otherPid: started[1]?.pid as number };
@@ -302,7 +309,7 @@ describe("proportional memory on Linux", () => {
         expect(neighbour?.proportionalBytes).toBeUndefined();
       } finally {
         trackProportional([]);
-        stop();
+        expect(await stop()).toEqual(["SIGTERM", "SIGTERM"]);
       }
     },
   );

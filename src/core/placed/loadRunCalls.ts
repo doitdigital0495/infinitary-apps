@@ -23,17 +23,18 @@ export const heldSchema = z.object({
   admitted: z.number().int().nonnegative().optional(),
 });
 /**
- * What a peak reading rested on: proportional memory of every living program, an estimate from
- * the table's statm figures, or the run's group alone when the table had no whole-tree measure.
+ * What a peak reading rested on: proportional memory of every living program, or an estimate
+ * from the table's statm figures.
  */
-export type PeakBasis = "proportional" | "estimate" | "group";
+export type PeakBasis = "proportional" | "estimate";
 
 export type PeakRecord = {
-  bytes: number;
+  /** The highest whole-tree measure; absent until a pass measured the run's tree. */
+  bytes?: number;
   readings: number;
   reads: number[];
   /** What the table pass that set `bytes` rested on; always written with `bytes`. */
-  basis: PeakBasis;
+  basis?: PeakBasis;
   /** How many table passes measured the run without proportional figures. */
   estimated: number;
 };
@@ -234,7 +235,10 @@ export class LoadRunCalls {
 
   private peakOf(held: Held): { peakBytes?: number; readings: number } {
     const peak = this.host.peaks.get(held.id);
-    return peak ? { peakBytes: peak.bytes, readings: peak.readings } : { readings: 0 };
+    if (!peak) return { readings: 0 };
+    return peak.bytes === undefined
+      ? { readings: peak.readings }
+      : { peakBytes: peak.bytes, readings: peak.readings };
   }
 
   /** A running hold's peak for its journal entries; a waiting hold has none. */
