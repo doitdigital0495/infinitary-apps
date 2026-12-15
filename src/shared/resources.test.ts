@@ -117,9 +117,9 @@ describe("a Linux work computer's panel reading", () => {
   });
 
   /**
-   * The review of this change: a disk warning keeps the location and space it
-   * started with, here that computer's reading of the same disk minutes earlier,
-   * and the volume holding the app data now carries the warning's location.
+   * Inputs: a disk warning that began minutes earlier, which keeps the app data's
+   * location and the space read then, beside this round's volume, which holds the
+   * app data now under the work area's location.
    */
   it("hands the disk this round's probe found, never a disk warning's copy", () => {
     const warning = {
@@ -156,9 +156,9 @@ describe("a Linux work computer's panel reading", () => {
   });
 
   /**
-   * The review of this change: a window whose processor counters were refused,
-   * here with processor 7 waiting on the disk the whole time, is unknown and
-   * still carries its wait share (computerResources.test.ts).
+   * Input: the unknown reading the receiver makes of a window whose processor
+   * times refused it, with processor 7 waiting on the disk throughout; it keeps
+   * the window's wait share of 204 iowait ticks in 3,203 (computerResources.test.ts).
    */
   it("hands the wait share of a reading that is otherwise unknown", () => {
     const unknown = { status: "unknown" as const, reason: "unavailable" as const };

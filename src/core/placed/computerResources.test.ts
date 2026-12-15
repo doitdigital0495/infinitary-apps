@@ -96,10 +96,11 @@ describe("the file change service reading follows Computer cleanup", () => {
 });
 
 /**
- * The captain's ask for I/O wait in a Linux work computer's resources panel, and
- * the review that kept a window with a still processor from counting as capacity.
- * The observation is the one resourceSampler.test.ts reads from a 16-processor
- * Linux VM with processor 7 waiting on the disk the whole window.
+ * The captain's ask for I/O wait in a Linux work computer's resources panel.
+ * Input: the observation resourceSampler.test.ts gets from a 16-processor Linux
+ * VM's recorded window with processor 7 waiting on the disk throughout, which its
+ * per-processor times refuse: unknown, with the window's aggregate wait share of
+ * 204 iowait ticks in 3,203.
  */
 describe("a window whose processor counters were refused", () => {
   it("hands on its wait share in an unknown reading that gives no capacity", async () => {

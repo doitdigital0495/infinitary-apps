@@ -247,8 +247,9 @@ it("delivers a steady-low warning after the only work root disappears", async ()
     1,
     processes,
   );
-  // The review of the resources panel's disk: the volume holding the app data now is
-  // the one this round read it on, and a warning's copy of it is not.
+  // The captain's ask for the app data's disk in the resources panel: this round's probe
+  // read the app data root on this volume; the reconnect round below reads no volume, so
+  // the warning it keeps holds the old location without marking the app data.
   expect(observed.volumes).toMatchObject([{ id: 1, holdsAppData: true }]);
   const absent = { volumes: [], incomplete: false };
   const reconnect = watch.observe(absent, [], 30_000, 2, processes);
@@ -303,7 +304,7 @@ it("retains five minutes of rates and its cleanup selector across two roots on o
       qualifying: { state: "filling", freeBytes: 202.5 * gib },
     },
   ]);
-  // The review of the resources panel's disk: this round's probe read only the work area there.
+  // This round's probe read only the work-area root, so the kept volume marks no app data.
   expect(switched.volumes[0]).not.toHaveProperty("holdsAppData");
 });
 

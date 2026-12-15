@@ -236,13 +236,13 @@ describe("Linux I/O wait", () => {
   });
 
   /**
-   * The review of this change: libuv's counters leave out iowait, so a processor
-   * that waited on the disk for a whole window moves none of them. Such a window
-   * stays refused, as it was before I/O wait was read, so it gives placement and
-   * admission no processor capacity, and it still carries the wait share, which
-   * the aggregate line counts on its own. Fixture: that VM's 16 processors and
-   * aggregate line, two seconds apart. The VM's disk finished every write too fast
-   * to hold a processor that long, so no reading caught it whole.
+   * libuv's per-processor counters leave out iowait, so a processor that waited
+   * on the disk for a whole window moves none of them. Such a window is unknown,
+   * which gives placement and admission no processor capacity, and it keeps the
+   * wait share the aggregate line counts on its own. Fixture: that VM's 16
+   * processors and aggregate line, two seconds apart. Its disk finished every
+   * write too fast to hold a processor that long, so the waiting processors are
+   * recorded ones whose idle ticks are counted as iowait instead.
    */
   describe("a processor that waited on the disk the whole window", () => {
     const first = [
