@@ -303,7 +303,7 @@ async function linuxPass(): Promise<ProcessPass> {
   // Joined by number and birth stamp: a figure read for a program that has since exited is dropped.
   const proportional = new Map(
     (await readProportional(proportionalTargets)).map(
-      ([pid, tick, bytes]) => [`${pid}:linux:${tick}`, bytes] as const,
+      ([pid, tick, bytes]) => [`${pid}:linux:${tick}`, bytes] as [string, number],
     ),
   );
   const rows: ProcessReading[] = [];
