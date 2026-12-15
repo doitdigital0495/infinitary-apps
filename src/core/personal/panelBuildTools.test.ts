@@ -77,16 +77,19 @@ describe("capture_panel's words when the capture finds no picture", () => {
 
   it("passes the abort to a pending window capture, as SCR-379 requests", async () => {
     const controller = new AbortController();
-    const started = Promise.withResolvers<void>();
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
     const capture = tools(async (_input, signal) => {
-      started.resolve();
+      markStarted();
       await new Promise<void>((_resolve, reject) =>
         signal?.addEventListener("abort", () => reject(signal.reason), { once: true }),
       );
       throw new Error("capture unexpectedly continued");
     }, "docked");
     const result = capture.capture("tokyo-clock", "t-1", controller.signal);
-    await started.promise;
+    await started;
     controller.abort(new Error("capture stopped"));
     await expect(result).resolves.toMatchObject({
       ok: false,
