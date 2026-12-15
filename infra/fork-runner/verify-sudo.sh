@@ -35,7 +35,7 @@ worker_device=$(findmnt -n -o MAJ:MIN --target "$home")
 admits() {
   local owner group
   read -r owner group < <(stat -c '%u %g' -- "$2")
-  getfacl -cn -- "$2" | awk -F: -v need="$1" -v owner="$owner" -v group="$group" -v us="$uid_start" -v ue="$uid_end" -v gs="$gid_start" -v ge="$gid_end" '
+  getfacl -cnp -- "$2" | awk -F: -v need="$1" -v owner="$owner" -v group="$group" -v us="$uid_start" -v ue="$uid_end" -v gs="$gid_start" -v ge="$gid_end" '
     $3 !~ need {next}
     $1 == "other" {found=1}
     $1 == "user" {id=($2=="" ? owner : $2); if (id ~ /^[0-9]+$/ && id>=us && id<ue) found=1}
