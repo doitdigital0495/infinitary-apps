@@ -90,7 +90,7 @@ for number in 1 2 3 4 5 6; do
 done
 
 [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
-expected=$'add-crew-key.sh\nContainerfile\nREADME.md\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
+expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
 actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
 [[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
 while IFS= read -r name; do
