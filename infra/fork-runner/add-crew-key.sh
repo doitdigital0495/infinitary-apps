@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 
 [[ $(id -u) == 0 ]] || { echo 'Adding the crew key requires a separately approved privileged command' >&2; exit 1; }
-usage='Usage: add-crew-key.sh --dry-run|--install "ssh-ed25519 KEY COMMENT" | --remove'
+usage='Usage: add-crew-key.sh --dry-run|--install "ssh-ed25519 KEY COMMENT" CREW_ADDRESS | --remove'
 case ${1-} in
-  --dry-run|--install) [[ $# == 2 ]] || { echo "$usage" >&2; exit 2; } ;;
+  --dry-run|--install) [[ $# == 3 && $3 =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$usage" >&2; exit 2; } ;;
   --remove) [[ $# == 1 ]] || { echo "$usage" >&2; exit 2; } ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
@@ -111,10 +111,12 @@ ssh-keygen -l -f "$tmp" >/dev/null 2>&1 || { echo 'The key does not parse' >&2; 
 [[ ! -L $ssh_dir ]] || { echo "$ssh_dir is a symlink; refusing to use it" >&2; exit 1; }
 [[ ! -e $ssh_dir ]] || { echo "$ssh_dir already exists; refusing to change fork-ci's own key files" >&2; exit 1; }
 
-# sshd's policy for fork-ci, read as sshd reads it. The key file must be one of the
+# sshd's policy for fork-ci, read for the crew's own address, which the third argument
+# gives: the address sshd sees the crew's login from. The key file must be one of the
 # AuthorizedKeysFile tokens exactly, so a longer path that merely ends the same way is refused.
 # An unreadable policy stops the install before any change.
-policy=$(sshd -T -C user=fork-ci,host=localhost,addr=127.0.0.1 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
+crew_addr=$3
+policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
 if grep -q -E '^authorizedkeyscommand ' <<<"$policy" && ! grep -q -E '^authorizedkeyscommand none$' <<<"$policy"; then
   echo 'sshd runs an AuthorizedKeysCommand for fork-ci; refusing to change its key sources' >&2; exit 1
 fi
