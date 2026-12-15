@@ -96,6 +96,10 @@ actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print
 while IFS= read -r name; do
   [[ -f $bundle/$name && ! -L $bundle/$name ]] || { echo 'A bundle file is missing or a symlink' >&2; exit 1; }
 done <<< "$expected"
+while IFS= read -r name; do
+  want=644; [[ $(head -c 2 "$bundle/$name") == '#!' ]] && want=755
+  [[ $(stat -c '%a' "$bundle/$name") == "$want" ]] || { echo 'A bundle file has the wrong mode: scripts 755, the rest 644' >&2; exit 1; }
+done <<< "$expected"
 (cd "$bundle" && sha256sum --strict -c SHA256SUMS)
 if [[ $mode == --dry-run ]]; then
   echo 'Would create private fork-ci state and build the pinned image without changing Fleet or GitHub'

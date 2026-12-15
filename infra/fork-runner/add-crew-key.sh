@@ -122,8 +122,9 @@ ssh-keygen -l -f "$tmp" >/dev/null 2>&1 || { echo 'The key does not parse' >&2; 
 # An unreadable policy stops the install before any change.
 # The context sshd would see for the crew's login. Each part must be unambiguous, or the
 # install refuses before any change: one global IPv4 address on this host (the listener the
-# crew reaches), one configured port, no ListenAddress, and no reverse name for the crew's
-# address (sshd then matches the address itself).
+# crew reaches), one configured port, listeners only on sshd's defaults for that port (sshd -T
+# prints those even when no ListenAddress is set), and no reverse name for the crew's address
+# (sshd then matches the address itself).
 crew_addr=$3
 addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }')
 [[ $(wc -l <<<"$addrs") == 1 && -n $addrs ]] || { echo 'This host needs exactly one global IPv4 address for the crew login; nothing changed' >&2; exit 1; }
@@ -131,7 +132,8 @@ laddr=$addrs
 ports=$(sshd -T 2>/dev/null | awk '$1 == "port" { print $2 }')
 [[ $(wc -l <<<"$ports") == 1 && -n $ports ]] || { echo 'sshd must listen on exactly one port; nothing changed' >&2; exit 1; }
 lport=$ports
-sshd -T 2>/dev/null | grep -q -E '^listenaddress ' && { echo 'sshd sets ListenAddress; refusing to guess its listener, nothing changed' >&2; exit 1; }
+listeners=$(sshd -T 2>/dev/null | awk '$1 == "listenaddress" { print $2 }')
+grep -q -v -x -F -e "[::]:$lport" -e "0.0.0.0:$lport" <<<"$listeners" && { echo 'sshd listens on an address other than its defaults; refusing to guess its listener, nothing changed' >&2; exit 1; }
 getent hosts "$crew_addr" >/dev/null && { echo 'The crew address has a reverse name; sshd would match that name, which this check cannot read, nothing changed' >&2; exit 1; }
 policy=$(sshd -T -C user=fork-ci,host=$crew_addr,addr=$crew_addr,laddr=$laddr,lport=$lport 2>/dev/null) || { echo 'sshd cannot report its policy for fork-ci; nothing changed' >&2; exit 1; }
 if grep -q -E '^(denyusers|denygroups) ' <<<"$policy"; then

@@ -17,6 +17,10 @@ expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pe
 actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
 [[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
 while IFS= read -r name; do [[ -f $bundle/$name && ! -L $bundle/$name ]] || { echo 'A bundle file is missing or a symlink' >&2; exit 1; }; done <<< "$expected"
+while IFS= read -r name; do
+  want=644; [[ $(head -c 2 "$bundle/$name") == '#!' ]] && want=755
+  [[ $(stat -c '%a' "$bundle/$name") == "$want" ]] || { echo 'A bundle file has the wrong mode: scripts 755, the rest 644' >&2; exit 1; }
+done <<< "$expected"
 (cd "$bundle" && sha256sum --strict -c SHA256SUMS)
 
 if [[ $mode == --remove ]]; then

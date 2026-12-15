@@ -15,6 +15,9 @@ for file in "${files[@]}"; do paths+=("infra/fork-runner/$file"); done
 git archive "$commit" -- "${paths[@]}" | tar -xf - --strip-components=2 -C "$scratch"
 chmod 755 "$scratch"
 chmod 644 "$scratch"/*
+for file in "${files[@]}"; do
+  [[ $(head -c 2 "$scratch/$file") != '#!' ]] || chmod 755 "$scratch/$file"
+done
 (cd "$scratch" && sha256sum "${files[@]}" > SHA256SUMS && chmod 644 SHA256SUMS)
 tar -C "$scratch" --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner -cf - . | gzip -n > "$output"
 complete=true
