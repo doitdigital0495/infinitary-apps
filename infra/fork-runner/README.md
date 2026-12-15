@@ -19,3 +19,13 @@ The no-sudo policy cannot be established by `sudo -n -l` as the account: a passw
 Build the handoff from the independently reviewed commit with `bash infra/fork-runner/make-bundle.sh FULL_COMMIT NEW_OUTPUT.tar.gz`. The script reads only that committed tree, writes a per-file manifest, and prints the archive's SHA-256. Verify that checksum through the approved private handoff before running the bundle. The dry run checks prerequisites and the per-file manifest without installing. Installation builds the pinned image in private storage and exercises its runtime limits. As `fork-ci`, `bash setup.sh --remove` takes the worker lock, refuses to remove state while a container remains, and removes only the dedicated state and private runtime storage. It does not remove the account, filesystem, services, keys, or Fleet resources.
 
 The trusted controller invokes the installed `worker.py` with the path to the owner-only JSON approval file. The result identifies the exact fork, ref, commit, base, check set and private log. No publisher is included; a later independently approved publisher must compare the complete selected and completed coverage before reporting a required check.
+
+## Crew key
+
+After `provision.sh` and `setup.sh`, the controller reaches the worker over SSH as `fork-ci` with one crew key. This step is separate from provisioning and writes nothing inside the worker's home:
+
+- `add-crew-key.sh --dry-run` prints fork-ci's current shell and the SSH file sshd reads for it. It changes nothing.
+- `add-crew-key.sh --install "ssh-ed25519 KEY COMMENT"` sets fork-ci's shell to `/bin/bash`, writes one `restrict` key to `/etc/ssh/infinitary-fork-ci/authorized_keys` (root-owned), and adds `/etc/ssh/sshd_config.d/50-infinitary-fork-ci.conf` for user `fork-ci` only. It validates with `sshd -t`, reloads ssh, and rolls back if sshd does not read the key file. It refuses to overwrite any existing key file or drop-in.
+- `add-crew-key.sh --remove` undoes each recorded step: the shell, the drop-in (then reloads ssh), and the key file. It works after a failed install, because each step is recorded before it runs.
+
+The script never changes the Actions settings or any runner. The key is public and passed on the command line; the private half stays on the controller.
