@@ -75,7 +75,6 @@ for file in /etc/subuid /etc/subgid; do
   esac
   getent "$database" | awk -F: -v start="$range_start" -v end="$((range_start + range_count))" '$3 >= start && $3 < end {overlap=1} END {exit overlap}' || { echo "Subordinate IDs overlap an existing $database entry" >&2; exit 1; }
 done
-command -v getfacl >/dev/null || { echo 'ACL inspection is unavailable' >&2; exit 1; }
 mapfile -t units < <(systemctl list-units --all --type=service --plain --no-legend | awk '{print $1}')
 for number in 1 2 3 4 5 6; do
   matches=()
@@ -84,16 +83,9 @@ for number in 1 2 3 4 5 6; do
   fleet_weight=$(systemctl show "${matches[0]}" --property=CPUWeight --value)
   [[ $(systemctl show "${matches[0]}" --property=Slice --value) == system.slice && ( $fleet_weight == '[not set]' || $fleet_weight == 100 ) ]] || { echo "Fleet runner $number does not use the expected system slice and default CPU weight" >&2; exit 1; }
   directory=$(systemctl show "${matches[0]}" --property=WorkingDirectory --value)
-  [[ $directory == /* && -d $directory ]] || { echo "Cannot inspect Fleet runner $number's directory" >&2; exit 1; }
-  [[ ! -r $directory && ! -x $directory ]] || { echo "Fleet runner $number's directory is accessible" >&2; exit 1; }
-  read -r owner group < <(stat -c '%u %g' "$directory")
-  acl=$(getfacl -cn "$directory")
-  awk -F: -v owner="$owner" -v group="$group" -v us="$uid_start" -v ue="$uid_end" -v gs="$gid_start" -v ge="$gid_end" '
-    $1 == "user" && $3 ~ /[rx]/ {id=($2=="" ? owner : $2); if (id ~ /^[0-9]+$/ && id>=us && id<ue) exit 1}
-    $1 == "group" && $3 ~ /[rx]/ {id=($2=="" ? group : $2); if (id ~ /^[0-9]+$/ && id>=gs && id<ge) exit 1}
-  ' <<< "$acl" || { echo "Fleet runner $number's ACL admits a subordinate ID" >&2; exit 1; }
-  fleet_device=$(findmnt -n -o MAJ:MIN --target "$directory")
-  [[ -n $fleet_device && $fleet_device != "$worker_device" ]] || { echo "Fleet runner $number shares the worker filesystem" >&2; exit 1; }
+  directory=${directory#!}
+  [[ -f $policy/fleet && ! -L $policy/fleet && $(stat -c '%u:%a' "$policy/fleet") == 0:644 ]] || { echo 'A privileged Fleet folder verification is required' >&2; exit 1; }
+  [[ $directory == /* ]] && recorded=$(awk -v n="$number" -v d="$directory" '$1 == n && substr($0, length(n) + 2) == d {found++} END {print found + 0}' "$policy/fleet") && [[ $recorded == 1 ]] || { echo "Fleet runner $number's directory was not verified by the privileged check" >&2; exit 1; }
 done
 
 [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
