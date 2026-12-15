@@ -8,6 +8,19 @@ case "$1" in --dry-run|--install|--remove) mode=$1;; *) usage;; esac
 [[ ${HOME:-} == /* && -d $HOME && ! -L $HOME && -O $HOME ]] || { echo 'The dedicated home is not a trusted directory' >&2; exit 1; }
 [[ $(stat -c '%a' "$HOME") == 700 ]] || { echo 'The dedicated home must be private' >&2; exit 1; }
 bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+# The bundle is checked before any host check, so a damaged bundle is refused with nothing read beyond it.
+[[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
+expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
+actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
+[[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
+while IFS= read -r name; do
+  [[ -f $bundle/$name && ! -L $bundle/$name ]] || { echo 'A bundle file is missing or a symlink' >&2; exit 1; }
+done <<< "$expected"
+while IFS= read -r name; do
+  want=644; [[ $(head -c 2 "$bundle/$name") == '#!' ]] && want=755
+  [[ $(stat -c '%a' "$bundle/$name") == "$want" ]] || { echo 'A bundle file has the wrong mode: scripts 755, the rest 644' >&2; exit 1; }
+done <<< "$expected"
+(cd "$bundle" && sha256sum --strict -c SHA256SUMS)
 cd -- "$HOME"
 [[ ${XDG_RUNTIME_DIR:-} == /run/user/$(id -u) && -d $XDG_RUNTIME_DIR && ! -L $XDG_RUNTIME_DIR && -O $XDG_RUNTIME_DIR ]] || { echo 'The dedicated user runtime is unavailable' >&2; exit 1; }
 [[ -x /usr/bin/podman ]] || { echo 'Podman is unavailable' >&2; exit 1; }
@@ -89,18 +102,6 @@ for number in 1 2 3 4 5 6; do
   [[ ${recorded:-} == 1 ]] || { echo "Fleet runner $number's directory was not verified by the privileged check" >&2; exit 1; }
 done
 
-[[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
-expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
-actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
-[[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
-while IFS= read -r name; do
-  [[ -f $bundle/$name && ! -L $bundle/$name ]] || { echo 'A bundle file is missing or a symlink' >&2; exit 1; }
-done <<< "$expected"
-while IFS= read -r name; do
-  want=644; [[ $(head -c 2 "$bundle/$name") == '#!' ]] && want=755
-  [[ $(stat -c '%a' "$bundle/$name") == "$want" ]] || { echo 'A bundle file has the wrong mode: scripts 755, the rest 644' >&2; exit 1; }
-done <<< "$expected"
-(cd "$bundle" && sha256sum --strict -c SHA256SUMS)
 if [[ $mode == --dry-run ]]; then
   echo 'Would create private fork-ci state and build the pinned image without changing Fleet or GitHub'
   exit 0
