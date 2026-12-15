@@ -181,7 +181,8 @@ The idle fraction leaves that waiting time out of its own count, so show the two
 Tell two kinds of missing apart.
 In a fresh `reading`, an absent `memoryUsedBytes`, `ioWaitFraction` or `disk` makes only that figure unavailable: show it as unavailable, never as zero, and show the rest as usual.
 A `reading` whose `status` is `unknown` has no sample: show its `reason`, and show CPU idle, RAM and disk as unavailable, never as zero use or spare room.
-Such a `reading` may still carry `ioWaitFraction`, when a processor waited on I/O the whole window; show that percentage beside the unknown status, and nothing else from it.
+Such a `reading` may still carry `ioWaitFraction` whenever the per-processor times refused its window, for any reason, a processor that waited on I/O the whole window being one.
+Go by the field's presence, never by a guessed cause: when it is there, show that percentage beside the unknown status, and nothing else from the `reading`.
 These are computer readings, not task limits or guaranteed capacity.
 All screens and panels share one sampling source; do not add a server poller or write live refreshes to the store.
 Unsubscribe when the view goes away.

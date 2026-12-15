@@ -124,7 +124,8 @@ The idle fraction leaves that waiting time out of its own count, so a panel show
 A panel tells two kinds of missing apart.
 Inside a fresh reading, an absent `memoryUsedBytes`, `ioWaitFraction` or `disk` makes only that figure unavailable, and the rest of the reading stands.
 A reading whose `status` is `unknown` has no sample: show its `reason`, and show CPU idle, RAM and disk as unavailable.
-Such a reading may still carry `ioWaitFraction`, when a processor waited on I/O the whole window and its times refused the sample; show that share as a percentage beside the unknown status, and nothing else from it.
+Such a reading may still carry `ioWaitFraction` whenever the per-processor times refused its window, for any reason, a processor that waited on I/O the whole window being one.
+Go by the field's presence, never by a guessed cause: when it is there, show that share as a percentage beside the unknown status, and nothing else from the reading.
 A missing figure is unknown, never zero and never a panel's own math.
 Render unknown as unavailable, never zero usage or spare capacity.
 The values are physical-system facts rather than process limits or scheduling capacity, and must not be written into the panel store as live history.
