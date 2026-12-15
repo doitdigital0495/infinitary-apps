@@ -22,12 +22,19 @@ export const heldSchema = z.object({
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
 });
+/**
+ * What a peak reading rested on: proportional memory of every living program, an estimate from
+ * the table's statm figures, or the run's group alone when the table had no whole-tree measure.
+ */
+export type PeakBasis = "proportional" | "estimate" | "group";
+
 export type PeakRecord = {
   bytes: number;
   readings: number;
   reads: number[];
-  /** What the reading that set `bytes` rested on, and how many readings rested on the estimate. */
-  basis?: "proportional" | "estimate";
+  /** What the table pass that set `bytes` rested on; always written with `bytes`. */
+  basis: PeakBasis;
+  /** How many table passes measured the run without proportional figures. */
   estimated: number;
 };
 
@@ -234,7 +241,7 @@ export class LoadRunCalls {
   peakFields(held: Held): {
     peakBytes?: number;
     readings?: number;
-    peakBasis?: "proportional" | "estimate";
+    peakBasis?: PeakBasis;
     estimatedReadings?: number;
   } {
     if (held.state !== "running") return {};

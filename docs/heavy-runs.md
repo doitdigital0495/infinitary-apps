@@ -276,7 +276,7 @@ A figure joins a program only under the same number and birth stamp, read before
 A page shared with a program outside the run stays divided with it.
 A run counts proportional memory only when every living program of it was read; otherwise the whole run counts an estimate from the table's statm figures, each program's resident memory less its shared part plus the largest shared part among them, never a mix, which would count a shared block twice.
 That estimate undercounts runs whose programs share different blocks, and a Mac or Windows table has no such figure, so each program's whole resident memory counts there.
-The release and exit journal entries name what the reading that set the peak rested on (`peakBasis`: proportional when every living program of the run was read, estimate otherwise) and how many of the run's measured readings fell back to the estimate (`estimatedReadings`, 0 when every reading was proportional), so a later reader can tell fully read runs from ones whose busiest readings fell back; the printed peak is the same either way.
+The release and exit journal entries name what the table pass that set the peak rested on (`peakBasis`: proportional when every living program of the run was read, estimate when some were not, group when the pass had no whole-tree measure of the run; always written with the peak's bytes) and how many table passes, one every 2 seconds and not programs, measured the run without proportional figures (`estimatedReadings`, 0 when every pass was proportional), so a later reader can tell fully read runs from ones whose busiest readings fell back; the printed peak is the same either way.
 The peak is an estimate and a bounded one, not an exact figure.
 
 ## A quiet run

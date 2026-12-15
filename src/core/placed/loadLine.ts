@@ -42,6 +42,7 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  type PeakBasis,
   type PeakRecord,
 } from "./loadRunCalls";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
@@ -128,11 +129,13 @@ export type LoadJournalEntry = {
   /** A running hold's highest summed resident memory over the readings that measured it. */
   peakBytes?: number;
   /**
-   * What the reading that set the peak rested on: proportional when every living program of
-   * the run had its figure read, estimate otherwise. `estimatedReadings` counts the run's measured
-   * readings that fell back, so 0 means every reading was proportional; the displayed peak is unchanged.
+   * What the process-table pass that set the peak rested on: proportional when every living
+   * program of the run had its figure read, estimate when some had none, group when the pass had no
+   * whole-tree measure of the run. `estimatedReadings` counts the table passes (one every 2
+   * seconds, not programs) that measured the run without proportional figures, so 0 means every
+   * pass was proportional; the displayed peak is unchanged.
    */
-  peakBasis?: "proportional" | "estimate";
+  peakBasis?: PeakBasis;
   estimatedReadings?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
@@ -559,17 +562,22 @@ export class LoadLine {
           const bytes = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
             continue;
+          const measure = tree.get(held.id);
+          const treeBytes = measure?.bytes ?? bytes;
+          const basis: PeakBasis = measure?.basis ?? "group";
           const peak = this.peaks.get(held.id) ?? {
-            bytes: 0,
+            bytes: treeBytes,
+            basis,
             readings: 0,
             reads: [],
             estimated: 0,
           };
-          const measure = tree.get(held.id);
-          const treeBytes = measure?.bytes ?? bytes;
-          if (treeBytes > peak.bytes || peak.basis === undefined) peak.basis = measure?.basis;
-          if (measure?.basis === "estimate") peak.estimated++;
-          peak.bytes = Math.max(peak.bytes, treeBytes);
+          // The reported bytes and the basis they rest on are only ever set together.
+          if (treeBytes > peak.bytes) {
+            peak.bytes = treeBytes;
+            peak.basis = basis;
+          }
+          if (basis !== "proportional") peak.estimated++;
           peak.readings++;
           addReading(peak.reads, bytes);
           this.peaks.set(held.id, peak);

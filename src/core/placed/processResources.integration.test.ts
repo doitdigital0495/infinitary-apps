@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { freemem, totalmem } from "node:os";
@@ -259,14 +259,15 @@ describe("proportional memory on Linux", () => {
     (await readProcessPass()).rows?.find((row) => row.pid === pid);
 
   async function twoHolders() {
-    const named = holder();
-    const other = holder();
+    const started: ChildProcess[] = [];
     const stop = () => {
-      named.kill();
-      other.kill();
+      for (const child of started) child.kill();
     };
     try {
-      const ids = [named.pid, other.pid];
+      // Each child is recorded as it starts, so a failure after the first still stops it.
+      started.push(holder());
+      started.push(holder());
+      const ids = started.map((child) => child.pid);
       if (ids.some((id) => id === undefined)) throw new Error("the holders start");
       // Both have grown into their 64 MiB before the figure is read.
       await vi.waitFor(
@@ -280,7 +281,7 @@ describe("proportional memory on Linux", () => {
       stop();
       throw error;
     }
-    return { stop, namedPid: named.pid as number, otherPid: other.pid as number };
+    return { stop, namedPid: started[0]?.pid as number, otherPid: started[1]?.pid as number };
   }
 
   it.skipIf(process.platform !== "linux")(
