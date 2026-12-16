@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -578,26 +577,33 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       const realLine = new LoadLine({
         stateFile: join(dir, "real-stop-holds.json"),
       });
-      const unrelatedChild = spawn("sleep", ["60"], { detached: true, stdio: "ignore" });
       const winJobs = new JobManager({
         onExit: () => {},
         platform: "win32",
         windowsBash: () => "/bin/bash",
       });
       let winDescendantPid: number | undefined;
+      let unrelatedPid: number | undefined;
       try {
         const pidFile = join(dir, "descendant.pid");
+        const unrelatedPidFile = join(dir, "unrelated.pid");
         const outcome = await realJobs.run({
           ownerId: "task-1",
           command: ownGroup(pidFile),
           cwd: dir,
           background: true,
         });
+        const unrelatedOutcome = await realJobs.run({
+          ownerId: "task-1",
+          command: ownGroup(unrelatedPidFile),
+          cwd: dir,
+          background: true,
+        });
         expect(outcome.kind).toBe("job");
-        if (outcome.kind !== "job") return;
+        expect(unrelatedOutcome.kind).toBe("job");
+        if (outcome.kind !== "job" || unrelatedOutcome.kind !== "job") return;
         const descendantPid = await readPid(pidFile);
-        const unrelatedPid = unrelatedChild.pid ?? 0;
-        expect(unrelatedPid).toBeGreaterThan(0);
+        unrelatedPid = await readPid(unrelatedPidFile);
 
         const liveRows = await readProcesses();
         expect(liveRows).not.toBeNull();
@@ -619,7 +625,7 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         const stopResult = await grant.stopJob(outcome.jobId);
         expect(stopResult?.already).toBe(false);
 
-        // Wait briefly for the real descendant group to exit, then observe it gone while unrelated stays alive.
+        // Wait briefly for the stopped job's descendant group to exit while the unrelated job stays alive.
         let afterStopRows = await readProcesses();
         for (let i = 0; i < 40; i++) {
           if (!afterStopRows?.some((r) => r.pid === descendantPid && !r.exited)) break;
@@ -629,7 +635,7 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         realLine.observe(obs, afterStopRows);
         expect(realLine.endedRuns().find((r) => r.kind === "build")?.how).toBe("cancelled");
 
-        // Now end the unrelated child ourselves: it leaves as `released`, never `cancelled`.
+        // End the unrelated descendant group without stopJob -> it leaves as `released`, never `cancelled`.
         try {
           process.kill(-unrelatedPid, "SIGTERM");
         } catch {}
@@ -664,9 +670,9 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         realJobs.disposeAll();
         winJobs.disposeAll();
         realLine.dispose();
-        if (unrelatedChild.pid) {
+        if (unrelatedPid) {
           try {
-            process.kill(-unrelatedChild.pid, "SIGKILL");
+            process.kill(-unrelatedPid, "SIGKILL");
           } catch {}
         }
         if (winDescendantPid) {
