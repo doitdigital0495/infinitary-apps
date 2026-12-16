@@ -1,9 +1,12 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import {
+  type LoadAskSource,
+  type LoadDemand,
   type LoadEnding,
   type LoadPeakBasis,
   type LoadSuggestion,
+  loadDemandSchema,
   loadKindSchema,
   loadSuggestionSchema,
   normalizeLoadOs,
@@ -308,4 +311,126 @@ export class SuggestionCache {
       // Kept in memory; the next update saves it again.
     }
   }
+}
+
+/**
+ * Immediate same-computer overrun floors from runs that just exceeded their ask,
+ * held until `endedKept` reconciles them with the home's suggestion book.
+ */
+export class LocalOverruns {
+  private readonly floors = new Map<string, { runId: string; memoryBytes: number }>();
+
+  record(
+    scope: string,
+    kind: string,
+    runId: string,
+    how: LoadEnding,
+    demandBytes: number,
+    peak: { peakBytes?: number; readings?: number; peakBasis?: LoadPeakBasis },
+  ): void {
+    if (
+      (how !== "released" && how !== "cancelled") ||
+      peak.peakBasis === undefined ||
+      peak.peakBytes === undefined ||
+      (peak.readings ?? 0) <= 0 ||
+      peak.peakBytes <= demandBytes
+    )
+      return;
+    const key = `${scope}\0${kind}`;
+    const floorBytes = suggestionWithHeadroom(peak.peakBytes);
+    const prev = this.floors.get(key);
+    if (!prev || floorBytes >= prev.memoryBytes)
+      this.floors.set(key, { runId, memoryBytes: floorBytes });
+  }
+
+  floor(scope: string, kind: string): number {
+    return this.floors.get(`${scope}\0${kind}`)?.memoryBytes ?? 0;
+  }
+
+  reconcile(ids: readonly string[]): void {
+    if (ids.length === 0 || this.floors.size === 0) return;
+    const kept = new Set(ids);
+    for (const [key, entry] of this.floors) {
+      if (kept.has(entry.runId)) this.floors.delete(key);
+    }
+  }
+}
+
+export type ResolvedClaimDemand =
+  | {
+      unavailable: true;
+    }
+  | {
+      unavailable?: false;
+      kind?: string;
+      demand: LoadDemand;
+      askSource: LoadAskSource;
+      suggestedRuns?: number;
+    };
+
+/** Resolves a claim's demand from an existing hold, a learned suggestion, or explicit declaration. */
+export function resolveClaimDemand(
+  input: { demand: { cpu: number; memoryBytes?: number }; kind?: string; parent?: string },
+  existing:
+    | { demand: LoadDemand; kind?: string; askSource?: LoadAskSource; suggestedRuns?: number }
+    | undefined,
+  suggest: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined,
+  mostKnown: boolean,
+): ResolvedClaimDemand {
+  const kind =
+    input.kind === undefined
+      ? undefined
+      : (() => {
+          const parsedKind = loadKindSchema.safeParse(input.kind);
+          if (!parsedKind.success)
+            throw new Error(
+              "Kind must be a short lowercase label (letters, digits, '.', '_', '-'), never command text.",
+            );
+          return parsedKind.data;
+        })();
+  if (!Number.isFinite(input.demand?.cpu) || input.demand.cpu <= 0)
+    throw new Error("Name a positive processor count for this run.");
+  if (
+    existing &&
+    !input.parent &&
+    existing.kind === kind &&
+    existing.demand.cpu === input.demand.cpu &&
+    (kind !== undefined || existing.demand.memoryBytes === input.demand.memoryBytes)
+  ) {
+    return {
+      ...(kind === undefined ? {} : { kind }),
+      demand: existing.demand,
+      askSource: existing.askSource ?? "declared",
+      ...(existing.suggestedRuns === undefined ? {} : { suggestedRuns: existing.suggestedRuns }),
+    };
+  }
+  if (kind !== undefined) {
+    const suggestion = suggest(kind);
+    if (suggestion) {
+      if (!input.parent && !mostKnown) return { unavailable: true };
+      return {
+        kind,
+        demand: loadDemandSchema.parse({
+          cpu: input.demand.cpu,
+          memoryBytes: suggestion.memoryBytes,
+        }),
+        askSource: "suggested",
+        suggestedRuns: suggestion.runs,
+      };
+    }
+    if (input.demand.memoryBytes !== undefined) {
+      return {
+        kind,
+        demand: loadDemandSchema.parse({
+          cpu: input.demand.cpu,
+          memoryBytes: input.demand.memoryBytes,
+        }),
+        askSource: "declared",
+      };
+    }
+    throw new Error(
+      `No learned memory suggestion exists yet for kind "${kind}" (fewer than ${SUGGESTION_MIN_RUNS} measured runs); pass --memory-mib <number> beside --kind ${kind}.`,
+    );
+  }
+  return { demand: loadDemandSchema.parse(input.demand), askSource: "declared" };
 }

@@ -50,10 +50,10 @@ import {
 } from "./loadRunCalls";
 import {
   capSuggestionBytes,
-  SUGGESTION_MIN_RUNS,
+  LocalOverruns,
+  resolveClaimDemand,
   SUGGESTIONS_FILE,
   SuggestionCache,
-  suggestionWithHeadroom,
 } from "./loadSuggestions";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
@@ -291,11 +291,8 @@ export class LoadLine {
   private readonly granted = new Set<string>();
   /** Holds whose background job was stopped by their task (`JobManager.stopOwned`), so they leave as `cancelled`. */
   private readonly cancelledByStop = new Set<string>();
-  /**
-   * Immediate overrun floors from runs that just exceeded their ask on this computer,
-   * keyed by `${projectOrTask}\0${kind}` until `endedKept` reconciles them with the home.
-   */
-  private readonly localOverruns = new Map<string, { runId: string; memoryBytes: number }>();
+  /** Immediate overrun floors from runs that just exceeded their ask on this computer, until `endedKept` reconciles them. */
+  private readonly localOverruns = new LocalOverruns();
   /** When this host lifetime admitted each running hold that is not yet granted. */
   private readonly admittedAt = new Map<string, number>();
   /**
@@ -516,22 +513,15 @@ export class LoadLine {
     }
   }
 
-  private overrunKey(taskId: string, kind: string): string {
-    const scope = this.options.projectOf?.(taskId) ?? taskId;
-    return `${scope}\0${kind}`;
-  }
-
   /** Learned memory suggestion for `(taskId, kind)`, raised by any unkept local overrun and capped to what this computer can give. */
   suggestFor(taskId: string, kind: string): (LoadSuggestion & { capped?: boolean }) | undefined {
     const parsed = loadKindSchema.safeParse(kind);
     if (!parsed.success) return undefined;
     const raw = this.options.suggest?.(taskId, parsed.data);
     if (!raw) return undefined;
-    const localFloor =
-      this.localOverruns.get(this.overrunKey(taskId, parsed.data))?.memoryBytes ?? 0;
-    const raisedBytes = Math.max(raw.memoryBytes, localFloor);
-    const most = this.most();
-    const cappedBytes = capSuggestionBytes(raisedBytes, most);
+    const scope = this.options.projectOf?.(taskId) ?? taskId;
+    const raisedBytes = Math.max(raw.memoryBytes, this.localOverruns.floor(scope, parsed.data));
+    const cappedBytes = capSuggestionBytes(raisedBytes, this.most());
     return {
       memoryBytes: cappedBytes,
       runs: raw.runs,
@@ -889,64 +879,17 @@ export class LoadLine {
     const asked = this.now();
     if (!Number.isSafeInteger(input.pid) || input.pid <= 0)
       throw new Error("The run has no process identity.");
-    const kind =
-      input.kind === undefined
-        ? undefined
-        : (() => {
-            const parsedKind = loadKindSchema.safeParse(input.kind);
-            if (!parsedKind.success)
-              throw new Error(
-                "Kind must be a short lowercase label (letters, digits, '.', '_', '-'), never command text.",
-              );
-            return parsedKind.data;
-          })();
-    if (!Number.isFinite(input.demand?.cpu) || input.demand.cpu <= 0)
-      throw new Error("Name a positive processor count for this run.");
-    // Resolve demand: if a living hold for this exact group already exists, keep its resolved
-    // demand so a suggestion changing mid-wait never rejects a repeated claim.
     const existingByPid = this.held.find(
       (held) => held.pid === input.pid && held.taskId === taskId,
     );
-    let demand: LoadDemand;
-    let askSource: LoadAskSource = "declared";
-    let suggestedRuns: number | undefined;
-    if (
-      existingByPid &&
-      !input.parent &&
-      existingByPid.kind === kind &&
-      existingByPid.demand.cpu === input.demand.cpu &&
-      (kind !== undefined || existingByPid.demand.memoryBytes === input.demand.memoryBytes)
-    ) {
-      demand = existingByPid.demand;
-      askSource = existingByPid.askSource ?? "declared";
-      suggestedRuns = existingByPid.suggestedRuns;
-    } else if (kind !== undefined) {
-      const suggestion = this.suggestFor(taskId, kind);
-      if (suggestion) {
-        // Never enqueue an uncapped suggestion before a fresh observation lets us cap it to most().
-        if (!input.parent && this.most() === undefined) {
-          return { state: "waiting", ahead: 0, reason: "unavailable" };
-        }
-        demand = loadDemandSchema.parse({
-          cpu: input.demand.cpu,
-          memoryBytes: suggestion.memoryBytes,
-        });
-        askSource = "suggested";
-        suggestedRuns = suggestion.runs;
-      } else if (input.demand.memoryBytes !== undefined) {
-        demand = loadDemandSchema.parse({
-          cpu: input.demand.cpu,
-          memoryBytes: input.demand.memoryBytes,
-        });
-        askSource = "declared";
-      } else {
-        throw new Error(
-          `No learned memory suggestion exists yet for kind "${kind}" (fewer than ${SUGGESTION_MIN_RUNS} measured runs); pass --memory-mib <number> beside --kind ${kind}.`,
-        );
-      }
-    } else {
-      demand = loadDemandSchema.parse(input.demand);
-    }
+    const resolved = resolveClaimDemand(
+      input,
+      existingByPid,
+      (k) => this.suggestFor(taskId, k),
+      this.most() !== undefined,
+    );
+    if (resolved.unavailable) return { state: "waiting", ahead: 0, reason: "unavailable" };
+    const { kind, demand, askSource, suggestedRuns } = resolved;
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
     const rows = await this.rowsFor(input.pid);
@@ -1584,22 +1527,15 @@ export class LoadLine {
       const reason = cancelled ? CANCELLED_WHY : why;
       const peak = this.runCalls.peakFields(held);
       this.peaks.delete(held.id);
-      // Raise the next same-computer suggestion immediately when a measured whole-tree run passes its ask,
-      // before the periodic refresh or home round-trip reconciles it.
-      if (
-        held.kind !== undefined &&
-        (how === "released" || how === "cancelled") &&
-        peak.peakBasis !== undefined &&
-        peak.peakBytes !== undefined &&
-        (peak.readings ?? 0) > 0 &&
-        peak.peakBytes > held.demand.memoryBytes
-      ) {
-        const key = this.overrunKey(held.taskId, held.kind);
-        const floorBytes = suggestionWithHeadroom(peak.peakBytes);
-        const prev = this.localOverruns.get(key);
-        if (!prev || floorBytes >= prev.memoryBytes) {
-          this.localOverruns.set(key, { runId: held.id, memoryBytes: floorBytes });
-        }
+      if (held.kind !== undefined) {
+        this.localOverruns.record(
+          this.options.projectOf?.(held.taskId) ?? held.taskId,
+          held.kind,
+          held.id,
+          how,
+          held.demand.memoryBytes,
+          peak,
+        );
       }
       if (held.state === "running")
         this.leftRuns.push({
@@ -1671,11 +1607,7 @@ export class LoadLine {
   /** The home kept these ended runs: they leave this line's list for good, and reconciled local overruns clear. */
   endedKept(ids: readonly string[]): void {
     this.unkept.kept(ids);
-    if (ids.length === 0 || this.localOverruns.size === 0) return;
-    const kept = new Set(ids);
-    for (const [key, entry] of this.localOverruns) {
-      if (kept.has(entry.runId)) this.localOverruns.delete(key);
-    }
+    this.localOverruns.reconcile(ids);
   }
 
   /** Diagnostic only: a failed journal write never changes admission. */
