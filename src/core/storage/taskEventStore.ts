@@ -1076,21 +1076,33 @@ export class TaskEventStore {
    * or non-scratch `project_id`), oldest first. Uses the existing `task_events_ref`
    * partial index on `(kind, ref)`.
    */
-  listHeavyRunEvents(): {
+  listHeavyRunEvents(filter?: { project?: string; sinceAt?: number }): {
     project: string;
     kind: "note";
     ref: string;
     data: Record<string, unknown> | null;
   }[] {
+    const clauses = ["e.kind = 'note'", "e.ref >= 'heavy-run:'", "e.ref < 'heavy-run;'"];
+    const params: (string | number)[] = [];
+    if (filter?.project !== undefined) {
+      clauses.push(
+        "COALESCE(t.repo_id, CASE WHEN t.project_id <> 'scratch' THEN t.project_id END) = ?",
+      );
+      params.push(filter.project);
+    }
+    if (filter?.sinceAt !== undefined) {
+      clauses.push("e.at >= ?");
+      params.push(filter.sinceAt);
+    }
     const rows = this.db
       .prepare(`
         SELECT e.ref, e.data_json, COALESCE(t.repo_id, CASE WHEN t.project_id <> 'scratch' THEN t.project_id END) AS project
         FROM task_events e
         JOIN tasks t ON t.id = e.task_id
-        WHERE e.kind = 'note' AND e.ref >= 'heavy-run:' AND e.ref < 'heavy-run;'
+        WHERE ${clauses.join(" AND ")}
         ORDER BY e.at ASC, e.id ASC
       `)
-      .all() as { ref: string; data_json: string | null; project: string | null }[];
+      .all(...params) as { ref: string; data_json: string | null; project: string | null }[];
     const out: {
       project: string;
       kind: "note";

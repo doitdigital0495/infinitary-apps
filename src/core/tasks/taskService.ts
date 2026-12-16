@@ -1376,10 +1376,13 @@ export class TaskService {
     return keepLoadRuns(this.writer, runs);
   }
 
-  /** All kept heavy runs on project tasks, oldest first, for seeding learned memory suggestions. */
-  listKeptLoadRuns(): { project: string; run: KeptLoadRun }[] {
+  /** Kept heavy runs on project tasks, oldest first, optionally scoped to one project and time range. */
+  listKeptLoadRuns(filter?: {
+    project?: string;
+    sinceAt?: number;
+  }): { project: string; run: KeptLoadRun }[] {
     const out: { project: string; run: KeptLoadRun }[] = [];
-    for (const row of this.writer.events.listHeavyRunEvents()) {
+    for (const row of this.writer.events.listHeavyRunEvents(filter)) {
       const run = keptLoadRunInEvent(row);
       if (run) out.push({ project: row.project, run });
     }

@@ -246,10 +246,10 @@ export async function startHomeDevices(options: {
       (record.projectId && record.projectId !== "scratch" ? record.projectId : undefined)
     );
   };
-  const loadSuggestions = new LoadSuggestionBook((project, kind, os) =>
+  const loadSuggestions = new LoadSuggestionBook((project, kind, os, sinceEndedMs) =>
     tasks
-      .listKeptLoadRuns()
-      .filter((row) => row.project === project && row.run.kind === kind && row.run.os === os)
+      .listKeptLoadRuns({ project, sinceAt: sinceEndedMs })
+      .filter((row) => row.run.kind === kind && row.run.os === os)
       .map(({ project: p, run }) => ({
         id: run.id,
         project: p,
@@ -265,18 +265,21 @@ export async function startHomeDevices(options: {
   );
   for (const { project, run } of tasks.listKeptLoadRuns()) {
     if (!run.kind || !run.os) continue;
-    loadSuggestions.record({
-      id: run.id,
-      project,
-      kind: run.kind,
-      os: run.os,
-      how: run.how,
-      askBytes: run.demand.memoryBytes,
-      ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
-      readings: run.readings,
-      ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
-      ended: run.ended,
-    });
+    loadSuggestions.record(
+      {
+        id: run.id,
+        project,
+        kind: run.kind,
+        os: run.os,
+        how: run.how,
+        askBytes: run.demand.memoryBytes,
+        ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+        readings: run.readings,
+        ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
+        ended: run.ended,
+      },
+      { bootstrap: true },
+    );
   }
   let deviceOs: (computerId: string) => string | undefined = () => undefined;
   // A move waiting for its safe pause takes the task's waiting runs out of

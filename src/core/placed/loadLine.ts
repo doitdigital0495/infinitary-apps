@@ -1080,6 +1080,12 @@ export class LoadLine {
     this.watch();
     const held = this.held.find((held) => held.taskId === taskId && held.pid === row.pid);
     if (!held) throw new Error("The requesting process group has ended.");
+    // If a repeated held-wait claim skipped the live process read and admitted a named hold
+    // within this same call, verify live identity before granting it (never hand a departed
+    // wrapper's reservation to a reused PID).
+    if (heldWait && !freshTableNeeded && held.kind !== undefined && held.state === "running") {
+      return this.claimOnce(taskId, input, false);
+    }
     this.asked.set(held.id, asked);
     const answer: LoadClaimAnswer = {
       ...this.runOf(held.id),

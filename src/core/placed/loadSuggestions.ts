@@ -142,6 +142,7 @@ export type ReloadSuggestionBucket = (
   project: string,
   kind: string,
   os: string,
+  sinceEndedMs: number,
 ) => readonly SuggestionRun[];
 
 /**
@@ -158,7 +159,7 @@ export class LoadSuggestionBook {
   constructor(private readonly reloadBucket?: ReloadSuggestionBucket) {}
 
   /** Records one kept heavy run; ignores runs lacking project, kind, os or whole-tree peak. */
-  record(run: SuggestionRun): boolean {
+  record(run: SuggestionRun, options?: { bootstrap?: boolean }): boolean {
     const os = normalizeLoadOs(run.os);
     if (!run.project || !run.kind || !os) return false;
     const normalized: SuggestionRun = { ...run, os };
@@ -171,29 +172,34 @@ export class LoadSuggestionBook {
       this.buckets.set(key, bucket);
     }
     if (bucket.ids.has(normalized.id)) return false;
+
     const prevCutoff =
-      bucket.hasDroppedCancellations && normalized.how === "released"
+      !options?.bootstrap && bucket.hasDroppedCancellations && normalized.how === "released"
         ? (bucket.runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]
             ?.ended ?? 0)
         : undefined;
-    bucket.ids.add(normalized.id);
-    bucket.runs.push(normalized);
-    // Keep chronological order even if runs from two computers arrive slightly out of order.
-    const previous = bucket.runs[bucket.runs.length - 2];
+
+    // Build the candidate bucket state before mutating `bucket`, so a thrown reloadBucket
+    // leaves the bucket untouched and a retry of the same completion succeeds cleanly.
+    let nextRuns = [...bucket.runs, normalized];
+    const previous = bucket.runs[bucket.runs.length - 1];
     if (previous && previous.ended > normalized.ended) {
-      bucket.runs.sort((a, b) => a.ended - b.ended);
+      nextRuns.sort((a, b) => a.ended - b.ended);
     }
-    // If earlier compaction capped > 2 * SUGGESTION_WINDOW_MAX descending cancellations and this
-    // completion advances the completed-window cutoff, reload the bucket from kept history so no
-    // cancellation peak newly exposed by the moved cutoff is lost.
+    let nextDropped = bucket.hasDroppedCancellations ?? false;
+
     if (prevCutoff !== undefined && this.reloadBucket) {
       const nextCutoff =
-        bucket.runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]?.ended ??
-        0;
+        nextRuns.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]?.ended ?? 0;
       if (nextCutoff > prevCutoff) {
         const fresh: EligibleRun[] = [];
         const seen = new Set<string>();
-        for (const row of this.reloadBucket(normalized.project, normalized.kind, normalized.os)) {
+        for (const row of this.reloadBucket(
+          normalized.project,
+          normalized.kind,
+          normalized.os,
+          nextCutoff,
+        )) {
           const rowOs = normalizeLoadOs(row.os);
           if (!row.project || !row.kind || !rowOs) continue;
           const candidate: SuggestionRun = { ...row, os: rowOs };
@@ -201,47 +207,54 @@ export class LoadSuggestionBook {
           seen.add(candidate.id);
           fresh.push(candidate);
         }
+        // Keep the latest completed window even if the reloaded slice only returned runs >= nextCutoff.
+        for (const existing of nextRuns) {
+          if (existing.how === "released" && !seen.has(existing.id)) {
+            seen.add(existing.id);
+            fresh.push(existing);
+          }
+        }
         if (!seen.has(normalized.id)) {
           seen.add(normalized.id);
           fresh.push(normalized);
         }
         fresh.sort((a, b) => a.ended - b.ended);
-        bucket.runs = fresh;
-        bucket.ids = seen;
-        bucket.hasDroppedCancellations = false;
+        nextRuns = fresh;
+        nextDropped = false;
       }
     }
+
     // Bound memory per bucket without ever evicting the last 20 completed runs or any
     // cancellation peak that could still set the raise-only floor: keep the reverse-chronological
     // suffix-maximum envelope of cancellations (by whole-MiB headroom) at or after `cutoff`,
     // capped to at most 2 * SUGGESTION_WINDOW_MAX entries while always keeping the overall max.
-    if (bucket.runs.length > SUGGESTION_WINDOW_MAX * 4) {
-      const completed = bucket.runs
-        .filter((r) => r.how === "released")
-        .slice(-SUGGESTION_WINDOW_MAX);
+    if (nextRuns.length > SUGGESTION_WINDOW_MAX * 4) {
+      const completed = nextRuns.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX);
       const cutoff = completed[0]?.ended ?? 0;
       const envelope: EligibleRun[] = [];
       let maxLaterFloor = -1;
-      for (let i = bucket.runs.length - 1; i >= 0; i--) {
-        const run = bucket.runs[i];
-        if (run?.how !== "cancelled" || run.ended < cutoff) continue;
-        const floor = suggestionWithHeadroom(run.peakBytes);
+      for (let i = nextRuns.length - 1; i >= 0; i--) {
+        const entry = nextRuns[i];
+        if (entry?.how !== "cancelled" || entry.ended < cutoff) continue;
+        const floor = suggestionWithHeadroom(entry.peakBytes);
         if (floor > maxLaterFloor) {
-          envelope.push(run);
+          envelope.push(entry);
           maxLaterFloor = floor;
         }
       }
       const maxEnvelope = SUGGESTION_WINDOW_MAX * 2;
       const peakMax = envelope[envelope.length - 1];
       const truncated = envelope.length > maxEnvelope && peakMax !== undefined;
-      if (truncated) bucket.hasDroppedCancellations = true;
+      if (truncated) nextDropped = true;
       const boundedEnvelope = truncated
         ? [...envelope.slice(0, maxEnvelope - 1), peakMax]
         : envelope;
-      const kept = [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended);
-      bucket.runs = kept;
-      bucket.ids = new Set(kept.map((r) => r.id));
+      nextRuns = [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended);
     }
+
+    bucket.runs = nextRuns;
+    bucket.ids = new Set(nextRuns.map((r) => r.id));
+    bucket.hasDroppedCancellations = nextDropped;
     return true;
   }
 
