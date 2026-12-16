@@ -814,7 +814,8 @@ export class AxiChannel {
       (message.op === "load.claim" ||
         message.op === "load.receipt" ||
         message.op === "load.peak" ||
-        message.op === "load.own")
+        message.op === "load.own" ||
+        message.op === "load.suggest")
         ? `${tool}:${message.command}`
         : tool;
     const parked = grant.parked.get(parkedKey);
@@ -881,6 +882,23 @@ export class AxiChannel {
     if (!load) return { text: "This task has no load command.", refused: "refused" };
     try {
       if (message.op === "load.own") return { data: { commands: await ownPlaceCommands(cwd) } };
+      if (message.op === "load.suggest") {
+        const kind = (message.input as { kind?: unknown } | undefined)?.kind;
+        if (typeof kind !== "string" || !kind)
+          // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+          return { text: "Name the run kind to look up.", refused: "invalid" };
+        const suggestion = load.suggest?.(kind);
+        return {
+          data: suggestion
+            ? {
+                kind,
+                memoryMiB: Math.ceil(suggestion.memoryBytes / 1024 ** 2),
+                runs: suggestion.runs,
+                ...(suggestion.capped ? { capped: true } : {}),
+              }
+            : { kind, suggestion: "none" },
+        };
+      }
       if (message.op === "load.read") return { data: load.read() };
       if (message.op === "load.groups") return { data: { groups: load.groups() } };
       if (message.op === "load.cancel") {
@@ -920,11 +938,20 @@ export class AxiChannel {
         ...(signal ? { signal } : {}),
         permitted: () => this.grants.get(grant.taskId) === grant,
       });
+      const named = "kind" in run && typeof run.kind === "string" && run.kind.length > 0;
       return {
         data: {
           state: run.state,
           ...(run.id ? { hold: run.id } : {}),
           ahead: run.ahead,
+          ...(named && "demand" in run && run.demand
+            ? { askMiB: Math.ceil(run.demand.memoryBytes / 1024 ** 2) }
+            : {}),
+          ...(named && "askSource" in run && run.askSource ? { askSource: run.askSource } : {}),
+          ...(named ? { kind: run.kind } : {}),
+          ...(named && "suggestedRuns" in run && run.suggestedRuns !== undefined
+            ? { suggestedRuns: run.suggestedRuns }
+            : {}),
           // Its task's priority when not normal (2), which ranks it in the line.
           ...("priority" in run && run.priority !== undefined ? { priority: run.priority } : {}),
           // Whole minutes, so the wrapper can tell a new minute from a new reading.

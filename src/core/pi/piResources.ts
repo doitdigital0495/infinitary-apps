@@ -518,17 +518,16 @@ export function crewmateSearchLine(search: CrewSearch | null, browser: boolean):
 }
 
 /**
- * The caller judges demand; the host only keeps the declared line and live
- * facts. How a declared run waits and what stays reserved is the command's
+ * The caller judges demand, or names a short `--kind` label so the line suggests
+ * memory from past whole-tree peaks per project, kind and OS once five measured runs
+ * exist. How a declared run waits and what stays reserved is the command's
  * own top-level help (`../axi/loadCommands.ts`), which this line names: the
  * launcher sends every `run` call, `run --help` included, to the native
  * wrapper, whose help prints only its usage. Stopping a run goes only through
  * `cancel`: stops by command text or process number ended other tasks' runs.
- * The peak a run's end line names is a report for the crewmate's next
- * declaration; the app never resizes, warns about or refuses one by it.
  */
 export const CREWMATE_LOAD_LINE =
-  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process (installs, cold or large checks, chained builds, test suites, or commands that can choose heavy work after launch). Use `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess. Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime. Stop a run only with `infinitary-load-axi cancel <id>` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. A finished run's last stderr line names its measured peak memory beside your declaration; a later declaration of the same work may use it.";
+  "Run directly only when you know before launch that the whole run needs little CPU and memory. Reserve capacity for work that is heavy or could be heavy, even in one process (installs, cold or large checks, chained builds, test suites, or commands that can choose heavy work after launch). Use `infinitary-load-axi run --processors <number> [--memory-mib <number>] [--kind <name>] -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved. Name `--kind <name>` (a short label, never command text) so the line learns from past whole-tree peaks and suggests memory on later runs; once a suggestion exists you may omit `--memory-mib`, and with fewer than five measured runs your `--memory-mib` stands. Declare the whole run's processor and memory needs, and omit `--kind` with an explicit `--memory-mib` when significant memory runs outside the process tree. Give a heavy run your shell's longest time limit (its line wait counts), and keep external work inside its lifetime. Stop a run only with `infinitary-load-axi cancel <id>` (the bare command lists this task's runs); never by command text (such as pkill -f) or a guessed/read PID, which can stop other tasks. A finished run's stderr names the ask, its source and its measured peak memory.";
 
 /**
  * The served words on what a task leaves running (docs/leftover-programs.md,

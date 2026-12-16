@@ -44,7 +44,7 @@ import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
-import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
+import { ComputerLoads, placedPriorities, placedProjects } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
 import { readCpuWait } from "../placed/cpuWait";
@@ -57,6 +57,7 @@ import {
 } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
 import { LoadLine } from "../placed/loadLine";
+import { LoadSuggestionBook } from "../placed/loadSuggestions";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
@@ -237,6 +238,49 @@ export async function startHomeDevices(options: {
     const delivery = tasks.get(taskId)?.delivery;
     return overridePasses(delivery, "load-line", delivery?.headSha);
   };
+  const taskProject = (taskId: string): string | undefined => {
+    const record = tasks.get(taskId);
+    if (!record) return undefined;
+    return (
+      record.repoId ??
+      (record.projectId && record.projectId !== "scratch" ? record.projectId : undefined)
+    );
+  };
+  const loadSuggestions = new LoadSuggestionBook((project, kind, os, sinceEndedMs) =>
+    tasks
+      .listKeptLoadRuns({ project, sinceAt: sinceEndedMs })
+      .filter((row) => row.run.kind === kind && row.run.os === os)
+      .map(({ project: p, run }) => ({
+        id: run.id,
+        project: p,
+        kind: run.kind ?? kind,
+        os: run.os ?? os,
+        how: run.how,
+        askBytes: run.demand.memoryBytes,
+        ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+        readings: run.readings,
+        ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
+        ended: run.ended,
+      })),
+  );
+  loadSuggestions.seed(
+    tasks
+      .listKeptLoadRuns()
+      .filter((row) => row.run.kind && row.run.os)
+      .map(({ project, run }) => ({
+        id: run.id,
+        project,
+        kind: run.kind ?? "",
+        os: run.os ?? "",
+        how: run.how,
+        askBytes: run.demand.memoryBytes,
+        ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+        readings: run.readings,
+        ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
+        ended: run.ended,
+      })),
+  );
+  let deviceOs: (computerId: string) => string | undefined = () => undefined;
   // A move waiting for its safe pause takes the task's waiting runs out of
   // the line it leaves (docs/heavy-runs.md, "A task that moves").
   const loadLine = new LoadLine({
@@ -245,6 +289,11 @@ export async function startHomeDevices(options: {
     moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,
+    suggest: (taskId, kind) => {
+      const project = taskProject(taskId);
+      return project ? loadSuggestions.suggest(project, kind, hostPlatform()) : undefined;
+    },
+    projectOf: taskProject,
     changed: () => tasks.invalidatePresentation("load-line"),
     ...(options.step ? { step: options.step } : {}),
   });
@@ -303,11 +352,35 @@ export async function startHomeDevices(options: {
     moving: (computerId) => movingOffLine(tasks, computerId),
     priority: (taskId) => tasks.get(taskId)?.priority,
     priorities: (computerId) => placedPriorities(tasks.listLive(), computerId),
+    os: (computerId) => deviceOs(computerId),
+    suggestions: (os) => loadSuggestions.forOs(os),
+    taskProjects: (computerId) => placedProjects(tasks.listLive(), computerId),
     // A run that left any line is kept on its task once (docs/heavy-runs.md, "A run that ended").
-    ended: (computerId, runs, at) =>
-      tasks.keepLoadRuns(
-        runs.map((run) => ({ taskId: run.taskId, run: keptLoadRunOf(run, computerId, at) })),
-      ),
+    ended: (computerId, runs, at) => {
+      const fallbackOs = computerId === null ? hostPlatform() : deviceOs(computerId);
+      const kept = runs.map((run) => ({
+        taskId: run.taskId,
+        run: keptLoadRunOf(run, computerId, at, fallbackOs),
+      }));
+      const settled = tasks.keepLoadRuns(kept);
+      for (const { taskId, run } of kept) {
+        const project = taskProject(taskId);
+        if (!project || !run.kind || !run.os) continue;
+        loadSuggestions.record({
+          id: run.id,
+          project,
+          kind: run.kind,
+          os: run.os,
+          how: run.how,
+          askBytes: run.demand.memoryBytes,
+          ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+          readings: run.readings,
+          ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
+          ended: run.ended,
+        });
+      }
+      return settled;
+    },
   });
   computerLoads.follow(tasks);
   // Made once the supervisor holds the stack (`attachCrew`).
@@ -393,6 +466,7 @@ export async function startHomeDevices(options: {
         kind: device.kind,
       }),
   });
+  deviceOs = (computerId) => devices.list().find((device) => device.id === computerId)?.system;
   const computerResourceFeed = new ComputerResourceFeed({
     resources: computerResources,
     idleDisk: {

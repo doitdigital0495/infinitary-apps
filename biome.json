@@ -441,6 +441,7 @@
         "!src/core/placed/loadLine.integration.test.ts",
         "!src/core/placed/loadCancel.integration.test.ts",
         "!src/core/placed/loadPeak.integration.test.ts",
+        "!src/core/placed/loadSuggestions.integration.test.ts",
         "!src/core/placed/loadOwnPlace.integration.test.ts",
         "!src/core/placed/windowsProcesses.integration.test.ts",
         "!src/core/runbooks/cleanupProcessReads.integration.test.ts",

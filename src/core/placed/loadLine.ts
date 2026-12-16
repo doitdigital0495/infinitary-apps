@@ -10,12 +10,15 @@ import {
 import { dirname, join } from "node:path";
 import {
   LOAD_ORDER,
+  type LoadAskSource,
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
   type LoadRun,
   type LoadSnapshot,
+  type LoadSuggestion,
   loadDemandSchema,
+  loadKindSchema,
   loadOrders,
   loadPriority,
   NORMAL_PRIORITY,
@@ -45,6 +48,12 @@ import {
   type PeakBasis,
   type PeakRecord,
 } from "./loadRunCalls";
+import {
+  capSuggestionBytes,
+  resolveClaimDemand,
+  SUGGESTIONS_FILE,
+  SuggestionCache,
+} from "./loadSuggestions";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -147,14 +156,25 @@ export type LoadJournalEntry = {
  * started the leader: on Windows the leader's parent reads as none, so the
  * wrapper names the outer program it was started by (docs/heavy-runs.md, "On Windows").
  */
-export type LoadClaim = { pid: number; demand: LoadDemand; parent?: string; caller?: number };
+export type LoadClaim = {
+  pid: number;
+  demand: { cpu: number; memoryBytes?: number };
+  kind?: string;
+  parent?: string;
+  caller?: number;
+};
 /**
  * A claim's answer: its run, or, when the process table could not be read
  * and the caller holds no verified place, a wait with no hold that the
  * wrapper answers by asking again (INF-3192). It grants nothing.
  */
 export type LoadClaimAnswer =
-  | (LoadRun & { large?: LoadLarge })
+  | (LoadRun & {
+      large?: LoadLarge;
+      kind?: string;
+      askSource?: LoadAskSource;
+      suggestedRuns?: number;
+    })
   | { id?: undefined; state: "waiting"; ahead: number; reason: "unavailable" };
 /**
  * A waiting run whose ask is more than half of what this computer gives one
@@ -180,6 +200,10 @@ export type TaskLoad = {
   cancel: (hold: string) => Promise<LoadCancel>;
   /** The peak of this task's run whose recorded caller is this live process. */
   peak: (caller: number) => Promise<LoadPeak>;
+  /** Learned memory suggestion for a named run kind on this computer, capped to its max; undefined when fewer than 5 runs exist. */
+  suggest?: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined;
+  /** Marks holds of this task in the given verified process groups as cancelled before a background-job stop signals them. */
+  markCancelledGroups?: (groups: readonly { id: number; started?: string }[]) => void;
   /**
    * Stops one of this task's own background jobs by its id
    * (`JobManager.stopOwned`), on the computer whose shell runs it; none
@@ -258,13 +282,14 @@ export class LoadLine {
     since?: number;
     until: number;
   }[] = [];
-  /**
-   * Holds whose wrapper may have been told to start: a claim answered running,
+  /** Holds whose wrapper may have been told to start: a claim answered running,
    * or a running hold restored after a restart, which may have been answered
    * before it. Admission alone saves `running` before any wrapper hears it, so
    * a move still takes such a hold out of the line ("A task that moves").
    */
   private readonly granted = new Set<string>();
+  /** Holds whose background job was stopped by their task (`JobManager.stopOwned`), so they leave as `cancelled`. */
+  private readonly cancelledByStop = new Set<string>();
   /** When this host lifetime admitted each running hold that is not yet granted. */
   private readonly admittedAt = new Map<string, number>();
   /**
@@ -348,6 +373,12 @@ export class LoadLine {
       step?: StepRunner;
       /** Sends a cancelled run's whole group a signal (`stopLoadGroup`). */
       stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
+      /** Returns the learned memory suggestion for `(taskId, kind)` before capping to this computer's max. */
+      suggest?: (taskId: string, kind: string) => LoadSuggestion | undefined;
+      /** Returns the project id for `taskId`, used to scope immediate same-computer overrun floors across tasks in one project. */
+      projectOf?: (taskId: string) => string | undefined;
+      /** Where a work line caches its last received suggestions for offline use (`SUGGESTIONS_FILE` beside the holds). */
+      suggestionsFile?: string;
     },
   ) {
     try {
@@ -453,6 +484,58 @@ export class LoadLine {
       },
       cancel: (hold) => this.runCalls.cancel(taskId, hold),
       peak: (caller) => this.runCalls.peak(taskId, caller),
+      suggest: (kind) => this.suggestFor(taskId, kind),
+      markCancelledGroups: (groups) => this.markCancelledGroups(taskId, groups),
+    };
+  }
+
+  /**
+   * Marks matching holds of `taskId` as cancelled before `JobManager.stopOwned`
+   * signals their process groups, so an interrupted run never enters completed history.
+   */
+  markCancelledGroups(taskId: string, groups: readonly { id: number; started?: string }[]): void {
+    for (const held of this.held) {
+      if (held.taskId !== taskId) continue;
+      if (
+        groups.some(
+          (g) => g.id === held.pid && (g.started === undefined || g.started === held.started),
+        )
+      ) {
+        this.cancelledByStop.add(held.id);
+      }
+    }
+  }
+
+  /** Uncapped suggestion for `(taskId, kind)`, raised by any unkept local overrun from `ended.json`. */
+  private rawSuggestFor(taskId: string, kind: string): LoadSuggestion | undefined {
+    const parsed = loadKindSchema.safeParse(kind);
+    if (!parsed.success) return undefined;
+    const raw = this.options.suggest?.(taskId, parsed.data);
+    if (!raw) return undefined;
+    const project = this.options.projectOf?.(taskId);
+    const floor = this.unkept.overrunFloor(
+      parsed.data,
+      (endedTaskId) =>
+        endedTaskId === taskId ||
+        (project !== undefined && this.options.projectOf?.(endedTaskId) === project),
+    );
+    return {
+      memoryBytes: Math.max(raw.memoryBytes, floor),
+      runs: raw.runs,
+    };
+  }
+
+  /** Learned memory suggestion for `(taskId, kind)`, raised by any unkept local overrun and capped to what this computer can give. */
+  suggestFor(taskId: string, kind: string): (LoadSuggestion & { capped?: boolean }) | undefined {
+    const raw = this.rawSuggestFor(taskId, kind);
+    if (!raw) return undefined;
+    const most = this.most();
+    if (most === undefined) return undefined;
+    const cappedBytes = capSuggestionBytes(raw.memoryBytes, most);
+    return {
+      memoryBytes: cappedBytes,
+      runs: raw.runs,
+      ...(cappedBytes < raw.memoryBytes ? { capped: true } : {}),
     };
   }
 
@@ -726,7 +809,7 @@ export class LoadLine {
       const repeated = this.held.some(
         (held) => held.taskId === taskId && held.pid === input?.pid && held.state === "waiting",
       );
-      const answer = await this.claimOnce(taskId, input);
+      const answer = await this.claimOnce(taskId, input, Boolean(hold && repeated));
       if (!hold || !repeated || !answer.id || answer.state !== "waiting") return this.told(answer);
       // An unverified caller's wait asks again on the reading cadence (INF-3192).
       if (answer.reason === "unavailable") return this.told(answer);
@@ -737,10 +820,11 @@ export class LoadLine {
       // A start is told only from a fresh identity check, never from the wait.
       return this.told(await this.claimOnce(taskId, input));
     } catch (error) {
+      const parsedDemand = loadDemandSchema.safeParse(input?.demand);
       this.journal({
         event: "refuse",
         taskId,
-        ...(loadDemandSchema.safeParse(input?.demand).success ? { demand: input.demand } : {}),
+        ...(parsedDemand.success ? { demand: parsedDemand.data } : {}),
         why: (error as Error).message,
       });
       throw error;
@@ -800,16 +884,39 @@ export class LoadLine {
     return (this.options.processes ?? readProcesses)();
   }
 
-  private async claimOnce(taskId: string, input: LoadClaim): Promise<LoadClaimAnswer> {
+  private async claimOnce(
+    taskId: string,
+    input: LoadClaim,
+    heldWait = false,
+  ): Promise<LoadClaimAnswer> {
     this.check();
     const asked = this.now();
-    const demand = loadDemandSchema.parse(input.demand);
     if (!Number.isSafeInteger(input.pid) || input.pid <= 0)
       throw new Error("The run has no process identity.");
-    // Before the table read, so an unreadable table cannot keep the wrapper waiting.
+    // Before the table read or any capacity wait, so a moving task leaves immediately.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
-    const rows = await this.rowsFor(input.pid);
+    const existingByPid = this.held.find(
+      (held) => held.pid === input.pid && held.taskId === taskId,
+    );
+    // Verify live identity before reusing or granting a named hold (whether running/granted,
+    // newly admitted uncollected, or waiting), while keeping repeated held waits cheap (INF-8835).
+    const freshTableNeeded =
+      !input.parent &&
+      existingByPid !== undefined &&
+      ((existingByPid.state === "running" &&
+        (this.granted.has(existingByPid.id) || existingByPid.kind !== undefined)) ||
+        (existingByPid.kind !== undefined &&
+          (!heldWait || this.uncollected.has(existingByPid.id))) ||
+        existingByPid.kind !== input.kind ||
+        existingByPid.demand.cpu !== input.demand?.cpu ||
+        (input.caller !== undefined &&
+          existingByPid.caller !== undefined &&
+          existingByPid.caller.pid !== input.caller));
+    const rows = freshTableNeeded
+      ? await (this.options.processes ?? readProcesses)()
+      : await this.rowsFor(input.pid);
     this.check();
+    const currentByPid = this.held.find((held) => held.pid === input.pid && held.taskId === taskId);
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
@@ -817,6 +924,14 @@ export class LoadLine {
       // The move may have been asked during the read; a claim not yet told to start leaves.
       if (rows === null && !input.parent && this.leavesForMove(taskId, input.pid))
         throw this.moveRefusal();
+      const resolved = resolveClaimDemand(
+        input,
+        currentByPid,
+        (k) => this.rawSuggestFor(taskId, k),
+        this.most(),
+      );
+      if (resolved.unavailable) return { state: "waiting", ahead: 0, reason: "unavailable" };
+      const { demand } = resolved;
       // An unavailable table does not prove that a previously verified caller
       // ended. Keep its place, but never hand out a saved admission without a
       // fresh identity check, even if observe() admitted it during this read.
@@ -840,6 +955,21 @@ export class LoadLine {
       }
       throw new Error("The run's process is not running; nothing started.");
     }
+    // Again with the group's birth stamp: the move may have been asked during the read.
+    if (!input.parent && this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
+    const most = this.most();
+    // Reuse a hold's resolved ask only when the verified birth stamp matches, so a reused PID
+    // belonging to a newer wrapper never inherits a departed wrapper's learned reservation.
+    const existingMatch =
+      currentByPid && currentByPid.started === row.started ? currentByPid : undefined;
+    const resolved = resolveClaimDemand(
+      input,
+      existingMatch,
+      (k) => this.rawSuggestFor(taskId, k),
+      most,
+    );
+    if (resolved.unavailable) return { state: "waiting", ahead: 0, reason: "unavailable" };
+    const { kind, demand, askSource, suggestedRuns } = resolved;
     if (input.parent) {
       const parent = this.held.find((held) => held.id === input.parent && held.taskId === taskId);
       if (parent?.state !== "running" || row.group !== parent.pid)
@@ -854,9 +984,6 @@ export class LoadLine {
       }
       return this.runOf(parent.id);
     }
-    // Again with the group's birth stamp: the move may have been asked during the read.
-    if (this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
-    const most = this.most();
     if (most !== undefined && demand.memoryBytes > most && !this.options.overridden?.(taskId))
       throw new Error(
         `This run declares ${Math.ceil(demand.memoryBytes / MIB)} MiB of memory, more than this computer can ever give one run. Declare at most ${Math.floor(most / MIB)} MiB, its installed memory less the margin; nothing started.`,
@@ -910,6 +1037,8 @@ export class LoadLine {
         id: randomUUID(),
         taskId,
         demand,
+        ...(kind === undefined ? {} : { kind, askSource }),
+        ...(suggestedRuns === undefined ? {} : { suggestedRuns }),
         pid: row.pid,
         started: row.started,
         state: "waiting",
@@ -951,8 +1080,23 @@ export class LoadLine {
     this.watch();
     const held = this.held.find((held) => held.taskId === taskId && held.pid === row.pid);
     if (!held) throw new Error("The requesting process group has ended.");
+    // If a repeated held-wait claim skipped the live process read and admitted a named hold
+    // within this same call, verify live identity before granting it (never hand a departed
+    // wrapper's reservation to a reused PID).
+    if (heldWait && !freshTableNeeded && held.kind !== undefined && held.state === "running") {
+      return this.claimOnce(taskId, input, false);
+    }
     this.asked.set(held.id, asked);
-    const answer = this.runOf(held.id);
+    const answer: LoadClaimAnswer = {
+      ...this.runOf(held.id),
+      ...(held.kind === undefined
+        ? {}
+        : {
+            kind: held.kind,
+            ...(held.askSource === undefined ? {} : { askSource: held.askSource }),
+            ...(held.suggestedRuns === undefined ? {} : { suggestedRuns: held.suggestedRuns }),
+          }),
+    };
     if (answer.state === "running") {
       this.granted.add(held.id);
       this.admittedAt.delete(held.id);
@@ -1398,7 +1542,9 @@ export class LoadLine {
       // Read before the bookkeeping below forgets why it left. Only a granted
       // hold's wrapper was told to start; an admission none collected never ran.
       const ran = held.state === "running" && this.granted.has(held.id);
-      const how: LoadEnding = this.cancelling.has(held.id)
+      const cancelled = this.cancelling.has(held.id) || this.cancelledByStop.has(held.id);
+      this.cancelledByStop.delete(held.id);
+      const how: LoadEnding = cancelled
         ? "cancelled"
         : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
@@ -1412,7 +1558,7 @@ export class LoadLine {
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
-      if (keep && held.state === "waiting" && !this.cancelling.has(held.id)) {
+      if (keep && held.state === "waiting" && !cancelled) {
         const usedBefore = this.used.get(held.id);
         const since =
           this.front?.id === held.id
@@ -1430,7 +1576,7 @@ export class LoadLine {
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.
-      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
+      const reason = cancelled ? CANCELLED_WHY : why;
       const peak = this.runCalls.peakFields(held);
       this.peaks.delete(held.id);
       if (held.state === "running")
@@ -1438,6 +1584,9 @@ export class LoadLine {
           id: held.id,
           taskId: held.taskId,
           demand: held.demand,
+          ...(held.kind === undefined ? {} : { kind: held.kind }),
+          ...(held.askSource === undefined ? {} : { askSource: held.askSource }),
+          ...(held.suggestedRuns === undefined ? {} : { suggestedRuns: held.suggestedRuns }),
           readings: peak.readings ?? 0,
           ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
           ended: true,
@@ -1452,7 +1601,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
-      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow()));
+      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow(), hostPlatform()));
     }
     this.unkept.add(ended);
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
@@ -1581,16 +1730,27 @@ function round(value: number): number {
  * order with its line facts (src/core/helper/run.ts).
  */
 export function workLoadLine(
-  options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving" | "priority">,
-): { line: LoadLine; answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[] } } {
+  options: Omit<
+    ConstructorParameters<typeof LoadLine>[0],
+    "overridden" | "moving" | "priority" | "suggest"
+  >,
+): {
+  line: LoadLine;
+  answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[]; os?: string };
+} {
   let overrides = new Set<string>();
   let moving = new Set<string>();
   let priorities = new Map<string, number>();
+  const cache = new SuggestionCache(
+    options.suggestionsFile ?? join(dirname(options.stateFile), SUGGESTIONS_FILE),
+  );
   const line = new LoadLine({
     ...options,
     overridden: (taskId) => overrides.has(taskId),
     moving: (taskId) => moving.has(taskId),
     priority: (taskId) => priorities.get(taskId),
+    suggest: (taskId, kind) => cache.get(taskId, kind),
+    projectOf: (taskId) => cache.projectOf(taskId),
   });
   return {
     line,
@@ -1601,13 +1761,19 @@ export function workLoadLine(
       moving = new Set(request.moving);
       // A home without priorities sends none: every task here reads as normal.
       priorities = new Map(Object.entries(request.priorities ?? {}));
+      if (request.suggestions !== undefined || request.taskProjects !== undefined) {
+        cache.update(request.suggestions, request.taskProjects);
+      }
       line.prioritiesArrived();
       // A home that keeps ended runs always sends endedKept, even empty; an older
       // home sends none and gets none, so they wait for a home that keeps them
       // instead of riding every two-second answer to it.
       if (request.endedKept) line.endedKept(request.endedKept);
       line.reconsider();
-      return request.endedKept ? { ...line.snapshot(), ended: line.endedRuns() } : line.snapshot();
+      const os = hostPlatform();
+      return request.endedKept
+        ? { ...line.snapshot(), ended: line.endedRuns(), os }
+        : { ...line.snapshot(), os };
     },
   };
 }

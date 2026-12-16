@@ -194354,6 +194354,52 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
+                },
+                "suggestions": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                    },
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "memoryBytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "runs": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "memoryBytes",
+                        "runs"
+                      ]
+                    }
+                  }
+                },
+                "taskProjects": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               },
               "required": [
@@ -194516,6 +194562,23 @@
                       "memoryBytes"
                     ]
                   },
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9._-]*$"
+                  },
+                  "os": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "peakBasis": {
+                    "type": "string",
+                    "enum": [
+                      "proportional",
+                      "estimate"
+                    ]
+                  },
                   "peakBytes": {
                     "type": "integer",
                     "minimum": 0,
@@ -194551,6 +194614,10 @@
                   "endedAgoMs"
                 ]
               }
+            },
+            "os": {
+              "type": "string",
+              "minLength": 1
             }
           },
           "required": [

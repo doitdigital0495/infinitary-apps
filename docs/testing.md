@@ -758,9 +758,11 @@ Inside CI the job already holds its runner's place and asks for none.
 With `BORROWED_PLACE` set, the run says it rides that borrowed place and does not ask the load line; the virtual Mac's measured load is not declared again.
 A phone part the gate starts rides the gate's place.
 With `INFINITARY_LOAD_HOLD` set, `check:changed`, `unit-repeats --run`, `typecheck`, `build` and local `vitest run` ride that hold without asking the line again, and pass any hold they take on to their child commands.
-A hold one of them passed on is marked with `INFINITARY_HEAVY_RUN_PASSED_HOLD`; riding any other hold, such as an `infinitary-load-axi run` wrapper's, the run prints one line saying it takes its own place, naming the processors and memory it would ask, and to run it directly.
+A hold one of them passed on is marked with `INFINITARY_HEAVY_RUN_PASSED_HOLD`; riding any other hold, such as an `infinitary-load-axi run` wrapper's, the run prints one line saying it takes its own place, naming the processors and fallback memory it would declare, and to run it directly.
 
 Where the shell has this computer's load line, the run declares its needs there through `infinitary-load-axi run` and holds them until it ends (`docs/heavy-runs.md`).
+For `rerun` commands whose real work runs inside the measured hold (`check:changed`, `test:repeats`, `vitest`, `typecheck`, `build`), `scripts/heavy-run-place.ts` passes a scope-specific `--kind` (`check-changed-typecheck`/`2p`/`4p`, `vitest-1p`/`2p`, `unit-repeats-1p`/`2p`, `typecheck`, `build`) beside the fixed Mac fallback below, so the line replaces the fixed number with a learned suggestion once five comparable whole-tree runs exist and exports the granted ask in `INFINITARY_LOAD_ASK_MIB`.
+Placeholder holds (`phone`, `journeys`, direct `vitest run`) keep their fixed declarations without `--kind` because their work runs outside the placeholder's group.
 The supervisor preserves the gate's input pipe on a separate descriptor before starting background children, including under dash; closing that pipe hangs up the place's group, which ends an admitted hold or a still-waiting group.
 Where a run keeps its place beside its work (the phone gate, a journey run, a direct `vitest run`), the work stays in the gate's process and the programs it starts, outside that group, so the program that keeps the place (`scripts/heavy-run-hold.sh`) takes the gate's process number.
 Where the run's work is the hold's own program (`rerun`, above), the place's group is the work: a cancel stops it whole, and the gate's end hangs it up.

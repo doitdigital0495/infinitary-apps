@@ -5,9 +5,13 @@ import {
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
+  type LoadPeakBasis,
   loadDemandSchema,
+  loadKindSchema,
+  loadPeakBasisSchema,
 } from "@shared/load";
 import { z } from "zod";
+import { suggestionWithHeadroom } from "./loadSuggestions";
 
 /** Runs that left the line and that no home has kept yet sit beside its saved holds. */
 export const ENDED_FILE = "ended.json";
@@ -25,6 +29,9 @@ const endedSchema = z.object({
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema,
+  kind: loadKindSchema.optional(),
+  os: z.string().min(1).optional(),
+  peakBasis: loadPeakBasisSchema.optional(),
   peakBytes: z.number().int().nonnegative().optional(),
   readings: z.number().int().nonnegative(),
   joined: z.number().int().nonnegative().optional(),
@@ -45,19 +52,24 @@ export function lineEndedOf(
     id: string;
     taskId: string;
     demand: LoadDemand;
+    kind?: string;
     joined?: number;
     admitted?: number;
   },
   how: LoadEnding,
   ran: boolean,
-  peak: { peakBytes?: number; readings?: number },
+  peak: { peakBytes?: number; readings?: number; peakBasis?: LoadPeakBasis },
   ended: number,
+  os?: string,
 ): LineEnded {
   return {
     id: held.id,
     taskId: held.taskId,
     how,
     demand: held.demand,
+    ...(held.kind === undefined ? {} : { kind: held.kind }),
+    ...(os === undefined ? {} : { os }),
+    ...(peak.peakBasis === undefined ? {} : { peakBasis: peak.peakBasis }),
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     readings: peak.readings ?? 0,
     ...(held.joined === undefined ? {} : { joined: held.joined }),
@@ -83,6 +95,9 @@ export function endedRunOf(ended: LineEnded, now: number): LoadEndedRun {
     taskId: ended.taskId,
     how: ended.how,
     demand: ended.demand,
+    ...(ended.kind === undefined ? {} : { kind: ended.kind }),
+    ...(ended.os === undefined ? {} : { os: ended.os }),
+    ...(ended.peakBasis === undefined ? {} : { peakBasis: ended.peakBasis }),
     ...(ended.peakBytes === undefined ? {} : { peakBytes: ended.peakBytes }),
     readings: ended.readings,
     endedAgoMs: Math.max(0, now - ended.ended),
@@ -125,6 +140,29 @@ export class EndedRuns {
     if (left.length === this.list.length) return;
     this.list = left;
     this.save();
+  }
+
+  /**
+   * Immediate overrun floor (`peakBytes * 1.25`) from unacknowledged ended runs
+   * of `kind` matching `matchesTask`. Survives restarts via `ended.json` and
+   * clears automatically once `kept(ids)` removes the acknowledged runs.
+   */
+  overrunFloor(kind: string, matchesTask: (taskId: string) => boolean): number {
+    let floor = 0;
+    for (const ended of this.list) {
+      if (
+        ended.kind !== kind ||
+        (ended.how !== "released" && ended.how !== "cancelled") ||
+        ended.peakBasis === undefined ||
+        ended.peakBytes === undefined ||
+        ended.readings <= 0 ||
+        ended.peakBytes <= ended.demand.memoryBytes ||
+        !matchesTask(ended.taskId)
+      )
+        continue;
+      floor = Math.max(floor, suggestionWithHeadroom(ended.peakBytes));
+    }
+    return floor;
   }
 
   private static load(file: string): LineEnded[] {

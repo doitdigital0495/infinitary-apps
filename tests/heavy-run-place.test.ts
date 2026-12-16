@@ -809,8 +809,8 @@ vitest.close();
         .split("\n")
         .filter((text) => text.includes("takes its own place"));
       expect(said).toEqual([
-        "pnpm check:changed takes its own place in this computer's load line (2 processors and 2048 MiB at most); " +
-          `run it directly, without ${LOAD_COMMAND} run, whose hold it rides now and which declares more than it needs.`,
+        "pnpm check:changed takes its own place in this computer's load line (2 processors and 2048 MiB fallback); " +
+          `run it directly, without ${LOAD_COMMAND} run, whose hold it rides now.`,
       ]);
       expect(run.output()).not.toContain("Asking this computer's load line");
       await expect.poll(runs).toEqual([]);

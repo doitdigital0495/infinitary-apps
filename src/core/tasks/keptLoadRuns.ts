@@ -1,4 +1,11 @@
-import { LOAD_ENDINGS, type LoadEndedRun, loadDemandSchema } from "@shared/load";
+import {
+  LOAD_ENDINGS,
+  type LoadEndedRun,
+  loadDemandSchema,
+  loadKindSchema,
+  loadPeakBasisSchema,
+  normalizeLoadOs,
+} from "@shared/load";
 import { z } from "zod";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskWriter } from "./taskWriter";
@@ -15,6 +22,9 @@ export const keptLoadRunSchema = z.object({
   computer: z.string().min(1).nullable(),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema,
+  kind: loadKindSchema.optional(),
+  os: z.string().min(1).optional(),
+  peakBasis: loadPeakBasisSchema.optional(),
   peakBytes: wholeMs.optional(),
   readings: z.number().int().nonnegative(),
   joined: wholeMs.optional(),
@@ -28,16 +38,25 @@ export type KeptLoadRun = z.infer<typeof keptLoadRunSchema>;
  * and each length counts back from its end. A length that reaches back past
  * the epoch leaves that time out.
  */
-export function keptLoadRunOf(run: LoadEndedRun, computer: string | null, at: number): KeptLoadRun {
+export function keptLoadRunOf(
+  run: LoadEndedRun,
+  computer: string | null,
+  at: number,
+  fallbackOs?: string,
+): KeptLoadRun {
   const ended = Math.max(0, at - run.endedAgoMs);
   const admitted = run.ranMs === undefined ? undefined : ended - run.ranMs;
   const waitEnd = admitted ?? ended;
   const joined = run.waitedMs === undefined ? undefined : waitEnd - run.waitedMs;
+  const os = normalizeLoadOs(run.os ?? fallbackOs);
   return {
     id: run.id,
     computer,
     how: run.how,
     demand: run.demand,
+    ...(run.kind === undefined ? {} : { kind: run.kind }),
+    ...(os === undefined ? {} : { os }),
+    ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
     ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
     readings: run.readings,
     ...(joined !== undefined && joined >= 0 ? { joined } : {}),

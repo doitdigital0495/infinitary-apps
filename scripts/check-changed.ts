@@ -303,7 +303,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const biomeIncludes = JSON.parse(readFileSync("biome.json", "utf8")).files.includes as string[];
   const needs = checkChangedNeeds(scope, lintedFiles(files, biomeIncludes).length);
-  const place = needs ? await takeHeavyRunPlace("check-changed", { needs, rerun: thisRun() }) : { close() {} };
+  const place = needs
+    ? await takeHeavyRunPlace("check-changed", { needs, scope, rerun: thisRun() })
+    : { close() {} };
   try {
     if (scope !== "none") writeCompiledMessages();
     const steps: Step[] = [];

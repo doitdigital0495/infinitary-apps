@@ -1,5 +1,12 @@
-import type { LoadDemand, LoadEnding } from "@shared/load";
-import { loadDemandSchema } from "@shared/load";
+import {
+  type LoadAskSource,
+  type LoadDemand,
+  type LoadEnding,
+  type LoadPeakBasis,
+  loadAskSourceSchema,
+  loadDemandSchema,
+  loadKindSchema,
+} from "@shared/load";
 import { z } from "zod";
 import { hostPlatform } from "../platform";
 import type { ProcessReading } from "./processResources";
@@ -9,6 +16,9 @@ export const heldSchema = z.object({
   id: z.string().uuid(),
   taskId: z.string().min(1),
   demand: loadDemandSchema,
+  kind: loadKindSchema.optional(),
+  askSource: loadAskSourceSchema.optional(),
+  suggestedRuns: z.number().int().positive().optional(),
   pid: z.number().int().positive(),
   started: z.string().min(1),
   state: z.enum(["waiting", "running"]),
@@ -26,7 +36,7 @@ export const heldSchema = z.object({
  * What a peak reading rested on: proportional memory of every living program, or an estimate
  * from the table's statm figures.
  */
-export type PeakBasis = "proportional" | "estimate";
+export type PeakBasis = LoadPeakBasis;
 
 export type PeakRecord = {
   /** The highest whole-tree measure; absent until a pass measured the run's tree. */
@@ -74,6 +84,9 @@ export type LoadCancel = {
 export type LoadPeak = {
   id: string;
   demand: LoadDemand;
+  kind?: string;
+  askSource?: LoadAskSource;
+  suggestedRuns?: number;
   peakBytes?: number;
   readings: number;
   ended: boolean;
@@ -210,7 +223,15 @@ export class LoadRunCalls {
         this.host.commit(this.host.held().filter((each) => each.id !== held.id));
       const current = this.host.held().find((each) => each.id === held.id);
       if (current)
-        return { id: current.id, demand: current.demand, ...this.peakOf(current), ended: false };
+        return {
+          id: current.id,
+          demand: current.demand,
+          ...(current.kind === undefined ? {} : { kind: current.kind }),
+          ...(current.askSource === undefined ? {} : { askSource: current.askSource }),
+          ...(current.suggestedRuns === undefined ? {} : { suggestedRuns: current.suggestedRuns }),
+          ...this.peakOf(current),
+          ended: false,
+        };
     }
     const now = this.host.now();
     const run = this.host
@@ -227,6 +248,9 @@ export class LoadRunCalls {
     return {
       id: run.id,
       demand: run.demand,
+      ...(run.kind === undefined ? {} : { kind: run.kind }),
+      ...(run.askSource === undefined ? {} : { askSource: run.askSource }),
+      ...(run.suggestedRuns === undefined ? {} : { suggestedRuns: run.suggestedRuns }),
       readings: run.readings,
       ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
       ended: true,

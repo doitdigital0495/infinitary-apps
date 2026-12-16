@@ -199,7 +199,7 @@ export const heavyRunWords = {
     `Admitted by this computer's load line; holding ${needs.processors} processors and ${needs.memoryMib} MiB until this run ends.`,
   held: (hold: string) => `This run rides load hold ${hold}; not asking the load line.`,
   wrapped: (kind: keyof typeof SELF_PLACING_COMMAND, needs = HEAVY_RUN_NEEDS[kind]) =>
-    `${SELF_PLACING_COMMAND[kind]} takes its own place in this computer's load line (${needs.processors} processors and ${needs.memoryMib} MiB at most); run it directly, without ${LOAD_COMMAND} run, whose hold it rides now and which declares more than it needs.`,
+    `${SELF_PLACING_COMMAND[kind]} takes its own place in this computer's load line (${needs.processors} processors and ${needs.memoryMib} MiB fallback); run it directly, without ${LOAD_COMMAND} run, whose hold it rides now.`,
   borrowed: (place: string) => `This run rides borrowed place ${place}; not asking the load line.`,
   noLine: `${LOAD_COMMAND} is not available in this shell; starting at once.`,
 };
@@ -260,6 +260,48 @@ function lineAnswers(command: string, env: NodeJS.ProcessEnv): Promise<boolean> 
   });
 }
 
+/**
+ * Scope-specific learning kind for self-placing runs whose work runs inside the
+ * measured hold (`runAsHold`). Splits multi-size commands by their processor/lane
+ * class so smaller runs never set memory for wider ones.
+ */
+export function learningKind(
+  kind: Exclude<HeavyRunKind, "phone" | "journeys">,
+  needs: HeavyRunNeeds,
+  scope?: CheckChangedScope,
+): string {
+  if (kind === "check-changed" && scope === "typecheck") {
+    return "check-changed-typecheck";
+  }
+  if (kind === "vitest" || kind === "unit-repeats" || kind === "check-changed") {
+    return `${kind}-${needs.processors}p`;
+  }
+  return kind;
+}
+
+/**
+ * Checks whether this shell's `infinitary-load-axi` supports `--kind` / `suggest`.
+ * Returns false against an older launcher so scripts fall back cleanly to fixed numbers.
+ */
+function supportsLearnedKind(
+  command: string,
+  learnKind: string,
+  env: NodeJS.ProcessEnv,
+): Promise<boolean> {
+  return new Promise((done) => {
+    const child = spawn(command, ["suggest", "--kind", learnKind], {
+      env: {
+        ...env,
+        INFINITARY_SHELL_CAP_MS: "",
+        INFINITARY_SHELL_ID: "",
+      },
+      stdio: "ignore",
+    });
+    child.once("error", () => done(false));
+    child.once("exit", (code) => done(code === 0));
+  });
+}
+
 function takeLine(
   command: string,
   kind: HeavyRunKind,
@@ -269,6 +311,8 @@ function takeLine(
 ): Promise<HeavyRunPlace> {
   const { processors, memoryMib } = needs;
   log(heavyRunWords.asking(kind, needs));
+  // Placeholder holds (phone, journeys, direct vitest) run heavy-run-hold.sh outside the
+  // real work's tree, so they never pass --kind and never train learned suggestions.
   // Inside a run the caller already declared, the hold stays in that run's
   // group, where the app checks the outer declaration covers this one and a
   // cancel of that run stops the whole group.
@@ -320,12 +364,27 @@ function runAsHold(
   payload: string[],
   env: NodeJS.ProcessEnv,
   log: (line: string) => void,
+  learnKind?: string,
 ): Promise<number> {
   const { processors, memoryMib } = needs;
-  log(heavyRunWords.asking(kind, needs));
+  log(
+    learnKind
+      ? `${heavyRunWords.asking(kind, needs)} (kind ${learnKind}, fallback if unlearned)`
+      : heavyRunWords.asking(kind, needs),
+  );
+  // Always pass the fixed fallback beside --kind so admission resolves the one authoritative
+  // ask atomically (learned suggestion when >= 5 runs exist, otherwise fallback) and exports
+  // INFINITARY_LOAD_ASK_MIB to the payload.
+  const runFlags = [
+    "--processors",
+    `${processors}`,
+    "--memory-mib",
+    `${memoryMib}`,
+    ...(learnKind ? ["--kind", learnKind] : []),
+  ];
   const child = spawn(
     "/bin/sh",
-    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", ...payload],
+    ["-c", SUPERVISE, "sh", command, "run", ...runFlags, "--", ...payload],
     {
       env: { ...env, [OWN_HOLD_ENV]: `${kind}:${processors}:${memoryMib}` },
       stdio: ["pipe", "inherit", "inherit"],
@@ -344,11 +403,13 @@ function runAsHold(
   });
 }
 
-/** The needs a payload's own hold was asked for, when `OWN_HOLD_ENV` names this kind. */
+/** The needs a payload's own hold was granted, reading INFINITARY_LOAD_ASK_MIB when the line resolved it. */
 function ownHoldNeeds(kind: HeavyRunKind, env: NodeJS.ProcessEnv): HeavyRunNeeds | undefined {
-  const [ownKind, processors, memoryMib] = (env[OWN_HOLD_ENV] ?? "").split(":");
+  const [ownKind, processors, fallbackMib] = (env[OWN_HOLD_ENV] ?? "").split(":");
   if (ownKind !== kind || !ownHoldPayload(env)) return undefined;
-  return { processors: Number(processors), memoryMib: Number(memoryMib) };
+  const grantedMib = Number(env.INFINITARY_LOAD_ASK_MIB);
+  const memoryMib = Number.isFinite(grantedMib) && grantedMib > 0 ? grantedMib : Number(fallbackMib);
+  return { processors: Number(processors), memoryMib };
 }
 
 /** Whether a run in this shell would ask the line for a place of its own: no borrowed place, CI, hold around
@@ -369,6 +430,7 @@ export async function takeHeavyRunPlace(
     workers?: number;
     simulators?: number;
     needs?: HeavyRunNeeds;
+    scope?: CheckChangedScope;
     /**
      * The program to start as this run's own hold's payload, usually `thisRun()`. Where this
      * shell's line answers, the payload does the run's work inside the hold and this process
@@ -413,9 +475,17 @@ export async function takeHeavyRunPlace(
           ? phoneRunNeeds(options.simulators)
           : HEAVY_RUN_NEEDS[kind]);
     // A payload its line started with no hold, as a listed command, keeps a place beside
-    // itself rather than start itself again.
-    if (options.rerun && !env[OWN_HOLD_ENV])
-      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log));
+    // itself rather than start itself again. Only `rerun` puts the real work inside the
+    // measured hold, so only it names a scope-specific learning kind.
+    if (options.rerun && !env[OWN_HOLD_ENV]) {
+      const candidate =
+        kind !== "phone" && kind !== "journeys"
+          ? learningKind(kind, needs, options.scope)
+          : undefined;
+      const learnKind =
+        candidate && (await supportsLearnedKind(command, candidate, env)) ? candidate : undefined;
+      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log, learnKind));
+    }
     return takeLine(command, kind, needs, env, log);
   }
   log(heavyRunWords.noLine);

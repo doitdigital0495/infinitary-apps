@@ -752,9 +752,22 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a read still running 100 ms past 400 ms is dropped and the run's peak reading keeps the statm estimate; the next read starts once its thread has ended",
     ),
   },
+  "src/shared/load.ts": {
+    LOAD_KIND_MAX: physical(
+      "a kind label over 64 characters is refused so command text never crosses the load channel; use a short lowercase label",
+    ),
+  },
   "src/core/placed/loadLine.ts": {
     JOURNAL_MAX_BYTES: physical(
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
+    ),
+  },
+  "src/core/placed/loadSuggestions.ts": {
+    SUGGESTION_MIN_RUNS: record(
+      "fewer than five measured whole-tree runs leave the project's or crewmate's own --memory-mib in place",
+    ),
+    SUGGESTION_WINDOW_MAX: record(
+      "older measured peaks slide out past the last 20 runs so suggestions follow recent real use",
     ),
   },
   "src/core/placed/loadEnded.ts": {

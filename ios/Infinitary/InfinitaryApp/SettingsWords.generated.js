@@ -22135,6 +22135,16 @@ ${events}` : prompt;
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
   });
+  const LOAD_KIND_MAX = 64;
+  const loadKindSchema = string().min(1).max(LOAD_KIND_MAX).regex(/^[a-z0-9][a-z0-9._-]*$/);
+  const LOAD_PEAK_BASES = ["proportional", "estimate"];
+  const loadPeakBasisSchema = _enum(LOAD_PEAK_BASES);
+  const LOAD_ASK_SOURCES = ["declared", "suggested"];
+  _enum(LOAD_ASK_SOURCES);
+  const loadSuggestionSchema = object({
+    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER),
+    runs: number().int().positive()
+  });
   const loadPrioritySchema = number().int().min(0).max(3);
   const loadRunSchema = object({
     id: string().uuid(),
@@ -22183,6 +22193,12 @@ ${events}` : prompt;
     taskId: string().min(1),
     how: _enum(LOAD_ENDINGS),
     demand: loadDemandSchema,
+    /** Optional kind label named by the run; never command text. */
+    kind: loadKindSchema.optional(),
+    /** Operating system of the computer whose line ran it (`darwin`, `linux`, `win32`). */
+    os: string().min(1).optional(),
+    /** What the whole-tree peak rested on; absent before whole-tree measurement or when unmeasured. */
+    peakBasis: loadPeakBasisSchema.optional(),
     /** The highest summed resident memory its readings measured while it ran; absent when none did. */
     peakBytes: wholeSchema.optional(),
     /** How many readings measured it running; 0 when none did. */
@@ -22206,7 +22222,14 @@ ${events}` : prompt;
            * The ended runs the home kept from that computer's earlier answers
            * (`load-ended-runs.md`), which it then stops answering.
            */
-          endedKept: array(string().uuid()).optional()
+          endedKept: array(string().uuid()).optional(),
+          /**
+           * Learned memory suggestions for this computer's operating system, keyed by
+           * project id and kind label (`load-learned-asks.md`).
+           */
+          suggestions: record(string().min(1), record(loadKindSchema, loadSuggestionSchema)).optional(),
+          /** Project id of each live task placed on this computer, so it resolves suggestions by kind. */
+          taskProjects: record(string().min(1), string().min(1)).optional()
         })
       ]),
       response: loadSnapshotSchema.extend({
@@ -22214,7 +22237,9 @@ ${events}` : prompt;
          * Runs that left this computer's line and that no order has named kept
          * yet; an older home reads past them, and an older computer sends none.
          */
-        ended: array(loadEndedRunSchema).optional()
+        ended: array(loadEndedRunSchema).optional(),
+        /** Operating system of this computer (`darwin`, `linux`, `win32`), so the home sends matching suggestions. */
+        os: string().min(1).optional()
       })
     }
   });

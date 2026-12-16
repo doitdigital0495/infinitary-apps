@@ -59,7 +59,7 @@ import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
 import { GateAllowances } from "./gateAllowances";
-import { type KeptLoadRun, keepLoadRuns } from "./keptLoadRuns";
+import { type KeptLoadRun, keepLoadRuns, keptLoadRunInEvent } from "./keptLoadRuns";
 import { ListedTasks } from "./listedTasks";
 import {
   joinWithRepositories,
@@ -1374,6 +1374,19 @@ export class TaskService {
    */
   keepLoadRuns(runs: readonly { taskId: string; run: KeptLoadRun }[]): string[] {
     return keepLoadRuns(this.writer, runs);
+  }
+
+  /** Kept heavy runs on project tasks, oldest first, optionally scoped to one project and time range. */
+  listKeptLoadRuns(filter?: {
+    project?: string;
+    sinceAt?: number;
+  }): { project: string; run: KeptLoadRun }[] {
+    const out: { project: string; run: KeptLoadRun }[] = [];
+    for (const row of this.writer.events.listHeavyRunEvents(filter)) {
+      const run = keptLoadRunInEvent(row);
+      if (run) out.push({ project: row.project, run });
+    }
+    return out;
   }
 
   /**

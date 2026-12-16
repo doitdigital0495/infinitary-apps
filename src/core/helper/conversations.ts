@@ -24,7 +24,7 @@ import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
-import { JobManager } from "../jobs/jobManager";
+import { JobManager, withJobStop } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
@@ -360,7 +360,10 @@ export async function startConversations(options: {
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
-          stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
+          stopJob: (task, jobId) =>
+            options.load
+              ? withJobStop(options.load.forTask(task), jobs, task).stopJob(jobId)
+              : jobs.stopOwned(task, jobId),
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
           evidenceDir: (task) => tasks.folders(task).evidence,
           taskFolder: (task) => tasks.folders(task).root,
