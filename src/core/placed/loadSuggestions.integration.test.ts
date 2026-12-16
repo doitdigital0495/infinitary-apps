@@ -213,12 +213,15 @@ describe("learned heavy-run asks end-to-end", () => {
     for (const raw of rawRows) {
       expect(raw.data_json).not.toContain("Buffer.alloc");
       expect(raw.data_json).not.toContain("train");
-      const parsed = JSON.parse(raw.data_json) as {
-        kind?: string;
-        os?: string;
-        peakBasis?: string;
-        peakBytes?: number;
+      const outer = JSON.parse(raw.data_json) as {
+        heavyRun?: {
+          kind?: string;
+          os?: string;
+          peakBasis?: string;
+          peakBytes?: number;
+        };
       };
+      const parsed = outer.heavyRun ?? {};
       expect(parsed.kind).toBe("unit-check");
       expect(parsed.os).toBe(process.platform);
       expect(parsed.peakBasis).toBeDefined();

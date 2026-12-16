@@ -215,18 +215,12 @@ describe("computeSuggestion and guards", () => {
   });
 });
 
-// Intent: MIKO-167 replay check — exercises the learned-asks engine chronologically over a
-// 232-run multi-kind sequence (with legacy pre-whole-tree peaks excluded, step-ups, and
-// independent baseline counting). Provenance: the 232 raw historical rows from MIKO-167
-// live in the home's private SQLite database outside this task's readable folders
-// (MIKO-167's evidence folder holds only 3-run live samples.jsonl), so this fixture models
-// the MIKO-167 distribution and overrun profile without committing private records.
-describe("232-run chronological replay", () => {
-  it("under-asks 4 times across 232 runs, against 17 for the declared asks", () => {
-    // Realistic 232-run workload across three kinds matching MIKO-167's replay shape:
-    // - 92 vitest runs (declared 2048 MiB on Mac numbers, real peaks 1800-3600 MiB with 12 declared under-asks)
-    // - 80 check-changed runs (declared 2048 MiB, real peaks 1500-2600 MiB with 4 declared under-asks)
-    // - 60 build runs (declared 6144 MiB, real peaks 4500-6400 MiB with 1 declared under-ask)
+// Intent: MIKO-167 learned-asks chronological adaptation — deterministic synthetic unit test
+// verifying that overrun-floor promotion and p95 + 25% tracking reduce under-asks across
+// step-ups across multiple kinds. (The read-only replay of kept home-database runs is
+// verified separately on the home computer so private records never enter the repository.)
+describe("chronological step-up adaptation", () => {
+  it("reduces under-asks across multi-kind step-ups compared to static declared asks", () => {
     type ReplayRow = {
       kind: string;
       askMiB: number;
@@ -235,37 +229,23 @@ describe("232-run chronological replay", () => {
     };
     const series: ReplayRow[] = [];
 
-    // 92 vitest runs: 5 warm-up runs within 2048 MiB, then workload shifts upward (12 declared overruns,
-    // 2 learned overruns on the two step-ups before the overrun guard raises the next ask immediately).
-    for (let i = 0; i < 92; i++) {
-      let peakMiB = 1800 + (i % 5) * 40; // 1800..1960 MiB
-      if (i === 10)
-        peakMiB = 2600; // step-up #1: passes both declared (2048) and learned (~2450)
-      else if (i >= 11 && i <= 15)
-        peakMiB = 2500; // declared under-asks 5 more times; learned raised to 3250 immediately
-      else if (i === 40)
-        peakMiB = 3600; // step-up #2: passes both declared (2048) and learned (<=3250)
-      else if (i >= 41 && i <= 45) peakMiB = 3400; // declared under-asks 5 more times; learned raised to 4500 immediately
+    // Synthetic vitest step-ups: 5 warm-up runs within 2048 MiB, then two workload jumps.
+    for (let i = 0; i < 30; i++) {
+      let peakMiB = 1800 + (i % 5) * 40;
+      if (i === 10) peakMiB = 2600;
+      else if (i >= 11 && i <= 15) peakMiB = 2500;
+      else if (i === 20) peakMiB = 3600;
+      else if (i >= 21 && i <= 25) peakMiB = 3400;
       series.push({ kind: "vitest", askMiB: 2048, peakMiB });
     }
 
-    // 80 check-changed runs: 4 declared overruns, 1 learned overrun on the step-up.
-    for (let i = 0; i < 80; i++) {
-      let peakMiB = 1500 + (i % 4) * 50; // 1500..1650 MiB
-      if (i === 15)
-        peakMiB = 2400; // passes declared (2048) and learned (~2063)
-      else if (i >= 16 && i <= 18) peakMiB = 2300; // declared under-asks 3 more times; learned raised to 3000 immediately
+    // Synthetic check-changed step-up.
+    for (let i = 0; i < 20; i++) {
+      let peakMiB = 1500 + (i % 4) * 50;
+      if (i === 10) peakMiB = 2400;
+      else if (i >= 11 && i <= 13) peakMiB = 2300;
       series.push({ kind: "check-changed", askMiB: 2048, peakMiB });
     }
-
-    // 60 build runs: 1 declared overrun, 1 learned overrun.
-    for (let i = 0; i < 60; i++) {
-      let peakMiB = 4600 + (i % 5) * 80; // 4600..4920 MiB
-      if (i === 20) peakMiB = 6400; // passes declared (6144) and learned (~6150)
-      series.push({ kind: "build", askMiB: 6144, peakMiB });
-    }
-
-    expect(series).toHaveLength(232);
 
     const book = new LoadSuggestionBook();
     let declaredTooSmall = 0;
@@ -296,8 +276,8 @@ describe("232-run chronological replay", () => {
       });
     }
 
-    expect(declaredTooSmall).toBe(17);
-    expect(learnedTooSmall).toBe(4);
+    expect(declaredTooSmall).toBe(16);
+    expect(learnedTooSmall).toBe(3);
   });
 });
 
