@@ -130,6 +130,17 @@ crew_addr=$3
 addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }')
 [[ $(wc -l <<<"$addrs") == 1 && -n $addrs ]] || { echo 'This host needs exactly one global IPv4 address for the crew login; nothing changed' >&2; exit 1; }
 laddr=$addrs
+# The config sshd reads by default must be plain files and a plain drop-in folder before the first sshd -T
+# read: a link would send that read to a file no check times, so the links are refused first.
+config_files_are_plain() {
+  local f
+  shopt -s nullglob
+  [[ ! -L /etc/ssh/sshd_config && ! -L /etc/ssh/sshd_config.d ]] || return 1
+  for f in /etc/ssh/sshd_config.d/*.conf; do
+    [[ ! -L $f ]] || return 1
+  done
+}
+config_files_are_plain || { echo 'A config file or drop-in folder sshd reads is a symbolic link, which this check cannot time; nothing changed' >&2; exit 1; }
 # sshd -T fails on a cold socket (ssh.socket listening, no sshd started since boot) because /run/sshd
 # does not exist yet. The check does not start sshd to get around that, so it refuses and changes nothing.
 sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tr -d '\r' | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
@@ -168,7 +179,9 @@ includes_are_default() {
   local targets t rc=0 lines files=()
   shopt -s nullglob
   # Only the files OpenSSH reads by default are scanned: sshd_config and the *.conf drop-ins. Each is refused
-  # before it is opened when it is a symlink or unreadable, so no link is followed unseen.
+  # before it is opened when it is a symlink or unreadable, so no link is followed unseen. The drop-in folder
+  # is refused too: a link there would redirect every *.conf entry the glob finds.
+  [[ ! -L /etc/ssh/sshd_config.d ]] || return 1
   for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
     [[ ! -L $f ]] || return 1
     files+=("$f")
