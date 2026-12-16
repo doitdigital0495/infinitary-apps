@@ -578,8 +578,30 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       // Real withJobStop -> JobManager.stopOwned path with a REAL detached descendant process
       // group started by this test (never an invented PID) and a REAL unrelated process of the
       // same task: only the descendant hold is marked cancelled, while the unrelated hold stays released.
+      const childScript = join(dir, "own-group-child.cjs");
+      writeFileSync(
+        childScript,
+        `const fs = require("node:fs");
+const stopFile = process.argv[2];
+setInterval(() => { if (fs.existsSync(stopFile)) process.exit(0); }, 30);
+setTimeout(() => process.exit(0), 15000);
+`,
+      );
+      const parentScript = join(dir, "own-group-parent.cjs");
+      writeFileSync(
+        parentScript,
+        `const fs = require("node:fs");
+const cp = require("node:child_process");
+const child = cp.spawn(process.execPath, [${JSON.stringify(childScript)}, process.argv[3]], {
+  detached: true,
+  stdio: "ignore",
+});
+fs.writeFileSync(process.argv[2], String(child.pid));
+child.on("exit", () => process.exit(0));
+`,
+      );
       const ownGroup = (pidFile: string, stopFile: string) =>
-        `"${process.execPath}" -e "const fs=require('fs'),cp=require('child_process');const c=cp.spawn(process.execPath,['-e','const fs=require("fs");setInterval(()=>{if(fs.existsSync(process.argv[1]))process.exit(0)},30);setTimeout(()=>process.exit(0),15000)',process.argv[2]],{detached:true,stdio:'ignore'});fs.writeFileSync(process.argv[1],String(c.pid));c.on('exit',()=>process.exit(0))" "${pidFile}" "${stopFile}"`;
+        `"${process.execPath}" "${parentScript}" "${pidFile}" "${stopFile}"`;
       const readPid = async (pidFile: string): Promise<number> => {
         for (let i = 0; i < 60; i++) {
           if (existsSync(pidFile)) {
