@@ -130,17 +130,43 @@ crew_addr=$3
 addrs=$(ip -o -4 addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }')
 [[ $(wc -l <<<"$addrs") == 1 && -n $addrs ]] || { echo 'This host needs exactly one global IPv4 address for the crew login; nothing changed' >&2; exit 1; }
 laddr=$addrs
-# The config sshd reads by default must be plain files and a plain drop-in folder before the first sshd -T
-# read: a link would send that read to a file no check times, so the links are refused first.
-config_files_are_plain() {
+# Every config input sshd reads by default must be a regular readable file (the drop-in folder a real folder), and
+# no Include may name anything but Ubuntu's default drop-ins. This runs before the first sshd -T read, so an input
+# this check cannot time is never opened by sshd on its behalf. A symlink is refused: its own time says nothing about
+# the file OpenSSH reads through it.
+includes_are_default() {
+  local targets t rc=0 lines files=()
+  shopt -s nullglob
+  # Only the files OpenSSH reads by default are scanned: sshd_config and the *.conf drop-ins. Each is refused
+  # before it is opened when it is a symlink or unreadable, so no link is followed unseen. The drop-in folder
+  # is refused too: a link there would redirect every *.conf entry the glob finds.
+  [[ ! -L /etc/ssh/sshd_config.d ]] || return 1
+  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
+    [[ ! -L $f ]] || return 1
+    files+=("$f")
+  done
+  [[ -r /etc/ssh/sshd_config ]] || return 1
+  # grep exits 1 when no line matches, which is no Include; any other failure refuses.
+  lines=$(grep -h -i -E '^[[:space:]]*include([[:space:]]|=)' "${files[@]}") || rc=$?
+  (( rc <= 1 )) || return 1
+  # read -a splits the words without globbing them, so the pattern itself is compared.
+  while read -r -a targets; do
+    for t in "${targets[@]}"; do
+      case $t in /etc/ssh/sshd_config.d/\*.conf) ;; *) return 1 ;; esac
+    done
+  done < <(sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]*=?[[:space:]]*//' <<<"$lines")
+}
+config_inputs_are_plain() {
   local f
   shopt -s nullglob
-  [[ ! -L /etc/ssh/sshd_config && ! -L /etc/ssh/sshd_config.d ]] || return 1
+  [[ ! -L /etc/ssh/sshd_config && -f /etc/ssh/sshd_config && -r /etc/ssh/sshd_config ]] || return 1
+  [[ ! -L /etc/ssh/sshd_config.d && -d /etc/ssh/sshd_config.d ]] || return 1
   for f in /etc/ssh/sshd_config.d/*.conf; do
-    [[ ! -L $f ]] || return 1
+    [[ ! -L $f && -f $f && -r $f ]] || return 1
   done
+  includes_are_default
 }
-config_files_are_plain || { echo 'A config file or drop-in folder sshd reads is a symbolic link, which this check cannot time; nothing changed' >&2; exit 1; }
+config_inputs_are_plain || { echo 'A config file sshd reads is a link, not a regular readable file, or names an Include outside Ubuntu'"'"'s default drop-ins; this check cannot time it; nothing changed' >&2; exit 1; }
 # sshd -T fails on a cold socket (ssh.socket listening, no sshd started since boot) because /run/sshd
 # does not exist yet. The check does not start sshd to get around that, so it refuses and changes nothing.
 sshd_effective=$(sshd -T 2>/dev/null) || { reason=$(sshd -T 2>&1 >/dev/null | tr -d '\r' | tail -n 1 || true); echo "sshd cannot report its config (${reason:-no reason given}); nothing changed" >&2; exit 1; }
@@ -171,32 +197,6 @@ loaded_config_is_current() {
     (( mtime < start_epoch )) || return 1
   done
 }
-# The files loaded_config_is_current times are the only config sshd reads unless an Include names another path,
-# whose changes no check here sees. So only Ubuntu's default include passes: it reads *.conf entries, which
-# that check already times. Any other Include, including one in a drop-in, refuses. OpenSSH accepts the keyword
-# with a space or an equals sign after it, so both spellings are matched.
-includes_are_default() {
-  local targets t rc=0 lines files=()
-  shopt -s nullglob
-  # Only the files OpenSSH reads by default are scanned: sshd_config and the *.conf drop-ins. Each is refused
-  # before it is opened when it is a symlink or unreadable, so no link is followed unseen. The drop-in folder
-  # is refused too: a link there would redirect every *.conf entry the glob finds.
-  [[ ! -L /etc/ssh/sshd_config.d ]] || return 1
-  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
-    [[ ! -L $f ]] || return 1
-    files+=("$f")
-  done
-  [[ -r /etc/ssh/sshd_config ]] || return 1
-  # grep exits 1 when no line matches, which is no Include; any other failure refuses.
-  lines=$(grep -h -i -E '^[[:space:]]*include([[:space:]]|=)' "${files[@]}") || rc=$?
-  (( rc <= 1 )) || return 1
-  # read -a splits the words without globbing them, so the pattern itself is compared.
-  while read -r -a targets; do
-    for t in "${targets[@]}"; do
-      case $t in /etc/ssh/sshd_config.d/\*.conf) ;; *) return 1 ;; esac
-    done
-  done < <(sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]*=?[[:space:]]*//' <<<"$lines")
-}
 endpoint=$(ss -H -ltnp 2>/dev/null | awk -v a="$laddr:$lport" -v w="0.0.0.0:$lport" -v v="[::]:$lport" '$4 == a || $4 == w || $4 == v' | head -n 1)
 [[ -n $endpoint ]] || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
 owner=$(sed -n 's/.*users:(("\([^"]*\)",pid=\([0-9]*\).*/\1 \2/p' <<<"$endpoint")
@@ -206,7 +206,6 @@ case ${owner_name-} in
     [[ $(readlink -f "/proc/$owner_pid/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The listener on the crew endpoint is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
     cmdline=$(tr '\0' ' ' 2>/dev/null < "/proc/$owner_pid/cmdline") && [[ -n $cmdline ]] || { echo 'The sshd on the crew endpoint has no readable command line; nothing changed' >&2; exit 1; }
     grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The sshd on the crew endpoint runs with -f or -o, which change its policy; nothing changed' >&2; exit 1; }
-    includes_are_default || { echo 'sshd reads a config file outside sshd_config.d/*.conf, which this check cannot time; nothing changed' >&2; exit 1; }
     loaded_config_is_current "$owner_pid" || { echo 'The sshd on the crew endpoint loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     ;;
   systemd)
@@ -237,7 +236,6 @@ case ${owner_name-} in
       [[ $(readlink -f "/proc/$main/exe" 2>/dev/null) == /usr/sbin/sshd ]] || { echo 'The running ssh.service process is not /usr/sbin/sshd; nothing changed' >&2; exit 1; }
       cmdline=$(tr '\0' ' ' 2>/dev/null < "/proc/$main/cmdline") && [[ -n $cmdline ]] || { echo 'The running ssh.service sshd has no readable command line; nothing changed' >&2; exit 1; }
       grep -q -E '(^| )-[^ ]*[fo]' <<<"$cmdline" && { echo 'The running ssh.service sshd was started with -f or -o; nothing changed' >&2; exit 1; }
-      includes_are_default || { echo 'sshd reads a config file outside sshd_config.d/*.conf, which this check cannot time; nothing changed' >&2; exit 1; }
       loaded_config_is_current "$main" || { echo 'The running ssh.service sshd loaded its config before a config file changed; nothing changed' >&2; exit 1; }
     else
       # Cold socket: no sshd has run since boot, so no running policy exists to read. The unit text is not a
