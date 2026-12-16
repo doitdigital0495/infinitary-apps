@@ -855,12 +855,12 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         const tightObs: ResourceObservation = {
           ...obs,
           sequence: 2,
-          cpu: { logicalCpus: 2, idleFraction: 0.1 },
           memory: {
             totalBytes: 16 * 1024 * MIB,
             freeBytes: 500 * MIB,
             purgeableBytes: 0,
             fileBackedBytes: 0,
+            pressure: "critical",
           },
         };
         currentRows = [
