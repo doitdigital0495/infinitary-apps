@@ -31,6 +31,7 @@ export type StandIns = {
    * present, maybe empty, on every unpackaged run.
    */
   quotaEndpoints?: {
+    codexUsageUrl?: string;
     claudeUsageUrl?: string;
     grokUsageUrl?: string;
     grokKeyUrl?: string;
@@ -156,6 +157,7 @@ export function readStandIns(
     ...(Number.isFinite(homeMoveOfferMs) && homeMoveOfferMs > 0 ? { homeMoveOfferMs } : {}),
     quotaFixtureDir: text(env, "QUOTA_FIXTURE_DIR"),
     quotaEndpoints: {
+      codexUsageUrl: text(env, "CODEX_USAGE_URL"),
       claudeUsageUrl: text(env, "CLAUDE_USAGE_URL"),
       grokUsageUrl: text(env, "GROK_USAGE_URL"),
       grokKeyUrl: text(env, "GROK_KEY_URL"),

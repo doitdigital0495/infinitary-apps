@@ -520,6 +520,12 @@ export function hermeticEnv(input: {
     // listens on (9, discard), never to xAI with a made-up key; a spec
     // that serves the read names its own stub in `env`.
     INFINITARY_GROK_KEY_URL: "http://127.0.0.1:9/v1/api-key",
+    // So do a seeded Codex, Grok subscription and Kimi Code sign-in's reads,
+    // never to ChatGPT, Grok or Kimi with a made-up token.
+    INFINITARY_CODEX_USAGE_URL: "http://127.0.0.1:9/backend-api/wham/usage",
+    INFINITARY_GROK_USAGE_URL:
+      "http://127.0.0.1:9/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig",
+    INFINITARY_KIMI_USAGE_URL: "http://127.0.0.1:9/coding/v1/usages",
     // A seeded Claude login's allowance read goes there too, never to
     // Anthropic with a made-up token, whose answer (a 429 or a 401) would
     // make the row depend on the network.

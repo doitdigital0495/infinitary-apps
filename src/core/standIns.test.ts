@@ -20,6 +20,7 @@ const NAMED = {
   INFINITARY_CLAUDE_POLICY_FIXTURE: " /fixtures/claude-policy.json ",
   INFINITARY_MANAGED_CLAUDE_SETTINGS_FIXTURE: " /fixtures/managed-settings.json ",
   INFINITARY_MANAGED_POLICY_DIR: " /fixtures/managed-policy ",
+  INFINITARY_CODEX_USAGE_URL: "http://127.0.0.1:9/codex",
   INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/claude",
   INFINITARY_GROK_USAGE_URL: "http://127.0.0.1:9/grok",
   INFINITARY_GROK_KEY_URL: "http://127.0.0.1:9/grok-key",
@@ -61,6 +62,7 @@ describe("readStandIns", () => {
       managedClaudeSettings: "/fixtures/managed-settings.json",
       policyDir: "/fixtures/managed-policy",
       quotaEndpoints: {
+        codexUsageUrl: "http://127.0.0.1:9/codex",
         claudeUsageUrl: "http://127.0.0.1:9/claude",
         grokUsageUrl: "http://127.0.0.1:9/grok",
         grokKeyUrl: "http://127.0.0.1:9/grok-key",
