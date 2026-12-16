@@ -165,12 +165,24 @@ loaded_config_is_current() {
 # that check already times. Any other Include, including one in a drop-in, refuses. OpenSSH accepts the keyword
 # with a space or an equals sign after it, so both spellings are matched.
 includes_are_default() {
-  local targets t
+  local targets t rc=0 lines files=()
+  shopt -s nullglob
+  # Only the files OpenSSH reads by default are scanned: sshd_config and the *.conf drop-ins. Each is refused
+  # before it is opened when it is a symlink or unreadable, so no link is followed unseen.
+  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
+    [[ ! -L $f ]] || return 1
+    files+=("$f")
+  done
+  [[ -r /etc/ssh/sshd_config ]] || return 1
+  # grep exits 1 when no line matches, which is no Include; any other failure refuses.
+  lines=$(grep -h -i -E '^[[:space:]]*include([[:space:]]|=)' "${files[@]}") || rc=$?
+  (( rc <= 1 )) || return 1
+  # read -a splits the words without globbing them, so the pattern itself is compared.
   while read -r -a targets; do
     for t in "${targets[@]}"; do
       case $t in /etc/ssh/sshd_config.d/\*.conf) ;; *) return 1 ;; esac
     done
-  done < <(grep -h -i -E '^[[:space:]]*include([[:space:]]|=)' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/* 2>/dev/null | sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]*=?[[:space:]]*//')
+  done < <(sed -E 's/^[[:space:]]*[Ii][Nn][Cc][Ll][Uu][Dd][Ee][[:space:]]*=?[[:space:]]*//' <<<"$lines")
 }
 endpoint=$(ss -H -ltnp 2>/dev/null | awk -v a="$laddr:$lport" -v w="0.0.0.0:$lport" -v v="[::]:$lport" '$4 == a || $4 == w || $4 == v' | head -n 1)
 [[ -n $endpoint ]] || { echo 'Nothing listens for the crew on this address and port; nothing changed' >&2; exit 1; }
