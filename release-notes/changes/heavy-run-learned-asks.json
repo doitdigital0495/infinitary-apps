@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "heavy-run-learned-asks",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Heavy runs learn memory asks from past whole-tree peaks",
+      "body": "Heavy runs can now name a short --kind label so Infinitary suggests their memory ask per project, kind and operating system from the 95th percentile of the last 20 whole-tree peaks plus 25 percent, once at least five runs have been measured. Cancelled runs can raise a suggestion but never lower it, an overrun raises the next suggestion at once, and no suggestion exceeds what the computer can give. Work computers cache the last suggestions received so runs keep working when the home is unreachable.",
+      "noDocsSite": "Heavy-run CLI flags and load-line internals are documented in docs/heavy-runs.md and crewmate guidance, not on the public docs site.",
+      "noPicture": "This changes command-line flags and stderr output for crewmates, with no new UI surface.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

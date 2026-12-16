@@ -458,7 +458,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
           return {
             id: "6f1c1d4e-9a8b-4c3d-8e7f-1a2b3c4d5e6f",
             taskId: "load-task",
-            demand: input.demand,
+            demand: { cpu: input.demand.cpu, memoryBytes: input.demand.memoryBytes ?? 0 },
             state: "waiting",
             ahead: 1,
             reason: "line",

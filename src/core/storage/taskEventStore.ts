@@ -1071,6 +1071,47 @@ export class TaskEventStore {
     return rows.map(fromRow);
   }
 
+  /**
+   * All kept heavy-run evidence notes joined to their task's project (`repo_id`,
+   * or non-scratch `project_id`), oldest first. Uses the existing `task_events_ref`
+   * partial index on `(kind, ref)`.
+   */
+  listHeavyRunEvents(): {
+    project: string;
+    kind: "note";
+    ref: string;
+    data: Record<string, unknown> | null;
+  }[] {
+    const rows = this.db
+      .prepare(`
+        SELECT e.ref, e.data_json, COALESCE(t.repo_id, CASE WHEN t.project_id <> 'scratch' THEN t.project_id END) AS project
+        FROM task_events e
+        JOIN tasks t ON t.id = e.task_id
+        WHERE e.kind = 'note' AND e.ref >= 'heavy-run:' AND e.ref < 'heavy-run;'
+        ORDER BY e.at ASC, e.id ASC
+      `)
+      .all() as { ref: string; data_json: string | null; project: string | null }[];
+    const out: {
+      project: string;
+      kind: "note";
+      ref: string;
+      data: Record<string, unknown> | null;
+    }[] = [];
+    for (const row of rows) {
+      if (!row.project) continue;
+      let data: Record<string, unknown> | null = null;
+      if (row.data_json) {
+        try {
+          data = JSON.parse(row.data_json) as Record<string, unknown>;
+        } catch {
+          continue;
+        }
+      }
+      out.push({ project: row.project, kind: "note", ref: row.ref, data });
+    }
+    return out;
+  }
+
   deleteFor(taskId: string): void {
     this.db
       .prepare(

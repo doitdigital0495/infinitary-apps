@@ -140,8 +140,8 @@ invalid() {
   exit 2
 }
 usage() {
-  printf 'infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]\n'
-  printf 'Declare the whole run’s needs. It waits in this computer’s line, then runs unchanged.\n'
+  printf 'infinitary-load-axi run --processors <number> [--memory-mib <number>] [--kind <name>] -- <program> [arguments]\n'
+  printf 'Declare the whole run’s needs. Name --kind so the line learns from past peaks; omit --memory-mib once a suggestion exists.\n'
 }
 
 group=
@@ -200,6 +200,7 @@ started_signal() {
 shift
 cpu=
 memory=
+kind=
 separator=
 while [ "$#" -gt 0 ]; do
   case $1 in
@@ -210,11 +211,14 @@ while [ "$#" -gt 0 ]; do
     --memory-mib)
       [ "$#" -ge 2 ] && [ -z "$memory" ] || invalid 'Name memory once, in MiB.'
       memory=$2; shift 2 ;;
+    --kind)
+      [ "$#" -ge 2 ] && [ -z "$kind" ] || invalid 'Name kind once, as a short label.'
+      kind=$2; shift 2 ;;
     --) separator=1; shift; break ;;
-    *) invalid 'Name processors and memory, then -- and the program.' ;;
+    *) invalid 'Name processors and memory (or --kind once a suggestion exists), then -- and the program.' ;;
   esac
 done
-[ -n "$cpu" ] && [ -n "$memory" ] && [ -n "$separator" ] && [ "$#" -gt 0 ] || invalid 'Name processors, memory and the program after --.'
+[ -n "$cpu" ] && { [ -n "$memory" ] || [ -n "$kind" ]; } && [ -n "$separator" ] && [ "$#" -gt 0 ] || invalid 'Name processors, memory (or --kind once a suggestion exists) and the program after --.'
 
 # A program whose leading words match a command the working copy's project
 # lists as taking its own place (.infinitary/settings.json, ownPlaceCommands)
@@ -258,8 +262,11 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
     while { true >&"$spare"; } 2>/dev/null; do spare=$((spare + 1)); done
     eval "exec $spare>&2 2>/dev/null"
   fi
+  groupArgs=(--processors "$cpu")
+  [ -z "$memory" ] || groupArgs+=(--memory-mib "$memory")
+  [ -z "$kind" ] || groupArgs+=(--kind "$kind")
   set -m
-  "$BASH" "$0" _group "$$" "$spare" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  "$BASH" "$0" _group "$$" "$spare" run "${groupArgs[@]}" -- "$@" <&0 &
   child=$!
   set +m
   [ -z "$spare" ] || eval "exec 2>&$spare $spare>&-"
@@ -325,23 +332,31 @@ last=
 retryDelay=
 # Set once the crewmate was told the run waits, so its start is told too.
 queued=
+# Set once the ask and its source have been printed for a named-kind run.
+toldAsk=
 # The five-minute step of the wait last shown, so a long quiet wait still says how long it has waited.
 toldStep=
 while :; do
   parent=()
   if [ -n "${INFINITARY_LOAD_HOLD:-}" ]; then parent=(--parent "$INFINITARY_LOAD_HOLD"); fi
+  claimArgs=(--pid "$self" --processors "$cpu")
+  [ -z "$memory" ] || claimArgs+=(--memory-mib "$memory")
+  [ -z "$kind" ] || claimArgs+=(--kind "$kind")
   # The wrapper itself is the waiting job. Each short request must return its
   # own answer rather than park one for an unrelated command in this task.
   # /bin/sh starts the launcher rather than its path: macOS 26 keeps a 1 KB
   # kernel buffer each time a script starts another script by path.
   answer=$(INFINITARY_SHELL_CAP_MS= FM3000_SHELL_CAP_MS= INFINITARY_SHELL_ID= \
-    /bin/sh "$launcher" claim --pid "$self" --processors "$cpu" --memory-mib "$memory" "${parent[@]}" "${caller[@]}" 2>&1)
+    /bin/sh "$launcher" claim "${claimArgs[@]}" "${parent[@]}" "${caller[@]}" 2>&1)
   code=$?
   state=
   hold=
   delay=
   failure=
   waited=
+  askMiB=
+  askSource=
+  suggestedRuns=
   # The room the first in line waits for and the minutes waited change with
   # readings and time; only the rest of the answer decides whether the
   # crewmate is shown it again.
@@ -354,6 +369,9 @@ while :; do
       hold:) hold=$value ;;
       retrySeconds:) delay=$value ;;
       code:) failure=$value ;;
+      askMiB:) askMiB=$value ;;
+      askSource:) askSource=$value ;;
+      suggestedRuns:) suggestedRuns=$value ;;
     esac
   done <<< "$answer"
   if [ "$code" -ne 0 ]; then
@@ -374,6 +392,14 @@ while :; do
     running)
       [ -n "$hold" ] || invalid 'The app answered without the run’s hold.'
       if [ -n "${INFINITARY_LOAD_HOLD:-}" ]; then exec -- "$@"; fi
+      if [ -n "$kind" ] && [ -z "$toldAsk" ] && [ -n "$askMiB" ]; then
+        if [ "$askSource" = suggested ]; then
+          printf 'ask: %s MiB (suggested from %s runs for kind "%s")\n' "$askMiB" "${suggestedRuns:-5}" "$kind" >&2
+        else
+          printf 'ask: %s MiB (declared for kind "%s")\n' "$askMiB" "$kind" >&2
+        fi
+        toldAsk=1
+      fi
       # A crewmate reading the last line would otherwise still see waiting and
       # poll a run that already started, or even ended.
       if [ -n "$queued" ]; then

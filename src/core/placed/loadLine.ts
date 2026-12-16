@@ -10,12 +10,15 @@ import {
 import { dirname, join } from "node:path";
 import {
   LOAD_ORDER,
+  type LoadAskSource,
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
   type LoadRun,
   type LoadSnapshot,
+  type LoadSuggestion,
   loadDemandSchema,
+  loadKindSchema,
   loadOrders,
   loadPriority,
   NORMAL_PRIORITY,
@@ -45,6 +48,12 @@ import {
   type PeakBasis,
   type PeakRecord,
 } from "./loadRunCalls";
+import {
+  capSuggestionBytes,
+  SUGGESTION_MIN_RUNS,
+  SUGGESTIONS_FILE,
+  SuggestionCache,
+} from "./loadSuggestions";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -147,14 +156,25 @@ export type LoadJournalEntry = {
  * started the leader: on Windows the leader's parent reads as none, so the
  * wrapper names the outer program it was started by (docs/heavy-runs.md, "On Windows").
  */
-export type LoadClaim = { pid: number; demand: LoadDemand; parent?: string; caller?: number };
+export type LoadClaim = {
+  pid: number;
+  demand: { cpu: number; memoryBytes?: number };
+  kind?: string;
+  parent?: string;
+  caller?: number;
+};
 /**
  * A claim's answer: its run, or, when the process table could not be read
  * and the caller holds no verified place, a wait with no hold that the
  * wrapper answers by asking again (INF-3192). It grants nothing.
  */
 export type LoadClaimAnswer =
-  | (LoadRun & { large?: LoadLarge })
+  | (LoadRun & {
+      large?: LoadLarge;
+      kind?: string;
+      askSource?: LoadAskSource;
+      suggestedRuns?: number;
+    })
   | { id?: undefined; state: "waiting"; ahead: number; reason: "unavailable" };
 /**
  * A waiting run whose ask is more than half of what this computer gives one
@@ -180,6 +200,8 @@ export type TaskLoad = {
   cancel: (hold: string) => Promise<LoadCancel>;
   /** The peak of this task's run whose recorded caller is this live process. */
   peak: (caller: number) => Promise<LoadPeak>;
+  /** Learned memory suggestion for a named run kind on this computer, capped to its max; undefined when fewer than 5 runs exist. */
+  suggest?: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined;
   /**
    * Stops one of this task's own background jobs by its id
    * (`JobManager.stopOwned`), on the computer whose shell runs it; none
@@ -348,6 +370,10 @@ export class LoadLine {
       step?: StepRunner;
       /** Sends a cancelled run's whole group a signal (`stopLoadGroup`). */
       stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
+      /** Returns the learned memory suggestion for `(taskId, kind)` before capping to this computer's max. */
+      suggest?: (taskId: string, kind: string) => LoadSuggestion | undefined;
+      /** Where a work line caches its last received suggestions for offline use (`SUGGESTIONS_FILE` beside the holds). */
+      suggestionsFile?: string;
     },
   ) {
     try {
@@ -453,6 +479,22 @@ export class LoadLine {
       },
       cancel: (hold) => this.runCalls.cancel(taskId, hold),
       peak: (caller) => this.runCalls.peak(taskId, caller),
+      suggest: (kind) => this.suggestFor(taskId, kind),
+    };
+  }
+
+  /** Learned memory suggestion for `(taskId, kind)`, capped to what this computer can give. */
+  suggestFor(taskId: string, kind: string): (LoadSuggestion & { capped?: boolean }) | undefined {
+    const parsed = loadKindSchema.safeParse(kind);
+    if (!parsed.success) return undefined;
+    const raw = this.options.suggest?.(taskId, parsed.data);
+    if (!raw) return undefined;
+    const most = this.most();
+    const cappedBytes = capSuggestionBytes(raw.memoryBytes, most);
+    return {
+      memoryBytes: cappedBytes,
+      runs: raw.runs,
+      ...(cappedBytes < raw.memoryBytes ? { capped: true } : {}),
     };
   }
 
@@ -737,10 +779,11 @@ export class LoadLine {
       // A start is told only from a fresh identity check, never from the wait.
       return this.told(await this.claimOnce(taskId, input));
     } catch (error) {
+      const parsedDemand = loadDemandSchema.safeParse(input?.demand);
       this.journal({
         event: "refuse",
         taskId,
-        ...(loadDemandSchema.safeParse(input?.demand).success ? { demand: input.demand } : {}),
+        ...(parsedDemand.success ? { demand: parsedDemand.data } : {}),
         why: (error as Error).message,
       });
       throw error;
@@ -803,9 +846,62 @@ export class LoadLine {
   private async claimOnce(taskId: string, input: LoadClaim): Promise<LoadClaimAnswer> {
     this.check();
     const asked = this.now();
-    const demand = loadDemandSchema.parse(input.demand);
     if (!Number.isSafeInteger(input.pid) || input.pid <= 0)
       throw new Error("The run has no process identity.");
+    const kind =
+      input.kind === undefined
+        ? undefined
+        : (() => {
+            const parsedKind = loadKindSchema.safeParse(input.kind);
+            if (!parsedKind.success)
+              throw new Error(
+                "Kind must be a short lowercase label (letters, digits, '.', '_', '-'), never command text.",
+              );
+            return parsedKind.data;
+          })();
+    if (!Number.isFinite(input.demand?.cpu) || input.demand.cpu <= 0)
+      throw new Error("Name a positive processor count for this run.");
+    // Resolve demand: if a living hold for this exact group already exists, keep its resolved
+    // demand so a suggestion changing mid-wait never rejects a repeated claim.
+    const existingByPid = this.held.find(
+      (held) => held.pid === input.pid && held.taskId === taskId,
+    );
+    let demand: LoadDemand;
+    let askSource: LoadAskSource = "declared";
+    let suggestedRuns: number | undefined;
+    if (
+      existingByPid &&
+      !input.parent &&
+      existingByPid.kind === kind &&
+      existingByPid.demand.cpu === input.demand.cpu &&
+      (kind !== undefined || existingByPid.demand.memoryBytes === input.demand.memoryBytes)
+    ) {
+      demand = existingByPid.demand;
+      askSource = existingByPid.askSource ?? "declared";
+      suggestedRuns = existingByPid.suggestedRuns;
+    } else if (kind !== undefined) {
+      const suggestion = this.suggestFor(taskId, kind);
+      if (suggestion) {
+        demand = loadDemandSchema.parse({
+          cpu: input.demand.cpu,
+          memoryBytes: suggestion.memoryBytes,
+        });
+        askSource = "suggested";
+        suggestedRuns = suggestion.runs;
+      } else if (input.demand.memoryBytes !== undefined) {
+        demand = loadDemandSchema.parse({
+          cpu: input.demand.cpu,
+          memoryBytes: input.demand.memoryBytes,
+        });
+        askSource = "declared";
+      } else {
+        throw new Error(
+          `No learned memory suggestion exists yet for kind "${kind}" (fewer than ${SUGGESTION_MIN_RUNS} measured runs); pass --memory-mib <number> beside --kind ${kind}.`,
+        );
+      }
+    } else {
+      demand = loadDemandSchema.parse(input.demand);
+    }
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
     const rows = await this.rowsFor(input.pid);
@@ -910,6 +1006,9 @@ export class LoadLine {
         id: randomUUID(),
         taskId,
         demand,
+        ...(kind === undefined ? {} : { kind }),
+        askSource,
+        ...(suggestedRuns === undefined ? {} : { suggestedRuns }),
         pid: row.pid,
         started: row.started,
         state: "waiting",
@@ -952,7 +1051,12 @@ export class LoadLine {
     const held = this.held.find((held) => held.taskId === taskId && held.pid === row.pid);
     if (!held) throw new Error("The requesting process group has ended.");
     this.asked.set(held.id, asked);
-    const answer = this.runOf(held.id);
+    const answer: LoadClaimAnswer = {
+      ...this.runOf(held.id),
+      ...(held.kind === undefined ? {} : { kind: held.kind }),
+      ...(held.askSource === undefined ? {} : { askSource: held.askSource }),
+      ...(held.suggestedRuns === undefined ? {} : { suggestedRuns: held.suggestedRuns }),
+    };
     if (answer.state === "running") {
       this.granted.add(held.id);
       this.admittedAt.delete(held.id);
@@ -1438,6 +1542,9 @@ export class LoadLine {
           id: held.id,
           taskId: held.taskId,
           demand: held.demand,
+          ...(held.kind === undefined ? {} : { kind: held.kind }),
+          ...(held.askSource === undefined ? {} : { askSource: held.askSource }),
+          ...(held.suggestedRuns === undefined ? {} : { suggestedRuns: held.suggestedRuns }),
           readings: peak.readings ?? 0,
           ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
           ended: true,
@@ -1452,7 +1559,7 @@ export class LoadLine {
         ...peak,
         why: held.state === "waiting" ? `it left the line: ${reason}` : reason,
       });
-      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow()));
+      ended.push(lineEndedOf(held, how, ran, peak, this.wallNow(), hostPlatform()));
     }
     this.unkept.add(ended);
     this.leftRuns = this.leftRuns.filter((run) => run.until > now);
@@ -1581,16 +1688,26 @@ function round(value: number): number {
  * order with its line facts (src/core/helper/run.ts).
  */
 export function workLoadLine(
-  options: Omit<ConstructorParameters<typeof LoadLine>[0], "overridden" | "moving" | "priority">,
-): { line: LoadLine; answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[] } } {
+  options: Omit<
+    ConstructorParameters<typeof LoadLine>[0],
+    "overridden" | "moving" | "priority" | "suggest"
+  >,
+): {
+  line: LoadLine;
+  answer: (args: unknown) => LoadSnapshot & { ended?: LoadEndedRun[]; os?: string };
+} {
   let overrides = new Set<string>();
   let moving = new Set<string>();
   let priorities = new Map<string, number>();
+  const cache = new SuggestionCache(
+    options.suggestionsFile ?? join(dirname(options.stateFile), SUGGESTIONS_FILE),
+  );
   const line = new LoadLine({
     ...options,
     overridden: (taskId) => overrides.has(taskId),
     moving: (taskId) => moving.has(taskId),
     priority: (taskId) => priorities.get(taskId),
+    suggest: (taskId, kind) => cache.get(taskId, kind),
   });
   return {
     line,
@@ -1601,13 +1718,19 @@ export function workLoadLine(
       moving = new Set(request.moving);
       // A home without priorities sends none: every task here reads as normal.
       priorities = new Map(Object.entries(request.priorities ?? {}));
+      if (request.suggestions !== undefined || request.taskProjects !== undefined) {
+        cache.update(request.suggestions, request.taskProjects);
+      }
       line.prioritiesArrived();
       // A home that keeps ended runs always sends endedKept, even empty; an older
       // home sends none and gets none, so they wait for a home that keeps them
       // instead of riding every two-second answer to it.
       if (request.endedKept) line.endedKept(request.endedKept);
       line.reconsider();
-      return request.endedKept ? { ...line.snapshot(), ended: line.endedRuns() } : line.snapshot();
+      const os = hostPlatform();
+      return request.endedKept
+        ? { ...line.snapshot(), ended: line.endedRuns(), os }
+        : { ...line.snapshot(), os };
     },
   };
 }

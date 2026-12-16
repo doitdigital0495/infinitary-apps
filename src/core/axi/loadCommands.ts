@@ -1,4 +1,10 @@
-import { LOAD_COMMAND, type LoadRun, type LoadSnapshot, loadDemandSchema } from "@shared/load";
+import {
+  LOAD_COMMAND,
+  type LoadRun,
+  type LoadSnapshot,
+  loadDemandSchema,
+  loadKindSchema,
+} from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
@@ -14,12 +20,19 @@ export type LoadOp =
   | "load.groups"
   | "load.cancel"
   | "load.peak"
-  | "load.own";
+  | "load.own"
+  | "load.suggest";
 export type LoadConnection = {
   call: (
     command: string,
     op: LoadOp,
-    input: LoadClaim | LoadReceipt | { hold: string } | { caller: number } | Record<string, never>,
+    input:
+      | LoadClaim
+      | LoadReceipt
+      | { hold: string }
+      | { caller: number }
+      | { kind: string }
+      | Record<string, never>,
   ) => Promise<ChannelReply<IntegrationChannelAnswer>>;
 };
 
@@ -93,8 +106,14 @@ const MIB = 1024 ** 2;
  * declaration names. It reports only; the app never resizes a declaration.
  */
 export function peakLine(peak: LoadPeak): string {
+  const askMiB = Math.ceil(peak.demand.memoryBytes / MIB);
   // i18n-exempt: part of the wrapper's answer served to a model in English
-  const declared = `${Math.ceil(peak.demand.memoryBytes / MIB)} MiB declared`;
+  const declared =
+    peak.askSource === "suggested" && peak.kind
+      ? `${askMiB} MiB suggested for kind "${peak.kind}"${peak.suggestedRuns !== undefined ? ` (from ${peak.suggestedRuns} runs)` : ""}`
+      : peak.kind
+        ? `${askMiB} MiB declared for kind "${peak.kind}"`
+        : `${askMiB} MiB declared`;
   // i18n-exempt: part of the wrapper's answer served to a model in English
   const every = `one every ${RESOURCE_REFRESH_MS / 1000} seconds`;
   // i18n-exempt: a line the crewmate's shell reads, served to a model in English
@@ -168,6 +187,26 @@ export function loadAxi(
         },
       },
       // i18n-exempt: command help served to a model in English
+      suggest: {
+        usage: "suggest --kind <name>",
+        description:
+          "Read this computer's learned memory suggestion for a named run kind in this task's project, or none when fewer than 5 measured whole-tree runs exist.",
+        flags: { "--kind": "value" },
+        run: async (args, connection) => {
+          const parsed = loadKindSchema.safeParse(args.flags["--kind"]);
+          if (args.positional.length || !parsed.success)
+            throw new AxiError(
+              "Name the run kind as a short lowercase label (letters, digits, '.', '_', '-'), never command text.",
+              "VALIDATION_ERROR",
+            );
+          return output(
+            await connection.call(`suggest:${parsed.data}`, "load.suggest", {
+              kind: parsed.data,
+            }),
+          );
+        },
+      },
+      // i18n-exempt: command help served to a model in English
       own: {
         usage: "own",
         description:
@@ -232,10 +271,11 @@ export function loadAxi(
         },
       },
       run: {
-        usage: "run --processors <number> --memory-mib <number> -- <program> [arguments]",
+        usage:
+          "run --processors <number> [--memory-mib <number>] [--kind <name>] -- <program> [arguments]",
         description:
-          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the declaration; a later declaration of the same work may use it.",
-        flags: { "--processors": "value", "--memory-mib": "value" },
+          "Wait in this computer's line, which this task shows, then run the program with its original input, output, environment and exit status. Name --kind <name> so the line learns from past whole-tree peaks and suggests memory on later runs; once a suggestion exists, --memory-mib may be omitted. Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits. When the program ends, the wrapper's last line on standard error names the run's peak memory as the line measured it beside the ask and its source.",
+        flags: { "--processors": "value", "--memory-mib": "value", "--kind": "value" },
         run: async () => {
           throw new AxiError(
             "Run this through the supplied infinitary-load-axi launcher.",
@@ -245,27 +285,65 @@ export function loadAxi(
       },
       claim: {
         usage:
-          "claim --pid <group> --processors <number> --memory-mib <number> [--parent <hold>] [--caller <pid>]",
+          "claim --pid <group> --processors <number> [--memory-mib <number>] [--kind <name>] [--parent <hold>] [--caller <pid>]",
         description:
           "The run wrapper's admission request. It registers only its live process group; it cannot release a running hold.",
         flags: {
           "--pid": "value",
           "--processors": "value",
           "--memory-mib": "value",
+          "--kind": "value",
           "--parent": "value",
           "--caller": "value",
         },
         run: async (args, connection) => {
           const pid = Number(args.flags["--pid"]);
-          const parsed = loadDemandSchema.safeParse({
-            cpu: Number(args.flags["--processors"]),
-            memoryBytes: Number(args.flags["--memory-mib"]) * 1024 ** 2,
-          });
-          if (args.positional.length || !Number.isSafeInteger(pid) || pid <= 0 || !parsed.success)
+          const cpu = Number(args.flags["--processors"]);
+          const rawKind = args.flags["--kind"];
+          const kind =
+            rawKind === undefined
+              ? undefined
+              : (() => {
+                  const parsedKind = loadKindSchema.safeParse(rawKind);
+                  if (!parsedKind.success)
+                    throw new AxiError(
+                      "Kind must be a short lowercase label (letters, digits, '.', '_', '-'), never command text.",
+                      "VALIDATION_ERROR",
+                    );
+                  return parsedKind.data;
+                })();
+          const rawMemory = args.flags["--memory-mib"];
+          let demand: { cpu: number; memoryBytes?: number };
+          if (rawMemory !== undefined) {
+            const parsed = loadDemandSchema.safeParse({
+              cpu,
+              memoryBytes: Number(rawMemory) * 1024 ** 2,
+            });
+            if (args.positional.length || !Number.isSafeInteger(pid) || pid <= 0 || !parsed.success)
+              throw new AxiError(
+                "Name a positive processor count and memory amount in MiB for this run.",
+                "VALIDATION_ERROR",
+              );
+            demand = parsed.data;
+          } else if (kind !== undefined) {
+            if (
+              args.positional.length ||
+              !Number.isSafeInteger(pid) ||
+              pid <= 0 ||
+              !Number.isFinite(cpu) ||
+              cpu <= 0
+            )
+              throw new AxiError(
+                "Name a positive processor count and a valid run kind.",
+                "VALIDATION_ERROR",
+              );
+            demand = { cpu };
+          } else {
             throw new AxiError(
-              "Name a positive processor count and memory amount in MiB for this run.",
+              "Name a positive processor count and memory amount in MiB (or --kind once a suggestion exists) for this run.",
               "VALIDATION_ERROR",
             );
+          }
           const parent = args.flags["--parent"];
           const caller =
             args.flags["--caller"] === undefined ? undefined : Number(args.flags["--caller"]);
@@ -276,7 +354,8 @@ export function loadAxi(
             );
           const reply = await connection.call(`claim:${pid}:${parent ?? ""}`, "load.claim", {
             pid,
-            demand: parsed.data,
+            demand,
+            ...(kind === undefined ? {} : { kind }),
             ...(typeof parent === "string" ? { parent } : {}),
             ...(caller !== undefined ? { caller } : {}),
           });

@@ -11,7 +11,7 @@ The home owns its local line and each work computer owns its own line.
 
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
 A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
-`infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
+`infinitary-load-axi run --processors <number> [--memory-mib <number>] [--kind <name>] -- <program> [arguments]` declares positive processor equivalents and memory in MiB (or names a short `--kind` label once a learned suggestion exists), then waits for admission.
 The launcher runs `resources/axi-bin/infinitary-load-run` in `/bin/bash` where there is one and otherwise in the bash on the search path, as on NixOS, and answers `NO_BASH` without starting anything when there is none.
 The bare listing reads commands and folders through that wrapper in the same bash, and with no bash it answers with the app's listing alone, without commands and folders.
 The launcher starts its waiting child in a native process group before asking, and the app verifies that group's live process identity.
@@ -34,7 +34,7 @@ The wrapper asks with `peak --caller` and its own process number, the run's reco
 A cancelled run's release keeps the cancel as its reason whichever request or pass sees its group end first.
 A run whose group the line finds ended leaves the line in that request rather than at the next pass, so the line prints the figure its release entry writes ("The journal"); a group whose program left processes running is waited for up to `PEAK_WAIT_MS` (5 seconds), then answered with its peak so far, saying the peak may still rise, that the run stays in the line until those processes end, and that `cancel` stops them.
 A run that left the line stays readable for `ENDED_KEPT_MS` (2 minutes); a failed request prints nothing, and a nested run prints none, since its outer run's end line covers it.
-The line only reports: it never resizes, warns about or refuses a declaration by its peak; the served load words say a later declaration of the same work may use it.
+The line only reports on unnamed runs; when `--kind <name>` is given, the line suggests memory from earlier whole-tree peaks ("Learned memory asks") and prints the ask, its source and the final peak on standard error.
 Claim requests bypass the shell's kept-answer mechanism; the waiting wrapper is itself the shell job.
 Waiting is cheap, so a long line leaves the processors it waits for (INF-8835): the app answers a claim itself, with no command process ([AXI commands](axi-commands.md), "The command process").
 A run's first claim answers at once, so the wrapper shows where it waits.
@@ -432,7 +432,7 @@ It stores no command, arguments, environment, process identity or credentials.
 ## A run that ended
 
 When a run leaves its line, the line keeps what the task's time needs of it in `load/ended.json` beside its saved holds, built by one function on every computer, the home's own included (`lineEndedOf` and `endedRunOf` in `src/core/placed/loadEnded.ts`), on Mac, Linux and Windows alike.
-It keeps the task, the run's id, how it left, its declared processors and memory, its peak (`peakBytes` and `readings`, as its release entry writes them), and when it joined, was admitted and left on that computer's own clock; never its command, arguments, environment or process.
+It keeps the task, the run's id, how it left, its declared processors and memory, its optional kind label, operating system and whole-tree peak basis, its peak (`peakBytes` and `readings`, as its release entry writes them), and when it joined, was admitted and left on that computer's own clock; never its command, arguments, environment or process.
 How it left is `released` when its group ended after its wrapper was told to start it, `cancelled` when its task cancelled it, `left` when it left before its wrapper was told to start it (its caller or group ended, or its task moved, while it waited or before its wrapper collected its admission), `lapsed` when it left while its admission had lapsed uncollected, and `refused` when it could never fit its computer.
 An admission no wrapper collected never ran, so only a run whose wrapper was told to start keeps an admission time.
 The file keeps at most `ENDED_KEPT_MAX` (1,000) runs, oldest dropping first, so a home that never keeps them, such as one on an older app, cannot grow it for good; its save is best-effort like the journal's.
@@ -445,6 +445,23 @@ The next order names the runs the home kept, or whose task it does not have (`en
 The home's own line hands its ended runs to the same keeper on each two-second pass (`ComputerLoads.refresh`).
 An older computer answers no `ended` list, so the home keeps nothing from it; an older home sends no `endedKept`, so the computer answers no runs to it and keeps them for a home that will keep them.
 The task's Timeline reads each kept run's wait and run ([Task record](task-record.md), "Where a task's time went").
+
+## Learned memory asks
+
+A heavy run can name a short lowercase `--kind <name>` label (letters, digits, `.`, `_` and `-`, up to 64 characters; never command text), kept beside its ask and measured peak in `load/ended.json` and on the task's kept run record (`src/core/placed/loadSuggestions.ts`).
+The home groups kept runs by project, kind and operating system (`darwin`, `linux`, `win32`) and computes each suggestion from the 95th percentile of the last 20 completed whole-tree measured peaks plus 25 percent, rounded up to whole MiB, once at least five completed runs exist (`SUGGESTION_MIN_RUNS`, `SUGGESTION_WINDOW_MAX`).
+With fewer than five completed runs, no suggestion is made and the project's or crewmate's own `--memory-mib` stands.
+Peaks recorded before whole-tree measurement (those lacking `peakBasis`) and unmeasured runs (`readings === 0`) never count.
+A cancelled run can raise a suggestion — through the combined last-20 window or by exceeding its ask — but never lowers it below the completed-only base.
+Any run in the last-20 window whose measured peak passed its ask (`peakBytes > askBytes`) raises the next suggestion at once to at least its peak plus 25 percent.
+Every computer caps suggestions to what it can give one run (`installed memory` less the margin), so a suggestion is never refused for exceeding capacity.
+
+On `infinitary-load-axi run`, passing `--kind <name>` uses the learned suggestion when one exists (even if `--memory-mib` is omitted, or when `--memory-mib` is given as a fallback for fewer than five runs); omitting `--memory-mib` when no suggestion exists yet is refused with a message naming the five-run minimum.
+`infinitary-load-axi suggest --kind <name>` reads the computer's current suggestion for that kind in the task's project (`none` when fewer than five runs exist).
+For named-kind runs, the wrapper prints the resolved ask and its source (`suggested` with run count, or `declared`) on standard error when the run starts, and the final `peak memory ...` line names the ask, its source and the measured peak.
+The home sends each work computer the active suggestions for its operating system and the project id of each live task placed there in `inf:computer:load` (`load-learned-asks.md`).
+Each work computer caches the last suggestions and task-to-project mappings it received in `load/suggestions.json` beside `load/holds.json`, so `--kind` without `--memory-mib` keeps working when the home is unreachable or after a restart.
+This repository's `scripts/heavy-run-place.ts` queries `suggest` and uses the learned suggestion in place of its fixed Mac numbers when available, passing `--kind` with its fallback when fewer than five runs exist and falling back to fixed numbers against an older launcher without `suggest`.
 
 ## What the task shows
 

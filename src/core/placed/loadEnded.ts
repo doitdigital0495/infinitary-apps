@@ -5,7 +5,10 @@ import {
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
+  type LoadPeakBasis,
   loadDemandSchema,
+  loadKindSchema,
+  loadPeakBasisSchema,
 } from "@shared/load";
 import { z } from "zod";
 
@@ -25,6 +28,9 @@ const endedSchema = z.object({
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema,
+  kind: loadKindSchema.optional(),
+  os: z.string().min(1).optional(),
+  peakBasis: loadPeakBasisSchema.optional(),
   peakBytes: z.number().int().nonnegative().optional(),
   readings: z.number().int().nonnegative(),
   joined: z.number().int().nonnegative().optional(),
@@ -45,19 +51,24 @@ export function lineEndedOf(
     id: string;
     taskId: string;
     demand: LoadDemand;
+    kind?: string;
     joined?: number;
     admitted?: number;
   },
   how: LoadEnding,
   ran: boolean,
-  peak: { peakBytes?: number; readings?: number },
+  peak: { peakBytes?: number; readings?: number; peakBasis?: LoadPeakBasis },
   ended: number,
+  os?: string,
 ): LineEnded {
   return {
     id: held.id,
     taskId: held.taskId,
     how,
     demand: held.demand,
+    ...(held.kind === undefined ? {} : { kind: held.kind }),
+    ...(os === undefined ? {} : { os }),
+    ...(peak.peakBasis === undefined ? {} : { peakBasis: peak.peakBasis }),
     ...(peak.peakBytes === undefined ? {} : { peakBytes: peak.peakBytes }),
     readings: peak.readings ?? 0,
     ...(held.joined === undefined ? {} : { joined: held.joined }),
@@ -83,6 +94,9 @@ export function endedRunOf(ended: LineEnded, now: number): LoadEndedRun {
     taskId: ended.taskId,
     how: ended.how,
     demand: ended.demand,
+    ...(ended.kind === undefined ? {} : { kind: ended.kind }),
+    ...(ended.os === undefined ? {} : { os: ended.os }),
+    ...(ended.peakBasis === undefined ? {} : { peakBasis: ended.peakBasis }),
     ...(ended.peakBytes === undefined ? {} : { peakBytes: ended.peakBytes }),
     readings: ended.readings,
     endedAgoMs: Math.max(0, now - ended.ended),

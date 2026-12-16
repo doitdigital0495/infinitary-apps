@@ -260,12 +260,52 @@ function lineAnswers(command: string, env: NodeJS.ProcessEnv): Promise<boolean> 
   });
 }
 
+/**
+ * Asks the line for a learned memory suggestion for `kind` on this computer.
+ * Returns `supported: false` against an older launcher that has no `suggest` command,
+ * so scripts fall back cleanly to fixed numbers without passing `--kind`.
+ */
+function querySuggestedMemory(
+  command: string,
+  kind: HeavyRunKind,
+  env: NodeJS.ProcessEnv,
+): Promise<{ supported: boolean; memoryMib?: number; runs?: number }> {
+  return new Promise((done) => {
+    const child = spawn(command, ["suggest", "--kind", kind], {
+      env: {
+        ...env,
+        INFINITARY_SHELL_CAP_MS: "",
+        INFINITARY_SHELL_ID: "",
+      },
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    let out = "";
+    child.stdout.on("data", (chunk) => {
+      out += chunk.toString();
+    });
+    child.once("error", () => done({ supported: false }));
+    child.once("exit", (code) => {
+      if (code !== 0) return done({ supported: false });
+      let memoryMib: number | undefined;
+      let runs: number | undefined;
+      for (const line of out.split("\n")) {
+        const matchMem = /^memoryMiB:\s*(\d+)/.exec(line.trim());
+        if (matchMem) memoryMib = Number(matchMem[1]);
+        const matchRuns = /^runs:\s*(\d+)/.exec(line.trim());
+        if (matchRuns) runs = Number(matchRuns[1]);
+      }
+      done({ supported: true, ...(memoryMib !== undefined ? { memoryMib } : {}), ...(runs !== undefined ? { runs } : {}) });
+    });
+  });
+}
+
 function takeLine(
   command: string,
   kind: HeavyRunKind,
   needs: { processors: number; memoryMib: number },
   env: NodeJS.ProcessEnv,
   log: (line: string) => void,
+  kindMode: "none" | "fallback" | "suggested" = "none",
 ): Promise<HeavyRunPlace> {
   const { processors, memoryMib } = needs;
   log(heavyRunWords.asking(kind, needs));
@@ -273,9 +313,14 @@ function takeLine(
   // group, where the app checks the outer declaration covers this one and a
   // cancel of that run stops the whole group.
   const detached = !env.INFINITARY_LOAD_HOLD;
+  const runFlags = [
+    "--processors",
+    `${processors}`,
+    ...(kindMode === "suggested" ? ["--kind", kind] : kindMode === "fallback" ? ["--memory-mib", `${memoryMib}`, "--kind", kind] : ["--memory-mib", `${memoryMib}`]),
+  ];
   const child = spawn(
     "/bin/sh",
-    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", "/bin/sh", HOLD, ...(detached ? [`${process.pid}`] : [])],
+    ["-c", SUPERVISE, "sh", command, "run", ...runFlags, "--", "/bin/sh", HOLD, ...(detached ? [`${process.pid}`] : [])],
     { env, stdio: ["pipe", "pipe", "pipe"], detached },
   );
   // The command prints where the run stands in line on its error output.
@@ -320,12 +365,18 @@ function runAsHold(
   payload: string[],
   env: NodeJS.ProcessEnv,
   log: (line: string) => void,
+  kindMode: "none" | "fallback" | "suggested" = "none",
 ): Promise<number> {
   const { processors, memoryMib } = needs;
   log(heavyRunWords.asking(kind, needs));
+  const runFlags = [
+    "--processors",
+    `${processors}`,
+    ...(kindMode === "suggested" ? ["--kind", kind] : kindMode === "fallback" ? ["--memory-mib", `${memoryMib}`, "--kind", kind] : ["--memory-mib", `${memoryMib}`]),
+  ];
   const child = spawn(
     "/bin/sh",
-    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", ...payload],
+    ["-c", SUPERVISE, "sh", command, "run", ...runFlags, "--", ...payload],
     {
       env: { ...env, [OWN_HOLD_ENV]: `${kind}:${processors}:${memoryMib}` },
       stdio: ["pipe", "inherit", "inherit"],
@@ -405,18 +456,28 @@ export async function takeHeavyRunPlace(
   }
   const command = onPath(env);
   if (command && (await lineAnswers(command, env))) {
-    const needs =
+    const baseNeeds =
       options.needs ??
       (kind === "journeys" && options.workers !== undefined
         ? journeyRunNeeds(options.workers)
         : kind === "phone" && options.simulators !== undefined
           ? phoneRunNeeds(options.simulators)
           : HEAVY_RUN_NEEDS[kind]);
+    const suggested = await querySuggestedMemory(command, kind, env);
+    const kindMode: "none" | "fallback" | "suggested" = !suggested.supported
+      ? "none"
+      : suggested.memoryMib !== undefined
+        ? "suggested"
+        : "fallback";
+    const needs: HeavyRunNeeds =
+      suggested.memoryMib !== undefined
+        ? { processors: baseNeeds.processors, memoryMib: suggested.memoryMib }
+        : baseNeeds;
     // A payload its line started with no hold, as a listed command, keeps a place beside
     // itself rather than start itself again.
     if (options.rerun && !env[OWN_HOLD_ENV])
-      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log));
-    return takeLine(command, kind, needs, env, log);
+      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log, kindMode));
+    return takeLine(command, kind, needs, env, log, kindMode);
   }
   log(heavyRunWords.noLine);
   return { close() {} };

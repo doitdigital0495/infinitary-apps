@@ -10,6 +10,46 @@ export const loadDemandSchema = z.object({
 export type LoadDemand = z.infer<typeof loadDemandSchema>;
 
 /**
+ * Longest heavy-run kind label accepted across the task channel and load orders.
+ * Keeps kind labels short identifiers, never command lines.
+ */
+export const LOAD_KIND_MAX = 64;
+/** A heavy run's kind label: lowercase letters, digits, dots, underscores and hyphens, never command text. */
+export const loadKindSchema = z
+  .string()
+  .min(1)
+  .max(LOAD_KIND_MAX)
+  .regex(/^[a-z0-9][a-z0-9._-]*$/);
+export type LoadKind = z.infer<typeof loadKindSchema>;
+
+/** What a whole-tree peak reading rested on; absent on runs recorded before whole-tree measurement. */
+export const LOAD_PEAK_BASES = ["proportional", "estimate"] as const;
+export const loadPeakBasisSchema = z.enum(LOAD_PEAK_BASES);
+export type LoadPeakBasis = z.infer<typeof loadPeakBasisSchema>;
+
+/** Where a heavy run's memory ask came from. */
+export const LOAD_ASK_SOURCES = ["declared", "suggested"] as const;
+export const loadAskSourceSchema = z.enum(LOAD_ASK_SOURCES);
+export type LoadAskSource = z.infer<typeof loadAskSourceSchema>;
+
+/** A learned memory suggestion for one project, kind and operating system. */
+export const loadSuggestionSchema = z.object({
+  memoryBytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  runs: z.number().int().positive(),
+});
+export type LoadSuggestion = z.infer<typeof loadSuggestionSchema>;
+
+/** Normalizes device system names (`macos`, `windows`) and Node platform names (`darwin`, `win32`) to one OS key. */
+export function normalizeLoadOs(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const lower = value.toLowerCase();
+  if (lower === "macos" || lower === "darwin") return "darwin";
+  if (lower === "windows" || lower === "win32") return "win32";
+  if (lower === "linux") return "linux";
+  return lower;
+}
+
+/**
  * A task's priority as its record keeps it: 0 urgent, 1 high, 2 normal, 3 low.
  * The heavy-run line starts waiting runs by it, then by the memory their task
  * holds, then by join time.
@@ -106,6 +146,12 @@ export const loadEndedRunSchema = z.object({
   taskId: z.string().min(1),
   how: z.enum(LOAD_ENDINGS),
   demand: loadDemandSchema,
+  /** Optional kind label named by the run; never command text. */
+  kind: loadKindSchema.optional(),
+  /** Operating system of the computer whose line ran it (`darwin`, `linux`, `win32`). */
+  os: z.string().min(1).optional(),
+  /** What the whole-tree peak rested on; absent before whole-tree measurement or when unmeasured. */
+  peakBasis: loadPeakBasisSchema.optional(),
   /** The highest summed resident memory its readings measured while it ran; absent when none did. */
   peakBytes: wholeSchema.optional(),
   /** How many readings measured it running; 0 when none did. */
@@ -143,6 +189,15 @@ export const loadOrders = {
          * (`load-ended-runs.md`), which it then stops answering.
          */
         endedKept: z.array(z.string().uuid()).optional(),
+        /**
+         * Learned memory suggestions for this computer's operating system, keyed by
+         * project id and kind label (`load-learned-asks.md`).
+         */
+        suggestions: z
+          .record(z.string().min(1), z.record(loadKindSchema, loadSuggestionSchema))
+          .optional(),
+        /** Project id of each live task placed on this computer, so it resolves suggestions by kind. */
+        taskProjects: z.record(z.string().min(1), z.string().min(1)).optional(),
       }),
     ]),
     response: loadSnapshotSchema.extend({
@@ -151,6 +206,8 @@ export const loadOrders = {
        * yet; an older home reads past them, and an older computer sends none.
        */
       ended: z.array(loadEndedRunSchema).optional(),
+      /** Operating system of this computer (`darwin`, `linux`, `win32`), so the home sends matching suggestions. */
+      os: z.string().min(1).optional(),
     }),
   },
 } as const;

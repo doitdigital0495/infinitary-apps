@@ -4,11 +4,13 @@ import {
   type LoadEndedRun,
   type LoadRun,
   type LoadSnapshot,
+  type LoadSuggestion,
   loadEndedRunSchema,
   loadPriority,
   loadRunsKey,
   loadSnapshotSchema,
   NORMAL_PRIORITY,
+  normalizeLoadOs,
 } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
@@ -56,6 +58,8 @@ export class ComputerLoads {
    * kept, named in its next order so that line stops answering them.
    */
   private readonly endedKept = new Map<string, string[]>();
+  /** Operating system last reported by each work computer in its `LOAD_ORDER` answer. */
+  private readonly deviceOs = new Map<string, string>();
 
   constructor(
     private readonly options: {
@@ -85,6 +89,12 @@ export class ComputerLoads {
       ended?: (computerId: string | null, runs: readonly LoadEndedRun[], at: number) => string[];
       /** The home's wall clock for placing ended runs (`keptLoadRunOf`); admission ages keep `now`. */
       wallClock?: () => number;
+      /** Known operating system for a work computer before its first load answer arrives. */
+      os?: (computerId: string) => string | undefined;
+      /** Learned memory suggestions for one operating system, keyed by project id and kind label. */
+      suggestions?: (os: string) => Record<string, Record<string, LoadSuggestion>>;
+      /** Project id of each live task placed on that computer, so it resolves suggestions by kind. */
+      taskProjects?: (computerId: string) => Record<string, string>;
     },
   ) {
     this.unsubscribe = options.work.onWorkDevice(({ deviceId }) => {
@@ -214,6 +224,9 @@ export class ComputerLoads {
     try {
       const priorities = this.prioritiesFor(computerId);
       this.sentPriorities.set(computerId, priorities);
+      const os = this.osFor(computerId);
+      const suggestions = os && this.options.suggestions ? this.options.suggestions(os) : undefined;
+      const taskProjects = this.options.taskProjects?.(computerId);
       const request = work.ask(computerId, LOAD_ORDER, [
         {
           overrides: this.options.overrides(computerId),
@@ -221,6 +234,8 @@ export class ComputerLoads {
           // Only tasks not at normal, so an order for a line of normal runs reads as before.
           ...(priorities.size > 0 ? { priorities: Object.fromEntries(priorities) } : {}),
           ...(this.options.ended ? { endedKept: this.endedKept.get(computerId) ?? [] } : {}),
+          ...(suggestions && Object.keys(suggestions).length > 0 ? { suggestions } : {}),
+          ...(taskProjects && Object.keys(taskProjects).length > 0 ? { taskProjects } : {}),
         },
       ]);
       this.asking.set(computerId, request);
@@ -272,6 +287,12 @@ export class ComputerLoads {
     if (this.stopped || generation !== (this.generations.get(computerId) ?? 0)) return false;
     if (order < (this.kept.get(computerId) ?? 0)) return true;
     const snapshot = loadSnapshotSchema.parse(raw);
+    const reportedOs = normalizeLoadOs(
+      typeof (raw as { os?: unknown } | null)?.os === "string"
+        ? (raw as { os: string }).os
+        : undefined,
+    );
+    if (reportedOs) this.deviceOs.set(computerId, reportedOs);
     this.kept.set(computerId, order);
     this.keepEnded(computerId, raw);
     const waiters = this.waiting.get(computerId) ?? [];
@@ -329,6 +350,10 @@ export class ComputerLoads {
     } catch {
       // Left in the line's list for the next pass to keep.
     }
+  }
+
+  private osFor(computerId: string): string | undefined {
+    return this.deviceOs.get(computerId) ?? normalizeLoadOs(this.options.os?.(computerId));
   }
 
   private wallNow(): number {
@@ -430,6 +455,7 @@ export class ComputerLoads {
     this.sentPriorities.clear();
     this.localPriorities.clear();
     this.endedKept.clear();
+    this.deviceOs.clear();
   }
 
   private now(): number {
@@ -453,4 +479,29 @@ export function placedPriorities(
     if (priority !== NORMAL_PRIORITY) priorities[record.id] = priority;
   }
   return priorities;
+}
+
+/**
+ * The project id (`repoId`, or non-scratch `projectId`) of each open or active
+ * task placed on `computerId`, so that computer can resolve learned memory
+ * suggestions by kind even while the home is unreachable.
+ */
+export function placedProjects(
+  records: readonly {
+    id: string;
+    deviceId?: string | null | undefined;
+    repoId?: string | null | undefined;
+    projectId?: string | undefined;
+  }[],
+  computerId: string,
+): Record<string, string> {
+  const projects: Record<string, string> = {};
+  for (const record of records) {
+    if (record.deviceId !== computerId) continue;
+    const project =
+      record.repoId ??
+      (record.projectId && record.projectId !== "scratch" ? record.projectId : undefined);
+    if (project) projects[record.id] = project;
+  }
+  return projects;
 }
