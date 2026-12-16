@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "home-move-pack-test-busy-computer",
+      "reason": "Only how one first mate move test runs: it passes on a busy Linux computer, and a timeout leaves no folder behind. The app does not change."
+    }
+  ]
+}
