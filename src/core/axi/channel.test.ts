@@ -545,7 +545,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     const peak = await load(["peak", "--caller", "4242"]);
     expect(peak.exitCode).toBe(0);
     expect(peak.stdout).toBe(
-      "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+      "peak memory 3994 MiB measured of 512 MiB declared (estimated resident memory of the programs the run started, highest of 41 readings, one every 2 seconds)\n",
     );
     expect(peaks).toEqual([4242]);
     expect(spawns).toBe(0);

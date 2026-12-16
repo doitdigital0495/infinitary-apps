@@ -742,6 +742,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/computerChoice.ts": {
     DIRECTIONS_BUDGET_CHARS: outside("whole directions past it are left out and counted on the question"),
   },
+  // The captain chose to measure each attributed program's share within a sampling limit
+  // (the review of the whole-tree peak): the kernel walks a program's pages for each Pss read.
+  "src/core/placed/linuxProcesses.ts": {
+    PSS_MAX_PROGRAMS: physical(
+      "a run with programs past the 512th read keeps the statm estimate for its whole peak reading; the peak stays an estimate and the docs say so",
+    ),
+    PSS_BUDGET_MS: physical(
+      "a read still running 100 ms past 400 ms is dropped and the run's peak reading keeps the statm estimate; the next read starts once its thread has ended",
+    ),
+  },
   "src/core/placed/loadLine.ts": {
     JOURNAL_MAX_BYTES: physical(
       "the oldest lines drop so the file on disk stays small; the newest half is kept",

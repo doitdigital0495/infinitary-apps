@@ -42,13 +42,16 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
+  type PeakBasis,
+  type PeakRecord,
 } from "./loadRunCalls";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
-import { type ProcessReading, readProcesses } from "./processResources";
+import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
 import { processRoots } from "./processRoots";
 import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
+import { RunTree, runMeasure } from "./runTree";
 import { windowsJobs } from "./windowsProcesses";
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
@@ -125,6 +128,15 @@ export type LoadJournalEntry = {
   residentBytes?: number;
   /** A running hold's highest summed resident memory over the readings that measured it. */
   peakBytes?: number;
+  /**
+   * What the table pass that set the peak rested on: proportional when every living program of
+   * the run had its figure read, estimate when some had none. Absent when no pass measured the
+   * run's tree. `estimatedReadings` counts the passes that measured the tree without
+   * proportional figures (one every 2 seconds, not programs); a pass with no tree measure is in
+   * neither figure and not in `readings`.
+   */
+  peakBasis?: PeakBasis;
+  estimatedReadings?: number;
   /** How many readings measured the running hold; 0 when the run ended before the first. */
   readings?: number;
   why?: string;
@@ -200,6 +212,8 @@ export class LoadLine {
   private cpuSequence = -Infinity;
   private readonly retiredEpochs = new Set<string>();
   private measuredMemory = new Map<string, number>();
+  /** Whole-tree attribution for peak reporting only; admission and ordering read the group's memory. */
+  private readonly runTree = new RunTree();
   /** Whether the newest sampled reading came with a process table to measure groups by. */
   private memoryMeasured = false;
   /**
@@ -218,7 +232,7 @@ export class LoadLine {
    * Each running hold's highest summed resident memory, how many readings measured it,
    * and those readings sorted. In memory only: after a restart a run counts from its first reading.
    */
-  private readonly peaks = new Map<string, { bytes: number; readings: number; reads: number[] }>();
+  private readonly peaks = new Map<string, PeakRecord>();
   /** Each running hold's quiet stretch; in memory only, so a restart starts each again. */
   private readonly quiet = new Map<string, QuietStretch>();
   /** Running holds that left the line, kept until `until` so their wrapper can read their peak. */
@@ -447,7 +461,7 @@ export class LoadLine {
     observation: ResourceObservation,
     processes: ProcessReading[] | null,
     started = this.now(),
-    _window?: ProcessWindow,
+    window?: ProcessWindow,
     cpuWindow?: CpuWindow,
   ): void {
     if (this.stopped || this.failure) return;
@@ -539,13 +553,28 @@ export class LoadLine {
             this.measuredMemory.set(id, (this.measuredMemory.get(id) ?? 0) + row.residentBytes);
         }
         this.measureQuiet(processes, owners, this.latest.at);
+        // The peak, unlike admission and queue order, counts every program the run started.
+        if (window) this.runTree.seed(window.first, this.held);
+        const members = this.runTree.owners(processes, this.held);
+        const tree = runMeasure(processes, members);
+        trackProportional(processes.filter((row) => members.has(row.pid) && !row.exited));
         for (const held of this.held) {
           const bytes = this.measuredMemory.get(held.id);
           if (held.state !== "running" || this.uncollected.has(held.id) || bytes === undefined)
             continue;
-          const peak = this.peaks.get(held.id) ?? { bytes: 0, readings: 0, reads: [] };
-          peak.bytes = Math.max(peak.bytes, bytes);
-          peak.readings++;
+          const measure = tree.get(held.id);
+          const peak = this.peaks.get(held.id) ?? { readings: 0, reads: [], estimated: 0 };
+          // A pass with no whole-tree measure of the run read a process identity the tree
+          // rejected (a reused number), so it sets no peak, basis or count; queue order still
+          // reads the group's bytes as before.
+          if (measure) {
+            if (measure.bytes > (peak.bytes ?? -1)) {
+              peak.bytes = measure.bytes;
+              peak.basis = measure.basis;
+            }
+            if (measure.basis !== "proportional") peak.estimated++;
+            peak.readings++;
+          }
           addReading(peak.reads, bytes);
           this.peaks.set(held.id, peak);
         }

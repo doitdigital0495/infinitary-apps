@@ -22,6 +22,23 @@ export const heldSchema = z.object({
   joined: z.number().int().nonnegative().optional(),
   admitted: z.number().int().nonnegative().optional(),
 });
+/**
+ * What a peak reading rested on: proportional memory of every living program, or an estimate
+ * from the table's statm figures.
+ */
+export type PeakBasis = "proportional" | "estimate";
+
+export type PeakRecord = {
+  /** The highest whole-tree measure; absent until a pass measured the run's tree. */
+  bytes?: number;
+  readings: number;
+  reads: number[];
+  /** What the table pass that set `bytes` rested on; always written with `bytes`. */
+  basis?: PeakBasis;
+  /** How many table passes measured the run without proportional figures. */
+  estimated: number;
+};
+
 export type Held = z.infer<typeof heldSchema>;
 
 // i18n-exempt: refusals the crewmate's command reads, served to a model in English
@@ -51,7 +68,7 @@ export type LoadCancel = {
 };
 /**
  * What a run's wrapper prints when its program ends: the declaration beside the
- * highest summed resident memory the line's readings measured while it ran, absent
+ * highest estimated resident memory of the programs the run started that the line's readings measured, absent
  * when no reading measured it. `ended` is false while processes of its group still run.
  */
 export type LoadPeak = {
@@ -87,7 +104,7 @@ export type LoadRunHost = {
   stopGroup: () => (group: number, signal: "SIGTERM" | "SIGKILL") => void;
   cancelling: Set<string>;
   left: Map<string, string>;
-  peaks: Map<string, { bytes: number; readings: number; reads: number[] }>;
+  peaks: Map<string, PeakRecord>;
   verified: Map<string, number>;
   leftRuns: () => (LoadPeak & {
     taskId: string;
@@ -218,12 +235,26 @@ export class LoadRunCalls {
 
   private peakOf(held: Held): { peakBytes?: number; readings: number } {
     const peak = this.host.peaks.get(held.id);
-    return peak ? { peakBytes: peak.bytes, readings: peak.readings } : { readings: 0 };
+    if (!peak) return { readings: 0 };
+    return peak.bytes === undefined
+      ? { readings: peak.readings }
+      : { peakBytes: peak.bytes, readings: peak.readings };
   }
 
   /** A running hold's peak for its journal entries; a waiting hold has none. */
-  peakFields(held: Held): { peakBytes?: number; readings?: number } {
-    return held.state === "running" ? this.peakOf(held) : {};
+  peakFields(held: Held): {
+    peakBytes?: number;
+    readings?: number;
+    peakBasis?: PeakBasis;
+    estimatedReadings?: number;
+  } {
+    if (held.state !== "running") return {};
+    const peak = this.host.peaks.get(held.id);
+    return {
+      ...this.peakOf(held),
+      ...(peak?.basis ? { peakBasis: peak.basis } : {}),
+      ...(peak ? { estimatedReadings: peak.estimated } : {}),
+    };
   }
 
   /**

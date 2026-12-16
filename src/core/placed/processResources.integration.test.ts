@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { freemem, totalmem } from "node:os";
@@ -16,6 +16,7 @@ import {
   processResources,
   readProcesses,
   readProcessPass,
+  trackProportional,
 } from "./processResources";
 import { processRoots } from "./processRoots";
 import { type ProcessWindow, ResourceSampler } from "./resourceSampler";
@@ -243,4 +244,79 @@ describe("live task process observation", () => {
       process.kill(orphan, "SIGKILL");
     }
   });
+});
+
+describe("proportional memory on Linux", () => {
+  // MIKO-167 part fork-whole-tree-peak: a read gets smaps_rollup's Pss only for programs named to the
+  // process reader, in the background, and joins them by number and birth stamp.
+  // Two disposable programs hold 64 MiB each until killed; only one is named.
+  const holder = () =>
+    spawn(process.execPath, [
+      "-e",
+      "const m=Buffer.alloc(64*1024*1024,1);setInterval(()=>m[0]++,1000)",
+    ]);
+  const rowOf = async (pid: number) =>
+    (await readProcessPass()).rows?.find((row) => row.pid === pid);
+
+  async function twoHolders() {
+    const started: ChildProcess[] = [];
+    // Resolves once every holder has exited, with the signal each one ended by.
+    const stop = async () => {
+      const ended = started.map((child) =>
+        // A holder that never started has no exit to wait for.
+        child.pid === undefined || child.exitCode !== null || child.signalCode !== null
+          ? Promise.resolve(child.signalCode)
+          : once(child, "exit").then(([, signal]) => signal as NodeJS.Signals | null),
+      );
+      for (const child of started) child.kill();
+      return Promise.all(ended);
+    };
+    try {
+      // Each child is recorded as it starts, so a failure after the first still stops it.
+      for (let n = 0; n < 2; n++) {
+        const child = holder();
+        // A start that fails is reported asynchronously; the wait below turns it into the failure.
+        child.on("error", () => {});
+        started.push(child);
+      }
+      // Both starts settle before either is judged, so the sibling of a failed start is stopped too.
+      await Promise.all(started.map((child) => once(child, "spawn")));
+      const ids = started.map((child) => child.pid);
+      // Both have grown into their 64 MiB before the figure is read.
+      await vi.waitFor(
+        async () => {
+          for (const id of ids)
+            expect((await rowOf(id as number))?.residentBytes).toBeGreaterThan(60 * 1024 ** 2);
+        },
+        { timeout: 4_000, interval: 50 },
+      );
+    } catch (error) {
+      await stop();
+      throw error;
+    }
+    return { stop, namedPid: started[0]?.pid as number, otherPid: started[1]?.pid as number };
+  }
+
+  it.skipIf(process.platform !== "linux")(
+    "reads it for the named program, not its neighbour",
+    async () => {
+      const { stop, namedPid, otherPid } = await twoHolders();
+      try {
+        const started = (await rowOf(namedPid))?.started;
+        if (!started) throw new Error("the named holder is in the table");
+        trackProportional([{ pid: namedPid, started }]);
+        await vi.waitFor(
+          async () =>
+            expect((await rowOf(namedPid))?.proportionalBytes).toBeGreaterThan(60 * 1024 ** 2),
+          { timeout: 4_000, interval: 50 },
+        );
+        const neighbour = await rowOf(otherPid);
+        expect(neighbour).toBeDefined();
+        expect(neighbour?.proportionalBytes).toBeUndefined();
+      } finally {
+        trackProportional([]);
+        expect(await stop()).toEqual(["SIGTERM", "SIGTERM"]);
+      }
+    },
+  );
 });

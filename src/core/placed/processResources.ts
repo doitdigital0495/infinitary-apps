@@ -3,7 +3,12 @@ import { promisify } from "node:util";
 import { type ProcessResources, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
-import { readProcTable } from "./linuxProcesses";
+import {
+  latestProportional,
+  PSS_MAX_PROGRAMS,
+  readProcTable,
+  requestProportional,
+} from "./linuxProcesses";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
@@ -25,6 +30,14 @@ export type ProcessReading = {
   bornMs?: number;
   cpuMs?: number;
   residentBytes: number;
+  /** Linux only: the part of the resident memory the program shares (statm), which other programs may count too. */
+  sharedBytes?: number;
+  /**
+   * Linux only: proportional resident memory (smaps_rollup Pss), each shared page divided
+   * among the programs that map it. Read only for programs named to `trackProportional`, within
+   * a budget per pass (`PSS_BUDGET_MS`); absent where unread or unreadable.
+   */
+  proportionalBytes?: number;
   /** A zombie retains its identity but cannot witness a living payload launch. */
   exited?: boolean;
   stopped?: boolean;
@@ -203,7 +216,9 @@ export function linuxProcess(
   const parent = Number(fields[1]);
   const group = Number(fields[2]);
   const born = fields[19];
-  const pages = Number(statm.trim().split(/\s+/)[1]);
+  const memory = statm.trim().split(/\s+/);
+  const pages = Number(memory[1]);
+  const sharedPages = Number(memory[2]);
   if (
     !Number.isSafeInteger(pid) ||
     pid <= 0 ||
@@ -224,6 +239,9 @@ export function linuxProcess(
     group,
     started: `linux:${born}`,
     residentBytes: pages * pageSize,
+    ...(Number.isSafeInteger(sharedPages) && sharedPages >= 0
+      ? { sharedBytes: sharedPages * pageSize }
+      : {}),
     ...(time
       ? {
           cpuMs: time.cpuMs,
@@ -254,6 +272,34 @@ export type ProcessPass = {
   folders?: Map<number, string>;
 };
 
+let proportionalTargets: [number, number][] = [];
+
+/**
+ * The programs whose proportional memory the next Linux passes read: the load line names
+ * those it attributes to runs, by number and birth stamp, so a pass never reads it for the whole
+ * table. A program born since the line last named programs has only its statm figures until
+ * the next pass.
+ */
+export function trackProportional(
+  programs: Iterable<Pick<ProcessReading, "pid" | "started">>,
+): void {
+  proportionalTargets = [];
+  for (const { pid, started } of programs) {
+    const tick = /^linux:(\d+)$/.exec(started)?.[1];
+    if (tick !== undefined && proportionalTargets.length < PSS_MAX_PROGRAMS)
+      proportionalTargets.push([pid, Number(tick)]);
+  }
+}
+
+/** A figure read for a program joins its row only under the same number and birth stamp. */
+export function withProportional(
+  row: ProcessReading,
+  figures: ReadonlyMap<string, number>,
+): ProcessReading {
+  const bytes = figures.get(`${row.pid}:${row.started}`);
+  return bytes === undefined ? row : { ...row, proportionalBytes: bytes };
+}
+
 async function linuxPass(): Promise<ProcessPass> {
   const pageSize = await linuxConfigValue("PAGESIZE");
   const ticks = await linuxConfigValue("CLK_TCK");
@@ -268,12 +314,15 @@ async function linuxPass(): Promise<ProcessPass> {
     table.uptime !== undefined && Number.isFinite(uptime) && uptime >= 0
       ? table.beganWall - uptime * 1000
       : undefined;
+  // Never waited for, so the table reaches its receiver on time; figures join by number and birth stamp.
+  requestProportional(proportionalTargets);
+  const proportional = latestProportional();
   const rows: ProcessReading[] = [];
   const folders = new Map<number, string>();
   for (const [name, stat, statm, cwd] of table.entries) {
     const row = linuxProcess(Number(name), stat, statm, pageSize, ticks, bootMs);
     if (!row) continue;
-    rows.push(row);
+    rows.push(withProportional(row, proportional));
     if (cwd) folders.set(row.pid, cwd.replace(/ \(deleted\)$/, ""));
   }
   return {

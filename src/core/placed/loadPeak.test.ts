@@ -51,10 +51,11 @@ async function started() {
   const dir = scratchDir("load-peak-");
   let rows = [...wrapper(), ...group(3100 + 2800)];
   let live = true;
+  let clock = 0;
   const signals: string[] = [];
   const line = new LoadLine({
     stateFile: join(dir, "holds.json"),
-    now: () => 0,
+    now: () => clock,
     wallClock: () => 0,
     processes: async () => rows,
     groupExists: (pid) => pid === GROUP && live,
@@ -72,6 +73,10 @@ async function started() {
   return {
     line,
     signals,
+    /** The line's monotonic clock, in milliseconds. */
+    setClock: (ms: number) => {
+      clock = ms;
+    },
     id: run.id,
     journal,
     release: () => journal().find((entry) => entry.event === "release" && entry.hold === run.id),
@@ -85,6 +90,11 @@ async function started() {
     end: () => {
       live = false;
       rows = wrapper();
+    },
+    /** A reading with extra rows beside the group, such as a program the run started elsewhere. */
+    readWith: (extra: ProcessReading[]) => {
+      rows = [...wrapper(), ...group(3100 + 2800), ...extra];
+      line.observe(reading, rows);
     },
     leaveHelper: (rssKib: number) => {
       rows = [
@@ -163,6 +173,49 @@ describe("a run's measured peak", () => {
       expect(release?.peakBytes).toBe(answer?.peakBytes);
       expect(f.journal().filter((entry) => entry.event === "release")).toHaveLength(1);
     });
+
+  // MIKO-167 part fork-whole-tree-peak: a Miko full check measured 75 MiB while its tree used
+  // 2,968 MiB, because its test databases start in a group of their own.
+  it("counts a program the run started in another group, even after its parent exits", async () => {
+    const f = await started();
+    // A database started with setsid under the run's program (4310), then left to init.
+    const child = (parent: number, kib: number) =>
+      processesFromPs(`  4400  ${parent}  4400 0:09.00  ${kib} Tue Nov  3 21:25:12 2026\n`) ?? [];
+    f.readWith(child(4310, 1024 * 1024));
+    // Its parent link is gone and it grows: only what was remembered still attributes it.
+    f.readWith(child(1, 2 * 1024 * 1024));
+    f.read(3100 + 2800);
+    f.end();
+    const answer = await f.line.forTask("INF-10498").peak(CALLER);
+    expect(answer.peakBytes).toBe((5900 + 2 * 1024 * 1024) * kib);
+  });
+
+  // INA-79: a table taken before the run asked keeps the run listed, but a group leader there
+  // with another birth stamp is another program under a reused number: its memory sets no
+  // peak and counts toward no basis, while queue order keeps reading the group as before.
+  it("leaves out an older table whose group leader is another program under a reused number", async () => {
+    const f = await started();
+    f.read(3 * 1024 * 1024);
+    f.setClock(-1);
+    const reborn = processesFromPs(
+      `  ${GROUP}  4210  ${GROUP} 0:00.03  ${9 * 1024 * 1024} Tue Nov  3 22:40:00 2026\n`,
+    );
+    f.line.observe(reading, [...wrapper(), ...(reborn ?? [])]);
+    f.end();
+    const answer = await f.line.forTask("INF-10498").peak(CALLER);
+    expect(answer.peakBytes).toBe(3 * 1024 * 1024 * kib);
+    expect(f.release()).toMatchObject({ peakBasis: "estimate", estimatedReadings: 1, readings: 1 });
+  });
+
+  // The journal keeps what each peak rested on, so a learned ask can tell fallback evidence
+  // from proportional readings; the displayed peak is the same either way.
+  it("writes what the peak reading rested on in the release entry", async () => {
+    const f = await started();
+    f.read(3 * 1024 * 1024);
+    f.end();
+    await f.line.forTask("INF-10498").peak(CALLER);
+    expect(f.release()).toMatchObject({ peakBasis: "estimate", estimatedReadings: 1, readings: 1 });
+  });
 
   it("says a run that ended before any reading was not measured", async () => {
     const f = await started();

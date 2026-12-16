@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "heavy-run-whole-tree-peak",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Heavy runs' peak memory now includes the programs they start",
+      "body": "A heavy run's peak memory, printed on its last line, is now an estimate that counts the programs it started in other process groups, such as test databases, and on Linux divides memory shared between programs among them. Peaks that were far too low move closer to real use, but they are estimates and not the Use figure the panel shows. How many runs start and when they wait is unchanged.",
+      "noPicture": "This changes a figure in a crewmate's command output, not a dedicated view or control.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}
