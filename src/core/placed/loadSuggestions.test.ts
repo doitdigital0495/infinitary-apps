@@ -184,7 +184,9 @@ describe("computeSuggestion and guards", () => {
       addSplit(makeRun({ peakMiB: 100, askMiB: 800, ended: 250 + i }));
     }
     const reloadedBook = new LoadSuggestionBook();
-    for (const run of splitHistory) reloadedBook.record(run);
+    for (const run of [...splitHistory].sort((a, b) => a.ended - b.ended)) {
+      reloadedBook.record(run);
+    }
     expect(splitBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(375 * MIB);
     expect(reloadedBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(375 * MIB);
   });
@@ -246,8 +248,8 @@ describe("computeSuggestion and guards", () => {
 
 // Intent: MIKO-167 learned-asks chronological adaptation — deterministic synthetic unit test
 // verifying that overrun-floor promotion and p95 + 25% tracking reduce under-asks across
-// step-ups across multiple kinds. (The read-only replay of kept home-database runs is
-// verified separately on the home computer so private records never enter the repository.)
+// step-ups across multiple kinds. The original MIKO-167 232-run (17 vs 4) historical selection
+// was not saved in MIKO-167's report or evidence and remains an explicitly unverified gap.
 describe("chronological step-up adaptation", () => {
   it("reduces under-asks across multi-kind step-ups compared to static declared asks", () => {
     type ReplayRow = {
@@ -649,7 +651,8 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         expect(realLine.endedRuns().find((r) => r.kind === "typecheck")?.how).toBe("released");
 
         // Also exercise the Windows branch of JobManager.stopOwned: verifies descendant holds
-        // are still discovered and passed to onStop before taskkill stops the tree.
+        // are still discovered and passed to onStop before taskkill stops the tree, unrelated
+        // holds are not marked, and an unreadable process table does not broaden the mark.
         const winPidFile = join(dir, "win-descendant.pid");
         const winOutcome = await winJobs.run({
           ownerId: "task-win",
@@ -665,6 +668,32 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
             marked.push(...groups);
           });
           expect(marked.some((g) => g.id === winDescendantPid)).toBe(true);
+          expect(marked.some((g) => g.id === unrelatedPid)).toBe(false);
+        }
+        const unreadWinJobs = new JobManager({
+          onExit: () => {},
+          platform: "win32",
+          windowsBash: () => "/bin/bash",
+          processes: async () => null,
+        });
+        try {
+          const unreadOutcome = await unreadWinJobs.run({
+            ownerId: "task-win",
+            command: "sleep 30",
+            cwd: dir,
+            background: true,
+          });
+          expect(unreadOutcome.kind).toBe("job");
+          if (unreadOutcome.kind === "job") {
+            const unreadMarked: { id: number; started?: string }[] = [];
+            await unreadWinJobs.stopOwned("task-win", unreadOutcome.jobId, (groups) => {
+              unreadMarked.push(...groups);
+            });
+            expect(unreadMarked).toHaveLength(1);
+            expect(unreadMarked.some((g) => g.id === unrelatedPid)).toBe(false);
+          }
+        } finally {
+          unreadWinJobs.disposeAll();
         }
       } finally {
         realJobs.disposeAll();

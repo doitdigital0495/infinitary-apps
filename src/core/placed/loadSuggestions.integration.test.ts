@@ -399,7 +399,7 @@ describe("learned heavy-run asks end-to-end", () => {
         kind === "build" ? { memoryBytes: 4800 * MIB, runs: 9 } : undefined,
     });
     stops.push(() => line.dispose());
-    line.observe(room, null);
+    startSampler(line);
 
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(entry),
@@ -460,7 +460,12 @@ place.close();
     } finally {
       placeholder.close();
     }
-    const endedPlaceholder = line.endedRuns().find((r) => r.id === placeholder.hold);
+    let endedPlaceholder = line.endedRuns().find((r) => r.id === placeholder.hold);
+    for (let i = 0; i < 40 && !endedPlaceholder; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      endedPlaceholder = line.endedRuns().find((r) => r.id === placeholder.hold);
+    }
+    expect(endedPlaceholder).toBeDefined();
     expect(endedPlaceholder?.kind).toBeUndefined();
 
     // 3. Older launcher without `suggest`: runs through the same `rerun` (runAsHold) path,
