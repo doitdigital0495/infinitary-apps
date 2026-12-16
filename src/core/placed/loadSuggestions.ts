@@ -291,7 +291,11 @@ export class LoadSuggestionBook {
         }
         fresh.sort((a, b) => a.ended - b.ended);
         nextRuns = fresh;
-        nextDropped = false;
+        // A scoped reload only read history >= nextCutoff. While the completed window has
+        // fewer than SUGGESTION_WINDOW_MAX runs and nextCutoff > 0, another delayed report
+        // can still move the cutoff earlier into unread history, so retain the flag.
+        const reloadedCompleted = fresh.filter((r) => r.how === "released").length;
+        nextDropped = reloadedCompleted < SUGGESTION_WINDOW_MAX && nextCutoff > 0;
       }
     }
 

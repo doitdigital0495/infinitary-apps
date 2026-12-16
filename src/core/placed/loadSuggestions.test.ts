@@ -230,16 +230,21 @@ describe("computeSuggestion and guards", () => {
       990 * MIB,
     );
 
-    // Partial-window backward cutoff move after startup seed: seed 5 completions at t=100..104
-    // and an 800 MiB cancellation at t=50, then record a delayed 100 MiB completion from t=40.
-    // The cutoff moves earlier (100 -> 40), reloading the t=50 cancellation to yield 1000 MiB.
+    // Partial-window backward cutoff moves after startup seed: seed 5 completions at t=100..104
+    // and cancellations of 400 MiB at t=70 and 800 MiB at t=50.
+    // A first delayed 100 MiB completion at t=60 moves the cutoff 100 -> 60 (reloading t=70 to
+    // yield 500 MiB) while retaining the dropped-cancellations flag for unread history < 60.
+    // A second delayed 100 MiB completion at t=40 moves the cutoff 60 -> 40 (reloading t=50 to
+    // yield 1000 MiB, matching a fresh seed of all rows).
     const backwardHistory: SuggestionRun[] = [
       makeRun({ how: "cancelled", peakMiB: 800, askMiB: 1000, ended: 50 }),
+      makeRun({ how: "cancelled", peakMiB: 400, askMiB: 1000, ended: 70 }),
       ...Array.from({ length: 5 }, (_, i) =>
         makeRun({ peakMiB: 100, askMiB: 1000, ended: 100 + i }),
       ),
     ];
-    const delayedCompletion = makeRun({ peakMiB: 100, askMiB: 1000, ended: 40 });
+    const firstDelayedCompletion = makeRun({ peakMiB: 100, askMiB: 1000, ended: 60 });
+    const secondDelayedCompletion = makeRun({ peakMiB: 100, askMiB: 1000, ended: 40 });
     const backwardBook = new LoadSuggestionBook((project, kind, os, sinceEndedMs) =>
       backwardHistory.filter(
         (r) => r.project === project && r.kind === kind && r.os === os && r.ended >= sinceEndedMs,
@@ -247,8 +252,11 @@ describe("computeSuggestion and guards", () => {
     );
     backwardBook.seed(backwardHistory);
     expect(backwardBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(125 * MIB);
-    backwardHistory.push(delayedCompletion);
-    backwardBook.record(delayedCompletion);
+    backwardHistory.push(firstDelayedCompletion);
+    backwardBook.record(firstDelayedCompletion);
+    expect(backwardBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(500 * MIB);
+    backwardHistory.push(secondDelayedCompletion);
+    backwardBook.record(secondDelayedCompletion);
     expect(backwardBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(
       1000 * MIB,
     );
