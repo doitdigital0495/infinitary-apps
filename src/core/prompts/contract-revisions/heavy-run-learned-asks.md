@@ -10,6 +10,6 @@ Altered served sentences (from `CREWMATE_LOAD_LINE` in `src/core/pi/piResources.
   After: Use `infinitary-load-axi run --processors <number> [--memory-mib <number>] [--kind <name>] -- <program> [arguments]`; `infinitary-load-axi --help` says how a run waits and what stays reserved.
 - Added: Name `--kind <name>` (a short label, never command text) so the line learns from past whole-tree peaks and suggests memory on later runs; once a suggestion exists you may omit `--memory-mib`, and with fewer than five measured runs your `--memory-mib` stands.
 - Before: Declare the whole run's processor and memory needs, including work outside its process tree; the app does not guess.
-  After: Declare the whole run's processor and memory needs, including work outside its process tree.
+  After: Declare the whole run's processor and memory needs, and omit `--kind` with an explicit `--memory-mib` when significant memory runs outside the process tree.
 - Before: A finished run's last stderr line names its measured peak memory beside your declaration; a later declaration of the same work may use it.
   After: A finished run's stderr names the ask, its source and its measured peak memory.

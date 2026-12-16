@@ -3,7 +3,7 @@
 The accepted load design (INF-1621 piece 2) puts heavy programs in one admission line on the computer that runs them.
 It does not put crewmates in a load queue or change task placement.
 The caller runs work directly only when it knows before launch that the whole run needs little CPU and memory.
-For heavy or possibly heavy work, the caller judges and declares the entire run's processor and memory needs before launch, independent of process count; the app neither estimates a request nor enforces a running process's use.
+For heavy or possibly heavy work, the caller declares the entire run's processor and memory needs before launch, independent of process count, or names a short `--kind` label so the line suggests memory from past whole-tree peaks once five runs exist ("Learned memory asks"); the app never enforces a running process's use, and work with significant memory outside its process tree keeps an explicit declaration without `--kind`.
 `LoadLine` (`src/core/placed/loadLine.ts`) is the one writer of declarations, admission and saved group ownership on each computer.
 The home owns its local line and each work computer owns its own line.
 
@@ -317,7 +317,7 @@ The next new claim from the same task with the same processors and memory within
 A run that leaves for a task's move or because it can never fit keeps no place, and the kept places live in memory, so a restart drops them.
 `ProcessRoots` registers group ownership separately from process roots, so an unrelated process that reuses the departed leader's PID cannot inherit its task attribution.
 
-The line persists only the task id, request id, declaration, group id, birth stamp, waiting/running state, when the run joined the line, when it was admitted if known, optional verified payload identity and optional caller identity in its own `load/holds.json`, under the home or work data folder.
+The line persists only the task id, request id, declaration, optional kind label and ask source, group id, birth stamp, waiting/running state, when the run joined the line, when it was admitted if known, optional verified payload identity and optional caller identity in its own `load/holds.json`, under the home or work data folder.
 The join time is that computer's own wall clock in milliseconds, so a run's wait survives a restart.
 It is additive: a hold saved without one takes the time the line first reads it after an update, saved once, and older code ignores the field.
 Only that join-time save is best-effort: when it fails, the restored holds still show and the time is saved with the line's next change, while a failure to save any change to the holds themselves still stops the line as before.
@@ -452,16 +452,16 @@ A heavy run can name a short lowercase `--kind <name>` label (letters, digits, `
 The home groups kept runs by project, kind and operating system (`darwin`, `linux`, `win32`) and computes each suggestion from the 95th percentile of the last 20 completed whole-tree measured peaks plus 25 percent, rounded up to whole MiB, once at least five completed runs exist (`SUGGESTION_MIN_RUNS`, `SUGGESTION_WINDOW_MAX`).
 With fewer than five completed runs, no suggestion is made and the project's or crewmate's own `--memory-mib` stands.
 Peaks recorded before whole-tree measurement (those lacking `peakBasis`) and unmeasured runs (`readings === 0`) never count.
-A cancelled run can raise a suggestion — through the combined last-20 window or by exceeding its ask — but never lowers it below the completed-only base.
-Any run in the last-20 window whose measured peak passed its ask (`peakBytes > askBytes`) raises the next suggestion at once to at least its peak plus 25 percent.
-Every computer caps suggestions to what it can give one run (`installed memory` less the margin), so a suggestion is never refused for exceeding capacity.
+A cancelled run — whether stopped by `infinitary-load-axi cancel <hold>` or by stopping its owning background job (`JobManager.stopOwned`) — can raise a suggestion through high peaks or overruns, but never lowers it below the completed-only base or evicts completed runs or earlier overruns; cancellation boosts age out only as completed runs advance.
+Any completed run in the last-20 completed window, or any cancelled run in that same span, whose measured peak passed its ask (`peakBytes > askBytes`) raises the next suggestion at once to at least its peak plus 25 percent; on the computer where the overrun ended, a local floor applies immediately before the home's periodic sync reconciles it.
+Every computer caps suggestions to what it can give one run (`installed memory` less the margin), so a suggestion is never refused for exceeding capacity; on a cold start before a fresh memory reading arrives, a suggested claim waits unavailable rather than entering the line uncapped.
 
 On `infinitary-load-axi run`, passing `--kind <name>` uses the learned suggestion when one exists (even if `--memory-mib` is omitted, or when `--memory-mib` is given as a fallback for fewer than five runs); omitting `--memory-mib` when no suggestion exists yet is refused with a message naming the five-run minimum.
 `infinitary-load-axi suggest --kind <name>` reads the computer's current suggestion for that kind in the task's project (`none` when fewer than five runs exist).
-For named-kind runs, the wrapper prints the resolved ask and its source (`suggested` with run count, or `declared`) on standard error when the run starts, and the final `peak memory ...` line names the ask, its source and the measured peak.
-The home sends each work computer the active suggestions for its operating system and the project id of each live task placed there in `inf:computer:load` (`load-learned-asks.md`).
-Each work computer caches the last suggestions and task-to-project mappings it received in `load/suggestions.json` beside `load/holds.json`, so `--kind` without `--memory-mib` keeps working when the home is unreachable or after a restart.
-This repository's `scripts/heavy-run-place.ts` queries `suggest` and uses the learned suggestion in place of its fixed Mac numbers when available, passing `--kind` with its fallback when fewer than five runs exist and falling back to fixed numbers against an older launcher without `suggest`.
+For named-kind runs, the wrapper prints the resolved ask and its source (`suggested` with run count, or `declared`) on standard error when the run starts, exports `INFINITARY_LOAD_ASK_MIB` to its payload, and prints the ask, its source and the measured peak on its final `peak memory ...` line; unnamed runs keep their prior claim and peak responses.
+The home sends each work computer the active suggestions for its operating system (filtered to projects of tasks placed there) and the current `taskProjects` snapshot in `inf:computer:load` (`load-learned-asks.md`).
+Each work computer replaces its cached snapshot in `load/suggestions.json` beside `load/holds.json` whenever an order arrives, and keeps that last snapshot when the home is unreachable or after a restart.
+This repository's `scripts/heavy-run-place.ts` uses scope-specific kinds (`check-changed-2p`/`4p`, `vitest-1p`/`2p`, `unit-repeats-1p`/`2p`, `typecheck`, `build`) only for `rerun` holds whose real work runs inside the measured group, passing the fixed Mac number as fallback and reading the granted `INFINITARY_LOAD_ASK_MIB`; placeholder holds (`phone`, `journeys`, direct `vitest`) keep their fixed declarations without `--kind`.
 
 ## What the task shows
 
@@ -486,7 +486,7 @@ The row adds no control or task status.
 Living declarations count as background work for the existing task witness, even after the requesting shell exits; a remote declaration must still have fresh contact.
 
 The optional load facts ride the existing computer-resource view and its two-second feed.
-The authenticated `inf:computer:load` order carries only already-recorded overrides, the tasks moving off that computer ("A task that moves"), the priority of each open or active task placed on that computer that is not normal (`priorities`, by task id), so a task's first run there is ranked when it asks, and the ended runs the home kept (`endedKept`, "A run that ended"); it returns line facts and the runs that ended there, never process identities or commands.
+The authenticated `inf:computer:load` order carries only already-recorded overrides, the tasks moving off that computer ("A task that moves"), the priority of each open or active task placed on that computer that is not normal (`priorities`, by task id), so a task's first run there is ranked when it asks, the ended runs the home kept (`endedKept`, "A run that ended"), and the active learned suggestions and live `taskProjects` snapshot for that computer's operating system (`suggestions`, `taskProjects`, "Learned memory asks"); it returns line facts, the computer's operating system (`os`) and the runs that ended there, never process identities or commands.
 The home reads those priorities from the task record and sends the order again as soon as a write changes one of them.
 A computer without this change reads past `priorities` and keeps arrival order; a home without it sends none, so every run there is normal.
 The home reads standing overrides through `TaskService.passingOverridesForComputer`, seeking only non-null permission overrides and joining their execution computer and evidence head by task id, without composing task records.

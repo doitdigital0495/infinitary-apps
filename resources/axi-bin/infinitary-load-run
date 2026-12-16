@@ -412,6 +412,7 @@ while :; do
       fi
       started_signal
       export INFINITARY_LOAD_HOLD=$hold
+      if [ -n "$askMiB" ]; then export INFINITARY_LOAD_ASK_MIB=$askMiB; fi
       # Windows has no native supervisor or launch receipt: the program runs
       # in this job as this leader's child. Git Bash's exec of one of its own
       # programs would end this Windows process, which the app reads as the

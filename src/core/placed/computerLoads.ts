@@ -225,8 +225,19 @@ export class ComputerLoads {
       const priorities = this.prioritiesFor(computerId);
       this.sentPriorities.set(computerId, priorities);
       const os = this.osFor(computerId);
-      const suggestions = os && this.options.suggestions ? this.options.suggestions(os) : undefined;
       const taskProjects = this.options.taskProjects?.(computerId);
+      const allSuggestions =
+        os && this.options.suggestions ? this.options.suggestions(os) : undefined;
+      const suggestions =
+        allSuggestions !== undefined
+          ? taskProjects !== undefined
+            ? Object.fromEntries(
+                Object.entries(allSuggestions).filter(([project]) =>
+                  Object.values(taskProjects).includes(project),
+                ),
+              )
+            : allSuggestions
+          : undefined;
       const request = work.ask(computerId, LOAD_ORDER, [
         {
           overrides: this.options.overrides(computerId),
@@ -234,8 +245,8 @@ export class ComputerLoads {
           // Only tasks not at normal, so an order for a line of normal runs reads as before.
           ...(priorities.size > 0 ? { priorities: Object.fromEntries(priorities) } : {}),
           ...(this.options.ended ? { endedKept: this.endedKept.get(computerId) ?? [] } : {}),
-          ...(suggestions && Object.keys(suggestions).length > 0 ? { suggestions } : {}),
-          ...(taskProjects && Object.keys(taskProjects).length > 0 ? { taskProjects } : {}),
+          ...(suggestions !== undefined ? { suggestions } : {}),
+          ...(taskProjects !== undefined ? { taskProjects } : {}),
         },
       ]);
       this.asking.set(computerId, request);

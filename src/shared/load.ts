@@ -2,7 +2,7 @@ import { z } from "zod";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 
-/** INF-1621: the caller declares a hold, never an estimate made by the app. */
+/** INF-1621 / MIKO-167: a hold's resolved demand, declared by the caller or suggested from past whole-tree peaks of a named kind. */
 export const loadDemandSchema = z.object({
   cpu: z.number().finite().positive(),
   memoryBytes: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),

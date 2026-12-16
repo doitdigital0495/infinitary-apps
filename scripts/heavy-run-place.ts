@@ -261,41 +261,40 @@ function lineAnswers(command: string, env: NodeJS.ProcessEnv): Promise<boolean> 
 }
 
 /**
- * Asks the line for a learned memory suggestion for `kind` on this computer.
- * Returns `supported: false` against an older launcher that has no `suggest` command,
- * so scripts fall back cleanly to fixed numbers without passing `--kind`.
+ * Scope-specific learning kind for self-placing runs whose work runs inside the
+ * measured hold (`runAsHold`). Splits multi-size commands by their processor/lane
+ * class so smaller runs never set memory for wider ones.
  */
-function querySuggestedMemory(
+export function learningKind(
+  kind: Exclude<HeavyRunKind, "phone" | "journeys">,
+  needs: HeavyRunNeeds,
+): string {
+  if (kind === "vitest" || kind === "unit-repeats" || kind === "check-changed") {
+    return `${kind}-${needs.processors}p`;
+  }
+  return kind;
+}
+
+/**
+ * Checks whether this shell's `infinitary-load-axi` supports `--kind` / `suggest`.
+ * Returns false against an older launcher so scripts fall back cleanly to fixed numbers.
+ */
+function supportsLearnedKind(
   command: string,
-  kind: HeavyRunKind,
+  learnKind: string,
   env: NodeJS.ProcessEnv,
-): Promise<{ supported: boolean; memoryMib?: number; runs?: number }> {
+): Promise<boolean> {
   return new Promise((done) => {
-    const child = spawn(command, ["suggest", "--kind", kind], {
+    const child = spawn(command, ["suggest", "--kind", learnKind], {
       env: {
         ...env,
         INFINITARY_SHELL_CAP_MS: "",
         INFINITARY_SHELL_ID: "",
       },
-      stdio: ["ignore", "pipe", "ignore"],
+      stdio: "ignore",
     });
-    let out = "";
-    child.stdout.on("data", (chunk) => {
-      out += chunk.toString();
-    });
-    child.once("error", () => done({ supported: false }));
-    child.once("exit", (code) => {
-      if (code !== 0) return done({ supported: false });
-      let memoryMib: number | undefined;
-      let runs: number | undefined;
-      for (const line of out.split("\n")) {
-        const matchMem = /^memoryMiB:\s*(\d+)/.exec(line.trim());
-        if (matchMem) memoryMib = Number(matchMem[1]);
-        const matchRuns = /^runs:\s*(\d+)/.exec(line.trim());
-        if (matchRuns) runs = Number(matchRuns[1]);
-      }
-      done({ supported: true, ...(memoryMib !== undefined ? { memoryMib } : {}), ...(runs !== undefined ? { runs } : {}) });
-    });
+    child.once("error", () => done(false));
+    child.once("exit", (code) => done(code === 0));
   });
 }
 
@@ -305,22 +304,18 @@ function takeLine(
   needs: { processors: number; memoryMib: number },
   env: NodeJS.ProcessEnv,
   log: (line: string) => void,
-  kindMode: "none" | "fallback" | "suggested" = "none",
 ): Promise<HeavyRunPlace> {
   const { processors, memoryMib } = needs;
   log(heavyRunWords.asking(kind, needs));
+  // Placeholder holds (phone, journeys, direct vitest) run heavy-run-hold.sh outside the
+  // real work's tree, so they never pass --kind and never train learned suggestions.
   // Inside a run the caller already declared, the hold stays in that run's
   // group, where the app checks the outer declaration covers this one and a
   // cancel of that run stops the whole group.
   const detached = !env.INFINITARY_LOAD_HOLD;
-  const runFlags = [
-    "--processors",
-    `${processors}`,
-    ...(kindMode === "suggested" ? ["--kind", kind] : kindMode === "fallback" ? ["--memory-mib", `${memoryMib}`, "--kind", kind] : ["--memory-mib", `${memoryMib}`]),
-  ];
   const child = spawn(
     "/bin/sh",
-    ["-c", SUPERVISE, "sh", command, "run", ...runFlags, "--", "/bin/sh", HOLD, ...(detached ? [`${process.pid}`] : [])],
+    ["-c", SUPERVISE, "sh", command, "run", "--processors", `${processors}`, "--memory-mib", `${memoryMib}`, "--", "/bin/sh", HOLD, ...(detached ? [`${process.pid}`] : [])],
     { env, stdio: ["pipe", "pipe", "pipe"], detached },
   );
   // The command prints where the run stands in line on its error output.
@@ -365,14 +360,23 @@ function runAsHold(
   payload: string[],
   env: NodeJS.ProcessEnv,
   log: (line: string) => void,
-  kindMode: "none" | "fallback" | "suggested" = "none",
+  learnKind?: string,
 ): Promise<number> {
   const { processors, memoryMib } = needs;
-  log(heavyRunWords.asking(kind, needs));
+  log(
+    learnKind
+      ? `Asking this computer's load line for ${processors} processors (${learnKind}, fallback ${memoryMib} MiB) (${LOAD_COMMAND}).`
+      : heavyRunWords.asking(kind, needs),
+  );
+  // Always pass the fixed fallback beside --kind so admission resolves the one authoritative
+  // ask atomically (learned suggestion when >= 5 runs exist, otherwise fallback) and exports
+  // INFINITARY_LOAD_ASK_MIB to the payload.
   const runFlags = [
     "--processors",
     `${processors}`,
-    ...(kindMode === "suggested" ? ["--kind", kind] : kindMode === "fallback" ? ["--memory-mib", `${memoryMib}`, "--kind", kind] : ["--memory-mib", `${memoryMib}`]),
+    "--memory-mib",
+    `${memoryMib}`,
+    ...(learnKind ? ["--kind", learnKind] : []),
   ];
   const child = spawn(
     "/bin/sh",
@@ -395,11 +399,13 @@ function runAsHold(
   });
 }
 
-/** The needs a payload's own hold was asked for, when `OWN_HOLD_ENV` names this kind. */
+/** The needs a payload's own hold was granted, reading INFINITARY_LOAD_ASK_MIB when the line resolved it. */
 function ownHoldNeeds(kind: HeavyRunKind, env: NodeJS.ProcessEnv): HeavyRunNeeds | undefined {
-  const [ownKind, processors, memoryMib] = (env[OWN_HOLD_ENV] ?? "").split(":");
+  const [ownKind, processors, fallbackMib] = (env[OWN_HOLD_ENV] ?? "").split(":");
   if (ownKind !== kind || !ownHoldPayload(env)) return undefined;
-  return { processors: Number(processors), memoryMib: Number(memoryMib) };
+  const grantedMib = Number(env.INFINITARY_LOAD_ASK_MIB);
+  const memoryMib = Number.isFinite(grantedMib) && grantedMib > 0 ? grantedMib : Number(fallbackMib);
+  return { processors: Number(processors), memoryMib };
 }
 
 /** Whether a run in this shell would ask the line for a place of its own: no borrowed place, CI, hold around
@@ -456,28 +462,24 @@ export async function takeHeavyRunPlace(
   }
   const command = onPath(env);
   if (command && (await lineAnswers(command, env))) {
-    const baseNeeds =
+    const needs =
       options.needs ??
       (kind === "journeys" && options.workers !== undefined
         ? journeyRunNeeds(options.workers)
         : kind === "phone" && options.simulators !== undefined
           ? phoneRunNeeds(options.simulators)
           : HEAVY_RUN_NEEDS[kind]);
-    const suggested = await querySuggestedMemory(command, kind, env);
-    const kindMode: "none" | "fallback" | "suggested" = !suggested.supported
-      ? "none"
-      : suggested.memoryMib !== undefined
-        ? "suggested"
-        : "fallback";
-    const needs: HeavyRunNeeds =
-      suggested.memoryMib !== undefined
-        ? { processors: baseNeeds.processors, memoryMib: suggested.memoryMib }
-        : baseNeeds;
     // A payload its line started with no hold, as a listed command, keeps a place beside
-    // itself rather than start itself again.
-    if (options.rerun && !env[OWN_HOLD_ENV])
-      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log, kindMode));
-    return takeLine(command, kind, needs, env, log, kindMode);
+    // itself rather than start itself again. Only `rerun` puts the real work inside the
+    // measured hold, so only it names a scope-specific learning kind.
+    if (options.rerun && !env[OWN_HOLD_ENV]) {
+      const candidate =
+        kind !== "phone" && kind !== "journeys" ? learningKind(kind, needs) : undefined;
+      const learnKind =
+        candidate && (await supportsLearnedKind(command, candidate, env)) ? candidate : undefined;
+      process.exit(await runAsHold(command, kind, needs, options.rerun, env, log, learnKind));
+    }
+    return takeLine(command, kind, needs, env, log);
   }
   log(heavyRunWords.noLine);
   return { close() {} };

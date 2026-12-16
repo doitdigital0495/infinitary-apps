@@ -92,8 +92,8 @@ It never calls a hook installer and never writes provider settings.
 `infinitary-load-axi` reaches this computer's declared heavy-run line, through an optional `load` grant on the same task channel.
 The home grants it to local tasks with a command process and to every computer that runs work; the work computer owns the actual line.
 Its bare invocation goes to the native Bash wrapper too, which prints the task's declarations and then each run's command and folder, read in the shell from the groups its `groups` command names as this task's; `cancel <id>` stops one of the task's own runs, or one of its own background jobs by its id ([Declared heavy runs](heavy-runs.md), "Cancelling a run").
-Its `run --processors <number> --memory-mib <number> -- <program> [arguments]` path dispatches to the native Bash wrapper before the generic request path, so the program retains the caller's streams and environment.
-The wrapper's `claim` requests carry only its process identity, demand and optional outer hold.
+Its `run --processors <number> [--memory-mib <number>] [--kind <name>] -- <program> [arguments]` path dispatches to the native Bash wrapper before the generic request path, so the program retains the caller's streams and environment; `suggest --kind <name>` reads the computer's learned memory suggestion for a named kind.
+The wrapper's `claim` requests carry only its process identity, demand, optional kind label and optional outer hold.
 A claim timeout does not end the wrapper's group or discard its queue position.
 The common launcher also distinguishes a claim's transport timeout from a channel refusal; only that idempotent operation may repeat before launch after its answer was lost.
 The host may still finish a timed-out claim, so recovery always asks with the same identity and requires a fresh admission reply before executing the program.

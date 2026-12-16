@@ -53,6 +53,7 @@ import {
   SUGGESTION_MIN_RUNS,
   SUGGESTIONS_FILE,
   SuggestionCache,
+  suggestionWithHeadroom,
 } from "./loadSuggestions";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses, trackProportional } from "./processResources";
@@ -202,6 +203,8 @@ export type TaskLoad = {
   peak: (caller: number) => Promise<LoadPeak>;
   /** Learned memory suggestion for a named run kind on this computer, capped to its max; undefined when fewer than 5 runs exist. */
   suggest?: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined;
+  /** Marks holds of this task in the given process groups (or all holds if unknown) as cancelled before a background-job stop signals them. */
+  markCancelledGroups?: (groups: readonly { id: number; started?: string }[] | undefined) => void;
   /**
    * Stops one of this task's own background jobs by its id
    * (`JobManager.stopOwned`), on the computer whose shell runs it; none
@@ -280,13 +283,19 @@ export class LoadLine {
     since?: number;
     until: number;
   }[] = [];
-  /**
-   * Holds whose wrapper may have been told to start: a claim answered running,
+  /** Holds whose wrapper may have been told to start: a claim answered running,
    * or a running hold restored after a restart, which may have been answered
    * before it. Admission alone saves `running` before any wrapper hears it, so
    * a move still takes such a hold out of the line ("A task that moves").
    */
   private readonly granted = new Set<string>();
+  /** Holds whose background job was stopped by their task (`JobManager.stopOwned`), so they leave as `cancelled`. */
+  private readonly cancelledByStop = new Set<string>();
+  /**
+   * Immediate overrun floors from runs that just exceeded their ask on this computer,
+   * keyed by `${projectOrTask}\0${kind}` until `endedKept` reconciles them with the home.
+   */
+  private readonly localOverruns = new Map<string, { runId: string; memoryBytes: number }>();
   /** When this host lifetime admitted each running hold that is not yet granted. */
   private readonly admittedAt = new Map<string, number>();
   /**
@@ -372,6 +381,8 @@ export class LoadLine {
       stopGroup?: (group: number, signal: "SIGTERM" | "SIGKILL") => void;
       /** Returns the learned memory suggestion for `(taskId, kind)` before capping to this computer's max. */
       suggest?: (taskId: string, kind: string) => LoadSuggestion | undefined;
+      /** Returns the project id for `taskId`, used to scope immediate same-computer overrun floors across tasks in one project. */
+      projectOf?: (taskId: string) => string | undefined;
       /** Where a work line caches its last received suggestions for offline use (`SUGGESTIONS_FILE` beside the holds). */
       suggestionsFile?: string;
     },
@@ -480,21 +491,51 @@ export class LoadLine {
       cancel: (hold) => this.runCalls.cancel(taskId, hold),
       peak: (caller) => this.runCalls.peak(taskId, caller),
       suggest: (kind) => this.suggestFor(taskId, kind),
+      markCancelledGroups: (groups) => this.markCancelledGroups(taskId, groups),
     };
   }
 
-  /** Learned memory suggestion for `(taskId, kind)`, capped to what this computer can give. */
+  /**
+   * Marks matching holds of `taskId` as cancelled before `JobManager.stopOwned`
+   * signals their process groups, so an interrupted run never enters completed history.
+   */
+  markCancelledGroups(
+    taskId: string,
+    groups: readonly { id: number; started?: string }[] | undefined,
+  ): void {
+    for (const held of this.held) {
+      if (held.taskId !== taskId) continue;
+      if (
+        groups === undefined ||
+        groups.some(
+          (g) => g.id === held.pid && (g.started === undefined || g.started === held.started),
+        )
+      ) {
+        this.cancelledByStop.add(held.id);
+      }
+    }
+  }
+
+  private overrunKey(taskId: string, kind: string): string {
+    const scope = this.options.projectOf?.(taskId) ?? taskId;
+    return `${scope}\0${kind}`;
+  }
+
+  /** Learned memory suggestion for `(taskId, kind)`, raised by any unkept local overrun and capped to what this computer can give. */
   suggestFor(taskId: string, kind: string): (LoadSuggestion & { capped?: boolean }) | undefined {
     const parsed = loadKindSchema.safeParse(kind);
     if (!parsed.success) return undefined;
     const raw = this.options.suggest?.(taskId, parsed.data);
     if (!raw) return undefined;
+    const localFloor =
+      this.localOverruns.get(this.overrunKey(taskId, parsed.data))?.memoryBytes ?? 0;
+    const raisedBytes = Math.max(raw.memoryBytes, localFloor);
     const most = this.most();
-    const cappedBytes = capSuggestionBytes(raw.memoryBytes, most);
+    const cappedBytes = capSuggestionBytes(raisedBytes, most);
     return {
       memoryBytes: cappedBytes,
       runs: raw.runs,
-      ...(cappedBytes < raw.memoryBytes ? { capped: true } : {}),
+      ...(cappedBytes < raisedBytes ? { capped: true } : {}),
     };
   }
 
@@ -882,6 +923,10 @@ export class LoadLine {
     } else if (kind !== undefined) {
       const suggestion = this.suggestFor(taskId, kind);
       if (suggestion) {
+        // Never enqueue an uncapped suggestion before a fresh observation lets us cap it to most().
+        if (!input.parent && this.most() === undefined) {
+          return { state: "waiting", ahead: 0, reason: "unavailable" };
+        }
         demand = loadDemandSchema.parse({
           cpu: input.demand.cpu,
           memoryBytes: suggestion.memoryBytes,
@@ -1502,7 +1547,9 @@ export class LoadLine {
       // Read before the bookkeeping below forgets why it left. Only a granted
       // hold's wrapper was told to start; an admission none collected never ran.
       const ran = held.state === "running" && this.granted.has(held.id);
-      const how: LoadEnding = this.cancelling.has(held.id)
+      const cancelled = this.cancelling.has(held.id) || this.cancelledByStop.has(held.id);
+      this.cancelledByStop.delete(held.id);
+      const how: LoadEnding = cancelled
         ? "cancelled"
         : (ending ?? (this.uncollected.has(held.id) ? "lapsed" : ran ? "released" : "left"));
       this.roots.get(held.id)?.();
@@ -1534,9 +1581,26 @@ export class LoadLine {
       }
       // Whichever pass sees a cancelled run's group end first releases it, and
       // the cancel then finds nothing left to release: the reason stays the cancel.
-      const reason = this.cancelling.has(held.id) ? CANCELLED_WHY : why;
+      const reason = cancelled ? CANCELLED_WHY : why;
       const peak = this.runCalls.peakFields(held);
       this.peaks.delete(held.id);
+      // Raise the next same-computer suggestion immediately when a measured whole-tree run passes its ask,
+      // before the periodic refresh or home round-trip reconciles it.
+      if (
+        held.kind !== undefined &&
+        (how === "released" || how === "cancelled") &&
+        peak.peakBasis !== undefined &&
+        peak.peakBytes !== undefined &&
+        (peak.readings ?? 0) > 0 &&
+        peak.peakBytes > held.demand.memoryBytes
+      ) {
+        const key = this.overrunKey(held.taskId, held.kind);
+        const floorBytes = suggestionWithHeadroom(peak.peakBytes);
+        const prev = this.localOverruns.get(key);
+        if (!prev || floorBytes >= prev.memoryBytes) {
+          this.localOverruns.set(key, { runId: held.id, memoryBytes: floorBytes });
+        }
+      }
       if (held.state === "running")
         this.leftRuns.push({
           id: held.id,
@@ -1604,9 +1668,14 @@ export class LoadLine {
     return this.unkept.read(this.wallNow());
   }
 
-  /** The home kept these ended runs: they leave this line's list for good. */
+  /** The home kept these ended runs: they leave this line's list for good, and reconciled local overruns clear. */
   endedKept(ids: readonly string[]): void {
     this.unkept.kept(ids);
+    if (ids.length === 0 || this.localOverruns.size === 0) return;
+    const kept = new Set(ids);
+    for (const [key, entry] of this.localOverruns) {
+      if (kept.has(entry.runId)) this.localOverruns.delete(key);
+    }
   }
 
   /** Diagnostic only: a failed journal write never changes admission. */
@@ -1708,6 +1777,7 @@ export function workLoadLine(
     moving: (taskId) => moving.has(taskId),
     priority: (taskId) => priorities.get(taskId),
     suggest: (taskId, kind) => cache.get(taskId, kind),
+    projectOf: (taskId) => cache.projectOf(taskId),
   });
   return {
     line,

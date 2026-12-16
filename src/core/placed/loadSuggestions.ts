@@ -87,10 +87,13 @@ export function isEligibleSuggestionRun(run: SuggestionRun): run is EligibleRun 
  *   with fewer than 5, returns undefined so the project's or crewmate's number stands.
  * - Base suggestion is the 95th percentile of the last `SUGGESTION_WINDOW_MAX` (20)
  *   completed peaks plus 25%.
- * - Cancelled runs can raise the suggestion (through the combined last-20 window or
- *   an overrun) but never lower it below the completed-only base.
- * - Any run in the last-20 window whose measured peak passed its ask (`peakBytes > askBytes`)
- *   raises the suggestion at once to at least `peakBytes * 1.25`.
+ * - Cancelled runs at or after the oldest run in the completed window can raise the
+ *   suggestion (via a high peak above the completed p95 or an overrun) and age out
+ *   only as completed runs advance; low cancellations never lower the suggestion or
+ *   evict completed runs or prior overruns.
+ * - Any completed run in the last-20 completed window, or any cancelled run in that
+ *   same span, whose measured peak passed its ask (`peakBytes > askBytes`) raises the
+ *   next suggestion at once to at least `peakBytes * 1.25`.
  * - Optionally capped to `maxMemoryBytes` so no suggestion exceeds what the computer can give.
  */
 export function computeSuggestion(
@@ -102,22 +105,37 @@ export function computeSuggestion(
   const completedWindow = completed.slice(-SUGGESTION_WINDOW_MAX);
   if (completedWindow.length < SUGGESTION_MIN_RUNS) return undefined;
 
-  const baseBytes = suggestionWithHeadroom(
-    percentile95(completedWindow.map((run) => run.peakBytes)),
+  const completedPeaks = completedWindow.map((run) => run.peakBytes);
+  const completedP95 = percentile95(completedPeaks);
+  const baseBytes = suggestionWithHeadroom(completedP95);
+
+  const windowStart = completedWindow[0]?.ended ?? 0;
+  const recentCancelled = eligible.filter(
+    (run) => run.how === "cancelled" && run.ended >= windowStart,
   );
-  const allWindow = eligible.slice(-SUGGESTION_WINDOW_MAX);
-  const withCancelledBytes = suggestionWithHeadroom(
-    percentile95(allWindow.map((run) => run.peakBytes)),
-  );
+  // Only cancelled runs above the completed p95 can raise the percentile; low cancellations
+  // are excluded so they can never dilute p95 or evict an earlier overrun.
+  const highCancelPeaks = recentCancelled
+    .filter((run) => run.peakBytes > completedP95)
+    .map((run) => run.peakBytes);
+  const withHighCancelsBytes =
+    highCancelPeaks.length > 0
+      ? suggestionWithHeadroom(percentile95([...completedPeaks, ...highCancelPeaks]))
+      : baseBytes;
 
   let overrunFloor = 0;
-  for (const run of allWindow) {
+  for (const run of completedWindow) {
+    if (run.peakBytes > run.askBytes) {
+      overrunFloor = Math.max(overrunFloor, suggestionWithHeadroom(run.peakBytes));
+    }
+  }
+  for (const run of recentCancelled) {
     if (run.peakBytes > run.askBytes) {
       overrunFloor = Math.max(overrunFloor, suggestionWithHeadroom(run.peakBytes));
     }
   }
 
-  const rawBytes = Math.max(baseBytes, withCancelledBytes, overrunFloor);
+  const rawBytes = Math.max(baseBytes, withHighCancelsBytes, overrunFloor);
   return {
     memoryBytes: capSuggestionBytes(rawBytes, maxMemoryBytes),
     runs: completedWindow.length,
@@ -153,14 +171,19 @@ export class LoadSuggestionBook {
     if (previous && previous.ended > normalized.ended) {
       bucket.runs.sort((a, b) => a.ended - b.ended);
     }
-    // Bound memory per bucket while preserving the last 20 completed runs even amid many cancels.
+    // Bound memory per bucket without ever evicting the last 20 completed runs, even during
+    // a burst of cancellations: keep all completed runs in the window plus the highest-peak
+    // cancellations at or after the window start.
     if (bucket.runs.length > SUGGESTION_WINDOW_MAX * 4) {
-      const completed = bucket.runs.filter((r) => r.how === "released");
-      const cutoff =
-        completed.length > SUGGESTION_WINDOW_MAX
-          ? (completed[completed.length - SUGGESTION_WINDOW_MAX]?.ended ?? 0)
-          : 0;
-      const kept = bucket.runs.filter((r) => r.ended >= cutoff).slice(-SUGGESTION_WINDOW_MAX * 2);
+      const completed = bucket.runs
+        .filter((r) => r.how === "released")
+        .slice(-SUGGESTION_WINDOW_MAX);
+      const cutoff = completed[0]?.ended ?? 0;
+      const cancelled = bucket.runs
+        .filter((r) => r.how === "cancelled" && r.ended >= cutoff)
+        .sort((a, b) => b.peakBytes - a.peakBytes)
+        .slice(0, SUGGESTION_WINDOW_MAX * 2);
+      const kept = [...completed, ...cancelled].sort((a, b) => a.ended - b.ended);
       bucket.runs = kept;
       bucket.ids = new Set(kept.map((r) => r.id));
     }
@@ -234,20 +257,28 @@ export class SuggestionCache {
       }
     }
     if (taskProjects !== undefined) {
-      // Merge live task mappings so a briefly missing task keeps its last known project while offline.
-      const merged = { ...this.taskProjects, ...taskProjects };
-      if (JSON.stringify(merged) !== JSON.stringify(this.taskProjects)) {
-        this.taskProjects = merged;
+      // Replace with the latest complete live snapshot so closed tasks never accumulate forever;
+      // when the home is unreachable, no new order arrives and this last snapshot stays intact.
+      const next = JSON.stringify(taskProjects);
+      if (next !== JSON.stringify(this.taskProjects)) {
+        this.taskProjects = taskProjects;
         changed = true;
       }
     }
     if (changed) this.save();
   }
 
+  projectOf(taskId: string): string | undefined {
+    return Object.hasOwn(this.taskProjects, taskId) ? this.taskProjects[taskId] : undefined;
+  }
+
   get(taskId: string, kind: string): LoadSuggestion | undefined {
+    if (!Object.hasOwn(this.taskProjects, taskId)) return undefined;
     const project = this.taskProjects[taskId];
-    if (!project) return undefined;
-    return this.suggestions[project]?.[kind];
+    if (!project || !Object.hasOwn(this.suggestions, project)) return undefined;
+    const byKind = this.suggestions[project];
+    if (!byKind || !Object.hasOwn(byKind, kind)) return undefined;
+    return byKind[kind];
   }
 
   private static load(file: string): {

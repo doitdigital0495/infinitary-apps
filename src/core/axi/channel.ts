@@ -938,17 +938,18 @@ export class AxiChannel {
         ...(signal ? { signal } : {}),
         permitted: () => this.grants.get(grant.taskId) === grant,
       });
+      const named = "kind" in run && typeof run.kind === "string" && run.kind.length > 0;
       return {
         data: {
           state: run.state,
           ...(run.id ? { hold: run.id } : {}),
           ahead: run.ahead,
-          ...("demand" in run && run.demand
+          ...(named && "demand" in run && run.demand
             ? { askMiB: Math.ceil(run.demand.memoryBytes / 1024 ** 2) }
             : {}),
-          ...("askSource" in run && run.askSource ? { askSource: run.askSource } : {}),
-          ...("kind" in run && run.kind ? { kind: run.kind } : {}),
-          ...("suggestedRuns" in run && run.suggestedRuns !== undefined
+          ...(named && "askSource" in run && run.askSource ? { askSource: run.askSource } : {}),
+          ...(named ? { kind: run.kind } : {}),
+          ...(named && "suggestedRuns" in run && run.suggestedRuns !== undefined
             ? { suggestedRuns: run.suggestedRuns }
             : {}),
           // Its task's priority when not normal (2), which ranks it in the line.

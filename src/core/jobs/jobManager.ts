@@ -84,7 +84,16 @@ export function withJobStop<Load extends object>(
   jobs: Pick<JobManager, "stopOwned">,
   taskId: string,
 ): Load & { stopJob: (jobId: string) => Promise<JobStop | undefined> } {
-  return { ...load, stopJob: (jobId: string) => jobs.stopOwned(taskId, jobId) };
+  const mark =
+    "markCancelledGroups" in load && typeof load.markCancelledGroups === "function"
+      ? (load.markCancelledGroups as (
+          groups: readonly { id: number; started?: string }[] | undefined,
+        ) => void)
+      : undefined;
+  return {
+    ...load,
+    stopJob: (jobId: string) => jobs.stopOwned(taskId, jobId, mark),
+  };
 }
 
 export type BashOutcome =
@@ -453,7 +462,11 @@ export class JobManager {
    * those groups after `JOB_STOP_GRACE_MS` is killed. Its exit is still
    * told, once, marked as its owner's stop.
    */
-  async stopOwned(ownerId: string, jobId: string): Promise<JobStop | undefined> {
+  async stopOwned(
+    ownerId: string,
+    jobId: string,
+    onStop?: (groups: readonly { id: number; started?: string }[] | undefined) => void,
+  ): Promise<JobStop | undefined> {
     const job = this.jobs.get(jobId);
     if (!job || job.ownerId !== ownerId) return undefined;
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
@@ -464,6 +477,13 @@ export class JobManager {
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
     job.stoppedBy = "asked";
     const groups = below ?? [];
+    // Notify the load line before signalling so any heavy run inside this job's
+    // tree leaves as `cancelled` rather than `released`.
+    onStop?.(
+      job.windows || below === undefined
+        ? undefined
+        : [...(job.child.pid ? [{ id: job.child.pid }] : []), ...groups],
+    );
     killGroup(job, "SIGTERM");
     for (const group of groups) signalGroup(group.id, "SIGTERM");
     const kill = setTimeout(() => {

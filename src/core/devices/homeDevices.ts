@@ -275,6 +275,7 @@ export async function startHomeDevices(options: {
       const project = taskProject(taskId);
       return project ? loadSuggestions.suggest(project, kind, hostPlatform()) : undefined;
     },
+    projectOf: taskProject,
     changed: () => tasks.invalidatePresentation("load-line"),
     ...(options.step ? { step: options.step } : {}),
   });

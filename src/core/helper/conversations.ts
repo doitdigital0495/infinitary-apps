@@ -360,7 +360,10 @@ export async function startConversations(options: {
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
-          stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
+          stopJob: (task, jobId) =>
+            jobs.stopOwned(task, jobId, (groups) =>
+              options.load?.markCancelledGroups(task, groups),
+            ),
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
           evidenceDir: (task) => tasks.folders(task).evidence,
           taskFolder: (task) => tasks.folders(task).root,

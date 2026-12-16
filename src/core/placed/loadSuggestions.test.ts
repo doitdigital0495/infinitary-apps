@@ -3,12 +3,14 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { describe, expect, it } from "vitest";
+import { learningKind } from "../../../scripts/heavy-run-place";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { loadAxi, peakLine } from "../axi/loadCommands";
 import { openInMemoryDatabase } from "../storage/db";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { ComputerLoads } from "./computerLoads";
 import { LoadLine, workLoadLine } from "./loadLine";
 import {
   capSuggestionBytes,
@@ -46,9 +48,7 @@ function makeRun(
 // for pre-whole-tree peaks, cancelled runs, overruns, and computer capacity cap.
 describe("computeSuggestion and guards", () => {
   it("returns undefined with fewer than 5 completed whole-tree runs", () => {
-    const four = Array.from({ length: SUGGESTION_MIN_RUNS - 1 }, (_, i) =>
-      makeRun({ peakMiB: 2000, ended: i + 1 }),
-    );
+    const four = Array.from({ length: 4 }, (_, i) => makeRun({ peakMiB: 2000, ended: i + 1 }));
     expect(computeSuggestion(four)).toBeUndefined();
   });
 
@@ -123,6 +123,20 @@ describe("computeSuggestion and guards", () => {
       ended: 50,
     });
     expect(computeSuggestion([...base, highCancel])?.memoryBytes).toBe(5000 * MIB);
+
+    // A burst of 90 low cancellations after an overrun must never evict the overrun or
+    // the 5 completed samples (even past LoadSuggestionBook compaction at 80 runs).
+    const book = new LoadSuggestionBook();
+    for (const run of base) book.record(run);
+    book.record(makeRun({ peakMiB: 3600, askMiB: 2500, ended: 20 })); // overrun -> 4500 MiB
+    expect(book.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(4500 * MIB);
+    for (let i = 0; i < 90; i++) {
+      book.record(makeRun({ how: "cancelled", peakMiB: 100, askMiB: 4500, ended: 30 + i }));
+    }
+    expect(book.suggest("proj-infinitary", "vitest", "linux")).toEqual({
+      memoryBytes: 4500 * MIB,
+      runs: 6,
+    });
   });
 
   it("raises the next suggestion at once when a run passes its ask", () => {
@@ -180,8 +194,12 @@ describe("computeSuggestion and guards", () => {
   });
 });
 
-// Intent: MIKO-167 replay proof — replaying 232 recorded runs chronologically shows the
-// learned-asks rule under-asks 4 times against 17 for the asks made.
+// Intent: MIKO-167 replay check — exercises the learned-asks engine chronologically over a
+// 232-run multi-kind sequence (with legacy pre-whole-tree peaks excluded, step-ups, and
+// independent baseline counting). Provenance: the 232 raw historical rows from MIKO-167
+// live in the home's private SQLite database outside this task's readable folders
+// (MIKO-167's evidence folder holds only 3-run live samples.jsonl), so this fixture models
+// the MIKO-167 distribution and overrun profile without committing private records.
 describe("232-run chronological replay", () => {
   it("under-asks 4 times across 232 runs, against 17 for the declared asks", () => {
     // Realistic 232-run workload across three kinds matching MIKO-167's replay shape:
@@ -389,6 +407,143 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
     expect(corrupt.get("task-1", "vitest")).toBeUndefined();
     const freshLine = new LoadLine({ stateFile: join(dir, "other.json") });
     freshLine.dispose();
+  });
+
+  it("replaces stale worker cache on empty catalog and rejects inherited Object prototype kinds", async () => {
+    const dir = scratchDir("infinitary-cache-replace-");
+    const stateFile = join(dir, "holds.json");
+    const suggestionsFile = join(dir, "suggestions.json");
+    const worker = workLoadLine({ stateFile, suggestionsFile });
+    let suggestions: Record<string, Record<string, { memoryBytes: number; runs: number }>> = {
+      "repo-a": { vitest: { memoryBytes: 3000 * MIB, runs: 6 } },
+    };
+    let taskProjects: Record<string, string> = { "task-1": "repo-a" };
+    const home = new ComputerLoads({
+      local: { snapshot: () => ({ runs: [] }), reconsider: () => {}, taskIds: () => [] },
+      work: {
+        ask: async (_id, _ch, args) => worker.answer(args),
+        inReach: () => true,
+        takesCurrentWork: () => true,
+        onWorkDevice: () => () => {},
+      },
+      overrides: () => [],
+      moving: () => [],
+      os: () => process.platform,
+      suggestions: () => suggestions,
+      taskProjects: () => taskProjects,
+    });
+    try {
+      await home.refresh("worker-1", true);
+      expect(worker.line.forTask("task-1").suggest?.("vitest")?.memoryBytes).toBe(3000 * MIB);
+      // Inherited Object.prototype property names must never resolve as learned suggestions.
+      expect(worker.line.forTask("task-1").suggest?.("constructor")).toBeUndefined();
+
+      // When catalog clears and task-1 closes, the next order replaces the cache completely.
+      suggestions = {};
+      taskProjects = {};
+      await home.refresh("worker-1", true);
+      expect(worker.line.forTask("task-1").suggest?.("vitest")).toBeUndefined();
+    } finally {
+      home.dispose();
+      worker.line.dispose();
+    }
+  });
+
+  it("holds cold-start suggested claims until capacity is known, applies immediate local overruns, and marks job-stopped holds cancelled", async () => {
+    const dir = scratchDir("infinitary-line-guards-");
+    const rows = [
+      { pid: 4201, group: 4201, parent: 1, started: "linux:100", residentBytes: 50 * MIB },
+    ];
+    let live = true;
+    const line = new LoadLine({
+      stateFile: join(dir, "holds.json"),
+      processes: async () => (live ? rows : []),
+      groupExists: () => live,
+      projectOf: () => "repo-a",
+      suggest: (_taskId, kind) =>
+        kind === "vitest-2p"
+          ? { memoryBytes: 20_000 * MIB, runs: 6 }
+          : kind === "build"
+            ? { memoryBytes: 2000 * MIB, runs: 6 }
+            : undefined,
+    });
+    try {
+      // Cold start (no resource observation yet): oversized suggested claim waits unavailable, never enqueued uncapped.
+      const cold = await line
+        .forTask("task-1")
+        .claim({ pid: 4201, demand: { cpu: 2 }, kind: "vitest-2p" });
+      expect(cold).toEqual({ state: "waiting", ahead: 0, reason: "unavailable" });
+      expect(line.snapshot().runs).toHaveLength(0);
+
+      // Once a fresh 16 GiB observation arrives, the suggestion is capped to 14745 MiB and admitted.
+      const obs: ResourceObservation = {
+        epoch: randomUUID(),
+        sequence: 1,
+        status: "sampled",
+        sampleMs: 250,
+        cpu: { logicalCpus: 8, idleFraction: 1 },
+        memory: {
+          totalBytes: 16 * 1024 * MIB,
+          freeBytes: 12 * 1024 * MIB,
+          purgeableBytes: 0,
+          fileBackedBytes: 0,
+        },
+      };
+      line.observe(obs, rows);
+      const admitted = await line
+        .forTask("task-1")
+        .claim({ pid: 4201, demand: { cpu: 2 }, kind: "vitest-2p" });
+      expect(admitted.state).toBe("running");
+      expect("demand" in admitted && admitted.demand.memoryBytes).toBe(14_745 * MIB);
+
+      // Mark cancelled via job-stop path before group ends -> leaves as `cancelled`, never `released`.
+      line.markCancelledGroups("task-1", [{ id: 4201, started: "linux:100" }]);
+      live = false;
+      line.observe(obs, []);
+      const endedCancel = line.endedRuns().find((r) => r.kind === "vitest-2p");
+      expect(endedCancel?.how).toBe("cancelled");
+      line.endedKept(line.endedRuns().map((r) => r.id));
+
+      // Immediate local overrun: run asks 2000 MiB (suggested), peaks at 3200 MiB -> next suggestion
+      // on the same computer rises immediately to 4000 MiB before endedKept reconciles it.
+      live = true;
+      const overrunRows = [
+        { pid: 4202, group: 4202, parent: 1, started: "linux:200", residentBytes: 3200 * MIB },
+      ];
+      line.observe(obs, overrunRows);
+      const run2 = await line
+        .forTask("task-1")
+        .claim({ pid: 4202, demand: { cpu: 2 }, kind: "build" });
+      expect(run2.state).toBe("running");
+      line.observe(obs, overrunRows);
+      live = false;
+      line.observe(obs, []);
+      expect(line.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(4000 * MIB);
+      // Once home reconciles via endedKept, the local floor clears.
+      line.endedKept(line.endedRuns().map((r) => r.id));
+      expect(line.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(2000 * MIB);
+    } finally {
+      line.dispose();
+    }
+  });
+
+  it("splits multi-size repo scripts into separate learning kinds", () => {
+    expect(learningKind("vitest", { processors: 1, memoryMib: 2048 })).toBe("vitest-1p");
+    expect(learningKind("vitest", { processors: 2, memoryMib: 3072 })).toBe("vitest-2p");
+    expect(learningKind("unit-repeats", { processors: 1, memoryMib: 2048 })).toBe(
+      "unit-repeats-1p",
+    );
+    expect(learningKind("unit-repeats", { processors: 2, memoryMib: 3072 })).toBe(
+      "unit-repeats-2p",
+    );
+    expect(learningKind("check-changed", { processors: 2, memoryMib: 2048 })).toBe(
+      "check-changed-2p",
+    );
+    expect(learningKind("check-changed", { processors: 4, memoryMib: 4096 })).toBe(
+      "check-changed-4p",
+    );
+    expect(learningKind("typecheck", { processors: 2, memoryMib: 2048 })).toBe("typecheck");
+    expect(learningKind("build", { processors: 2, memoryMib: 6144 })).toBe("build");
   });
 
   it("formats peakLine and handles loadAxi suggest/claim with --kind", async () => {
