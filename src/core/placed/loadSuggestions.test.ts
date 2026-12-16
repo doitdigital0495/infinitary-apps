@@ -229,6 +229,34 @@ describe("computeSuggestion and guards", () => {
     expect(seededBootBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(
       990 * MIB,
     );
+
+    // Partial-window backward cutoff move after startup seed: seed 5 completions at t=100..104
+    // and an 800 MiB cancellation at t=50, then record a delayed 100 MiB completion from t=40.
+    // The cutoff moves earlier (100 -> 40), reloading the t=50 cancellation to yield 1000 MiB.
+    const backwardHistory: SuggestionRun[] = [
+      makeRun({ how: "cancelled", peakMiB: 800, askMiB: 1000, ended: 50 }),
+      ...Array.from({ length: 5 }, (_, i) =>
+        makeRun({ peakMiB: 100, askMiB: 1000, ended: 100 + i }),
+      ),
+    ];
+    const delayedCompletion = makeRun({ peakMiB: 100, askMiB: 1000, ended: 40 });
+    const backwardBook = new LoadSuggestionBook((project, kind, os, sinceEndedMs) =>
+      backwardHistory.filter(
+        (r) => r.project === project && r.kind === kind && r.os === os && r.ended >= sinceEndedMs,
+      ),
+    );
+    backwardBook.seed(backwardHistory);
+    expect(backwardBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(125 * MIB);
+    backwardHistory.push(delayedCompletion);
+    backwardBook.record(delayedCompletion);
+    expect(backwardBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(
+      1000 * MIB,
+    );
+    const freshBackwardSeed = new LoadSuggestionBook();
+    freshBackwardSeed.seed(backwardHistory);
+    expect(freshBackwardSeed.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(
+      1000 * MIB,
+    );
   });
 
   it("raises the next suggestion at once when a run passes its ask", () => {

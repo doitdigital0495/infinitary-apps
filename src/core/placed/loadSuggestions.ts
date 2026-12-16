@@ -146,15 +146,20 @@ export function computeSuggestion(
  */
 function compactBucketRuns(runs: readonly EligibleRun[]): {
   runs: EligibleRun[];
-  truncated: boolean;
+  hasDropped: boolean;
 } {
   const completed = runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX);
   const cutoff = completed[0]?.ended ?? 0;
   const envelope: EligibleRun[] = [];
   let maxLaterFloor = -1;
+  let droppedEarlier = false;
   for (let i = runs.length - 1; i >= 0; i--) {
     const entry = runs[i];
-    if (entry?.how !== "cancelled" || entry.ended < cutoff) continue;
+    if (entry?.how !== "cancelled") continue;
+    if (entry.ended < cutoff) {
+      droppedEarlier = true;
+      continue;
+    }
     const floor = suggestionWithHeadroom(entry.peakBytes);
     if (floor > maxLaterFloor) {
       envelope.push(entry);
@@ -167,7 +172,7 @@ function compactBucketRuns(runs: readonly EligibleRun[]): {
   const boundedEnvelope = truncated ? [...envelope.slice(0, maxEnvelope - 1), peakMax] : envelope;
   return {
     runs: [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended),
-    truncated,
+    hasDropped: truncated || (completed.length < SUGGESTION_WINDOW_MAX && droppedEarlier),
   };
 }
 
@@ -215,11 +220,11 @@ export class LoadSuggestionBook {
     }
     for (const [key, group] of grouped) {
       group.runs.sort((a, b) => a.ended - b.ended);
-      const { runs: kept, truncated } = compactBucketRuns(group.runs);
+      const { runs: kept, hasDropped } = compactBucketRuns(group.runs);
       this.buckets.set(key, {
         runs: kept,
         ids: new Set(kept.map((r) => r.id)),
-        hasDroppedCancellations: truncated,
+        hasDroppedCancellations: hasDropped,
       });
     }
   }
@@ -257,7 +262,7 @@ export class LoadSuggestionBook {
     if (prevCutoff !== undefined && this.reloadBucket) {
       const nextCutoff =
         nextRuns.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]?.ended ?? 0;
-      if (nextCutoff > prevCutoff) {
+      if (nextCutoff !== prevCutoff) {
         const fresh: EligibleRun[] = [];
         const seen = new Set<string>();
         for (const row of this.reloadBucket(
@@ -293,7 +298,7 @@ export class LoadSuggestionBook {
     if (nextRuns.length > SUGGESTION_WINDOW_MAX * 4) {
       const compacted = compactBucketRuns(nextRuns);
       nextRuns = compacted.runs;
-      if (compacted.truncated) nextDropped = true;
+      if (compacted.hasDropped) nextDropped = true;
     }
 
     bucket.runs = nextRuns;
