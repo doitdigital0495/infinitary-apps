@@ -181,7 +181,7 @@ export class LoadSuggestionBook {
       let maxLaterPeak = -1;
       for (let i = bucket.runs.length - 1; i >= 0; i--) {
         const run = bucket.runs[i];
-        if (!run || run.how !== "cancelled" || run.ended < cutoff) continue;
+        if (run?.how !== "cancelled" || run.ended < cutoff) continue;
         if (run.peakBytes > maxLaterPeak) {
           envelope.push(run);
           maxLaterPeak = run.peakBytes;

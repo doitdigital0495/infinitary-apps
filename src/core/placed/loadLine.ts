@@ -939,11 +939,11 @@ export class LoadLine {
     const most = this.most();
     // Reuse a hold's resolved ask only when the verified birth stamp matches, so a reused PID
     // belonging to a newer wrapper never inherits a departed wrapper's learned reservation.
-    const existing =
+    const existingMatch =
       existingByPid && existingByPid.started === row.started ? existingByPid : undefined;
     const resolved = resolveClaimDemand(
       input,
-      existing,
+      existingMatch,
       (k) => this.rawSuggestFor(taskId, k),
       most,
     );
