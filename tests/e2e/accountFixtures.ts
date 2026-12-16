@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AccountRecord } from "../../src/core/pi/accountVault";
 
@@ -58,33 +58,4 @@ export function seedAccountAuth(
 export function seedMockModelCatalog(userDataDir: string, modelsJson: string): void {
   mkdirSync(join(userDataDir, "auth"), { recursive: true });
   writeFileSync(join(userDataDir, "auth", "models.json"), modelsJson);
-}
-
-/**
- * Where a seeded Grok sign-in's turns go unless the journey names a stand-in
- * xAI: a port nothing listens on (9, discard), never xAI with a made-up
- * sign-in (docs/e2e-contracts.md).
- */
-export const CLOSED_XAI_ENV = { INFINITARY_XAI_URL: "http://127.0.0.1:9/v1" };
-
-/**
- * The same for a packaged launch, which reads no stand-in from the
- * environment: its models.json names the closed port, beside whatever the
- * journey put there. An address the journey gave Grok itself stays.
- */
-export function seedClosedXai(userDataDir: string): void {
-  const path = join(userDataDir, "auth", "models.json");
-  const seeded: { providers?: Record<string, object> } = existsSync(path)
-    ? JSON.parse(readFileSync(path, "utf8"))
-    : {};
-  seedMockModelCatalog(
-    userDataDir,
-    JSON.stringify({
-      ...seeded,
-      providers: {
-        ...seeded.providers,
-        xai: { baseUrl: CLOSED_XAI_ENV.INFINITARY_XAI_URL, ...seeded.providers?.xai },
-      },
-    }),
-  );
 }

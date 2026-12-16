@@ -2,13 +2,13 @@ import { dirname, join } from "node:path";
 import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
-import { BEDROCK_PROVIDER_ID, GROK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
+import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import { bedrockAccountProvider } from "./bedrock";
 import type { BedrockResolver } from "./bedrockConnection";
 import { googleAiPlanGuards } from "./googleAiPlanGuard";
+import { atProviderStandIn } from "./providerAddress";
 import { storedKeyOnly } from "./storedKeyOnly";
-import { atXaiStandIn } from "./xaiAddress";
 
 /**
  * The one place Infinitary creates a Pi ModelRuntime, so the live-catalog policy
@@ -242,19 +242,19 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
 
 /**
  * Every offered Pi provider signed in with a key takes it from the account's
- * own store alone (`storedKeyOnly`), and Grok's models are served at the
- * stand-in xAI when a run names one (`atXaiStandIn`). Amazon Bedrock is left
- * out: its account runtime registers its own sign-in (`bedrock.ts`), and no
- * other runtime serves it.
+ * own store alone (`storedKeyOnly`), and every one is served at the stand-in
+ * origin when a run names one (`atProviderStandIn`). Pi keeps its own
+ * registration of a provider neither changes, such as Codex in an installed
+ * app. Amazon Bedrock is left out: its account runtime registers its own
+ * sign-in and address (`bedrock.ts`), and no other runtime serves it.
  */
 function keepKeysInTheStore(runtime: ModelRuntime): void {
   for (const entry of PROVIDER_CATALOG) {
     if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
     const stock = runtime.getProvider(entry.id);
-    if (!stock?.auth.apiKey) continue;
-    runtime.registerNativeProvider(
-      storedKeyOnly(entry.id === GROK_PROVIDER_ID ? atXaiStandIn(stock) : stock),
-    );
+    if (!stock) continue;
+    const served = storedKeyOnly(atProviderStandIn(stock));
+    if (served !== stock) runtime.registerNativeProvider(served);
   }
 }
 

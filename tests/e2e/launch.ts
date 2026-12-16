@@ -16,8 +16,9 @@ import { claimedPort } from "../helpers/claimedPort";
 import { standInDnsSd } from "../helpers/dnsSdStandIn";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
-import { CLOSED_XAI_ENV, seedClosedXai, seedMockModelCatalog } from "./accountFixtures";
+import { seedMockModelCatalog } from "./accountFixtures";
 import { keysWaitForCards } from "./cardArrival";
+import { CLOSED_PROVIDERS_ENV, closedProvidersScript } from "./closedProviders";
 import { launchDiagnostics } from "./launchDiagnostics";
 import { readInMain, rememberApp } from "./mainProcess";
 import { type MockClaudeTurns, writeMockClaudeClient } from "./mockClaudeClient";
@@ -114,6 +115,9 @@ export function packagedEntry(appDir = builtAppDir(), devFlavor = false, version
     app.getAppPath = () => ${JSON.stringify(metadataDir)};
     ${version === undefined ? "" : `app.getVersion = () => ${JSON.stringify(version)};`}
     BrowserWindow.prototype.show = function () {};
+    // A packaged app reads no stand-in address, so its made-up sign-ins'
+    // requests move to the closed port here (tests/e2e/closedProviders.ts).
+    ${closedProvidersScript()}
     await import(${JSON.stringify(pathToFileURL(join(appDir, "out/main/index.js")).href)});
   `,
   );
@@ -516,26 +520,9 @@ export function hermeticEnv(input: {
     // the live pi.dev model catalog (docs/architecture.md §16.3); e2e must
     // stay hermetic, so the suite runs the static-fallback path instead.
     PI_OFFLINE: "1",
-    // A seeded Grok API key's allowance read goes to a port nothing
-    // listens on (9, discard), never to xAI with a made-up key; a spec
-    // that serves the read names its own stub in `env`.
-    INFINITARY_GROK_KEY_URL: "http://127.0.0.1:9/v1/api-key",
-    // So do a seeded Codex, Grok subscription and Kimi Code sign-in's reads,
-    // never to ChatGPT, Grok or Kimi with a made-up token.
-    INFINITARY_CODEX_USAGE_URL: "http://127.0.0.1:9/backend-api/wham/usage",
-    INFINITARY_GROK_USAGE_URL:
-      "http://127.0.0.1:9/grok_api_v2.GrokBuildBilling/GetGrokCreditsConfig",
-    INFINITARY_KIMI_USAGE_URL: "http://127.0.0.1:9/coding/v1/usages",
-    // A seeded Claude login's allowance read goes there too, never to
-    // Anthropic with a made-up token, whose answer (a 429 or a 401) would
-    // make the row depend on the network.
-    INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/api/oauth/usage",
-    // A seeded Copilot sign-in's allowance read goes there too, never to
-    // GitHub with a made-up token, whose answer would make the row depend on
-    // the network; a spec that serves the read names its own stub in `env`.
-    INFINITARY_COPILOT_USAGE_URL: "http://127.0.0.1:9/copilot_internal/user",
-    // An OpenCode Go key's allowance read goes there too, never to OpenCode.
-    INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/inference/go/v1/usage",
+    // Every made-up sign-in's turns and allowance reads go to a port nothing
+    // listens on (9, discard), never to the provider (`closedProviders.ts`).
+    ...CLOSED_PROVIDERS_ENV,
     // A decision asked of Gemini Decision 1 goes there too, never to Google
     // with a made-up key; a spec that serves it names its own stub in `env`.
     INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini-decisions",
@@ -560,10 +547,6 @@ export function hermeticEnv(input: {
     // So do the searches with a service the person adds, and its key with them.
     INFINITARY_BRAVE_SEARCH_URL: "http://127.0.0.1:9/res/v1/web/search",
     INFINITARY_EXA_SEARCH_URL: "http://127.0.0.1:9/search",
-    // So do the turns and pictures of a seeded Grok sign-in, which the first
-    // mate runs on by default; a spec that serves them points Grok at its
-    // stand-in in `modelsJson`.
-    ...CLOSED_XAI_ENV,
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",
@@ -636,7 +619,6 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     }
     seedMockModelCatalog(userDataDir, (options.modelsJson ?? mockModelsJson)(mockProvider.port));
   }
-  if (options.packaged) seedClosedXai(userDataDir);
 
   if (options.claudeTurns && !mockProvider) {
     throw new Error("claudeTurns needs a mock provider for the client to talk to.");

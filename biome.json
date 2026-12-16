@@ -421,7 +421,7 @@
         "!src/core/core.settings.trail.test.ts",
         "!src/core/core.settingsParity.test.ts",
         "!src/core/core.wiring.test.ts",
-        "!tests/e2e-grok-turns.bounded.test.ts",
+        "!tests/e2e-provider-addresses.bounded.test.ts",
         "!src/core/core.feedback.test.ts",
         "!src/core/forge/providers/plainGit.test.ts",
         "!src/core/forge/signIns.test.ts",

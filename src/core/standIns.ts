@@ -66,8 +66,12 @@ export type StandIns = {
   startersUrl?: string;
   /** The pi.dev catalog every Pi runtime asks instead of pi.dev (docs/model-lists.md). */
   piCatalogUrl?: string;
-  /** xAI's API, which Grok's turns and pictures ask instead of the real one (`xaiAddress.ts`). */
-  xaiUrl?: string;
+  /**
+   * The origin that every Pi model provider but Amazon Bedrock, and Grok's
+   * pictures, ask instead of the provider's own, each request with its own
+   * path (`providerAddress.ts`).
+   */
+  providerOrigin?: string;
   /** The connection kept to loopback at a port of its own (`tests/e2e/launch.ts`). */
   loopbackPort?: number;
   /** The addresses a development picture shows as this Mac's own. */
@@ -180,7 +184,7 @@ export function readStandIns(
       : {}),
     startersUrl: text(env, "STARTERS_URL"),
     piCatalogUrl: text(env, "PI_CATALOG_URL"),
-    xaiUrl: text(env, "XAI_URL"),
+    providerOrigin: text(env, "PROVIDER_ORIGIN"),
     ...(loopbackPort > 0 && loopbackPort < 65_536 ? { loopbackPort } : {}),
     ...(addresses.length > 0 ? { addresses } : {}),
     joinsFromAnotherMac: settingFrom(env, "JOINS_FROM_ANOTHER_MAC") === "1",
