@@ -937,9 +937,13 @@ export class LoadLine {
     // Again with the group's birth stamp: the move may have been asked during the read.
     if (!input.parent && this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
     const most = this.most();
+    // Reuse a hold's resolved ask only when the verified birth stamp matches, so a reused PID
+    // belonging to a newer wrapper never inherits a departed wrapper's learned reservation.
+    const existing =
+      existingByPid && existingByPid.started === row.started ? existingByPid : undefined;
     const resolved = resolveClaimDemand(
       input,
-      existingByPid,
+      existing,
       (k) => this.rawSuggestFor(taskId, k),
       most,
     );

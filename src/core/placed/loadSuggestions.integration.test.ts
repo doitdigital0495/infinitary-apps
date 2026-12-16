@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ResourceObservation } from "@shared/resources";
@@ -341,7 +341,7 @@ describe("learned heavy-run asks end-to-end", () => {
     expect(ok.stdout()).toBe("offline-ok\n");
     expect(ok.stderr()).toContain('ask: 4200 MiB (suggested from 5 runs for kind "build")');
     expect(ok.stderr()).toMatch(
-      /peak memory .* of 4200 MiB suggested for kind "build" \(from 5 runs\)/,
+      /peak memory \d+ MiB measured of 4200 MiB suggested for kind "build" \(from 5 runs\)/,
     );
 
     // Unseen kind without --memory-mib is refused cleanly while offline.
@@ -360,14 +360,15 @@ describe("learned heavy-run asks end-to-end", () => {
     expect(unseen.stdout()).toBe("");
     expect(unseen.stderr()).toContain("fewer than 5 measured runs");
 
-    // After corrupting suggestions.json and restarting, explicit --memory-mib fallback still succeeds.
+    // After corrupting suggestions.json and restarting, the SAME task and kind ("task-offline", "build")
+    // no longer gets the cached 4200 MiB suggestion and succeeds with its explicit 512 MiB fallback.
     restarted.line.dispose();
     writeFileSync(suggestionsFile, "{corrupt json");
     const afterCorrupt = workLoadLine({ stateFile, suggestionsFile });
     stops.push(() => afterCorrupt.line.dispose());
     startSampler(afterCorrupt.line);
-    const fallbackShell = channel.grant("task-offline-corrupt", {
-      load: afterCorrupt.line.forTask("task-offline-corrupt"),
+    const fallbackShell = channel.grant("task-offline", {
+      load: afterCorrupt.line.forTask("task-offline"),
     });
     const fallback = runWrapper(fallbackShell, dir, [
       "run",
@@ -380,11 +381,14 @@ describe("learned heavy-run asks end-to-end", () => {
       "--",
       process.execPath,
       "-e",
-      "setTimeout(()=>console.log('fallback-ok'),300)",
+      "setTimeout(()=>console.log('fallback-ok'),500)",
     ]);
     expect(await fallback.ended).toBe(0);
     expect(fallback.stdout()).toBe("fallback-ok\n");
     expect(fallback.stderr()).toContain('ask: 512 MiB (declared for kind "build")');
+    expect(fallback.stderr()).toMatch(
+      /peak memory \d+ MiB measured of 512 MiB declared for kind "build"/,
+    );
   });
 
   it("scripts/heavy-run-place.ts uses the granted learned ask on rerun, keeps placeholder holds unnamed, and falls back on older launchers", async () => {
@@ -429,7 +433,23 @@ place.close();
     const endedBuild = line.endedRuns().find((r) => r.kind === "build");
     expect(endedBuild?.demand.memoryBytes).toBe(4800 * MIB);
 
-    // 2. Placeholder hold (`journeys`, no `rerun`): never passes `--kind` and keeps fixed 3584 MiB.
+    // 1b. Cold/unlearned `rerun` against the current line (`typecheck` has no suggestion yet):
+    //     falls back to fixed 2048 MiB declared while recording kind "typecheck".
+    const coldScript = join(dir, "run-typecheck.mjs");
+    writeFileSync(
+      coldScript,
+      `import { takeHeavyRunPlace, thisRun } from ${JSON.stringify(heavyRunPlaceModule)};
+const place = await takeHeavyRunPlace("typecheck", { rerun: thisRun() });
+console.log(JSON.stringify(place.needs));
+place.close();
+`,
+    );
+    const coldRan = await exec(process.execPath, [coldScript], { cwd: dir, env: pinnedEnv });
+    expect(JSON.parse(coldRan.stdout.trim())).toEqual({ processors: 2, memoryMib: 2048 });
+    const endedTypecheck = line.endedRuns().find((r) => r.kind === "typecheck");
+    expect(endedTypecheck?.demand.memoryBytes).toBe(2048 * MIB);
+
+    // 2. Placeholder hold (`journeys`, no `rerun`): never passes `--kind` (stays unnamed) and keeps fixed 3584 MiB.
     const placeholder = await takeHeavyRunPlace("journeys", {
       env: pinnedEnv,
       log: () => {},
@@ -440,12 +460,15 @@ place.close();
     } finally {
       placeholder.close();
     }
+    const endedPlaceholder = line.endedRuns().find((r) => r.id === placeholder.hold);
+    expect(endedPlaceholder?.kind).toBeUndefined();
 
     // 3. Older launcher without `suggest`: runs through the same `rerun` (runAsHold) path,
-    //    omits `--kind`, and falls back to fixed Mac numbers (6144 MiB).
+    //    omits `--kind`, and passes fixed Mac numbers (--processors 2 --memory-mib 6144).
     const fakeBin = join(dir, "old-bin");
     mkdirSync(fakeBin, { recursive: true });
     const fakeLoad = join(fakeBin, "infinitary-load-axi");
+    const recordedFlags = join(dir, "old-flags.txt");
     writeFileSync(
       fakeLoad,
       `#!/bin/sh
@@ -453,11 +476,14 @@ if [ "$#" -eq 0 ]; then exit 0; fi
 if [ "$1" = "suggest" ]; then exit 2; fi
 if [ "$1" = "run" ]; then
   shift
+  FLAGS=""
   while [ "$#" -gt 0 ]; do
     if [ "$1" = "--kind" ]; then exit 99; fi
     if [ "$1" = "--" ]; then shift; break; fi
+    FLAGS="$FLAGS $1"
     shift
   done
+  printf '%s' "$FLAGS" > ${JSON.stringify(recordedFlags)}
   export INFINITARY_LOAD_HOLD="old-hold"
   exec "$@"
 fi
@@ -475,5 +501,6 @@ exit 1
       },
     });
     expect(JSON.parse(oldRan.stdout.trim())).toEqual({ processors: 2, memoryMib: 6144 });
+    expect(readFileSync(recordedFlags, "utf8").trim()).toBe("--processors 2 --memory-mib 6144");
   });
 });

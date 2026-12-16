@@ -461,7 +461,7 @@ On `infinitary-load-axi run`, passing `--kind <name>` uses the learned suggestio
 For named-kind runs, the wrapper prints the resolved ask and its source (`suggested` with run count, or `declared`) on standard error when the run starts, exports `INFINITARY_LOAD_ASK_MIB` to its payload, and prints the ask, its source and the measured peak on its final `peak memory ...` line; unnamed runs keep their prior claim and peak responses.
 The home sends each work computer the active suggestions for its operating system (filtered to projects of tasks placed there) and the current `taskProjects` snapshot in `inf:computer:load` (`load-learned-asks.md`).
 Each work computer replaces its cached snapshot in `load/suggestions.json` beside `load/holds.json` whenever an order arrives, and keeps that last snapshot when the home is unreachable or after a restart.
-This repository's `scripts/heavy-run-place.ts` uses scope-specific kinds (`check-changed-2p`/`4p`, `vitest-1p`/`2p`, `unit-repeats-1p`/`2p`, `typecheck`, `build`) only for `rerun` holds whose real work runs inside the measured group, passing the fixed Mac number as fallback and reading the granted `INFINITARY_LOAD_ASK_MIB`; placeholder holds (`phone`, `journeys`, direct `vitest`) keep their fixed declarations without `--kind`.
+This repository's `scripts/heavy-run-place.ts` uses scope-specific kinds (`check-changed-typecheck`/`2p`/`4p`, `vitest-1p`/`2p`, `unit-repeats-1p`/`2p`, `typecheck`, `build`) only for `rerun` holds whose real work runs inside the measured group, passing the fixed Mac number as fallback and reading the granted `INFINITARY_LOAD_ASK_MIB`; placeholder holds (`phone`, `journeys`, direct `vitest`) keep their fixed declarations without `--kind`.
 
 ## What the task shows
 

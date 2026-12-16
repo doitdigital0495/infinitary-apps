@@ -158,6 +158,34 @@ describe("computeSuggestion and guards", () => {
       floorBook.record(makeRun({ peakMiB: 100, askMiB: 500, ended: 100 + i }));
     }
     expect(floorBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(125 * MIB);
+
+    // Late completion splitting compacted cancellations: a 600 MiB cancellation at t=220 and a
+    // 300 MiB cancellation at t=300 survive compaction (>80 runs) so that when late completions
+    // advance the completed window start to t=250 (evicting t=220), the 300 MiB cancellation at
+    // t=300 still sets the 375 MiB floor, matching a fresh reload from kept history.
+    const splitHistory: SuggestionRun[] = [];
+    const splitBook = new LoadSuggestionBook();
+    const addSplit = (run: SuggestionRun) => {
+      splitHistory.push(run);
+      splitBook.record(run);
+    };
+    for (let i = 0; i < 19; i++) {
+      addSplit(makeRun({ peakMiB: 100, askMiB: 800, ended: 10 + i }));
+    }
+    addSplit(makeRun({ peakMiB: 100, askMiB: 800, ended: 200 }));
+    addSplit(makeRun({ how: "cancelled", peakMiB: 600, askMiB: 800, ended: 220 }));
+    addSplit(makeRun({ how: "cancelled", peakMiB: 300, askMiB: 800, ended: 300 }));
+    for (let i = 0; i < 70; i++) {
+      addSplit(makeRun({ how: "cancelled", peakMiB: 120, askMiB: 800, ended: 221 + (i % 70) }));
+    }
+    // 19 late completions at t=250..268 plus 1 at t=269 advance windowStart to t=250.
+    for (let i = 0; i < 20; i++) {
+      addSplit(makeRun({ peakMiB: 100, askMiB: 800, ended: 250 + i }));
+    }
+    const reloadedBook = new LoadSuggestionBook();
+    for (const run of splitHistory) reloadedBook.record(run);
+    expect(splitBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(375 * MIB);
+    expect(reloadedBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(375 * MIB);
   });
 
   it("raises the next suggestion at once when a run passes its ask", () => {
@@ -533,8 +561,9 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       line.observe(obs, currentRows);
       line.endedKept(line.endedRuns().map((r) => r.id));
 
-      // Real withJobStop -> JobManager.stopOwned path with TWO holds of the same task:
-      // only the stopped job's hold is marked cancelled; the unrelated hold stays released.
+      // Real withJobStop -> JobManager.stopOwned path with a DISTINCT descendant hold (not the
+      // shell PID itself) and an unrelated same-task hold: only the descendant hold is marked
+      // cancelled, while the unrelated hold stays released.
       const outcome = await jobs.run({
         ownerId: "task-1",
         command: "echo $$ && sleep 30",
@@ -545,9 +574,17 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       if (outcome.kind !== "job") return;
       const jobPid = Number(outcome.tail.trim().split(/\s+/)[0]);
       expect(Number.isSafeInteger(jobPid) && jobPid > 0).toBe(true);
+      const descendantPid = 999_990;
       const unrelatedPid = 999_991;
       currentRows = [
-        { pid: jobPid, group: jobPid, parent: 1, started: "linux:300", residentBytes: 50 * MIB },
+        { pid: jobPid, group: jobPid, parent: 1, started: "linux:300", residentBytes: 10 * MIB },
+        {
+          pid: descendantPid,
+          group: descendantPid,
+          parent: jobPid,
+          started: "linux:302",
+          residentBytes: 50 * MIB,
+        },
         {
           pid: unrelatedPid,
           group: unrelatedPid,
@@ -559,7 +596,7 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       line.observe(obs, currentRows);
       const grant = withJobStop(line.forTask("task-1"), jobs, "task-1");
       const stoppedHold = await grant.claim({
-        pid: jobPid,
+        pid: descendantPid,
         demand: { cpu: 1, memoryBytes: 512 * MIB },
         kind: "build",
       });
@@ -574,13 +611,47 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       const stopResult = await grant.stopJob(outcome.jobId);
       expect(stopResult?.already).toBe(false);
 
-      // Both groups exit: the stopped job's hold is `cancelled`, the unrelated hold is `released`.
+      // Both groups exit: the stopped job's descendant hold is `cancelled`, the unrelated hold is `released`.
       currentRows = [];
       line.observe(obs, currentRows);
       const endedAfterStop = line.endedRuns();
       expect(endedAfterStop.find((r) => r.kind === "build")?.how).toBe("cancelled");
       expect(endedAfterStop.find((r) => r.kind === "typecheck")?.how).toBe("released");
       line.endedKept(endedAfterStop.map((r) => r.id));
+
+      // Reused PID with a different birth stamp must NOT inherit a departed wrapper's learned ask.
+      let dynamicSuggestion = 1500 * MIB;
+      const reuseLine = new LoadLine({
+        stateFile: join(dir, "reuse-holds.json"),
+        processes: async () => currentRows,
+        groupExists: (pid: number) => currentRows.some((r) => r.pid === pid),
+        suggest: (_taskId, kind) =>
+          kind === "build" ? { memoryBytes: dynamicSuggestion, runs: 6 } : undefined,
+      });
+      try {
+        currentRows = [
+          { pid: 4250, group: 4250, parent: 1, started: "linux:first", residentBytes: 50 * MIB },
+        ];
+        reuseLine.observe(obs, currentRows);
+        const firstRun = await reuseLine
+          .forTask("task-1")
+          .claim({ pid: 4250, demand: { cpu: 1 }, kind: "build" });
+        expect(firstRun.state).toBe("running");
+        expect("demand" in firstRun && firstRun.demand.memoryBytes).toBe(1500 * MIB);
+
+        // Before observe() sweeps the old hold, a new wrapper reuses PID 4250 with a new birth stamp
+        // after the suggestion rose to 3500 MiB -> it must resolve the new 3500 MiB, never 1500 MiB.
+        dynamicSuggestion = 3500 * MIB;
+        currentRows = [
+          { pid: 4250, group: 4250, parent: 1, started: "linux:second", residentBytes: 50 * MIB },
+        ];
+        const secondRun = await reuseLine
+          .forTask("task-1")
+          .claim({ pid: 4250, demand: { cpu: 1 }, kind: "build" });
+        expect("demand" in secondRun && secondRun.demand.memoryBytes).toBe(3500 * MIB);
+      } finally {
+        reuseLine.dispose();
+      }
 
       // Immediate local overrun: run asks 2000 MiB (suggested), peaks at 3200 MiB -> next suggestion
       // on the same computer rises immediately to 4000 MiB and SURVIVES a worker restart via ended.json.

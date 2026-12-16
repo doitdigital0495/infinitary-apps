@@ -168,28 +168,26 @@ export class LoadSuggestionBook {
       bucket.runs.sort((a, b) => a.ended - b.ended);
     }
     // Bound memory per bucket without ever evicting the last 20 completed runs or any
-    // cancellation peak that could still set the raise-only floor as completed runs advance:
-    // keep at most one highest-peak cancellation per slot between consecutive completed runs.
+    // cancellation peak that could still set the raise-only floor even if late completions
+    // advance the completed window to an arbitrary future cutoff: keep the reverse-chronological
+    // suffix-maximum envelope of cancellations at or after `cutoff` (a cancellation dominated by
+    // a later >= peak can never set the floor for any future cutoff).
     if (bucket.runs.length > SUGGESTION_WINDOW_MAX * 4) {
       const completed = bucket.runs
         .filter((r) => r.how === "released")
         .slice(-SUGGESTION_WINDOW_MAX);
       const cutoff = completed[0]?.ended ?? 0;
-      const bySlot = new Map<number, EligibleRun>();
-      for (const run of bucket.runs) {
-        if (run.how !== "cancelled" || run.ended < cutoff) continue;
-        let slot = completed.length;
-        for (let i = 0; i < completed.length; i++) {
-          const next = completed[i + 1];
-          if (!next || run.ended < next.ended) {
-            slot = i;
-            break;
-          }
+      const envelope: EligibleRun[] = [];
+      let maxLaterPeak = -1;
+      for (let i = bucket.runs.length - 1; i >= 0; i--) {
+        const run = bucket.runs[i];
+        if (!run || run.how !== "cancelled" || run.ended < cutoff) continue;
+        if (run.peakBytes > maxLaterPeak) {
+          envelope.push(run);
+          maxLaterPeak = run.peakBytes;
         }
-        const prev = bySlot.get(slot);
-        if (!prev || run.peakBytes > prev.peakBytes) bySlot.set(slot, run);
       }
-      const kept = [...completed, ...bySlot.values()].sort((a, b) => a.ended - b.ended);
+      const kept = [...completed, ...envelope].sort((a, b) => a.ended - b.ended);
       bucket.runs = kept;
       bucket.ids = new Set(kept.map((r) => r.id));
     }

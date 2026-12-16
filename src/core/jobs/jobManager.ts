@@ -468,8 +468,9 @@ export class JobManager {
     const job = this.jobs.get(jobId);
     if (!job || job.ownerId !== ownerId) return undefined;
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
-    // Windows' taskkill ends the whole tree by its parents (`killGroup`).
-    const below = job.windows ? [] : await this.groupsBelow(job);
+    // Discover verified descendant groups on every platform (including Windows, where taskkill
+    // stops the whole tree including any separately led load hold) before signalling.
+    const below = await this.groupsBelow(job);
     // It may have exited, or been stopped, while the table was read.
     if (this.jobs.get(jobId) !== job) return undefined;
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
@@ -483,13 +484,21 @@ export class JobManager {
     ];
     if (verifiedGroups.length > 0) onStop?.(verifiedGroups);
     killGroup(job, "SIGTERM");
-    for (const group of groups) signalGroup(group.id, "SIGTERM");
+    if (!job.windows) {
+      for (const group of groups) signalGroup(group.id, "SIGTERM");
+    }
     const kill = setTimeout(() => {
       if (this.jobs.get(jobId) === job) killGroup(job, "SIGKILL");
-      void this.killLeft(groups);
+      if (!job.windows) void this.killLeft(groups);
     }, JOB_STOP_GRACE_MS);
     kill.unref?.();
-    return { jobId, already: false, groups: 1 + groups.length, ...(below ? {} : { unread: true }) };
+    const signalled = job.windows ? 1 : 1 + groups.length;
+    return {
+      jobId,
+      already: false,
+      groups: signalled,
+      ...(!job.windows && !below ? { unread: true } : {}),
+    };
   }
 
   /**
