@@ -1082,27 +1082,23 @@ export class TaskEventStore {
     ref: string;
     data: Record<string, unknown> | null;
   }[] {
-    const clauses = ["e.kind = 'note'", "e.ref >= 'heavy-run:'", "e.ref < 'heavy-run;'"];
-    const params: (string | number)[] = [];
-    if (filter?.project !== undefined) {
-      clauses.push(
-        "COALESCE(t.repo_id, CASE WHEN t.project_id <> 'scratch' THEN t.project_id END) = ?",
-      );
-      params.push(filter.project);
-    }
-    if (filter?.sinceAt !== undefined) {
-      clauses.push("e.at >= ?");
-      params.push(filter.sinceAt);
-    }
+    const project = filter?.project ?? null;
+    const sinceAt = filter?.sinceAt ?? null;
     const rows = this.db
       .prepare(`
         SELECT e.ref, e.data_json, COALESCE(t.repo_id, CASE WHEN t.project_id <> 'scratch' THEN t.project_id END) AS project
         FROM task_events e
         JOIN tasks t ON t.id = e.task_id
-        WHERE ${clauses.join(" AND ")}
+        WHERE e.kind = 'note' AND e.ref >= 'heavy-run:' AND e.ref < 'heavy-run;'
+          AND (? IS NULL OR COALESCE(t.repo_id, CASE WHEN t.project_id <> 'scratch' THEN t.project_id END) = ?)
+          AND (? IS NULL OR e.at >= ?)
         ORDER BY e.at ASC, e.id ASC
       `)
-      .all(...params) as { ref: string; data_json: string | null; project: string | null }[];
+      .all(project, project, sinceAt, sinceAt) as {
+      ref: string;
+      data_json: string | null;
+      project: string | null;
+    }[];
     const out: {
       project: string;
       kind: "note";
