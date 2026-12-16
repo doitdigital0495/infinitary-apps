@@ -138,6 +138,39 @@ export function computeSuggestion(
   };
 }
 
+/**
+ * Bounds memory per bucket without evicting the last 20 completed runs or any
+ * cancellation peak that could still set the raise-only floor: keeps the reverse-chronological
+ * suffix-maximum envelope of cancellations (by whole-MiB headroom) at or after `cutoff`,
+ * capped to at most 2 * SUGGESTION_WINDOW_MAX entries while always keeping the overall max.
+ */
+function compactBucketRuns(runs: readonly EligibleRun[]): {
+  runs: EligibleRun[];
+  truncated: boolean;
+} {
+  const completed = runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX);
+  const cutoff = completed[0]?.ended ?? 0;
+  const envelope: EligibleRun[] = [];
+  let maxLaterFloor = -1;
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const entry = runs[i];
+    if (entry?.how !== "cancelled" || entry.ended < cutoff) continue;
+    const floor = suggestionWithHeadroom(entry.peakBytes);
+    if (floor > maxLaterFloor) {
+      envelope.push(entry);
+      maxLaterFloor = floor;
+    }
+  }
+  const maxEnvelope = SUGGESTION_WINDOW_MAX * 2;
+  const peakMax = envelope[envelope.length - 1];
+  const truncated = envelope.length > maxEnvelope && peakMax !== undefined;
+  const boundedEnvelope = truncated ? [...envelope.slice(0, maxEnvelope - 1), peakMax] : envelope;
+  return {
+    runs: [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended),
+    truncated,
+  };
+}
+
 export type ReloadSuggestionBucket = (
   project: string,
   kind: string,
@@ -158,8 +191,41 @@ export class LoadSuggestionBook {
 
   constructor(private readonly reloadBucket?: ReloadSuggestionBucket) {}
 
+  /**
+   * Seeds the index from a batch of kept runs (e.g. startup from SQLite), determining each
+   * bucket's final completed-window cutoff before compacting its cancellation envelope once
+   * so startup matches live state without triggering mid-bootstrap reloads.
+   */
+  seed(runs: readonly SuggestionRun[]): void {
+    const grouped = new Map<string, { runs: EligibleRun[]; ids: Set<string> }>();
+    for (const run of runs) {
+      const os = normalizeLoadOs(run.os);
+      if (!run.project || !run.kind || !os) continue;
+      const normalized: SuggestionRun = { ...run, os };
+      if (!isEligibleSuggestionRun(normalized)) continue;
+      const key = `${normalized.project}\0${normalized.kind}\0${normalized.os}`;
+      let group = grouped.get(key);
+      if (!group) {
+        group = { runs: [], ids: new Set() };
+        grouped.set(key, group);
+      }
+      if (group.ids.has(normalized.id)) continue;
+      group.ids.add(normalized.id);
+      group.runs.push(normalized);
+    }
+    for (const [key, group] of grouped) {
+      group.runs.sort((a, b) => a.ended - b.ended);
+      const { runs: kept, truncated } = compactBucketRuns(group.runs);
+      this.buckets.set(key, {
+        runs: kept,
+        ids: new Set(kept.map((r) => r.id)),
+        hasDroppedCancellations: truncated,
+      });
+    }
+  }
+
   /** Records one kept heavy run; ignores runs lacking project, kind, os or whole-tree peak. */
-  record(run: SuggestionRun, options?: { bootstrap?: boolean }): boolean {
+  record(run: SuggestionRun): boolean {
     const os = normalizeLoadOs(run.os);
     if (!run.project || !run.kind || !os) return false;
     const normalized: SuggestionRun = { ...run, os };
@@ -174,7 +240,7 @@ export class LoadSuggestionBook {
     if (bucket.ids.has(normalized.id)) return false;
 
     const prevCutoff =
-      !options?.bootstrap && bucket.hasDroppedCancellations && normalized.how === "released"
+      bucket.hasDroppedCancellations && normalized.how === "released"
         ? (bucket.runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]
             ?.ended ?? 0)
         : undefined;
@@ -224,32 +290,10 @@ export class LoadSuggestionBook {
       }
     }
 
-    // Bound memory per bucket without ever evicting the last 20 completed runs or any
-    // cancellation peak that could still set the raise-only floor: keep the reverse-chronological
-    // suffix-maximum envelope of cancellations (by whole-MiB headroom) at or after `cutoff`,
-    // capped to at most 2 * SUGGESTION_WINDOW_MAX entries while always keeping the overall max.
     if (nextRuns.length > SUGGESTION_WINDOW_MAX * 4) {
-      const completed = nextRuns.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX);
-      const cutoff = completed[0]?.ended ?? 0;
-      const envelope: EligibleRun[] = [];
-      let maxLaterFloor = -1;
-      for (let i = nextRuns.length - 1; i >= 0; i--) {
-        const entry = nextRuns[i];
-        if (entry?.how !== "cancelled" || entry.ended < cutoff) continue;
-        const floor = suggestionWithHeadroom(entry.peakBytes);
-        if (floor > maxLaterFloor) {
-          envelope.push(entry);
-          maxLaterFloor = floor;
-        }
-      }
-      const maxEnvelope = SUGGESTION_WINDOW_MAX * 2;
-      const peakMax = envelope[envelope.length - 1];
-      const truncated = envelope.length > maxEnvelope && peakMax !== undefined;
-      if (truncated) nextDropped = true;
-      const boundedEnvelope = truncated
-        ? [...envelope.slice(0, maxEnvelope - 1), peakMax]
-        : envelope;
-      nextRuns = [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended);
+      const compacted = compactBucketRuns(nextRuns);
+      nextRuns = compacted.runs;
+      if (compacted.truncated) nextDropped = true;
     }
 
     bucket.runs = nextRuns;

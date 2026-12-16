@@ -199,11 +199,36 @@ describe("computeSuggestion and guards", () => {
     // Resending the exact same completion ID succeeds and recovers the 995 MiB floor.
     expect(splitBook.record(finalSplitCompletion)).toBe(true);
     const reloadedBook = new LoadSuggestionBook();
-    for (const run of [...splitHistory].sort((a, b) => a.ended - b.ended)) {
-      reloadedBook.record(run, { bootstrap: true });
-    }
+    reloadedBook.seed([...splitHistory].sort((a, b) => a.ended - b.ended));
     expect(splitBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(995 * MIB);
     expect(reloadedBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(995 * MIB);
+
+    // Bootstrap parity when a final completion advances cutoff past earlier descending
+    // cancellations: completions at t=1 and t=102..120, 61 cancellations at t=100..160
+    // descending from 800 MiB by 4 MiB each, and final completion at t=161 -> both live
+    // record() and startup seed() keep the 792 MiB peak at t=102 (990 MiB floor).
+    const bootHistory: SuggestionRun[] = [
+      makeRun({ peakMiB: 100, askMiB: 1000, ended: 1 }),
+      ...Array.from({ length: 19 }, (_, i) =>
+        makeRun({ peakMiB: 100, askMiB: 1000, ended: 102 + i }),
+      ),
+      ...Array.from({ length: 61 }, (_, i) =>
+        makeRun({ how: "cancelled", peakMiB: 800 - i * 4, askMiB: 1000, ended: 100 + i }),
+      ),
+      makeRun({ peakMiB: 100, askMiB: 1000, ended: 161 }),
+    ].sort((a, b) => a.ended - b.ended);
+    const liveBootBook = new LoadSuggestionBook((project, kind, os, sinceEndedMs) =>
+      bootHistory.filter(
+        (r) => r.project === project && r.kind === kind && r.os === os && r.ended >= sinceEndedMs,
+      ),
+    );
+    for (const run of bootHistory) liveBootBook.record(run);
+    const seededBootBook = new LoadSuggestionBook();
+    seededBootBook.seed(bootHistory);
+    expect(liveBootBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(990 * MIB);
+    expect(seededBootBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(
+      990 * MIB,
+    );
   });
 
   it("raises the next suggestion at once when a run passes its ask", () => {

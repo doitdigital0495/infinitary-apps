@@ -263,24 +263,23 @@ export async function startHomeDevices(options: {
         ended: run.ended,
       })),
   );
-  for (const { project, run } of tasks.listKeptLoadRuns()) {
-    if (!run.kind || !run.os) continue;
-    loadSuggestions.record(
-      {
+  loadSuggestions.seed(
+    tasks
+      .listKeptLoadRuns()
+      .filter((row) => row.run.kind && row.run.os)
+      .map(({ project, run }) => ({
         id: run.id,
         project,
-        kind: run.kind,
-        os: run.os,
+        kind: run.kind ?? "",
+        os: run.os ?? "",
         how: run.how,
         askBytes: run.demand.memoryBytes,
         ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
         readings: run.readings,
         ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
         ended: run.ended,
-      },
-      { bootstrap: true },
-    );
-  }
+      })),
+  );
   let deviceOs: (computerId: string) => string | undefined = () => undefined;
   // A move waiting for its safe pause takes the task's waiting runs out of
   // the line it leaves (docs/heavy-runs.md, "A task that moves").
