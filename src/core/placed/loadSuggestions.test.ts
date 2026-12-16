@@ -17,7 +17,6 @@ import {
   computeSuggestion,
   LoadSuggestionBook,
   percentile95,
-  SUGGESTION_MIN_RUNS,
   SUGGESTION_WINDOW_MAX,
   SuggestionCache,
   type SuggestionRun,
