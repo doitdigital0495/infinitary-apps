@@ -116,15 +116,13 @@ export function computeSuggestion(
   const recentCancelled = eligible.filter(
     (run) => run.how === "cancelled" && run.ended >= windowStart,
   );
-  // Only cancelled runs above the completed p95 can raise the percentile; low cancellations
-  // are excluded so they can never dilute p95 or evict an earlier overrun.
-  const highCancelPeaks = recentCancelled
-    .filter((run) => run.peakBytes > completedP95)
-    .map((run) => run.peakBytes);
-  const withHighCancelsBytes =
-    highCancelPeaks.length > 0
-      ? suggestionWithHeadroom(percentile95([...completedPeaks, ...highCancelPeaks]))
-      : baseBytes;
+  // Raise-only cancellation floor: a cancelled run at or after the completed window start
+  // can raise the suggestion to peak * 1.25 and ages out only as completed runs advance,
+  // never lowering the suggestion regardless of how many lower cancellations arrive.
+  let cancelFloor = 0;
+  for (const run of recentCancelled) {
+    cancelFloor = Math.max(cancelFloor, suggestionWithHeadroom(run.peakBytes));
+  }
 
   let overrunFloor = 0;
   for (const run of completedWindow) {
@@ -132,13 +130,8 @@ export function computeSuggestion(
       overrunFloor = Math.max(overrunFloor, suggestionWithHeadroom(run.peakBytes));
     }
   }
-  for (const run of recentCancelled) {
-    if (run.peakBytes > run.askBytes) {
-      overrunFloor = Math.max(overrunFloor, suggestionWithHeadroom(run.peakBytes));
-    }
-  }
 
-  const rawBytes = Math.max(baseBytes, withHighCancelsBytes, overrunFloor);
+  const rawBytes = Math.max(baseBytes, cancelFloor, overrunFloor);
   return {
     memoryBytes: capSuggestionBytes(rawBytes, maxMemoryBytes),
     runs: completedWindow.length,
@@ -174,19 +167,29 @@ export class LoadSuggestionBook {
     if (previous && previous.ended > normalized.ended) {
       bucket.runs.sort((a, b) => a.ended - b.ended);
     }
-    // Bound memory per bucket without ever evicting the last 20 completed runs, even during
-    // a burst of cancellations: keep all completed runs in the window plus the highest-peak
-    // cancellations at or after the window start.
+    // Bound memory per bucket without ever evicting the last 20 completed runs or any
+    // cancellation peak that could still set the raise-only floor as completed runs advance:
+    // keep at most one highest-peak cancellation per slot between consecutive completed runs.
     if (bucket.runs.length > SUGGESTION_WINDOW_MAX * 4) {
       const completed = bucket.runs
         .filter((r) => r.how === "released")
         .slice(-SUGGESTION_WINDOW_MAX);
       const cutoff = completed[0]?.ended ?? 0;
-      const cancelled = bucket.runs
-        .filter((r) => r.how === "cancelled" && r.ended >= cutoff)
-        .sort((a, b) => b.peakBytes - a.peakBytes)
-        .slice(0, SUGGESTION_WINDOW_MAX * 2);
-      const kept = [...completed, ...cancelled].sort((a, b) => a.ended - b.ended);
+      const bySlot = new Map<number, EligibleRun>();
+      for (const run of bucket.runs) {
+        if (run.how !== "cancelled" || run.ended < cutoff) continue;
+        let slot = completed.length;
+        for (let i = 0; i < completed.length; i++) {
+          const next = completed[i + 1];
+          if (!next || run.ended < next.ended) {
+            slot = i;
+            break;
+          }
+        }
+        const prev = bySlot.get(slot);
+        if (!prev || run.peakBytes > prev.peakBytes) bySlot.set(slot, run);
+      }
+      const kept = [...completed, ...bySlot.values()].sort((a, b) => a.ended - b.ended);
       bucket.runs = kept;
       bucket.ids = new Set(kept.map((r) => r.id));
     }
@@ -313,49 +316,6 @@ export class SuggestionCache {
   }
 }
 
-/**
- * Immediate same-computer overrun floors from runs that just exceeded their ask,
- * held until `endedKept` reconciles them with the home's suggestion book.
- */
-export class LocalOverruns {
-  private readonly floors = new Map<string, { runId: string; memoryBytes: number }>();
-
-  record(
-    scope: string,
-    kind: string,
-    runId: string,
-    how: LoadEnding,
-    demandBytes: number,
-    peak: { peakBytes?: number; readings?: number; peakBasis?: LoadPeakBasis },
-  ): void {
-    if (
-      (how !== "released" && how !== "cancelled") ||
-      peak.peakBasis === undefined ||
-      peak.peakBytes === undefined ||
-      (peak.readings ?? 0) <= 0 ||
-      peak.peakBytes <= demandBytes
-    )
-      return;
-    const key = `${scope}\0${kind}`;
-    const floorBytes = suggestionWithHeadroom(peak.peakBytes);
-    const prev = this.floors.get(key);
-    if (!prev || floorBytes >= prev.memoryBytes)
-      this.floors.set(key, { runId, memoryBytes: floorBytes });
-  }
-
-  floor(scope: string, kind: string): number {
-    return this.floors.get(`${scope}\0${kind}`)?.memoryBytes ?? 0;
-  }
-
-  reconcile(ids: readonly string[]): void {
-    if (ids.length === 0 || this.floors.size === 0) return;
-    const kept = new Set(ids);
-    for (const [key, entry] of this.floors) {
-      if (kept.has(entry.runId)) this.floors.delete(key);
-    }
-  }
-}
-
 export type ResolvedClaimDemand =
   | {
       unavailable: true;
@@ -374,8 +334,8 @@ export function resolveClaimDemand(
   existing:
     | { demand: LoadDemand; kind?: string; askSource?: LoadAskSource; suggestedRuns?: number }
     | undefined,
-  suggest: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined,
-  mostKnown: boolean,
+  rawSuggest: (kind: string) => LoadSuggestion | undefined,
+  mostBytes: number | undefined,
 ): ResolvedClaimDemand {
   const kind =
     input.kind === undefined
@@ -405,14 +365,14 @@ export function resolveClaimDemand(
     };
   }
   if (kind !== undefined) {
-    const suggestion = suggest(kind);
+    const suggestion = rawSuggest(kind);
     if (suggestion) {
-      if (!input.parent && !mostKnown) return { unavailable: true };
+      if (!input.parent && mostBytes === undefined) return { unavailable: true };
       return {
         kind,
         demand: loadDemandSchema.parse({
           cpu: input.demand.cpu,
-          memoryBytes: suggestion.memoryBytes,
+          memoryBytes: capSuggestionBytes(suggestion.memoryBytes, mostBytes),
         }),
         askSource: "suggested",
         suggestedRuns: suggestion.runs,

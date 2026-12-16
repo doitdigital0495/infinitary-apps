@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { learningKind } from "../../../scripts/heavy-run-place";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { loadAxi, peakLine } from "../axi/loadCommands";
+import { JobManager, withJobStop } from "../jobs/jobManager";
 import { openInMemoryDatabase } from "../storage/db";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { seedTask } from "../tasks/seedTask";
@@ -136,6 +137,27 @@ describe("computeSuggestion and guards", () => {
       memoryBytes: 4500 * MIB,
       runs: 6,
     });
+
+    // 20 completed peaks at 100 MiB + 2 non-overrunning cancelled peaks at 300 MiB (375 MiB)
+    // + 18 cancelled peaks at 120 MiB must stay at 375 MiB (never drop to 150 MiB), and only
+    // age out once 20 new completed runs advance the completed window past the cancellations.
+    const floorBook = new LoadSuggestionBook();
+    for (let i = 0; i < 20; i++) {
+      floorBook.record(makeRun({ peakMiB: 100, askMiB: 500, ended: i + 1 }));
+    }
+    expect(floorBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(125 * MIB);
+    floorBook.record(makeRun({ how: "cancelled", peakMiB: 300, askMiB: 500, ended: 21 }));
+    floorBook.record(makeRun({ how: "cancelled", peakMiB: 300, askMiB: 500, ended: 22 }));
+    expect(floorBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(375 * MIB);
+    for (let i = 0; i < 18; i++) {
+      floorBook.record(makeRun({ how: "cancelled", peakMiB: 120, askMiB: 500, ended: 23 + i }));
+    }
+    expect(floorBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(375 * MIB);
+    // 20 newer completed runs at 100 MiB advance the completed window past t=22 -> back to 125 MiB.
+    for (let i = 0; i < 20; i++) {
+      floorBook.record(makeRun({ peakMiB: 100, askMiB: 500, ended: 100 + i }));
+    }
+    expect(floorBook.suggest("proj-infinitary", "vitest", "linux")?.memoryBytes).toBe(125 * MIB);
   });
 
   it("raises the next suggestion at once when a run passes its ask", () => {
@@ -413,6 +435,22 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
     const stateFile = join(dir, "holds.json");
     const suggestionsFile = join(dir, "suggestions.json");
     const worker = workLoadLine({ stateFile, suggestionsFile });
+    worker.line.observe(
+      {
+        epoch: randomUUID(),
+        sequence: 1,
+        status: "sampled",
+        sampleMs: 250,
+        cpu: { logicalCpus: 8, idleFraction: 1 },
+        memory: {
+          totalBytes: 16 * 1024 * MIB,
+          freeBytes: 12 * 1024 * MIB,
+          purgeableBytes: 0,
+          fileBackedBytes: 0,
+        },
+      },
+      null,
+    );
     let suggestions: Record<string, Record<string, { memoryBytes: number; runs: number }>> = {
       "repo-a": { vitest: { memoryBytes: 3000 * MIB, runs: 6 } },
     };
@@ -448,25 +486,53 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
     }
   });
 
-  it("holds cold-start suggested claims until capacity is known, applies immediate local overruns, and marks job-stopped holds cancelled", async () => {
+  it("holds cold-start suggested claims until capacity is known, preserves overrun floors across restarts, and marks only the stopped job cancelled via withJobStop", async () => {
     const dir = scratchDir("infinitary-line-guards-");
-    const rows = [
+    const stateFile = join(dir, "holds.json");
+    let moving = true;
+    let currentRows = [
       { pid: 4201, group: 4201, parent: 1, started: "linux:100", residentBytes: 50 * MIB },
     ];
-    let live = true;
-    const line = new LoadLine({
-      stateFile: join(dir, "holds.json"),
-      processes: async () => (live ? rows : []),
-      groupExists: () => live,
+    const lineOpts = {
+      stateFile,
+      processes: async () => currentRows,
+      groupExists: (pid: number) => currentRows.some((r) => r.pid === pid),
+      moving: () => moving,
       projectOf: () => "repo-a",
-      suggest: (_taskId, kind) =>
+      suggest: (_taskId: string, kind: string) =>
         kind === "vitest-2p"
           ? { memoryBytes: 20_000 * MIB, runs: 6 }
           : kind === "build"
             ? { memoryBytes: 2000 * MIB, runs: 6 }
             : undefined,
+    };
+    const line = new LoadLine(lineOpts);
+    const jobs = new JobManager({
+      onExit: () => {},
+      processes: async () => currentRows,
     });
+    const obs: ResourceObservation = {
+      epoch: randomUUID(),
+      sequence: 1,
+      status: "sampled",
+      sampleMs: 250,
+      cpu: { logicalCpus: 8, idleFraction: 1 },
+      memory: {
+        totalBytes: 16 * 1024 * MIB,
+        freeBytes: 12 * 1024 * MIB,
+        purgeableBytes: 0,
+        fileBackedBytes: 0,
+      },
+    };
     try {
+      // Cold start: public suggest read never reports an uncapped number before capacity is known.
+      expect(line.forTask("task-1").suggest?.("vitest-2p")).toBeUndefined();
+      // Move refusal stays ahead of a cold-start capacity wait.
+      await expect(
+        line.forTask("task-1").claim({ pid: 4201, demand: { cpu: 2 }, kind: "vitest-2p" }),
+      ).rejects.toThrow("moving to another computer");
+      moving = false;
+
       // Cold start (no resource observation yet): oversized suggested claim waits unavailable, never enqueued uncapped.
       const cold = await line
         .forTask("task-1")
@@ -475,54 +541,96 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       expect(line.snapshot().runs).toHaveLength(0);
 
       // Once a fresh 16 GiB observation arrives, the suggestion is capped to 14745 MiB and admitted.
-      const obs: ResourceObservation = {
-        epoch: randomUUID(),
-        sequence: 1,
-        status: "sampled",
-        sampleMs: 250,
-        cpu: { logicalCpus: 8, idleFraction: 1 },
-        memory: {
-          totalBytes: 16 * 1024 * MIB,
-          freeBytes: 12 * 1024 * MIB,
-          purgeableBytes: 0,
-          fileBackedBytes: 0,
-        },
-      };
-      line.observe(obs, rows);
+      line.observe(obs, currentRows);
       const admitted = await line
         .forTask("task-1")
         .claim({ pid: 4201, demand: { cpu: 2 }, kind: "vitest-2p" });
       expect(admitted.state).toBe("running");
       expect("demand" in admitted && admitted.demand.memoryBytes).toBe(14_745 * MIB);
 
-      // Mark cancelled via job-stop path before group ends -> leaves as `cancelled`, never `released`.
-      line.markCancelledGroups("task-1", [{ id: 4201, started: "linux:100" }]);
-      live = false;
-      line.observe(obs, []);
-      const endedCancel = line.endedRuns().find((r) => r.kind === "vitest-2p");
-      expect(endedCancel?.how).toBe("cancelled");
+      // Clean up hold 4201.
+      currentRows = [];
+      line.observe(obs, currentRows);
       line.endedKept(line.endedRuns().map((r) => r.id));
 
+      // Real withJobStop -> JobManager.stopOwned path with TWO holds of the same task:
+      // only the stopped job's hold is marked cancelled; the unrelated hold stays released.
+      const outcome = await jobs.run({
+        ownerId: "task-1",
+        command: "echo $$ && sleep 30",
+        cwd: dir,
+        capMs: 250,
+      });
+      expect(outcome.kind).toBe("job");
+      if (outcome.kind !== "job") return;
+      const jobPid = Number(outcome.tail.trim().split(/\s+/)[0]);
+      expect(Number.isSafeInteger(jobPid) && jobPid > 0).toBe(true);
+      const unrelatedPid = 999_991;
+      currentRows = [
+        { pid: jobPid, group: jobPid, parent: 1, started: "linux:300", residentBytes: 50 * MIB },
+        {
+          pid: unrelatedPid,
+          group: unrelatedPid,
+          parent: 1,
+          started: "linux:301",
+          residentBytes: 50 * MIB,
+        },
+      ];
+      line.observe(obs, currentRows);
+      const grant = withJobStop(line.forTask("task-1"), jobs, "task-1");
+      const stoppedHold = await grant.claim({
+        pid: jobPid,
+        demand: { cpu: 1, memoryBytes: 512 * MIB },
+        kind: "build",
+      });
+      const unrelatedHold = await grant.claim({
+        pid: unrelatedPid,
+        demand: { cpu: 1, memoryBytes: 512 * MIB },
+        kind: "typecheck",
+      });
+      expect(stoppedHold.state).toBe("running");
+      expect(unrelatedHold.state).toBe("running");
+
+      const stopResult = await grant.stopJob(outcome.jobId);
+      expect(stopResult?.already).toBe(false);
+
+      // Both groups exit: the stopped job's hold is `cancelled`, the unrelated hold is `released`.
+      currentRows = [];
+      line.observe(obs, currentRows);
+      const endedAfterStop = line.endedRuns();
+      expect(endedAfterStop.find((r) => r.kind === "build")?.how).toBe("cancelled");
+      expect(endedAfterStop.find((r) => r.kind === "typecheck")?.how).toBe("released");
+      line.endedKept(endedAfterStop.map((r) => r.id));
+
       // Immediate local overrun: run asks 2000 MiB (suggested), peaks at 3200 MiB -> next suggestion
-      // on the same computer rises immediately to 4000 MiB before endedKept reconciles it.
-      live = true;
-      const overrunRows = [
+      // on the same computer rises immediately to 4000 MiB and SURVIVES a worker restart via ended.json.
+      currentRows = [
         { pid: 4202, group: 4202, parent: 1, started: "linux:200", residentBytes: 3200 * MIB },
       ];
-      line.observe(obs, overrunRows);
+      line.observe(obs, currentRows);
       const run2 = await line
         .forTask("task-1")
         .claim({ pid: 4202, demand: { cpu: 2 }, kind: "build" });
       expect(run2.state).toBe("running");
-      line.observe(obs, overrunRows);
-      live = false;
-      line.observe(obs, []);
+      line.observe(obs, currentRows);
+      currentRows = [];
+      line.observe(obs, currentRows);
       expect(line.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(4000 * MIB);
-      // Once home reconciles via endedKept, the local floor clears.
-      line.endedKept(line.endedRuns().map((r) => r.id));
-      expect(line.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(2000 * MIB);
     } finally {
+      jobs.disposeAll();
       line.dispose();
+    }
+
+    // Restart LoadLine before home acknowledges endedRuns: overrun floor persists from ended.json.
+    const restarted = new LoadLine(lineOpts);
+    try {
+      restarted.observe(obs, []);
+      expect(restarted.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(4000 * MIB);
+      // Once home reconciles via endedKept, the local floor clears.
+      restarted.endedKept(restarted.endedRuns().map((r) => r.id));
+      expect(restarted.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(2000 * MIB);
+    } finally {
+      restarted.dispose();
     }
   });
 
@@ -535,10 +643,13 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
     expect(learningKind("unit-repeats", { processors: 2, memoryMib: 3072 })).toBe(
       "unit-repeats-2p",
     );
-    expect(learningKind("check-changed", { processors: 2, memoryMib: 2048 })).toBe(
+    expect(learningKind("check-changed", { processors: 2, memoryMib: 2048 }, "typecheck")).toBe(
+      "check-changed-typecheck",
+    );
+    expect(learningKind("check-changed", { processors: 2, memoryMib: 2048 }, "full")).toBe(
       "check-changed-2p",
     );
-    expect(learningKind("check-changed", { processors: 4, memoryMib: 4096 })).toBe(
+    expect(learningKind("check-changed", { processors: 4, memoryMib: 4096 }, "full")).toBe(
       "check-changed-4p",
     );
     expect(learningKind("typecheck", { processors: 2, memoryMib: 2048 })).toBe("typecheck");

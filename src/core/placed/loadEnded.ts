@@ -11,6 +11,7 @@ import {
   loadPeakBasisSchema,
 } from "@shared/load";
 import { z } from "zod";
+import { suggestionWithHeadroom } from "./loadSuggestions";
 
 /** Runs that left the line and that no home has kept yet sit beside its saved holds. */
 export const ENDED_FILE = "ended.json";
@@ -139,6 +140,29 @@ export class EndedRuns {
     if (left.length === this.list.length) return;
     this.list = left;
     this.save();
+  }
+
+  /**
+   * Immediate overrun floor (`peakBytes * 1.25`) from unacknowledged ended runs
+   * of `kind` matching `matchesTask`. Survives restarts via `ended.json` and
+   * clears automatically once `kept(ids)` removes the acknowledged runs.
+   */
+  overrunFloor(kind: string, matchesTask: (taskId: string) => boolean): number {
+    let floor = 0;
+    for (const ended of this.list) {
+      if (
+        ended.kind !== kind ||
+        (ended.how !== "released" && ended.how !== "cancelled") ||
+        ended.peakBasis === undefined ||
+        ended.peakBytes === undefined ||
+        ended.readings <= 0 ||
+        ended.peakBytes <= ended.demand.memoryBytes ||
+        !matchesTask(ended.taskId)
+      )
+        continue;
+      floor = Math.max(floor, suggestionWithHeadroom(ended.peakBytes));
+    }
+    return floor;
   }
 
   private static load(file: string): LineEnded[] {

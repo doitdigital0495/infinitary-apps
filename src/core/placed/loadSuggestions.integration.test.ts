@@ -205,19 +205,32 @@ describe("learned heavy-run asks end-to-end", () => {
       await loads.refresh(null);
     }
 
-    const stored = tasks.listKeptLoadRuns();
-    expect(stored).toHaveLength(5);
-    for (const row of stored) {
-      expect(row.project).toBe("repo-learn");
-      expect(row.run.kind).toBe("unit-check");
-      expect(row.run.os).toBe(process.platform);
-      expect(row.run.peakBasis).toBeDefined();
-      expect(JSON.stringify(row.run)).not.toContain("Buffer.alloc");
+    const rawRows = db
+      .prepare("SELECT data_json FROM task_events WHERE ref LIKE 'heavy-run:%'")
+      .all() as { data_json: string }[];
+    expect(rawRows).toHaveLength(5);
+    const observedPeaks: number[] = [];
+    for (const raw of rawRows) {
+      expect(raw.data_json).not.toContain("Buffer.alloc");
+      expect(raw.data_json).not.toContain("train");
+      const parsed = JSON.parse(raw.data_json) as {
+        kind?: string;
+        os?: string;
+        peakBasis?: string;
+        peakBytes?: number;
+      };
+      expect(parsed.kind).toBe("unit-check");
+      expect(parsed.os).toBe(process.platform);
+      expect(parsed.peakBasis).toBeDefined();
+      expect(typeof parsed.peakBytes).toBe("number");
+      if (parsed.peakBytes !== undefined) observedPeaks.push(parsed.peakBytes);
     }
 
-    const expectedMiB = Math.ceil(
-      (book.suggest("repo-learn", "unit-check", process.platform)?.memoryBytes ?? 0) / MIB,
-    );
+    // Derive the expected 6th ask independently from the 5 observed raw peaks (p95 + 25%, ceil MiB).
+    const sortedPeaks = [...observedPeaks].sort((a, b) => a - b);
+    const p95Peak =
+      sortedPeaks[Math.min(sortedPeaks.length - 1, Math.ceil(sortedPeaks.length * 0.95) - 1)] ?? 0;
+    const expectedMiB = Math.ceil((p95Peak * 1.25) / MIB);
     expect(expectedMiB).toBeGreaterThan(0);
 
     const suggestedOut = await exec(launcher, ["suggest", "--kind", "unit-check"], {
@@ -327,6 +340,48 @@ describe("learned heavy-run asks end-to-end", () => {
     expect(ok.stderr()).toMatch(
       /peak memory .* of 4200 MiB suggested for kind "build" \(from 5 runs\)/,
     );
+
+    // Unseen kind without --memory-mib is refused cleanly while offline.
+    const unseen = runWrapper(shell, dir, [
+      "run",
+      "--processors",
+      "1",
+      "--kind",
+      "unseen-offline",
+      "--",
+      process.execPath,
+      "-e",
+      "console.log('should-not-run')",
+    ]);
+    expect(await unseen.ended).not.toBe(0);
+    expect(unseen.stdout()).toBe("");
+    expect(unseen.stderr()).toContain("fewer than 5 measured runs");
+
+    // After corrupting suggestions.json and restarting, explicit --memory-mib fallback still succeeds.
+    restarted.line.dispose();
+    writeFileSync(suggestionsFile, "{corrupt json");
+    const afterCorrupt = workLoadLine({ stateFile, suggestionsFile });
+    stops.push(() => afterCorrupt.line.dispose());
+    startSampler(afterCorrupt.line);
+    const fallbackShell = channel.grant("task-offline-corrupt", {
+      load: afterCorrupt.line.forTask("task-offline-corrupt"),
+    });
+    const fallback = runWrapper(fallbackShell, dir, [
+      "run",
+      "--processors",
+      "1",
+      "--memory-mib",
+      "512",
+      "--kind",
+      "build",
+      "--",
+      process.execPath,
+      "-e",
+      "setTimeout(()=>console.log('fallback-ok'),300)",
+    ]);
+    expect(await fallback.ended).toBe(0);
+    expect(fallback.stdout()).toBe("fallback-ok\n");
+    expect(fallback.stderr()).toContain('ask: 512 MiB (declared for kind "build")');
   });
 
   it("scripts/heavy-run-place.ts uses the granted learned ask on rerun, keeps placeholder holds unnamed, and falls back on older launchers", async () => {
@@ -383,7 +438,8 @@ place.close();
       placeholder.close();
     }
 
-    // 3. Older launcher without `suggest`: falls back to fixed Mac numbers without `--kind`.
+    // 3. Older launcher without `suggest`: runs through the same `rerun` (runAsHold) path,
+    //    omits `--kind`, and falls back to fixed Mac numbers (6144 MiB).
     const fakeBin = join(dir, "old-bin");
     mkdirSync(fakeBin, { recursive: true });
     const fakeLoad = join(fakeBin, "infinitary-load-axi");
@@ -393,30 +449,28 @@ place.close();
 if [ "$#" -eq 0 ]; then exit 0; fi
 if [ "$1" = "suggest" ]; then exit 2; fi
 if [ "$1" = "run" ]; then
-  for arg in "$@"; do
-    if [ "$arg" = "--kind" ]; then exit 99; fi
+  shift
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--kind" ]; then exit 99; fi
+    if [ "$1" = "--" ]; then shift; break; fi
+    shift
   done
-  echo "old-hold"
-  cat >/dev/null
-  exit 0
+  export INFINITARY_LOAD_HOLD="old-hold"
+  exec "$@"
 fi
 exit 1
 `,
     );
     chmodSync(fakeLoad, 0o755);
-    const oldPlace = await takeHeavyRunPlace("build", {
+    const oldRan = await exec(process.execPath, [script], {
+      cwd: dir,
       env: {
         PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
         CI: "",
         BORROWED_PLACE: "",
         INFINITARY_LOAD_HOLD: "",
       },
-      log: () => {},
     });
-    try {
-      expect(oldPlace.needs).toEqual({ processors: 2, memoryMib: 6144 });
-    } finally {
-      oldPlace.close();
-    }
+    expect(JSON.parse(oldRan.stdout.trim())).toEqual({ processors: 2, memoryMib: 6144 });
   });
 });

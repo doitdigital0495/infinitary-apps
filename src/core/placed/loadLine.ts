@@ -50,7 +50,6 @@ import {
 } from "./loadRunCalls";
 import {
   capSuggestionBytes,
-  LocalOverruns,
   resolveClaimDemand,
   SUGGESTIONS_FILE,
   SuggestionCache,
@@ -203,8 +202,8 @@ export type TaskLoad = {
   peak: (caller: number) => Promise<LoadPeak>;
   /** Learned memory suggestion for a named run kind on this computer, capped to its max; undefined when fewer than 5 runs exist. */
   suggest?: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined;
-  /** Marks holds of this task in the given process groups (or all holds if unknown) as cancelled before a background-job stop signals them. */
-  markCancelledGroups?: (groups: readonly { id: number; started?: string }[] | undefined) => void;
+  /** Marks holds of this task in the given verified process groups as cancelled before a background-job stop signals them. */
+  markCancelledGroups?: (groups: readonly { id: number; started?: string }[]) => void;
   /**
    * Stops one of this task's own background jobs by its id
    * (`JobManager.stopOwned`), on the computer whose shell runs it; none
@@ -291,8 +290,6 @@ export class LoadLine {
   private readonly granted = new Set<string>();
   /** Holds whose background job was stopped by their task (`JobManager.stopOwned`), so they leave as `cancelled`. */
   private readonly cancelledByStop = new Set<string>();
-  /** Immediate overrun floors from runs that just exceeded their ask on this computer, until `endedKept` reconciles them. */
-  private readonly localOverruns = new LocalOverruns();
   /** When this host lifetime admitted each running hold that is not yet granted. */
   private readonly admittedAt = new Map<string, number>();
   /**
@@ -496,14 +493,10 @@ export class LoadLine {
    * Marks matching holds of `taskId` as cancelled before `JobManager.stopOwned`
    * signals their process groups, so an interrupted run never enters completed history.
    */
-  markCancelledGroups(
-    taskId: string,
-    groups: readonly { id: number; started?: string }[] | undefined,
-  ): void {
+  markCancelledGroups(taskId: string, groups: readonly { id: number; started?: string }[]): void {
     for (const held of this.held) {
       if (held.taskId !== taskId) continue;
       if (
-        groups === undefined ||
         groups.some(
           (g) => g.id === held.pid && (g.started === undefined || g.started === held.started),
         )
@@ -513,19 +506,36 @@ export class LoadLine {
     }
   }
 
-  /** Learned memory suggestion for `(taskId, kind)`, raised by any unkept local overrun and capped to what this computer can give. */
-  suggestFor(taskId: string, kind: string): (LoadSuggestion & { capped?: boolean }) | undefined {
+  /** Uncapped suggestion for `(taskId, kind)`, raised by any unkept local overrun from `ended.json`. */
+  private rawSuggestFor(taskId: string, kind: string): LoadSuggestion | undefined {
     const parsed = loadKindSchema.safeParse(kind);
     if (!parsed.success) return undefined;
     const raw = this.options.suggest?.(taskId, parsed.data);
     if (!raw) return undefined;
-    const scope = this.options.projectOf?.(taskId) ?? taskId;
-    const raisedBytes = Math.max(raw.memoryBytes, this.localOverruns.floor(scope, parsed.data));
-    const cappedBytes = capSuggestionBytes(raisedBytes, this.most());
+    const project = this.options.projectOf?.(taskId);
+    const floor = this.unkept.overrunFloor(
+      parsed.data,
+      (endedTaskId) =>
+        endedTaskId === taskId ||
+        (project !== undefined && this.options.projectOf?.(endedTaskId) === project),
+    );
+    return {
+      memoryBytes: Math.max(raw.memoryBytes, floor),
+      runs: raw.runs,
+    };
+  }
+
+  /** Learned memory suggestion for `(taskId, kind)`, raised by any unkept local overrun and capped to what this computer can give. */
+  suggestFor(taskId: string, kind: string): (LoadSuggestion & { capped?: boolean }) | undefined {
+    const raw = this.rawSuggestFor(taskId, kind);
+    if (!raw) return undefined;
+    const most = this.most();
+    if (most === undefined) return undefined;
+    const cappedBytes = capSuggestionBytes(raw.memoryBytes, most);
     return {
       memoryBytes: cappedBytes,
       runs: raw.runs,
-      ...(cappedBytes < raisedBytes ? { capped: true } : {}),
+      ...(cappedBytes < raw.memoryBytes ? { capped: true } : {}),
     };
   }
 
@@ -879,21 +889,13 @@ export class LoadLine {
     const asked = this.now();
     if (!Number.isSafeInteger(input.pid) || input.pid <= 0)
       throw new Error("The run has no process identity.");
-    const existingByPid = this.held.find(
-      (held) => held.pid === input.pid && held.taskId === taskId,
-    );
-    const resolved = resolveClaimDemand(
-      input,
-      existingByPid,
-      (k) => this.suggestFor(taskId, k),
-      this.most() !== undefined,
-    );
-    if (resolved.unavailable) return { state: "waiting", ahead: 0, reason: "unavailable" };
-    const { kind, demand, askSource, suggestedRuns } = resolved;
-    // Before the table read, so an unreadable table cannot keep the wrapper waiting.
+    // Before the table read or any capacity wait, so a moving task leaves immediately.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
     const rows = await this.rowsFor(input.pid);
     this.check();
+    const existingByPid = this.held.find(
+      (held) => held.pid === input.pid && held.taskId === taskId,
+    );
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
@@ -901,6 +903,14 @@ export class LoadLine {
       // The move may have been asked during the read; a claim not yet told to start leaves.
       if (rows === null && !input.parent && this.leavesForMove(taskId, input.pid))
         throw this.moveRefusal();
+      const resolved = resolveClaimDemand(
+        input,
+        existingByPid,
+        (k) => this.rawSuggestFor(taskId, k),
+        this.most(),
+      );
+      if (resolved.unavailable) return { state: "waiting", ahead: 0, reason: "unavailable" };
+      const { demand } = resolved;
       // An unavailable table does not prove that a previously verified caller
       // ended. Keep its place, but never hand out a saved admission without a
       // fresh identity check, even if observe() admitted it during this read.
@@ -924,6 +934,17 @@ export class LoadLine {
       }
       throw new Error("The run's process is not running; nothing started.");
     }
+    // Again with the group's birth stamp: the move may have been asked during the read.
+    if (!input.parent && this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
+    const most = this.most();
+    const resolved = resolveClaimDemand(
+      input,
+      existingByPid,
+      (k) => this.rawSuggestFor(taskId, k),
+      most,
+    );
+    if (resolved.unavailable) return { state: "waiting", ahead: 0, reason: "unavailable" };
+    const { kind, demand, askSource, suggestedRuns } = resolved;
     if (input.parent) {
       const parent = this.held.find((held) => held.id === input.parent && held.taskId === taskId);
       if (parent?.state !== "running" || row.group !== parent.pid)
@@ -938,9 +959,6 @@ export class LoadLine {
       }
       return this.runOf(parent.id);
     }
-    // Again with the group's birth stamp: the move may have been asked during the read.
-    if (this.leavesForMove(taskId, row.pid, row.started)) throw this.moveRefusal();
-    const most = this.most();
     if (most !== undefined && demand.memoryBytes > most && !this.options.overridden?.(taskId))
       throw new Error(
         `This run declares ${Math.ceil(demand.memoryBytes / MIB)} MiB of memory, more than this computer can ever give one run. Declare at most ${Math.floor(most / MIB)} MiB, its installed memory less the margin; nothing started.`,
@@ -1506,7 +1524,7 @@ export class LoadLine {
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
-      if (keep && held.state === "waiting" && !this.cancelling.has(held.id)) {
+      if (keep && held.state === "waiting" && !cancelled) {
         const usedBefore = this.used.get(held.id);
         const since =
           this.front?.id === held.id
@@ -1527,16 +1545,6 @@ export class LoadLine {
       const reason = cancelled ? CANCELLED_WHY : why;
       const peak = this.runCalls.peakFields(held);
       this.peaks.delete(held.id);
-      if (held.kind !== undefined) {
-        this.localOverruns.record(
-          this.options.projectOf?.(held.taskId) ?? held.taskId,
-          held.kind,
-          held.id,
-          how,
-          held.demand.memoryBytes,
-          peak,
-        );
-      }
       if (held.state === "running")
         this.leftRuns.push({
           id: held.id,
@@ -1604,10 +1612,9 @@ export class LoadLine {
     return this.unkept.read(this.wallNow());
   }
 
-  /** The home kept these ended runs: they leave this line's list for good, and reconciled local overruns clear. */
+  /** The home kept these ended runs: they leave this line's list for good. */
   endedKept(ids: readonly string[]): void {
     this.unkept.kept(ids);
-    this.localOverruns.reconcile(ids);
   }
 
   /** Diagnostic only: a failed journal write never changes admission. */
