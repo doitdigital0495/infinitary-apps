@@ -20,11 +20,13 @@ import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import { PiAuthService } from "../pi/piAuth";
+import { standInXai } from "../pi/xaiAddress";
 import { quotaEntryForPiProvider } from "../quota/auth";
 import { stampSnapshot } from "../quota/creditsSwitch";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
+import { readStandIns } from "../standIns";
 
 /**
  * A computer that runs work's own sign-ins (docs/helper.md, "Its own
@@ -155,6 +157,8 @@ export async function startComputerAccounts(
   const now = options.now ?? Date.now;
   const accountsDir = join(options.dataDir, "accounts");
   const baseDir = join(options.dataDir, "pi-base");
+  // Before the first Pi runtime here, as the home does (`createServices`).
+  standInXai(readStandIns(options.packaged ?? false, process.env).xaiUrl);
   const base = await PiAuthService.create({
     authDir: baseDir,
     authPath: join(baseDir, "auth.json"),

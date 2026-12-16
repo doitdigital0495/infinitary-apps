@@ -16,7 +16,7 @@ import { claimedPort } from "../helpers/claimedPort";
 import { standInDnsSd } from "../helpers/dnsSdStandIn";
 import { withoutRunnerSession } from "../helpers/runnerSession";
 import { scratchDir } from "../helpers/scratchDirs";
-import { seedMockModelCatalog } from "./accountFixtures";
+import { CLOSED_XAI_ENV, seedClosedXai, seedMockModelCatalog } from "./accountFixtures";
 import { keysWaitForCards } from "./cardArrival";
 import { launchDiagnostics } from "./launchDiagnostics";
 import { readInMain, rememberApp } from "./mainProcess";
@@ -560,6 +560,10 @@ export function hermeticEnv(input: {
     // So do the searches with a service the person adds, and its key with them.
     INFINITARY_BRAVE_SEARCH_URL: "http://127.0.0.1:9/res/v1/web/search",
     INFINITARY_EXA_SEARCH_URL: "http://127.0.0.1:9/search",
+    // So do the turns and pictures of a seeded Grok sign-in, which the first
+    // mate runs on by default; a spec that serves them points Grok at its
+    // stand-in in `modelsJson`.
+    ...CLOSED_XAI_ENV,
     // Only an explicit Chrome trial may use an installed browser.
     INFINITARY_TASK_BROWSER_ENGINE:
       process.env.INFINITARY_TASK_BROWSER_ENGINE === "chrome" ? "chrome" : "built-in",
@@ -632,6 +636,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     }
     seedMockModelCatalog(userDataDir, (options.modelsJson ?? mockModelsJson)(mockProvider.port));
   }
+  if (options.packaged) seedClosedXai(userDataDir);
 
   if (options.claudeTurns && !mockProvider) {
     throw new Error("claudeTurns needs a mock provider for the client to talk to.");

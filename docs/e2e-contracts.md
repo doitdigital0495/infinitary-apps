@@ -411,6 +411,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Quota fixtures ride `INFINITARY_QUOTA_FIXTURE_DIR`.
   A seeded Grok API key's allowance read goes to a local port nothing listens on (`INFINITARY_GROK_KEY_URL`), never to xAI; a spec that serves that read names its own stub in `env` (`quota-live-sensor.spec.ts`, `docs/quota.md`).
   So does a seeded Codex, Grok subscription or Kimi Code sign-in's (`INFINITARY_CODEX_USAGE_URL`, `INFINITARY_GROK_USAGE_URL`, `INFINITARY_KIMI_USAGE_URL`), never to ChatGPT, Grok or Kimi with a made-up token; `quota-live-sensor.spec.ts` names its own stubs for Grok's and Kimi's.
+  A seeded Grok sign-in's turns and pictures go to that port too (`INFINITARY_XAI_URL`, `src/core/pi/xaiAddress.ts`), never to xAI with a made-up sign-in: the first mate runs on a seeded Grok subscription by default, even beside the mock provider.
+  The journey runner's setup (`tests/e2e/globalSetup.ts`) names the address for a work computer's helper a spec runs in its own process, and a packaged launch, which reads no setting, gets it for turns in its `models.json` (`seedClosedXai`).
+  A spec that serves a Grok turn points `xai` at its stand-in in `modelsJson`, or in a helper's `pi-base/models.json`, and that address wins.
+  `tests/e2e-grok-turns.bounded.test.ts` runs every case: each kind of launch, sign-in and Grok model.
   `tests/e2e-launch.test.ts` checks every provider the sensor polls, so a provider added without an address in `hermeticEnv` fails there.
   An OpenCode Go key's allowance read goes to that same unused port (`INFINITARY_OPENCODE_GO_USAGE_URL`), never to OpenCode; `opencode-go.spec.ts` names its own stub.
   A seeded Copilot sign-in's allowance read goes there too (`INFINITARY_COPILOT_USAGE_URL`), never to GitHub with a made-up token; `quota-live-sensor.spec.ts` and `copilot-sign-in.spec.ts` serve it from the stand-in in `tests/e2e/copilotAllowance.ts`, and `computer-keys.spec.ts` names its own.

@@ -7,6 +7,7 @@ import {
   type ImageSize,
 } from "../pi/codexImage";
 import type { ModelRuntime } from "../pi/types";
+import { xaiApiUrl } from "../pi/xaiAddress";
 import { readBoundedBody, requestHeaders } from "../quota/http";
 import type { SessionImage } from "../session/session";
 
@@ -16,9 +17,6 @@ import type { SessionImage } from "../session/session";
  * account's own sign-in as the Grok meter reads it. Pi has no xAI picture
  * call, so the request is the app's own.
  */
-
-/** xAI's API, as Pi's own Grok provider names it. */
-export const XAI_API_URL = "https://api.x.ai/v1";
 
 /** xAI's picture model, at the lowest quality and its 1k resolution. */
 export const GROK_IMAGE_MODEL = "grok-imagine-image-2.0";
@@ -144,7 +142,7 @@ export async function runGrokImage(
   let response: Response;
   let body: unknown;
   try {
-    response = await (input.fetch ?? fetch)(`${input.url ?? XAI_API_URL}/${path}`, {
+    response = await (input.fetch ?? fetch)(`${input.url ?? xaiApiUrl()}/${path}`, {
       method: "POST",
       headers,
       body: JSON.stringify(grokImageBody(request)),

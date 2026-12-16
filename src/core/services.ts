@@ -73,6 +73,7 @@ import { PersonalStore } from "./personal/personalStore";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
 import { standInCatalog } from "./pi/modelRuntime";
 import { PiAuthService } from "./pi/piAuth";
+import { standInXai } from "./pi/xaiAddress";
 import { attachComputerNotices } from "./placed/computerNotices";
 import { startHomeAutomaticPlacement } from "./placed/homeAutomaticPlacement";
 import { startHomeFseventsd } from "./placed/homeFseventsd";
@@ -195,8 +196,10 @@ export async function createServices(
     ? resolvePlacedClaudePolicyFixture(standIns.claudePolicy)
     : undefined;
   const devicePolicy = policyOnComputer(policy, saidPolicies);
-  // Before the first Pi runtime below, so none of them asks the real pi.dev.
+  // Before the first Pi runtime below, so none of them asks the real pi.dev
+  // or, on a made-up Grok sign-in, the real xAI.
   if (standIns.piCatalogUrl) standInCatalog(standIns.piCatalogUrl);
+  standInXai(standIns.xaiUrl);
   // The person's shell's search path, asked once (a run asked as its code
   // loaded, main/runCommand.ts): every child the core starts runs on it
   // (hostEnv.ts). Awaited below, before anything that can dispatch work.
