@@ -1,5 +1,6 @@
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { describe, expect, it } from "vitest";
@@ -22,6 +23,7 @@ import {
   SuggestionCache,
   type SuggestionRun,
 } from "./loadSuggestions";
+import { readProcesses } from "./processResources";
 
 const MIB = 1024 ** 2;
 
@@ -515,10 +517,6 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
             : undefined,
     };
     const line = new LoadLine(lineOpts);
-    const jobs = new JobManager({
-      onExit: () => {},
-      processes: async () => currentRows,
-    });
     const obs: ResourceObservation = {
       epoch: randomUUID(),
       sequence: 1,
@@ -561,70 +559,128 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       line.observe(obs, currentRows);
       line.endedKept(line.endedRuns().map((r) => r.id));
 
-      // Real withJobStop -> JobManager.stopOwned path with a DISTINCT descendant hold (not the
-      // shell PID itself) and an unrelated same-task hold: only the descendant hold is marked
-      // cancelled, while the unrelated hold stays released.
-      const outcome = await jobs.run({
-        ownerId: "task-1",
-        command: "echo $$ && sleep 30",
-        cwd: dir,
-        capMs: 250,
+      // Real withJobStop -> JobManager.stopOwned path with a REAL detached descendant process
+      // group started by this test (never an invented PID) and a REAL unrelated process of the
+      // same task: only the descendant hold is marked cancelled, while the unrelated hold stays released.
+      const ownGroup = (pidFile: string) =>
+        `"${process.execPath}" -e "const c=require('child_process').spawn('sleep',['60'],{detached:true,stdio:'ignore'});require('fs').writeFileSync(process.argv[1],String(c.pid));c.on('exit',()=>process.exit())" "${pidFile}"`;
+      const readPid = async (pidFile: string): Promise<number> => {
+        for (let i = 0; i < 60; i++) {
+          if (existsSync(pidFile)) {
+            const parsed = Number(readFileSync(pidFile, "utf8").trim());
+            if (Number.isSafeInteger(parsed) && parsed > 0) return parsed;
+          }
+          await new Promise((r) => setTimeout(r, 50));
+        }
+        throw new Error(`Timed out waiting for pid file ${pidFile}`);
+      };
+      const realJobs = new JobManager({ onExit: () => {} });
+      const realLine = new LoadLine({
+        stateFile: join(dir, "real-stop-holds.json"),
       });
-      expect(outcome.kind).toBe("job");
-      if (outcome.kind !== "job") return;
-      const jobPid = Number(outcome.tail.trim().split(/\s+/)[0]);
-      expect(Number.isSafeInteger(jobPid) && jobPid > 0).toBe(true);
-      const descendantPid = 999_990;
-      const unrelatedPid = 999_991;
-      currentRows = [
-        { pid: jobPid, group: jobPid, parent: 1, started: "linux:300", residentBytes: 10 * MIB },
-        {
+      const unrelatedChild = spawn("sleep", ["60"], { detached: true, stdio: "ignore" });
+      const winJobs = new JobManager({
+        onExit: () => {},
+        platform: "win32",
+        windowsBash: () => "/bin/bash",
+      });
+      let winDescendantPid: number | undefined;
+      try {
+        const pidFile = join(dir, "descendant.pid");
+        const outcome = await realJobs.run({
+          ownerId: "task-1",
+          command: ownGroup(pidFile),
+          cwd: dir,
+          background: true,
+        });
+        expect(outcome.kind).toBe("job");
+        if (outcome.kind !== "job") return;
+        const descendantPid = await readPid(pidFile);
+        const unrelatedPid = unrelatedChild.pid ?? 0;
+        expect(unrelatedPid).toBeGreaterThan(0);
+
+        const liveRows = await readProcesses();
+        expect(liveRows).not.toBeNull();
+        realLine.observe(obs, liveRows);
+        const grant = withJobStop(realLine.forTask("task-1"), realJobs, "task-1");
+        const stoppedHold = await grant.claim({
           pid: descendantPid,
-          group: descendantPid,
-          parent: jobPid,
-          started: "linux:302",
-          residentBytes: 50 * MIB,
-        },
-        {
+          demand: { cpu: 1, memoryBytes: 512 * MIB },
+          kind: "build",
+        });
+        const unrelatedHold = await grant.claim({
           pid: unrelatedPid,
-          group: unrelatedPid,
-          parent: 1,
-          started: "linux:301",
-          residentBytes: 50 * MIB,
-        },
-      ];
-      line.observe(obs, currentRows);
-      const grant = withJobStop(line.forTask("task-1"), jobs, "task-1");
-      const stoppedHold = await grant.claim({
-        pid: descendantPid,
-        demand: { cpu: 1, memoryBytes: 512 * MIB },
-        kind: "build",
-      });
-      const unrelatedHold = await grant.claim({
-        pid: unrelatedPid,
-        demand: { cpu: 1, memoryBytes: 512 * MIB },
-        kind: "typecheck",
-      });
-      expect(stoppedHold.state).toBe("running");
-      expect(unrelatedHold.state).toBe("running");
+          demand: { cpu: 1, memoryBytes: 512 * MIB },
+          kind: "typecheck",
+        });
+        expect(stoppedHold.state).toBe("running");
+        expect(unrelatedHold.state).toBe("running");
 
-      const stopResult = await grant.stopJob(outcome.jobId);
-      expect(stopResult?.already).toBe(false);
+        const stopResult = await grant.stopJob(outcome.jobId);
+        expect(stopResult?.already).toBe(false);
 
-      // Both groups exit: the stopped job's descendant hold is `cancelled`, the unrelated hold is `released`.
-      currentRows = [];
-      line.observe(obs, currentRows);
-      const endedAfterStop = line.endedRuns();
-      expect(endedAfterStop.find((r) => r.kind === "build")?.how).toBe("cancelled");
-      expect(endedAfterStop.find((r) => r.kind === "typecheck")?.how).toBe("released");
-      line.endedKept(endedAfterStop.map((r) => r.id));
+        // Wait briefly for the real descendant group to exit, then observe it gone while unrelated stays alive.
+        let afterStopRows = await readProcesses();
+        for (let i = 0; i < 40; i++) {
+          if (!afterStopRows?.some((r) => r.pid === descendantPid && !r.exited)) break;
+          await new Promise((r) => setTimeout(r, 50));
+          afterStopRows = await readProcesses();
+        }
+        realLine.observe(obs, afterStopRows);
+        expect(realLine.endedRuns().find((r) => r.kind === "build")?.how).toBe("cancelled");
 
-      // Reused PID with a different birth stamp must NOT inherit a departed wrapper's learned ask.
+        // Now end the unrelated child ourselves: it leaves as `released`, never `cancelled`.
+        try {
+          process.kill(-unrelatedPid, "SIGTERM");
+        } catch {}
+        let afterUnrelatedRows = await readProcesses();
+        for (let i = 0; i < 40; i++) {
+          if (!afterUnrelatedRows?.some((r) => r.pid === unrelatedPid && !r.exited)) break;
+          await new Promise((r) => setTimeout(r, 50));
+          afterUnrelatedRows = await readProcesses();
+        }
+        realLine.observe(obs, afterUnrelatedRows);
+        expect(realLine.endedRuns().find((r) => r.kind === "typecheck")?.how).toBe("released");
+
+        // Also exercise the Windows branch of JobManager.stopOwned: verifies descendant holds
+        // are still discovered and passed to onStop before taskkill stops the tree.
+        const winPidFile = join(dir, "win-descendant.pid");
+        const winOutcome = await winJobs.run({
+          ownerId: "task-win",
+          command: ownGroup(winPidFile),
+          cwd: dir,
+          background: true,
+        });
+        expect(winOutcome.kind).toBe("job");
+        if (winOutcome.kind === "job") {
+          winDescendantPid = await readPid(winPidFile);
+          const marked: { id: number; started?: string }[] = [];
+          await winJobs.stopOwned("task-win", winOutcome.jobId, (groups) => {
+            marked.push(...groups);
+          });
+          expect(marked.some((g) => g.id === winDescendantPid)).toBe(true);
+        }
+      } finally {
+        realJobs.disposeAll();
+        winJobs.disposeAll();
+        realLine.dispose();
+        if (unrelatedChild.pid) {
+          try {
+            process.kill(-unrelatedChild.pid, "SIGKILL");
+          } catch {}
+        }
+        if (winDescendantPid) {
+          try {
+            process.kill(-winDescendantPid, "SIGKILL");
+          } catch {}
+        }
+      }
+
+      // Reused PID with a different birth stamp must NOT inherit a departed wrapper's learned ask,
+      // even when LoadLine still holds a fresh cached process table from the earlier observe().
       let dynamicSuggestion = 1500 * MIB;
-      let reuseNow = 1000;
       const reuseLine = new LoadLine({
         stateFile: join(dir, "reuse-holds.json"),
-        now: () => reuseNow,
         processes: async () => currentRows,
         groupExists: (pid: number) => currentRows.some((r) => r.pid === pid),
         suggest: (_taskId, kind) =>
@@ -641,13 +697,9 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         expect(firstRun.state).toBe("running");
         expect("demand" in firstRun && firstRun.demand.memoryBytes).toBe(1500 * MIB);
 
-        // Before observe() sweeps the old hold, a new wrapper reuses PID 4250 with a new birth stamp
-        // after the suggestion rose to 3500 MiB (advance clock so rowsFor fetches the fresh table
-        // while keeping the observation fresh -> wait: refresh observation with null table so
-        // most() stays fresh while rowsFor reads processes()).
+        // Without calling observe() again (so this.table STILL caches linux:first!), a new wrapper
+        // reuses PID 4250 with birth stamp linux:second after the suggestion rose to 3500 MiB.
         dynamicSuggestion = 3500 * MIB;
-        reuseNow += 1000;
-        reuseLine.observe({ ...obs, sequence: 2 }, null);
         currentRows = [
           { pid: 4250, group: 4250, parent: 1, started: "linux:second", residentBytes: 50 * MIB },
         ];
@@ -674,7 +726,6 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
       line.observe(obs, currentRows);
       expect(line.forTask("task-1").suggest?.("build")?.memoryBytes).toBe(4000 * MIB);
     } finally {
-      jobs.disposeAll();
       line.dispose();
     }
 

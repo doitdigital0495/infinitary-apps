@@ -891,11 +891,25 @@ export class LoadLine {
       throw new Error("The run has no process identity.");
     // Before the table read or any capacity wait, so a moving task leaves immediately.
     if (!input.parent && this.leavesForMove(taskId, input.pid)) throw this.moveRefusal();
-    const rows = await this.rowsFor(input.pid);
-    this.check();
     const existingByPid = this.held.find(
       (held) => held.pid === input.pid && held.taskId === taskId,
     );
+    // A running hold never re-claims its own PID, and a claim whose kind, CPU or caller
+    // changed may be a reused PID; bypass the cached table so we read the fresh birth stamp.
+    const freshTableNeeded =
+      !input.parent &&
+      existingByPid !== undefined &&
+      (existingByPid.state === "running" ||
+        existingByPid.kind !== input.kind ||
+        existingByPid.demand.cpu !== input.demand?.cpu ||
+        (input.caller !== undefined &&
+          existingByPid.caller !== undefined &&
+          existingByPid.caller.pid !== input.caller));
+    const rows = freshTableNeeded
+      ? await (this.options.processes ?? readProcesses)()
+      : await this.rowsFor(input.pid);
+    this.check();
+    const currentByPid = this.held.find((held) => held.pid === input.pid && held.taskId === taskId);
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
@@ -905,7 +919,7 @@ export class LoadLine {
         throw this.moveRefusal();
       const resolved = resolveClaimDemand(
         input,
-        existingByPid,
+        currentByPid,
         (k) => this.rawSuggestFor(taskId, k),
         this.most(),
       );
@@ -940,7 +954,7 @@ export class LoadLine {
     // Reuse a hold's resolved ask only when the verified birth stamp matches, so a reused PID
     // belonging to a newer wrapper never inherits a departed wrapper's learned reservation.
     const existingMatch =
-      existingByPid && existingByPid.started === row.started ? existingByPid : undefined;
+      currentByPid && currentByPid.started === row.started ? currentByPid : undefined;
     const resolved = resolveClaimDemand(
       input,
       existingMatch,

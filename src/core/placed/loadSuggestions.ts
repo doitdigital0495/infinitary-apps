@@ -170,24 +170,31 @@ export class LoadSuggestionBook {
     // Bound memory per bucket without ever evicting the last 20 completed runs or any
     // cancellation peak that could still set the raise-only floor even if late completions
     // advance the completed window to an arbitrary future cutoff: keep the reverse-chronological
-    // suffix-maximum envelope of cancellations at or after `cutoff` (a cancellation dominated by
-    // a later >= peak can never set the floor for any future cutoff).
+    // suffix-maximum envelope of cancellations (by whole-MiB headroom) at or after `cutoff`,
+    // capped to at most 2 * SUGGESTION_WINDOW_MAX entries while always keeping the overall max.
     if (bucket.runs.length > SUGGESTION_WINDOW_MAX * 4) {
       const completed = bucket.runs
         .filter((r) => r.how === "released")
         .slice(-SUGGESTION_WINDOW_MAX);
       const cutoff = completed[0]?.ended ?? 0;
       const envelope: EligibleRun[] = [];
-      let maxLaterPeak = -1;
+      let maxLaterFloor = -1;
       for (let i = bucket.runs.length - 1; i >= 0; i--) {
         const run = bucket.runs[i];
         if (run?.how !== "cancelled" || run.ended < cutoff) continue;
-        if (run.peakBytes > maxLaterPeak) {
+        const floor = suggestionWithHeadroom(run.peakBytes);
+        if (floor > maxLaterFloor) {
           envelope.push(run);
-          maxLaterPeak = run.peakBytes;
+          maxLaterFloor = floor;
         }
       }
-      const kept = [...completed, ...envelope].sort((a, b) => a.ended - b.ended);
+      const maxEnvelope = SUGGESTION_WINDOW_MAX * 2;
+      const peakMax = envelope[envelope.length - 1];
+      const boundedEnvelope =
+        envelope.length > maxEnvelope && peakMax
+          ? [...envelope.slice(0, maxEnvelope - 1), peakMax]
+          : envelope;
+      const kept = [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended);
       bucket.runs = kept;
       bucket.ids = new Set(kept.map((r) => r.id));
     }
