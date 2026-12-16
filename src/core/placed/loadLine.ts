@@ -809,7 +809,7 @@ export class LoadLine {
       const repeated = this.held.some(
         (held) => held.taskId === taskId && held.pid === input?.pid && held.state === "waiting",
       );
-      const answer = await this.claimOnce(taskId, input);
+      const answer = await this.claimOnce(taskId, input, Boolean(hold && repeated));
       if (!hold || !repeated || !answer.id || answer.state !== "waiting") return this.told(answer);
       // An unverified caller's wait asks again on the reading cadence (INF-3192).
       if (answer.reason === "unavailable") return this.told(answer);
@@ -884,7 +884,11 @@ export class LoadLine {
     return (this.options.processes ?? readProcesses)();
   }
 
-  private async claimOnce(taskId: string, input: LoadClaim): Promise<LoadClaimAnswer> {
+  private async claimOnce(
+    taskId: string,
+    input: LoadClaim,
+    heldWait = false,
+  ): Promise<LoadClaimAnswer> {
     this.check();
     const asked = this.now();
     if (!Number.isSafeInteger(input.pid) || input.pid <= 0)
@@ -894,12 +898,15 @@ export class LoadLine {
     const existingByPid = this.held.find(
       (held) => held.pid === input.pid && held.taskId === taskId,
     );
-    // A running hold never re-claims its own PID, and a claim whose kind, CPU or caller
-    // changed may be a reused PID; bypass the cached table so we read the fresh birth stamp.
+    // Verify live identity before reusing or granting a named hold (whether running/granted,
+    // newly admitted uncollected, or waiting), while keeping repeated held waits cheap (INF-8835).
     const freshTableNeeded =
       !input.parent &&
       existingByPid !== undefined &&
-      ((existingByPid.state === "running" && this.granted.has(existingByPid.id)) ||
+      ((existingByPid.state === "running" &&
+        (this.granted.has(existingByPid.id) || existingByPid.kind !== undefined)) ||
+        (existingByPid.kind !== undefined &&
+          (!heldWait || this.uncollected.has(existingByPid.id))) ||
         existingByPid.kind !== input.kind ||
         existingByPid.demand.cpu !== input.demand?.cpu ||
         (input.caller !== undefined &&

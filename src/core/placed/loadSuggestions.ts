@@ -138,13 +138,24 @@ export function computeSuggestion(
   };
 }
 
+export type ReloadSuggestionBucket = (
+  project: string,
+  kind: string,
+  os: string,
+) => readonly SuggestionRun[];
+
 /**
  * The home's in-memory index of learned heavy-run suggestions, keyed by
  * `(project, kind, os)`. Seeded from kept heavy-run events on startup and
  * updated as new ended runs arrive.
  */
 export class LoadSuggestionBook {
-  private readonly buckets = new Map<string, { runs: EligibleRun[]; ids: Set<string> }>();
+  private readonly buckets = new Map<
+    string,
+    { runs: EligibleRun[]; ids: Set<string>; hasDroppedCancellations?: boolean }
+  >();
+
+  constructor(private readonly reloadBucket?: ReloadSuggestionBucket) {}
 
   /** Records one kept heavy run; ignores runs lacking project, kind, os or whole-tree peak. */
   record(run: SuggestionRun): boolean {
@@ -160,6 +171,11 @@ export class LoadSuggestionBook {
       this.buckets.set(key, bucket);
     }
     if (bucket.ids.has(normalized.id)) return false;
+    const prevCutoff =
+      bucket.hasDroppedCancellations && normalized.how === "released"
+        ? (bucket.runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]
+            ?.ended ?? 0)
+        : undefined;
     bucket.ids.add(normalized.id);
     bucket.runs.push(normalized);
     // Keep chronological order even if runs from two computers arrive slightly out of order.
@@ -167,9 +183,36 @@ export class LoadSuggestionBook {
     if (previous && previous.ended > normalized.ended) {
       bucket.runs.sort((a, b) => a.ended - b.ended);
     }
+    // If earlier compaction capped > 2 * SUGGESTION_WINDOW_MAX descending cancellations and this
+    // completion advances the completed-window cutoff, reload the bucket from kept history so no
+    // cancellation peak newly exposed by the moved cutoff is lost.
+    if (prevCutoff !== undefined && this.reloadBucket) {
+      const nextCutoff =
+        bucket.runs.filter((r) => r.how === "released").slice(-SUGGESTION_WINDOW_MAX)[0]?.ended ??
+        0;
+      if (nextCutoff > prevCutoff) {
+        const fresh: EligibleRun[] = [];
+        const seen = new Set<string>();
+        for (const row of this.reloadBucket(normalized.project, normalized.kind, normalized.os)) {
+          const rowOs = normalizeLoadOs(row.os);
+          if (!row.project || !row.kind || !rowOs) continue;
+          const candidate: SuggestionRun = { ...row, os: rowOs };
+          if (!isEligibleSuggestionRun(candidate) || seen.has(candidate.id)) continue;
+          seen.add(candidate.id);
+          fresh.push(candidate);
+        }
+        if (!seen.has(normalized.id)) {
+          seen.add(normalized.id);
+          fresh.push(normalized);
+        }
+        fresh.sort((a, b) => a.ended - b.ended);
+        bucket.runs = fresh;
+        bucket.ids = seen;
+        bucket.hasDroppedCancellations = false;
+      }
+    }
     // Bound memory per bucket without ever evicting the last 20 completed runs or any
-    // cancellation peak that could still set the raise-only floor even if late completions
-    // advance the completed window to an arbitrary future cutoff: keep the reverse-chronological
+    // cancellation peak that could still set the raise-only floor: keep the reverse-chronological
     // suffix-maximum envelope of cancellations (by whole-MiB headroom) at or after `cutoff`,
     // capped to at most 2 * SUGGESTION_WINDOW_MAX entries while always keeping the overall max.
     if (bucket.runs.length > SUGGESTION_WINDOW_MAX * 4) {
@@ -190,10 +233,11 @@ export class LoadSuggestionBook {
       }
       const maxEnvelope = SUGGESTION_WINDOW_MAX * 2;
       const peakMax = envelope[envelope.length - 1];
-      const boundedEnvelope =
-        envelope.length > maxEnvelope && peakMax
-          ? [...envelope.slice(0, maxEnvelope - 1), peakMax]
-          : envelope;
+      const truncated = envelope.length > maxEnvelope && peakMax !== undefined;
+      if (truncated) bucket.hasDroppedCancellations = true;
+      const boundedEnvelope = truncated
+        ? [...envelope.slice(0, maxEnvelope - 1), peakMax]
+        : envelope;
       const kept = [...completed, ...boundedEnvelope].sort((a, b) => a.ended - b.ended);
       bucket.runs = kept;
       bucket.ids = new Set(kept.map((r) => r.id));

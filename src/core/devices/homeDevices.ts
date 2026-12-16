@@ -246,7 +246,23 @@ export async function startHomeDevices(options: {
       (record.projectId && record.projectId !== "scratch" ? record.projectId : undefined)
     );
   };
-  const loadSuggestions = new LoadSuggestionBook();
+  const loadSuggestions = new LoadSuggestionBook((project, kind, os) =>
+    tasks
+      .listKeptLoadRuns()
+      .filter((row) => row.project === project && row.run.kind === kind && row.run.os === os)
+      .map(({ project: p, run }) => ({
+        id: run.id,
+        project: p,
+        kind: run.kind ?? kind,
+        os: run.os ?? os,
+        how: run.how,
+        askBytes: run.demand.memoryBytes,
+        ...(run.peakBytes === undefined ? {} : { peakBytes: run.peakBytes }),
+        readings: run.readings,
+        ...(run.peakBasis === undefined ? {} : { peakBasis: run.peakBasis }),
+        ended: run.ended,
+      })),
+  );
   for (const { project, run } of tasks.listKeptLoadRuns()) {
     if (!run.kind || !run.os) continue;
     loadSuggestions.record({
