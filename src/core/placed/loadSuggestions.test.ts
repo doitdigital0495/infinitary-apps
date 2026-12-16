@@ -621,8 +621,10 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
 
       // Reused PID with a different birth stamp must NOT inherit a departed wrapper's learned ask.
       let dynamicSuggestion = 1500 * MIB;
+      let reuseNow = 1000;
       const reuseLine = new LoadLine({
         stateFile: join(dir, "reuse-holds.json"),
+        now: () => reuseNow,
         processes: async () => currentRows,
         groupExists: (pid: number) => currentRows.some((r) => r.pid === pid),
         suggest: (_taskId, kind) =>
@@ -640,8 +642,12 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
         expect("demand" in firstRun && firstRun.demand.memoryBytes).toBe(1500 * MIB);
 
         // Before observe() sweeps the old hold, a new wrapper reuses PID 4250 with a new birth stamp
-        // after the suggestion rose to 3500 MiB -> it must resolve the new 3500 MiB, never 1500 MiB.
+        // after the suggestion rose to 3500 MiB (advance clock so rowsFor fetches the fresh table
+        // while keeping the observation fresh -> wait: refresh observation with null table so
+        // most() stays fresh while rowsFor reads processes()).
         dynamicSuggestion = 3500 * MIB;
+        reuseNow += 1000;
+        reuseLine.observe({ ...obs, sequence: 2 }, null);
         currentRows = [
           { pid: 4250, group: 4250, parent: 1, started: "linux:second", residentBytes: 50 * MIB },
         ];
