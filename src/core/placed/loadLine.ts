@@ -899,7 +899,7 @@ export class LoadLine {
     const freshTableNeeded =
       !input.parent &&
       existingByPid !== undefined &&
-      (existingByPid.state === "running" ||
+      ((existingByPid.state === "running" && this.granted.has(existingByPid.id)) ||
         existingByPid.kind !== input.kind ||
         existingByPid.demand.cpu !== input.demand?.cpu ||
         (input.caller !== undefined &&
@@ -1030,8 +1030,7 @@ export class LoadLine {
         id: randomUUID(),
         taskId,
         demand,
-        ...(kind === undefined ? {} : { kind }),
-        askSource,
+        ...(kind === undefined ? {} : { kind, askSource }),
         ...(suggestedRuns === undefined ? {} : { suggestedRuns }),
         pid: row.pid,
         started: row.started,
@@ -1077,9 +1076,13 @@ export class LoadLine {
     this.asked.set(held.id, asked);
     const answer: LoadClaimAnswer = {
       ...this.runOf(held.id),
-      ...(held.kind === undefined ? {} : { kind: held.kind }),
-      ...(held.askSource === undefined ? {} : { askSource: held.askSource }),
-      ...(held.suggestedRuns === undefined ? {} : { suggestedRuns: held.suggestedRuns }),
+      ...(held.kind === undefined
+        ? {}
+        : {
+            kind: held.kind,
+            ...(held.askSource === undefined ? {} : { askSource: held.askSource }),
+            ...(held.suggestedRuns === undefined ? {} : { suggestedRuns: held.suggestedRuns }),
+          }),
     };
     if (answer.state === "running") {
       this.granted.add(held.id);
