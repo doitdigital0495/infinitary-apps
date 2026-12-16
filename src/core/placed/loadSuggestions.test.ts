@@ -860,7 +860,7 @@ describe("SQLite kept load runs and offline SuggestionCache", () => {
             freeBytes: 500 * MIB,
             purgeableBytes: 0,
             fileBackedBytes: 0,
-            pressure: "critical",
+            memoryPressure: "critical",
           },
         };
         currentRows = [
