@@ -46,7 +46,7 @@ describe("the cask republication workflow", () => {
   const ranSteps = (
     ref: string,
     inputs: Record<string, unknown>,
-    repository = releaseSource.repository,
+    repository = "infinitary-labs/infinitary-apps",
   ): Step[] | null => {
     const contexts = { github: { ref, repository }, inputs };
     const active = [publish, preview].filter((job) => workflowValue(job.if, contexts) === true);
