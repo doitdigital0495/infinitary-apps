@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "0201c081e140bbed"
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -187,6 +187,8 @@ Tài khoản ngân hàng kết nối chỉ đọc thông qua ứng dụng Enable
 7. Chấp thuận quyền chỉ đọc trong ứng dụng ngân hàng hoặc trình duyệt. Khi trình duyệt mở tới trang không thể truy cập, sao chép toàn bộ địa chỉ từ thanh địa chỉ, dán vào **Địa chỉ trả về** và nhấn **Hoàn tất liên kết**.
 
 Mỗi hàng ngân hàng cung cấp ba thao tác đọc — **accounts**, **balances** và **transactions** — tất cả bắt đầu ở mức **Asks you**. Infinitary không có đường dẫn thanh toán nào. Các lượt đọc dùng bộ nhớ đệm cục bộ ngắn (nêu rõ độ tuổi) và giữ trong giới hạn 4 lượt đọc trực tiếp mỗi tài khoản trong 24 giờ. Dữ liệu trả về được đánh dấu là dữ liệu bên ngoài (`bank-data`) và được thay thế sau 30 ngày hoặc ngay lập tức trong mục **Data**. Quyền đồng ý kéo dài tối đa 180 ngày kèm thông báo trước một tuần; xóa hàng sẽ kết thúc phiên tại Enable Banking và xóa khóa trong Secrets.
+
+Số dư và giao dịch trong bộ nhớ đệm hết hạn sau 30 ngày và cũng được xóa bằng nút **Xóa** trong mục **Dữ liệu** ở cuối thẻ (dấu thời gian giới hạn đọc 24 giờ vẫn được giữ riêng).
 
 ## Máy chủ MCP {#mcp-servers}
 

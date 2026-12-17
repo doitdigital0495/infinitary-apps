@@ -53,7 +53,8 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   recoverCommands(store, refs, rows);
   let changed = false;
   for (const row of rows) {
-    const { id, account } = row.connection;
+    const { id } = row.connection;
+    const account = row.connection.accountIdentity ?? row.connection.account;
     const known = refs[id];
     if (!known || (known.account !== null && account !== null && known.account !== account)) {
       refs[id] = { ref: `c-${randomUUID()}`, account };

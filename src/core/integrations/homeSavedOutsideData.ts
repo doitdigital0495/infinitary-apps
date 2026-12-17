@@ -1,4 +1,3 @@
-import { BANK_DATA_FENCE } from "@shared/bank";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
@@ -77,7 +76,7 @@ export function startHomeSavedOutsideData({
     now: ticker.now,
     log: (line) => console.warn(`[infinitary] ${line}`),
     onDelete: (label) => {
-      if (!label || label === BANK_DATA_FENCE) integrations.bank.clearCache();
+      if (!label) integrations.bank.clearCache();
     },
     onSweep: () => integrations.bank.pruneExpiredCache(),
   });

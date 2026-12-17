@@ -2437,14 +2437,18 @@
     <string name="integrationsBankDownloadCert">Save certificate (.pem)</string>
     <string name="integrationsBankEditApp">Edit Enable Banking app</string>
     <string name="integrationsBankErrorAppNotSetUp">Set up your Enable Banking application in Settings -&gt; Integrations before linking a bank.</string>
+    <string name="integrationsBankErrorAuthFailed">Enable Banking could not start bank authorization (status %1$s).</string>
     <string name="integrationsBankErrorBadAddress">That is not the address your browser ended on. Copy the full address from the address bar.</string>
     <string name="integrationsBankErrorBankDeclined">The bank returned an error and did not approve access.</string>
     <string name="integrationsBankErrorInactiveApp">Enable Banking returned 403. Activate your application in the Enable Banking Control Panel (free restricted mode) and make sure the uploaded certificate matches.</string>
     <string name="integrationsBankErrorLinkExpired">That bank link is no longer waiting. Start linking again.</string>
+    <string name="integrationsBankErrorListingFailed">Enable Banking could not list available banks (status %1$s).</string>
     <string name="integrationsBankErrorMissingCode">The pasted address is missing the bank authorization code.</string>
     <string name="integrationsBankErrorNoAccounts">The bank session returned no accounts. In Enable Banking\'s free restricted mode, link your bank account to your application in the Enable Banking Control Panel first, then try again.</string>
     <string name="integrationsBankErrorNoSecrets">Bank accounts keep their signing key in Secrets, which this computer does not offer.</string>
+    <string name="integrationsBankErrorRequestFailed">Enable Banking request could not run (%1$s).</string>
     <string name="integrationsBankErrorSecretsLocked">Bank accounts wait for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -&gt; Secrets.</string>
+    <string name="integrationsBankErrorSessionFailed">Enable Banking could not complete the bank session (status %1$s).</string>
     <string name="integrationsBankErrorUnknownRow">That bank row is no longer connected. Start a new bank link instead.</string>
     <string name="integrationsBankErrorWrongBank">The returned bank session did not match the bank or account type you selected.</string>
     <string name="integrationsBankErrorWrongRedirect">The pasted address does not match your registered Enable Banking redirect address.</string>
@@ -2468,7 +2472,7 @@
     <string name="integrationsBankSetupLead">Infinitary creates an RSA key inside Secrets and never shows the private key. Register a free restricted-mode Account Information application in Enable Banking using the certificate and redirect address below.</string>
     <string name="integrationsBankSetupStepActivate">Activate the application in the Enable Banking Control Panel (free restricted mode) and link each bank account you want to read before continuing.</string>
     <string name="integrationsBankSetupStepCert">Save or copy the public certificate (.pem) and upload it when registering your application, filling in the required fields (Production, Account Information only).</string>
-    <string name="integrationsBankSetupStepPanel">Open Enable Banking Control Panel and create a Production application with Account Information only (free restricted mode).</string>
+    <string name="integrationsBankSetupStepPanel">Open Enable Banking Control Panel and create a Production application with Account Information only (free restricted mode), filling in the required contact email, privacy policy URL, and terms URL.</string>
     <string name="integrationsBankSetupStepRedirect">Set this as your application\'s redirect URL.</string>
     <string name="integrationsBankSetupTitle">Set up your Enable Banking application</string>
     <string name="integrationsBankStartAgain">Start linking again</string>

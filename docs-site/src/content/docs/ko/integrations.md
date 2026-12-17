@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "0201c081e140bbed"
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -187,6 +187,8 @@ Infinitary는 메일, 일정, 파일을 지시가 아니라 외부에서 온 정
 7. 은행 앱이나 브라우저에서 읽기 전용 접근을 승인합니다. 브라우저가 연결할 수 없는 페이지에 도착하면 주소 표시줄의 전체 주소를 복사해 **반환된 주소**에 붙여넣고 **연결 완료**를 누릅니다.
 
 각 은행 행은 **accounts**, **balances**, **transactions** 세 가지 읽기 동작을 제공하며 모두 **Asks you**로 시작합니다. Infinitary에는 결제 경로가 없습니다. 읽기는 짧은 로컬 캐시(경과 시간 표시)를 사용하며 계좌당 24시간 최대 4회의 실시간 조회를 유지합니다. 은행 응답은 외부 데이터(`bank-data`)로 표시되어 30일 후 또는 **Data**에서 즉시 삭제됩니다. 동의는 최대 180일이며 만료 일주일 전에 알림을 표시하고, 제거 시 Enable Banking 세션을 종료하고 Secrets의 키를 삭제합니다.
+
+캐시된 잔액과 거래 내역은 30일 후 만료되며 탭 하단 **데이터**의 **삭제**로도 지워집니다(24시간 읽기 한도 타임스탬프는 별도로 유지됩니다).
 
 ## MCP 서버 {#mcp-servers}
 

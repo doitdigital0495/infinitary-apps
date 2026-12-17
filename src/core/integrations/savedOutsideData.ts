@@ -237,7 +237,9 @@ export class SavedOutsideData {
     if (kinds.length === 0) return [];
     const due: OutsideDue = {
       kinds,
-      legacy: mode.onlyLabel ? [] : this.options.legacy(),
+      legacy: mode.onlyLabel
+        ? this.options.legacy().filter((item) => item.label === mode.onlyLabel)
+        : this.options.legacy(),
     };
     const claude = new ClaudeFiles(this.options.claudeConfigDirs(), mode.full);
     const visits: Visit[] = [];
@@ -251,8 +253,11 @@ export class SavedOutsideData {
         );
         visit = "waiting";
       }
-      if (visit === "changed" || visit === "unchanged") this.options.reads.settle(reader, cutoff);
-      else if (visit === "gone") this.options.reads.forget(reader);
+      if (visit === "changed" || visit === "unchanged") {
+        // Only settle shared ledger hours on an all-provider pass so a scoped
+        // provider removal never hides older data from other providers.
+        if (!mode.onlyLabel) this.options.reads.settle(reader, cutoff);
+      } else if (visit === "gone") this.options.reads.forget(reader);
       // A conversation still working, one this pass could not finish, and
       // one whose computer it could not ask are read again, whole, on the next sweep.
       else this.options.reads.retry(reader);

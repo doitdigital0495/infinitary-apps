@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "0201c081e140bbed"
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -187,6 +187,8 @@ Infinitary 把你的郵件、活動和檔案交給大副和船員時，會標示
 7. 在銀行應用程式或瀏覽器中核准唯讀存取。當瀏覽器停在無法開啟的頁面時，從網址列複製完整網址，貼到**回傳網址**中，並點選**完成連結**。
 
 每家銀行列提供三個唯讀動作——**accounts**、**balances** 與 **transactions**——預設皆為 **Asks you**。Infinitary 中不存在任何付款路徑。讀取使用短期本機快取（標明快取時間），並將每個帳戶每 24 小時的即時讀取限制在 4 次以內。銀行回應會標記為外部資料（`bank-data`），30 天後或在 **Data** 中立即替換為提示。授權最長 180 天，到期前一週顯示提醒；移除時會在 Enable Banking 結束工作階段並忘記 Secrets 中的金鑰。
+
+快取的餘額與交易紀錄會在 30 天後過期，也可透過分頁底部**資料**中的**刪除**立即清除（24 小時讀取上限的時間戳會分開保留）。
 
 ## MCP 伺服器 {#mcp-servers}
 

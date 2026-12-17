@@ -2355,14 +2355,18 @@
     <string name="integrationsBankDownloadCert">証明書を保存 (.pem)</string>
     <string name="integrationsBankEditApp">Enable Bankingアプリを編集</string>
     <string name="integrationsBankErrorAppNotSetUp">銀行を連携する前に、設定 -&gt; 連携で Enable Banking アプリを設定してください。</string>
+    <string name="integrationsBankErrorAuthFailed">Enable Banking で銀行認可を開始できませんでした（ステータス %1$s）。</string>
     <string name="integrationsBankErrorBadAddress">ブラウザが到達したアドレスではありません。アドレスバーから完全なアドレスをコピーしてください。</string>
     <string name="integrationsBankErrorBankDeclined">銀行がエラーを返し、アクセスを承認しませんでした。</string>
     <string name="integrationsBankErrorInactiveApp">Enable Banking が 403 を返しました。Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、アップロードした証明書が一致しているか確認してください。</string>
     <string name="integrationsBankErrorLinkExpired">この銀行連携の待機は終了しました。もう一度連携を開始してください。</string>
+    <string name="integrationsBankErrorListingFailed">Enable Banking で利用可能な銀行一覧を取得できませんでした（ステータス %1$s）。</string>
     <string name="integrationsBankErrorMissingCode">貼り付けたアドレスに銀行の認可コードが含まれていません。</string>
     <string name="integrationsBankErrorNoAccounts">銀行セッションから口座が返されませんでした。Enable Banking の無料制限モードでは、先に Control Panel で口座をアプリに連携してからもう一度お試しください。</string>
     <string name="integrationsBankErrorNoSecrets">銀行口座は署名キーをシークレットに保存しますが、このコンピュータでは利用できません。</string>
+    <string name="integrationsBankErrorRequestFailed">Enable Banking へのリクエストを実行できませんでした（%1$s）。</string>
     <string name="integrationsBankErrorSecretsLocked">銀行口座はシークレットのロック解除または設定を待っています。設定 -&gt; シークレットで確認してください。</string>
+    <string name="integrationsBankErrorSessionFailed">Enable Banking で銀行セッションを完了できませんでした（ステータス %1$s）。</string>
     <string name="integrationsBankErrorUnknownRow">この銀行連携は既に存在しません。新しく連携を開始してください。</string>
     <string name="integrationsBankErrorWrongBank">返された銀行セッションが選択した銀行または口座種別と一致しません。</string>
     <string name="integrationsBankErrorWrongRedirect">貼り付けたアドレスが、Enable Banking に登録したリダイレクトアドレスと一致しません。</string>
@@ -2386,7 +2390,7 @@
     <string name="integrationsBankSetupLead">InfinitaryはSecrets内にRSA鍵を作成し、秘密鍵を表示しません。下の公開証明書とリダイレクトURLを使って、Enable Bankingで無料の制限モードAccount Informationアプリを登録してください。</string>
     <string name="integrationsBankSetupStepActivate">Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、読み取りたい銀行口座をそれぞれ連携してから続行してください。</string>
     <string name="integrationsBankSetupStepCert">公開証明書 (.pem) を保存またはコピーし、アプリ登録時にアップロードして必須項目（Production、Account Information のみ）を入力してください。</string>
-    <string name="integrationsBankSetupStepPanel">Enable Bankingコントロールパネルを開き、Account InformationのみのProductionアプリ（無料制限モード）を作成してください。</string>
+    <string name="integrationsBankSetupStepPanel">Enable Banking Control Panel を開き、必須の連絡先メール、プライバシーポリシー URL、利用規約 URL を入力して Account Information のみの Production アプリ（無料の制限モード）を作成してください。</string>
     <string name="integrationsBankSetupStepRedirect">これをアプリのリダイレクトURLとして設定してください。</string>
     <string name="integrationsBankSetupTitle">Enable Bankingアプリを設定</string>
     <string name="integrationsBankStartAgain">連携をやり直す</string>

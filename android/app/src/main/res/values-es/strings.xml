@@ -2519,14 +2519,18 @@
     <string name="integrationsBankDownloadCert">Guardar certificado (.pem)</string>
     <string name="integrationsBankEditApp">Editar aplicación de Enable Banking</string>
     <string name="integrationsBankErrorAppNotSetUp">Configura tu aplicación de Enable Banking en Ajustes -&gt; Integraciones antes de vincular un banco.</string>
+    <string name="integrationsBankErrorAuthFailed">Enable Banking no pudo iniciar la autorización bancaria (estado %1$s).</string>
     <string name="integrationsBankErrorBadAddress">Esa no es la dirección en la que terminó tu navegador. Copia la dirección completa de la barra de direcciones.</string>
     <string name="integrationsBankErrorBankDeclined">El banco devolvió un error y no aprobó el acceso.</string>
     <string name="integrationsBankErrorInactiveApp">Enable Banking devolvió 403. Activa tu aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y comprueba que el certificado coincida.</string>
     <string name="integrationsBankErrorLinkExpired">Esa vinculación bancaria ya no está en espera. Inicia la vinculación de nuevo.</string>
+    <string name="integrationsBankErrorListingFailed">Enable Banking no pudo listar los bancos disponibles (estado %1$s).</string>
     <string name="integrationsBankErrorMissingCode">A la dirección pegada le falta el código de autorización del banco.</string>
     <string name="integrationsBankErrorNoAccounts">La sesión bancaria no devolvió cuentas. En el modo restringido gratuito de Enable Banking, vincula primero tu cuenta a la aplicación en el Panel de Control y vuelve a intentarlo.</string>
     <string name="integrationsBankErrorNoSecrets">Las cuentas bancarias guardan su clave de firma en Secretos, que no está disponible en este equipo.</string>
+    <string name="integrationsBankErrorRequestFailed">No se pudo ejecutar la solicitud de Enable Banking (%1$s).</string>
     <string name="integrationsBankErrorSecretsLocked">Las cuentas bancarias esperan a Secretos, que está bloqueado, sin configurar o no se puede abrir ahora. Desbloquéalo o configúralo en Ajustes -&gt; Secretos.</string>
+    <string name="integrationsBankErrorSessionFailed">Enable Banking no pudo completar la sesión bancaria (estado %1$s).</string>
     <string name="integrationsBankErrorUnknownRow">Esa conexión bancaria ya no existe. Inicia una nueva vinculación.</string>
     <string name="integrationsBankErrorWrongBank">La sesión bancaria devuelta no coincide con el banco o el tipo de cuenta seleccionado.</string>
     <string name="integrationsBankErrorWrongRedirect">La dirección pegada no coincide con tu dirección de redirección registrada en Enable Banking.</string>
@@ -2550,7 +2554,7 @@
     <string name="integrationsBankSetupLead">Infinitary crea una clave RSA dentro de Secrets y nunca muestra la clave privada. Registra una aplicación gratuita de Account Information en modo restringido en Enable Banking con el certificado y la dirección de redirección de abajo.</string>
     <string name="integrationsBankSetupStepActivate">Activa la aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y vincula cada cuenta bancaria que quieras leer antes de continuar.</string>
     <string name="integrationsBankSetupStepCert">Guarda o copia el certificado público (.pem) y súbelo al registrar tu aplicación, completando los campos obligatorios (Production, solo Account Information).</string>
-    <string name="integrationsBankSetupStepPanel">Abre el panel de control de Enable Banking y crea una aplicación de Production solo con Account Information (modo restringido gratuito).</string>
+    <string name="integrationsBankSetupStepPanel">Abre el Panel de Control de Enable Banking y crea una aplicación Production solo con Account Information (modo restringido gratuito), rellenando el correo de contacto, la URL de política de privacidad y la URL de términos requeridas.</string>
     <string name="integrationsBankSetupStepRedirect">Establece esta como la URL de redirección de tu aplicación.</string>
     <string name="integrationsBankSetupTitle">Configura tu aplicación de Enable Banking</string>
     <string name="integrationsBankStartAgain">Iniciar vinculación de nuevo</string>

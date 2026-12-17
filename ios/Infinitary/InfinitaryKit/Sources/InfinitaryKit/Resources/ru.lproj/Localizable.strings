@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "Сохранить сертификат (.pem)";
 "integrationsBankEditApp" = "Изменить приложение Enable Banking";
 "integrationsBankErrorAppNotSetUp" = "Сначала настройте приложение Enable Banking в Настройки -> Интеграции.";
+"integrationsBankErrorAuthFailed" = "Enable Banking не смог начать авторизацию банка (статус %1$@).";
 "integrationsBankErrorBadAddress" = "Это не тот адрес, на котором остановился браузер. Скопируйте полный адрес из адресной строки.";
 "integrationsBankErrorBankDeclined" = "Банк вернул ошибку и не подтвердил доступ.";
 "integrationsBankErrorInactiveApp" = "Enable Banking вернул 403. Активируйте приложение в Enable Banking Control Panel (бесплатный ограниченный режим) и проверьте загруженный сертификат.";
 "integrationsBankErrorLinkExpired" = "Эта попытка привязки банка больше не активна. Начните привязку заново.";
+"integrationsBankErrorListingFailed" = "Enable Banking не смог получить список доступных банков (статус %1$@).";
 "integrationsBankErrorMissingCode" = "Во вставленном адресе отсутствует код авторизации банка.";
 "integrationsBankErrorNoAccounts" = "Банковская сессия не вернула ни одного счёта. В бесплатном ограниченном режиме Enable Banking сначала привяжите счёт к приложению в Control Panel и попробуйте снова.";
 "integrationsBankErrorNoSecrets" = "Банковские счета хранят ключ подписи в Секретах, которые недоступны на этом компьютере.";
+"integrationsBankErrorRequestFailed" = "Не удалось выполнить запрос к Enable Banking (%1$@).";
 "integrationsBankErrorSecretsLocked" = "Банковские счета ждут Секреты, которые заблокированы, не настроены или сейчас недоступны. Разблокируйте или настройте их в Настройки -> Секреты.";
+"integrationsBankErrorSessionFailed" = "Enable Banking не смог завершить банковскую сессию (статус %1$@).";
 "integrationsBankErrorUnknownRow" = "Это банковское подключение больше не существует. Начните новую привязку.";
 "integrationsBankErrorWrongBank" = "Возвращённая сессия банка не совпадает с выбранным банком или типом счёта.";
 "integrationsBankErrorWrongRedirect" = "Вставленный адрес не совпадает с зарегистрированным адресом перенаправления Enable Banking.";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "Infinitary создаёт ключ RSA внутри Secrets и никогда не показывает закрытый ключ. Зарегистрируйте бесплатное приложение Account Information в ограниченном режиме в Enable Banking с сертификатом и адресом перенаправления ниже.";
 "integrationsBankSetupStepActivate" = "Активируйте приложение в Enable Banking Control Panel (бесплатный ограниченный режим) и привяжите каждый банковский счёт перед продолжением.";
 "integrationsBankSetupStepCert" = "Сохраните или скопируйте открытый сертификат (.pem) и загрузите его при регистрации приложения, заполнив обязательные поля (Production, только Account Information).";
-"integrationsBankSetupStepPanel" = "Откройте панель Enable Banking и создайте приложение Production только с Account Information (бесплатный ограниченный режим).";
+"integrationsBankSetupStepPanel" = "Откройте Enable Banking Control Panel и создайте приложение Production только с Account Information (бесплатный ограниченный режим), заполнив обязательные контактный e-mail, URL политики конфиденциальности и URL условий.";
 "integrationsBankSetupStepRedirect" = "Укажите этот адрес как Redirect URL приложения.";
 "integrationsBankSetupTitle" = "Настройка приложения Enable Banking";
 "integrationsBankStartAgain" = "Начать привязку заново";

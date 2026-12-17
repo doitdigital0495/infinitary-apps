@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "0201c081e140bbed"
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -187,6 +187,8 @@ Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable
 7. Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste, füge sie unter **Rückgabeadresse** ein und tippe auf **Verknüpfung abschließen**.
 
 Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
+
+Zwischengespeicherte Salden und Umsätze verfallen nach 30 Tagen und werden auch über **Löschen** unter **Daten** am Ende des Tabs geleert (während die 24-Stunden-Zeitstempel des Abruflimits getrennt bleiben).
 
 ## MCP-Server {#mcp-servers}
 

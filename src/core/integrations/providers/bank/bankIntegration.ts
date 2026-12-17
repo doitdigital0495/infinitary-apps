@@ -86,6 +86,7 @@ type PendingLink = {
   requestedValidUntil: number;
   createdAt: number;
   rowId?: string;
+  expectedSessionId?: string;
 };
 
 const accountsInputSchema = z.strictObject({});
@@ -142,6 +143,12 @@ const transactionsInputSchema = z.strictObject({
     .max(200)
     .default(50)
     .describe("Transactions per page (1-200)."),
+  continuation_key: z
+    .string()
+    .min(1)
+    .max(2048)
+    .optional()
+    .describe("Optional provider continuation_key returned by a previous incomplete read."),
   refresh: z
     .boolean()
     .optional()
@@ -320,7 +327,10 @@ function transactionFingerprint(tx: Omit<BankTransactionItem, "key">): string {
   return `fp:${createHash("sha256").update(parts.join("\0")).digest("hex").slice(0, 24)}`;
 }
 
-function parseTransactionsPage(body: unknown): {
+function parseTransactionsPage(
+  body: unknown,
+  occurrenceCounts: Map<string, number>,
+): {
   items: BankTransactionItem[];
   continuationKey: string | null;
 } {
@@ -337,7 +347,6 @@ function parseTransactionsPage(body: unknown): {
       ? obj.continuation_key
       : null;
   const items: BankTransactionItem[] = [];
-  const occurrenceCounts = new Map<string, number>();
   for (const entry of list) {
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
     const row = entry as Record<string, unknown>;
@@ -415,6 +424,18 @@ function sameAccountSet(a: readonly BankAccountRecord[], b: readonly BankAccount
   return aIds.every((id, idx) => id === bIds[idx]);
 }
 
+function accountIdentityOf(record: BankConnectionRecord): string {
+  const ids = record.accounts
+    .map((entry) => entry.stableId)
+    .sort()
+    .join(",");
+  return `bank:${createHash("sha256").update(`${record.psuType}:${ids}`).digest("hex").slice(0, 24)}`;
+}
+
+function effectiveDeadline(record: BankConnectionRecord): number | null {
+  return record.validUntil ?? record.maxValidUntil ?? null;
+}
+
 function mergeTransactions(
   existing: readonly BankTransactionItem[] | undefined,
   fetched: readonly BankTransactionItem[],
@@ -467,9 +488,12 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
   const connectionsStore = new BankConnectionsStore(options.root);
   const cacheStore = new BankCacheStore(options.root);
   const pendingLinks = new Map<string, PendingLink>();
+  const inFlightLinks = new Map<string, PendingLink>();
+  const cancelledLinks = new Set<string>();
   const aspspConsentCap = new Map<string, number>();
   let prepareInFlight: Promise<BankAppPrepareResponse> | undefined;
   let consentTimer: ReturnType<typeof setTimeout> | undefined;
+  let cacheGeneration = 0;
 
   options.keys.registerBroker(
     enableBankingSecretBroker({
@@ -481,7 +505,8 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
   );
 
   function effectiveHealth(record: BankConnectionRecord): ForgeSignInState {
-    if (record.validUntil !== null && options.now() >= record.validUntil) return "needs_reauth";
+    const deadline = effectiveDeadline(record);
+    if (deadline !== null && options.now() >= deadline) return "needs_reauth";
     return record.health;
   }
 
@@ -493,10 +518,10 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     const nowMs = options.now();
     let earliest: number | undefined;
     for (const record of connectionsStore.read()) {
-      if (record.validUntil === null) continue;
-      const noticeAt = record.validUntil - NOTICE_WINDOW_MS;
-      const candidate =
-        noticeAt > nowMs ? noticeAt : record.validUntil > nowMs ? record.validUntil : undefined;
+      const deadline = effectiveDeadline(record);
+      if (deadline === null) continue;
+      const noticeAt = deadline - NOTICE_WINDOW_MS;
+      const candidate = noticeAt > nowMs ? noticeAt : deadline > nowMs ? deadline : undefined;
       if (candidate !== undefined && (earliest === undefined || candidate < earliest)) {
         earliest = candidate;
       }
@@ -551,7 +576,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     });
     if (used.state === "unavailable") throw new Error(m.integrationsBankErrorSecretsLocked());
     if (used.state !== "completed" || !used.result) {
-      throw new Error(`Enable Banking request could not run (${used.state}).`);
+      throw new Error(m.integrationsBankErrorRequestFailed({ state: used.state }));
     }
     return used.result as EnableBankingBrokerResponse;
   }
@@ -615,7 +640,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       const forgot = await options.keys.forgetHidden(latestApp.keyRef).catch(() => false);
       if (forgot) {
         appStore.remove();
-        cacheStore.remove();
+        cacheStore.pruneExpired(options.now(), CACHE_RETENTION_MS);
         options.changed();
       }
     }
@@ -655,8 +680,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     stableId: string,
     balances: BankBalanceItem[],
     fetchedAt: number,
+    expectedGeneration: number,
   ): number {
-    if (!isConnectionStillCurrent(recordId, sessionId, stableId)) return 0;
+    if (
+      expectedGeneration !== cacheGeneration ||
+      !isConnectionStillCurrent(recordId, sessionId, stableId)
+    ) {
+      return 0;
+    }
     const current = cacheStore.read();
     const entry: BankAccountCache = current[stableId] ?? { coveredRanges: [], readTimestamps: [] };
     const used = recentReads(entry.readTimestamps, fetchedAt);
@@ -677,8 +708,12 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     fetched: BankTransactionItem[],
     completedRange: BankCoveredRange | null,
     fetchedAt: number,
+    expectedGeneration: number,
   ): { transactions: BankTransactionItem[]; usedCount: number } {
-    if (!isConnectionStillCurrent(recordId, sessionId, stableId)) {
+    if (
+      expectedGeneration !== cacheGeneration ||
+      !isConnectionStillCurrent(recordId, sessionId, stableId)
+    ) {
       return { transactions: fetched, usedCount: 0 };
     }
     const current = cacheStore.read();
@@ -762,13 +797,16 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
   ): Promise<IntegrationAnswer> {
     const nowMs = options.now();
     cacheStore.pruneExpired(nowMs, CACHE_RETENTION_MS);
-    const expired =
-      (record.validUntil !== null && nowMs >= record.validUntil) ||
-      record.health === "needs_reauth";
+    const deadline = effectiveDeadline(record);
+    const expired = (deadline !== null && nowMs >= deadline) || record.health === "needs_reauth";
     const targets = selectAccounts(record, input.account);
     const results: Record<string, unknown>[] = [];
 
     for (const account of targets) {
+      if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
+        // i18n-exempt: refusal served to model
+        return { text: "This bank connection changed or was removed.", refused: "refused" };
+      }
       const currentCache = cacheStore.read();
       const entry: BankAccountCache = currentCache[account.stableId] ?? {
         coveredRanges: [],
@@ -844,12 +882,17 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         };
       }
 
+      const gen = cacheGeneration;
       const response = await callEnableBanking({
         method: "GET",
         path: `/accounts/${account.uid}/balances`,
         // i18n-exempt: internal broker reason
         reason: `Read balances for ${record.bank}`,
       });
+      if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
+        // i18n-exempt: refusal served to model
+        return { text: "This bank connection changed or was removed.", refused: "refused" };
+      }
       if (!response.ok) {
         markReauthIfAuthError(record.id, response.status);
         return {
@@ -868,6 +911,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         account.stableId,
         balances,
         nowMs,
+        gen,
       );
       results.push({
         account_id: account.stableId,
@@ -897,15 +941,18 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
   ): Promise<IntegrationAnswer> {
     const nowMs = options.now();
     cacheStore.pruneExpired(nowMs, CACHE_RETENTION_MS);
-    const expired =
-      (record.validUntil !== null && nowMs >= record.validUntil) ||
-      record.health === "needs_reauth";
+    const deadline = effectiveDeadline(record);
+    const expired = (deadline !== null && nowMs >= deadline) || record.health === "needs_reauth";
     const targets = selectAccounts(record, input.account);
     const collected: { account: BankAccountRecord; tx: BankTransactionItem }[] = [];
     const meta: Record<string, unknown>[] = [];
     let anyIncomplete = false;
 
     for (const account of targets) {
+      if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
+        // i18n-exempt: refusal served to model
+        return { text: "This bank connection changed or was removed.", refused: "refused" };
+      }
       const currentCache = cacheStore.read();
       const entry: BankAccountCache = currentCache[account.stableId] ?? {
         coveredRanges: [],
@@ -917,8 +964,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           nowMs - range.fetchedAt < BANK_CACHE_TTL_MS &&
           rangeCovers(range, input.date_from, input.date_to),
       );
+      const rangeCoveredEver = (entry.coveredRanges ?? []).some((range) =>
+        rangeCovers(range, input.date_from, input.date_to),
+      );
       const fresh =
-        entry.transactions !== undefined && matchingRange !== undefined && !input.refresh;
+        entry.transactions !== undefined &&
+        matchingRange !== undefined &&
+        !input.refresh &&
+        !input.continuation_key;
 
       if (fresh) {
         for (const tx of entry.transactions ?? []) collected.push({ account, tx });
@@ -934,11 +987,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
 
       if (expired) {
         if (entry.transactions !== undefined) {
+          const incomplete = !rangeCoveredEver || Boolean(input.continuation_key);
+          if (incomplete) anyIncomplete = true;
           for (const tx of entry.transactions) collected.push({ account, tx });
           meta.push({
             account_id: account.stableId,
             from_cache: true,
             stale: true,
+            ...(incomplete ? { incomplete: true } : {}),
             note: CONSENT_EXPIRED,
             ...cacheAge(entry.transactionsFetchedAt, nowMs),
             reads_used_today: used.length,
@@ -954,11 +1010,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         const oldest = Math.min(...firstSlot.used);
         const nextRefreshAt = new Date(oldest + DAY_MS).toISOString();
         if (entry.transactions !== undefined) {
+          const incomplete = !rangeCoveredEver || Boolean(input.continuation_key);
+          if (incomplete) anyIncomplete = true;
           for (const tx of entry.transactions) collected.push({ account, tx });
           meta.push({
             account_id: account.stableId,
             from_cache: true,
             stale: true,
+            ...(incomplete ? { incomplete: true } : {}),
             budget_exhausted: true,
             next_refresh_at: nextRefreshAt,
             ...cacheAge(entry.transactionsFetchedAt, nowMs),
@@ -974,13 +1033,20 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         };
       }
 
+      const gen = cacheGeneration;
       const fetched: BankTransactionItem[] = [];
+      const occurrenceCounts = new Map<string, number>();
       const seenKeys = new Set<string>();
-      let continuationKey: string | null = null;
+      let continuationKey: string | null = input.continuation_key ?? null;
+      if (continuationKey) seenKeys.add(continuationKey);
       let truncatedReason: "page_limit" | "daily_read_limit" | undefined;
       let latestUsedCount = firstSlot.used.length;
 
       for (let pageIndex = 0; pageIndex < MAX_TRANSACTION_PAGES; pageIndex++) {
+        if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
+          // i18n-exempt: refusal served to model
+          return { text: "This bank connection changed or was removed.", refused: "refused" };
+        }
         if (pageIndex > 0) {
           const nextSlot = reserveReadSlot(account.stableId, nowMs);
           if (!nextSlot.reserved) {
@@ -1002,6 +1068,10 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           // i18n-exempt: internal broker reason
           reason: `Read transactions for ${record.bank}`,
         });
+        if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
+          // i18n-exempt: refusal served to model
+          return { text: "This bank connection changed or was removed.", refused: "refused" };
+        }
         if (!response.ok) {
           markReauthIfAuthError(record.id, response.status);
           return {
@@ -1013,7 +1083,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
             refused: "refused",
           };
         }
-        const parsed = parseTransactionsPage(response.body);
+        const parsed = parseTransactionsPage(response.body, occurrenceCounts);
         fetched.push(...parsed.items);
         if (!parsed.continuationKey) {
           continuationKey = null;
@@ -1029,8 +1099,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         }
       }
 
-      const complete = continuationKey === null && truncatedReason === undefined;
-      if (!complete) anyIncomplete = true;
+      const complete =
+        continuationKey === null && truncatedReason === undefined && !input.continuation_key;
+      if (continuationKey !== null || truncatedReason !== undefined) anyIncomplete = true;
       const completedRange: BankCoveredRange | null = complete
         ? {
             from: input.date_from ?? null,
@@ -1045,13 +1116,20 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         fetched,
         completedRange,
         nowMs,
+        gen,
       );
       const effectiveUsed = committed.usedCount || latestUsedCount;
       for (const tx of committed.transactions) collected.push({ account, tx });
       meta.push({
         account_id: account.stableId,
         from_cache: false,
-        ...(complete ? {} : { incomplete: true, truncated_reason: truncatedReason }),
+        ...(continuationKey !== null || truncatedReason !== undefined
+          ? {
+              incomplete: true,
+              ...(truncatedReason ? { truncated_reason: truncatedReason } : {}),
+              ...(continuationKey ? { next_continuation_key: continuationKey } : {}),
+            }
+          : {}),
         ...(truncatedReason === "daily_read_limit" ? { budget_exhausted: true } : {}),
         ...cacheAge(nowMs, nowMs),
         reads_used_today: effectiveUsed,
@@ -1131,10 +1209,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       const nowMs = options.now();
       const actions = bankActions();
       return connectionsStore.read().map((record) => {
+        const deadline = effectiveDeadline(record);
         const renewingSoon =
-          record.validUntil !== null &&
-          record.validUntil > nowMs &&
-          record.validUntil - nowMs <= NOTICE_WINDOW_MS;
+          deadline !== null && deadline > nowMs && deadline - nowMs <= NOTICE_WINDOW_MS;
         const typeLabel =
           record.psuType === "business"
             ? m.integrationsBankTypeBusiness()
@@ -1150,6 +1227,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           id: record.id,
           name: record.bank,
           account,
+          accountIdentity: accountIdentityOf(record),
           health: effectiveHealth(record),
           signIn: true,
           bank: {
@@ -1165,11 +1243,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     },
 
     clearCache(): void {
+      cacheGeneration += 1;
       cacheStore.clearCachedData();
     },
 
     pruneExpiredCache(): void {
       cacheStore.pruneExpired(options.now(), CACHE_RETENTION_MS);
+      void flushPendingCleanup();
     },
 
     async prepareApp(): Promise<BankAppPrepareResponse> {
@@ -1257,7 +1337,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         if (response.status === 403) {
           throw new Error(m.integrationsBankErrorInactiveApp());
         }
-        throw new Error(`Enable Banking refused bank listing (status ${response.status}).`);
+        throw new Error(m.integrationsBankErrorListingFailed({ status: String(response.status) }));
       }
       const rawList =
         response.body && typeof response.body === "object" && !Array.isArray(response.body)
@@ -1304,10 +1384,23 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       await flushPendingCleanup();
       const app = appStore.read();
       if (!app?.appId) throw new Error(m.integrationsBankErrorAppNotSetUp());
+      let expectedSessionId: string | undefined;
       if (input.rowId) {
         const existing = connectionsStore.read().find((r) => r.id === input.rowId);
         if (!existing || existing.bank !== input.bank || existing.country !== input.country) {
           throw new Error(m.integrationsBankErrorUnknownRow());
+        }
+        expectedSessionId = existing.sessionId;
+        // Supersede any pending or in-flight renewal for this same row.
+        for (const [id, item] of pendingLinks) {
+          if (item.rowId === input.rowId) pendingLinks.delete(id);
+        }
+        for (const [id, item] of inFlightLinks) {
+          if (item.rowId === input.rowId) cancelledLinks.add(id);
+        }
+        // On a fresh process, look up the bank's maximum_consent_validity if not cached yet.
+        if (!aspspConsentCap.has(`${input.country}:${input.bank}`)) {
+          await this.listAspsps(input.country).catch(() => undefined);
         }
       }
       const capSeconds = Math.min(
@@ -1335,21 +1428,22 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         if (response.status === 403) {
           throw new Error(m.integrationsBankErrorInactiveApp());
         }
-        throw new Error(`Enable Banking refused bank authorization (status ${response.status}).`);
+        throw new Error(m.integrationsBankErrorAuthFailed({ status: String(response.status) }));
       }
       const url =
         response.body && typeof response.body === "object" && !Array.isArray(response.body)
           ? extractString((response.body as Record<string, unknown>).url)
           : undefined;
-      if (!url) throw new Error("Enable Banking returned no authorization address.");
+      if (!url)
+        throw new Error(m.integrationsBankErrorAuthFailed({ status: String(response.status) }));
       let parsed: URL;
       try {
         parsed = new URL(url);
       } catch {
-        throw new Error("Enable Banking returned an invalid authorization address.");
+        throw new Error(m.integrationsBankErrorAuthFailed({ status: String(response.status) }));
       }
       if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-        throw new Error("Enable Banking returned an unsupported authorization address.");
+        throw new Error(m.integrationsBankErrorAuthFailed({ status: String(response.status) }));
       }
 
       pendingLinks.set(linkId, {
@@ -1362,6 +1456,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         requestedValidUntil,
         createdAt: options.now(),
         ...(input.rowId ? { rowId: input.rowId } : {}),
+        ...(expectedSessionId ? { expectedSessionId } : {}),
       });
       return { linkId, url, redirectUrl: app.redirectUrl };
     },
@@ -1400,25 +1495,45 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       }
       const code = codes[0] as string;
 
-      // Consume the pending attempt atomically before awaiting the network exchange
-      // so duplicate or concurrent finishes cannot reuse it.
+      // Move atomically from pending to in-flight before awaiting the network exchange
+      // so duplicate finishes are refused while Cancel or Start again stays effective.
       pendingLinks.delete(input.linkId);
+      inFlightLinks.set(input.linkId, pending);
 
-      const response = await callEnableBanking({
-        method: "POST",
-        path: "/sessions",
-        body: { code },
-        reason: `Finish read-only bank link for ${pending.bank}`,
-      });
+      let response: EnableBankingBrokerResponse;
+      try {
+        response = await callEnableBanking({
+          method: "POST",
+          path: "/sessions",
+          body: { code },
+          reason: `Finish read-only bank link for ${pending.bank}`,
+        });
+      } finally {
+        inFlightLinks.delete(input.linkId);
+      }
+
       if (!response.ok) {
-        throw new Error(`Enable Banking refused the bank session (status ${response.status}).`);
+        cancelledLinks.delete(input.linkId);
+        throw new Error(m.integrationsBankErrorSessionFailed({ status: String(response.status) }));
       }
       if (!response.body || typeof response.body !== "object" || Array.isArray(response.body)) {
-        throw new Error("Enable Banking returned an unreadable session response.");
+        cancelledLinks.delete(input.linkId);
+        throw new Error(m.integrationsBankErrorSessionFailed({ status: String(response.status) }));
       }
       const body = response.body as Record<string, unknown>;
       const sessionId = extractString(body.session_id);
-      if (!sessionId) throw new Error("Enable Banking returned no session id.");
+      if (!sessionId) {
+        cancelledLinks.delete(input.linkId);
+        throw new Error(m.integrationsBankErrorSessionFailed({ status: String(response.status) }));
+      }
+
+      // If Cancel or a superseding link happened during the exchange, retire this late session.
+      if (cancelledLinks.delete(input.linkId)) {
+        recordPendingRevocation(sessionId);
+        // i18n-exempt: internal broker reason
+        await retireSession(sessionId, "End cancelled Enable Banking session");
+        throw new Error(m.integrationsBankErrorLinkExpired());
+      }
 
       const returnedAspsp =
         body.aspsp && typeof body.aspsp === "object" && !Array.isArray(body.aspsp)
@@ -1432,6 +1547,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         returnedCountry !== pending.country ||
         (returnedPsuType !== undefined && returnedPsuType !== pending.psuType)
       ) {
+        recordPendingRevocation(sessionId);
         // i18n-exempt: internal broker reason
         await retireSession(sessionId, "End mismatched Enable Banking session");
         throw new Error(m.integrationsBankErrorWrongBank());
@@ -1439,6 +1555,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
 
       const accounts = parseSessionAccounts(body.accounts, pending.psuType);
       if (accounts.length === 0) {
+        recordPendingRevocation(sessionId);
         // i18n-exempt: internal broker reason
         await retireSession(sessionId, "End empty Enable Banking session");
         throw new Error(m.integrationsBankErrorNoAccounts());
@@ -1461,21 +1578,34 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
 
       if (pending.rowId) {
         const existingIndex = all.findIndex((r) => r.id === pending.rowId);
-        if (existingIndex === -1) {
+        const previous =
+          existingIndex !== -1 ? (all[existingIndex] as BankConnectionRecord) : undefined;
+        if (
+          !previous ||
+          (pending.expectedSessionId && previous.sessionId !== pending.expectedSessionId)
+        ) {
+          recordPendingRevocation(sessionId);
           // i18n-exempt: internal broker reason
-          await retireSession(sessionId, "End Enable Banking session for removed bank row");
+          await retireSession(
+            sessionId,
+            "End Enable Banking session for superseded or removed row",
+          );
           throw new Error(m.integrationsBankErrorUnknownRow());
         }
-        const previous = all[existingIndex] as BankConnectionRecord;
         id = previous.id;
         supersededSessionId = previous.sessionId;
         accountsChanged =
           !sameAccountSet(previous.accounts, accounts) || previous.psuType !== pending.psuType;
+        // Record revocation intent BEFORE overwriting the active row's sessionId.
+        if (supersededSessionId !== sessionId) {
+          recordPendingRevocation(supersededSessionId);
+        }
         all[existingIndex] = {
           ...previous,
           psuType: pending.psuType,
           sessionId,
           validUntil,
+          maxValidUntil: pending.requestedValidUntil,
           health: "ok",
           linkedAt: options.now(),
           accounts,
@@ -1489,31 +1619,40 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           psuType: pending.psuType,
           sessionId,
           validUntil,
+          maxValidUntil: pending.requestedValidUntil,
           health: "ok",
           linkedAt: options.now(),
           accounts,
         });
       }
       connectionsStore.write(all);
+      // Notify listeners immediately so connectionRows reconciles any changed accountIdentity
+      // BEFORE awaiting remote revocation of the superseded session.
+      scheduleConsentTimer();
+      options.changed();
       if (supersededSessionId && supersededSessionId !== sessionId) {
         // i18n-exempt: internal broker reason
         await retireSession(supersededSessionId, `End superseded session for ${pending.bank}`);
       }
-      scheduleConsentTimer();
-      options.changed();
       return { id, accountsChanged };
     },
 
     cancelLink(linkId?: string): void {
-      if (linkId) pendingLinks.delete(linkId);
-      else pendingLinks.clear();
+      if (linkId) {
+        pendingLinks.delete(linkId);
+        if (inFlightLinks.has(linkId)) cancelledLinks.add(linkId);
+      } else {
+        pendingLinks.clear();
+        for (const id of inFlightLinks.keys()) cancelledLinks.add(id);
+      }
     },
 
     async check(id: string): Promise<void> {
       await flushPendingCleanup();
       const record = connectionsStore.read().find((r) => r.id === id);
       if (!record) return;
-      if (record.validUntil !== null && options.now() >= record.validUntil) {
+      const deadline = effectiveDeadline(record);
+      if (deadline !== null && options.now() >= deadline) {
         updateRecord(id, (r) => ({ ...r, health: "needs_reauth" }));
         return;
       }
@@ -1542,6 +1681,11 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         await flushPendingCleanup();
         return;
       }
+      cacheGeneration += 1;
+      // Record revocation intent BEFORE removing the active row so a crash or
+      // hang never loses the session reference.
+      recordPendingRevocation(target.sessionId);
+
       // Remove the row against current state before awaiting HTTP so a concurrent
       // link of another bank is never overwritten by a stale snapshot.
       const remainingBeforeHttp = current.filter((r) => r.id !== id);
@@ -1550,31 +1694,38 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       } else {
         connectionsStore.remove();
       }
+      // Clear cached balances/transactions while preserving 24h readTimestamps.
       cacheStore.deleteAccounts(target.accounts.map((a) => a.stableId));
+      scheduleConsentTimer();
+      options.changed();
 
-      // End the Enable Banking session; if this fails, keep sessionId in
-      // pendingRevocations and retain the Secrets key so cleanup stays recoverable.
+      // End the Enable Banking session; if this fails, sessionId stays in
+      // pendingRevocations and retains the Secrets key for automatic retry.
       // i18n-exempt: internal broker reason
       await retireSession(target.sessionId, `End Enable Banking session for ${target.bank}`);
 
-      // Re-read current connections and app record after HTTP.
+      // Recheck current ownership after HTTP before forgetting the Secrets key.
       const remainingNow = connectionsStore.read();
       const app = appStore.read();
       if (remainingNow.length === 0 && app) {
         if (app.pendingRevocations.length === 0) {
           const forgot = await options.keys.forgetHidden(app.keyRef).catch(() => false);
           if (forgot) {
-            appStore.remove();
-            cacheStore.remove();
+            // Only remove bank-app.json if no new bank linked during forgetHidden.
+            if (connectionsStore.read().length === 0) {
+              appStore.remove();
+              cacheStore.pruneExpired(options.now(), CACHE_RETENTION_MS);
+            }
           } else {
-            appStore.write({ ...app, pendingKeyForget: true });
+            const latest = appStore.read();
+            if (latest && latest.keyRef === app.keyRef) {
+              appStore.write({ ...latest, pendingKeyForget: true });
+            }
           }
         } else {
-          // Keep bank-app.json and keyRef until pending revocations succeed.
           appStore.write({ ...app, pendingKeyForget: true });
         }
       }
-      scheduleConsentTimer();
       options.changed();
     },
 

@@ -2193,14 +2193,18 @@ public enum PhoneMessages {
     public static func `integrationsBankDownloadCert`() -> String { PhoneWords.format("integrationsBankDownloadCert", []) }
     public static func `integrationsBankEditApp`() -> String { PhoneWords.format("integrationsBankEditApp", []) }
     public static func `integrationsBankErrorAppNotSetUp`() -> String { PhoneWords.format("integrationsBankErrorAppNotSetUp", []) }
+    public static func `integrationsBankErrorAuthFailed`(`status`: String) -> String { PhoneWords.format("integrationsBankErrorAuthFailed", [`status`]) }
     public static func `integrationsBankErrorBadAddress`() -> String { PhoneWords.format("integrationsBankErrorBadAddress", []) }
     public static func `integrationsBankErrorBankDeclined`() -> String { PhoneWords.format("integrationsBankErrorBankDeclined", []) }
     public static func `integrationsBankErrorInactiveApp`() -> String { PhoneWords.format("integrationsBankErrorInactiveApp", []) }
     public static func `integrationsBankErrorLinkExpired`() -> String { PhoneWords.format("integrationsBankErrorLinkExpired", []) }
+    public static func `integrationsBankErrorListingFailed`(`status`: String) -> String { PhoneWords.format("integrationsBankErrorListingFailed", [`status`]) }
     public static func `integrationsBankErrorMissingCode`() -> String { PhoneWords.format("integrationsBankErrorMissingCode", []) }
     public static func `integrationsBankErrorNoAccounts`() -> String { PhoneWords.format("integrationsBankErrorNoAccounts", []) }
     public static func `integrationsBankErrorNoSecrets`() -> String { PhoneWords.format("integrationsBankErrorNoSecrets", []) }
+    public static func `integrationsBankErrorRequestFailed`(`state`: String) -> String { PhoneWords.format("integrationsBankErrorRequestFailed", [`state`]) }
     public static func `integrationsBankErrorSecretsLocked`() -> String { PhoneWords.format("integrationsBankErrorSecretsLocked", []) }
+    public static func `integrationsBankErrorSessionFailed`(`status`: String) -> String { PhoneWords.format("integrationsBankErrorSessionFailed", [`status`]) }
     public static func `integrationsBankErrorUnknownRow`() -> String { PhoneWords.format("integrationsBankErrorUnknownRow", []) }
     public static func `integrationsBankErrorWrongBank`() -> String { PhoneWords.format("integrationsBankErrorWrongBank", []) }
     public static func `integrationsBankErrorWrongRedirect`() -> String { PhoneWords.format("integrationsBankErrorWrongRedirect", []) }
@@ -9781,14 +9785,18 @@ extension PhoneWords {
         "integrationsBankDownloadCert": [],
         "integrationsBankEditApp": [],
         "integrationsBankErrorAppNotSetUp": [],
+        "integrationsBankErrorAuthFailed": ["status"],
         "integrationsBankErrorBadAddress": [],
         "integrationsBankErrorBankDeclined": [],
         "integrationsBankErrorInactiveApp": [],
         "integrationsBankErrorLinkExpired": [],
+        "integrationsBankErrorListingFailed": ["status"],
         "integrationsBankErrorMissingCode": [],
         "integrationsBankErrorNoAccounts": [],
         "integrationsBankErrorNoSecrets": [],
+        "integrationsBankErrorRequestFailed": ["state"],
         "integrationsBankErrorSecretsLocked": [],
+        "integrationsBankErrorSessionFailed": ["status"],
         "integrationsBankErrorUnknownRow": [],
         "integrationsBankErrorWrongBank": [],
         "integrationsBankErrorWrongRedirect": [],

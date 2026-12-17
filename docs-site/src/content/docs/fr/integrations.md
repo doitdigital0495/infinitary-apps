@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "0201c081e140bbed"
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -187,6 +187,8 @@ Les comptes bancaires se connectent en lecture seule via votre propre applicatio
 7. Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque. Lorsque le navigateur arrive sur une page inaccessible, copiez l'adresse complète dans la barre d'adresse, collez-la dans **Adresse renvoyée** et cliquez sur **Terminer la liaison**.
 
 Chaque ligne bancaire propose trois actions de lecture — **accounts**, **balances** et **transactions** — toutes réglées par défaut sur **Asks you**. Aucune route de paiement n'existe dans Infinitary. Les lectures utilisent un court cache local (indiquant son âge) et restent dans la limite de 4 lectures en direct par compte et par 24 heures. Les réponses sont marquées comme données externes (`bank-data`) et remplacées après 30 jours ou immédiatement depuis **Data**. Le consentement dure au plus 180 jours avec un avis une semaine avant expiration ; la suppression termine la session Enable Banking et oublie les clés dans Secrets.
+
+Les soldes et opérations en cache expirent après 30 jours et sont également effacés par **Supprimer** sous **Données** en bas de l'onglet (les horodatages de la limite sur 24 heures restent distincts).
 
 ## Serveurs MCP {#mcp-servers}
 

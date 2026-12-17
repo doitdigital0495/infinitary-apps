@@ -145,7 +145,7 @@ Bank accounts connect read-only through your own free restricted-mode Enable Ban
 
 1. Press **Bank** under **Connections** in **Settings → Integrations**.
 2. Infinitary generates an RSA key inside [Secrets](/secrets/) and never shows the private key.
-3. Open the Enable Banking Control Panel, create a Production application with **Account Information** only (free restricted mode), paste the shown redirect URL (`https://enablebanking-callback.invalid/callback`), and save and upload the public certificate (`.pem`).
+3. Open the Enable Banking Control Panel, create a Production application with **Account Information** only (free restricted mode), fill in the required contact email, privacy policy URL, and terms URL, paste the shown redirect URL (`https://enablebanking-callback.invalid/callback`), and save and upload the public certificate (`.pem`).
 4. Activate the application in the Enable Banking Control Panel (free restricted mode) and link each bank account you want to read to your application.
 5. Paste your **Application ID** and press **Save and continue**.
 6. Pick your bank (for example Rabobank or Knab) and account type (**Personal** or **Business**), then press **Continue to bank**.
@@ -154,6 +154,7 @@ Bank accounts connect read-only through your own free restricted-mode Enable Ban
 Each bank row provides three read actions — **accounts**, **balances**, and **transactions** (with date filters and paging) — all starting at **Asks you**.
 No payment path exists in Infinitary.
 Reads use a short local cache (stating its age) and stay within 4 live unattended reads per account per 24 hours.
+Cached balances and transactions expire after 30 days and are also cleared by **Delete** under **Data** at the foot of the tab (while keeping 24-hour read-budget timestamps separate).
 Bank answers are marked as data from outside (`bank-data`) and replaced with a note in saved conversations after 30 days, or immediately from **Data** at the foot of the tab (removing a bank row deletes only saved bank data without affecting other providers).
 Bank consent lasts at most 180 days: Infinitary shows a notice a week before it ends and shows **Sign in again** when it expires.
 Removing a bank row ends its session at Enable Banking and forgets its keys in Secrets once no bank rows remain.

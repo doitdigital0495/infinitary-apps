@@ -226,11 +226,11 @@ A scrub of closed crewmate sessions, if the captain asks for one, rewrites tool 
 
 ## Words from outside
 
-What an integration hands an agent from a kind that fences its words, Google's Gmail, Calendar, Drive, Docs and Sheets today (`google-data`, [Integrations](integrations.md#data-from-outside)), stays in saved conversations only for the days that kind declares (`IntegrationBinding.kept`).
-Google keeps 30, the same as the Claude client's own sweep (`GOOGLE_DATA_KEPT`, the captain's INF-952 answer).
-Once they pass, a note, `[Google content deleted]`, takes the place of each passage (`[Gmail and Calendar content deleted]` in a passage an earlier version replaced), and the conversation stays (the captain's INF-952 answer: "Yes, replace the passage and keep the conversation").
-Delete Google content, in Settings → Integrations' Data section, does the same at once for everything read so far (`inf:retention:delete-outside`), and the captain can ask the first mate for it (`delete-outside`).
-Removing Google from Settings → Integrations starts the same delete, since Google's user data policy keeps nothing a tool read once it is disconnected (`IntegrationsServiceOptions.deleteOutside`).
+What an integration hands an agent from a kind that fences its words — Google's Gmail, Calendar, Drive, Docs and Sheets (`google-data`, [Integrations](integrations.md#data-from-outside)) and read-only Bank accounts (`bank-data`, [Integrations](integrations.md#banks)) — stays in saved conversations only for the days that kind declares (`IntegrationBinding.kept`).
+Both keep 30 days, the same as the Claude client's own sweep (`GOOGLE_DATA_KEPT`, `BANK_DATA_KEPT`, the captain's INF-952 and INA-105 answers).
+Once they pass, a note (`[Google content deleted]` or `[bank data deleted]`, or `[Gmail and Calendar content deleted]` in an earlier version) takes the place of each passage, and the conversation stays (the captain's INF-952 answer: "Yes, replace the passage and keep the conversation").
+The Delete button in Settings → Integrations' Data section does the same at once for every kept kind read so far (`inf:retention:delete-outside`) and clears the local bank cache (while keeping 24-hour bank read-budget timestamps separate), and the captain can ask the first mate for it (`delete-outside`).
+Removing Google or a bank row from Settings → Integrations deletes only that provider's saved data without erasing the other provider's saved content (`IntegrationsServiceOptions.deleteOutside(label)`).
 Its answer says how many conversations changed, how many are cleaned once their work pauses, and how many on each computer that runs work follow once it is back in reach or Infinitary there is updated (`elsewhere`).
 
 A file from outside saved into a task's hand-over folder, such as a Gmail attachment (`save_attachment`, [Integrations](integrations.md#google)), goes on the same clock: `OutsideReads` keeps its kept name, kind and time per task, and the pass that replaces that task's words removes each due file, or the delete removes it at once.

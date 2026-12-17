@@ -2187,14 +2187,18 @@ integrationsBankCopyRedirect
 integrationsBankDownloadCert		
 integrationsBankEditApp		
 integrationsBankErrorAppNotSetUp		
+integrationsBankErrorAuthFailed	status	
 integrationsBankErrorBadAddress		
 integrationsBankErrorBankDeclined		
 integrationsBankErrorInactiveApp		
 integrationsBankErrorLinkExpired		
+integrationsBankErrorListingFailed	status	
 integrationsBankErrorMissingCode		
 integrationsBankErrorNoAccounts		
 integrationsBankErrorNoSecrets		
+integrationsBankErrorRequestFailed	state	
 integrationsBankErrorSecretsLocked		
+integrationsBankErrorSessionFailed	status	
 integrationsBankErrorUnknownRow		
 integrationsBankErrorWrongBank		
 integrationsBankErrorWrongRedirect		

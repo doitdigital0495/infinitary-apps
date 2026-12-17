@@ -1644,6 +1644,13 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    // Forget the connection reference before awaiting remote sign-out so a
+    // concurrent re-link under the same row id never inherits the old ref.
+    const refsBefore = this.options.store.connections();
+    if (refsBefore[id]) {
+      delete refsBefore[id];
+      this.options.store.writeConnections(refsBefore);
+    }
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
@@ -1656,9 +1663,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       delete all[id];
       this.options.store.write(all);
     }
-    // A connection added later under the same id is another one.
     const refs = this.options.store.connections();
-    if (refs[id]) {
+    if (refs[id] && refs[id].ref === row.ref) {
       delete refs[id];
       this.options.store.writeConnections(refs);
     }

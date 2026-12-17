@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "Zertifikat speichern (.pem)";
 "integrationsBankEditApp" = "Enable Banking-App bearbeiten";
 "integrationsBankErrorAppNotSetUp" = "Richte zuerst deine Enable Banking-Anwendung unter Einstellungen -> Integrationen ein.";
+"integrationsBankErrorAuthFailed" = "Enable Banking konnte die Bankautorisierung nicht starten (Status %1$@).";
 "integrationsBankErrorBadAddress" = "Das ist nicht die Adresse, auf der dein Browser gelandet ist. Kopiere die vollständige Adresse aus der Adressleiste.";
 "integrationsBankErrorBankDeclined" = "Die Bank hat einen Fehler zurückgegeben und den Zugriff nicht genehmigt.";
 "integrationsBankErrorInactiveApp" = "Enable Banking hat 403 zurückgegeben. Aktiviere deine Anwendung im Enable Banking Control Panel (kostenloser eingeschränkter Modus) und prüfe das hochgeladene Zertifikat.";
 "integrationsBankErrorLinkExpired" = "Diese Bankverknüpfung wartet nicht mehr. Starte die Verknüpfung erneut.";
+"integrationsBankErrorListingFailed" = "Enable Banking konnte die verfügbaren Banken nicht abrufen (Status %1$@).";
 "integrationsBankErrorMissingCode" = "In der eingefügten Adresse fehlt der Autorisierungscode der Bank.";
 "integrationsBankErrorNoAccounts" = "Die Banksitzung hat keine Konten zurückgegeben. Verknüpfe im kostenlosen eingeschränkten Modus von Enable Banking zuerst dein Konto im Control Panel mit der Anwendung und versuche es erneut.";
 "integrationsBankErrorNoSecrets" = "Bankkonten speichern ihren Signierschlüssel in Secrets, was auf diesem Computer nicht verfügbar ist.";
+"integrationsBankErrorRequestFailed" = "Enable Banking-Anfrage konnte nicht ausgeführt werden (%1$@).";
 "integrationsBankErrorSecretsLocked" = "Bankkonten warten auf Secrets, das gesperrt, nicht eingerichtet oder gerade nicht erreichbar ist. Entsperre oder richte es unter Einstellungen -> Secrets ein.";
+"integrationsBankErrorSessionFailed" = "Enable Banking konnte die Banksitzung nicht abschließen (Status %1$@).";
 "integrationsBankErrorUnknownRow" = "Diese Bankverbindung existiert nicht mehr. Starte stattdessen eine neue Verknüpfung.";
 "integrationsBankErrorWrongBank" = "Die zurückgegebene Banksitzung stimmt nicht mit der gewählten Bank oder Kontoart überein.";
 "integrationsBankErrorWrongRedirect" = "Die eingefügte Adresse stimmt nicht mit deiner registrierten Enable Banking-Weiterleitungsadresse überein.";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "Infinitary erstellt einen RSA-Schlüssel in Secrets und zeigt den privaten Schlüssel niemals an. Registriere eine kostenlose Account-Information-Anwendung im eingeschränkten Modus bei Enable Banking mit dem Zertifikat und der Weiterleitungsadresse unten.";
 "integrationsBankSetupStepActivate" = "Aktiviere die Anwendung im Enable Banking Control Panel (kostenloser eingeschränkter Modus) und verknüpfe dort jedes Bankkonto, das du lesen möchtest, bevor du fortfährst.";
 "integrationsBankSetupStepCert" = "Speichere oder kopiere das öffentliche Zertifikat (.pem) und lade es bei der Registrierung hoch, zusammen mit den Pflichtfeldern (Production, nur Account Information).";
-"integrationsBankSetupStepPanel" = "Öffne das Enable Banking Control Panel und erstelle eine Production-Anwendung nur mit Account Information (kostenloser eingeschränkter Modus).";
+"integrationsBankSetupStepPanel" = "Öffne das Enable Banking Control Panel und erstelle eine Production-Anwendung nur mit Account Information (kostenloser eingeschränkter Modus), inklusive der erforderlichen Kontakt-E-Mail, Datenschutz-URL und Nutzungsbedingungen-URL.";
 "integrationsBankSetupStepRedirect" = "Lege diese Adresse als Redirect-URL deiner Anwendung fest.";
 "integrationsBankSetupTitle" = "Enable Banking-Anwendung einrichten";
 "integrationsBankStartAgain" = "Verknüpfung neu starten";

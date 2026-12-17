@@ -75781,6 +75781,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Set up your Enable Banking application in Settings -> Integrations before linking a bank.`;
   }
+  function integrationsBankErrorAuthFailed(input2) {
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر على Enable Banking بدء تفويض البنك (الحالة ${status}).`;
+      case "de":
+        return `Enable Banking konnte die Bankautorisierung nicht starten (Status ${status}).`;
+      case "es":
+        return `Enable Banking no pudo iniciar la autorización bancaria (estado ${status}).`;
+      case "fr":
+        return `Enable Banking n'a pas pu démarrer l'autorisation bancaire (statut ${status}).`;
+      case "ja":
+        return `Enable Banking で銀行認可を開始できませんでした（ステータス ${status}）。`;
+      case "ko":
+        return `Enable Banking에서 은행 인증을 시작하지 못했습니다(상태 ${status}).`;
+      case "pt-BR":
+        return `O Enable Banking não pôde iniciar a autorização bancária (status ${status}).`;
+      case "ru":
+        return `Enable Banking не смог начать авторизацию банка (статус ${status}).`;
+      case "vi":
+        return `Enable Banking không thể bắt đầu ủy quyền ngân hàng (trạng thái ${status}).`;
+      case "zh-Hans":
+        return `Enable Banking 无法启动银行授权（状态 ${status}）。`;
+      case "zh-Hant":
+        return `Enable Banking 無法啟動銀行授權（狀態 ${status}）。`;
+      case "en-XA":
+        return `[Éñáƀļé Ɓáñķîñĝ çöûļð ñöţ šţáŕţ ƀáñķ áûţĥöŕîžáţîöñ (šţáţûš ${status}). ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enable Banking could not start bank authorization (status ‬${status}‮).‬`;
+    }
+    return `Enable Banking could not start bank authorization (status ${status}).`;
+  }
   function integrationsBankErrorBadAddress() {
     switch (currentLanguage()) {
       case "ar":
@@ -75905,6 +75937,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `That bank link is no longer waiting. Start linking again.`;
   }
+  function integrationsBankErrorListingFailed(input2) {
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر على Enable Banking عرض قائمة البنوك المتاحة (الحالة ${status}).`;
+      case "de":
+        return `Enable Banking konnte die verfügbaren Banken nicht abrufen (Status ${status}).`;
+      case "es":
+        return `Enable Banking no pudo listar los bancos disponibles (estado ${status}).`;
+      case "fr":
+        return `Enable Banking n'a pas pu lister les banques disponibles (statut ${status}).`;
+      case "ja":
+        return `Enable Banking で利用可能な銀行一覧を取得できませんでした（ステータス ${status}）。`;
+      case "ko":
+        return `Enable Banking에서 사용 가능한 은행 목록을 가져오지 못했습니다(상태 ${status}).`;
+      case "pt-BR":
+        return `O Enable Banking não pôde listar os bancos disponíveis (status ${status}).`;
+      case "ru":
+        return `Enable Banking не смог получить список доступных банков (статус ${status}).`;
+      case "vi":
+        return `Enable Banking không thể liệt kê các ngân hàng khả dụng (trạng thái ${status}).`;
+      case "zh-Hans":
+        return `Enable Banking 无法列出可用银行（状态 ${status}）。`;
+      case "zh-Hant":
+        return `Enable Banking 無法列出可用銀行（狀態 ${status}）。`;
+      case "en-XA":
+        return `[Éñáƀļé Ɓáñķîñĝ çöûļð ñöţ ļîšţ áṽáîļáƀļé ƀáñķš (šţáţûš ${status}). ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enable Banking could not list available banks (status ‬${status}‮).‬`;
+    }
+    return `Enable Banking could not list available banks (status ${status}).`;
+  }
   function integrationsBankErrorMissingCode() {
     switch (currentLanguage()) {
       case "ar":
@@ -75998,6 +76062,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Bank accounts keep their signing key in Secrets, which this computer does not offer.`;
   }
+  function integrationsBankErrorRequestFailed(input2) {
+    const state2 = input2.state;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر تنفيذ طلب Enable Banking (${state2}).`;
+      case "de":
+        return `Enable Banking-Anfrage konnte nicht ausgeführt werden (${state2}).`;
+      case "es":
+        return `No se pudo ejecutar la solicitud de Enable Banking (${state2}).`;
+      case "fr":
+        return `La requête Enable Banking n'a pas pu être exécutée (${state2}).`;
+      case "ja":
+        return `Enable Banking へのリクエストを実行できませんでした（${state2}）。`;
+      case "ko":
+        return `Enable Banking 요청을 실행할 수 없습니다(${state2}).`;
+      case "pt-BR":
+        return `A solicitação ao Enable Banking não pôde ser executada (${state2}).`;
+      case "ru":
+        return `Не удалось выполнить запрос к Enable Banking (${state2}).`;
+      case "vi":
+        return `Không thể chạy yêu cầu Enable Banking (${state2}).`;
+      case "zh-Hans":
+        return `无法执行 Enable Banking 请求（${state2}）。`;
+      case "zh-Hant":
+        return `無法執行 Enable Banking 要求（${state2}）。`;
+      case "en-XA":
+        return `[Éñáƀļé Ɓáñķîñĝ ŕéǫûéšţ çöûļð ñöţ ŕûñ (${state2}). ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enable Banking request could not run (‬${state2}‮).‬`;
+    }
+    return `Enable Banking request could not run (${state2}).`;
+  }
   function integrationsBankErrorSecretsLocked() {
     switch (currentLanguage()) {
       case "ar":
@@ -76028,6 +76124,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Bank accounts wait for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.‬`;
     }
     return `Bank accounts wait for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.`;
+  }
+  function integrationsBankErrorSessionFailed(input2) {
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر على Enable Banking إكمال جلسة البنك (الحالة ${status}).`;
+      case "de":
+        return `Enable Banking konnte die Banksitzung nicht abschließen (Status ${status}).`;
+      case "es":
+        return `Enable Banking no pudo completar la sesión bancaria (estado ${status}).`;
+      case "fr":
+        return `Enable Banking n'a pas pu terminer la session bancaire (statut ${status}).`;
+      case "ja":
+        return `Enable Banking で銀行セッションを完了できませんでした（ステータス ${status}）。`;
+      case "ko":
+        return `Enable Banking에서 은행 세션을 완료하지 못했습니다(상태 ${status}).`;
+      case "pt-BR":
+        return `O Enable Banking não pôde concluir a sessão bancária (status ${status}).`;
+      case "ru":
+        return `Enable Banking не смог завершить банковскую сессию (статус ${status}).`;
+      case "vi":
+        return `Enable Banking không thể hoàn tất phiên ngân hàng (trạng thái ${status}).`;
+      case "zh-Hans":
+        return `Enable Banking 无法完成银行会话（状态 ${status}）。`;
+      case "zh-Hant":
+        return `Enable Banking 無法完成銀行工作階段（狀態 ${status}）。`;
+      case "en-XA":
+        return `[Éñáƀļé Ɓáñķîñĝ çöûļð ñöţ çöɱþļéţé ţĥé ƀáñķ šéššîöñ (šţáţûš ${status}). ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enable Banking could not complete the bank session (status ‬${status}‮).‬`;
+    }
+    return `Enable Banking could not complete the bank session (status ${status}).`;
   }
   function integrationsBankErrorUnknownRow() {
     switch (currentLanguage()) {
@@ -76749,33 +76877,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsBankSetupStepPanel() {
     switch (currentLanguage()) {
       case "ar":
-        return `افتح لوحة تحكم Enable Banking وأنشئ تطبيق Production بخدمة Account Information فقط (الوضع المقيّد المجاني).`;
+        return `افتح لوحة تحكم Enable Banking وأنشئ تطبيق Production بصلاحية Account Information فقط (الوضع المقيد المجاني) مع تعبئة البريد الإلكتروني للتواصل ورابط سياسة الخصوصية ورابط الشروط المطلوبة.`;
       case "de":
-        return `Öffne das Enable Banking Control Panel und erstelle eine Production-Anwendung nur mit Account Information (kostenloser eingeschränkter Modus).`;
+        return `Öffne das Enable Banking Control Panel und erstelle eine Production-Anwendung nur mit Account Information (kostenloser eingeschränkter Modus), inklusive der erforderlichen Kontakt-E-Mail, Datenschutz-URL und Nutzungsbedingungen-URL.`;
       case "es":
-        return `Abre el panel de control de Enable Banking y crea una aplicación de Production solo con Account Information (modo restringido gratuito).`;
+        return `Abre el Panel de Control de Enable Banking y crea una aplicación Production solo con Account Information (modo restringido gratuito), rellenando el correo de contacto, la URL de política de privacidad y la URL de términos requeridas.`;
       case "fr":
-        return `Ouvrez le panneau Enable Banking et créez une application Production avec Account Information uniquement (mode restreint gratuit).`;
+        return `Ouvrez le Control Panel Enable Banking et créez une application Production avec Account Information uniquement (mode restreint gratuit), en renseignant l'e-mail de contact, l'URL de politique de confidentialité et l'URL des conditions requis.`;
       case "ja":
-        return `Enable Bankingコントロールパネルを開き、Account InformationのみのProductionアプリ（無料制限モード）を作成してください。`;
+        return `Enable Banking Control Panel を開き、必須の連絡先メール、プライバシーポリシー URL、利用規約 URL を入力して Account Information のみの Production アプリ（無料の制限モード）を作成してください。`;
       case "ko":
-        return `Enable Banking 제어판을 열고 Account Information만 활성화한 Production 앱(무료 제한 모드)을 만드세요.`;
+        return `Enable Banking Control Panel을 열고 필수 연락처 이메일, 개인정보처리방침 URL, 이용약관 URL을 입력해 Account Information 전용 Production 앱(무료 제한 모드)을 만드세요.`;
       case "pt-BR":
-        return `Abra o painel de controle do Enable Banking e crie um aplicativo Production somente com Account Information (modo restrito gratuito).`;
+        return `Abra o Painel de Controle do Enable Banking e crie um aplicativo Production somente com Account Information (modo restrito gratuito), preenchendo o e-mail de contato, a URL da política de privacidade e a URL dos termos exigidos.`;
       case "ru":
-        return `Откройте панель Enable Banking и создайте приложение Production только с Account Information (бесплатный ограниченный режим).`;
+        return `Откройте Enable Banking Control Panel и создайте приложение Production только с Account Information (бесплатный ограниченный режим), заполнив обязательные контактный e-mail, URL политики конфиденциальности и URL условий.`;
       case "vi":
-        return `Mở bảng điều khiển Enable Banking và tạo ứng dụng Production chỉ bật Account Information (chế độ hạn chế miễn phí).`;
+        return `Mở Enable Banking Control Panel và tạo ứng dụng Production chỉ với Account Information (chế độ hạn chế miễn phí), điền email liên hệ, URL chính sách quyền riêng tư và URL điều khoản bắt buộc.`;
       case "zh-Hans":
-        return `打开 Enable Banking 控制台，创建仅启用 Account Information 的 Production 应用（免费受限模式）。`;
+        return `打开 Enable Banking Control Panel，填写必填的联系邮箱、隐私政策 URL 和条款 URL，创建仅包含 Account Information 的 Production 应用（免费受限模式）。`;
       case "zh-Hant":
-        return `開啟 Enable Banking 控制台，建立僅啟用 Account Information 的 Production 應用程式（免費受限模式）。`;
+        return `開啟 Enable Banking Control Panel，填寫必填的聯絡電子郵件、隱私權政策 URL 與條款 URL，建立僅包含 Account Information 的 Production 應用程式（免費受限模式）。`;
       case "en-XA":
-        return `[Öþéñ Éñáƀļé Ɓáñķîñĝ Çöñţŕöļ Þáñéļ áñð çŕéáţé á Þŕöðûçţîöñ áþþļîçáţîöñ ŵîţĥ Åççöûñţ Îñƒöŕɱáţîöñ öñļý (ƒŕéé ŕéšţŕîçţéð ɱöðé). ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öþéñ Éñáƀļé Ɓáñķîñĝ Çöñţŕöļ Þáñéļ áñð çŕéáţé á Þŕöðûçţîöñ áþþļîçáţîöñ ŵîţĥ Åççöûñţ Îñƒöŕɱáţîöñ öñļý (ƒŕéé ŕéšţŕîçţéð ɱöðé), ƒîļļîñĝ îñ ţĥé ŕéǫûîŕéð çöñţáçţ éɱáîļ, þŕîṽáçý þöļîçý ÛŔĻ, áñð ţéŕɱš ÛŔĻ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Open Enable Banking Control Panel and create a Production application with Account Information only (free restricted mode).‬`;
+        return `‮Open Enable Banking Control Panel and create a Production application with Account Information only (free restricted mode), filling in the required contact email, privacy policy URL, and terms URL.‬`;
     }
-    return `Open Enable Banking Control Panel and create a Production application with Account Information only (free restricted mode).`;
+    return `Open Enable Banking Control Panel and create a Production application with Account Information only (free restricted mode), filling in the required contact email, privacy policy URL, and terms URL.`;
   }
   function integrationsBankSetupStepRedirect() {
     switch (currentLanguage()) {
@@ -219882,14 +220010,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsBankDownloadCert,
     integrationsBankEditApp,
     integrationsBankErrorAppNotSetUp,
+    integrationsBankErrorAuthFailed,
     integrationsBankErrorBadAddress,
     integrationsBankErrorBankDeclined,
     integrationsBankErrorInactiveApp,
     integrationsBankErrorLinkExpired,
+    integrationsBankErrorListingFailed,
     integrationsBankErrorMissingCode,
     integrationsBankErrorNoAccounts,
     integrationsBankErrorNoSecrets,
+    integrationsBankErrorRequestFailed,
     integrationsBankErrorSecretsLocked,
+    integrationsBankErrorSessionFailed,
     integrationsBankErrorUnknownRow,
     integrationsBankErrorWrongBank,
     integrationsBankErrorWrongRedirect,
@@ -226150,14 +226282,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsBankDownloadCert": [],
     "integrationsBankEditApp": [],
     "integrationsBankErrorAppNotSetUp": [],
+    "integrationsBankErrorAuthFailed": ["status"],
     "integrationsBankErrorBadAddress": [],
     "integrationsBankErrorBankDeclined": [],
     "integrationsBankErrorInactiveApp": [],
     "integrationsBankErrorLinkExpired": [],
+    "integrationsBankErrorListingFailed": ["status"],
     "integrationsBankErrorMissingCode": [],
     "integrationsBankErrorNoAccounts": [],
     "integrationsBankErrorNoSecrets": [],
+    "integrationsBankErrorRequestFailed": ["state"],
     "integrationsBankErrorSecretsLocked": [],
+    "integrationsBankErrorSessionFailed": ["status"],
     "integrationsBankErrorUnknownRow": [],
     "integrationsBankErrorWrongBank": [],
     "integrationsBankErrorWrongRedirect": [],

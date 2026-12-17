@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "인증서 저장 (.pem)";
 "integrationsBankEditApp" = "Enable Banking 앱 편집";
 "integrationsBankErrorAppNotSetUp" = "은행을 연결하기 전에 설정 -> 연동에서 Enable Banking 앱을 설정하세요.";
+"integrationsBankErrorAuthFailed" = "Enable Banking에서 은행 인증을 시작하지 못했습니다(상태 %1$@).";
 "integrationsBankErrorBadAddress" = "브라우저가 이동한 주소가 아닙니다. 주소 표시줄에서 전체 주소를 복사하세요.";
 "integrationsBankErrorBankDeclined" = "은행이 오류를 반환해 접근을 승인하지 않았습니다.";
 "integrationsBankErrorInactiveApp" = "Enable Banking이 403을 반환했습니다. Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 업로드한 인증서가 일치하는지 확인하세요.";
 "integrationsBankErrorLinkExpired" = "이 은행 연결 시도가 만료되었습니다. 연결을 다시 시작하세요.";
+"integrationsBankErrorListingFailed" = "Enable Banking에서 사용 가능한 은행 목록을 가져오지 못했습니다(상태 %1$@).";
 "integrationsBankErrorMissingCode" = "붙여넣은 주소에 은행 인증 코드가 없습니다.";
 "integrationsBankErrorNoAccounts" = "은행 세션에서 계좌가 반환되지 않았습니다. Enable Banking 무료 제한 모드에서는 먼저 Control Panel에서 계좌를 앱에 연결한 뒤 다시 시도하세요.";
 "integrationsBankErrorNoSecrets" = "은행 계좌는 서명 키를 보안 저장소에 보관하지만 이 컴퓨터에서는 사용할 수 없습니다.";
+"integrationsBankErrorRequestFailed" = "Enable Banking 요청을 실행할 수 없습니다(%1$@).";
 "integrationsBankErrorSecretsLocked" = "은행 계좌가 보안 저장소를 기다리고 있습니다. 잠겨 있거나 설정되지 않았으니 설정 -> 보안 저장소에서 확인하세요.";
+"integrationsBankErrorSessionFailed" = "Enable Banking에서 은행 세션을 완료하지 못했습니다(상태 %1$@).";
 "integrationsBankErrorUnknownRow" = "이 은행 연결이 더 이상 존재하지 않습니다. 새 연결을 시작하세요.";
 "integrationsBankErrorWrongBank" = "반환된 은행 세션이 선택한 은행 또는 계좌 유형과 일치하지 않습니다.";
 "integrationsBankErrorWrongRedirect" = "붙여넣은 주소가 Enable Banking에 등록한 리디렉션 주소와 일치하지 않습니다.";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "Infinitary는 Secrets 내부에 RSA 키를 생성하며 개인 키를 절대 표시하지 않습니다. 아래 인증서와 리디렉션 주소로 Enable Banking에 무료 제한 모드 Account Information 앱을 등록하세요.";
 "integrationsBankSetupStepActivate" = "Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 읽을 은행 계좌를 각각 연결한 뒤 계속하세요.";
 "integrationsBankSetupStepCert" = "공개 인증서(.pem)를 저장하거나 복사해 앱 등록 시 업로드하고 필수 항목(Production, Account Information 전용)을 입력하세요.";
-"integrationsBankSetupStepPanel" = "Enable Banking 제어판을 열고 Account Information만 활성화한 Production 앱(무료 제한 모드)을 만드세요.";
+"integrationsBankSetupStepPanel" = "Enable Banking Control Panel을 열고 필수 연락처 이메일, 개인정보처리방침 URL, 이용약관 URL을 입력해 Account Information 전용 Production 앱(무료 제한 모드)을 만드세요.";
 "integrationsBankSetupStepRedirect" = "이 주소를 앱의 리디렉션 URL로 설정하세요.";
 "integrationsBankSetupTitle" = "Enable Banking 앱 설정";
 "integrationsBankStartAgain" = "다시 연결 시작";

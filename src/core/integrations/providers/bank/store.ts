@@ -57,6 +57,8 @@ const bankConnectionRecordSchema = z
     psuType: bankPsuTypeSchema,
     sessionId: z.string().min(1).max(256),
     validUntil: z.number().nullable(),
+    /** Requested bank-specific consent ceiling (enforced even if the bank omits valid_until). */
+    maxValidUntil: z.number().optional(),
     health: forgeSignInStateSchema,
     linkedAt: z.number(),
     accounts: z.array(bankAccountRecordSchema),
@@ -219,15 +221,24 @@ export class BankCacheStore {
     writePrivateJson(this.root, CACHE_FILE, cache);
   }
 
+  /**
+   * Clear cached balances, transactions, and range coverage for removed accounts
+   * while preserving their 24-hour `readTimestamps` so immediately relinking the
+   * same account cannot spend a second daily read budget.
+   */
   deleteAccounts(stableIds: readonly string[]): void {
     if (stableIds.length === 0) return;
     const current = this.read();
     let changed = false;
     for (const id of stableIds) {
-      if (Object.hasOwn(current, id)) {
+      const entry = current[id];
+      if (!entry) continue;
+      if (entry.readTimestamps.length > 0) {
+        current[id] = { coveredRanges: [], readTimestamps: entry.readTimestamps };
+      } else {
         delete current[id];
-        changed = true;
       }
+      changed = true;
     }
     if (changed) this.write(current);
   }
@@ -261,6 +272,7 @@ export class BankCacheStore {
    */
   pruneExpired(nowMs: number, maxAgeMs: number): void {
     const cutoff = nowMs - maxAgeMs;
+    const readCutoff = nowMs - 24 * 60 * 60 * 1000;
     const current = this.read();
     let changed = false;
     for (const [id, entry] of Object.entries(current)) {
@@ -293,7 +305,22 @@ export class BankCacheStore {
         next.coveredRanges = keptRanges;
         changed = true;
       }
-      current[id] = next;
+      const keptReads = entry.readTimestamps.filter((ts) => ts > readCutoff);
+      if (keptReads.length !== entry.readTimestamps.length) {
+        next.readTimestamps = keptReads;
+        changed = true;
+      }
+      const hasData =
+        next.balances !== undefined ||
+        next.transactions !== undefined ||
+        next.coveredRanges.length > 0 ||
+        next.readTimestamps.length > 0;
+      if (!hasData) {
+        delete current[id];
+        changed = true;
+      } else {
+        current[id] = next;
+      }
     }
     if (changed) this.write(current);
   }

@@ -31,6 +31,9 @@ type StandInState = {
   nextSessionAccounts?: Record<string, unknown>[];
   omitValidUntil?: boolean;
   extraDuplicateBookings?: boolean;
+  holdBalanceResponse?: () => Promise<void>;
+  holdDeleteResponse?: () => Promise<void>;
+  holdSessionExchange?: () => Promise<void>;
 };
 
 async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -104,6 +107,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       }
       if (req.method === "POST" && url.pathname === "/sessions") {
         const body = await readJsonBody(req);
+        if (standIn.holdSessionExchange) await standIn.holdSessionExchange();
         const code = String(body.code ?? "");
         const isKnab = code.includes("knab");
         const validUntil = new Date(clock + 180 * 24 * 60 * 60 * 1000).toISOString();
@@ -155,6 +159,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       }
       if (req.method === "DELETE" && url.pathname.startsWith("/sessions/")) {
         const sid = url.pathname.slice("/sessions/".length);
+        if (standIn.holdDeleteResponse) await standIn.holdDeleteResponse();
         if (standIn.deleteStatusOverride) {
           res.writeHead(standIn.deleteStatusOverride, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ message: "Temporary upstream failure" }));
@@ -168,6 +173,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       if (req.method === "GET" && url.pathname === "/accounts/uid-rabo-1/balances") {
         standIn.providerAccountCalls += 1;
         standIn.balanceCalls += 1;
+        if (standIn.holdBalanceResponse) await standIn.holdBalanceResponse();
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
@@ -232,20 +238,32 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
           );
           return;
         }
+        const page2Txs: Record<string, unknown>[] = [
+          {
+            entry_reference: "tx-2",
+            booking_date: "2026-12-10",
+            value_date: "2026-12-10",
+            status: "BOOK",
+            credit_debit_indicator: "CRDT",
+            transaction_amount: { amount: "1500.00", currency: "EUR" },
+            debtor: { name: "Client BV" },
+            remittance_information: ["Invoice 2026-12"],
+          },
+        ];
+        if (standIn.extraDuplicateBookings) {
+          page2Txs.push({
+            booking_date: "2026-12-16",
+            value_date: "2026-12-16",
+            status: "BOOK",
+            credit_debit_indicator: "DBIT",
+            transaction_amount: { amount: "5.00", currency: "EUR" },
+            creditor: { name: "Coffee Bar" },
+            remittance_information: ["Espresso"],
+          });
+        }
         res.end(
           JSON.stringify({
-            transactions: [
-              {
-                entry_reference: "tx-2",
-                booking_date: "2026-12-10",
-                value_date: "2026-12-10",
-                status: "BOOK",
-                credit_debit_indicator: "CRDT",
-                transaction_amount: { amount: "1500.00", currency: "EUR" },
-                debtor: { name: "Client BV" },
-                remittance_information: ["Invoice 2026-12"],
-              },
-            ],
+            transactions: page2Txs,
             continuation_key: null,
           }),
         );
@@ -438,7 +456,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       tx1Data.transactions.filter(
         (t: { counterparty_name: string }) => t.counterparty_name === "Coffee Bar",
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
     expect(standIn.providerAccountCalls).toBe(3);
 
     // Querying an earlier range NOT covered by 2026-12-12 must NOT be treated as fresh cache:
@@ -483,7 +501,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     clock += 31 * 24 * 60 * 60 * 1000;
     service.bank.pruneExpiredCache();
     const afterExpiry = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
-    expect(afterExpiry["hash-rabo-1"].balances).toBeUndefined();
+    expect(afterExpiry["hash-rabo-1"]).toBeUndefined();
   });
 
   it("keeps approvals on same-account renewal, invalidates approvals on changed-account renewal, handles unknown valid_until, and recovers from failed session revocation", async () => {
@@ -598,5 +616,146 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     await service.remove(id4);
     expect(standIn.deletedSessions).toContain("sess-rabo-4");
     expect(await secrets.entries()).toHaveLength(0);
+  });
+
+  it("invalidates in-flight cache writes on Delete, blocks approval window during held revocation, retires cancelled in-flight exchanges, enforces maxValidUntil, and keeps 24h budget across relink", async () => {
+    const { service } = setupService();
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+
+    // 1. Cancellation during POST /sessions exchange retires the late session without publishing.
+    let releaseExchange!: () => void;
+    const exchangeStarted = new Promise<void>((resolve) => {
+      standIn.holdSessionExchange = () => {
+        resolve();
+        return new Promise<void>((done) => {
+          releaseExchange = done;
+        });
+      };
+    });
+    standIn.nextSessionId = "sess-cancelled-late";
+    const cancelStart = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const cancelState = new URL(cancelStart.url).searchParams.get("state") ?? "";
+    const finishPromise = service.bank.linkFinish({
+      linkId: cancelStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(cancelState)}`,
+    });
+    await exchangeStarted;
+    service.bank.linkCancel({ linkId: cancelStart.linkId });
+    releaseExchange();
+    await expect(finishPromise).rejects.toThrow(/no longer waiting/i);
+    expect(standIn.deletedSessions).toContain("sess-cancelled-late");
+    expect(service.view().integrations).toHaveLength(0);
+    standIn.holdSessionExchange = undefined;
+    standIn.nextSessionId = undefined;
+
+    // 2. Link with omitted valid_until -> maxValidUntil ceiling is still enforced after 180 days.
+    standIn.omitValidUntil = true;
+    const s1 = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const st1 = new URL(s1.url).searchParams.get("state") ?? "";
+    const { id } = await service.bank.linkFinish({
+      linkId: s1.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(st1)}`,
+    });
+    standIn.omitValidUntil = false;
+    service.setRule(id, "balances", true);
+
+    // 3. Data Delete during an in-flight balance refresh invalidates the late cache write
+    // while keeping the read reservation intact.
+    let releaseBalance!: () => void;
+    const balanceStarted = new Promise<void>((resolve) => {
+      standIn.holdBalanceResponse = () => {
+        resolve();
+        return new Promise<void>((done) => {
+          releaseBalance = done;
+        });
+      };
+    });
+    const balancePromise = service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
+    await balanceStarted;
+    service.bank.clearCache();
+    releaseBalance();
+    await balancePromise;
+    standIn.holdBalanceResponse = undefined;
+    const afterInFlightDelete = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(afterInFlightDelete["hash-rabo-1"].balances).toBeUndefined();
+    expect(afterInFlightDelete["hash-rabo-1"].readTimestamps).toHaveLength(1);
+
+    // 4. Held DELETE during changed-account renewal: approval is already reset to "ask"
+    // BEFORE DELETE completes (zero approval window).
+    let releaseDelete!: () => void;
+    const deleteStarted = new Promise<void>((resolve) => {
+      standIn.holdDeleteResponse = () => {
+        resolve();
+        return new Promise<void>((done) => {
+          releaseDelete = done;
+        });
+      };
+    });
+    standIn.nextSessionId = "sess-rabo-changed";
+    standIn.nextSessionAccounts = [
+      {
+        uid: "uid-rabo-2",
+        account_id: { iban: "NL88RABO8888888888", other: null },
+        currency: "EUR",
+        name: "Rabobank Other",
+        cash_account_type: "CACC",
+        identification_hash: "hash-rabo-other",
+        usage: "PRIV",
+      },
+    ];
+    const renewStart = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+      rowId: id,
+    });
+    const renewState = new URL(renewStart.url).searchParams.get("state") ?? "";
+    const renewPromise = service.bank.linkFinish({
+      linkId: renewStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(renewState)}`,
+    });
+    await deleteStarted;
+    expect(
+      service
+        .view()
+        .integrations.find((r) => r.id === id)
+        ?.actions.find((a) => a.name === "balances")?.rule,
+    ).toBe("ask");
+    releaseDelete();
+    await renewPromise;
+    standIn.holdDeleteResponse = undefined;
+    standIn.nextSessionAccounts = undefined;
+    standIn.nextSessionId = undefined;
+
+    // 5. Remove + immediate relink preserves 24h readTimestamps (cannot spend a second budget).
+    await service.remove(id);
+    const cacheAfterRemove = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(cacheAfterRemove["hash-rabo-1"].readTimestamps).toHaveLength(1);
+
+    // 6. Advance past 180-day maxValidUntil on a link with omitted valid_until -> needs_reauth.
+    standIn.omitValidUntil = true;
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+    const s2 = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const st2 = new URL(s2.url).searchParams.get("state") ?? "";
+    const { id: id2 } = await service.bank.linkFinish({
+      linkId: s2.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(st2)}`,
+    });
+    clock += 181 * 24 * 60 * 60 * 1000;
+    expect(service.view().integrations.find((r) => r.id === id2)?.health).toBe("needs_reauth");
   });
 });

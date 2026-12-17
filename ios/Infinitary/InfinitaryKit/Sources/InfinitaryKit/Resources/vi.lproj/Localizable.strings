@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "Lưu chứng chỉ (.pem)";
 "integrationsBankEditApp" = "Chỉnh sửa ứng dụng Enable Banking";
 "integrationsBankErrorAppNotSetUp" = "Hãy thiết lập ứng dụng Enable Banking trong Cài đặt -> Tích hợp trước khi liên kết ngân hàng.";
+"integrationsBankErrorAuthFailed" = "Enable Banking không thể bắt đầu ủy quyền ngân hàng (trạng thái %1$@).";
 "integrationsBankErrorBadAddress" = "Đây không phải địa chỉ trình duyệt đã mở. Hãy sao chép toàn bộ địa chỉ từ thanh địa chỉ.";
 "integrationsBankErrorBankDeclined" = "Ngân hàng trả về lỗi và không chấp thuận quyền truy cập.";
 "integrationsBankErrorInactiveApp" = "Enable Banking trả về 403. Hãy kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và kiểm tra chứng chỉ đã tải lên.";
 "integrationsBankErrorLinkExpired" = "Lượt liên kết ngân hàng này không còn chờ nữa. Hãy bắt đầu liên kết lại.";
+"integrationsBankErrorListingFailed" = "Enable Banking không thể liệt kê các ngân hàng khả dụng (trạng thái %1$@).";
 "integrationsBankErrorMissingCode" = "Địa chỉ đã dán thiếu mã ủy quyền từ ngân hàng.";
 "integrationsBankErrorNoAccounts" = "Phiên ngân hàng không trả về tài khoản nào. Ở chế độ hạn chế miễn phí của Enable Banking, hãy liên kết tài khoản với ứng dụng trong Control Panel trước rồi thử lại.";
 "integrationsBankErrorNoSecrets" = "Tài khoản ngân hàng lưu khóa ký trong Bí mật, nhưng máy tính này không hỗ trợ.";
+"integrationsBankErrorRequestFailed" = "Không thể chạy yêu cầu Enable Banking (%1$@).";
 "integrationsBankErrorSecretsLocked" = "Tài khoản ngân hàng đang chờ Bí mật, hiện đang bị khóa, chưa thiết lập hoặc không mở được. Hãy mở khóa hoặc thiết lập trong Cài đặt -> Bí mật.";
+"integrationsBankErrorSessionFailed" = "Enable Banking không thể hoàn tất phiên ngân hàng (trạng thái %1$@).";
 "integrationsBankErrorUnknownRow" = "Kết nối ngân hàng này không còn tồn tại. Hãy bắt đầu liên kết mới.";
 "integrationsBankErrorWrongBank" = "Phiên ngân hàng trả về không khớp với ngân hàng hoặc loại tài khoản bạn đã chọn.";
 "integrationsBankErrorWrongRedirect" = "Địa chỉ đã dán không khớp với địa chỉ chuyển hướng đã đăng ký trên Enable Banking.";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "Infinitary tạo khóa RSA bên trong Secrets và không bao giờ hiển thị khóa riêng. Đăng ký ứng dụng Account Information miễn phí ở chế độ hạn chế trong Enable Banking bằng chứng chỉ và địa chỉ chuyển hướng bên dưới.";
 "integrationsBankSetupStepActivate" = "Kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và liên kết từng tài khoản ngân hàng bạn muốn đọc trước khi tiếp tục.";
 "integrationsBankSetupStepCert" = "Lưu hoặc sao chép chứng chỉ công khai (.pem) và tải lên khi đăng ký ứng dụng, điền các trường bắt buộc (Production, chỉ Account Information).";
-"integrationsBankSetupStepPanel" = "Mở bảng điều khiển Enable Banking và tạo ứng dụng Production chỉ bật Account Information (chế độ hạn chế miễn phí).";
+"integrationsBankSetupStepPanel" = "Mở Enable Banking Control Panel và tạo ứng dụng Production chỉ với Account Information (chế độ hạn chế miễn phí), điền email liên hệ, URL chính sách quyền riêng tư và URL điều khoản bắt buộc.";
 "integrationsBankSetupStepRedirect" = "Đặt địa chỉ này làm Redirect URL cho ứng dụng của bạn.";
 "integrationsBankSetupTitle" = "Thiết lập ứng dụng Enable Banking";
 "integrationsBankStartAgain" = "Bắt đầu liên kết lại";

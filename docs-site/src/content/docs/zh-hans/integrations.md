@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "0201c081e140bbed"
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -187,6 +187,8 @@ Infinitary 把你的邮件、日程和文件交给大副和船员时，会标记
 7. 在银行应用或浏览器中批准只读访问。当浏览器停在无法访问的页面时，从地址栏复制完整地址，粘贴到**返回地址**中，并点击**完成关联**。
 
 每家银行行提供三个只读操作——**accounts**、**balances** 和 **transactions**——默认均为 **Asks you**。Infinitary 中不存在任何支付路径。读取使用短期本地缓存（标明缓存时长），并将每个账户每 24 小时的实时读取限制在 4 次以内。银行响应标记为外部数据（`bank-data`），30 天后或在 **Data** 中立即替换为提示。授权最长 180 天，到期前一周显示提醒；移除时会在 Enable Banking 结束会话并忘记 Secrets 中的密钥。
+
+缓存的余额和交易记录会在 30 天后过期，也可通过标签页底部**数据**中的**删除**立即清除（24 小时读取次数上限的时间戳单独保留）。
 
 ## MCP 服务器 {#mcp-servers}
 

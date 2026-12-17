@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "حفظ الشهادة (.pem)";
 "integrationsBankEditApp" = "تعديل تطبيق Enable Banking";
 "integrationsBankErrorAppNotSetUp" = "هيّئ تطبيق Enable Banking في الإعدادات -> التكاملات قبل ربط بنك.";
+"integrationsBankErrorAuthFailed" = "تعذر على Enable Banking بدء تفويض البنك (الحالة %1$@).";
 "integrationsBankErrorBadAddress" = "هذا ليس العنوان الذي وصل إليه متصفحك. انسخ العنوان الكامل من شريط العناوين.";
 "integrationsBankErrorBankDeclined" = "أعاد البنك خطأً ولم يوافق على الوصول.";
 "integrationsBankErrorInactiveApp" = "أعاد Enable Banking الخطأ 403. فعّل تطبيقك في لوحة تحكم Enable Banking (الوضع المقيد المجاني) وتأكد من تطابق الشهادة المرفوعة.";
 "integrationsBankErrorLinkExpired" = "لم تعد محاولة ربط البنك هذه بانتظار الإكمال. ابدأ الربط مجدداً.";
+"integrationsBankErrorListingFailed" = "تعذر على Enable Banking عرض قائمة البنوك المتاحة (الحالة %1$@).";
 "integrationsBankErrorMissingCode" = "العنوان الملصق يفتقد رمز التفويض من البنك.";
 "integrationsBankErrorNoAccounts" = "لم تُعد جلسة البنك أي حسابات. في الوضع المقيد المجاني من Enable Banking، اربط حسابك البنكي بتطبيقك في لوحة التحكم أولاً ثم أعد المحاولة.";
 "integrationsBankErrorNoSecrets" = "تحفظ الحسابات البنكية مفتاح التوقيع في الأسرار، وهو غير متاح على هذا الكمبيوتر.";
+"integrationsBankErrorRequestFailed" = "تعذر تنفيذ طلب Enable Banking (%1$@).";
 "integrationsBankErrorSecretsLocked" = "الحسابات البنكية بانتظار الأسرار، وهي مقفلة أو غير مهيأة أو تعذر فتحها الآن. افتحها أو هيّئها في الإعدادات -> الأسرار.";
+"integrationsBankErrorSessionFailed" = "تعذر على Enable Banking إكمال جلسة البنك (الحالة %1$@).";
 "integrationsBankErrorUnknownRow" = "لم يعد هذا البنك متصلاً. ابدأ ربطاً جديداً بدلاً من ذلك.";
 "integrationsBankErrorWrongBank" = "جلسة البنك العائدة لا تطابق البنك أو نوع الحساب الذي اخترته.";
 "integrationsBankErrorWrongRedirect" = "العنوان الملصق لا يطابق عنوان إعادة التوجيه المسجل في Enable Banking.";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "ينشئ Infinitary مفتاح RSA داخل Secrets ولا يعرض المفتاح الخاص أبدًا. سجّل تطبيق Account Information مجاني بالوضع المقيّد في Enable Banking باستخدام الشهادة وعنوان إعادة التوجيه أدناه.";
 "integrationsBankSetupStepActivate" = "فعّل التطبيق في لوحة تحكم Enable Banking (الوضع المقيد المجاني) واربط كل حساب بنكي تريد قراءته قبل المتابعة.";
 "integrationsBankSetupStepCert" = "احفظ الشهادة العامة (.pem) أو انسخها وارفعها عند تسجيل التطبيق مع تعبئة الحقول المطلوبة (Production وAccount Information فقط).";
-"integrationsBankSetupStepPanel" = "افتح لوحة تحكم Enable Banking وأنشئ تطبيق Production بخدمة Account Information فقط (الوضع المقيّد المجاني).";
+"integrationsBankSetupStepPanel" = "افتح لوحة تحكم Enable Banking وأنشئ تطبيق Production بصلاحية Account Information فقط (الوضع المقيد المجاني) مع تعبئة البريد الإلكتروني للتواصل ورابط سياسة الخصوصية ورابط الشروط المطلوبة.";
 "integrationsBankSetupStepRedirect" = "عيّن هذا كعنوان إعادة التوجيه لتطبيقك.";
 "integrationsBankSetupTitle" = "إعداد تطبيق Enable Banking";
 "integrationsBankStartAgain" = "بدء الربط مجدداً";

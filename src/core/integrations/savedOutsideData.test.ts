@@ -607,17 +607,20 @@ describe("words from outside in saved conversations", () => {
     w.append(w.piFile, w.piTurn("call-google", googleAnswer));
     w.append(w.piFile, w.piTurn("call-bank", bankAnswer));
 
-    // Scoped delete of bank-data scrubs bank content while keeping Google content intact.
+    // Scoped delete of bank-data scrubs bank content while keeping Google content intact,
+    // and does NOT settle shared read ledger hours so Google content is still swept after 30 days.
     await savedBoth.deleteNow(BANK_DATA_FENCE);
     const afterBankDelete = readFileSync(w.piFile, "utf8");
     expect(afterBankDelete).toContain(bankNote);
     expect(afterBankDelete).not.toContain("1234.56 EUR");
     expect(afterBankDelete).toContain(LENA.subject);
+    expect(w.reads.due(w.clock.now + 31 * DAY)).toContain("task-1");
 
-    // Deliberate global delete scrubs remaining Google content too.
-    await savedBoth.deleteNow();
-    const afterGlobalDelete = readFileSync(w.piFile, "utf8");
-    expect(afterGlobalDelete).toContain(NOTE);
-    expect(afterGlobalDelete).not.toContain(LENA.subject);
+    // 31 days later, the normal sweep still cleans the remaining Google content.
+    w.clock.now += 31 * DAY;
+    await savedBoth.sweep();
+    const afterSweep = readFileSync(w.piFile, "utf8");
+    expect(afterSweep).toContain(NOTE);
+    expect(afterSweep).not.toContain(LENA.subject);
   });
 });

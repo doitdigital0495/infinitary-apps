@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "Guardar certificado (.pem)";
 "integrationsBankEditApp" = "Editar aplicación de Enable Banking";
 "integrationsBankErrorAppNotSetUp" = "Configura tu aplicación de Enable Banking en Ajustes -> Integraciones antes de vincular un banco.";
+"integrationsBankErrorAuthFailed" = "Enable Banking no pudo iniciar la autorización bancaria (estado %1$@).";
 "integrationsBankErrorBadAddress" = "Esa no es la dirección en la que terminó tu navegador. Copia la dirección completa de la barra de direcciones.";
 "integrationsBankErrorBankDeclined" = "El banco devolvió un error y no aprobó el acceso.";
 "integrationsBankErrorInactiveApp" = "Enable Banking devolvió 403. Activa tu aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y comprueba que el certificado coincida.";
 "integrationsBankErrorLinkExpired" = "Esa vinculación bancaria ya no está en espera. Inicia la vinculación de nuevo.";
+"integrationsBankErrorListingFailed" = "Enable Banking no pudo listar los bancos disponibles (estado %1$@).";
 "integrationsBankErrorMissingCode" = "A la dirección pegada le falta el código de autorización del banco.";
 "integrationsBankErrorNoAccounts" = "La sesión bancaria no devolvió cuentas. En el modo restringido gratuito de Enable Banking, vincula primero tu cuenta a la aplicación en el Panel de Control y vuelve a intentarlo.";
 "integrationsBankErrorNoSecrets" = "Las cuentas bancarias guardan su clave de firma en Secretos, que no está disponible en este equipo.";
+"integrationsBankErrorRequestFailed" = "No se pudo ejecutar la solicitud de Enable Banking (%1$@).";
 "integrationsBankErrorSecretsLocked" = "Las cuentas bancarias esperan a Secretos, que está bloqueado, sin configurar o no se puede abrir ahora. Desbloquéalo o configúralo en Ajustes -> Secretos.";
+"integrationsBankErrorSessionFailed" = "Enable Banking no pudo completar la sesión bancaria (estado %1$@).";
 "integrationsBankErrorUnknownRow" = "Esa conexión bancaria ya no existe. Inicia una nueva vinculación.";
 "integrationsBankErrorWrongBank" = "La sesión bancaria devuelta no coincide con el banco o el tipo de cuenta seleccionado.";
 "integrationsBankErrorWrongRedirect" = "La dirección pegada no coincide con tu dirección de redirección registrada en Enable Banking.";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "Infinitary crea una clave RSA dentro de Secrets y nunca muestra la clave privada. Registra una aplicación gratuita de Account Information en modo restringido en Enable Banking con el certificado y la dirección de redirección de abajo.";
 "integrationsBankSetupStepActivate" = "Activa la aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y vincula cada cuenta bancaria que quieras leer antes de continuar.";
 "integrationsBankSetupStepCert" = "Guarda o copia el certificado público (.pem) y súbelo al registrar tu aplicación, completando los campos obligatorios (Production, solo Account Information).";
-"integrationsBankSetupStepPanel" = "Abre el panel de control de Enable Banking y crea una aplicación de Production solo con Account Information (modo restringido gratuito).";
+"integrationsBankSetupStepPanel" = "Abre el Panel de Control de Enable Banking y crea una aplicación Production solo con Account Information (modo restringido gratuito), rellenando el correo de contacto, la URL de política de privacidad y la URL de términos requeridas.";
 "integrationsBankSetupStepRedirect" = "Establece esta como la URL de redirección de tu aplicación.";
 "integrationsBankSetupTitle" = "Configura tu aplicación de Enable Banking";
 "integrationsBankStartAgain" = "Iniciar vinculación de nuevo";

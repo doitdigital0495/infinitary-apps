@@ -2106,14 +2106,18 @@
 "integrationsBankDownloadCert" = "証明書を保存 (.pem)";
 "integrationsBankEditApp" = "Enable Bankingアプリを編集";
 "integrationsBankErrorAppNotSetUp" = "銀行を連携する前に、設定 -> 連携で Enable Banking アプリを設定してください。";
+"integrationsBankErrorAuthFailed" = "Enable Banking で銀行認可を開始できませんでした（ステータス %1$@）。";
 "integrationsBankErrorBadAddress" = "ブラウザが到達したアドレスではありません。アドレスバーから完全なアドレスをコピーしてください。";
 "integrationsBankErrorBankDeclined" = "銀行がエラーを返し、アクセスを承認しませんでした。";
 "integrationsBankErrorInactiveApp" = "Enable Banking が 403 を返しました。Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、アップロードした証明書が一致しているか確認してください。";
 "integrationsBankErrorLinkExpired" = "この銀行連携の待機は終了しました。もう一度連携を開始してください。";
+"integrationsBankErrorListingFailed" = "Enable Banking で利用可能な銀行一覧を取得できませんでした（ステータス %1$@）。";
 "integrationsBankErrorMissingCode" = "貼り付けたアドレスに銀行の認可コードが含まれていません。";
 "integrationsBankErrorNoAccounts" = "銀行セッションから口座が返されませんでした。Enable Banking の無料制限モードでは、先に Control Panel で口座をアプリに連携してからもう一度お試しください。";
 "integrationsBankErrorNoSecrets" = "銀行口座は署名キーをシークレットに保存しますが、このコンピュータでは利用できません。";
+"integrationsBankErrorRequestFailed" = "Enable Banking へのリクエストを実行できませんでした（%1$@）。";
 "integrationsBankErrorSecretsLocked" = "銀行口座はシークレットのロック解除または設定を待っています。設定 -> シークレットで確認してください。";
+"integrationsBankErrorSessionFailed" = "Enable Banking で銀行セッションを完了できませんでした（ステータス %1$@）。";
 "integrationsBankErrorUnknownRow" = "この銀行連携は既に存在しません。新しく連携を開始してください。";
 "integrationsBankErrorWrongBank" = "返された銀行セッションが選択した銀行または口座種別と一致しません。";
 "integrationsBankErrorWrongRedirect" = "貼り付けたアドレスが、Enable Banking に登録したリダイレクトアドレスと一致しません。";
@@ -2137,7 +2141,7 @@
 "integrationsBankSetupLead" = "InfinitaryはSecrets内にRSA鍵を作成し、秘密鍵を表示しません。下の公開証明書とリダイレクトURLを使って、Enable Bankingで無料の制限モードAccount Informationアプリを登録してください。";
 "integrationsBankSetupStepActivate" = "Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、読み取りたい銀行口座をそれぞれ連携してから続行してください。";
 "integrationsBankSetupStepCert" = "公開証明書 (.pem) を保存またはコピーし、アプリ登録時にアップロードして必須項目（Production、Account Information のみ）を入力してください。";
-"integrationsBankSetupStepPanel" = "Enable Bankingコントロールパネルを開き、Account InformationのみのProductionアプリ（無料制限モード）を作成してください。";
+"integrationsBankSetupStepPanel" = "Enable Banking Control Panel を開き、必須の連絡先メール、プライバシーポリシー URL、利用規約 URL を入力して Account Information のみの Production アプリ（無料の制限モード）を作成してください。";
 "integrationsBankSetupStepRedirect" = "これをアプリのリダイレクトURLとして設定してください。";
 "integrationsBankSetupTitle" = "Enable Bankingアプリを設定";
 "integrationsBankStartAgain" = "連携をやり直す";

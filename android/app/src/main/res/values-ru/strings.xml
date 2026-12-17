@@ -2601,14 +2601,18 @@
     <string name="integrationsBankDownloadCert">Сохранить сертификат (.pem)</string>
     <string name="integrationsBankEditApp">Изменить приложение Enable Banking</string>
     <string name="integrationsBankErrorAppNotSetUp">Сначала настройте приложение Enable Banking в Настройки -&gt; Интеграции.</string>
+    <string name="integrationsBankErrorAuthFailed">Enable Banking не смог начать авторизацию банка (статус %1$s).</string>
     <string name="integrationsBankErrorBadAddress">Это не тот адрес, на котором остановился браузер. Скопируйте полный адрес из адресной строки.</string>
     <string name="integrationsBankErrorBankDeclined">Банк вернул ошибку и не подтвердил доступ.</string>
     <string name="integrationsBankErrorInactiveApp">Enable Banking вернул 403. Активируйте приложение в Enable Banking Control Panel (бесплатный ограниченный режим) и проверьте загруженный сертификат.</string>
     <string name="integrationsBankErrorLinkExpired">Эта попытка привязки банка больше не активна. Начните привязку заново.</string>
+    <string name="integrationsBankErrorListingFailed">Enable Banking не смог получить список доступных банков (статус %1$s).</string>
     <string name="integrationsBankErrorMissingCode">Во вставленном адресе отсутствует код авторизации банка.</string>
     <string name="integrationsBankErrorNoAccounts">Банковская сессия не вернула ни одного счёта. В бесплатном ограниченном режиме Enable Banking сначала привяжите счёт к приложению в Control Panel и попробуйте снова.</string>
     <string name="integrationsBankErrorNoSecrets">Банковские счета хранят ключ подписи в Секретах, которые недоступны на этом компьютере.</string>
+    <string name="integrationsBankErrorRequestFailed">Не удалось выполнить запрос к Enable Banking (%1$s).</string>
     <string name="integrationsBankErrorSecretsLocked">Банковские счета ждут Секреты, которые заблокированы, не настроены или сейчас недоступны. Разблокируйте или настройте их в Настройки -&gt; Секреты.</string>
+    <string name="integrationsBankErrorSessionFailed">Enable Banking не смог завершить банковскую сессию (статус %1$s).</string>
     <string name="integrationsBankErrorUnknownRow">Это банковское подключение больше не существует. Начните новую привязку.</string>
     <string name="integrationsBankErrorWrongBank">Возвращённая сессия банка не совпадает с выбранным банком или типом счёта.</string>
     <string name="integrationsBankErrorWrongRedirect">Вставленный адрес не совпадает с зарегистрированным адресом перенаправления Enable Banking.</string>
@@ -2632,7 +2636,7 @@
     <string name="integrationsBankSetupLead">Infinitary создаёт ключ RSA внутри Secrets и никогда не показывает закрытый ключ. Зарегистрируйте бесплатное приложение Account Information в ограниченном режиме в Enable Banking с сертификатом и адресом перенаправления ниже.</string>
     <string name="integrationsBankSetupStepActivate">Активируйте приложение в Enable Banking Control Panel (бесплатный ограниченный режим) и привяжите каждый банковский счёт перед продолжением.</string>
     <string name="integrationsBankSetupStepCert">Сохраните или скопируйте открытый сертификат (.pem) и загрузите его при регистрации приложения, заполнив обязательные поля (Production, только Account Information).</string>
-    <string name="integrationsBankSetupStepPanel">Откройте панель Enable Banking и создайте приложение Production только с Account Information (бесплатный ограниченный режим).</string>
+    <string name="integrationsBankSetupStepPanel">Откройте Enable Banking Control Panel и создайте приложение Production только с Account Information (бесплатный ограниченный режим), заполнив обязательные контактный e-mail, URL политики конфиденциальности и URL условий.</string>
     <string name="integrationsBankSetupStepRedirect">Укажите этот адрес как Redirect URL приложения.</string>
     <string name="integrationsBankSetupTitle">Настройка приложения Enable Banking</string>
     <string name="integrationsBankStartAgain">Начать привязку заново</string>
