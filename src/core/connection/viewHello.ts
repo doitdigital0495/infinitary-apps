@@ -28,6 +28,7 @@ import {
   PACKAGE_KEPT_COPY,
   PHONE_TAILSCALE,
   REMOTE_ALLOW_LIST,
+  SECRETS_ONEPASSWORD,
   SETTINGS_CURRENT,
   SIDE_BY_SIDE_VIEWS,
   SIGN_IN_ATTEMPTS,
@@ -154,6 +155,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
     // Where an MCP server's row runs, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, INTEGRATION_RUNS_AT) ? [] : ["runsAt"]),
+    // 1Password integration kind and linked Secrets fields, which an older view cannot read.
+    ...(listsChange(hello.changes, SECRETS_ONEPASSWORD) ? [] : ["onepassword"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
     // Original MCP tool identity on startsOff actions, which an older view's strict integrations view cannot read.

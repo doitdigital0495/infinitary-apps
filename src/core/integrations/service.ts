@@ -1705,6 +1705,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
       ...(row.connection.door ? { door: row.connection.door } : {}),
+      ...(row.connection.onepassword ? { onepassword: row.connection.onepassword } : {}),
       ...(row.connection.signIn ? { signIn: true as const } : {}),
       ...(row.connection.held ? { held: row.connection.held } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),

@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "630985cf4744ac91"
 title: 机密
 description: 保存船员需要的密码和密钥，在卡片上逐次允许每一次使用，并查看是什么用了它们。
 ---
@@ -288,3 +290,16 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 它不会带来已保存的决定和批准设备，所以每次使用都会再次询问你，每部手机也要重新设置。
 
 另请参见[你的其他电脑](/zh-hans/your-other-computers/#move-your-first-mate)和[哪些内容会离开你的电脑](/zh-hans/what-leaves-your-computer/#secrets)。
+
+## 从 1Password 关联 {#link-from-1password}
+
+在 **设置** → **集成** 中连接 1Password 服务账号后，你可以直接关联 1Password 中的项目，无需把值复制到 Infinitary。
+
+1. 在 **设置** → **密钥** 中选择 **从 1Password 关联**，或在船员的请求卡片上选择 **从 1Password 选择**。
+2. 按名称选择保险库、项目和字段，或粘贴 1Password 密钥引用（`op://Vault/Item/field`）。
+3. 填写 **名称** 和可选的 **位置**，然后选择 **关联凭据**。
+
+新关联默认从 **询问你** 开始。
+每次你允许运行时，Infinitary 都会直接从 1Password 读取当前值，仅交给已批准的程序，并在使用后立即清零内存，不做缓存。
+**使用历史** 会记录保险库和项目的名称、ID 以及项目的最后编辑时间。
+展开已关联的行并选择 **停止共享** 即可移除关联；原项目仍保留在 1Password 中。

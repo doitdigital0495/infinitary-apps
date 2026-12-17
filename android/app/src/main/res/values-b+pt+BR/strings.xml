@@ -2695,6 +2695,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">O Windows não inicia %1$s sozinho: coloque antes dele o programa que o executa, como node.exe para um arquivo JavaScript ou python.exe para um arquivo Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">O login salvo da Mollie não tem uma lista verificada de permissões somente leitura. Faça login novamente para conectar a Mollie somente para leitura.</string>
     <string name="integrationsMollieWriteScopeRefused">A Mollie concedeu permissão de gravação (%1$s). O Infinitary conecta a Mollie somente para leitura, portanto este login foi recusado e nada foi salvo.</string>
+    <string name="integrationsOnePasswordCancel">Cancelar</string>
+    <string name="integrationsOnePasswordConnect">Conectar 1Password</string>
+    <string name="integrationsOnePasswordConnecting">Conectando...</string>
+    <string name="integrationsOnePasswordDisconnect">Desconectar</string>
+    <string name="integrationsOnePasswordNoActions">Sem ações para agentes. Vincule itens em Configurações -&gt; Segredos.</string>
+    <string name="integrationsOnePasswordNoVaults">Nenhum cofre acessível.</string>
+    <string name="integrationsOnePasswordReplace">Substituir token</string>
+    <string name="integrationsOnePasswordSaveToken">Salvar token</string>
+    <string name="integrationsOnePasswordToken">Token de conta de serviço</string>
+    <string name="integrationsOnePasswordTokenHint">Guardado em Segredos e oculto da sua equipe. Use uma conta de serviço somente leitura limitada a um cofre.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">Cole seu token de conta de serviço do 1Password</string>
+    <string name="integrationsOnePasswordVaults">Cofres: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">Aviso: este token acessa %1$s cofres. Limitá-lo a um cofre dedicado é mais seguro.</string>
+    <string name="integrationsOnePasswordWarnWrite">Aviso: este token pode gravar em pelo menos um cofre. Uma conta de serviço somente leitura é mais segura.</string>
     <string name="integrationsOutlookOfferBody">%1$s conecta-se ao Microsoft Outlook apenas para leitura e criação de rascunhos sem destinatários, usando um aplicativo do Microsoft Entra que você registra. Cada ação pergunta antes em um cartão.</string>
     <string name="integrationsOutlookOfferOpen">Abrir Integrações: a configuração do Outlook abre, e nada começa até você pressionar Conectar.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s foi parado e o login salvo foi apagado de Segredos. Para revogar também o consentimento na Microsoft, remova o aplicativo nas permissões da sua conta Microsoft.</string>
@@ -5146,6 +5160,7 @@
     <string name="secretsAskByCrewmate">Escrito pelo tripulante. Confira cada endereço antes de entrar.</string>
     <string name="secretsAskByFirstMate">Escrito pelo imediato. Confira cada endereço antes de entrar.</string>
     <string name="secretsAskCheckAgain">Verificar de novo</string>
+    <string name="secretsAskChooseOnePassword">Escolher do 1Password</string>
     <string name="secretsAskClosed">A tarefa que pediu foi fechada, então nada foi salvo.</string>
     <string name="secretsAskDontSave">Não salvar</string>
     <string name="secretsAskElsewhere">Nenhum campo aparece aqui? Responda este cartão no Infinitary no computador do imediato, ou atualize o Infinitary neste.</string>
@@ -5155,6 +5170,7 @@
     <string name="secretsAskGone">Este cartão não pede mais nada. Nada foi salvo.</string>
     <string name="secretsAskHowMany">Como obter cada um</string>
     <string name="secretsAskHowOne">Como obter</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">Desbloqueie para salvar e desbloqueie o armazenamento de segredos do sistema quando ele pedir.</string>
     <string name="secretsAskLockedHowMac">Desbloqueie para salvar. Se as Chaves pedirem, digite a senha do Mac e escolha “Sempre Permitir”.</string>
     <string name="secretsAskLockedTitle">O armazenamento de Segredos está bloqueado</string>
@@ -5194,6 +5210,7 @@
     </plurals>
     <string name="secretsAskTitleOne">Adicionar %1$s a Segredos?</string>
     <string name="secretsAskTitleTwo">Adicionar %1$s e %2$s a Segredos?</string>
+    <string name="secretsAskTypeValue">Digitar valor em vez disso</string>
     <string name="secretsAskUnavailable">Segredos não conseguiu salvar isso agora. Nada foi salvo; tente Salvar de novo.</string>
     <string name="secretsAskUnlock">Desbloquear</string>
     <string name="secretsBringApproveHere">Esta importação entrega uma chave guardada ao programa, então precisa da sua aprovação em um celular, Mac ou PC com Windows configurado para aprovar usos de segredos, ou no computador do imediato. Nada foi executado.</string>
@@ -5210,9 +5227,28 @@
     <string name="secretsEnrollConfirmReason">deixar %1$s aprovar usos de Segredos em %2$s</string>
     <string name="secretsEnrollHomeReason">Permitir que %1$s aprove usos de segredos.</string>
     <string name="secretsHistoryExportTitle">Exportar o histórico de Segredos</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">Item editado %1$s</string>
     <string name="secretsKeyOpenTitle">Escolha a chave de recuperação separada dele</string>
     <string name="secretsKeySaveMessage">Guarde esta chave separada do arquivo. Quem tiver os dois pode ler os segredos salvos. Não há como redefinir a chave.</string>
     <string name="secretsKeySaveTitle">Salvar a chave de recuperação separada</string>
+    <string name="secretsLinkChooseField">Escolha um campo</string>
+    <string name="secretsLinkChooseItem">Escolha um item</string>
+    <string name="secretsLinkChooseVault">Escolha um cofre</string>
+    <string name="secretsLinkEmpty">Nada encontrado neste cofre.</string>
+    <string name="secretsLinkField">Campo</string>
+    <string name="secretsLinkFromOnePassword">Vincular do 1Password</string>
+    <string name="secretsLinkItem">Item</string>
+    <string name="secretsLinkLoading">Carregando do 1Password...</string>
+    <string name="secretsLinkPickerTab">Escolher item</string>
+    <string name="secretsLinkReference">Referência secreta</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">Colar referência</string>
+    <string name="secretsLinkResolve">Encontrar item</string>
+    <string name="secretsLinkResolved">Vinculado a %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">Vincular credencial</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">Cofre</string>
     <string name="secretsMacConfirmBring">entregar chaves guardadas a um programa uma vez para trazer segredos em %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">permitir uma vez %1$s uso de Segredos em %2$s</item>
@@ -5271,6 +5307,10 @@
         <item quantity="many">Dar segredos a %1$s programas?</item>
         <item quantity="other">Dar segredos a %1$s programas?</item>
     </plurals>
+    <string name="secretsStopSharing">Parar de compartilhar</string>
+    <string name="secretsStopSharingBody">O Infinitary deixará de compartilhar este item do 1Password com sua equipe. O item continua no 1Password.</string>
+    <string name="secretsStopSharingTitle">Parar de compartilhar %1$s?</string>
+    <string name="secretsStoppedSharing">Compartilhamento do 1Password interrompido.</string>
     <string name="secretsWindowAdded">%1$s adicionou %2$s a Segredos.</string>
     <string name="secretsWindowApprover">%1$s confirmou que %2$s aprova usos de Segredos.</string>
     <string name="secretsWindowCancelled">%1$s cancelou o pedido pendente de %2$s.</string>

@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "8b1f0c9673290a5d"
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -420,3 +422,15 @@ Veja [O navegador da tripulação](/pt-br/the-crews-browser/#private-sites).
 
 - [Segredos](/pt-br/secrets/)
 - [Automação](/pt-br/automation/)
+
+## 1Password {#1password}
+
+O 1Password conecta uma conta de serviço do 1Password como fonte ao vivo para [Segredos](/pt-br/secrets/#link-from-1password).
+Ele não expõe ações para agentes: seu imediato e sua equipe nunca navegam nos seus cofres nem chamam o 1Password diretamente.
+
+1. Em **Conexões**, escolha **1Password**.
+2. Cole seu token de conta de serviço do 1Password no campo oculto e escolha **Conectar 1Password**.
+3. O Infinitary guarda o token oculto em Segredos, lista os cofres acessíveis e avisa se ele pode gravar em um cofre ou alcançar mais de um cofre.
+
+Use uma conta de serviço somente leitura limitada a um cofre dedicado.
+Escolha **Substituir token** para rotacionar o token, ou **Desconectar** para esquecer o token e remover todos os itens vinculados de Segredos.

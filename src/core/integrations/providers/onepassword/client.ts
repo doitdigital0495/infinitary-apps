@@ -1,0 +1,182 @@
+import { readFileSync } from "node:fs";
+
+export type OnePasswordVault = {
+  id: string;
+  name: string;
+  /** True when the service account holds write permission on this vault. */
+  writable?: boolean;
+};
+
+export type OnePasswordItemSummary = {
+  id: string;
+  title: string;
+  category?: string;
+  updatedAt?: number;
+};
+
+export type OnePasswordFieldSummary = {
+  id: string;
+  label: string;
+  type?: string;
+  sectionId?: string;
+  sectionName?: string;
+};
+
+export type OnePasswordItemFields = {
+  vaultId: string;
+  vaultName: string;
+  itemId: string;
+  itemName: string;
+  updatedAt?: number;
+  fields: OnePasswordFieldSummary[];
+};
+
+export type OnePasswordFieldValue = {
+  /** Live credential bytes; caller zero-fills after delivery. */
+  value: Buffer;
+  vaultName?: string;
+  itemName?: string;
+  itemUpdatedAt?: number;
+};
+
+export type OnePasswordClient = {
+  listVaults(token: Buffer): Promise<OnePasswordVault[]>;
+  listItems(token: Buffer, vaultId: string): Promise<OnePasswordItemSummary[]>;
+  getItemFields(token: Buffer, vaultId: string, itemId: string): Promise<OnePasswordItemFields>;
+  readFieldValue(
+    token: Buffer,
+    vaultId: string,
+    itemId: string,
+    fieldId: string,
+  ): Promise<OnePasswordFieldValue | undefined>;
+};
+
+export type ParsedSecretReference = {
+  vault: string;
+  item: string;
+  section?: string;
+  field: string;
+};
+
+/**
+ * Parses a 1Password secret reference (`op://vault/item/field` or
+ * `op://vault/item/section/field`). Strips any query string or surrounding
+ * whitespace; returns undefined for anything else.
+ */
+export function parseSecretReference(input: string): ParsedSecretReference | undefined {
+  const trimmed = input.trim();
+  if (!trimmed.startsWith("op://")) return undefined;
+  const withoutScheme = trimmed.slice("op://".length);
+  const pathOnly = withoutScheme.split("?")[0] ?? "";
+  const rawParts = pathOnly.split("/").map((part) => part.trim());
+  if (rawParts.some((part) => part.length === 0)) return undefined;
+  if (rawParts.length === 3) {
+    const [vault, item, field] = rawParts as [string, string, string];
+    return { vault, item, field };
+  }
+  if (rawParts.length === 4) {
+    const [vault, item, section, field] = rawParts as [string, string, string, string];
+    return { vault, item, section, field };
+  }
+  return undefined;
+}
+
+/** Shape of the JSON file read by `standInOnePasswordClient` in unpackaged E2E runs. */
+export type StandInOnePasswordData = {
+  token: string;
+  vaults: Array<{
+    id: string;
+    name: string;
+    writable?: boolean;
+    items: Array<{
+      id: string;
+      title: string;
+      category?: string;
+      updatedAt?: number;
+      fields: Array<{
+        id: string;
+        label: string;
+        type?: string;
+        sectionId?: string;
+        sectionName?: string;
+        value: string;
+      }>;
+    }>;
+  }>;
+};
+
+/**
+ * File-backed stand-in 1Password client for unpackaged E2E journeys
+ * (`INFINITARY_STAND_IN_ONEPASSWORD`). Reads the file live on every call so
+ * tests can rotate values or rename items with zero caching. Never enabled in
+ * packaged builds.
+ */
+export function standInOnePasswordClient(filePath: string): OnePasswordClient {
+  const readAuthorized = (token: Buffer): StandInOnePasswordData => {
+    const data = JSON.parse(readFileSync(filePath, "utf8")) as StandInOnePasswordData;
+    const expected = Buffer.from(data.token, "utf8");
+    try {
+      if (expected.length !== token.length || !expected.equals(token)) {
+        throw new Error("Invalid 1Password service account token.");
+      }
+      return data;
+    } finally {
+      expected.fill(0);
+    }
+  };
+
+  return {
+    async listVaults(token) {
+      const data = readAuthorized(token);
+      return data.vaults.map(({ id, name, writable }) => ({
+        id,
+        name,
+        ...(writable !== undefined ? { writable } : {}),
+      }));
+    },
+    async listItems(token, vaultId) {
+      const data = readAuthorized(token);
+      const vault = data.vaults.find((v) => v.id === vaultId);
+      if (!vault) throw new Error("1Password vault not found.");
+      return vault.items.map(({ id, title, category, updatedAt }) => ({
+        id,
+        title,
+        ...(category !== undefined ? { category } : {}),
+        ...(updatedAt !== undefined ? { updatedAt } : {}),
+      }));
+    },
+    async getItemFields(token, vaultId, itemId) {
+      const data = readAuthorized(token);
+      const vault = data.vaults.find((v) => v.id === vaultId);
+      const item = vault?.items.find((i) => i.id === itemId);
+      if (!vault || !item) throw new Error("1Password item not found.");
+      return {
+        vaultId: vault.id,
+        vaultName: vault.name,
+        itemId: item.id,
+        itemName: item.title,
+        ...(item.updatedAt !== undefined ? { updatedAt: item.updatedAt } : {}),
+        fields: item.fields.map(({ id, label, type, sectionId, sectionName }) => ({
+          id,
+          label,
+          ...(type !== undefined ? { type } : {}),
+          ...(sectionId !== undefined ? { sectionId } : {}),
+          ...(sectionName !== undefined ? { sectionName } : {}),
+        })),
+      };
+    },
+    async readFieldValue(token, vaultId, itemId, fieldId) {
+      const data = readAuthorized(token);
+      const vault = data.vaults.find((v) => v.id === vaultId);
+      const item = vault?.items.find((i) => i.id === itemId);
+      const field = item?.fields.find((f) => f.id === fieldId);
+      if (!vault || !item || !field) return undefined;
+      return {
+        value: Buffer.from(field.value, "utf8"),
+        vaultName: vault.name,
+        itemName: item.title,
+        ...(item.updatedAt !== undefined ? { itemUpdatedAt: item.updatedAt } : {}),
+      };
+    },
+  };
+}

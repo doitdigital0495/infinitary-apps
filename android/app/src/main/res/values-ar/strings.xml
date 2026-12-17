@@ -2953,6 +2953,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">لا يشغّل Windows الملف %1$s بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">لا يحتوي تسجيل الدخول المحفوظ لـ Mollie على قائمة أذونات للقراءة فقط تم التحقق منها. سجّل الدخول مرة أخرى لربط Mollie للقراءة فقط.</string>
     <string name="integrationsMollieWriteScopeRefused">منحت Mollie إذن كتابة (%1$s). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.</string>
+    <string name="integrationsOnePasswordCancel">إلغاء</string>
+    <string name="integrationsOnePasswordConnect">ربط 1Password</string>
+    <string name="integrationsOnePasswordConnecting">جارٍ الاتصال...</string>
+    <string name="integrationsOnePasswordDisconnect">قطع الاتصال</string>
+    <string name="integrationsOnePasswordNoActions">لا توجد إجراءات للوكلاء. اربط العناصر في الإعدادات -&gt; الأسرار.</string>
+    <string name="integrationsOnePasswordNoVaults">لا توجد خزائن يمكن الوصول إليها.</string>
+    <string name="integrationsOnePasswordReplace">استبدال الرمز</string>
+    <string name="integrationsOnePasswordSaveToken">حفظ الرمز</string>
+    <string name="integrationsOnePasswordToken">رمز حساب الخدمة</string>
+    <string name="integrationsOnePasswordTokenHint">محفوظ في الأسرار ومخفي عن طاقمك. استخدم حساب خدمة للقراءة فقط مقتصراً على خزنة واحدة.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">الصق رمز حساب خدمة 1Password</string>
+    <string name="integrationsOnePasswordVaults">الخزائن: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">تحذير: يصل هذا الرمز إلى %1$s خزائن. قصره على خزنة واحدة مخصصة أكثر أماناً.</string>
+    <string name="integrationsOnePasswordWarnWrite">تحذير: يمكن لهذا الرمز الكتابة في خزنة واحدة على الأقل. حساب الخدمة للقراءة فقط أكثر أماناً.</string>
     <string name="integrationsOutlookOfferBody">يتصل %1$s بـ Microsoft Outlook للقراءة وإنشاء المسودات بلا مستلمين فقط، عبر تطبيق Microsoft Entra تسجّله بنفسك. تسألك إجراءاته على بطاقة أولًا.</string>
     <string name="integrationsOutlookOfferOpen">فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.</string>
     <string name="integrationsOutlookRemovedNotice">تم إيقاف %1$s ومسح تسجيل دخوله المحفوظ من الأسرار. لإلغاء موافقة Microsoft أيضًا، أزل التطبيق من أذونات حسابك في Microsoft.</string>
@@ -5692,6 +5706,7 @@
     <string name="secretsAskByCrewmate">كتبه فرد الطاقم. تحقّق من كل عنوان قبل أن تسجّل الدخول.</string>
     <string name="secretsAskByFirstMate">كتبه نائب القبطان. تحقّق من كل عنوان قبل أن تسجّل الدخول.</string>
     <string name="secretsAskCheckAgain">التحقق مرة أخرى</string>
+    <string name="secretsAskChooseOnePassword">اختر من 1Password</string>
     <string name="secretsAskClosed">أُغلقت المهمة التي طلبت، لذا لم يُحفظ شيء.</string>
     <string name="secretsAskDontSave">عدم الحفظ</string>
     <string name="secretsAskElsewhere">لا يظهر حقل هنا؟ أجب عن هذه البطاقة في Infinitary على حاسوب نائب القبطان، أو حدِّث Infinitary على هذا الحاسوب.</string>
@@ -5701,6 +5716,7 @@
     <string name="secretsAskGone">لم تعد هذه البطاقة تطلب شيئًا. لم يُحفظ شيء.</string>
     <string name="secretsAskHowMany">كيف تحصل عليها</string>
     <string name="secretsAskHowOne">كيف تحصل عليه</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">افتح قفله لتحفظ، وافتح مخزن الأسرار في نظامك عندما يطلب ذلك.</string>
     <string name="secretsAskLockedHowMac">افتح قفله لتحفظ. إذا طلبت سلسلة المفاتيح ذلك، فأدخل كلمة سر Mac واختر «السماح دائمًا».</string>
     <string name="secretsAskLockedTitle">تخزين الأسرار مقفل</string>
@@ -5746,6 +5762,7 @@
     </plurals>
     <string name="secretsAskTitleOne">هل تضيف %1$s إلى الأسرار؟</string>
     <string name="secretsAskTitleTwo">هل تضيف %1$s و%2$s إلى الأسرار؟</string>
+    <string name="secretsAskTypeValue">اكتب القيمة بدلاً من ذلك</string>
     <string name="secretsAskUnavailable">تعذّر على الأسرار حفظ هذا الآن. لم يُحفظ شيء؛ جرّب «حفظ» مرة أخرى.</string>
     <string name="secretsAskUnlock">فتح القفل</string>
     <string name="secretsBringApproveHere">هذا الجلب يعطي برنامجه مفتاحًا محفوظًا، لذا يحتاج إلى موافقتك من هاتف أو جهاز Mac أو حاسوب Windows مُعَدّ للموافقة على استخدام الأسرار، أو من حاسوب نائب القبطان. لم يُشغَّل شيء.</string>
@@ -5762,9 +5779,28 @@
     <string name="secretsEnrollConfirmReason">السماح لـ %1$s بالموافقة على استخدامات الأسرار على %2$s</string>
     <string name="secretsEnrollHomeReason">السماح لـ %1$s بالموافقة على استخدام الأسرار.</string>
     <string name="secretsHistoryExportTitle">تصدير سجل الأسرار</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">تم تعديل العنصر %1$s</string>
     <string name="secretsKeyOpenTitle">اختيار مفتاح الاسترداد المنفصل الخاص به</string>
     <string name="secretsKeySaveMessage">احفظ هذا المفتاح بعيدًا عن الأرشيف. يستطيع أي شخص يملكهما معًا قراءة الأسرار المحفوظة. لا يمكن إعادة تعيين المفتاح.</string>
     <string name="secretsKeySaveTitle">حفظ مفتاح الاسترداد المنفصل</string>
+    <string name="secretsLinkChooseField">اختر حقلاً</string>
+    <string name="secretsLinkChooseItem">اختر عنصراً</string>
+    <string name="secretsLinkChooseVault">اختر خزنة</string>
+    <string name="secretsLinkEmpty">لم يتم العثور على شيء في هذه الخزنة.</string>
+    <string name="secretsLinkField">الحقل</string>
+    <string name="secretsLinkFromOnePassword">ربط من 1Password</string>
+    <string name="secretsLinkItem">العنصر</string>
+    <string name="secretsLinkLoading">جارٍ التحميل من 1Password...</string>
+    <string name="secretsLinkPickerTab">اختر عنصراً</string>
+    <string name="secretsLinkReference">مرجع سري</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">لصق مرجع</string>
+    <string name="secretsLinkResolve">بحث عن العنصر</string>
+    <string name="secretsLinkResolved">مرتبط بـ %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">ربط بيانات الاعتماد</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">الخزنة</string>
     <string name="secretsMacConfirmBring">إعطاء مفاتيح محفوظة لبرنامج مرة واحدة لجلب الأسرار على %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="zero">السماح مرة واحدة بـ %1$s استخدام للأسرار على %2$s</item>
@@ -5841,6 +5877,10 @@
         <item quantity="many">هل تعطي الأسرار إلى %1$s برنامجًا؟</item>
         <item quantity="other">هل تعطي الأسرار إلى %1$s برنامج؟</item>
     </plurals>
+    <string name="secretsStopSharing">إيقاف المشاركة</string>
+    <string name="secretsStopSharingBody">سيتوقف Infinitary عن مشاركة عنصر 1Password هذا مع طاقمك. يبقى العنصر في 1Password.</string>
+    <string name="secretsStopSharingTitle">إيقاف مشاركة %1$s؟</string>
+    <string name="secretsStoppedSharing">تم إيقاف المشاركة من 1Password.</string>
     <string name="secretsWindowAdded">أضاف %1$s ‏%2$s إلى الأسرار.</string>
     <string name="secretsWindowApprover">أكّد %1$s أن %2$s يوافق على استخدامات الأسرار.</string>
     <string name="secretsWindowCancelled">ألغى %1$s الطلب المنتظر لـ %2$s.</string>

@@ -151,6 +151,10 @@
     {
       "name": "search services you add",
       "about": "Brave Search and Exa, reached with the person's own API key once they add them to Web search"
+    },
+    {
+      "name": "1Password",
+      "about": "1Password vaults reached through a service account token kept in Secrets for live linked credentials"
     }
   ],
   "links": [
@@ -373,6 +377,11 @@
       "from": "core",
       "to": "search services you add",
       "why": "sends a crewmate's search query with the person's key while that service is added and allowed"
+    },
+    {
+      "from": "core",
+      "to": "1Password",
+      "why": "lists vaults, items and fields and reads linked credentials live through the service account's sign-in broker"
     }
   ]
 }

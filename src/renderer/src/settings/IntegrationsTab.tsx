@@ -59,6 +59,7 @@ import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
+import { OnePasswordSetup } from "./OnePasswordSetup";
 import { OutlookSetup } from "./OutlookSetup";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
@@ -147,6 +148,8 @@ export function IntegrationsTab(
   const [outlookRemoved, setOutlookRemoved] = useState<{ name: string; revokeUrl: string } | null>(
     null,
   );
+  /** 1Password service-account setup or token replacement form (INA-7 slice 1). */
+  const [onePasswordSetup, setOnePasswordSetup] = useState<"connect" | "replace" | null>(null);
   /**
    * Where an MCP server's sign-in waits for the browser: the form that
    * connected, by its key and the server's name, or the row signing in
@@ -761,7 +764,81 @@ export function IntegrationsTab(
               }}
             />
           )}
-        {open === integration.id && (
+        {integration.kind === "onepassword" && integration.onepassword && (
+          <div
+            data-onepassword-details=""
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "var(--space-2)",
+              padding: "var(--space-2) var(--space-3)",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-2)",
+            }}
+          >
+            <p style={{ margin: 0 }} data-onepassword-vaults="">
+              {integration.onepassword.vaults.length > 0
+                ? m.integrationsOnePasswordVaults({
+                    vaults: formatList(integration.onepassword.vaults.map((v) => v.name)),
+                  })
+                : m.integrationsOnePasswordNoVaults()}
+            </p>
+            {integration.onepassword.canWrite && (
+              <p
+                style={{ margin: 0, color: "var(--warn)" }}
+                role="status"
+                data-onepassword-warn-write=""
+              >
+                {m.integrationsOnePasswordWarnWrite()}
+              </p>
+            )}
+            {integration.onepassword.multiVault && (
+              <p
+                style={{ margin: 0, color: "var(--warn)" }}
+                role="status"
+                data-onepassword-warn-multi=""
+              >
+                {m.integrationsOnePasswordWarnMultiVault({
+                  count: String(integration.onepassword.vaults.length),
+                })}
+              </p>
+            )}
+            <p style={{ margin: 0, color: "var(--fg-3)" }} data-onepassword-no-actions="">
+              {m.integrationsOnePasswordNoActions()}
+            </p>
+            <div style={{ display: "flex", gap: "var(--space-2)" }}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                data-onepassword-replace=""
+                onClick={() => setOnePasswordSetup("replace")}
+              >
+                {m.integrationsOnePasswordReplace()}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-onepassword-disconnect=""
+                onClick={() => change(() => window.infinitary.integrations.remove(integration.id))}
+              >
+                {m.integrationsOnePasswordDisconnect()}
+              </Button>
+            </div>
+            {onePasswordSetup === "replace" && (
+              <OnePasswordSetup
+                replace
+                onConnected={(next) => {
+                  setView(next);
+                  setOnePasswordSetup(null);
+                }}
+                onCancel={() => setOnePasswordSetup(null)}
+              />
+            )}
+          </div>
+        )}
+        {open === integration.id && integration.kind !== "onepassword" && (
           <IntegrationActions
             integration={integration}
             places={places}
@@ -853,8 +930,11 @@ export function IntegrationsTab(
   const bankAppKept =
     view.addable.find((entry) => entry.kind === "bank")?.client?.kept === true ||
     view.integrations.some((row) => row.kind === "bank" && row.client?.kept === true);
+  const onePasswordConnected = view.integrations.some((row) => row.kind === "onepassword");
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
+    !onePasswordConnected ||
+    onePasswordSetup === "connect" ||
     adding ||
     bankOpen === true ||
     (setup && !googleRow) ||
@@ -1051,7 +1131,33 @@ export function IntegrationsTab(
                     <span>{OUTLOOK_NAME}</span>
                   </button>
                 )}
+                {!onePasswordConnected && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-connect="onepassword"
+                    aria-expanded={onePasswordSetup === "connect"}
+                    onClick={() => {
+                      setAdding(false);
+                      setSlackSetup(null);
+                      setOutlookSetup(null);
+                      setOnePasswordSetup(onePasswordSetup === "connect" ? null : "connect");
+                    }}
+                  >
+                    {plusIcon}
+                    <span>{INTEGRATION_KIND_NAMES.onepassword}</span>
+                  </button>
+                )}
               </div>
+            )}
+            {onePasswordSetup === "connect" && !onePasswordConnected && (
+              <OnePasswordSetup
+                onConnected={(next) => {
+                  setView(next);
+                  setOnePasswordSetup(null);
+                }}
+                onCancel={() => setOnePasswordSetup(null)}
+              />
             )}
             {adding && slackSetup && (
               <SlackSetup

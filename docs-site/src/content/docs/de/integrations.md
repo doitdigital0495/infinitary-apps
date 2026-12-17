@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "8b1f0c9673290a5d"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -420,3 +422,15 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#private-sites).
 
 - [Geheimnisse](/de/secrets/)
 - [Automatisierung](/de/automation/)
+
+## 1Password {#1password}
+
+1Password verbindet einen 1Password-Service-Account als Live-Quelle für [Secrets](/de/secrets/#link-from-1password).
+Es stellt keine Agenten-Aktionen bereit: Weder der Erste Offizier noch die Crew durchsuchen deine Tresore oder sprechen 1Password direkt an.
+
+1. Wähle unter **Verbindungen** den Eintrag **1Password**.
+2. Füge dein 1Password-Service-Account-Token in das verdeckte Feld ein und wähle **1Password verbinden**.
+3. Infinitary speichert das Token verborgen in Secrets, listet die erreichbaren Tresore auf und warnt dich, wenn das Token schreiben kann oder mehr als einen Tresor erreicht.
+
+Verwende einen schreibgeschützten Service-Account für einen einzelnen dedizierten Tresor.
+Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergessen und alle verknüpften 1Password-Einträge aus Secrets zu entfernen.

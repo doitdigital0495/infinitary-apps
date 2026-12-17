@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "630985cf4744ac91"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -288,3 +290,16 @@ Se esse computador já guardar segredos próprios, um cartão lá pergunta qual 
 Ele não leva nenhuma decisão salva nem dispositivos que aprovam, então cada uso pede sua permissão de novo e cada celular é configurado de novo.
 
 Veja também [Seus outros computadores](/pt-br/your-other-computers/#move-your-first-mate) e [O que sai do seu computador](/pt-br/what-leaves-your-computer/#secrets).
+
+## Vincular do 1Password {#link-from-1password}
+
+Depois de conectar uma conta de serviço do 1Password em **Configurações** → **Integrações**, você pode vincular itens diretamente do 1Password sem copiar os valores para o Infinitary.
+
+1. Escolha **Vincular do 1Password** em **Configurações** → **Segredos**, ou **Escolher do 1Password** no cartão de solicitação de um membro da equipe.
+2. Escolha o cofre, o item e o campo pelo nome, ou cole uma referência secreta do 1Password (`op://Vault/Item/field`).
+3. Dê um **Nome** e um **Local** opcional, depois escolha **Vincular credencial**.
+
+Novos vínculos começam em **Pergunta a você**.
+Sempre que você aprovar uma execução, o Infinitary lê o valor atual ao vivo no 1Password, entrega-o apenas ao programa aprovado e limpa a memória sem cache.
+O **Histórico de uso** registra os nomes do cofre e do item, seus IDs e a data da última edição do item.
+Abra uma linha vinculada e escolha **Parar de compartilhar** para remover o vínculo; o item permanece no 1Password.

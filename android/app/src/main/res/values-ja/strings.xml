@@ -2523,6 +2523,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows は %1$s を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。</string>
     <string name="integrationsMollieUnverifiedSignIn">保存済みの Mollie サインインには検証済みの読み取り専用権限リストがありません。Mollie を読み取り専用で接続するには、もう一度サインインしてください。</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie が書き込み権限（%1$s）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。</string>
+    <string name="integrationsOnePasswordCancel">キャンセル</string>
+    <string name="integrationsOnePasswordConnect">1Password を接続</string>
+    <string name="integrationsOnePasswordConnecting">接続中...</string>
+    <string name="integrationsOnePasswordDisconnect">接続解除</string>
+    <string name="integrationsOnePasswordNoActions">エージェントのアクションはありません。設定 -&gt; シークレットから項目をリンクしてください。</string>
+    <string name="integrationsOnePasswordNoVaults">アクセス可能な保管庫がありません。</string>
+    <string name="integrationsOnePasswordReplace">トークンを置換</string>
+    <string name="integrationsOnePasswordSaveToken">トークンを保存</string>
+    <string name="integrationsOnePasswordToken">サービスアカウントトークン</string>
+    <string name="integrationsOnePasswordTokenHint">シークレットに保存され、クルーからは見えません。1つの保管庫に限定された読み取り専用サービスアカウントの使用をおすすめします。</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">1Password サービスアカウントトークンを貼り付け</string>
+    <string name="integrationsOnePasswordVaults">保管庫: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">警告: このトークンは %1$s 個の保管庫にアクセスできます。専用の1保管庫に限定する方が安全です。</string>
+    <string name="integrationsOnePasswordWarnWrite">警告: このトークンは少なくとも1つの保管庫への書き込み権限を持っています。読み取り専用の方が安全です。</string>
     <string name="integrationsOutlookOfferBody">%1$s は、ご自身で登録した Microsoft Entra アプリを使って、閲覧と宛先なしの下書き作成のみに限定して Microsoft Outlook に接続します。実行前に必ずカードで確認します。</string>
     <string name="integrationsOutlookOfferOpen">連携を開くと Outlook の設定が開きます。接続を押すまで何も始まりません。</string>
     <string name="integrationsOutlookRemovedNotice">%1$s を停止し、保存済みのサインインをシークレットから消去しました。Microsoft 側の同意も取り消すには、Microsoft アカウントの権限画面からこのアプリを削除してください。</string>
@@ -4782,6 +4796,7 @@
     <string name="secretsAskByCrewmate">乗組員が書いた手順です。サインインする前に、各アドレスを確認してください。</string>
     <string name="secretsAskByFirstMate">一等航海士が書いた手順です。サインインする前に、各アドレスを確認してください。</string>
     <string name="secretsAskCheckAgain">もう一度確認</string>
+    <string name="secretsAskChooseOnePassword">1Password から選択</string>
     <string name="secretsAskClosed">頼んだタスクが閉じられたため、何も保存されませんでした。</string>
     <string name="secretsAskDontSave">保存しない</string>
     <string name="secretsAskElsewhere">ここに入力欄が表示されませんか？一等航海士のコンピュータの Infinitary でこのカードに答えるか、このコンピュータの Infinitary を更新してください。</string>
@@ -4791,6 +4806,7 @@
     <string name="secretsAskGone">このカードはもう頼んでいません。何も保存されませんでした。</string>
     <string name="secretsAskHowMany">入手方法</string>
     <string name="secretsAskHowOne">入手方法</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">保存するにはロックを解除し、システムのシークレット保管場所を求められたら解除してください。</string>
     <string name="secretsAskLockedHowMac">保存するにはロックを解除してください。キーチェーンに求められたら、Mac のパスワードを入力して「常に許可」を選んでください。</string>
     <string name="secretsAskLockedTitle">シークレットの保管場所がロックされています</string>
@@ -4826,6 +4842,7 @@
     </plurals>
     <string name="secretsAskTitleOne">%1$s をシークレットに追加しますか？</string>
     <string name="secretsAskTitleTwo">%1$s と %2$s をシークレットに追加しますか？</string>
+    <string name="secretsAskTypeValue">代わりに値を入力</string>
     <string name="secretsAskUnavailable">シークレットは今これを保存できませんでした。何も保存されていません。もう一度「保存」を押してください。</string>
     <string name="secretsAskUnlock">ロック解除</string>
     <string name="secretsBringApproveHere">この取り込みは保管中のキーをプログラムに渡すため、シークレットの使用を承認するよう設定した電話、Mac、Windows PC、または一等航海士のコンピューターでの承認が必要です。何も実行されていません。</string>
@@ -4842,9 +4859,28 @@
     <string name="secretsEnrollConfirmReason">%2$s のシークレットの使用を %1$s で承認できるようにする</string>
     <string name="secretsEnrollHomeReason">%1$s がシークレットの使用を承認できるようにします。</string>
     <string name="secretsHistoryExportTitle">シークレットの履歴を書き出す</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">項目の編集日時 %1$s</string>
     <string name="secretsKeyOpenTitle">対応する別の復元キーを選択</string>
     <string name="secretsKeySaveMessage">このキーはアーカイブとは別に保管してください。両方を持つ人は誰でも保存されたシークレットを読めます。キーのリセットはできません。</string>
     <string name="secretsKeySaveTitle">アーカイブとは別の復元キーを保存</string>
+    <string name="secretsLinkChooseField">フィールドを選択</string>
+    <string name="secretsLinkChooseItem">項目を選択</string>
+    <string name="secretsLinkChooseVault">保管庫を選択</string>
+    <string name="secretsLinkEmpty">この保管庫には項目がありません。</string>
+    <string name="secretsLinkField">フィールド</string>
+    <string name="secretsLinkFromOnePassword">1Password からリンク</string>
+    <string name="secretsLinkItem">項目</string>
+    <string name="secretsLinkLoading">1Password から読み込み中...</string>
+    <string name="secretsLinkPickerTab">項目を選択</string>
+    <string name="secretsLinkReference">シークレット参照</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">参照を貼り付け</string>
+    <string name="secretsLinkResolve">項目を検索</string>
+    <string name="secretsLinkResolved">%3$s / %2$s / %1$s にリンク済み</string>
+    <string name="secretsLinkSave">認証情報をリンク</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">保管庫</string>
     <string name="secretsMacConfirmBring">%1$s でシークレットを取り込むため、保管中のキーをプログラムに一度だけ渡す</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">%2$s でシークレットの使用 %1$s 件を1回だけ許可する</item>
@@ -4891,6 +4927,10 @@
     <plurals name="secretsRowsTitle">
         <item quantity="other">%1$s 個のプログラムにシークレットを渡しますか？</item>
     </plurals>
+    <string name="secretsStopSharing">共有を停止</string>
+    <string name="secretsStopSharingBody">Infinitary はこの 1Password 項目をクルーと共有しなくなります。項目は 1Password に残ります。</string>
+    <string name="secretsStopSharingTitle">%1$s の共有を停止しますか？</string>
+    <string name="secretsStoppedSharing">1Password からの共有を停止しました。</string>
     <string name="secretsWindowAdded">%1$s がシークレットに %2$s を追加しました。</string>
     <string name="secretsWindowApprover">%1$s が、%2$s でシークレットの使用を承認できるよう確認しました。</string>
     <string name="secretsWindowCancelled">%1$s が %2$s の保留中のリクエストを取り消しました。</string>

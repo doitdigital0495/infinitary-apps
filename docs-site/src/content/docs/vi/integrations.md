@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "8b1f0c9673290a5d"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---
@@ -420,3 +422,15 @@ Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#private-si
 
 - [Bí mật](/vi/secrets/)
 - [Tự động hóa](/vi/automation/)
+
+## 1Password {#1password}
+
+1Password kết nối tài khoản dịch vụ 1Password làm nguồn trực tiếp cho [Bí mật](/vi/secrets/#link-from-1password).
+Tích hợp này không cung cấp hành động nào cho tác nhân: thuyền phó và đội của bạn không bao giờ duyệt kho hay gọi trực tiếp 1Password.
+
+1. Trong mục **Kết nối**, chọn **1Password**.
+2. Dán mã thông báo tài khoản dịch vụ 1Password vào trường bị ẩn và chọn **Kết nối 1Password**.
+3. Infinitary giữ mã thông báo ẩn trong Bí mật, liệt kê các kho có thể truy cập và cảnh báo nếu mã có quyền ghi hoặc truy cập nhiều hơn một kho.
+
+Hãy dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho riêng.
+Chọn **Thay mã thông báo** để xoay vòng mã, hoặc **Ngắt kết nối** để xóa mã và gỡ mọi mục 1Password đã liên kết khỏi Bí mật.

@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "630985cf4744ac91"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -288,3 +290,16 @@ Si cet ordinateur garde déjà ses propres secrets, une carte sur place demande 
 Il n’emporte ni les décisions enregistrées ni les appareils qui approuvent, donc chaque utilisation vous redemande et chaque téléphone est configuré de nouveau.
 
 Voir aussi [Vos autres ordinateurs](/fr/your-other-computers/#move-your-first-mate) et [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#secrets).
+
+## Lier depuis 1Password {#link-from-1password}
+
+Une fois un compte de service 1Password connecté dans **Réglages** → **Intégrations**, vous pouvez lier des éléments directement depuis 1Password sans copier leurs valeurs dans Infinitary.
+
+1. Choisissez **Lier depuis 1Password** dans **Réglages** → **Secrets**, ou **Choisir depuis 1Password** sur la carte de demande d'un équipier.
+2. Sélectionnez un coffre, un élément et un champ par leur nom, ou collez une référence secrète 1Password (`op://Vault/Item/field`).
+3. Donnez un **Nom** et un **Lieu** facultatif, puis choisissez **Lier l'identifiant**.
+
+Les nouveaux liens commencent à **Vous demande**.
+À chaque exécution autorisée, Infinitary lit la valeur en direct depuis 1Password, la transmet uniquement au programme approuvé et l'efface de la mémoire sans mise en cache.
+L'**Historique d'utilisation** enregistre les noms du coffre et de l'élément, leurs identifiants et la dernière date de modification de l'élément.
+Ouvrez une ligne liée et choisissez **Arrêter le partage** pour retirer le lien ; l'élément reste dans 1Password.

@@ -2609,6 +2609,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows does not start %1$s by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.</string>
     <string name="integrationsMollieUnverifiedSignIn">Mollie\'s saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie granted write permission (%1$s). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.</string>
+    <string name="integrationsOnePasswordCancel">Cancel</string>
+    <string name="integrationsOnePasswordConnect">Connect 1Password</string>
+    <string name="integrationsOnePasswordConnecting">Connecting...</string>
+    <string name="integrationsOnePasswordDisconnect">Disconnect</string>
+    <string name="integrationsOnePasswordNoActions">No agent actions. Link items in Settings -&gt; Secrets.</string>
+    <string name="integrationsOnePasswordNoVaults">No accessible vaults.</string>
+    <string name="integrationsOnePasswordReplace">Replace token</string>
+    <string name="integrationsOnePasswordSaveToken">Save token</string>
+    <string name="integrationsOnePasswordToken">Service account token</string>
+    <string name="integrationsOnePasswordTokenHint">Kept in Secrets and hidden from your crew. Use a read-only service account limited to one vault.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">Paste your 1Password service account token</string>
+    <string name="integrationsOnePasswordVaults">Vaults: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">Warning: this token reaches %1$s vaults. Limiting it to one dedicated vault is safer.</string>
+    <string name="integrationsOnePasswordWarnWrite">Warning: this token can write to at least one vault. A read-only service account is safer.</string>
     <string name="integrationsOutlookOfferBody">%1$s connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.</string>
     <string name="integrationsOutlookOfferOpen">Open Integrations: Outlook\'s setup opens, and nothing starts until you press Connect.</string>
     <string name="integrationsOutlookRemovedNotice">Stopped %1$s and cleared its saved sign-in from Secrets. To revoke Microsoft\'s app consent too, remove the app from your Microsoft account permissions.</string>
@@ -4964,6 +4978,7 @@
     <string name="secretsAskByCrewmate">Written by the crewmate. Check each address before you sign in.</string>
     <string name="secretsAskByFirstMate">Written by the first mate. Check each address before you sign in.</string>
     <string name="secretsAskCheckAgain">Check again</string>
+    <string name="secretsAskChooseOnePassword">Choose from 1Password</string>
     <string name="secretsAskClosed">The task that asked has closed, so nothing was saved.</string>
     <string name="secretsAskDontSave">Don\'t save</string>
     <string name="secretsAskElsewhere">No field shows here? Answer this card in Infinitary on the first mate\'s computer, or update Infinitary on this one.</string>
@@ -4973,6 +4988,7 @@
     <string name="secretsAskGone">This card no longer asks. Nothing was saved.</string>
     <string name="secretsAskHowMany">How to get them</string>
     <string name="secretsAskHowOne">How to get it</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">Unlock it to save this, and unlock your system\'s secret store when it asks.</string>
     <string name="secretsAskLockedHowMac">Unlock it to save this. If the Keychain asks, enter your Mac password and choose Always Allow.</string>
     <string name="secretsAskLockedTitle">Secrets storage is locked</string>
@@ -5010,6 +5026,7 @@
     </plurals>
     <string name="secretsAskTitleOne">Add %1$s to Secrets?</string>
     <string name="secretsAskTitleTwo">Add %1$s and %2$s to Secrets?</string>
+    <string name="secretsAskTypeValue">Type value instead</string>
     <string name="secretsAskUnavailable">Secrets could not save this now. Nothing was saved; try Save again.</string>
     <string name="secretsAskUnlock">Unlock</string>
     <string name="secretsBringApproveHere">This bring gives a kept key to its program, so it needs your approval from a phone, Mac or Windows PC set up to approve secret uses, or from the first mate\'s computer. Nothing ran.</string>
@@ -5026,9 +5043,28 @@
     <string name="secretsEnrollConfirmReason">let %1$s approve Secrets uses on %2$s</string>
     <string name="secretsEnrollHomeReason">Let %1$s approve Secrets uses.</string>
     <string name="secretsHistoryExportTitle">Export Secrets history</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">Item edited %1$s</string>
     <string name="secretsKeyOpenTitle">Choose its separate recovery key</string>
     <string name="secretsKeySaveMessage">Keep this key separately from the archive. Anyone with both can read the saved secrets. There is no key reset.</string>
     <string name="secretsKeySaveTitle">Save the separate recovery key</string>
+    <string name="secretsLinkChooseField">Choose a field</string>
+    <string name="secretsLinkChooseItem">Choose an item</string>
+    <string name="secretsLinkChooseVault">Choose a vault</string>
+    <string name="secretsLinkEmpty">Nothing found in this vault.</string>
+    <string name="secretsLinkField">Field</string>
+    <string name="secretsLinkFromOnePassword">Link from 1Password</string>
+    <string name="secretsLinkItem">Item</string>
+    <string name="secretsLinkLoading">Loading from 1Password...</string>
+    <string name="secretsLinkPickerTab">Choose item</string>
+    <string name="secretsLinkReference">Secret reference</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">Paste reference</string>
+    <string name="secretsLinkResolve">Find item</string>
+    <string name="secretsLinkResolved">Linked to %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">Link credential</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">Vault</string>
     <string name="secretsMacConfirmBring">give kept keys to a program once to bring secrets on %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">allow %1$s Secrets use once on %2$s</item>
@@ -5081,6 +5117,10 @@
         <item quantity="one">Give secrets to %1$s program?</item>
         <item quantity="other">Give secrets to %1$s programs?</item>
     </plurals>
+    <string name="secretsStopSharing">Stop sharing</string>
+    <string name="secretsStopSharingBody">Infinitary will stop sharing this 1Password item with your crew. The item stays in 1Password.</string>
+    <string name="secretsStopSharingTitle">Stop sharing %1$s?</string>
+    <string name="secretsStoppedSharing">Stopped sharing from 1Password.</string>
     <string name="secretsWindowAdded">%1$s added %2$s to Secrets.</string>
     <string name="secretsWindowApprover">%1$s confirmed that %2$s approves Secrets uses.</string>
     <string name="secretsWindowCancelled">%1$s cancelled the waiting request for %2$s.</string>

@@ -997,6 +997,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       shown: () => invoke("inf:secrets:shown"),
       view: () => invoke("inf:secrets:view"),
       entry: (input) => invoke("inf:secrets:entry", input),
+      link: (input) => invoke("inf:secrets:link", input),
       action: (input) => invoke("inf:secrets:action", input),
       rehearse: (input) => invoke("inf:secrets:rehearse", input),
       keep: (input) => invoke("inf:secrets:keep", input),
@@ -1055,6 +1056,14 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           input === undefined
             ? invoke("inf:integrations:bank:link-cancel")
             : invoke("inf:integrations:bank:link-cancel", input),
+      },
+      onepassword: {
+        connect: (input) => invoke("inf:integrations:onepassword:connect", input),
+        vaults: () => invoke("inf:integrations:onepassword:vaults"),
+        items: (vaultId) => invoke("inf:integrations:onepassword:items", { vaultId }),
+        fields: (vaultId, itemId) =>
+          invoke("inf:integrations:onepassword:fields", { vaultId, itemId }),
+        resolve: (reference) => invoke("inf:integrations:onepassword:resolve", { reference }),
       },
       onChange: (listener) => subscribe("inf:integrations", listener),
     },

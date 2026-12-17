@@ -221,6 +221,8 @@ export type IntegrationConnection = {
   events?: readonly IntegrationEventSpec[];
   /** The inbox's door, for Settings alone (`IntegrationView.door`). */
   door?: IntegrationDoorView;
+  /** 1Password vault summary and warnings, for Settings alone (`IntegrationView.onepassword`). */
+  onepassword?: IntegrationView["onepassword"];
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
   /** Read-only bank connection facts (`IntegrationView.bank`). */

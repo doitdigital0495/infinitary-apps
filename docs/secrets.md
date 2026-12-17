@@ -6,7 +6,7 @@ It also provides native custody and fresh system authentication for macOS, Linux
 The app supplies that custody and confirmation as its Secrets host capability on the person's own data folder on macOS, Linux and Windows ("In the app"), so the core builds the protected owner, Settings → Secrets and the task command.
 A run on an isolated or chosen data folder, and every other platform, gets no capability and offers no Secrets.
 The explicit host seam lets disposable checks exercise the real controller, trusted cards, secure entry and sealed files without opening a native credential store.
-The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
+The Google integration's sign-in, the 1Password service account token, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
 
 ## Threat model and the accepted boundary
 
@@ -193,6 +193,18 @@ A prepared service use still ends on any secret's write or any saved change (`au
 Prepared uses compare the sealed-record revision before consumption and after opening each value; an authentic record substituted at the same version cannot change an already reviewed use.
 A prepared use keeps each secret's name, environment label, reference and version from the record it read, so a later replacement never renames what its approval shows.
 This binds an edit or use to its record; it does not turn the value files into a rollback-proof store.
+
+### Linked credentials
+
+A linked credential (`SecretLinks` in `src/core/secrets/links.ts`, `LinkedSecretSource` in `src/core/secrets/linkedSource.ts`) points at an item in an external password manager such as 1Password instead of storing a copy in `values/`.
+Links are sealed in a separate `links/` folder of the Secrets home, with metadata authenticated under the `link-entries` subkey and provider IDs (vault, item and field IDs) AES-256-GCM sealed under the `links` subkey with canonical metadata as AAD.
+An older build that reads only `values/` never lists a link or hands a reference out as a value.
+Linked sources are registered only as trusted code at core composition, never from an agent, IPC or saved file.
+At use, after the durable `consumed` journal line is synced, the owner reads the live value from the registered source, verifies the link record is still unchanged, hands the value to the bound recipient and zero-fills every buffer; no value is cached across uses.
+Every existing pre-check, exact-use card, saved decision, task allowance and journal rule applies identically, and Use history adds the vault and item names, their IDs and the item's last-edited time.
+New links start at Asks you and are added only from the captain's window (Settings -> Secrets picker or pasted `op://` secret reference, or Choose from 1Password on a crew ask card).
+Stop sharing removes a single link and invalidates its waiting uses and task allowances; disconnecting 1Password in Integrations forgets the hidden service account token and removes every link bound to that connection.
+Panels, Automation and app-service brokers (`BrokeredUses`) read only `values/` and never receive linked credentials.
 
 ## Protected rules
 
@@ -933,6 +945,7 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | Area | Current entry points | Adapter and required preservation |
 | --- | --- | --- |
 | Google sign-in (migrated) | `src/core/integrations/secrets.ts`; `providers/google/{googleIntegration,movedKeys,store}.ts` | The lasting key is a hidden entry used through the `google-sign-in` broker ("App services"); the access key stays in memory, one renewer at a time replaces the entry in place, and an earlier version's key file moves once and is removed. A person's own Google client keeps its secret as a second hidden entry, labelled Google client, which the same broker adds to the sign-in's code exchange, each renewal and the renewal to revoke; removing the connection forgets both. |
+| 1Password service account (migrated) | `src/core/integrations/providers/onepassword/{onepasswordIntegration,sdkClient,store}.ts`; `src/core/secrets/{links,linkedSource}.ts` | The service account token is a hidden entry typed only into `SecretField` and used only by the `onepassword-service-account` `signIn` broker inside Infinitary's own process (`@1password/sdk`); linked items are sealed in `links/` by 1Password ID, read live after `consumed` with zero-filled buffers and no caching, and Disconnect forgets the token and removes every link for that connection. |
 | MCP server sign-ins (migrated) | `src/core/integrations/providers/mcp/{signIn,store,mcpIntegration}.ts` | The lasting key, and any key the sign-in gave the app or the secret of the person's own app, are hidden entries used through the `mcp-sign-in` broker ("App sign-ins") to renew and revoke, and to trade a sign-in again's code for keys with the person's own app's secret; the access key stays in memory, one renewer per server replaces the lasting key in place, and removal forgets both. |
 | Outlook local connector (migrated) | `src/core/integrations/providers/mcp/{outlookBridge,outlookSignIn,outlookStore}.ts` | Each Outlook connection's rotating refresh token is a hidden entry used through the `outlook-sign-in` broker ("App sign-ins") to renew in place against the saved single-tenant or `/consumers` token endpoint; no client secret is stored, access tokens stay in memory only and never reach the MCP child process, and removal stops the child and forgets the Secrets entry. |
 | Connected programs (migrated) | `src/core/integrations/providers/mcp/{runs,store,mcpIntegration}.ts`; `src/core/secrets/programBroker.ts` | Each `NAME=value` on a server's Runs line but `PATH` is a hidden `forProgram` entry the line names as `NAME={secret:REF}`, handed to the server's program at each start, with no question, through the `mcp-server-keys` broker ("Programs that keep running"); an earlier version's line moves once at launch, and a computer without Secrets keeps the values on the line as before. |

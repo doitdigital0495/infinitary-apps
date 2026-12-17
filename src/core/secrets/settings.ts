@@ -24,6 +24,7 @@ import {
   type SecretEntryInput,
   type SecretKeep,
   type SecretKeepInput,
+  type SecretLinkInput,
   type SecretRehearsal,
   type SecretRehearsalInput,
   type SecretsDesktop,
@@ -79,6 +80,7 @@ import {
   openWithKeyringPassword,
   unlockWithoutPrompt,
 } from "./keyringFromAWindow";
+import type { LinkedSecretSource } from "./linkedSource";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import type { RecoveryFiles } from "./recoveryArchive";
@@ -164,6 +166,8 @@ export type SecretsSettingsOptions = {
   controller?: (device: string) => boolean;
   /** A paired device's name, which a card naming where to confirm shows. */
   computerName?: (device: string) => string | undefined;
+  /** Whether a 1Password service account is connected in Integrations. */
+  onepasswordConnected?: () => boolean;
   now?: ProtectedSecretsOptions["now"];
 };
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -231,6 +235,8 @@ export class SecretsSettings {
   private readonly recovery: SecretsRecovery;
   private readonly remoteDecisions: SecretRemoteDecisions;
   private readonly authorityChanges: SecretAuthorityChanges;
+  private readonly linkedSources = new Map<string, LinkedSecretSource>();
+  private onepasswordCheck?: () => boolean;
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
@@ -419,6 +425,8 @@ export class SecretsSettings {
       const opened = await opening;
       for (const broker of this.appServices.brokers.values())
         opened.protected.registerBroker(broker);
+      for (const source of this.linkedSources.values())
+        opened.protected.registerLinkedSource(source);
       this.owner = opened;
       const open = (task: string) => this.options.taskOpen?.(task) !== false;
       for (const { task, receipt } of cutOffTasks(opened.protected.cutOff(), open))
@@ -571,8 +579,8 @@ export class SecretsSettings {
       ...empty,
       availability,
       home: authority?.home ?? null,
-      entries: metadata.map(
-        ({
+      entries: metadata.map((entry) => {
+        const {
           ref,
           label,
           version,
@@ -582,7 +590,8 @@ export class SecretsSettings {
           discoverable,
           forProgram,
           consumer,
-        }) => ({
+        } = entry;
+        return {
           ref,
           label,
           version,
@@ -590,6 +599,7 @@ export class SecretsSettings {
           updatedAt,
           environment: environment ?? "",
           ...this.lastUse(history.filter((item) => item.secrets.includes(ref)).at(-1)),
+          ...("linked" in entry ? { linked: entry.linked } : {}),
           ...(discoverable
             ? {}
             : {
@@ -600,8 +610,8 @@ export class SecretsSettings {
                   ? { unnamed: true as const }
                   : {}),
               }),
-        }),
-      ),
+        };
+      }),
       uses: owner.requests
         .receipts()
         .map((receipt) => receiptView(owner, receipt, historyByRequest)),
@@ -639,6 +649,9 @@ export class SecretsSettings {
       ...(setup ? { setup } : {}),
       ...((await keyringPasswordHere(this.options.keyringPassword, availability, setup))
         ? { keyringPassword: true }
+        : {}),
+      ...((this.onepasswordCheck ?? this.options.onepasswordConnected)?.()
+        ? { onepasswordConnected: true }
         : {}),
     };
     // Recovery can replace the owner; other changes can invalidate its snapshot
@@ -811,6 +824,55 @@ export class SecretsSettings {
     return saved ? { ...view, saved } : view;
   }
 
+  /** Links a 1Password item into Secrets (captain's window only; sealed in links/). */
+  async putLink(input: SecretLinkInput): Promise<SecretsView> {
+    let saved: SecretsView["saved"];
+    try {
+      const elsewhere = fromAnotherWindow();
+      const owner = await this.ready(!elsewhere);
+      if (elsewhere && owner?.protected.availability === "uninitialized")
+        this.message = this.onlyThere();
+      else if (!owner) this.message = SECRETS_WORDS.disabled;
+      else if ((await secretAllowsWhere(owner.protected)) === "nowhere")
+        this.message = SECRETS_CREW_OFF_WORDS.refused;
+      else {
+        const metadata = await owner.protected.metadata();
+        const ref =
+          input.ref ??
+          newReference(input.label, [
+            ...metadata.map((entry) => entry.ref),
+            ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
+            ...owner.protected.history().flatMap((item) => item.secrets),
+          ]);
+        const written = await owner.protected.putLink(ref, input.label, input.target, {
+          discoverable: true,
+          environment: input.environment,
+        });
+        if (written) {
+          this.message = SECRETS_WORDS.saved;
+          saved = { ref: written.ref, version: written.version };
+          await this.changedHere("added", () =>
+            nameOf(
+              identitiesOf([
+                ...metadata.filter((entry) => entry.ref !== written.ref),
+                { ref: written.ref, label: input.label, environment: input.environment },
+              ]),
+              written.ref,
+            ),
+          );
+        } else {
+          this.message = SECRETS_WORDS.unavailable;
+        }
+      }
+    } catch {
+      this.message = SECRETS_WORDS.unavailable;
+    } finally {
+      this.options.changed();
+    }
+    const view = await this.view();
+    return saved ? { ...view, saved } : view;
+  }
+
   async action(action: SecretAction): Promise<SecretsView> {
     if (action.kind === "answer") {
       this.questionView();
@@ -950,26 +1012,29 @@ export class SecretsSettings {
         );
         // A window on another computer names the first mate's, where the secret is kept.
         const there = fromAnotherWindow() ? (this.options.homeName?.() ?? HOME.the) : undefined;
-        if (entry)
+        if (entry) {
+          const isLinked = "linked" in entry;
           this.askInPlace(
             `forget-${entry.ref}`,
             { kind: "forget", ref: entry.ref },
-            SECRET_QUESTION_WORDS.forgetTitle(nameOf(identitiesOf(entries), entry.ref)),
-            SECRET_QUESTION_WORDS.forgetLines(there),
+            isLinked
+              ? m.secretsStopSharingTitle({ name: nameOf(identitiesOf(entries), entry.ref) })
+              : SECRET_QUESTION_WORDS.forgetTitle(nameOf(identitiesOf(entries), entry.ref)),
+            isLinked ? [m.secretsStopSharingBody()] : SECRET_QUESTION_WORDS.forgetLines(there),
             {
               confirm: {
-                label: SECRET_QUESTION_WORDS.forget,
+                label: isLinked ? m.secretsStopSharing() : SECRET_QUESTION_WORDS.forget,
                 run: async () => {
-                  const forgotten = await owner.protected.forgetSecret(
-                    entry.ref,
-                    entry.version,
-                    entry.revision,
-                  );
+                  const forgotten = isLinked
+                    ? await owner.protected.forgetLink(entry.ref, entry.version, entry.revision)
+                    : await owner.protected.forgetSecret(entry.ref, entry.version, entry.revision);
                   this.message = !forgotten
                     ? SECRET_QUESTION_WORDS.notForgotten
-                    : there
-                      ? SECRET_QUESTION_WORDS.forgottenOn(there)
-                      : SECRET_QUESTION_WORDS.forgotten;
+                    : isLinked
+                      ? m.secretsStoppedSharing()
+                      : there
+                        ? SECRET_QUESTION_WORDS.forgottenOn(there)
+                        : SECRET_QUESTION_WORDS.forgotten;
                   if (forgotten)
                     await this.changedHere("forgot", () =>
                       nameOf(identitiesOf(entries), entry.ref),
@@ -979,6 +1044,7 @@ export class SecretsSettings {
               keep: SECRET_QUESTION_WORDS.keepSecret,
             },
           );
+        }
         break;
       }
       case "forget-device": {
@@ -1604,6 +1670,26 @@ export class SecretsSettings {
 
   registerBroker(broker: SecretBroker): void {
     this.appServices.registerBroker(broker);
+  }
+
+  /** Trusted-code-only linked credential source (e.g. 1Password). */
+  registerLinkedSource(source: LinkedSecretSource): void {
+    if (this.linkedSources.has(source.id)) throw new Error("Duplicate linked secret source.");
+    this.linkedSources.set(source.id, source);
+    this.owner?.protected.registerLinkedSource(source);
+  }
+
+  setOnePasswordConnected(check: () => boolean): void {
+    this.onepasswordCheck = check;
+  }
+
+  /** Disconnect: removes every linked credential for `connection` and invalidates waiting uses. */
+  async forgetLinksForConnection(connection: string): Promise<string[]> {
+    const owner = await this.ready().catch(() => undefined);
+    if (!owner) return [];
+    const removed = await owner.protected.forgetLinksForConnection(connection);
+    if (removed.length > 0) this.options.changed();
+    return removed;
   }
 
   broker(input: BrokeredUse, task?: string): Promise<UseReceipt> {

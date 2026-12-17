@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "630985cf4744ac91"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -288,3 +290,16 @@ Wenn dieser Computer schon eigene Geheimnisse aufbewahrt, fragt dort eine Karte,
 Gespeicherte Entscheidungen und freigebende Geräte bringt er nicht mit, daher fragt jede Nutzung erneut bei dir nach, und jedes Telefon wird neu eingerichtet.
 
 Siehe auch [Deine anderen Computer](/de/your-other-computers/#move-your-first-mate) und [Was deinen Computer verlässt](/de/what-leaves-your-computer/#secrets).
+
+## Aus 1Password verknüpfen {#link-from-1password}
+
+Sobald du einen 1Password-Service-Account unter **Einstellungen** → **Integrationen** verbunden hast, kannst du Einträge direkt aus 1Password verknüpfen, ohne Werte nach Infinitary zu kopieren.
+
+1. Wähle **Aus 1Password verknüpfen** unter **Einstellungen** → **Secrets** oder **Aus 1Password wählen** auf der Anfragekarte eines Crewmitglieds.
+2. Wähle Tresor, Eintrag und Feld nach Namen aus oder füge eine 1Password-Secret-Referenz (`op://Vault/Item/field`) ein.
+3. Gib einen **Namen** und optional einen **Ort** an und wähle **Zugangsdaten verknüpfen**.
+
+Neue Verknüpfungen starten mit **Fragt dich**.
+Bei jeder erlaubten Ausführung liest Infinitary den aktuellen Wert live aus 1Password, übergibt ihn nur dem genehmigten Programm und löscht ihn ohne Zwischenspeicherung wieder aus dem Speicher.
+Der **Nutzungsverlauf** protokolliert Tresor- und Eintragsnamen, deren IDs sowie den letzten Änderungszeitpunkt des Eintrags.
+Öffne eine verknüpfte Zeile und wähle **Freigabe beenden**, um die Verknüpfung zu entfernen; der Eintrag bleibt in 1Password.

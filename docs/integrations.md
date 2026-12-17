@@ -632,6 +632,15 @@ A typed `bitbucket:bitbucket.org` arrival opens its form like GitLab's.
 A Bitbucket Data Center server is a `bitbucket` row named by its host, signed in with an HTTP access token through the same form's address field (`docs/forge.md`, "Bitbucket Data Center").
 Its `read` and `write` take the server's own REST paths, starting with `/rest/`, its page size is `limit`, and Allow for this task covers adds and changes in one repository, with removals and the repository itself asking apart (`projects/{KEY}/repos/{slug}`, or a person's own `~slug`, keyed by their user slug, without case), whichever of the server's APIs a path names (`docs/forge.md`, "On Bitbucket Data Center").
 
+## 1Password
+
+1Password (`onepassword`, `src/core/integrations/providers/onepassword/`) connects a 1Password service account as a live source for [Secrets](secrets.md#linked-credentials), with no agent actions (`actions: []`) and no events.
+The service account token is typed only into `SecretField`, kept as a hidden Secrets entry, and spent only through the `onepassword-service-account` `signIn` broker inside Infinitary's own process via `@1password/sdk`.
+Setup lists the accessible vault names and warns when the token can write to a vault or reaches more than one vault; a read-only service account limited to one dedicated vault is recommended.
+Replace token validates the replacement through the broker before swapping the hidden entry, so a bad token never breaks an active connection.
+Disconnect (`inf:integrations:remove`) forgets the hidden token and removes every linked credential bound to that connection in `links/`.
+An unpackaged run may set `INFINITARY_STAND_IN_ONEPASSWORD` to a JSON fixture path for isolated end-to-end verification; packaged builds never enable the stand-in.
+
 ## The inbox
 
 The inbox, named Infinitary Inbox (`inbox`, `providers/inbox.ts`; INF-1214, direction A), lets a person's own program on this computer drop a freeform event that wakes the first mate.

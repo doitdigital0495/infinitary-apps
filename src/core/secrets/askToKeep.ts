@@ -443,17 +443,24 @@ export class SecretAsks {
       return { kept: false, words: words.closed };
     }
     const values = new Map<string, string>();
+    const links = new Map<string, NonNullable<SecretKeepInput["values"][number]["linked"]>>();
     for (const one of input.values) {
-      if (values.has(one.field)) return { kept: false, words: words.empty };
-      values.set(one.field, one.value);
+      if (values.has(one.field) || links.has(one.field)) return { kept: false, words: words.empty };
+      if (one.linked) links.set(one.field, one.linked);
+      else values.set(one.field, one.value);
     }
-    if (values.size !== ask.fields.length || ask.fields.some((field) => !values.get(field.id)))
+    if (
+      values.size + links.size !== ask.fields.length ||
+      ask.fields.some((field) => !links.has(field.id) && !values.get(field.id))
+    )
       return { kept: false, words: words.empty };
     // Spent before anything is written, so a second Keep in flight does nothing.
     for (const [id, one] of this.host.offers)
       if (one.group === offer.group) this.host.offers.delete(id);
     const buffers = new Map(
-      ask.fields.map((field) => [field.id, Buffer.from(values.get(field.id) ?? "")]),
+      ask.fields
+        .filter((field) => !links.has(field.id))
+        .map((field) => [field.id, Buffer.from(values.get(field.id) ?? "")]),
     );
     values.clear();
     const kept: KeptSecret[] = [];
@@ -493,17 +500,26 @@ export class SecretAsks {
             left.push(field);
             continue;
           }
-          const value = buffers.get(field.id) as Buffer;
+          const linked = links.get(field.id);
           const ref = field.replaces?.ref ?? newReference(field.name, taken);
           taken.push(ref);
-          const written = await owner.protected
-            .putSecret(ref, field.name, value, {
-              discoverable: true,
-              expectedVersion: field.replaces?.version ?? 0,
-              expectedRevision: field.replaces?.revision ?? null,
-              ...(field.place ? { environment: field.place } : {}),
-            })
-            .catch(() => undefined);
+          const written = linked
+            ? await owner.protected
+                .putLink(ref, field.name, linked, {
+                  discoverable: true,
+                  expectedVersion: field.replaces?.version ?? 0,
+                  expectedRevision: field.replaces?.revision ?? null,
+                  ...(field.place ? { environment: field.place } : {}),
+                })
+                .catch(() => undefined)
+            : await owner.protected
+                .putSecret(ref, field.name, buffers.get(field.id) as Buffer, {
+                  discoverable: true,
+                  expectedVersion: field.replaces?.version ?? 0,
+                  expectedRevision: field.replaces?.revision ?? null,
+                  ...(field.place ? { environment: field.place } : {}),
+                })
+                .catch(() => undefined);
           if (written) {
             kept.push({
               ref: written.ref,

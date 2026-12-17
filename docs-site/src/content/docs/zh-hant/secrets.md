@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "630985cf4744ac91"
 title: 機密
 description: 保存船員需要的密碼和金鑰，在卡片上允許每一次使用，並查看是什麼使用了它們。
 ---
@@ -288,3 +290,16 @@ Infinitary 使用它們時不會問你，因為登入或加入帶有金鑰的伺
 它不會帶上保存的決定，也不會帶上核准裝置，所以每次使用都會再問你，每支手機也要重新設定。
 
 另請參閱 [你的其他電腦](/zh-hant/your-other-computers/#move-your-first-mate) 和 [哪些東西會離開你的電腦](/zh-hant/what-leaves-your-computer/#secrets)。
+
+## 從 1Password 連結 {#link-from-1password}
+
+在 **設定** → **整合** 中連線 1Password 服務帳號後，你可以直接連結 1Password 中的項目，無須將值複製到 Infinitary。
+
+1. 在 **設定** → **密鑰** 中選擇 **從 1Password 連結**，或在船員的請求卡片上選擇 **從 1Password 選擇**。
+2. 依名稱選擇保險庫、項目與欄位，或貼上 1Password 密鑰參照（`op://Vault/Item/field`）。
+3. 填寫 **名稱** 與選填的 **位置**，然後選擇 **連結憑證**。
+
+新連結預設從 **詢問你** 開始。
+每次你允許執行時，Infinitary 都會直接從 1Password 讀取目前的值，僅交給已核准的程式，並在使用後立即清零記憶體且不快取。
+**使用紀錄** 會記錄保險庫與項目的名稱、ID 以及項目的最後編輯時間。
+展開已連結的列並選擇 **停止分享** 即可移除連結；原項目仍保留在 1Password 中。
