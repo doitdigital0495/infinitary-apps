@@ -344,16 +344,6 @@ export function rangeCovers(
   return fromOk && toOk;
 }
 
-export function sameAccountSet(
-  a: readonly BankAccountRecord[],
-  b: readonly BankAccountRecord[],
-): boolean {
-  if (a.length !== b.length) return false;
-  const aIds = a.map((entry) => entry.stableId).sort();
-  const bIds = b.map((entry) => entry.stableId).sort();
-  return aIds.every((id, idx) => id === bIds[idx]);
-}
-
 export function accountIdentityOf(record: BankConnectionRecord): string {
   const ids = record.accounts
     .map((entry) => entry.stableId)

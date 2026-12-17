@@ -1004,6 +1004,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
     await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
     standIn.extraDuplicateBookings = true;
+    const page1At = clock;
     const txPart1 = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
       account: "uid-rabo-1",
       refresh: true,
@@ -1050,6 +1051,12 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       (t) => t.counterparty_name === "Coffee Bar",
     ).length;
     expect(coffeeCount).toBe(3);
+    // Page 1's transactions keep their original fetchedAt (never extended by page 2's resume).
+    const resumedCache = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    const tx1Cached = resumedCache["hash-rabo-replaced"].transactions.find(
+      (t: { entryReference?: string }) => t.entryReference === "tx-1",
+    );
+    expect(tx1Cached?.fetchedAt).toBe(page1At);
 
     // 4. Restart-safe last-row Remove: failing DELETE persists BOTH pendingRevocations and
     // pendingKeyForget before DELETE finishes, and a restarted instance finishes both via ticker.
@@ -1255,17 +1262,63 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     const renewedRow = coldRenew.service.view().integrations.find((r) => r.id === r90Id);
     expect(renewedRow?.bank?.maxValidUntil).toBe(clock + ninetyDays * 1000);
 
-    // Start a pending Knab link, remove the last Rabobank row, then cancel the pending Knab link:
-    // pruneExpiredCache() must still forget the hidden Secrets key.
-    const pendingKnab = await coldRenew.service.bank.linkStart({
+    // Start a pending Knab link, remove the last Rabobank row, then let the pending Knab link
+    // expire while Settings is idle: pruneExpiredCache() must prune it and forget the hidden key.
+    await coldRenew.service.bank.linkStart({
       bank: "Knab",
       country: "NL",
       psuType: "business",
     });
     await coldRenew.service.remove(r90Id);
     expect(await secrets.entries()).toHaveLength(1);
-    coldRenew.service.bank.linkCancel({ linkId: pendingKnab.linkId });
+    clock += 16 * 60 * 1000;
     await coldRenew.service.bank.pruneExpiredCache();
     expect(await secrets.entries()).toHaveLength(0);
+
+    // 8. When the initial /aspsps omits maximum_consent_validity, no verified cap is saved,
+    // so cold renewal refuses if /aspsps fails instead of treating 180d as verified.
+    standIn.omitAspspMaxConsent = true;
+    await coldRenew.service.bank.prepare();
+    await coldRenew.service.bank.saveApp({ appId: "eb-app-1" });
+    await coldRenew.service.bank.aspsps("NL");
+    const uStart = await coldRenew.service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const uSt = new URL(uStart.url).searchParams.get("state") ?? "";
+    const { id: uId } = await coldRenew.service.bank.linkFinish({
+      linkId: uStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(uSt)}`,
+    });
+    standIn.omitAspspMaxConsent = false;
+    secrets.restart();
+    const unverifiedRestart = setupService(secrets);
+    standIn.aspspsStatusOverride = 503;
+    await expect(
+      unverifiedRestart.service.bank.linkStart({
+        bank: "Rabobank",
+        country: "NL",
+        psuType: "personal",
+        rowId: uId,
+      }),
+    ).rejects.toThrow();
+    standIn.aspspsStatusOverride = undefined;
+
+    // 9. Uncommitted renewal crash (pendingRevocations has active sessionId, NOT pendingRemovals):
+    // restart keeps the active row intact and clears the uncommitted revocation entry.
+    const appForRenewalCrash = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
+    writeFileSync(
+      join(root, "bank-app.json"),
+      JSON.stringify({
+        ...appForRenewalCrash,
+        pendingRevocations: ["sess-rabo-1"],
+        pendingRemovals: [],
+      }),
+    );
+    secrets.restart();
+    const renewalRestart = setupService(secrets);
+    await renewalRestart.service.bank.pruneExpiredCache();
+    expect(renewalRestart.service.view().integrations.map((r) => r.id)).toEqual([uId]);
   });
 });

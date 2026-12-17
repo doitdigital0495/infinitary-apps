@@ -140,12 +140,14 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
     return { ok: true };
   });
   let linkCount = 0;
+  const linkStarts: Array<{ bank: string; country: string; psuType: string }> = [];
   bridge.answer("inf:integrations:bank:link-start", (input) => {
     linkCount += 1;
-    const bank = (input as { bank: string }).bank;
+    const req = input as { bank: string; country: string; psuType: string };
+    linkStarts.push(req);
     return {
       linkId: `link-${linkCount}`,
-      url: `https://bank.example/authorize?bank=${encodeURIComponent(bank)}&state=st-${linkCount}`,
+      url: `https://bank.example/authorize?bank=${encodeURIComponent(req.bank)}&state=st-${linkCount}`,
       redirectUrl: "https://enablebanking-callback.invalid/callback",
     };
   });
@@ -197,13 +199,18 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   await userEvent.click(page.getByRole("button", { name: "Finish linking" }));
   await expect.element(page.getByText("Rabobank", { exact: true })).toBeVisible();
 
-  // Step 4: Click + Bank again (app already set up -> skips straight to picker) -> link Knab
+  // Step 4: Click + Bank again (app already set up -> skips straight to picker) -> link Knab (Business)
   await userEvent.click(page.getByRole("button", { name: "Bank", exact: true }));
   await expect.element(page.getByLabelText("Filter banks")).toBeVisible();
   await userEvent.fill(page.getByLabelText("Filter banks"), "Knab");
   await expect.element(page.getByLabelText("Bank", { exact: true })).toHaveValue("Knab");
+  await userEvent.selectOptions(page.getByLabelText("Account type"), "business");
   await userEvent.click(page.getByRole("button", { name: "Continue to bank" }));
   await expect.element(page.getByLabelText("Returned address")).toBeVisible();
+  expect(linkStarts).toEqual([
+    { bank: "Rabobank", country: "NL", psuType: "personal" },
+    { bank: "Knab", country: "NL", psuType: "business" },
+  ]);
   expect(openedUrls).toEqual([
     "https://bank.example/authorize?bank=Rabobank&state=st-1",
     "https://bank.example/authorize?bank=Knab&state=st-2",

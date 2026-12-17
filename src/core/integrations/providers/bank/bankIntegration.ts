@@ -98,7 +98,7 @@ type PendingLink = {
   state: string;
   redirectUrl: string;
   requestedValidUntil: number;
-  capSeconds: number;
+  verifiedCapSeconds?: number;
   createdAt: number;
   rowId?: string;
   expectedSessionId?: string;
@@ -132,7 +132,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       dateFrom?: string;
       dateTo?: string;
       cacheGeneration: number;
-      createdAt: number;
+      startedAt: number;
       occurrenceCounts: Map<string, number>;
       startedFromPage1: boolean;
       priorItems: BankTransactionItem[];
@@ -346,24 +346,27 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
 
   async function flushPendingCleanup(): Promise<void> {
     return withAppLock(async () => {
+      pruneExpiredPending();
       const app = appStore.read();
       if (!app) return;
       if (app.pendingRemovals.length > 0) {
         // Only Remove records pendingRemovals (never renewal), so a crash between recording
-        // removal intent and dropping the row finishes Remove without ever dropping a renewed row.
+        // removal intent and clearing cache / dropping the row finishes Remove replayably.
         const currentRows = connectionsStore.read();
         const lingering = currentRows.filter((row) => app.pendingRemovals.includes(row.sessionId));
         if (lingering.length > 0) {
           cacheGeneration += 1;
+          // Clear cached account data BEFORE dropping the lingering rows so a crash mid-replay
+          // still retains the account IDs needed to finish cache cleanup.
+          for (const row of lingering) {
+            clearContinuationsFor(row.id);
+            cacheStore.deleteAccounts(row.accounts.map((a) => a.stableId));
+          }
           const kept = currentRows.filter((row) => !app.pendingRemovals.includes(row.sessionId));
           if (kept.length > 0) {
             connectionsStore.write(kept);
           } else {
             connectionsStore.remove();
-          }
-          for (const row of lingering) {
-            clearContinuationsFor(row.id);
-            cacheStore.deleteAccounts(row.accounts.map((a) => a.stableId));
           }
           scheduleConsentTimer();
           options.changed();
@@ -373,7 +376,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         }
       }
       if (app.pendingRevocations.length > 0 && app.appId) {
+        const activeSessionIds = new Set(connectionsStore.read().map((row) => row.sessionId));
         for (const sessionId of [...app.pendingRevocations]) {
+          if (activeSessionIds.has(sessionId)) {
+            // Renewal crashed after recording old session revocation but before writing the new
+            // row; keep the active row intact and clear the uncommitted revocation entry.
+            clearPendingRevocation(sessionId);
+            continue;
+          }
           // i18n-exempt: internal broker reason
           await retireSession(sessionId, "Retry ending Enable Banking session");
         }
@@ -466,7 +476,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     stableId: string,
     fetched: BankTransactionItem[],
     completedRange: BankCoveredRange | null,
-    fetchedAt: number,
+    nowMs: number,
     expectedGeneration: number,
   ): { transactions: BankTransactionItem[]; usedCount: number } {
     if (
@@ -477,21 +487,25 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     }
     const current = cacheStore.read();
     const entry: BankAccountCache = current[stableId] ?? { coveredRanges: [], readTimestamps: [] };
-    const used = recentReads(entry.readTimestamps, fetchedAt);
-    const stamped = fetched.map((tx) => ({ ...tx, fetchedAt }));
-    const retentionCutoff = fetchedAt - CACHE_RETENTION_MS;
+    const used = recentReads(entry.readTimestamps, nowMs);
+    const retentionCutoff = nowMs - CACHE_RETENTION_MS;
+    // Preserve each transaction's original page fetchedAt so resuming a later page never extends
+    // earlier pages past the 30-day retention cutoff.
+    const stamped = fetched
+      .map((tx) => ({ ...tx, fetchedAt: tx.fetchedAt ?? nowMs }))
+      .filter((tx) => (tx.fetchedAt ?? 0) > retentionCutoff);
     const recentExisting = (entry.transactions ?? []).filter(
       (tx) => (tx.fetchedAt ?? entry.transactionsFetchedAt ?? 0) > retentionCutoff,
     );
     const merged = mergeTransactions(recentExisting, stamped);
     const activeRanges = (entry.coveredRanges ?? []).filter(
-      (r) => fetchedAt - r.fetchedAt < BANK_CACHE_TTL_MS,
+      (r) => nowMs - r.fetchedAt < BANK_CACHE_TTL_MS,
     );
     const coveredRanges = completedRange ? [...activeRanges, completedRange] : activeRanges;
     current[stableId] = {
       ...entry,
       transactions: merged,
-      transactionsFetchedAt: fetchedAt,
+      transactionsFetchedAt: completedRange?.fetchedAt ?? nowMs,
       coveredRanges,
       readTimestamps: used,
     };
@@ -738,6 +752,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
             dateFrom?: string;
             dateTo?: string;
             cacheGeneration: number;
+            startedAt: number;
             occurrenceCounts: Map<string, number>;
             startedFromPage1: boolean;
             priorItems: BankTransactionItem[];
@@ -755,7 +770,8 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         if (
           cursorState.rowId !== record.id ||
           cursorState.sessionId !== record.sessionId ||
-          cursorState.cacheGeneration !== gen
+          cursorState.cacheGeneration !== gen ||
+          nowMs - cursorState.startedAt >= CACHE_RETENTION_MS
         ) {
           pendingContinuations.delete(input.continuation_key);
           return {
@@ -928,7 +944,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           };
         }
         const parsed = parseTransactionsPage(response.body, occurrenceCounts);
-        fetched.push(...parsed.items);
+        fetched.push(...parsed.items.map((item) => ({ ...item, fetchedAt: stepNow })));
         if (!parsed.continuationKey) {
           continuationKey = null;
           break;
@@ -943,7 +959,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         }
       }
 
-      if (continuationKey && cacheGeneration === gen) {
+      const chainStartedAt = cursorState ? cursorState.startedAt : nowMs;
+      const chainExpired = options.now() - chainStartedAt >= CACHE_RETENTION_MS;
+      if (continuationKey && cacheGeneration === gen && !chainExpired) {
         pendingContinuations.set(continuationKey, {
           rowId: record.id,
           sessionId: record.sessionId,
@@ -951,7 +969,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           ...(input.date_from ? { dateFrom: input.date_from } : {}),
           ...(input.date_to ? { dateTo: input.date_to } : {}),
           cacheGeneration: gen,
-          createdAt: nowMs,
+          startedAt: chainStartedAt,
           occurrenceCounts: new Map(occurrenceCounts),
           startedFromPage1,
           priorItems: [...fetched],
@@ -961,13 +979,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         continuationKey === null &&
         truncatedReason === undefined &&
         startedFromPage1 &&
-        cacheGeneration === gen;
+        cacheGeneration === gen &&
+        !chainExpired;
       if (!complete) anyIncomplete = true;
       const completedRange: BankCoveredRange | null = complete
         ? {
             from: input.date_from ?? null,
             to: input.date_to ?? null,
-            fetchedAt: nowMs,
+            fetchedAt: chainStartedAt,
           }
         : null;
       const committed = commitTransactionCache(
@@ -1113,7 +1132,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     pruneExpiredCache(): Promise<void> {
       const nowMs = options.now();
       for (const [key, entry] of pendingContinuations) {
-        if (nowMs - entry.createdAt >= CACHE_RETENTION_MS) {
+        if (nowMs - entry.startedAt >= CACHE_RETENTION_MS) {
           pendingContinuations.delete(key);
         }
       }
@@ -1297,10 +1316,8 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       if (input.rowId && lookedUpCap === undefined && verifiedCapSeconds === undefined) {
         throw new Error(m.integrationsBankErrorListingFailed({ status: "unavailable" }));
       }
-      const capSeconds = Math.min(
-        lookedUpCap ?? verifiedCapSeconds ?? MAX_CONSENT_SECONDS,
-        MAX_CONSENT_SECONDS,
-      );
+      const confirmedCapSeconds = lookedUpCap ?? verifiedCapSeconds;
+      const capSeconds = Math.min(confirmedCapSeconds ?? MAX_CONSENT_SECONDS, MAX_CONSENT_SECONDS);
       const requestedValidUntil = options.now() + capSeconds * 1000;
       const validUntilIso = new Date(requestedValidUntil).toISOString();
       const state = randomBytes(24).toString("base64url");
@@ -1351,7 +1368,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         state,
         redirectUrl: app.redirectUrl,
         requestedValidUntil,
-        capSeconds,
+        ...(confirmedCapSeconds !== undefined
+          ? { verifiedCapSeconds: Math.min(confirmedCapSeconds, MAX_CONSENT_SECONDS) }
+          : {}),
         createdAt: options.now(),
         ...(input.rowId ? { rowId: input.rowId } : {}),
         ...(expectedSessionId ? { expectedSessionId } : {}),
@@ -1511,7 +1530,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
               sessionId,
               validUntil,
               maxValidUntil: pending.requestedValidUntil,
-              aspspMaxConsentSeconds: pending.capSeconds,
+              ...(pending.verifiedCapSeconds !== undefined
+                ? { aspspMaxConsentSeconds: pending.verifiedCapSeconds }
+                : {}),
               health: "ok",
               linkedAt: options.now(),
               accounts,
@@ -1526,21 +1547,27 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
               sessionId,
               validUntil,
               maxValidUntil: pending.requestedValidUntil,
-              aspspMaxConsentSeconds: pending.capSeconds,
+              ...(pending.verifiedCapSeconds !== undefined
+                ? { aspspMaxConsentSeconds: pending.verifiedCapSeconds }
+                : {}),
               health: "ok",
               linkedAt: options.now(),
               accounts,
             });
           }
-          // Clear any pendingKeyForget flag since a live connection now owns this app key.
-          if (currentApp.pendingKeyForget) {
-            appStore.write({ ...currentApp, pendingKeyForget: false });
-          }
-          clearContinuationsFor(id);
-          connectionsStore.write(all);
+          // Record the superseded session BEFORE writing the replacement row so a crash
+          // between writes never loses the old session reference; flushPendingCleanup skips
+          // any session still active on a row (uncommitted renewal) and revokes it once replaced.
           if (supersededSessionId && supersededSessionId !== sessionId) {
             recordPendingRevocation(supersededSessionId);
           }
+          // Clear any pendingKeyForget flag since a live connection now owns this app key.
+          const appBeforeCommit = appStore.read();
+          if (appBeforeCommit?.pendingKeyForget) {
+            appStore.write({ ...appBeforeCommit, pendingKeyForget: false });
+          }
+          clearContinuationsFor(id);
+          connectionsStore.write(all);
           // Notify listeners immediately so connectionRows reconciles any changed accountIdentity
           // BEFORE awaiting remote revocation of the superseded session.
           scheduleConsentTimer();
@@ -1612,18 +1639,19 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         const remainingBeforeHttp = current.filter((r) => r.id !== id);
         // Record revocation intent, removal intent, AND key-forget intent (for last-row Remove,
         // even while a link is pending/in-flight — actual key deletion is deferred while a link
-        // is active, and cleared only if a new link commits).
+        // is active, and cleared only if a new link commits). Clear cache BEFORE dropping the row
+        // so a crash mid-Remove still retains account IDs in bank.json to finish cache cleanup.
         recordPendingRevocation(target.sessionId, {
           markKeyForget: remainingBeforeHttp.length === 0,
           markRemoval: true,
         });
+        cacheStore.deleteAccounts(target.accounts.map((a) => a.stableId));
         if (remainingBeforeHttp.length > 0) {
           connectionsStore.write(remainingBeforeHttp);
         } else {
           connectionsStore.remove();
         }
         clearPendingRemoval(target.sessionId);
-        cacheStore.deleteAccounts(target.accounts.map((a) => a.stableId));
         scheduleConsentTimer();
         options.changed();
       });
@@ -1634,6 +1662,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       // Serialized revocation + key-forget cleanup so ticker, setup, finishLink, and Remove never race.
       const removedTarget = target;
       await withAppLock(async () => {
+        pruneExpiredPending();
         // i18n-exempt: internal broker reason
         await retireSession(
           removedTarget.sessionId,
