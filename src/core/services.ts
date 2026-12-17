@@ -1024,6 +1024,10 @@ export async function createServices(
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
   secrets.registerLinkedSource(onepassword.linkedSource);
   secrets.setOnePasswordConnected(() => onepassword.status().connected);
+  secrets.setLinkedTargetResolver(async (target) => {
+    const verified = await onepassword.verifyTarget(target);
+    return { source: "onepassword", ...verified };
+  });
   // A Google sign-in an earlier version kept in its own file, the keys an
   // earlier version kept on an MCP server's line, and a decision model's key
   // an earlier version kept in its own file move into Secrets now.

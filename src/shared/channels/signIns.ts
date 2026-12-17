@@ -581,7 +581,7 @@ export const signInChannels = {
     request: z.tuple([integrationKindSchema, integrationClientFileSchema]),
     response: integrationsViewSchema,
   },
-  // 1Password service account setup and captain-window item picker (INA-7 slice 1).
+  // 1Password service account setup and captain-window item picker.
   "inf:integrations:onepassword:connect": {
     effect: "change",
     surface: "core",

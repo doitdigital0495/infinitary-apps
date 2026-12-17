@@ -17,10 +17,10 @@ import { ProtectedSecrets } from "./protected";
 import { SecretRequests } from "./requests";
 import { SecretVault } from "./vault";
 
-// Intent: INA-7 approved plan, slice 1 — trusted-code-only linked source in the
-// protected Secrets owner, sealed in a separate links/ folder so older builds
-// never list or open a link, live read after the consumed journal line with no
-// caching and zero-filled buffers, and vault/item/last-edited history metadata.
+// Intent: trusted-code-only linked source in the protected Secrets owner,
+// sealed in a separate links/ folder so older builds never list or open a link,
+// live read after the consumed journal line with no caching and zero-filled
+// buffers, checkElsewhere parity, and vault/item/last-edited history metadata.
 const VALUE_V1 = "op_invented_live_token_v1_9f4b2c";
 const VALUE_V2 = "op_invented_live_token_v2_8e3a1d";
 
@@ -283,5 +283,31 @@ describe("linked credentials in ProtectedSecrets", () => {
     const proof = await owner.confirmUse(req.request, pending.digest, pending.expires, "Allow");
     const done = await requests.approve(req.request, proof);
     expect(done?.state).toBe("unavailable");
+  });
+
+  it("recognizes linked credentials in checkElsewhere pre-checks", async () => {
+    const dir = scratchDir("secrets-links-elsewhere-");
+    const custody = disposableCustody();
+    const owner = await ProtectedSecrets.open({
+      dir,
+      custody,
+      authentication: auth,
+      environment: hostEnv,
+      initialize: true,
+    });
+    await owner.putLink("remote-link", "Remote link", TARGET, { discoverable: true });
+
+    const checked = await owner.checkElsewhere(
+      { id: "work-mac-1", label: "Workstation" },
+      {
+        executable: { path: "/usr/bin/env", sha256: "a".repeat(64), copied: false },
+        cwd: "/tmp/work",
+        argv: ["/usr/bin/env"],
+        env: { API_TOKEN: "remote-link" },
+        inputs: [],
+        delivery: "environment",
+      },
+    );
+    expect(checked).toEqual({ decision: "ask" });
   });
 });

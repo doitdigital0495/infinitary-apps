@@ -123888,10 +123888,6 @@
                           "type": "string",
                           "const": "onepassword"
                         },
-                        "connection": {
-                          "type": "string",
-                          "minLength": 1
-                        },
                         "vaultId": {
                           "type": "string",
                           "minLength": 1
@@ -123925,7 +123921,6 @@
                       },
                       "required": [
                         "source",
-                        "connection",
                         "vaultId",
                         "vaultName",
                         "itemId",
@@ -125934,10 +125929,6 @@
           {
             "type": "object",
             "properties": {
-              "ref": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
-              },
               "label": {
                 "type": "string",
                 "minLength": 1
@@ -125951,10 +125942,6 @@
                   "source": {
                     "type": "string",
                     "const": "onepassword"
-                  },
-                  "connection": {
-                    "type": "string",
-                    "minLength": 1
                   },
                   "vaultId": {
                     "type": "string",
@@ -125989,7 +125976,6 @@
                 },
                 "required": [
                   "source",
-                  "connection",
                   "vaultId",
                   "vaultName",
                   "itemId",

@@ -26,7 +26,6 @@ export function OnePasswordPicker({
   const [vaults, setVaults] = useState<OnePasswordVaultView[]>([]);
   const [items, setItems] = useState<OnePasswordItemSummaryView[]>([]);
   const [fields, setFields] = useState<OnePasswordFieldSummaryView[]>([]);
-  const [connection, setConnection] = useState<string>("");
   const [vaultId, setVaultId] = useState("");
   const [itemId, setItemId] = useState("");
   const [fieldId, setFieldId] = useState("");
@@ -42,16 +41,10 @@ export function OnePasswordPicker({
     let live = true;
     setLoading(true);
     setError(null);
-    void Promise.all([
-      window.infinitary.integrations.list(),
-      window.infinitary.integrations.onepassword.vaults(),
-    ])
-      .then(([listed, loadedVaults]) => {
+    void window.infinitary.integrations.onepassword
+      .vaults()
+      .then((loadedVaults) => {
         if (!live) return;
-        const row = listed.integrations.find((one) => one.kind === "onepassword");
-        if (row && "connection" in row && typeof row.connection === "string") {
-          setConnection(row.connection);
-        }
         setVaults(loadedVaults);
         if (loadedVaults.length === 1) setVaultId(loadedVaults[0]!.id);
       })
@@ -133,32 +126,16 @@ export function OnePasswordPicker({
     const item = items.find((i) => i.id === itemId);
     const field = fields.find((f) => f.id === nextFieldId);
     if (!vault || !item || !field) return;
-    // Resolve via reference-free metadata; if connection ref wasn't in IntegrationsView,
-    // resolveReference fills it cleanly from the core.
-    const resolveTarget = async () => {
-      let conn = connection;
-      if (!conn) {
-        const resolved = await window.infinitary.integrations.onepassword.resolve(
-          `op://${vault.id}/${item.id}/${field.id}`,
-        );
-        conn = resolved.connection;
-        setConnection(conn);
-      }
-      onPicked({
-        source: "onepassword",
-        connection: conn,
-        vaultId: vault.id,
-        vaultName: vault.name,
-        itemId: item.id,
-        itemName: item.title,
-        fieldId: field.id,
-        fieldName: field.label,
-        ...(field.sectionId ? { sectionId: field.sectionId } : {}),
-        ...(field.sectionName ? { sectionName: field.sectionName } : {}),
-      });
-    };
-    void resolveTarget().catch((caught) => {
-      setError(caught instanceof Error ? caught.message : String(caught));
+    onPicked({
+      source: "onepassword",
+      vaultId: vault.id,
+      vaultName: vault.name,
+      itemId: item.id,
+      itemName: item.title,
+      fieldId: field.id,
+      fieldName: field.label,
+      ...(field.sectionId ? { sectionId: field.sectionId } : {}),
+      ...(field.sectionName ? { sectionName: field.sectionName } : {}),
     });
   }
 
@@ -168,7 +145,8 @@ export function OnePasswordPicker({
     setLoading(true);
     setError(null);
     try {
-      const resolved = await window.infinitary.integrations.onepassword.resolve(trimmed);
+      const { connection: _ignored, ...resolved } =
+        await window.infinitary.integrations.onepassword.resolve(trimmed);
       onPicked({ source: "onepassword", ...resolved });
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));

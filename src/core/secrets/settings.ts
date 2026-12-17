@@ -25,6 +25,7 @@ import {
   type SecretKeep,
   type SecretKeepInput,
   type SecretLinkInput,
+  type SecretLinkTargetInput,
   type SecretRehearsal,
   type SecretRehearsalInput,
   type SecretsDesktop,
@@ -80,7 +81,7 @@ import {
   openWithKeyringPassword,
   unlockWithoutPrompt,
 } from "./keyringFromAWindow";
-import type { LinkedSecretSource } from "./linkedSource";
+import type { LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import type { RecoveryFiles } from "./recoveryArchive";
@@ -237,6 +238,7 @@ export class SecretsSettings {
   private readonly authorityChanges: SecretAuthorityChanges;
   private readonly linkedSources = new Map<string, LinkedSecretSource>();
   private onepasswordCheck?: () => boolean;
+  private linkedTargetResolver?: (target: SecretLinkTargetInput) => Promise<LinkedSecretTarget>;
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
@@ -258,6 +260,7 @@ export class SecretsSettings {
       letGo: () => {
         this.owner = undefined;
       },
+      resolveLinkedTarget: (target) => this.resolveLinkedTarget(target),
     });
     this.appServices = new SecretAppServices({
       options: this.options,
@@ -836,32 +839,35 @@ export class SecretsSettings {
       else if ((await secretAllowsWhere(owner.protected)) === "nowhere")
         this.message = SECRETS_CREW_OFF_WORDS.refused;
       else {
-        const metadata = await owner.protected.metadata();
-        const ref =
-          input.ref ??
-          newReference(input.label, [
+        const resolved = await this.resolveLinkedTarget(input.target);
+        if (!resolved) {
+          this.message = SECRETS_WORDS.unavailable;
+        } else {
+          const metadata = await owner.protected.metadata();
+          const ref = newReference(input.label, [
             ...metadata.map((entry) => entry.ref),
             ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
             ...owner.protected.history().flatMap((item) => item.secrets),
           ]);
-        const written = await owner.protected.putLink(ref, input.label, input.target, {
-          discoverable: true,
-          environment: input.environment,
-        });
-        if (written) {
-          this.message = SECRETS_WORDS.saved;
-          saved = { ref: written.ref, version: written.version };
-          await this.changedHere("added", () =>
-            nameOf(
-              identitiesOf([
-                ...metadata.filter((entry) => entry.ref !== written.ref),
-                { ref: written.ref, label: input.label, environment: input.environment },
-              ]),
-              written.ref,
-            ),
-          );
-        } else {
-          this.message = SECRETS_WORDS.unavailable;
+          const written = await owner.protected.putLink(ref, input.label, resolved, {
+            discoverable: true,
+            environment: input.environment,
+          });
+          if (written) {
+            this.message = SECRETS_WORDS.saved;
+            saved = { ref: written.ref, version: written.version };
+            await this.changedHere("added", () =>
+              nameOf(
+                identitiesOf([
+                  ...metadata.filter((entry) => entry.ref !== written.ref),
+                  { ref: written.ref, label: input.label, environment: input.environment },
+                ]),
+                written.ref,
+              ),
+            );
+          } else {
+            this.message = SECRETS_WORDS.unavailable;
+          }
         }
       }
     } catch {
@@ -1681,6 +1687,24 @@ export class SecretsSettings {
 
   setOnePasswordConnected(check: () => boolean): void {
     this.onepasswordCheck = check;
+  }
+
+  /** Resolves and stamps a window-picked linked target against the live source. */
+  setLinkedTargetResolver(
+    resolver: (target: SecretLinkTargetInput) => Promise<LinkedSecretTarget>,
+  ): void {
+    this.linkedTargetResolver = resolver;
+  }
+
+  private async resolveLinkedTarget(
+    target: SecretLinkTargetInput,
+  ): Promise<LinkedSecretTarget | undefined> {
+    if (!this.linkedTargetResolver) return undefined;
+    try {
+      return await this.linkedTargetResolver(target);
+    } catch {
+      return undefined;
+    }
   }
 
   /** Disconnect: removes every linked credential for `connection` and invalidates waiting uses. */

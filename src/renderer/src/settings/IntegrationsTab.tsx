@@ -148,7 +148,7 @@ export function IntegrationsTab(
   const [outlookRemoved, setOutlookRemoved] = useState<{ name: string; revokeUrl: string } | null>(
     null,
   );
-  /** 1Password service-account setup or token replacement form (INA-7 slice 1). */
+  /** 1Password service-account setup or token replacement form. */
   const [onePasswordSetup, setOnePasswordSetup] = useState<"connect" | "replace" | null>(null);
   /**
    * Where an MCP server's sign-in waits for the browser: the form that

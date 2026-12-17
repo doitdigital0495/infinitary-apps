@@ -6,6 +6,7 @@ import {
   type SecretKeep,
   type SecretKeepInput,
   type SecretKeepOffer,
+  type SecretLinkTargetInput,
 } from "@shared/secrets";
 import { hostPlatform } from "../platform";
 import { secretAllowsWhere } from "./approvalCard";
@@ -23,6 +24,7 @@ import {
 } from "./asks";
 import { SECRET_ASK_WORDS } from "./commandWords";
 import type { CustodySetup } from "./custody";
+import type { LinkedSecretTarget } from "./linkedSource";
 import type { ProtectedSecrets } from "./protected";
 import { newReference } from "./references";
 
@@ -89,6 +91,8 @@ export type AskHost = {
   owner: () => AskOwner | undefined;
   /** Lets go of the open owner, as Unlock does, so the next read opens it again. */
   letGo: () => void;
+  /** Resolves and stamps a window-picked linked target against the live source. */
+  resolveLinkedTarget?: (target: SecretLinkTargetInput) => Promise<LinkedSecretTarget | undefined>;
 };
 
 /**
@@ -501,17 +505,22 @@ export class SecretAsks {
             continue;
           }
           const linked = links.get(field.id);
+          const resolvedLinked = linked
+            ? await this.host.resolveLinkedTarget?.(linked).catch(() => undefined)
+            : undefined;
           const ref = field.replaces?.ref ?? newReference(field.name, taken);
           taken.push(ref);
           const written = linked
-            ? await owner.protected
-                .putLink(ref, field.name, linked, {
-                  discoverable: true,
-                  expectedVersion: field.replaces?.version ?? 0,
-                  expectedRevision: field.replaces?.revision ?? null,
-                  ...(field.place ? { environment: field.place } : {}),
-                })
-                .catch(() => undefined)
+            ? resolvedLinked
+              ? await owner.protected
+                  .putLink(ref, field.name, resolvedLinked, {
+                    discoverable: true,
+                    expectedVersion: field.replaces?.version ?? 0,
+                    expectedRevision: field.replaces?.revision ?? null,
+                    ...(field.place ? { environment: field.place } : {}),
+                  })
+                  .catch(() => undefined)
+              : undefined
             : await owner.protected
                 .putSecret(ref, field.name, buffers.get(field.id) as Buffer, {
                   discoverable: true,

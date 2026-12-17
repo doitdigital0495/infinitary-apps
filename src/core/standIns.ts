@@ -97,6 +97,8 @@ export type StandIns = {
   privacyLog?: string;
   /** The folder the stand-in integration tells an event for each line added to. */
   integrationDir?: string;
+  /** The JSON fixture file that stands in for 1Password in unpackaged runs. */
+  onepassword?: string;
   /** Where the inbox command's link goes, instead of /usr/local/bin. */
   inboxLinkDir?: string;
   /** The native decision model's endpoint. */
@@ -184,6 +186,7 @@ export function readStandIns(
     dnsSd: text(env, "DNS_SD"),
     privacyLog: text(env, "PRIVACY_LOG"),
     integrationDir: text(env, "STAND_IN_INTEGRATION"),
+    onepassword: text(env, "STAND_IN_ONEPASSWORD"),
     inboxLinkDir: text(env, "INBOX_LINK_DIR"),
     jevUrl: text(env, "JEV_URL"),
     geminiUrl: text(env, "GEMINI_DECISIONS_URL"),

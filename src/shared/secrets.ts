@@ -63,7 +63,6 @@ export type SecretLinkedHistory = z.infer<typeof secretLinkedHistorySchema>;
 
 export const secretLinkTargetInputSchema = z.strictObject({
   source: z.literal("onepassword"),
-  connection: z.string().min(1),
   vaultId: z.string().min(1),
   vaultName: z.string().min(1),
   itemId: z.string().min(1),
@@ -76,7 +75,6 @@ export const secretLinkTargetInputSchema = z.strictObject({
 export type SecretLinkTargetInput = z.infer<typeof secretLinkTargetInputSchema>;
 
 export const secretLinkInputSchema = z.strictObject({
-  ref: secretRefSchema.optional(),
   label: z.string().trim().min(1),
   environment: z.string(),
   target: secretLinkTargetInputSchema,

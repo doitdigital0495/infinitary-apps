@@ -1304,7 +1304,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const refs = [...new Set(Object.values(input.env))].sort();
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
-      const entry = await ready.vault.entry(ref);
+      const entry = await this.anyEntry(ready, ref);
       if (!entry?.discoverable) return { problem: "secret" };
       entries.push(entry);
     }

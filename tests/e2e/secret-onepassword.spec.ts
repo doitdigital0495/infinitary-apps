@@ -17,16 +17,18 @@ import { runFromSearch } from "./windowKeys";
 
 const TASK = { id: "secret-op-proof-task", title: "Use linked 1Password credential" };
 const SA_TOKEN = "ops_invented_e2e_service_account_token_9482";
+const SA_TOKEN_ROTATED = "ops_invented_e2e_service_account_token_rotated_6104";
 const VALUE_V1 = "op_invented_e2e_secret_v1_7a3c9e";
 const VALUE_V2 = "op_invented_e2e_secret_v2_4b8d1f";
 const VALUE_ASK = "op_invented_e2e_ask_secret_5c2e6a";
 
-// Intent: INA-7 approved plan, slice 1 — connect 1Password via service account
-// token in SecretField (with write & multi-vault warnings and zero agent actions),
-// link items via picker and Ask card Choose from 1Password, read live values after
-// consumed journal line with rotation (no caching), record vault/item/last-edited
-// history metadata, Stop sharing and Disconnect, and verify no invented value
-// appears in any saved file, card, SQLite record or inbox.
+// Intent: connect 1Password via service account token in SecretField (with write
+// and multi-vault warnings and zero agent actions), link items via picker and Ask
+// card Choose from 1Password, read live values after consumed journal line with
+// rotation (no caching), replace the service account token while keeping existing
+// links working, record vault/item/last-edited history metadata, Stop sharing and
+// Disconnect, and verify no invented value appears in any saved file, card,
+// SQLite record or inbox.
 test("1Password live linked credentials: connect, link, inject with rotation, ask card, stop sharing and disconnect without leaking values", async () => {
   const fixtureDir = scratchDir("secret-op-fixture-");
   const fixturePath = join(fixtureDir, "onepassword.json");
@@ -220,6 +222,54 @@ esac
       })
       .toEqual({ request: parsed2.receipt.request, state: "completed", exitCode: 22 });
 
+    // 3b. Replace the service account token (changing vault scope to read-only single vault)
+    // and verify the existing link still works with no re-linking required.
+    opData.token = SA_TOKEN_ROTATED;
+    opData.vaults = [{ ...opData.vaults[0]!, writable: false }];
+    writeFileSync(fixturePath, JSON.stringify(opData));
+    await runFromSearch(app, page, "settings.integrations");
+    await intTab.locator("[data-onepassword-replace]").click();
+    await expect(intTab.locator("[data-onepassword-setup]")).toBeVisible();
+    await intTab.locator("[data-onepassword-token]").fill(SA_TOKEN_ROTATED);
+    await intTab.locator("[data-onepassword-submit]").click();
+    await expect(intTab.locator("[data-onepassword-setup]")).toHaveCount(0);
+    await expect(intTab.locator("[data-onepassword-warn-write]")).toHaveCount(0);
+    await expect(intTab.locator("[data-onepassword-warn-multi]")).toHaveCount(0);
+
+    const req3 = await promisify(execFile)(
+      join(bin, SECRETS_COMMAND),
+      [
+        "inject",
+        "--env",
+        JSON.stringify({ GRAFANA_TOKEN: ref }),
+        "--reason",
+        "Read staging dashboard after token replacement",
+        "--id",
+        "op-use-3",
+        "--",
+        script,
+      ],
+      { cwd: project, env: cmdEnv, encoding: "utf8" },
+    );
+    const parsed3 = decode(req3.stdout) as { receipt: { request: string; state: string } };
+    const useCard3 = shownCard(
+      page,
+      SECRET_APPROVAL_CARD_WORDS.titleProgram(["Grafana token"], "check-op.sh"),
+    );
+    await expect(useCard3).toBeVisible();
+    await useCard3.getByRole("button", { name: "Only this time" }).click();
+    await expect(useCard3).toHaveCount(0);
+    await expect
+      .poll(async () => {
+        const res = await promisify(execFile)(
+          join(bin, SECRETS_COMMAND),
+          ["status", parsed3.receipt.request],
+          { cwd: project, env: cmdEnv, encoding: "utf8" },
+        );
+        return (decode(res.stdout) as { receipt: { state: string; exitCode?: number } }).receipt;
+      })
+      .toEqual({ request: parsed3.receipt.request, state: "completed", exitCode: 22 });
+
     // 4. Crew ask card: Choose from 1Password using pasted op:// reference.
     await app.evaluate(async (_electron, taskId) => {
       const services = (globalThis as SecretsJourneyGlobal).secretsJourney.core.services;
@@ -274,7 +324,7 @@ esac
     // 8. Scan every saved file, card, SQLite record and inbox: zero occurrences of any invented value or token.
     const saved = savedText(userDataDir);
     for (const { file, text } of saved) {
-      for (const secret of [SA_TOKEN, VALUE_V1, VALUE_V2, VALUE_ASK]) {
+      for (const secret of [SA_TOKEN, SA_TOKEN_ROTATED, VALUE_V1, VALUE_V2, VALUE_ASK]) {
         expect(text, file).not.toContain(secret);
       }
     }

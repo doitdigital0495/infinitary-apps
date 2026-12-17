@@ -14,10 +14,11 @@ import {
 } from "./client";
 import { ONEPASSWORD_ID, onePasswordIntegration } from "./onepasswordIntegration";
 
-// Intent: INA-7 approved plan slice 1 — 1Password Integrations kind with no agent
-// actions, hidden service account token used only by a signIn broker, vault listing
-// and write/multi-vault warnings, reference resolution without values, live reads
-// with no caching, token replacement, and Disconnect forgetting token + links.
+// Intent: 1Password Integrations kind with no agent actions, hidden service
+// account token used only by a signIn broker, stable account summary across
+// vault/token changes, pause enforcement, vault listing and write/multi-vault
+// warnings, reference resolution without values, live reads with no caching,
+// token replacement, and Disconnect forgetting token + links.
 
 const TOKEN_1 = "ops_invented_service_account_token_1";
 const TOKEN_2 = "ops_invented_service_account_token_2";
@@ -56,12 +57,14 @@ function makeHarness(fixturePath: string) {
     use: (input) => secrets.use(input),
   };
   let connRef: string | undefined = "c-op-test-1";
+  let paused = false;
   const forgottenConnections: string[] = [];
   const binding = onePasswordIntegration({
     root: join(dir, "integrations"),
     keys,
     client: standInOnePasswordClient(fixturePath),
     connectionRef: () => connRef,
+    isPaused: () => paused,
     forgetLinks: async (connection) => {
       forgottenConnections.push(connection);
       return secrets.forgetLinksForConnection(connection);
@@ -69,10 +72,17 @@ function makeHarness(fixturePath: string) {
     changed: () => {},
   });
   secrets.registerLinkedSource(binding.linkedSource);
+  secrets.setLinkedTargetResolver(async (target) => {
+    const verified = await binding.verifyTarget(target);
+    return { source: "onepassword", ...verified };
+  });
   return {
     binding,
     secrets,
     forgottenConnections,
+    setPaused: (value: boolean) => {
+      paused = value;
+    },
     clearConnRef: () => {
       connRef = undefined;
     },
@@ -134,7 +144,8 @@ describe("onePasswordIntegration", () => {
       ],
     };
     const fixture = makeFixture(dir, data);
-    const { binding, secrets, forgottenConnections, clearConnRef } = makeHarness(fixture);
+    const { binding, secrets, forgottenConnections, setPaused, clearConnRef } =
+      makeHarness(fixture);
 
     // Invalid token refuses and keeps nothing.
     await expect(binding.connect(Buffer.from("ops_wrong_token", "utf8"))).rejects.toThrow();
@@ -149,6 +160,7 @@ describe("onePasswordIntegration", () => {
 
     const rows = binding.connections();
     expect(rows).toHaveLength(1);
+    expect(rows[0]!.account).toBe("Service account");
     expect(rows[0]!.actions).toEqual([]);
     expect(rows[0]!.events).toEqual([]);
     expect(rows[0]!.onepassword?.canWrite).toBe(true);
@@ -190,23 +202,41 @@ describe("onePasswordIntegration", () => {
     expect(read2?.itemUpdatedAt).toBe(1_760_000_090_000);
     read2?.value.fill(0);
 
+    // Pausing the row stops both live reads and picker calls.
+    setPaused(true);
+    expect(await binding.linkedSource.read({ source: "onepassword", ...resolved })).toBeUndefined();
+    await expect(binding.listVaults()).rejects.toThrow(/paused/i);
+    await expect(
+      binding.resolveReference("op://Infinitary Staging/Grafana Read-Only/API/credential"),
+    ).rejects.toThrow(/paused/i);
+    setPaused(false);
+
     // Replace token with a bad token fails without breaking the active connection.
     await expect(binding.replaceToken(Buffer.from("ops_bad", "utf8"))).rejects.toThrow();
     expect(binding.status().connected).toBe(true);
 
-    // Replace token with TOKEN_2 (now read-only, single vault) updates warnings cleanly.
+    // Replace token with TOKEN_2 (now read-only, single vault) keeps the stable account
+    // summary and updates warnings cleanly without breaking existing links.
     data.token = TOKEN_2;
     data.vaults = [{ ...data.vaults[0]!, writable: false }];
     writeFileSync(fixture, JSON.stringify(data));
     const replaced = await binding.replaceToken(Buffer.from(TOKEN_2, "utf8"));
     expect(replaced.canWrite).toBe(false);
     expect(replaced.multiVault).toBe(false);
+    expect(binding.connections()[0]!.account).toBe("Service account");
+    const readAfterReplace = await binding.linkedSource.read({
+      source: "onepassword",
+      ...resolved,
+    });
+    expect(readAfterReplace?.value.toString("utf8")).toBe(SECRET_V2);
+    readAfterReplace?.value.fill(0);
 
-    // Disconnect removes links and forgets the hidden token.
+    // Disconnect removes links (stamped by core via verifyTarget) and forgets the hidden token.
+    const { connection: _ignored, ...targetInput } = resolved;
     await secrets.putLink({
       label: "Grafana",
       environment: "Staging",
-      target: { source: "onepassword", ...resolved },
+      target: { source: "onepassword", ...targetInput },
     });
     expect((await secrets.view()).entries.some((e) => e.linked !== undefined)).toBe(true);
     await binding.remove(ONEPASSWORD_ID);

@@ -56,7 +56,7 @@ export type HomeIntegrations = {
   integrations: IntegrationsService;
   /** The inbox (docs/integrations.md, "The inbox"): the door the person's own programs drop events through. */
   inbox: Inbox;
-  /** 1Password service account binding and live linked credential source (INA-7 slice 1). */
+  /** 1Password service account binding and live linked credential source. */
   onepassword: OnePasswordBinding;
   /** One ask per panel and action at a time (docs/integrations.md, "Panels"). */
   panelAsks: PanelAsks;
@@ -72,7 +72,7 @@ export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "session
 export function startHomeIntegrations(options: {
   host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage" | "outlookMcpProcess">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
-  standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir">;
+  standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir" | "onepassword">;
   /** The folder of the app's own task commands, the inbox's among them. */
   axiBinDir: string;
   forgeSignIns: ForgeSignIns;
@@ -184,17 +184,14 @@ export function startHomeIntegrations(options: {
   });
   options.policy.subscribe(() => void mcpBinding.policyChanged());
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);
-  // An unpackaged run may name a stand-in 1Password JSON file for E2E tests.
-  const standInOp = host.app.packaged
-    ? undefined
-    : settingFrom(process.env, "STAND_IN_ONEPASSWORD")?.trim();
   const onePasswordBinding = onePasswordIntegration({
     root: paths.integrationsDir,
     keys: options.keys,
-    client: standInOp
-      ? standInOnePasswordClient(standInOp)
+    client: standIns.onepassword
+      ? standInOnePasswordClient(standIns.onepassword)
       : sdkOnePasswordClient(host.app.version),
     connectionRef: () => integrationSettings.connections()[ONEPASSWORD_ID]?.ref,
+    isPaused: () => integrationSettings.read()[ONEPASSWORD_ID]?.paused === true,
     forgetLinks: options.forgetLinks,
     changed: () => {
       integrationsChanged();

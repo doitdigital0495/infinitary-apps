@@ -20,6 +20,8 @@ export const ONEPASSWORD_ID = "onepassword";
 export const ONEPASSWORD_BROKER = "onepassword-service-account";
 // i18n-exempt: internal broker label and product name
 const KEY_LABEL = "1Password service account";
+// i18n-exempt: stable connection identifier used by IntegrationsService
+const ACCOUNT_SUMMARY = "Service account";
 // i18n-exempt: product name
 const DESTINATION = "1Password";
 
@@ -98,20 +100,20 @@ export type OnePasswordBinding = IntegrationBinding & {
   listItems(vaultId: string): Promise<OnePasswordItemSummary[]>;
   getItemFields(vaultId: string, itemId: string): Promise<OnePasswordItemFields>;
   resolveReference(reference: string): Promise<ResolvedOnePasswordTarget>;
+  verifyTarget(target: {
+    vaultId: string;
+    itemId: string;
+    fieldId: string;
+  }): Promise<ResolvedOnePasswordTarget>;
   readonly linkedSource: LinkedSecretSource;
 };
-
-function accountSummary(record: OnePasswordRecord): string {
-  if (record.vaults.length === 0) return DESTINATION;
-  return record.vaults.map((v) => v.name).join(", ");
-}
 
 function sameName(a: string, b: string): boolean {
   return a.trim().toLowerCase() === b.trim().toLowerCase();
 }
 
 /**
- * 1Password as an Integrations kind with no agent actions (INA-7 slice 1).
+ * 1Password as an Integrations kind with no agent actions.
  * The service account token is kept as a hidden Secrets entry and used only
  * through a `signIn` broker inside Infinitary's own process. Linked credentials
  * are read live at use time via `linkedSource`, never cached.
@@ -121,6 +123,7 @@ export function onePasswordIntegration(options: {
   keys: IntegrationKeys;
   client: OnePasswordClient;
   connectionRef: () => string | undefined;
+  isPaused?: () => boolean;
   forgetLinks: (connection: string) => Promise<string[]>;
   changed: () => void;
   now?: () => number;
@@ -183,6 +186,12 @@ export function onePasswordIntegration(options: {
     const record = store.read();
     if (!record) throw notConnectedError();
     return record;
+  }
+
+  function assertNotPaused(): void {
+    if (options.isPaused?.()) {
+      throw new Error("1Password is paused. Resume it in Settings -> Integrations first.");
+    }
   }
 
   function status(): OnePasswordStatus {
@@ -257,6 +266,7 @@ export function onePasswordIntegration(options: {
   const linkedSource: LinkedSecretSource = {
     id: "onepassword",
     async read(target) {
+      if (options.isPaused?.()) return undefined;
       const record = store.read();
       const connection = options.connectionRef();
       if (!record || !connection || target.connection !== connection) return undefined;
@@ -283,6 +293,7 @@ export function onePasswordIntegration(options: {
   };
 
   async function listVaults(): Promise<OnePasswordVault[]> {
+    assertNotPaused();
     const record = currentRecord();
     return runBroker<OnePasswordVault[]>(
       { op: "list-vaults", keyRef: record.keyRef },
@@ -292,6 +303,7 @@ export function onePasswordIntegration(options: {
   }
 
   async function listItems(vaultId: string): Promise<OnePasswordItemSummary[]> {
+    assertNotPaused();
     const record = currentRecord();
     return runBroker<OnePasswordItemSummary[]>(
       { op: "list-items", keyRef: record.keyRef, vaultId },
@@ -301,6 +313,7 @@ export function onePasswordIntegration(options: {
   }
 
   async function getItemFields(vaultId: string, itemId: string): Promise<OnePasswordItemFields> {
+    assertNotPaused();
     const record = currentRecord();
     return runBroker<OnePasswordItemFields>(
       { op: "get-item-fields", keyRef: record.keyRef, vaultId, itemId },
@@ -309,7 +322,33 @@ export function onePasswordIntegration(options: {
     );
   }
 
+  async function verifyTarget(target: {
+    vaultId: string;
+    itemId: string;
+    fieldId: string;
+  }): Promise<ResolvedOnePasswordTarget> {
+    assertNotPaused();
+    const connection = options.connectionRef();
+    if (!connection) throw notConnectedError();
+    const details = await getItemFields(target.vaultId, target.itemId);
+    const field = details.fields.find((f) => f.id === target.fieldId);
+    if (!field)
+      throw new Error(`No field matched "${target.fieldId}" on item "${details.itemName}".`);
+    return {
+      connection,
+      vaultId: details.vaultId,
+      vaultName: details.vaultName,
+      itemId: details.itemId,
+      itemName: details.itemName,
+      fieldId: field.id,
+      fieldName: field.label,
+      ...(field.sectionId ? { sectionId: field.sectionId } : {}),
+      ...(field.sectionName ? { sectionName: field.sectionName } : {}),
+    };
+  }
+
   async function resolveReference(reference: string): Promise<ResolvedOnePasswordTarget> {
+    assertNotPaused();
     const parsed = parseSecretReference(reference);
     if (!parsed) {
       throw new Error("Paste a 1Password secret reference like op://Vault/Item/field.");
@@ -358,7 +397,7 @@ export function onePasswordIntegration(options: {
           id: ONEPASSWORD_ID,
           kind: "onepassword",
           name: DESTINATION,
-          account: accountSummary(record),
+          account: ACCOUNT_SUMMARY,
           health,
           actions: [],
           events: [],
@@ -422,6 +461,7 @@ export function onePasswordIntegration(options: {
     listItems,
     getItemFields,
     resolveReference,
+    verifyTarget,
     linkedSource,
   };
 

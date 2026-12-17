@@ -91,13 +91,9 @@ export function sdkOnePasswordClient(version: string): OnePasswordClient {
 
     async readFieldValue(token, vaultId, itemId, fieldId) {
       const client = await connect(token);
-      const [vault, item, overview] = await Promise.all([
+      const [vault, item] = await Promise.all([
         client.vaults.getOverview(vaultId).catch(() => undefined),
         client.items.get(vaultId, itemId),
-        client.items
-          .list(vaultId)
-          .then((list) => list.find((one) => one.id === itemId))
-          .catch(() => undefined),
       ]);
       const field = item.fields.find((one) => one.id === fieldId);
       if (!field || typeof field.value !== "string" || field.value.length === 0) return undefined;
@@ -105,9 +101,7 @@ export function sdkOnePasswordClient(version: string): OnePasswordClient {
         value: Buffer.from(field.value, "utf8"),
         vaultName: vault?.title || vaultId,
         itemName: item.title || item.id,
-        ...(overview?.updatedAt instanceof Date
-          ? { itemUpdatedAt: overview.updatedAt.getTime() }
-          : {}),
+        ...(item.updatedAt instanceof Date ? { itemUpdatedAt: item.updatedAt.getTime() } : {}),
       };
     },
   };
