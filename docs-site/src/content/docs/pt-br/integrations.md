@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "285c6d4ae1c55ce8"
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -255,7 +255,7 @@ Seu imediato também pode oferecer o Slack em um cartão: o **Abrir Integraçõe
 
 O Infinitary guarda seu login da Microsoft em [Segredos](/pt-br/secrets/), e seu imediato e sua tripulação nunca o veem.
 O conector expõe apenas `list_mail` (Caixa de entrada, Rascunhos e Itens enviados), `read_mail` (texto simples sem anexos) e `create_draft` sem destinatários, e recusa envio, resposta, encaminhamento, edição, exclusão, destinatários, anexos e caixas compartilhadas.
-Todas as três ações começam em **Pergunta a você**, os e-mails retornados chegam aos agentes cercados como dados externos não confiáveis, e salvar um rascunho pede **Apenas desta vez** a cada rascunho, sem **Sempre permitir** nem **Permitir para esta tarefa**.
+Todas as três ações começam em **Pergunta a você**, os e-mails retornados chegam aos agentes cercados como dados externos não confiáveis, e o cartão de aprovação para salvar um rascunho oferece apenas **Apenas desta vez** (sem **Sempre permitir** nem **Permitir para esta tarefa**).
 Remover a linha para o conector local, limpa o login salvo de [Segredos](/pt-br/secrets/) e direciona você à página de permissões da sua conta Microsoft para revogar o consentimento do aplicativo lá também.
 
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}

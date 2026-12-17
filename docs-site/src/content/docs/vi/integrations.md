@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "285c6d4ae1c55ce8"
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -255,7 +255,7 @@ Thuyền phó cũng có thể đề xuất Slack trên một thẻ: nút **Mở 
 
 Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật](/vi/secrets/), và thuyền phó cùng thủy thủ đoàn của bạn không bao giờ thấy được.
 Trình kết nối chỉ mở `list_mail` (Hộp thư đến, Thư nháp và Mục đã gửi), `read_mail` (văn bản thuần không tệp đính kèm) và `create_draft` không người nhận, đồng thời từ chối gửi, trả lời, chuyển tiếp, chỉnh sửa, xóa, người nhận, tệp đính kèm và hộp thư dùng chung.
-Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thao tác lưu bản nháp hỏi **Chỉ lần này** cho từng bản nháp, không có **Luôn cho phép** hay **Cho phép cho tác vụ này**.
+Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thẻ phê duyệt cho thao tác lưu bản nháp chỉ cung cấp **Chỉ lần này** (không có **Luôn cho phép** hay **Cho phép cho tác vụ này**).
 Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}

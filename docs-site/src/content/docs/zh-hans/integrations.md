@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "285c6d4ae1c55ce8"
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -255,7 +255,7 @@ Slack 的操作在 Slack 中以你的身份进行。
 
 Infinitary 把你的 Microsoft 登录保存在[机密](/zh-hans/secrets/)中，你的大副和船员永远看不到它。
 连接器仅开放 `list_mail`（收件箱、草稿和已发送邮件）、`read_mail`（不含附件的纯文本）以及无收件人的 `create_draft`，并拒绝发送、回复、转发、编辑、删除、收件人、附件和共享邮箱。
-三项操作均默认设为**先询问你**，返回的邮件内容会作为不受信任的外部数据加围栏交给代理，且保存草稿每次都会询问**仅这一次**，不提供**始终允许**或**为此任务允许**。
+三项操作均默认设为**先询问你**，返回的邮件内容会作为不受信任的外部数据加围栏交给代理，且保存草稿的审批卡片仅提供**仅这一次**（不提供**始终允许**或**为此任务允许**）。
 移除该行会停止本地连接器、从[机密](/zh-hans/secrets/)中清除其保存的登录，并引导你前往 Microsoft 账户权限页面一并撤销应用授权。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}

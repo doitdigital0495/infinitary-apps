@@ -104,9 +104,10 @@ export type IntegrationActionSpec = {
    */
   scope?: (input: unknown) => IntegrationScope;
   /**
-   * Refuses standing and task-wide approval grants (`always: "none"`, no task
-   * `scope`, refuses `choice: "task"`, `choice: "always"`, and `ask-ahead`), so
-   * every call waits for an explicit `Only this time` click.
+   * Removes the approval card's lasting and task-wide grants (`always: "none"`,
+   * no task `scope`, refuses `choice: "task"`, `choice: "always"`, and
+   * `ask-ahead`); the action's own rule in Settings stays the captain's
+   * (`Always allowed` in Settings still covers it through `setRule` and `granted`).
    */
   noLasting?: true;
 };

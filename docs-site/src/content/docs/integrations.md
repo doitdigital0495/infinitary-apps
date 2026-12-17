@@ -222,7 +222,7 @@ Your first mate can offer Slack on a card too: its **Open Integrations** opens t
 
 Infinitary keeps your Microsoft sign-in in [Secrets](/secrets/), and your first mate and your crew never see it.
 The connector exposes `list_mail` (Inbox, Drafts and Sent Items), `read_mail` (plain text without attachments) and recipient-free `create_draft` only, and refuses sending, replying, forwarding, editing, deleting, recipients, attachments and shared mailboxes.
-All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and **Save an Outlook draft** asks **Only this time** on each draft, with no **Always allow** or **Allow for this task**.
+All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and the approval card for **Save an Outlook draft** offers only **Only this time** (no **Always allow** or **Allow for this task**).
 Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.
 
 #### A server that needs an app of your own

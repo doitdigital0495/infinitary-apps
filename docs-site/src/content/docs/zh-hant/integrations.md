@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "285c6d4ae1c55ce8"
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -255,7 +255,7 @@ Slack 的操作在 Slack 中以你的身分進行。
 
 Infinitary 把你的 Microsoft 登入保存在[機密](/zh-hant/secrets/)中，你的大副和船員永遠看不到它。
 連接器僅開放 `list_mail`（收件匣、草稿與寄件備份）、`read_mail`（不含附件的純文字）以及無收件者的 `create_draft`，並拒絕寄送、回覆、轉寄、編輯、刪除、收件者、附件與共用信箱。
-三項操作均預設為**先問過你**，傳回的郵件內容會作為不受信任的外部資料加上圍欄交給代理，且儲存草稿每次都會詢問**僅這一次**，不提供**一律允許**或**為此任務允許**。
+三項操作均預設為**先問過你**，傳回的郵件內容會作為不受信任的外部資料加上圍欄交給代理，且儲存草稿的核准卡片僅提供**僅這一次**（不提供**一律允許**或**為此任務允許**）。
 移除該列會停止本機連接器、從[機密](/zh-hant/secrets/)中清除其儲存的登入，並引導你前往 Microsoft 帳戶權限頁面一併撤銷應用程式授權。
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}

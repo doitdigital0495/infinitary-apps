@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "285c6d4ae1c55ce8"
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -255,7 +255,7 @@ Dein erster Offizier kann dir Slack auch auf einer Karte anbieten: ihr **Integra
 
 Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf, und dein erster Offizier und deine Crew sehen sie nie.
 Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Elemente), `read_mail` (Klartext ohne Anhänge) und `create_draft` ohne Empfänger an und lehnt Senden, Antworten, Weiterleiten, Bearbeiten, Löschen, Empfänger, Anhänge und geteilte Postfächer ab.
-Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und das Speichern eines Entwurfs fragt bei jedem Entwurf **Nur dieses Mal**, ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**.
+Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und die Genehmigungskarte für das Speichern eines Entwurfs bietet nur **Nur dieses Mal** (ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**).
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
