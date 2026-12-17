@@ -2185,6 +2185,7 @@ object PhoneMessages {
     fun `integrationsBankActionTransactions`(): String = PhoneWords.format("integrationsBankActionTransactions", listOf())
     fun `integrationsBankAppIdLabel`(): String = PhoneWords.format("integrationsBankAppIdLabel", listOf())
     fun `integrationsBankChip`(): String = PhoneWords.format("integrationsBankChip", listOf())
+    fun `integrationsBankConsentCutoffEnding`(`date`: String): String = PhoneWords.format("integrationsBankConsentCutoffEnding", listOf(`date`))
     fun `integrationsBankConsentEnding`(`date`: String): String = PhoneWords.format("integrationsBankConsentEnding", listOf(`date`))
     fun `integrationsBankConsentUnknown`(): String = PhoneWords.format("integrationsBankConsentUnknown", listOf())
     fun `integrationsBankContinue`(): String = PhoneWords.format("integrationsBankContinue", listOf())

@@ -38,10 +38,11 @@ public struct PhoneIntegrations: Decodable, Sendable, Equatable {
         public let country: String
         public let psuType: String
         public let validUntil: Double?
+        public let maxValidUntil: Double?
         public let renewingSoon: Bool?
-        public init(bank: String, country: String, psuType: String, validUntil: Double? = nil, renewingSoon: Bool? = nil) {
+        public init(bank: String, country: String, psuType: String, validUntil: Double? = nil, maxValidUntil: Double? = nil, renewingSoon: Bool? = nil) {
             self.bank = bank; self.country = country; self.psuType = psuType
-            self.validUntil = validUntil; self.renewingSoon = renewingSoon
+            self.validUntil = validUntil; self.maxValidUntil = maxValidUntil; self.renewingSoon = renewingSoon
         }
     }
     public struct Row: Decodable, Sendable, Equatable {

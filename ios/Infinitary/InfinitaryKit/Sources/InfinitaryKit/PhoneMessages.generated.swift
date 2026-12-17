@@ -2185,6 +2185,7 @@ public enum PhoneMessages {
     public static func `integrationsBankActionTransactions`() -> String { PhoneWords.format("integrationsBankActionTransactions", []) }
     public static func `integrationsBankAppIdLabel`() -> String { PhoneWords.format("integrationsBankAppIdLabel", []) }
     public static func `integrationsBankChip`() -> String { PhoneWords.format("integrationsBankChip", []) }
+    public static func `integrationsBankConsentCutoffEnding`(`date`: String) -> String { PhoneWords.format("integrationsBankConsentCutoffEnding", [`date`]) }
     public static func `integrationsBankConsentEnding`(`date`: String) -> String { PhoneWords.format("integrationsBankConsentEnding", [`date`]) }
     public static func `integrationsBankConsentUnknown`() -> String { PhoneWords.format("integrationsBankConsentUnknown", []) }
     public static func `integrationsBankContinue`() -> String { PhoneWords.format("integrationsBankContinue", []) }
@@ -9777,6 +9778,7 @@ extension PhoneWords {
         "integrationsBankActionTransactions": [],
         "integrationsBankAppIdLabel": [],
         "integrationsBankChip": [],
+        "integrationsBankConsentCutoffEnding": ["date"],
         "integrationsBankConsentEnding": ["date"],
         "integrationsBankConsentUnknown": [],
         "integrationsBankContinue": [],

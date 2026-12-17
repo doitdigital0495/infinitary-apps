@@ -2347,6 +2347,7 @@
     <string name="integrationsBankActionTransactions">Đọc giao dịch ngân hàng</string>
     <string name="integrationsBankAppIdLabel">ID ứng dụng</string>
     <string name="integrationsBankChip">Ngân hàng</string>
+    <string name="integrationsBankConsentCutoffEnding">Giới hạn gia hạn của ứng dụng vào %1$s</string>
     <string name="integrationsBankConsentEnding">Quyền đồng ý hết hạn vào %1$s</string>
     <string name="integrationsBankConsentUnknown">Không rõ thời hạn đồng ý</string>
     <string name="integrationsBankContinue">Tiếp tục tới ngân hàng</string>

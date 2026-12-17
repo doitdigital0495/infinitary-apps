@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "Đọc giao dịch ngân hàng";
 "integrationsBankAppIdLabel" = "ID ứng dụng";
 "integrationsBankChip" = "Ngân hàng";
+"integrationsBankConsentCutoffEnding" = "Giới hạn gia hạn của ứng dụng vào %1$@";
 "integrationsBankConsentEnding" = "Quyền đồng ý hết hạn vào %1$@";
 "integrationsBankConsentUnknown" = "Không rõ thời hạn đồng ý";
 "integrationsBankContinue" = "Tiếp tục tới ngân hàng";

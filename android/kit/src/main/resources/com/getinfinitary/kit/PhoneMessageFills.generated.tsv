@@ -2179,6 +2179,7 @@ integrationsBankActionBalances
 integrationsBankActionTransactions		
 integrationsBankAppIdLabel		
 integrationsBankChip		
+integrationsBankConsentCutoffEnding	date	
 integrationsBankConsentEnding	date	
 integrationsBankConsentUnknown		
 integrationsBankContinue		

@@ -2347,6 +2347,7 @@
     <string name="integrationsBankActionTransactions">銀行取引明細を読み取る</string>
     <string name="integrationsBankAppIdLabel">アプリケーションID</string>
     <string name="integrationsBankChip">銀行</string>
+    <string name="integrationsBankConsentCutoffEnding">アプリの更新上限: %1$s</string>
     <string name="integrationsBankConsentEnding">同意期限: %1$s</string>
     <string name="integrationsBankConsentUnknown">同意期限不明</string>
     <string name="integrationsBankContinue">銀行へ進む</string>

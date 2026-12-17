@@ -26,6 +26,12 @@ export type EnableBankingBrokerResponse = {
   body: unknown;
 };
 
+export type EnableBankingDispatchExpect = {
+  rowId: string;
+  sessionId: string;
+  accountUid: string;
+};
+
 type EnableBankingBrokerRequest = {
   keyRef: string;
   appId: string;
@@ -33,6 +39,7 @@ type EnableBankingBrokerRequest = {
   path: string;
   query?: Record<string, string>;
   body?: Record<string, unknown>;
+  expect?: EnableBankingDispatchExpect;
 };
 
 /**
@@ -115,6 +122,23 @@ function parseBrokerInput(input: BrokerInput): EnableBankingBrokerRequest | unde
       return undefined;
     body = obj.body as Record<string, unknown>;
   }
+  let expect: EnableBankingDispatchExpect | undefined;
+  if (obj.expect !== undefined) {
+    if (!obj.expect || typeof obj.expect !== "object" || Array.isArray(obj.expect))
+      return undefined;
+    const exp = obj.expect as Record<string, BrokerInput>;
+    if (
+      typeof exp.rowId !== "string" ||
+      !exp.rowId.trim() ||
+      typeof exp.sessionId !== "string" ||
+      !exp.sessionId.trim() ||
+      typeof exp.accountUid !== "string" ||
+      !exp.accountUid.trim()
+    ) {
+      return undefined;
+    }
+    expect = { rowId: exp.rowId, sessionId: exp.sessionId, accountUid: exp.accountUid };
+  }
   return {
     keyRef,
     appId,
@@ -122,6 +146,7 @@ function parseBrokerInput(input: BrokerInput): EnableBankingBrokerRequest | unde
     path,
     ...(query ? { query } : {}),
     ...(body ? { body } : {}),
+    ...(expect ? { expect } : {}),
   };
 }
 
@@ -157,7 +182,11 @@ export function enableBankingSecretBroker(
     /** Test-only composition flag permitting an `http://127.0.0.1` / `localhost` stand-in. */
     allowLoopbackBaseUrl?: boolean;
     /** Optional dispatch-time guard run right before sending HTTP (returns refusal text to abort). */
-    beforeSend?: (req: { method: string; path: string }) => string | undefined;
+    beforeSend?: (req: {
+      method: string;
+      path: string;
+      expect?: EnableBankingDispatchExpect;
+    }) => string | undefined;
     fetch?: typeof fetch;
     now?: () => number;
   } = {},
@@ -212,7 +241,11 @@ export function enableBankingSecretBroker(
         async run(values): Promise<EnableBankingBrokerResponse> {
           const key = values.key;
           if (!key) throw new Error("Enable Banking key unavailable.");
-          const blocked = options.beforeSend?.({ method: req.method, path: req.path });
+          const blocked = options.beforeSend?.({
+            method: req.method,
+            path: req.path,
+            ...(req.expect ? { expect: req.expect } : {}),
+          });
           if (blocked) throw new Error(blocked);
           const jwt = signEnableBankingJwt(key, req.appId, Math.floor(now() / 1000));
           const headers: Record<string, string> = {

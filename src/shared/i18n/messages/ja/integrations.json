@@ -40,6 +40,7 @@
   "integrationsBankActionTransactions": "銀行取引明細を読み取る",
   "integrationsBankAppIdLabel": "アプリケーションID",
   "integrationsBankChip": "銀行",
+  "integrationsBankConsentCutoffEnding": "アプリの更新上限: {date}",
   "integrationsBankConsentEnding": "同意期限: {date}",
   "integrationsBankConsentUnknown": "同意期限不明",
   "integrationsBankContinue": "銀行へ進む",

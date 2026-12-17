@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "Read bank transactions";
 "integrationsBankAppIdLabel" = "Application ID";
 "integrationsBankChip" = "Bank";
+"integrationsBankConsentCutoffEnding" = "App renewal cutoff on %1$@";
 "integrationsBankConsentEnding" = "Consent ends on %1$@";
 "integrationsBankConsentUnknown" = "Consent end unknown";
 "integrationsBankContinue" = "Continue to bank";

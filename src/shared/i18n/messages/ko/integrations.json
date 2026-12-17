@@ -40,6 +40,7 @@
   "integrationsBankActionTransactions": "은행 거래 내역 읽기",
   "integrationsBankAppIdLabel": "애플리케이션 ID",
   "integrationsBankChip": "은행",
+  "integrationsBankConsentCutoffEnding": "앱 갱신 기한: {date}",
   "integrationsBankConsentEnding": "동의 만료일: {date}",
   "integrationsBankConsentUnknown": "동의 만료일 알 수 없음",
   "integrationsBankContinue": "은행으로 계속",

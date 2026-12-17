@@ -71,6 +71,7 @@ data class PhoneIntegrations(val integrations: List<Row>, val addable: List<Adda
         val country: String,
         val psuType: String,
         val validUntil: Double? = null,
+        val maxValidUntil: Double? = null,
         val renewingSoon: Boolean? = null,
     ) {
         companion object {
@@ -81,6 +82,7 @@ data class PhoneIntegrations(val integrations: List<Row>, val addable: List<Adda
                     country = value["country"].text ?: return null,
                     psuType = value["psuType"].text ?: return null,
                     validUntil = value["validUntil"].numeric,
+                    maxValidUntil = value["maxValidUntil"].numeric,
                     renewingSoon = value["renewingSoon"].bool,
                 )
             }

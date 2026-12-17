@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "读取银行交易记录";
 "integrationsBankAppIdLabel" = "应用 ID";
 "integrationsBankChip" = "银行";
+"integrationsBankConsentCutoffEnding" = "应用续期上限：%1$@";
 "integrationsBankConsentEnding" = "授权将于 %1$@ 到期";
 "integrationsBankConsentUnknown" = "授权到期时间未知";
 "integrationsBankContinue" = "前往银行";

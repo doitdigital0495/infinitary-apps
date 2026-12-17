@@ -1,5 +1,5 @@
 import { X509Certificate } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -8,6 +8,9 @@ import { BANK_DATA_FENCE, BANK_DATA_KEPT, BANK_DEFAULT_REDIRECT_URL } from "@sha
 import { fencedSpans } from "@shared/outsideData";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
+import { appPathsFor } from "../../../paths";
+import { OutsideReads } from "../../outsideReads";
+import { SavedOutsideData } from "../../savedOutsideData";
 import { IntegrationsService } from "../../service";
 import { IntegrationSettingsStore } from "../../store";
 import { bankIntegration } from "./bankIntegration";
@@ -32,8 +35,10 @@ type StandInState = {
   omitValidUntil?: boolean;
   extraDuplicateBookings?: boolean;
   holdBalanceResponse?: () => Promise<void>;
+  holdTransactionsResponse?: () => Promise<void>;
   holdDeleteResponse?: () => Promise<void>;
   holdSessionExchange?: () => Promise<void>;
+  beforeSecretsUse?: (path: string) => Promise<void>;
 };
 
 async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
@@ -192,6 +197,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       if (req.method === "GET" && url.pathname === "/accounts/uid-rabo-1/transactions") {
         standIn.providerAccountCalls += 1;
         standIn.transactionCalls += 1;
+        if (standIn.holdTransactionsResponse) await standIn.holdTransactionsResponse();
         const cont = url.searchParams.get("continuation_key");
         res.writeHead(200, { "Content-Type": "application/json" });
         if (!cont) {
@@ -290,9 +296,27 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     asks?: ConstructorParameters<typeof IntegrationsService>[0]["asks"],
   ) {
     const secrets = existingSecrets ?? integrationKeys();
+    const rawKeys = secrets.keys;
+    const keys: typeof rawKeys = {
+      shown: () => rawKeys.shown(),
+      registerBroker: (b) => rawKeys.registerBroker(b),
+      keepHidden: (v, l) => rawKeys.keepHidden(v, l),
+      keepGeneratedHidden: rawKeys.keepGeneratedHidden
+        ? (v, l) => rawKeys.keepGeneratedHidden?.(v, l) ?? Promise.reject(new Error("unavailable"))
+        : undefined,
+      forgetHidden: (ref) => rawKeys.forgetHidden(ref),
+      use: async (req) => {
+        const path =
+          req.input && typeof req.input === "object" && !Array.isArray(req.input)
+            ? String((req.input as Record<string, unknown>).path ?? "")
+            : "";
+        if (standIn.beforeSecretsUse) await standIn.beforeSecretsUse(path);
+        return rawKeys.use(req);
+      },
+    };
     const binding = bankIntegration({
       root,
-      keys: secrets.keys,
+      keys,
       baseUrl,
       allowLoopbackBaseUrl: true,
       now: () => clock,
@@ -304,7 +328,31 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       now: () => clock,
       ...(asks ? { asks } : {}),
     });
-    return { secrets, binding, service };
+    const paths = appPathsFor(join(root, "userData"));
+    const savedOutsideData = new SavedOutsideData({
+      paths,
+      reads: new OutsideReads(root),
+      kept: () => service.kept(),
+      legacy: () => [],
+      tasks: () => [],
+      task: () => undefined,
+      runs: { rewrite: () => 0 },
+      inbox: { rewrite: () => 0 },
+      conversations: {
+        busy: () => false,
+        held: () => false,
+        release: async () => true,
+      },
+      claudeConfigDirs: () => [],
+      firstmateClaudeSessions: () => [],
+      placed: async () => "gone",
+      onDelete: (label) => {
+        if (!label) service.bank.clearCache();
+      },
+      now: () => clock,
+      log: () => {},
+    });
+    return { secrets, binding, service, savedOutsideData };
   }
 
   it("generates RSA key inside real Secrets custody, links Rabobank and Knab, refuses bad/duplicate callbacks, and surfaces 403 inactive-app guidance", async () => {
@@ -770,7 +818,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         NonNullable<ConstructorParameters<typeof IntegrationsService>[0]["asks"]>["keep"]
       >[1]
     >();
-    const { secrets, service } = setupService(undefined, {
+    const { secrets, service, savedOutsideData } = setupService(undefined, {
       keep: (_taskId, ask) => {
         keptAsks.set(ask.id, ask);
       },
@@ -836,8 +884,8 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     });
     const multiBalanceCall = service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
     await firstAccountStarted;
-    // Simulate installed Settings Data Delete invoking onDelete -> service.bank.clearCache().
-    service.bank.clearCache();
+    // Trigger installed Settings Data Delete via SavedOutsideData.deleteNow().
+    await savedOutsideData.deleteNow();
     releaseFirstAccount();
     await multiBalanceCall;
     standIn.holdBalanceResponse = undefined;
@@ -846,6 +894,32 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     expect(afterMultiDelete["hash-rabo-2"].balances).toBeUndefined();
     expect(afterMultiDelete["hash-rabo-1"].readTimestamps).toHaveLength(1);
     expect(afterMultiDelete["hash-rabo-2"].readTimestamps).toHaveLength(1);
+
+    // 1b. Installed Data Delete during an in-flight transactions read also prevents late cache writes.
+    service.setRule(id, "transactions", true);
+    let releaseTx!: () => void;
+    let txHeldOnce = false;
+    const txStarted = new Promise<void>((resolve) => {
+      standIn.holdTransactionsResponse = () => {
+        if (txHeldOnce) return Promise.resolve();
+        txHeldOnce = true;
+        resolve();
+        return new Promise<void>((done) => {
+          releaseTx = done;
+        });
+      };
+    });
+    const txInFlight = service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+    });
+    await txStarted;
+    await savedOutsideData.deleteNow();
+    releaseTx();
+    await txInFlight;
+    standIn.holdTransactionsResponse = undefined;
+    const afterTxDelete = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(afterTxDelete["hash-rabo-1"].transactions).toBeUndefined();
+    expect(afterTxDelete["hash-rabo-1"].readTimestamps).toHaveLength(3);
 
     // 2. Final dispatch guard: an ask queued BEFORE a changed-account renewal (and an Always-allow
     // rule granted before renewal) cannot dispatch to the new account set while DELETE is held,
@@ -989,6 +1063,153 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     const restarted = setupService(secrets);
     await restarted.service.bank.pruneExpiredCache();
     expect(standIn.deletedSessions).toContain("sess-rabo-new-acct");
+    expect(await secrets.entries()).toHaveLength(0);
+  });
+
+  it("blocks reads paused inside Secrets after session replacement, rejects unknown/invalidated cursors, serializes last-row cleanup with an in-flight link, resumes interrupted Remove on restart, and exposes app cutoff renewingSoon", async () => {
+    const { secrets, service, savedOutsideData } = setupService();
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+    await service.bank.aspsps("NL");
+
+    // 1. Link Rabobank with omitted valid_until so maxValidUntil drives the cutoff notice.
+    standIn.omitValidUntil = true;
+    const s1 = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const st1 = new URL(s1.url).searchParams.get("state") ?? "";
+    const { id: raboId } = await service.bank.linkFinish({
+      linkId: s1.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(st1)}`,
+    });
+    standIn.omitValidUntil = false;
+    service.setRule(raboId, "balances", true);
+    service.setRule(raboId, "transactions", true);
+
+    // 1a. 175 days later (within 7 days of 180-day app cutoff): renewingSoon is true with maxValidUntil exposed.
+    clock += 175 * 24 * 60 * 60 * 1000;
+    const nearCutoffRow = service.view().integrations.find((r) => r.id === raboId);
+    expect(nearCutoffRow?.bank?.validUntil).toBeNull();
+    expect(nearCutoffRow?.bank?.maxValidUntil).toBeTypeOf("number");
+    expect(nearCutoffRow?.bank?.renewingSoon).toBe(true);
+    clock -= 175 * 24 * 60 * 60 * 1000;
+
+    // 2. Unknown continuation_key is refused immediately with 0 HTTP calls.
+    const txCallsBeforeUnknown = standIn.transactionCalls;
+    const unknownCursor = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+      continuation_key: "forged-cursor",
+    });
+    expect(unknownCursor.refused).toBe("invalid");
+    expect(standIn.transactionCalls).toBe(txCallsBeforeUnknown);
+
+    // 3. Dispatch held inside Secrets while renewal replaces sessionId (reusing uid-rabo-1):
+    // beforeSend aborts because expect.sessionId !== current.sessionId, sending 0 HTTP calls.
+    let releaseSecretsPause!: () => void;
+    let pausedOnce = false;
+    const secretsPaused = new Promise<void>((resolve) => {
+      standIn.beforeSecretsUse = async (path) => {
+        if (pausedOnce || !path.includes("/balances")) return;
+        pausedOnce = true;
+        resolve();
+        await new Promise<void>((done) => {
+          releaseSecretsPause = done;
+        });
+      };
+    });
+    const balanceCallsBeforeSecretsPause = standIn.balanceCalls;
+    const pausedBalance = service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
+    await secretsPaused;
+    // Renew Rabobank with a new sessionId while reusing the exact same uid-rabo-1!
+    standIn.nextSessionId = "sess-rabo-replaced-same-uid";
+    const renewS = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+      rowId: raboId,
+    });
+    const renewSt = new URL(renewS.url).searchParams.get("state") ?? "";
+    await service.bank.linkFinish({
+      linkId: renewS.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(renewSt)}`,
+    });
+    standIn.nextSessionId = undefined;
+    releaseSecretsPause();
+    const pausedRes = await pausedBalance;
+    standIn.beforeSecretsUse = undefined;
+    expect(pausedRes.refused).toBe("refused");
+    expect(standIn.balanceCalls).toBe(balanceCallsBeforeSecretsPause);
+
+    // 4. Installed Data Delete invalidates a saved continuation_key so resume cannot claim completeness.
+    // Spend 2 more reads so only 1 slot remains (1 was already reserved by pausedBalance).
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
+    const partialTx = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+      refresh: true,
+    });
+    const partialData = JSON.parse(fencedSpans(partialTx.text)[0]?.words ?? "{}") as {
+      accounts: Array<{ next_continuation_key?: string }>;
+    };
+    expect(partialData.accounts[0]?.next_continuation_key).toBe("page-2");
+    await savedOutsideData.deleteNow();
+    clock += 25 * 60 * 60 * 1000;
+    const staleCursorRes = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+      continuation_key: "page-2",
+    });
+    expect(staleCursorRes.refused).toBe("invalid");
+
+    // 5. Last-row Remove overlapping an in-flight Knab link does NOT forget the key;
+    // Knab finishes cleanly and keeps the key.
+    let releaseKnabExchange!: () => void;
+    const knabExchangeStarted = new Promise<void>((resolve) => {
+      standIn.holdSessionExchange = () => {
+        resolve();
+        return new Promise<void>((done) => {
+          releaseKnabExchange = done;
+        });
+      };
+    });
+    const knabStart = await service.bank.linkStart({
+      bank: "Knab",
+      country: "NL",
+      psuType: "business",
+    });
+    const knabSt = new URL(knabStart.url).searchParams.get("state") ?? "";
+    const knabFinishPromise = service.bank.linkFinish({
+      linkId: knabStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-knab&state=${encodeURIComponent(knabSt)}`,
+    });
+    await knabExchangeStarted;
+    // Remove the only existing row (Rabobank) while Knab's /sessions is in flight.
+    await service.remove(raboId);
+    expect(await secrets.entries()).toHaveLength(1);
+    releaseKnabExchange();
+    const { id: knabId } = await knabFinishPromise;
+    standIn.holdSessionExchange = undefined;
+    expect(service.view().integrations.map((r) => r.id)).toEqual([knabId]);
+    expect(await secrets.entries()).toHaveLength(1);
+
+    // 6. Crash recovery: simulate an interrupted Remove that persisted pendingRevocations +
+    // pendingKeyForget BEFORE dropping the row from bank.json. Restarting and running
+    // pruneExpiredCache() must drop the lingering row, revoke its session, and forget the key.
+    const appBeforeCrash = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
+    writeFileSync(
+      join(root, "bank-app.json"),
+      JSON.stringify({
+        ...appBeforeCrash,
+        pendingRevocations: ["sess-knab-1"],
+        pendingKeyForget: true,
+      }),
+    );
+    secrets.restart();
+    const crashedRestart = setupService(secrets);
+    await crashedRestart.service.bank.pruneExpiredCache();
+    expect(crashedRestart.service.view().integrations).toHaveLength(0);
+    expect(standIn.deletedSessions).toContain("sess-knab-1");
     expect(await secrets.entries()).toHaveLength(0);
   });
 });

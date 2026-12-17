@@ -108,11 +108,6 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
                         style = PhoneFonts.callout,
                         color = palette.warning,
                     )
-                    bankRow.bank?.validUntil == null && bankRow.bank != null -> Text(
-                        PhoneMessages.`integrationsBankConsentUnknown`(),
-                        style = PhoneFonts.callout,
-                        color = palette.secondary,
-                    )
                     bankRow.bank?.renewingSoon == true && bankRow.bank?.validUntil != null -> {
                         val date = java.time.format.DateTimeFormatter
                             .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
@@ -124,6 +119,22 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
                             color = palette.warning,
                         )
                     }
+                    bankRow.bank?.renewingSoon == true && bankRow.bank?.maxValidUntil != null -> {
+                        val date = java.time.format.DateTimeFormatter
+                            .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                            .withZone(java.time.ZoneId.systemDefault())
+                            .format(java.time.Instant.ofEpochMilli(bankRow.bank.maxValidUntil.toLong()))
+                        Text(
+                            PhoneMessages.`integrationsBankConsentCutoffEnding`(`date` = date),
+                            style = PhoneFonts.callout,
+                            color = palette.warning,
+                        )
+                    }
+                    bankRow.bank?.validUntil == null && bankRow.bank != null -> Text(
+                        PhoneMessages.`integrationsBankConsentUnknown`(),
+                        style = PhoneFonts.callout,
+                        color = palette.secondary,
+                    )
                 }
             }
         }

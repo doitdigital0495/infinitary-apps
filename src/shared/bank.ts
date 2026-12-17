@@ -119,6 +119,8 @@ export const bankRowViewSchema = z
     psuType: bankPsuTypeSchema,
     /** Consent deadline in epoch ms, or null when the bank did not return one. */
     validUntil: z.number().nullable(),
+    /** App-enforced consent cutoff in epoch ms when validUntil is absent. */
+    maxValidUntil: z.number().nullable().optional(),
     renewingSoon: z.boolean().optional(),
   })
   .strict();

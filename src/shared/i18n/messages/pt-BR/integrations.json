@@ -40,6 +40,7 @@
   "integrationsBankActionTransactions": "Ler transações bancárias",
   "integrationsBankAppIdLabel": "ID do aplicativo",
   "integrationsBankChip": "Banco",
+  "integrationsBankConsentCutoffEnding": "Limite de renovação do app em {date}",
   "integrationsBankConsentEnding": "O consentimento termina em {date}",
   "integrationsBankConsentUnknown": "Fim do consentimento desconhecido",
   "integrationsBankContinue": "Continuar para o banco",

@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "Прочитать банковские операции";
 "integrationsBankAppIdLabel" = "ID приложения";
 "integrationsBankChip" = "Банк";
+"integrationsBankConsentCutoffEnding" = "Предел обновления в приложении: %1$@";
 "integrationsBankConsentEnding" = "Согласие истекает %1$@";
 "integrationsBankConsentUnknown" = "Срок согласия неизвестен";
 "integrationsBankContinue" = "Перейти в банк";

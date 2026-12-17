@@ -30,11 +30,18 @@ type BankStep = "app" | "pick" | "paste";
 export function bankConsentNotice(integration: IntegrationView): string | null {
   if (integration.kind !== "bank" || !integration.bank) return null;
   if (integration.health === "needs_reauth") return null;
+  if (integration.bank.renewingSoon && integration.bank.validUntil !== null) {
+    return m.integrationsBankConsentEnding({
+      date: formatDate(integration.bank.validUntil, { dateStyle: "medium" }),
+    });
+  }
+  if (integration.bank.renewingSoon && integration.bank.maxValidUntil != null) {
+    return m.integrationsBankConsentCutoffEnding({
+      date: formatDate(integration.bank.maxValidUntil, { dateStyle: "medium" }),
+    });
+  }
   if (integration.bank.validUntil === null) return m.integrationsBankConsentUnknown();
-  if (!integration.bank.renewingSoon) return null;
-  return m.integrationsBankConsentEnding({
-    date: formatDate(integration.bank.validUntil, { dateStyle: "medium" }),
-  });
+  return null;
 }
 
 export function BankSetup({

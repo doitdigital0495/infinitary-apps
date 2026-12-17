@@ -138,17 +138,17 @@ export class SavedOutsideData {
 
   /**
    * The captain's delete (when `label` is omitted): everything read so far goes
-   * from every conversation and panel store. When `label` is given (e.g. a
-   * single provider was removed), only spans and panel data for that label are
-   * deleted, leaving other providers' saved content intact.
+   * from every conversation, hand-over file and panel store. When `label` is
+   * given (e.g. a single provider was removed), only conversation spans, rule
+   * runs and hand-over files for that label are deleted; shared panel stores
+   * cannot separate keys by provider label, so they remain under ordinary
+   * age-based retention and are cleared whole only by the global Delete.
    */
   deleteNow(label?: string): Promise<OutsideDataDeleted> {
     return this.queue(async () => {
       const now = this.options.now();
       if (label) {
         this.options.reads.setDeleteBeforeLabel(label, now);
-        const labelCutoff = this.cutoffs().get(label) ?? now;
-        this.panelsDo(() => this.options.panels?.sweep(new Map([[label, labelCutoff]])));
       } else {
         this.options.reads.setDeleteBefore(now);
         this.panelsDo(() => this.options.panels?.deleteAll());

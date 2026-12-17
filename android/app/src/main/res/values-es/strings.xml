@@ -2511,6 +2511,7 @@
     <string name="integrationsBankActionTransactions">Leer movimientos bancarios</string>
     <string name="integrationsBankAppIdLabel">ID de aplicación</string>
     <string name="integrationsBankChip">Banco</string>
+    <string name="integrationsBankConsentCutoffEnding">Límite de renovación de la app el %1$s</string>
     <string name="integrationsBankConsentEnding">El consentimiento vence el %1$s</string>
     <string name="integrationsBankConsentUnknown">Fin de consentimiento desconocido</string>
     <string name="integrationsBankContinue">Continuar al banco</string>

@@ -574,6 +574,7 @@ describe("words from outside in saved conversations", () => {
     // Wire both Google and Bank kept labels in a SavedOutsideData instance with a panels spy.
     const bankNote = outsideDataDeletedNote(BANK_DATA_KEPT.what);
     const panelSweeps: Array<Map<string, number>> = [];
+    let panelDeleteAllCount = 0;
     const savedBoth = new SavedOutsideData({
       paths: w.paths,
       reads: w.reads,
@@ -591,7 +592,10 @@ describe("words from outside in saved conversations", () => {
           panelSweeps.push(new Map(cutoffs));
           return 0;
         },
-        deleteAll: () => 0,
+        deleteAll: () => {
+          panelDeleteAllCount += 1;
+          return 1;
+        },
       },
       conversations: {
         busy: () => false,
@@ -620,11 +624,11 @@ describe("words from outside in saved conversations", () => {
     w.reads.note("task-1", w.clock.now);
     w.append(w.piFile, w.piTurn("call-bank", bankAnswer));
 
-    // Scoped delete of bank-data scrubs bank content and sweeps only bank-data panels,
+    // Scoped delete of bank-data scrubs bank content without touching shared panel stores,
     // while keeping Google's pre-aged conversation content, hand-over file, and due read hour intact.
     await savedBoth.deleteNow(BANK_DATA_FENCE);
-    expect(panelSweeps).toHaveLength(1);
-    expect([...(panelSweeps[0]?.keys() ?? [])]).toEqual([BANK_DATA_FENCE]);
+    expect(panelSweeps).toHaveLength(0);
+    expect(panelDeleteAllCount).toBe(0);
     expect(existsSync(googleFile)).toBe(true);
     expect(w.reads.filesOf("task-1")).toHaveLength(1);
     const afterBankDelete = readFileSync(w.piFile, "utf8");
@@ -633,12 +637,15 @@ describe("words from outside in saved conversations", () => {
     expect(afterBankDelete).toContain(LENA.subject);
     expect(w.reads.due(w.clock.now)).toContain("task-1");
 
-    // A normal sweep now cleans the pre-aged Google content and hand-over file.
+    // A normal sweep now cleans the pre-aged Google content and hand-over file,
+    // and global deleteNow() clears shared panel stores whole.
     await savedBoth.sweep();
     expect(existsSync(googleFile)).toBe(false);
     expect(w.reads.filesOf("task-1")).toEqual([]);
     const afterSweep = readFileSync(w.piFile, "utf8");
     expect(afterSweep).toContain(NOTE);
     expect(afterSweep).not.toContain(LENA.subject);
+    await savedBoth.deleteNow();
+    expect(panelDeleteAllCount).toBe(1);
   });
 });

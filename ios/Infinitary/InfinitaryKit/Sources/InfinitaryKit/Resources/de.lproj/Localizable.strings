@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "Kontobewegungen lesen";
 "integrationsBankAppIdLabel" = "Anwendungs-ID";
 "integrationsBankChip" = "Bank";
+"integrationsBankConsentCutoffEnding" = "App-Erneuerungsgrenze am %1$@";
 "integrationsBankConsentEnding" = "Einwilligung endet am %1$@";
 "integrationsBankConsentUnknown" = "Einwilligungsende unbekannt";
 "integrationsBankContinue" = "Weiter zur Bank";

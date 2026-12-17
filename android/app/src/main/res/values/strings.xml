@@ -2429,6 +2429,7 @@
     <string name="integrationsBankActionTransactions">Read bank transactions</string>
     <string name="integrationsBankAppIdLabel">Application ID</string>
     <string name="integrationsBankChip">Bank</string>
+    <string name="integrationsBankConsentCutoffEnding">App renewal cutoff on %1$s</string>
     <string name="integrationsBankConsentEnding">Consent ends on %1$s</string>
     <string name="integrationsBankConsentUnknown">Consent end unknown</string>
     <string name="integrationsBankContinue">Continue to bank</string>

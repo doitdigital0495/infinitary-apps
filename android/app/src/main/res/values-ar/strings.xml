@@ -2757,6 +2757,7 @@
     <string name="integrationsBankActionTransactions">قراءة المعاملات البنكية</string>
     <string name="integrationsBankAppIdLabel">معرّف التطبيق</string>
     <string name="integrationsBankChip">بنك</string>
+    <string name="integrationsBankConsentCutoffEnding">حد التجديد في التطبيق في %1$s</string>
     <string name="integrationsBankConsentEnding">تنتهي الموافقة في %1$s</string>
     <string name="integrationsBankConsentUnknown">تاريخ انتهاء الموافقة غير معروف</string>
     <string name="integrationsBankContinue">المتابعة إلى البنك</string>

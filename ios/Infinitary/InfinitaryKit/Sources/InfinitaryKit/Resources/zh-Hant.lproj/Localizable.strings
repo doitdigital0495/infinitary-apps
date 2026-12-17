@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "讀取銀行交易紀錄";
 "integrationsBankAppIdLabel" = "應用程式 ID";
 "integrationsBankChip" = "銀行";
+"integrationsBankConsentCutoffEnding" = "應用程式續期上限：%1$@";
 "integrationsBankConsentEnding" = "授權將於 %1$@ 到期";
 "integrationsBankConsentUnknown" = "授權到期時間未知";
 "integrationsBankContinue" = "前往銀行";

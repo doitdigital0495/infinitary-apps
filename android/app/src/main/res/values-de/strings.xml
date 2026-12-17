@@ -2429,6 +2429,7 @@
     <string name="integrationsBankActionTransactions">Kontobewegungen lesen</string>
     <string name="integrationsBankAppIdLabel">Anwendungs-ID</string>
     <string name="integrationsBankChip">Bank</string>
+    <string name="integrationsBankConsentCutoffEnding">App-Erneuerungsgrenze am %1$s</string>
     <string name="integrationsBankConsentEnding">Einwilligung endet am %1$s</string>
     <string name="integrationsBankConsentUnknown">Einwilligungsende unbekannt</string>
     <string name="integrationsBankContinue">Weiter zur Bank</string>

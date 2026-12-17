@@ -75297,6 +75297,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Bank`;
   }
+  function integrationsBankConsentCutoffEnding(input2) {
+    const date2 = input2.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حد التجديد في التطبيق في ${date2}`;
+      case "de":
+        return `App-Erneuerungsgrenze am ${date2}`;
+      case "es":
+        return `Límite de renovación de la app el ${date2}`;
+      case "fr":
+        return `Limite de renouvellement de l'app le ${date2}`;
+      case "ja":
+        return `アプリの更新上限: ${date2}`;
+      case "ko":
+        return `앱 갱신 기한: ${date2}`;
+      case "pt-BR":
+        return `Limite de renovação do app em ${date2}`;
+      case "ru":
+        return `Предел обновления в приложении: ${date2}`;
+      case "vi":
+        return `Giới hạn gia hạn của ứng dụng vào ${date2}`;
+      case "zh-Hans":
+        return `应用续期上限：${date2}`;
+      case "zh-Hant":
+        return `應用程式續期上限：${date2}`;
+      case "en-XA":
+        return `[Åþþ ŕéñéŵáļ çûţöƒƒ öñ ${date2} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮App renewal cutoff on ‬${date2}`;
+    }
+    return `App renewal cutoff on ${date2}`;
+  }
   function integrationsBankConsentEnding(input2) {
     const date2 = input2.date;
     switch (currentLanguage()) {
@@ -219767,6 +219799,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsBankActionTransactions,
     integrationsBankAppIdLabel,
     integrationsBankChip,
+    integrationsBankConsentCutoffEnding,
     integrationsBankConsentEnding,
     integrationsBankConsentUnknown,
     integrationsBankContinue,
@@ -226039,6 +226072,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsBankActionTransactions": [],
     "integrationsBankAppIdLabel": [],
     "integrationsBankChip": [],
+    "integrationsBankConsentCutoffEnding": ["date"],
     "integrationsBankConsentEnding": ["date"],
     "integrationsBankConsentUnknown": [],
     "integrationsBankContinue": [],

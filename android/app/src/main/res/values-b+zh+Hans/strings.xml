@@ -2347,6 +2347,7 @@
     <string name="integrationsBankActionTransactions">读取银行交易记录</string>
     <string name="integrationsBankAppIdLabel">应用 ID</string>
     <string name="integrationsBankChip">银行</string>
+    <string name="integrationsBankConsentCutoffEnding">应用续期上限：%1$s</string>
     <string name="integrationsBankConsentEnding">授权将于 %1$s 到期</string>
     <string name="integrationsBankConsentUnknown">授权到期时间未知</string>
     <string name="integrationsBankContinue">前往银行</string>

@@ -59,6 +59,8 @@ const bankConnectionRecordSchema = z
     validUntil: z.number().nullable(),
     /** Requested bank-specific consent ceiling (enforced even if the bank omits valid_until). */
     maxValidUntil: z.number().optional(),
+    /** Bank's verified maximum_consent_validity in seconds from /aspsps at link time. */
+    aspspMaxConsentSeconds: z.number().int().positive().optional(),
     health: forgeSignInStateSchema,
     linkedAt: z.number(),
     accounts: z.array(bankAccountRecordSchema),

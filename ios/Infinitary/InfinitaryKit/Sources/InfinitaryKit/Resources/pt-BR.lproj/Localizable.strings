@@ -2098,6 +2098,7 @@
 "integrationsBankActionTransactions" = "Ler transações bancárias";
 "integrationsBankAppIdLabel" = "ID do aplicativo";
 "integrationsBankChip" = "Banco";
+"integrationsBankConsentCutoffEnding" = "Limite de renovação do app em %1$@";
 "integrationsBankConsentEnding" = "O consentimento termina em %1$@";
 "integrationsBankConsentUnknown" = "Fim do consentimento desconhecido";
 "integrationsBankContinue" = "Continuar para o banco";

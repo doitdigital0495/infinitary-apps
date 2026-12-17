@@ -40,6 +40,7 @@
   "integrationsBankActionTransactions": "Đọc giao dịch ngân hàng",
   "integrationsBankAppIdLabel": "ID ứng dụng",
   "integrationsBankChip": "Ngân hàng",
+  "integrationsBankConsentCutoffEnding": "Giới hạn gia hạn của ứng dụng vào {date}",
   "integrationsBankConsentEnding": "Quyền đồng ý hết hạn vào {date}",
   "integrationsBankConsentUnknown": "Không rõ thời hạn đồng ý",
   "integrationsBankContinue": "Tiếp tục tới ngân hàng",

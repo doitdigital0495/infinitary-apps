@@ -40,6 +40,7 @@
   "integrationsBankActionTransactions": "Прочитать банковские операции",
   "integrationsBankAppIdLabel": "ID приложения",
   "integrationsBankChip": "Банк",
+  "integrationsBankConsentCutoffEnding": "Предел обновления в приложении: {date}",
   "integrationsBankConsentEnding": "Согласие истекает {date}",
   "integrationsBankConsentUnknown": "Срок согласия неизвестен",
   "integrationsBankContinue": "Перейти в банк",

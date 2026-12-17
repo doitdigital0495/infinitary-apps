@@ -53,13 +53,17 @@ struct PhoneGoogleSection: View {
                     if bankRow.health == "needs_reauth" {
                         Text(PhoneMessages.phoneGoogleSignInAgainNeeded())
                             .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
-                    } else if let bank = bankRow.bank, bank.validUntil == nil {
-                        Text(PhoneMessages.integrationsBankConsentUnknown())
-                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     } else if let bank = bankRow.bank, bank.renewingSoon == true, let until = bank.validUntil {
                         let date = Date(timeIntervalSince1970: until / 1000).formatted(date: .abbreviated, time: .omitted)
                         Text(PhoneMessages.integrationsBankConsentEnding(date: date))
                             .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    } else if let bank = bankRow.bank, bank.renewingSoon == true, let cutoff = bank.maxValidUntil {
+                        let date = Date(timeIntervalSince1970: cutoff / 1000).formatted(date: .abbreviated, time: .omitted)
+                        Text(PhoneMessages.integrationsBankConsentCutoffEnding(date: date))
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    } else if let bank = bankRow.bank, bank.validUntil == nil {
+                        Text(PhoneMessages.integrationsBankConsentUnknown())
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     }
                 }
                 .accessibilityElement(children: .contain)

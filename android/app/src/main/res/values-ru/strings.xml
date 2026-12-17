@@ -2593,6 +2593,7 @@
     <string name="integrationsBankActionTransactions">Прочитать банковские операции</string>
     <string name="integrationsBankAppIdLabel">ID приложения</string>
     <string name="integrationsBankChip">Банк</string>
+    <string name="integrationsBankConsentCutoffEnding">Предел обновления в приложении: %1$s</string>
     <string name="integrationsBankConsentEnding">Согласие истекает %1$s</string>
     <string name="integrationsBankConsentUnknown">Срок согласия неизвестен</string>
     <string name="integrationsBankContinue">Перейти в банк</string>

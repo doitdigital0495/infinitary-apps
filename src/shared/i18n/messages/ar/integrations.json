@@ -40,6 +40,7 @@
   "integrationsBankActionTransactions": "قراءة المعاملات البنكية",
   "integrationsBankAppIdLabel": "معرّف التطبيق",
   "integrationsBankChip": "بنك",
+  "integrationsBankConsentCutoffEnding": "حد التجديد في التطبيق في {date}",
   "integrationsBankConsentEnding": "تنتهي الموافقة في {date}",
   "integrationsBankConsentUnknown": "تاريخ انتهاء الموافقة غير معروف",
   "integrationsBankContinue": "المتابعة إلى البنك",

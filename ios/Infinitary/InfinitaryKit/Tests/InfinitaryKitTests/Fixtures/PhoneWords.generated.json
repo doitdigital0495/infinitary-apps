@@ -2213,6 +2213,7 @@
   {"said":{"m":"integrationsBankActionTransactions"},"words":"Read bank transactions"},
   {"said":{"m":"integrationsBankAppIdLabel"},"words":"Application ID"},
   {"said":{"m":"integrationsBankChip"},"words":"Bank"},
+  {"said":{"m":"integrationsBankConsentCutoffEnding","a":{"date":"‹date›"}},"words":"App renewal cutoff on ‹date›"},
   {"said":{"m":"integrationsBankConsentEnding","a":{"date":"‹date›"}},"words":"Consent ends on ‹date›"},
   {"said":{"m":"integrationsBankConsentUnknown"},"words":"Consent end unknown"},
   {"said":{"m":"integrationsBankContinue"},"words":"Continue to bank"},
