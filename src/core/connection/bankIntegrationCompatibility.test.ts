@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lookFor } from "./cardCompatibility";
+import { unreadLook } from "./viewHello";
 
 /**
  * Verifies that older desktop views that do not list `bank-integration`
@@ -55,5 +56,20 @@ describe("bank-integration compatibility projection", () => {
       expect(kept.integrations.map((r) => r.kind)).toEqual(["google", "bank"]);
       expect(kept.addable.map((a) => a.kind)).toEqual(["google", "bank"]);
     }
+  });
+
+  it("never marks bankIntegration unread for iOS or Android phones, while still stripping it for older desktop views", () => {
+    expect(unreadLook({ protocolVersion: "16.0.0", system: "ios", changes: [] })).not.toContain(
+      "bankIntegration",
+    );
+    expect(unreadLook({ protocolVersion: "16.0.0", system: "android", changes: [] })).not.toContain(
+      "bankIntegration",
+    );
+    expect(unreadLook({ protocolVersion: "16.0.0", system: "darwin", changes: [] })).toContain(
+      "bankIntegration",
+    );
+    expect(
+      unreadLook({ protocolVersion: "16.0.0", system: "darwin", changes: ["bank-integration"] }),
+    ).not.toContain("bankIntegration");
   });
 });
