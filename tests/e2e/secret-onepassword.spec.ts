@@ -233,6 +233,7 @@ esac
     await expect(intTab.locator("[data-onepassword-setup]")).toHaveCount(0);
     await expect(intTab.locator("[data-onepassword-readonly-advice]")).toBeVisible();
     await expect(intTab.locator("[data-onepassword-warn-multi]")).toHaveCount(0);
+    await page.keyboard.press("Escape");
 
     const req3 = await promisify(execFile)(
       join(bin, SECRETS_COMMAND),
