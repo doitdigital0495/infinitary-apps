@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BANK_DATA_FENCE, BANK_DATA_KEPT, BANK_DEFAULT_REDIRECT_URL } from "@shared/bank";
 import { fencedSpans } from "@shared/outsideData";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import { appPathsFor } from "../../../paths";
 import { OutsideReads } from "../../outsideReads";
@@ -14,6 +14,7 @@ import { SavedOutsideData } from "../../savedOutsideData";
 import { IntegrationsService } from "../../service";
 import { IntegrationSettingsStore } from "../../store";
 import { bankIntegration } from "./bankIntegration";
+import { BankConnectionsStore } from "./store";
 
 /**
  * End-to-end core tests for the read-only Bank accounts integration (INA-105)
@@ -889,15 +890,18 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     // Trigger installed Settings Data Delete via SavedOutsideData.deleteNow().
     await savedOutsideData.deleteNow();
     releaseFirstAccount();
-    await multiBalanceCall;
+    const multiBalanceRes = await multiBalanceCall;
     standIn.holdBalanceResponse = undefined;
+    // Whole-call boundary: invalidated multi-account balance read must refuse with no pre-Delete data.
+    expect(multiBalanceRes.refused).toBe("refused");
+    expect(multiBalanceRes.text).not.toContain("1234.56");
     const afterMultiDelete = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
     expect(afterMultiDelete["hash-rabo-1"].balances).toBeUndefined();
-    expect(afterMultiDelete["hash-rabo-2"].balances).toBeUndefined();
+    expect(afterMultiDelete["hash-rabo-2"]).toBeUndefined();
     expect(afterMultiDelete["hash-rabo-1"].readTimestamps).toHaveLength(1);
-    expect(afterMultiDelete["hash-rabo-2"].readTimestamps).toHaveLength(1);
 
-    // 1b. Installed Data Delete during an in-flight transactions read also prevents late cache writes.
+    // 1b. Installed Data Delete during an in-flight transactions read also refuses at the whole-call
+    // boundary, stops fetching page 2, and prevents late cache writes.
     service.setRule(id, "transactions", true);
     let releaseTx!: () => void;
     let txHeldOnce = false;
@@ -917,11 +921,13 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     await txStarted;
     await savedOutsideData.deleteNow();
     releaseTx();
-    await txInFlight;
+    const txInFlightRes = await txInFlight;
     standIn.holdTransactionsResponse = undefined;
+    expect(txInFlightRes.refused).toBe("refused");
+    expect(txInFlightRes.text).not.toContain("Albert Heijn");
     const afterTxDelete = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
     expect(afterTxDelete["hash-rabo-1"].transactions).toBeUndefined();
-    expect(afterTxDelete["hash-rabo-1"].readTimestamps).toHaveLength(3);
+    expect(afterTxDelete["hash-rabo-1"].readTimestamps).toHaveLength(2);
 
     // 2. Final dispatch guard: an ask queued BEFORE a changed-account renewal (and an Always-allow
     // rule granted before renewal) cannot dispatch to the new account set while DELETE is held,
@@ -1306,26 +1312,45 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     ).rejects.toThrow();
     standIn.aspspsStatusOverride = undefined;
 
-    // 9. Renewal crash recovery on both sides of the write (tested through both prepare() and
-    // pruneExpiredCache()):
-    // (a) Uncommitted renewal crash (bank.json still has active sess-rabo-1, journal has both
-    //     sess-rabo-1 and unused replacement sess-rabo-unused-new): prepare() must preserve
-    //     active sess-rabo-1 and revoke unused sess-rabo-unused-new.
+    // 9. Observe the REAL linkFinish journal write at an interrupted crash boundary (no seeded
+    // journal!): interrupt BankConnectionsStore.prototype.write right after finishLink's first
+    // durable bank-app.json write.
     standIn.deletedSessions = [];
-    const appForRenewalCrash = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
-    writeFileSync(
-      join(root, "bank-app.json"),
-      JSON.stringify({
-        ...appForRenewalCrash,
-        pendingRevocations: ["sess-rabo-1", "sess-rabo-unused-new"],
-        pendingRemovals: [],
-      }),
-    );
+    standIn.nextSessionId = "sess-rabo-journal-new";
+    await unverifiedRestart.service.bank.aspsps("NL");
+    const jStart = await unverifiedRestart.service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+      rowId: uId,
+    });
+    const jSt = new URL(jStart.url).searchParams.get("state") ?? "";
+    const crashSpy = vi
+      .spyOn(BankConnectionsStore.prototype, "write")
+      .mockImplementationOnce(() => {
+        throw new Error("simulated crash before bank.json write");
+      });
+    try {
+      await expect(
+        unverifiedRestart.service.bank.linkFinish({
+          linkId: jStart.linkId,
+          address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(jSt)}`,
+        }),
+      ).rejects.toThrow(/simulated crash/);
+    } finally {
+      crashSpy.mockRestore();
+    }
+    standIn.nextSessionId = undefined;
+    // Inspect the actual bank-app.json written by linkFinish: BOTH old and new sessions are recorded.
+    const realJournal = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
+    expect(realJournal.pendingRevocations).toContain("sess-rabo-1");
+    expect(realJournal.pendingRevocations).toContain("sess-rabo-journal-new");
+    // Restart and run prepare(): must preserve active sess-rabo-1 and revoke unused sess-rabo-journal-new.
     secrets.restart();
     const renewalRestart = setupService(secrets);
     await renewalRestart.service.bank.prepare();
     expect(renewalRestart.service.view().integrations.map((r) => r.id)).toEqual([uId]);
-    expect(standIn.deletedSessions).toContain("sess-rabo-unused-new");
+    expect(standIn.deletedSessions).toContain("sess-rabo-journal-new");
     expect(standIn.deletedSessions).not.toContain("sess-rabo-1");
 
     // (b) Committed renewal crash (bank.json has new active sess-rabo-1, journal has superseded
@@ -1435,11 +1460,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     releaseDeleteRace();
     const deleteRaceRes = await deleteRaceCall;
     standIn.holdTransactionsResponse = undefined;
-    const deleteRaceData = JSON.parse(fencedSpans(deleteRaceRes.text)[0]?.words ?? "{}") as {
-      incomplete?: boolean;
-      transactions: unknown[];
-    };
-    expect(deleteRaceData.incomplete).toBe(true);
-    expect(deleteRaceData.transactions).toEqual([]);
+    expect(deleteRaceRes.refused).toBe("refused");
+    expect(deleteRaceRes.text).not.toContain("Albert Heijn");
   });
 });

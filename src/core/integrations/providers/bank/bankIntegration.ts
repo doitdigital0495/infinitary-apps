@@ -592,6 +592,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     for (const account of targets) {
       const nowMs = options.now();
       const expired = (deadline !== null && nowMs >= deadline) || record.health === "needs_reauth";
+      if (cacheGeneration !== gen) {
+        // i18n-exempt: refusal served to model
+        return {
+          text: "Bank data was cleared while reading; call again if needed.",
+          refused: "refused",
+        };
+      }
       if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
         // i18n-exempt: refusal served to model
         return { text: "This bank connection changed or was removed.", refused: "refused" };
@@ -687,6 +694,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         }
         throw err;
       }
+      if (cacheGeneration !== gen) {
+        // i18n-exempt: refusal served to model
+        return {
+          text: "Bank data was cleared while reading; call again if needed.",
+          refused: "refused",
+        };
+      }
       if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
         // i18n-exempt: refusal served to model
         return { text: "This bank connection changed or was removed.", refused: "refused" };
@@ -711,6 +725,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         nowMs,
         gen,
       );
+      if (cacheGeneration !== gen) {
+        // i18n-exempt: refusal served to model
+        return {
+          text: "Bank data was cleared while reading; call again if needed.",
+          refused: "refused",
+        };
+      }
       results.push({
         account_id: account.stableId,
         name: account.name,
@@ -724,6 +745,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       });
     }
 
+    if (cacheGeneration !== gen) {
+      // i18n-exempt: refusal served to model
+      return {
+        text: "Bank data was cleared while reading; call again if needed.",
+        refused: "refused",
+      };
+    }
     return {
       text: JSON.stringify(
         { bank: record.bank, country: record.country, accounts: results },
@@ -904,6 +932,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       let latestUsedCount = firstSlot.used.length;
 
       for (let pageIndex = 0; pageIndex < MAX_TRANSACTION_PAGES; pageIndex++) {
+        if (cacheGeneration !== gen) {
+          // i18n-exempt: refusal served to model
+          return {
+            text: "Bank data was cleared while reading; call again if needed.",
+            refused: "refused",
+          };
+        }
         const stepNow = options.now();
         if (
           !isConnectionStillCurrent(record.id, record.sessionId, account.stableId) ||
@@ -943,6 +978,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           }
           throw err;
         }
+        if (cacheGeneration !== gen) {
+          // i18n-exempt: refusal served to model
+          return {
+            text: "Bank data was cleared while reading; call again if needed.",
+            refused: "refused",
+          };
+        }
         if (!isConnectionStillCurrent(record.id, record.sessionId, account.stableId)) {
           // i18n-exempt: refusal served to model
           return { text: "This bank connection changed or was removed.", refused: "refused" };
@@ -975,6 +1017,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       }
 
       const commitNow = options.now();
+      if (cacheGeneration !== gen) {
+        // i18n-exempt: refusal served to model
+        return {
+          text: "Bank data was cleared while reading; call again if needed.",
+          refused: "refused",
+        };
+      }
       const chainStartedAt = cursorState ? cursorState.startedAt : nowMs;
       const chainExpired = commitNow - chainStartedAt >= CACHE_RETENTION_MS;
       const retainedCursor =
@@ -1035,6 +1084,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       });
     }
 
+    if (cacheGeneration !== gen) {
+      // i18n-exempt: refusal served to model
+      return {
+        text: "Bank data was cleared while reading; call again if needed.",
+        refused: "refused",
+      };
+    }
     const filtered = collected
       .filter(({ tx }) => {
         const date = tx.bookingDate ?? tx.valueDate ?? tx.transactionDate ?? "";

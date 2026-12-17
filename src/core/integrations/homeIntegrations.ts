@@ -97,6 +97,9 @@ export function startHomeIntegrations(options: {
   const outlookGraphUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "OUTLOOK_GRAPH_URL")?.trim();
+  const bankStandInUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "ENABLE_BANKING_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -136,7 +139,8 @@ export function startHomeIntegrations(options: {
   const bankBinding = bankIntegration({
     root: paths.integrationsDir,
     keys: options.keys,
-    baseUrl: ENABLE_BANKING_API_URL,
+    baseUrl: bankStandInUrl || ENABLE_BANKING_API_URL,
+    ...(bankStandInUrl ? { allowLoopbackBaseUrl: true } : {}),
     now,
     changed: () => integrationsChanged(),
   });
