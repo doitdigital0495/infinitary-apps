@@ -1428,8 +1428,27 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
+  private invalidateConnectionApprovals(id: string): void {
+    const row = this.rows().find((entry) => entry.connection.id === id);
+    if (!row) return;
+    for (const spec of row.connection.actions) {
+      if (this.allowed(row, spec)) this.grant(row, spec, false);
+    }
+    this.yeses.forgetConnection(row.ref);
+    const refs = this.options.store.connections();
+    if (refs[id]) {
+      delete refs[id];
+      this.options.store.writeConnections(refs);
+    }
+    this.options.ruleChanged?.();
+  }
+
   get bank(): BankServiceOps {
-    return createBankServiceOps(this.options.bindings, () => this.changed());
+    return createBankServiceOps(
+      this.options.bindings,
+      () => this.changed(),
+      (id) => this.invalidateConnectionApprovals(id),
+    );
   }
 
   /**
@@ -1647,7 +1666,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     // without waiting for it.
     if (row.binding.kept && this.options.deleteOutside)
       this.options
-        .deleteOutside()
+        .deleteOutside(row.binding.fence)
         .catch((error: unknown) =>
           console.warn(
             `[integrations] what agents read through ${id} could not be deleted: ${error instanceof Error ? error.message : String(error)}`,

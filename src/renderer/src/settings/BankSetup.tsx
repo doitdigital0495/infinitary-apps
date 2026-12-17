@@ -8,7 +8,7 @@ import {
 import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView, IntegrationView } from "@shared/integrations";
-import { type FormEvent, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
 import { Button, Input } from "../design";
 import { messageOf } from "./automationParts";
@@ -30,6 +30,7 @@ type BankStep = "app" | "pick" | "paste";
 export function bankConsentNotice(integration: IntegrationView): string | null {
   if (integration.kind !== "bank" || !integration.bank) return null;
   if (integration.health === "needs_reauth") return null;
+  if (integration.bank.validUntil === null) return m.integrationsBankConsentUnknown();
   if (!integration.bank.renewingSoon) return null;
   return m.integrationsBankConsentEnding({
     date: formatDate(integration.bank.validUntil, { dateStyle: "medium" }),
@@ -64,9 +65,32 @@ export function BankSetup({
   const [callbackAddress, setCallbackAddress] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [openFailedUrl, setOpenFailedUrl] = useState<string | null>(null);
+  const [renewAttempt, setRenewAttempt] = useState(0);
 
   const copyCert = useCopyCode(prepared?.certificate ?? "", true);
   const copyRedirect = useCopyCode(prepared?.redirectUrl ?? "", true);
+
+  const openUrl = useCallback(async (url: string) => {
+    setOpenFailedUrl(null);
+    try {
+      const res = await window.infinitary.app.openExternal(url);
+      if (!res?.ok) setOpenFailedUrl(url);
+    } catch {
+      setOpenFailedUrl(url);
+    }
+  }, []);
+
+  const downloadCert = () => {
+    if (!prepared?.certificate) return;
+    const blob = new Blob([prepared.certificate], { type: "application/x-pem-file" });
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = "enable-banking-public-cert.pem";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  };
 
   useEffect(() => {
     if (step) box.current?.focus();
@@ -128,6 +152,7 @@ export function BankSetup({
 
   // Renewal mode: start link immediately for the existing bank row.
   useEffect(() => {
+    void renewAttempt;
     if (!renew?.bank) return;
     let live = true;
     setBusy(true);
@@ -142,7 +167,7 @@ export function BankSetup({
       .then((started) => {
         if (!live) return;
         setLink(started);
-        void window.infinitary.app.openExternal(started.url);
+        void openUrl(started.url);
       })
       .catch((caught) => {
         if (live) setProblem(messageOf(caught));
@@ -153,7 +178,7 @@ export function BankSetup({
     return () => {
       live = false;
     };
-  }, [renew]);
+  }, [renew, renewAttempt, openUrl]);
 
   const filteredBanks = filter.trim()
     ? banks.filter((b) => b.name.toLowerCase().includes(filter.trim().toLowerCase()))
@@ -200,7 +225,7 @@ export function BankSetup({
       });
       setLink(started);
       setStep("paste");
-      void window.infinitary.app.openExternal(started.url);
+      void openUrl(started.url);
     } catch (caught) {
       setProblem(messageOf(caught));
     } finally {
@@ -224,6 +249,23 @@ export function BankSetup({
       setProblem(messageOf(caught));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const restartLink = () => {
+    if (link) {
+      void window.infinitary.integrations.bank
+        .linkCancel({ linkId: link.linkId })
+        .catch(() => undefined);
+    }
+    setLink(null);
+    setCallbackAddress("");
+    setProblem("");
+    setOpenFailedUrl(null);
+    if (renew) {
+      setRenewAttempt((n) => n + 1);
+    } else {
+      setStep("pick");
     }
   };
 
@@ -266,9 +308,7 @@ export function BankSetup({
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() =>
-                      void window.infinitary.app.openExternal(ENABLE_BANKING_CONTROL_PANEL_URL)
-                    }
+                    onClick={() => void openUrl(ENABLE_BANKING_CONTROL_PANEL_URL)}
                   >
                     {m.integrationsBankOpenPanel()}
                   </Button>
@@ -296,6 +336,9 @@ export function BankSetup({
                 <p>{m.integrationsBankSetupStepCert()}</p>
                 {prepared && (
                   <div className="fm-forges-aside-actions">
+                    <Button variant="secondary" size="sm" onClick={downloadCert}>
+                      {m.integrationsBankDownloadCert()}
+                    </Button>
                     <Button
                       variant="secondary"
                       size="sm"
@@ -307,6 +350,9 @@ export function BankSetup({
                     {copyCert.status}
                   </div>
                 )}
+              </li>
+              <li>
+                <p>{m.integrationsBankSetupStepActivate()}</p>
               </li>
               <li>
                 <div className="fm-forges-field">
@@ -323,6 +369,12 @@ export function BankSetup({
                 </div>
               </li>
             </ol>
+            {openFailedUrl && (
+              <div className="fm-forges-error" role="alert" data-bank-open-error="">
+                <p>{m.integrationsBankOpenFailed()}</p>
+                <code>{openFailedUrl}</code>
+              </div>
+            )}
             {problem && (
               <p className="fm-forges-error" role="alert" data-bank-error="">
                 {problem}
@@ -433,6 +485,12 @@ export function BankSetup({
                 onChange={(event) => setCallbackAddress(event.target.value)}
               />
             </div>
+            {openFailedUrl && (
+              <div className="fm-forges-error" role="alert" data-bank-open-error="">
+                <p>{m.integrationsBankOpenFailed()}</p>
+                <code>{openFailedUrl}</code>
+              </div>
+            )}
             {problem && (
               <p className="fm-forges-error" role="alert" data-bank-error="">
                 {problem}
@@ -449,14 +507,13 @@ export function BankSetup({
                 {m.integrationsBankFinish()}
               </Button>
               {link && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void window.infinitary.app.openExternal(link.url)}
-                >
+                <Button variant="secondary" size="sm" onClick={() => void openUrl(link.url)}>
                   {m.integrationsBankOpenAgain()}
                 </Button>
               )}
+              <Button variant="secondary" size="sm" onClick={restartLink}>
+                {m.integrationsBankStartAgain()}
+              </Button>
               <Button variant="ghost" size="sm" onClick={cancel}>
                 {m.integrationsSignInCancel()}
               </Button>

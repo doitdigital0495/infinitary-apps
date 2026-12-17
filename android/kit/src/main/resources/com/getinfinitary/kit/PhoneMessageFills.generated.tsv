@@ -2174,16 +2174,36 @@ integrationsAskTaskRemovals
 integrationsAskTaskWhole		
 integrationsAskWhole		
 integrationsAsksAlwaysHereLine		
+integrationsBankActionAccounts		
+integrationsBankActionBalances		
+integrationsBankActionTransactions		
 integrationsBankAppIdLabel		
+integrationsBankChip		
 integrationsBankConsentEnding	date	
+integrationsBankConsentUnknown		
 integrationsBankContinue		
 integrationsBankCopyCert		
 integrationsBankCopyRedirect		
+integrationsBankDownloadCert		
 integrationsBankEditApp		
+integrationsBankErrorAppNotSetUp		
+integrationsBankErrorBadAddress		
+integrationsBankErrorBankDeclined		
+integrationsBankErrorInactiveApp		
+integrationsBankErrorLinkExpired		
+integrationsBankErrorMissingCode		
+integrationsBankErrorNoAccounts		
+integrationsBankErrorNoSecrets		
+integrationsBankErrorSecretsLocked		
+integrationsBankErrorUnknownRow		
+integrationsBankErrorWrongBank		
+integrationsBankErrorWrongRedirect		
+integrationsBankErrorWrongState		
 integrationsBankFilterLabel		
 integrationsBankFilterPlaceholder		
 integrationsBankFinish		
 integrationsBankOpenAgain		
+integrationsBankOpenFailed		
 integrationsBankOpenPanel		
 integrationsBankPasteLabel		
 integrationsBankPasteLead		
@@ -2191,13 +2211,17 @@ integrationsBankPasteTitle
 integrationsBankPickLead		
 integrationsBankPickTitle		
 integrationsBankRenewTitle	bank	
+integrationsBankRowSummaryMany	count,type	
+integrationsBankRowSummaryOne	type	
 integrationsBankSaveApp		
 integrationsBankSelectLabel		
 integrationsBankSetupLead		
+integrationsBankSetupStepActivate		
 integrationsBankSetupStepCert		
 integrationsBankSetupStepPanel		
 integrationsBankSetupStepRedirect		
 integrationsBankSetupTitle		
+integrationsBankStartAgain		
 integrationsBankTypeBusiness		
 integrationsBankTypeLabel		
 integrationsBankTypePersonal		

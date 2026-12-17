@@ -2,7 +2,7 @@
 
 Task-system phase P5 (design record `fm-homes/mini-default/data/fm3000-task-system-design-s1/report.md`, sections 5, 9.1 and 12).
 The record is durable: a task row, its timeline and its session JSONL are never deleted by success (captain decision D2, amending D-13), and the D-13 purge in Settings is the one control that deletes the record.
-Words from outside are the one exception inside a kept session: a note takes their place after their days, or when the captain deletes them or removes Google ("Words from outside").
+Words from outside are the one exception inside a kept session: a note takes their place after their days, when the captain deletes them in Data, or (for that provider's data alone) when the captain removes Google or a bank connection ("Words from outside").
 This document is what keeps that durable record honest at scale: what is bounded, what leaves the box on request, which of a closed task's files go on their own, and what is measured but not pruned.
 
 ## What is bounded

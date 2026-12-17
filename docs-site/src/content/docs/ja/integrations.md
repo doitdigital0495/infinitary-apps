@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "55f59415026ccfe0"
+    "0201c081e140bbed"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -178,12 +178,13 @@ Infinitary は、メール、予定、ファイルを外部からの情報とし
 
 銀行口座は、無料の制限モードで登録した自身の Enable Banking アプリを通じて読み取り専用で接続され、連携した銀行ごとに1行表示されます。
 
-1. **Settings → Integrations** の **Connections** で **Bank** を押します。
-2. Infinitary は [Secrets](/ja/secrets/) 内に RSA 鍵を生成し、秘密鍵を表示しません。
-3. Enable Banking コントロールパネルを開き、**Account Information** のみの Production アプリ（無料制限モード）を作成し、リダイレクト URL（`https://enablebanking-callback.invalid/callback`）と公開証明書を登録します。
-4. **Application ID** を貼り付けて **保存して続行** を押します。
-5. 銀行と口座種別（**個人** または **法人**）を選び、**銀行へ進む** を押します。
-6. 銀行のアプリまたはブラウザで読み取り専用アクセスを承認し、アドレスバーの URL 全体をコピーして貼り付け、連携を完了します。
+1. **設定 → 連携**の**接続**で**銀行**を押します。
+2. Infinitary は[シークレット](/ja/secrets/)内に RSA キーを生成し、秘密鍵を表示しません。
+3. Enable Banking Control Panel を開き、**Account Information** のみの Production アプリ（無料の制限モード）を作成して、リダイレクト URL（`https://enablebanking-callback.invalid/callback`）を貼り付け、公開証明書（`.pem`）を保存してアップロードします。
+4. Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、読み取りたい銀行口座をそれぞれアプリに連携します。
+5. **アプリケーション ID** を貼り付けて**保存して続行**を押します。
+6. 銀行（例: Rabobank や Knab）と口座種別（**個人**または**法人**）を選び、**銀行へ進む**を押します。
+7. 銀行のアプリまたはブラウザで読み取り専用アクセスを承認します。ブラウザが到達できないページに着いたら、アドレスバーから完全なアドレスをコピーして**返されたアドレス**に貼り付け、**連携を完了**を押します。
 
 各銀行行には **accounts**、**balances**、**transactions** の3つの読み取りアクションがあり、すべて **Asks you** から始まります。Infinitary に決済ルートは存在しません。読み取りは短いローカルキャッシュ（経過時間を明示）を使い、1口座あたり24時間で最大4回のライブ取得に抑えます。応答は外部データ（`bank-data`）として保護され、30日後または **Data** から即時に削除されます。同意は最長180日間で期限の1週間前に通知が表示され、削除すると Enable Banking のセッションを終了して Secrets の鍵も削除します。
 

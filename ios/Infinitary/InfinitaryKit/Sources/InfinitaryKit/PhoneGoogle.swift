@@ -33,12 +33,25 @@ public struct PhoneIntegrations: Decodable, Sendable, Equatable {
             self.withoutDrive = withoutDrive
         }
     }
+    public struct Bank: Decodable, Sendable, Equatable {
+        public let bank: String
+        public let country: String
+        public let psuType: String
+        public let validUntil: Double?
+        public let renewingSoon: Bool?
+        public init(bank: String, country: String, psuType: String, validUntil: Double? = nil, renewingSoon: Bool? = nil) {
+            self.bank = bank; self.country = country; self.psuType = psuType
+            self.validUntil = validUntil; self.renewingSoon = renewingSoon
+        }
+    }
     public struct Row: Decodable, Sendable, Equatable {
         public let id: String
         public let kind: String
+        public let name: String?
         public let account: String?
         public let health: String
         public let client: Client?
+        public let bank: Bank?
     }
     public struct Addable: Decodable, Sendable, Equatable {
         public let kind: String
@@ -168,6 +181,8 @@ private struct PhoneSignedIn: Decodable, Sendable { let id: String; let view: Ph
 
     /// Google's connection on the computer, or nil when it has none.
     public private(set) var row: PhoneIntegrations.Row?
+    /// Linked read-only bank rows on the computer.
+    public private(set) var bankRows: [PhoneIntegrations.Row] = []
     /// The computer's facts on the person's own Google client, from its row or, with none, its addable entry.
     public private(set) var client: PhoneIntegrations.Client?
     /// Why the computer refused the client file, under the setup's field.
@@ -419,6 +434,7 @@ private struct PhoneSignedIn: Decodable, Sendable { let id: String; let view: Ph
 
     private func take(_ view: PhoneIntegrations) {
         row = view.integrations.first { $0.kind == PhoneGoogleWords.kind }
+        bankRows = view.integrations.filter { $0.kind == "bank" }
         client = row?.client ?? view.addable?.first { $0.kind == PhoneGoogleWords.kind }?.client
         read = true
     }

@@ -55105,7 +55105,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -55865,7 +55872,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -56583,7 +56597,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -57636,7 +57657,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -58342,7 +58370,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -59064,7 +59099,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -59785,7 +59827,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -60551,7 +60600,14 @@
                           ]
                         },
                         "validUntil": {
-                          "type": "number"
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "renewingSoon": {
                           "type": "boolean"
@@ -61263,7 +61319,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -61978,7 +62041,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -62714,7 +62784,14 @@
                           ]
                         },
                         "validUntil": {
-                          "type": "number"
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "renewingSoon": {
                           "type": "boolean"
@@ -63485,7 +63562,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -64184,7 +64268,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -64938,7 +65029,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -65802,7 +65900,14 @@
                           ]
                         },
                         "validUntil": {
-                          "type": "number"
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "renewingSoon": {
                           "type": "boolean"
@@ -66520,7 +66625,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"
@@ -174432,7 +174544,14 @@
                       ]
                     },
                     "validUntil": {
-                      "type": "number"
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "renewingSoon": {
                       "type": "boolean"

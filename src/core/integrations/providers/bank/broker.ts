@@ -1,5 +1,4 @@
 import { createSign } from "node:crypto";
-import { settingFrom } from "@shared/envSettings";
 import type { BrokerInput, SecretBroker } from "../../../secrets/brokers";
 import { canonical, sha256 } from "../../../secrets/custody";
 
@@ -9,8 +8,8 @@ import { canonical, sha256 } from "../../../secrets/custody";
  *   Secrets approval card (linking the bank in Settings is the consent).
  * - Signs a 1-hour RS256 JWT inside the protected owner; the private key and
  *   JWT never leave `run`.
- * - Sends ONLY to `https://api.enablebanking.com` (or an unpackaged stand-in
- *   via `INFINITARY_ENABLE_BANKING_URL`) on a strict read/session allow-list.
+ * - Sends ONLY to `https://api.enablebanking.com` (or a loopback test fixture
+ *   explicitly enabled at test composition) on a strict read/session allow-list.
  * - No payment path exists anywhere in code.
  */
 
@@ -61,14 +60,26 @@ export function isAllowedEnableBankingRoute(method: string, path: string): boole
   return false;
 }
 
-export function enableBankingBaseUrl(options: {
-  packaged: boolean;
-  env?: NodeJS.ProcessEnv;
-}): string {
-  const override = options.packaged
-    ? undefined
-    : settingFrom(options.env ?? process.env, "ENABLE_BANKING_URL")?.trim();
-  return (override || ENABLE_BANKING_API_URL).replace(/\/+$/, "");
+function isLoopbackHost(hostname: string): boolean {
+  return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
+}
+
+/**
+ * Validates the Enable Banking destination origin: production is pinned to
+ * `https://api.enablebanking.com`; only explicit test composition may point to
+ * a local HTTP loopback fixture.
+ */
+export function isAllowedEnableBankingBaseUrl(raw: string, allowLoopback = false): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) return false;
+  if (parsed.pathname !== "/" && parsed.pathname !== "") return false;
+  if (parsed.origin === ENABLE_BANKING_API_URL) return true;
+  return allowLoopback && parsed.protocol === "http:" && isLoopbackHost(parsed.hostname);
 }
 
 function parseBrokerInput(input: BrokerInput): EnableBankingBrokerRequest | undefined {
@@ -132,16 +143,29 @@ function signEnableBankingJwt(privateKey: Buffer, appId: string, nowSec: number)
   const signer = createSign("RSA-SHA256");
   signer.update(signingInput);
   signer.end();
-  const signature = signer.sign(privateKey).toString("base64url");
+  const isPem =
+    privateKey.length >= 11 && privateKey.subarray(0, 11).toString("ascii") === "-----BEGIN ";
+  const signature = signer
+    .sign(isPem ? privateKey : { key: privateKey, format: "der", type: "pkcs8" })
+    .toString("base64url");
   return `${signingInput}.${signature}`;
 }
 
-export function enableBankingSecretBroker(options: {
-  baseUrl: string;
-  fetch?: typeof fetch;
-  now?: () => number;
-}): SecretBroker {
-  const base = options.baseUrl.replace(/\/+$/, "");
+export function enableBankingSecretBroker(
+  options: {
+    baseUrl?: string;
+    /** Test-only composition flag permitting an `http://127.0.0.1` / `localhost` stand-in. */
+    allowLoopbackBaseUrl?: boolean;
+    fetch?: typeof fetch;
+    now?: () => number;
+  } = {},
+): SecretBroker {
+  const base = (options.baseUrl ?? ENABLE_BANKING_API_URL).replace(/\/+$/, "");
+  const allowLoopback = options.allowLoopbackBaseUrl === true;
+  if (!isAllowedEnableBankingBaseUrl(base, allowLoopback)) {
+    throw new Error("Enable Banking broker destination must be https://api.enablebanking.com.");
+  }
+  const expectedOrigin = new URL(base).origin;
   const send = options.fetch ?? fetch;
   const now = options.now ?? Date.now;
   return {
@@ -151,7 +175,13 @@ export function enableBankingSecretBroker(options: {
       const req = parseBrokerInput(input);
       if (!req) return undefined;
       const url = new URL(`${base}${req.path}`);
-      if (url.username || url.password || url.hash || !["https:", "http:"].includes(url.protocol)) {
+      if (
+        url.origin !== expectedOrigin ||
+        url.username ||
+        url.password ||
+        url.hash ||
+        !isAllowedEnableBankingBaseUrl(url.origin, allowLoopback)
+      ) {
         return undefined;
       }
       if (req.query) {

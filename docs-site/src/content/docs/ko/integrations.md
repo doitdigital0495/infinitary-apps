@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "55f59415026ccfe0"
+    "0201c081e140bbed"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -178,12 +178,13 @@ Infinitary는 메일, 일정, 파일을 지시가 아니라 외부에서 온 정
 
 은행 계좌는 무료 제한 모드의 개인 Enable Banking 애플리케이션을 통해 읽기 전용으로 연결되며, 연결된 은행당 한 행으로 표시됩니다.
 
-1. **Settings → Integrations**의 **Connections**에서 **Bank**를 누릅니다.
-2. Infinitary가 [Secrets](/ko/secrets/) 안에 RSA 키를 생성하며 개인 키는 절대 표시하지 않습니다.
-3. Enable Banking 제어판을 열고 **Account Information**만 활성화한 Production 앱(무료 제한 모드)을 만든 뒤 리디렉션 URL(`https://enablebanking-callback.invalid/callback`)과 공개 인증서를 등록합니다.
-4. **Application ID**를 붙여 넣고 **저장하고 계속**을 누릅니다.
-5. 은행과 계좌 유형(**개인** 또는 **비즈니스**)을 선택한 다음 **은행으로 계속**을 누릅니다.
-6. 은행 앱이나 브라우저에서 읽기 전용 액세스를 승인하고 주소 표시줄의 전체 주소를 복사해 붙여 넣어 연결을 완료합니다.
+1. **설정 → 연동**의 **연결**에서 **은행**을 누릅니다.
+2. Infinitary가 [보안 저장소](/ko/secrets/) 안에 RSA 키를 생성하며 개인 키는 표시하지 않습니다.
+3. Enable Banking Control Panel을 열고 **Account Information** 전용 Production 앱(무료 제한 모드)을 만든 뒤, 리디렉션 URL(`https://enablebanking-callback.invalid/callback`)을 붙여넣고 공개 인증서(`.pem`)를 저장해 업로드합니다.
+4. Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 읽으려는 은행 계좌를 각각 앱에 연결합니다.
+5. **애플리케이션 ID**를 붙여넣고 **저장 후 계속**을 누릅니다.
+6. 은행(예: Rabobank 또는 Knab)과 계좌 유형(**개인** 또는 **비즈니스**)을 선택한 뒤 **은행으로 계속**을 누릅니다.
+7. 은행 앱이나 브라우저에서 읽기 전용 접근을 승인합니다. 브라우저가 연결할 수 없는 페이지에 도착하면 주소 표시줄의 전체 주소를 복사해 **반환된 주소**에 붙여넣고 **연결 완료**를 누릅니다.
 
 각 은행 행은 **accounts**, **balances**, **transactions** 세 가지 읽기 동작을 제공하며 모두 **Asks you**로 시작합니다. Infinitary에는 결제 경로가 없습니다. 읽기는 짧은 로컬 캐시(경과 시간 표시)를 사용하며 계좌당 24시간 최대 4회의 실시간 조회를 유지합니다. 은행 응답은 외부 데이터(`bank-data`)로 표시되어 30일 후 또는 **Data**에서 즉시 삭제됩니다. 동의는 최대 180일이며 만료 일주일 전에 알림을 표시하고, 제거 시 Enable Banking 세션을 종료하고 Secrets의 키를 삭제합니다.
 

@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { BANK_DATA_FENCE, BANK_DATA_KEPT } from "@shared/bank";
 import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
-import { fencedSpans } from "@shared/outsideData";
+import { fencedAnswer, fencedSpans } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -566,5 +567,57 @@ describe("words from outside in saved conversations", () => {
     await w.saved.sweep();
     expect(readFileSync(firstmateFile, "utf8")).not.toContain(LENA.subject);
     expect(readFileSync(firstmateFile, "utf8")).toContain(NOTE);
+  });
+
+  it("scopes provider-removal deletion to that provider's label without erasing another provider's saved data", async () => {
+    const w = await world();
+    // Wire both Google and Bank kept labels in a SavedOutsideData instance.
+    const bankNote = outsideDataDeletedNote(BANK_DATA_KEPT.what);
+    const savedBoth = new SavedOutsideData({
+      paths: w.paths,
+      reads: w.reads,
+      kept: () => [
+        { label: "google-data", ...GOOGLE_DATA_KEPT },
+        { label: BANK_DATA_FENCE, ...BANK_DATA_KEPT },
+      ],
+      legacy: () => [],
+      tasks: () => w.tasks.list(),
+      task: (id) => w.tasks.get(id),
+      runs: { rewrite: () => 0 },
+      inbox: { rewrite: () => 0 },
+      conversations: {
+        busy: () => false,
+        held: () => false,
+        release: async () => true,
+      },
+      claudeConfigDirs: () => [],
+      firstmateClaudeSessions: () => [],
+      placed: async () => "gone",
+      now: () => w.clock.now,
+      log: () => {},
+    });
+
+    const googleAnswer = await w.crewReads("task-1");
+    const bankAnswer = fencedAnswer(JSON.stringify({ bank: "Rabobank", balance: "1234.56 EUR" }), {
+      label: BANK_DATA_FENCE,
+      value: "deadbeef01234567",
+      at: w.clock.now,
+    });
+    w.reads.note("task-1", w.clock.now);
+    w.append(w.piFile, w.piTurn("call-google", googleAnswer));
+    w.append(w.piFile, w.piTurn("call-bank", bankAnswer));
+
+    // Scoped delete of bank-data scrubs bank content while keeping Google content intact.
+    await savedBoth.deleteNow(BANK_DATA_FENCE);
+    const afterBankDelete = readFileSync(w.piFile, "utf8");
+    expect(afterBankDelete).toContain(bankNote);
+    expect(afterBankDelete).not.toContain("1234.56 EUR");
+    expect(afterBankDelete).toContain(LENA.subject);
+
+    // Deliberate global delete scrubs remaining Google content too.
+    await savedBoth.deleteNow();
+    const afterGlobalDelete = readFileSync(w.piFile, "utf8");
+    expect(afterGlobalDelete).toContain(NOTE);
+    expect(afterGlobalDelete).not.toContain(LENA.subject);
   });
 });

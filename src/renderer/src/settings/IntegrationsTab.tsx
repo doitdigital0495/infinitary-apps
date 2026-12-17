@@ -954,7 +954,7 @@ export function IntegrationsTab() {
                         }}
                       >
                         {plusIcon}
-                        <span>{kind.name}</span>
+                        <span>{m.integrationsBankChip()}</span>
                       </button>
                     ) : kind.kind === "google" && googleNeedsSetup ? (
                       <button

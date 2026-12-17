@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "55f59415026ccfe0"
+    "0201c081e140bbed"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -178,12 +178,13 @@ Một thủy thủ có thể truy cập internet mà không hỏi bạn, nên m�
 
 Tài khoản ngân hàng kết nối chỉ đọc thông qua ứng dụng Enable Banking miễn phí ở chế độ hạn chế của riêng bạn, mỗi ngân hàng liên kết là một hàng.
 
-1. Nhấn **Bank** trong **Connections** tại **Settings → Integrations**.
-2. Infinitary tạo khóa RSA bên trong [Secrets](/vi/secrets/) và không bao giờ hiển thị khóa riêng.
-3. Mở bảng điều khiển Enable Banking, tạo ứng dụng Production chỉ bật **Account Information** (chế độ hạn chế miễn phí), dán Redirect URL (`https://enablebanking-callback.invalid/callback`) và tải chứng chỉ công khai lên.
-4. Dán **Application ID** và nhấn **Lưu và tiếp tục**.
-5. Chọn ngân hàng và loại tài khoản (**Cá nhân** hoặc **Doanh nghiệp**), rồi nhấn **Tiếp tục tới ngân hàng**.
-6. Phê duyệt quyền chỉ đọc trong ứng dụng hoặc trình duyệt của ngân hàng, sao chép toàn bộ địa chỉ từ thanh địa chỉ và dán vào để hoàn tất liên kết.
+1. Nhấn **Ngân hàng** trong mục **Kết nối** ở **Cài đặt → Tích hợp**.
+2. Infinitary tạo khóa RSA bên trong [Bí mật](/vi/secrets/) và không bao giờ hiển thị khóa riêng.
+3. Mở Enable Banking Control Panel, tạo ứng dụng Production chỉ với **Account Information** (chế độ hạn chế miễn phí), dán địa chỉ chuyển hướng (`https://enablebanking-callback.invalid/callback`), sau đó lưu và tải lên chứng chỉ công khai (`.pem`).
+4. Kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và liên kết từng tài khoản ngân hàng bạn muốn đọc với ứng dụng.
+5. Dán **ID ứng dụng** và nhấn **Lưu và tiếp tục**.
+6. Chọn ngân hàng (ví dụ Rabobank hoặc Knab) và loại tài khoản (**Cá nhân** hoặc **Doanh nghiệp**), rồi nhấn **Tiếp tục tới ngân hàng**.
+7. Chấp thuận quyền chỉ đọc trong ứng dụng ngân hàng hoặc trình duyệt. Khi trình duyệt mở tới trang không thể truy cập, sao chép toàn bộ địa chỉ từ thanh địa chỉ, dán vào **Địa chỉ trả về** và nhấn **Hoàn tất liên kết**.
 
 Mỗi hàng ngân hàng cung cấp ba thao tác đọc — **accounts**, **balances** và **transactions** — tất cả bắt đầu ở mức **Asks you**. Infinitary không có đường dẫn thanh toán nào. Các lượt đọc dùng bộ nhớ đệm cục bộ ngắn (nêu rõ độ tuổi) và giữ trong giới hạn 4 lượt đọc trực tiếp mỗi tài khoản trong 24 giờ. Dữ liệu trả về được đánh dấu là dữ liệu bên ngoài (`bank-data`) và được thay thế sau 30 ngày hoặc ngay lập tức trong mục **Data**. Quyền đồng ý kéo dài tối đa 180 ngày kèm thông báo trước một tuần; xóa hàng sẽ kết thúc phiên tại Enable Banking và xóa khóa trong Secrets.
 

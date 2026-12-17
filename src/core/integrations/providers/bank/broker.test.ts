@@ -3,9 +3,11 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  ENABLE_BANKING_API_URL,
   ENABLE_BANKING_BROKER,
   type EnableBankingBrokerResponse,
   enableBankingSecretBroker,
+  isAllowedEnableBankingBaseUrl,
   isAllowedEnableBankingRoute,
 } from "./broker";
 import { generateEnableBankingKeyAndCert } from "./cert";
@@ -19,7 +21,7 @@ import { generateEnableBankingKeyAndCert } from "./cert";
  */
 
 describe("enable-banking Secrets broker", () => {
-  const { privateKeyPem, certificatePem } = generateEnableBankingKeyAndCert();
+  const { privateKeyDer, certificatePem } = generateEnableBankingKeyAndCert();
   const cert = new X509Certificate(certificatePem);
   const seenRequests: { method: string; url: string; auth?: string }[] = [];
   let server: ReturnType<typeof createServer>;
@@ -70,10 +72,28 @@ describe("enable-banking Secrets broker", () => {
     expect(isAllowedEnableBankingRoute("GET", "/sessions/a%2fb")).toBe(false);
   });
 
+  it("pins production origin to api.enablebanking.com and refuses non-Enable-Banking origins", () => {
+    expect(isAllowedEnableBankingBaseUrl(ENABLE_BANKING_API_URL)).toBe(true);
+    expect(isAllowedEnableBankingBaseUrl("https://evil.example")).toBe(false);
+    expect(isAllowedEnableBankingBaseUrl("https://evil.example", true)).toBe(false);
+    expect(isAllowedEnableBankingBaseUrl("http://127.0.0.1:9999", false)).toBe(false);
+    expect(isAllowedEnableBankingBaseUrl("http://127.0.0.1:9999", true)).toBe(true);
+    expect(() =>
+      enableBankingSecretBroker({ baseUrl: "https://evil.example", allowLoopbackBaseUrl: true }),
+    ).toThrow(/api\.enablebanking\.com/);
+    expect(() => enableBankingSecretBroker({ baseUrl: "http://127.0.0.1:9999" })).toThrow(
+      /api\.enablebanking\.com/,
+    );
+  });
+
   it("declares signIn, signs a verifiable 1-hour RS256 JWT, and refuses disallowed routes before sending", async () => {
     seenRequests.length = 0;
     const nowMs = Date.UTC(2026, 11, 17, 12, 0, 0);
-    const broker = enableBankingSecretBroker({ baseUrl, now: () => nowMs });
+    const broker = enableBankingSecretBroker({
+      baseUrl,
+      allowLoopbackBaseUrl: true,
+      now: () => nowMs,
+    });
     expect(broker.id).toBe(ENABLE_BANKING_BROKER);
     expect(broker.signIn).toBe(true);
 
@@ -100,7 +120,7 @@ describe("enable-banking Secrets broker", () => {
     expect(prepared?.facts.secrets).toEqual({ key: "eb-key" });
     expect(prepared?.facts.read).toBe(true);
 
-    const response = (await prepared?.run({ key: privateKeyPem })) as EnableBankingBrokerResponse;
+    const response = (await prepared?.run({ key: privateKeyDer })) as EnableBankingBrokerResponse;
     expect(response.status).toBe(200);
     expect(response.ok).toBe(true);
     expect(seenRequests).toHaveLength(1);
@@ -128,7 +148,7 @@ describe("enable-banking Secrets broker", () => {
   });
 
   it("refuses HTTP redirects on signed requests", async () => {
-    const broker = enableBankingSecretBroker({ baseUrl });
+    const broker = enableBankingSecretBroker({ baseUrl, allowLoopbackBaseUrl: true });
     const prepared = await broker.prepare({
       keyRef: "eb-key",
       appId: "app-123",
@@ -137,6 +157,6 @@ describe("enable-banking Secrets broker", () => {
       query: { country: "NL", redirect: "1" },
     });
     expect(prepared).toBeDefined();
-    await expect(prepared?.run({ key: privateKeyPem })).rejects.toThrow();
+    await expect(prepared?.run({ key: privateKeyDer })).rejects.toThrow();
   });
 });

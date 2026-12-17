@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "55f59415026ccfe0"
+    "0201c081e140bbed"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -178,12 +178,13 @@ Un tripulante puede llegar a internet sin preguntarte, así que un tripulante en
 
 Las cuentas bancarias se conectan en modo de solo lectura mediante tu propia aplicación gratuita de Enable Banking en modo restringido, con una fila por banco vinculado.
 
-1. Pulsa **Bank** en **Connections** dentro de **Settings → Integrations**.
-2. Infinitary genera una clave RSA dentro de [Secrets](/es/secrets/) y nunca muestra la clave privada.
-3. Abre el panel de control de Enable Banking, crea una aplicación Production solo con **Account Information** (modo restringido gratuito), pega la URL de redirección (`https://enablebanking-callback.invalid/callback`) y sube el certificado público.
-4. Pega tu **Application ID** y pulsa **Guardar y continuar**.
-5. Elige tu banco y el tipo de cuenta (**Personal** o **Empresarial**), y pulsa **Continuar al banco**.
-6. Aprueba el acceso de solo lectura en la aplicación o navegador de tu banco, copia la dirección completa de la barra de direcciones y pégala para finalizar la vinculación.
+1. Pulsa **Banco** en **Conexiones** dentro de **Ajustes → Integraciones**.
+2. Infinitary genera una clave RSA dentro de [Secretos](/es/secrets/) y nunca muestra la clave privada.
+3. Abre el Panel de Control de Enable Banking, crea una aplicación Production solo con **Account Information** (modo restringido gratuito), pega la URL de redirección (`https://enablebanking-callback.invalid/callback`) y guarda y sube el certificado público (`.pem`).
+4. Activa la aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y vincula cada cuenta bancaria que quieras leer a tu aplicación.
+5. Pega tu **ID de aplicación** y pulsa **Guardar y continuar**.
+6. Elige tu banco (por ejemplo Rabobank o Knab) y el tipo de cuenta (**Personal** o **Empresa**), luego pulsa **Continuar al banco**.
+7. Aprueba el acceso de solo lectura en la app o el navegador de tu banco. Cuando el navegador llegue a una página inaccesible, copia la dirección completa de la barra de direcciones, pégala en **Dirección devuelta** y pulsa **Finalizar vinculación**.
 
 Cada fila bancaria ofrece tres acciones de lectura — **accounts**, **balances** y **transactions** — todas configuradas inicialmente en **Asks you**. No existe ninguna ruta de pagos en Infinitary. Las lecturas usan una caché local breve (indicando su antigüedad) y respetan un máximo de 4 lecturas en vivo por cuenta cada 24 horas. Las respuestas se marcan como datos externos (`bank-data`) y se reemplazan tras 30 días o al instante desde **Data**. El consentimiento dura como máximo 180 días con aviso una semana antes; al eliminar la fila se cierra la sesión en Enable Banking y se olvidan las claves en Secrets.
 

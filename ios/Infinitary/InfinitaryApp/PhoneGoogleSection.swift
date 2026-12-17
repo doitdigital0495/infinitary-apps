@@ -43,6 +43,28 @@ struct PhoneGoogleSection: View {
                 Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
                     .accessibilityIdentifier("google-problem")
             }
+            ForEach(google.bankRows, id: \.id) { bankRow in
+                VStack(alignment: .leading, spacing: PhoneTheme.space1) {
+                    Text(bankRow.name ?? bankRow.bank?.bank ?? PhoneMessages.integrationsBankChip())
+                        .font(PhoneFont.headline)
+                    if let summary = bankRow.account {
+                        Text(summary).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    }
+                    if bankRow.health == "needs_reauth" {
+                        Text(PhoneMessages.phoneGoogleSignInAgainNeeded())
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    } else if let bank = bankRow.bank, bank.validUntil == nil {
+                        Text(PhoneMessages.integrationsBankConsentUnknown())
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    } else if let bank = bankRow.bank, bank.renewingSoon == true, let until = bank.validUntil {
+                        let date = Date(timeIntervalSince1970: until / 1000).formatted(date: .abbreviated, time: .omitted)
+                        Text(PhoneMessages.integrationsBankConsentEnding(date: date))
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("bank-row-\(bankRow.id)")
+            }
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("google-section")
         // Back from Google Cloud, the computer checks Google again (docs/ios.md, "Google in Settings").

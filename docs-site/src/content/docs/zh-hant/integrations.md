@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "55f59415026ccfe0"
+    "0201c081e140bbed"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -178,12 +178,13 @@ Infinitary 把你的郵件、活動和檔案交給大副和船員時，會標示
 
 銀行帳戶透過你自己的免費受限模式 Enable Banking 應用程式以唯讀方式連線，每家已連結銀行對應一列。
 
-1. 在 **Settings → Integrations** 的 **Connections** 下點擊 **Bank**。
-2. Infinitary 會在 [Secrets](/zh-hant/secrets/) 內產生 RSA 金鑰，絕不顯示私鑰。
-3. 開啟 Enable Banking 控制台，建立僅啟用 **Account Information** 的 Production 應用程式（免費受限模式），填入重新導向 URL（`https://enablebanking-callback.invalid/callback`）並上傳公鑰憑證。
-4. 貼上 **Application ID** 並點擊 **儲存並繼續**。
-5. 選擇銀行與帳戶類型（**個人** 或 **企業**），再點擊 **前往銀行**。
-6. 在銀行應用程式或瀏覽器中核准唯讀存取，從網址列複製完整網址並貼上以完成連結。
+1. 在**設定 → 整合**的**連線**中點選**銀行**。
+2. Infinitary 會在[密鑰](/zh-hant/secrets/)內產生 RSA 金鑰，絕不顯示私鑰。
+3. 開啟 Enable Banking Control Panel，建立僅包含 **Account Information** 的 Production 應用程式（免費受限模式），貼上重新導向網址（`https://enablebanking-callback.invalid/callback`），並儲存後上傳公開憑證（`.pem`）。
+4. 在 Enable Banking Control Panel（免費受限模式）中啟用應用程式，並將每個要讀取的銀行帳戶連結到該應用程式。
+5. 貼上**應用程式 ID** 並點選**儲存並繼續**。
+6. 選擇銀行（例如 Rabobank 或 Knab）與帳戶類型（**個人**或**企業**），然後點選**前往銀行**。
+7. 在銀行應用程式或瀏覽器中核准唯讀存取。當瀏覽器停在無法開啟的頁面時，從網址列複製完整網址，貼到**回傳網址**中，並點選**完成連結**。
 
 每家銀行列提供三個唯讀動作——**accounts**、**balances** 與 **transactions**——預設皆為 **Asks you**。Infinitary 中不存在任何付款路徑。讀取使用短期本機快取（標明快取時間），並將每個帳戶每 24 小時的即時讀取限制在 4 次以內。銀行回應會標記為外部資料（`bank-data`），30 天後或在 **Data** 中立即替換為提示。授權最長 180 天，到期前一週顯示提醒；移除時會在 Enable Banking 結束工作階段並忘記 Secrets 中的金鑰。
 

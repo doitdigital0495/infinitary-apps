@@ -80,12 +80,12 @@ function derToPem(label: string, der: Buffer): string {
 }
 
 export function generateEnableBankingKeyAndCert(now: () => number = Date.now): {
-  privateKeyPem: Buffer;
+  privateKeyDer: Buffer;
   certificatePem: string;
 } {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", {
     modulusLength: 2048,
-    privateKeyEncoding: { type: "pkcs8", format: "pem" },
+    privateKeyEncoding: { type: "pkcs8", format: "der" },
     publicKeyEncoding: { type: "spki", format: "der" },
   });
 
@@ -122,7 +122,7 @@ export function generateEnableBankingKeyAndCert(now: () => number = Date.now): {
   const signer = createSign("RSA-SHA256");
   signer.update(tbsCertificate);
   signer.end();
-  const signature = signer.sign(privateKey);
+  const signature = signer.sign({ key: privateKey, format: "der", type: "pkcs8" });
 
   const certDer = derSequence([tbsCertificate, sigAlg, derBitString(signature)]);
   const certificatePem = derToPem("CERTIFICATE", certDer);
@@ -131,7 +131,7 @@ export function generateEnableBankingKeyAndCert(now: () => number = Date.now): {
   new X509Certificate(certificatePem);
 
   return {
-    privateKeyPem: Buffer.from(privateKey, "utf8"),
+    privateKeyDer: privateKey,
     certificatePem,
   };
 }

@@ -23,7 +23,7 @@ import type { InsideJobModels } from "./insideJob";
 import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
 import { bankIntegration } from "./providers/bank/bankIntegration";
-import { enableBankingBaseUrl } from "./providers/bank/broker";
+import { ENABLE_BANKING_API_URL } from "./providers/bank/broker";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
@@ -136,7 +136,7 @@ export function startHomeIntegrations(options: {
   const bankBinding = bankIntegration({
     root: paths.integrationsDir,
     keys: options.keys,
-    baseUrl: enableBankingBaseUrl({ packaged: host.app.packaged }),
+    baseUrl: ENABLE_BANKING_API_URL,
     now,
     changed: () => integrationsChanged(),
   });

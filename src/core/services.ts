@@ -708,6 +708,7 @@ export async function createServices(
     shown: () => host.secrets !== undefined,
     reference: async (label) => integrationSecrets?.reference(label),
     keepHidden: async (input) => integrationSecrets?.keepHidden(input),
+    keepGeneratedHidden: async (input) => integrationSecrets?.keepGeneratedHidden(input),
     programKeys: async () => integrationSecrets?.programKeys(),
     forgetHidden: async (ref) => (await integrationSecrets?.forgetHidden(ref)) ?? false,
     registerBroker: (broker) => {
@@ -736,7 +737,7 @@ export async function createServices(
     panelOutside,
     crew: () => supervisor,
     decisions: () => decisions,
-    deleteOutside: () => savedOutsideData.deleteNow(),
+    deleteOutside: (label) => savedOutsideData.deleteNow(label),
     policy,
     now: ticker.now,
     emit,

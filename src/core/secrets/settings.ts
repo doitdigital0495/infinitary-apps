@@ -1622,6 +1622,16 @@ export class SecretsSettings {
     return this.appServices.keepHidden(input);
   }
 
+  keepGeneratedHidden<T>(input: {
+    ref?: string;
+    label: string;
+    generate: () => { value: Buffer; publicData: T };
+    forProgram?: true;
+    consumer?: SecretConsumer;
+  }): Promise<{ ref: string; publicData: T } | undefined> {
+    return this.appServices.keepGeneratedHidden(input);
+  }
+
   reference(label: string): Promise<string | undefined> {
     return this.appServices.reference(label);
   }

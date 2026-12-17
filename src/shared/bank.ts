@@ -117,7 +117,8 @@ export const bankRowViewSchema = z
     bank: z.string().min(1).max(200),
     country: z.string().regex(/^[A-Z]{2}$/),
     psuType: bankPsuTypeSchema,
-    validUntil: z.number(),
+    /** Consent deadline in epoch ms, or null when the bank did not return one. */
+    validUntil: z.number().nullable(),
     renewingSoon: z.boolean().optional(),
   })
   .strict();

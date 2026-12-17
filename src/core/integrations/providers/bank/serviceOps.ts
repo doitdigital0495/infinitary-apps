@@ -24,6 +24,7 @@ export type BankServiceOps = {
 export function createBankServiceOps(
   bindings: readonly IntegrationBinding[],
   changed: () => IntegrationsView,
+  onConnectionChanged: (id: string) => void,
 ): BankServiceOps {
   const bankBinding = (): BankIntegrationBinding => {
     const binding = bindings.find((entry) => entry.kind === "bank");
@@ -47,7 +48,8 @@ export function createBankServiceOps(
     aspsps: (country) => wrap(() => bankBinding().listAspsps(country)),
     linkStart: (input) => wrap(() => bankBinding().startLink(input)),
     linkFinish: async (input) => {
-      const { id } = await wrap(() => bankBinding().finishLink(input));
+      const { id, accountsChanged } = await wrap(() => bankBinding().finishLink(input));
+      if (accountsChanged) onConnectionChanged(id);
       return { id, view: changed() };
     },
     linkCancel: (input) => {

@@ -52,7 +52,7 @@ export {
 export {
   ENABLE_BANKING_API_URL,
   ENABLE_BANKING_BROKER,
-  enableBankingBaseUrl,
+  isAllowedEnableBankingBaseUrl,
   isAllowedEnableBankingRoute,
 } from "./providers/bank/broker";
 export { forgeHostIntegration, forgeIntegrationId } from "./providers/forgeHosts";

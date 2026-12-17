@@ -133,16 +133,23 @@ export class SavedOutsideData {
   constructor(private readonly options: SavedOutsideDataOptions) {}
 
   /**
-   * The captain's delete: everything read so far goes from every
-   * conversation, now, or once a working one pauses or its computer is
-   * back in reach or updated.
+   * The captain's delete (when `label` is omitted): everything read so far goes
+   * from every conversation and panel store. When `label` is given (e.g. a
+   * single provider was removed), only spans and panel data for that label are
+   * deleted, leaving other providers' saved content intact.
    */
-  deleteNow(): Promise<OutsideDataDeleted> {
+  deleteNow(label?: string): Promise<OutsideDataDeleted> {
     return this.queue(async () => {
-      this.options.reads.setDeleteBefore(this.options.now());
-      this.panelsDo(() => this.options.panels?.deleteAll());
+      const now = this.options.now();
+      if (label) {
+        this.options.reads.setDeleteBeforeLabel(label, now);
+        this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
+      } else {
+        this.options.reads.setDeleteBefore(now);
+        this.panelsDo(() => this.options.panels?.deleteAll());
+      }
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
-      const visits = await this.visitAll(readers, { full: true });
+      const visits = await this.visitAll(readers, { full: true, onlyLabel: label });
       const later = new Map<string, Later & { conversations: number }>();
       for (const visit of visits) {
         if (typeof visit !== "object") continue;
@@ -198,21 +205,33 @@ export class SavedOutsideData {
     const now = this.options.now();
     const asked = this.options.reads.deleteBefore() ?? Number.NEGATIVE_INFINITY;
     return new Map(
-      this.options.kept().map((kind) => [kind.label, Math.max(now - kind.days * DAY_MS, asked)]),
+      this.options.kept().map((kind) => {
+        const labelAsked =
+          this.options.reads.deleteBeforeLabel(kind.label) ?? Number.NEGATIVE_INFINITY;
+        return [kind.label, Math.max(now - kind.days * DAY_MS, asked, labelAsked)];
+      }),
     );
   }
 
-  private async visitAll(readers: readonly string[], mode: { full: boolean }): Promise<Visit[]> {
+  private async visitAll(
+    readers: readonly string[],
+    mode: { full: boolean; onlyLabel?: string },
+  ): Promise<Visit[]> {
     const cutoffs = this.cutoffs();
     const cutoff = this.cutoff();
     if (cutoff === undefined) return [];
-    const due: OutsideDue = {
-      kinds: this.options.kept().map((kind) => ({
+    const kinds = this.options
+      .kept()
+      .filter((kind) => !mode.onlyLabel || kind.label === mode.onlyLabel)
+      .map((kind) => ({
         label: kind.label,
         until: cutoffs.get(kind.label) ?? Number.NEGATIVE_INFINITY,
         note: outsideDataDeletedNote(kind.what),
-      })),
-      legacy: this.options.legacy(),
+      }));
+    if (kinds.length === 0) return [];
+    const due: OutsideDue = {
+      kinds,
+      legacy: mode.onlyLabel ? [] : this.options.legacy(),
     };
     const claude = new ClaudeFiles(this.options.claudeConfigDirs(), mode.full);
     const visits: Visit[] = [];

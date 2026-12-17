@@ -75142,6 +75142,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The same, and later calls in these same places run from any task without asking until you remove them in Settings.`;
   }
+  function integrationsBankActionAccounts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الحسابات البنكية المرتبطة`;
+      case "de":
+        return `Verknüpfte Bankkonten auflisten`;
+      case "es":
+        return `Listar cuentas bancarias vinculadas`;
+      case "fr":
+        return `Lister les comptes bancaires liés`;
+      case "ja":
+        return `連携済み銀行口座を一覧表示`;
+      case "ko":
+        return `연결된 은행 계좌 목록 보기`;
+      case "pt-BR":
+        return `Listar contas bancárias vinculadas`;
+      case "ru":
+        return `Показать привязанные банковские счета`;
+      case "vi":
+        return `Liệt kê tài khoản ngân hàng đã liên kết`;
+      case "zh-Hans":
+        return `列出已关联银行账户`;
+      case "zh-Hant":
+        return `列出已連結銀行帳戶`;
+      case "en-XA":
+        return `[Ļîšţ ļîñķéð ƀáñķ áççöûñţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List linked bank accounts‬`;
+    }
+    return `List linked bank accounts`;
+  }
+  function integrationsBankActionBalances() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الأرصدة البنكية`;
+      case "de":
+        return `Kontostände lesen`;
+      case "es":
+        return `Leer saldos bancarios`;
+      case "fr":
+        return `Lire les soldes bancaires`;
+      case "ja":
+        return `銀行残高を読み取る`;
+      case "ko":
+        return `은행 잔액 읽기`;
+      case "pt-BR":
+        return `Ler saldos bancários`;
+      case "ru":
+        return `Прочитать банковские балансы`;
+      case "vi":
+        return `Đọc số dư ngân hàng`;
+      case "zh-Hans":
+        return `读取银行余额`;
+      case "zh-Hant":
+        return `讀取銀行餘額`;
+      case "en-XA":
+        return `[Ŕéáð ƀáñķ ƀáļáñçéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read bank balances‬`;
+    }
+    return `Read bank balances`;
+  }
+  function integrationsBankActionTransactions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة المعاملات البنكية`;
+      case "de":
+        return `Kontobewegungen lesen`;
+      case "es":
+        return `Leer movimientos bancarios`;
+      case "fr":
+        return `Lire les opérations bancaires`;
+      case "ja":
+        return `銀行取引明細を読み取る`;
+      case "ko":
+        return `은행 거래 내역 읽기`;
+      case "pt-BR":
+        return `Ler transações bancárias`;
+      case "ru":
+        return `Прочитать банковские операции`;
+      case "vi":
+        return `Đọc giao dịch ngân hàng`;
+      case "zh-Hans":
+        return `读取银行交易记录`;
+      case "zh-Hant":
+        return `讀取銀行交易紀錄`;
+      case "en-XA":
+        return `[Ŕéáð ƀáñķ ţŕáñšáçţîöñš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read bank transactions‬`;
+    }
+    return `Read bank transactions`;
+  }
   function integrationsBankAppIdLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -75172,6 +75265,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Application ID‬`;
     }
     return `Application ID`;
+  }
+  function integrationsBankChip() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بنك`;
+      case "de":
+        return `Bank`;
+      case "es":
+        return `Banco`;
+      case "fr":
+        return `Banque`;
+      case "ja":
+        return `銀行`;
+      case "ko":
+        return `은행`;
+      case "pt-BR":
+        return `Banco`;
+      case "ru":
+        return `Банк`;
+      case "vi":
+        return `Ngân hàng`;
+      case "zh-Hans":
+        return `银行`;
+      case "zh-Hant":
+        return `銀行`;
+      case "en-XA":
+        return `[Ɓáñķ ~~]`;
+      case "ar-XB":
+        return `‮Bank‬`;
+    }
+    return `Bank`;
   }
   function integrationsBankConsentEnding(input2) {
     const date2 = input2.date;
@@ -75204,6 +75328,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Consent ends on ‬${date2}`;
     }
     return `Consent ends on ${date2}`;
+  }
+  function integrationsBankConsentUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تاريخ انتهاء الموافقة غير معروف`;
+      case "de":
+        return `Einwilligungsende unbekannt`;
+      case "es":
+        return `Fin de consentimiento desconocido`;
+      case "fr":
+        return `Fin de consentement inconnue`;
+      case "ja":
+        return `同意期限不明`;
+      case "ko":
+        return `동의 만료일 알 수 없음`;
+      case "pt-BR":
+        return `Fim do consentimento desconhecido`;
+      case "ru":
+        return `Срок согласия неизвестен`;
+      case "vi":
+        return `Không rõ thời hạn đồng ý`;
+      case "zh-Hans":
+        return `授权到期时间未知`;
+      case "zh-Hant":
+        return `授權到期時間未知`;
+      case "en-XA":
+        return `[Çöñšéñţ éñð ûñķñöŵñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Consent end unknown‬`;
+    }
+    return `Consent end unknown`;
   }
   function integrationsBankContinue() {
     switch (currentLanguage()) {
@@ -75298,6 +75453,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copy redirect address`;
   }
+  function integrationsBankDownloadCert() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الشهادة (.pem)`;
+      case "de":
+        return `Zertifikat speichern (.pem)`;
+      case "es":
+        return `Guardar certificado (.pem)`;
+      case "fr":
+        return `Enregistrer le certificat (.pem)`;
+      case "ja":
+        return `証明書を保存 (.pem)`;
+      case "ko":
+        return `인증서 저장 (.pem)`;
+      case "pt-BR":
+        return `Salvar certificado (.pem)`;
+      case "ru":
+        return `Сохранить сертификат (.pem)`;
+      case "vi":
+        return `Lưu chứng chỉ (.pem)`;
+      case "zh-Hans":
+        return `保存证书 (.pem)`;
+      case "zh-Hant":
+        return `儲存憑證 (.pem)`;
+      case "en-XA":
+        return `[Šáṽé çéŕţîƒîçáţé (.þéɱ) ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save certificate (.pem)‬`;
+    }
+    return `Save certificate (.pem)`;
+  }
   function integrationsBankEditApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -75328,6 +75514,409 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Edit Enable Banking app‬`;
     }
     return `Edit Enable Banking app`;
+  }
+  function integrationsBankErrorAppNotSetUp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هيّئ تطبيق Enable Banking في الإعدادات -> التكاملات قبل ربط بنك.`;
+      case "de":
+        return `Richte zuerst deine Enable Banking-Anwendung unter Einstellungen -> Integrationen ein.`;
+      case "es":
+        return `Configura tu aplicación de Enable Banking en Ajustes -> Integraciones antes de vincular un banco.`;
+      case "fr":
+        return `Configurez votre application Enable Banking dans Réglages -> Intégrations avant de lier une banque.`;
+      case "ja":
+        return `銀行を連携する前に、設定 -> 連携で Enable Banking アプリを設定してください。`;
+      case "ko":
+        return `은행을 연결하기 전에 설정 -> 연동에서 Enable Banking 앱을 설정하세요.`;
+      case "pt-BR":
+        return `Configure seu aplicativo Enable Banking em Configurações -> Integrações antes de vincular um banco.`;
+      case "ru":
+        return `Сначала настройте приложение Enable Banking в Настройки -> Интеграции.`;
+      case "vi":
+        return `Hãy thiết lập ứng dụng Enable Banking trong Cài đặt -> Tích hợp trước khi liên kết ngân hàng.`;
+      case "zh-Hans":
+        return `关联银行前，请先在“设置 -> 集成”中配置 Enable Banking 应用。`;
+      case "zh-Hant":
+        return `連結銀行前，請先在「設定 -> 整合」中設定 Enable Banking 應用程式。`;
+      case "en-XA":
+        return `[Šéţ ûþ ýöûŕ Éñáƀļé Ɓáñķîñĝ áþþļîçáţîöñ îñ Šéţţîñĝš -> Îñţéĝŕáţîöñš ƀéƒöŕé ļîñķîñĝ á ƀáñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set up your Enable Banking application in Settings -> Integrations before linking a bank.‬`;
+    }
+    return `Set up your Enable Banking application in Settings -> Integrations before linking a bank.`;
+  }
+  function integrationsBankErrorBadAddress() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس العنوان الذي وصل إليه متصفحك. انسخ العنوان الكامل من شريط العناوين.`;
+      case "de":
+        return `Das ist nicht die Adresse, auf der dein Browser gelandet ist. Kopiere die vollständige Adresse aus der Adressleiste.`;
+      case "es":
+        return `Esa no es la dirección en la que terminó tu navegador. Copia la dirección completa de la barra de direcciones.`;
+      case "fr":
+        return `Ce n'est pas l'adresse sur laquelle votre navigateur s'est arrêté. Copiez l'adresse complète depuis la barre d'adresse.`;
+      case "ja":
+        return `ブラウザが到達したアドレスではありません。アドレスバーから完全なアドレスをコピーしてください。`;
+      case "ko":
+        return `브라우저가 이동한 주소가 아닙니다. 주소 표시줄에서 전체 주소를 복사하세요.`;
+      case "pt-BR":
+        return `Esse não é o endereço em que seu navegador terminou. Copie o endereço completo da barra de endereços.`;
+      case "ru":
+        return `Это не тот адрес, на котором остановился браузер. Скопируйте полный адрес из адресной строки.`;
+      case "vi":
+        return `Đây không phải địa chỉ trình duyệt đã mở. Hãy sao chép toàn bộ địa chỉ từ thanh địa chỉ.`;
+      case "zh-Hans":
+        return `这不是浏览器最终跳转的地址。请从地址栏复制完整地址。`;
+      case "zh-Hant":
+        return `這不是瀏覽器最終抵達的網址。請從網址列複製完整網址。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ ţĥé áððŕéšš ýöûŕ ƀŕöŵšéŕ éñðéð öñ. Çöþý ţĥé ƒûļļ áððŕéšš ƒŕöɱ ţĥé áððŕéšš ƀáŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not the address your browser ended on. Copy the full address from the address bar.‬`;
+    }
+    return `That is not the address your browser ended on. Copy the full address from the address bar.`;
+  }
+  function integrationsBankErrorBankDeclined() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعاد البنك خطأً ولم يوافق على الوصول.`;
+      case "de":
+        return `Die Bank hat einen Fehler zurückgegeben und den Zugriff nicht genehmigt.`;
+      case "es":
+        return `El banco devolvió un error y no aprobó el acceso.`;
+      case "fr":
+        return `La banque a renvoyé une erreur et n'a pas approuvé l'accès.`;
+      case "ja":
+        return `銀行がエラーを返し、アクセスを承認しませんでした。`;
+      case "ko":
+        return `은행이 오류를 반환해 접근을 승인하지 않았습니다.`;
+      case "pt-BR":
+        return `O banco retornou um erro e não aprovou o acesso.`;
+      case "ru":
+        return `Банк вернул ошибку и не подтвердил доступ.`;
+      case "vi":
+        return `Ngân hàng trả về lỗi và không chấp thuận quyền truy cập.`;
+      case "zh-Hans":
+        return `银行返回错误，未批准访问。`;
+      case "zh-Hant":
+        return `銀行回傳錯誤，未核准存取。`;
+      case "en-XA":
+        return `[Ţĥé ƀáñķ ŕéţûŕñéð áñ éŕŕöŕ áñð ðîð ñöţ áþþŕöṽé áççéšš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The bank returned an error and did not approve access.‬`;
+    }
+    return `The bank returned an error and did not approve access.`;
+  }
+  function integrationsBankErrorInactiveApp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أعاد Enable Banking الخطأ 403. فعّل تطبيقك في لوحة تحكم Enable Banking (الوضع المقيد المجاني) وتأكد من تطابق الشهادة المرفوعة.`;
+      case "de":
+        return `Enable Banking hat 403 zurückgegeben. Aktiviere deine Anwendung im Enable Banking Control Panel (kostenloser eingeschränkter Modus) und prüfe das hochgeladene Zertifikat.`;
+      case "es":
+        return `Enable Banking devolvió 403. Activa tu aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y comprueba que el certificado coincida.`;
+      case "fr":
+        return `Enable Banking a renvoyé 403. Activez votre application dans le Control Panel Enable Banking (mode restreint gratuit) et vérifiez que le certificat importé correspond.`;
+      case "ja":
+        return `Enable Banking が 403 を返しました。Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、アップロードした証明書が一致しているか確認してください。`;
+      case "ko":
+        return `Enable Banking이 403을 반환했습니다. Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 업로드한 인증서가 일치하는지 확인하세요.`;
+      case "pt-BR":
+        return `O Enable Banking retornou 403. Ative seu aplicativo no Painel de Controle do Enable Banking (modo restrito gratuito) e verifique se o certificado enviado corresponde.`;
+      case "ru":
+        return `Enable Banking вернул 403. Активируйте приложение в Enable Banking Control Panel (бесплатный ограниченный режим) и проверьте загруженный сертификат.`;
+      case "vi":
+        return `Enable Banking trả về 403. Hãy kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và kiểm tra chứng chỉ đã tải lên.`;
+      case "zh-Hans":
+        return `Enable Banking 返回了 403。请在 Enable Banking Control Panel（免费受限模式）中激活应用，并确认上传的证书一致。`;
+      case "zh-Hant":
+        return `Enable Banking 回傳了 403。請在 Enable Banking Control Panel（免費受限模式）中啟用應用程式，並確認上傳的憑證一致。`;
+      case "en-XA":
+        return `[Éñáƀļé Ɓáñķîñĝ ŕéţûŕñéð 403. Åçţîṽáţé ýöûŕ áþþļîçáţîöñ îñ ţĥé Éñáƀļé Ɓáñķîñĝ Çöñţŕöļ Þáñéļ (ƒŕéé ŕéšţŕîçţéð ɱöðé) áñð ɱáķé šûŕé ţĥé ûþļöáðéð çéŕţîƒîçáţé ɱáţçĥéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enable Banking returned 403. Activate your application in the Enable Banking Control Panel (free restricted mode) and make sure the uploaded certificate matches.‬`;
+    }
+    return `Enable Banking returned 403. Activate your application in the Enable Banking Control Panel (free restricted mode) and make sure the uploaded certificate matches.`;
+  }
+  function integrationsBankErrorLinkExpired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد محاولة ربط البنك هذه بانتظار الإكمال. ابدأ الربط مجدداً.`;
+      case "de":
+        return `Diese Bankverknüpfung wartet nicht mehr. Starte die Verknüpfung erneut.`;
+      case "es":
+        return `Esa vinculación bancaria ya no está en espera. Inicia la vinculación de nuevo.`;
+      case "fr":
+        return `Cette tentative de liaison bancaire n'est plus active. Recommencez la liaison.`;
+      case "ja":
+        return `この銀行連携の待機は終了しました。もう一度連携を開始してください。`;
+      case "ko":
+        return `이 은행 연결 시도가 만료되었습니다. 연결을 다시 시작하세요.`;
+      case "pt-BR":
+        return `Essa vinculação bancária não está mais aguardando. Inicie novamente.`;
+      case "ru":
+        return `Эта попытка привязки банка больше не активна. Начните привязку заново.`;
+      case "vi":
+        return `Lượt liên kết ngân hàng này không còn chờ nữa. Hãy bắt đầu liên kết lại.`;
+      case "zh-Hans":
+        return `该银行关联请求已失效，请重新开始关联。`;
+      case "zh-Hant":
+        return `此銀行連結要求已失效，請重新開始連結。`;
+      case "en-XA":
+        return `[Ţĥáţ ƀáñķ ļîñķ îš ñö ļöñĝéŕ ŵáîţîñĝ. Šţáŕţ ļîñķîñĝ áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That bank link is no longer waiting. Start linking again.‬`;
+    }
+    return `That bank link is no longer waiting. Start linking again.`;
+  }
+  function integrationsBankErrorMissingCode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان الملصق يفتقد رمز التفويض من البنك.`;
+      case "de":
+        return `In der eingefügten Adresse fehlt der Autorisierungscode der Bank.`;
+      case "es":
+        return `A la dirección pegada le falta el código de autorización del banco.`;
+      case "fr":
+        return `L'adresse collée ne contient pas le code d'autorisation de la banque.`;
+      case "ja":
+        return `貼り付けたアドレスに銀行の認可コードが含まれていません。`;
+      case "ko":
+        return `붙여넣은 주소에 은행 인증 코드가 없습니다.`;
+      case "pt-BR":
+        return `O endereço colado não contém o código de autorização do banco.`;
+      case "ru":
+        return `Во вставленном адресе отсутствует код авторизации банка.`;
+      case "vi":
+        return `Địa chỉ đã dán thiếu mã ủy quyền từ ngân hàng.`;
+      case "zh-Hans":
+        return `粘贴的地址缺少银行授权码。`;
+      case "zh-Hant":
+        return `貼上的網址缺少銀行授權碼。`;
+      case "en-XA":
+        return `[Ţĥé þášţéð áððŕéšš îš ɱîššîñĝ ţĥé ƀáñķ áûţĥöŕîžáţîöñ çöðé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The pasted address is missing the bank authorization code.‬`;
+    }
+    return `The pasted address is missing the bank authorization code.`;
+  }
+  function integrationsBankErrorNoAccounts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُعد جلسة البنك أي حسابات. في الوضع المقيد المجاني من Enable Banking، اربط حسابك البنكي بتطبيقك في لوحة التحكم أولاً ثم أعد المحاولة.`;
+      case "de":
+        return `Die Banksitzung hat keine Konten zurückgegeben. Verknüpfe im kostenlosen eingeschränkten Modus von Enable Banking zuerst dein Konto im Control Panel mit der Anwendung und versuche es erneut.`;
+      case "es":
+        return `La sesión bancaria no devolvió cuentas. En el modo restringido gratuito de Enable Banking, vincula primero tu cuenta a la aplicación en el Panel de Control y vuelve a intentarlo.`;
+      case "fr":
+        return `La session bancaire n'a renvoyé aucun compte. En mode restreint gratuit d'Enable Banking, liez d'abord votre compte bancaire à votre application dans le Control Panel puis réessayez.`;
+      case "ja":
+        return `銀行セッションから口座が返されませんでした。Enable Banking の無料制限モードでは、先に Control Panel で口座をアプリに連携してからもう一度お試しください。`;
+      case "ko":
+        return `은행 세션에서 계좌가 반환되지 않았습니다. Enable Banking 무료 제한 모드에서는 먼저 Control Panel에서 계좌를 앱에 연결한 뒤 다시 시도하세요.`;
+      case "pt-BR":
+        return `A sessão bancária não retornou contas. No modo restrito gratuito do Enable Banking, vincule primeiro sua conta ao aplicativo no Painel de Controle e tente novamente.`;
+      case "ru":
+        return `Банковская сессия не вернула ни одного счёта. В бесплатном ограниченном режиме Enable Banking сначала привяжите счёт к приложению в Control Panel и попробуйте снова.`;
+      case "vi":
+        return `Phiên ngân hàng không trả về tài khoản nào. Ở chế độ hạn chế miễn phí của Enable Banking, hãy liên kết tài khoản với ứng dụng trong Control Panel trước rồi thử lại.`;
+      case "zh-Hans":
+        return `银行会话未返回任何账户。在 Enable Banking 免费受限模式下，请先在 Control Panel 中将银行账户关联到应用后重试。`;
+      case "zh-Hant":
+        return `銀行工作階段未回傳任何帳戶。在 Enable Banking 免費受限模式下，請先在 Control Panel 中將銀行帳戶連結至應用程式後再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ƀáñķ šéššîöñ ŕéţûŕñéð ñö áççöûñţš. Îñ Éñáƀļé Ɓáñķîñĝ'š ƒŕéé ŕéšţŕîçţéð ɱöðé, ļîñķ ýöûŕ ƀáñķ áççöûñţ ţö ýöûŕ áþþļîçáţîöñ îñ ţĥé Éñáƀļé Ɓáñķîñĝ Çöñţŕöļ Þáñéļ ƒîŕšţ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The bank session returned no accounts. In Enable Banking's free restricted mode, link your bank account to your application in the Enable Banking Control Panel first, then try again.‬`;
+    }
+    return `The bank session returned no accounts. In Enable Banking's free restricted mode, link your bank account to your application in the Enable Banking Control Panel first, then try again.`;
+  }
+  function integrationsBankErrorNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحفظ الحسابات البنكية مفتاح التوقيع في الأسرار، وهو غير متاح على هذا الكمبيوتر.`;
+      case "de":
+        return `Bankkonten speichern ihren Signierschlüssel in Secrets, was auf diesem Computer nicht verfügbar ist.`;
+      case "es":
+        return `Las cuentas bancarias guardan su clave de firma en Secretos, que no está disponible en este equipo.`;
+      case "fr":
+        return `Les comptes bancaires conservent leur clé de signature dans Secrets, indisponible sur cet ordinateur.`;
+      case "ja":
+        return `銀行口座は署名キーをシークレットに保存しますが、このコンピュータでは利用できません。`;
+      case "ko":
+        return `은행 계좌는 서명 키를 보안 저장소에 보관하지만 이 컴퓨터에서는 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `Contas bancárias mantêm sua chave de assinatura em Segredos, indisponível neste computador.`;
+      case "ru":
+        return `Банковские счета хранят ключ подписи в Секретах, которые недоступны на этом компьютере.`;
+      case "vi":
+        return `Tài khoản ngân hàng lưu khóa ký trong Bí mật, nhưng máy tính này không hỗ trợ.`;
+      case "zh-Hans":
+        return `银行账户将签名密钥保存在“密钥”中，此电脑不提供该功能。`;
+      case "zh-Hant":
+        return `銀行帳戶會將簽章金鑰儲存在「密鑰」中，此電腦未提供該功能。`;
+      case "en-XA":
+        return `[Ɓáñķ áççöûñţš ķééþ ţĥéîŕ šîĝñîñĝ ķéý îñ Šéçŕéţš, ŵĥîçĥ ţĥîš çöɱþûţéŕ ðöéš ñöţ öƒƒéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Bank accounts keep their signing key in Secrets, which this computer does not offer.‬`;
+    }
+    return `Bank accounts keep their signing key in Secrets, which this computer does not offer.`;
+  }
+  function integrationsBankErrorSecretsLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحسابات البنكية بانتظار الأسرار، وهي مقفلة أو غير مهيأة أو تعذر فتحها الآن. افتحها أو هيّئها في الإعدادات -> الأسرار.`;
+      case "de":
+        return `Bankkonten warten auf Secrets, das gesperrt, nicht eingerichtet oder gerade nicht erreichbar ist. Entsperre oder richte es unter Einstellungen -> Secrets ein.`;
+      case "es":
+        return `Las cuentas bancarias esperan a Secretos, que está bloqueado, sin configurar o no se puede abrir ahora. Desbloquéalo o configúralo en Ajustes -> Secretos.`;
+      case "fr":
+        return `Les comptes bancaires attendent Secrets, qui est verrouillé, non configuré ou indisponible. Déverrouillez-le ou configurez-le dans Réglages -> Secrets.`;
+      case "ja":
+        return `銀行口座はシークレットのロック解除または設定を待っています。設定 -> シークレットで確認してください。`;
+      case "ko":
+        return `은행 계좌가 보안 저장소를 기다리고 있습니다. 잠겨 있거나 설정되지 않았으니 설정 -> 보안 저장소에서 확인하세요.`;
+      case "pt-BR":
+        return `Contas bancárias aguardam Segredos, que está bloqueado, não configurado ou indisponível agora. Desbloqueie ou configure em Configurações -> Segredos.`;
+      case "ru":
+        return `Банковские счета ждут Секреты, которые заблокированы, не настроены или сейчас недоступны. Разблокируйте или настройте их в Настройки -> Секреты.`;
+      case "vi":
+        return `Tài khoản ngân hàng đang chờ Bí mật, hiện đang bị khóa, chưa thiết lập hoặc không mở được. Hãy mở khóa hoặc thiết lập trong Cài đặt -> Bí mật.`;
+      case "zh-Hans":
+        return `银行账户正在等待“密钥”，当前已锁定、未设置或无法打开。请在“设置 -> 密钥”中解锁或设置。`;
+      case "zh-Hant":
+        return `銀行帳戶正在等待「密鑰」，目前可能已鎖定、未設定或無法開啟。請在「設定 -> 密鑰」中解鎖或設定。`;
+      case "en-XA":
+        return `[Ɓáñķ áççöûñţš ŵáîţ ƒöŕ Šéçŕéţš, ŵĥîçĥ îš ļöçķéð, ñöţ šéţ ûþ, öŕ çáññöţ öþéñ ñöŵ. Ûñļöçķ öŕ šéţ îţ ûþ îñ Šéţţîñĝš -> Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Bank accounts wait for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.‬`;
+    }
+    return `Bank accounts wait for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.`;
+  }
+  function integrationsBankErrorUnknownRow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد هذا البنك متصلاً. ابدأ ربطاً جديداً بدلاً من ذلك.`;
+      case "de":
+        return `Diese Bankverbindung existiert nicht mehr. Starte stattdessen eine neue Verknüpfung.`;
+      case "es":
+        return `Esa conexión bancaria ya no existe. Inicia una nueva vinculación.`;
+      case "fr":
+        return `Cette connexion bancaire n'est plus présente. Lancez une nouvelle liaison.`;
+      case "ja":
+        return `この銀行連携は既に存在しません。新しく連携を開始してください。`;
+      case "ko":
+        return `이 은행 연결이 더 이상 존재하지 않습니다. 새 연결을 시작하세요.`;
+      case "pt-BR":
+        return `Essa conexão bancária não existe mais. Inicie uma nova vinculação.`;
+      case "ru":
+        return `Это банковское подключение больше не существует. Начните новую привязку.`;
+      case "vi":
+        return `Kết nối ngân hàng này không còn tồn tại. Hãy bắt đầu liên kết mới.`;
+      case "zh-Hans":
+        return `该银行连接已不存在，请重新发起关联。`;
+      case "zh-Hant":
+        return `該銀行連線已不存在，請改為發起新的連結。`;
+      case "en-XA":
+        return `[Ţĥáţ ƀáñķ ŕöŵ îš ñö ļöñĝéŕ çöññéçţéð. Šţáŕţ á ñéŵ ƀáñķ ļîñķ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That bank row is no longer connected. Start a new bank link instead.‬`;
+    }
+    return `That bank row is no longer connected. Start a new bank link instead.`;
+  }
+  function integrationsBankErrorWrongBank() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جلسة البنك العائدة لا تطابق البنك أو نوع الحساب الذي اخترته.`;
+      case "de":
+        return `Die zurückgegebene Banksitzung stimmt nicht mit der gewählten Bank oder Kontoart überein.`;
+      case "es":
+        return `La sesión bancaria devuelta no coincide con el banco o el tipo de cuenta seleccionado.`;
+      case "fr":
+        return `La session bancaire renvoyée ne correspond pas à la banque ou au type de compte choisi.`;
+      case "ja":
+        return `返された銀行セッションが選択した銀行または口座種別と一致しません。`;
+      case "ko":
+        return `반환된 은행 세션이 선택한 은행 또는 계좌 유형과 일치하지 않습니다.`;
+      case "pt-BR":
+        return `A sessão bancária retornada não corresponde ao banco ou tipo de conta selecionado.`;
+      case "ru":
+        return `Возвращённая сессия банка не совпадает с выбранным банком или типом счёта.`;
+      case "vi":
+        return `Phiên ngân hàng trả về không khớp với ngân hàng hoặc loại tài khoản bạn đã chọn.`;
+      case "zh-Hans":
+        return `返回的银行会话与你选择的银行或账户类型不一致。`;
+      case "zh-Hant":
+        return `回傳的銀行工作階段與你選擇的銀行或帳戶類型不符。`;
+      case "en-XA":
+        return `[Ţĥé ŕéţûŕñéð ƀáñķ šéššîöñ ðîð ñöţ ɱáţçĥ ţĥé ƀáñķ öŕ áççöûñţ ţýþé ýöû šéļéçţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The returned bank session did not match the bank or account type you selected.‬`;
+    }
+    return `The returned bank session did not match the bank or account type you selected.`;
+  }
+  function integrationsBankErrorWrongRedirect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان الملصق لا يطابق عنوان إعادة التوجيه المسجل في Enable Banking.`;
+      case "de":
+        return `Die eingefügte Adresse stimmt nicht mit deiner registrierten Enable Banking-Weiterleitungsadresse überein.`;
+      case "es":
+        return `La dirección pegada no coincide con tu dirección de redirección registrada en Enable Banking.`;
+      case "fr":
+        return `L'adresse collée ne correspond pas à votre adresse de redirection enregistrée dans Enable Banking.`;
+      case "ja":
+        return `貼り付けたアドレスが、Enable Banking に登録したリダイレクトアドレスと一致しません。`;
+      case "ko":
+        return `붙여넣은 주소가 Enable Banking에 등록한 리디렉션 주소와 일치하지 않습니다.`;
+      case "pt-BR":
+        return `O endereço colado não corresponde ao endereço de redirecionamento registrado no Enable Banking.`;
+      case "ru":
+        return `Вставленный адрес не совпадает с зарегистрированным адресом перенаправления Enable Banking.`;
+      case "vi":
+        return `Địa chỉ đã dán không khớp với địa chỉ chuyển hướng đã đăng ký trên Enable Banking.`;
+      case "zh-Hans":
+        return `粘贴的地址与你在 Enable Banking 注册的重定向地址不一致。`;
+      case "zh-Hant":
+        return `貼上的網址與你在 Enable Banking 註冊的重新導向網址不符。`;
+      case "en-XA":
+        return `[Ţĥé þášţéð áððŕéšš ðöéš ñöţ ɱáţçĥ ýöûŕ ŕéĝîšţéŕéð Éñáƀļé Ɓáñķîñĝ ŕéðîŕéçţ áððŕéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The pasted address does not match your registered Enable Banking redirect address.‬`;
+    }
+    return `The pasted address does not match your registered Enable Banking redirect address.`;
+  }
+  function integrationsBankErrorWrongState() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنوان الملصق لا يطابق محاولة الربط هذه.`;
+      case "de":
+        return `Die eingefügte Adresse passt nicht zu diesem Verknüpfungsversuch.`;
+      case "es":
+        return `La dirección pegada no corresponde a este intento de vinculación.`;
+      case "fr":
+        return `L'adresse collée ne correspond pas à cette tentative de liaison.`;
+      case "ja":
+        return `貼り付けたアドレスがこの連携試行と一致しません。`;
+      case "ko":
+        return `붙여넣은 주소가 현재 연결 시도와 일치하지 않습니다.`;
+      case "pt-BR":
+        return `O endereço colado não corresponde a esta tentativa de vinculação.`;
+      case "ru":
+        return `Вставленный адрес не относится к этой попытке привязки.`;
+      case "vi":
+        return `Địa chỉ đã dán không khớp với lượt liên kết này.`;
+      case "zh-Hans":
+        return `粘贴的地址与本次关联尝试不匹配。`;
+      case "zh-Hant":
+        return `貼上的網址與此次連結嘗試不符。`;
+      case "en-XA":
+        return `[Ţĥé þášţéð áððŕéšš ðöéš ñöţ ɱáţçĥ ţĥîš ļîñķîñĝ áţţéɱþţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The pasted address does not match this linking attempt.‬`;
+    }
+    return `The pasted address does not match this linking attempt.`;
   }
   function integrationsBankFilterLabel() {
     switch (currentLanguage()) {
@@ -75452,6 +76041,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Open the page again‬`;
     }
     return `Open the page again`;
+  }
+  function integrationsBankOpenFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر فتح صفحة تسجيل الدخول للبنك تلقائياً. افتح هذا العنوان في متصفحك:`;
+      case "de":
+        return `Die Anmeldeseite der Bank konnte nicht automatisch geöffnet werden. Öffne diese Adresse im Browser:`;
+      case "es":
+        return `No se pudo abrir automáticamente la página del banco. Abre esta dirección en tu navegador:`;
+      case "fr":
+        return `Impossible d'ouvrir automatiquement la page de la banque. Ouvrez cette adresse dans votre navigateur :`;
+      case "ja":
+        return `銀行のサインインページを自動で開けませんでした。次のアドレスをブラウザで開いてください：`;
+      case "ko":
+        return `은행 로그인 페이지를 자동으로 열지 못했습니다. 브라우저에서 이 주소를 열어주세요:`;
+      case "pt-BR":
+        return `Não foi possível abrir a página do banco automaticamente. Abra este endereço no navegador:`;
+      case "ru":
+        return `Не удалось автоматически открыть страницу входа банка. Откройте этот адрес в браузере:`;
+      case "vi":
+        return `Không thể tự động mở trang đăng nhập ngân hàng. Hãy mở địa chỉ này trong trình duyệt:`;
+      case "zh-Hans":
+        return `无法自动打开银行登录页。请在浏览器中打开此地址：`;
+      case "zh-Hant":
+        return `無法自動開啟銀行登入頁面。請在瀏覽器中開啟此網址：`;
+      case "en-XA":
+        return `[Çöûļð ñöţ öþéñ ţĥé ƀáñķ šîĝñ-îñ þáĝé áûţöɱáţîçáļļý. Öþéñ ţĥîš áððŕéšš îñ ýöûŕ ƀŕöŵšéŕ: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not open the bank sign-in page automatically. Open this address in your browser:‬`;
+    }
+    return `Could not open the bank sign-in page automatically. Open this address in your browser:`;
   }
   function integrationsBankOpenPanel() {
     switch (currentLanguage()) {
@@ -75671,6 +76291,71 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Renew ${bank} consent`;
   }
+  function integrationsBankRowSummaryMany(input2) {
+    const count = input2.count;
+    const type = input2.type;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${type} · ${count} حسابات`;
+      case "de":
+        return `${type} · ${count} Konten`;
+      case "es":
+        return `${type} · ${count} cuentas`;
+      case "fr":
+        return `${type} · ${count} comptes`;
+      case "ja":
+        return `${type} · ${count}口座`;
+      case "ko":
+        return `${type} · 계좌 ${count}개`;
+      case "pt-BR":
+        return `${type} · ${count} contas`;
+      case "ru":
+        return `${type} · ${count} счетов`;
+      case "vi":
+        return `${type} · ${count} tài khoản`;
+      case "zh-Hans":
+        return `${type} · ${count} 个账户`;
+      case "zh-Hant":
+        return `${type} · ${count} 個帳戶`;
+      case "en-XA":
+        return `[${type} · ${count} áççöûñţš ~~~~]`;
+      case "ar-XB":
+        return `${type}‮ · ‬${count}‮ accounts‬`;
+    }
+    return `${type} · ${count} accounts`;
+  }
+  function integrationsBankRowSummaryOne(input2) {
+    const type = input2.type;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${type} · حساب واحد`;
+      case "de":
+        return `${type} · 1 Konto`;
+      case "es":
+        return `${type} · 1 cuenta`;
+      case "fr":
+        return `${type} · 1 compte`;
+      case "ja":
+        return `${type} · 1口座`;
+      case "ko":
+        return `${type} · 계좌 1개`;
+      case "pt-BR":
+        return `${type} · 1 conta`;
+      case "ru":
+        return `${type} · 1 счёт`;
+      case "vi":
+        return `${type} · 1 tài khoản`;
+      case "zh-Hans":
+        return `${type} · 1 个账户`;
+      case "zh-Hant":
+        return `${type} · 1 個帳戶`;
+      case "en-XA":
+        return `[${type} · 1 áççöûñţ ~~~~]`;
+      case "ar-XB":
+        return `${type}‮ · 1 account‬`;
+    }
+    return `${type} · 1 account`;
+  }
   function integrationsBankSaveApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -75764,36 +76449,67 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary creates an RSA key inside Secrets and never shows the private key. Register a free restricted-mode Account Information application in Enable Banking using the certificate and redirect address below.`;
   }
+  function integrationsBankSetupStepActivate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فعّل التطبيق في لوحة تحكم Enable Banking (الوضع المقيد المجاني) واربط كل حساب بنكي تريد قراءته قبل المتابعة.`;
+      case "de":
+        return `Aktiviere die Anwendung im Enable Banking Control Panel (kostenloser eingeschränkter Modus) und verknüpfe dort jedes Bankkonto, das du lesen möchtest, bevor du fortfährst.`;
+      case "es":
+        return `Activa la aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y vincula cada cuenta bancaria que quieras leer antes de continuar.`;
+      case "fr":
+        return `Activez l'application dans le Control Panel Enable Banking (mode restreint gratuit) et liez chaque compte bancaire à lire avant de continuer.`;
+      case "ja":
+        return `Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、読み取りたい銀行口座をそれぞれ連携してから続行してください。`;
+      case "ko":
+        return `Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 읽을 은행 계좌를 각각 연결한 뒤 계속하세요.`;
+      case "pt-BR":
+        return `Ative o aplicativo no Painel de Controle do Enable Banking (modo restrito gratuito) e vincule cada conta bancária que deseja ler antes de continuar.`;
+      case "ru":
+        return `Активируйте приложение в Enable Banking Control Panel (бесплатный ограниченный режим) и привяжите каждый банковский счёт перед продолжением.`;
+      case "vi":
+        return `Kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và liên kết từng tài khoản ngân hàng bạn muốn đọc trước khi tiếp tục.`;
+      case "zh-Hans":
+        return `在 Enable Banking Control Panel（免费受限模式）中激活应用，并先关联每个要读取的银行账户，然后再继续。`;
+      case "zh-Hant":
+        return `在 Enable Banking Control Panel（免費受限模式）中啟用應用程式，並先連結每個要讀取的銀行帳戶，再繼續下一步。`;
+      case "en-XA":
+        return `[Åçţîṽáţé ţĥé áþþļîçáţîöñ îñ ţĥé Éñáƀļé Ɓáñķîñĝ Çöñţŕöļ Þáñéļ (ƒŕéé ŕéšţŕîçţéð ɱöðé) áñð ļîñķ éáçĥ ƀáñķ áççöûñţ ýöû ŵáñţ ţö ŕéáð ƀéƒöŕé çöñţîñûîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Activate the application in the Enable Banking Control Panel (free restricted mode) and link each bank account you want to read before continuing.‬`;
+    }
+    return `Activate the application in the Enable Banking Control Panel (free restricted mode) and link each bank account you want to read before continuing.`;
+  }
   function integrationsBankSetupStepCert() {
     switch (currentLanguage()) {
       case "ar":
-        return `انسخ الشهادة العامة وارفعها عند تسجيل تطبيقك.`;
+        return `احفظ الشهادة العامة (.pem) أو انسخها وارفعها عند تسجيل التطبيق مع تعبئة الحقول المطلوبة (Production وAccount Information فقط).`;
       case "de":
-        return `Kopiere das öffentliche Zertifikat und lade es bei der Registrierung deiner Anwendung hoch.`;
+        return `Speichere oder kopiere das öffentliche Zertifikat (.pem) und lade es bei der Registrierung hoch, zusammen mit den Pflichtfeldern (Production, nur Account Information).`;
       case "es":
-        return `Copia el certificado público y súbelo al registrar tu aplicación.`;
+        return `Guarda o copia el certificado público (.pem) y súbelo al registrar tu aplicación, completando los campos obligatorios (Production, solo Account Information).`;
       case "fr":
-        return `Copiez le certificat public et importez-le lors de l'enregistrement de votre application.`;
+        return `Enregistrez ou copiez le certificat public (.pem) et importez-le lors de l'inscription de votre application, en remplissant les champs requis (Production, Account Information uniquement).`;
       case "ja":
-        return `公開証明書をコピーし、アプリ登録時にアップロードしてください。`;
+        return `公開証明書 (.pem) を保存またはコピーし、アプリ登録時にアップロードして必須項目（Production、Account Information のみ）を入力してください。`;
       case "ko":
-        return `공개 인증서를 복사해 앱을 등록할 때 업로드하세요.`;
+        return `공개 인증서(.pem)를 저장하거나 복사해 앱 등록 시 업로드하고 필수 항목(Production, Account Information 전용)을 입력하세요.`;
       case "pt-BR":
-        return `Copie o certificado público e envie-o ao registrar seu aplicativo.`;
+        return `Salve ou copie o certificado público (.pem) e envie-o ao registrar o aplicativo, preenchendo os campos obrigatórios (Production, somente Account Information).`;
       case "ru":
-        return `Скопируйте открытый сертификат и загрузите его при регистрации приложения.`;
+        return `Сохраните или скопируйте открытый сертификат (.pem) и загрузите его при регистрации приложения, заполнив обязательные поля (Production, только Account Information).`;
       case "vi":
-        return `Sao chép chứng chỉ công khai và tải lên khi đăng ký ứng dụng.`;
+        return `Lưu hoặc sao chép chứng chỉ công khai (.pem) và tải lên khi đăng ký ứng dụng, điền các trường bắt buộc (Production, chỉ Account Information).`;
       case "zh-Hans":
-        return `复制公钥证书并在注册应用时上传。`;
+        return `保存或复制公钥证书（.pem），在注册应用时上传，并填写必填项（Production，仅限 Account Information）。`;
       case "zh-Hant":
-        return `複製公鑰憑證並在註冊應用程式時上傳。`;
+        return `儲存或複製公開憑證（.pem），在註冊應用程式時上傳，並填寫必填欄位（Production，僅限 Account Information）。`;
       case "en-XA":
-        return `[Çöþý ţĥé þûƀļîç çéŕţîƒîçáţé áñð ûþļöáð îţ ŵĥéñ ŕéĝîšţéŕîñĝ ýöûŕ áþþļîçáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šáṽé öŕ çöþý ţĥé þûƀļîç çéŕţîƒîçáţé (.þéɱ) áñð ûþļöáð îţ ŵĥéñ ŕéĝîšţéŕîñĝ ýöûŕ áþþļîçáţîöñ, ƒîļļîñĝ îñ ţĥé ŕéǫûîŕéð ƒîéļðš (Þŕöðûçţîöñ, Åççöûñţ Îñƒöŕɱáţîöñ öñļý). ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Copy the public certificate and upload it when registering your application.‬`;
+        return `‮Save or copy the public certificate (.pem) and upload it when registering your application, filling in the required fields (Production, Account Information only).‬`;
     }
-    return `Copy the public certificate and upload it when registering your application.`;
+    return `Save or copy the public certificate (.pem) and upload it when registering your application, filling in the required fields (Production, Account Information only).`;
   }
   function integrationsBankSetupStepPanel() {
     switch (currentLanguage()) {
@@ -75887,6 +76603,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Set up your Enable Banking application‬`;
     }
     return `Set up your Enable Banking application`;
+  }
+  function integrationsBankStartAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء الربط مجدداً`;
+      case "de":
+        return `Verknüpfung neu starten`;
+      case "es":
+        return `Iniciar vinculación de nuevo`;
+      case "fr":
+        return `Recommencer la liaison`;
+      case "ja":
+        return `連携をやり直す`;
+      case "ko":
+        return `다시 연결 시작`;
+      case "pt-BR":
+        return `Iniciar vinculação novamente`;
+      case "ru":
+        return `Начать привязку заново`;
+      case "vi":
+        return `Bắt đầu liên kết lại`;
+      case "zh-Hans":
+        return `重新开始关联`;
+      case "zh-Hant":
+        return `重新開始連結`;
+      case "en-XA":
+        return `[Šţáŕţ ļîñķîñĝ áĝáîñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start linking again‬`;
+    }
+    return `Start linking again`;
   }
   function integrationsBankTypeBusiness() {
     switch (currentLanguage()) {
@@ -218887,16 +219634,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsAskTaskWhole,
     integrationsAskWhole,
     integrationsAsksAlwaysHereLine,
+    integrationsBankActionAccounts,
+    integrationsBankActionBalances,
+    integrationsBankActionTransactions,
     integrationsBankAppIdLabel,
+    integrationsBankChip,
     integrationsBankConsentEnding,
+    integrationsBankConsentUnknown,
     integrationsBankContinue,
     integrationsBankCopyCert,
     integrationsBankCopyRedirect,
+    integrationsBankDownloadCert,
     integrationsBankEditApp,
+    integrationsBankErrorAppNotSetUp,
+    integrationsBankErrorBadAddress,
+    integrationsBankErrorBankDeclined,
+    integrationsBankErrorInactiveApp,
+    integrationsBankErrorLinkExpired,
+    integrationsBankErrorMissingCode,
+    integrationsBankErrorNoAccounts,
+    integrationsBankErrorNoSecrets,
+    integrationsBankErrorSecretsLocked,
+    integrationsBankErrorUnknownRow,
+    integrationsBankErrorWrongBank,
+    integrationsBankErrorWrongRedirect,
+    integrationsBankErrorWrongState,
     integrationsBankFilterLabel,
     integrationsBankFilterPlaceholder,
     integrationsBankFinish,
     integrationsBankOpenAgain,
+    integrationsBankOpenFailed,
     integrationsBankOpenPanel,
     integrationsBankPasteLabel,
     integrationsBankPasteLead,
@@ -218904,13 +219671,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsBankPickLead,
     integrationsBankPickTitle,
     integrationsBankRenewTitle,
+    integrationsBankRowSummaryMany,
+    integrationsBankRowSummaryOne,
     integrationsBankSaveApp,
     integrationsBankSelectLabel,
     integrationsBankSetupLead,
+    integrationsBankSetupStepActivate,
     integrationsBankSetupStepCert,
     integrationsBankSetupStepPanel,
     integrationsBankSetupStepRedirect,
     integrationsBankSetupTitle,
+    integrationsBankStartAgain,
     integrationsBankTypeBusiness,
     integrationsBankTypeLabel,
     integrationsBankTypePersonal,
@@ -225131,16 +225902,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsAskTaskWhole": [],
     "integrationsAskWhole": [],
     "integrationsAsksAlwaysHereLine": [],
+    "integrationsBankActionAccounts": [],
+    "integrationsBankActionBalances": [],
+    "integrationsBankActionTransactions": [],
     "integrationsBankAppIdLabel": [],
+    "integrationsBankChip": [],
     "integrationsBankConsentEnding": ["date"],
+    "integrationsBankConsentUnknown": [],
     "integrationsBankContinue": [],
     "integrationsBankCopyCert": [],
     "integrationsBankCopyRedirect": [],
+    "integrationsBankDownloadCert": [],
     "integrationsBankEditApp": [],
+    "integrationsBankErrorAppNotSetUp": [],
+    "integrationsBankErrorBadAddress": [],
+    "integrationsBankErrorBankDeclined": [],
+    "integrationsBankErrorInactiveApp": [],
+    "integrationsBankErrorLinkExpired": [],
+    "integrationsBankErrorMissingCode": [],
+    "integrationsBankErrorNoAccounts": [],
+    "integrationsBankErrorNoSecrets": [],
+    "integrationsBankErrorSecretsLocked": [],
+    "integrationsBankErrorUnknownRow": [],
+    "integrationsBankErrorWrongBank": [],
+    "integrationsBankErrorWrongRedirect": [],
+    "integrationsBankErrorWrongState": [],
     "integrationsBankFilterLabel": [],
     "integrationsBankFilterPlaceholder": [],
     "integrationsBankFinish": [],
     "integrationsBankOpenAgain": [],
+    "integrationsBankOpenFailed": [],
     "integrationsBankOpenPanel": [],
     "integrationsBankPasteLabel": [],
     "integrationsBankPasteLead": [],
@@ -225148,13 +225939,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsBankPickLead": [],
     "integrationsBankPickTitle": [],
     "integrationsBankRenewTitle": ["bank"],
+    "integrationsBankRowSummaryMany": ["count", "type"],
+    "integrationsBankRowSummaryOne": ["type"],
     "integrationsBankSaveApp": [],
     "integrationsBankSelectLabel": [],
     "integrationsBankSetupLead": [],
+    "integrationsBankSetupStepActivate": [],
     "integrationsBankSetupStepCert": [],
     "integrationsBankSetupStepPanel": [],
     "integrationsBankSetupStepRedirect": [],
     "integrationsBankSetupTitle": [],
+    "integrationsBankStartAgain": [],
     "integrationsBankTypeBusiness": [],
     "integrationsBankTypeLabel": [],
     "integrationsBankTypePersonal": [],

@@ -26,6 +26,10 @@ const bankAppRecordSchema = z
     certificatePem: z.string().min(1).max(16_384),
     redirectUrl: z.string().min(1).max(512),
     appId: z.string().min(1).max(256).optional(),
+    /** Enable Banking session IDs whose DELETE failed and must be retried before forgetting keyRef. */
+    pendingRevocations: z.array(z.string().min(1).max(256)).default([]),
+    /** True when all bank rows and revocations are done, but forgetHidden(keyRef) failed and must be retried. */
+    pendingKeyForget: z.boolean().default(false),
   })
   .strict();
 export type BankAppRecord = z.infer<typeof bankAppRecordSchema>;
@@ -52,7 +56,7 @@ const bankConnectionRecordSchema = z
     country: z.string().regex(/^[A-Z]{2}$/),
     psuType: bankPsuTypeSchema,
     sessionId: z.string().min(1).max(256),
-    validUntil: z.number(),
+    validUntil: z.number().nullable(),
     health: forgeSignInStateSchema,
     linkedAt: z.number(),
     accounts: z.array(bankAccountRecordSchema),
@@ -92,12 +96,22 @@ const bankTransactionItemSchema = z
   .strict();
 export type BankTransactionItem = z.infer<typeof bankTransactionItemSchema>;
 
+const bankCoveredRangeSchema = z
+  .object({
+    from: z.string().nullable(),
+    to: z.string().nullable(),
+    fetchedAt: z.number(),
+  })
+  .strict();
+export type BankCoveredRange = z.infer<typeof bankCoveredRangeSchema>;
+
 const bankAccountCacheSchema = z
   .object({
     balances: z.array(bankBalanceItemSchema).optional(),
     balancesFetchedAt: z.number().optional(),
     transactions: z.array(bankTransactionItemSchema).optional(),
     transactionsFetchedAt: z.number().optional(),
+    coveredRanges: z.array(bankCoveredRangeSchema).default([]),
     readTimestamps: z.array(z.number()),
   })
   .strict();

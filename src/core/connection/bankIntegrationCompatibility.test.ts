@@ -41,17 +41,19 @@ describe("bank-integration compatibility projection", () => {
     ],
   };
 
-  it("drops bank rows and addable entries for desktop views without bank-integration", () => {
-    const projected = lookFor("inf:integrations:list", listed, [
-      "bankIntegration",
-    ]) as typeof listed;
-    expect(projected.integrations.map((r) => r.kind)).toEqual(["google"]);
-    expect(projected.addable.map((a) => a.kind)).toEqual(["google"]);
+  it("drops bank rows and addable entries on both inf:integrations:list replies and inf:integrations pushes for older desktop views", () => {
+    for (const channel of ["inf:integrations:list", "inf:integrations"] as const) {
+      const projected = lookFor(channel, listed, ["bankIntegration"]) as typeof listed;
+      expect(projected.integrations.map((r) => r.kind)).toEqual(["google"]);
+      expect(projected.addable.map((a) => a.kind)).toEqual(["google"]);
+    }
   });
 
-  it("keeps bank rows and addable entries for views that list bank-integration", () => {
-    const kept = lookFor("inf:integrations:list", listed, []) as typeof listed;
-    expect(kept.integrations.map((r) => r.kind)).toEqual(["google", "bank"]);
-    expect(kept.addable.map((a) => a.kind)).toEqual(["google", "bank"]);
+  it("keeps bank rows and addable entries on both replies and pushes for views that list bank-integration", () => {
+    for (const channel of ["inf:integrations:list", "inf:integrations"] as const) {
+      const kept = lookFor(channel, listed, []) as typeof listed;
+      expect(kept.integrations.map((r) => r.kind)).toEqual(["google", "bank"]);
+      expect(kept.addable.map((a) => a.kind)).toEqual(["google", "bank"]);
+    }
   });
 });
