@@ -110,15 +110,15 @@ describe("fork-release.yml workflow contract", () => {
     jobs: Record<string, Job>;
   };
 
-  it("is dispatch-only, calls windows.yml hosted, and runs Linux jobs on ubuntu-24.04", () => {
+  it("is dispatch-only, calls linux-packages.yml and windows.yml hosted, and runs its own jobs on ubuntu-24.04", () => {
     expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
     expect(workflow.permissions).toEqual({ contents: "read", actions: "read" });
     expect(workflow.jobs.resolve?.["runs-on"]).toBe("ubuntu-24.04");
     expect(workflow.jobs.notes?.["runs-on"]).toBe("ubuntu-24.04");
-    expect(workflow.jobs["linux-build"]?.["runs-on"]).toBe("ubuntu-24.04");
-    expect(workflow.jobs["linux-check"]?.["runs-on"]).toBe("ubuntu-24.04");
     expect(workflow.jobs.assemble?.["runs-on"]).toBe("ubuntu-24.04");
     expect(workflow.jobs.assemble?.permissions).toEqual({ contents: "write" });
+    expect(workflow.jobs.linux?.uses).toBe("./.github/workflows/linux-packages.yml");
+    expect(workflow.jobs.linux?.with?.hosted).toBe(true);
     expect(workflow.jobs.windows?.uses).toBe("./.github/workflows/windows.yml");
     expect(workflow.jobs.windows?.with?.hosted).toBe(true);
   });

@@ -748,8 +748,6 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // (docs/testing.md, "A release's hosted machines"; docs/alpha.md, "Fork releases").
     "fork-release.yml:resolve",
     "fork-release.yml:notes",
-    "fork-release.yml:linux-build",
-    "fork-release.yml:linux-check",
     "fork-release.yml:assemble",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
@@ -1250,7 +1248,8 @@ describe("a release's hosted machines", () => {
       "contributors.yml:journeys",
       "contributors.yml:sweep",
       "contributors.yml:windows",
-      // Fork releases call windows.yml hosted on GitHub's Windows runners (docs/alpha.md, "Fork releases").
+      // Fork releases call linux-packages.yml and windows.yml hosted on GitHub's runners (docs/alpha.md, "Fork releases").
+      "fork-release.yml:linux",
       "fork-release.yml:windows",
       "journeys.yml:linux-overflow",
       "main.yml:verify",

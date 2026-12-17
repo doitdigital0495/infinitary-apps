@@ -4,12 +4,11 @@ name: fork-release
 # windows-2025), never on upstream (docs/alpha.md, "Fork releases").
 #
 # Dispatch-only:
-# - dry-run: validates inputs, builds Linux x64 .deb (and test-installs it in
-#   a clean ubuntu:24.04 container), calls windows.yml (hosted: true) to build
-#   the Windows x64 NSIS installer and zip, assembles feeds/ and
-#   releases/v<version>/ into the downloads archive with SHA256SUMS, and
-#   uploads the fork-release-bundle workflow artifact without creating a
-#   GitHub release.
+# - dry-run: validates inputs, calls linux-packages.yml (hosted: true) and
+#   windows.yml (hosted: true) to build and check the Linux .deb and Windows
+#   x64 NSIS installer and zip, assembles feeds/ and releases/v<version>/ into
+#   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
+#   workflow artifact without creating a GitHub release.
 # - build: does everything dry-run does, then creates a draft prerelease on
 #   the fork with all assets attached. Nothing here publishes the release.
 
@@ -185,179 +184,15 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  linux-build:
-    name: Manual request · Build fork Linux package
+  linux:
+    name: Manual request · Linux packages
     needs: [resolve, notes]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    outputs:
-      sums: ${{ steps.files.outputs.sums }}
-    steps:
-      - name: Check out pinned commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ needs.resolve.outputs.source_commit }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: ./.github/actions/pnpm
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - uses: ./.github/actions/node-headers
-      - uses: ./.github/actions/electron-download
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        env:
-          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
-
-      - name: Build application
-        run: pnpm build
-        env:
-          INFINITARY_RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
-
-      - name: Fetch verified release notes catalog
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: release-notes-catalog
-          path: ${{ runner.temp }}/fork-release-notes
-
-      - name: Place release notes catalog
-        run: |
-          set -euo pipefail
-          cp "$RUNNER_TEMP/fork-release-notes/release-notes.json" packaging/generated/release-notes.json
-          rm -rf packaging/generated/release-notes
-          mkdir -p packaging/generated/release-notes/pictures
-          if [[ -d "$RUNNER_TEMP/fork-release-notes/release-notes/pictures" ]]; then
-            cp -R "$RUNNER_TEMP/fork-release-notes/release-notes/pictures/." packaging/generated/release-notes/pictures/
-          fi
-
-      - uses: ./.github/actions/electron-builder-tools
-
-      - name: Set up Go for built-in Tailscale helper
-        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
-        with:
-          go-version-file: tailscale-helper/go.mod
-          cache-dependency-path: tailscale-helper/go.sum
-
-      - name: Build built-in Tailscale helper
-        run: node scripts/build-tailscale.ts --target=linux-x64
-
-      - name: Build Linux x64 deb package
-        env:
-          VERSION: ${{ needs.resolve.outputs.version }}
-        run: |
-          set -euo pipefail
-          node .github/actions/electron-download/zips.mjs linux x64
-          pnpm exec electron-builder --linux deb --x64 --config electron-builder.linux.yml --publish never \
-            -c.extraMetadata.version="$VERSION" \
-            -c.electronDownload.cache="$electron_config_cache" \
-            -c.electronDownload.isVerifyChecksum=false
-
-      - name: Keep electron-builder tools
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/electron-builder-tools
-        with:
-          save: "true"
-
-      - name: Verify packaged release notes and self-map
-        env:
-          VERSION: ${{ needs.resolve.outputs.version }}
-          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
-        run: |
-          set -euo pipefail
-          node scripts/release-notes.ts verify-package \
-            --catalog dist/linux-unpacked/resources/release-notes.json \
-            --version "$VERSION" \
-            --source "$SOURCE_COMMIT"
-          node -e '
-            const fs = require("node:fs");
-            const map = JSON.parse(fs.readFileSync("dist/linux-unpacked/resources/self-map.json", "utf8"));
-            if (map.version !== process.env.VERSION || map.commit !== process.env.SOURCE_COMMIT) {
-              throw new Error(`self-map.json reported ${map.version}@${map.commit}, expected ${process.env.VERSION}@${process.env.SOURCE_COMMIT}`);
-            }
-            console.log(`Verified self-map.json: ${map.version}@${map.commit}`);
-          '
-
-      - name: Compute Linux package SHA256SUMS
-        id: files
-        env:
-          VERSION: ${{ needs.resolve.outputs.version }}
-        run: |
-          set -euo pipefail
-          DEB="dist/infinitary-${VERSION}-linux-amd64.deb"
-          [[ -f "$DEB" ]] || { echo "Missing $DEB" >&2; ls -la dist >&2; exit 1; }
-          mkdir -p fork-linux-deb
-          cp "$DEB" fork-linux-deb/
-          (cd fork-linux-deb && sha256sum "infinitary-${VERSION}-linux-amd64.deb" | tee SHA256SUMS)
-          {
-            echo 'sums<<SUMS_END'
-            cat fork-linux-deb/SHA256SUMS
-            echo SUMS_END
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Upload Linux deb artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: fork-linux-deb
-          path: fork-linux-deb/
-          if-no-files-found: error
-          retention-days: 3
-
-  linux-check:
-    name: Manual request · Install fork Linux package (Ubuntu 24.04 container)
-    needs: [resolve, linux-build]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - name: Fetch Linux deb artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: fork-linux-deb
-          path: ${{ runner.temp }}/fork-linux-deb
-
-      - name: Verify downloaded deb against build SHA256SUMS
-        env:
-          EXPECTED_SUMS: ${{ needs.linux-build.outputs.sums }}
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/fork-linux-deb"
-          printf '%s\n' "$EXPECTED_SUMS" > expected.SHA256SUMS
-          sha256sum -c expected.SHA256SUMS
-
-      - name: Test-install deb in clean ubuntu:24.04 container
-        env:
-          VERSION: ${{ needs.resolve.outputs.version }}
-          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
-        run: |
-          set -euo pipefail
-          DEB_NAME="infinitary-${VERSION}-linux-amd64.deb"
-          docker run --rm -i \
-            -v "$RUNNER_TEMP/fork-linux-deb:/pkg:ro" \
-            -e "VERSION=$VERSION" \
-            -e "SOURCE_COMMIT=$SOURCE_COMMIT" \
-            -e "DEB_NAME=$DEB_NAME" \
-            ubuntu:24.04 bash -euo pipefail <<'CONTAINER_SCRIPT'
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update -qq
-            apt-get install -y -qq "/pkg/$DEB_NAME"
-            status="$(dpkg-query -W -f='${Status} ${Version}\n' infinitary)"
-            echo "dpkg status: $status"
-            [[ "$status" == "install ok installed "* ]] || { echo "unexpected dpkg status: $status" >&2; exit 1; }
-            pkg_type="$(cat /opt/infinitary/resources/package-type)"
-            [[ "$pkg_type" == "deb" ]] || { echo "unexpected package-type: $pkg_type" >&2; exit 1; }
-            [[ -x /opt/infinitary/resources/updater/infinitary-update ]] || { echo "missing executable updater" >&2; exit 1; }
-            [[ -x /opt/infinitary/resources/launcher/infinitary ]] || { echo "missing executable launcher" >&2; exit 1; }
-            grep -q "^Exec=/opt/infinitary/resources/launcher/infinitary " /usr/share/applications/infinitary.desktop
-            python3 -c 'import json, os; m = json.load(open("/opt/infinitary/resources/self-map.json")); assert m.get("version") == os.environ["VERSION"], m; assert m.get("commit") == os.environ["SOURCE_COMMIT"], m; print("Verified container self-map.json:", m["version"], m["commit"])'
-            answered="$(xvfb-run -a /opt/infinitary/resources/launcher/infinitary work version)"
-            echo "work version: $answered"
-            [[ "$answered" == "Infinitary ${VERSION} "* ]] || { echo "unexpected work version: $answered" >&2; exit 1; }
-          CONTAINER_SCRIPT
+    uses: ./.github/workflows/linux-packages.yml
+    with:
+      trigger: Manual request
+      ref: ${{ needs.resolve.outputs.source_commit }}
+      version: ${{ needs.resolve.outputs.version }}
+      hosted: true
 
   windows:
     name: Manual request · Windows installer
@@ -371,7 +206,7 @@ jobs:
 
   assemble:
     name: Manual request · Assemble fork release bundle
-    needs: [resolve, linux-build, linux-check, windows]
+    needs: [resolve, linux, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -394,6 +229,8 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            .github/actions/linux-packages/
+            scripts/linux-package-sums.ts
             scripts/fork-release.ts
             src/shared/semver.ts
 
@@ -401,10 +238,10 @@ jobs:
         with:
           node-version: 24
 
-      - name: Fetch Linux deb artifact
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - name: Fetch and verify Linux x64 packages
+        uses: ./.release-tooling/.github/actions/linux-packages
         with:
-          name: fork-linux-deb
+          sums: ${{ needs.linux.outputs.sums }}
           path: ${{ runner.temp }}/fork-linux-deb
 
       - name: Fetch Windows installer artifact
@@ -419,13 +256,11 @@ jobs:
           name: fork-release-commits
           path: ${{ runner.temp }}/fork-release-commits
 
-      - name: Verify downloaded artifacts against build SHA256SUMS
+      - name: Verify downloaded Windows artifact against build SHA256SUMS
         env:
-          LINUX_SUMS: ${{ needs.linux-build.outputs.sums }}
           WINDOWS_SUMS: ${{ needs.windows.outputs.sums }}
         run: |
           set -euo pipefail
-          (cd "$RUNNER_TEMP/fork-linux-deb" && printf '%s\n' "$LINUX_SUMS" | sha256sum -c -)
           (cd "$RUNNER_TEMP/fork-windows-installer" && printf '%s\n' "$WINDOWS_SUMS" | sha256sum -c -)
 
       - name: Assemble downloads tree, feed, manifest, and SHA256SUMS
