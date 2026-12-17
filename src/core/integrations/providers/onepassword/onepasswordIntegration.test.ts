@@ -117,7 +117,6 @@ describe("onePasswordIntegration", () => {
         {
           id: "v-staging",
           name: "Infinitary Staging",
-          writable: true,
           items: [
             {
               id: "i-grafana",
@@ -138,7 +137,6 @@ describe("onePasswordIntegration", () => {
         {
           id: "v-extra",
           name: "Extra Vault",
-          writable: false,
           items: [],
         },
       ],
@@ -151,10 +149,9 @@ describe("onePasswordIntegration", () => {
     await expect(binding.connect(Buffer.from("ops_wrong_token", "utf8"))).rejects.toThrow();
     expect(binding.connections()).toEqual([]);
 
-    // Valid token connects, lists vaults, warns on write + multi-vault, and exposes 0 agent actions.
+    // Valid token connects, lists vaults, warns on multi-vault, and exposes 0 agent actions.
     const connected = await binding.connect(Buffer.from(TOKEN_1, "utf8"));
     expect(connected.connected).toBe(true);
-    expect(connected.canWrite).toBe(true);
     expect(connected.multiVault).toBe(true);
     expect(connected.vaults.map((v) => v.name)).toEqual(["Infinitary Staging", "Extra Vault"]);
 
@@ -163,7 +160,6 @@ describe("onePasswordIntegration", () => {
     expect(rows[0]!.account).toBe("Service account");
     expect(rows[0]!.actions).toEqual([]);
     expect(rows[0]!.events).toEqual([]);
-    expect(rows[0]!.onepassword?.canWrite).toBe(true);
     expect(rows[0]!.onepassword?.multiVault).toBe(true);
 
     // Service account token is hidden from the crew catalog.
@@ -215,13 +211,12 @@ describe("onePasswordIntegration", () => {
     await expect(binding.replaceToken(Buffer.from("ops_bad", "utf8"))).rejects.toThrow();
     expect(binding.status().connected).toBe(true);
 
-    // Replace token with TOKEN_2 (now read-only, single vault) keeps the stable account
+    // Replace token with TOKEN_2 (now single vault) keeps the stable account
     // summary and updates warnings cleanly without breaking existing links.
     data.token = TOKEN_2;
-    data.vaults = [{ ...data.vaults[0]!, writable: false }];
+    data.vaults = [data.vaults[0]!];
     writeFileSync(fixture, JSON.stringify(data));
     const replaced = await binding.replaceToken(Buffer.from(TOKEN_2, "utf8"));
-    expect(replaced.canWrite).toBe(false);
     expect(replaced.multiVault).toBe(false);
     expect(binding.connections()[0]!.account).toBe("Service account");
     const readAfterReplace = await binding.linkedSource.read({

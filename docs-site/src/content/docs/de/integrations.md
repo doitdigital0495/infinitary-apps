@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "8b1f0c9673290a5d"
+    "94ba4e72b4fd4cd9"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -112,7 +112,7 @@ Google prüft ihn nicht, zeigt keine Warnung und beendet seine Anmeldung nicht n
    - Drück Continue und dann Download JSON.
 
    Lass alles andere, wie es ist.
-3. Leg diese Datei auf **Client-Datei hier ablegen** ab, wähl sie mit **Datei auswählen** aus oder füg ihren Inhalt in **Client-Datei** ein.
+3. Infinitary speichert das Token verborgen in Secrets, listet erreichbare Tresore auf, empfiehlt ein schreibgeschütztes Token und warnt bei mehr als einem Tresor.
 4. Drück **Aufbewahren und anmelden**.
 5. Lies **Bevor du Google verbindest**: was Infinitary aus deinem Konto verwendet, wohin es geht und wie lange es bleibt.
 6. Drück **Akzeptieren und weiter zu Google**, oder **Abbrechen**, wenn Google nichts erfahren soll.

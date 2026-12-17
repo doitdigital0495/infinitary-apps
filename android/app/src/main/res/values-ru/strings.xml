@@ -2783,10 +2783,11 @@
     <string name="integrationsMollieWriteScopeRefused">Mollie выдала разрешение на запись (%1$s). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.</string>
     <string name="integrationsOnePasswordCancel">Отмена</string>
     <string name="integrationsOnePasswordConnect">Подключить 1Password</string>
-    <string name="integrationsOnePasswordConnecting">Подключение...</string>
+    <string name="integrationsOnePasswordConnecting">Подключение…</string>
     <string name="integrationsOnePasswordDisconnect">Отключить</string>
-    <string name="integrationsOnePasswordNoActions">Нет действий для агентов. Связывайте элементы в Настройки -&gt; Секреты.</string>
+    <string name="integrationsOnePasswordNoActions">Нет действий для агентов. Связывайте элементы в Настройки → Секреты.</string>
     <string name="integrationsOnePasswordNoVaults">Нет доступных сейфов.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Используйте токен сервисной записи только для чтения с доступом к минимальному числу сейфов.</string>
     <string name="integrationsOnePasswordReplace">Заменить токен</string>
     <string name="integrationsOnePasswordSaveToken">Сохранить токен</string>
     <string name="integrationsOnePasswordToken">Токен сервисной учётной записи</string>
@@ -2794,7 +2795,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Вставьте токен сервисной записи 1Password</string>
     <string name="integrationsOnePasswordVaults">Сейфы: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Предупреждение: этот токен имеет доступ к %1$s сейфам. Безопаснее ограничить его одним выделенным сейфом.</string>
-    <string name="integrationsOnePasswordWarnWrite">Предупреждение: этот токен может изменять хотя бы один сейф. Сервисная запись только для чтения безопаснее.</string>
     <string name="integrationsOutlookOfferBody">%1$s подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.</string>
     <string name="integrationsOutlookOfferOpen">Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».</string>
     <string name="integrationsOutlookRemovedNotice">%1$s остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.</string>
@@ -5423,7 +5423,7 @@
     <string name="secretsLinkField">Поле</string>
     <string name="secretsLinkFromOnePassword">Связать из 1Password</string>
     <string name="secretsLinkItem">Элемент</string>
-    <string name="secretsLinkLoading">Загрузка из 1Password...</string>
+    <string name="secretsLinkLoading">Загрузка из 1Password…</string>
     <string name="secretsLinkPickerTab">Выбрать элемент</string>
     <string name="secretsLinkReference">Ссылка на секрет</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

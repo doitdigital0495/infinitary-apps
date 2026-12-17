@@ -50,10 +50,9 @@ async function setup() {
         actions: [],
         onepassword: {
           vaults: [
-            { id: "v-1", name: "Dev", writable: true },
-            { id: "v-2", name: "Staging", writable: false },
+            { id: "v-1", name: "Dev" },
+            { id: "v-2", name: "Staging" },
           ],
-          canWrite: true,
           multiVault: true,
         },
       },

@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "8b1f0c9673290a5d"
+    "94ba4e72b4fd4cd9"
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -112,7 +112,7 @@ O Google não o revisa, não mostra nenhum alerta e não encerra o login dele de
    - Toque em Continue e depois em Download JSON.
 
    Deixe todo o resto como está.
-3. Solte esse arquivo em **Solte o arquivo de cliente aqui**, escolha-o com **Escolher arquivo** ou cole o conteúdo dele em **Arquivo de cliente**.
+3. O Infinitary mantém o token oculto em Secrets, lista os cofres acessíveis, recomenda um token somente leitura e avisa se ele alcançar mais de um cofre.
 4. Aperte **Guardar e fazer login**.
 5. Leia **Antes de conectar o Google**: o que o Infinitary usa da sua conta, para onde vai e por quanto tempo fica.
 6. Aperte **Aceitar e continuar para o Google**, ou **Cancelar** para não pedir nada ao Google.

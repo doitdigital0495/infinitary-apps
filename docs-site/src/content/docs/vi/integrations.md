@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "8b1f0c9673290a5d"
+    "94ba4e72b4fd4cd9"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---
@@ -112,7 +112,7 @@ Google không xét duyệt nó, không hiển thị cảnh báo, và không kế
    - Nhấn Continue, rồi Download JSON.
 
    Giữ nguyên mọi thứ khác.
-3. Thả tệp đó vào **Thả tệp ứng dụng khách vào đây**, chọn nó bằng **Chọn tệp**, hoặc dán nội dung của nó vào **Tệp ứng dụng khách**.
+3. Infinitary giữ mã ẩn trong Secrets, liệt kê các kho truy cập được, khuyên dùng mã chỉ đọc và cảnh báo nếu mã chạm tới nhiều hơn một kho.
 4. Nhấn **Lưu và đăng nhập**.
 5. Đọc **Trước khi bạn kết nối Google**: những gì Infinitary dùng từ tài khoản của bạn, chúng đi đến đâu và được giữ bao lâu.
 6. Nhấn **Chấp nhận và tiếp tục đến Google**, hoặc **Hủy** để không yêu cầu gì từ Google.

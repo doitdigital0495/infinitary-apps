@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "8b1f0c9673290a5d"
+    "94ba4e72b4fd4cd9"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -112,7 +112,7 @@ Google ne l’examine pas, n’affiche aucun avertissement et ne met pas fin à 
    - Appuyez sur Continue, puis sur Download JSON.
 
    Laissez tout le reste tel quel.
-3. Déposez ce fichier sur **Déposez le fichier de client ici**, choisissez-le avec **Choisir un fichier**, ou collez son contenu dans **Fichier de client**.
+3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles, recommande un jeton en lecture seule et avertit s’il atteint plus d’un coffre.
 4. Appuyez sur **Garder et se connecter**.
 5. Lisez **Avant de connecter Google** : ce qu’Infinitary utilise de votre compte, où cela va et combien de temps cela reste.
 6. Appuyez sur **Accepter et continuer vers Google**, ou sur **Annuler** pour ne rien demander à Google.

@@ -636,7 +636,8 @@ Its `read` and `write` take the server's own REST paths, starting with `/rest/`,
 
 1Password (`onepassword`, `src/core/integrations/providers/onepassword/`) connects a 1Password service account as a live source for [Secrets](secrets.md#linked-credentials), with no agent actions (`actions: []`) and no events.
 The service account token is typed only into `SecretField`, kept as a hidden Secrets entry, and spent only through the `onepassword-service-account` `signIn` broker inside Infinitary's own process via `@1password/sdk`.
-Setup lists the accessible vault names and warns when the token can write to a vault or reaches more than one vault; a read-only service account limited to one dedicated vault is recommended.
+Setup lists the accessible vault names, recommends a read-only service account scoped to the fewest vaults needed, and warns when the token reaches more than one vault (`@1password/sdk` does not expose an API to identify the service account's own accessor UUID).
+Pausing the 1Password row stops both live credential reads and item picker calls until resumed.
 Replace token validates the replacement through the broker before swapping the hidden entry, so a bad token never breaks an active connection.
 Disconnect (`inf:integrations:remove`) forgets the hidden token and removes every linked credential bound to that connection in `links/`.
 An unpackaged run may set `INFINITARY_STAND_IN_ONEPASSWORD` to a JSON fixture path for isolated end-to-end verification; packaged builds never enable the stand-in.

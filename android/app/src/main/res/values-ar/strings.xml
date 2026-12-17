@@ -2955,10 +2955,11 @@
     <string name="integrationsMollieWriteScopeRefused">منحت Mollie إذن كتابة (%1$s). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.</string>
     <string name="integrationsOnePasswordCancel">إلغاء</string>
     <string name="integrationsOnePasswordConnect">ربط 1Password</string>
-    <string name="integrationsOnePasswordConnecting">جارٍ الاتصال...</string>
+    <string name="integrationsOnePasswordConnecting">جارٍ الاتصال…</string>
     <string name="integrationsOnePasswordDisconnect">قطع الاتصال</string>
-    <string name="integrationsOnePasswordNoActions">لا توجد إجراءات للوكلاء. اربط العناصر في الإعدادات -&gt; الأسرار.</string>
+    <string name="integrationsOnePasswordNoActions">لا توجد إجراءات للوكلاء. اربط العناصر في الإعدادات → الأسرار.</string>
     <string name="integrationsOnePasswordNoVaults">لا توجد خزائن يمكن الوصول إليها.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">استخدم رمز حساب خدمة للقراءة فقط مقتصرًا على أقل عدد ممكن من الخزائن.</string>
     <string name="integrationsOnePasswordReplace">استبدال الرمز</string>
     <string name="integrationsOnePasswordSaveToken">حفظ الرمز</string>
     <string name="integrationsOnePasswordToken">رمز حساب الخدمة</string>
@@ -2966,7 +2967,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">الصق رمز حساب خدمة 1Password</string>
     <string name="integrationsOnePasswordVaults">الخزائن: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">تحذير: يصل هذا الرمز إلى %1$s خزائن. قصره على خزنة واحدة مخصصة أكثر أماناً.</string>
-    <string name="integrationsOnePasswordWarnWrite">تحذير: يمكن لهذا الرمز الكتابة في خزنة واحدة على الأقل. حساب الخدمة للقراءة فقط أكثر أماناً.</string>
     <string name="integrationsOutlookOfferBody">يتصل %1$s بـ Microsoft Outlook للقراءة وإنشاء المسودات بلا مستلمين فقط، عبر تطبيق Microsoft Entra تسجّله بنفسك. تسألك إجراءاته على بطاقة أولًا.</string>
     <string name="integrationsOutlookOfferOpen">فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.</string>
     <string name="integrationsOutlookRemovedNotice">تم إيقاف %1$s ومسح تسجيل دخوله المحفوظ من الأسرار. لإلغاء موافقة Microsoft أيضًا، أزل التطبيق من أذونات حسابك في Microsoft.</string>
@@ -5791,7 +5791,7 @@
     <string name="secretsLinkField">الحقل</string>
     <string name="secretsLinkFromOnePassword">ربط من 1Password</string>
     <string name="secretsLinkItem">العنصر</string>
-    <string name="secretsLinkLoading">جارٍ التحميل من 1Password...</string>
+    <string name="secretsLinkLoading">جارٍ التحميل من 1Password…</string>
     <string name="secretsLinkPickerTab">اختر عنصراً</string>
     <string name="secretsLinkReference">مرجع سري</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

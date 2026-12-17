@@ -783,15 +783,9 @@ export function IntegrationsTab(
                   })
                 : m.integrationsOnePasswordNoVaults()}
             </p>
-            {integration.onepassword.canWrite && (
-              <p
-                style={{ margin: 0, color: "var(--warn)" }}
-                role="status"
-                data-onepassword-warn-write=""
-              >
-                {m.integrationsOnePasswordWarnWrite()}
-              </p>
-            )}
+            <p style={{ margin: 0, color: "var(--fg-2)" }} data-onepassword-readonly-advice="">
+              {m.integrationsOnePasswordReadOnlyAdvice()}
+            </p>
             {integration.onepassword.multiVault && (
               <p
                 style={{ margin: 0, color: "var(--warn)" }}

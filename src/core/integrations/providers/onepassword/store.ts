@@ -6,7 +6,6 @@ import type { OnePasswordVault } from "./client";
 const vaultSchema = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
-  writable: z.boolean().optional(),
 });
 
 const recordSchema = z.strictObject({
@@ -14,7 +13,6 @@ const recordSchema = z.strictObject({
   keyRef: z.string().min(1),
   connectedAt: z.number(),
   vaults: z.array(vaultSchema),
-  canWrite: z.boolean(),
   multiVault: z.boolean(),
 });
 

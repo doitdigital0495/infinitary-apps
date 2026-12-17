@@ -2525,10 +2525,11 @@
     <string name="integrationsMollieWriteScopeRefused">Mollie が書き込み権限（%1$s）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。</string>
     <string name="integrationsOnePasswordCancel">キャンセル</string>
     <string name="integrationsOnePasswordConnect">1Password を接続</string>
-    <string name="integrationsOnePasswordConnecting">接続中...</string>
+    <string name="integrationsOnePasswordConnecting">接続中…</string>
     <string name="integrationsOnePasswordDisconnect">接続解除</string>
-    <string name="integrationsOnePasswordNoActions">エージェントのアクションはありません。設定 -&gt; シークレットから項目をリンクしてください。</string>
+    <string name="integrationsOnePasswordNoActions">エージェントのアクションはありません。設定 → シークレットから項目をリンクしてください。</string>
     <string name="integrationsOnePasswordNoVaults">アクセス可能な保管庫がありません。</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">必要最小限の保管庫に限定した読み取り専用のサービスアカウントトークンを使用してください。</string>
     <string name="integrationsOnePasswordReplace">トークンを置換</string>
     <string name="integrationsOnePasswordSaveToken">トークンを保存</string>
     <string name="integrationsOnePasswordToken">サービスアカウントトークン</string>
@@ -2536,7 +2537,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">1Password サービスアカウントトークンを貼り付け</string>
     <string name="integrationsOnePasswordVaults">保管庫: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">警告: このトークンは %1$s 個の保管庫にアクセスできます。専用の1保管庫に限定する方が安全です。</string>
-    <string name="integrationsOnePasswordWarnWrite">警告: このトークンは少なくとも1つの保管庫への書き込み権限を持っています。読み取り専用の方が安全です。</string>
     <string name="integrationsOutlookOfferBody">%1$s は、ご自身で登録した Microsoft Entra アプリを使って、閲覧と宛先なしの下書き作成のみに限定して Microsoft Outlook に接続します。実行前に必ずカードで確認します。</string>
     <string name="integrationsOutlookOfferOpen">連携を開くと Outlook の設定が開きます。接続を押すまで何も始まりません。</string>
     <string name="integrationsOutlookRemovedNotice">%1$s を停止し、保存済みのサインインをシークレットから消去しました。Microsoft 側の同意も取り消すには、Microsoft アカウントの権限画面からこのアプリを削除してください。</string>
@@ -4871,7 +4871,7 @@
     <string name="secretsLinkField">フィールド</string>
     <string name="secretsLinkFromOnePassword">1Password からリンク</string>
     <string name="secretsLinkItem">項目</string>
-    <string name="secretsLinkLoading">1Password から読み込み中...</string>
+    <string name="secretsLinkLoading">1Password から読み込み中…</string>
     <string name="secretsLinkPickerTab">項目を選択</string>
     <string name="secretsLinkReference">シークレット参照</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

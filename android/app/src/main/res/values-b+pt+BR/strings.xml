@@ -2697,10 +2697,11 @@
     <string name="integrationsMollieWriteScopeRefused">A Mollie concedeu permissão de gravação (%1$s). O Infinitary conecta a Mollie somente para leitura, portanto este login foi recusado e nada foi salvo.</string>
     <string name="integrationsOnePasswordCancel">Cancelar</string>
     <string name="integrationsOnePasswordConnect">Conectar 1Password</string>
-    <string name="integrationsOnePasswordConnecting">Conectando...</string>
+    <string name="integrationsOnePasswordConnecting">Conectando…</string>
     <string name="integrationsOnePasswordDisconnect">Desconectar</string>
-    <string name="integrationsOnePasswordNoActions">Sem ações para agentes. Vincule itens em Configurações -&gt; Segredos.</string>
+    <string name="integrationsOnePasswordNoActions">Sem ações para agentes. Vincule itens em Configurações → Segredos.</string>
     <string name="integrationsOnePasswordNoVaults">Nenhum cofre acessível.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Use um token de conta de serviço somente leitura limitado ao menor número de cofres.</string>
     <string name="integrationsOnePasswordReplace">Substituir token</string>
     <string name="integrationsOnePasswordSaveToken">Salvar token</string>
     <string name="integrationsOnePasswordToken">Token de conta de serviço</string>
@@ -2708,7 +2709,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Cole seu token de conta de serviço do 1Password</string>
     <string name="integrationsOnePasswordVaults">Cofres: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Aviso: este token acessa %1$s cofres. Limitá-lo a um cofre dedicado é mais seguro.</string>
-    <string name="integrationsOnePasswordWarnWrite">Aviso: este token pode gravar em pelo menos um cofre. Uma conta de serviço somente leitura é mais segura.</string>
     <string name="integrationsOutlookOfferBody">%1$s conecta-se ao Microsoft Outlook apenas para leitura e criação de rascunhos sem destinatários, usando um aplicativo do Microsoft Entra que você registra. Cada ação pergunta antes em um cartão.</string>
     <string name="integrationsOutlookOfferOpen">Abrir Integrações: a configuração do Outlook abre, e nada começa até você pressionar Conectar.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s foi parado e o login salvo foi apagado de Segredos. Para revogar também o consentimento na Microsoft, remova o aplicativo nas permissões da sua conta Microsoft.</string>
@@ -5239,7 +5239,7 @@
     <string name="secretsLinkField">Campo</string>
     <string name="secretsLinkFromOnePassword">Vincular do 1Password</string>
     <string name="secretsLinkItem">Item</string>
-    <string name="secretsLinkLoading">Carregando do 1Password...</string>
+    <string name="secretsLinkLoading">Carregando do 1Password…</string>
     <string name="secretsLinkPickerTab">Escolher item</string>
     <string name="secretsLinkReference">Referência secreta</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

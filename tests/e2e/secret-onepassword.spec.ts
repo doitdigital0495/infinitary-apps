@@ -38,7 +38,6 @@ test("1Password live linked credentials: connect, link, inject with rotation, as
       {
         id: "vault-staging",
         name: "Infinitary Staging",
-        writable: true,
         items: [
           {
             id: "item-grafana",
@@ -57,7 +56,6 @@ test("1Password live linked credentials: connect, link, inject with rotation, as
       {
         id: "vault-extra",
         name: "Extra Vault",
-        writable: false,
         items: [],
       },
     ],
@@ -81,7 +79,7 @@ test("1Password live linked credentials: connect, link, inject with rotation, as
     await expect(intTab.locator('[data-integration-row="onepassword"]')).toBeVisible();
     await expect(intTab.locator("[data-onepassword-vaults]")).toContainText("Infinitary Staging");
     await expect(intTab.locator("[data-onepassword-vaults]")).toContainText("Extra Vault");
-    await expect(intTab.locator("[data-onepassword-warn-write]")).toBeVisible();
+    await expect(intTab.locator("[data-onepassword-readonly-advice]")).toBeVisible();
     await expect(intTab.locator("[data-onepassword-warn-multi]")).toBeVisible();
     await expect(intTab.locator("[data-onepassword-no-actions]")).toBeVisible();
 
@@ -225,7 +223,7 @@ esac
     // 3b. Replace the service account token (changing vault scope to read-only single vault)
     // and verify the existing link still works with no re-linking required.
     opData.token = SA_TOKEN_ROTATED;
-    opData.vaults = [{ ...opData.vaults[0]!, writable: false }];
+    opData.vaults = [opData.vaults[0]!];
     writeFileSync(fixturePath, JSON.stringify(opData));
     await runFromSearch(app, page, "settings.integrations");
     await intTab.locator("[data-onepassword-replace]").click();
@@ -233,7 +231,7 @@ esac
     await intTab.locator("[data-onepassword-token]").fill(SA_TOKEN_ROTATED);
     await intTab.locator("[data-onepassword-submit]").click();
     await expect(intTab.locator("[data-onepassword-setup]")).toHaveCount(0);
-    await expect(intTab.locator("[data-onepassword-warn-write]")).toHaveCount(0);
+    await expect(intTab.locator("[data-onepassword-readonly-advice]")).toBeVisible();
     await expect(intTab.locator("[data-onepassword-warn-multi]")).toHaveCount(0);
 
     const req3 = await promisify(execFile)(

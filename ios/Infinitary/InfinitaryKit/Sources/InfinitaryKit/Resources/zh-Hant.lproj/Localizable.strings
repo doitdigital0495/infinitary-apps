@@ -2264,10 +2264,11 @@
 "integrationsMollieWriteScopeRefused" = "Mollie 授予了寫入權限（%1$@）。Infinitary 僅以唯讀方式連線 Mollie，因此已拒絕此次登入且未儲存任何內容。";
 "integrationsOnePasswordCancel" = "取消";
 "integrationsOnePasswordConnect" = "連線 1Password";
-"integrationsOnePasswordConnecting" = "正在連線...";
+"integrationsOnePasswordConnecting" = "正在連線…";
 "integrationsOnePasswordDisconnect" = "中斷連線";
-"integrationsOnePasswordNoActions" = "沒有代理動作。請在設定 -> 密鑰中連結項目。";
+"integrationsOnePasswordNoActions" = "沒有代理動作。請在設定 → 密鑰中連結項目。";
 "integrationsOnePasswordNoVaults" = "沒有可存取的保險庫。";
+"integrationsOnePasswordReadOnlyAdvice" = "請使用僅限最少必要保險庫的唯讀服務帳號權杖。";
 "integrationsOnePasswordReplace" = "更換權杖";
 "integrationsOnePasswordSaveToken" = "儲存權杖";
 "integrationsOnePasswordToken" = "服務帳號權杖";
@@ -2275,7 +2276,6 @@
 "integrationsOnePasswordTokenPlaceholder" = "貼上你的 1Password 服務帳號權杖";
 "integrationsOnePasswordVaults" = "保險庫：%1$@";
 "integrationsOnePasswordWarnMultiVault" = "警告：此權杖可存取 %1$@ 個保險庫。將其限制在一個專用保險庫更安全。";
-"integrationsOnePasswordWarnWrite" = "警告：此權杖至少對一個保險庫擁有寫入權限。唯讀服務帳號更安全。";
 "integrationsOutlookOfferBody" = "%1$@ 透過你自行註冊的 Microsoft Entra 應用程式連線至 Microsoft Outlook，僅限閱讀與建立無收件者草稿。每項操作都會先在卡片上詢問你。";
 "integrationsOutlookOfferOpen" = "開啟整合：Outlook 的設定會開啟，你按下連線之前什麼都不會開始。";
 "integrationsOutlookRemovedNotice" = "已停止 %1$@ 並從機密中清除其儲存的登入。若要一併撤銷 Microsoft 的應用程式授權，請在你的 Microsoft 帳戶權限中移除此應用程式。";
@@ -4316,7 +4316,7 @@
 "secretsLinkField" = "欄位";
 "secretsLinkFromOnePassword" = "從 1Password 連結";
 "secretsLinkItem" = "項目";
-"secretsLinkLoading" = "正在從 1Password 載入...";
+"secretsLinkLoading" = "正在從 1Password 載入…";
 "secretsLinkPickerTab" = "選擇項目";
 "secretsLinkReference" = "密鑰參照";
 "secretsLinkReferencePlaceholder" = "op://Vault/Item/field";

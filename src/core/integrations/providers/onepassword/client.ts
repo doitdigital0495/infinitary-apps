@@ -3,8 +3,6 @@ import { readFileSync } from "node:fs";
 export type OnePasswordVault = {
   id: string;
   name: string;
-  /** True when the service account holds write permission on this vault. */
-  writable?: boolean;
 };
 
 export type OnePasswordItemSummary = {
@@ -87,7 +85,6 @@ export type StandInOnePasswordData = {
   vaults: Array<{
     id: string;
     name: string;
-    writable?: boolean;
     items: Array<{
       id: string;
       title: string;
@@ -128,11 +125,7 @@ export function standInOnePasswordClient(filePath: string): OnePasswordClient {
   return {
     async listVaults(token) {
       const data = readAuthorized(token);
-      return data.vaults.map(({ id, name, writable }) => ({
-        id,
-        name,
-        ...(writable !== undefined ? { writable } : {}),
-      }));
+      return data.vaults.map(({ id, name }) => ({ id, name }));
     },
     async listItems(token, vaultId) {
       const data = readAuthorized(token);

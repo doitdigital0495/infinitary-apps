@@ -372,13 +372,11 @@ export const integrationClientFileSchema = z
 export const onePasswordVaultSchema = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
-  writable: z.boolean().optional(),
 });
 export type OnePasswordVaultView = z.infer<typeof onePasswordVaultSchema>;
 
 export const onePasswordViewSchema = z.strictObject({
   vaults: z.array(onePasswordVaultSchema),
-  canWrite: z.boolean(),
   multiVault: z.boolean(),
 });
 export type OnePasswordRowView = z.infer<typeof onePasswordViewSchema>;

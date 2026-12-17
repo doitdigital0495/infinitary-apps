@@ -75,7 +75,6 @@ export type OnePasswordStatus = {
   connected: boolean;
   connection?: string;
   vaults: OnePasswordVault[];
-  canWrite: boolean;
   multiVault: boolean;
   health?: ForgeSignInState;
 };
@@ -197,14 +196,13 @@ export function onePasswordIntegration(options: {
   function status(): OnePasswordStatus {
     const record = store.read();
     if (!record) {
-      return { connected: false, vaults: [], canWrite: false, multiVault: false };
+      return { connected: false, vaults: [], multiVault: false };
     }
     const connection = options.connectionRef();
     return {
       connected: true,
       ...(connection ? { connection } : {}),
       vaults: record.vaults,
-      canWrite: record.canWrite,
       multiVault: record.multiVault,
       health,
     };
@@ -246,13 +244,11 @@ export function onePasswordIntegration(options: {
         ? error
         : new Error("Could not verify the 1Password service account token.");
     }
-    const canWrite = vaults.some((v) => v.writable === true);
     const multiVault = vaults.length > 1;
     store.write({
       keyRef,
       connectedAt: existing?.connectedAt ?? now(),
       vaults,
-      canWrite,
       multiVault,
     });
     if (existing && existing.keyRef !== keyRef) {
@@ -403,7 +399,6 @@ export function onePasswordIntegration(options: {
           events: [],
           onepassword: {
             vaults: record.vaults,
-            canWrite: record.canWrite,
             multiVault: record.multiVault,
           },
         },
@@ -423,9 +418,8 @@ export function onePasswordIntegration(options: {
           // i18n-exempt: internal broker audit reason
           "Check 1Password service account",
         );
-        const canWrite = vaults.some((v) => v.writable === true);
         const multiVault = vaults.length > 1;
-        store.write({ ...record, vaults, canWrite, multiVault });
+        store.write({ ...record, vaults, multiVault });
         health = "ok";
         options.changed();
       } catch {

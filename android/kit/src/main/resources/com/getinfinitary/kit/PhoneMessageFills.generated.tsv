@@ -2353,6 +2353,7 @@ integrationsOnePasswordConnecting
 integrationsOnePasswordDisconnect		
 integrationsOnePasswordNoActions		
 integrationsOnePasswordNoVaults		
+integrationsOnePasswordReadOnlyAdvice		
 integrationsOnePasswordReplace		
 integrationsOnePasswordSaveToken		
 integrationsOnePasswordToken		
@@ -2360,7 +2361,6 @@ integrationsOnePasswordTokenHint
 integrationsOnePasswordTokenPlaceholder		
 integrationsOnePasswordVaults	vaults	
 integrationsOnePasswordWarnMultiVault	count	
-integrationsOnePasswordWarnWrite		
 integrationsOutlookOfferBody	name	
 integrationsOutlookOfferOpen		
 integrationsOutlookRemovedNotice	name	

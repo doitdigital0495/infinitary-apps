@@ -205,6 +205,7 @@ Every existing pre-check, exact-use card, saved decision, task allowance and jou
 New links start at Asks you and are added only from the captain's window (Settings -> Secrets picker or pasted `op://` secret reference, or Choose from 1Password on a crew ask card).
 Stop sharing removes a single link and invalidates its waiting uses and task allowances; disconnecting 1Password in Integrations forgets the hidden service account token and removes every link bound to that connection.
 Panels, Automation and app-service brokers (`BrokeredUses`) read only `values/` and never receive linked credentials.
+Recovery backups, standby copies and home moves currently seal only `values/`, so linked credentials in `links/` are not carried across restores or moves and must be re-linked afterward.
 
 ## Protected rules
 

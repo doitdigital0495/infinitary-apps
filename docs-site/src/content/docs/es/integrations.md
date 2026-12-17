@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "8b1f0c9673290a5d"
+    "94ba4e72b4fd4cd9"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -112,7 +112,7 @@ Google no lo revisa, no muestra ninguna advertencia y no cierra su sesión a los
    - Pulsa Continue y luego Download JSON.
 
    Deja todo lo demás como está.
-3. Suelta ese archivo en **Suelta aquí el archivo de cliente**, elígelo con **Elegir archivo**, o pega su contenido en **Archivo de cliente**.
+3. Infinitary guarda el token oculto en Secrets, muestra las bóvedas accesibles, recomienda un token de solo lectura y advierte si alcanza más de una bóveda.
 4. Presiona **Guardar e iniciar sesión**.
 5. Lee **Antes de conectar Google**: lo que Infinitary usa de tu cuenta, adónde va y cuánto tiempo se queda.
 6. Presiona **Aceptar y continuar a Google**, o **Cancelar** para no pedirle nada a Google.

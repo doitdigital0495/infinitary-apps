@@ -1,16 +1,5 @@
-import {
-  CREATE_ITEMS,
-  createClient,
-  DELETE_ITEMS,
-  IMPORT_ITEMS,
-  MANAGE_VAULT,
-  UPDATE_ITEM_HISTORY,
-  UPDATE_ITEMS,
-} from "@1password/sdk";
-import type { OnePasswordClient, OnePasswordVault } from "./client";
-
-const WRITE_PERMISSIONS =
-  CREATE_ITEMS | UPDATE_ITEMS | DELETE_ITEMS | IMPORT_ITEMS | MANAGE_VAULT | UPDATE_ITEM_HISTORY;
+import { createClient } from "@1password/sdk";
+import type { OnePasswordClient } from "./client";
 
 /**
  * Live 1Password client backed by `@1password/sdk` in Infinitary's own process.
@@ -29,27 +18,14 @@ export function sdkOnePasswordClient(version: string): OnePasswordClient {
   return {
     async listVaults(token) {
       const client = await connect(token);
+      // `@1password/sdk` exposes no API to identify the service account's own
+      // accessor UUID, so we list accessible vaults only and show static
+      // read-only guidance in Settings instead of inspecting other accessors.
       const overviews = await client.vaults.list({ decryptDetails: true });
-      const vaults: OnePasswordVault[] = [];
-      for (const overview of overviews) {
-        let writable: boolean | undefined;
-        try {
-          const detail = await client.vaults.get(overview.id, { accessors: true });
-          if (detail.access && detail.access.length > 0) {
-            writable = detail.access.some(
-              (accessor) => (accessor.permissions & WRITE_PERMISSIONS) !== 0,
-            );
-          }
-        } catch {
-          // A read-only service account may not be permitted to list vault accessors.
-        }
-        vaults.push({
-          id: overview.id,
-          name: overview.title || overview.id,
-          ...(writable !== undefined ? { writable } : {}),
-        });
-      }
-      return vaults;
+      return overviews.map((overview) => ({
+        id: overview.id,
+        name: overview.title || overview.id,
+      }));
     },
 
     async listItems(token, vaultId) {

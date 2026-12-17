@@ -2697,10 +2697,11 @@
     <string name="integrationsMollieWriteScopeRefused">Mollie concedió permisos de escritura (%1$s). Infinitary conecta Mollie en modo de solo lectura, por lo que se rechazó este inicio de sesión y no se guardó nada.</string>
     <string name="integrationsOnePasswordCancel">Cancelar</string>
     <string name="integrationsOnePasswordConnect">Conectar 1Password</string>
-    <string name="integrationsOnePasswordConnecting">Conectando...</string>
+    <string name="integrationsOnePasswordConnecting">Conectando…</string>
     <string name="integrationsOnePasswordDisconnect">Desconectar</string>
-    <string name="integrationsOnePasswordNoActions">Sin acciones para agentes. Vincula elementos en Ajustes -&gt; Secretos.</string>
+    <string name="integrationsOnePasswordNoActions">Sin acciones para agentes. Vincula elementos en Ajustes → Secretos.</string>
     <string name="integrationsOnePasswordNoVaults">Sin bóvedas accesibles.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Usa un token de cuenta de servicio de solo lectura limitado al menor número de bóvedas.</string>
     <string name="integrationsOnePasswordReplace">Reemplazar token</string>
     <string name="integrationsOnePasswordSaveToken">Guardar token</string>
     <string name="integrationsOnePasswordToken">Token de cuenta de servicio</string>
@@ -2708,7 +2709,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Pega tu token de cuenta de servicio de 1Password</string>
     <string name="integrationsOnePasswordVaults">Bóvedas: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Advertencia: este token alcanza %1$s bóvedas. Limitarlo a una bóveda dedicada es más seguro.</string>
-    <string name="integrationsOnePasswordWarnWrite">Advertencia: este token puede escribir en al menos una bóveda. Una cuenta de servicio de solo lectura es más segura.</string>
     <string name="integrationsOutlookOfferBody">%1$s se conecta a Microsoft Outlook solo para leer y crear borradores sin destinatarios, mediante una aplicación de Microsoft Entra que registras tú. Sus acciones te preguntan primero en una tarjeta.</string>
     <string name="integrationsOutlookOfferOpen">Abrir Integraciones: se abre la configuración de Outlook, y nada empieza hasta que pulses Conectar.</string>
     <string name="integrationsOutlookRemovedNotice">Se detuvo %1$s y se borró su inicio de sesión guardado de Secretos. Para revocar también el consentimiento en Microsoft, quita la aplicación en los permisos de tu cuenta de Microsoft.</string>
@@ -5239,7 +5239,7 @@
     <string name="secretsLinkField">Campo</string>
     <string name="secretsLinkFromOnePassword">Vincular desde 1Password</string>
     <string name="secretsLinkItem">Elemento</string>
-    <string name="secretsLinkLoading">Cargando desde 1Password...</string>
+    <string name="secretsLinkLoading">Cargando desde 1Password…</string>
     <string name="secretsLinkPickerTab">Elegir elemento</string>
     <string name="secretsLinkReference">Referencia secreta</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

@@ -54831,9 +54831,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -54842,16 +54839,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -55666,9 +55659,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -55677,16 +55667,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -56447,9 +56433,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -56458,16 +56441,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -57563,9 +57542,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -57574,16 +57550,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -58332,9 +58304,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -58343,16 +58312,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -59117,9 +59082,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -59128,16 +59090,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -59902,9 +59860,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -59913,16 +59868,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -60683,9 +60634,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -60694,16 +60642,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -61308,9 +61252,6 @@
             "name": {
               "type": "string",
               "minLength": 1
-            },
-            "writable": {
-              "type": "boolean"
             }
           },
           "required": [
@@ -61703,9 +61644,6 @@
                               "name": {
                                 "type": "string",
                                 "minLength": 1
-                              },
-                              "writable": {
-                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -61714,16 +61652,12 @@
                             ]
                           }
                         },
-                        "canWrite": {
-                          "type": "boolean"
-                        },
                         "multiVault": {
                           "type": "boolean"
                         }
                       },
                       "required": [
                         "vaults",
-                        "canWrite",
                         "multiVault"
                       ]
                     },
@@ -62478,9 +62412,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -62489,16 +62420,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -63256,9 +63183,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -63267,16 +63191,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -64056,9 +63976,6 @@
                               "name": {
                                 "type": "string",
                                 "minLength": 1
-                              },
-                              "writable": {
-                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -64067,16 +63984,12 @@
                             ]
                           }
                         },
-                        "canWrite": {
-                          "type": "boolean"
-                        },
                         "multiVault": {
                           "type": "boolean"
                         }
                       },
                       "required": [
                         "vaults",
-                        "canWrite",
                         "multiVault"
                       ]
                     },
@@ -64890,9 +64803,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -64901,16 +64811,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -65652,9 +65558,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -65663,16 +65566,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },
@@ -177318,9 +177217,6 @@
                           "name": {
                             "type": "string",
                             "minLength": 1
-                          },
-                          "writable": {
-                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -177329,16 +177225,12 @@
                         ]
                       }
                     },
-                    "canWrite": {
-                      "type": "boolean"
-                    },
                     "multiVault": {
                       "type": "boolean"
                     }
                   },
                   "required": [
                     "vaults",
-                    "canWrite",
                     "multiVault"
                   ]
                 },

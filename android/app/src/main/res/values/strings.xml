@@ -2611,10 +2611,11 @@
     <string name="integrationsMollieWriteScopeRefused">Mollie granted write permission (%1$s). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.</string>
     <string name="integrationsOnePasswordCancel">Cancel</string>
     <string name="integrationsOnePasswordConnect">Connect 1Password</string>
-    <string name="integrationsOnePasswordConnecting">Connecting...</string>
+    <string name="integrationsOnePasswordConnecting">Connecting…</string>
     <string name="integrationsOnePasswordDisconnect">Disconnect</string>
-    <string name="integrationsOnePasswordNoActions">No agent actions. Link items in Settings -&gt; Secrets.</string>
+    <string name="integrationsOnePasswordNoActions">No agent actions. Link items in Settings → Secrets.</string>
     <string name="integrationsOnePasswordNoVaults">No accessible vaults.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Use a read-only service account token scoped to the fewest vaults needed.</string>
     <string name="integrationsOnePasswordReplace">Replace token</string>
     <string name="integrationsOnePasswordSaveToken">Save token</string>
     <string name="integrationsOnePasswordToken">Service account token</string>
@@ -2622,7 +2623,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Paste your 1Password service account token</string>
     <string name="integrationsOnePasswordVaults">Vaults: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Warning: this token reaches %1$s vaults. Limiting it to one dedicated vault is safer.</string>
-    <string name="integrationsOnePasswordWarnWrite">Warning: this token can write to at least one vault. A read-only service account is safer.</string>
     <string name="integrationsOutlookOfferBody">%1$s connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.</string>
     <string name="integrationsOutlookOfferOpen">Open Integrations: Outlook\'s setup opens, and nothing starts until you press Connect.</string>
     <string name="integrationsOutlookRemovedNotice">Stopped %1$s and cleared its saved sign-in from Secrets. To revoke Microsoft\'s app consent too, remove the app from your Microsoft account permissions.</string>
@@ -5055,7 +5055,7 @@
     <string name="secretsLinkField">Field</string>
     <string name="secretsLinkFromOnePassword">Link from 1Password</string>
     <string name="secretsLinkItem">Item</string>
-    <string name="secretsLinkLoading">Loading from 1Password...</string>
+    <string name="secretsLinkLoading">Loading from 1Password…</string>
     <string name="secretsLinkPickerTab">Choose item</string>
     <string name="secretsLinkReference">Secret reference</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

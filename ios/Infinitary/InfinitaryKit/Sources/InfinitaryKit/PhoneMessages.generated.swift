@@ -2359,6 +2359,7 @@ public enum PhoneMessages {
     public static func `integrationsOnePasswordDisconnect`() -> String { PhoneWords.format("integrationsOnePasswordDisconnect", []) }
     public static func `integrationsOnePasswordNoActions`() -> String { PhoneWords.format("integrationsOnePasswordNoActions", []) }
     public static func `integrationsOnePasswordNoVaults`() -> String { PhoneWords.format("integrationsOnePasswordNoVaults", []) }
+    public static func `integrationsOnePasswordReadOnlyAdvice`() -> String { PhoneWords.format("integrationsOnePasswordReadOnlyAdvice", []) }
     public static func `integrationsOnePasswordReplace`() -> String { PhoneWords.format("integrationsOnePasswordReplace", []) }
     public static func `integrationsOnePasswordSaveToken`() -> String { PhoneWords.format("integrationsOnePasswordSaveToken", []) }
     public static func `integrationsOnePasswordToken`() -> String { PhoneWords.format("integrationsOnePasswordToken", []) }
@@ -2366,7 +2367,6 @@ public enum PhoneMessages {
     public static func `integrationsOnePasswordTokenPlaceholder`() -> String { PhoneWords.format("integrationsOnePasswordTokenPlaceholder", []) }
     public static func `integrationsOnePasswordVaults`(`vaults`: String) -> String { PhoneWords.format("integrationsOnePasswordVaults", [`vaults`]) }
     public static func `integrationsOnePasswordWarnMultiVault`(`count`: String) -> String { PhoneWords.format("integrationsOnePasswordWarnMultiVault", [`count`]) }
-    public static func `integrationsOnePasswordWarnWrite`() -> String { PhoneWords.format("integrationsOnePasswordWarnWrite", []) }
     public static func `integrationsOutlookOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsOutlookOfferBody", [`name`]) }
     public static func `integrationsOutlookOfferOpen`() -> String { PhoneWords.format("integrationsOutlookOfferOpen", []) }
     public static func `integrationsOutlookRemovedNotice`(`name`: String) -> String { PhoneWords.format("integrationsOutlookRemovedNotice", [`name`]) }
@@ -9997,6 +9997,7 @@ extension PhoneWords {
         "integrationsOnePasswordDisconnect": [],
         "integrationsOnePasswordNoActions": [],
         "integrationsOnePasswordNoVaults": [],
+        "integrationsOnePasswordReadOnlyAdvice": [],
         "integrationsOnePasswordReplace": [],
         "integrationsOnePasswordSaveToken": [],
         "integrationsOnePasswordToken": [],
@@ -10004,7 +10005,6 @@ extension PhoneWords {
         "integrationsOnePasswordTokenPlaceholder": [],
         "integrationsOnePasswordVaults": ["vaults"],
         "integrationsOnePasswordWarnMultiVault": ["count"],
-        "integrationsOnePasswordWarnWrite": [],
         "integrationsOutlookOfferBody": ["name"],
         "integrationsOutlookOfferOpen": [],
         "integrationsOutlookRemovedNotice": ["name"],

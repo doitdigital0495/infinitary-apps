@@ -2611,10 +2611,11 @@
     <string name="integrationsMollieWriteScopeRefused">Mollie hat Schreibberechtigungen gewährt (%1$s). Infinitary verbindet Mollie nur lesend, daher wurde diese Anmeldung abgelehnt und nichts gespeichert.</string>
     <string name="integrationsOnePasswordCancel">Abbrechen</string>
     <string name="integrationsOnePasswordConnect">1Password verbinden</string>
-    <string name="integrationsOnePasswordConnecting">Verbinde...</string>
+    <string name="integrationsOnePasswordConnecting">Verbinde…</string>
     <string name="integrationsOnePasswordDisconnect">Trennen</string>
-    <string name="integrationsOnePasswordNoActions">Keine Agenten-Aktionen. Verknüpfe Einträge unter Einstellungen -&gt; Secrets.</string>
+    <string name="integrationsOnePasswordNoActions">Keine Agenten-Aktionen. Verknüpfe Einträge unter Einstellungen → Secrets.</string>
     <string name="integrationsOnePasswordNoVaults">Keine erreichbaren Tresore.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Verwenden Sie ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.</string>
     <string name="integrationsOnePasswordReplace">Token ersetzen</string>
     <string name="integrationsOnePasswordSaveToken">Token speichern</string>
     <string name="integrationsOnePasswordToken">Service-Account-Token</string>
@@ -2622,7 +2623,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">1Password Service-Account-Token einfügen</string>
     <string name="integrationsOnePasswordVaults">Tresore: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Warnung: Dieses Token erreicht %1$s Tresore. Eine Beschränkung auf einen dedizierten Tresor ist sicherer.</string>
-    <string name="integrationsOnePasswordWarnWrite">Warnung: Dieses Token kann in mindestens einen Tresor schreiben. Ein schreibgeschützter Service-Account ist sicherer.</string>
     <string name="integrationsOutlookOfferBody">%1$s verbindet sich nur zum Lesen und zum Erstellen von Entwürfen ohne Empfänger mit Microsoft Outlook, über eine Microsoft-Entra-App, die du selbst registrierst. Seine Aktionen fragen dich zuerst auf einer Karte.</string>
     <string name="integrationsOutlookOfferOpen">Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s wurde gestoppt und die gespeicherte Anmeldung aus Geheimnisse gelöscht. Um auch die App-Einwilligung bei Microsoft zu widerrufen, entferne die App in deinen Microsoft-Kontoberechtigungen.</string>
@@ -5055,7 +5055,7 @@
     <string name="secretsLinkField">Feld</string>
     <string name="secretsLinkFromOnePassword">Aus 1Password verknüpfen</string>
     <string name="secretsLinkItem">Eintrag</string>
-    <string name="secretsLinkLoading">Lade aus 1Password...</string>
+    <string name="secretsLinkLoading">Lade aus 1Password…</string>
     <string name="secretsLinkPickerTab">Eintrag wählen</string>
     <string name="secretsLinkReference">Secret-Referenz</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

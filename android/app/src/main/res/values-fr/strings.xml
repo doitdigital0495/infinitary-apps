@@ -2697,10 +2697,11 @@
     <string name="integrationsMollieWriteScopeRefused">Mollie a accordé une autorisation d’écriture (%1$s). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.</string>
     <string name="integrationsOnePasswordCancel">Annuler</string>
     <string name="integrationsOnePasswordConnect">Connecter 1Password</string>
-    <string name="integrationsOnePasswordConnecting">Connexion...</string>
+    <string name="integrationsOnePasswordConnecting">Connexion…</string>
     <string name="integrationsOnePasswordDisconnect">Déconnecter</string>
-    <string name="integrationsOnePasswordNoActions">Aucune action d\'agent. Liez des éléments dans Réglages -&gt; Secrets.</string>
+    <string name="integrationsOnePasswordNoActions">Aucune action d\'agent. Liez des éléments dans Réglages → Secrets.</string>
     <string name="integrationsOnePasswordNoVaults">Aucun coffre accessible.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Utilisez un jeton de compte de service en lecture seule limité au plus petit nombre de coffres.</string>
     <string name="integrationsOnePasswordReplace">Remplacer le jeton</string>
     <string name="integrationsOnePasswordSaveToken">Enregistrer le jeton</string>
     <string name="integrationsOnePasswordToken">Jeton de compte de service</string>
@@ -2708,7 +2709,6 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Collez votre jeton de compte de service 1Password</string>
     <string name="integrationsOnePasswordVaults">Coffres : %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Avertissement : ce jeton accède à %1$s coffres. Le limiter à un seul coffre dédié est plus sûr.</string>
-    <string name="integrationsOnePasswordWarnWrite">Avertissement : ce jeton peut écrire dans au moins un coffre. Un compte de service en lecture seule est plus sûr.</string>
     <string name="integrationsOutlookOfferBody">%1$s se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d\'abord sur une carte.</string>
     <string name="integrationsOutlookOfferOpen">Ouvrir Intégrations : la configuration d\'Outlook s\'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l\'application dans les autorisations de votre compte Microsoft.</string>
@@ -5239,7 +5239,7 @@
     <string name="secretsLinkField">Champ</string>
     <string name="secretsLinkFromOnePassword">Lier depuis 1Password</string>
     <string name="secretsLinkItem">Élément</string>
-    <string name="secretsLinkLoading">Chargement depuis 1Password...</string>
+    <string name="secretsLinkLoading">Chargement depuis 1Password…</string>
     <string name="secretsLinkPickerTab">Choisir un élément</string>
     <string name="secretsLinkReference">Référence secrète</string>
     <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>

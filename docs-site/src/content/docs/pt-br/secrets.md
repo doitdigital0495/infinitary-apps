@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "630985cf4744ac91"
+    "69b7d1a8f974e5a5"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -303,3 +303,4 @@ Novos vínculos começam em **Pergunta a você**.
 Sempre que você aprovar uma execução, o Infinitary lê o valor atual ao vivo no 1Password, entrega-o apenas ao programa aprovado e limpa a memória sem cache.
 O **Histórico de uso** registra os nomes do cofre e do item, seus IDs e a data da última edição do item.
 Abra uma linha vinculada e escolha **Parar de compartilhar** para remover o vínculo; o item permanece no 1Password.
+Backups de recuperação, cópias de espera e mudanças de casa levam apenas segredos salvos; vincule novamente os itens do 1Password após restaurar ou mover.

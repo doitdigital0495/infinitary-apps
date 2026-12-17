@@ -2264,10 +2264,11 @@
 "integrationsMollieWriteScopeRefused" = "Mollie a accordé une autorisation d’écriture (%1$@). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.";
 "integrationsOnePasswordCancel" = "Annuler";
 "integrationsOnePasswordConnect" = "Connecter 1Password";
-"integrationsOnePasswordConnecting" = "Connexion...";
+"integrationsOnePasswordConnecting" = "Connexion…";
 "integrationsOnePasswordDisconnect" = "Déconnecter";
-"integrationsOnePasswordNoActions" = "Aucune action d'agent. Liez des éléments dans Réglages -> Secrets.";
+"integrationsOnePasswordNoActions" = "Aucune action d'agent. Liez des éléments dans Réglages → Secrets.";
 "integrationsOnePasswordNoVaults" = "Aucun coffre accessible.";
+"integrationsOnePasswordReadOnlyAdvice" = "Utilisez un jeton de compte de service en lecture seule limité au plus petit nombre de coffres.";
 "integrationsOnePasswordReplace" = "Remplacer le jeton";
 "integrationsOnePasswordSaveToken" = "Enregistrer le jeton";
 "integrationsOnePasswordToken" = "Jeton de compte de service";
@@ -2275,7 +2276,6 @@
 "integrationsOnePasswordTokenPlaceholder" = "Collez votre jeton de compte de service 1Password";
 "integrationsOnePasswordVaults" = "Coffres : %1$@";
 "integrationsOnePasswordWarnMultiVault" = "Avertissement : ce jeton accède à %1$@ coffres. Le limiter à un seul coffre dédié est plus sûr.";
-"integrationsOnePasswordWarnWrite" = "Avertissement : ce jeton peut écrire dans au moins un coffre. Un compte de service en lecture seule est plus sûr.";
 "integrationsOutlookOfferBody" = "%1$@ se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d'abord sur une carte.";
 "integrationsOutlookOfferOpen" = "Ouvrir Intégrations : la configuration d'Outlook s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.";
 "integrationsOutlookRemovedNotice" = "%1$@ a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l'application dans les autorisations de votre compte Microsoft.";
@@ -4316,7 +4316,7 @@
 "secretsLinkField" = "Champ";
 "secretsLinkFromOnePassword" = "Lier depuis 1Password";
 "secretsLinkItem" = "Élément";
-"secretsLinkLoading" = "Chargement depuis 1Password...";
+"secretsLinkLoading" = "Chargement depuis 1Password…";
 "secretsLinkPickerTab" = "Choisir un élément";
 "secretsLinkReference" = "Référence secrète";
 "secretsLinkReferencePlaceholder" = "op://Vault/Item/field";
