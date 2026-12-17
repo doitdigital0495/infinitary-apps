@@ -744,6 +744,13 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "mac-placement-probe.yml:when-cancelled",
     "mac-placement-probe.yml:on-failure",
     "mac-placement-probe.yml:verdict",
+    // INA-20: the fork's dispatch-only release workflow always runs on
+    // GitHub-hosted ubuntu-24.04 runners, never on self-hosted LINUX_RUNNER.
+    "fork-release.yml:resolve",
+    "fork-release.yml:notes",
+    "fork-release.yml:linux-build",
+    "fork-release.yml:linux-check",
+    "fork-release.yml:assemble",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
   // GitHub's free ubuntu-24.04-arm runner, never on x64 LINUX_RUNNER.

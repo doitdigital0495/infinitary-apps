@@ -1,0 +1,612 @@
+name: fork-release
+
+# Builds reviewed fork releases on the public fork's GitHub-hosted runners
+# (ubuntu-24.04 and windows-2025), never on upstream or self-hosted fleet-ci
+# (INA-8 / INA-20).
+#
+# Dispatch-only:
+# - dry-run: validates inputs, builds Linux x64 .deb (and test-installs it in
+#   a clean ubuntu:24.04 container), builds Windows x64 NSIS installer and zip
+#   (and verifies Infinitary.exe work version), assembles feeds/ and
+#   releases/v<version>/ into the downloads archive with SHA256SUMS, and
+#   uploads the fork-release-bundle workflow artifact without creating a
+#   GitHub release.
+# - build: does everything dry-run does, then creates a draft prerelease on
+#   the fork with all assets attached. Nothing here publishes the release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Fork release version X.Y.Z-alpha.N (N >= 9001, e.g. 0.8.19-alpha.9001)
+        required: true
+        type: string
+      commit:
+        description: Full 40-character commit SHA on fork main to build (empty uses main HEAD)
+        required: false
+        default: ""
+        type: string
+      mode:
+        description: dry-run builds and checks artifacts only; build also saves a draft GitHub release
+        required: true
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - build
+
+concurrency:
+  group: fork-release-${{ inputs.mode }}-${{ inputs.version }}
+  cancel-in-progress: ${{ inputs.mode == 'dry-run' }}
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Manual request · Resolve fork release inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      source_commit: ${{ steps.resolve.outputs.source_commit }}
+      repository: ${{ steps.resolve.outputs.repository }}
+      download_base: ${{ steps.resolve.outputs.download_base }}
+      release_page: ${{ steps.resolve.outputs.release_page }}
+      rollback_version: ${{ steps.resolve.outputs.rollback_version }}
+      rollback_tag: ${{ steps.resolve.outputs.rollback_tag }}
+      rollback_commit: ${{ steps.resolve.outputs.rollback_commit }}
+      mode: ${{ steps.resolve.outputs.mode }}
+    steps:
+      - name: Refuse upstream repository
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$REPOSITORY" == "infinitary-labs/infinitary-apps" ]]; then
+            echo "::error title=Fork release workflow refused on upstream::fork-release.yml runs only on a fork, never on infinitary-labs/infinitary-apps."
+            exit 1
+          fi
+
+      - name: Check out fork main with full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Resolve version, commit, and rollback target
+        id: resolve
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+          INPUT_MODE: ${{ inputs.mode }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TARGET_COMMIT="$INPUT_COMMIT"
+          if [[ -z "$TARGET_COMMIT" ]]; then
+            TARGET_COMMIT="$(git rev-parse refs/heads/main)"
+          fi
+
+          EXISTING_TAGS="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name' 2>/dev/null || true)"
+          UPSTREAM_TAGS="$(curl --silent --show-error --fail "https://api.github.com/repos/infinitary-labs/infinitary-apps/tags?per_page=100" \
+            | node -e 'const fs = require("node:fs"); const data = JSON.parse(fs.readFileSync(0, "utf8")); if (Array.isArray(data)) console.log(data.map((t) => t.name).join("\n"));' 2>/dev/null || true)"
+
+          RESOLVED_JSON="$RUNNER_TEMP/fork-release-resolved.json"
+          node scripts/fork-release.ts resolve \
+            --version "$INPUT_VERSION" \
+            --commit "$TARGET_COMMIT" \
+            --main-ref refs/heads/main \
+            --existing-tags "$EXISTING_TAGS" \
+            --upstream-tags "$UPSTREAM_TAGS" \
+            > "$RESOLVED_JSON"
+          cat "$RESOLVED_JSON"
+
+          node -e '
+            const fs = require("node:fs");
+            const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (r.repository !== process.env.REPOSITORY) {
+              throw new Error(`packaging/release-source.json names ${r.repository}, not ${process.env.REPOSITORY}`);
+            }
+            const out = [
+              `version=${r.version}`,
+              `tag=${r.tag}`,
+              `source_commit=${r.sourceCommit}`,
+              `repository=${r.repository}`,
+              `download_base=${r.downloadBase}`,
+              `release_page=${r.releasePage}`,
+              `rollback_version=${r.rollbackVersion}`,
+              `rollback_tag=${r.rollbackTag}`,
+              `rollback_commit=${r.rollbackCommit}`,
+              `mode=${process.env.INPUT_MODE}`,
+            ];
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, out.join("\n") + "\n");
+            fs.writeFileSync(process.argv[2], (r.forkCommits || []).join("\n") + "\n");
+          ' "$RESOLVED_JSON" "$RUNNER_TEMP/fork-commits.txt"
+
+      - name: Upload fork commit list
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-release-commits
+          path: ${{ runner.temp }}/fork-commits.txt
+          if-no-files-found: error
+          retention-days: 3
+
+  notes:
+    name: Manual request · Build fork release notes catalog
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out pinned commit with full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Generate and verify release notes catalog
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="$RUNNER_TEMP/fork-release-notes"
+          mkdir -p "$OUT_DIR"
+          node scripts/release-notes.ts generate \
+            --version "$VERSION" \
+            --source "$SOURCE_COMMIT" \
+            --out "$OUT_DIR/release-notes.json"
+          node scripts/release-notes.ts verify-package \
+            --catalog "$OUT_DIR/release-notes.json" \
+            --version "$VERSION" \
+            --source "$SOURCE_COMMIT"
+
+      - name: Upload release notes catalog
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-release-notes-catalog
+          path: ${{ runner.temp }}/fork-release-notes/
+          if-no-files-found: error
+          retention-days: 3
+
+  linux-build:
+    name: Manual request · Build fork Linux package
+    needs: [resolve, notes]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      sums: ${{ steps.files.outputs.sums }}
+    steps:
+      - name: Check out pinned commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/pnpm
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+
+      - name: Build application
+        run: pnpm build
+        env:
+          INFINITARY_RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
+
+      - name: Fetch verified release notes catalog
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-release-notes-catalog
+          path: ${{ runner.temp }}/fork-release-notes
+
+      - name: Place release notes catalog
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/fork-release-notes/release-notes.json" packaging/generated/release-notes.json
+          rm -rf packaging/generated/release-notes
+          mkdir -p packaging/generated/release-notes/pictures
+          if [[ -d "$RUNNER_TEMP/fork-release-notes/release-notes/pictures" ]]; then
+            cp -R "$RUNNER_TEMP/fork-release-notes/release-notes/pictures/." packaging/generated/release-notes/pictures/
+          fi
+
+      - uses: ./.github/actions/electron-builder-tools
+
+      - name: Set up Go for built-in Tailscale helper
+        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
+        with:
+          go-version-file: tailscale-helper/go.mod
+          cache-dependency-path: tailscale-helper/go.sum
+
+      - name: Build built-in Tailscale helper
+        run: node scripts/build-tailscale.ts --target=linux-x64
+
+      - name: Build Linux x64 deb package
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          node .github/actions/electron-download/zips.mjs linux x64
+          pnpm exec electron-builder --linux deb --x64 --config electron-builder.linux.yml --publish never \
+            -c.extraMetadata.version="$VERSION" \
+            -c.electronDownload.cache="$electron_config_cache" \
+            -c.electronDownload.isVerifyChecksum=false
+
+      - name: Keep electron-builder tools
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/electron-builder-tools
+        with:
+          save: "true"
+
+      - name: Verify packaged release notes and self-map
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          node scripts/release-notes.ts verify-package \
+            --catalog dist/linux-unpacked/resources/release-notes.json \
+            --version "$VERSION" \
+            --source "$SOURCE_COMMIT"
+          node -e '
+            const fs = require("node:fs");
+            const map = JSON.parse(fs.readFileSync("dist/linux-unpacked/resources/self-map.json", "utf8"));
+            if (map.version !== process.env.VERSION || map.commit !== process.env.SOURCE_COMMIT) {
+              throw new Error(`self-map.json reported ${map.version}@${map.commit}, expected ${process.env.VERSION}@${process.env.SOURCE_COMMIT}`);
+            }
+            console.log(`Verified self-map.json: ${map.version}@${map.commit}`);
+          '
+
+      - name: Compute Linux package SHA256SUMS
+        id: files
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          DEB="dist/infinitary-${VERSION}-linux-amd64.deb"
+          [[ -f "$DEB" ]] || { echo "Missing $DEB" >&2; ls -la dist >&2; exit 1; }
+          mkdir -p fork-linux-deb
+          cp "$DEB" fork-linux-deb/
+          (cd fork-linux-deb && sha256sum "infinitary-${VERSION}-linux-amd64.deb" | tee SHA256SUMS)
+          {
+            echo 'sums<<SUMS_END'
+            cat fork-linux-deb/SHA256SUMS
+            echo SUMS_END
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload Linux deb artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-linux-deb
+          path: fork-linux-deb/
+          if-no-files-found: error
+          retention-days: 3
+
+  linux-check:
+    name: Manual request · Install fork Linux package (Ubuntu 24.04 container)
+    needs: [resolve, linux-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Fetch Linux deb artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-linux-deb
+          path: ${{ runner.temp }}/fork-linux-deb
+
+      - name: Verify downloaded deb against build SHA256SUMS
+        env:
+          EXPECTED_SUMS: ${{ needs.linux-build.outputs.sums }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/fork-linux-deb"
+          printf '%s\n' "$EXPECTED_SUMS" > expected.SHA256SUMS
+          sha256sum -c expected.SHA256SUMS
+
+      - name: Test-install deb in clean ubuntu:24.04 container
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          DEB_NAME="infinitary-${VERSION}-linux-amd64.deb"
+          docker run --rm -i \
+            -v "$RUNNER_TEMP/fork-linux-deb:/pkg:ro" \
+            -e "VERSION=$VERSION" \
+            -e "SOURCE_COMMIT=$SOURCE_COMMIT" \
+            -e "DEB_NAME=$DEB_NAME" \
+            ubuntu:24.04 bash -euo pipefail <<'CONTAINER_SCRIPT'
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq
+            apt-get install -y -qq "/pkg/$DEB_NAME"
+            status="$(dpkg-query -W -f='${Status} ${Version}\n' infinitary)"
+            echo "dpkg status: $status"
+            [[ "$status" == "install ok installed "* ]] || { echo "unexpected dpkg status: $status" >&2; exit 1; }
+            pkg_type="$(cat /opt/infinitary/resources/package-type)"
+            [[ "$pkg_type" == "deb" ]] || { echo "unexpected package-type: $pkg_type" >&2; exit 1; }
+            [[ -x /opt/infinitary/resources/updater/infinitary-update ]] || { echo "missing executable updater" >&2; exit 1; }
+            [[ -x /opt/infinitary/resources/launcher/infinitary ]] || { echo "missing executable launcher" >&2; exit 1; }
+            grep -q "^Exec=/opt/infinitary/resources/launcher/infinitary " /usr/share/applications/infinitary.desktop
+            python3 -c 'import json, os; m = json.load(open("/opt/infinitary/resources/self-map.json")); assert m.get("version") == os.environ["VERSION"], m; assert m.get("commit") == os.environ["SOURCE_COMMIT"], m; print("Verified container self-map.json:", m["version"], m["commit"])'
+            answered="$(xvfb-run -a /opt/infinitary/resources/launcher/infinitary work version)"
+            echo "work version: $answered"
+            [[ "$answered" == "Infinitary ${VERSION} "* ]] || { echo "unexpected work version: $answered" >&2; exit 1; }
+          CONTAINER_SCRIPT
+
+  windows-build:
+    name: Manual request · Build fork Windows installer
+    needs: [resolve, notes]
+    runs-on: windows-2025
+    timeout-minutes: 45
+    outputs:
+      sums: ${{ steps.installer.outputs.sums }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out pinned commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/pnpm
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      - uses: ./.github/actions/electron-download
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        timeout-minutes: 20
+
+      - name: Build application
+        run: pnpm build
+        env:
+          INFINITARY_RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
+
+      - name: Fetch verified release notes catalog
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-release-notes-catalog
+          path: ${{ runner.temp }}/fork-release-notes
+
+      - name: Place release notes catalog
+        run: |
+          set -euo pipefail
+          cp "$RUNNER_TEMP/fork-release-notes/release-notes.json" packaging/generated/release-notes.json
+          rm -rf packaging/generated/release-notes
+          mkdir -p packaging/generated/release-notes/pictures
+          if [[ -d "$RUNNER_TEMP/fork-release-notes/release-notes/pictures" ]]; then
+            cp -R "$RUNNER_TEMP/fork-release-notes/release-notes/pictures/." packaging/generated/release-notes/pictures/
+          fi
+
+      - uses: ./.github/actions/electron-builder-tools
+
+      - name: Set up Go for built-in Tailscale helper
+        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
+        with:
+          go-version-file: tailscale-helper/go.mod
+          cache-dependency-path: tailscale-helper/go.sum
+
+      - name: Build Windows installer and zip
+        id: installer
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          node scripts/build-tailscale.ts --target=win32-x64
+          node .github/actions/electron-download/zips.mjs win32 x64
+          pnpm exec electron-builder --win nsis zip --x64 --config electron-builder.win.yml --publish never \
+            -c.extraMetadata.version="$VERSION" \
+            -c.nsis.artifactName='Infinitary-${version}-windows-${arch}-setup.${ext}' \
+            -c.win.artifactName='Infinitary-${version}-windows-${arch}.zip' \
+            -c.electronDownload.cache="$electron_config_cache" \
+            -c.electronDownload.isVerifyChecksum=false
+
+          node scripts/release-notes.ts verify-package \
+            --catalog dist/win-unpacked/resources/release-notes.json \
+            --version "$VERSION" \
+            --source "$SOURCE_COMMIT"
+
+          installer="dist/Infinitary-${VERSION}-windows-x64-setup.exe"
+          zip="dist/Infinitary-${VERSION}-windows-x64.zip"
+          [[ -f "$installer" && -f "$zip" ]] || { echo "Missing Windows installer or zip" >&2; ls -la dist >&2; exit 1; }
+
+          unpacked="$RUNNER_TEMP/windows-zip"
+          rm -rf "$unpacked" && mkdir -p "$unpacked"
+          "/c/Windows/System32/tar.exe" -xf "$zip" -C "$unpacked"
+          [[ -f "$unpacked/Infinitary.exe" ]] || { echo "Zip has no Infinitary.exe" >&2; exit 1; }
+          answered="$(cd "$unpacked" && ./Infinitary.exe work version)" || { echo "work version ended $?" >&2; exit 1; }
+          answered="${answered//$'\r'/}"
+          answered="${answered#"${answered%%[![:space:]]*}"}"
+          answered="${answered%%$'\n'*}"
+          [[ "$answered" == "Infinitary ${VERSION} "* ]] || { echo "work version answered [$answered], not $VERSION" >&2; exit 1; }
+
+          mkdir -p fork-windows-installer
+          cp "$installer" "$zip" fork-windows-installer/
+          (
+            cd fork-windows-installer
+            sha256sum "Infinitary-${VERSION}-windows-x64-setup.exe" "Infinitary-${VERSION}-windows-x64.zip" | tee SHA256SUMS
+          )
+          {
+            echo 'sums<<SUMS_END'
+            cat fork-windows-installer/SHA256SUMS
+            echo SUMS_END
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Keep electron-builder tools
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/electron-builder-tools
+        with:
+          save: "true"
+
+      - name: Upload Windows installer and zip
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-windows-installer
+          path: fork-windows-installer/
+          if-no-files-found: error
+          retention-days: 3
+
+  assemble:
+    name: Manual request · Assemble fork release bundle
+    needs: [resolve, linux-build, linux-check, windows-build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out pinned commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          persist-credentials: false
+
+      - name: Fetch Linux deb artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-linux-deb
+          path: ${{ runner.temp }}/fork-linux-deb
+
+      - name: Fetch Windows installer artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-windows-installer
+          path: ${{ runner.temp }}/fork-windows-installer
+
+      - name: Fetch fork commit list
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-release-commits
+          path: ${{ runner.temp }}/fork-release-commits
+
+      - name: Verify downloaded artifacts against build SHA256SUMS
+        env:
+          LINUX_SUMS: ${{ needs.linux-build.outputs.sums }}
+          WINDOWS_SUMS: ${{ needs.windows-build.outputs.sums }}
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/fork-linux-deb" && printf '%s\n' "$LINUX_SUMS" | sha256sum -c -)
+          (cd "$RUNNER_TEMP/fork-windows-installer" && printf '%s\n' "$WINDOWS_SUMS" | sha256sum -c -)
+
+      - name: Assemble downloads tree, feed, manifest, and SHA256SUMS
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
+          ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
+          ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/fork-release-bundle"
+          rm -rf "$OUT"
+          node scripts/fork-release.ts assemble \
+            --version "$VERSION" \
+            --source-commit "$SOURCE_COMMIT" \
+            --rollback-version "$ROLLBACK_VERSION" \
+            --rollback-tag "$ROLLBACK_TAG" \
+            --rollback-commit "$ROLLBACK_COMMIT" \
+            --deb "$RUNNER_TEMP/fork-linux-deb/infinitary-${VERSION}-linux-amd64.deb" \
+            --windows-exe "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64-setup.exe" \
+            --windows-zip "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64.zip" \
+            --fork-commits-file "$RUNNER_TEMP/fork-release-commits/fork-commits.txt" \
+            --out "$OUT"
+          node scripts/fork-release.ts verify-bundle \
+            --dir "$OUT" \
+            --version "$VERSION" \
+            --source-commit "$SOURCE_COMMIT"
+          (cd "$OUT" && sha256sum -c SHA256SUMS)
+
+      - name: Upload assembled fork release bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-release-bundle
+          path: ${{ runner.temp }}/fork-release-bundle/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create draft GitHub release (build mode only)
+        if: ${{ needs.resolve.outputs.mode == 'build' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
+          ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
+          ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/fork-release-bundle"
+          NOTES="$RUNNER_TEMP/fork-release-notes.md"
+          {
+            echo "Fork release \`${VERSION}\` built on GitHub-hosted runners."
+            echo ""
+            echo "- Source commit: \`${SOURCE_COMMIT}\`"
+            echo "- Upstream rollback target: \`${ROLLBACK_VERSION}\` (\`${ROLLBACK_TAG}\` at \`${ROLLBACK_COMMIT}\`)"
+            echo "- Status: draft (publish only after home and Workstation trials pass)"
+            echo ""
+            echo "### SHA256SUMS"
+            echo '```'
+            cat "$OUT/SHA256SUMS"
+            echo '```'
+          } > "$NOTES"
+
+          gh release create "$TAG" \
+            --repo "$REPOSITORY" \
+            --draft \
+            --prerelease \
+            --target "$SOURCE_COMMIT" \
+            --title "Infinitary ${VERSION} (fork)" \
+            --notes-file "$NOTES" \
+            "$OUT/infinitary-${VERSION}-linux-amd64.deb" \
+            "$OUT/Infinitary-${VERSION}-windows-x64-setup.exe" \
+            "$OUT/Infinitary-${VERSION}-windows-x64.zip" \
+            "$OUT/infinitary-${VERSION}-downloads.tar.gz" \
+            "$OUT/infinitary-builds.json" \
+            "$OUT/fork-release-manifest.json" \
+            "$OUT/SHA256SUMS"
+
+      - name: Write run summary
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
+          ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
+          MODE: ${{ needs.resolve.outputs.mode }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Fork release (${MODE})"
+            echo ""
+            echo "- Version: \`${VERSION}\`"
+            echo "- Source commit: \`${SOURCE_COMMIT}\`"
+            echo "- Rollback target: \`${ROLLBACK_VERSION}\` (\`${ROLLBACK_TAG}\`)"
+            echo ""
+            echo "### SHA256SUMS"
+            echo '```'
+            cat "$RUNNER_TEMP/fork-release-bundle/SHA256SUMS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
