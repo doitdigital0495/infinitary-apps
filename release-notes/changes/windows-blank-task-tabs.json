@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-blank-task-tabs",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A task's Activity and Cards tabs are no longer blank on Windows",
+      "body": "On Windows, a task's Activity and Cards tabs could open empty, the More row under its Info tab could be missing and the Observe page in Settings could stay blank. They now show their contents.",
+      "noPicture": "These views look as they always have on other computers; on Windows they were empty.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

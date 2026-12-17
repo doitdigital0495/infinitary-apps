@@ -266,7 +266,9 @@ export class FrameMountRegistry {
       scripts = inlineScripts(html);
     } else {
       templateScript = request.template.script;
-      scripts = templateScript ? [templateScript] : [];
+      // The HTML parser hands CSP the script with LF endings, so a CRLF checkout's
+      // bytes hashed as they are would refuse the script.
+      scripts = templateScript ? [templateScript.replace(/\r\n?/g, "\n")] : [];
     }
     // One source per distinct script: two identical scripts share a hash.
     const hashes = [...new Set(scripts.map(scriptHash))];
