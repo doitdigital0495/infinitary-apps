@@ -1,4 +1,13 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import type {
+  BankAppPrepareResponse,
+  BankAppSaveInput,
+  BankAspspsResponse,
+  BankLinkCancelInput,
+  BankLinkFinishInput,
+  BankLinkStartInput,
+  BankLinkStartResponse,
+} from "@shared/bank";
 import * as m from "@shared/i18n/messages.generated";
 import {
   INTEGRATION_KIND_NAMES,
@@ -57,6 +66,7 @@ import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./k
 import { FIRSTMATE_READER } from "./outsideReads";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
+import type { BankIntegrationBinding } from "./providers/bank/bankIntegration";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -1427,6 +1437,62 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
+  private bankBinding(): BankIntegrationBinding {
+    const binding = this.options.bindings.find((entry) => entry.kind === "bank");
+    // i18n-exempt: core refusal string
+    if (!binding) throw new IntegrationRefusal("Bank accounts are not available in this build.");
+    return binding as BankIntegrationBinding;
+  }
+
+  async bankPrepare(): Promise<BankAppPrepareResponse> {
+    try {
+      return await this.bankBinding().prepareApp();
+    } catch (error) {
+      throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async bankSaveApp(input: BankAppSaveInput): Promise<IntegrationsView> {
+    try {
+      await this.bankBinding().saveApp(input);
+    } catch (error) {
+      throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
+    }
+    return this.changed();
+  }
+
+  async bankAspsps(country?: string): Promise<BankAspspsResponse> {
+    try {
+      return await this.bankBinding().listAspsps(country);
+    } catch (error) {
+      throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async bankLinkStart(input: BankLinkStartInput): Promise<BankLinkStartResponse> {
+    try {
+      return await this.bankBinding().startLink(input);
+    } catch (error) {
+      throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async bankLinkFinish(
+    input: BankLinkFinishInput,
+  ): Promise<{ id: string; view: IntegrationsView }> {
+    try {
+      const { id } = await this.bankBinding().finishLink(input);
+      return { id, view: this.changed() };
+    } catch (error) {
+      throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  bankLinkCancel(input?: BankLinkCancelInput): IntegrationsView {
+    this.bankBinding().cancelLink(input?.linkId);
+    return this.changed();
+  }
+
   /**
    * End the waiting sign-in. With `attempt`, only that attempt ends: a form
    * replacing its own server's attempt never ends one another window or a
@@ -1702,6 +1768,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.signIn ? { signIn: true as const } : {}),
       ...(row.connection.held ? { held: row.connection.held } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
+      ...(row.connection.bank ? { bank: row.connection.bank } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);

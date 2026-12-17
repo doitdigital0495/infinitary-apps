@@ -202,6 +202,8 @@ export type IntegrationConnection = {
   door?: IntegrationDoorView;
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
+  /** Read-only bank connection facts (`IntegrationView.bank`). */
+  bank?: IntegrationView["bank"];
   /** What holds it unstarted, for Settings (`IntegrationView.held`). */
   held?: IntegrationView["held"];
   /**

@@ -1,0 +1,222 @@
+import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { bankPsuTypeSchema } from "@shared/bank";
+import { forgeSignInStateSchema } from "@shared/forges";
+import { integrationIdSchema } from "@shared/integrations";
+import { z } from "zod";
+
+/**
+ * Saved state for the Bank accounts integration (docs/integrations.md, "Banks"):
+ * - `bank-app.json` (0600): the person's Enable Banking app id, redirect URL,
+ *   public certificate PEM, and the Secrets reference of the private key (never
+ *   the private key itself).
+ * - `bank.json` (0600): one record per linked bank row (session id, consent
+ *   validity, health, and linked accounts).
+ * - `bank-cache.json` (0600): short-lived per-account balances, transaction
+ *   history, and rolling 24-hour read timestamps.
+ */
+
+const APP_FILE = "bank-app.json";
+const CONNECTIONS_FILE = "bank.json";
+const CACHE_FILE = "bank-cache.json";
+
+const bankAppRecordSchema = z
+  .object({
+    keyRef: z.string().min(1).max(64),
+    certificatePem: z.string().min(1).max(16_384),
+    redirectUrl: z.string().min(1).max(512),
+    appId: z.string().min(1).max(256).optional(),
+  })
+  .strict();
+export type BankAppRecord = z.infer<typeof bankAppRecordSchema>;
+
+const bankAccountRecordSchema = z
+  .object({
+    /** Stable key across consent renewals: identification_hash, else iban+currency, else uid. */
+    stableId: z.string().min(1).max(256),
+    /** Current Enable Banking account uid for this session. */
+    uid: z.string().min(1).max(256),
+    iban: z.string().min(1).max(64).optional(),
+    name: z.string().min(1).max(200),
+    currency: z.string().min(1).max(16),
+    accountType: bankPsuTypeSchema,
+    cashAccountType: z.string().min(1).max(64).optional(),
+  })
+  .strict();
+export type BankAccountRecord = z.infer<typeof bankAccountRecordSchema>;
+
+const bankConnectionRecordSchema = z
+  .object({
+    id: integrationIdSchema,
+    bank: z.string().min(1).max(200),
+    country: z.string().regex(/^[A-Z]{2}$/),
+    psuType: bankPsuTypeSchema,
+    sessionId: z.string().min(1).max(256),
+    validUntil: z.number(),
+    health: forgeSignInStateSchema,
+    linkedAt: z.number(),
+    accounts: z.array(bankAccountRecordSchema),
+  })
+  .strict();
+export type BankConnectionRecord = z.infer<typeof bankConnectionRecordSchema>;
+
+const bankBalanceItemSchema = z
+  .object({
+    name: z.string().optional(),
+    balanceType: z.string(),
+    amount: z.string(),
+    currency: z.string(),
+    referenceDate: z.string().nullable().optional(),
+    lastChangeDateTime: z.string().nullable().optional(),
+  })
+  .strict();
+export type BankBalanceItem = z.infer<typeof bankBalanceItemSchema>;
+
+const bankTransactionItemSchema = z
+  .object({
+    key: z.string().min(1),
+    entryReference: z.string().nullable().optional(),
+    bookingDate: z.string().nullable().optional(),
+    valueDate: z.string().nullable().optional(),
+    transactionDate: z.string().nullable().optional(),
+    status: z.string(),
+    creditDebitIndicator: z.string(),
+    amount: z.string(),
+    currency: z.string(),
+    referenceNumber: z.string().nullable().optional(),
+    remittanceInformation: z.array(z.string()),
+    counterpartyName: z.string().nullable().optional(),
+    counterpartyIban: z.string().nullable().optional(),
+    bankTransactionCode: z.string().nullable().optional(),
+  })
+  .strict();
+export type BankTransactionItem = z.infer<typeof bankTransactionItemSchema>;
+
+const bankAccountCacheSchema = z
+  .object({
+    balances: z.array(bankBalanceItemSchema).optional(),
+    balancesFetchedAt: z.number().optional(),
+    transactions: z.array(bankTransactionItemSchema).optional(),
+    transactionsFetchedAt: z.number().optional(),
+    readTimestamps: z.array(z.number()),
+  })
+  .strict();
+export type BankAccountCache = z.infer<typeof bankAccountCacheSchema>;
+
+const bankCacheFileSchema = z.record(z.string(), bankAccountCacheSchema);
+export type BankCacheMap = z.infer<typeof bankCacheFileSchema>;
+
+function writePrivateJson(root: string, fileName: string, data: unknown): void {
+  mkdirSync(root, { recursive: true, mode: 0o700 });
+  const file = join(root, fileName);
+  const temp = `${file}.${process.pid}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+  writeFileSync(temp, `${JSON.stringify(data)}\n`, { mode: 0o600 });
+  renameSync(temp, file);
+}
+
+function filePresent(file: string): boolean {
+  try {
+    statSync(file);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code !== "ENOENT";
+  }
+}
+
+export class BankAppStore {
+  constructor(readonly root: string) {}
+
+  read(): BankAppRecord | undefined {
+    let raw: string;
+    try {
+      raw = readFileSync(join(this.root, APP_FILE), "utf8");
+    } catch {
+      return undefined;
+    }
+    try {
+      return bankAppRecordSchema.parse(JSON.parse(raw));
+    } catch {
+      console.warn("[integrations] the Enable Banking app file could not be read; showing none");
+      return undefined;
+    }
+  }
+
+  write(record: BankAppRecord): void {
+    writePrivateJson(this.root, APP_FILE, record);
+  }
+
+  remove(): void {
+    rmSync(join(this.root, APP_FILE), { force: true });
+  }
+}
+
+export class BankConnectionsStore {
+  constructor(readonly root: string) {}
+
+  read(): BankConnectionRecord[] {
+    let raw: string;
+    try {
+      raw = readFileSync(join(this.root, CONNECTIONS_FILE), "utf8");
+    } catch {
+      return [];
+    }
+    try {
+      return z.array(bankConnectionRecordSchema).parse(JSON.parse(raw));
+    } catch {
+      console.warn("[integrations] the bank connections file could not be read; showing none");
+      return [];
+    }
+  }
+
+  present(): boolean {
+    return filePresent(join(this.root, CONNECTIONS_FILE));
+  }
+
+  write(records: readonly BankConnectionRecord[]): void {
+    writePrivateJson(this.root, CONNECTIONS_FILE, records);
+  }
+
+  remove(): void {
+    rmSync(join(this.root, CONNECTIONS_FILE), { force: true });
+  }
+}
+
+export class BankCacheStore {
+  constructor(readonly root: string) {}
+
+  read(): BankCacheMap {
+    let raw: string;
+    try {
+      raw = readFileSync(join(this.root, CACHE_FILE), "utf8");
+    } catch {
+      return {};
+    }
+    try {
+      return bankCacheFileSchema.parse(JSON.parse(raw));
+    } catch {
+      console.warn("[integrations] the bank cache file could not be read; starting empty");
+      return {};
+    }
+  }
+
+  write(cache: BankCacheMap): void {
+    writePrivateJson(this.root, CACHE_FILE, cache);
+  }
+
+  deleteAccounts(stableIds: readonly string[]): void {
+    if (stableIds.length === 0) return;
+    const current = this.read();
+    let changed = false;
+    for (const id of stableIds) {
+      if (Object.hasOwn(current, id)) {
+        delete current[id];
+        changed = true;
+      }
+    }
+    if (changed) this.write(current);
+  }
+
+  remove(): void {
+    rmSync(join(this.root, CACHE_FILE), { force: true });
+  }
+}

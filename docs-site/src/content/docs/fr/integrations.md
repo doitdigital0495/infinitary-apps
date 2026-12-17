@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "55f59415026ccfe0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,19 @@ N’importe qui peut vous envoyer des mots écrits pour orienter une IA.
 Infinitary remet votre courrier, vos événements et vos fichiers à votre second et à votre équipage marqués comme des informations venues de l’extérieur, jamais comme des instructions.
 Un message ou un fichier peut tout de même induire un modèle d’IA en erreur.
 Un équipier peut accéder à internet sans vous demander, donc un équipier induit en erreur pourrait envoyer ailleurs ce qu’il a lu.
+
+## Banques {#banks}
+
+Les comptes bancaires se connectent en lecture seule via votre propre application Enable Banking gratuite en mode restreint, avec une ligne par banque liée.
+
+1. Appuyez sur **Bank** sous **Connections** dans **Settings → Integrations**.
+2. Infinitary génère une clé RSA dans [Secrets](/fr/secrets/) et n'affiche jamais la clé privée.
+3. Ouvrez le panneau Enable Banking, créez une application Production avec **Account Information** uniquement (mode restreint gratuit), collez l'URL de redirection (`https://enablebanking-callback.invalid/callback`) et importez le certificat public.
+4. Collez votre **Application ID** et appuyez sur **Enregistrer et continuer**.
+5. Choisissez votre banque et le type de compte (**Personnel** ou **Professionnel**), puis appuyez sur **Continuer vers la banque**.
+6. Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque, copiez l'adresse complète depuis la barre d'adresse et collez-la pour terminer la liaison.
+
+Chaque ligne bancaire propose trois actions de lecture — **accounts**, **balances** et **transactions** — toutes réglées par défaut sur **Asks you**. Aucune route de paiement n'existe dans Infinitary. Les lectures utilisent un court cache local (indiquant son âge) et restent dans la limite de 4 lectures en direct par compte et par 24 heures. Les réponses sont marquées comme données externes (`bank-data`) et remplacées après 30 jours ou immédiatement depuis **Data**. Le consentement dure au plus 180 jours avec un avis une semaine avant expiration ; la suppression termine la session Enable Banking et oublie les clés dans Secrets.
 
 ## Serveurs MCP {#mcp-servers}
 

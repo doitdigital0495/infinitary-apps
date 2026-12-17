@@ -139,6 +139,24 @@ Infinitary hands your mail, events and files to your first mate and crew marked 
 A message or a file can still mislead an AI model.
 A crewmate can reach the internet without asking you, so a misled crewmate could send what it read elsewhere.
 
+## Banks
+
+Bank accounts connect read-only through your own free restricted-mode Enable Banking application, with one row per linked bank.
+
+1. Press **Bank** under **Connections** in **Settings → Integrations**.
+2. Infinitary generates an RSA key inside [Secrets](/secrets/) and never shows the private key.
+3. Open the Enable Banking Control Panel, create a Production application with **Account Information** only (free restricted mode), paste the shown redirect URL (`https://enablebanking-callback.invalid/callback`), and upload the public certificate.
+4. Paste your **Application ID** and press **Save and continue**.
+5. Pick your bank (for example Rabobank or Knab) and account type (**Personal** or **Business**), then press **Continue to bank**.
+6. Approve read-only access in your bank's app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar, paste it into **Returned address**, and press **Finish linking**.
+
+Each bank row provides three read actions — **accounts**, **balances**, and **transactions** (with date filters and paging) — all starting at **Asks you**.
+No payment path exists in Infinitary.
+Reads use a short local cache (stating its age) and stay within 4 live unattended reads per account per 24 hours.
+Bank answers are marked as data from outside (`bank-data`) and replaced with a note in saved conversations after 30 days, or immediately from **Data** at the foot of the tab.
+Bank consent lasts at most 180 days: Infinitary shows a notice a week before it ends and shows **Sign in again** when it expires.
+Removing a bank row ends its session at Enable Banking and forgets its keys in Secrets once no bank rows remain.
+
 ## MCP servers
 
 An MCP server is a program or a web address that offers actions to AI apps.

@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "55f59415026ccfe0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,19 @@ Jeder kann dir Worte schicken, die geschrieben sind, um eine KI zu lenken.
 Infinitary übergibt deine Mails, Termine und Dateien an deinen ersten Offizier und deine Crew als Informationen von außen gekennzeichnet, nie als Anweisungen.
 Eine Nachricht oder eine Datei kann ein KI-Modell trotzdem in die Irre führen.
 Ein Crewmitglied kann ohne Rückfrage ins Internet, deshalb könnte ein in die Irre geführtes Crewmitglied weitergeben, was es gelesen hat.
+
+## Banken {#banks}
+
+Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable Banking-Anwendung im eingeschränkten Modus, mit einer Zeile pro verknüpfter Bank.
+
+1. Drücke unter **Connections** in **Settings → Integrations** auf **Bank**.
+2. Infinitary erstellt einen RSA-Schlüssel in [Secrets](/de/secrets/) und zeigt den privaten Schlüssel niemals an.
+3. Öffne das Enable Banking Control Panel, erstelle eine Production-Anwendung nur mit **Account Information** (kostenloser eingeschränkter Modus), trage die Redirect-URL (`https://enablebanking-callback.invalid/callback`) ein und lade das öffentliche Zertifikat hoch.
+4. Füge deine **Application ID** ein und drücke **Speichern und fortfahren**.
+5. Wähle deine Bank und den Kontotyp (**Privat** oder **Geschäftlich**) und drücke **Weiter zur Bank**.
+6. Genehmige den schreibgeschützten Zugriff in der Banking-App oder im Browser, kopiere anschließend die vollständige Adresse aus der Adressleiste und füge sie ein, um die Verknüpfung abzuschließen.
+
+Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
 
 ## MCP-Server {#mcp-servers}
 

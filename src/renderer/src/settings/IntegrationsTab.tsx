@@ -49,6 +49,7 @@ import { IntegrationRow, type IntegrationRowPlace } from "./IntegrationRow";
 import { splitIntegrations } from "./integrationSplit";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { BankSetup } from "./BankSetup";
 import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
@@ -158,6 +159,9 @@ export function IntegrationsTab() {
   const noticeFrom = useRef<HTMLElement | null>(null);
   /** Google's own-client setup is open (docs/integrations.md, "Google"). */
   const [setup, setSetup] = useState(false);
+  /** Read-only Bank setup/linking is open, or renewing an existing bank row by id. */
+  const [bankOpen, setBankOpen] = useState<string | true | null>(null);
+  const bankChip = useRef<HTMLButtonElement>(null);
   const hostSignIn = useForgeHostSignIn();
   const pending = useShellStore((s) => s.pendingForgeSignIn);
   // The words from outside this build keeps for a while, deleted in the Data section below.
@@ -455,6 +459,17 @@ export function IntegrationsTab() {
       go: false,
     });
   }, [mcpArrival, loaded, openMcpForm]);
+  // A card's Bank (`settingsItem` "bank") opens Bank's setup; linking stays the captain's press.
+  const bankArrival = useShellStore(
+    (s) => s.settingsItem?.section === "integrations" && s.settingsItem.item === "bank",
+  );
+  useEffect(() => {
+    if (!bankArrival || !loaded) return;
+    useShellStore.getState().clearSettingsItem();
+    setAdding(false);
+    setSetup(false);
+    setBankOpen(true);
+  }, [bankArrival, loaded]);
   // A card's Slack (`settingsItem` "slack?name=…") opens Slack's setup; nothing starts before Connect.
   const slackArrival = useShellStore((s) =>
     s.settingsItem?.section === "integrations" && /^slack(\?|$)/.test(s.settingsItem.item)
@@ -654,9 +669,14 @@ export function IntegrationsTab() {
               ? signIn
               : integration.kind === "mcp"
                 ? () => mcpSignInAgain(integration.id)
-                : integration.host
-                  ? () => hostSignIn.connect(integration.host ?? "")
-                  : () => beginSignIn(integration.kind)
+                : integration.kind === "bank"
+                  ? () => {
+                      setError(null);
+                      setBankOpen(integration.id);
+                    }
+                  : integration.host
+                    ? () => hostSignIn.connect(integration.host ?? "")
+                    : () => beginSignIn(integration.kind)
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
@@ -700,6 +720,20 @@ export function IntegrationsTab() {
           >
             {googleReturn.cleared}
           </p>
+        )}
+        {integration.kind === "bank" && bankOpen === integration.id && (
+          <BankSetup
+            key={`renew-${integration.id}`}
+            appKept={true}
+            renew={integration}
+            onAppSaved={setView}
+            onLinked={(id, next) => {
+              setView(next);
+              setBankOpen(null);
+              setOpen(id);
+            }}
+            onCancel={() => setBankOpen(null)}
+          />
         )}
         {open === integration.id &&
           editing?.id === integration.id &&
@@ -809,9 +843,13 @@ export function IntegrationsTab() {
       !isServerIntegration(entry.kind) && entry.kind !== "inbox" && entry.kind !== "github",
   );
   const mcpAddable = view.addable.some((entry) => entry.kind === "mcp");
+  const bankAppKept =
+    view.addable.find((entry) => entry.kind === "bank")?.client?.kept === true ||
+    view.integrations.some((row) => row.kind === "bank" && row.client?.kept === true);
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
     adding ||
+    bankOpen === true ||
     (setup && !googleRow) ||
     (notice !== null && !view.integrations.some((row) => row.kind === notice)) ||
     (browser !== null && !view.integrations.some((row) => row.kind === browser));
@@ -900,6 +938,23 @@ export function IntegrationsTab() {
                       >
                         {plusIcon}
                         <span>{INTEGRATIONS_MCP_WORDS.add}</span>
+                      </button>
+                    ) : kind.kind === "bank" ? (
+                      <button
+                        ref={bankChip}
+                        type="button"
+                        className="fm-connect-chip"
+                        data-forge-chip="bank"
+                        aria-expanded={bankOpen === true}
+                        onClick={() => {
+                          setError(null);
+                          setAdding(false);
+                          setSetup(false);
+                          setBankOpen((cur) => (cur === true ? null : true));
+                        }}
+                      >
+                        {plusIcon}
+                        <span>{kind.name}</span>
                       </button>
                     ) : kind.kind === "google" && googleNeedsSetup ? (
                       <button
@@ -1034,6 +1089,22 @@ export function IntegrationsTab() {
                   </div>
                 </div>
               </div>
+            )}
+            {bankOpen === true && (
+              <BankSetup
+                key="new-bank"
+                appKept={bankAppKept}
+                onAppSaved={setView}
+                onLinked={(id, next) => {
+                  setView(next);
+                  setBankOpen(null);
+                  setOpen(id);
+                }}
+                onCancel={() => {
+                  setBankOpen(null);
+                  bankChip.current?.focus();
+                }}
+              />
             )}
             {!googleRow && setupAside}
             {notice && !view.integrations.some((row) => row.kind === notice) && noticeAside}

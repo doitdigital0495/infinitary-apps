@@ -564,6 +564,20 @@ Its last group says what the app does against a message written to mislead an ag
 Open the page again, while that sign-in waits, reuses the accept it followed.
 Cancel, closing Settings or leaving the tab asks nothing of Google.
 
+## Banks
+
+Bank accounts (`bank`, `src/core/integrations/providers/bank/`) connect read-only bank accounts through the person's own Enable Banking application, one row per linked bank (for example Rabobank and Knab).
+Settings -> Integrations' `+ Bank` chip generates a 2048-bit RSA keypair in pure Node.js (`cert.ts`), keeps the private key inside Secrets as a hidden entry (`Enable Banking key`) and shows only the public X.509 certificate and redirect address (`https://enablebanking-callback.invalid/callback`, since Enable Banking rejects loopback `http://` redirect addresses in production) to register in the Enable Banking Control Panel as a free restricted-mode Account Information application, then saves the Application ID in `userData/integrations/bank-app.json` (0600, no private key).
+Every Enable Banking call runs through the `enable-banking` Secrets broker (`broker.ts`), which declares `signIn: true`, signs a 1-hour RS256 JWT inside the protected owner, and sends only to `https://api.enablebanking.com` (or `INFINITARY_ENABLE_BANKING_URL` in an unpackaged run) on a strict read/session allow-list (`GET /aspsps`, `POST /auth`, `POST /sessions`, `GET` and `DELETE /sessions/{id}`, and `GET /accounts/{uid}/details|balances|transactions`); no payment path exists in code, and redirects are refused.
+
+Linking picks a bank from `GET /aspsps?country=NL` and an account type (`personal` or `business`), opens the bank's authorization page in the person's browser (working identically from a window on another computer), and finishes when the person pastes the returned address containing `code` and `state`; a mismatched state, error parameter, or mismatched bank is refused and ends any mismatched session.
+Each bank row exposes three read actions, all starting at Asks you: `accounts`, `balances`, and `transactions` (with `date_from`, `date_to`, `status`, `page`, and `page_size`).
+Every answer is fenced as `bank-data` with `kept: { days: 30, what: "bank data" }` (`SavedOutsideData`), since remittance descriptions and counterparty names are words anyone can write; Settings -> Integrations -> Data deletes them on demand.
+Per-account reads are kept in a 0600 local cache (`bank-cache.json`) with a 15-minute short cache and a rolling 24-hour budget of 4 unattended live reads per account; every answer states `cached_at` and `cache_age_seconds`.
+Consents are capped at 180 days (and the bank's `maximum_consent_validity`): within 7 days of expiry the row shows a renewal notice with Sign in again, and past expiry health turns to `needs_reauth` with Sign in again and live reads are refused until renewed (preserving stable account identity across renewal).
+Removing a bank row ends its session at Enable Banking (`DELETE /sessions/{id}`), deletes its cached data, and forgets the hidden RSA key in Secrets once no bank rows remain.
+Older desktop views that do not list `bank-integration` receive `inf:integrations:list` and `inf:integrations` without `bank` rows or addable entries (`cardCompatibility.ts`); phones render bank rows as any other integration row.
+
 ## GitLab and GitHub Enterprise
 
 Each signed-in GitLab host (`gitlab`) and GitHub Enterprise host (`github-enterprise`) is its own integration (`providers/forgeHosts.ts`), over `ForgeSignIns` and its existing locked per-host files, health and renewal.

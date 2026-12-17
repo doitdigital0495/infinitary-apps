@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "55f59415026ccfe0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,19 @@ AI を誘導するために書かれた言葉は、誰でもあなたに送る�
 Infinitary は、メール、予定、ファイルを外部からの情報として印を付けて一等航海士と乗組員に渡し、指示としては決して渡しません。
 それでも、メッセージやファイルが AI モデルを惑わすことはありえます。
 乗組員はあなたに確認せずにインターネットにアクセスできるので、惑わされた乗組員が読んだ内容をほかの場所へ送ってしまう可能性があります。
+
+## 銀行 {#banks}
+
+銀行口座は、無料の制限モードで登録した自身の Enable Banking アプリを通じて読み取り専用で接続され、連携した銀行ごとに1行表示されます。
+
+1. **Settings → Integrations** の **Connections** で **Bank** を押します。
+2. Infinitary は [Secrets](/ja/secrets/) 内に RSA 鍵を生成し、秘密鍵を表示しません。
+3. Enable Banking コントロールパネルを開き、**Account Information** のみの Production アプリ（無料制限モード）を作成し、リダイレクト URL（`https://enablebanking-callback.invalid/callback`）と公開証明書を登録します。
+4. **Application ID** を貼り付けて **保存して続行** を押します。
+5. 銀行と口座種別（**個人** または **法人**）を選び、**銀行へ進む** を押します。
+6. 銀行のアプリまたはブラウザで読み取り専用アクセスを承認し、アドレスバーの URL 全体をコピーして貼り付け、連携を完了します。
+
+各銀行行には **accounts**、**balances**、**transactions** の3つの読み取りアクションがあり、すべて **Asks you** から始まります。Infinitary に決済ルートは存在しません。読み取りは短いローカルキャッシュ（経過時間を明示）を使い、1口座あたり24時間で最大4回のライブ取得に抑えます。応答は外部データ（`bank-data`）として保護され、30日後または **Data** から即時に削除されます。同意は最長180日間で期限の1週間前に通知が表示され、削除すると Enable Banking のセッションを終了して Secrets の鍵も削除します。
 
 ## MCP サーバー {#mcp-servers}
 

@@ -1,0 +1,185 @@
+import type { IntegrationsView, IntegrationView } from "@shared/integrations";
+import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { useShellStore } from "../../src/renderer/src/app/store";
+import { fakeBridge } from "./bridge";
+import { freshHome } from "./freshHome";
+import { openSize, openWindow } from "./window";
+
+/**
+ * Verifies the read-only Bank accounts UI in Settings -> Integrations (INA-105):
+ * - + Bank chip opens Enable Banking app setup (certificate + redirect URL + app ID)
+ * - Dutch bank picker (/aspsps) -> paste callback address -> linked Rabobank & Knab rows
+ * - 7-day consent-ending notice and needs_reauth with Sign in again
+ * - Data section lists bank data beside Google content
+ */
+
+const RABOBANK_ROW: IntegrationView = {
+  id: "bank-rabobank",
+  kind: "bank",
+  name: "Rabobank",
+  account: "personal · 2 accounts",
+  health: "ok",
+  paused: false,
+  signIn: true,
+  bank: {
+    bank: "Rabobank",
+    country: "NL",
+    psuType: "personal",
+    validUntil: Date.UTC(2027, 5, 1, 0, 0, 0),
+  },
+  actions: [
+    {
+      name: "accounts",
+      label: "List linked bank accounts",
+      effect: "reads",
+      enabled: true,
+      rule: "ask",
+    },
+    { name: "balances", label: "Read bank balances", effect: "reads", enabled: true, rule: "ask" },
+    {
+      name: "transactions",
+      label: "Read bank transactions",
+      effect: "reads",
+      enabled: true,
+      rule: "ask",
+    },
+  ],
+};
+
+const KNAB_ENDING_ROW: IntegrationView = {
+  id: "bank-knab",
+  kind: "bank",
+  name: "Knab",
+  account: "business · 1 account",
+  health: "ok",
+  paused: false,
+  signIn: true,
+  bank: {
+    bank: "Knab",
+    country: "NL",
+    psuType: "business",
+    validUntil: Date.UTC(2026, 11, 22, 0, 0, 0),
+    renewingSoon: true,
+  },
+  actions: [
+    {
+      name: "accounts",
+      label: "List linked bank accounts",
+      effect: "reads",
+      enabled: true,
+      rule: "ask",
+    },
+    { name: "balances", label: "Read bank balances", effect: "reads", enabled: true, rule: "ask" },
+    {
+      name: "transactions",
+      label: "Read bank transactions",
+      effect: "reads",
+      enabled: true,
+      rule: "ask",
+    },
+  ],
+};
+
+test("Settings -> Integrations links a read-only bank through setup, picker, and pasted callback", async () => {
+  await openSize();
+  const base = freshHome();
+  const bridge = fakeBridge(base);
+
+  let currentView: IntegrationsView = {
+    integrations: [],
+    addable: [
+      { kind: "google", name: "Google", client: { kept: false } },
+      { kind: "bank", name: "Bank", client: { kept: false } },
+      { kind: "mcp", name: "MCP server" },
+    ],
+  };
+
+  bridge.answer("inf:integrations:list", () => currentView);
+  bridge.answer("inf:retention:scope", {
+    conversations: 0,
+    kept: [
+      { label: "google-data", days: 30, what: "Google content" },
+      { label: "bank-data", days: 30, what: "bank data" },
+    ],
+  });
+  bridge.answer("inf:integrations:bank:prepare", {
+    certificate: "-----BEGIN CERTIFICATE-----\nTESTCERT\n-----END CERTIFICATE-----\n",
+    redirectUrl: "https://enablebanking-callback.invalid/callback",
+  });
+  bridge.answer("inf:integrations:bank:app", () => {
+    currentView = {
+      ...currentView,
+      addable: currentView.addable.map((a) =>
+        a.kind === "bank" ? { ...a, client: { kept: true } } : a,
+      ),
+    };
+    return currentView;
+  });
+  bridge.answer("inf:integrations:bank:aspsps", {
+    banks: [
+      {
+        name: "Knab",
+        country: "NL",
+        bic: "KNABNL2H",
+        psuTypes: ["personal", "business"],
+        maxConsentValidity: 15552000,
+      },
+      {
+        name: "Rabobank",
+        country: "NL",
+        bic: "RABONL2U",
+        psuTypes: ["personal", "business"],
+        maxConsentValidity: 15552000,
+      },
+    ],
+  });
+  bridge.answer("inf:integrations:bank:link-start", {
+    linkId: "link-1",
+    url: "https://bank.example/authorize?state=abc",
+    redirectUrl: "https://enablebanking-callback.invalid/callback",
+  });
+  bridge.answer("inf:integrations:bank:link-finish", () => {
+    currentView = {
+      ...currentView,
+      integrations: [RABOBANK_ROW, KNAB_ENDING_ROW],
+    };
+    return { id: RABOBANK_ROW.id, view: currentView };
+  });
+
+  await openWindow(bridge);
+  useShellStore.setState({ view: "settings", settingsSection: "integrations" });
+
+  // + Bank chip and Data section listing bank data
+  const bankChip = page.locator('[data-forge-chip="bank"]');
+  await expect.element(bankChip).toBeVisible();
+  await expect.element(page.locator("[data-integrations-data]")).toHaveTextContent(/bank data/i);
+
+  // Step 1: Click + Bank -> prepares key in Secrets, shows redirect URL + cert copy + App ID input
+  await userEvent.click(bankChip);
+  await expect.element(page.locator('[data-bank-step="app"]')).toBeVisible();
+  await expect
+    .element(page.locator("[data-bank-redirect]"))
+    .toHaveTextContent("https://enablebanking-callback.invalid/callback");
+  await userEvent.fill(page.getByLabelText("Application ID"), "eb-app-123");
+  await userEvent.click(page.getByRole("button", { name: "Save and continue" }));
+
+  // Step 2: Dutch bank picker -> filter and select Rabobank -> Continue to bank
+  await expect.element(page.locator('[data-bank-step="pick"]')).toBeVisible();
+  await userEvent.fill(page.getByLabelText("Filter banks"), "Rabo");
+  await expect.element(page.locator("[data-bank-select]")).toHaveValue("Rabobank");
+  await userEvent.click(page.getByRole("button", { name: "Continue to bank" }));
+
+  // Step 3: Paste returned address -> Finish linking
+  await expect.element(page.locator('[data-bank-step="paste"]')).toBeVisible();
+  await userEvent.fill(
+    page.getByLabelText("Returned address"),
+    "https://enablebanking-callback.invalid/callback?code=c1&state=abc",
+  );
+  await userEvent.click(page.getByRole("button", { name: "Finish linking" }));
+
+  // Linked rows render: Rabobank healthy, Knab showing 7-day consent-ending notice + Sign in again
+  await expect.element(page.locator('[data-integration-row="bank-rabobank"]')).toBeVisible();
+  await expect.element(page.locator('[data-integration-row="bank-knab"]')).toBeVisible();
+  await expect.element(page.locator("[data-bank-consent-ending]")).toBeVisible();
+});

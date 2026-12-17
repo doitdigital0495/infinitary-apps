@@ -2174,6 +2174,33 @@ integrationsAskTaskRemovals
 integrationsAskTaskWhole		
 integrationsAskWhole		
 integrationsAsksAlwaysHereLine		
+integrationsBankAppIdLabel		
+integrationsBankConsentEnding	date	
+integrationsBankContinue		
+integrationsBankCopyCert		
+integrationsBankCopyRedirect		
+integrationsBankEditApp		
+integrationsBankFilterLabel		
+integrationsBankFilterPlaceholder		
+integrationsBankFinish		
+integrationsBankOpenAgain		
+integrationsBankOpenPanel		
+integrationsBankPasteLabel		
+integrationsBankPasteLead		
+integrationsBankPasteTitle		
+integrationsBankPickLead		
+integrationsBankPickTitle		
+integrationsBankRenewTitle	bank	
+integrationsBankSaveApp		
+integrationsBankSelectLabel		
+integrationsBankSetupLead		
+integrationsBankSetupStepCert		
+integrationsBankSetupStepPanel		
+integrationsBankSetupStepRedirect		
+integrationsBankSetupTitle		
+integrationsBankTypeBusiness		
+integrationsBankTypeLabel		
+integrationsBankTypePersonal		
 integrationsClientFileNotTaken	name	
 integrationsConfirmKeeps	asker	
 integrationsConfirmNotNow		
@@ -5686,6 +5713,7 @@ settingsModelsSummaryDecisionsAuto
 settingsModelsSummaryDecisionsUnanswered		
 settingsModelsSummaryNew	count	
 settingsModelsSummaryNotInUse	count	
+settingsOutsideDataBankData		
 settingsOutsideDataDelete	what	
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	

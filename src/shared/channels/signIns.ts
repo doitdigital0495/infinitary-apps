@@ -7,6 +7,15 @@ import {
   allowanceReaderOfferStateSchema,
   allowanceReaderOffersSchema,
 } from "../allowanceReader";
+import {
+  bankAppPrepareResponseSchema,
+  bankAppSaveInputSchema,
+  bankAspspsResponseSchema,
+  bankLinkCancelInputSchema,
+  bankLinkFinishInputSchema,
+  bankLinkStartInputSchema,
+  bankLinkStartResponseSchema,
+} from "../bank";
 import { accountBudgetSchema } from "../budget";
 import {
   customApiAddressSchema,
@@ -634,6 +643,57 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([]),
+    response: integrationsViewSchema,
+  },
+  // Read-only Bank accounts over Enable Banking (docs/integrations.md, "Banks"):
+  // prepare generates the RSA key inside Secrets and returns the public X.509
+  // certificate; app saves the Enable Banking application id; aspsps lists
+  // banks; link-start/link-finish/link-cancel run the paste-callback bank link.
+  "inf:integrations:bank:prepare": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: bankAppPrepareResponseSchema,
+  },
+  "inf:integrations:bank:app": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([bankAppSaveInputSchema]),
+    response: integrationsViewSchema,
+  },
+  "inf:integrations:bank:aspsps": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z
+        .string()
+        .regex(/^[A-Z]{2}$/)
+        .optional(),
+    ]),
+    response: bankAspspsResponseSchema,
+  },
+  "inf:integrations:bank:link-start": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([bankLinkStartInputSchema]),
+    response: bankLinkStartResponseSchema,
+  },
+  "inf:integrations:bank:link-finish": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([bankLinkFinishInputSchema]),
+    response: z.object({ id: integrationIdSchema, view: integrationsViewSchema }).strict(),
+  },
+  "inf:integrations:bank:link-cancel": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([bankLinkCancelInputSchema.optional()]),
     response: integrationsViewSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

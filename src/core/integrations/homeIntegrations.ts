@@ -22,6 +22,8 @@ import { INFINITARY_COMMAND } from "./commandWords";
 import type { InsideJobModels } from "./insideJob";
 import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
+import { bankIntegration } from "./providers/bank/bankIntegration";
+import { enableBankingBaseUrl } from "./providers/bank/broker";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
@@ -131,6 +133,13 @@ export function startHomeIntegrations(options: {
         version: host.app.version,
       })
     : undefined;
+  const bankBinding = bankIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    baseUrl: enableBankingBaseUrl({ packaged: host.app.packaged }),
+    now,
+    changed: () => integrationsChanged(),
+  });
   const mcpBinding = mcpIntegration({
     root: paths.integrationsDir,
     env: () => hostEnv(),
@@ -187,6 +196,7 @@ export function startHomeIntegrations(options: {
         }),
       ),
       ...(googleBinding ? [googleBinding] : []),
+      bankBinding,
       mcpBinding,
       integrationInbox.binding(),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),

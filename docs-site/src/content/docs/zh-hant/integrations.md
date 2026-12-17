@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "55f59415026ccfe0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,19 @@ Google 提問時，Infinitary 會在一張註明由 Gmail、日曆、雲端硬�
 Infinitary 把你的郵件、活動和檔案交給大副和船員時，會標示為來自外部的資訊，絕不當作指示。
 但一則訊息或一個檔案仍然可能誤導 AI 模型。
 船員可以不經詢問就連上網際網路，所以被誤導的船員可能會把讀到的內容傳到別處。
+
+## 銀行 {#banks}
+
+銀行帳戶透過你自己的免費受限模式 Enable Banking 應用程式以唯讀方式連線，每家已連結銀行對應一列。
+
+1. 在 **Settings → Integrations** 的 **Connections** 下點擊 **Bank**。
+2. Infinitary 會在 [Secrets](/zh-hant/secrets/) 內產生 RSA 金鑰，絕不顯示私鑰。
+3. 開啟 Enable Banking 控制台，建立僅啟用 **Account Information** 的 Production 應用程式（免費受限模式），填入重新導向 URL（`https://enablebanking-callback.invalid/callback`）並上傳公鑰憑證。
+4. 貼上 **Application ID** 並點擊 **儲存並繼續**。
+5. 選擇銀行與帳戶類型（**個人** 或 **企業**），再點擊 **前往銀行**。
+6. 在銀行應用程式或瀏覽器中核准唯讀存取，從網址列複製完整網址並貼上以完成連結。
+
+每家銀行列提供三個唯讀動作——**accounts**、**balances** 與 **transactions**——預設皆為 **Asks you**。Infinitary 中不存在任何付款路徑。讀取使用短期本機快取（標明快取時間），並將每個帳戶每 24 小時的即時讀取限制在 4 次以內。銀行回應會標記為外部資料（`bank-data`），30 天後或在 **Data** 中立即替換為提示。授權最長 180 天，到期前一週顯示提醒；移除時會在 Enable Banking 結束工作階段並忘記 Secrets 中的金鑰。
 
 ## MCP 伺服器 {#mcp-servers}
 
