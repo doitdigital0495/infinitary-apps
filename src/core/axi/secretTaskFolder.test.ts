@@ -22,7 +22,13 @@ beforeAll(async () => {
 
 it("checks, requests and cancels from the task command's own working folder", async () => {
   const cwd = realpathSync(scratchDir("secret-task-command-"));
-  const program = realpathSync(process.execPath);
+  const host = hostEnv();
+  const shell = hostPlatform() === "win32" ? (await findWindowsGit(host))?.bash : "/bin/sh";
+  if (!shell) throw new Error("The Windows task shell needs Git Bash.");
+  // Off Windows the bound program is the system shell: a root-owned file is run
+  // in place, where the test's own node binary is user-owned and would be copied
+  // and hashed (about 119 MB) on each call.
+  const program = realpathSync(hostPlatform() === "win32" ? process.execPath : shell);
   const backend = await ProtectedSecrets.open({
     dir: scratchDir("secret-command-owner-"),
     custody: disposableCustody(),
@@ -33,9 +39,6 @@ it("checks, requests and cancels from the task command's own working folder", as
   });
   await backend.putSecret("example", "Example", Buffer.from("invented"), { discoverable: true });
   const owner = new SecretRequests(backend);
-  const host = hostEnv();
-  const shell = hostPlatform() === "win32" ? (await findWindowsGit(host))?.bash : "/bin/sh";
-  if (!shell) throw new Error("The Windows task shell needs Git Bash.");
   const binDir = resolve(__dirname, "../../../resources/axi-bin");
   const channel = await AxiChannel.open({
     spawner: forkChildProcess(entry),
@@ -83,4 +86,4 @@ it("checks, requests and cancels from the task command's own working folder", as
   } finally {
     channel.close();
   }
-});
+}, 15_000);
