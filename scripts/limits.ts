@@ -635,6 +635,24 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/integrations/store.ts": {
     OLDER_BUILD_OFF_MAX: outside("an older build reads the first ones; the whole list is in actions-off.json"),
   },
+  // Read-only Bank accounts integration over Enable Banking (docs/integrations.md, "Banks"):
+  // PSD2 caps consent at 180 days and unattended AISP reads at 4 per account per 24 hours.
+  "src/shared/bank.ts": {
+    BANK_MAX_CONSENT_DAYS: outside(
+      "PSD2 and Enable Banking cap read-only bank consent at 180 days; the person renews via Sign in again in Settings -> Integrations",
+    ),
+    BANK_DAILY_READ_LIMIT: outside(
+      "PSD2 caps unattended AISP reads at 4 per account per 24 hours; additional calls serve the short cache and state its age, or wait for the 24-hour window to roll",
+    ),
+  },
+  "src/core/integrations/providers/bank/bankIntegration.ts": {
+    MAX_CONSENT_SECONDS: outside(
+      "PSD2 and Enable Banking cap read-only bank consent at 180 days; the person renews via Sign in again in Settings -> Integrations",
+    ),
+    MAX_TRANSACTION_PAGES: physical(
+      "Enable Banking transaction paging stops after 25 continuation pages in one read to bound memory and API loops; narrow date_from/date_to for longer ranges",
+    ),
+  },
   "src/core/jobs/jobManager.ts": {
     SYNC_CAP_MS: record("the command goes on as a background job; its exit wakes the owner"),
     OUTPUT_CAP: physical("tail kept; the rest spills to a file the output names"),

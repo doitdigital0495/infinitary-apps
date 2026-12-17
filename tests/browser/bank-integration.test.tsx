@@ -97,7 +97,7 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
 
   bridge.answer("inf:integrations:list", () => currentView);
   bridge.answer("inf:retention:scope", {
-    conversations: 0,
+    knowledge: false,
     kept: [
       { label: "google-data", days: 30, what: "Google content" },
       { label: "bank-data", days: 30, what: "bank data" },
@@ -151,27 +151,26 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   useShellStore.setState({ view: "settings", settingsSection: "integrations" });
 
   // + Bank chip and Data section listing bank data
-  const bankChip = page.locator('[data-forge-chip="bank"]');
+  const bankChip = page.getByRole("button", { name: "Bank" });
   await expect.element(bankChip).toBeVisible();
-  await expect.element(page.locator("[data-integrations-data]")).toHaveTextContent(/bank data/i);
+  await expect.element(page.getByText(/bank data/i)).toBeVisible();
 
   // Step 1: Click + Bank -> prepares key in Secrets, shows redirect URL + cert copy + App ID input
   await userEvent.click(bankChip);
-  await expect.element(page.locator('[data-bank-step="app"]')).toBeVisible();
   await expect
-    .element(page.locator("[data-bank-redirect]"))
-    .toHaveTextContent("https://enablebanking-callback.invalid/callback");
+    .element(page.getByText("https://enablebanking-callback.invalid/callback"))
+    .toBeVisible();
   await userEvent.fill(page.getByLabelText("Application ID"), "eb-app-123");
   await userEvent.click(page.getByRole("button", { name: "Save and continue" }));
 
   // Step 2: Dutch bank picker -> filter and select Rabobank -> Continue to bank
-  await expect.element(page.locator('[data-bank-step="pick"]')).toBeVisible();
+  await expect.element(page.getByLabelText("Filter banks")).toBeVisible();
   await userEvent.fill(page.getByLabelText("Filter banks"), "Rabo");
-  await expect.element(page.locator("[data-bank-select]")).toHaveValue("Rabobank");
+  await expect.element(page.getByLabelText("Bank")).toHaveValue("Rabobank");
   await userEvent.click(page.getByRole("button", { name: "Continue to bank" }));
 
   // Step 3: Paste returned address -> Finish linking
-  await expect.element(page.locator('[data-bank-step="paste"]')).toBeVisible();
+  await expect.element(page.getByLabelText("Returned address")).toBeVisible();
   await userEvent.fill(
     page.getByLabelText("Returned address"),
     "https://enablebanking-callback.invalid/callback?code=c1&state=abc",
@@ -179,7 +178,7 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   await userEvent.click(page.getByRole("button", { name: "Finish linking" }));
 
   // Linked rows render: Rabobank healthy, Knab showing 7-day consent-ending notice + Sign in again
-  await expect.element(page.locator('[data-integration-row="bank-rabobank"]')).toBeVisible();
-  await expect.element(page.locator('[data-integration-row="bank-knab"]')).toBeVisible();
-  await expect.element(page.locator("[data-bank-consent-ending]")).toBeVisible();
+  await expect.element(page.getByText("Rabobank")).toBeVisible();
+  await expect.element(page.getByText("Knab")).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Sign in again" })).toBeVisible();
 });

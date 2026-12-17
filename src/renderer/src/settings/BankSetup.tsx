@@ -339,7 +339,7 @@ export function BankSetup({
                 {m.integrationsBankSaveApp()}
               </Button>
               <Button variant="ghost" size="sm" onClick={cancel}>
-                {m.settingsCommonCancel()}
+                {m.integrationsSignInCancel()}
               </Button>
             </div>
           </form>
@@ -413,7 +413,7 @@ export function BankSetup({
                 {m.integrationsBankEditApp()}
               </Button>
               <Button variant="ghost" size="sm" onClick={cancel}>
-                {m.settingsCommonCancel()}
+                {m.integrationsSignInCancel()}
               </Button>
             </div>
           </form>
@@ -458,7 +458,7 @@ export function BankSetup({
                 </Button>
               )}
               <Button variant="ghost" size="sm" onClick={cancel}>
-                {m.settingsCommonCancel()}
+                {m.integrationsSignInCancel()}
               </Button>
             </div>
           </form>

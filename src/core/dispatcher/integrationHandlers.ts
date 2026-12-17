@@ -56,11 +56,11 @@ export function integrationHandlers(
     "inf:integrations:secret": (id, slot, value) =>
       services.integrations.setSecret(id, slot, value),
     "inf:integrations:client": (kind, file) => services.integrations.keepClient(kind, file),
-    "inf:integrations:bank:prepare": () => services.integrations.bankPrepare(),
-    "inf:integrations:bank:app": (input) => services.integrations.bankSaveApp(input),
-    "inf:integrations:bank:aspsps": (country) => services.integrations.bankAspsps(country),
-    "inf:integrations:bank:link-start": (input) => services.integrations.bankLinkStart(input),
-    "inf:integrations:bank:link-finish": (input) => services.integrations.bankLinkFinish(input),
-    "inf:integrations:bank:link-cancel": (input) => services.integrations.bankLinkCancel(input),
+    "inf:integrations:bank:prepare": () => services.integrations.bank.prepare(),
+    "inf:integrations:bank:app": (input) => services.integrations.bank.saveApp(input),
+    "inf:integrations:bank:aspsps": (country) => services.integrations.bank.aspsps(country),
+    "inf:integrations:bank:link-start": (input) => services.integrations.bank.linkStart(input),
+    "inf:integrations:bank:link-finish": (input) => services.integrations.bank.linkFinish(input),
+    "inf:integrations:bank:link-cancel": (input) => services.integrations.bank.linkCancel(input),
   };
 }

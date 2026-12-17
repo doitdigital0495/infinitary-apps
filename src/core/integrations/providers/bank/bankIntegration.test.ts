@@ -56,9 +56,9 @@ function createFakeKeys(): IntegrationKeys & {
     },
     use: async (input) => {
       const broker = brokers.get(input.broker);
-      if (!broker) return { state: "refused" };
+      if (!broker) return { state: "denied" };
       const prepared = await broker.prepare(input.input);
-      if (!prepared) return { state: "refused" };
+      if (!prepared) return { state: "denied" };
       const values: Record<string, Buffer> = {};
       for (const [slot, ref] of Object.entries(prepared.facts.secrets)) {
         const found = entries.get(ref);
@@ -283,7 +283,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
   it("prepares RSA key inside Secrets without storing private key on disk, links Rabobank and Knab, and rejects bad callbacks", async () => {
     const { keys, service } = setupService();
 
-    const prepared = await service.bankPrepare();
+    const prepared = await service.bank.prepare();
     expect(prepared.redirectUrl).toBe(BANK_DEFAULT_REDIRECT_URL);
     expect(new X509Certificate(prepared.certificate).subject).toContain(
       "Infinitary Enable Banking",
@@ -294,12 +294,12 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
     const appJson = readFileSync(join(root, "bank-app.json"), "utf8");
     expect(appJson).not.toContain("PRIVATE KEY");
 
-    await service.bankSaveApp({ appId: "eb-app-1" });
-    const { banks } = await service.bankAspsps("NL");
+    await service.bank.saveApp({ appId: "eb-app-1" });
+    const { banks } = await service.bank.aspsps("NL");
     expect(banks.map((b) => b.name)).toEqual(["Knab", "Rabobank"]);
 
     // Link Rabobank (personal)
-    const raboStart = await service.bankLinkStart({
+    const raboStart = await service.bank.linkStart({
       bank: "Rabobank",
       country: "NL",
       psuType: "personal",
@@ -308,26 +308,26 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
 
     // Wrong state is refused.
     await expect(
-      service.bankLinkFinish({
+      service.bank.linkFinish({
         linkId: raboStart.linkId,
         address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=wrong-state`,
       }),
     ).rejects.toThrow(/does not match/);
 
-    const raboDone = await service.bankLinkFinish({
+    const raboDone = await service.bank.linkFinish({
       linkId: raboStart.linkId,
       address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(raboState)}`,
     });
     expect(raboDone.id).toBe("bank-rabobank");
 
     // Link Knab (business)
-    const knabStart = await service.bankLinkStart({
+    const knabStart = await service.bank.linkStart({
       bank: "Knab",
       country: "NL",
       psuType: "business",
     });
     const knabState = new URL(knabStart.url).searchParams.get("state") ?? "";
-    const knabDone = await service.bankLinkFinish({
+    const knabDone = await service.bank.linkFinish({
       linkId: knabStart.linkId,
       address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-knab&state=${encodeURIComponent(knabState)}`,
     });
@@ -348,15 +348,15 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
 
   it("fences answers as bank-data kept 30 days, caches reads with age, and enforces 4 live reads per 24h", async () => {
     const { service } = setupService();
-    await service.bankPrepare();
-    await service.bankSaveApp({ appId: "eb-app-1" });
-    const started = await service.bankLinkStart({
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+    const started = await service.bank.linkStart({
       bank: "Rabobank",
       country: "NL",
       psuType: "personal",
     });
     const state = new URL(started.url).searchParams.get("state") ?? "";
-    const { id } = await service.bankLinkFinish({
+    const { id } = await service.bank.linkFinish({
       linkId: started.linkId,
       address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(state)}`,
     });
@@ -369,7 +369,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
     expect(service.kept()).toEqual([{ label: BANK_DATA_FENCE, ...BANK_DATA_KEPT }]);
 
     // 1st live read: balances
-    const b1 = await service.call(id, "balances", {}, { kind: "firstmate" });
+    const b1 = await service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
     const b1Spans = fencedSpans(b1.text);
     expect(b1Spans).toHaveLength(1);
     expect(b1Spans[0]?.label).toBe(BANK_DATA_FENCE);
@@ -381,19 +381,18 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
 
     // 5 minutes later: served from short cache without calling Enable Banking.
     clock += 5 * 60 * 1000;
-    const b2 = await service.call(id, "balances", {}, { kind: "firstmate" });
+    const b2 = await service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
     const b2Data = JSON.parse(fencedSpans(b2.text)[0]?.words ?? "{}");
     expect(b2Data.accounts[0].from_cache).toBe(true);
     expect(b2Data.accounts[0].cache_age_seconds).toBe(300);
     expect(standIn.balanceCalls).toBe(1);
 
     // 2nd live read: transactions (fetches 2 pages via continuation_key, supports date filter + paging).
-    const tx1 = await service.call(
-      id,
-      "transactions",
-      { date_from: "2026-12-12", page: 1, page_size: 10 },
-      { kind: "firstmate" },
-    );
+    const tx1 = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      date_from: "2026-12-12",
+      page: 1,
+      page_size: 10,
+    });
     const tx1Spans = fencedSpans(tx1.text);
     expect(tx1Spans[0]?.label).toBe(BANK_DATA_FENCE);
     const tx1Data = JSON.parse(tx1Spans[0]?.words ?? "{}");
@@ -402,10 +401,10 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
     expect(tx1Data.accounts[0].reads_used_today).toBe(2);
 
     // Spend reads 3 and 4, then 5th live read must NOT call Enable Banking.
-    await service.call(id, "balances", { refresh: true }, { kind: "firstmate" });
-    await service.call(id, "balances", { refresh: true }, { kind: "firstmate" });
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
     expect(standIn.balanceCalls).toBe(3);
-    const b5 = await service.call(id, "balances", { refresh: true }, { kind: "firstmate" });
+    const b5 = await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
     const b5Data = JSON.parse(fencedSpans(b5.text)[0]?.words ?? "{}");
     expect(b5Data.accounts[0].budget_exhausted).toBe(true);
     expect(b5Data.accounts[0].reads_remaining_today).toBe(0);
@@ -414,15 +413,15 @@ describe("BankIntegration over PA-80 stand-in Enable Banking", () => {
 
   it("shows 7-day consent notice, marks needs_reauth past expiry, and deletes session + Secrets key on Remove", async () => {
     const { keys, service } = setupService();
-    await service.bankPrepare();
-    await service.bankSaveApp({ appId: "eb-app-1" });
-    const started = await service.bankLinkStart({
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+    const started = await service.bank.linkStart({
       bank: "Rabobank",
       country: "NL",
       psuType: "personal",
     });
     const state = new URL(started.url).searchParams.get("state") ?? "";
-    const { id } = await service.bankLinkFinish({
+    const { id } = await service.bank.linkFinish({
       linkId: started.linkId,
       address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(state)}`,
     });
