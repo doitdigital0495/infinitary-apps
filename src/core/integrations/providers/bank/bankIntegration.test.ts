@@ -297,23 +297,20 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
   ) {
     const secrets = existingSecrets ?? integrationKeys();
     const rawKeys = secrets.keys;
-    const keys: typeof rawKeys = {
-      shown: () => rawKeys.shown(),
-      registerBroker: (b) => rawKeys.registerBroker(b),
-      keepHidden: (v, l) => rawKeys.keepHidden(v, l),
-      keepGeneratedHidden: rawKeys.keepGeneratedHidden
-        ? (v, l) => rawKeys.keepGeneratedHidden?.(v, l) ?? Promise.reject(new Error("unavailable"))
-        : undefined,
-      forgetHidden: (ref) => rawKeys.forgetHidden(ref),
-      use: async (req) => {
-        const path =
-          req.input && typeof req.input === "object" && !Array.isArray(req.input)
-            ? String((req.input as Record<string, unknown>).path ?? "")
-            : "";
-        if (standIn.beforeSecretsUse) await standIn.beforeSecretsUse(path);
-        return rawKeys.use(req);
+    const keys: typeof rawKeys = Object.assign(
+      Object.create(Object.getPrototypeOf(rawKeys)),
+      rawKeys,
+      {
+        use: async (req: Parameters<typeof rawKeys.use>[0]) => {
+          const path =
+            req.input && typeof req.input === "object" && !Array.isArray(req.input)
+              ? String((req.input as Record<string, unknown>).path ?? "")
+              : "";
+          if (standIn.beforeSecretsUse) await standIn.beforeSecretsUse(path);
+          return rawKeys.use(req);
+        },
       },
-    };
+    );
     const binding = bankIntegration({
       root,
       keys,

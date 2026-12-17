@@ -55114,6 +55114,16 @@
                         }
                       ]
                     },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "renewingSoon": {
                       "type": "boolean"
                     }
@@ -55881,6 +55891,16 @@
                         }
                       ]
                     },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "renewingSoon": {
                       "type": "boolean"
                     }
@@ -56597,6 +56617,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -57666,6 +57696,16 @@
                         }
                       ]
                     },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "renewingSoon": {
                       "type": "boolean"
                     }
@@ -58370,6 +58410,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -59108,6 +59158,16 @@
                         }
                       ]
                     },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "renewingSoon": {
                       "type": "boolean"
                     }
@@ -59827,6 +59887,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -60609,6 +60679,16 @@
                             }
                           ]
                         },
+                        "maxValidUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "renewingSoon": {
                           "type": "boolean"
                         }
@@ -61319,6 +61399,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -62041,6 +62131,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -62784,6 +62884,16 @@
                           ]
                         },
                         "validUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "maxValidUntil": {
                           "anyOf": [
                             {
                               "type": "number"
@@ -63571,6 +63681,16 @@
                         }
                       ]
                     },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "renewingSoon": {
                       "type": "boolean"
                     }
@@ -64268,6 +64388,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -65029,6 +65159,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -65909,6 +66049,16 @@
                             }
                           ]
                         },
+                        "maxValidUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "renewingSoon": {
                           "type": "boolean"
                         }
@@ -66625,6 +66775,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
@@ -174544,6 +174704,16 @@
                       ]
                     },
                     "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
                       "anyOf": [
                         {
                           "type": "number"
