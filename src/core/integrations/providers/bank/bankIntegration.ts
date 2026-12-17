@@ -344,50 +344,55 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     }
   }
 
+  async function runPendingCleanupLocked(): Promise<void> {
+    pruneExpiredPending();
+    const app = appStore.read();
+    if (!app) return;
+    if (app.pendingRemovals.length > 0) {
+      // Only Remove records pendingRemovals (never renewal), so a crash between recording
+      // removal intent and clearing cache / dropping the row finishes Remove replayably.
+      const currentRows = connectionsStore.read();
+      const lingering = currentRows.filter((row) => app.pendingRemovals.includes(row.sessionId));
+      if (lingering.length > 0) {
+        cacheGeneration += 1;
+        // Clear cached account data BEFORE dropping the lingering rows so a crash mid-replay
+        // still retains the account IDs needed to finish cache cleanup.
+        for (const row of lingering) {
+          clearContinuationsFor(row.id);
+          cacheStore.deleteAccounts(row.accounts.map((a) => a.stableId));
+        }
+        const kept = currentRows.filter((row) => !app.pendingRemovals.includes(row.sessionId));
+        if (kept.length > 0) {
+          connectionsStore.write(kept);
+        } else {
+          connectionsStore.remove();
+        }
+        scheduleConsentTimer();
+        options.changed();
+      }
+      for (const sessionId of [...app.pendingRemovals]) {
+        clearPendingRemoval(sessionId);
+      }
+    }
+    const afterRemovals = appStore.read();
+    if (afterRemovals && afterRemovals.pendingRevocations.length > 0 && afterRemovals.appId) {
+      const activeSessionIds = new Set(connectionsStore.read().map((row) => row.sessionId));
+      for (const sessionId of [...afterRemovals.pendingRevocations]) {
+        if (activeSessionIds.has(sessionId)) {
+          // Session is still active on a row (e.g. renewal crashed on either side of the write);
+          // keep the active row's grant intact and clear its entry from pendingRevocations.
+          clearPendingRevocation(sessionId);
+          continue;
+        }
+        // i18n-exempt: internal broker reason
+        await retireSession(sessionId, "Retry ending Enable Banking session");
+      }
+    }
+  }
+
   async function flushPendingCleanup(): Promise<void> {
     return withAppLock(async () => {
-      pruneExpiredPending();
-      const app = appStore.read();
-      if (!app) return;
-      if (app.pendingRemovals.length > 0) {
-        // Only Remove records pendingRemovals (never renewal), so a crash between recording
-        // removal intent and clearing cache / dropping the row finishes Remove replayably.
-        const currentRows = connectionsStore.read();
-        const lingering = currentRows.filter((row) => app.pendingRemovals.includes(row.sessionId));
-        if (lingering.length > 0) {
-          cacheGeneration += 1;
-          // Clear cached account data BEFORE dropping the lingering rows so a crash mid-replay
-          // still retains the account IDs needed to finish cache cleanup.
-          for (const row of lingering) {
-            clearContinuationsFor(row.id);
-            cacheStore.deleteAccounts(row.accounts.map((a) => a.stableId));
-          }
-          const kept = currentRows.filter((row) => !app.pendingRemovals.includes(row.sessionId));
-          if (kept.length > 0) {
-            connectionsStore.write(kept);
-          } else {
-            connectionsStore.remove();
-          }
-          scheduleConsentTimer();
-          options.changed();
-        }
-        for (const sessionId of [...app.pendingRemovals]) {
-          clearPendingRemoval(sessionId);
-        }
-      }
-      if (app.pendingRevocations.length > 0 && app.appId) {
-        const activeSessionIds = new Set(connectionsStore.read().map((row) => row.sessionId));
-        for (const sessionId of [...app.pendingRevocations]) {
-          if (activeSessionIds.has(sessionId)) {
-            // Renewal crashed after recording old session revocation but before writing the new
-            // row; keep the active row intact and clear the uncommitted revocation entry.
-            clearPendingRevocation(sessionId);
-            continue;
-          }
-          // i18n-exempt: internal broker reason
-          await retireSession(sessionId, "Retry ending Enable Banking session");
-        }
-      }
+      await runPendingCleanupLocked();
       const latestApp = appStore.read();
       if (!latestApp) return;
       if (
@@ -959,10 +964,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         }
       }
 
+      const commitNow = options.now();
       const chainStartedAt = cursorState ? cursorState.startedAt : nowMs;
-      const chainExpired = options.now() - chainStartedAt >= CACHE_RETENTION_MS;
-      if (continuationKey && cacheGeneration === gen && !chainExpired) {
-        pendingContinuations.set(continuationKey, {
+      const chainExpired = commitNow - chainStartedAt >= CACHE_RETENTION_MS;
+      const retainedCursor =
+        continuationKey && cacheGeneration === gen && !chainExpired ? continuationKey : null;
+      if (retainedCursor) {
+        pendingContinuations.set(retainedCursor, {
           rowId: record.id,
           sessionId: record.sessionId,
           accountId: account.stableId,
@@ -995,7 +1003,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         account.stableId,
         fetched,
         completedRange,
-        nowMs,
+        commitNow,
         gen,
       );
       const effectiveUsed = committed.usedCount || latestUsedCount;
@@ -1007,11 +1015,11 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           ? {
               incomplete: true,
               ...(truncatedReason ? { truncated_reason: truncatedReason } : {}),
-              ...(continuationKey ? { next_continuation_key: continuationKey } : {}),
+              ...(retainedCursor ? { next_continuation_key: retainedCursor } : {}),
             }
           : {}),
         ...(truncatedReason === "daily_read_limit" ? { budget_exhausted: true } : {}),
-        ...cacheAge(nowMs, nowMs),
+        ...cacheAge(completedRange?.fetchedAt ?? commitNow, commitNow),
         reads_used_today: effectiveUsed,
         reads_remaining_today: Math.max(0, BANK_DAILY_READ_LIMIT - effectiveUsed),
       });
@@ -1146,13 +1154,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       }
       if (prepareInFlight) return prepareInFlight;
       const run = withAppLock(async (): Promise<BankAppPrepareResponse> => {
-        const currentApp = appStore.read();
-        if (currentApp && currentApp.pendingRevocations.length > 0 && currentApp.appId) {
-          for (const sessionId of [...currentApp.pendingRevocations]) {
-            // i18n-exempt: internal broker reason
-            await retireSession(sessionId, "Retry ending Enable Banking session");
-          }
-        }
+        await runPendingCleanupLocked();
         const existing = appStore.read();
         if (existing) {
           if (existing.pendingKeyForget) {
@@ -1555,11 +1557,12 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
               accounts,
             });
           }
-          // Record the superseded session BEFORE writing the replacement row so a crash
-          // between writes never loses the old session reference; flushPendingCleanup skips
-          // any session still active on a row (uncommitted renewal) and revokes it once replaced.
+          // Record BOTH candidate sessions (superseded old + replacement new) BEFORE writing
+          // the row so a crash on either side of connectionsStore.write(all) preserves whichever
+          // session bank.json actually references and revokes the unused one on restart.
           if (supersededSessionId && supersededSessionId !== sessionId) {
             recordPendingRevocation(supersededSessionId);
+            recordPendingRevocation(sessionId);
           }
           // Clear any pendingKeyForget flag since a live connection now owns this app key.
           const appBeforeCommit = appStore.read();
@@ -1568,6 +1571,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           }
           clearContinuationsFor(id);
           connectionsStore.write(all);
+          if (supersededSessionId && supersededSessionId !== sessionId) {
+            clearPendingRevocation(sessionId);
+          }
           // Notify listeners immediately so connectionRows reconciles any changed accountIdentity
           // BEFORE awaiting remote revocation of the superseded session.
           scheduleConsentTimer();

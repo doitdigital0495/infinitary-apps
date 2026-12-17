@@ -1305,20 +1305,91 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     ).rejects.toThrow();
     standIn.aspspsStatusOverride = undefined;
 
-    // 9. Uncommitted renewal crash (pendingRevocations has active sessionId, NOT pendingRemovals):
-    // restart keeps the active row intact and clears the uncommitted revocation entry.
+    // 9. Renewal crash recovery on both sides of the write (tested through both prepare() and
+    // pruneExpiredCache()):
+    // (a) Uncommitted renewal crash (bank.json still has active sess-rabo-1, journal has both
+    //     sess-rabo-1 and unused replacement sess-rabo-unused-new): prepare() must preserve
+    //     active sess-rabo-1 and revoke unused sess-rabo-unused-new.
+    standIn.deletedSessions = [];
     const appForRenewalCrash = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
     writeFileSync(
       join(root, "bank-app.json"),
       JSON.stringify({
         ...appForRenewalCrash,
-        pendingRevocations: ["sess-rabo-1"],
+        pendingRevocations: ["sess-rabo-1", "sess-rabo-unused-new"],
         pendingRemovals: [],
       }),
     );
     secrets.restart();
     const renewalRestart = setupService(secrets);
-    await renewalRestart.service.bank.pruneExpiredCache();
+    await renewalRestart.service.bank.prepare();
     expect(renewalRestart.service.view().integrations.map((r) => r.id)).toEqual([uId]);
+    expect(standIn.deletedSessions).toContain("sess-rabo-unused-new");
+    expect(standIn.deletedSessions).not.toContain("sess-rabo-1");
+
+    // (b) Committed renewal crash (bank.json has new active sess-rabo-1, journal has superseded
+    //     sess-rabo-superseded-old and sess-rabo-1): pruneExpiredCache() revokes old, keeps active.
+    standIn.deletedSessions = [];
+    const appForCommittedCrash = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
+    writeFileSync(
+      join(root, "bank-app.json"),
+      JSON.stringify({
+        ...appForCommittedCrash,
+        pendingRevocations: ["sess-rabo-superseded-old", "sess-rabo-1"],
+        pendingRemovals: [],
+      }),
+    );
+    secrets.restart();
+    const committedRestart = setupService(secrets);
+    await committedRestart.service.bank.pruneExpiredCache();
+    expect(committedRestart.service.view().integrations.map((r) => r.id)).toEqual([uId]);
+    expect(standIn.deletedSessions).toContain("sess-rabo-superseded-old");
+    expect(standIn.deletedSessions).not.toContain("sess-rabo-1");
+
+    // 10. Resumed transactions request spanning page 1's 30-day cutoff during HTTP await:
+    // expired page-1 items must NOT reappear in output or cache, and unretained cursor must NOT be advertised.
+    committedRestart.service.setRule(uId, "balances", true);
+    committedRestart.service.setRule(uId, "transactions", true);
+    // Spend 3 reads so page 1 uses slot 4 and returns next_continuation_key = "page-2".
+    await committedRestart.service.call({ kind: "firstmate" }, "Rabobank", "balances", {
+      refresh: true,
+    });
+    await committedRestart.service.call({ kind: "firstmate" }, "Rabobank", "balances", {
+      refresh: true,
+    });
+    await committedRestart.service.call({ kind: "firstmate" }, "Rabobank", "balances", {
+      refresh: true,
+    });
+    const spanPage1At = clock;
+    const spanP1 = await committedRestart.service.call(
+      { kind: "firstmate" },
+      "Rabobank",
+      "transactions",
+      { account: "uid-rabo-1", refresh: true },
+    );
+    const spanP1Data = JSON.parse(fencedSpans(spanP1.text)[0]?.words ?? "{}") as {
+      accounts: Array<{ next_continuation_key?: string }>;
+    };
+    expect(spanP1Data.accounts[0]?.next_continuation_key).toBe("page-2");
+    // Advance to 1 second before page 1's 30-day cutoff; inside the resumed HTTP call, cross the cutoff.
+    clock = spanPage1At + 30 * 24 * 60 * 60 * 1000 - 1000;
+    standIn.holdTransactionsResponse = async () => {
+      clock = spanPage1At + 30 * 24 * 60 * 60 * 1000 + 5000;
+    };
+    const spanP2 = await committedRestart.service.call(
+      { kind: "firstmate" },
+      "Rabobank",
+      "transactions",
+      { account: "uid-rabo-1", continuation_key: "page-2" },
+    );
+    standIn.holdTransactionsResponse = undefined;
+    const spanP2Data = JSON.parse(fencedSpans(spanP2.text)[0]?.words ?? "{}") as {
+      incomplete?: boolean;
+      accounts: Array<{ next_continuation_key?: string }>;
+      transactions: Array<{ entry_reference?: string | null }>;
+    };
+    expect(spanP2Data.incomplete).toBe(true);
+    expect(spanP2Data.accounts[0]?.next_continuation_key).toBeUndefined();
+    expect(spanP2Data.transactions.some((t) => t.entry_reference === "tx-1")).toBe(false);
   });
 });
