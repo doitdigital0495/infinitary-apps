@@ -14,7 +14,7 @@ import { SavedOutsideData } from "../../savedOutsideData";
 import { IntegrationsService } from "../../service";
 import { IntegrationSettingsStore } from "../../store";
 import { bankIntegration } from "./bankIntegration";
-import { BankConnectionsStore } from "./store";
+import { BankAppStore, BankConnectionsStore } from "./store";
 
 /**
  * End-to-end core tests for the read-only Bank accounts integration (INA-105)
@@ -39,7 +39,7 @@ type StandInState = {
   page2NextCursor?: string;
   extraDuplicateBookings?: boolean;
   holdBalanceResponse?: () => Promise<void>;
-  holdTransactionsResponse?: () => Promise<void>;
+  holdTransactionsResponse?: (uid: string) => Promise<void>;
   holdDeleteResponse?: () => Promise<void>;
   holdSessionExchange?: () => Promise<void>;
   beforeSecretsUse?: (path: string) => Promise<void>;
@@ -200,10 +200,11 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         );
         return;
       }
-      if (req.method === "GET" && url.pathname === "/accounts/uid-rabo-1/transactions") {
+      if (req.method === "GET" && /^\/accounts\/[^/]+\/transactions$/.test(url.pathname)) {
+        const uid = url.pathname.split("/")[2] ?? "";
         standIn.providerAccountCalls += 1;
         standIn.transactionCalls += 1;
-        if (standIn.holdTransactionsResponse) await standIn.holdTransactionsResponse();
+        if (standIn.holdTransactionsResponse) await standIn.holdTransactionsResponse(uid);
         const cont = url.searchParams.get("continuation_key");
         res.writeHead(200, { "Content-Type": "application/json" });
         if (!cont) {
@@ -900,34 +901,33 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     expect(afterMultiDelete["hash-rabo-2"]).toBeUndefined();
     expect(afterMultiDelete["hash-rabo-1"].readTimestamps).toHaveLength(1);
 
-    // 1b. Installed Data Delete during an in-flight transactions read also refuses at the whole-call
-    // boundary, stops fetching page 2, and prevents late cache writes.
+    // 1b. Multi-account transactions call where account 1 (uid-rabo-1) ALREADY completes and
+    // collects rows while account 2 (uid-rabo-2) is held: installed Data Delete landing during
+    // account 2 must refuse at the whole-call boundary and discard account 1's collected rows.
     service.setRule(id, "transactions", true);
-    let releaseTx!: () => void;
-    let txHeldOnce = false;
-    const txStarted = new Promise<void>((resolve) => {
-      standIn.holdTransactionsResponse = () => {
-        if (txHeldOnce) return Promise.resolve();
-        txHeldOnce = true;
+    let releaseTxAcct2!: () => void;
+    let txAcct2Held = false;
+    const txAcct2Started = new Promise<void>((resolve) => {
+      standIn.holdTransactionsResponse = (uid) => {
+        if (uid !== "uid-rabo-2" || txAcct2Held) return Promise.resolve();
+        txAcct2Held = true;
         resolve();
         return new Promise<void>((done) => {
-          releaseTx = done;
+          releaseTxAcct2 = done;
         });
       };
     });
-    const txInFlight = service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
-      account: "uid-rabo-1",
-    });
-    await txStarted;
+    const txInFlight = service.call({ kind: "firstmate" }, "Rabobank", "transactions", {});
+    await txAcct2Started;
     await savedOutsideData.deleteNow();
-    releaseTx();
+    releaseTxAcct2();
     const txInFlightRes = await txInFlight;
     standIn.holdTransactionsResponse = undefined;
     expect(txInFlightRes.refused).toBe("refused");
     expect(txInFlightRes.text).not.toContain("Albert Heijn");
     const afterTxDelete = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
     expect(afterTxDelete["hash-rabo-1"].transactions).toBeUndefined();
-    expect(afterTxDelete["hash-rabo-1"].readTimestamps).toHaveLength(2);
+    expect(afterTxDelete["hash-rabo-2"].transactions).toBeUndefined();
 
     // 2. Final dispatch guard: an ask queued BEFORE a changed-account renewal (and an Always-allow
     // rule granted before renewal) cannot dispatch to the new account set while DELETE is held,
@@ -1325,6 +1325,18 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       rowId: uId,
     });
     const jSt = new URL(jStart.url).searchParams.get("state") ?? "";
+    const appWrites: Array<{ pendingRevocations: string[]; pendingKeyForget: boolean }> = [];
+    const origAppWrite = BankAppStore.prototype.write;
+    const appSpy = vi.spyOn(BankAppStore.prototype, "write").mockImplementation(function (
+      this: BankAppStore,
+      data,
+    ) {
+      appWrites.push({
+        pendingRevocations: [...data.pendingRevocations],
+        pendingKeyForget: data.pendingKeyForget,
+      });
+      return origAppWrite.call(this, data);
+    });
     const crashSpy = vi
       .spyOn(BankConnectionsStore.prototype, "write")
       .mockImplementationOnce(() => {
@@ -1338,13 +1350,14 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         }),
       ).rejects.toThrow(/simulated crash/);
     } finally {
+      appSpy.mockRestore();
       crashSpy.mockRestore();
     }
     standIn.nextSessionId = undefined;
-    // Inspect the actual bank-app.json written by linkFinish: BOTH old and new sessions are recorded.
-    const realJournal = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
-    expect(realJournal.pendingRevocations).toContain("sess-rabo-1");
-    expect(realJournal.pendingRevocations).toContain("sess-rabo-journal-new");
+    // Assert the VERY FIRST persisted app write atomically recorded BOTH old and new session IDs.
+    expect(appWrites).toHaveLength(1);
+    expect(appWrites[0]?.pendingRevocations).toContain("sess-rabo-1");
+    expect(appWrites[0]?.pendingRevocations).toContain("sess-rabo-journal-new");
     // Restart and run prepare(): must preserve active sess-rabo-1 and revoke unused sess-rabo-journal-new.
     secrets.restart();
     const renewalRestart = setupService(secrets);
