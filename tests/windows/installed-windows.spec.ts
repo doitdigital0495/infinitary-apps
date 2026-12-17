@@ -62,7 +62,9 @@ import { expectOpaqueVoid } from "../e2e/opaqueVoid";
 import { promptInput } from "../e2e/prompt";
 import {
   dockFrameElement,
+  hideRecord,
   openRecord,
+  recordDrawings,
   recordFrame,
   reportLine,
   showRecordTab,
@@ -887,18 +889,21 @@ test("the Windows installer installs for this person, offers Git, starts the com
       const pids = readFileSync(pidsFile, "utf8").trim().split(" ").map(Number);
       keep("job-pids.txt", pids.join(" "));
       expect(stillRunning(pids)).toEqual(pids);
-      await input.fill(`${CANCEL_PROMPT_MARKER}${title}`);
-      await input.press("Enter");
-      await expect.poll(() => stillRunning(pids), { timeout: 60_000 }).toEqual([]);
-
       // SCR-639: a Windows checkout's CRLF left the record's script refused and its
       // Activity tab blank, so only a row the installed app drew shows it ran.
-      // Last in the step: an open record would take the message box's next words.
+      // Before the cancel, which drops the task and its row with it.
       await openRecord(page, key, id ?? "");
       await showRecordTab(page, "activity");
       await expect(
         recordFrame(page).locator("[data-record-timeline] [data-record-event]").first(),
       ).toBeVisible();
+      // An open record would take the message box's next words.
+      await hideRecord(page).click();
+      await expect(recordDrawings(page, id ?? "")).toHaveCount(0);
+
+      await input.fill(`${CANCEL_PROMPT_MARKER}${title}`);
+      await input.press("Enter");
+      await expect.poll(() => stillRunning(pids), { timeout: 60_000 }).toEqual([]);
     } finally {
       await launched.close();
     }
