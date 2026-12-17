@@ -135,7 +135,9 @@ test("Retry replays the ask, and a successful operation ends on its answer card"
     await input.press("Enter");
     await expect(shownCard(app.page, FIRSTMATE_FAILURE_TITLE)).toBeVisible();
     phase = "answer";
-    await app.page.getByRole("button", { name: "Retry", exact: true }).click();
+    // Named within the card: the line above the message box offers Retry too.
+    const failure = shownCard(app.page, FIRSTMATE_FAILURE_TITLE);
+    await failure.getByRole("button", { name: "Retry", exact: true }).click();
     await expect(cardBody(app.page, "Four").getByText("4", { exact: true })).toBeVisible();
     // The answer card hides the Firstmate's frame; its turn has still ended.
     await waitForFirstmateIdle(app.page);
@@ -207,7 +209,8 @@ for (const mode of [
       await input.fill("what is 2 + 2?");
       await input.press("Enter");
       await expect(shownCard(app.page, FIRSTMATE_FAILURE_TITLE)).toBeVisible();
-      await expect(app.page.getByRole("button", { name: "Retry", exact: true })).toBeVisible();
+      const failure = shownCard(app.page, FIRSTMATE_FAILURE_TITLE);
+      await expect(failure.getByRole("button", { name: "Retry", exact: true })).toBeVisible();
       const body = cardBody(app.page, FIRSTMATE_FAILURE_TITLE);
       await expect(body.locator("body")).toContainText(
         mode === "creation"
