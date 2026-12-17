@@ -833,6 +833,43 @@ describe("per-action approval (INF-950)", () => {
     expect(f.present).not.toHaveBeenCalled();
   });
 
+  // INA-118: a forced stop of a task's command cancels its integration call.
+  it("sends nothing for a task's command that stopped before its call left, and hands a waiting command's stop to the binding", async () => {
+    const f = fixture();
+    const service = f.open();
+    service.setRule("mcp-notes", "add_note", true);
+    const crew = service.forTask("task-1");
+    const stopped = new AbortController();
+    stopped.abort();
+
+    const refused = await crew.call(
+      "Notes",
+      "add_note",
+      { text: "Return the library books by Friday" },
+      stopped.signal,
+    );
+    expect(refused.refused).toBe("refused");
+    expect(refused.text).toContain("was not sent");
+    expect(f.binding.call).not.toHaveBeenCalled();
+    expect(f.notes).toEqual(["Call the dentist to move Thursday's cleaning"]);
+
+    const waiting = new AbortController();
+    await crew.call(
+      "Notes",
+      "add_note",
+      { text: "Return the library books by Friday" },
+      waiting.signal,
+    );
+    expect(f.binding.call).toHaveBeenCalledWith(
+      "mcp-notes",
+      "add_note",
+      { text: "Return the library books by Friday" },
+      { kind: "task", taskId: "task-1" },
+      undefined,
+      waiting.signal,
+    );
+  });
+
   // INF-1108: the first mate's calls follow the same per-action rule as a
   // crewmate's. The captain's q2: "Like a new connection: every action asks
   // until you choose Always allow"; an always allowed change runs from its seat.

@@ -160,7 +160,10 @@ The crewmate waits for the existing `write-answered` outcome instead of authorin
 Nothing runs; it prints each row's state (asking, allowed, same or refused) under a note saying what waits on the app's card, and a list that is not JSON, not a list or malformed exits 2.
 A task on this Mac is granted it whenever the host has a command process, and a task on a computer that runs work where the home says it reaches them (`docs/integrations.md`, "On a computer that runs work").
 Its kept answers follow the shell's limit as the browser's do.
-There, a call waits on this Mac at most until 750 milliseconds before the command process would be stopped, so the command always prints an answer, and a call not yet sent then is never sent.
+A command stopped before it answers - its job stopped by its id, its shell gone, or its task ended - stops its call (`AxiChannel.run`): a call not yet sent is never sent, and an MCP server's call already sent is cancelled (`docs/integrations.md`, "MCP servers").
+The channel reads a shell gone from the launcher's connection closing before its answer.
+A call kept past the shell's limit is the task's next command's to collect, so only the task's end stops it.
+There, a call waits on this Mac at most until 750 milliseconds before the command process would be stopped, or until the command stops, so the command always prints an answer, and a call not yet sent then is never sent.
 
 ## The files command
 

@@ -743,6 +743,35 @@ describe("the infinitary-integrations-axi command", () => {
     expect(refused.exitCode).toBe(1);
     expect(decode(refused.stdout)).toMatchObject({ code: "REFUSED" });
   });
+
+  // INA-118: a call that outlived its shell's limit is the task's next
+  // command's to collect, so only the task's end stops it.
+  it("keeps a call parked past its shell's limit going after its command ends, and stops it when its task ends", async () => {
+    const channel = await openChannel();
+    const reached = deferred<AbortSignal>();
+    const integrations: TaskIntegrations = {
+      ...integrationsStandIn(),
+      call: (_name, _action, _input, signal) => {
+        if (signal) reached.resolve(signal);
+        return new Promise<IntegrationAnswer>(() => {});
+      },
+    };
+    const granted = channel.grant("task-a", { integrations });
+
+    const parked = await shell(
+      granted,
+      ["call", "GitHub", "write", '{"method":"POST","path":"/x"}', "--reason", "r"],
+      { [SHELL_CAP_ENV]: "1500", [SHELL_STARTED_ENV]: String(Date.now()) },
+      "infinitary-integrations-axi",
+    );
+    expect(parked.exitCode).toBe(0);
+    expect(decode(parked.stdout)).toMatchObject({ running: "call" });
+    const signal = await reached.promise;
+    expect(signal.aborted).toBe(false);
+
+    channel.revoke("task-a");
+    expect(signal.aborted).toBe(true);
+  });
 });
 
 // The captain's choice for INF-2468: read any file on another of their

@@ -31,6 +31,7 @@ import {
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type IntegrationSignInHandle,
+  integrationNotSent,
 } from "../../binding";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
 import {
@@ -1426,13 +1427,20 @@ export function mcpIntegration(
       await refresh(id, linked());
     },
 
-    call: async (id, action, input) => {
+    call: async (id, action, input, _caller, _confirmed, signal) => {
       const server = serverOf(id);
       if (action === MCP_READ_RESOURCE) {
         const { uri } = input as { uri: string };
         const linked = await linkOf(id);
         const link = linked();
-        return { text: resourceAnswer(await link.client.readResource({ uri })) };
+        if (signal?.aborted) return integrationNotSent(server.name, action);
+        return {
+          text: resourceAnswer(
+            await (signal
+              ? link.client.readResource({ uri }, { signal })
+              : link.client.readResource({ uri })),
+          ),
+        };
       }
       const tool = server.tools.find((entry) => entry.action === action);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
@@ -1443,12 +1451,17 @@ export function mcpIntegration(
       // persistent grant or the captain's once-only choice before reaching it.
       const linked = await linkOf(id);
       const link = linked();
+      // Connecting can outlast the command that asked: nothing has left for the server yet.
+      if (signal?.aborted) return integrationNotSent(server.name, action);
       let result: CallToolResult;
       try {
-        result = (await link.client.callTool({
-          name: tool.tool,
-          arguments: input as Record<string, unknown>,
-        })) as CallToolResult;
+        // The library cancels an aborted request the way the server's era
+        // hears it: notifications/cancelled, or the request's own stream
+        // closed on a modern HTTP server.
+        const params = { name: tool.tool, arguments: input as Record<string, unknown> };
+        result = (await (signal
+          ? link.client.callTool(params, { signal })
+          : link.client.callTool(params))) as CallToolResult;
       } catch (error) {
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);

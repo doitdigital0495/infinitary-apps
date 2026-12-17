@@ -36,6 +36,7 @@ import {
   type IntegrationConfirmed,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
+  integrationNotSent,
   type PanelCaller,
   requiredInputs,
 } from "./binding";
@@ -344,12 +345,18 @@ export class IntegrationsService {
     };
   }
 
+  /**
+   * One call by a caller; `signal`, which only a task's command passes,
+   * aborts when that command stopped before it could take the answer
+   * (`TaskIntegrations`).
+   */
   async call(
     caller: IntegrationCaller,
     name: string,
     action: string,
     input: unknown,
     reason?: string,
+    signal?: AbortSignal,
   ): Promise<IntegrationAnswer> {
     const checked = await this.checked(caller, name, action, input);
     if (!("spec" in checked)) return checked;
@@ -382,7 +389,15 @@ export class IntegrationsService {
         : await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason);
     if (!runs && !placed) return audit(asks(), checked, "none", "asked");
     const at = placed ?? { row, view, spec };
-    const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
+    const { answer, unknown } = await this.run(
+      at.row,
+      at.view.name,
+      at.spec.name,
+      parsed,
+      caller,
+      undefined,
+      signal,
+    );
     audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
     if (placed && caller.kind === "task")
       this.options.jobs?.note(caller.taskId, placedLine(placed, answer, unknown));
@@ -780,7 +795,8 @@ export class IntegrationsService {
   /**
    * Run one action through its binding; its answer leaves with every kept
    * key replaced. `unknown` says it failed after the request left, so what
-   * came of it is not known.
+   * came of it is not known. A `signal` already aborted sends nothing; one
+   * that aborts later goes to the binding, which may cancel its request.
    */
   private async run(
     row: Row,
@@ -789,6 +805,7 @@ export class IntegrationsService {
     input: unknown,
     caller: IntegrationCaller,
     confirmed?: IntegrationConfirmed,
+    signal?: AbortSignal,
   ): Promise<{ answer: IntegrationAnswer; unknown?: true }> {
     const redact = (text: string) => this.redact(text);
     // An unsafe data reader's answer is marked whole, its binding's refusals
@@ -814,9 +831,12 @@ export class IntegrationsService {
         this.options.store.connections()[row.connection.id]?.ref !== row.ref
       )
         return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
-      const called = await (confirmed
-        ? row.binding.call(row.connection.id, action, input, caller, confirmed)
-        : row.binding.call(row.connection.id, action, input, caller));
+      if (signal?.aborted) return { answer: integrationNotSent(name, action) };
+      const called = await (signal
+        ? row.binding.call(row.connection.id, action, input, caller, confirmed, signal)
+        : confirmed
+          ? row.binding.call(row.connection.id, action, input, caller, confirmed)
+          : row.binding.call(row.connection.id, action, input, caller));
       // The place's question: nothing ran, and its words go to the captain alone.
       if (called.confirm) return { answer: { text: "", confirm: called.confirm } };
       const { file: delivered, ...answer } = called;
@@ -1098,8 +1118,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     return {
       list: async () => this.roster(),
       show: async (name) => this.show(name),
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
+      call: (name, action, input, signal, reason) =>
+        this.call({ kind: "task", taskId }, name, action, input, reason, signal),
       ahead: (rows) => this.ahead(taskId, rows),
     };
   }
@@ -1149,8 +1169,8 @@ Do not repeat this call; read ${name} to check what happened first.`
           })),
         };
       },
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
+      call: (name, action, input, signal, reason) =>
+        this.call({ kind: "task", taskId }, name, action, input, reason, signal),
       // A reader's task is refused there: its calls wait one at a time.
       ahead: (rows) => this.ahead(taskId, rows),
     };

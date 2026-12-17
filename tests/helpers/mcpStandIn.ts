@@ -6,7 +6,9 @@
  *
  * It lists three tools, two read-only and one that changes the notes, and
  * one resource, `notes://all`, whose changes it tells a subscribed client
- * about; over HTTP the test chooses which resources it lists - none, or
+ * about. A paced book adds a fourth, which writes several notes one at a
+ * time and, as a service that honours cancellation does, checks before each
+ * write whether its request was cancelled; over HTTP the test chooses which resources it lists - none, or
  * notebook pages beside or instead of it - and changes them between
  * listings. Over HTTP the test changes the notes itself; over stdio the child
  * reads its notes from a file, writes a note it adds back to it, and tells
@@ -40,9 +42,18 @@ export type StandInEra = "legacy" | "modern";
  * names why it is `unavailable` - its service's own sign-in lapsed - still
  * starts over stdio but refuses to list its tools (INF-3367). A book with a
  * `key` is a service that needs one: a child started without it in
- * `NOTES_KEY_VARIABLE` says so on stderr and stops before it answers.
+ * `NOTES_KEY_VARIABLE` says so on stderr and stops before it answers. A
+ * `paced` book offers `NOTES_PACED_TOOL`, waiting that many milliseconds
+ * between its writes, and counts in `cancelled` each of its calls whose
+ * cancellation it heard.
  */
-export type NotesBook = { notes: string[]; unavailable?: string; key?: string };
+export type NotesBook = {
+  notes: string[];
+  unavailable?: string;
+  key?: string;
+  paced?: number;
+  cancelled?: number;
+};
 
 export const NOTES_KEY_VARIABLE = "NOTES_KEY";
 
@@ -61,11 +72,48 @@ export const pageTitle = (page: string) => `Page ${page}`;
 
 export const NOTES_LIST_TITLE = "List notes";
 export const NOTES_ADD_TOOL = "add_note";
+export const NOTES_PACED_TOOL = "add_notes";
 export const addedNote = (count: number) => `Added note ${count}.`;
 
 const LIST = { title: NOTES_LIST_TITLE, description: "Lists every note with its number." };
 const GET = { title: "Read a note", description: "Reads one note by its number." };
 const ADD = { description: "Adds a note to the end of the list." };
+const ADD_PACED = { description: "Adds each note to the end of the list, one at a time." };
+
+/**
+ * `NOTES_PACED_TOOL`'s work: each note one write, `book.paced` apart. Before
+ * each write it reads its request's `signal`, so a call cancelled between
+ * two writes makes no further write and is counted in `book.cancelled`.
+ */
+async function addInTurn(
+  book: NotesBook,
+  texts: string[],
+  signal: AbortSignal,
+  added: () => void,
+): Promise<{ content: { type: "text"; text: string }[] }> {
+  for (const [index, text] of texts.entries()) {
+    if (index > 0)
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, book.paced ?? 0);
+        signal.addEventListener(
+          "abort",
+          () => {
+            clearTimeout(timer);
+            resolve();
+          },
+          { once: true },
+        );
+      });
+    if (signal.aborted) {
+      book.cancelled = (book.cancelled ?? 0) + 1;
+      added();
+      return { content: [{ type: "text", text: `Stopped after ${index} of ${texts.length}.` }] };
+    }
+    book.notes.push(text);
+    added();
+  }
+  return { content: [{ type: "text", text: addedNote(book.notes.length) }] };
+}
 
 function listed(book: NotesBook): string {
   return book.notes.map((note, index) => `${index + 1}. ${note}`).join("\n");
@@ -114,6 +162,12 @@ function modernNotes(
       return { content: [{ type: "text", text: addedNote(book.notes.length) }] };
     },
   );
+  if (book.paced !== undefined)
+    server.registerTool(
+      NOTES_PACED_TOOL,
+      { ...ADD_PACED, inputSchema: z.object({ texts: z.array(z.string()) }) },
+      ({ texts }, ctx) => addInTurn(book, texts, ctx.mcpReq.signal, added),
+    );
   // INF-1408: a notes workspace can expose one reader per notebook.
   for (const notebook of notebooks)
     server.registerTool(
@@ -175,6 +229,12 @@ function legacyNotes(
       return { content: [{ type: "text", text: addedNote(book.notes.length) }] };
     },
   );
+  if (book.paced !== undefined)
+    server.registerTool(
+      NOTES_PACED_TOOL,
+      { ...ADD_PACED, inputSchema: { texts: z.array(z.string()) } },
+      ({ texts }, extra) => addInTurn(book, texts, extra.signal, added),
+    );
   // INF-1408: a notes workspace can expose one reader per notebook.
   for (const notebook of notebooks)
     server.registerTool(
@@ -217,15 +277,17 @@ export type NotesHttpServer = {
 
 /**
  * `guard` sees each request first and answers it itself when it returns
- * true: a server that asks for a sign-in (`mcpSignInStandIn.ts`).
+ * true: a server that asks for a sign-in (`mcpSignInStandIn.ts`). `paced`
+ * makes the book a paced one (`NotesBook`).
  */
 export async function serveNotesHttp(
   era: StandInEra,
   notebooks: () => string[] = () => [],
   guard?: (request: IncomingMessage, reply: ServerResponse) => boolean,
   offered: () => readonly string[] = () => [NOTES_URI],
+  paced?: number,
 ): Promise<NotesHttpServer> {
-  const book: NotesBook = { notes: [...SAMPLE_NOTES] };
+  const book: NotesBook = { notes: [...SAMPLE_NOTES], ...(paced !== undefined ? { paced } : {}) };
   let tell: () => void;
   let stop: () => Promise<void>;
   let respond: (request: IncomingMessage, reply: ServerResponse, body: unknown) => Promise<void>;
@@ -239,9 +301,16 @@ export async function serveNotesHttp(
     tell = () => handler.notify.resourceUpdated(NOTES_URI);
     stop = () => handler.close();
     respond = async (request, reply, body) => {
+      // A fetch server's request ends when its client goes, as a modern
+      // client ends a cancelled call's own request.
+      const gone = new AbortController();
+      reply.once("close", () => {
+        if (!reply.writableFinished) gone.abort();
+      });
       const response = await handler.fetch(
         new Request(`http://127.0.0.1${request.url ?? "/"}`, {
           method: request.method,
+          signal: gone.signal,
           headers: Object.entries(request.headers).flatMap(([name, value]) =>
             value === undefined ? [] : [[name, Array.isArray(value) ? value.join(", ") : value]],
           ) as [string, string][],
@@ -354,7 +423,7 @@ export function publishNotes(file: string, book: NotesBook): void {
 }
 
 async function serveNotesStdio(era: StandInEra, file: string): Promise<void> {
-  const { key } = JSON.parse(readFileSync(file, "utf8")) as NotesBook;
+  const { key, paced } = JSON.parse(readFileSync(file, "utf8")) as NotesBook;
   if (key && process.env[NOTES_KEY_VARIABLE] !== key) {
     process.stderr.write(
       `The notes service refused this server: ${NOTES_KEY_VARIABLE} is not its key.\n`,
@@ -362,7 +431,7 @@ async function serveNotesStdio(era: StandInEra, file: string): Promise<void> {
     process.exit(1);
   }
   const read = (): string[] => JSON.parse(readFileSync(file, "utf8")).notes;
-  const book: NotesBook = { notes: read() };
+  const book: NotesBook = { notes: read(), ...(paced !== undefined ? { paced } : {}) };
   const servers: { sendResourceUpdated: (params: { uri: string }) => Promise<void> }[] = [];
   const tell = () => {
     for (const server of servers)
@@ -374,7 +443,13 @@ async function serveNotesStdio(era: StandInEra, file: string): Promise<void> {
   });
   process.stdin.on("end", () => unwatchFile(file));
   // INF-1573: a journey may read while this child writes.
-  const added = () => publishNotes(file, { notes: book.notes, ...(key ? { key } : {}) });
+  const added = () =>
+    publishNotes(file, {
+      notes: book.notes,
+      ...(key ? { key } : {}),
+      ...(paced !== undefined ? { paced } : {}),
+      ...(book.cancelled ? { cancelled: book.cancelled } : {}),
+    });
   if (era === "modern") {
     serveStdio(() => {
       const server = modernNotes(book, added);
