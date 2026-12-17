@@ -1006,5 +1006,8 @@ export type PersonalLiveDelegate = {
   wrote: (taskId: string, path: string) => void;
   lint: (input: { id?: string }) => Promise<string>;
   place: (input: { id?: string; taskId: string }) => Promise<PanelPlaceResult>;
-  capture: (input: { id: string; taskId: string }) => Promise<PanelCaptureResult>;
+  capture: (
+    input: { id: string; taskId: string },
+    signal?: AbortSignal,
+  ) => Promise<PanelCaptureResult>;
 };

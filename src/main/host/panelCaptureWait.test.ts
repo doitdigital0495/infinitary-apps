@@ -38,6 +38,14 @@ describe("one panel picture's bound", () => {
     await ended;
   });
 
+  it("stops a pending step when the caller aborts, as SCR-379 requests", async () => {
+    const controller = new AbortController();
+    const deadline = new CaptureDeadline(CAPTURE_WAIT_MS, controller.signal);
+    const pending = deadline.step("fonts", new Promise<never>(() => {}));
+    controller.abort(new Error("capture stopped"));
+    await expect(pending).rejects.toThrow("capture stopped");
+  });
+
   it("passes on a step's own failure as it came", async () => {
     const deadline = new CaptureDeadline();
     await expect(

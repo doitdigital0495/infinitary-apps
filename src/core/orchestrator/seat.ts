@@ -21,6 +21,7 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import type { BoundTool } from "../session/tools";
+import { boundedFirstmateTool } from "./boundedFirstmateTools";
 import type { TurnTimeLimit } from "./turnWakes";
 
 /**
@@ -336,7 +337,7 @@ export function seatSessionSpec(input: SeatSessionInput): SessionSpec {
       ...(input.instructions ? { served: input.instructions } : {}),
     },
     builtins: "none",
-    tools,
+    tools: tools.map(boundedFirstmateTool),
     shape: {
       turns: "rolling",
       record: {

@@ -181,10 +181,13 @@ export type HostPanelShot = { png: Buffer; width: number; height: number };
  * what to capture and when is the core's.
  */
 export type HostPanelCapture = {
-  capturePanel: (input: {
-    panelId: string;
-    theme: "dark" | "light";
-  }) => Promise<HostPanelShot | null | "no-window">;
+  capturePanel: (
+    input: {
+      panelId: string;
+      theme: "dark" | "light";
+    },
+    signal?: AbortSignal,
+  ) => Promise<HostPanelShot | null | "no-window">;
 };
 
 /**

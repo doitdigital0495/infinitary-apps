@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Type } from "typebox";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fakeBinding } from "../../../tests/helpers/fakeSession";
 import { appPathsFor } from "../paths";
 import { boundTool, FIRSTMATE_TOOLS } from "../session/tools";
@@ -32,7 +32,7 @@ describe("seatSessionSpec", () => {
       tools,
     });
     expect(spec.builtins).toBe("none");
-    expect(spec.tools).toBe(tools);
+    expect(spec.tools.map((tool) => tool.name)).toEqual(tools.map((tool) => tool.name));
     for (const name of FILESYSTEM_TOOL_NAMES) {
       expect(spec.tools.map((tool) => tool.name)).not.toContain(name);
     }
@@ -56,6 +56,39 @@ describe("seatSessionSpec", () => {
       expect(spec.shape.turns === "rolling" ? spec.shape.record.stamp?.promptSha : null).toBe(
         createHash("sha256").update(spec.instructions.base).digest("hex"),
       );
+    }
+  });
+
+  it("cuts a hung first mate tool after two minutes with a truthful reason, as SCR-379 requests", async () => {
+    vi.useFakeTimers();
+    try {
+      let signal: AbortSignal | undefined;
+      const tool = boundTool({
+        name: "app_state",
+        label: "Read",
+        description: "Read the app.",
+        parameters: Type.Object({}),
+        run: (_params, inputSignal) => {
+          signal = inputSignal;
+          return new Promise<never>(() => {});
+        },
+      });
+      const spec = seatSessionSpec({
+        paths: appPathsFor("/tmp/firstmate"),
+        binding: fakeBinding(),
+        model: { provider: "fm-mock", id: "mock-1" },
+        tools: [tool],
+      });
+      const call = spec.tools[0]?.run({});
+      expect(call).toBeDefined();
+      const ended = expect(call).resolves.toMatchObject({
+        text: "The 2-minute time limit cut this tool call; its outcome may be unknown and it may still be running.",
+      });
+      await vi.advanceTimersByTimeAsync(120_000);
+      await ended;
+      expect(signal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
     }
   });
 

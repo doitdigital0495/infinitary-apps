@@ -39,10 +39,10 @@ A busy multi-tool turn of short requests is allowed.
 5. After two consecutive `max_time_limit` / token-generation / request-or-turn-timeout failures, idle turns refuse until Retry.
    The captain's chosen flagship is not changed.
 
-## The seat's bounds on both backends (one clock)
+## The seat's bounds on both backends
 
 The seat keeps the same bounds whichever backend serves it (decision D5, one-session step 7).
-The time bounds are the host's: one watcher (`src/core/session/bounds.ts`) wraps both session factories in the composition root, rides one `session-bounds` registration on the host's ticker while any watched session lives, and cuts a turn with the contract's `abort(failure)`, so both fire at the first tick after they are due (the 300-second bound between 300 and 360 s).
+The inference and turn bounds are the host's: one watcher (`src/core/session/bounds.ts`) wraps both session factories in the composition root, rides one `session-bounds` registration on the host's ticker while any watched session lives, and cuts a turn with the contract's `abort(failure)`, so both fire at the first tick after they are due (the 300-second bound between 300 and 360 s).
 The request bounds are each backend's own, set from the spec's `bounds.request`.
 Crewmates and the decision models' questions carry no time bound and none of the seat's request bounds.
 
@@ -50,6 +50,7 @@ Crewmates and the decision models' questions carry no time bound and none of the
 | --- | --- | --- |
 | Effort | `FIRSTMATE_OPERATIONAL_THINKING_LEVEL` (`low`) on create and resume; a captain turn raises it for that turn | `effort: "low"` on every attachment; a captain turn raises it with `applyFlagSettings({effortLevel})`, which reaches the very next request |
 | Per-inference bound (300 s) | the one watcher: restarted at each `request_started` and at the last tool's end, stopped while a tool runs; `abort(failure)` is Pi's `session.abort()` | the one watcher, the same clock; `abort(failure)` interrupts the client |
+| Per-tool bound (2 min) | the seat bounds each tool independently, aborts its signal and returns a time-limit result with an unknown-outcome warning | the same bound on the shared tool before the client's adapter |
 | Turn backstop (20 min) | the one watcher, from the prompt's start | the one watcher, from the prompt's start |
 | The failed turn | `rewriteTimedOutTurn` turns the aborted (or, cut between requests, errored) `turn_end` into a `turn_failed` with the bound's sentence | the interrupted result becomes a `turn_failed` with the bound's sentence; a client that does not answer its interrupt within a tick is stopped and the turn fails anyway (the session's own `claude-sessions` tick, which also stops a client still running a tick after its input ended and keeps the transcript copy) |
 | Model-turn cap (40) | Pi counts the prompt's answered model turns; at the 40th, if its reply asked for tools, they run and the turn ends with "Turn stopped after 40 model requests" | the client's `maxTurns: 40`, the same shape; its own words ("Reached maximum number of turns (40)") |
@@ -57,6 +58,8 @@ Crewmates and the decision models' questions carry no time bound and none of the
 | Failed-turn thinking | `stripFailedThinking` on resume and on a failed `turn_end` | the client's own hygiene (`resumed_from_incomplete_thinking`); nothing to strip host-side |
 | Quiet watchdog | seat events at every delta, tool edge and turn end | the same events; a client silent from the first byte still yields `turn_failed` at worst 420 s in (the bound's tick, then a tick for a client that does not answer its interrupt), inside the 10-minute quiet line |
 
+A crewmate interrupt or cancel waits for a start still running behind the first mate's answer, then stops waiting for the abort after 30 seconds; an unconfirmed abort is recorded as failed, and the task is not claimed stopped.
+A timed-out tool can still finish if it ignores its abort signal, so its result warns that its outcome may be unknown.
 The repeated-runaway refusal (point 5 above) reads the error text the seat reports, so both backends' timeout sentences feed it unchanged.
 
 A turn a time bound cut leaves stopped calls in the conversation in the client's own words, such as `[Request interrupted by user]`, which read as the captain's act.

@@ -129,6 +129,7 @@ export function placePanelToolFor(mode?: AppToolWordsMode) {
 export function capturePanelToolFor(mode?: AppToolWordsMode) {
   return crewmateTool({
     name: CAPTURE_PANEL_TOOL_NAME,
+    cancelOnPiStop: true,
     label: "Capture panel",
     description: capturePanelToolDescription(mode),
     parameters: Type.Object({
@@ -136,8 +137,8 @@ export function capturePanelToolFor(mode?: AppToolWordsMode) {
     }),
     bind: ({ onCapturePanel }) =>
       onCapturePanel &&
-      (async (params) => {
-        const result = await onCapturePanel({ id: params.id });
+      (async (params, signal) => {
+        const result = await onCapturePanel({ id: params.id }, signal);
         const text = renderCaptureText(result);
         return result.ok ? { text, images: result.images } : { text };
       }),

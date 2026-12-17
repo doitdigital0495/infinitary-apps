@@ -36,6 +36,7 @@ export const ownWindowAskSchema = z.discriminatedUnion("kind", [
     kind: z.literal("capture-panel"),
     panelId: z.string().min(1).max(200),
     theme: z.enum(["dark", "light"]),
+    cancel: z.literal(true).optional(),
   }),
 ]);
 export type OwnWindowAsk = z.infer<typeof ownWindowAskSchema>;

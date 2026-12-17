@@ -188,7 +188,7 @@ describe("CrewSupervisor", () => {
   // INF-3060's batch send-back: a spawn's start now runs behind the first
   // mate's answer, so the captain's cancel can arrive before the crewmate
   // exists; it was refused ("task still queued") and the task ran on.
-  it("cancels a spawn whose start still runs behind the answer", async () => {
+  it("cancels after a start lasting over 30 seconds, as the captain chose in review", async () => {
     let reached!: () => void;
     const classifying = new Promise<void>((resolve) => {
       reached = resolve;
@@ -214,6 +214,17 @@ describe("CrewSupervisor", () => {
     expect(answer).toBe("starting");
     await classifying;
     const cancelling = supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    let settled = false;
+    void cancelling.then(
+      () => {
+        settled = true;
+      },
+      () => {
+        settled = true;
+      },
+    );
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(settled).toBe(false);
     release();
     await cancelling;
     crewmate.failPrompt("aborted");
@@ -479,6 +490,35 @@ describe("CrewSupervisor", () => {
       expect.objectContaining({ effect: "aborted-turn", error: null }),
     ]);
   });
+
+  it.each(["interrupt", "cancel"] as const)(
+    "reports a crewmate that does not stop within 30 seconds on %s, as SCR-379 requests",
+    async (mode) => {
+      const crewmate = fakeCrewmate();
+      const stopped = deferred<void>();
+      crewmate.abort = vi.fn(() => stopped.promise);
+      const { supervisor, tasks } = setup(crewmate);
+      const { taskId } = await supervisor.intake.commission({
+        title: "long",
+        intent: intentOf("long running work"),
+      });
+      await tick();
+      const call = supervisor.sessions.interruptCrewmate(taskId, mode);
+      const ended = expect(call).rejects.toThrow("The crewmate did not stop within 30 seconds");
+      await vi.advanceTimersByTimeAsync(30_000);
+      await ended;
+      expect(
+        tasks
+          .timeline(taskId)
+          .filter((event) => event.kind === "interrupted")
+          .at(-1)?.data?.effect,
+      ).toBe("abort-failed");
+      expect(tasks.get(taskId)?.status).toBe("active");
+      stopped.resolve();
+      await tick();
+      expect(tasks.get(taskId)?.status).toBe("active");
+    },
+  );
 
   it("records a redacted abort failure without claiming the turn was aborted", async () => {
     const crewmate = fakeCrewmate();

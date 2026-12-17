@@ -11,6 +11,23 @@ import { formatPanelLint, lintPanelSources } from "../plugins/pluginLint";
 import { extensionSources, isPanelFolder, workingTree } from "./liveWorkspace";
 import { mountLine, mountOf, type PanelMountsHolder } from "./panelMounts";
 
+async function captureRefresh(work: Promise<void>, signal?: AbortSignal): Promise<void> {
+  if (!signal) return work;
+  signal.throwIfAborted();
+  let onAbort: (() => void) | undefined;
+  try {
+    await Promise.race([
+      work,
+      new Promise<never>((_, reject) => {
+        onAbort = () => reject(signal.reason);
+        signal.addEventListener("abort", onAbort, { once: true });
+      }),
+    ]);
+  } finally {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  }
+}
+
 /** One captured panel image, base64 PNG, for a tool result. */
 export type PanelCaptureImage = {
   theme: PanelTheme;
@@ -139,7 +156,8 @@ export class PanelBuildTools {
    * a crewmate that cannot see an image can still open the file, and the
    * base64 rides the tool result for one that can.
    */
-  async capture(id: string, taskId: string): Promise<PanelCaptureResult> {
+  async capture(id: string, taskId: string, signal?: AbortSignal): Promise<PanelCaptureResult> {
+    signal?.throwIfAborted();
     // The switch answers first (Step 5): with the panels off nothing is
     // docked whatever this build can photograph, and that is the fact the
     // crewmate needs.
@@ -155,7 +173,8 @@ export class PanelBuildTools {
     if (!capture) return { ok: false, id, reason: "captures are not available in this build" };
     // A capture usually follows a save by a moment: load what is on disk
     // now rather than what the debounced watcher last saw.
-    await this.host.refresh();
+    await captureRefresh(this.host.refresh(), signal);
+    signal?.throwIfAborted();
     const draft = this.host.snapshot().drafts?.find((extension) => extension.id === id);
     const view = draft ?? this.host.snapshot().extensions.find((extension) => extension.id === id);
     if (!view) {
@@ -182,10 +201,14 @@ export class PanelBuildTools {
     for (const theme of ["dark", "light"] as const) {
       let shot: Awaited<ReturnType<HostPanelCapture["capturePanel"]>>;
       try {
-        shot = await capture.capturePanel({
-          panelId: draft ? personalDraftPanelId(id) : id,
-          theme,
-        });
+        signal?.throwIfAborted();
+        shot = await capture.capturePanel(
+          {
+            panelId: draft ? personalDraftPanelId(id) : id,
+            theme,
+          },
+          signal,
+        );
       } catch (error) {
         // The tool's line ends the reason with its own period.
         const why = (error as Error).message.replace(/[.\s]+$/, "");
@@ -211,8 +234,9 @@ export class PanelBuildTools {
       let path = "";
       if (dir) {
         await mkdir(dir, { recursive: true });
+        signal?.throwIfAborted();
         path = join(dir, `${id}-${theme}.png`);
-        await writeFile(path, shot.png);
+        await writeFile(path, shot.png, { signal });
       }
       images.push({
         theme,

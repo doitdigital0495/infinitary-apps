@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "hung-tools-do-not-freeze-first-mate",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "A stuck tool no longer leaves your first mate waiting indefinitely",
+      "body": "Your first mate stops waiting when a tool or a crewmate stop does not answer, and says when a time limit ended the call. Panel pictures also stop waiting and clean up their hidden window.",
+      "noPicture": "This changes waiting and recovery rather than a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

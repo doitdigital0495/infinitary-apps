@@ -108,7 +108,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
               }
             : {}),
           // This program draws no panel: the window beside it photographs its own.
-          capture: { capturePanel: (input) => ownWindow.capturePanel(input) },
+          capture: { capturePanel: (input, signal) => ownWindow.capturePanel(input, signal) },
         }
       : {}),
     openExternal: async (url) =>

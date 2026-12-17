@@ -184,6 +184,7 @@ const KICKED_ENDINGS: ReadonlySet<CommandNotice["ending"]> = new Set([
 export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
   readonly preferences: PreferenceSource;
+  private readonly panelCaptures = new Map<string, AbortController>();
   private readonly window: LocalWindow;
   private readonly look: ViewLook;
   private readonly notices: ViewNotices;
@@ -823,9 +824,23 @@ export class BesideWindow {
         answer = { kind: "start-at-login", enabled: login.get() };
       } else if (ask.kind === "update")
         answer = { kind: "update", status: await this.ownUpdate(ask.step, ask.from) };
-      else if (ask.kind === "capture-panel")
-        answer = { kind: "capture-panel", picture: await this.panelPicture(ask) };
-      else answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
+      else if (ask.kind === "capture-panel") {
+        if (ask.cancel) {
+          this.panelCaptures.get(id)?.abort(new Error("Panel capture was stopped"));
+          return;
+        }
+        const controller = new AbortController();
+        this.panelCaptures.set(id, controller);
+        try {
+          answer = {
+            kind: "capture-panel",
+            picture: await this.panelPicture(ask, controller.signal),
+          };
+        } finally {
+          this.panelCaptures.delete(id);
+        }
+      } else
+        answer = { kind: "choose-files", paths: await chooseFiles({ multiple: ask.multiple }) };
     } catch (error) {
       answer = { kind: "failed", message: (error as Error).message };
     }
@@ -842,10 +857,11 @@ export class BesideWindow {
    */
   private async panelPicture(
     ask: Extract<OwnWindowAsk, { kind: "capture-panel" }>,
+    signal?: AbortSignal,
   ): Promise<Extract<OwnWindowAnswer, { kind: "capture-panel" }>["picture"]> {
     const capture = this.options.beside.capturePanel;
     if (!capture) return "no-window";
-    const shot = await capture({ panelId: ask.panelId, theme: ask.theme });
+    const shot = await capture({ panelId: ask.panelId, theme: ask.theme }, signal);
     if (shot === null) return "no-panel";
     if (shot === "no-window") return shot;
     return { png: shot.png.toString("base64"), width: shot.width, height: shot.height };

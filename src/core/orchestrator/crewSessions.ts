@@ -65,6 +65,28 @@ import { ModelWaitError, NotAcceptedError, OpenedNothingError } from "./taskMove
 import { conversationRestartWake } from "./turnWakes";
 import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
 
+const CREW_ABORT_WAIT_MS = 30_000;
+
+async function boundedCrewAbort(abort: Promise<unknown>, waitMs: number): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      abort,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () =>
+            reject(
+              new Error("The crewmate did not stop within 30 seconds; it may still be running."),
+            ),
+          Math.max(0, waitMs),
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
 
@@ -1220,7 +1242,7 @@ export class CrewSessions {
         note("requested");
         const undo = task.turn.request("cancel");
         try {
-          await task.session.abort();
+          await boundedCrewAbort(task.session.abort(), CREW_ABORT_WAIT_MS);
           note("aborted-turn");
         } catch (caught) {
           undo();
@@ -1253,7 +1275,7 @@ export class CrewSessions {
       // Read before the abort: the turn it ends may hand its next one in at once.
       const quiet = task.quietLevel > 0;
       try {
-        await task.session.abort();
+        await boundedCrewAbort(task.session.abort(), CREW_ABORT_WAIT_MS);
         note("aborted-turn");
         // A turn stopped after its quiet check counts toward the next quiet
         // wake's account, until the crewmate is at work again (`CrewToolHooks`).

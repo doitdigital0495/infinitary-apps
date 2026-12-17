@@ -23,8 +23,8 @@ import { CaptureDeadline } from "./panelCaptureWait";
  * whole UI into the light theme (and back) on every `capture_panel`, because
  * the token files key `--bg-0` off `body`. The capture window is never shown:
  * it draws for the picture as a hidden capturer (`drawnPicture`), or on Linux
- * offscreen (`DRAW_OFFSCREEN`). Every wait shares one bound
- * (`CaptureDeadline`), whose refusal names the step that never answered.
+ * offscreen (`DRAW_OFFSCREEN`). Every wait shares one bound (`CaptureDeadline`),
+ * whose refusal names the step that never answered.
  */
 
 /** A rail animates its width open; the box is read until two reads agree, bounded. */
@@ -329,10 +329,11 @@ async function renderSnapshot(
   frames: CaptureFrame[],
   theme: CaptureTheme,
   deadline: CaptureDeadline,
+  signal?: AbortSignal,
 ): Promise<{ png: Buffer; width: number; height: number }> {
   const width = Math.max(1, Math.round(snapshot.width));
   const height = Math.max(1, Math.round(snapshot.height));
-  const file = join(await captureDocumentDir(), `${randomUUID()}.html`);
+  const file = join(await deadline.step("load", captureDocumentDir()), `${randomUUID()}.html`);
   const shot = new BrowserWindow({
     show: false,
     x: anchor.getPosition()[0],
@@ -363,19 +364,22 @@ async function renderSnapshot(
   });
   captureWindows.add(shot);
   try {
-    await writeFile(
-      file,
-      buildCaptureHtml({
-        css: snapshot.css,
-        panelHtml: snapshot.html,
-        frames,
-        theme,
-        colorTheme: snapshot.colorTheme,
-        colorSheet: snapshot.colorSheet,
-        width,
-        height,
-      }),
-      "utf8",
+    await deadline.step(
+      "load",
+      writeFile(
+        file,
+        buildCaptureHtml({
+          css: snapshot.css,
+          panelHtml: snapshot.html,
+          frames,
+          theme,
+          colorTheme: snapshot.colorTheme,
+          colorSheet: snapshot.colorSheet,
+          width,
+          height,
+        }),
+        { encoding: "utf8", signal },
+      ),
     );
     await deadline.step("load", shot.loadFile(file));
     await deadline.step(
@@ -394,13 +398,16 @@ async function renderSnapshot(
   }
 }
 
-export async function captureDockedPanel(input: {
-  panelId: string;
-  theme: CaptureTheme;
-}): Promise<{ png: Buffer; width: number; height: number } | null | "no-window"> {
+export async function captureDockedPanel(
+  input: {
+    panelId: string;
+    theme: CaptureTheme;
+  },
+  signal?: AbortSignal,
+): Promise<{ png: Buffer; width: number; height: number } | null | "no-window"> {
   const win = appWindow();
   if (!win || win.isDestroyed()) return "no-window";
-  const deadline = new CaptureDeadline();
+  const deadline = new CaptureDeadline(undefined, signal);
   const box = await stablePanelBox(win, input.panelId, deadline);
   if (!box) return null;
   const snapshot = (await deadline.step(
@@ -415,5 +422,6 @@ export async function captureDockedPanel(input: {
     frames,
     input.theme,
     deadline,
+    signal,
   );
 }
