@@ -591,6 +591,7 @@ describe("words from outside in saved conversations", () => {
           panelSweeps.push(new Map(cutoffs));
           return 0;
         },
+        deleteAll: () => 0,
       },
       conversations: {
         busy: () => false,
