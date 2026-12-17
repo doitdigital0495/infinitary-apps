@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-hosted-actions-allowlist",
+      "reason": "Adds fork-only GitHub Actions allowlist and apply/verify script under infra/fork-actions/; the installed app does not change."
+    }
+  ]
+}
