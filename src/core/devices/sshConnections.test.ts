@@ -18,6 +18,7 @@ import {
   type SshServer,
   startSshServer,
 } from "../../../tests/helpers/sshServer";
+import { sshWithStandInCopy } from "../../../tests/helpers/sshStandInCopy";
 import { standInFirstmate } from "../../../tests/helpers/standInFirstmate";
 import { type HomeConnection, startConnection } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
@@ -84,7 +85,7 @@ const MINI = { kind: "work", name: "Mac mini", user: { name: "sam", uid: THEIR_U
 async function server(options?: { forwarding?: boolean }): Promise<SshServer> {
   const started = await startSshServer(options);
   servers.push(started);
-  return started;
+  return { ...started, ssh: sshWithStandInCopy(started.ssh) };
 }
 
 /**

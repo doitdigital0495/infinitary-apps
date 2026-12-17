@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "ssh-stand-in-with-ubuntu-package",
+      "reason": "Test only: loopback SSH tests use their scratch copy even on runners with the Ubuntu package installed. No shipped behavior changed."
+    }
+  ]
+}
