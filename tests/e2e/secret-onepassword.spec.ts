@@ -220,7 +220,7 @@ esac
       })
       .toEqual({ request: parsed2.receipt.request, state: "completed", exitCode: 22 });
 
-    // 3b. Replace the service account token (changing vault scope to read-only single vault)
+    // 3b. Replace the service account token (narrowing vault scope to a single vault)
     // and verify the existing link still works with no re-linking required.
     opData.token = SA_TOKEN_ROTATED;
     opData.vaults = [opData.vaults[0]!];

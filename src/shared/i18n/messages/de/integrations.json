@@ -228,7 +228,7 @@
   "integrationsOnePasswordDisconnect": "Trennen",
   "integrationsOnePasswordNoActions": "Keine Agenten-Aktionen. Verknüpfe Einträge unter Einstellungen → Secrets.",
   "integrationsOnePasswordNoVaults": "Keine erreichbaren Tresore.",
-  "integrationsOnePasswordReadOnlyAdvice": "Verwenden Sie ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.",
+  "integrationsOnePasswordReadOnlyAdvice": "Verwende ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.",
   "integrationsOnePasswordReplace": "Token ersetzen",
   "integrationsOnePasswordSaveToken": "Token speichern",
   "integrationsOnePasswordToken": "Service-Account-Token",

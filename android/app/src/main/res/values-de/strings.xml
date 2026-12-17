@@ -2615,7 +2615,7 @@
     <string name="integrationsOnePasswordDisconnect">Trennen</string>
     <string name="integrationsOnePasswordNoActions">Keine Agenten-Aktionen. Verknüpfe Einträge unter Einstellungen → Secrets.</string>
     <string name="integrationsOnePasswordNoVaults">Keine erreichbaren Tresore.</string>
-    <string name="integrationsOnePasswordReadOnlyAdvice">Verwenden Sie ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Verwende ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.</string>
     <string name="integrationsOnePasswordReplace">Token ersetzen</string>
     <string name="integrationsOnePasswordSaveToken">Token speichern</string>
     <string name="integrationsOnePasswordToken">Service-Account-Token</string>
