@@ -33,6 +33,8 @@ type StandInState = {
   nextSessionId?: string;
   nextSessionAccounts?: Record<string, unknown>[];
   omitValidUntil?: boolean;
+  omitAspspMaxConsent?: boolean;
+  raboMaxConsentSeconds?: number;
   extraDuplicateBookings?: boolean;
   holdBalanceResponse?: () => Promise<void>;
   holdTransactionsResponse?: () => Promise<void>;
@@ -83,7 +85,9 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
                 country: "NL",
                 bic: "RABONL2U",
                 beta: false,
-                maximum_consent_validity: 15552000,
+                ...(standIn.omitAspspMaxConsent
+                  ? {}
+                  : { maximum_consent_validity: standIn.raboMaxConsentSeconds ?? 15552000 }),
                 psu_types: ["personal", "business"],
               },
               {
@@ -1015,8 +1019,10 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     };
     expect(part1Payload.incomplete).toBe(true);
     expect(part1Payload.accounts[0]?.next_continuation_key).toBe("page-2");
-    // Advance 25h so budget refills.
+    // Advance 25h so budget refills, running the installed 1-minute pruneExpiredCache sweep
+    // in the middle — valid continuation state must survive ordinary sweeps until retention expiry.
     clock += 25 * 60 * 60 * 1000;
+    await service.bank.pruneExpiredCache();
     // Mismatched date_from with continuation_key must be refused.
     const mismatchResume = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
       account: "uid-rabo-1",
@@ -1191,14 +1197,15 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     expect(await secrets.entries()).toHaveLength(1);
 
     // 6. Crash recovery: simulate an interrupted Remove that persisted pendingRevocations +
-    // pendingKeyForget BEFORE dropping the row from bank.json. Restarting and running
-    // pruneExpiredCache() must drop the lingering row, revoke its session, and forget the key.
+    // pendingRemovals + pendingKeyForget BEFORE dropping the row from bank.json. Restarting and
+    // running pruneExpiredCache() must drop the lingering row, revoke its session, and forget the key.
     const appBeforeCrash = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
     writeFileSync(
       join(root, "bank-app.json"),
       JSON.stringify({
         ...appBeforeCrash,
         pendingRevocations: ["sess-knab-1"],
+        pendingRemovals: ["sess-knab-1"],
         pendingKeyForget: true,
       }),
     );
@@ -1207,6 +1214,58 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     await crashedRestart.service.bank.pruneExpiredCache();
     expect(crashedRestart.service.view().integrations).toHaveLength(0);
     expect(standIn.deletedSessions).toContain("sess-knab-1");
+    expect(await secrets.entries()).toHaveLength(0);
+
+    // 7. Last-row Remove overlapping a pending link that is later cancelled still forgets the key,
+    // and missing maximum_consent_validity in /aspsps never widens a previously verified shorter cap.
+    const ninetyDays = 90 * 24 * 60 * 60;
+    standIn.raboMaxConsentSeconds = ninetyDays;
+    await crashedRestart.service.bank.prepare();
+    await crashedRestart.service.bank.saveApp({ appId: "eb-app-1" });
+    await crashedRestart.service.bank.aspsps("NL");
+    const r90Start = await crashedRestart.service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const r90St = new URL(r90Start.url).searchParams.get("state") ?? "";
+    const { id: r90Id } = await crashedRestart.service.bank.linkFinish({
+      linkId: r90Start.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(r90St)}`,
+    });
+    // Now /aspsps omits maximum_consent_validity on a fresh process: renewal MUST keep 90 days, not 180.
+    standIn.omitAspspMaxConsent = true;
+    secrets.restart();
+    const coldRenew = setupService(secrets);
+    await coldRenew.service.bank.aspsps("NL");
+    const coldStart = await coldRenew.service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+      rowId: r90Id,
+    });
+    const coldSt = new URL(coldStart.url).searchParams.get("state") ?? "";
+    standIn.omitValidUntil = true;
+    await coldRenew.service.bank.linkFinish({
+      linkId: coldStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(coldSt)}`,
+    });
+    standIn.omitValidUntil = false;
+    standIn.omitAspspMaxConsent = false;
+    const renewedRow = coldRenew.service.view().integrations.find((r) => r.id === r90Id);
+    expect(renewedRow?.bank?.maxValidUntil).toBe(clock + ninetyDays * 1000);
+
+    // Start a pending Knab link, remove the last Rabobank row, then cancel the pending Knab link:
+    // pruneExpiredCache() must still forget the hidden Secrets key.
+    const pendingKnab = await coldRenew.service.bank.linkStart({
+      bank: "Knab",
+      country: "NL",
+      psuType: "business",
+    });
+    await coldRenew.service.remove(r90Id);
+    expect(await secrets.entries()).toHaveLength(1);
+    coldRenew.service.bank.linkCancel({ linkId: pendingKnab.linkId });
+    await coldRenew.service.bank.pruneExpiredCache();
     expect(await secrets.entries()).toHaveLength(0);
   });
 });

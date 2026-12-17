@@ -132,6 +132,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       dateFrom?: string;
       dateTo?: string;
       cacheGeneration: number;
+      createdAt: number;
       occurrenceCounts: Map<string, number>;
       startedFromPage1: boolean;
       priorItems: BankTransactionItem[];
@@ -272,15 +273,23 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     return used.result as EnableBankingBrokerResponse;
   }
 
-  function recordPendingRevocation(sessionId: string, markKeyForget = false): void {
+  function recordPendingRevocation(
+    sessionId: string,
+    opts: { markKeyForget?: boolean; markRemoval?: boolean } = {},
+  ): void {
     const app = appStore.read();
     if (!app) return;
     const nextRevocations = app.pendingRevocations.includes(sessionId)
       ? app.pendingRevocations
       : [...app.pendingRevocations, sessionId];
-    const nextForget = app.pendingKeyForget || markKeyForget;
+    const nextRemovals =
+      opts.markRemoval && !app.pendingRemovals.includes(sessionId)
+        ? [...app.pendingRemovals, sessionId]
+        : app.pendingRemovals;
+    const nextForget = app.pendingKeyForget || Boolean(opts.markKeyForget);
     if (
       nextRevocations.length === app.pendingRevocations.length &&
+      nextRemovals.length === app.pendingRemovals.length &&
       nextForget === app.pendingKeyForget
     ) {
       return;
@@ -288,7 +297,17 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     appStore.write({
       ...app,
       pendingRevocations: nextRevocations,
+      pendingRemovals: nextRemovals,
       pendingKeyForget: nextForget,
+    });
+  }
+
+  function clearPendingRemoval(sessionId: string): void {
+    const app = appStore.read();
+    if (!app?.pendingRemovals.includes(sessionId)) return;
+    appStore.write({
+      ...app,
+      pendingRemovals: app.pendingRemovals.filter((id) => id !== sessionId),
     });
   }
 
@@ -329,16 +348,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     return withAppLock(async () => {
       const app = appStore.read();
       if (!app) return;
-      if (app.pendingRevocations.length > 0) {
-        // If a prior Remove crashed after recording revocation intent but before dropping the row,
-        // complete the row removal first so cleanup never revokes a still-active row.
+      if (app.pendingRemovals.length > 0) {
+        // Only Remove records pendingRemovals (never renewal), so a crash between recording
+        // removal intent and dropping the row finishes Remove without ever dropping a renewed row.
         const currentRows = connectionsStore.read();
-        const lingering = currentRows.filter((row) =>
-          app.pendingRevocations.includes(row.sessionId),
-        );
+        const lingering = currentRows.filter((row) => app.pendingRemovals.includes(row.sessionId));
         if (lingering.length > 0) {
           cacheGeneration += 1;
-          const kept = currentRows.filter((row) => !app.pendingRevocations.includes(row.sessionId));
+          const kept = currentRows.filter((row) => !app.pendingRemovals.includes(row.sessionId));
           if (kept.length > 0) {
             connectionsStore.write(kept);
           } else {
@@ -351,11 +368,14 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           scheduleConsentTimer();
           options.changed();
         }
-        if (app.appId) {
-          for (const sessionId of [...app.pendingRevocations]) {
-            // i18n-exempt: internal broker reason
-            await retireSession(sessionId, "Retry ending Enable Banking session");
-          }
+        for (const sessionId of [...app.pendingRemovals]) {
+          clearPendingRemoval(sessionId);
+        }
+      }
+      if (app.pendingRevocations.length > 0 && app.appId) {
+        for (const sessionId of [...app.pendingRevocations]) {
+          // i18n-exempt: internal broker reason
+          await retireSession(sessionId, "Retry ending Enable Banking session");
         }
       }
       const latestApp = appStore.read();
@@ -931,6 +951,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           ...(input.date_from ? { dateFrom: input.date_from } : {}),
           ...(input.date_to ? { dateTo: input.date_to } : {}),
           cacheGeneration: gen,
+          createdAt: nowMs,
           occurrenceCounts: new Map(occurrenceCounts),
           startedFromPage1,
           priorItems: [...fetched],
@@ -1090,8 +1111,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     },
 
     pruneExpiredCache(): Promise<void> {
-      clearContinuationsFor();
-      cacheStore.pruneExpired(options.now(), CACHE_RETENTION_MS);
+      const nowMs = options.now();
+      for (const [key, entry] of pendingContinuations) {
+        if (nowMs - entry.createdAt >= CACHE_RETENTION_MS) {
+          pendingContinuations.delete(key);
+        }
+      }
+      cacheStore.pruneExpired(nowMs, CACHE_RETENTION_MS);
       return flushPendingCleanup();
     },
 
@@ -1209,15 +1235,17 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           (t): t is BankPsuType => t === "personal" || t === "business",
         );
         if (psuTypes.length === 0) continue;
-        const rawMax =
+        const hasVerifiedMax =
           typeof obj.maximum_consent_validity === "number" &&
           Number.isFinite(obj.maximum_consent_validity) &&
-          obj.maximum_consent_validity > 0
-            ? Math.floor(obj.maximum_consent_validity)
-            : MAX_CONSENT_SECONDS;
-        const maxConsentValidity = Math.min(rawMax, MAX_CONSENT_SECONDS);
+          obj.maximum_consent_validity > 0;
+        const maxConsentValidity = hasVerifiedMax
+          ? Math.min(Math.floor(obj.maximum_consent_validity as number), MAX_CONSENT_SECONDS)
+          : MAX_CONSENT_SECONDS;
         const bic = extractString(obj.bic);
-        aspspConsentCap.set(`${entryCountry}:${name}`, maxConsentValidity);
+        if (hasVerifiedMax) {
+          aspspConsentCap.set(`${entryCountry}:${name}`, maxConsentValidity);
+        }
         banks.push({
           name,
           country: entryCountry,
@@ -1476,9 +1504,6 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
             }
             id = previous.id;
             supersededSessionId = previous.sessionId;
-            if (supersededSessionId !== sessionId) {
-              recordPendingRevocation(supersededSessionId);
-            }
             all[existingIndex] = {
               ...previous,
               psuType: pending.psuType,
@@ -1512,6 +1537,9 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           }
           clearContinuationsFor(id);
           connectionsStore.write(all);
+          if (supersededSessionId && supersededSessionId !== sessionId) {
+            recordPendingRevocation(supersededSessionId);
+          }
           // Notify listeners immediately so connectionRows reconciles any changed accountIdentity
           // BEFORE awaiting remote revocation of the superseded session.
           scheduleConsentTimer();
@@ -1581,17 +1609,19 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
         cacheGeneration += 1;
         clearContinuationsFor(id);
         const remainingBeforeHttp = current.filter((r) => r.id !== id);
-        // Record BOTH revocation intent AND key-forget intent (when removing the last row
-        // and no link is pending/in-flight) BEFORE removing the active row.
-        recordPendingRevocation(
-          target.sessionId,
-          remainingBeforeHttp.length === 0 && pendingLinks.size === 0 && inFlightLinks.size === 0,
-        );
+        // Record revocation intent, removal intent, AND key-forget intent (for last-row Remove,
+        // even while a link is pending/in-flight — actual key deletion is deferred while a link
+        // is active, and cleared only if a new link commits).
+        recordPendingRevocation(target.sessionId, {
+          markKeyForget: remainingBeforeHttp.length === 0,
+          markRemoval: true,
+        });
         if (remainingBeforeHttp.length > 0) {
           connectionsStore.write(remainingBeforeHttp);
         } else {
           connectionsStore.remove();
         }
+        clearPendingRemoval(target.sessionId);
         cacheStore.deleteAccounts(target.accounts.map((a) => a.stableId));
         scheduleConsentTimer();
         options.changed();

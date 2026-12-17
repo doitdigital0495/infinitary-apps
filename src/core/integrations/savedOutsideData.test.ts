@@ -638,8 +638,11 @@ describe("words from outside in saved conversations", () => {
     expect(w.reads.due(w.clock.now)).toContain("task-1");
 
     // A normal sweep now cleans the pre-aged Google content and hand-over file,
+    // passes ONLY age-based cutoffs (never the scoped Remove timestamp) to shared panels,
     // and global deleteNow() clears shared panel stores whole.
     await savedBoth.sweep();
+    expect(panelSweeps).toHaveLength(1);
+    expect(panelSweeps[0]?.get(BANK_DATA_FENCE)).toBe(w.clock.now - BANK_DATA_KEPT.days * DAY);
     expect(existsSync(googleFile)).toBe(false);
     expect(w.reads.filesOf("task-1")).toEqual([]);
     const afterSweep = readFileSync(w.piFile, "utf8");

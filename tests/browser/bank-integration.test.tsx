@@ -139,17 +139,30 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
     openedUrls.push(url);
     return { ok: true };
   });
-  bridge.answer("inf:integrations:bank:link-start", {
-    linkId: "link-1",
-    url: "https://bank.example/authorize?state=abc",
-    redirectUrl: "https://enablebanking-callback.invalid/callback",
+  let linkCount = 0;
+  bridge.answer("inf:integrations:bank:link-start", (input) => {
+    linkCount += 1;
+    const bank = (input as { bank: string }).bank;
+    return {
+      linkId: `link-${linkCount}`,
+      url: `https://bank.example/authorize?bank=${encodeURIComponent(bank)}&state=st-${linkCount}`,
+      redirectUrl: "https://enablebanking-callback.invalid/callback",
+    };
   });
-  bridge.answer("inf:integrations:bank:link-finish", () => {
+  bridge.answer("inf:integrations:bank:link-finish", (input) => {
+    const linkId = (input as { linkId: string }).linkId;
+    if (linkId === "link-1") {
+      currentView = {
+        ...currentView,
+        integrations: [RABOBANK_ROW],
+      };
+      return { id: RABOBANK_ROW.id, view: currentView };
+    }
     currentView = {
       ...currentView,
       integrations: [RABOBANK_ROW, KNAB_ENDING_ROW],
     };
-    return { id: RABOBANK_ROW.id, view: currentView };
+    return { id: KNAB_ENDING_ROW.id, view: currentView };
   });
 
   await openWindow(bridge);
@@ -174,12 +187,30 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   await expect.element(page.getByLabelText("Bank", { exact: true })).toHaveValue("Rabobank");
   await userEvent.click(page.getByRole("button", { name: "Continue to bank" }));
 
-  // Step 3: Paste returned address -> Finish linking
+  // Step 3: Paste returned address -> Finish linking Rabobank
   await expect.element(page.getByLabelText("Returned address")).toBeVisible();
-  expect(openedUrls).toEqual(["https://bank.example/authorize?state=abc"]);
+  expect(openedUrls).toEqual(["https://bank.example/authorize?bank=Rabobank&state=st-1"]);
   await userEvent.fill(
     page.getByLabelText("Returned address"),
-    "https://enablebanking-callback.invalid/callback?code=c1&state=abc",
+    "https://enablebanking-callback.invalid/callback?code=c1&state=st-1",
+  );
+  await userEvent.click(page.getByRole("button", { name: "Finish linking" }));
+  await expect.element(page.getByText("Rabobank", { exact: true })).toBeVisible();
+
+  // Step 4: Click + Bank again (app already set up -> skips straight to picker) -> link Knab
+  await userEvent.click(page.getByRole("button", { name: "Bank", exact: true }));
+  await expect.element(page.getByLabelText("Filter banks")).toBeVisible();
+  await userEvent.fill(page.getByLabelText("Filter banks"), "Knab");
+  await expect.element(page.getByLabelText("Bank", { exact: true })).toHaveValue("Knab");
+  await userEvent.click(page.getByRole("button", { name: "Continue to bank" }));
+  await expect.element(page.getByLabelText("Returned address")).toBeVisible();
+  expect(openedUrls).toEqual([
+    "https://bank.example/authorize?bank=Rabobank&state=st-1",
+    "https://bank.example/authorize?bank=Knab&state=st-2",
+  ]);
+  await userEvent.fill(
+    page.getByLabelText("Returned address"),
+    "https://enablebanking-callback.invalid/callback?code=c2&state=st-2",
   );
   await userEvent.click(page.getByRole("button", { name: "Finish linking" }));
 

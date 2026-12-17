@@ -28,6 +28,8 @@ const bankAppRecordSchema = z
     appId: z.string().min(1).max(256).optional(),
     /** Enable Banking session IDs whose DELETE failed and must be retried before forgetting keyRef. */
     pendingRevocations: z.array(z.string().min(1).max(256)).default([]),
+    /** Session IDs for an in-progress Remove (never renewal), so restart drops any lingering row. */
+    pendingRemovals: z.array(z.string().min(1).max(256)).default([]),
     /** True when all bank rows and revocations are done, but forgetHidden(keyRef) failed and must be retried. */
     pendingKeyForget: z.boolean().default(false),
   })

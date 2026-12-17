@@ -119,4 +119,15 @@ import PhoneTestIdentity
         google.pressedGoogleCloud()
         #expect(!google.returning)
     }
+
+    @Test func bankRowsDecodeConsentAndAppCutoffFields() throws {
+        let read = try view(#"{"integrations":[{"id":"bank-rabobank","kind":"bank","name":"Rabobank","account":"Personal · 1 account","health":"ok","bank":{"bank":"Rabobank","country":"NL","psuType":"personal","validUntil":1792771200000,"maxValidUntil":1792771200000}},{"id":"bank-knab","kind":"bank","name":"Knab","account":"Business · 1 account","health":"ok","bank":{"bank":"Knab","country":"NL","psuType":"business","validUntil":null,"maxValidUntil":1792771200000,"renewingSoon":true}}],"addable":[{"kind":"bank","name":"Bank"}]}"#)
+        #expect(read.integrations.count == 2)
+        #expect(read.integrations[0].bank?.bank == "Rabobank")
+        #expect(read.integrations[0].bank?.validUntil == 1792771200000)
+        #expect(read.integrations[1].bank?.bank == "Knab")
+        #expect(read.integrations[1].bank?.validUntil == nil)
+        #expect(read.integrations[1].bank?.maxValidUntil == 1792771200000)
+        #expect(read.integrations[1].bank?.renewingSoon == true)
+    }
 }

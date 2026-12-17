@@ -178,7 +178,7 @@ export class SavedOutsideData {
       this.options.onSweep?.();
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
-      this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
+      this.panelsDo(() => this.options.panels?.sweep(this.panelCutoffs()));
       const readers = this.options.reads.due(cutoff);
       if (readers.length) await this.visitAll(readers, { full: false });
     });
@@ -217,6 +217,19 @@ export class SavedOutsideData {
           this.options.reads.deleteBeforeLabel(kind.label) ?? Number.NEGATIVE_INFINITY;
         return [kind.label, Math.max(now - kind.days * DAY_MS, asked, labelAsked)];
       }),
+    );
+  }
+
+  /**
+   * Cutoffs for shared panel stores: age-based retention and global Delete only,
+   * never provider-specific Remove timestamps, since panel keys cannot be
+   * separated by provider label.
+   */
+  private panelCutoffs(): Map<string, number> {
+    const now = this.options.now();
+    const asked = this.options.reads.deleteBefore() ?? Number.NEGATIVE_INFINITY;
+    return new Map(
+      this.options.kept().map((kind) => [kind.label, Math.max(now - kind.days * DAY_MS, asked)]),
     );
   }
 
