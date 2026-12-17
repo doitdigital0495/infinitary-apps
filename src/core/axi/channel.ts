@@ -266,9 +266,10 @@ type Grant = {
   /**
    * An operation that ran past its shell's limit, kept for the task's next
    * command of the same tool: a browser's answer never reaches an
-   * integrations command, nor the other way.
+   * integrations command, nor the other way. An integration's call keeps the
+   * `stop` its task's end aborts.
    */
-  parked: Map<string, { command: string; work: Promise<OpAnswer> }>;
+  parked: Map<string, { command: string; work: Promise<OpAnswer>; stop?: AbortController }>;
 };
 
 type Outcome = { exitCode: number; stdout: string };
@@ -373,6 +374,8 @@ export class AxiChannel {
   private readonly running = new Set<HostChildProcess>();
   /** Load claims, receipts and peak requests the host is answering itself, each ended by its grant's revoke or the quit. */
   private readonly hostAnswered = new Map<AbortController, Grant>();
+  /** Each command process's stop, aborted when it ends without its own answer (`run`), its grant's revoke or the quit. */
+  private readonly commandStops = new Map<AbortController, Grant>();
   private closed = false;
 
   private constructor(
@@ -555,6 +558,8 @@ export class AxiChannel {
     this.grants.delete(taskId);
     this.byDigest.delete(grant.digest);
     for (const [controller, owner] of this.hostAnswered) if (owner === grant) controller.abort();
+    for (const [stop, owner] of this.commandStops) if (owner === grant) stop.abort();
+    for (const parked of grant.parked.values()) parked.stop?.abort();
     try {
       unlinkSync(grant.keyFile);
     } catch {
@@ -570,6 +575,10 @@ export class AxiChannel {
     this.running.clear();
     for (const controller of this.hostAnswered.keys()) controller.abort();
     this.hostAnswered.clear();
+    for (const stop of this.commandStops.keys()) stop.abort();
+    this.commandStops.clear();
+    for (const grant of this.grants.values())
+      for (const parked of grant.parked.values()) parked.stop?.abort();
     this.grants.clear();
     this.byDigest.clear();
     this.server.close();
@@ -578,6 +587,13 @@ export class AxiChannel {
 
   private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const received = Date.now();
+    // The launcher's connection closing before its answer means its shell
+    // was stopped (the job stopped, or the task ended), so nothing will read
+    // what the command does from here.
+    const dropped = new AbortController();
+    response.once("close", () => {
+      if (!response.writableEnded) dropped.abort();
+    });
     const answer = (outcome: Outcome): void => {
       response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
       response.end(`${outcome.exitCode}\n${outcome.stdout}`);
@@ -663,14 +679,18 @@ export class AxiChannel {
       return;
     }
     answer(
-      await this.run(grant, {
-        tool,
-        argv: form.getAll("arg"),
-        bin: form.get("bin") || tool,
-        cwd: form.get("cwd") ?? "",
-        deadline,
-        ...(appSpecs ? { toolSpecs: appSpecs } : {}),
-      }),
+      await this.run(
+        grant,
+        {
+          tool,
+          argv: form.getAll("arg"),
+          bin: form.get("bin") || tool,
+          cwd: form.get("cwd") ?? "",
+          deadline,
+          ...(appSpecs ? { toolSpecs: appSpecs } : {}),
+        },
+        dropped.signal,
+      ),
     );
   }
 
@@ -689,7 +709,12 @@ export class AxiChannel {
     });
   }
 
-  /** Run one command in its own process, answering its calls for this task alone. */
+  /**
+   * Run one command in its own process, answering its calls for this task
+   * alone. Its stop aborts when it ends without its process's own answer:
+   * the process exited or ran out its bound, `dropped` (its launcher went),
+   * or its grant's revoke or the quit.
+   */
   private run(
     grant: Grant,
     command: {
@@ -700,6 +725,7 @@ export class AxiChannel {
       deadline?: number;
       toolSpecs?: readonly BridgeToolSpec[];
     },
+    dropped?: AbortSignal,
   ): Promise<Outcome> {
     if (command.tool === LOAD_COMMAND && loadOperation(command.argv))
       return this.answerLoad(grant, command);
@@ -714,13 +740,21 @@ export class AxiChannel {
         return;
       }
       this.running.add(child);
+      const stop = new AbortController();
+      this.commandStops.set(stop, grant);
+      const drop = (): void => stop.abort();
+      if (dropped?.aborted) stop.abort();
+      else dropped?.addEventListener("abort", drop, { once: true });
       let finished = false;
-      const finish = (outcome: Outcome): void => {
+      const finish = (outcome: Outcome, answered = false): void => {
         if (finished) return;
         finished = true;
         clearTimeout(bound);
         this.running.delete(child);
+        this.commandStops.delete(stop);
+        dropped?.removeEventListener("abort", drop);
         child.kill();
+        if (!answered) stop.abort();
         resolve(outcome);
       };
       const bound = setTimeout(() => finish(lateOutcome(command)), PROCESS_BOUND_MS);
@@ -729,14 +763,17 @@ export class AxiChannel {
       child.onMessage((raw) => {
         const message = raw as AxiChildMessage;
         if (message?.type === "done") {
-          finish({
-            exitCode: Number.isInteger(message.exitCode) ? message.exitCode : 1,
-            stdout: String(message.stdout ?? ""),
-          });
+          finish(
+            {
+              exitCode: Number.isInteger(message.exitCode) ? message.exitCode : 1,
+              stdout: String(message.stdout ?? ""),
+            },
+            true,
+          );
           return;
         }
         if (message?.type === "call") {
-          void this.call(grant, command, message, stopsAt).then((reply) => {
+          void this.call(grant, command, message, stopsAt, stop.signal).then((reply) => {
             if (!finished) child.postMessage({ type: "result", id: message.id, reply });
           });
         }
@@ -799,7 +836,8 @@ export class AxiChannel {
   /**
    * One operation on the task's tool, within the shell's limit. A kept
    * answer goes first: the command of that tool that comes after one gets
-   * it instead of running, or hears that it still runs.
+   * it instead of running, or hears that it still runs. `signal` is the
+   * command's stop (`run`), or a host-answered load operation's.
    */
   private async call(
     grant: Grant,
@@ -830,6 +868,13 @@ export class AxiChannel {
         return { kind: "earlier", command: parked.command, answer: settled };
       }
     }
+    // An integration's call follows its command's stop only while the command
+    // waits for it: once parked, its answer is the task's next command's, and
+    // only the task's end stops it.
+    const integrationStop = tool === INTEGRATIONS_COMMAND ? new AbortController() : undefined;
+    const followStop = (): void => integrationStop?.abort();
+    if (integrationStop && signal?.aborted) integrationStop.abort();
+    else if (integrationStop) signal?.addEventListener("abort", followStop, { once: true });
     // Every answer and refusal speaks in the words the task's conversation names the app's tools in.
     const work: Promise<OpAnswer> = withAppToolWords(grant.appToolWords, () =>
       tool === LOAD_COMMAND
@@ -838,7 +883,10 @@ export class AxiChannel {
           ? this.integrate(
               grant,
               message,
-              AbortSignal.timeout(Math.max(0, stopsAt - CAP_MARGIN_MS - Date.now())),
+              AbortSignal.any([
+                AbortSignal.timeout(Math.max(0, stopsAt - CAP_MARGIN_MS - Date.now())),
+                ...(integrationStop ? [integrationStop.signal] : []),
+              ]),
             )
           : tool === SECRETS_COMMAND
             ? this.secret(grant, message, command.cwd)
@@ -865,8 +913,13 @@ export class AxiChannel {
         ? Math.min(deadline ?? Number.POSITIVE_INFINITY, stopsAt - CAP_MARGIN_MS)
         : deadline,
     );
+    signal?.removeEventListener("abort", followStop);
     if (settled === TIMEOUT) {
-      grant.parked.set(parkedKey, { command: message.command, work });
+      grant.parked.set(parkedKey, {
+        command: message.command,
+        work,
+        ...(integrationStop ? { stop: integrationStop } : {}),
+      });
       return { kind: "running", command: message.command };
     }
     return { kind: "answer", answer: settled };
@@ -986,8 +1039,12 @@ export class AxiChannel {
 
   /**
    * One of the integrations' operations, for this task alone
-   * (`TaskIntegrations`). `signal` ends, before its command process is
-   * stopped, a wait on the home a computer that runs work asks for each.
+   * (`TaskIntegrations`). `signal` aborts when its command can no longer
+   * take the answer: just before its process's bound, or when the command
+   * stopped. On this Mac a call hands it to the integration, which may
+   * cancel its request (an MCP server hears the cancellation); on a
+   * computer that runs work it ends the wait on the home, and a call not
+   * sent by then is never sent.
    */
   private async integrate(
     grant: Grant,

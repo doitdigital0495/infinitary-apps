@@ -275,6 +275,15 @@ export type IntegrationConfirmed = { state: string; choice: string };
  */
 export class IntegrationOutcomeUnknown extends Error {}
 
+/** A call whose command stopped before it left for the place: nothing ran, so it may be asked again. */
+export function integrationNotSent(name: string, action: string): IntegrationAnswer {
+  return {
+    // i18n-exempt: words served to the crew, which stay English
+    text: `${name}'s ${action} was not sent: its command stopped before the call left. You can call it again.`,
+    refused: "refused",
+  };
+}
+
 /** A sign-in page opened in the person's browser: its address, and a way to open it again. */
 export type IntegrationSignInPage = { page: string; again: () => Promise<void> };
 
@@ -387,6 +396,8 @@ export type IntegrationBinding = {
   /**
    * Run one action whose input already passed its schema; `confirmed`
    * answers the question an earlier run of the same call asked (`confirm`).
+   * `signal` aborts when the command that asked stopped before it could take
+   * the answer; a binding that can cancel its request hands it on.
    */
   call: (
     id: string,
@@ -394,6 +405,7 @@ export type IntegrationBinding = {
     input: unknown,
     caller: IntegrationCaller,
     confirmed?: IntegrationConfirmed,
+    signal?: AbortSignal,
   ) => Promise<IntegrationAnswer>;
   /** Look for one event since the cursor (null: start from now). */
   look?: (

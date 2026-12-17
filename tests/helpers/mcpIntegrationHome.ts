@@ -50,7 +50,7 @@ export function serviceIn(
   signIn?: Pick<Parameters<typeof mcpIntegration>[0], "open" | "now" | "probeWaitMs">,
   reads?: Pick<
     ConstructorParameters<typeof IntegrationsService>[0],
-    "reads" | "panelReads" | "push"
+    "reads" | "panelReads" | "push" | "audit"
   >,
 ): {
   service: IntegrationsService;
@@ -91,31 +91,40 @@ type Served = {
   /** Change the notes the way the person would elsewhere. */
   addNote: (text: string) => void;
   notes: () => string[];
+  /** How many paced calls the server heard cancelled (`NotesBook`). */
+  cancelled: () => number;
   http?: NotesHttpServer;
 };
 
+/** `paced` serves a paced book (`NotesBook`). */
 export async function serve(
   era: StandInEra,
   transport: "stdio" | "http",
   root: string,
+  paced?: number,
 ): Promise<Served> {
   if (transport === "http") {
-    const http = await serveNotesHttp(era);
+    const http = await serveNotesHttp(era, undefined, undefined, undefined, paced);
     return {
       runs: http.url,
       addNote: (text) => http.addNote(text),
       notes: () => http.book.notes,
+      cancelled: () => http.book.cancelled ?? 0,
       http,
     };
   }
   const file = join(root, "notes.json");
-  const notes = (): string[] => (JSON.parse(readFileSync(file, "utf8")) as NotesBook).notes;
-  writeFileSync(file, JSON.stringify({ notes: SAMPLE_NOTES }));
+  const book = (): NotesBook => JSON.parse(readFileSync(file, "utf8")) as NotesBook;
+  writeFileSync(
+    file,
+    JSON.stringify({ notes: SAMPLE_NOTES, ...(paced !== undefined ? { paced } : {}) }),
+  );
   return {
     // The program and its paths as a person writes them, quoted where a folder has a space.
     runs: `'${process.execPath}' '${STAND_IN}' stdio ${era} '${file}'`,
     // Whole, in one rename: the child polls this file while it runs (INF-2782).
-    addNote: (text) => publishNotes(file, { notes: [...notes(), text] }),
-    notes,
+    addNote: (text) => publishNotes(file, { notes: [...book().notes, text] }),
+    notes: () => book().notes,
+    cancelled: () => book().cancelled ?? 0,
   };
 }

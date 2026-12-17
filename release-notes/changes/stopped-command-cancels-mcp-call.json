@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "stopped-command-cancels-mcp-call",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Stopping a crewmate's command now cancels its call to an MCP server",
+      "body": "When a crewmate's command is stopped, or its task ends, while it waits on an MCP server's action, Infinitary now cancels that call, so a server that honours cancellation makes no further change. Before, the server could go on, such as finishing a change that takes several steps. A call that had not left yet is never sent. For a task on a computer that runs work, a call the first mate's computer already began still runs to its end.",
+      "noPicture": "No screen changes: the stop now reaches the MCP server.",
+      "noDocsSite": "The docs site's Integrations page does not describe what happens to a running call when a task stops; this fix makes such a stop reach the server.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

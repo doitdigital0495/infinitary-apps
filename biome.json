@@ -325,6 +325,7 @@
         "!src/core/policy/localYesDoor.integration.test.ts",
         "!src/core/pi/customApiCertificates.integration.test.ts",
         "!src/core/pi/customApiToken.integration.test.ts",
+        "!src/core/integrations/providers/mcp/mcpCommandStop.test.ts",
         "!src/core/integrations/providers/mcp/mcpIntegration.test.ts",
         "!src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
         "!src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
