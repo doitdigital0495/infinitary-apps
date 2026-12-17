@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_ALLOWLIST_PATH = path.join(__dirname, "allowlist.json");
+export const DEFAULT_ALLOWLIST_PATH = path.resolve(__dirname, "../infra/fork-actions/allowlist.json");
 
 export interface RepoMetadata {
   full_name?: string;
@@ -39,7 +39,7 @@ export function assertSafeTargetRepo(repo: RepoMetadata): void {
   if (!fullName || !fullName.includes("/")) {
     throw new Error(`Invalid repository metadata: missing full_name (${fullName}).`);
   }
-  const [owner] = fullName.split("/");
+  const owner = fullName.split("/")[0] ?? "";
   if (owner.toLowerCase() === "infinitary-labs") {
     throw new Error(`Refusing to modify upstream repository ${fullName}.`);
   }
@@ -122,10 +122,16 @@ function parseArgs(argv: string[]) {
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
+    const next = argv[i + 1];
     if (arg === "--apply") args.mode = "apply";
     else if (arg === "--verify") args.mode = "verify";
-    else if (arg === "--repo" && argv[i + 1]) args.repo = argv[++i];
-    else if (arg === "--allowlist" && argv[i + 1]) args.allowlist = argv[++i];
+    else if (arg === "--repo" && next) {
+      args.repo = next;
+      i += 1;
+    } else if (arg === "--allowlist" && next) {
+      args.allowlist = next;
+      i += 1;
+    }
   }
   return args;
 }
@@ -180,7 +186,9 @@ async function main() {
 
   const errors: string[] = [];
   if (perms.enabled !== allowlist.actionsPermissions.enabled) {
-    errors.push(`actions.enabled is ${perms.enabled}, expected ${allowlist.actionsPermissions.enabled}`);
+    errors.push(
+      `actions.enabled is ${perms.enabled}, expected ${allowlist.actionsPermissions.enabled}`,
+    );
   }
   if (perms.allowed_actions !== allowlist.actionsPermissions.allowed_actions) {
     errors.push(

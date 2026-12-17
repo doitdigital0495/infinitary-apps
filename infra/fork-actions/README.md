@@ -5,20 +5,20 @@ This directory holds the fork-only GitHub Actions settings and workflow allowlis
 ## What is tracked
 
 - `allowlist.json`: declares the required public-repo Actions permissions (`enabled: true`, `allowed_actions: "all"`), fork pull request contributor approval policy (`all_external_contributors`), and the 23 active check/verification workflows (`activeWorkflows`).
-- `apply.ts`: applies and verifies the settings and workflow enable/disable states against GitHub's REST API, refusing upstream (`infinitary-labs/*`) or non-public repositories.
+- `../../scripts/fork-actions-apply.ts`: applies and verifies the settings and workflow enable/disable states against GitHub's REST API, refusing upstream (`infinitary-labs/*`) or non-public repositories.
 
 ## After an upstream sync
 
 Workflows newly added by upstream arrive `active` on GitHub. After syncing a fork with upstream, re-apply and verify the allowlist:
 
 ```bash
-GITHUB_TOKEN=... node infra/fork-actions/apply.ts --repo <owner>/infinitary-apps --apply
+GITHUB_TOKEN=... node scripts/fork-actions-apply.ts --repo <owner>/infinitary-apps --apply
 ```
 
 To verify without changing anything:
 
 ```bash
-GITHUB_TOKEN=... node infra/fork-actions/apply.ts --repo <owner>/infinitary-apps --verify
+GITHUB_TOKEN=... node scripts/fork-actions-apply.ts --repo <owner>/infinitary-apps --verify
 ```
 
 ## Known hosted-runner gaps on a fork

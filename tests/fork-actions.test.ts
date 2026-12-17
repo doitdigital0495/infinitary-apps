@@ -5,7 +5,7 @@ import {
   assertSafeTargetRepo,
   DEFAULT_ALLOWLIST_PATH,
   planWorkflowChanges,
-} from "../infra/fork-actions/apply.ts";
+} from "../scripts/fork-actions-apply.ts";
 
 const allowlist = JSON.parse(readFileSync(DEFAULT_ALLOWLIST_PATH, "utf8"));
 
