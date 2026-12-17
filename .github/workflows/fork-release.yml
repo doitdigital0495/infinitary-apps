@@ -33,9 +33,11 @@ on:
           - dry-run
           - build
 
+# Queue fork release runs one at a time so linux-packages.yml's own per-commit
+# cancel-in-progress group never cancels an in-flight build-mode run.
 concurrency:
-  group: fork-release-${{ inputs.mode }}-${{ inputs.version }}
-  cancel-in-progress: ${{ inputs.mode == 'dry-run' }}
+  group: fork-release
+  cancel-in-progress: false
 
 permissions:
   contents: read
