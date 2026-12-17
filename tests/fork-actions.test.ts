@@ -5,7 +5,7 @@ import {
   assertSafeTargetRepo,
   DEFAULT_ALLOWLIST_PATH,
   planWorkflowChanges,
-} from "../infra/fork-actions/apply.mjs";
+} from "../infra/fork-actions/apply.ts";
 
 const allowlist = JSON.parse(readFileSync(DEFAULT_ALLOWLIST_PATH, "utf8"));
 
@@ -48,8 +48,12 @@ describe("fork-actions allowlist and apply planner", () => {
     ];
 
     const plan = planWorkflowChanges(workflows, allowlist);
-    expect(plan.enable).toEqual([{ id: 1, path: ".github/workflows/ci.yml", state: "disabled_manually" }]);
-    expect(plan.disable).toEqual([{ id: 3, path: ".github/workflows/release.yml", state: "active" }]);
+    expect(plan.enable).toEqual([
+      { id: 1, path: ".github/workflows/ci.yml", state: "disabled_manually" },
+    ]);
+    expect(plan.disable).toEqual([
+      { id: 3, path: ".github/workflows/release.yml", state: "active" },
+    ]);
     expect(plan.drift).toHaveLength(2);
   });
 });
