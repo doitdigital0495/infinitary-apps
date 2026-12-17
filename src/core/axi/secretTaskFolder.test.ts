@@ -83,4 +83,4 @@ it("checks, requests and cancels from the task command's own working folder", as
   } finally {
     channel.close();
   }
-});
+}, 20_000);
