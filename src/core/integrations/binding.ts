@@ -103,6 +103,13 @@ export type IntegrationActionSpec = {
    * connection.
    */
   scope?: (input: unknown) => IntegrationScope;
+  /**
+   * Removes the approval card's lasting and task-wide grants (`always: "none"`,
+   * no task `scope`, refuses `choice: "task"`, `choice: "always"`, and
+   * `ask-ahead`); the action's own rule in Settings stays the captain's
+   * (`Always allowed` in Settings still covers it through `setRule` and `granted`).
+   */
+  noLasting?: true;
 };
 
 /**
@@ -205,7 +212,8 @@ export type IntegrationConnection = {
   /**
    * This connection's answers and event summaries carry words anyone can
    * write, in place of the binding's `fence`, with no days kept: an MCP
-   * server at an address, whose program-run servers stay unfenced.
+   * server at an address or the built-in Outlook connector (`outlook-data`),
+   * while ordinary program-run MCP servers stay unfenced.
    */
   fence?: string;
 };

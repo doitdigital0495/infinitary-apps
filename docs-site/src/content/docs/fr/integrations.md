@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Chercher et lire lisent, envoyer ou programmer un message et partager un fichier
 Quand Slack demande à Infinitary de ralentir, cette action attend le temps que Slack indique avant de repartir.
 Pour connecter un deuxième espace de travail, appuyez de nouveau sur **Slack** et donnez un autre nom à sa ligne.
 Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
+
+#### Outlook {#outlook}
+
+**Outlook**, à côté de **Slack** et **Serveur MCP**, connecte Microsoft Outlook via un connecteur local intégré limité à la lecture et aux brouillons, à l'aide d'une application publique Microsoft Entra inscrite dans votre propre locataire ou compte Microsoft.
+
+1. Appuyez sur **Outlook** pour ouvrir **Connecter Outlook (lecture et brouillons uniquement)**, puis choisissez **Professionnel ou scolaire (Microsoft 365)** ou **Personnel (Outlook.com)**.
+2. Appuyez sur **Ouvrir Microsoft Entra** et inscrivez une nouvelle application cliente publique avec l'URI de redirection `http://localhost` sous **Mobile and desktop applications**, **Allow public client flows** désactivé et sans secret client.
+3. Sous **API permissions**, ajoutez uniquement les autorisations déléguées Microsoft Graph `Mail.Read` et `Mail.ReadWrite`, jamais `Mail.Send`.
+4. Copiez l'**ID d'application (client)** et, pour un compte professionnel ou scolaire, l'unique **ID d'annuaire (locataire)** dans la configuration.
+5. Appuyez sur **Connecter**, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.
+
+Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votre second et votre équipage ne la voient jamais.
+Le connecteur expose uniquement `list_mail` (Boîte de réception, Brouillons et Éléments envoyés), `read_mail` (texte brut sans pièces jointes) et `create_draft` sans destinataire, et refuse l'envoi, la réponse, le transfert, la modification, la suppression, les destinataires, les pièces jointes et les boîtes partagées.
+Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et la carte d'approbation pour enregistrer un brouillon propose uniquement **Seulement cette fois** (sans **Toujours autoriser** ni **Autoriser pour cette tâche**).
+Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 

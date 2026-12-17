@@ -20,6 +20,12 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
+import {
+  isOutlookCommandPrefix,
+  isOutlookRuns,
+  OUTLOOK_ABOUT,
+  OUTLOOK_DATA_FENCE,
+} from "@shared/outlook";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -57,6 +63,9 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
+import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
+import { OutlookGraphError } from "./outlookGraph";
+import { OutlookSignInError } from "./outlookSignIn";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
 import { type McpRuns, McpRunsError, parseRuns, runsWithKeys, STAYS_ON_LINE } from "./runs";
@@ -139,8 +148,8 @@ const PROBE_WAIT_MS = 10_000;
 /**
  * The label an address server's answers and event summaries reach agents
  * under: words anyone who can write to that service wrote
- * (docs/integrations.md, "Data from outside"). A program's answers are its
- * own and stay unfenced.
+ * (docs/integrations.md, "Data from outside"). Ordinary program-run servers'
+ * answers stay unfenced, while built-in Outlook rows fence as `outlook-data`.
  */
 export const MCP_DATA_FENCE = "mcp-data";
 
@@ -307,6 +316,7 @@ export function mcpIntegration(
     link: Link,
     heard?: (challenge: McpChallenge) => void,
   ): Transport => {
+    if (isOutlookRuns(server.runs)) return outlook.createTransport(server.id, server.runs);
     const runs = parseRuns(server.runs);
     if (runs.kind === "address") {
       const destination = holdMcpDestination(
@@ -417,6 +427,23 @@ export function mcpIntegration(
       `${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`,
     );
   };
+  const outlook = new OutlookBridge({
+    root: options.root,
+    ...(options.keys ? { keys: options.keys } : {}),
+    ...(options.open ? { open: options.open } : {}),
+    ...(options.outlookProcess ? { spawner: options.outlookProcess } : {}),
+    now,
+    ...(options.outlookAuthUrl ? { authBaseUrl: options.outlookAuthUrl } : {}),
+    ...(options.outlookGraphUrl ? { graphBaseUrl: options.outlookGraphUrl } : {}),
+    ...(options.outlookLoopbackPort !== undefined
+      ? { loopbackPort: options.outlookLoopbackPort }
+      : {}),
+    nameOf,
+    setHealth,
+    onSignedOut: signedOut,
+    isSignedOutError: (error) => error instanceof McpSignedOutError,
+    onConnectError: (message) => new McpConnectError(message),
+  });
 
   /** A request a signed-in server refused even with a key just renewed: signed out. */
   const signedOutBy = (id: string, error: unknown): McpSignedOutError | undefined => {
@@ -951,7 +978,7 @@ export function mcpIntegration(
       throw new McpConnectError(m.integrationsMcpLoopbackRule());
     }
     // A signed-out row asks for nothing until the person signs in again.
-    if (server.health === "needs_reauth" && signInOf(id)) {
+    if (server.health === "needs_reauth" && (signInOf(id) || outlook.signInOf(id))) {
       await stop(id);
       throw signedOut(id);
     }
@@ -1105,6 +1132,10 @@ export function mcpIntegration(
           for (const ref of [signIn.key, signIn.clientKey])
             if (ref) await keys.forgetHidden(ref).catch(() => false);
         }
+      await outlook.reconcileOrphans(
+        new Set(servers.map((entry) => entry.id)),
+        launched !== undefined && adding.size === 0,
+      );
       const kept = await keys.programKeys();
       if (!kept) return;
       const named = launched ? namedRefs(servers) : undefined;
@@ -1151,21 +1182,32 @@ export function mcpIntegration(
     }
   };
 
-  const connectionOf = (server: McpSavedServer): IntegrationConnection => ({
-    id: server.id,
-    account: null,
-    health: server.health,
-    ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
-    name: server.name,
-    runs: server.runs,
-    ...runsAtOf(server.runs),
-    ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
-    actions: actionsOf(server, slackServer(server)),
-    ...(slackServer(server) ? { about: SLACK_ABOUT } : {}),
-    ...eventsOf(server, slackServer(server)),
-    ...(signIns.some((entry) => entry.id === server.id) ? { signIn: true as const } : {}),
-    ...(isAddress(server.runs) ? { fence: MCP_DATA_FENCE } : {}),
-  });
+  const connectionOf = (server: McpSavedServer): IntegrationConnection => {
+    const isOutlook = isOutlookRuns(server.runs);
+    const isSlack = slackServer(server);
+    return {
+      id: server.id,
+      account: isOutlook ? outlook.accountOf(server.id) : null,
+      health: server.health,
+      ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
+      name: server.name,
+      runs: server.runs,
+      ...runsAtOf(server.runs),
+      ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
+      actions: actionsOf(server, isSlack, isOutlook),
+      ...(isOutlook ? { about: OUTLOOK_ABOUT } : isSlack ? { about: SLACK_ABOUT } : {}),
+      ...eventsOf(server, isSlack),
+      ...(signIns.some((entry) => entry.id === server.id) ||
+      (isOutlook && outlook.hasSignIn(server.id))
+        ? { signIn: true as const }
+        : {}),
+      ...(isOutlook
+        ? { fence: OUTLOOK_DATA_FENCE }
+        : isAddress(server.runs)
+          ? { fence: MCP_DATA_FENCE }
+          : {}),
+    };
+  };
 
   return {
     kind: "mcp",
@@ -1175,7 +1217,7 @@ export function mcpIntegration(
     connections: () => servers.map(connectionOf),
 
     redact: (text) => {
-      let out = text;
+      let out = outlook.redact(text);
       for (const { token } of access.values()) if (token) out = out.split(token).join(REDACTED);
       return out;
     },
@@ -1184,6 +1226,29 @@ export function mcpIntegration(
       const { name, runs: typed } = integrationMcpAddSchema.parse(input);
       // The id is held before anything waits, so an overlapping addition takes another.
       const id = freeId(name, servers, claim);
+      if (isOutlookCommandPrefix(typed)) {
+        const { config, clientId, handle } = outlook.validateAdd(name, typed, signIn);
+        adding.set(id, { name, runs: typed });
+        let outlookMine: OutlookPendingSignIn | undefined;
+        try {
+          outlookMine = await outlook.signInFor(id, name, config, clientId, handle);
+          const link = await connect({ id, name, runs: typed });
+          try {
+            const lists = savedLists(await listed(link.client));
+            handle.signal.throwIfAborted();
+            outlook.commitPending(id);
+            save([...servers, { id, name, runs: typed, health: "ok", ...lists }]);
+          } catch (error) {
+            await link.client.close().catch(() => undefined);
+            throw new McpConnectError(wordsOf(error, link));
+          }
+          installLink(id, link);
+          return id;
+        } finally {
+          await outlook.dropPending(id, outlookMine);
+          adding.delete(id);
+        }
+      }
       let network: McpSavedServer["network"];
       let address: string | undefined;
       try {
@@ -1279,6 +1344,8 @@ export function mcpIntegration(
 
     editRuns: async (id, typed, commit) => {
       const before = serverOf(id);
+      if (isOutlookRuns(before.runs) || isOutlookCommandPrefix(typed))
+        throw new McpConnectError(m.integrationsMcpEditUnavailable());
       const earlier = parseRuns(before.runs);
       const proposed = parseRuns(typed);
       if (earlier.kind !== "program" || proposed.kind !== "program")
@@ -1346,6 +1413,32 @@ export function mcpIntegration(
 
     signInAgain: async (id, handle) => {
       const server = serverOf(id);
+      if (isOutlookRuns(server.runs)) {
+        const { config, earlier } = outlook.prepareSignInAgain(id, server.name, server.runs);
+        await stop(id);
+        handle.signal.throwIfAborted();
+        outlook.clearAccess(id);
+        let outlookMine: OutlookPendingSignIn | undefined;
+        let replaced: ReturnType<OutlookBridge["commitPending"]>;
+        try {
+          outlookMine = await outlook.signInFor(id, server.name, config, earlier.clientId, handle);
+          const link = await connect(server);
+          try {
+            handle.signal.throwIfAborted();
+            replaced = outlook.commitPending(id);
+            installLink(id, link);
+            await refresh(id, link);
+          } catch (error) {
+            await link.client.close().catch(() => undefined);
+            throw error;
+          }
+        } catch (error) {
+          await outlook.dropPending(id, outlookMine);
+          throw error;
+        }
+        await outlook.forgetRecord(replaced);
+        return;
+      }
       if (!isAddress(server.runs))
         throw new McpConnectError(`${server.name} runs on this computer and has no sign-in.`);
       const { url } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
@@ -1387,6 +1480,19 @@ export function mcpIntegration(
 
     check: async (id) => {
       await stop(id);
+      const server = servers.find((entry) => entry.id === id);
+      if (server && isOutlookRuns(server.runs)) {
+        if (server.health !== "needs_reauth" || !outlook.signInOf(id)) {
+          try {
+            await outlook.verifyConnection(id);
+            await linkOf(id).then((linked) => linked());
+          } catch (error) {
+            if (!(error instanceof McpSignedOutError)) setHealth(id, "unavailable");
+          }
+        }
+        options.changed();
+        return;
+      }
       await linkOf(id)
         .then(
           (linked) => linked(),
@@ -1399,8 +1505,14 @@ export function mcpIntegration(
     remove: async (id) => {
       editing.delete(id);
       const removed = servers.find((entry) => entry.id === id);
-      void stop(id);
+      const isOutlook = removed ? isOutlookRuns(removed.runs) : false;
+      if (isOutlook) await stop(id);
+      else void stop(id);
       save(servers.filter((entry) => entry.id !== id));
+      if (isOutlook) {
+        await outlook.remove(id);
+        return;
+      }
       // Its sign-in goes with it: the server forgets it where it offers that, and Secrets either way.
       const signIn = signIns.find((entry) => entry.id === id);
       if (signIn) {
@@ -1467,6 +1579,7 @@ export function mcpIntegration(
           ? link.client.callTool(params, { signal })
           : link.client.callTool(params))) as CallToolResult;
       } catch (error) {
+        if (isOutlookRuns(server.runs)) outlook.rethrowToolError(id, error);
         // A key the server refused, or one that could not be renewed, never reached the tool.
         const out = signedOutBy(id, error);
         if (out) throw out;
@@ -1625,7 +1738,9 @@ function wordsOf(error: unknown, link?: Link): string {
     error instanceof McpAddressError ||
     error instanceof McpRunsError ||
     error instanceof McpConnectError ||
-    error instanceof McpSignInError
+    error instanceof McpSignInError ||
+    error instanceof OutlookSignInError ||
+    error instanceof OutlookGraphError
   )
     return error.message;
   if (

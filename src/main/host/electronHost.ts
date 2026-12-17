@@ -83,6 +83,8 @@ export type ElectronHostOptions = {
   panelProcessPath?: string | undefined;
   /** The built `setAsideProcess` entry: the process one file the files command copies is set aside in. */
   setAsideProcessPath?: string | undefined;
+  /** The built `outlookMcpProcess` entry: the local Outlook read-and-draft MCP child process. */
+  outlookMcpProcessPath?: string | undefined;
   /** The Linux autostart entry's name: this run's data folder's name (`startAtLoginFor`). */
   autostartName?: string | undefined;
   /** The flavor of this run's folders (../workContext.ts `ownRunFlavor`), when the window knows it. */
@@ -198,6 +200,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     programProcessPath,
     panelProcessPath,
     setAsideProcessPath,
+    outlookMcpProcessPath,
     openWindow,
   } = options;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
@@ -389,6 +392,15 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     ...(panelProcessPath ? { panelProcess: createPanelProcessSpawner(panelProcessPath) } : {}),
     ...(setAsideProcessPath
       ? { setAsideProcess: createSetAsideProcessSpawner(setAsideProcessPath) }
+      : {}),
+    ...(outlookMcpProcessPath
+      ? {
+          outlookMcpProcess: createSetAsideProcessSpawner(
+            outlookMcpProcessPath,
+            // i18n-exempt: Electron utility process service name
+            "Infinitary Outlook MCP",
+          ),
+        }
       : {}),
   };
 }

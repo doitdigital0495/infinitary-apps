@@ -16,7 +16,8 @@ import {
   HOME_MOVE_SECRETS_CHANGE,
   type HomeDialAsk,
 } from "@shared/homeMove";
-import { forgeSignInHost } from "@shared/integrations";
+import { forgeSignInHost, type IntegrationView } from "@shared/integrations";
+import { isOutlookRuns } from "@shared/outlook";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { CLEANUP_LOOK_OFFER } from "@shared/runbooks";
@@ -42,6 +43,31 @@ import { pinnedReach, pinnedReachThrough } from "./reach";
 import { HOME_MOVING } from "./record";
 import { moveSecretsHost } from "./secrets";
 import { askSignInsAgain } from "./signInAgain";
+
+/** External local MCP programs a home move checks on the target computer (skips built-in Outlook rows). */
+export function localMcpServers(
+  integrations: readonly Pick<IntegrationView, "kind" | "name" | "runs">[],
+): { name: string; program: string; path?: string }[] {
+  return integrations.flatMap((integration) => {
+    if (integration.kind !== "mcp" || integration.runs === undefined) return [];
+    if (isOutlookRuns(integration.runs)) return [];
+    let runs: McpRuns;
+    try {
+      runs = parseRuns(integration.runs);
+    } catch {
+      return [];
+    }
+    if (runs.kind !== "program") return [];
+    const path = runs.env.PATH;
+    return [
+      {
+        name: integration.name,
+        program: runs.command,
+        ...(path === undefined ? {} : { path }),
+      },
+    ];
+  });
+}
 
 /**
  * Stops everything the first mate does but its connection to its devices,
@@ -351,25 +377,7 @@ export function outgoingHomeMove(
             ...(inSecrets ? { inSecrets } : {}),
           };
         }),
-    localServers: () =>
-      services.integrations.view().integrations.flatMap((integration) => {
-        if (integration.kind !== "mcp" || integration.runs === undefined) return [];
-        let runs: McpRuns;
-        try {
-          runs = parseRuns(integration.runs);
-        } catch {
-          return [];
-        }
-        if (runs.kind !== "program") return [];
-        const path = runs.env.PATH;
-        return [
-          {
-            name: integration.name,
-            program: runs.command,
-            ...(path === undefined ? {} : { path }),
-          },
-        ];
-      }),
+    localServers: () => localMcpServers(services.integrations.view().integrations),
     dictationOn: () => services.settings.getDictation().enabled,
     quiesce: () => quiesce(services, stopCopies),
     hold: (why) => services.workDevices.hold(why),

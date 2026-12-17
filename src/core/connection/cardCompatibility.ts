@@ -95,6 +95,8 @@ export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 export const INTEGRATION_RUNS_AT = contractChange("integration-runs-at");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
+/** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
+export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");

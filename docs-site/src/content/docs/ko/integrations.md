@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Slack 작업은 Slack에서 사용자 본인으로 실행됩니다.
 Slack이 Infinitary에 속도를 늦추라고 하면, 그 작업은 Slack이 말한 만큼 기다린 뒤 다시 실행됩니다.
 두 번째 워크스페이스를 연결하려면 **Slack**을 다시 누르고 그 행에 다른 이름을 붙입니다.
 일등항해사도 카드로 Slack을 제안할 수 있습니다. 카드의 **연동 열기**가 이 설정을 열며, **연결**을 누를 때까지 아무것도 시작되지 않습니다.
+
+#### Outlook {#outlook}
+
+**Slack**과 **MCP 서버** 옆의 **Outlook**은 본인 테넌트 또는 Microsoft 계정에 등록한 공개 Microsoft Entra 앱을 사용해 내장 로컬 읽기·초안 전용 커넥터로 Microsoft Outlook에 연결합니다.
+
+1. **Outlook**을 눌러 **Outlook 연결(읽기 및 초안 전용)**을 열고, **회사 또는 학교(Microsoft 365)** 또는 **개인(Outlook.com)**을 선택합니다.
+2. **Microsoft Entra 열기**를 눌러 **Mobile and desktop applications** 리디렉션 URI를 `http://localhost`로 설정하고 **Allow public client flows**는 끈 채 클라이언트 암호 없이 새 공개 클라이언트 앱을 등록합니다.
+3. **API permissions**에서 Microsoft Graph 위임 권한 `Mail.Read`와 `Mail.ReadWrite`만 추가하고 `Mail.Send`는 절대 추가하지 않습니다.
+4. **애플리케이션(클라이언트) ID**와 회사 또는 학교 계정인 경우 단일 **디렉터리(테넌트) ID**를 설정에 복사합니다.
+5. **연결**을 누르고 브라우저에서 Microsoft에 로그인해 읽기 및 초안 권한을 승인합니다.
+
+Infinitary는 Microsoft 로그인을 [비밀 정보](/ko/secrets/)에 보관하며 일등항해사와 선원들은 그것을 볼 수 없습니다.
+커넥터는 `list_mail`(받은 편지함, 임시 보관함, 보낸 편지함), `read_mail`(첨부 없는 일반 텍스트), 받는 사람 없는 `create_draft`만 제공하며 보내기, 답장, 전달, 수정, 삭제, 받는 사람, 첨부 파일, 공유 사서함은 거부합니다.
+세 작업 모두 **매번 확인**으로 시작하고, 반환된 메일은 신뢰할 수 없는 외부 데이터로 울타리 처리되어 에이전트에 전달되며, 초안 저장 승인 카드에는 **이번만**만 제공됩니다(**항상 허용**이나 **이 작업에서 허용**은 없음).
+행을 제거하면 로컬 커넥터가 중지되고 저장된 로그인이 [비밀 정보](/ko/secrets/)에서 지워지며, Microsoft 계정 권한 페이지에서 앱 동의도 철회할 수 있도록 안내합니다.
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}
 

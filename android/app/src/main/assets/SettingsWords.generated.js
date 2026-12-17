@@ -21459,6 +21459,13 @@ ${events}` : prompt;
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer includes the built-in local Outlook
+       * read-and-draft connector (the `outlook-connector` contract change), so
+       * Settings → Integrations offers the Outlook chip (docs/integrations.md,
+       * "Outlook").
+       */
+      outlookConnector: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

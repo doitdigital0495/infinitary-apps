@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "outlook-connector",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Connect Microsoft Outlook for reading mail and saving drafts",
+      "body": "An Outlook button in Settings → Integrations opens a guided setup for work or school Microsoft 365 accounts and personal Outlook.com accounts using an app registration you create in Microsoft Entra. Your first mate and crew can list mail in Inbox, Drafts and Sent Items, read plain-text messages without attachments, and save recipient-free plain-text drafts, with every action starting at Asks you, the draft approval card offering only Only this time, and never sending mail. Infinitary keeps your Microsoft sign-in in Secrets on this computer, and your first mate and your crew never see it.",
+      "picture": {
+        "dark": "outlook-connector-dark.webp",
+        "light": "outlook-connector-light.webp",
+        "alt": "The Connect Outlook (read and draft only) setup in Settings → Integrations with Work or school and Personal account options, Open Microsoft Entra, Directory (tenant) ID, Application (client) ID, Name in Infinitary, and Connect and Cancel buttons"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

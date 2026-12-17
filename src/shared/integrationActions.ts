@@ -19,6 +19,7 @@ import {
   integrationKindSchema,
   integrationMcpAddSchema,
 } from "./integrations";
+import { isOutlookCommandPrefix } from "./outlook";
 import { isSlackAddress } from "./slack";
 import { withOptional } from "./withOptional";
 
@@ -47,7 +48,7 @@ function mcpOfferCardId(server: { name: string; runs: string }): string {
 function mcpSignInOffer(v: Record<string, unknown>, view: IntegrationsView) {
   const server = integrationMcpAddSchema.parse({ name: v.name, runs: v.runs });
   if (v.host) throw new Error("An MCP server takes no host; its address is runs.");
-  if (!/^https:\/\//i.test(server.runs))
+  if (!/^https:\/\//i.test(server.runs) && !isOutlookCommandPrefix(server.runs))
     throw new Error(
       "Only an MCP server at an https address signs in; add a program through integration-add-mcp.",
     );
@@ -55,6 +56,21 @@ function mcpSignInOffer(v: Record<string, unknown>, view: IntegrationsView) {
     throw new Error(`An MCP server named ${server.name} is already added; integrations lists it.`);
   if (!view.addable.some((entry) => entry.kind === "mcp"))
     throw new Error("MCP servers cannot be added in this version of the app.");
+  // Built-in local Outlook connector opens its guided setup; nothing starts until Connect.
+  if (isOutlookCommandPrefix(server.runs)) {
+    const outlook = `outlook?${new URLSearchParams({ name: server.name })}`;
+    return {
+      cardId: mcpOfferCardId(server),
+      title: m.integrationsMcpAdd({ name: server.name }),
+      paragraphs: [
+        m.integrationsOutlookOfferBody({ name: server.name }),
+        m.integrationsOutlookOfferOpen(),
+      ],
+      label: m.integrationsMcpOfferButton(),
+      decline: m.integrationsMcpOfferNotNow(),
+      arrival: { section: "integrations", item: outlook.length <= 128 ? outlook : "outlook" },
+    };
+  }
   // Slack signs in only with the team's own app: its card opens Slack's setup by the name asked.
   if (isSlackAddress(server.runs)) {
     const slack = `slack?${new URLSearchParams({ name: server.name })}`;
@@ -139,7 +155,7 @@ export const integrationLines = {
       name: integrationMcpAddSchema.shape.name.optional(),
       runs: integrationMcpAddSchema.shape.runs.optional(),
     }),
-    line: "Connect an integration when asked (kind: github, gitlab, github-enterprise, google for Gmail, Calendar, Drive, Docs and Sheets, inbox for the Infinitary command, or mcp with name and runs for a server that asks for a sign-in, Slack's being https://mcp.slack.com/mcp; optional host): app_change puts up the captain's card, and their click opens Settings → Integrations with the sign-in started, at the command's switch, at Slack's setup, or at the MCP form filled in. The sign-in is always theirs.",
+    line: "Connect an integration when asked (kind: github, gitlab, github-enterprise, google for Gmail, Calendar, Drive, Docs and Sheets, inbox for the Infinitary command, or mcp with name and runs for a server that asks for a sign-in, Slack's being https://mcp.slack.com/mcp and Outlook's being infinitary-outlook-mcp; optional host): app_change puts up the captain's card, and their click opens Settings → Integrations with the sign-in started, at the command's switch, at Slack's or Outlook's setup, or at the MCP form filled in. The sign-in is always theirs.",
     alwaysTrail: true,
     offer: (v, current) => {
       const kind = v.kind as keyof typeof INTEGRATION_KIND_NAMES;

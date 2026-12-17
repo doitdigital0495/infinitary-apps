@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Buscar y leer leen, enviar o programar un mensaje y compartir un archivo envían
 Cuando Slack pide a Infinitary que vaya más despacio, esa acción espera lo que Slack diga antes de volver a ejecutarse.
 Para conectar un segundo espacio de trabajo, pulsa **Slack** otra vez y dale otro nombre a su fila.
 Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que pulses **Conectar**.
+
+#### Outlook {#outlook}
+
+**Outlook**, junto a **Slack** y **Servidor MCP**, conecta Microsoft Outlook mediante un conector local integrado de solo lectura y borradores, usando una aplicación pública de Microsoft Entra que registras en tu propio inquilino o cuenta de Microsoft.
+
+1. Pulsa **Outlook** para abrir **Conectar Outlook (solo lectura y borradores)** y elige **Trabajo o escuela (Microsoft 365)** o **Personal (Outlook.com)**.
+2. Pulsa **Abrir Microsoft Entra** y registra una nueva aplicación cliente pública con URI de redirección `http://localhost` en **Mobile and desktop applications**, **Allow public client flows** desactivado y sin secreto de cliente.
+3. En **API permissions**, agrega solo los permisos delegados de Microsoft Graph `Mail.Read` y `Mail.ReadWrite`, nunca `Mail.Send`.
+4. Copia el **ID de aplicación (cliente)** y, para cuentas de trabajo o escuela, el único **ID de directorio (inquilino)** en la configuración.
+5. Pulsa **Conectar**, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.
+
+Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
+El conector expone únicamente `list_mail` (Bandeja de entrada, Borradores y Elementos enviados), `read_mail` (texto sin formato y sin adjuntos) y `create_draft` sin destinatarios, y rechaza envíos, respuestas, reenvíos, ediciones, eliminaciones, destinatarios, adjuntos y buzones compartidos.
+Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y la tarjeta de aprobación para guardar un borrador ofrece solo **Solo esta vez** (sin **Permitir siempre** ni **Permitir para esta tarea**).
+Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 

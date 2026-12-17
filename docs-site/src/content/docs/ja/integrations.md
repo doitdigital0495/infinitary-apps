@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "d6e0eee355680436"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Slack の操作は、Slack であなたとして行われます。
 Slack が Infinitary に速度を落とすよう求めた場合、その操作は Slack が示す時間だけ待ってから再び実行されます。
 2 つ目のワークスペースを接続するには、もう一度 **Slack** を押し、その行に別の名前を付けます。
 一等航海士もカードで Slack を提案できます。カードの **連携を開く** でこの設定が開き、**接続** を押すまで何も始まりません。
+
+#### Outlook {#outlook}
+
+**Slack** と **MCP サーバー** の横にある **Outlook** は、ご自身のテナントまたは Microsoft アカウントに登録したパブリックな Microsoft Entra アプリを使い、内蔵のローカル閲覧・下書き専用コネクタで Microsoft Outlook に接続します。
+
+1. **Outlook** を押して **Outlook を接続（閲覧と下書きのみ）** を開き、**職場または学校 (Microsoft 365)** または **個人用 (Outlook.com)** を選びます。
+2. **Microsoft Entra を開く** を押し、**Mobile and desktop applications** のリダイレクト URI を `http://localhost`、**Allow public client flows** をオフ、クライアントシークレットなしで新しいパブリッククライアントアプリを登録します。
+3. **API permissions** で、Microsoft Graph の委任されたアクセス許可 `Mail.Read` と `Mail.ReadWrite` のみを追加し、`Mail.Send` は決して追加しないでください。
+4. **アプリケーション (クライアント) ID** と、職場または学校アカウントの場合は単一の **ディレクトリ (テナント) ID** を設定にコピーします。
+5. **接続** を押し、ブラウザで Microsoft にサインインして閲覧と下書きのアクセスを承認します。
+
+Infinitary は Microsoft のサインインを[シークレット](/ja/secrets/)に保管し、一等航海士と乗組員がそれを見ることはありません。
+コネクタは `list_mail`（受信トレイ、下書き、送信済みアイテム）、`read_mail`（添付なしのプレーンテキスト）、および宛先なしの `create_draft` のみを公開し、送信、返信、転送、編集、削除、宛先、添付ファイル、共有メールボックスを拒否します。
+3 つの操作はすべて **毎回確認** で始まり、返されたメールは信頼できない外部データとして柵で囲まれてエージェントに届き、下書き保存の承認カードでは **今回のみ** だけが表示されます（**常に許可** や **このタスクで許可** はありません）。
+行を削除するとローカルコネクタが停止し、保存済みのサインインが[シークレット](/ja/secrets/)から消去され、Microsoft 側でもアプリの同意を取り消すためのアカウント権限ページが案内されます。
 
 #### 自分のアプリが必要なサーバー {#a-server-that-needs-an-app-of-your-own}
 

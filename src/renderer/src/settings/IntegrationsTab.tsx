@@ -26,6 +26,7 @@ import {
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
+import { OUTLOOK_NAME, outlookRevokePage, parseOutlookRuns } from "@shared/outlook";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
@@ -55,6 +56,7 @@ import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
+import { OutlookSetup } from "./OutlookSetup";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
@@ -125,6 +127,7 @@ export function IntegrationsTab() {
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
   const slackChip = useRef<HTMLButtonElement>(null);
+  const outlookChip = useRef<HTMLButtonElement>(null);
   /** What the MCP form opens with - a pick, or a card's server - and whether it connects at once. */
   const [mcpPreset, setMcpPreset] = useState<{ server: IntegrationMcpAdd; go: boolean } | null>(
     null,
@@ -132,6 +135,12 @@ export function IntegrationsTab() {
   const mcpForm = useRef(0);
   /** Slack's setup takes the MCP form's place, with the name a card asked for (docs/integrations.md, "Slack"). */
   const [slackSetup, setSlackSetup] = useState<{ name?: string } | null>(null);
+  /** Outlook's guided setup takes the MCP form's place (docs/integrations.md, "Outlook"). */
+  const [outlookSetup, setOutlookSetup] = useState<{ name?: string } | null>(null);
+  /** Post-remove guidance for revoking Microsoft consent after removing an Outlook row. */
+  const [outlookRemoved, setOutlookRemoved] = useState<{ name: string; revokeUrl: string } | null>(
+    null,
+  );
   /**
    * Where an MCP server's sign-in waits for the browser: the form that
    * connected, by its key and the server's name, or the row signing in
@@ -357,6 +366,8 @@ export function IntegrationsTab() {
     mcpForm.current++;
     setMcpPreset(preset);
     setSlackSetup(null);
+    setOutlookSetup(null);
+    setOutlookRemoved(null);
     setAdding(true);
   }, []);
   // Slack's setup opens in the form's place, with the form's own wait.
@@ -364,6 +375,14 @@ export function IntegrationsTab() {
     (asked: { name?: string }) => {
       openMcpForm(null);
       setSlackSetup(asked);
+    },
+    [openMcpForm],
+  );
+  // Outlook's read-and-draft setup opens in the form's place, with the form's own wait.
+  const openOutlookSetup = useCallback(
+    (asked: { name?: string }) => {
+      openMcpForm(null);
+      setOutlookSetup(asked);
     },
     [openMcpForm],
   );
@@ -417,7 +436,7 @@ export function IntegrationsTab() {
   };
   const formCancel = () => {
     setAdding(false);
-    (slackSetup ? slackChip : addChip).current?.focus();
+    (outlookSetup ? outlookChip : slackSetup ? slackChip : addChip).current?.focus();
   };
 
   // A card's MCP server (`settingsItem` "mcp?name=…&runs=…") opens the form
@@ -448,6 +467,18 @@ export function IntegrationsTab() {
     const name = new URLSearchParams(slackArrival.slice("slack".length)).get("name");
     openSlackSetup(name ? { name } : {});
   }, [slackArrival, loaded, openSlackSetup]);
+  // A card's Outlook (`settingsItem` "outlook?name=…") opens Outlook's setup; nothing starts before Connect.
+  const outlookArrival = useShellStore((s) =>
+    s.settingsItem?.section === "integrations" && /^outlook(\?|$)/.test(s.settingsItem.item)
+      ? s.settingsItem.item
+      : null,
+  );
+  useEffect(() => {
+    if (!outlookArrival || !loaded) return;
+    useShellStore.getState().clearSettingsItem();
+    const name = new URLSearchParams(outlookArrival.slice("outlook".length)).get("name");
+    openOutlookSetup(name ? { name } : {});
+  }, [outlookArrival, loaded, openOutlookSetup]);
 
   // A card's "Sign in to GitHub" lands here with the sign-in to start, so
   // the code is on screen when the tab opens; a card's Google sign-in opens
@@ -629,7 +660,21 @@ export function IntegrationsTab() {
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
-          onRemove={() => change(() => window.infinitary.integrations.remove(integration.id))}
+          onRemove={() => {
+            const outlookConfig =
+              integration.kind === "mcp" ? parseOutlookRuns(integration.runs) : undefined;
+            change(() =>
+              window.infinitary.integrations.remove(integration.id).then((next) => {
+                if (outlookConfig) {
+                  setOutlookRemoved({
+                    name: integration.name,
+                    revokeUrl: outlookRevokePage(outlookConfig.mailboxType),
+                  });
+                }
+                return next;
+              }),
+            );
+          }}
         />
         {integration.held && (
           <p className="fm-integrations-renamed" data-integration-held={integration.id}>
@@ -850,7 +895,7 @@ export function IntegrationsTab() {
                         type="button"
                         className="fm-connect-chip"
                         aria-label={INTEGRATIONS_MCP_WORDS.title}
-                        aria-expanded={adding && slackSetup === null}
+                        aria-expanded={adding && slackSetup === null && outlookSetup === null}
                         onClick={() => openMcpForm(null)}
                       >
                         {plusIcon}
@@ -911,6 +956,21 @@ export function IntegrationsTab() {
                     <span>{SLACK_NAME}</span>
                   </button>
                 )}
+                {/* Built-in local Outlook read-and-draft connector (docs/integrations.md, "Outlook"). */}
+                {mcpAddable && (!isView(thisMac) || thisMac.outlookConnector === true) && (
+                  <button
+                    ref={outlookChip}
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-outlook=""
+                    aria-label={m.integrationsMcpAdd({ name: OUTLOOK_NAME })}
+                    aria-expanded={adding && outlookSetup !== null}
+                    onClick={() => openOutlookSetup({})}
+                  >
+                    {plusIcon}
+                    <span>{OUTLOOK_NAME}</span>
+                  </button>
+                )}
               </div>
             )}
             {adding && slackSetup && (
@@ -924,7 +984,18 @@ export function IntegrationsTab() {
                 onCancel={formCancel}
               />
             )}
-            {adding && !slackSetup && (
+            {adding && outlookSetup && (
+              <OutlookSetup
+                key={mcpForm.current}
+                name={outlookSetup.name}
+                attempts={!isView(thisMac) || thisMac.signInAttempts === true}
+                waiting={formWait}
+                onSigningIn={formSigningIn}
+                onAdded={formAdded}
+                onCancel={formCancel}
+              />
+            )}
+            {adding && !slackSetup && !outlookSetup && (
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}
@@ -935,6 +1006,34 @@ export function IntegrationsTab() {
                 onAdded={formAdded}
                 onCancel={formCancel}
               />
+            )}
+            {outlookRemoved && !adding && (
+              <div
+                className="fm-connect-aside fm-forges-aside"
+                role="status"
+                aria-live="polite"
+                data-integration-outlook-removed=""
+              >
+                <div className="fm-integrations-notice">
+                  <p className="fm-integrations-notice-lead">
+                    {m.integrationsOutlookRemovedNotice({ name: outlookRemoved.name })}
+                  </p>
+                  <div className="fm-forges-aside-actions">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() =>
+                        void window.infinitary.app.openExternal(outlookRemoved.revokeUrl)
+                      }
+                    >
+                      {m.integrationsOutlookRevokeOpen()}
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setOutlookRemoved(null)}>
+                      {m.settingsAddProjectClose()}
+                    </Button>
+                  </div>
+                </div>
+              </div>
             )}
             {!googleRow && setupAside}
             {notice && !view.integrations.some((row) => row.kind === notice) && noticeAside}

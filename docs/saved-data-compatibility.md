@@ -902,6 +902,7 @@ A scope longer than 2,048 characters is left out of `mcp-sign-ins.json` when thi
 An older build still rejects a scope past that length as the whole file, which this build no longer writes.
 A record with a field this build does not know is left in the file and not used; a file of only such records is not read as empty and is not replaced.
 A file that is not a list of sign-ins is left untouched, and a sign-in made while it cannot be read is kept only for that run.
+Built-in local Outlook connector sign-in metadata lives in `integrations/outlook-sign-ins.json`, 0600 beside `mcp.json`, holding only non-secret identity, authority and Secrets reference fields while the refresh token stays in Secrets; `mcp.json` keeps its shape, and an unreadable `outlook-sign-ins.json` is left untouched rather than overwritten.
 
 ## Asking ahead
 
