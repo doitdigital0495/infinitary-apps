@@ -60,7 +60,15 @@ import {
 } from "../e2e/mockProvider";
 import { expectOpaqueVoid } from "../e2e/opaqueVoid";
 import { promptInput } from "../e2e/prompt";
-import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails";
+import {
+  dockFrameElement,
+  openRecord,
+  recordFrame,
+  reportLine,
+  showRecordTab,
+  startedLine,
+  taskKey,
+} from "../e2e/rails";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchInstalled } from "../installed/installedApp";
@@ -882,6 +890,15 @@ test("the Windows installer installs for this person, offers Git, starts the com
       await input.fill(`${CANCEL_PROMPT_MARKER}${title}`);
       await input.press("Enter");
       await expect.poll(() => stillRunning(pids), { timeout: 60_000 }).toEqual([]);
+
+      // SCR-639: a Windows checkout's CRLF left the record's script refused and its
+      // Activity tab blank, so only a row the installed app drew shows it ran.
+      // Last in the step: an open record would take the message box's next words.
+      await openRecord(page, key, id ?? "");
+      await showRecordTab(page, "activity");
+      await expect(
+        recordFrame(page).locator("[data-record-timeline] [data-record-event]").first(),
+      ).toBeVisible();
     } finally {
       await launched.close();
     }

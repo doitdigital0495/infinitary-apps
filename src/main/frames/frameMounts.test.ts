@@ -84,6 +84,18 @@ describe("FrameMountRegistry", () => {
     expect(served?.csp).not.toContain(scriptHash(script));
   });
 
+  // SCR-639: a Windows checkout gave a plugin's script CRLF endings, and the
+  // task record's Activity and Cards tabs stayed blank.
+  it("pins a CRLF template script by the text the browser runs, serving it unchanged", () => {
+    const mounts = new FrameMountRegistry({ newId: () => "windows-template" });
+    const script = "window.__first = 1;\r\nwindow.__second = 2;\rwindow.__third = 3;";
+    const normalized = "window.__first = 1;\nwindow.__second = 2;\nwindow.__third = 3;";
+    mounts.mount(request(script));
+    const served = mounts.document("windows-template");
+    expect(served?.csp).toBe(frameCsp([scriptHash(normalized)]));
+    expect(served?.body).toContain(`<script>${script}</script>`);
+  });
+
   it("mounts a verbatim card body containing closing-body text", () => {
     const mounts = new FrameMountRegistry({ newId: () => "closing-body" });
     const html = '<p role="status">mounted</p><script>const sample = "</body>";</script>';
