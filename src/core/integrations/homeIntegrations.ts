@@ -78,7 +78,7 @@ export function startHomeIntegrations(options: {
   /** The crew, built after the integrations and read only once an ask comes. */
   crew: () => IntegrationsCrew;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
-  deleteOutside: () => Promise<unknown>;
+  deleteOutside: (label?: string) => Promise<unknown>;
   /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   now: () => number;

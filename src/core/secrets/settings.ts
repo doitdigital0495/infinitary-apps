@@ -1627,7 +1627,7 @@ export class SecretsSettings {
     label: string;
     generate: () => { value: Buffer; publicData: T };
     forProgram?: true;
-    consumer?: SecretConsumer;
+    consumer?: HiddenEntryInput["consumer"];
   }): Promise<{ ref: string; publicData: T } | undefined> {
     return this.appServices.keepGeneratedHidden(input);
   }
