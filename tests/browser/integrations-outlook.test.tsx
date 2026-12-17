@@ -94,7 +94,7 @@ test("Outlook setup validates single tenant and client ID, submits without clien
   await expect.element(accountGroup).toBeVisible();
   expect(accountGroup.element().querySelectorAll("[data-grouped-pill]").length).toBe(2);
   await expect.element(form.getByText(/keeps your Microsoft sign-in in Secrets/i)).toBeVisible();
-  expect(form.element().textContent).not.toMatch(/\btoken\b/i);
+  expect((form.element() as HTMLElement).innerText).not.toMatch(/\btoken\b/i);
   await userEvent.click(form.getByRole("button", { name: "Open Microsoft Entra", exact: true }));
   expect(bridge.requests("inf:app:open-external")).toContainEqual([OUTLOOK_ENTRA_REGISTER_PAGE]);
   const connectBtn = form.getByRole("button", { name: "Connect", exact: true });
