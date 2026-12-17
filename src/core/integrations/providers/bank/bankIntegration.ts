@@ -1158,6 +1158,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
           certificatePem: generated.publicData,
           redirectUrl: BANK_DEFAULT_REDIRECT_URL,
           pendingRevocations: [],
+          pendingRemovals: [],
           pendingKeyForget: false,
         });
         options.changed();
