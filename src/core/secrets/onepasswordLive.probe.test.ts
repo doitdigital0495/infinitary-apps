@@ -17,7 +17,7 @@ const LIVE_ENABLED = Boolean(LIVE_TOKEN && LIVE_REF);
 
 describe("1Password live SDK probe (opt-in)", () => {
   it.skipIf(!LIVE_ENABLED)(
-    "lists vaults, reads a live disposable field via @1password/sdk, and zero-fills buffers",
+    "lists vaults and reads a live disposable field via @1password/sdk",
     async () => {
       const token = Buffer.from(LIVE_TOKEN!, "utf8");
       const client = sdkOnePasswordClient("0.0.0-probe");
