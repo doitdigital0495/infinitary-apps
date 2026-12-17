@@ -134,6 +134,11 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
       },
     ],
   });
+  const openedUrls: string[] = [];
+  bridge.answer("inf:app:open-external", (url) => {
+    openedUrls.push(url);
+    return { ok: true };
+  });
   bridge.answer("inf:integrations:bank:link-start", {
     linkId: "link-1",
     url: "https://bank.example/authorize?state=abc",
@@ -153,7 +158,7 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   // + Bank chip and Data section listing bank data
   const bankChip = page.getByRole("button", { name: "Bank" });
   await expect.element(bankChip).toBeVisible();
-  await expect.element(page.getByText(/bank data/i)).toBeVisible();
+  await expect.element(page.getByText("Delete Google content and bank data")).toBeVisible();
 
   // Step 1: Click + Bank -> prepares key in Secrets, shows redirect URL + cert copy + App ID input
   await userEvent.click(bankChip);
@@ -166,11 +171,12 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   // Step 2: Dutch bank picker -> filter and select Rabobank -> Continue to bank
   await expect.element(page.getByLabelText("Filter banks")).toBeVisible();
   await userEvent.fill(page.getByLabelText("Filter banks"), "Rabo");
-  await expect.element(page.getByLabelText("Bank")).toHaveValue("Rabobank");
+  await expect.element(page.getByLabelText("Bank", { exact: true })).toHaveValue("Rabobank");
   await userEvent.click(page.getByRole("button", { name: "Continue to bank" }));
 
   // Step 3: Paste returned address -> Finish linking
   await expect.element(page.getByLabelText("Returned address")).toBeVisible();
+  expect(openedUrls).toEqual(["https://bank.example/authorize?state=abc"]);
   await userEvent.fill(
     page.getByLabelText("Returned address"),
     "https://enablebanking-callback.invalid/callback?code=c1&state=abc",
@@ -178,7 +184,7 @@ test("Settings -> Integrations links a read-only bank through setup, picker, and
   await userEvent.click(page.getByRole("button", { name: "Finish linking" }));
 
   // Linked rows render: Rabobank healthy, Knab showing 7-day consent-ending notice + Sign in again
-  await expect.element(page.getByText("Rabobank")).toBeVisible();
-  await expect.element(page.getByText("Knab")).toBeVisible();
+  await expect.element(page.getByText("Rabobank", { exact: true })).toBeVisible();
+  await expect.element(page.getByText("Knab", { exact: true })).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Sign in again" })).toBeVisible();
 });
