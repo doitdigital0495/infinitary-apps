@@ -836,34 +836,39 @@ describe("per-action approval (INF-950)", () => {
   // INA-118: a forced stop of a task's command cancels its integration call.
   it("sends nothing for a task's command that stopped before its call left, and hands a waiting command's stop to the binding", async () => {
     const f = fixture();
+    const prepare = vi.fn(async (_id: string) => {});
+    f.binding.prepare = prepare;
     const service = f.open();
-    service.setRule("mcp-notes", "add_note", true);
     const crew = service.forTask("task-1");
+    const input = { text: "Return the library books by Friday" };
+    const why = "The task keeps its reading list in Notes.";
     const stopped = new AbortController();
     stopped.abort();
 
-    const refused = await crew.call(
-      "Notes",
-      "add_note",
-      { text: "Return the library books by Friday" },
-      stopped.signal,
-    );
-    expect(refused.refused).toBe("refused");
-    expect(refused.text).toContain("was not sent");
+    // At Asks you: neither the place is prepared nor the captain asked.
+    const unasked = await crew.call("Notes", "add_note", input, stopped.signal, why);
+    expect(unasked.refused).toBe("refused");
+    expect(unasked.text).toContain("was not sent");
+    expect(prepare).not.toHaveBeenCalled();
+    expect(f.present).not.toHaveBeenCalled();
+
+    // A stop that comes while the place is prepared ends the call there.
+    service.setRule("mcp-notes", "add_note", true);
+    const stopping = new AbortController();
+    prepare.mockImplementationOnce(async () => stopping.abort());
+    const midway = await crew.call("Notes", "add_note", input, stopping.signal, why);
+    expect(midway.refused).toBe("refused");
+    expect(midway.text).toContain("was not sent");
+    expect(prepare).toHaveBeenCalledTimes(1);
     expect(f.binding.call).not.toHaveBeenCalled();
     expect(f.notes).toEqual(["Call the dentist to move Thursday's cleaning"]);
 
     const waiting = new AbortController();
-    await crew.call(
-      "Notes",
-      "add_note",
-      { text: "Return the library books by Friday" },
-      waiting.signal,
-    );
+    await crew.call("Notes", "add_note", input, waiting.signal, why);
     expect(f.binding.call).toHaveBeenCalledWith(
       "mcp-notes",
       "add_note",
-      { text: "Return the library books by Friday" },
+      input,
       { kind: "task", taskId: "task-1" },
       undefined,
       waiting.signal,

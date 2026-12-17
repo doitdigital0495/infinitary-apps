@@ -10,7 +10,12 @@ import {
   serviceIn,
   task,
 } from "../../../../../tests/helpers/mcpIntegrationHome";
-import { addedNote, NOTES_PACED_TOOL, SAMPLE_NOTES } from "../../../../../tests/helpers/mcpStandIn";
+import {
+  addedNote,
+  NOTES_ADD_TOOL,
+  NOTES_PACED_TOOL,
+  SAMPLE_NOTES,
+} from "../../../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { JobManager } from "../../../jobs/jobManager";
 import type { IntegrationCallAudit } from "../../serviceTypes";
@@ -56,7 +61,7 @@ afterEach(async () => {
 async function noted(era: "legacy" | "modern", transport: "stdio" | "http", paced: number) {
   const root = scratchDir("mcp-command-stop");
   const audits: IntegrationCallAudit[] = [];
-  const { service, close } = serviceIn(root, undefined, undefined, {
+  const { service, tasks, close } = serviceIn(root, undefined, undefined, {
     audit: (_caller, call) => audits.push(call),
   });
   const served = await serve(era, transport, root, paced);
@@ -70,7 +75,7 @@ async function noted(era: "legacy" | "modern", transport: "stdio" | "http", pace
   const channel = await fixture.openChannel(undefined, (shell) => jobs.answering(shell));
   const granted = channel.grant(task.taskId, { integrations: service.forTask(task.taskId) });
   const command = `infinitary-integrations-axi call Notes ${NOTES_PACED_TOOL} '{"texts":["first","second"]}' --reason '${reason}'`;
-  return { served, audits, jobs, channel, granted, command, exited };
+  return { service, tasks, served, audits, jobs, channel, granted, command, exited };
 }
 
 describe.each([
@@ -118,9 +123,17 @@ describe.each([
 
 describe("an MCP server in the modern era over http", () => {
   it("keeps a call that outlived its shell's limit running, and the task's next command gets its answer", async () => {
-    const paced = 4_000;
     const cap = 2_500;
-    const { served, audits, jobs, granted, command } = await noted("modern", "http", paced);
+    const { served, audits, jobs, granted, command } = await noted(
+      "modern",
+      "http",
+      STOPPED_PACE_MS,
+    );
+    if (!served.http) throw new Error("A stand-in over HTTP runs in this process.");
+    // The second write waits for this test, not a clock, so the first
+    // command always reaches its shell's limit while its call still runs.
+    const second = deferred<void>();
+    served.http.book.release = second.promise;
     const cwd = scratchDir("mcp-command-stop-cwd");
 
     const first = await jobs.run({
@@ -136,11 +149,10 @@ describe("an MCP server in the modern era over http", () => {
     expect(decode(first.output)).toMatchObject({ running: "call" });
     expect(served.notes()).toEqual([...SAMPLE_NOTES, "first"]);
 
-    await vi.waitFor(() => expect(served.notes()).toEqual([...SAMPLE_NOTES, "first", "second"]), {
-      timeout: paced * 3,
-    });
+    second.resolve();
+    await vi.waitFor(() => expect(audits.map((call) => call.outcome)).toEqual(["ran"]));
+    expect(served.notes()).toEqual([...SAMPLE_NOTES, "first", "second"]);
     expect(served.cancelled()).toBe(0);
-    expect(audits.map((call) => call.outcome)).toEqual(["ran"]);
     const next = await jobs.run({
       ownerId: task.taskId,
       command: "infinitary-integrations-axi",
@@ -148,5 +160,31 @@ describe("an MCP server in the modern era over http", () => {
       shell: granted,
     });
     expect(next.kind === "done" && next.output).toContain(addedNote(SAMPLE_NOTES.length + 2));
+  });
+});
+
+describe.each(["legacy", "modern"] as const)("an MCP server in the %s era over http", (era) => {
+  it("is sent nothing for a command that stopped before its call left, and the captain is asked nothing", async () => {
+    const { service, tasks, served, audits } = await noted(era, "http", STOPPED_PACE_MS);
+    if (!served.http) throw new Error("A stand-in over HTTP runs in this process.");
+    const heard = served.http.methods.length;
+    const stopped = new AbortController();
+    stopped.abort();
+    const crew = service.forTask(task.taskId);
+
+    // The paced tool always runs; adding one note still asks the captain.
+    for (const [action, input] of [
+      [NOTES_PACED_TOOL, { texts: ["first"] }],
+      [NOTES_ADD_TOOL, { text: "first" }],
+    ] as const) {
+      const answer = await crew.call("Notes", action, input, stopped.signal, reason);
+      expect(answer.refused).toBe("refused");
+      expect(answer.text).toContain("was not sent");
+    }
+
+    expect(served.http.methods.slice(heard)).toEqual([]);
+    expect(served.notes()).toEqual(SAMPLE_NOTES);
+    expect(tasks.get(task.taskId)?.delivery?.writeAsks ?? []).toEqual([]);
+    expect(audits).toEqual([]);
   });
 });

@@ -1429,11 +1429,17 @@ export function mcpIntegration(
 
     call: async (id, action, input, _caller, _confirmed, signal) => {
       const server = serverOf(id);
+      // Connecting reaches the server and can outlast the command that asked:
+      // a command stopped before its request leaves neither connects nor sends.
+      const sendable = async (): Promise<Link | undefined> => {
+        if (signal?.aborted) return undefined;
+        const link = (await linkOf(id))();
+        return signal?.aborted ? undefined : link;
+      };
       if (action === MCP_READ_RESOURCE) {
         const { uri } = input as { uri: string };
-        const linked = await linkOf(id);
-        const link = linked();
-        if (signal?.aborted) return integrationNotSent(server.name, action);
+        const link = await sendable();
+        if (!link) return integrationNotSent(server.name, action);
         return {
           text: resourceAnswer(
             await (signal
@@ -1449,10 +1455,8 @@ export function mcpIntegration(
       if (waiting) return waiting;
       // The service checked this tool's current declaration and either a
       // persistent grant or the captain's once-only choice before reaching it.
-      const linked = await linkOf(id);
-      const link = linked();
-      // Connecting can outlast the command that asked: nothing has left for the server yet.
-      if (signal?.aborted) return integrationNotSent(server.name, action);
+      const link = await sendable();
+      if (!link) return integrationNotSent(server.name, action);
       let result: CallToolResult;
       try {
         // The library cancels an aborted request the way the server's era

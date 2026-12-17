@@ -45,7 +45,8 @@ export type StandInEra = "legacy" | "modern";
  * `NOTES_KEY_VARIABLE` says so on stderr and stops before it answers. A
  * `paced` book offers `NOTES_PACED_TOOL`, waiting that many milliseconds
  * between its writes, and counts in `cancelled` each of its calls whose
- * cancellation it heard.
+ * cancellation it heard. A paced book in this process whose `release` is set
+ * waits for it instead, so its test chooses when the next write comes.
  */
 export type NotesBook = {
   notes: string[];
@@ -53,6 +54,7 @@ export type NotesBook = {
   key?: string;
   paced?: number;
   cancelled?: number;
+  release?: Promise<void>;
 };
 
 export const NOTES_KEY_VARIABLE = "NOTES_KEY";
@@ -81,7 +83,8 @@ const ADD = { description: "Adds a note to the end of the list." };
 const ADD_PACED = { description: "Adds each note to the end of the list, one at a time." };
 
 /**
- * `NOTES_PACED_TOOL`'s work: each note one write, `book.paced` apart. Before
+ * `NOTES_PACED_TOOL`'s work: each note one write, `book.paced` apart, or
+ * after `book.release` when it is set. Before
  * each write it reads its request's `signal`, so a call cancelled between
  * two writes makes no further write and is counted in `book.cancelled`.
  */
@@ -92,9 +95,12 @@ async function addInTurn(
   added: () => void,
 ): Promise<{ content: { type: "text"; text: string }[] }> {
   for (const [index, text] of texts.entries()) {
-    if (index > 0)
+    // An aborted signal never fires its event again, so a call cancelled
+    // during a write must not start a wait only that event would end.
+    if (index > 0 && !signal.aborted)
       await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, book.paced ?? 0);
+        const timer = book.release ? undefined : setTimeout(resolve, book.paced ?? 0);
+        void book.release?.then(resolve);
         signal.addEventListener(
           "abort",
           () => {
@@ -268,6 +274,8 @@ function legacyNotes(
 export type NotesHttpServer = {
   url: string;
   book: NotesBook;
+  /** Each JSON-RPC method the server was sent, in the order it heard them. */
+  methods: string[];
   /** Add a note as the person would elsewhere, and tell every subscribed client. */
   addNote: (text: string) => void;
   /** The next add_note is taken, and its connection drops before the server answers. */
@@ -362,6 +370,7 @@ export async function serveNotesHttp(
     };
   }
   let dropAdd = false;
+  const methods: string[] = [];
   const http = createServer((request, reply) => {
     if (guard?.(request, reply)) {
       request.resume();
@@ -376,6 +385,7 @@ export async function serveNotesHttp(
         method?: string;
         params?: { name?: string; arguments?: { text?: string } };
       };
+      if (typeof call?.method === "string") methods.push(call.method);
       if (dropAdd && call?.method === "tools/call" && call.params?.name === NOTES_ADD_TOOL) {
         dropAdd = false;
         book.notes.push(call.params.arguments?.text ?? "");
@@ -393,6 +403,7 @@ export async function serveNotesHttp(
   return {
     url: `http://127.0.0.1:${port}/mcp`,
     book,
+    methods,
     addNote: (text) => {
       book.notes.push(text);
       tell();

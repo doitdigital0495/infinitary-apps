@@ -358,6 +358,10 @@ export class IntegrationsService {
     reason?: string,
     signal?: AbortSignal,
   ): Promise<IntegrationAnswer> {
+    // A command stopped before its call left sends nothing: it reaches
+    // neither the place (`prepare` connects to it), a decision model
+    // (`insideJob`) nor the captain (`asks`).
+    if (signal?.aborted) return integrationNotSent(name, action);
     const checked = await this.checked(caller, name, action, input);
     if (!("spec" in checked)) return checked;
     const { row, view, spec, parsed } = checked;
@@ -365,6 +369,8 @@ export class IntegrationsService {
       this.options.audit?.(caller, callAudit(caller, at, parsed, approval, outcome));
       return answer;
     };
+    const notSent = () => audit(integrationNotSent(name, action), checked, "none", "refused");
+    if (signal?.aborted) return notSent();
     const unexplained = reasonRefusal(row, view.name, spec.name, this.callerKind(caller), reason);
     if (unexplained) return audit(unexplained, checked, "none", "refused");
     const asks = () =>
@@ -387,6 +393,7 @@ export class IntegrationsService {
       runs || reader || caller.kind !== "task"
         ? undefined
         : await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason);
+    if (signal?.aborted) return notSent();
     if (!runs && !placed) return audit(asks(), checked, "none", "asked");
     const at = placed ?? { row, view, spec };
     const { answer, unknown } = await this.run(
@@ -795,8 +802,8 @@ export class IntegrationsService {
   /**
    * Run one action through its binding; its answer leaves with every kept
    * key replaced. `unknown` says it failed after the request left, so what
-   * came of it is not known. A `signal` already aborted sends nothing; one
-   * that aborts later goes to the binding, which may cancel its request.
+   * came of it is not known. `signal` goes to the binding, which may cancel
+   * its request.
    */
   private async run(
     row: Row,
@@ -831,7 +838,6 @@ export class IntegrationsService {
         this.options.store.connections()[row.connection.id]?.ref !== row.ref
       )
         return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
-      if (signal?.aborted) return { answer: integrationNotSent(name, action) };
       const called = await (signal
         ? row.binding.call(row.connection.id, action, input, caller, confirmed, signal)
         : confirmed
