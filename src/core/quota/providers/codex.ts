@@ -1,4 +1,5 @@
 import type { QuotaCreditsView, QuotaSavedResetsView, QuotaWindowView } from "@shared/quota";
+import { z } from "zod";
 import type { ManagedAuth } from "../auth";
 import { type QuotaHttp, requestHeaders } from "../http";
 import { asNumber, asRecord, asString, remainingFromUsedPercent } from "../json";
@@ -16,6 +17,9 @@ import {
 } from "../pace";
 
 const USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";
+const RESET_DETAILS_URL = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits";
+const RESET_DETAILS_TIMEOUT_MS = 3_000;
+const expiryInstant = z.iso.datetime({ offset: true });
 const JWT_CLAIM = "https://api.openai.com/auth";
 
 export function chatgptAccountId(token: string): string | undefined {
@@ -98,7 +102,33 @@ function codexSavedResets(root: Record<string, unknown>): QuotaSavedResetsView |
 /** A count as the reading sends it: a whole number, never below zero. */
 function countOf(value: unknown): number | undefined {
   const count = asNumber(value);
-  return count !== undefined && Number.isInteger(count) && count >= 0 ? count : undefined;
+  return count !== undefined && Number.isSafeInteger(count) && count >= 0 ? count : undefined;
+}
+
+async function readResetExpiries(
+  http: QuotaHttp,
+  headers: Record<string, string>,
+  available: number,
+): Promise<number[] | undefined> {
+  const result = await http(RESET_DETAILS_URL, {
+    headers,
+    signal: AbortSignal.timeout(RESET_DETAILS_TIMEOUT_MS),
+  }).catch(() => undefined);
+  if (!result || !succeeded(result)) return undefined;
+  const details = asRecord(result.json);
+  // The account could have gained or used a reset between the two reads.
+  // Dates from a different count do not describe the usage snapshot.
+  if (countOf(details?.available_count) !== available || !Array.isArray(details?.credits)) {
+    return undefined;
+  }
+  const dates: number[] = [];
+  for (const raw of details.credits) {
+    const credit = asRecord(raw);
+    if (credit?.status !== "available") continue;
+    const expiry = expiryInstant.safeParse(credit.expires_at);
+    if (expiry.success) dates.push(Date.parse(expiry.data));
+  }
+  return dates.length > 0 && dates.length <= available ? dates.sort((a, b) => a - b) : undefined;
 }
 
 /**
@@ -192,11 +222,16 @@ export async function fetchCodexQuota(
   const token = auth.apiKey;
   if (!token) return CREDENTIAL_UNAVAILABLE;
   const accountId = chatgptAccountId(token);
-  const result = await http(USAGE_URL, {
-    headers: requestHeaders(auth, {
-      ...(accountId ? { "chatgpt-account-id": accountId } : {}),
-    }),
-  });
+  const headers = requestHeaders(auth, accountId ? { "chatgpt-account-id": accountId } : {});
+  const result = await http(USAGE_URL, { headers });
   if (!succeeded(result)) return failureFromResponse(result);
-  return { status: "ok", ...parseCodexUsage(result.json, now) };
+  const usage = parseCodexUsage(result.json, now);
+  const savedResets = usage.savedResets;
+  if (!savedResets || savedResets.available === 0) return { status: "ok", ...usage };
+  const expiresAtMs = await readResetExpiries(http, headers, savedResets.available);
+  return {
+    status: "ok",
+    ...usage,
+    ...(expiresAtMs === undefined ? {} : { savedResets: { ...savedResets, expiresAtMs } }),
+  };
 }

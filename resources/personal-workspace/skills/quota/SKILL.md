@@ -60,6 +60,10 @@ own money.
 - **Unknown is never zero.** A window with no percentage renders `–`, never
   0%, never an empty bar, never "unlimited". `QuotaMicroMeter` already does
   this; do not "fix" it with `?? 0`.
+- **Banked resets are not scheduled resets.** Read `provider.savedResets`
+  for its `available` count (zero is a reported count) and any `expiresAtMs`
+  dates the provider reports. When either is not reported, leave it unknown;
+  never use `window.resetsAtMs` for a banked expiry.
 - **Stale says its age.** A carried-forward reading is dimmed and says `as of
   3h ago` where a verdict would go. Never present a last-known-good number as
   current.

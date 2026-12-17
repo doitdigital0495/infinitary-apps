@@ -126,6 +126,8 @@ export type QuotaCreditsView = z.infer<typeof quotaCreditsViewSchema>;
 export const quotaSavedResetsViewSchema = z.object({
   available: z.number().int().nonnegative(),
   applicable: z.number().int().nonnegative().optional(),
+  /** Reported expiry instants, epoch ms; not every available reset has a reported date. */
+  expiresAtMs: z.array(z.number().int()).optional(),
 });
 export type QuotaSavedResetsView = z.infer<typeof quotaSavedResetsViewSchema>;
 
@@ -393,8 +395,8 @@ export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
 /**
  * What a panel or a card granted `quota.snapshot` is handed: exactly
  * `PanelQuotaSnapshot`, built field by field. The account's internal id, the
- * identity the provider reports (an email or an organization), credits, saved
- * resets and the sensor's machine reasons stay on the reading Settings draws.
+ * identity the provider reports (an email or an organization), payment
+ * credits, and the sensor's machine reasons stay on the reading Settings draws.
  * Naming what a panel keeps, rather than what it loses, keeps a field later
  * added to the reading away from panels until the panel contract names it.
  * The account is named by `panelAccountLabel` alone: `accountLabel` is a
@@ -407,6 +409,7 @@ export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSn
 }
 
 function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
+  const savedResets = row.savedResets;
   return {
     provider: row.provider,
     label: row.label,
@@ -416,6 +419,16 @@ function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
     stale: row.stale,
     ...(row.measuredAt === undefined ? {} : { measuredAt: row.measuredAt }),
     ...(row.detail === undefined ? {} : { detail: row.detail }),
+    ...(savedResets === undefined
+      ? {}
+      : {
+          savedResets: {
+            available: savedResets.available,
+            ...(savedResets.expiresAtMs === undefined
+              ? {}
+              : { expiresAtMs: savedResets.expiresAtMs }),
+          },
+        }),
     windows: row.windows.map(panelQuotaWindow),
   };
 }

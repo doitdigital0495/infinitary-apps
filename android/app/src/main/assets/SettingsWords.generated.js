@@ -19560,7 +19560,9 @@ ${events}` : prompt;
   });
   const quotaSavedResetsViewSchema = object({
     available: number().int().nonnegative(),
-    applicable: number().int().nonnegative().optional()
+    applicable: number().int().nonnegative().optional(),
+    /** Reported expiry instants, epoch ms; not every available reset has a reported date. */
+    expiresAtMs: array(number().int()).optional()
   });
   const SAVED_RESETS_PAGE = {
     codex: "https://chatgpt.com/settings/usage"
