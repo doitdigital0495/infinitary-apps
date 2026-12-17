@@ -47,3 +47,8 @@ export const PUBLIC_RELEASE_NAMES: TapNames = {
   alphaTagPrefix: "v",
 };
 export const publicBuildsUrl = new URL(PUBLIC_RELEASE_NAMES.buildsFile, releaseSource.feedUrl).href;
+
+/** Historical tap releases belong only to the upstream release source. */
+export const allowUpstreamFallback =
+  releaseSource.repository === "infinitary-labs/infinitary-apps" &&
+  releaseSource.downloadBase === "https://downloads.getinfinitary.com/";

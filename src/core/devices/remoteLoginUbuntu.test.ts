@@ -34,6 +34,7 @@ import { SSH_SERVER_AVAILABLE } from "../../../tests/helpers/sshServer";
 import { standInFirstmate, standInProgram } from "../../../tests/helpers/standInFirstmate";
 import { writeInstalled } from "../helper/background";
 import { BUILDS_FILE } from "../update/releaseBuilds";
+import { PUBLIC_RELEASE_NAMES } from "../update/releaseSource";
 import { publicTagFor } from "../update/updateChannels";
 import { claimLink } from "./dial";
 import { FarBuilds } from "./farBuilds";
@@ -139,7 +140,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)("adding an Ubuntu computer by its address",
   /** A stand-in tap whose release at `version` publishes Ubuntu packages by chip. */
   function debRelease(deb: Buffer | { x64?: Buffer; arm64?: Buffer }, version: string): string {
     const dir = scratchDir("infinitary-ubuntu-release-");
-    const tag = publicTagFor(version);
+    const tag = publicTagFor(version, PUBLIC_RELEASE_NAMES);
     if (!tag) throw new Error("The fixture version is not publishable.");
     mkdirSync(join(dir, tag));
     writeFileSync(join(dir, BUILDS_FILE), JSON.stringify({ schemaVersion: 1, channels: {} }));

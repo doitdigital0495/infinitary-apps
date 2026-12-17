@@ -45,6 +45,9 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  // These fixtures replace the compiled release source and must not leak it to other tests.
+  "src/core/update/updateChecker.test.ts",
+  "tests/download-source-fallback.test.ts",
   // Sets Node's process-wide TLS key exchange default.
   "src/main/hybridKeyExchange.test.ts",
   "src/core/selfSource/resolveAsync.test.ts",

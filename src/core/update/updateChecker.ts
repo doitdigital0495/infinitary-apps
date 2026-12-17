@@ -37,7 +37,12 @@ import {
   parseBuilds,
   WINDOWS_INSTALLER,
 } from "./releaseBuilds";
-import { PUBLIC_RELEASE_NAMES, publicBuildsUrl, releaseSource } from "./releaseSource";
+import {
+  allowUpstreamFallback,
+  PUBLIC_RELEASE_NAMES,
+  publicBuildsUrl,
+  releaseSource,
+} from "./releaseSource";
 import { createRootUpdater, type RootUpdater } from "./rootUpdater";
 import { createSourceUpdateChecker } from "./sourceUpdates";
 import {
@@ -436,21 +441,23 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       if (response.ok) mark?.answered();
     } catch (error) {
       // INF-1613: before the bucket/domain exists, newly released Linux copies still read the tap.
-      if (options.buildsUrl) throw error;
+      if (options.buildsUrl || !allowUpstreamFallback) throw error;
       fromTap = true;
       response = await fetchImpl(BUILDS_URL, {
         headers: { Accept: "application/json", ...REQUEST_HEADERS },
       });
     }
     // Keep historical downloads reachable before the new host's first publication.
-    if (response.status === 404 && !options.buildsUrl && !fromTap)
+    if (response.status === 404 && !options.buildsUrl && !fromTap && allowUpstreamFallback)
       response = await fetchImpl(BUILDS_URL, {
         headers: { Accept: "application/json", ...REQUEST_HEADERS },
       });
     if (response.status === 404) return null;
     if (!response.ok) throw new Error(`Update builds request failed: ${response.status}`);
     const data: unknown = await response.json();
-    const builds = parseBuilds(data, PUBLIC_RELEASE_NAMES) ?? parseBuilds(data);
+    const builds =
+      parseBuilds(data, PUBLIC_RELEASE_NAMES) ??
+      (allowUpstreamFallback || options.buildsUrl ? parseBuilds(data) : null);
     if (!builds) throw new Error("Update builds are invalid");
     const offer = buildOfferFor(builds, channel, where);
     return offer
@@ -582,7 +589,10 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   async function openReleasePage(): Promise<void> {
     const status = await getStatus();
     await openExternal(
-      status.releaseUrl ?? releasesPageFor(status.channel, readsBuilds ? TAP : tapNow()),
+      status.releaseUrl ??
+        (readsBuilds && !allowUpstreamFallback
+          ? releaseSource.releasesUrl
+          : releasesPageFor(status.channel, readsBuilds ? TAP : tapNow())),
     );
   }
 
@@ -641,7 +651,9 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
         version: offer.version,
         channel,
         download,
-        page: offer.url ?? releasesPageFor(channel, TAP),
+        page:
+          offer.url ??
+          (allowUpstreamFallback ? releasesPageFor(channel, TAP) : releaseSource.releasesUrl),
       };
       return (beforeReplace) => installWindows(plan, beforeReplace);
     }

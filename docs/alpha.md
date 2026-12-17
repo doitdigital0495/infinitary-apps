@@ -8,7 +8,9 @@ User instructions and migration precautions are in `docs/mac-installation.md`.
 ## How it holds together
 
 `packaging/release-source.json` selects the public download origin and hidden download page at build time.
-The selected download destination is `downloads.getinfinitary.com`; its Cloudflare storage configuration is separate from the source repository's visibility.
+Upstream selects `downloads.getinfinitary.com`; its Cloudflare storage configuration is separate from the source repository's visibility.
+Linux, Windows and joined-computer builds from another release source do not fall back to upstream's historical tap when that source is missing or unreachable.
+Upstream builds retain that fallback.
 The workflow keeps each immutable signed `v<version>` record on the active source repository using its own token.
 The source moves to the public development repository `infinitary-apps` at the cutover below; the preparation changes do not switch publication.
 Bucket-scoped R2 credentials publish the public copy only after storage is configured.

@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fork-release-source",
+      "kind": "fix",
+      "area": "updates",
+      "title": "Fork builds stay on their own releases",
+      "body": "A fork build no longer offers an upstream release when its own update source is unavailable.",
+      "noPicture": "The existing update view reports the source's result without a new screen.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

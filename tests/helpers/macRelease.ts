@@ -7,6 +7,7 @@ import { connect, type Socket } from "node:net";
 import { basename, join } from "node:path";
 import { RELEASE_REQUIREMENT } from "../../src/core/devices/remoteDownload";
 import { BUILDS_FILE } from "../../src/core/update/releaseBuilds";
+import { PUBLIC_RELEASE_NAMES } from "../../src/core/update/releaseSource";
 import { buildDownloadUrl, publicTagFor } from "../../src/core/update/updateChannels";
 import { scratchDir } from "./scratchDirs";
 
@@ -35,7 +36,7 @@ export async function macRelease(bundle: string, version = "0.13.0", paceMs = 0)
       "-subj",
       "/CN=localhost",
       "-addext",
-      `subjectAltName=IP:127.0.0.1,DNS:localhost,DNS:${new URL(buildDownloadUrl(version, "x")).hostname}`,
+      `subjectAltName=IP:127.0.0.1,DNS:localhost,DNS:${new URL(buildDownloadUrl(version, "x", PUBLIC_RELEASE_NAMES)).hostname}`,
       "-keyout",
       key,
       "-out",
@@ -69,8 +70,8 @@ if (fs.readFileSync(${JSON.stringify(signature)}, 'utf8') === 'hold') {
   const bytes = readFileSync(zip);
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const asset = `Infinitary-${version}-universal.zip`;
-  const publicUrl = buildDownloadUrl(version, asset);
-  const tag = publicTagFor(version);
+  const publicUrl = buildDownloadUrl(version, asset, PUBLIC_RELEASE_NAMES);
+  const tag = publicTagFor(version, PUBLIC_RELEASE_NAMES);
   if (!tag) throw new Error("The fixture version is not publishable.");
   const folder = join(dir, tag);
   mkdirSync(folder);
