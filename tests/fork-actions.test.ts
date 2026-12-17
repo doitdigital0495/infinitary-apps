@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   assertSafeTargetRepo,
   DEFAULT_ALLOWLIST_PATH,
+  evaluateForkSnapshot,
   planWorkflowChanges,
 } from "../scripts/fork-actions-apply.ts";
 
@@ -55,5 +56,35 @@ describe("fork-actions allowlist and apply planner", () => {
       { id: 3, path: ".github/workflows/release.yml", state: "active" },
     ]);
     expect(plan.drift).toHaveLength(2);
+  });
+
+  it("evaluates a fork snapshot into github_write calls and detects zero drift", () => {
+    const inSync = evaluateForkSnapshot(
+      {
+        repo: { full_name: "example-user/infinitary-apps", private: false },
+        permissions: { enabled: true, allowed_actions: "all" },
+        approval: { approval_policy: "all_external_contributors" },
+        workflows: allowlist.activeWorkflows.map((wfPath: string, idx: number) => ({
+          id: idx + 1,
+          path: wfPath,
+          state: "active",
+        })),
+      },
+      allowlist,
+    );
+    expect(inSync.inSync).toBe(true);
+    expect(inSync.writes).toEqual([]);
+
+    const drifted = evaluateForkSnapshot(
+      {
+        repo: { full_name: "example-user/infinitary-apps", private: false },
+        permissions: { enabled: false, allowed_actions: "all" },
+        approval: { approval_policy: "first_time_contributors" },
+        workflows: [{ id: 99, path: ".github/workflows/release.yml", state: "active" }],
+      },
+      allowlist,
+    );
+    expect(drifted.inSync).toBe(false);
+    expect(drifted.writes).toHaveLength(3);
   });
 });

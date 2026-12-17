@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Apply or verify the fork's GitHub Actions workflow allowlist and settings
- * against the GitHub REST API.
+ * Plan or verify the fork's GitHub Actions settings and workflow allowlist
+ * from saved github_read JSON responses (no raw tokens or network calls).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -21,6 +21,15 @@ export interface WorkflowInfo {
   state: string;
 }
 
+export interface ActionsPermissions {
+  enabled?: boolean;
+  allowed_actions?: string;
+}
+
+export interface ForkApprovalPolicy {
+  approval_policy?: string;
+}
+
 export interface AllowlistConfig {
   requirePublic: boolean;
   actionsPermissions: {
@@ -31,10 +40,23 @@ export interface AllowlistConfig {
   activeWorkflows: string[];
 }
 
+export interface ForkSnapshot {
+  repo: RepoMetadata;
+  permissions: ActionsPermissions;
+  approval: ForkApprovalPolicy;
+  workflows: WorkflowInfo[];
+}
+
+export interface PlannedWrite {
+  method: "PUT";
+  path: string;
+  body?: unknown;
+}
+
 /**
  * Validate that the target repository is a non-upstream public fork.
  */
-export function assertSafeTargetRepo(repo: RepoMetadata): void {
+export function assertSafeTargetRepo(repo: RepoMetadata, requirePublic = true): void {
   const fullName = String(repo?.full_name ?? "");
   if (!fullName || !fullName.includes("/")) {
     throw new Error(`Invalid repository metadata: missing full_name (${fullName}).`);
@@ -43,7 +65,7 @@ export function assertSafeTargetRepo(repo: RepoMetadata): void {
   if (owner.toLowerCase() === "infinitary-labs") {
     throw new Error(`Refusing to modify upstream repository ${fullName}.`);
   }
-  if (repo.private !== false) {
+  if (requirePublic && repo.private !== false) {
     throw new Error(
       `Refusing to enable GitHub-hosted runners on non-public repository ${fullName}.`,
     );
@@ -73,160 +95,144 @@ export function planWorkflowChanges(workflows: WorkflowInfo[], allowlist: Allowl
   return { enable, disable, drift };
 }
 
-async function githubRequest<T>(
-  token: string,
-  method: string,
-  apiPath: string,
-  body?: unknown,
-): Promise<T> {
-  const res = await fetch(`https://api.github.com${apiPath}`, {
-    method,
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: `Bearer ${token}`,
-      "X-GitHub-Api-Version": "2022-11-28",
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-    },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+/**
+ * Verify a fork snapshot against allowlist.json and return any required github_write calls.
+ */
+export function evaluateForkSnapshot(snapshot: ForkSnapshot, allowlist: AllowlistConfig) {
+  assertSafeTargetRepo(snapshot.repo, allowlist.requirePublic);
+  const fullName = String(snapshot.repo.full_name);
+  const writes: PlannedWrite[] = [];
+  const errors: string[] = [];
 
-  const text = await res.text();
-  const data = text ? (JSON.parse(text) as T & { message?: string }) : (null as T);
-  if (!res.ok) {
-    const message = (data as { message?: string } | null)?.message ?? text;
-    throw new Error(`${method} ${apiPath} failed (${res.status}): ${message}`);
+  if (
+    snapshot.permissions.enabled !== allowlist.actionsPermissions.enabled ||
+    snapshot.permissions.allowed_actions !== allowlist.actionsPermissions.allowed_actions
+  ) {
+    writes.push({
+      method: "PUT",
+      path: `/repos/${fullName}/actions/permissions`,
+      body: allowlist.actionsPermissions,
+    });
+    errors.push(
+      `actions/permissions is ${JSON.stringify(snapshot.permissions)}, expected ${JSON.stringify(allowlist.actionsPermissions)}`,
+    );
   }
-  return data;
+
+  if (snapshot.approval.approval_policy !== allowlist.forkPrContributorApproval) {
+    writes.push({
+      method: "PUT",
+      path: `/repos/${fullName}/actions/permissions/fork-pr-contributor-approval`,
+      body: { approval_policy: allowlist.forkPrContributorApproval },
+    });
+    errors.push(
+      `fork-pr-contributor-approval is ${snapshot.approval.approval_policy}, expected ${allowlist.forkPrContributorApproval}`,
+    );
+  }
+
+  const wfPlan = planWorkflowChanges(snapshot.workflows, allowlist);
+  for (const wf of wfPlan.enable) {
+    writes.push({
+      method: "PUT",
+      path: `/repos/${fullName}/actions/workflows/${wf.id}/enable`,
+    });
+  }
+  for (const wf of wfPlan.disable) {
+    writes.push({
+      method: "PUT",
+      path: `/repos/${fullName}/actions/workflows/${wf.id}/disable`,
+    });
+  }
+  for (const d of wfPlan.drift) {
+    errors.push(`${d.path} is ${d.actual}, expected ${d.expected}`);
+  }
+
+  return {
+    repo: fullName,
+    inSync: errors.length === 0,
+    errors,
+    writes,
+    totalWorkflows: snapshot.workflows.length,
+    activeAllowlisted: allowlist.activeWorkflows.length,
+  };
 }
 
-async function listAllWorkflows(token: string, repoFullName: string): Promise<WorkflowInfo[]> {
-  const all: WorkflowInfo[] = [];
-  for (let page = 1; ; page += 1) {
-    const res = await githubRequest<{ total_count?: number; workflows?: WorkflowInfo[] }>(
-      token,
-      "GET",
-      `/repos/${repoFullName}/actions/workflows?per_page=100&page=${page}`,
-    );
-    const items = res?.workflows ?? [];
-    all.push(...items);
-    if (all.length >= (res?.total_count ?? 0) || items.length === 0) break;
+function unwrapBody<T>(raw: unknown): T {
+  if (raw && typeof raw === "object" && "body" in raw && (raw as { body?: unknown }).body) {
+    return (raw as { body: T }).body;
   }
-  return all;
+  return raw as T;
 }
 
 function parseArgs(argv: string[]) {
   const args = {
-    mode: "verify" as "verify" | "apply",
-    repo: process.env.GITHUB_REPOSITORY ?? "",
+    mode: "verify" as "verify" | "plan",
     allowlist: DEFAULT_ALLOWLIST_PATH,
+    repoFile: "",
+    permissionsFile: "",
+    approvalFile: "",
+    workflowsFiles: [] as string[],
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const next = argv[i + 1];
-    if (arg === "--apply") args.mode = "apply";
+    if (arg === "--plan") args.mode = "plan";
     else if (arg === "--verify") args.mode = "verify";
-    else if (arg === "--repo" && next) {
-      args.repo = next;
-      i += 1;
-    } else if (arg === "--allowlist" && next) {
+    else if (arg === "--allowlist" && next) {
       args.allowlist = next;
+      i += 1;
+    } else if (arg === "--repo-file" && next) {
+      args.repoFile = next;
+      i += 1;
+    } else if (arg === "--permissions-file" && next) {
+      args.permissionsFile = next;
+      i += 1;
+    } else if (arg === "--approval-file" && next) {
+      args.approvalFile = next;
+      i += 1;
+    } else if (arg === "--workflows-file" && next) {
+      args.workflowsFiles.push(next);
       i += 1;
     }
   }
   return args;
 }
 
-async function main() {
+function main() {
   const args = parseArgs(process.argv.slice(2));
-  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? "";
-  if (!args.repo) throw new Error("Missing --repo <owner/name> or GITHUB_REPOSITORY.");
-  if (!token) throw new Error("Missing GITHUB_TOKEN or GH_TOKEN.");
+  if (!args.repoFile || !args.permissionsFile || !args.approvalFile || args.workflowsFiles.length === 0) {
+    throw new Error(
+      "Usage: node scripts/fork-actions-apply.ts [--verify|--plan] --repo-file <json> --permissions-file <json> --approval-file <json> --workflows-file <json> [--workflows-file <json> ...]",
+    );
+  }
 
   const allowlist = JSON.parse(readFileSync(args.allowlist, "utf8")) as AllowlistConfig;
-  const repo = await githubRequest<RepoMetadata>(token, "GET", `/repos/${args.repo}`);
-  assertSafeTargetRepo(repo);
-
-  if (args.mode === "apply") {
-    await githubRequest(
-      token,
-      "PUT",
-      `/repos/${args.repo}/actions/permissions`,
-      allowlist.actionsPermissions,
-    );
-    await githubRequest(
-      token,
-      "PUT",
-      `/repos/${args.repo}/actions/permissions/fork-pr-contributor-approval`,
-      { approval_policy: allowlist.forkPrContributorApproval },
-    );
-
-    const workflows = await listAllWorkflows(token, args.repo);
-    const plan = planWorkflowChanges(workflows, allowlist);
-    for (const wf of plan.enable) {
-      await githubRequest(token, "PUT", `/repos/${args.repo}/actions/workflows/${wf.id}/enable`);
-    }
-    for (const wf of plan.disable) {
-      await githubRequest(token, "PUT", `/repos/${args.repo}/actions/workflows/${wf.id}/disable`);
-    }
-  }
-
-  // Always read back and verify final settings and workflow states.
-  const perms = await githubRequest<{ enabled: boolean; allowed_actions: string }>(
-    token,
-    "GET",
-    `/repos/${args.repo}/actions/permissions`,
+  const repo = unwrapBody<RepoMetadata>(JSON.parse(readFileSync(args.repoFile, "utf8")));
+  const permissions = unwrapBody<ActionsPermissions>(
+    JSON.parse(readFileSync(args.permissionsFile, "utf8")),
   );
-  const approval = await githubRequest<{ approval_policy: string }>(
-    token,
-    "GET",
-    `/repos/${args.repo}/actions/permissions/fork-pr-contributor-approval`,
+  const approval = unwrapBody<ForkApprovalPolicy>(
+    JSON.parse(readFileSync(args.approvalFile, "utf8")),
   );
-  const workflows = await listAllWorkflows(token, args.repo);
-  const { drift } = planWorkflowChanges(workflows, allowlist);
-
-  const errors: string[] = [];
-  if (perms.enabled !== allowlist.actionsPermissions.enabled) {
-    errors.push(
-      `actions.enabled is ${perms.enabled}, expected ${allowlist.actionsPermissions.enabled}`,
+  const workflows: WorkflowInfo[] = [];
+  for (const wfFile of args.workflowsFiles) {
+    const page = unwrapBody<{ workflows?: WorkflowInfo[] }>(
+      JSON.parse(readFileSync(wfFile, "utf8")),
     );
-  }
-  if (perms.allowed_actions !== allowlist.actionsPermissions.allowed_actions) {
-    errors.push(
-      `allowed_actions is ${perms.allowed_actions}, expected ${allowlist.actionsPermissions.allowed_actions}`,
-    );
-  }
-  if (approval.approval_policy !== allowlist.forkPrContributorApproval) {
-    errors.push(
-      `fork-pr-contributor-approval is ${approval.approval_policy}, expected ${allowlist.forkPrContributorApproval}`,
-    );
-  }
-  for (const d of drift) {
-    errors.push(`${d.path} is ${d.actual}, expected ${d.expected}`);
+    workflows.push(...(page.workflows ?? []));
   }
 
-  if (errors.length > 0) {
-    throw new Error(`Verification failed for ${args.repo}:\n- ${errors.join("\n- ")}`);
+  const result = evaluateForkSnapshot({ repo, permissions, approval, workflows }, allowlist);
+  console.log(JSON.stringify(result, null, 2));
+  if (args.mode === "verify" && !result.inSync) {
+    process.exitCode = 1;
   }
-
-  console.log(
-    JSON.stringify(
-      {
-        repo: args.repo,
-        mode: args.mode,
-        enabled: perms.enabled,
-        approval_policy: approval.approval_policy,
-        total_workflows: workflows.length,
-        active_allowlisted: allowlist.activeWorkflows.length,
-      },
-      null,
-      2,
-    ),
-  );
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().catch((err) => {
+  try {
+    main();
+  } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exitCode = 1;
-  });
+  }
 }
