@@ -157,7 +157,7 @@ describe("onePasswordIntegration", () => {
 
     const rows = binding.connections();
     expect(rows).toHaveLength(1);
-    expect(rows[0]!.account).toBe("Service account");
+    expect(rows[0]!.account).toBeNull();
     expect(rows[0]!.actions).toEqual([]);
     expect(rows[0]!.events).toEqual([]);
     expect(rows[0]!.onepassword?.multiVault).toBe(true);
@@ -218,7 +218,7 @@ describe("onePasswordIntegration", () => {
     writeFileSync(fixture, JSON.stringify(data));
     const replaced = await binding.replaceToken(Buffer.from(TOKEN_2, "utf8"));
     expect(replaced.multiVault).toBe(false);
-    expect(binding.connections()[0]!.account).toBe("Service account");
+    expect(binding.connections()[0]!.account).toBeNull();
     const readAfterReplace = await binding.linkedSource.read({
       source: "onepassword",
       ...resolved,

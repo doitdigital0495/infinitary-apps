@@ -20,8 +20,6 @@ export const ONEPASSWORD_ID = "onepassword";
 export const ONEPASSWORD_BROKER = "onepassword-service-account";
 // i18n-exempt: internal broker label and product name
 const KEY_LABEL = "1Password service account";
-// i18n-exempt: stable connection identifier used by IntegrationsService
-const ACCOUNT_SUMMARY = "Service account";
 // i18n-exempt: product name
 const DESTINATION = "1Password";
 
@@ -393,7 +391,7 @@ export function onePasswordIntegration(options: {
           id: ONEPASSWORD_ID,
           kind: "onepassword",
           name: DESTINATION,
-          account: ACCOUNT_SUMMARY,
+          account: null,
           health,
           actions: [],
           events: [],
