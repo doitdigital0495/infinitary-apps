@@ -120,6 +120,10 @@ export type SavedOutsideDataOptions = {
   };
   now: () => number;
   log: (line: string) => void;
+  /** Optional hook called when outside data is deleted (label omitted for global Data delete). */
+  onDelete?: (label?: string) => void;
+  /** Optional hook called on each retention sweep to expire local provider caches. */
+  onSweep?: () => void;
 };
 
 /** A conversation that follows once its computer is back in reach, or updated. */
@@ -148,6 +152,7 @@ export class SavedOutsideData {
         this.options.reads.setDeleteBefore(now);
         this.panelsDo(() => this.options.panels?.deleteAll());
       }
+      this.options.onDelete?.(label);
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
       const visits = await this.visitAll(readers, { full: true, onlyLabel: label });
       const later = new Map<string, Later & { conversations: number }>();
@@ -169,6 +174,7 @@ export class SavedOutsideData {
   /** The conversations whose words are now past their days, or before the captain's delete. */
   sweep(): Promise<void> {
     return this.queue(async () => {
+      this.options.onSweep?.();
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
       this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));

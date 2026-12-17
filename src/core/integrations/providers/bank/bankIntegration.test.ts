@@ -459,6 +459,31 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     const b5Data = JSON.parse(fencedSpans(b5.text)[0]?.words ?? "{}");
     expect(b5Data.accounts[0].budget_exhausted).toBe(true);
     expect(standIn.providerAccountCalls).toBe(4);
+
+    // Clearing cached data (as Settings -> Integrations -> Data Delete does) wipes balances,
+    // transactions and coveredRanges on disk while preserving readTimestamps so the 4/day budget holds.
+    service.bank.clearCache();
+    const afterClear = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(afterClear["hash-rabo-1"].balances).toBeUndefined();
+    expect(afterClear["hash-rabo-1"].transactions).toBeUndefined();
+    expect(afterClear["hash-rabo-1"].coveredRanges).toEqual([]);
+    expect(afterClear["hash-rabo-1"].readTimestamps).toHaveLength(4);
+
+    // Budget refusal when cache is empty must NOT interpolate bank-supplied account name.
+    const refused = await service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
+    expect(refused.refused).toBe("refused");
+    expect(refused.text).not.toContain("Rabobank Betaalrekening");
+
+    // 25 hours later (budget rolled), fetch fresh balances + transactions, then advance 31 days
+    // and verify bounded 30-day retention prunes expired history from bank-cache.json.
+    clock += 25 * 60 * 60 * 1000;
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
+    const beforeExpiry = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(beforeExpiry["hash-rabo-1"].balances).toHaveLength(1);
+    clock += 31 * 24 * 60 * 60 * 1000;
+    service.bank.pruneExpiredCache();
+    const afterExpiry = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(afterExpiry["hash-rabo-1"].balances).toBeUndefined();
   });
 
   it("keeps approvals on same-account renewal, invalidates approvals on changed-account renewal, handles unknown valid_until, and recovers from failed session revocation", async () => {

@@ -18,11 +18,7 @@ import {
 } from "@shared/bank";
 import type { ForgeSignInState } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
-import {
-  type IntegrationClientView,
-  type IntegrationView,
-  SIGN_IN_WAIT_MS,
-} from "@shared/integrations";
+import { type IntegrationClientView, SIGN_IN_WAIT_MS } from "@shared/integrations";
 import { z } from "zod";
 import type {
   IntegrationActionSpec,
@@ -61,6 +57,7 @@ const KEY_LABEL = "Enable Banking key";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_CONSENT_SECONDS = BANK_MAX_CONSENT_DAYS * 24 * 60 * 60;
 const NOTICE_WINDOW_MS = BANK_CONSENT_NOTICE_DAYS * DAY_MS;
+const CACHE_RETENTION_MS = BANK_DATA_KEPT.days * DAY_MS;
 const MAX_TRANSACTION_PAGES = 25;
 const TIMER_STEP_MS = 2_147_483_647;
 
@@ -461,7 +458,8 @@ export type BankIntegrationBinding = IntegrationBinding & {
   startLink(input: BankLinkStartInput): Promise<BankLinkStartResponse>;
   finishLink(input: BankLinkFinishInput): Promise<{ id: string; accountsChanged: boolean }>;
   cancelLink(linkId?: string): void;
-  rowViewOf(id: string): IntegrationView["bank"];
+  clearCache(): void;
+  pruneExpiredCache(): void;
 };
 
 export function bankIntegration(options: BankIntegrationOptions): BankIntegrationBinding {
@@ -686,7 +684,12 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     const current = cacheStore.read();
     const entry: BankAccountCache = current[stableId] ?? { coveredRanges: [], readTimestamps: [] };
     const used = recentReads(entry.readTimestamps, fetchedAt);
-    const merged = mergeTransactions(entry.transactions, fetched);
+    const stamped = fetched.map((tx) => ({ ...tx, fetchedAt }));
+    const retentionCutoff = fetchedAt - CACHE_RETENTION_MS;
+    const recentExisting = (entry.transactions ?? []).filter(
+      (tx) => (tx.fetchedAt ?? entry.transactionsFetchedAt ?? 0) > retentionCutoff,
+    );
+    const merged = mergeTransactions(recentExisting, stamped);
     const activeRanges = (entry.coveredRanges ?? []).filter(
       (r) => fetchedAt - r.fetchedAt < BANK_CACHE_TTL_MS,
     );
@@ -758,6 +761,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     input: z.infer<typeof balancesInputSchema>,
   ): Promise<IntegrationAnswer> {
     const nowMs = options.now();
+    cacheStore.pruneExpired(nowMs, CACHE_RETENTION_MS);
     const expired =
       (record.validUntil !== null && nowMs >= record.validUntil) ||
       record.health === "needs_reauth";
@@ -892,6 +896,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     input: z.infer<typeof transactionsInputSchema>,
   ): Promise<IntegrationAnswer> {
     const nowMs = options.now();
+    cacheStore.pruneExpired(nowMs, CACHE_RETENTION_MS);
     const expired =
       (record.validUntil !== null && nowMs >= record.validUntil) ||
       record.health === "needs_reauth";
@@ -1159,21 +1164,12 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       });
     },
 
-    rowViewOf(id: string): IntegrationView["bank"] {
-      const record = connectionsStore.read().find((r) => r.id === id);
-      if (!record) return undefined;
-      const nowMs = options.now();
-      const renewingSoon =
-        record.validUntil !== null &&
-        record.validUntil > nowMs &&
-        record.validUntil - nowMs <= NOTICE_WINDOW_MS;
-      return {
-        bank: record.bank,
-        country: record.country,
-        psuType: record.psuType,
-        validUntil: record.validUntil,
-        ...(renewingSoon ? { renewingSoon: true } : {}),
-      };
+    clearCache(): void {
+      cacheStore.clearCachedData();
+    },
+
+    pruneExpiredCache(): void {
+      cacheStore.pruneExpired(options.now(), CACHE_RETENTION_MS);
     },
 
     async prepareApp(): Promise<BankAppPrepareResponse> {

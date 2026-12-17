@@ -92,6 +92,8 @@ const bankTransactionItemSchema = z
     counterpartyName: z.string().nullable().optional(),
     counterpartyIban: z.string().nullable().optional(),
     bankTransactionCode: z.string().nullable().optional(),
+    /** When this transaction was fetched into the local cache (used for 30-day expiry). */
+    fetchedAt: z.number().optional(),
   })
   .strict();
 export type BankTransactionItem = z.infer<typeof bankTransactionItemSchema>;
@@ -226,6 +228,72 @@ export class BankCacheStore {
         delete current[id];
         changed = true;
       }
+    }
+    if (changed) this.write(current);
+  }
+
+  /**
+   * Clear all cached balances, transactions, and range coverage (e.g. when the
+   * captain clicks Delete under Settings -> Integrations -> Data) while keeping
+   * 24-hour read-budget timestamps intact so the provider rate limit still holds.
+   */
+  clearCachedData(): void {
+    const current = this.read();
+    let changed = false;
+    for (const [id, entry] of Object.entries(current)) {
+      if (
+        entry.balances !== undefined ||
+        entry.balancesFetchedAt !== undefined ||
+        entry.transactions !== undefined ||
+        entry.transactionsFetchedAt !== undefined ||
+        entry.coveredRanges.length > 0
+      ) {
+        current[id] = { coveredRanges: [], readTimestamps: entry.readTimestamps };
+        changed = true;
+      }
+    }
+    if (changed) this.write(current);
+  }
+
+  /**
+   * Expire cached balances and transactions older than `maxAgeMs` (30 days,
+   * matching `BANK_DATA_KEPT.days`) while preserving recent read-budget timestamps.
+   */
+  pruneExpired(nowMs: number, maxAgeMs: number): void {
+    const cutoff = nowMs - maxAgeMs;
+    const current = this.read();
+    let changed = false;
+    for (const [id, entry] of Object.entries(current)) {
+      const next: BankAccountCache = { ...entry };
+      if (entry.balancesFetchedAt !== undefined && entry.balancesFetchedAt <= cutoff) {
+        delete next.balances;
+        delete next.balancesFetchedAt;
+        changed = true;
+      }
+      if (entry.transactions !== undefined) {
+        const kept = entry.transactions.filter(
+          (tx) => (tx.fetchedAt ?? entry.transactionsFetchedAt ?? 0) > cutoff,
+        );
+        if (kept.length !== entry.transactions.length) {
+          changed = true;
+          if (kept.length > 0) {
+            next.transactions = kept;
+          } else {
+            delete next.transactions;
+            delete next.transactionsFetchedAt;
+          }
+        }
+      }
+      if (entry.transactionsFetchedAt !== undefined && entry.transactionsFetchedAt <= cutoff) {
+        delete next.transactionsFetchedAt;
+        changed = true;
+      }
+      const keptRanges = entry.coveredRanges.filter((r) => r.fetchedAt > cutoff);
+      if (keptRanges.length !== entry.coveredRanges.length) {
+        next.coveredRanges = keptRanges;
+        changed = true;
+      }
+      current[id] = next;
     }
     if (changed) this.write(current);
   }

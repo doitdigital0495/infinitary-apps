@@ -19,6 +19,8 @@ export type BankServiceOps = {
   linkStart(input: BankLinkStartInput): Promise<BankLinkStartResponse>;
   linkFinish(input: BankLinkFinishInput): Promise<{ id: string; view: IntegrationsView }>;
   linkCancel(input?: BankLinkCancelInput): IntegrationsView;
+  clearCache(): void;
+  pruneExpiredCache(): void;
 };
 
 export function createBankServiceOps(
@@ -55,6 +57,14 @@ export function createBankServiceOps(
     linkCancel: (input) => {
       bankBinding().cancelLink(input?.linkId);
       return changed();
+    },
+    clearCache: () => {
+      const binding = bindings.find((entry) => entry.kind === "bank");
+      if (binding) (binding as BankIntegrationBinding).clearCache();
+    },
+    pruneExpiredCache: () => {
+      const binding = bindings.find((entry) => entry.kind === "bank");
+      if (binding) (binding as BankIntegrationBinding).pruneExpiredCache();
     },
   };
 }
