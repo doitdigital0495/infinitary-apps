@@ -265,9 +265,13 @@ describe("fork release bundle assembly and update-checker integration", () => {
       url: `${releaseSource.downloadBase}releases/v${version}/${names.deb}`,
       sha256: alpha.systems.linux?.x64?.deb?.sha256,
     });
-    expect(await published.downloadFor({ system: "windows", chip: "x64", kind: "exe" })).toEqual({
+    expect(await published.downloadFor({ system: "windows", chip: "x64", kind: "zip" })).toEqual({
+      url: `${releaseSource.downloadBase}releases/v${version}/${names.windowsZip}`,
+      sha256: alpha.systems.windows?.x64?.zip?.sha256,
+    });
+    expect(alpha.systems.windows?.x64?.exe).toEqual({
       url: `${releaseSource.downloadBase}releases/v${version}/${names.windowsExe}`,
-      sha256: alpha.systems.windows?.x64?.exe?.sha256,
+      sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
     });
 
     // Tampering with a file must fail verification.

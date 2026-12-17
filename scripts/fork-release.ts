@@ -89,7 +89,9 @@ export function compareVersions(a: string, b: string): number {
   const tb = parseVersionTuple(b);
   if (!ta || !tb) return a.localeCompare(b);
   for (let i = 0; i < 4; i++) {
-    if (ta[i] !== tb[i]) return ta[i] - tb[i];
+    const ai = ta[i] ?? 0;
+    const bi = tb[i] ?? 0;
+    if (ai !== bi) return ai - bi;
   }
   return 0;
 }
@@ -260,6 +262,9 @@ export function resolveForkRelease(options: {
   }
   upstreamAncestors.sort((a, b) => compareVersions(b.version, a.version));
   const rollback = upstreamAncestors[0];
+  if (!rollback) {
+    throw new Error(`No upstream release tag found as an ancestor of ${commit}.`);
+  }
   const rollbackCommit = git(repo, ["rev-list", "-n", "1", rollback.tag]);
 
   const changedStorage = git(repo, [
@@ -481,9 +486,11 @@ export function verifyForkBundle(options: {
   const byName = new Map<string, string>();
   for (const line of lines) {
     const m = /^([0-9a-f]{64})  (.+)$/.exec(line);
-    if (!m) throw new Error(`Invalid SHA256SUMS line: ${line}`);
-    if (byName.has(m[2])) throw new Error(`Duplicate SHA256SUMS entry: ${m[2]}`);
-    byName.set(m[2], m[1]);
+    const digest = m?.[1];
+    const name = m?.[2];
+    if (!digest || !name) throw new Error(`Invalid SHA256SUMS line: ${line}`);
+    if (byName.has(name)) throw new Error(`Duplicate SHA256SUMS entry: ${name}`);
+    byName.set(name, digest);
   }
   const required = [
     names.deb,
