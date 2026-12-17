@@ -185,7 +185,7 @@
   "integrationsOutlookSetupName": "Название в Infinitary",
   "integrationsOutlookSetupOpenEntra": "Открыть Microsoft Entra",
   "integrationsOutlookSetupPersonal": "Личная (Outlook.com)",
-  "integrationsOutlookSetupStays": "Infinitary хранит обновляемый токен в Секретах на этом компьютере. Токены доступа находятся только в памяти, и ни дочерний процесс коннектора, ни экипаж никогда не видят токены.",
+  "integrationsOutlookSetupStays": "Infinitary хранит ваш вход в Microsoft в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.",
   "integrationsOutlookSetupStepConfigure": "В разделе Authentication добавьте платформу Mobile and desktop applications с URI перенаправления http://localhost, оставьте Allow public client flows выключенным и не добавляйте секрет клиента.",
   "integrationsOutlookSetupStepConnect": "Нажмите «Подключить», войдите в Microsoft в браузере и подтвердите доступ на чтение и создание черновиков.",
   "integrationsOutlookSetupStepIds": "Скопируйте сюда ID приложения (клиента), а для рабочей или учебной учётной записи — ID каталога (арендатора).",

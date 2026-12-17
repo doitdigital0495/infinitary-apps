@@ -27,7 +27,6 @@ import {
   notificationCenterStandIn,
   type PostedNotification,
 } from "./notificationCenterStandIn";
-import { createOutlookMcpProcessSpawner } from "./outlookMcpProcess";
 import { captureDockedPanel } from "./panelCapture";
 import { createPanelProcessSpawner } from "./panelProcess";
 import { createProgramProcessSpawner } from "./programProcess";
@@ -395,7 +394,12 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       ? { setAsideProcess: createSetAsideProcessSpawner(setAsideProcessPath) }
       : {}),
     ...(outlookMcpProcessPath
-      ? { outlookMcpProcess: createOutlookMcpProcessSpawner(outlookMcpProcessPath) }
+      ? {
+          outlookMcpProcess: createSetAsideProcessSpawner(
+            outlookMcpProcessPath,
+            "Infinitary Outlook MCP",
+          ),
+        }
       : {}),
   };
 }

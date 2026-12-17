@@ -173,7 +173,7 @@
   "integrationsOutlookSetupName": "在 Infinitary 中的名稱",
   "integrationsOutlookSetupOpenEntra": "開啟 Microsoft Entra",
   "integrationsOutlookSetupPersonal": "個人（Outlook.com）",
-  "integrationsOutlookSetupStays": "Infinitary 會將輪替的重新整理權杖保存在這台電腦的機密中。存取權杖只保留在記憶體內，連接器子程序與船員永遠看不到任何權杖。",
+  "integrationsOutlookSetupStays": "Infinitary 把你的 Microsoft 登入保存在這台電腦的機密中。你的大副和船員永遠看不到它。",
   "integrationsOutlookSetupStepConfigure": "在 Authentication 中新增 Mobile and desktop applications 平台並設定重新導向 URI 為 http://localhost，保持 Allow public client flows 關閉，且不要新增用戶端密碼。",
   "integrationsOutlookSetupStepConnect": "按下連線，在瀏覽器中登入 Microsoft 並核准閱讀與草稿權限。",
   "integrationsOutlookSetupStepIds": "將應用程式（用戶端）ID 複製到這裡；工作或學校帳戶另須複製目錄（租用戶）ID。",

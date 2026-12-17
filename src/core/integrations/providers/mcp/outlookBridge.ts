@@ -8,7 +8,6 @@ import {
   type OutlookToolName,
   parseOutlookRuns,
 } from "@shared/outlook";
-import type { IntegrationScope } from "@shared/writeAsk";
 import type { HostChildSpawner } from "../../../host";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
 import type { SignInReturnTo } from "../../../signInReturns";
@@ -69,16 +68,6 @@ export type OutlookBridgeOptions = {
   isSignedOutError: (error: unknown) => boolean;
   onConnectError: (message: string) => Error;
 };
-
-/** Exact-call scope for `create_draft` so task yeses never widen across drafts. */
-export function outlookDraftScope(input: unknown): IntegrationScope {
-  const exact = JSON.stringify(input ?? null);
-  // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
-  return {
-    key: `exact ${exact}`,
-    words: "exactly this Outlook draft",
-  };
-}
 
 /** Extract a structured Outlook bridge error code from an MCP JSON-RPC error, if present. */
 export function outlookErrorCode(error: unknown): OutlookBridgeErrorCode | undefined {

@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "60fee89034aa8e53"
+    "285c6d4ae1c55ce8"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -253,9 +253,9 @@ Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégr
 4. Copiez l'**ID d'application (client)** et, pour un compte professionnel ou scolaire, l'unique **ID d'annuaire (locataire)** dans la configuration.
 5. Appuyez sur **Connecter**, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.
 
-Infinitary conserve le jeton d'actualisation rotatif dans [Secrets](/fr/secrets/), garde les jetons d'accès uniquement en mémoire et ne transmet jamais de jeton au processus enfant du connecteur ni à l'équipage.
+Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votre second et votre équipage ne la voient jamais.
 Le connecteur expose uniquement `list_mail` (Boîte de réception, Brouillons et Éléments envoyés), `read_mail` (texte brut sans pièces jointes) et `create_draft` sans destinataire, et refuse l'envoi, la réponse, le transfert, la modification, la suppression, les destinataires, les pièces jointes et les boîtes partagées.
-Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et l'enregistrement d'un brouillon n'offre pas **Toujours autoriser** sur sa carte d'approbation.
+Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et l'enregistrement d'un brouillon demande **Seulement cette fois** pour chaque brouillon, sans **Toujours autoriser** ni **Autoriser pour cette tâche**.
 Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}

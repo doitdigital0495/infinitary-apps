@@ -104,8 +104,9 @@ export type IntegrationActionSpec = {
    */
   scope?: (input: unknown) => IntegrationScope;
   /**
-   * Refuses lasting card-level `Always allow` grants (`always: "none"`), so
-   * every card asks explicitly and `choice: "always"` is rejected.
+   * Refuses standing and task-wide approval grants (`always: "none"`, no task
+   * `scope`, refuses `choice: "task"`, `choice: "always"`, and `ask-ahead`), so
+   * every call waits for an explicit `Only this time` click.
    */
   noLasting?: true;
 };
@@ -210,7 +211,8 @@ export type IntegrationConnection = {
   /**
    * This connection's answers and event summaries carry words anyone can
    * write, in place of the binding's `fence`, with no days kept: an MCP
-   * server at an address, whose program-run servers stay unfenced.
+   * server at an address or the built-in Outlook connector (`outlook-data`),
+   * while ordinary program-run MCP servers stay unfenced.
    */
   fence?: string;
 };

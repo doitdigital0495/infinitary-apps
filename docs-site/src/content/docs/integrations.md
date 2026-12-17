@@ -220,9 +220,9 @@ Your first mate can offer Slack on a card too: its **Open Integrations** opens t
 4. Copy the **Application (client) ID** and, for work or school accounts, the single **Directory (tenant) ID** into the setup.
 5. Press **Connect**, sign in to Microsoft in your browser and approve read and draft access.
 
-Infinitary keeps the rotating refresh token in [Secrets](/secrets/), keeps access tokens in memory only, and never hands a token to the connector child process or the crew.
+Infinitary keeps your Microsoft sign-in in [Secrets](/secrets/), and your first mate and your crew never see it.
 The connector exposes `list_mail` (Inbox, Drafts and Sent Items), `read_mail` (plain text without attachments) and recipient-free `create_draft` only, and refuses sending, replying, forwarding, editing, deleting, recipients, attachments and shared mailboxes.
-All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and **Save an Outlook draft** offers no standing **Always allow** on its approval card.
+All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and **Save an Outlook draft** asks **Only this time** on each draft, with no **Always allow** or **Allow for this task**.
 Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.
 
 #### A server that needs an app of your own

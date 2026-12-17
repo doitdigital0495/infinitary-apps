@@ -193,7 +193,7 @@
   "integrationsOutlookSetupName": "الاسم في Infinitary",
   "integrationsOutlookSetupOpenEntra": "فتح Microsoft Entra",
   "integrationsOutlookSetupPersonal": "شخصي (Outlook.com)",
-  "integrationsOutlookSetupStays": "يحفظ Infinitary رمز التحديث المتجدد في الأسرار على هذا الحاسوب. تبقى رموز الوصول في الذاكرة فقط، ولا يرى الموصل الفرعي ولا الطاقم أي رمز أبدًا.",
+  "integrationsOutlookSetupStays": "يحفظ Infinitary تسجيل دخولك في Microsoft في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.",
   "integrationsOutlookSetupStepConfigure": "ضمن Authentication، أضف منصة Mobile and desktop applications بعنوان إعادة التوجيه http://localhost، وأبقِ Allow public client flows متوقفًا، ولا تضف أي سر عميل.",
   "integrationsOutlookSetupStepConnect": "اضغط اتصال، وسجّل الدخول إلى Microsoft في متصفحك، ووافق على أذونات القراءة والمسودات.",
   "integrationsOutlookSetupStepIds": "انسخ معرّف التطبيق (العميل) ومعرّف الدليل (المستأجر) لحسابات العمل أو المدرسة هنا.",

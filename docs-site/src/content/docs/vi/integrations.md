@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "60fee89034aa8e53"
+    "285c6d4ae1c55ce8"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -253,9 +253,9 @@ Thuyền phó cũng có thể đề xuất Slack trên một thẻ: nút **Mở 
 4. Sao chép **ID ứng dụng (khách)** và, với tài khoản công việc hoặc trường học, **ID thư mục (tenant)** duy nhất vào phần thiết lập.
 5. Nhấn **Kết nối**, đăng nhập Microsoft trong trình duyệt và chấp thuận quyền đọc và tạo bản nháp.
 
-Infinitary lưu mã làm mới xoay vòng trong [Bí mật](/vi/secrets/), chỉ giữ mã truy cập trong bộ nhớ và không bao giờ trao mã nào cho tiến trình con của trình kết nối hay thủy thủ đoàn.
+Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật](/vi/secrets/), và thuyền phó cùng thủy thủ đoàn của bạn không bao giờ thấy được.
 Trình kết nối chỉ mở `list_mail` (Hộp thư đến, Thư nháp và Mục đã gửi), `read_mail` (văn bản thuần không tệp đính kèm) và `create_draft` không người nhận, đồng thời từ chối gửi, trả lời, chuyển tiếp, chỉnh sửa, xóa, người nhận, tệp đính kèm và hộp thư dùng chung.
-Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thao tác lưu bản nháp không cung cấp nút **Luôn cho phép** lâu dài trên thẻ phê duyệt.
+Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thao tác lưu bản nháp hỏi **Chỉ lần này** cho từng bản nháp, không có **Luôn cho phép** hay **Cho phép cho tác vụ này**.
 Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}

@@ -1,6 +1,6 @@
 # integration-add names Outlook's built-in setup
 
-The approved Outlook read-and-draft connector plan (SCR-149 / INA-37): the first mate's `integration-add` opens Outlook's guided setup on a card and never starts a sign-in.
+The built-in Outlook read-and-draft connector: the first mate's `integration-add` opens Outlook's guided setup on a card and never starts a sign-in.
 Outlook signs in through a public Microsoft Entra app registered in the person's own tenant or Microsoft account, so its card opens Outlook's setup in Settings, not the MCP form.
 
 What the first mate is now told, in `integration-add`'s line (its one home):

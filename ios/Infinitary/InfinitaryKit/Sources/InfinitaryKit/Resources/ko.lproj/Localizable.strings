@@ -2215,7 +2215,7 @@
 "integrationsOutlookSetupName" = "Infinitary에서 쓸 이름";
 "integrationsOutlookSetupOpenEntra" = "Microsoft Entra 열기";
 "integrationsOutlookSetupPersonal" = "개인(Outlook.com)";
-"integrationsOutlookSetupStays" = "Infinitary는 순환 갱신 토큰을 이 컴퓨터의 비밀 정보에 보관합니다. 액세스 토큰은 메모리에만 유지되며, 커넥터 하위 프로세스나 선원들은 어떤 토큰도 볼 수 없습니다.";
+"integrationsOutlookSetupStays" = "Infinitary는 Microsoft 로그인을 이 컴퓨터의 비밀 정보에 보관합니다. 일등항해사와 선원들은 그것을 볼 수 없습니다.";
 "integrationsOutlookSetupStepConfigure" = "Authentication에서 리디렉션 URI가 http://localhost인 Mobile and desktop applications 플랫폼을 추가하고, Allow public client flows는 끈 상태로 두며, 클라이언트 암호는 추가하지 마세요.";
 "integrationsOutlookSetupStepConnect" = "연결을 누르고 브라우저에서 Microsoft에 로그인한 뒤 읽기 및 초안 권한을 승인하세요.";
 "integrationsOutlookSetupStepIds" = "애플리케이션(클라이언트) ID와 회사 또는 학교 계정인 경우 디렉터리(테넌트) ID를 여기에 복사하세요.";

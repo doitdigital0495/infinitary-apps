@@ -2215,7 +2215,7 @@
 "integrationsOutlookSetupName" = "Name in Infinitary";
 "integrationsOutlookSetupOpenEntra" = "Microsoft Entra öffnen";
 "integrationsOutlookSetupPersonal" = "Privat (Outlook.com)";
-"integrationsOutlookSetupStays" = "Infinitary bewahrt das rotierende Aktualisierungstoken in Geheimnisse auf diesem Computer auf. Zugriffstoken bleiben nur im Speicher, und weder der Konnektor-Prozess noch deine Crew sehen jemals ein Token.";
+"integrationsOutlookSetupStays" = "Infinitary bewahrt deine Microsoft-Anmeldung in Geheimnisse auf diesem Computer auf. Dein erster Offizier und deine Crew sehen sie nie.";
 "integrationsOutlookSetupStepConfigure" = "Füge unter Authentication die Plattform Mobile and desktop applications mit der Weiterleitungs-URI http://localhost hinzu, lasse Allow public client flows aus und erstelle keinen geheimen Clientschlüssel.";
 "integrationsOutlookSetupStepConnect" = "Drücke Verbinden, melde dich im Browser bei Microsoft an und genehmige den Lese- und Entwurfszugriff.";
 "integrationsOutlookSetupStepIds" = "Kopiere deine Anwendungs-ID (Client) und bei Geschäfts- oder Schulkonten deine Verzeichnis-ID (Mandant) hierher.";

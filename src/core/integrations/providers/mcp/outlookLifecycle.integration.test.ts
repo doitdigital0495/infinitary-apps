@@ -1,30 +1,31 @@
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
-import { OUTLOOK_DATA_FENCE, OUTLOOK_TOOLS, outlookRunsFor } from "@shared/outlook";
+import { OUTLOOK_DATA_FENCE, outlookRunsFor } from "@shared/outlook";
 import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
+import { bundleOutlookMcpProcess } from "../../../../../tests/helpers/outlookMcpBundle";
 import {
   type OutlookStandIn,
   startOutlookStandIn,
 } from "../../../../../tests/helpers/outlookStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../../../hostEnv";
+import { integrationApprovalCard } from "../../../orchestrator/integrationApprovalCard";
 import { forkChildProcess } from "../../../sql/forkChildProcess";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
-import { NO_LASTING_YES } from "../../yeses";
+import { NO_LASTING_YES, NO_TASK_YES } from "../../yeses";
 import { mcpIntegration } from "./mcpIntegration";
 import { OutlookChildTransport } from "./outlookTransport";
 
 /**
  * End-to-end lifecycle tests for the local Outlook read-and-draft connector
  * through real IntegrationsService, real mcpIntegration, real ProtectedSecrets
- * custody, real spawned outlookMcpProcess.ts child process, and local
- * stand-in Microsoft Entra + Graph v1.0 servers (INA-37 / SCR-149).
+ * custody, the bundled outlookMcpProcess child process, and local stand-in
+ * Microsoft Entra + Graph v1.0 servers.
  */
 
 vi.setConfig({ testTimeout: 20_000 });
@@ -33,8 +34,12 @@ vi.mock("../../../utilityQos", async (importOriginal) =>
   (await import("../../../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-const OUTLOOK_CHILD_ENTRY = fileURLToPath(new URL("./outlookMcpProcess.ts", import.meta.url));
+let outlookChildBundle = "";
 const REASON = "Check inbox and draft a reply without recipients.";
+
+beforeAll(async () => {
+  outlookChildBundle = await bundleOutlookMcpProcess();
+}, 60_000);
 
 const closing: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
@@ -61,7 +66,7 @@ async function outlookWorld(
   const allowances = new Map<string, IntegrationAllowance[]>();
   const spawnedPids: number[] = [];
 
-  const baseSpawner = forkChildProcess(OUTLOOK_CHILD_ENTRY);
+  const baseSpawner = forkChildProcess(outlookChildBundle);
   const spawner = {
     spawn: () => {
       const child = baseSpawner.spawn();
@@ -170,8 +175,8 @@ function isPidAlive(pid: number): boolean {
   }
 }
 
-describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
-  it("connects without a client secret, fences reads, refuses draft standing grants and inside-job bypass, handles uncertain draft writes without retry, and leaks zero tokens", async () => {
+describe("Outlook local connector end-to-end lifecycle", () => {
+  it("connects without a client secret, fences reads, refuses draft standing/task/ask-ahead grants and inside-job bypass, handles uncertain draft writes without retry, and leaks zero tokens", async () => {
     const world = await outlookWorld({ alwaysInsideJob: true });
 
     // Passing a client secret for Outlook public-client flow is rejected.
@@ -218,15 +223,19 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
       world.integrations.editRuns(added.id, "node -e 'console.log(1)'"),
     ).rejects.toThrow();
 
-    // Read inbox: asks first, runs on Only this time, returns fenced untrusted data with zero token leakage.
+    // Read inbox: asks first, approve with task allowance so task-1 holds an active list_mail grant
+    // (proving insideJob screening still NEVER passes create_draft), and verify fenced untrusted output.
     const listHeld = await world.integrations
       .forTask("task-1")
       .call("Outlook", "list_mail", { folder: "inbox", limit: 5 }, undefined, REASON);
     expect(listHeld.refused).toBe("refused");
     expect(listHeld.text).toMatch(/asks the captain/i);
     const listAsk = world.latestAsk();
-    const listSent = await world.integrations.sendAsk("task-1", listAsk.id, "once");
+    const listSent = await world.integrations.sendAsk("task-1", listAsk.id, "task");
     expect(listSent.ok).toBe(true);
+    expect(world.allowances.get("task-1")?.some((entry) => entry.action === "list_mail")).toBe(
+      true,
+    );
     expect(listSent.answer).toContain(`[[${OUTLOOK_DATA_FENCE} fence=`);
     expect(listSent.answer).toContain(`[[/${OUTLOOK_DATA_FENCE} fence=`);
     expect(listSent.answer).toContain("Q4 Project Sync");
@@ -237,7 +246,6 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
       expect(listSent.answer).not.toContain(token);
     }
 
-    // Seed an existing task allowance on list_mail to prove insideJob NEVER passes create_draft.
     const draftCallsBefore = () =>
       world.standIn.graphRequests.filter(
         (r) => r.method === "POST" && r.url === "/v1.0/me/messages",
@@ -256,12 +264,32 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
     expect(badDraft.refused).toBe("invalid");
     expect(draftCallsBefore()).toBe(0);
 
-    // Valid create_draft holds for approval; declining creates zero drafts.
+    // Asking ahead for create_draft is refused and keeps no ask or allowance.
+    const asksBeforeAhead = world.kept.size;
+    const ahead = await world.integrations.forTask("task-1").ahead([
+      {
+        name: "Outlook",
+        action: "create_draft",
+        input: { subject: "Pilot ahead", body: "Should not be asked ahead." },
+        reason: REASON,
+      },
+    ]);
+    const aheadRows = (ahead.data as { rows?: { state?: string; why?: string }[] } | undefined)
+      ?.rows;
+    expect(aheadRows?.[0]?.state).toBe("refused");
+    expect(aheadRows?.[0]?.why).toMatch(/Only this time/i);
+    expect(world.kept.size).toBe(asksBeforeAhead);
+    expect(draftCallsBefore()).toBe(0);
+
+    // Valid create_draft holds for approval; card offers ONLY Not now and Only this time; declining creates zero drafts.
     await world.integrations
       .forTask("task-1")
       .call("Outlook", "create_draft", { subject: "Pilot 1", body: "Body 1" }, undefined, REASON);
     const denyAsk = world.latestAsk();
     expect(denyAsk.always).toBe("none");
+    expect(denyAsk.scope).toBeUndefined();
+    const draftCard = integrationApprovalCard(denyAsk, { id: "task-1", title: "Outlook draft" });
+    expect(draftCard.actions.map((action) => action.id)).toEqual(["deny", "once"]);
     const denied = await world.integrations.sendAsk("task-1", denyAsk.id, "deny");
     expect(denied.ok).toBe(false);
     expect(draftCallsBefore()).toBe(0);
@@ -272,9 +300,21 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
       .call("Outlook", "create_draft", { subject: "Pilot 2", body: "Body 2" }, undefined, REASON);
     const alwaysAsk = world.latestAsk();
     expect(alwaysAsk.always).toBe("none");
+    expect(alwaysAsk.scope).toBeUndefined();
     const alwaysRefused = await world.integrations.sendAsk("task-1", alwaysAsk.id, "always");
     expect(alwaysRefused.ok).toBe(false);
     expect(alwaysRefused.outcome).toEqual({ kind: "refused", why: NO_LASTING_YES });
+    expect(draftCallsBefore()).toBe(0);
+
+    // Attempting Allow for this task on create_draft is ALSO refused and creates zero drafts.
+    await world.integrations
+      .forTask("task-1")
+      .call("Outlook", "create_draft", { subject: "Draft A", body: "Body A" }, undefined, REASON);
+    const taskYesAsk = world.latestAsk();
+    expect(taskYesAsk.scope).toBeUndefined();
+    const taskYesRefused = await world.integrations.sendAsk("task-1", taskYesAsk.id, "task");
+    expect(taskYesRefused.ok).toBe(false);
+    expect(taskYesRefused.outcome).toEqual({ kind: "refused", why: NO_TASK_YES });
     expect(draftCallsBefore()).toBe(0);
 
     // Approving with Only this time executes once and saves a recipient-free draft.
@@ -293,21 +333,19 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
     expect(draftCallsBefore()).toBe(1);
     expect(okSent.answer).toContain("AAMkDraftCreated1=");
 
-    // A second draft with different content still asks even if the task previously allowed a different draft.
-    await world.integrations
+    // Repeating the EXACT same draft in the same task STILL asks explicitly (no standing/task grant).
+    const repeatHeld = await world.integrations
       .forTask("task-1")
-      .call("Outlook", "create_draft", { subject: "Draft A", body: "Body A" }, undefined, REASON);
-    const taskYesAsk = world.latestAsk();
-    const taskYesSent = await world.integrations.sendAsk("task-1", taskYesAsk.id, "task");
-    expect(taskYesSent.ok).toBe(true);
-    expect(draftCallsBefore()).toBe(2);
-
-    // Different draft MUST still ask (exact-call scope, and insideJob does not pass it).
-    await world.integrations
-      .forTask("task-1")
-      .call("Outlook", "create_draft", { subject: "Draft B", body: "Body B" }, undefined, REASON);
-    expect(world.latestAsk().input).toContain("Draft B");
-    expect(draftCallsBefore()).toBe(2);
+      .call(
+        "Outlook",
+        "create_draft",
+        { subject: "Pilot OK", body: "Plain draft." },
+        undefined,
+        REASON,
+      );
+    expect(repeatHeld.refused).toBe("refused");
+    expect(world.latestAsk().id).not.toBe(okAsk.id);
+    expect(draftCallsBefore()).toBe(1);
 
     // Uncertain network drop on create_draft -> unknown outcome, exactly 1 POST, zero retry.
     world.standIn.faults.dropNextDraft = true;
@@ -315,7 +353,7 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
     const dropSent = await world.integrations.sendAsk("task-1", dropAsk.id, "once");
     expect(dropSent.ok).toBe(false);
     expect(dropSent.outcome.kind).toBe("unknown");
-    expect(draftCallsBefore()).toBe(3);
+    expect(draftCallsBefore()).toBe(2);
     expect(world.standIn.forbiddenGraphRequests).toEqual([]);
   });
 
@@ -444,64 +482,26 @@ describe("Outlook local connector end-to-end lifecycle (SCR-149)", () => {
     expect(restarted.standIn.forbiddenGraphRequests).toEqual([]);
   });
 
-  it("lists exact 3 tools over standalone stdio and fails closed on tools/call with no bound parent bridge", async () => {
-    const child = spawn(process.execPath, [OUTLOOK_CHILD_ENTRY], {
+  it("exits non-zero immediately when launched standalone without a bound parent IPC channel", async () => {
+    const child = spawn(process.execPath, [outlookChildBundle], {
       stdio: ["pipe", "pipe", "pipe"],
       env: { PATH: hostEnv().PATH ?? "" },
     });
-    const responses: Record<string, unknown>[] = [];
-    let buffer = "";
+    let stdout = "";
     child.stdout.on("data", (chunk: Buffer) => {
-      buffer += chunk.toString("utf8");
-      let nl = buffer.indexOf("\n");
-      while (nl >= 0) {
-        const line = buffer.slice(0, nl).trim();
-        buffer = buffer.slice(nl + 1);
-        if (line) responses.push(JSON.parse(line) as Record<string, unknown>);
-        nl = buffer.indexOf("\n");
-      }
+      stdout += chunk.toString("utf8");
     });
-
-    const waitFor = async (count: number) => {
-      const deadline = Date.now() + 5000;
-      while (responses.length < count && Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 20));
-      }
-      expect(responses.length).toBeGreaterThanOrEqual(count);
-      return responses[count - 1] as Record<string, unknown>;
-    };
-
-    try {
-      child.stdin.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "1.0" } } })}\n`,
-      );
-      const init = await waitFor(1);
-      expect((init.result as { serverInfo?: { name?: string } }).serverInfo?.name).toBe(
-        "infinitary-outlook-mcp",
-      );
-
-      child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list" })}\n`);
-      const listed = await waitFor(2);
-      const tools = (listed.result as { tools: { name: string }[] }).tools;
-      expect(tools.map((tool) => tool.name)).toEqual([...OUTLOOK_TOOLS]);
-
-      // Calling a tool standalone without a bound parent bridge MUST fail closed.
-      child.stdin.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "list_mail", arguments: { folder: "inbox" } } })}\n`,
-      );
-      const call = await waitFor(3);
-      const result = call.result as { isError?: boolean; content?: { text?: string }[] };
-      expect(result.isError).toBe(true);
-      expect(result.content?.[0]?.text).toMatch(/bound credential bridge/i);
-    } finally {
-      child.kill();
-    }
+    const code = await new Promise<number | null>((resolve) => {
+      child.once("exit", resolve);
+    });
+    expect(code).not.toBe(0);
+    expect(stdout).toBe("");
   });
 
   it("enforces exact 3 tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
     const bridgeCalls: { op: string; input: unknown }[] = [];
     const transport = new OutlookChildTransport(
-      forkChildProcess(OUTLOOK_CHILD_ENTRY),
+      forkChildProcess(outlookChildBundle),
       async (op, input) => {
         bridgeCalls.push({ op, input });
         return { ok: true, text: JSON.stringify({ op, ok: true }) };

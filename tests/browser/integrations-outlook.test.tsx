@@ -12,8 +12,8 @@ import { openSize, openWindow } from "./window";
 
 /**
  * Settings -> Integrations Outlook read-and-draft guided setup, keyboard
- * reachability, connected row display, and post-remove Microsoft consent
- * revocation notice (INA-37 / approved SCR-149 plan).
+ * reachability, GroupedPills mailbox selector, connected row display, and
+ * post-remove Microsoft consent revocation notice.
  */
 
 const WORK_TENANT = "11111111-2222-3333-4444-555555555555";
@@ -88,8 +88,13 @@ test("Outlook setup validates single tenant and client ID, submits without clien
   await userEvent.keyboard("{Enter}");
   await expect.element(form).toBeVisible();
 
-  // Work/school is default; no client secret input exists; Open Microsoft Entra opens the registration page.
+  // Work/school is default in GroupedPills; no client secret input exists; setup text uses plain sign-in vocabulary.
   expect(document.querySelector('input[type="password"]')).toBeNull();
+  const accountGroup = form.getByRole("radiogroup", { name: "Account type" });
+  await expect.element(accountGroup).toBeVisible();
+  expect(accountGroup.element().querySelectorAll("[data-grouped-pill]").length).toBe(2);
+  await expect.element(form.getByText(/keeps your Microsoft sign-in in Secrets/i)).toBeVisible();
+  expect(form.element().textContent).not.toMatch(/\btoken\b/i);
   await userEvent.click(form.getByRole("button", { name: "Open Microsoft Entra", exact: true }));
   expect(bridge.requests("inf:app:open-external")).toContainEqual([OUTLOOK_ENTRA_REGISTER_PAGE]);
   const connectBtn = form.getByRole("button", { name: "Connect", exact: true });

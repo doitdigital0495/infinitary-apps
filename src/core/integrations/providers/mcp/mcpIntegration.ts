@@ -147,8 +147,8 @@ const PROBE_WAIT_MS = 10_000;
 /**
  * The label an address server's answers and event summaries reach agents
  * under: words anyone who can write to that service wrote
- * (docs/integrations.md, "Data from outside"). A program's answers are its
- * own and stay unfenced.
+ * (docs/integrations.md, "Data from outside"). Ordinary program-run servers'
+ * answers stay unfenced, while built-in Outlook rows fence as `outlook-data`.
  */
 export const MCP_DATA_FENCE = "mcp-data";
 

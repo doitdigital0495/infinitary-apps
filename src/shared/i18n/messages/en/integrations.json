@@ -177,7 +177,7 @@
   "integrationsOutlookSetupName": "Name in Infinitary",
   "integrationsOutlookSetupOpenEntra": "Open Microsoft Entra",
   "integrationsOutlookSetupPersonal": "Personal (Outlook.com)",
-  "integrationsOutlookSetupStays": "Infinitary keeps the rotating refresh token in Secrets on this computer. Access tokens stay in memory only, and neither the connector child process nor the crew ever sees a token.",
+  "integrationsOutlookSetupStays": "Infinitary keeps your Microsoft sign-in in Secrets on this computer. Your first mate and your crew never see it.",
   "integrationsOutlookSetupStepConfigure": "Under Authentication, add a Mobile and desktop applications platform with redirect URI http://localhost, keep Allow public client flows off, and add no client secret.",
   "integrationsOutlookSetupStepConnect": "Press Connect, sign in to Microsoft in your browser, and approve read and draft access.",
   "integrationsOutlookSetupStepIds": "Copy your Application (client) ID and, for work or school accounts, your Directory (tenant) ID here.",

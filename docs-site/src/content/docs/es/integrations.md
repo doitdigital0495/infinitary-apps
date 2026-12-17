@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "60fee89034aa8e53"
+    "285c6d4ae1c55ce8"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -253,9 +253,9 @@ Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Inte
 4. Copia el **ID de aplicación (cliente)** y, para cuentas de trabajo o escuela, el único **ID de directorio (inquilino)** en la configuración.
 5. Pulsa **Conectar**, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.
 
-Infinitary guarda el token de actualización rotatorio en [Secretos](/es/secrets/), mantiene los tokens de acceso solo en memoria y nunca entrega un token al proceso hijo del conector ni a la tripulación.
+Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
 El conector expone únicamente `list_mail` (Bandeja de entrada, Borradores y Elementos enviados), `read_mail` (texto sin formato y sin adjuntos) y `create_draft` sin destinatarios, y rechaza envíos, respuestas, reenvíos, ediciones, eliminaciones, destinatarios, adjuntos y buzones compartidos.
-Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y guardar un borrador no ofrece **Permitir siempre** en su tarjeta de aprobación.
+Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y guardar un borrador pide **Solo esta vez** en cada borrador, sin **Permitir siempre** ni **Permitir para esta tarea**.
 Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}

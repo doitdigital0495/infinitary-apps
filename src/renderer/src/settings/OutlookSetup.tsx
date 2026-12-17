@@ -18,7 +18,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Button, Input } from "../design";
+import { Button, GroupedPills, Input } from "../design";
 import { addSigningIn, type McpFormWait } from "./McpAddForm";
 
 /**
@@ -123,71 +123,24 @@ export function OutlookSetup({
           {m.integrationsOutlookSetupTitle()}
         </div>
         <p className="fm-integrations-notice-lead">{m.integrationsOutlookSetupLead()}</p>
-        <fieldset
-          style={{
-            border: "none",
-            margin: 0,
-            padding: 0,
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-2)",
-          }}
-        >
-          <legend
-            style={{
-              padding: 0,
-              marginBlockEnd: "var(--space-1)",
-              fontSize: "var(--text-xs)",
-              color: "var(--fg-3)",
-            }}
-          >
+        <div className="fm-forges-field" style={{ maxWidth: "none" }}>
+          <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}>
             {m.integrationsOutlookSetupAccountType()}
-          </legend>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-4)" }}>
-            <label
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                fontSize: "var(--text-sm)",
-                color: "var(--fg-1)",
-                cursor: connecting ? "default" : "pointer",
-              }}
-            >
-              <input
-                type="radio"
-                name={`${ids}-mailbox-type`}
-                value="work"
-                checked={mailboxType === "work"}
-                disabled={connecting}
-                data-integration-outlook-type="work"
-                onChange={() => setMailboxType("work")}
-              />
-              <span>{m.integrationsOutlookSetupWork()}</span>
-            </label>
-            <label
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "var(--space-2)",
-                fontSize: "var(--text-sm)",
-                color: "var(--fg-1)",
-                cursor: connecting ? "default" : "pointer",
-              }}
-            >
-              <input
-                type="radio"
-                name={`${ids}-mailbox-type`}
-                value="personal"
-                checked={mailboxType === "personal"}
-                disabled={connecting}
-                data-integration-outlook-type="personal"
-                onChange={() => setMailboxType("personal")}
-              />
-              <span>{m.integrationsOutlookSetupPersonal()}</span>
-            </label>
+          </span>
+          <div>
+            <GroupedPills<OutlookMailboxType>
+              name={m.integrationsOutlookSetupAccountType()}
+              htmlName={`${ids}-mailbox-type`}
+              value={mailboxType}
+              disabled={connecting}
+              options={[
+                { value: "work", label: m.integrationsOutlookSetupWork() },
+                { value: "personal", label: m.integrationsOutlookSetupPersonal() },
+              ]}
+              onChange={setMailboxType}
+            />
           </div>
-        </fieldset>
+        </div>
         <ol className="fm-integrations-setup-steps">
           <li>
             <p>{m.integrationsOutlookSetupStepRegister()}</p>

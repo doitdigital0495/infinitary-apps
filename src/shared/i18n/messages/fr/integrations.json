@@ -181,7 +181,7 @@
   "integrationsOutlookSetupName": "Nom dans Infinitary",
   "integrationsOutlookSetupOpenEntra": "Ouvrir Microsoft Entra",
   "integrationsOutlookSetupPersonal": "Personnel (Outlook.com)",
-  "integrationsOutlookSetupStays": "Infinitary conserve le jeton d'actualisation rotatif dans Secrets sur cet ordinateur. Les jetons d'accès restent uniquement en mémoire, et ni le processus connecteur ni votre équipage ne voient jamais de jeton.",
+  "integrationsOutlookSetupStays": "Infinitary garde votre connexion Microsoft dans Secrets sur cet ordinateur. Votre second et votre équipage ne la voient jamais.",
   "integrationsOutlookSetupStepConfigure": "Sous Authentication, ajoutez une plateforme Mobile and desktop applications avec l'URI de redirection http://localhost, laissez Allow public client flows désactivé et n'ajoutez aucun secret client.",
   "integrationsOutlookSetupStepConnect": "Appuyez sur Connecter, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.",
   "integrationsOutlookSetupStepIds": "Copiez ici votre ID d'application (client) et, pour un compte professionnel ou scolaire, votre ID d'annuaire (locataire).",

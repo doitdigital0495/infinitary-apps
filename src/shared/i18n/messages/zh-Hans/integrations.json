@@ -173,7 +173,7 @@
   "integrationsOutlookSetupName": "在 Infinitary 中的名称",
   "integrationsOutlookSetupOpenEntra": "打开 Microsoft Entra",
   "integrationsOutlookSetupPersonal": "个人（Outlook.com）",
-  "integrationsOutlookSetupStays": "Infinitary 将轮换的刷新令牌保存在这台电脑的机密中。访问令牌仅驻留在内存中，连接器子进程和船员永远看不到任何令牌。",
+  "integrationsOutlookSetupStays": "Infinitary 把你的 Microsoft 登录保存在这台电脑的机密中。你的大副和船员永远看不到它。",
   "integrationsOutlookSetupStepConfigure": "在 Authentication 中添加 Mobile and desktop applications 平台并设置重定向 URI 为 http://localhost，保持 Allow public client flows 关闭，且不添加客户端密码。",
   "integrationsOutlookSetupStepConnect": "按下连接，在浏览器中登录 Microsoft 并批准阅读和草稿权限。",
   "integrationsOutlookSetupStepIds": "将应用程序（客户端）ID 复制到这里；工作或学校账户还需复制目录（租户）ID。",

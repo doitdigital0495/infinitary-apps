@@ -173,7 +173,7 @@
   "integrationsOutlookSetupName": "Tên trong Infinitary",
   "integrationsOutlookSetupOpenEntra": "Mở Microsoft Entra",
   "integrationsOutlookSetupPersonal": "Cá nhân (Outlook.com)",
-  "integrationsOutlookSetupStays": "Infinitary giữ mã làm mới xoay vòng trong mục Bí mật trên máy tính này. Mã truy cập chỉ nằm trong bộ nhớ, và cả tiến trình kết nối lẫn thủy thủ đoàn không bao giờ thấy mã nào.",
+  "integrationsOutlookSetupStays": "Infinitary giữ thông tin đăng nhập Microsoft của bạn trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.",
   "integrationsOutlookSetupStepConfigure": "Trong Authentication, thêm nền tảng Mobile and desktop applications với URI chuyển hướng http://localhost, giữ tắt Allow public client flows và không thêm client secret.",
   "integrationsOutlookSetupStepConnect": "Nhấn Kết nối, đăng nhập Microsoft trong trình duyệt và chấp thuận quyền đọc và tạo bản nháp.",
   "integrationsOutlookSetupStepIds": "Sao chép ID ứng dụng (khách) và, với tài khoản công việc hoặc trường học, ID thư mục (tenant) vào đây.",

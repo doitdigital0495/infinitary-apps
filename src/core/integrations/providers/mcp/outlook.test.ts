@@ -16,6 +16,7 @@ import {
   startOutlookStandIn,
 } from "../../../../../tests/helpers/outlookStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
+import { localMcpServers } from "../../../homeMove/wiring";
 import { IntegrationOutcomeUnknown } from "../../binding";
 import {
   executeOutlookGraph,
@@ -35,14 +36,15 @@ import {
 import { OutlookSignInStore } from "./outlookStore";
 
 /**
- * Unit tests for the local Outlook read-and-draft connector (INA-37 / approved SCR-149 plan):
+ * Unit tests for the local Outlook read-and-draft connector:
  * - Single work tenant and personal /consumers authority validation
  * - PKCE S256 + state public-client sign-in, scope enforcement (never Mail.Send),
  *   exact `http://localhost:<port>` redirect URI matching Entra rules, and
  *   tenant/account identity binding
  * - Fixed Microsoft Graph v1.0 /me route allowlist, HTML sanitization, bounds,
  *   recipient-free draft creation, and fail-closed uncertain write handling
- * - 0600 metadata store persistence with zero tokens written.
+ * - 0600 metadata store persistence with zero tokens written
+ * - Home move skips built-in Outlook rows when checking external local MCP programs.
  */
 
 const WORK_TENANT = "11111111-2222-3333-4444-555555555555";
@@ -55,7 +57,7 @@ afterEach(async () => {
   }
 });
 
-describe("Outlook shared configuration and strict schemas (SCR-149)", () => {
+describe("Outlook shared configuration and strict schemas", () => {
   it("accepts single work tenant IDs and personal accounts, and rejects multi-tenant shortcuts or URL injection", () => {
     expect(isValidOutlookTenantId(WORK_TENANT)).toBe(true);
     expect(isValidOutlookTenantId("contoso.onmicrosoft.com")).toBe(true);
@@ -138,7 +140,7 @@ describe("Outlook shared configuration and strict schemas (SCR-149)", () => {
   });
 });
 
-describe("Outlook OAuth PKCE, scope checks, and account binding (SCR-149)", () => {
+describe("Outlook OAuth PKCE, scope checks, and account binding", () => {
   it("builds strict Microsoft v2.0 authorities and validates scopes (never Mail.Send)", () => {
     expect(outlookAuthorityOf({ mailboxType: "work", tenantId: WORK_TENANT })).toEqual({
       authority: `https://login.microsoftonline.com/${WORK_TENANT}/oauth2/v2.0`,
@@ -311,7 +313,7 @@ describe("Outlook OAuth PKCE, scope checks, and account binding (SCR-149)", () =
   });
 });
 
-describe("Outlook fixed Graph v1.0 /me client (SCR-149)", () => {
+describe("Outlook fixed Graph v1.0 /me client", () => {
   it("lists inbox/drafts/sentitems, reads with HTML sanitization, and creates recipient-free drafts only", async () => {
     const standIn = await startOutlookStandIn();
     standIns.push(standIn);
@@ -451,7 +453,29 @@ describe("Outlook fixed Graph v1.0 /me client (SCR-149)", () => {
   });
 });
 
-describe("OutlookSignInStore persistence and file mode (SCR-149)", () => {
+describe("OutlookSignInStore persistence and file mode", () => {
+  it("skips built-in Outlook rows in home-move local MCP program checks while keeping external programs", () => {
+    expect(
+      localMcpServers([
+        {
+          kind: "mcp",
+          name: "Outlook",
+          runs: outlookRunsFor({ mailboxType: "work", tenantId: WORK_TENANT }),
+        },
+        {
+          kind: "mcp",
+          name: "Outlook Personal",
+          runs: outlookRunsFor({ mailboxType: "personal" }),
+        },
+        {
+          kind: "mcp",
+          name: "Notes",
+          runs: "node /usr/local/bin/notes-mcp.js",
+        },
+      ]),
+    ).toEqual([{ name: "Notes", program: "node" }]);
+  });
+
   it("writes 0600 metadata without secrets and leaves unreadable files intact", () => {
     const dir = scratchDir("outlook-store-");
     const store = new OutlookSignInStore(dir);

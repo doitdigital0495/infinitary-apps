@@ -236,7 +236,7 @@ describe("action permissions and channel parity", () => {
       item: "mcp?name=Not+Slack&runs=https%3A%2F%2Fmcp.slack.com.example%2Fmcp",
     });
   });
-  // INA-37 / SCR-149: the first mate's integration-add for Outlook opens Outlook's setup on a card and never starts a sign-in.
+  // Built-in Outlook connector: integration-add opens Outlook's guided setup on a card and never starts a sign-in.
   it("integration-add for Outlook's built-in runs opens Outlook's setup by the name asked, never the MCP form or a sign-in", () => {
     const add = ACTIONS["integration-add"];
     const view = { integrations: [], addable: [{ kind: "mcp", name: "MCP server" }] };

@@ -68,6 +68,10 @@ export function lastingYes(
 // i18n-exempt: words served to the crew, which stay English
 export const NO_LASTING_YES =
   "The captain's card offered no lasting yes for this call. Nothing ran.";
+/** Why Allow for this task kept nothing: the card it was clicked on offered only Only this time. */
+// i18n-exempt: words served to the crew, which stay English
+export const NO_TASK_YES =
+  "The captain's card offered no Allow for this task for this call. Nothing ran.";
 /** Why Always allow here kept nothing: its place is longer than a kept place may be (`PLACE_TEXT_MAX`). */
 // i18n-exempt: words served to the crew, which stay English
 export const PLACE_TOO_LONG =
@@ -113,6 +117,7 @@ export class IntegrationYeses {
    * signature, chosen under the action's current rule mark (INF-2993).
    */
   taskAllows(taskId: string, ref: string, spec: IntegrationActionSpec, input: unknown): boolean {
+    if (spec.noLasting) return false;
     const scope = scopeOf(spec, input);
     return (this.asks?.allowances?.(taskId) ?? []).some(
       (allowance) =>
@@ -162,7 +167,7 @@ export class IntegrationYeses {
     ask: IntegrationAsk,
   ): IntegrationAllowance | undefined {
     const allow = this.asks?.allow;
-    if (!allow || !ask.scope) return undefined;
+    if (!allow || !ask.scope || spec.noLasting) return undefined;
     const allowance: IntegrationAllowance = {
       connection: ref,
       action: spec.name,

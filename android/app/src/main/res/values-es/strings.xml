@@ -2648,7 +2648,7 @@
     <string name="integrationsOutlookSetupName">Nombre en Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Abrir Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Personal (Outlook.com)</string>
-    <string name="integrationsOutlookSetupStays">Infinitary guarda el token de actualización rotatorio en Secretos en esta computadora. Los tokens de acceso solo quedan en memoria, y ni el proceso conector ni tu tripulación ven jamás un token.</string>
+    <string name="integrationsOutlookSetupStays">Infinitary guarda tu inicio de sesión de Microsoft en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.</string>
     <string name="integrationsOutlookSetupStepConfigure">En Authentication, agrega la plataforma Mobile and desktop applications con URI de redirección http://localhost, deja Allow public client flows desactivado y no agregues ningún secreto de cliente.</string>
     <string name="integrationsOutlookSetupStepConnect">Pulsa Conectar, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.</string>
     <string name="integrationsOutlookSetupStepIds">Copia aquí tu ID de aplicación (cliente) y, para cuentas de trabajo o escuela, tu ID de directorio (inquilino).</string>

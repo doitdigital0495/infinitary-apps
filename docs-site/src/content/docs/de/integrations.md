@@ -17,7 +17,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "60fee89034aa8e53"
+    "285c6d4ae1c55ce8"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -253,9 +253,9 @@ Dein erster Offizier kann dir Slack auch auf einer Karte anbieten: ihr **Integra
 4. Kopiere die **Anwendungs-ID (Client)** und bei Geschäfts- oder Schulkonten die einzelne **Verzeichnis-ID (Mandant)** in die Einrichtung.
 5. Drück **Verbinden**, melde dich im Browser bei Microsoft an und genehmige den Lese- und Entwurfszugriff.
 
-Infinitary bewahrt das rotierende Aktualisierungstoken in [Geheimnisse](/de/secrets/) auf, hält Zugriffstoken nur im Speicher und übergibt weder dem Konnektor-Unterprozess noch der Crew jemals ein Token.
+Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf, und dein erster Offizier und deine Crew sehen sie nie.
 Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Elemente), `read_mail` (Klartext ohne Anhänge) und `create_draft` ohne Empfänger an und lehnt Senden, Antworten, Weiterleiten, Bearbeiten, Löschen, Empfänger, Anhänge und geteilte Postfächer ab.
-Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und das Speichern eines Entwurfs bietet kein dauerhaftes **Immer erlauben** auf der Genehmigungskarte.
+Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und das Speichern eines Entwurfs fragt bei jedem Entwurf **Nur dieses Mal**, ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**.
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}

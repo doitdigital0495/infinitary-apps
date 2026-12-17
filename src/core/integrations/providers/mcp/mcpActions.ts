@@ -13,7 +13,6 @@ import {
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
-import { outlookDraftScope } from "./outlookBridge";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
 import type { McpSavedResource, McpSavedServer, McpSavedTool } from "./store";
@@ -166,9 +165,7 @@ export function actionsOf(
     input: outlook ? (OUTLOOK_INPUT_SCHEMAS[tool.tool] as z.ZodType) : looseInput,
     schema: tool.schema,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
-    ...(outlook && tool.tool === "create_draft"
-      ? { scope: outlookDraftScope, noLasting: true as const }
-      : {}),
+    ...(outlook && tool.tool === "create_draft" ? { noLasting: true as const } : {}),
   }));
   if (server.resources.length > 0 || server.noResources) {
     const named = server.resources

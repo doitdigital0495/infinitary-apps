@@ -79649,33 +79649,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsOutlookSetupStays() {
     switch (currentLanguage()) {
       case "ar":
-        return `يحفظ Infinitary رمز التحديث المتجدد في الأسرار على هذا الحاسوب. تبقى رموز الوصول في الذاكرة فقط، ولا يرى الموصل الفرعي ولا الطاقم أي رمز أبدًا.`;
+        return `يحفظ Infinitary تسجيل دخولك في Microsoft في الأسرار على هذا الحاسوب. لا يراه نائب القبطان ولا الطاقم أبدًا.`;
       case "de":
-        return `Infinitary bewahrt das rotierende Aktualisierungstoken in Geheimnisse auf diesem Computer auf. Zugriffstoken bleiben nur im Speicher, und weder der Konnektor-Prozess noch deine Crew sehen jemals ein Token.`;
+        return `Infinitary bewahrt deine Microsoft-Anmeldung in Geheimnisse auf diesem Computer auf. Dein erster Offizier und deine Crew sehen sie nie.`;
       case "es":
-        return `Infinitary guarda el token de actualización rotatorio en Secretos en esta computadora. Los tokens de acceso solo quedan en memoria, y ni el proceso conector ni tu tripulación ven jamás un token.`;
+        return `Infinitary guarda tu inicio de sesión de Microsoft en Secretos en esta computadora. Tu primer oficial y tu tripulación nunca lo ven.`;
       case "fr":
-        return `Infinitary conserve le jeton d'actualisation rotatif dans Secrets sur cet ordinateur. Les jetons d'accès restent uniquement en mémoire, et ni le processus connecteur ni votre équipage ne voient jamais de jeton.`;
+        return `Infinitary garde votre connexion Microsoft dans Secrets sur cet ordinateur. Votre second et votre équipage ne la voient jamais.`;
       case "ja":
-        return `Infinitary はローテーションするリフレッシュトークンをこのコンピュータのシークレットに保管します。アクセストークンはメモリ内のみに留まり、コネクタの子プロセスも乗組員もトークンを見ることはありません。`;
+        return `Infinitary は Microsoft のサインインをこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。`;
       case "ko":
-        return `Infinitary는 순환 갱신 토큰을 이 컴퓨터의 비밀 정보에 보관합니다. 액세스 토큰은 메모리에만 유지되며, 커넥터 하위 프로세스나 선원들은 어떤 토큰도 볼 수 없습니다.`;
+        return `Infinitary는 Microsoft 로그인을 이 컴퓨터의 비밀 정보에 보관합니다. 일등항해사와 선원들은 그것을 볼 수 없습니다.`;
       case "pt-BR":
-        return `O Infinitary guarda o token de atualização rotativo em Segredos neste computador. Os tokens de acesso ficam apenas na memória, e nem o processo conector nem sua tripulação veem algum token.`;
+        return `O Infinitary guarda seu login da Microsoft em Segredos neste computador. Seu imediato e sua tripulação nunca o veem.`;
       case "ru":
-        return `Infinitary хранит обновляемый токен в Секретах на этом компьютере. Токены доступа находятся только в памяти, и ни дочерний процесс коннектора, ни экипаж никогда не видят токены.`;
+        return `Infinitary хранит ваш вход в Microsoft в Секретах на этом компьютере. Ваш старпом и экипаж никогда его не видят.`;
       case "vi":
-        return `Infinitary giữ mã làm mới xoay vòng trong mục Bí mật trên máy tính này. Mã truy cập chỉ nằm trong bộ nhớ, và cả tiến trình kết nối lẫn thủy thủ đoàn không bao giờ thấy mã nào.`;
+        return `Infinitary giữ thông tin đăng nhập Microsoft của bạn trong mục Bí mật trên máy tính này. Thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.`;
       case "zh-Hans":
-        return `Infinitary 将轮换的刷新令牌保存在这台电脑的机密中。访问令牌仅驻留在内存中，连接器子进程和船员永远看不到任何令牌。`;
+        return `Infinitary 把你的 Microsoft 登录保存在这台电脑的机密中。你的大副和船员永远看不到它。`;
       case "zh-Hant":
-        return `Infinitary 會將輪替的重新整理權杖保存在這台電腦的機密中。存取權杖只保留在記憶體內，連接器子程序與船員永遠看不到任何權杖。`;
+        return `Infinitary 把你的 Microsoft 登入保存在這台電腦的機密中。你的大副和船員永遠看不到它。`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý ķééþš ţĥé ŕöţáţîñĝ ŕéƒŕéšĥ ţöķéñ îñ Šéçŕéţš öñ ţĥîš çöɱþûţéŕ. Åççéšš ţöķéñš šţáý îñ ɱéɱöŕý öñļý, áñð ñéîţĥéŕ ţĥé çöññéçţöŕ çĥîļð þŕöçéšš ñöŕ ţĥé çŕéŵ éṽéŕ šééš á ţöķéñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý ķééþš ýöûŕ Ṁîçŕöšöƒţ šîĝñ-îñ îñ Šéçŕéţš öñ ţĥîš çöɱþûţéŕ. Ýöûŕ ƒîŕšţ ɱáţé áñð ýöûŕ çŕéŵ ñéṽéŕ šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary keeps the rotating refresh token in Secrets on this computer. Access tokens stay in memory only, and neither the connector child process nor the crew ever sees a token.‬`;
+        return `‮Infinitary keeps your Microsoft sign-in in Secrets on this computer. Your first mate and your crew never see it.‬`;
     }
-    return `Infinitary keeps the rotating refresh token in Secrets on this computer. Access tokens stay in memory only, and neither the connector child process nor the crew ever sees a token.`;
+    return `Infinitary keeps your Microsoft sign-in in Secrets on this computer. Your first mate and your crew never see it.`;
   }
   function integrationsOutlookSetupStepConfigure() {
     switch (currentLanguage()) {

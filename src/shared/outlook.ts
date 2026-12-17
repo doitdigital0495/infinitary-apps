@@ -141,12 +141,13 @@ export function outlookRevokePage(mailboxType: OutlookMailboxType): string {
  * (`A-Z`, `a-z`, `0-9`, `_`, `-`, `+`, `=`) and rejects path separators,
  * dots, query/fragment delimiters, percent-encoding, and whitespace.
  */
+export const OUTLOOK_MESSAGE_ID_PATTERN = "^[A-Za-z0-9_+-]+={0,2}$";
 // i18n-exempt: Zod validation error served to models, which stays English
 export const outlookMessageIdSchema = z
   .string()
   .min(1)
   .max(OUTLOOK_MESSAGE_ID_MAX_CHARS)
-  .regex(/^[A-Za-z0-9_+-]+={0,2}$/, "a message ID returned by list_mail");
+  .regex(new RegExp(OUTLOOK_MESSAGE_ID_PATTERN), "a message ID returned by list_mail");
 
 export const outlookListMailInputSchema = z.strictObject({
   folder: z.enum(OUTLOOK_FOLDERS).default("inbox"),
@@ -171,6 +172,146 @@ export const outlookCreateDraftInputSchema = z.strictObject({
   body: z.string().min(1).max(OUTLOOK_BODY_MAX_CHARS),
 });
 export type OutlookCreateDraftInput = z.infer<typeof outlookCreateDraftInputSchema>;
+
+// i18n-exempt: MCP protocol tool definitions served to models, which stay English
+export const OUTLOOK_MCP_TOOLS = [
+  {
+    name: "list_mail",
+    title: "List Outlook mail",
+    description:
+      "List recent messages from the signed-in Outlook account's Inbox, Drafts, or Sent Items folder. Returns bounded metadata and body previews only; use read_mail with a returned message_id to read one message.",
+    annotations: {
+      title: "List Outlook mail",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        folder: {
+          type: "string",
+          enum: [...OUTLOOK_FOLDERS],
+          default: "inbox",
+          description: "Folder to list: inbox, drafts, or sentitems.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: OUTLOOK_LIST_LIMIT_MAX,
+          default: OUTLOOK_LIST_LIMIT_DEFAULT,
+          description: `Maximum messages to return (1-${OUTLOOK_LIST_LIMIT_MAX}).`,
+        },
+        skip: {
+          type: "integer",
+          minimum: 0,
+          maximum: OUTLOOK_LIST_SKIP_MAX,
+          default: 0,
+          description: `Number of messages to skip for paging (0-${OUTLOOK_LIST_SKIP_MAX}).`,
+        },
+      },
+    },
+  },
+  {
+    name: "read_mail",
+    title: "Read an Outlook message",
+    description:
+      "Read one message from the signed-in Outlook account by its message_id from list_mail. Returns bounded plain text and metadata only; never fetches attachments.",
+    annotations: {
+      title: "Read an Outlook message",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["message_id"],
+      properties: {
+        message_id: {
+          type: "string",
+          minLength: 1,
+          maxLength: OUTLOOK_MESSAGE_ID_MAX_CHARS,
+          pattern: OUTLOOK_MESSAGE_ID_PATTERN,
+          description: "Message ID returned by list_mail.",
+        },
+      },
+    },
+  },
+  {
+    name: "create_draft",
+    title: "Save an Outlook draft",
+    description:
+      "Save a new recipient-free plain-text draft in the signed-in Outlook account's Drafts folder. Takes subject and plain text body only; rejects recipients, attachments, and sending.",
+    annotations: {
+      title: "Save an Outlook draft",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["subject", "body"],
+      properties: {
+        subject: {
+          type: "string",
+          minLength: 1,
+          maxLength: OUTLOOK_SUBJECT_MAX_CHARS,
+          description: "Single-line draft subject.",
+        },
+        body: {
+          type: "string",
+          minLength: 1,
+          maxLength: OUTLOOK_BODY_MAX_CHARS,
+          description: "Plain-text draft body.",
+        },
+      },
+    },
+  },
+] as const;
+
+const OUTLOOK_TOOL_SCHEMAS: Readonly<Record<OutlookToolName, z.ZodType<Record<string, unknown>>>> =
+  {
+    list_mail: outlookListMailInputSchema,
+    read_mail: outlookReadMailInputSchema,
+    create_draft: outlookCreateDraftInputSchema,
+  };
+
+/** Validate a tool call name and arguments against the shared Outlook allowlist and schemas. */
+export function validateOutlookToolArguments(
+  name: string,
+  raw: unknown,
+):
+  | { ok: true; op: OutlookToolName; input: Record<string, unknown> }
+  | { ok: false; message: string } {
+  if (!Object.hasOwn(OUTLOOK_TOOL_SCHEMAS, name)) {
+    // i18n-exempt: MCP tool validation error served to models, which stays English
+    return {
+      ok: false,
+      message: `Unsupported tool ${name}. Only list_mail, read_mail, and create_draft are allowed.`,
+    };
+  }
+  const op = name as OutlookToolName;
+  const candidate = raw === undefined ? {} : raw;
+  if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    // i18n-exempt: MCP tool validation error served to models, which stays English
+    return { ok: false, message: "Tool arguments must be a JSON object." };
+  }
+  const parsed = OUTLOOK_TOOL_SCHEMAS[op].safeParse(candidate);
+  if (!parsed.success) {
+    // i18n-exempt: MCP tool validation error served to models, which stays English
+    return {
+      ok: false,
+      message: `Invalid ${op} arguments: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`,
+    };
+  }
+  return { ok: true, op, input: parsed.data };
+}
 
 // i18n-exempt: words served to the crew, which stay English
 export const OUTLOOK_ABOUT =

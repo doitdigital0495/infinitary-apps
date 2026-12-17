@@ -78,6 +78,7 @@ import {
   IntegrationYeses,
   lastingYes,
   NO_LASTING_YES,
+  NO_TASK_YES,
   PLACE_TOO_LONG,
   scopeOf,
   signatureHolds,
@@ -547,6 +548,14 @@ export class IntegrationsService {
         const checked = await this.checked(caller, one.name, one.action, one.input);
         if (!("spec" in checked)) return { refused: checked };
         const { row, view, spec, parsed } = checked;
+        if (spec.noLasting)
+          return {
+            refused: {
+              // i18n-exempt: words served to the crew, which stay English
+              text: `Not kept: ${view.name}'s ${spec.name} requires an explicit Only this time approval on each call and cannot be asked ahead.`,
+              refused: "refused",
+            },
+          };
         if (this.covered(caller, row, spec, parsed) !== undefined)
           return { covered: scopeOf(spec, parsed).words };
         return { call: this.asked(caller, row, view.name, spec, parsed) };
@@ -698,6 +707,7 @@ export class IntegrationsService {
     if (noFile) return done({ kind: "refused", why: noFile });
     // A row asked ahead keeps its task yes, for the scope its input still names, and runs nothing.
     if (ask.ahead) {
+      if (spec.noLasting) return done({ kind: "refused", why: NO_TASK_YES });
       if (caller.kind !== "task" || scopeOf(spec, parsed.data).key !== ask.scope?.key)
         return done({ kind: "refused", why: AHEAD_WORDS.scopeChanged });
       const allowance = this.yeses.allowForTask(taskId, row.ref, spec, ask);
@@ -720,6 +730,8 @@ export class IntegrationsService {
       this.options.ruleChanged?.();
     }
     // Allow for the rest of this task is kept before the call runs, as Always allow is.
+    if (choice === "task" && (spec.noLasting || !ask.scope))
+      return done({ kind: "refused", why: NO_TASK_YES });
     const allowance =
       choice === "task" && caller.kind === "task"
         ? this.yeses.allowForTask(taskId, row.ref, spec, ask)
@@ -871,6 +883,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    * place or none, and what Always allow saves (INF-7339 piece 2).
    */
   private offered(caller: IntegrationCaller, spec: IntegrationActionSpec, input: unknown) {
+    if (spec.noLasting) return { always: "none" as const };
     const scope = scopeOf(spec, input);
     const always = lastingYes(spec, scope);
     return {

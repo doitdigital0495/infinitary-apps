@@ -2215,7 +2215,7 @@
 "integrationsOutlookSetupName" = "Infinitary での名前";
 "integrationsOutlookSetupOpenEntra" = "Microsoft Entra を開く";
 "integrationsOutlookSetupPersonal" = "個人用 (Outlook.com)";
-"integrationsOutlookSetupStays" = "Infinitary はローテーションするリフレッシュトークンをこのコンピュータのシークレットに保管します。アクセストークンはメモリ内のみに留まり、コネクタの子プロセスも乗組員もトークンを見ることはありません。";
+"integrationsOutlookSetupStays" = "Infinitary は Microsoft のサインインをこのコンピュータのシークレットに保管します。一等航海士と乗組員がそれを見ることはありません。";
 "integrationsOutlookSetupStepConfigure" = "Authentication で Mobile and desktop applications プラットフォームを追加してリダイレクト URI を http://localhost に設定し、Allow public client flows はオフのままにして、クライアントシークレットは追加しないでください。";
 "integrationsOutlookSetupStepConnect" = "接続を押してブラウザで Microsoft にサインインし、閲覧と下書きのアクセスを承認します。";
 "integrationsOutlookSetupStepIds" = "アプリケーション (クライアント) ID と、職場または学校アカウントの場合はディレクトリ (テナント) ID をここにコピーします。";

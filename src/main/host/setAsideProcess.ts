@@ -2,20 +2,21 @@ import type { HostChildProcess, HostChildSpawner } from "@core/host";
 import { utilityProcess } from "electron";
 
 /**
- * The process one file the files command copies is set aside in, as a
- * utility process: closing a handle to a file drops every lock its process
- * holds on that file, so the copy's opens and closes never happen in the
- * app's own process, whose SQLite holds locks on its record
- * (src/core/files/setAside.ts). The packaged app's run-as-node fuse is off,
- * so Node's own `fork` would start the whole app. The entry is the built
- * `setAsideProcess` (src/core/files/setAsideProcess.ts). Its output goes
- * nowhere: nothing reads a copied file's content into a log.
+ * Spawns an isolated Electron utility process with ignored stdio (`stdio: "ignore"`),
+ * used for file-copy isolation (`setAsideProcess`, so closing a file handle never
+ * drops the app's own SQLite locks) and for the packaged local Outlook MCP child
+ * (`outlookMcpProcess`, bound exclusively to its private `parentPort` with no
+ * inherited credentials). The packaged app keeps `runAsNode: false`, so Node's
+ * own `fork` would start the whole app.
  */
-export function createSetAsideProcessSpawner(entryPath: string): HostChildSpawner {
+export function createSetAsideProcessSpawner(
+  entryPath: string,
+  serviceName = "Infinitary File Copy",
+): HostChildSpawner {
   return {
     spawn: (): HostChildProcess => {
       const child = utilityProcess.fork(entryPath, [], {
-        serviceName: "Infinitary File Copy",
+        serviceName,
         stdio: "ignore",
       });
       let exited = false;

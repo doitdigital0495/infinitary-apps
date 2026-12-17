@@ -599,26 +599,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "list_mail and read_mail return the first 25 recipients per header so mass-mailed threads stay bounded; the person reads the full list in Outlook",
     ),
   },
-  "src/core/integrations/providers/mcp/outlookMcpProcess.ts": {
-    LIST_LIMIT_MAX: physical(
-      "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
-    ),
-    LIST_LIMIT_DEFAULT: physical(
-      "default list_mail page size (10) when limit is omitted; pass limit (1 to 25) and skip to read more",
-    ),
-    LIST_SKIP_MAX: physical(
-      "list_mail refuses skip past 500 in words naming 0 to 500 so paging stays bounded; check another folder or ask the person to look up older mail in Outlook",
-    ),
-    SUBJECT_MAX: outside(
-      "Exchange and Microsoft Graph cap message subjects at 255 characters; create_draft refuses longer subjects so the caller shortens it",
-    ),
-    BODY_MAX: physical(
-      "create_draft refuses plain-text bodies over 32,000 characters in words naming the limit so the caller shortens the draft",
-    ),
-    MESSAGE_ID_MAX: outside(
-      "Microsoft Graph REST message IDs fit well under 512 characters; read_mail refuses longer IDs and asks for a message_id returned by list_mail",
-    ),
-  },
   "src/shared/outlook.ts": {
     OUTLOOK_LIST_LIMIT_MAX: physical(
       "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
