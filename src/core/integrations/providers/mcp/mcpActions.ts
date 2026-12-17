@@ -5,9 +5,15 @@ import type {
   Resource,
   Tool,
 } from "@modelcontextprotocol/client";
+import {
+  outlookCreateDraftInputSchema,
+  outlookListMailInputSchema,
+  outlookReadMailInputSchema,
+} from "@shared/outlook";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
+import { outlookDraftScope } from "./outlookBridge";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
 import type { McpSavedResource, McpSavedServer, McpSavedTool } from "./store";
@@ -130,15 +136,39 @@ export const looseInput = z.record(z.string(), z.unknown());
  * binding's own table says what each does and a send's yes covers one
  * conversation (`./slack.ts`).
  */
-export function actionsOf(server: McpSavedServer, slack: boolean): IntegrationActionSpec[] {
-  const actions: IntegrationActionSpec[] = server.tools.map((tool) => ({
+const OUTLOOK_INPUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
+  list_mail: outlookListMailInputSchema,
+  read_mail: outlookReadMailInputSchema,
+  create_draft: outlookCreateDraftInputSchema,
+};
+
+export function actionsOf(
+  server: McpSavedServer,
+  slack: boolean,
+  outlook = false,
+): IntegrationActionSpec[] {
+  const tools = outlook
+    ? server.tools.filter((tool) => Object.hasOwn(OUTLOOK_INPUT_SCHEMAS, tool.tool))
+    : server.tools;
+  const actions: IntegrationActionSpec[] = tools.map((tool) => ({
     name: tool.action,
     label: clip(tool.title ?? tool.tool, 64),
-    effect: slack ? slackEffect(tool.tool) : tool.readOnly ? "reads" : "changes",
+    effect: outlook
+      ? tool.tool === "create_draft"
+        ? "changes"
+        : "reads"
+      : slack
+        ? slackEffect(tool.tool)
+        : tool.readOnly
+          ? "reads"
+          : "changes",
     description: tool.description ?? `The server's ${tool.tool} tool.`,
-    input: looseInput,
+    input: outlook ? (OUTLOOK_INPUT_SCHEMAS[tool.tool] as z.ZodType) : looseInput,
     schema: tool.schema,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
+    ...(outlook && tool.tool === "create_draft"
+      ? { scope: outlookDraftScope, noLasting: true as const }
+      : {}),
   }));
   if (server.resources.length > 0 || server.noResources) {
     const named = server.resources

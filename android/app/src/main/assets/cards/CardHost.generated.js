@@ -79006,6 +79006,752 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Windows does not start ${file} by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.`;
   }
+  function integrationsOutlookOfferBody(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتصل ${name} بـ Microsoft Outlook للقراءة وإنشاء المسودات بلا مستلمين فقط، عبر تطبيق Microsoft Entra تسجّله بنفسك. تسألك إجراءاته على بطاقة أولًا.`;
+      case "de":
+        return `${name} verbindet sich nur zum Lesen und zum Erstellen von Entwürfen ohne Empfänger mit Microsoft Outlook, über eine Microsoft-Entra-App, die du selbst registrierst. Seine Aktionen fragen dich zuerst auf einer Karte.`;
+      case "es":
+        return `${name} se conecta a Microsoft Outlook solo para leer y crear borradores sin destinatarios, mediante una aplicación de Microsoft Entra que registras tú. Sus acciones te preguntan primero en una tarjeta.`;
+      case "fr":
+        return `${name} se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d'abord sur une carte.`;
+      case "ja":
+        return `${name} は、ご自身で登録した Microsoft Entra アプリを使って、閲覧と宛先なしの下書き作成のみに限定して Microsoft Outlook に接続します。実行前に必ずカードで確認します。`;
+      case "ko":
+        return `${name}은 직접 등록한 Microsoft Entra 앱을 통해 읽기 및 받는 사람 없는 초안 저장 전용으로 Microsoft Outlook에 연결합니다. 실행 전 항상 카드로 확인합니다.`;
+      case "pt-BR":
+        return `${name} conecta-se ao Microsoft Outlook apenas para leitura e criação de rascunhos sem destinatários, usando um aplicativo do Microsoft Entra que você registra. Cada ação pergunta antes em um cartão.`;
+      case "ru":
+        return `${name} подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.`;
+      case "vi":
+        return `${name} kết nối tới Microsoft Outlook chỉ để đọc và tạo bản nháp không người nhận, thông qua ứng dụng Microsoft Entra do bạn đăng ký. Các hành động đều hỏi bạn trên thẻ trước.`;
+      case "zh-Hans":
+        return `${name} 通过你自行注册的 Microsoft Entra 应用连接到 Microsoft Outlook，仅用于阅读和创建无收件人草稿。每项操作都会先在卡片上询问你。`;
+      case "zh-Hant":
+        return `${name} 透過你自行註冊的 Microsoft Entra 應用程式連線至 Microsoft Outlook，僅限閱讀與建立無收件者草稿。每項操作都會先在卡片上詢問你。`;
+      case "en-XA":
+        return `[${name} çöññéçţš ţö Ṁîçŕöšöƒţ Öûţļööķ ƒöŕ ŕéáð áñð ŕéçîþîéñţ-ƒŕéé ðŕáƒţ çŕéáţîöñ öñļý, ûšîñĝ á Ṁîçŕöšöƒţ Éñţŕá áþþ ýöû ŕéĝîšţéŕ. Îţš áçţîöñš ášķ ýöû öñ á çáŕð ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.‬`;
+    }
+    return `${name} connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.`;
+  }
+  function integrationsOutlookOfferOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.`;
+      case "de":
+        return `Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.`;
+      case "es":
+        return `Abrir Integraciones: se abre la configuración de Outlook, y nada empieza hasta que pulses Conectar.`;
+      case "fr":
+        return `Ouvrir Intégrations : la configuration d'Outlook s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.`;
+      case "ja":
+        return `連携を開くと Outlook の設定が開きます。接続を押すまで何も始まりません。`;
+      case "ko":
+        return `연동 열기: Outlook 설정이 열리고, 연결을 누를 때까지 아무것도 시작되지 않습니다.`;
+      case "pt-BR":
+        return `Abrir Integrações: a configuração do Outlook abre, e nada começa até você pressionar Conectar.`;
+      case "ru":
+        return `Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».`;
+      case "vi":
+        return `Mở Tích hợp: phần thiết lập Outlook mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.`;
+      case "zh-Hans":
+        return `打开集成：Outlook 的设置会打开，你按下连接之前什么都不会开始。`;
+      case "zh-Hant":
+        return `開啟整合：Outlook 的設定會開啟，你按下連線之前什麼都不會開始。`;
+      case "en-XA":
+        return `[Öþéñ Îñţéĝŕáţîöñš: Öûţļööķ'š šéţûþ öþéñš, áñð ñöţĥîñĝ šţáŕţš ûñţîļ ýöû þŕéšš Çöññéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Integrations: Outlook's setup opens, and nothing starts until you press Connect.‬`;
+    }
+    return `Open Integrations: Outlook's setup opens, and nothing starts until you press Connect.`;
+  }
+  function integrationsOutlookRemovedNotice(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم إيقاف ${name} ومسح تسجيل دخوله المحفوظ من الأسرار. لإلغاء موافقة Microsoft أيضًا، أزل التطبيق من أذونات حسابك في Microsoft.`;
+      case "de":
+        return `${name} wurde gestoppt und die gespeicherte Anmeldung aus Geheimnisse gelöscht. Um auch die App-Einwilligung bei Microsoft zu widerrufen, entferne die App in deinen Microsoft-Kontoberechtigungen.`;
+      case "es":
+        return `Se detuvo ${name} y se borró su inicio de sesión guardado de Secretos. Para revocar también el consentimiento en Microsoft, quita la aplicación en los permisos de tu cuenta de Microsoft.`;
+      case "fr":
+        return `${name} a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l'application dans les autorisations de votre compte Microsoft.`;
+      case "ja":
+        return `${name} を停止し、保存済みのサインインをシークレットから消去しました。Microsoft 側の同意も取り消すには、Microsoft アカウントの権限画面からこのアプリを削除してください。`;
+      case "ko":
+        return `${name}을(를) 중지하고 저장된 로그인 정보를 비밀 정보에서 지웠습니다. Microsoft 앱 동의도 철회하려면 Microsoft 계정 권한에서 이 앱을 제거하세요.`;
+      case "pt-BR":
+        return `${name} foi parado e o login salvo foi apagado de Segredos. Para revogar também o consentimento na Microsoft, remova o aplicativo nas permissões da sua conta Microsoft.`;
+      case "ru":
+        return `${name} остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.`;
+      case "vi":
+        return `Đã dừng ${name} và xóa thông tin đăng nhập đã lưu khỏi Bí mật. Để thu hồi luôn quyền chấp thuận phía Microsoft, hãy gỡ ứng dụng trong phần quyền tài khoản Microsoft của bạn.`;
+      case "zh-Hans":
+        return `已停止 ${name} 并从机密中清除其保存的登录。若要同时撤销 Microsoft 的应用授权，请在你的 Microsoft 账户权限中移除此应用。`;
+      case "zh-Hant":
+        return `已停止 ${name} 並從機密中清除其儲存的登入。若要一併撤銷 Microsoft 的應用程式授權，請在你的 Microsoft 帳戶權限中移除此應用程式。`;
+      case "en-XA":
+        return `[Šţöþþéð ${name} áñð çļéáŕéð îţš šáṽéð šîĝñ-îñ ƒŕöɱ Šéçŕéţš. Ţö ŕéṽöķé Ṁîçŕöšöƒţ'š áþþ çöñšéñţ ţöö, ŕéɱöṽé ţĥé áþþ ƒŕöɱ ýöûŕ Ṁîçŕöšöƒţ áççöûñţ þéŕɱîššîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped ‬${name}‮ and cleared its saved sign-in from Secrets. To revoke Microsoft's app consent too, remove the app from your Microsoft account permissions.‬`;
+    }
+    return `Stopped ${name} and cleared its saved sign-in from Secrets. To revoke Microsoft's app consent too, remove the app from your Microsoft account permissions.`;
+  }
+  function integrationsOutlookRevokeOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح إعدادات موافقة Microsoft`;
+      case "de":
+        return `Microsoft-Einwilligungen öffnen`;
+      case "es":
+        return `Abrir permisos de Microsoft`;
+      case "fr":
+        return `Ouvrir les autorisations Microsoft`;
+      case "ja":
+        return `Microsoft の同意設定を開く`;
+      case "ko":
+        return `Microsoft 동의 설정 열기`;
+      case "pt-BR":
+        return `Abrir permissões da Microsoft`;
+      case "ru":
+        return `Открыть разрешения Microsoft`;
+      case "vi":
+        return `Mở cài đặt quyền Microsoft`;
+      case "zh-Hans":
+        return `打开 Microsoft 授权设置`;
+      case "zh-Hant":
+        return `開啟 Microsoft 授權設定`;
+      case "en-XA":
+        return `[Öþéñ Ṁîçŕöšöƒţ çöñšéñţ šéţţîñĝš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Microsoft consent settings‬`;
+    }
+    return `Open Microsoft consent settings`;
+  }
+  function integrationsOutlookSetupAccountType() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نوع الحساب`;
+      case "de":
+        return `Kontotyp`;
+      case "es":
+        return `Tipo de cuenta`;
+      case "fr":
+        return `Type de compte`;
+      case "ja":
+        return `アカウントの種類`;
+      case "ko":
+        return `계정 유형`;
+      case "pt-BR":
+        return `Tipo de conta`;
+      case "ru":
+        return `Тип учётной записи`;
+      case "vi":
+        return `Loại tài khoản`;
+      case "zh-Hans":
+        return `账户类型`;
+      case "zh-Hant":
+        return `帳戶類型`;
+      case "en-XA":
+        return `[Åççöûñţ ţýþé ~~~~]`;
+      case "ar-XB":
+        return `‮Account type‬`;
+    }
+    return `Account type`;
+  }
+  function integrationsOutlookSetupClientId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف التطبيق (العميل)`;
+      case "de":
+        return `Anwendungs-ID (Client)`;
+      case "es":
+        return `ID de aplicación (cliente)`;
+      case "fr":
+        return `ID d'application (client)`;
+      case "ja":
+        return `アプリケーション (クライアント) ID`;
+      case "ko":
+        return `애플리케이션(클라이언트) ID`;
+      case "pt-BR":
+        return `ID do aplicativo (cliente)`;
+      case "ru":
+        return `ID приложения (клиента)`;
+      case "vi":
+        return `ID ứng dụng (khách)`;
+      case "zh-Hans":
+        return `应用程序（客户端）ID`;
+      case "zh-Hant":
+        return `應用程式（用戶端）ID`;
+      case "en-XA":
+        return `[Åþþļîçáţîöñ (çļîéñţ) ÎÐ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Application (client) ID‬`;
+    }
+    return `Application (client) ID`;
+  }
+  function integrationsOutlookSetupClientInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل معرّف GUID صالحًا للتطبيق (العميل).`;
+      case "de":
+        return `Gib eine gültige Anwendungs-ID (GUID) ein.`;
+      case "es":
+        return `Escribe un GUID válido de ID de aplicación (cliente).`;
+      case "fr":
+        return `Saisissez un GUID d'ID d'application (client) valide.`;
+      case "ja":
+        return `有効なアプリケーション (クライアント) ID の GUID を入力してください。`;
+      case "ko":
+        return `올바른 애플리케이션(클라이언트) ID GUID를 입력하세요.`;
+      case "pt-BR":
+        return `Digite um GUID válido de ID do aplicativo (cliente).`;
+      case "ru":
+        return `Введите корректный GUID для ID приложения (клиента).`;
+      case "vi":
+        return `Nhập GUID hợp lệ cho ID ứng dụng (khách).`;
+      case "zh-Hans":
+        return `请输入有效的应用程序（客户端）ID GUID。`;
+      case "zh-Hant":
+        return `請輸入有效的應用程式（用戶端）ID GUID。`;
+      case "en-XA":
+        return `[Éñţéŕ á ṽáļîð Åþþļîçáţîöñ (çļîéñţ) ÎÐ ĜÛÎÐ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter a valid Application (client) ID GUID.‬`;
+    }
+    return `Enter a valid Application (client) ID GUID.`;
+  }
+  function integrationsOutlookSetupConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال`;
+      case "de":
+        return `Verbinden`;
+      case "es":
+        return `Conectar`;
+      case "fr":
+        return `Connecter`;
+      case "ja":
+        return `接続`;
+      case "ko":
+        return `연결`;
+      case "pt-BR":
+        return `Conectar`;
+      case "ru":
+        return `Подключить`;
+      case "vi":
+        return `Kết nối`;
+      case "zh-Hans":
+        return `连接`;
+      case "zh-Hant":
+        return `連線`;
+      case "en-XA":
+        return `[Çöññéçţ ~~~]`;
+      case "ar-XB":
+        return `‮Connect‬`;
+    }
+    return `Connect`;
+  }
+  function integrationsOutlookSetupConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال…`;
+      case "de":
+        return `Verbinde…`;
+      case "es":
+        return `Conectando…`;
+      case "fr":
+        return `Connexion…`;
+      case "ja":
+        return `接続中…`;
+      case "ko":
+        return `연결 중…`;
+      case "pt-BR":
+        return `Conectando…`;
+      case "ru":
+        return `Подключение…`;
+      case "vi":
+        return `Đang kết nối…`;
+      case "zh-Hans":
+        return `正在连接…`;
+      case "zh-Hant":
+        return `正在連線…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Connecting…‬`;
+    }
+    return `Connecting…`;
+  }
+  function integrationsOutlookSetupLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وصّل Microsoft Outlook عبر تسجيل تطبيق في المستأجر الخاص بك أو حساب Microsoft. يطلب Infinitary أذونات القراءة والمسودات فقط، ولا يطلب Mail.Send أبدًا.`;
+      case "de":
+        return `Verbinde Microsoft Outlook über eine App-Registrierung in deinem eigenen Mandanten oder Microsoft-Konto. Infinitary fordert nur Lese- und Entwurfsrechte an, niemals Mail.Send.`;
+      case "es":
+        return `Conecta Microsoft Outlook mediante un registro de aplicación en tu propio inquilino o cuenta de Microsoft. Infinitary solo pide permisos de lectura y borradores, nunca Mail.Send.`;
+      case "fr":
+        return `Connectez Microsoft Outlook via une inscription d'application dans votre propre locataire ou compte Microsoft. Infinitary demande uniquement les droits de lecture et de brouillon, jamais Mail.Send.`;
+      case "ja":
+        return `ご自身のテナントまたは Microsoft アカウントのアプリ登録を使って Microsoft Outlook に接続します。Infinitary は閲覧と下書きの権限のみを要求し、Mail.Send は決して要求しません。`;
+      case "ko":
+        return `본인 테넌트 또는 Microsoft 계정에 등록한 앱을 통해 Microsoft Outlook에 연결합니다. Infinitary는 읽기 및 초안 권한만 요청하며 Mail.Send는 절대 요청하지 않습니다.`;
+      case "pt-BR":
+        return `Conecte o Microsoft Outlook por meio de um registro de aplicativo no seu próprio locatário ou conta Microsoft. O Infinitary solicita apenas permissões de leitura e rascunho, nunca Mail.Send.`;
+      case "ru":
+        return `Подключите Microsoft Outlook через регистрацию приложения в вашем арендаторе или учётной записи Microsoft. Infinitary запрашивает только чтение и черновики, но никогда Mail.Send.`;
+      case "vi":
+        return `Kết nối Microsoft Outlook qua đăng ký ứng dụng trong tenant hoặc tài khoản Microsoft của riêng bạn. Infinitary chỉ yêu cầu quyền đọc và tạo nháp, không bao giờ yêu cầu Mail.Send.`;
+      case "zh-Hans":
+        return `通过你自己的租户或 Microsoft 账户中的应用注册连接 Microsoft Outlook。Infinitary 仅请求阅读和草稿权限，绝不请求 Mail.Send。`;
+      case "zh-Hant":
+        return `透過你自己的租用戶或 Microsoft 帳戶中的應用程式註冊連線 Microsoft Outlook。Infinitary 僅要求閱讀與草稿權限，絕不要求 Mail.Send。`;
+      case "en-XA":
+        return `[Çöññéçţ Ṁîçŕöšöƒţ Öûţļööķ ţĥŕöûĝĥ áñ áþþ ŕéĝîšţŕáţîöñ îñ ýöûŕ öŵñ ţéñáñţ öŕ Ṁîçŕöšöƒţ áççöûñţ. Îñƒîñîţáŕý öñļý ŕéǫûéšţš ŕéáð áñð ðŕáƒţ þéŕɱîššîöñš, ñéṽéŕ Ṁáîļ.Šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect Microsoft Outlook through an app registration in your own tenant or Microsoft account. Infinitary only requests read and draft permissions, never Mail.Send.‬`;
+    }
+    return `Connect Microsoft Outlook through an app registration in your own tenant or Microsoft account. Infinitary only requests read and draft permissions, never Mail.Send.`;
+  }
+  function integrationsOutlookSetupName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاسم في Infinitary`;
+      case "de":
+        return `Name in Infinitary`;
+      case "es":
+        return `Nombre en Infinitary`;
+      case "fr":
+        return `Nom dans Infinitary`;
+      case "ja":
+        return `Infinitary での名前`;
+      case "ko":
+        return `Infinitary에서 쓸 이름`;
+      case "pt-BR":
+        return `Nome no Infinitary`;
+      case "ru":
+        return `Название в Infinitary`;
+      case "vi":
+        return `Tên trong Infinitary`;
+      case "zh-Hans":
+        return `在 Infinitary 中的名称`;
+      case "zh-Hant":
+        return `在 Infinitary 中的名稱`;
+      case "en-XA":
+        return `[Ñáɱé îñ Îñƒîñîţáŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Name in Infinitary‬`;
+    }
+    return `Name in Infinitary`;
+  }
+  function integrationsOutlookSetupOpenEntra() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح Microsoft Entra`;
+      case "de":
+        return `Microsoft Entra öffnen`;
+      case "es":
+        return `Abrir Microsoft Entra`;
+      case "fr":
+        return `Ouvrir Microsoft Entra`;
+      case "ja":
+        return `Microsoft Entra を開く`;
+      case "ko":
+        return `Microsoft Entra 열기`;
+      case "pt-BR":
+        return `Abrir Microsoft Entra`;
+      case "ru":
+        return `Открыть Microsoft Entra`;
+      case "vi":
+        return `Mở Microsoft Entra`;
+      case "zh-Hans":
+        return `打开 Microsoft Entra`;
+      case "zh-Hant":
+        return `開啟 Microsoft Entra`;
+      case "en-XA":
+        return `[Öþéñ Ṁîçŕöšöƒţ Éñţŕá ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Microsoft Entra‬`;
+    }
+    return `Open Microsoft Entra`;
+  }
+  function integrationsOutlookSetupPersonal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شخصي (Outlook.com)`;
+      case "de":
+        return `Privat (Outlook.com)`;
+      case "es":
+        return `Personal (Outlook.com)`;
+      case "fr":
+        return `Personnel (Outlook.com)`;
+      case "ja":
+        return `個人用 (Outlook.com)`;
+      case "ko":
+        return `개인(Outlook.com)`;
+      case "pt-BR":
+        return `Pessoal (Outlook.com)`;
+      case "ru":
+        return `Личная (Outlook.com)`;
+      case "vi":
+        return `Cá nhân (Outlook.com)`;
+      case "zh-Hans":
+        return `个人（Outlook.com）`;
+      case "zh-Hant":
+        return `個人（Outlook.com）`;
+      case "en-XA":
+        return `[Þéŕšöñáļ (Öûţļööķ.çöɱ) ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Personal (Outlook.com)‬`;
+    }
+    return `Personal (Outlook.com)`;
+  }
+  function integrationsOutlookSetupStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ Infinitary رمز التحديث المتجدد في الأسرار على هذا الحاسوب. تبقى رموز الوصول في الذاكرة فقط، ولا يرى الموصل الفرعي ولا الطاقم أي رمز أبدًا.`;
+      case "de":
+        return `Infinitary bewahrt das rotierende Aktualisierungstoken in Geheimnisse auf diesem Computer auf. Zugriffstoken bleiben nur im Speicher, und weder der Konnektor-Prozess noch deine Crew sehen jemals ein Token.`;
+      case "es":
+        return `Infinitary guarda el token de actualización rotatorio en Secretos en esta computadora. Los tokens de acceso solo quedan en memoria, y ni el proceso conector ni tu tripulación ven jamás un token.`;
+      case "fr":
+        return `Infinitary conserve le jeton d'actualisation rotatif dans Secrets sur cet ordinateur. Les jetons d'accès restent uniquement en mémoire, et ni le processus connecteur ni votre équipage ne voient jamais de jeton.`;
+      case "ja":
+        return `Infinitary はローテーションするリフレッシュトークンをこのコンピュータのシークレットに保管します。アクセストークンはメモリ内のみに留まり、コネクタの子プロセスも乗組員もトークンを見ることはありません。`;
+      case "ko":
+        return `Infinitary는 순환 갱신 토큰을 이 컴퓨터의 비밀 정보에 보관합니다. 액세스 토큰은 메모리에만 유지되며, 커넥터 하위 프로세스나 선원들은 어떤 토큰도 볼 수 없습니다.`;
+      case "pt-BR":
+        return `O Infinitary guarda o token de atualização rotativo em Segredos neste computador. Os tokens de acesso ficam apenas na memória, e nem o processo conector nem sua tripulação veem algum token.`;
+      case "ru":
+        return `Infinitary хранит обновляемый токен в Секретах на этом компьютере. Токены доступа находятся только в памяти, и ни дочерний процесс коннектора, ни экипаж никогда не видят токены.`;
+      case "vi":
+        return `Infinitary giữ mã làm mới xoay vòng trong mục Bí mật trên máy tính này. Mã truy cập chỉ nằm trong bộ nhớ, và cả tiến trình kết nối lẫn thủy thủ đoàn không bao giờ thấy mã nào.`;
+      case "zh-Hans":
+        return `Infinitary 将轮换的刷新令牌保存在这台电脑的机密中。访问令牌仅驻留在内存中，连接器子进程和船员永远看不到任何令牌。`;
+      case "zh-Hant":
+        return `Infinitary 會將輪替的重新整理權杖保存在這台電腦的機密中。存取權杖只保留在記憶體內，連接器子程序與船員永遠看不到任何權杖。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥé ŕöţáţîñĝ ŕéƒŕéšĥ ţöķéñ îñ Šéçŕéţš öñ ţĥîš çöɱþûţéŕ. Åççéšš ţöķéñš šţáý îñ ɱéɱöŕý öñļý, áñð ñéîţĥéŕ ţĥé çöññéçţöŕ çĥîļð þŕöçéšš ñöŕ ţĥé çŕéŵ éṽéŕ šééš á ţöķéñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps the rotating refresh token in Secrets on this computer. Access tokens stay in memory only, and neither the connector child process nor the crew ever sees a token.‬`;
+    }
+    return `Infinitary keeps the rotating refresh token in Secrets on this computer. Access tokens stay in memory only, and neither the connector child process nor the crew ever sees a token.`;
+  }
+  function integrationsOutlookSetupStepConfigure() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضمن Authentication، أضف منصة Mobile and desktop applications بعنوان إعادة التوجيه http://localhost، وأبقِ Allow public client flows متوقفًا، ولا تضف أي سر عميل.`;
+      case "de":
+        return `Füge unter Authentication die Plattform Mobile and desktop applications mit der Weiterleitungs-URI http://localhost hinzu, lasse Allow public client flows aus und erstelle keinen geheimen Clientschlüssel.`;
+      case "es":
+        return `En Authentication, agrega la plataforma Mobile and desktop applications con URI de redirección http://localhost, deja Allow public client flows desactivado y no agregues ningún secreto de cliente.`;
+      case "fr":
+        return `Sous Authentication, ajoutez une plateforme Mobile and desktop applications avec l'URI de redirection http://localhost, laissez Allow public client flows désactivé et n'ajoutez aucun secret client.`;
+      case "ja":
+        return `Authentication で Mobile and desktop applications プラットフォームを追加してリダイレクト URI を http://localhost に設定し、Allow public client flows はオフのままにして、クライアントシークレットは追加しないでください。`;
+      case "ko":
+        return `Authentication에서 리디렉션 URI가 http://localhost인 Mobile and desktop applications 플랫폼을 추가하고, Allow public client flows는 끈 상태로 두며, 클라이언트 암호는 추가하지 마세요.`;
+      case "pt-BR":
+        return `Em Authentication, adicione uma plataforma Mobile and desktop applications com URI de redirecionamento http://localhost, mantenha Allow public client flows desativado e não adicione segredo do cliente.`;
+      case "ru":
+        return `В разделе Authentication добавьте платформу Mobile and desktop applications с URI перенаправления http://localhost, оставьте Allow public client flows выключенным и не добавляйте секрет клиента.`;
+      case "vi":
+        return `Trong Authentication, thêm nền tảng Mobile and desktop applications với URI chuyển hướng http://localhost, giữ tắt Allow public client flows và không thêm client secret.`;
+      case "zh-Hans":
+        return `在 Authentication 中添加 Mobile and desktop applications 平台并设置重定向 URI 为 http://localhost，保持 Allow public client flows 关闭，且不添加客户端密码。`;
+      case "zh-Hant":
+        return `在 Authentication 中新增 Mobile and desktop applications 平台並設定重新導向 URI 為 http://localhost，保持 Allow public client flows 關閉，且不要新增用戶端密碼。`;
+      case "en-XA":
+        return `[Ûñðéŕ Åûţĥéñţîçáţîöñ, áðð á Ṁöƀîļé áñð ðéšķţöþ áþþļîçáţîöñš þļáţƒöŕɱ ŵîţĥ ŕéðîŕéçţ ÛŔÎ ĥţţþ://ļöçáļĥöšţ, ķééþ Åļļöŵ þûƀļîç çļîéñţ ƒļöŵš öƒƒ, áñð áðð ñö çļîéñţ šéçŕéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Under Authentication, add a Mobile and desktop applications platform with redirect URI http://localhost, keep Allow public client flows off, and add no client secret.‬`;
+    }
+    return `Under Authentication, add a Mobile and desktop applications platform with redirect URI http://localhost, keep Allow public client flows off, and add no client secret.`;
+  }
+  function integrationsOutlookSetupStepConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اضغط اتصال، وسجّل الدخول إلى Microsoft في متصفحك، ووافق على أذونات القراءة والمسودات.`;
+      case "de":
+        return `Drücke Verbinden, melde dich im Browser bei Microsoft an und genehmige den Lese- und Entwurfszugriff.`;
+      case "es":
+        return `Pulsa Conectar, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.`;
+      case "fr":
+        return `Appuyez sur Connecter, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.`;
+      case "ja":
+        return `接続を押してブラウザで Microsoft にサインインし、閲覧と下書きのアクセスを承認します。`;
+      case "ko":
+        return `연결을 누르고 브라우저에서 Microsoft에 로그인한 뒤 읽기 및 초안 권한을 승인하세요.`;
+      case "pt-BR":
+        return `Pressione Conectar, entre na Microsoft no navegador e aprove o acesso de leitura e rascunho.`;
+      case "ru":
+        return `Нажмите «Подключить», войдите в Microsoft в браузере и подтвердите доступ на чтение и создание черновиков.`;
+      case "vi":
+        return `Nhấn Kết nối, đăng nhập Microsoft trong trình duyệt và chấp thuận quyền đọc và tạo bản nháp.`;
+      case "zh-Hans":
+        return `按下连接，在浏览器中登录 Microsoft 并批准阅读和草稿权限。`;
+      case "zh-Hant":
+        return `按下連線，在瀏覽器中登入 Microsoft 並核准閱讀與草稿權限。`;
+      case "en-XA":
+        return `[Þŕéšš Çöññéçţ, šîĝñ îñ ţö Ṁîçŕöšöƒţ îñ ýöûŕ ƀŕöŵšéŕ, áñð áþþŕöṽé ŕéáð áñð ðŕáƒţ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Press Connect, sign in to Microsoft in your browser, and approve read and draft access.‬`;
+    }
+    return `Press Connect, sign in to Microsoft in your browser, and approve read and draft access.`;
+  }
+  function integrationsOutlookSetupStepIds() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انسخ معرّف التطبيق (العميل) ومعرّف الدليل (المستأجر) لحسابات العمل أو المدرسة هنا.`;
+      case "de":
+        return `Kopiere deine Anwendungs-ID (Client) und bei Geschäfts- oder Schulkonten deine Verzeichnis-ID (Mandant) hierher.`;
+      case "es":
+        return `Copia aquí tu ID de aplicación (cliente) y, para cuentas de trabajo o escuela, tu ID de directorio (inquilino).`;
+      case "fr":
+        return `Copiez ici votre ID d'application (client) et, pour un compte professionnel ou scolaire, votre ID d'annuaire (locataire).`;
+      case "ja":
+        return `アプリケーション (クライアント) ID と、職場または学校アカウントの場合はディレクトリ (テナント) ID をここにコピーします。`;
+      case "ko":
+        return `애플리케이션(클라이언트) ID와 회사 또는 학교 계정인 경우 디렉터리(테넌트) ID를 여기에 복사하세요.`;
+      case "pt-BR":
+        return `Copie aqui o ID do aplicativo (cliente) e, para contas corporativas ou escolares, o ID do diretório (locatário).`;
+      case "ru":
+        return `Скопируйте сюда ID приложения (клиента), а для рабочей или учебной учётной записи — ID каталога (арендатора).`;
+      case "vi":
+        return `Sao chép ID ứng dụng (khách) và, với tài khoản công việc hoặc trường học, ID thư mục (tenant) vào đây.`;
+      case "zh-Hans":
+        return `将应用程序（客户端）ID 复制到这里；工作或学校账户还需复制目录（租户）ID。`;
+      case "zh-Hant":
+        return `將應用程式（用戶端）ID 複製到這裡；工作或學校帳戶另須複製目錄（租用戶）ID。`;
+      case "en-XA":
+        return `[Çöþý ýöûŕ Åþþļîçáţîöñ (çļîéñţ) ÎÐ áñð, ƒöŕ ŵöŕķ öŕ šçĥööļ áççöûñţš, ýöûŕ Ðîŕéçţöŕý (ţéñáñţ) ÎÐ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy your Application (client) ID and, for work or school accounts, your Directory (tenant) ID here.‬`;
+    }
+    return `Copy your Application (client) ID and, for work or school accounts, your Directory (tenant) ID here.`;
+  }
+  function integrationsOutlookSetupStepPermissions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضمن API permissions، أضف أذونات Microsoft Graph المفوضة Mail.Read وMail.ReadWrite فقط. لا تضف Mail.Send.`;
+      case "de":
+        return `Füge unter API permissions nur die delegierten Microsoft-Graph-Berechtigungen Mail.Read und Mail.ReadWrite hinzu. Füge kein Mail.Send hinzu.`;
+      case "es":
+        return `En API permissions, agrega solo los permisos delegados de Microsoft Graph Mail.Read y Mail.ReadWrite. No agregues Mail.Send.`;
+      case "fr":
+        return `Sous API permissions, ajoutez uniquement les autorisations déléguées Microsoft Graph Mail.Read et Mail.ReadWrite. N'ajoutez pas Mail.Send.`;
+      case "ja":
+        return `API permissions で Microsoft Graph の委任されたアクセス許可 Mail.Read と Mail.ReadWrite のみを追加します。Mail.Send は追加しないでください。`;
+      case "ko":
+        return `API permissions에서 Microsoft Graph 위임 권한 Mail.Read와 Mail.ReadWrite만 추가하세요. Mail.Send는 추가하지 마세요.`;
+      case "pt-BR":
+        return `Em API permissions, adicione apenas as permissões delegadas do Microsoft Graph Mail.Read e Mail.ReadWrite. Não adicione Mail.Send.`;
+      case "ru":
+        return `В разделе API permissions добавьте только делегированные разрешения Microsoft Graph Mail.Read и Mail.ReadWrite. Не добавляйте Mail.Send.`;
+      case "vi":
+        return `Trong API permissions, chỉ thêm các quyền ủy quyền Microsoft Graph là Mail.Read và Mail.ReadWrite. Không thêm Mail.Send.`;
+      case "zh-Hans":
+        return `在 API permissions 中仅添加 Microsoft Graph 委托权限 Mail.Read 和 Mail.ReadWrite。不要添加 Mail.Send。`;
+      case "zh-Hant":
+        return `在 API permissions 中僅新增 Microsoft Graph 委派權限 Mail.Read 與 Mail.ReadWrite。請勿新增 Mail.Send。`;
+      case "en-XA":
+        return `[Ûñðéŕ ÅÞÎ þéŕɱîššîöñš, áðð ðéļéĝáţéð Ṁîçŕöšöƒţ Ĝŕáþĥ þéŕɱîššîöñš Ṁáîļ.Ŕéáð áñð Ṁáîļ.ŔéáðŴŕîţé öñļý. Ðö ñöţ áðð Ṁáîļ.Šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Under API permissions, add delegated Microsoft Graph permissions Mail.Read and Mail.ReadWrite only. Do not add Mail.Send.‬`;
+    }
+    return `Under API permissions, add delegated Microsoft Graph permissions Mail.Read and Mail.ReadWrite only. Do not add Mail.Send.`;
+  }
+  function integrationsOutlookSetupStepRegister() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح تسجيلات التطبيقات في Microsoft Entra وأنشئ تسجيلًا جديدًا لمستأجرك (أو لحسابات Microsoft الشخصية).`;
+      case "de":
+        return `Öffne die App-Registrierungen in Microsoft Entra und erstelle eine neue Registrierung für deinen Mandanten (oder private Microsoft-Konten).`;
+      case "es":
+        return `Abre los registros de aplicaciones de Microsoft Entra y crea uno nuevo para tu inquilino (o para cuentas personales de Microsoft).`;
+      case "fr":
+        return `Ouvrez les inscriptions d'applications Microsoft Entra et créez une inscription pour votre locataire (ou pour les comptes Microsoft personnels).`;
+      case "ja":
+        return `Microsoft Entra のアプリの登録を開き、テナント用（または個人用 Microsoft アカウント用）に新しい登録を作成します。`;
+      case "ko":
+        return `Microsoft Entra 앱 등록을 열어 테넌트(또는 개인 Microsoft 계정)용 새 등록을 만드세요.`;
+      case "pt-BR":
+        return `Abra os registros de aplicativo no Microsoft Entra e crie um novo registro para seu locatário (ou contas pessoais da Microsoft).`;
+      case "ru":
+        return `Откройте регистрации приложений в Microsoft Entra и создайте новую регистрацию для вашего арендатора (или личных учётных записей Microsoft).`;
+      case "vi":
+        return `Mở phần đăng ký ứng dụng Microsoft Entra và tạo đăng ký mới cho tenant của bạn (hoặc tài khoản Microsoft cá nhân).`;
+      case "zh-Hans":
+        return `打开 Microsoft Entra 应用注册，为你的租户（或个人 Microsoft 账户）创建新注册。`;
+      case "zh-Hant":
+        return `開啟 Microsoft Entra 應用程式註冊，為你的租用戶（或個人 Microsoft 帳戶）建立新的註冊。`;
+      case "en-XA":
+        return `[Öþéñ Ṁîçŕöšöƒţ Éñţŕá áþþ ŕéĝîšţŕáţîöñš áñð çŕéáţé á ñéŵ ŕéĝîšţŕáţîöñ ƒöŕ ýöûŕ ţéñáñţ (öŕ þéŕšöñáļ Ṁîçŕöšöƒţ áççöûñţš). ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Microsoft Entra app registrations and create a new registration for your tenant (or personal Microsoft accounts).‬`;
+    }
+    return `Open Microsoft Entra app registrations and create a new registration for your tenant (or personal Microsoft accounts).`;
+  }
+  function integrationsOutlookSetupTenantHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف GUID لمستأجر عمل واحد أو نطاقه المُوثَّق (مثل contoso.com). لا يُسمح بـ common أو organizations.`;
+      case "de":
+        return `Deine einzelne Geschäfts-Mandanten-GUID oder verifizierte Domäne (zum Beispiel contoso.com). common oder organizations ist nicht erlaubt.`;
+      case "es":
+        return `El GUID de tu único inquilino de trabajo o dominio verificado (por ejemplo, contoso.com). No se permiten common ni organizations.`;
+      case "fr":
+        return `Votre GUID de locataire professionnel unique ou domaine vérifié (par exemple, contoso.com). common et organizations ne sont pas autorisés.`;
+      case "ja":
+        return `単一の職場テナントの GUID または検証済みドメイン（例: contoso.com）。マルチテナントの common や organizations は使用できません。`;
+      case "ko":
+        return `단일 회사 테넌트 GUID 또는 확인된 도메인(예: contoso.com). common이나 organizations는 허용되지 않습니다.`;
+      case "pt-BR":
+        return `O GUID do seu único locatário corporativo ou domínio verificado (por exemplo, contoso.com). common ou organizations não são permitidos.`;
+      case "ru":
+        return `GUID одного рабочего арендатора или подтверждённый домен (например, contoso.com). common и organizations запрещены.`;
+      case "vi":
+        return `GUID của một tenant công việc duy nhất hoặc tên miền đã xác minh (ví dụ: contoso.com). Không cho phép common hoặc organizations.`;
+      case "zh-Hans":
+        return `单个工作租户的 GUID 或已验证域名（例如 contoso.com）。不允许使用多租户 common 或 organizations。`;
+      case "zh-Hant":
+        return `單一工作租用戶的 GUID 或已驗證網域（例如 contoso.com）。不允許使用多租用戶 common 或 organizations。`;
+      case "en-XA":
+        return `[Ýöûŕ šîñĝļé ŵöŕķ ţéñáñţ ĜÛÎÐ öŕ ṽéŕîƒîéð ðöɱáîñ (ƒöŕ éẋáɱþļé, çöñţöšö.çöɱ). Ṁûļţî-ţéñáñţ çöɱɱöñ öŕ öŕĝáñîžáţîöñš îš ñöţ áļļöŵéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your single work tenant GUID or verified domain (for example, contoso.com). Multi-tenant common or organizations is not allowed.‬`;
+    }
+    return `Your single work tenant GUID or verified domain (for example, contoso.com). Multi-tenant common or organizations is not allowed.`;
+  }
+  function integrationsOutlookSetupTenantId() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `معرّف الدليل (المستأجر)`;
+      case "de":
+        return `Verzeichnis-ID (Mandant)`;
+      case "es":
+        return `ID de directorio (inquilino)`;
+      case "fr":
+        return `ID d'annuaire (locataire)`;
+      case "ja":
+        return `ディレクトリ (テナント) ID`;
+      case "ko":
+        return `디렉터리(테넌트) ID`;
+      case "pt-BR":
+        return `ID do diretório (locatário)`;
+      case "ru":
+        return `ID каталога (арендатора)`;
+      case "vi":
+        return `ID thư mục (tenant)`;
+      case "zh-Hans":
+        return `目录（租户）ID`;
+      case "zh-Hant":
+        return `目錄（租用戶）ID`;
+      case "en-XA":
+        return `[Ðîŕéçţöŕý (ţéñáñţ) ÎÐ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Directory (tenant) ID‬`;
+    }
+    return `Directory (tenant) ID`;
+  }
+  function integrationsOutlookSetupTenantInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل معرّف GUID لمستأجر عمل واحد أو نطاقًا موثقًا، وليس common أو organizations.`;
+      case "de":
+        return `Gib eine einzelne Geschäfts-Mandanten-GUID oder verifizierte Domäne ein, nicht common oder organizations.`;
+      case "es":
+        return `Escribe un único GUID o dominio verificado de inquilino de trabajo, no common ni organizations.`;
+      case "fr":
+        return `Saisissez un GUID ou un domaine vérifié d'un seul locataire professionnel, pas common ni organizations.`;
+      case "ja":
+        return `common や organizations ではなく、単一の職場テナント GUID または検証済みドメインを入力してください。`;
+      case "ko":
+        return `common이나 organizations가 아닌 단일 회사 테넌트 GUID 또는 확인된 도메인을 입력하세요.`;
+      case "pt-BR":
+        return `Digite o GUID ou domínio verificado de um único locatário corporativo, não common nem organizations.`;
+      case "ru":
+        return `Введите GUID или подтверждённый домен одного рабочего арендатора, а не common или organizations.`;
+      case "vi":
+        return `Nhập GUID hoặc tên miền đã xác minh của một tenant công việc duy nhất, không dùng common hay organizations.`;
+      case "zh-Hans":
+        return `请输入单个工作租户的 GUID 或已验证域名，不要填写 common 或 organizations。`;
+      case "zh-Hant":
+        return `請輸入單一工作租用戶的 GUID 或已驗證網域，不要填入 common 或 organizations。`;
+      case "en-XA":
+        return `[Éñţéŕ á šîñĝļé ŵöŕķ ţéñáñţ ĜÛÎÐ öŕ ṽéŕîƒîéð ðöɱáîñ, ñöţ çöɱɱöñ öŕ öŕĝáñîžáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter a single work tenant GUID or verified domain, not common or organizations.‬`;
+    }
+    return `Enter a single work tenant GUID or verified domain, not common or organizations.`;
+  }
+  function integrationsOutlookSetupTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توصيل Outlook (قراءة ومسودات فقط)`;
+      case "de":
+        return `Outlook verbinden (nur Lesen und Entwürfe)`;
+      case "es":
+        return `Conectar Outlook (solo lectura y borradores)`;
+      case "fr":
+        return `Connecter Outlook (lecture et brouillons uniquement)`;
+      case "ja":
+        return `Outlook を接続（閲覧と下書きのみ）`;
+      case "ko":
+        return `Outlook 연결(읽기 및 초안 전용)`;
+      case "pt-BR":
+        return `Conectar Outlook (apenas leitura e rascunhos)`;
+      case "ru":
+        return `Подключить Outlook (только чтение и черновики)`;
+      case "vi":
+        return `Kết nối Outlook (chỉ đọc và tạo nháp)`;
+      case "zh-Hans":
+        return `连接 Outlook（仅阅读与草稿）`;
+      case "zh-Hant":
+        return `連線 Outlook（僅閱讀與草稿）`;
+      case "en-XA":
+        return `[Çöññéçţ Öûţļööķ (ŕéáð áñð ðŕáƒţ öñļý) ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect Outlook (read and draft only)‬`;
+    }
+    return `Connect Outlook (read and draft only)`;
+  }
+  function integrationsOutlookSetupWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العمل أو المدرسة (Microsoft 365)`;
+      case "de":
+        return `Geschäftlich oder Schule (Microsoft 365)`;
+      case "es":
+        return `Trabajo o escuela (Microsoft 365)`;
+      case "fr":
+        return `Professionnel ou scolaire (Microsoft 365)`;
+      case "ja":
+        return `職場または学校 (Microsoft 365)`;
+      case "ko":
+        return `회사 또는 학교(Microsoft 365)`;
+      case "pt-BR":
+        return `Corporativa ou escolar (Microsoft 365)`;
+      case "ru":
+        return `Рабочая или учебная (Microsoft 365)`;
+      case "vi":
+        return `Công việc hoặc trường học (Microsoft 365)`;
+      case "zh-Hans":
+        return `工作或学校（Microsoft 365）`;
+      case "zh-Hant":
+        return `工作或學校（Microsoft 365）`;
+      case "en-XA":
+        return `[Ŵöŕķ öŕ šçĥööļ (Ṁîçŕöšöƒţ 365) ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Work or school (Microsoft 365)‬`;
+    }
+    return `Work or school (Microsoft 365)`;
+  }
   function integrationsPlaceChanges(input2) {
     const project = input2.project;
     switch (currentLanguage()) {
@@ -217384,6 +218130,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpSignInReason,
     integrationsMcpSignInResult,
     integrationsMcpWindowsOpensWithApp,
+    integrationsOutlookOfferBody,
+    integrationsOutlookOfferOpen,
+    integrationsOutlookRemovedNotice,
+    integrationsOutlookRevokeOpen,
+    integrationsOutlookSetupAccountType,
+    integrationsOutlookSetupClientId,
+    integrationsOutlookSetupClientInvalid,
+    integrationsOutlookSetupConnect,
+    integrationsOutlookSetupConnecting,
+    integrationsOutlookSetupLead,
+    integrationsOutlookSetupName,
+    integrationsOutlookSetupOpenEntra,
+    integrationsOutlookSetupPersonal,
+    integrationsOutlookSetupStays,
+    integrationsOutlookSetupStepConfigure,
+    integrationsOutlookSetupStepConnect,
+    integrationsOutlookSetupStepIds,
+    integrationsOutlookSetupStepPermissions,
+    integrationsOutlookSetupStepRegister,
+    integrationsOutlookSetupTenantHint,
+    integrationsOutlookSetupTenantId,
+    integrationsOutlookSetupTenantInvalid,
+    integrationsOutlookSetupTitle,
+    integrationsOutlookSetupWork,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
     integrationsSignInAgain,
@@ -223576,6 +224346,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpSignInReason": ["name"],
     "integrationsMcpSignInResult": ["name"],
     "integrationsMcpWindowsOpensWithApp": ["file"],
+    "integrationsOutlookOfferBody": ["name"],
+    "integrationsOutlookOfferOpen": [],
+    "integrationsOutlookRemovedNotice": ["name"],
+    "integrationsOutlookRevokeOpen": [],
+    "integrationsOutlookSetupAccountType": [],
+    "integrationsOutlookSetupClientId": [],
+    "integrationsOutlookSetupClientInvalid": [],
+    "integrationsOutlookSetupConnect": [],
+    "integrationsOutlookSetupConnecting": [],
+    "integrationsOutlookSetupLead": [],
+    "integrationsOutlookSetupName": [],
+    "integrationsOutlookSetupOpenEntra": [],
+    "integrationsOutlookSetupPersonal": [],
+    "integrationsOutlookSetupStays": [],
+    "integrationsOutlookSetupStepConfigure": [],
+    "integrationsOutlookSetupStepConnect": [],
+    "integrationsOutlookSetupStepIds": [],
+    "integrationsOutlookSetupStepPermissions": [],
+    "integrationsOutlookSetupStepRegister": [],
+    "integrationsOutlookSetupTenantHint": [],
+    "integrationsOutlookSetupTenantId": [],
+    "integrationsOutlookSetupTenantInvalid": [],
+    "integrationsOutlookSetupTitle": [],
+    "integrationsOutlookSetupWork": [],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
     "integrationsSignInAgain": [],
@@ -242395,6 +243189,13 @@ ${startersHtml()}`;
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer includes the built-in local Outlook
+       * read-and-draft connector (the `outlook-connector` contract change), so
+       * Settings → Integrations offers the Outlook chip (docs/integrations.md,
+       * "Outlook").
+       */
+      outlookConnector: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

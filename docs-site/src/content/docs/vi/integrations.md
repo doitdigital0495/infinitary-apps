@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "60fee89034aa8e53"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Tìm kiếm và đọc là đọc, gửi hoặc hẹn giờ một tin nhắn và
 Khi Slack yêu cầu Infinitary chậm lại, thao tác đó chờ đúng khoảng Slack nói rồi mới chạy lại.
 Để kết nối workspace thứ hai, nhấn **Slack** lần nữa và đặt cho hàng của nó một tên khác.
 Thuyền phó cũng có thể đề xuất Slack trên một thẻ: nút **Mở Tích hợp** trên thẻ mở phần thiết lập này, và không gì bắt đầu cho đến khi bạn nhấn **Kết nối**.
+
+#### Outlook {#outlook}
+
+**Outlook**, bên cạnh **Slack** và **Máy chủ MCP**, kết nối Microsoft Outlook qua trình kết nối cục bộ tích hợp chỉ đọc và tạo bản nháp bằng một ứng dụng công khai Microsoft Entra do bạn đăng ký trong tenant hoặc tài khoản Microsoft của riêng mình.
+
+1. Nhấn **Outlook** để mở **Kết nối Outlook (chỉ đọc và tạo nháp)**, rồi chọn **Công việc hoặc trường học (Microsoft 365)** hoặc **Cá nhân (Outlook.com)**.
+2. Nhấn **Mở Microsoft Entra** và đăng ký ứng dụng khách công khai mới với URI chuyển hướng `http://localhost` trong **Mobile and desktop applications**, tắt **Allow public client flows** và không tạo client secret.
+3. Trong **API permissions**, chỉ thêm các quyền ủy quyền Microsoft Graph `Mail.Read` và `Mail.ReadWrite`, tuyệt đối không thêm `Mail.Send`.
+4. Sao chép **ID ứng dụng (khách)** và, với tài khoản công việc hoặc trường học, **ID thư mục (tenant)** duy nhất vào phần thiết lập.
+5. Nhấn **Kết nối**, đăng nhập Microsoft trong trình duyệt và chấp thuận quyền đọc và tạo bản nháp.
+
+Infinitary lưu mã làm mới xoay vòng trong [Bí mật](/vi/secrets/), chỉ giữ mã truy cập trong bộ nhớ và không bao giờ trao mã nào cho tiến trình con của trình kết nối hay thủy thủ đoàn.
+Trình kết nối chỉ mở `list_mail` (Hộp thư đến, Thư nháp và Mục đã gửi), `read_mail` (văn bản thuần không tệp đính kèm) và `create_draft` không người nhận, đồng thời từ chối gửi, trả lời, chuyển tiếp, chỉnh sửa, xóa, người nhận, tệp đính kèm và hộp thư dùng chung.
+Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thao tác lưu bản nháp không cung cấp nút **Luôn cho phép** lâu dài trên thẻ phê duyệt.
+Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
 

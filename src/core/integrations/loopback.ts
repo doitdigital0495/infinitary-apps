@@ -56,6 +56,11 @@ export async function listenOnLoopback(options: {
    * registered as `localhost` may reach either; absent, the system picks.
    */
   port?: number;
+  /**
+   * Bind IPv6 loopback (`::1`) on the picked ephemeral port as well as
+   * `127.0.0.1`, for providers whose registered redirect URI is `http://localhost`.
+   */
+  localhost?: boolean;
 }): Promise<Loopback> {
   const servers = [createServer()];
   const close = () => {
@@ -67,12 +72,14 @@ export async function listenOnLoopback(options: {
   let port: number;
   try {
     port = await listen(servers[0] as Server, options.signal, options.name, options.port);
-    if (options.port !== undefined) {
+    if (options.port !== undefined || options.localhost) {
       const second = createServer();
       servers.push(second);
       // A computer without IPv6 loopback still returns on 127.0.0.1.
-      await listen(second, options.signal, options.name, options.port, "::1").catch((error) => {
-        if (!(error instanceof LoopbackError) || error.taken) throw error;
+      await listen(second, options.signal, options.name, port, "::1").catch((error) => {
+        if (options.port !== undefined && (!(error instanceof LoopbackError) || error.taken)) {
+          throw error;
+        }
       });
     }
   } catch (error) {

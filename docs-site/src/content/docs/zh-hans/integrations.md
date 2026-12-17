@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "60fee89034aa8e53"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Slack 的操作在 Slack 中以你的身份进行。
 当 Slack 要求 Infinitary 放慢速度时，该操作会按 Slack 说的时间等待，然后才再次运行。
 要连接第二个工作区，再按一次 **Slack**，并给它的那一行另起一个名称。
 你的大副也可以在卡片上向你提供 Slack：卡片上的 **打开集成** 会打开这个设置，你按下 **连接** 之前什么都不会开始。
+
+#### Outlook {#outlook}
+
+位于 **Slack** 和 **MCP 服务器** 旁的 **Outlook** 通过内置的本地只读与草稿连接器连接到 Microsoft Outlook，使用你在自己的租户或 Microsoft 账户中注册的公共 Microsoft Entra 应用。
+
+1. 按下 **Outlook** 打开 **连接 Outlook（仅阅读与草稿）**，然后选择 **工作或学校（Microsoft 365）** 或 **个人（Outlook.com）**。
+2. 按下 **打开 Microsoft Entra**，在 **Mobile and desktop applications** 下注册一个新的公共客户端应用，将重定向 URI 设为 `http://localhost`，保持 **Allow public client flows** 关闭，且不添加客户端密码。
+3. 在 **API permissions** 下仅添加 Microsoft Graph 委托权限 `Mail.Read` 和 `Mail.ReadWrite`，绝不添加 `Mail.Send`。
+4. 将 **应用程序（客户端）ID** 以及（工作或学校账户的）单个 **目录（租户）ID** 复制到设置中。
+5. 按下 **连接**，在浏览器中登录 Microsoft 并批准阅读和草稿权限。
+
+Infinitary 将轮换的刷新令牌保存在[机密](/zh-hans/secrets/)中，访问令牌仅驻留在内存中，绝不会将令牌交给连接器子进程或船员。
+连接器仅开放 `list_mail`（收件箱、草稿和已发送邮件）、`read_mail`（不含附件的纯文本）以及无收件人的 `create_draft`，并拒绝发送、回复、转发、编辑、删除、收件人、附件和共享邮箱。
+三项操作均默认设为**先询问你**，返回的邮件内容会作为不受信任的外部数据加围栏交给代理，且保存草稿的审批卡片不提供长期的**始终允许**。
+移除该行会停止本地连接器、从[机密](/zh-hans/secrets/)中清除其保存的登录，并引导你前往 Microsoft 账户权限页面一并撤销应用授权。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}
 

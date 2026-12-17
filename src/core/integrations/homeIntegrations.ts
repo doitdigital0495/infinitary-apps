@@ -59,7 +59,7 @@ export type HomeIntegrations = {
 export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "sessions">;
 
 export function startHomeIntegrations(options: {
-  host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage">;
+  host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage" | "outlookMcpProcess">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
   standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir">;
   /** The folder of the app's own task commands, the inbox's among them. */
@@ -89,6 +89,12 @@ export function startHomeIntegrations(options: {
   // a sign-in made with Infinitary's retired client cannot renew.
   const google = googleSetup({ packaged: host.app.packaged });
   const slackReach = host.app.packaged ? undefined : settingFrom(process.env, "SLACK_URL")?.trim();
+  const outlookAuthUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "OUTLOOK_AUTH_URL")?.trim();
+  const outlookGraphUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "OUTLOOK_GRAPH_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -142,6 +148,9 @@ export function startHomeIntegrations(options: {
     restrictLoopback: () => options.policy.current().effective.restrictLoopbackMcp === true,
     // An unpackaged run may name a stand-in Slack, reached in Slack's place.
     ...(slackReach ? { slackReach } : {}),
+    ...(host.outlookMcpProcess ? { outlookProcess: host.outlookMcpProcess } : {}),
+    ...(outlookAuthUrl ? { outlookAuthUrl } : {}),
+    ...(outlookGraphUrl ? { outlookGraphUrl } : {}),
   });
   options.policy.subscribe(() => void mcpBinding.policyChanged());
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);

@@ -1,3 +1,4 @@
+import type { HostChildSpawner } from "../../../host";
 import type { SignInReturnTo } from "../../../signInReturns";
 import type { IntegrationKeys } from "../../secrets";
 import type { McpResolver } from "./guardedFetch";
@@ -43,4 +44,12 @@ export type McpIntegrationOptions = {
    * localhost or 127.0.0.1 with a port from 1024 to 65535. Absent is off.
    */
   restrictLoopback?: () => boolean;
+  /** Packaged local Outlook read-and-draft MCP child spawner (`HostCapabilities.outlookMcpProcess`). */
+  outlookProcess?: HostChildSpawner;
+  /** Unpackaged test stand-in override for Microsoft Entra OAuth authority. */
+  outlookAuthUrl?: string;
+  /** Unpackaged test stand-in override for Microsoft Graph v1.0 base URL. */
+  outlookGraphUrl?: string;
+  /** Test-only fixed loopback port override for Outlook OAuth PKCE callback. */
+  outlookLoopbackPort?: number;
 };

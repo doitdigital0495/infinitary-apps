@@ -2287,6 +2287,30 @@ integrationsMcpSignInOperation	name
 integrationsMcpSignInReason	name	
 integrationsMcpSignInResult	name	
 integrationsMcpWindowsOpensWithApp	file	
+integrationsOutlookOfferBody	name	
+integrationsOutlookOfferOpen		
+integrationsOutlookRemovedNotice	name	
+integrationsOutlookRevokeOpen		
+integrationsOutlookSetupAccountType		
+integrationsOutlookSetupClientId		
+integrationsOutlookSetupClientInvalid		
+integrationsOutlookSetupConnect		
+integrationsOutlookSetupConnecting		
+integrationsOutlookSetupLead		
+integrationsOutlookSetupName		
+integrationsOutlookSetupOpenEntra		
+integrationsOutlookSetupPersonal		
+integrationsOutlookSetupStays		
+integrationsOutlookSetupStepConfigure		
+integrationsOutlookSetupStepConnect		
+integrationsOutlookSetupStepIds		
+integrationsOutlookSetupStepPermissions		
+integrationsOutlookSetupStepRegister		
+integrationsOutlookSetupTenantHint		
+integrationsOutlookSetupTenantId		
+integrationsOutlookSetupTenantInvalid		
+integrationsOutlookSetupTitle		
+integrationsOutlookSetupWork		
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
 integrationsSignInAgain		

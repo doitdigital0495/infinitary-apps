@@ -583,6 +583,62 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an older build rejects a sign-ins file holding a longer scope; a longer granted scope is left out of the saved record, and the sign-in is kept and works",
     ),
   },
+  // Built-in local Outlook read-and-draft connector (docs/integrations.md, "Outlook"):
+  // bounded Microsoft Graph responses, paging, and plain-text message/draft sizes.
+  "src/core/integrations/providers/mcp/outlookGraph.ts": {
+    GRAPH_MAX_RESPONSE_BYTES: physical(
+      "a Microsoft Graph response over 512 KiB is cancelled before buffering whole so one oversized message cannot exhaust memory; request fewer items with limit or read one message",
+    ),
+    PREVIEW_MAX_CHARS: physical(
+      "list_mail trims each bodyPreview to 500 characters so folder listings stay bounded; call read_mail with the message_id for the full plain-text body",
+    ),
+    ADDRESS_MAX_CHARS: outside(
+      "RFC 5321 caps email addresses at 254 characters; formatted display names and addresses past 256 characters are cut",
+    ),
+    RECIPIENTS_LIST_MAX: physical(
+      "list_mail and read_mail return the first 25 recipients per header so mass-mailed threads stay bounded; the person reads the full list in Outlook",
+    ),
+  },
+  "src/core/integrations/providers/mcp/outlookMcpProcess.ts": {
+    LIST_LIMIT_MAX: physical(
+      "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
+    ),
+    LIST_LIMIT_DEFAULT: physical(
+      "default list_mail page size (10) when limit is omitted; pass limit (1 to 25) and skip to read more",
+    ),
+    LIST_SKIP_MAX: physical(
+      "list_mail refuses skip past 500 in words naming 0 to 500 so paging stays bounded; check another folder or ask the person to look up older mail in Outlook",
+    ),
+    SUBJECT_MAX: outside(
+      "Exchange and Microsoft Graph cap message subjects at 255 characters; create_draft refuses longer subjects so the caller shortens it",
+    ),
+    BODY_MAX: physical(
+      "create_draft refuses plain-text bodies over 32,000 characters in words naming the limit so the caller shortens the draft",
+    ),
+    MESSAGE_ID_MAX: outside(
+      "Microsoft Graph REST message IDs fit well under 512 characters; read_mail refuses longer IDs and asks for a message_id returned by list_mail",
+    ),
+  },
+  "src/shared/outlook.ts": {
+    OUTLOOK_LIST_LIMIT_MAX: physical(
+      "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
+    ),
+    OUTLOOK_LIST_LIMIT_DEFAULT: physical(
+      "default list_mail page size (10) when limit is omitted; pass limit (1 to 25) and skip to read more",
+    ),
+    OUTLOOK_LIST_SKIP_MAX: physical(
+      "list_mail refuses skip past 500 in words naming 0 to 500 so paging stays bounded; check another folder or ask the person to look up older mail in Outlook",
+    ),
+    OUTLOOK_SUBJECT_MAX_CHARS: outside(
+      "Exchange and Microsoft Graph cap message subjects at 255 characters; create_draft refuses longer subjects so the caller shortens it",
+    ),
+    OUTLOOK_BODY_MAX_CHARS: physical(
+      "read_mail returns the first 32,000 characters with truncated: true, and create_draft refuses longer plain-text bodies in words naming the limit",
+    ),
+    OUTLOOK_MESSAGE_ID_MAX_CHARS: outside(
+      "Microsoft Graph REST message IDs fit well under 512 characters; read_mail refuses longer IDs and asks for a message_id returned by list_mail",
+    ),
+  },
   "src/core/integrations/insideJob.ts": {
     JOB_REASON_MAX: physical("a yes with a longer reason is never screened against, so its call raises the ordinary card"),
   },

@@ -395,6 +395,28 @@ A look that comes late, after the computer slept, the app was closed or Slack he
 A row already signed out asks Slack for nothing, not even a renewal, until the person signs in again, as its MCP requests do.
 A 429 holds that method on that row for its `Retry-After`, or a minute when it gives none, and a look before then fails without reaching Slack, so its rule keeps its place; Slack refusing the key renews it once, and a refusal after that turns the row signed out; any other refusal fails the look with Slack's own error code, a missing permission named.
 
+## Outlook
+
+Outlook connects through a built-in local read-and-draft MCP connector packaged inside Infinitary (`src/shared/outlook.ts`, `src/core/integrations/providers/mcp/outlook*.ts`, `src/main/host/outlookMcpProcess.ts`).
+An Outlook row is an MCP server row, kind `mcp`, identified by its pinned runs descriptor (`infinitary-outlook-mcp --tenant <tenantId>` for a single work or school Microsoft 365 tenant, or `infinitary-outlook-mcp --personal` for personal `/consumers` accounts): no new integration kind is added, so older views and phone builds keep reading the row as an MCP row, while paired views gate the Outlook setup chip on `thisMac.outlookConnector` (`src/shared/contract-changes/outlook-connector.md`).
+Multi-tenant shortcuts (`common`, `organizations`) and editing the pinned command on an Outlook row are refused.
+
+Settings offers the **Outlook** chip beside **Slack** and **MCP server**, opening `OutlookSetup.tsx` in the MCP form's place with **Work or school (Microsoft 365)** selected by default and **Personal (Outlook.com)** available beside it.
+Sign-in uses Microsoft OAuth 2.0 authorization code flow with PKCE (`S256`) and `state` on a loopback callback (`http://localhost:<port>`, binding both `127.0.0.1` and `::1`), as a public client with no client secret.
+Only `openid`, `profile`, `offline_access`, `Mail.Read` and `Mail.ReadWrite` are requested; any granted `Mail.Send`, `.shared`, `.all` or unexpected scope is refused before saving, and the ID token's tenant (`tid`) and account (`oid` or `sub`) are pinned and re-checked on every renewal.
+Non-secret sign-in metadata lives in `userData/integrations/outlook-sign-ins.json` (0600 beside `mcp.json`), the rotating refresh token lives in a hidden Secrets entry renewed in place through the `outlook-sign-in` broker (`signIn: true`), and access tokens stay in memory only.
+Locked Secrets stops calls and marks the row `unavailable` until Secrets is unlocked; revoked consent, scope escalation or an account/tenant mismatch marks the row `needs_reauth` until the person signs in again.
+
+Infinitary spawns the packaged `outlookMcpProcess` child through `HostCapabilities.outlookMcpProcess` (an Electron utility process in desktop builds and Node `fork` in tests) and connects `@modelcontextprotocol/client` over a private kernel IPC transport (`OutlookChildTransport`) that carries both MCP JSON-RPC and the private Graph bridge with no TCP listener, socket file or child credentials.
+If invoked standalone over stdio without a bound parent bridge, the child lists its three tools and fails closed on every tool call.
+Both the child and the trusted host bridge independently enforce the exact allowlist over fixed Microsoft Graph v1.0 `/me` routes (`redirect: "error"`, `credentials: "omit"`): `list_mail` (`GET /v1.0/me/mailFolders/{inbox|drafts|sentitems}/messages`), `read_mail` (`GET /v1.0/me/messages/{id}` with strict ID validation, bounded plain-text output and HTML script/style stripping, no attachments) and recipient-free `create_draft` (`POST /v1.0/me/messages` with `subject` and plain-text `body` only and empty recipient arrays).
+Send, reply, forward, edit, delete, recipients, attachments, shared mail and arbitrary URLs are rejected at every layer.
+Returned mail reaches agents fenced as untrusted outside data (`outlook-data`), and every in-memory access token is redacted from answers and errors.
+All three actions start at **Asks you**; `create_draft` declares `noLasting: true` and exact-call scope so approval cards offer no standing **Always allow**, `insideJob` screening never auto-passes it, and uncertain draft writes raise `IntegrationOutcomeUnknown` without automatic retry.
+Removing an Outlook row stops the child process, deletes its hidden Secrets entry and saved sign-in record, and shows Microsoft's consent revocation link in Settings (`https://myaccount.microsoft.com` for work/school or `https://account.live.com/consent/Manage` for personal).
+The first mate's `integration-add` with kind `mcp` and `infinitary-outlook-mcp` puts up a card whose click opens Outlook's setup (`settingsItem` `outlook?name=…`), never starting a sign-in directly.
+Unpackaged test runs may set `INFINITARY_OUTLOOK_AUTH_URL` and `INFINITARY_OUTLOOK_GRAPH_URL` to reach a local stand-in server; packaged builds ignore both.
+
 ## An MCP server's events
 
 An MCP server that lets a client subscribe to its resources tells one event, `resource_changed` ("A resource changed"): the binding subscribes when a rule first looks, through the 2026-07-28 era's `subscriptions/listen` or the 2025 era's per-resource subscribe, and keeps each change it hears with its resource's address.

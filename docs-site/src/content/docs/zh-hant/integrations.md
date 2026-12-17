@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "60fee89034aa8e53"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Slack 的操作在 Slack 中以你的身分進行。
 當 Slack 要求 Infinitary 放慢速度時，該操作會按 Slack 說的時間等待，然後才再次執行。
 要連線第二個工作區，再按一次 **Slack**，並給它的那一列另取一個名稱。
 你的大副也可以在卡片上向你提供 Slack：卡片上的 **開啟整合** 會開啟這個設定，你按下 **連線** 之前什麼都不會開始。
+
+#### Outlook {#outlook}
+
+位於 **Slack** 與 **MCP 伺服器** 旁的 **Outlook** 透過內建的本機唯讀與草稿連接器連線至 Microsoft Outlook，使用你在自己的租用戶或 Microsoft 帳戶中註冊的公開 Microsoft Entra 應用程式。
+
+1. 按下 **Outlook** 開啟 **連線 Outlook（僅閱讀與草稿）**，接著選擇 **工作或學校（Microsoft 365）** 或 **個人（Outlook.com）**。
+2. 按下 **開啟 Microsoft Entra**，在 **Mobile and desktop applications** 下註冊新的公開用戶端應用程式，將重新導向 URI 設為 `http://localhost`，保持 **Allow public client flows** 關閉，且不要新增用戶端密碼。
+3. 在 **API permissions** 下僅新增 Microsoft Graph 委派權限 `Mail.Read` 與 `Mail.ReadWrite`，絕不新增 `Mail.Send`。
+4. 將 **應用程式（用戶端）ID** 以及（工作或學校帳戶的）單一 **目錄（租用戶）ID** 複製到設定中。
+5. 按下 **連線**，在瀏覽器中登入 Microsoft 並核准閱讀與草稿權限。
+
+Infinitary 會將輪替的重新整理權杖保存在[機密](/zh-hant/secrets/)中，存取權杖只保留在記憶體內，絕不將權杖交給連接器子程序或船員。
+連接器僅開放 `list_mail`（收件匣、草稿與寄件備份）、`read_mail`（不含附件的純文字）以及無收件者的 `create_draft`，並拒絕寄送、回覆、轉寄、編輯、刪除、收件者、附件與共用信箱。
+三項操作均預設為**先問過你**，傳回的郵件內容會作為不受信任的外部資料加上圍欄交給代理，且儲存草稿的核准卡片不提供長期的**一律允許**。
+移除該列會停止本機連接器、從[機密](/zh-hant/secrets/)中清除其儲存的登入，並引導你前往 Microsoft 帳戶權限頁面一併撤銷應用程式授權。
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 

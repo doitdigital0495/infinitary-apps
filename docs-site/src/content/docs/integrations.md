@@ -210,6 +210,21 @@ When Slack asks Infinitary to slow down, that action waits as long as Slack says
 To connect a second workspace, press **Slack** again and give its row another name.
 Your first mate can offer Slack on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.
 
+#### Outlook
+
+**Outlook**, beside **Slack** and **MCP server**, connects Microsoft Outlook through a built-in local read-and-draft connector using a public Microsoft Entra app you register in your own tenant or Microsoft account.
+
+1. Press **Outlook**, which opens **Connect Outlook (read and draft only)**, and choose **Work or school (Microsoft 365)** or **Personal (Outlook.com)**.
+2. Press **Open Microsoft Entra** and register a new public client app with a **Mobile and desktop applications** redirect URI of `http://localhost`, **Allow public client flows** off, and no client secret.
+3. Under **API permissions**, add delegated Microsoft Graph permissions `Mail.Read` and `Mail.ReadWrite` only, and never `Mail.Send`.
+4. Copy the **Application (client) ID** and, for work or school accounts, the single **Directory (tenant) ID** into the setup.
+5. Press **Connect**, sign in to Microsoft in your browser and approve read and draft access.
+
+Infinitary keeps the rotating refresh token in [Secrets](/secrets/), keeps access tokens in memory only, and never hands a token to the connector child process or the crew.
+The connector exposes `list_mail` (Inbox, Drafts and Sent Items), `read_mail` (plain text without attachments) and recipient-free `create_draft` only, and refuses sending, replying, forwarding, editing, deleting, recipients, attachments and shared mailboxes.
+All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and **Save an Outlook draft** offers no standing **Always allow** on its approval card.
+Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.
+
 #### A server that needs an app of your own
 
 Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.

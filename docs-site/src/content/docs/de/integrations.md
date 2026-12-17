@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "60fee89034aa8e53"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Suchen und Lesen liest, eine Nachricht senden oder planen und eine Datei teilen 
 Wenn Slack Infinitary bittet, langsamer zu machen, wartet diese Aktion so lange, wie Slack sagt, bevor sie wieder läuft.
 Für einen zweiten Workspace drück **Slack** noch einmal und gib seiner Zeile einen anderen Namen.
 Dein erster Offizier kann dir Slack auch auf einer Karte anbieten: ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bevor du **Verbinden** drückst.
+
+#### Outlook {#outlook}
+
+**Outlook** neben **Slack** und **MCP-Server** verbindet Microsoft Outlook über einen eingebauten lokalen Lese-und-Entwurfs-Konnektor mit einer öffentlichen Microsoft-Entra-App, die du in deinem eigenen Mandanten oder Microsoft-Konto registrierst.
+
+1. Drück **Outlook**, um **Outlook verbinden (nur Lesen und Entwürfe)** zu öffnen, und wähle **Geschäftlich oder Schule (Microsoft 365)** oder **Privat (Outlook.com)**.
+2. Drück **Microsoft Entra öffnen** und registriere eine neue öffentliche Client-App mit der Weiterleitungs-URI `http://localhost` unter **Mobile and desktop applications**, deaktiviertem **Allow public client flows** und ohne geheimen Clientschlüssel.
+3. Füge unter **API permissions** nur die delegierten Microsoft-Graph-Berechtigungen `Mail.Read` und `Mail.ReadWrite` hinzu, niemals `Mail.Send`.
+4. Kopiere die **Anwendungs-ID (Client)** und bei Geschäfts- oder Schulkonten die einzelne **Verzeichnis-ID (Mandant)** in die Einrichtung.
+5. Drück **Verbinden**, melde dich im Browser bei Microsoft an und genehmige den Lese- und Entwurfszugriff.
+
+Infinitary bewahrt das rotierende Aktualisierungstoken in [Geheimnisse](/de/secrets/) auf, hält Zugriffstoken nur im Speicher und übergibt weder dem Konnektor-Unterprozess noch der Crew jemals ein Token.
+Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Elemente), `read_mail` (Klartext ohne Anhänge) und `create_draft` ohne Empfänger an und lehnt Senden, Antworten, Weiterleiten, Bearbeiten, Löschen, Empfänger, Anhänge und geteilte Postfächer ab.
+Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und das Speichern eines Entwurfs bietet kein dauerhaftes **Immer erlauben** auf der Genehmigungskarte.
+Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 

@@ -16,6 +16,8 @@ source:
     "1a7eba7bde140bc3"
   "#slack":
     "ac4e0d07820e5b76"
+  "#outlook":
+    "60fee89034aa8e53"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -240,6 +242,21 @@ Pesquisar e ler leem, enviar ou agendar uma mensagem e compartilhar um arquivo e
 Quando o Slack pede ao Infinitary para ir mais devagar, essa ação espera o tempo que o Slack disser antes de rodar de novo.
 Para conectar um segundo workspace, pressione **Slack** de novo e dê outro nome à linha dele.
 Seu imediato também pode oferecer o Slack em um cartão: o **Abrir Integrações** dele abre esta configuração, e nada começa até você pressionar **Conectar**.
+
+#### Outlook {#outlook}
+
+**Outlook**, ao lado de **Slack** e **Servidor MCP**, conecta o Microsoft Outlook por meio de um conector local integrado somente de leitura e rascunhos, usando um aplicativo público do Microsoft Entra registrado no seu próprio locatário ou conta Microsoft.
+
+1. Pressione **Outlook** para abrir **Conectar Outlook (apenas leitura e rascunhos)** e escolha **Corporativa ou escolar (Microsoft 365)** ou **Pessoal (Outlook.com)**.
+2. Pressione **Abrir Microsoft Entra** e registre um novo aplicativo cliente público com URI de redirecionamento `http://localhost` em **Mobile and desktop applications**, **Allow public client flows** desativado e sem segredo do cliente.
+3. Em **API permissions**, adicione apenas as permissões delegadas do Microsoft Graph `Mail.Read` e `Mail.ReadWrite`, nunca `Mail.Send`.
+4. Copie o **ID do aplicativo (cliente)** e, para contas corporativas ou escolares, o único **ID do diretório (locatário)** para a configuração.
+5. Pressione **Conectar**, entre na Microsoft no navegador e aprove o acesso de leitura e rascunho.
+
+O Infinitary mantém o token de atualização rotativo em [Segredos](/pt-br/secrets/), mantém os tokens de acesso apenas na memória e nunca entrega um token ao processo filho do conector nem à tripulação.
+O conector expõe apenas `list_mail` (Caixa de entrada, Rascunhos e Itens enviados), `read_mail` (texto simples sem anexos) e `create_draft` sem destinatários, e recusa envio, resposta, encaminhamento, edição, exclusão, destinatários, anexos e caixas compartilhadas.
+Todas as três ações começam em **Pergunta a você**, os e-mails retornados chegam aos agentes cercados como dados externos não confiáveis, e salvar um rascunho não oferece **Sempre permitir** permanente no cartão de aprovação.
+Remover a linha para o conector local, limpa o login salvo de [Segredos](/pt-br/secrets/) e direciona você à página de permissões da sua conta Microsoft para revogar o consentimento do aplicativo lá também.
 
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
 

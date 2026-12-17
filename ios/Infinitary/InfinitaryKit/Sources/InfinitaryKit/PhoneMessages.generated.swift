@@ -2293,6 +2293,30 @@ public enum PhoneMessages {
     public static func `integrationsMcpSignInReason`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInReason", [`name`]) }
     public static func `integrationsMcpSignInResult`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInResult", [`name`]) }
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
+    public static func `integrationsOutlookOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsOutlookOfferBody", [`name`]) }
+    public static func `integrationsOutlookOfferOpen`() -> String { PhoneWords.format("integrationsOutlookOfferOpen", []) }
+    public static func `integrationsOutlookRemovedNotice`(`name`: String) -> String { PhoneWords.format("integrationsOutlookRemovedNotice", [`name`]) }
+    public static func `integrationsOutlookRevokeOpen`() -> String { PhoneWords.format("integrationsOutlookRevokeOpen", []) }
+    public static func `integrationsOutlookSetupAccountType`() -> String { PhoneWords.format("integrationsOutlookSetupAccountType", []) }
+    public static func `integrationsOutlookSetupClientId`() -> String { PhoneWords.format("integrationsOutlookSetupClientId", []) }
+    public static func `integrationsOutlookSetupClientInvalid`() -> String { PhoneWords.format("integrationsOutlookSetupClientInvalid", []) }
+    public static func `integrationsOutlookSetupConnect`() -> String { PhoneWords.format("integrationsOutlookSetupConnect", []) }
+    public static func `integrationsOutlookSetupConnecting`() -> String { PhoneWords.format("integrationsOutlookSetupConnecting", []) }
+    public static func `integrationsOutlookSetupLead`() -> String { PhoneWords.format("integrationsOutlookSetupLead", []) }
+    public static func `integrationsOutlookSetupName`() -> String { PhoneWords.format("integrationsOutlookSetupName", []) }
+    public static func `integrationsOutlookSetupOpenEntra`() -> String { PhoneWords.format("integrationsOutlookSetupOpenEntra", []) }
+    public static func `integrationsOutlookSetupPersonal`() -> String { PhoneWords.format("integrationsOutlookSetupPersonal", []) }
+    public static func `integrationsOutlookSetupStays`() -> String { PhoneWords.format("integrationsOutlookSetupStays", []) }
+    public static func `integrationsOutlookSetupStepConfigure`() -> String { PhoneWords.format("integrationsOutlookSetupStepConfigure", []) }
+    public static func `integrationsOutlookSetupStepConnect`() -> String { PhoneWords.format("integrationsOutlookSetupStepConnect", []) }
+    public static func `integrationsOutlookSetupStepIds`() -> String { PhoneWords.format("integrationsOutlookSetupStepIds", []) }
+    public static func `integrationsOutlookSetupStepPermissions`() -> String { PhoneWords.format("integrationsOutlookSetupStepPermissions", []) }
+    public static func `integrationsOutlookSetupStepRegister`() -> String { PhoneWords.format("integrationsOutlookSetupStepRegister", []) }
+    public static func `integrationsOutlookSetupTenantHint`() -> String { PhoneWords.format("integrationsOutlookSetupTenantHint", []) }
+    public static func `integrationsOutlookSetupTenantId`() -> String { PhoneWords.format("integrationsOutlookSetupTenantId", []) }
+    public static func `integrationsOutlookSetupTenantInvalid`() -> String { PhoneWords.format("integrationsOutlookSetupTenantInvalid", []) }
+    public static func `integrationsOutlookSetupTitle`() -> String { PhoneWords.format("integrationsOutlookSetupTitle", []) }
+    public static func `integrationsOutlookSetupWork`() -> String { PhoneWords.format("integrationsOutlookSetupWork", []) }
     public static func `integrationsPlaceChanges`(`project`: String) -> String { PhoneWords.format("integrationsPlaceChanges", [`project`]) }
     public static func `integrationsPlaceRemovals`(`project`: String) -> String { PhoneWords.format("integrationsPlaceRemovals", [`project`]) }
     public static func `integrationsSignInAgain`() -> String { PhoneWords.format("integrationsSignInAgain", []) }
@@ -9805,6 +9829,30 @@ extension PhoneWords {
         "integrationsMcpSignInReason": ["name"],
         "integrationsMcpSignInResult": ["name"],
         "integrationsMcpWindowsOpensWithApp": ["file"],
+        "integrationsOutlookOfferBody": ["name"],
+        "integrationsOutlookOfferOpen": [],
+        "integrationsOutlookRemovedNotice": ["name"],
+        "integrationsOutlookRevokeOpen": [],
+        "integrationsOutlookSetupAccountType": [],
+        "integrationsOutlookSetupClientId": [],
+        "integrationsOutlookSetupClientInvalid": [],
+        "integrationsOutlookSetupConnect": [],
+        "integrationsOutlookSetupConnecting": [],
+        "integrationsOutlookSetupLead": [],
+        "integrationsOutlookSetupName": [],
+        "integrationsOutlookSetupOpenEntra": [],
+        "integrationsOutlookSetupPersonal": [],
+        "integrationsOutlookSetupStays": [],
+        "integrationsOutlookSetupStepConfigure": [],
+        "integrationsOutlookSetupStepConnect": [],
+        "integrationsOutlookSetupStepIds": [],
+        "integrationsOutlookSetupStepPermissions": [],
+        "integrationsOutlookSetupStepRegister": [],
+        "integrationsOutlookSetupTenantHint": [],
+        "integrationsOutlookSetupTenantId": [],
+        "integrationsOutlookSetupTenantInvalid": [],
+        "integrationsOutlookSetupTitle": [],
+        "integrationsOutlookSetupWork": [],
         "integrationsPlaceChanges": ["project"],
         "integrationsPlaceRemovals": ["project"],
         "integrationsSignInAgain": [],

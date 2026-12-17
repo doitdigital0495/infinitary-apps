@@ -103,6 +103,11 @@ export type IntegrationActionSpec = {
    * connection.
    */
   scope?: (input: unknown) => IntegrationScope;
+  /**
+   * Refuses lasting card-level `Always allow` grants (`always: "none"`), so
+   * every card asks explicitly and `choice: "always"` is rejected.
+   */
+  noLasting?: true;
 };
 
 /**

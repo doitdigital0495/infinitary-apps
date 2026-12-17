@@ -58,6 +58,7 @@ export function lastingYes(
   spec: IntegrationActionSpec,
   scope: IntegrationScope,
 ): IntegrationAsk["always"] {
+  if (spec.noLasting) return "none";
   if (spec.effect === "reads" || !spec.scope) return undefined;
   if (scope.forge && (scope.forge.removes || scope.forge.size === "project")) return "none";
   return "place";
