@@ -12,15 +12,20 @@ mount_unit=$(systemd-escape -p --suffix=mount "$home")
 mount_file=/etc/systemd/system/$mount_unit
 slice_file=/etc/systemd/system/forkci.slice
 packages=(podman uidmap slirp4netns fuse-overlayfs acl)
-expected=$'Containerfile\nREADME.md\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
+expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
 [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
 actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
 [[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
 while IFS= read -r name; do [[ -f $bundle/$name && ! -L $bundle/$name ]] || { echo 'A bundle file is missing or a symlink' >&2; exit 1; }; done <<< "$expected"
+while IFS= read -r name; do
+  want=644; [[ $(head -c 2 "$bundle/$name") == '#!' ]] && want=755
+  [[ $(stat -c '%a' "$bundle/$name") == "$want" ]] || { echo 'A bundle file has the wrong mode: scripts 755, the rest 644' >&2; exit 1; }
+done <<< "$expected"
 (cd "$bundle" && sha256sum --strict -c SHA256SUMS)
 
 if [[ $mode == --remove ]]; then
   [[ -d $record && ! -L $record && $(stat -c '%u:%a' "$record") == 0:700 ]] || { echo 'No owned provisioning record exists' >&2; exit 1; }
+  [[ ! -e $record/crew-key && ! -L $record/crew-key ]] || { echo 'Remove the crew key first: add-crew-key.sh --remove' >&2; exit 1; }
   if [[ ! -e $record/uid && ! -L $record/uid ]]; then
     if getent passwd fork-ci >/dev/null || getent group fork-ci >/dev/null; then echo 'The unrecorded account or group needs inspection' >&2; exit 1; fi
     rmdir -- "$record" || { echo 'The incomplete provisioning record is not empty' >&2; exit 1; }

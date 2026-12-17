@@ -1,6 +1,6 @@
 # External fork CI worker
 
-This bundle is for the fork's dedicated Linux worker. It does not configure GitHub Actions, register a runner, publish checks, change branch protection, or grant access to a machine. Those operations are separate from preparing this bundle.
+This bundle is for the fork's dedicated Linux worker. It does not configure GitHub Actions, register a runner, publish checks or change branch protection. It grants no access to a machine by itself; the optional crew-key step in the Crew key section is a separate privileged handoff, run only from the verified bundle, never from the copy under the worker's own state.
 
 ## Boundary
 
@@ -19,3 +19,25 @@ The no-sudo policy cannot be established by `sudo -n -l` as the account: a passw
 Build the handoff from the independently reviewed commit with `bash infra/fork-runner/make-bundle.sh FULL_COMMIT NEW_OUTPUT.tar.gz`. The script reads only that committed tree, writes a per-file manifest, and prints the archive's SHA-256. Verify that checksum through the approved private handoff before running the bundle. The dry run checks prerequisites and the per-file manifest without installing. Installation builds the pinned image in private storage and exercises its runtime limits. As `fork-ci`, `bash setup.sh --remove` takes the worker lock, refuses to remove state while a container remains, and removes only the dedicated state and private runtime storage. It does not remove the account, filesystem, services, keys, or Fleet resources.
 
 The trusted controller invokes the installed `worker.py` with the path to the owner-only JSON approval file. The result identifies the exact fork, ref, commit, base, check set and private log. No publisher is included; a later independently approved publisher must compare the complete selected and completed coverage before reporting a required check.
+
+## Crew key
+
+The controller reaches the worker over SSH as `fork-ci` with one crew key. This step is separate from provisioning. It uses the account's own SSH setup: no sshd setting is changed and no service is reloaded.
+
+- `add-crew-key.sh --dry-run "ssh-ed25519 KEY COMMENT" CREW_ADDRESS` checks the account, disk and the sshd policy for the supplied address and key. It first checks that a running sshd loaded its config after those files last changed, then runs `sshd -T` to read the on-disk policy for those values. That is a disk-policy read for the supplied values, not a read from the running process, and it is not proof of the listener or the addresses sshd serves. The unit definition is not a policy: with no sshd running, the check cannot read one and refuses. A running sshd must have started after its config files last changed, or the check refuses (a symlink among those files refuses too, since its own time says nothing about the file it points to); it also refuses when the socket starts another service, when an `Include` is anything other than Ubuntu's default `sshd_config.d/*.conf`, or when the process cannot be read. On a host where sshd has not started since boot (socket activation, idle), the check refuses and changes nothing. It makes no connection to the crew's endpoint to start sshd. No crew-owned route yet reads that policy before the install; an unauthenticated probe shows only the host key and that publickey is offered, not AllowUsers or AuthorizedKeysFile. A real login by the crew is the proof that access works. The crew supplies its address in the one prepared command; it is required and must be an IPv4 address.
+- `add-crew-key.sh --install "ssh-ed25519 KEY COMMENT" CREW_ADDRESS` sets fork-ci's shell to `/bin/bash` and creates `~fork-ci/.ssh/authorized_keys` as fork-ci, holding one `restrict` line. It refuses an existing `.ssh`, an existing key file, a key that is not one ed25519 line, or a policy that does not read `.ssh/authorized_keys`. A failure during install rolls back what it can; if a cleanup step fails, its record is kept and `--remove` retries it. A local install is not proof of access: only the crew's login as fork-ci proves it.
+- `add-crew-key.sh --remove` restores the login shell first, so new command sessions are refused. The shell does not stop key authentication, so the key still logs in until its key file is removed. A later cleanup step can fail after that file is already gone; then the record is kept and a retry finishes the rest. It does not end SSH connections that are already open; those keep working until they close. It refuses a key file someone replaced, and keeps its record when a step fails, so a retry finishes the job. It removes `.ssh` only when the install's own worker reported creating it, so a `.ssh` that appeared before that write is never touched.
+- `provision.sh --remove` refuses to run while the crew key record exists: remove the key first.
+- The worker's home is writable by fork-ci, so root never reads or writes inside it: fork-ci creates and removes its own key file and `.ssh`.
+
+Procedure: the crew checks the key step before any privileged run, in an isolated system with real SSH: once with sshd started directly and once with sshd started by the socket. A config file changed after sshd started must make the dry run refuse, with account state unchanged. Before the install, the dry run reads the sshd policy and the install refuses when that read fails; on an idle socket that read is refused, so the install does not run until a route reads that policy. The captain runs `--install` once on the worker, with the crew's public key. The crew then logs in as fork-ci with its key and reads back that the login works. Run counts and results belong in the task record, not here.
+
+## Why
+
+- Why a key: the controller runs the worker's commands over SSH, and it needs a key the worker accepts without a password.
+- Why `fork-ci` writes its own key file: the home is writable by the worker, so root never writes into it.
+- Why the shell changes: sshd runs the account's login shell, and the account is provisioned with `nologin`. The controller needs a shell to run commands.
+- Why `restrict`: the key gets no port forwarding, agent forwarding or terminal.
+- Why no sshd change: the account's existing SSH setup already reads `.ssh/authorized_keys`, so no service reload is needed.
+- Why refuse rather than merge: an existing key file or policy could grant access the reviewed setup did not expect, so the install stops and asks.
+
