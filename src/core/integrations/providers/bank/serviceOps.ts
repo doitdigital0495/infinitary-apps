@@ -22,7 +22,7 @@ export type BankServiceOps = {
 };
 
 export function createBankServiceOps(
-  bindings: IntegrationBinding[],
+  bindings: readonly IntegrationBinding[],
   changed: () => IntegrationsView,
 ): BankServiceOps {
   const bankBinding = (): BankIntegrationBinding => {
