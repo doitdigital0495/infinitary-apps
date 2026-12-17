@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "tests-scratch-copy-with-ubuntu-package",
+      "reason": "Test only: loopback SSH sessions in tests/helpers/sshServer.ts and direct shell checks in src/core/devices/farSystems.test.ts keep kept-copy lookup on their scratch copy when the Ubuntu package is installed. No shipped behavior changed."
+    }
+  ]
+}

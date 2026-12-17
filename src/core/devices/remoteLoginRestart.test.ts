@@ -13,7 +13,6 @@ import {
 } from "../../../tests/helpers/remoteLoginHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SSH_SERVER_AVAILABLE } from "../../../tests/helpers/sshServer";
-import { sshWithStandInCopy } from "../../../tests/helpers/sshStandInCopy";
 import { STAND_IN_APP, standInFirstmate } from "../../../tests/helpers/standInFirstmate";
 
 /**
@@ -38,8 +37,7 @@ async function added(restarted: WorkOutcome | "usage" | undefined, keepCopy = tr
     updated: "running",
     ...(restarted ? { restarted } : {}),
   });
-  const ssh = sshWithStandInCopy(sshd.ssh)({ remote: them.env });
-  const at = await home({ ssh, bundle });
+  const at = await home({ ssh: sshd.ssh({ remote: them.env }), bundle });
   const device = await addChecked(at.remote, sshd.address);
   if (keepCopy) cpSync(bundle, join(them.work, "app", STAND_IN_APP), { recursive: true });
   const started = () => (existsSync(record) ? readFileSync(record, "utf8") : "");
