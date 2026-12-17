@@ -266,7 +266,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
 
     // Asking ahead for create_draft is refused and keeps no ask or allowance.
     const asksBeforeAhead = world.kept.size;
-    const ahead = await world.integrations.forTask("task-1").ahead([
+    const ahead = await world.integrations.forTask("task-1").ahead?.([
       {
         name: "Outlook",
         action: "create_draft",
@@ -274,7 +274,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
         reason: REASON,
       },
     ]);
-    const aheadRows = (ahead.data as { rows?: { state?: string; why?: string }[] } | undefined)
+    const aheadRows = (ahead?.data as { rows?: { state?: string; why?: string }[] } | undefined)
       ?.rows;
     expect(aheadRows?.[0]?.state).toBe("refused");
     expect(aheadRows?.[0]?.why).toMatch(/Only this time/i);

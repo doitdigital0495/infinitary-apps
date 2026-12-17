@@ -397,6 +397,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       ? {
           outlookMcpProcess: createSetAsideProcessSpawner(
             outlookMcpProcessPath,
+            // i18n-exempt: Electron utility process service name
             "Infinitary Outlook MCP",
           ),
         }

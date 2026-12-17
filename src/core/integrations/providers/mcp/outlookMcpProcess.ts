@@ -64,10 +64,11 @@ function detectParentPort(): ParentPort | undefined {
   return undefined;
 }
 
-const port = detectParentPort();
-if (!port) {
+const detectedPort = detectParentPort();
+if (!detectedPort) {
   process.exit(1);
 }
+const port: ParentPort = detectedPort;
 
 let nextGraphId = 0;
 const pendingGraph = new Map<
