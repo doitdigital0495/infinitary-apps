@@ -180,7 +180,7 @@ Infinitary は、メール、予定、ファイルを外部からの情報とし
 
 1. **設定 → 連携**の**接続**で**銀行**を押します。
 2. Infinitary は[シークレット](/ja/secrets/)内に RSA キーを生成し、秘密鍵を表示しません。
-3. Enable Banking Control Panel を開き、**Account Information** のみの Production アプリ（無料の制限モード）を作成して、リダイレクト URL（`https://enablebanking-callback.invalid/callback`）を貼り付け、公開証明書（`.pem`）を保存してアップロードします。
+3. Enable Banking Control Panel を開き、**Account Information** のみの Production アプリ（無料の制限モード）を作成し、必須の連絡先メールアドレス・プライバシーポリシー URL・利用規約 URL を入力して、リダイレクト URL（`https://enablebanking-callback.invalid/callback`）を貼り付け、公開証明書（`.pem`）を保存してアップロードします。
 4. Enable Banking Control Panel（無料の制限モード）でアプリを有効化し、読み取りたい銀行口座をそれぞれアプリに連携します。
 5. **アプリケーション ID** を貼り付けて**保存して続行**を押します。
 6. 銀行（例: Rabobank や Knab）と口座種別（**個人**または**法人**）を選び、**銀行へ進む**を押します。

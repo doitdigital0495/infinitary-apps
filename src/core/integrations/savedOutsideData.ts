@@ -147,7 +147,8 @@ export class SavedOutsideData {
       const now = this.options.now();
       if (label) {
         this.options.reads.setDeleteBeforeLabel(label, now);
-        this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
+        const labelCutoff = this.cutoffs().get(label) ?? now;
+        this.panelsDo(() => this.options.panels?.sweep(new Map([[label, labelCutoff]])));
       } else {
         this.options.reads.setDeleteBefore(now);
         this.panelsDo(() => this.options.panels?.deleteAll());
@@ -246,7 +247,7 @@ export class SavedOutsideData {
     for (const reader of readers) {
       let visit: Visit;
       try {
-        visit = await this.visit(reader, due, claude, mode.full, cutoff);
+        visit = await this.visit(reader, due, claude, mode.full, cutoff, mode.onlyLabel);
       } catch (error) {
         this.options.log(
           `[outside-data] ${reader}: ${error instanceof Error ? error.message : String(error)}`,
@@ -272,6 +273,7 @@ export class SavedOutsideData {
     claude: ClaudeFiles,
     full: boolean,
     cutoff: number,
+    onlyLabel?: string,
   ): Promise<Visit> {
     const rule = dueRule(due.kinds);
     const legacy = due.legacy;
@@ -290,7 +292,11 @@ export class SavedOutsideData {
       const cutoffs = this.cutoffs();
       const dueSaved = this.options.reads
         .filesOf(reader)
-        .filter((entry) => entry.at <= (cutoffs.get(entry.label) ?? cutoff))
+        .filter(
+          (entry) =>
+            (!onlyLabel || entry.label === onlyLabel) &&
+            entry.at <= (cutoffs.get(entry.label) ?? cutoff),
+        )
         .map((entry) => entry.file);
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.

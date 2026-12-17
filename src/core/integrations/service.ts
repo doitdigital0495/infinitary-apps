@@ -846,11 +846,12 @@ export class IntegrationsService {
     // stand-in label are not.
     const noted = !row.connection.fence && row.binding.fence !== undefined;
     try {
-      if (
-        row.connection.canEditRuns &&
-        this.options.store.connections()[row.connection.id]?.ref !== row.ref
-      )
-        return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
+      if (row.connection.canEditRuns || row.connection.accountIdentity !== undefined) {
+        const current = this.rows().find((entry) => entry.connection.id === row.connection.id);
+        if (!current || current.ref !== row.ref) {
+          return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
+        }
+      }
       const called = await (signal
         ? row.binding.call(row.connection.id, action, input, caller, confirmed, signal)
         : confirmed
@@ -1428,27 +1429,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
-  private invalidateConnectionApprovals(id: string): void {
-    const row = this.rows().find((entry) => entry.connection.id === id);
-    if (!row) return;
-    for (const spec of row.connection.actions) {
-      if (this.allowed(row, spec)) this.grant(row, spec, false);
-    }
-    this.yeses.forgetConnection(row.ref);
-    const refs = this.options.store.connections();
-    if (refs[id]) {
-      delete refs[id];
-      this.options.store.writeConnections(refs);
-    }
-    this.options.ruleChanged?.();
-  }
-
   get bank(): BankServiceOps {
-    return createBankServiceOps(
-      this.options.bindings,
-      () => this.changed(),
-      (id) => this.invalidateConnectionApprovals(id),
-    );
+    return createBankServiceOps(this.options.bindings, () => this.changed());
   }
 
   /**

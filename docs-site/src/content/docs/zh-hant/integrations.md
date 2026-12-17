@@ -180,7 +180,7 @@ Infinitary 把你的郵件、活動和檔案交給大副和船員時，會標示
 
 1. 在**設定 → 整合**的**連線**中點選**銀行**。
 2. Infinitary 會在[密鑰](/zh-hant/secrets/)內產生 RSA 金鑰，絕不顯示私鑰。
-3. 開啟 Enable Banking Control Panel，建立僅包含 **Account Information** 的 Production 應用程式（免費受限模式），貼上重新導向網址（`https://enablebanking-callback.invalid/callback`），並儲存後上傳公開憑證（`.pem`）。
+3. 開啟 Enable Banking Control Panel，建立僅包含 **Account Information** 的 Production 應用程式（免費受限模式），填寫必填的聯絡電子郵件、隱私權政策網址與條款網址，貼上重新導向網址（`https://enablebanking-callback.invalid/callback`），並儲存後上傳公開憑證（`.pem`）。
 4. 在 Enable Banking Control Panel（免費受限模式）中啟用應用程式，並將每個要讀取的銀行帳戶連結到該應用程式。
 5. 貼上**應用程式 ID** 並點選**儲存並繼續**。
 6. 選擇銀行（例如 Rabobank 或 Knab）與帳戶類型（**個人**或**企業**），然後點選**前往銀行**。

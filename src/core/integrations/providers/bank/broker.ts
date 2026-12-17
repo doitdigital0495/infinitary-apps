@@ -156,6 +156,8 @@ export function enableBankingSecretBroker(
     baseUrl?: string;
     /** Test-only composition flag permitting an `http://127.0.0.1` / `localhost` stand-in. */
     allowLoopbackBaseUrl?: boolean;
+    /** Optional dispatch-time guard run right before sending HTTP (returns refusal text to abort). */
+    beforeSend?: (req: { method: string; path: string }) => string | undefined;
     fetch?: typeof fetch;
     now?: () => number;
   } = {},
@@ -210,6 +212,8 @@ export function enableBankingSecretBroker(
         async run(values): Promise<EnableBankingBrokerResponse> {
           const key = values.key;
           if (!key) throw new Error("Enable Banking key unavailable.");
+          const blocked = options.beforeSend?.({ method: req.method, path: req.path });
+          if (blocked) throw new Error(blocked);
           const jwt = signEnableBankingJwt(key, req.appId, Math.floor(now() / 1000));
           const headers: Record<string, string> = {
             // i18n-exempt: HTTP Authorization header

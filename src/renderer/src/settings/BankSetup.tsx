@@ -150,19 +150,25 @@ export function BankSetup({
     };
   }, [step]);
 
-  // Renewal mode: start link immediately for the existing bank row.
+  const renewId = renew?.id;
+  const renewBank = renew?.bank?.bank;
+  const renewCountry = renew?.bank?.country;
+  const renewPsuType = renew?.bank?.psuType;
+
+  // Renewal mode: start link only when renew row identity or explicit restart changes,
+  // never on incoming IntegrationsView pushes.
   useEffect(() => {
     void renewAttempt;
-    if (!renew?.bank) return;
+    if (!renewId || !renewBank || !renewCountry || !renewPsuType) return;
     let live = true;
     setBusy(true);
     setProblem("");
     void window.infinitary.integrations.bank
       .linkStart({
-        bank: renew.bank.bank,
-        country: renew.bank.country,
-        psuType: renew.bank.psuType,
-        rowId: renew.id,
+        bank: renewBank,
+        country: renewCountry,
+        psuType: renewPsuType,
+        rowId: renewId,
       })
       .then((started) => {
         if (!live) return;
@@ -178,7 +184,7 @@ export function BankSetup({
     return () => {
       live = false;
     };
-  }, [renew, renewAttempt, openUrl]);
+  }, [renewId, renewBank, renewCountry, renewPsuType, renewAttempt, openUrl]);
 
   const filteredBanks = filter.trim()
     ? banks.filter((b) => b.name.toLowerCase().includes(filter.trim().toLowerCase()))

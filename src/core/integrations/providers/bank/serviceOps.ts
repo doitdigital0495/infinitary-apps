@@ -20,13 +20,12 @@ export type BankServiceOps = {
   linkFinish(input: BankLinkFinishInput): Promise<{ id: string; view: IntegrationsView }>;
   linkCancel(input?: BankLinkCancelInput): IntegrationsView;
   clearCache(): void;
-  pruneExpiredCache(): void;
+  pruneExpiredCache(): Promise<void>;
 };
 
 export function createBankServiceOps(
   bindings: readonly IntegrationBinding[],
   changed: () => IntegrationsView,
-  onConnectionChanged: (id: string) => void,
 ): BankServiceOps {
   const bankBinding = (): BankIntegrationBinding => {
     const binding = bindings.find((entry) => entry.kind === "bank");
@@ -50,8 +49,7 @@ export function createBankServiceOps(
     aspsps: (country) => wrap(() => bankBinding().listAspsps(country)),
     linkStart: (input) => wrap(() => bankBinding().startLink(input)),
     linkFinish: async (input) => {
-      const { id, accountsChanged } = await wrap(() => bankBinding().finishLink(input));
-      if (accountsChanged) onConnectionChanged(id);
+      const { id } = await wrap(() => bankBinding().finishLink(input));
       return { id, view: changed() };
     },
     linkCancel: (input) => {
@@ -62,9 +60,9 @@ export function createBankServiceOps(
       const binding = bindings.find((entry) => entry.kind === "bank");
       if (binding) (binding as BankIntegrationBinding).clearCache();
     },
-    pruneExpiredCache: () => {
+    pruneExpiredCache: async () => {
       const binding = bindings.find((entry) => entry.kind === "bank");
-      if (binding) (binding as BankIntegrationBinding).pruneExpiredCache();
+      if (binding) await (binding as BankIntegrationBinding).pruneExpiredCache();
     },
   };
 }

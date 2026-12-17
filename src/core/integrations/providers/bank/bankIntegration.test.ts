@@ -170,7 +170,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         res.end(JSON.stringify({ message: "OK" }));
         return;
       }
-      if (req.method === "GET" && url.pathname === "/accounts/uid-rabo-1/balances") {
+      if (req.method === "GET" && /^\/accounts\/[^/]+\/balances$/.test(url.pathname)) {
         standIn.providerAccountCalls += 1;
         standIn.balanceCalls += 1;
         if (standIn.holdBalanceResponse) await standIn.holdBalanceResponse();
@@ -285,8 +285,11 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     rmSync(root, { recursive: true, force: true });
   });
 
-  function setupService() {
-    const secrets = integrationKeys();
+  function setupService(
+    existingSecrets?: ReturnType<typeof integrationKeys>,
+    asks?: ConstructorParameters<typeof IntegrationsService>[0]["asks"],
+  ) {
+    const secrets = existingSecrets ?? integrationKeys();
     const binding = bankIntegration({
       root,
       keys: secrets.keys,
@@ -299,6 +302,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       bindings: [binding],
       store: new IntegrationSettingsStore(root),
       now: () => clock,
+      ...(asks ? { asks } : {}),
     });
     return { secrets, binding, service };
   }
@@ -757,5 +761,234 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     });
     clock += 181 * 24 * 60 * 60 * 1000;
     expect(service.view().integrations.find((r) => r.id === id2)?.health).toBe("needs_reauth");
+  });
+
+  it("blocks stale Bank dispatch without view(), invalidates multi-account cache on installed Delete, completes restart-safe cleanup, and preserves duplicates across continuation_key invocations", async () => {
+    const keptAsks = new Map<
+      string,
+      Parameters<
+        NonNullable<ConstructorParameters<typeof IntegrationsService>[0]["asks"]>["keep"]
+      >[1]
+    >();
+    const { secrets, service } = setupService(undefined, {
+      keep: (_taskId, ask) => {
+        keptAsks.set(ask.id, ask);
+      },
+      present: () => {},
+      take: (_taskId, askId) => {
+        const ask = keptAsks.get(askId);
+        if (!ask) return { refused: "ask not found" };
+        keptAsks.delete(askId);
+        return { ask };
+      },
+      record: () => {},
+    });
+
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+
+    // 1. Link a 2-account Rabobank row and trigger installed Delete (onDelete -> clearCache)
+    // while account 1 is awaiting HTTP: NEITHER account 1 NOR account 2 may write back to cache.
+    standIn.nextSessionAccounts = [
+      {
+        uid: "uid-rabo-1",
+        account_id: { iban: "NL01RABO0123456789", other: null },
+        currency: "EUR",
+        name: "Rabobank Primary",
+        cash_account_type: "CACC",
+        identification_hash: "hash-rabo-1",
+        usage: "PRIV",
+      },
+      {
+        uid: "uid-rabo-2",
+        account_id: { iban: "NL02RABO0123456789", other: null },
+        currency: "EUR",
+        name: "Rabobank Savings",
+        cash_account_type: "SVGS",
+        identification_hash: "hash-rabo-2",
+        usage: "PRIV",
+      },
+    ];
+    const s1 = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+    });
+    const st1 = new URL(s1.url).searchParams.get("state") ?? "";
+    const { id } = await service.bank.linkFinish({
+      linkId: s1.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(st1)}`,
+    });
+    standIn.nextSessionAccounts = undefined;
+    service.setRule(id, "balances", true);
+
+    let releaseFirstAccount!: () => void;
+    let heldOnce = false;
+    const firstAccountStarted = new Promise<void>((resolve) => {
+      standIn.holdBalanceResponse = () => {
+        if (heldOnce) return Promise.resolve();
+        heldOnce = true;
+        resolve();
+        return new Promise<void>((done) => {
+          releaseFirstAccount = done;
+        });
+      };
+    });
+    const multiBalanceCall = service.call({ kind: "firstmate" }, "Rabobank", "balances", {});
+    await firstAccountStarted;
+    // Simulate installed Settings Data Delete invoking onDelete -> service.bank.clearCache().
+    service.bank.clearCache();
+    releaseFirstAccount();
+    await multiBalanceCall;
+    standIn.holdBalanceResponse = undefined;
+    const afterMultiDelete = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    expect(afterMultiDelete["hash-rabo-1"].balances).toBeUndefined();
+    expect(afterMultiDelete["hash-rabo-2"].balances).toBeUndefined();
+    expect(afterMultiDelete["hash-rabo-1"].readTimestamps).toHaveLength(1);
+    expect(afterMultiDelete["hash-rabo-2"].readTimestamps).toHaveLength(1);
+
+    // 2. Final dispatch guard: an ask queued BEFORE a changed-account renewal (and an Always-allow
+    // rule granted before renewal) cannot dispatch to the new account set while DELETE is held,
+    // even without calling service.view().
+    service.setRule(id, "balances", false);
+    const balanceCallsBeforeGuard = standIn.balanceCalls;
+    const queuedRes = await service.call(
+      { kind: "task", taskId: "task-bank-1" },
+      "Rabobank",
+      "balances",
+      {},
+      "Check balance",
+    );
+    expect(queuedRes.refused).toBe("refused");
+    expect(keptAsks.size).toBe(1);
+    const preRenewalAskId = [...keptAsks.keys()][0] ?? "";
+    expect(preRenewalAskId).toBeTruthy();
+    // Also grant Always allow before renewal, then hold DELETE during changed-account renewal.
+    service.setRule(id, "balances", true);
+    let releaseRenewalDelete!: () => void;
+    const renewalDeleteStarted = new Promise<void>((resolve) => {
+      standIn.holdDeleteResponse = () => {
+        resolve();
+        return new Promise<void>((done) => {
+          releaseRenewalDelete = done;
+        });
+      };
+    });
+    standIn.nextSessionId = "sess-rabo-new-acct";
+    standIn.nextSessionAccounts = [
+      {
+        uid: "uid-rabo-1",
+        account_id: { iban: "NL99RABO9999999999", other: null },
+        currency: "EUR",
+        name: "Rabobank Replaced",
+        cash_account_type: "CACC",
+        identification_hash: "hash-rabo-replaced",
+        usage: "PRIV",
+      },
+    ];
+    const rStart = await service.bank.linkStart({
+      bank: "Rabobank",
+      country: "NL",
+      psuType: "personal",
+      rowId: id,
+    });
+    const rState = new URL(rStart.url).searchParams.get("state") ?? "";
+    const rFinishPromise = service.bank.linkFinish({
+      linkId: rStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rabo&state=${encodeURIComponent(rState)}`,
+    });
+    await renewalDeleteStarted;
+    // WITHOUT calling service.view():
+    // (a) Approving the pre-renewal ask MUST refuse without calling the provider.
+    const guardSend = await service.sendAsk("task-bank-1", preRenewalAskId, "once");
+    expect(guardSend.ok).toBe(false);
+    expect(standIn.balanceCalls).toBe(balanceCallsBeforeGuard);
+    // (b) A direct call under the old Always-allow MUST NOT dispatch; it asks again instead.
+    const directDuringHeldDelete = await service.call(
+      { kind: "task", taskId: "task-bank-1" },
+      "Rabobank",
+      "balances",
+      {},
+      "Check balance after renewal",
+    );
+    expect(directDuringHeldDelete.refused).toBe("refused");
+    expect(keptAsks.size).toBe(1);
+    expect(standIn.balanceCalls).toBe(balanceCallsBeforeGuard);
+    releaseRenewalDelete();
+    await rFinishPromise;
+    standIn.holdDeleteResponse = undefined;
+    standIn.nextSessionAccounts = undefined;
+    standIn.nextSessionId = undefined;
+
+    // 3. Cross-invocation continuation_key resume preserves duplicate bookings across invocations
+    // and refuses mismatched account/range cursors.
+    service.setRule(id, "transactions", true);
+    service.setRule(id, "balances", true);
+    // Spend 3 reads on hash-rabo-replaced so only 1 slot remains in the 24h window.
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
+    await service.call({ kind: "firstmate" }, "Rabobank", "balances", { refresh: true });
+    standIn.extraDuplicateBookings = true;
+    const txPart1 = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+      refresh: true,
+    });
+    expect(txPart1.refused).toBeFalsy();
+    const part1Payload = JSON.parse(fencedSpans(txPart1.text)[0]?.words ?? "{}") as {
+      incomplete: boolean;
+      accounts: Array<{
+        incomplete?: boolean;
+        next_continuation_key?: string;
+      }>;
+      transactions: Array<{ counterparty_name?: string }>;
+    };
+    expect(part1Payload.incomplete).toBe(true);
+    expect(part1Payload.accounts[0]?.next_continuation_key).toBe("page-2");
+    // Advance 25h so budget refills.
+    clock += 25 * 60 * 60 * 1000;
+    // Mismatched date_from with continuation_key must be refused.
+    const mismatchResume = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+      date_from: "2026-11-01",
+      continuation_key: "page-2",
+    });
+    expect(mismatchResume.refused).toBeTruthy();
+    // Matching resume fetches page-2 and preserves ALL 3 identical Coffee Bar bookings.
+    const txPart2 = await service.call({ kind: "firstmate" }, "Rabobank", "transactions", {
+      account: "uid-rabo-1",
+      continuation_key: "page-2",
+    });
+    expect(txPart2.refused).toBeFalsy();
+    const part2Payload = JSON.parse(fencedSpans(txPart2.text)[0]?.words ?? "{}") as {
+      incomplete: boolean;
+      accounts: Array<{
+        incomplete?: boolean;
+        next_continuation_key?: string;
+      }>;
+      transactions: Array<{ counterparty_name?: string }>;
+    };
+    expect(part2Payload.incomplete).toBeUndefined();
+    expect(part2Payload.accounts[0]?.next_continuation_key).toBeUndefined();
+    const coffeeCount = part2Payload.transactions.filter(
+      (t) => t.counterparty_name === "Coffee Bar",
+    ).length;
+    expect(coffeeCount).toBe(3);
+
+    // 4. Restart-safe last-row Remove: failing DELETE persists BOTH pendingRevocations and
+    // pendingKeyForget before DELETE finishes, and a restarted instance finishes both via ticker.
+    standIn.deleteStatusOverride = 503;
+    await service.remove(id);
+    const savedApp = JSON.parse(readFileSync(join(root, "bank-app.json"), "utf8"));
+    expect(savedApp.pendingRevocations).toContain("sess-rabo-new-acct");
+    expect(savedApp.pendingKeyForget).toBe(true);
+    expect(await secrets.entries()).toHaveLength(1);
+
+    // Simulate app restart with fresh Secrets controller + service on the same root and custody.
+    standIn.deleteStatusOverride = undefined;
+    secrets.restart();
+    const restarted = setupService(secrets);
+    await restarted.service.bank.pruneExpiredCache();
+    expect(standIn.deletedSessions).toContain("sess-rabo-new-acct");
+    expect(await secrets.entries()).toHaveLength(0);
   });
 });

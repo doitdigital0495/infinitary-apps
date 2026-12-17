@@ -180,7 +180,7 @@ Infinitary는 메일, 일정, 파일을 지시가 아니라 외부에서 온 정
 
 1. **설정 → 연동**의 **연결**에서 **은행**을 누릅니다.
 2. Infinitary가 [보안 저장소](/ko/secrets/) 안에 RSA 키를 생성하며 개인 키는 표시하지 않습니다.
-3. Enable Banking Control Panel을 열고 **Account Information** 전용 Production 앱(무료 제한 모드)을 만든 뒤, 리디렉션 URL(`https://enablebanking-callback.invalid/callback`)을 붙여넣고 공개 인증서(`.pem`)를 저장해 업로드합니다.
+3. Enable Banking Control Panel을 열고 **Account Information** 전용 Production 앱(무료 제한 모드)을 만든 뒤, 필수 연락처 이메일·개인정보 처리방침 URL·이용약관 URL을 입력하고 리디렉션 URL(`https://enablebanking-callback.invalid/callback`)을 붙여넣고 공개 인증서(`.pem`)를 저장해 업로드합니다.
 4. Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 읽으려는 은행 계좌를 각각 앱에 연결합니다.
 5. **애플리케이션 ID**를 붙여넣고 **저장 후 계속**을 누릅니다.
 6. 은행(예: Rabobank 또는 Knab)과 계좌 유형(**개인** 또는 **비즈니스**)을 선택한 뒤 **은행으로 계속**을 누릅니다.

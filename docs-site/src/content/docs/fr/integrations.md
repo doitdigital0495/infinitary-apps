@@ -180,7 +180,7 @@ Les comptes bancaires se connectent en lecture seule via votre propre applicatio
 
 1. Cliquez sur **Banque** sous **Connexions** dans **Réglages → Intégrations**.
 2. Infinitary génère une clé RSA dans [Secrets](/fr/secrets/) et n'affiche jamais la clé privée.
-3. Ouvrez le Control Panel Enable Banking, créez une application Production avec **Account Information** uniquement (mode restreint gratuit), collez l'adresse de redirection (`https://enablebanking-callback.invalid/callback`), puis enregistrez et importez le certificat public (`.pem`).
+3. Ouvrez le Control Panel Enable Banking, créez une application Production avec **Account Information** uniquement (mode restreint gratuit), renseignez l'adresse e-mail de contact, l'URL de politique de confidentialité et l'URL des conditions requises, collez l'adresse de redirection (`https://enablebanking-callback.invalid/callback`), puis enregistrez et importez le certificat public (`.pem`).
 4. Activez l'application dans le Control Panel Enable Banking (mode restreint gratuit) et liez chaque compte bancaire à lire à votre application.
 5. Collez votre **ID d'application** et cliquez sur **Enregistrer et continuer**.
 6. Choisissez votre banque (par exemple Rabobank ou Knab) et le type de compte (**Personnel** ou **Professionnel**), puis cliquez sur **Continuer vers la banque**.

@@ -180,7 +180,7 @@ Tài khoản ngân hàng kết nối chỉ đọc thông qua ứng dụng Enable
 
 1. Nhấn **Ngân hàng** trong mục **Kết nối** ở **Cài đặt → Tích hợp**.
 2. Infinitary tạo khóa RSA bên trong [Bí mật](/vi/secrets/) và không bao giờ hiển thị khóa riêng.
-3. Mở Enable Banking Control Panel, tạo ứng dụng Production chỉ với **Account Information** (chế độ hạn chế miễn phí), dán địa chỉ chuyển hướng (`https://enablebanking-callback.invalid/callback`), sau đó lưu và tải lên chứng chỉ công khai (`.pem`).
+3. Mở Enable Banking Control Panel, tạo ứng dụng Production chỉ với **Account Information** (chế độ hạn chế miễn phí), điền email liên hệ, URL chính sách quyền riêng tư và URL điều khoản bắt buộc, dán địa chỉ chuyển hướng (`https://enablebanking-callback.invalid/callback`), sau đó lưu và tải lên chứng chỉ công khai (`.pem`).
 4. Kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và liên kết từng tài khoản ngân hàng bạn muốn đọc với ứng dụng.
 5. Dán **ID ứng dụng** và nhấn **Lưu và tiếp tục**.
 6. Chọn ngân hàng (ví dụ Rabobank hoặc Knab) và loại tài khoản (**Cá nhân** hoặc **Doanh nghiệp**), rồi nhấn **Tiếp tục tới ngân hàng**.

@@ -569,10 +569,11 @@ describe("words from outside in saved conversations", () => {
     expect(readFileSync(firstmateFile, "utf8")).toContain(NOTE);
   });
 
-  it("scopes provider-removal deletion to that provider's label without erasing another provider's saved data", async () => {
+  it("scopes provider-removal deletion to that provider's label without erasing another provider's saved data, files, panels, or pre-aged read hours", async () => {
     const w = await world();
-    // Wire both Google and Bank kept labels in a SavedOutsideData instance.
+    // Wire both Google and Bank kept labels in a SavedOutsideData instance with a panels spy.
     const bankNote = outsideDataDeletedNote(BANK_DATA_KEPT.what);
+    const panelSweeps: Array<Map<string, number>> = [];
     const savedBoth = new SavedOutsideData({
       paths: w.paths,
       reads: w.reads,
@@ -585,6 +586,12 @@ describe("words from outside in saved conversations", () => {
       task: (id) => w.tasks.get(id),
       runs: { rewrite: () => 0 },
       inbox: { rewrite: () => 0 },
+      panels: {
+        sweep: (cutoffs) => {
+          panelSweeps.push(new Map(cutoffs));
+          return 0;
+        },
+      },
       conversations: {
         busy: () => false,
         held: () => false,
@@ -597,28 +604,38 @@ describe("words from outside in saved conversations", () => {
       log: () => {},
     });
 
+    const googleFile = await w.crewSaves("task-1", randomBytes(1_024));
     const googleAnswer = await w.crewReads("task-1");
+    w.append(w.piFile, w.piTurn("call-google", googleAnswer));
+
+    // Advance 31 days so Google's read hour and hand-over file are already pre-aged (due).
+    w.clock.now += 31 * DAY;
+
     const bankAnswer = fencedAnswer(JSON.stringify({ bank: "Rabobank", balance: "1234.56 EUR" }), {
       label: BANK_DATA_FENCE,
       value: "deadbeef01234567",
       at: w.clock.now,
     });
     w.reads.note("task-1", w.clock.now);
-    w.append(w.piFile, w.piTurn("call-google", googleAnswer));
     w.append(w.piFile, w.piTurn("call-bank", bankAnswer));
 
-    // Scoped delete of bank-data scrubs bank content while keeping Google content intact,
-    // and does NOT settle shared read ledger hours so Google content is still swept after 30 days.
+    // Scoped delete of bank-data scrubs bank content and sweeps only bank-data panels,
+    // while keeping Google's pre-aged conversation content, hand-over file, and due read hour intact.
     await savedBoth.deleteNow(BANK_DATA_FENCE);
+    expect(panelSweeps).toHaveLength(1);
+    expect([...(panelSweeps[0]?.keys() ?? [])]).toEqual([BANK_DATA_FENCE]);
+    expect(existsSync(googleFile)).toBe(true);
+    expect(w.reads.filesOf("task-1")).toHaveLength(1);
     const afterBankDelete = readFileSync(w.piFile, "utf8");
     expect(afterBankDelete).toContain(bankNote);
     expect(afterBankDelete).not.toContain("1234.56 EUR");
     expect(afterBankDelete).toContain(LENA.subject);
-    expect(w.reads.due(w.clock.now + 31 * DAY)).toContain("task-1");
+    expect(w.reads.due(w.clock.now)).toContain("task-1");
 
-    // 31 days later, the normal sweep still cleans the remaining Google content.
-    w.clock.now += 31 * DAY;
+    // A normal sweep now cleans the pre-aged Google content and hand-over file.
     await savedBoth.sweep();
+    expect(existsSync(googleFile)).toBe(false);
+    expect(w.reads.filesOf("task-1")).toEqual([]);
     const afterSweep = readFileSync(w.piFile, "utf8");
     expect(afterSweep).toContain(NOTE);
     expect(afterSweep).not.toContain(LENA.subject);
