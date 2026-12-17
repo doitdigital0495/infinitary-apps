@@ -21,7 +21,7 @@ Older polls cannot overwrite a save or its recovery; feedback remains until the 
 General switches and the model board are disabled during their writes.
 A refused decision-key save stops the dependent model-selection write, and the write-only key draft still clears at submission.
 
-The look (size, theme, wash, crew model names and the usage unit), Your panels, the first mate model, the sharing switches and the one-time ask, and account edits (prefer, rename, pause or resume, disconnect) use that boundary and a writer of their own too.
+The look (size, theme, wash, crew labels and the usage unit), Your panels, the first mate model, the sharing switches and the one-time ask, and account edits (prefer, rename, pause or resume, disconnect) use that boundary and a writer of their own too.
 A value the core pushes is saved state as well (`SettingSave.apply`), and like a poll it never replaces a save or its recovery.
 The look's writer lives in the shell store, because the usage-unit command writes it from anywhere.
 Its controls show a choice at once, each write sends the whole saved look with only that choice changed, and the window takes the saved look again once every write is answered; a refusal is told beside the control that made it, the usage unit's in Usage.

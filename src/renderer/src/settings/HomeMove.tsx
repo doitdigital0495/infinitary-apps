@@ -8,6 +8,7 @@ import { Button } from "../design";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { MovePanel } from "./MovePanel";
 import { ReadyAddress } from "./ReadyAddress";
+import { SignInsThere } from "./SignInsThere";
 
 /** What this computer keeps on once the first mate left it (`MoveLeave`). */
 export function leaveLine(leave: MoveLeave): string {
@@ -406,6 +407,9 @@ export function HomeMoveQuestion({
                 />
               )}
               <LookForSpace deviceId={device.id} label={label} gap={gap} />
+              {gap.id === "sign-ins" && ready.missing && (
+                <SignInsThere deviceId={device.id} missing={ready.missing} />
+              )}
             </li>
           ))}
         </ul>

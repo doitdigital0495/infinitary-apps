@@ -10,6 +10,7 @@ import {
   browserDriverOf,
   CLOSE_PAGE_LABEL,
   canOpenAgain,
+  heldHttpOffer,
   NOT_NOW_LABEL,
   notSecureAddress,
   OPEN_AGAIN_LABEL,
@@ -874,9 +875,11 @@ export function TaskBrowserView({
   // A page on an address the browser refuses shows the engine's own error:
   // the same line says what Infinitary blocked and why.
   const blocked =
-    fact?.state === "open" && fact.blocked
-      ? blockedWords(fact.site, fact.blocked, driver)
-      : undefined;
+    fact?.state === "open" && fact.policyBlocked
+      ? m.cardBrowserBlockedPolicy({ site: fact.site })
+      : fact?.state === "open" && fact.blocked
+        ? blockedWords(fact.site, fact.blocked, driver)
+        : undefined;
   const noticeWords =
     addressRefusal?.text ??
     unanswered ??
@@ -914,8 +917,8 @@ export function TaskBrowserView({
     ? undefined
     : addressRefusal
       ? addressRefusal.http
-      : unanswered === undefined && fact?.state === "open" && fact.blocked === "insecure"
-        ? fact.url
+      : unanswered === undefined
+        ? heldHttpOffer(fact)
         : undefined;
 
   const notice =

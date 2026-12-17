@@ -7,7 +7,7 @@ source:
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "edcfa9907ae23156"
+    "501de18110f14488"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -112,7 +112,8 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Vous pouvez toujours redimensionner chaque carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
-- **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
+- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, par défaut, **Clé de tâche**, **Titre court**, quelques mots qui nomment sa tâche, ou **Désactivé**.
+  Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.

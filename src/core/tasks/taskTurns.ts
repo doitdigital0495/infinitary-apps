@@ -608,6 +608,8 @@ export class TaskTurns {
     error: string,
     typed?: TypedFailure,
     retry?: { failures: number; since: number; stuck?: true },
+    /** The server's own reason beside `error`, as `turn_failed` carried it. */
+    serverReason?: string,
   ): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
@@ -626,6 +628,7 @@ export class TaskTurns {
           ...(typed?.access ? { access: typed.access } : {}),
           ...(typed?.refused ? { refused: typed.refused } : {}),
           ...(typed?.bypassWithheld ? { bypassWithheld: true } : {}),
+          ...(serverReason ? { serverReason } : {}),
           ...(retry ? { retry, feedOnce: providerOutageFold(retry.since) } : {}),
         },
       });

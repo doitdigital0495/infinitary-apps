@@ -37,6 +37,7 @@ import { JoinedHome } from "../devices/joinedHome";
 import { DevicePairing } from "../devices/pairing";
 import type { CoreDispatch } from "../dispatcher";
 import { CoreEventBus } from "../events";
+import { JOIN_SAVE_MS, JOINING_FILE } from "../homeMove/joinHere";
 import { localYesRefusalOf, readLocalYes } from "../policy/localYes";
 import { askDoor } from "../policy/localYesDoor";
 import { createManagedPolicy } from "../policy/managedPolicy";
@@ -1733,5 +1734,54 @@ describe("a computer that runs work, asked for its sign-ins after its stop", () 
     await started.run.stop();
     await expect(accounts?.()).rejects.toThrow("This computer is stopping.");
     expect(loaded).toBe(0);
+  });
+});
+
+describe("a work service beside the first mate that joins its work", () => {
+  // INF-13035's approved plan, part 2: the first mate stops the work service
+  // beside it where nothing is lost, as a hand-over does, before taking its
+  // work over (docs/devices.md, "Work a move left beside the first mate").
+  it("stops each conversation as a hand-over does before letting go once a join is noted beside it, and only then", async () => {
+    const at = await home();
+    for (const joining of [true, false]) {
+      const homeData = scratchDir("infinitary-joined-home-");
+      const dataDir = join(homeData, "work");
+      mkdirSync(dataDir);
+      const joined = await join_(await at.link(), dataDir, person().io);
+      if (!joined.ok) throw new Error(joined.reason);
+      mkdirSync(join(dataDir, "tasks", "t-left"), { recursive: true });
+      if (joining) writeFileSync(join(homeData, JOINING_FILE), "{}\n");
+      const steps: string[] = [];
+      const started = startHelper({
+        dataDir,
+        say: () => {},
+        retryMs: [20],
+        conversations: async () => {
+          steps.push("held");
+          return {
+            host: {
+              stopping: () => {},
+              reached: () => {},
+              homeAsked: () => {},
+              taskKeyOf: () => undefined,
+              saveForHandOver: async (limitMs: number) => {
+                steps.push(`saved within ${limitMs} ms`);
+              },
+            },
+            close: async () => {
+              steps.push("closed");
+            },
+          } as unknown as Conversations;
+        },
+      });
+      if (!started.ok) throw new Error(started.reason);
+      runs.push(started.run);
+      await expect.poll(() => steps).toEqual(["held"]);
+
+      await started.run.stop();
+      expect(steps).toEqual(
+        joining ? ["held", `saved within ${JOIN_SAVE_MS} ms`, "closed"] : ["held", "closed"],
+      );
+    }
   });
 });

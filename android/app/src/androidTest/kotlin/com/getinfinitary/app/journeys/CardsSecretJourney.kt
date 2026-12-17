@@ -2,9 +2,11 @@ package com.getinfinitary.app.journeys
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -13,7 +15,8 @@ import org.junit.runner.RunWith
  * task's ask to keep a secret reaches the phone as Infinitary's own card with one masked field; the value typed there is
  * kept in Secrets under the asked name and place, and the card goes. A Keep that cannot finish because what the card
  * replaces changed on the computer leaves the card up with new passes, and the phone says why. The card takes a reply
- * for the crewmate that asked only once Chat is pressed, never in a plain field beside the masked one.
+ * for the crewmate that asked only on its back, which Chat turns it to with the caret in the back's field, never in a
+ * plain field beside the masked one, and the reply shows in the back's thread (INF-6265 piece 1, as the iPhone's).
  *
  * Data: the real Secrets controller over disposable custody (`secrets-ready`), its kept calendar sign-in and an invented
  * key. Completion: the computer's Secrets lists the replaced sign-in at version 3 and the asked secret at version 1, and
@@ -49,14 +52,16 @@ class CardsSecretJourney : SecretsJourney() {
         val named = CardNodes.read(instrumentation).filter { it.bounds == field }.map { it.description }
         assertTrue("$named", named.any { it.startsWith("Stripe test key") && it.contains(place) })
         reveal("card-chat", "Chat").click()
-        requireVisible(By.res("card-reply"), "the thread's field")
-        eventually("Chat left the thread's field without the caret") { device.findObject(By.res("card-reply"))?.isFocused == true }
+        requireVisible(By.res("card-back"), "the card's back, which Chat turns to")
+        requireVisible(By.res("card-reply"), "the back's field")
+        eventually("Chat left the back's field without the caret") { device.findObject(By.res("card-reply"))?.isFocused == true }
         val question = "Which Stripe account should this key come from?"
         device.findObject(By.res("card-reply")).text = question
-        eventually("The thread's field never held the reply") { device.findObject(By.res("card-reply"))?.text == question }
+        eventually("The back's field never held the reply") { device.findObject(By.res("card-reply"))?.text == question }
         // Send takes a press only once the card's draft holds the words, a recomposition after the field shows them.
         waitUntilEnabled(By.res("card-send"), "Send")
-        reveal("card-send", "Send").click()
+        requireVisible(By.res("card-send"), "Send").click()
+        requireVisible(By.res("card-thread").hasDescendant(By.text(question)), "the reply in the back's thread")
         // The reply goes to the crewmate that asked, as a reply on this card, never into the masked field.
         eventually("The reply never reached the computer as this card's reply", 20_000) {
             home("card-state", method = "GET").list("calls").any { call ->
@@ -65,10 +70,13 @@ class CardsSecretJourney : SecretsJourney() {
                     args.optJSONObject(1)?.optString("text") == question
             }
         }
-        // Save secret stays beside its field, and the thread's own field carries no choice of the card.
-        reveal("card-action-${asked.getString("save")}", "Save secret")
-        reveal("card-action-${asked.getString("dontSave")}", "Don't save")
+        // Save secret stays with its field on the face, never under the back's plain field; Don't save is the back's too.
+        val save = asked.getString("save")
+        assertFalse("Save secret sits under the back's field\n${dump()}", exists(By.res("card-back").hasDescendant(By.res("card-action-$save"))))
+        requireVisible(By.res("card-back").hasDescendant(By.res("card-action-${asked.getString("dontSave")}")), "Don't save on the back")
         picture("1-secret-ask-thread")
+        requireVisible(By.res("thread-return"), "Card, which turns the card back to its face").click()
+        if (!device.wait(Until.gone(By.res("card-back")), WAIT_MS)) fail("The card stayed on its back\n${dump()}")
 
         type(title, "secret-ask-s1", "sk_test_invented_phone_value", enter = false)
         picture("2-secret-ask-typed")

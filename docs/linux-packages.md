@@ -128,13 +128,14 @@ With no store the install must add GNOME Keyring alone, with KWallet's store or 
 The no-store case is the check's own container, which the journey then runs on, and each other case runs in a throwaway container of the same image.
 On Ubuntu every case's container keeps apt's package lists, the packages it downloads and its mirror list in one folder of the runner's, so the first case downloads them and a later case downloads only the store it puts there first and what that store needs.
 
-The Ubuntu package depends on `libfuse2t64 | libfuse2` so a joined worker that can create a user namespace can run the AppImage it receives from its home.
+The Ubuntu package depends on `libfuse2t64 | libfuse2` so a joined worker whose user's systemd can create a user namespace can run the AppImage it receives from its home.
 The package remains installed when that worker changes to its own copy (`docs/devices.md`, "Keeping a copy on a Linux package computer").
 
 ## The sandbox
 
 Chromium's sandbox stays on in every package wherever it can start: no package, desktop entry or AppImage names `--no-sandbox` in how it is started, and only a launcher adds it, where the sandbox cannot start.
 On Ubuntu 24.04 and newer, which restrict user namespaces, the Ubuntu package's install script loads electron-builder's AppArmor profile that allows them.
+The profile follows the package's program and every program it starts, never a unit the user's systemd starts, so a joined worker there keeps no AppImage of its own (`docs/devices.md`, "Keeping a copy on a Linux package computer").
 Elsewhere it tests user namespaces as a person, with a uid map (`runuser -u nobody -- unshare -Ur true`), as Chromium makes them; where that fails and no profile loaded, it makes the sandbox helper setuid instead.
 The test runs as a person because a privileged container on a system that restricts user namespaces lets root make one but no other user, while its setuid helper works.
 Fedora, Arch and NixOS allow user namespaces, so the Arch recipe and the Nix package keep the helper an ordinary program.
@@ -225,6 +226,10 @@ Each zypper, dnf and pacman call in the install checks, including Fedora's store
 The check retries once after a failed or timed-out call and fails if the retry fails; it does not treat a failed Fedora query as a missing store.
 The download hosts of openSUSE, `download.opensuse.org` and `cdn.opensuse.org`, send each file on to a mirror they list for it, and a listed mirror can answer 404 for a file the repository's own index names while the hosts keep sending the same country to it for five minutes.
 So before a zypper retry the check points every openSUSE repository at `downloadcontent.opensuse.org`, which serves the same files itself, in the repositories' own files and in the index of Leap's openSUSE service, which rewrites them on every zypper call (`scripts/package-check-attempts.sh`); the first try reads the repositories the image ships, as a person's would.
+A pacman call the limit ends leaves its database lock, `/var/lib/pacman/db.lck`, behind, since pacman catches only SIGINT and SIGHUP, and a retry would stop at once on that lock.
+So before a pacman retry after the limit ended the call, the check removes that lock; the limit signals the call's whole process group, so nothing of the ended call still holds it.
+A slow mirror is what runs a pacman call past the limit, and pacman moves to the next mirror only when one fails: Arch Linux ARM's `mirror.archlinuxarm.org` sends most requests from GitHub's hosted runners to one mirror, which has served a few hundred kB/s while the others it lists served 10 MB/s.
+So that retry first times a download of the extra database from each mirror the image lists, without following redirects, and puts the fastest first in the mirror list, which the retry and every later pacman call in the container read; until a call runs past the limit, pacman reads the mirrors the image ships.
 The install, open and crew-turn step has a 30-minute limit on x64 and arm64, separate from the artifact fetch.
 
 On each, `tests/installed/installed-package.spec.ts` opens the installed app as its desktop entry does, on the runner's virtual screen with a throwaway HOME, profile and mock model provider (`playwright.installed.config.ts`, never the journey suite's).

@@ -2,7 +2,6 @@ import type { MergeWay, MergeWays } from "@shared/batches";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
-import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
 import {
   checkTimes,
@@ -468,13 +467,9 @@ export class GitLabForge implements Forge {
         true,
       );
     const iid = numbered(change, this.place);
-    const title = requireNamed(
-      change.title ?? "",
-      "pull request title",
-      this.options.namingRule?.() ?? null,
-    );
-    // A saved story squashes under its plain summary, never its rendered evidence (INF-228 F2).
-    const body = (change.squashMessage ?? change.body)?.trim() ?? "";
+    const title = change.squashSubject ?? change.title ?? "";
+    // An explicitly empty squash body must not fall back to the public description.
+    const body = change.squashMessage ?? change.body?.trim() ?? "";
     // `sha` is GitLab's guard: the merge is refused (409) if the merge
     // request moved on after its checks were read.
     let answer = (await this.client.request(
@@ -566,7 +561,7 @@ export class GitLabForge implements Forge {
     return ready;
   }
 
-  async pull(number: number): Promise<ForgePull> {
+  async pull(number: number, options?: { description: true }): Promise<ForgePull> {
     const request = await this.mergeRequest(number);
     const merged = request.state === "merged";
     const mergedSha = request.merge_commit_sha ?? request.squash_commit_sha;
@@ -602,6 +597,7 @@ export class GitLabForge implements Forge {
       base: request.target_branch,
       ...(request.source_branch ? { branch: request.source_branch } : {}),
       ...(request.title ? { title: request.title } : {}),
+      ...(options?.description ? { description: request.description ?? "" } : {}),
       ...(request.source_project_id !== undefined && request.target_project_id !== undefined
         ? {
             headRepo: sameProject(request)

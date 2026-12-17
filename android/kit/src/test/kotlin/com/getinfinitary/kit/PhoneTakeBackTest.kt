@@ -30,9 +30,12 @@ class PhoneTakeBackTest {
 
     private val reading by lazy { Reading() }
 
+    private fun strip(turn: PhoneLastTurn, page: PhoneConversationPage) = PhoneConversation.strip(turn, page.rounds, turn)
+
     /** The window is `TAKE_BACK_WINDOW_MS` from when the computer accepted the message, inclusive of its last moment. */
     @Test fun theNewestMessageMayBeTakenBackForItsFirstMinuteOnly() {
-        val newest = reading.lastTurn.round
+        val rounds = strip(reading.lastTurn, reading.strip)
+        val newest = rounds[0]
         val sentAt = newest.sentAt!!.toLong()
         assertEquals("ask-2", PhoneTakeBack.revertible(newest, sentAt))
         assertEquals("ask-2", PhoneTakeBack.revertible(newest, sentAt + 60_000))
@@ -44,6 +47,9 @@ class PhoneTakeBackTest {
         // A message from a computer that names no id or time is never offered.
         assertNull(PhoneTakeBack.revertible(newest.copy(askId = null), sentAt))
         assertNull(PhoneTakeBack.revertible(newest.copy(sentAt = null), sentAt))
+        // A card round is no message to take back, even one naming a message's id and time, as a line typed under a card may.
+        assertEquals(PhoneConversationRound.Kind.choice, rounds[1].kind)
+        assertNull(PhoneTakeBack.revertible(rounds[1].copy(askId = newest.askId, sentAt = newest.sentAt), sentAt))
     }
 
     @Test fun aMessageTakenBackIsMarkedAndOffersNothingMore() {
@@ -51,11 +57,12 @@ class PhoneTakeBackTest {
         assertEquals(listOf("chart the open tasks by project", "chart the open tasks"), listOf(back.you, back.previous?.you))
         assertEquals(listOf(true, true), listOf(back.takenBack, back.previous?.takenBack))
         assertEquals("ask-edit", back.askId)
-        assertNull(PhoneTakeBack.revertible(back.round, back.sentAt!!.toLong()))
         // The Conversation draws the replacement as Edited and the one it replaced as Reverted.
-        val rounds = PhoneConversation.strip(back, reading.takeBackStrip.rounds, back)
+        val rounds = strip(back, reading.takeBackStrip)
         assertEquals(listOf(true, true), rounds.map { it.takenBack })
         assertEquals("chart the open tasks", rounds[0].replaces)
+        assertEquals("ask-edit", rounds[0].askId)
+        assertNull(PhoneTakeBack.revertible(rounds[0], rounds[0].sentAt!!.toLong()))
     }
 
     /**
@@ -63,10 +70,12 @@ class PhoneTakeBackTest {
      * replacing the newest message past the minute, and stops once that message is taken back or no longer newest.
      */
     @Test fun anEditMarkOutlivesTheMinuteWhileItsMessageIsNewest() {
-        val newest = reading.lastTurn.round
+        val rounds = strip(reading.lastTurn, reading.strip)
+        val newest = rounds[0]
         assertEquals("ask-2", PhoneTakeBack.replaces("ask-2", newest))
-        assertNull(PhoneTakeBack.replaces("ask-2", reading.lastTurn.previous))
-        assertNull(PhoneTakeBack.replaces("ask-edit", reading.takeBack.round))
+        assertNull(PhoneTakeBack.replaces("ask-2", rounds[1].copy(askId = "ask-2")))
+        assertNull(PhoneTakeBack.replaces("ask-2", PhoneConversationRound.held(reading.lastTurn.previous!!, "older")))
+        assertNull(PhoneTakeBack.replaces("ask-edit", strip(reading.takeBack, reading.takeBackStrip)[0]))
         assertNull(PhoneTakeBack.replaces(null, newest))
         assertNull(PhoneTakeBack.replaces("ask-2", null))
     }

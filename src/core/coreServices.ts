@@ -226,6 +226,8 @@ export type CoreServices = {
   personal: PersonalExtensions;
   /** Removes one of the captain's own or added panels, as the first mate's remove does (`inf:plugins:remove`). */
   removePanel: (id: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
+  /** Removes an added runbook through the installer's queue, as the first mate's remove does (`inf:settings:runbooks:remove`). */
+  removeRunbook: (id: string) => Promise<string>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**

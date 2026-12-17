@@ -118,10 +118,16 @@ export function taskFeedLine(record: FeedSubject, event: TaskEvent): FeedLine | 
       // non-fatal) reads differently from a task that failed for good.
       const problem = crewProblem(text(data.error) ?? event.text, typedFailureOf(data));
       const retry = retryOf(data.retry);
-      if (retry) written = retriedProblemLine(problem, retry);
-      else
-        fact =
-          data.fatal === false ? said("feedProblem", { problem }) : said("feedFailed", { problem });
+      const line = retry
+        ? retriedProblemLine(problem, retry)
+        : saidPart(data.fatal === false ? "feedProblem" : "feedFailed", { problem });
+      // A custom connection's refused request keeps the server's own reason
+      // beside its words (docs/custom-api.md, "P1: guarded transport"): the
+      // line closes with it, so a person reads what the server objected to.
+      const reason = text(data.serverReason);
+      if (reason) fact = said("feedServerReason", { line, reason });
+      else if (typeof line === "string") written = line;
+      else fact = line;
       break;
     }
     case "landed":

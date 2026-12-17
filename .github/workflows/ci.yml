@@ -273,14 +273,25 @@ jobs:
         env:
           MAIN: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
         run: bash scripts/languages-on-main.sh "$MAIN"
-      - name: Set up Go for Tailscale helper tests
+      - name: Find Tailscale helper changes
+        id: tailscale-paths
         if: ${{ steps.base.outputs.batch == '' }}
+        run: |
+          # A plain request checks the selected commit against its first parent.
+          changed=$(git diff --name-only --no-renames "${CHANGE_BASE:-HEAD^1}" HEAD -- \
+            tailscale-helper/ scripts/generate-tailscale-licenses.ts \
+            android/app/src/main/assets/licenses/tailscale-NOTICE.txt)
+          if [ -n "$changed" ]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Set up Go for Tailscale helper tests
+        if: ${{ steps.tailscale-paths.outputs.run == 'true' }}
         uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
         with:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
       - name: Test built-in Tailscale helper
-        if: ${{ steps.base.outputs.batch == '' }}
+        if: ${{ steps.tailscale-paths.outputs.run == 'true' }}
         run: (cd tailscale-helper && GOTOOLCHAIN=auto go test -v -tags ts_omit_logtail -count=1 ./...) && node scripts/generate-tailscale-licenses.ts --check
       # The adherence lint caught nothing on 372 pull request runs (INF-2915's
       # plan), so it runs on a request, as main's check does, and before each

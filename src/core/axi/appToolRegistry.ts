@@ -23,6 +23,16 @@ export type AppToolVerbDef = {
   readonly tool: string;
   /** What the verb does, as a clause of its command's description when a seat holds only some verbs. */
   readonly does: string;
+  /**
+   * Optional fields the verb's call template shows beside its required ones: a field most first
+   * calls need, which a session copying the template would otherwise send only after a help read.
+   */
+  readonly shows?: readonly string[];
+  /**
+   * Its tool's description sits whole under its call template in the prompt, because it says when
+   * to call the verb, which a template cannot show and a help read comes too late to tell.
+   */
+  readonly describedWhole?: true;
 };
 
 export type AppToolCommandDef = {
@@ -40,7 +50,13 @@ export const APP_TOOL_COMMANDS = [
     // i18n-exempt: served to the crew in English
     verbs: [
       { verb: "report", tool: "report", does: "report finished work" },
-      { verb: "progress", tool: "note_progress", does: "note timeline progress" },
+      {
+        verb: "progress",
+        tool: "note_progress",
+        does: "note timeline progress",
+        shows: ["plan"],
+        describedWhole: true,
+      },
       { verb: "followup", tool: "file_followup", does: "file follow-ups" },
       { verb: "program", tool: "start_program", does: "start programs" },
       { verb: "tasks", tool: "tasks", does: "query the task record" },

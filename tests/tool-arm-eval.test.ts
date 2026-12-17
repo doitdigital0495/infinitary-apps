@@ -102,10 +102,14 @@ describe("what each arm serves", () => {
       const note = host.spec.instructions.base.slice(
         host.spec.instructions.base.indexOf(COMMANDS_NOTE),
       );
-      const taskLine = note.split("\n").find((line) => line.includes("infinitary-task-axi"))!;
-      expect(taskLine).toContain("report");
-      expect(taskLine).toContain("progress");
-      expect(taskLine).not.toContain("followup");
+      // One call template per served verb (INF-13056, part `call-templates`).
+      const verbs = note
+        .split("\n")
+        .filter((line) => line.startsWith("  - `infinitary-task-axi "))
+        .map((line) => line.split(" ")[4]);
+      expect(verbs).toContain("report");
+      expect(verbs).toContain("progress");
+      expect(verbs).not.toContain("followup");
       expect(host.spec.instructions.base.split(COMMANDS_NOTE)).toHaveLength(2);
     } finally {
       await host.close();

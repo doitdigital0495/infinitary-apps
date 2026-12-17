@@ -110,22 +110,80 @@ function savePackageRoute(dataDir: string, service: Service, unit: string): void
   writePrivate(join(route, "unit"), unit);
 }
 
+// The kept unit's probe's own exits, which `systemd-run --wait` passes on as its own.
+const NO_SANDBOX_EXIT = 10;
+const NO_FUSE_EXIT = 11;
+// i18n-exempt: shell probe, not a displayed message.
+const KEPT_UNIT_PROBE = `${SANDBOX_PROBE} || exit ${NO_SANDBOX_EXIT}; ${FUSE_PROBE} || exit ${NO_FUSE_EXIT}`;
+// i18n-exempt: lines in the service's own log, never shown.
+const KEPT_UNIT_REFUSALS: Readonly<Record<number, string>> = {
+  [NO_SANDBOX_EXIT]:
+    "a unit of the user's systemd cannot make a user namespace (unshare -Ur true), so the copy could not start its sandbox",
+  [NO_FUSE_EXIT]: "FUSE 2 cannot mount an AppImage here",
+};
+
+/**
+ * Runs the kept copy's probes as a transient unit of the user's own systemd,
+ * where the kept unit's launcher runs them. The package's process, and every
+ * program it starts, carries the package's AppArmor profile, which lets it
+ * make a user namespace that Ubuntu 24.04 and later refuse to a unit of the
+ * user's systemd; asked there, the probe passed where the kept copy then
+ * could not start (docs/helper.md, "Updated by its home"). Answers why the
+ * copy could not start, or null where it could.
+ */
+function keptUnitProbe(systemdRun: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    execFile(
+      systemdRun,
+      ["--user", "--wait", "--collect", "--quiet", "--", "/bin/sh", "-c", KEPT_UNIT_PROBE],
+      { env: hostEnv(), timeout: 15_000 },
+      (error, _stdout, stderr) => {
+        if (!error) return resolve(null);
+        const refusal = typeof error.code === "number" ? KEPT_UNIT_REFUSALS[error.code] : undefined;
+        if (refusal) return resolve(refusal);
+        const said = String(stderr).trim().split("\n").at(-1);
+        // i18n-exempt: a line in the service's own log, never shown.
+        resolve(
+          `the user's systemd did not run the check (${error.killed ? "no answer within 15 seconds" : said || `systemd-run ended with ${String(error.code)}`})`,
+        );
+      },
+    );
+  });
+}
+
+/**
+ * Whether this package computer can keep its home's AppImage as its own copy
+ * (docs/devices.md, "Keeping a copy on a Linux package computer"). Each answer
+ * goes to `log`, the run's own log (`work.log`), with what decided it.
+ */
 export async function canKeepPackageCopy(
   context: BackgroundContext,
   service: Service,
+  log: (line: string) => void = () => {},
 ): Promise<boolean> {
-  if (!("systemctl" in context) || !trialWatchOf(context, service)) return false;
+  if (!("systemctl" in context)) return false;
+  const no = (why: string) => {
+    // i18n-exempt: a line in the service's own log, never shown.
+    log(`keeps no copy of Infinitary of its own: ${why}`);
+    return false;
+  };
+  const systemdRun = trialWatchOf(context, service)?.wrap[0];
+  // i18n-exempt: a line in the service's own log, never shown.
+  if (!systemdRun) return no("no systemd-run beside systemctl to watch a trial");
   // Its kept copy lost its sandbox here once: the package keeps none again.
-  if (existsSync(keptCopyRefusedPath(context.dataDir))) return false;
-  if ((await backgroundState(context, service)) !== "running") return false;
-  return new Promise((resolve) => {
-    execFile(
-      "/bin/sh",
-      ["-c", `${SANDBOX_PROBE} && ${FUSE_PROBE}`],
-      { env: hostEnv(), timeout: 3_000 },
-      (error) => resolve(!error),
-    );
-  });
+  if (existsSync(keptCopyRefusedPath(context.dataDir)))
+    // i18n-exempt: a line in the service's own log, never shown.
+    return no("a copy kept here before could not start its sandbox");
+  if ((await backgroundState(context, service)) !== "running")
+    // i18n-exempt: a line in the service's own log, never shown.
+    return no("its user service is not running");
+  const why = await keptUnitProbe(systemdRun);
+  if (why) return no(why);
+  // i18n-exempt: a line in the service's own log, never shown.
+  log(
+    "can keep a copy of Infinitary of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
+  );
+  return true;
 }
 
 export async function keepPackageCopy(

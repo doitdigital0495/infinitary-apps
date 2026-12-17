@@ -11,7 +11,7 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
-    "f9ae5a5fa215678d"
+    "ce24689b954296dc"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -206,6 +206,12 @@ Sua organização pode limitar os servidores MCP deste computador a `localhost` 
 Outro endereço neste computador, como `http://[::1]:3000/mcp`, `http://127.0.0.2:3000/mcp` ou `http://localhost/mcp`, é recusado, e o formulário diz por quê.
 Um servidor que você adicionou antes em um endereço assim continua na lista, parado, até você removê-lo ou sua organização retirar o limite.
 O mesmo limite vale para uma página de login neste computador.
+
+Sua organização também pode permitir somente alguns servidores MCP e bloquear algumas das ferramentas deles.
+Isso vale também para Notion, Linear, Atlassian, Slack e Google, que se conectam por servidores MCP.
+Um servidor que ela não permite não pode ser adicionado, e um que você adicionou antes mostra **Bloqueado pela sua organização** e não inicia, mantendo as chaves e o login dele, até você removê-lo ou sua organização permiti-lo.
+Uma ferramenta bloqueada continua na lista de ações do servidor, marcada **Bloqueado pela sua organização**, e a tripulação não pode chamá-la.
+**Ajustes**, **Geral** passa a mostrar **Servidores MCP permitidos** e **Ferramentas MCP bloqueadas** em **Definido pela sua organização**.
 
 ### Um servidor que pede login {#a-server-that-asks-you-to-sign-in}
 

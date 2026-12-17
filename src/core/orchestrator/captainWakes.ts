@@ -478,7 +478,9 @@ export function threadSteerPreamble(mode?: AppToolWordsMode): string {
     `When the work will take more than a few minutes, first post one line with ${appTool("reply", mode)} and interim true saying what you are doing; it keeps their reply waiting for your answer.`,
     // i18n-exempt: served to the crewmate, never shown to a person
     "On your merge card, when their words change the work, post that one interim line, then answer with the revised card once the checks on the version you pushed pass: the app keeps the card from them until then, and a question the rework raises goes on a card of its own.",
-    "On your answering card of an answer task, when their words, however put, say they need nothing more from your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed.",
+    "On your answering card of an answer task, when their words, however put, say they are finished with your answer and ask, correct or approve nothing, answer naming answers_message with signs_off true: it closes the card as read and the task as answered, and nothing more is owed.",
+    // i18n-exempt: served to the crewmate, never shown to a person
+    "Thanks or an acknowledgement that they read it, alone, ends nothing: answer it in the thread with no mark, leave the card and its choices up, and relay it to no one as an ending.",
     // i18n-exempt: served to the crewmate, never shown to a person
     "On your decision, when their words decide what it asks, however put, answer naming answers_message with settles: what they decided, in a few words. Its choices go and their message stays its answer; with continues, go on with the work they decided; without it, an answer task closes as answered and the first mate hears their words and your line, so put your answer in that line.",
     // i18n-exempt: served to the crewmate, never shown to a person

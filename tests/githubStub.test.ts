@@ -17,7 +17,6 @@ import { DEMO_POSTER, DEMO_RECORDING } from "./e2e/demoFixtures";
 import { type GitHubStub, STUB_USER_CODE, startGitHubStub } from "./e2e/githubStub";
 import { expectBytesEqual } from "./helpers/expectBytes";
 import { noSurfaceProof } from "./helpers/liveValidation";
-import { BUNDLED_NAMING } from "./helpers/namingRunbook";
 import { scratchDir } from "./helpers/scratchDirs";
 import { seedDelivery } from "./helpers/taskDelivery";
 
@@ -55,7 +54,6 @@ async function forgeOver(heads: Record<string, string>, host = "github.com") {
     {
       token: async () => "gho_e2e_sign_in",
       apiBaseUrl: host === "github.com" ? stub.url : `${stub.url}/api/v3`,
-      namingRule: () => BUNDLED_NAMING,
     },
   );
   return { github: stub, forge };
@@ -432,16 +430,14 @@ describe("the GitHub stand-in, through the app's forge", () => {
       expect(github.merges()).toEqual([]);
     });
 
-    it("hands back an unconventional title as it was, so the app's own guard sees it and never asks to merge", async () => {
+    it("hands back an unconventional title as it was, and carries it into the merge", async () => {
       const { github, forge } = await forgeOver({ "fm/task-meter": sha("first") });
       github.servePull({ number: 55, title: "Crewmate's work" });
       const change = await forge.changeFor("fm/task-meter");
       expect(change?.title).toBe("Crewmate's work");
 
-      await expect(
-        forge.putIn(change as NonNullable<typeof change>, sha("first"), "squash"),
-      ).rejects.toThrow(/does not follow the naming runbook/);
-      expect(mergeRequests(github)).toEqual([]);
+      await forge.putIn(change as NonNullable<typeof change>, sha("first"), "squash");
+      expect(github.merges()).toMatchObject([{ title: "Crewmate's work", sha: sha("first") }]);
     });
 
     it("reads failing checks as red", async () => {

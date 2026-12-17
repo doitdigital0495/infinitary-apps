@@ -34,6 +34,7 @@ import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
 import { unstepped } from "../freeze/passSteps";
 import { decidedCardWidth } from "../pi/cardWidth";
+import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
 import type { CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
@@ -57,6 +58,7 @@ import {
   type ThreadActivity,
   type ThreadOwed,
 } from "./cardThreads";
+import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
@@ -804,8 +806,8 @@ export class CardService {
   }
 
   /** A card the Firstmate agent emits, its only user-facing output (`CardEmits`). */
-  addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite): string {
-    return this.emits.addFirstmateCard(input, written);
+  addFirstmateCard(input: EmittedCardInput, written?: OwnCardWrite, writer?: WritingModel): string {
+    return this.emits.addFirstmateCard(input, written, writer);
   }
 
   /** The id the host's own offer card for an `app_change` ask goes up under (`CardEmits`). */
@@ -914,8 +916,19 @@ export class CardService {
         throw new Error(
           `Card "${id}" is not yours to close: it is the app's spent-start card, which goes by itself once its work starts or the allowance is back. To answer it from the captain's words, use app_change spent-start.`,
         );
+      // The app's cost-limit card takes the captain's words through the limit itself.
+      if (card.author === "host" && card.taskId && card.id === costCardId(card.taskId))
+        throw new Error(
+          `Card "${id}" is not yours to close: it is the app's cost-limit card, which goes once the captain chooses on it or its hold lifts. To answer it from the captain's words, use update_task cost_limit, or update_task override with the cost-limit hold.`,
+        );
+      // Only a card that shows a Decline is ended by one (`appDeclineOf`); the
+      // app's own cards are attentions and never take one.
+      const declines =
+        appDeclineOf(card) !== undefined || card.actions.some((action) => action.declines);
       throw new Error(
-        `Card "${id}" is not yours to close: only its author withdraws it, and the captain ends a card with Decline or a choice. To pass the captain's words to its author, write on its thread with reply, or revise it under its full id with expected_revision; once its task has closed, tell the captain that Decline ends it.`,
+        declines
+          ? `Card "${id}" is not yours to close: only its author withdraws it, and the captain ends a card with Decline or a choice. To pass the captain's words to its author, write on its thread with reply, or revise it under its full id with expected_revision; once its task has closed, tell the captain that Decline ends it.`
+          : `Card "${id}" is not yours to close: only its author withdraws it, and the captain ends it with its own buttons; it has no Decline. To pass the captain's words to its author, write on its thread with reply, or revise it under its full id with expected_revision.`,
       );
     }
     if (actor.kind === "crewmate" && card.taskId !== actor.taskId) {

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { appToolAxi, type BridgeToolSpec, type JsonSchema } from "../src/core/axi/appToolCommands";
 import {
   APP_TOOL_COMMANDS,
+  type AppToolVerbDef,
   appCommandForTool,
   CARD_AXI_COMMAND,
   CHANGE_AXI_COMMAND,
@@ -429,7 +430,14 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     }
     const lineTokens = Math.ceil(block.length / 4);
     expect(lineTokens).toBeGreaterThan(0);
-    expect(lineTokens).toBeLessThan(600);
+    // A verb marked described-whole carries its tool's description under its template, which
+    // INF-13348's approved plan adds to the prompt (progress, 504 characters); the templates and
+    // command lines keep their own 600.
+    const described = APP_TOOL_COMMANDS.flatMap((def) =>
+      (def.verbs as readonly AppToolVerbDef[]).filter((verb) => verb.describedWhole),
+    ).map((verb) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool)?.description ?? "");
+    const describedTokens = Math.ceil(described.join("\n    ").length / 4);
+    expect(lineTokens).toBeLessThan(600 + describedTokens);
 
     const rows = RUNTIMES.flatMap((runtime) =>
       KINDS.map((kind) => {

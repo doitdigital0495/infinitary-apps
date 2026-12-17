@@ -86,6 +86,7 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
     val busy by session.firstmateBusy.collectAsState()
     val reach by session.reach.collectAsState()
     val cards by session.cards.collectAsState()
+    val revision by session.conversationRevision.collectAsState()
     val turn = remember(lastTurnJson) { lastTurnJson?.let { runCatching { PhoneLastTurn.read(it) }.getOrNull() } }
 
     var cardsShown by rememberSaveable { mutableStateOf(false) }
@@ -106,8 +107,9 @@ fun ConversationSheet(session: PhoneSession, focus: ProjectFocus, frosted: Boole
         return PhoneConversationPage.read(session.read(PhoneRequest.`conversation`.raw, listOf(JsonObject(query))))
     }
 
-    // Read on opening, again whenever the last turn moved or the focus did, and once the computer is back in reach.
-    LaunchedEffect(lastTurnJson, focus.focus, reach) {
+    // Read on opening, again whenever the last turn moved, the strip read a newest page unlike the one it held (a card
+    // answered or a line under a card) or the focus moved, and once the computer is back in reach.
+    LaunchedEffect(lastTurnJson, revision, focus.focus, reach) {
         if (reach != PhoneReach.InReach) return@LaunchedEffect
         val project = focus.focus
         val asked = turn

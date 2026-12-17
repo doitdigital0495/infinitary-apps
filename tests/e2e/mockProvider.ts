@@ -50,6 +50,7 @@ import {
   findCrewTaskId,
   holdsSegment,
   latestServedTurn,
+  providerMessages,
   type ServedTurn,
   scriptedResponseInput,
 } from "./providerRequest";
@@ -1041,8 +1042,16 @@ export async function startMockProvider(
           return;
         }
 
-        // The Firstmate holding its turn open for a steer (FM_SEAT_HOLD_MARKER).
-        if (isFirstmate && wantsStream && body.includes(FM_SEAT_HOLD_MARKER)) {
+        // Tool-result legs keep the last user input. An older held turn in the transcript must not take a new ask.
+        const heldInput =
+          isFirstmate && wantsStream && body.includes(FM_SEAT_HOLD_MARKER)
+            ? (latestServedTurn(body)
+                ?.segments.filter((part) => part.kind === "user")
+                .map((part) => part.body)
+                .join("\n") ??
+              providerMessages(body).findLast((part) => part.role === "user")?.text)
+            : undefined;
+        if (heldInput?.includes(FM_SEAT_HOLD_MARKER) || heldInput?.includes(FM_SEAT_STEER_WORD)) {
           if (latestUserTail.includes(FM_SEAT_STEER_WORD)) {
             // The card answers both messages the turn holds, the look and the
             // steer, so it names each: naming only the newest leaves the look

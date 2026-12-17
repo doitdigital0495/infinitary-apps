@@ -15,7 +15,6 @@ import {
   LOCAL_PROJECTS_UNAFFECTED,
 } from "../../src/shared/forges";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
-import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import {
   type ArrangeOptions,
   arrangeSignin,
@@ -420,7 +419,7 @@ test("a GitHub Enterprise host: signed in with a key made there, its projects ar
       method: "squash",
       title: MOCK_GITHUB_CHANGE.title,
       // INF-1965: Enterprise squashes the saved story's summary, like public GitHub.
-      message: presentationCommitMessage(MOCK_GITHUB_STORY, BUNDLED_NAMING),
+      message: presentationCommitMessage(MOCK_GITHUB_STORY),
     },
   ]);
   // A GitHub Enterprise Server that supports only the older API version

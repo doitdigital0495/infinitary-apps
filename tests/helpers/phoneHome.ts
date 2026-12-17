@@ -368,7 +368,7 @@ export async function startPhoneHome(
   };
   let cardHold:
     | {
-        channel: string;
+        channel: string | string[];
         from: number;
         entered: ReturnType<typeof cardBarrier>;
         released: ReturnType<typeof cardBarrier>;
@@ -654,8 +654,8 @@ export async function startPhoneHome(
         }
         if (channel === "inf:cards:picture" && Array.isArray(args) && args[0] === latePicture?.name)
           latePicture?.asked.resolve();
-        if (cardHold?.channel === channel && !(Number((args as unknown[])[2]) < cardHold.from)) {
-          const held = cardHold;
+        const held = [cardHold?.channel].flat().includes(channel) ? cardHold : undefined;
+        if (held && !(Number((args as unknown[])[2]) < held.from)) {
           held.entered.resolve();
           await held.released.promise;
         }
@@ -2340,7 +2340,7 @@ export async function startPhoneHome(
         // while its request is still out. A card file's hold may start `from` an offset, its third argument.
         case "POST hold-card-action": {
           const said = await controlBody(request);
-          const asked = (said ? JSON.parse(said) : {}) as { channel?: string; from?: number };
+          const asked = JSON.parse(said || "{}") as { channel?: string | string[]; from?: number };
           const { channel = "inf:cards:act", from = 0 } = asked;
           cardHold = { channel, from, entered: cardBarrier(), released: cardBarrier() };
           result = { ok: true };
@@ -3150,14 +3150,7 @@ export async function startPhoneHome(
           result = await core.dispatch("inf:cards:show-past", [cardIDs.context]);
           break;
         case "POST context-sent":
-          await until(() =>
-            core.services.tasks.capture
-              .listAsks()
-              .some(
-                (ask) => ask.text.startsWith("Keep this reference") && ask.turnState !== "open",
-              ),
-          );
-          result = { writes: structuredClone(writes) };
+          result = await talk.contextSent();
           observations.push({ check: "past-card-message-context", result });
           break;
         case "POST scene-fixture":

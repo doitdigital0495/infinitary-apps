@@ -662,8 +662,10 @@ cardBodyStopped
 cardBrowserActualSize		
 cardBrowserAddress		
 cardBrowserAddressFailed		
+cardBrowserAddressHttpLocked	site	
 cardBrowserAddressListener	site	
 cardBrowserAddressNoHttps	site	
+cardBrowserAddressPolicy	site	
 cardBrowserAddressPrivate	site	
 cardBrowserAddressUpdate		
 cardBrowserAddressWords		
@@ -673,6 +675,7 @@ cardBrowserBlockedInsecure	site
 cardBrowserBlockedInsecureHeld	site	
 cardBrowserBlockedLocal	site	
 cardBrowserBlockedLocalHeld	site	
+cardBrowserBlockedPolicy	site	
 cardBrowserBlockedPrivate	site	
 cardBrowserControlName	action,holder	
 cardBrowserCopyAddress		
@@ -869,6 +872,7 @@ cardLeaveHidePanelRest
 cardLeaveHideRest		
 cardLinkRefused		
 cardLinkRefusedDismiss		
+cardModelAndEffort	level,model	
 cardModelCreditsMove	model	
 cardModelCreditsOthers		
 cardModelCreditsSpent	account,model	
@@ -1428,7 +1432,7 @@ correctionOfferUntilMerges	task
 correctionOfferYourCorrection		
 crewAPart		
 crewFirstmateLabel	state	
-crewModelNames		
+crewLabels		
 crewNextComputers		
 crewNextProjects		
 crewOrbitLabel	idle,working	
@@ -1692,6 +1696,7 @@ devicesMountLimit	device
 devicesMountLimitNext	device	
 devicesMoveCheckAddress		
 devicesMoveDestinationSsh	computer	
+devicesMoveFirstMateStops	computer,provider	
 devicesMoveGiveAddress		
 devicesMoveGivenAddressReached	address,name	
 devicesMoveListed	computer,count	
@@ -1875,6 +1880,10 @@ devicesUpdateSaving	device
 devicesUpdateSavingUntil	time	
 devicesUpdateWaitingFor	tasks	
 devicesWorkCopyGone	device	
+devicesWorkJoinHeldMessage		
+devicesWorkJoinHeldNext		
+devicesWorkJoinHeldTitle		
+devicesWorkJoined		
 devicesWorkSavedByNewer		
 dialogAdd		
 dialogAttach		
@@ -1892,6 +1901,9 @@ displayXvfbFix
 displayXvfbSaid	said	
 displayXvfbSilent		
 displayXvfbSlow		
+feedAddRefusedNowhere	title	
+feedAddRefusedSources	entries,title	
+feedAddRefusedUnreadable	title	
 feedAmbientMusicOff	style,volume,who	
 feedAmbientMusicOffThere	computer,style,volume,who	
 feedAmbientMusicOn	style,volume,who	
@@ -2032,6 +2044,7 @@ feedRunsOnAutomatic	name
 feedRunsOnFromHere	here,name,where	
 feedRunsOnHere	computer,here,name	
 feedRunsOnThere	name,where	
+feedServerReason	line,reason	
 feedStarted		
 feedStopped		
 feedTagCheckFinished	count,project	count
@@ -2195,6 +2208,8 @@ integrationsForgeSignedIn	name
 integrationsGoogleAgentOn		
 integrationsGoogleAgentRefused		
 integrationsGoogleAgentRefusedDetail		
+integrationsGoogleBlocked		
+integrationsGoogleBlockedDetail		
 integrationsGoogleChecking		
 integrationsGoogleClientFileIncomplete		
 integrationsGoogleClientFileNotJson		
@@ -2243,6 +2258,8 @@ integrationsGoogleTurnOnSteps
 integrationsGoogleWithoutDrive		
 integrationsGoogleWithoutDriveDetail		
 integrationsMcpAdd	name	
+integrationsMcpBlocked		
+integrationsMcpBlockedDetail		
 integrationsMcpEditCannotConnect		
 integrationsMcpEditChanged		
 integrationsMcpEditCommand		
@@ -2274,6 +2291,9 @@ integrationsMcpOwnAppId
 integrationsMcpOwnAppOtherSite	name,page,token	
 integrationsMcpOwnAppReturn		
 integrationsMcpOwnAppSecret		
+integrationsMcpPolicyNone		
+integrationsMcpPolicyOnly	servers	
+integrationsMcpPolicySetting	names	
 integrationsMcpRegistrationRejected	name,status	
 integrationsMcpRenewOperation	name	
 integrationsMcpRenewReason	name	
@@ -2934,6 +2954,7 @@ panelChangeCardSize
 panelChangeCopyStop		
 panelChangeCostLimit		
 panelChangeCrewGrouping		
+panelChangeCrewLabels		
 panelChangeCrewModelNames		
 panelChangeCrewReasoning		
 panelChangeCrewSlots		
@@ -3855,16 +3876,29 @@ phoneWorkStateWorking
 phoneWorkspaceShow		
 phoneWorkspaceTabs		
 placeAs	user	
+placeHeldRoomWait		
 placeHere		
+placeModelWait		
+placeNamedModelWait	model	
 placeOn	computer	
 placeOnOther		
 placeOther		
+placePickedAwayWait	computer	
+placePickedRoomWait	computer	
 placePremiumModelWait	model	
 placeRunningAs	user	
 placeSignInWait	provider	
 placeSourceHomeWait	computer,task	
+placeSpareCpuHeldWait		
+placeSpareCpuMemoryHeldWait		
+placeSpareCpuMemoryWait		
+placeSpareCpuWait		
+placeSpareMemoryHeldWait		
+placeSpareMemoryWait		
+placeTaskChosenComputerWait	title	
 placeTaskWait	title,wait	
 placeThisComputer		
+placeUncomparedWait		
 placeUseOnNoneHere		
 placeUseOnWait	project	
 planNeedEvent	event	
@@ -4510,8 +4544,12 @@ settingsAppearanceCrewGroupedByComputer
 settingsAppearanceCrewGroupedByProject		
 settingsAppearanceCrewGrouping		
 settingsAppearanceCrewGroupingDescription		
-settingsAppearanceCrewModelNames		
-settingsAppearanceCrewModelNamesDescription		
+settingsAppearanceCrewLabels		
+settingsAppearanceCrewLabelsDescription	count	
+settingsAppearanceCrewLabelsKey		
+settingsAppearanceCrewLabelsModel		
+settingsAppearanceCrewLabelsOff		
+settingsAppearanceCrewLabelsShort		
 settingsAppearanceHeading		
 settingsAppearanceKeepMaximized		
 settingsAppearanceKeepMaximizedDescription		
@@ -5261,6 +5299,7 @@ settingsDevicesWaysReady
 settingsDevicesWindowsFirewallWay		
 settingsDevicesWorkAppPlace	device	
 settingsDevicesWorkBackgroundOff	device	
+settingsDevicesWorkJoinFailed		
 settingsDevicesWorkNewerWork	device	
 settingsDevicesWorkNoBackground	device	
 settingsDevicesWorkNotReached	device	
@@ -5748,6 +5787,7 @@ settingsPlaceMissing	setting
 settingsPlacePath	section,setting	
 settingsPlaceSection	section	
 settingsPlaceWordsCostLimit		
+settingsPlaceWordsCrewLabels		
 settingsPlaceWordsDiagnostics		
 settingsPlaceWordsDictation		
 settingsPlaceWordsInbox		
@@ -5778,10 +5818,21 @@ settingsPolicyAllowed
 settingsPolicyAutoReview		
 settingsPolicyAutoReviewOverLimit		
 settingsPolicyAutoReviewRules	allow,environment,hardDeny,softDeny	
+settingsPolicyBlocked		
 settingsPolicyBrowser		
+settingsPolicyBrowserAllowed		
+settingsPolicyBrowserBlocked		
+settingsPolicyBrowserDownloads		
+settingsPolicyBrowserDownloadsOff		
 settingsPolicyBrowserEngine		
 settingsPolicyBrowserEngineOff		
 settingsPolicyBrowserEngineOffBrowserOff		
+settingsPolicyBrowserHeaders		
+settingsPolicyBrowserHeadersAdded	name,sites	
+settingsPolicyBrowserHeadersClash	name,sites	
+settingsPolicyBrowserHeadersNone		
+settingsPolicyBrowserHttp		
+settingsPolicyBrowserHttpOff		
 settingsPolicyBrowserOff		
 settingsPolicyDiagnostics		
 settingsPolicyDiagnosticsOff		
@@ -5789,6 +5840,9 @@ settingsPolicyFrom	sources
 settingsPolicyHeading		
 settingsPolicyHooks		
 settingsPolicyHooksRun		
+settingsPolicyInstallSources		
+settingsPolicyInstallSourcesNone		
+settingsPolicyInstallSourcesOnly	items	
 settingsPolicyIntro		
 settingsPolicyLimited		
 settingsPolicyListAllowedNone		
@@ -5806,6 +5860,9 @@ settingsPolicyLoopbackMcp
 settingsPolicyLoopbackMcpLimited		
 settingsPolicyManagedHooksOnly		
 settingsPolicyManagedHooksOnlyOff		
+settingsPolicyMcpServers		
+settingsPolicyMcpServersEvery	items	
+settingsPolicyMcpTools		
 settingsPolicyOff		
 settingsPolicyOn		
 settingsPolicyPersonal		
@@ -6133,6 +6190,7 @@ settingsRunbookSequencesName
 settingsRunbookTestingDescription		
 settingsRunbookTestingName		
 settingsRunbooksAsk		
+settingsRunbooksBlockedPolicy		
 settingsRunbooksBuiltIn		
 settingsRunbooksExampleAdd		
 settingsRunbooksExampleCopy	name	
@@ -6146,6 +6204,10 @@ settingsRunbooksOpenFailed
 settingsRunbooksOpenFolder		
 settingsRunbooksPanels	panels	
 settingsRunbooksPersonalPolicy		
+settingsRunbooksRemoveAsk	name	
+settingsRunbooksRemoveConfirm		
+settingsRunbooksRemoveKeep		
+settingsRunbooksRemoveNamed	name	
 settingsRunbooksReplacedByPolicy	name	
 settingsRunbooksView		
 settingsRunbooksViewLabel	name	

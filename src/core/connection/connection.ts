@@ -86,6 +86,7 @@ import {
   cardPushFor,
   carriesFileKinds,
   decisionsFor,
+  FIRSTMATE_CARD_EFFORT,
   FSEVENTSD_AUTO_RESTART,
   FSEVENTSD_RESOURCE_READING,
   legacyCardSnapshot,
@@ -814,6 +815,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         planSteps: listsChange(hello.changes, PLAN_STEPS_IN_BODY),
         fseventsd: listsChange(hello.changes, FSEVENTSD_RESOURCE_READING),
         fseventsdAutomatic: listsChange(hello.changes, FSEVENTSD_AUTO_RESTART),
+        modelEffort:
+          isPhoneSystem(hello.system) || listsChange(hello.changes, FIRSTMATE_CARD_EFFORT),
         askedReplied: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_ASKED_REPLIED),
       };
       client.sharedCards =
@@ -1064,7 +1067,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
         const value = decisionsFor(
           channel,
-          pastCardFor(channel, looked, client.changes),
+          pastCardFor(channel, looked, client.changes, client.cardReads.modelEffort),
           client.changes,
         );
         const read =

@@ -103,10 +103,10 @@ describe("local direct unit reach", () => {
     expect(
       directUnitReach(
         ["resources/runbooks/naming/runbook.json"],
-        ["src/core/workspace/naming.test.ts", ...readers],
+        ["tests/naming-replacement.test.ts", "src/core/workspace/naming.test.ts", ...readers],
         root,
       ),
-    ).toEqual(["src/core/workspace/naming.test.ts"]);
+    ).toEqual(["tests/naming-replacement.test.ts"]);
   });
 
   // INF-2925's audit, the captain's fix-1: "Widen the pull request's unit
@@ -475,6 +475,56 @@ describe("local direct unit reach", () => {
     for (const owner of ["src/core/tasks/afterMergeSteps.ts", "src/core/tasks/mergeClick.ts"]) {
       expect(directUnitReach([owner], read, root)).toEqual(read);
       const linux = selectLinuxReach([owner], root);
+      expect([...linux.run, ...linux.elsewhere]).toEqual(expect.arrayContaining(read));
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+  });
+
+  // docs/testing.md, "What a task branch requests": the owners split out of ChangePresentations
+  // keep the tests their code selected while it lived there.
+  it("keeps the saved story's readers selected for the owners split out of it", () => {
+    const read = [
+      "src/core/core.capture.test.ts",
+      "src/core/orchestrator/changeCutover.test.ts",
+      "src/core/orchestrator/changePresentations.contributor.test.ts",
+      "src/core/orchestrator/changePresentations.deliveryMove.test.ts",
+      "src/core/orchestrator/changePresentations.files.test.ts",
+      "src/core/orchestrator/changePresentations.issue.test.ts",
+      "src/core/orchestrator/changePresentations.part.test.ts",
+      "src/core/orchestrator/changePresentations.sections.test.ts",
+      "src/core/orchestrator/changePresentations.test.ts",
+      "src/core/orchestrator/changePresentations.words.test.ts",
+      "src/core/orchestrator/changePublication.test.ts",
+      "src/core/orchestrator/changeRebuild.local.git.test.ts",
+      "src/core/orchestrator/changeRebuild.test.ts",
+      "src/core/orchestrator/ownBatchBranch.bounded.test.ts",
+      "src/core/orchestrator/ownBatchChange.held.test.ts",
+      "src/core/orchestrator/ownBatchChange.ownPull.test.ts",
+      "src/core/orchestrator/ownBatchChange.test.ts",
+      "src/core/orchestrator/ownBatches.test.ts",
+      "src/core/orchestrator/ownBatchesWords.test.ts",
+      "src/core/orchestrator/reviewHandoff.test.ts",
+      "src/core/orchestrator/sinceSeen.test.ts",
+      "src/core/orchestrator/stackApproval.test.ts",
+      "src/core/orchestrator/taskOwnBranch.resolver.test.ts",
+      "src/core/orchestrator/taskOwnBranch.test.ts",
+      "src/core/orchestrator/workingBranchMerge.test.ts",
+      "src/core/placed/placedAccounts.test.ts",
+      "src/core/placed/placedCutOff.test.ts",
+      "src/core/placed/placedRebuild.test.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+      "src/core/placed/placedRunsOn.test.ts",
+      "src/core/placed/placedSignIns.test.ts",
+      "src/core/session/refusalSites.test.ts",
+      "src/core/workspace/projectContributions.test.ts",
+      "tests/affected-journeys.test.ts",
+      "tests/githubStub.test.ts",
+      "tests/gitlabStub.test.ts",
+    ];
+    for (const owner of ["storyAttachments", "storyHostWords", "storyRetainedMedia"]) {
+      const path = `src/core/orchestrator/${owner}.ts`;
+      expect(directUnitReach([path], read, root)).toEqual(read);
+      const linux = selectLinuxReach([path], root);
       expect([...linux.run, ...linux.elsewhere]).toEqual(expect.arrayContaining(read));
     }
     expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);

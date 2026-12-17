@@ -1,4 +1,7 @@
 {
+  "feedAddRefusedNowhere": "تعذّرت إضافة \"{title}\": لا تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من أي مكان.",
+  "feedAddRefusedSources": "تعذّرت إضافة \"{title}\": تسمح سياسة مؤسستك بإضافة أدلة التشغيل واللوحات من {entries} فقط.",
+  "feedAddRefusedUnreadable": "تعذّرت إضافة \"{title}\": تعذّرت قراءة أحد مصادر سياسة مؤسستك، لذا لا يمكن إضافة أي دليل تشغيل أو لوحة من أي مكان.",
   "feedAmbientMusicOff": "{who}الموسيقى الهادئة متوقفة، مستوى الصوت {volume}%، النمط {style}",
   "feedAmbientMusicOffThere": "{who}الموسيقى الهادئة متوقفة، مستوى الصوت {volume}%، النمط {style} على {computer}",
   "feedAmbientMusicOn": "{who}الموسيقى الهادئة تعمل، مستوى الصوت {volume}%، النمط {style}",
@@ -171,6 +174,7 @@
   "feedRunsOnFromHere": "يعمل {name} الآن {where}. تبدأ مهمته التالية هناك؛ والمهمة التي تعمل {here} تنتهي {here}.",
   "feedRunsOnHere": "يعمل {name} الآن على {computer}. تبدأ مهمته التالية {here}.",
   "feedRunsOnThere": "يعمل {name} الآن {where}. تبدأ مهمته التالية هناك؛ والمهمة التي بدأت بالفعل تنتهي حيث بدأت.",
+  "feedServerReason": "{line} · قال الخادم: {reason}",
   "feedStarted": "بدأت",
   "feedStopped": "توقفت",
   "feedTagCheckFinished": {

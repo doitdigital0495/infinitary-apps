@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -95,6 +95,8 @@ Linux と Windows では、キーは右 Ctrl です。
 キーを変えたり音声入力をオフにしたりするには、[設定 → 一般](/ja/settings/#general)の **音声入力** を使います。
 
 ### カードで答える {#answer-it-on-a-card}
+
+一等航海士が書いたカードの見出しには、その版を書いたモデル名と、判明していれば推論レベルが表示されます。
 
 一等航海士や乗組員がカードを届けたときは、そのカード自体で答えます。
 カードの下に入力した内容は、カードを書いた相手に届きます。

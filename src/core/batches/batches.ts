@@ -29,7 +29,6 @@ import {
 import { formatTime } from "@shared/i18n/format";
 import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
-import type { NamingRule } from "@shared/runbooks";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import {
   type Forge,
@@ -158,8 +157,6 @@ export type BatchesOptions = {
   repos: Pick<RepoRegistry, "get" | "list" | "recordBatch" | "endNoChecks">;
   forgeFor: (repo: RepoView) => Forge;
   now: () => number;
-  /** The active naming runbook's rule, read at each use; null when no naming runbook is on. */
-  naming: () => NamingRule | null;
   /** Whether a task's approval still stands at this version: only approved work merges. */
   approved: (taskId: string, head: string, repo: RepoView) => boolean | "former-address";
   /**

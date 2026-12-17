@@ -371,6 +371,14 @@ export function createCatalogDispatch({
         isDeepStrictEqual(actionValue(name, before.get(name)), actionValue(name, after))
       )
         continue;
+      const saidBy = ACTIONS[name].saidBy as ActionName | undefined;
+      if (
+        saidBy &&
+        names.includes(saidBy) &&
+        ACTIONS[saidBy].current === ACTIONS[name].current &&
+        !isDeepStrictEqual(actionValue(saidBy, before.get(saidBy)), actionValue(saidBy, after))
+      )
+        continue;
       const value = actionValue(name, after);
       if (name === "project-setup") {
         const setup = result as RepoSetupResult;

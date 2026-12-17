@@ -37,6 +37,7 @@ import {
 import { createTaskTools } from "../pi/taskTools";
 import { secretAskCardId } from "../secrets/askCard";
 import { pageToolAnswers } from "../session/answerPages";
+import type { WritingModel } from "../session/session";
 import { type BoundTool, bindTool } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -103,7 +104,11 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
 
 // Inferred, never annotated `BoundTool[]`: the e2e stand-ins type their
 // scripted calls from this list (`tests/helpers/scriptedCalls.ts`).
-export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: number) {
+export function buildFirstmateTools(
+  host: FirstmateToolHost,
+  answerWhole: number | undefined,
+  writingModel: () => WritingModel | undefined,
+) {
   const supervisor = host.options.supervisor;
   // Knowledge (docs/knowledge.md) runs in every build.
   // A write that changed the collection is the turn's action; a read,
@@ -476,7 +481,11 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
         return contribution;
       }
       const written: OwnCardWrite = {};
-      const cardId = supervisor.addFirstmateCard(card, written);
+      const cardId = supervisor.addFirstmateCard(
+        card,
+        written,
+        card.reviewTaskId || card.presentationRevision ? undefined : writingModel(),
+      );
       host.decisions.noteCard(cardId);
       // Attach first (P1): the card lands on its task, or files one.
       recordCardFiling(host, card, cardId);

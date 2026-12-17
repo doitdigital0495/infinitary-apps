@@ -4097,6 +4097,9 @@
                       "title": {
                         "type": "string"
                       },
+                      "squashSubject": {
+                        "type": "string"
+                      },
                       "body": {
                         "type": "string"
                       },
@@ -4266,6 +4269,9 @@
                             "type": "string"
                           },
                           "title": {
+                            "type": "string"
+                          },
+                          "squashSubject": {
                             "type": "string"
                           },
                           "body": {
@@ -4531,6 +4537,9 @@
                                   "title": {
                                     "type": "string"
                                   },
+                                  "squashSubject": {
+                                    "type": "string"
+                                  },
                                   "body": {
                                     "type": "string"
                                   },
@@ -4794,6 +4803,9 @@
                                 "type": "string"
                               },
                               "title": {
+                                "type": "string"
+                              },
+                              "squashSubject": {
                                 "type": "string"
                               },
                               "body": {
@@ -5133,6 +5145,9 @@
                           "title": {
                             "type": "string"
                           },
+                          "squashSubject": {
+                            "type": "string"
+                          },
                           "body": {
                             "type": "string"
                           },
@@ -5399,6 +5414,9 @@
                                       "type": "string"
                                     },
                                     "title": {
+                                      "type": "string"
+                                    },
+                                    "squashSubject": {
                                       "type": "string"
                                     },
                                     "body": {
@@ -6615,6 +6633,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -6784,6 +6805,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -7049,6 +7073,9 @@
                                     "title": {
                                       "type": "string"
                                     },
+                                    "squashSubject": {
+                                      "type": "string"
+                                    },
                                     "body": {
                                       "type": "string"
                                     },
@@ -7312,6 +7339,9 @@
                                   "type": "string"
                                 },
                                 "title": {
+                                  "type": "string"
+                                },
+                                "squashSubject": {
                                   "type": "string"
                                 },
                                 "body": {
@@ -7651,6 +7681,9 @@
                             "title": {
                               "type": "string"
                             },
+                            "squashSubject": {
+                              "type": "string"
+                            },
                             "body": {
                               "type": "string"
                             },
@@ -7917,6 +7950,9 @@
                                         "type": "string"
                                       },
                                       "title": {
+                                        "type": "string"
+                                      },
+                                      "squashSubject": {
                                         "type": "string"
                                       },
                                       "body": {
@@ -9503,6 +9539,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "squashSubject": {
+                      "type": "string"
+                    },
                     "body": {
                       "type": "string"
                     },
@@ -9672,6 +9711,9 @@
                           "type": "string"
                         },
                         "title": {
+                          "type": "string"
+                        },
+                        "squashSubject": {
                           "type": "string"
                         },
                         "body": {
@@ -9937,6 +9979,9 @@
                                 "title": {
                                   "type": "string"
                                 },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
                                 "body": {
                                   "type": "string"
                                 },
@@ -10200,6 +10245,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -10539,6 +10587,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -10805,6 +10856,9 @@
                                     "type": "string"
                                   },
                                   "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
                                     "type": "string"
                                   },
                                   "body": {
@@ -11909,6 +11963,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "squashSubject": {
+                      "type": "string"
+                    },
                     "body": {
                       "type": "string"
                     },
@@ -12078,6 +12135,9 @@
                           "type": "string"
                         },
                         "title": {
+                          "type": "string"
+                        },
+                        "squashSubject": {
                           "type": "string"
                         },
                         "body": {
@@ -12343,6 +12403,9 @@
                                 "title": {
                                   "type": "string"
                                 },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
                                 "body": {
                                   "type": "string"
                                 },
@@ -12606,6 +12669,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -12945,6 +13011,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -13211,6 +13280,9 @@
                                     "type": "string"
                                   },
                                   "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
                                     "type": "string"
                                   },
                                   "body": {
@@ -15974,6 +16046,10 @@
               "type": "boolean",
               "const": true
             },
+            "joinFailed": {
+              "type": "boolean",
+              "const": true
+            },
             "remoteLogin": {
               "type": "string",
               "minLength": 1,
@@ -16651,6 +16727,10 @@
                 "type": "boolean"
               },
               "homeWork": {
+                "type": "boolean",
+                "const": true
+              },
+              "joinFailed": {
                 "type": "boolean",
                 "const": true
               },
@@ -17803,6 +17883,10 @@
                 "type": "boolean",
                 "const": true
               },
+              "joinFailed": {
+                "type": "boolean",
+                "const": true
+              },
               "remoteLogin": {
                 "type": "string",
                 "minLength": 1,
@@ -18498,6 +18582,61 @@
                 "text"
               ]
             }
+          },
+          "missing": {
+            "type": "object",
+            "properties": {
+              "providers": {
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "forges": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "host": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "host",
+                    "name"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "providers",
+              "forges"
+            ]
           },
           "canGiveAddress": {
             "type": "boolean",
@@ -20068,6 +20207,12 @@
                         "disableBuiltInBrowserEngine": {
                           "type": "boolean"
                         },
+                        "disableBrowserDownloads": {
+                          "type": "boolean"
+                        },
+                        "disableBrowserHttpOverride": {
+                          "type": "boolean"
+                        },
                         "allowedApprovalModes": {
                           "maxItems": 256,
                           "type": "array",
@@ -20077,6 +20222,38 @@
                           }
                         },
                         "allowRemoteAccess": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserAllowedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserBlockedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserRequestHeaders": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allowedInstallSources": {
                           "maxItems": 256,
                           "type": "array",
                           "items": {
@@ -20195,6 +20372,22 @@
                         },
                         "allowManagedHooksOnly": {
                           "type": "boolean"
+                        },
+                        "allowedMcpServers": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "deniedMcpTools": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
                         }
                       }
                     },
@@ -20293,6 +20486,12 @@
                         "disableBuiltInBrowserEngine": {
                           "type": "boolean"
                         },
+                        "disableBrowserDownloads": {
+                          "type": "boolean"
+                        },
+                        "disableBrowserHttpOverride": {
+                          "type": "boolean"
+                        },
                         "allowedApprovalModes": {
                           "maxItems": 256,
                           "type": "array",
@@ -20302,6 +20501,38 @@
                           }
                         },
                         "allowRemoteAccess": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserAllowedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserBlockedUrls": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "browserRequestHeaders": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "allowedInstallSources": {
                           "maxItems": 256,
                           "type": "array",
                           "items": {
@@ -20420,6 +20651,22 @@
                         },
                         "allowManagedHooksOnly": {
                           "type": "boolean"
+                        },
+                        "allowedMcpServers": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        },
+                        "deniedMcpTools": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
                         }
                       }
                     },
@@ -20542,6 +20789,14 @@
                     "default": false,
                     "type": "boolean"
                   },
+                  "disableBrowserDownloads": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "disableBrowserHttpOverride": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "allowedApprovalModes": {
                     "default": null,
                     "anyOf": [
@@ -20558,6 +20813,52 @@
                     ]
                   },
                   "allowRemoteAccess": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "browserAllowedUrls": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "browserBlockedUrls": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "browserRequestHeaders": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "allowedInstallSources": {
                     "default": null,
                     "anyOf": [
                       {
@@ -20700,6 +21001,34 @@
                   "allowManagedHooksOnly": {
                     "default": false,
                     "type": "boolean"
+                  },
+                  "allowedMcpServers": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "maxItems": 144,
+                        "type": "array",
+                        "items": {
+                          "maxItems": 256,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "maxLength": 2048
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "deniedMcpTools": {
+                    "default": [],
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
                   }
                 }
               }
@@ -21014,6 +21343,10 @@
             "type": "boolean"
           },
           "homeWork": {
+            "type": "boolean",
+            "const": true
+          },
+          "joinFailed": {
             "type": "boolean",
             "const": true
           },
@@ -21674,6 +22007,10 @@
             "type": "boolean",
             "const": true
           },
+          "joinFailed": {
+            "type": "boolean",
+            "const": true
+          },
           "remoteLogin": {
             "type": "string",
             "minLength": 1,
@@ -22242,6 +22579,10 @@
             "type": "boolean"
           },
           "homeWork": {
+            "type": "boolean",
+            "const": true
+          },
+          "joinFailed": {
             "type": "boolean",
             "const": true
           },
@@ -23167,6 +23508,10 @@
                 "type": "boolean"
               },
               "homeWork": {
+                "type": "boolean",
+                "const": true
+              },
+              "joinFailed": {
                 "type": "boolean",
                 "const": true
               },
@@ -24744,6 +25089,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "squashSubject": {
+                      "type": "string"
+                    },
                     "body": {
                       "type": "string"
                     },
@@ -24913,6 +25261,9 @@
                           "type": "string"
                         },
                         "title": {
+                          "type": "string"
+                        },
+                        "squashSubject": {
                           "type": "string"
                         },
                         "body": {
@@ -25178,6 +25529,9 @@
                                 "title": {
                                   "type": "string"
                                 },
+                                "squashSubject": {
+                                  "type": "string"
+                                },
                                 "body": {
                                   "type": "string"
                                 },
@@ -25441,6 +25795,9 @@
                               "type": "string"
                             },
                             "title": {
+                              "type": "string"
+                            },
+                            "squashSubject": {
                               "type": "string"
                             },
                             "body": {
@@ -25780,6 +26137,9 @@
                         "title": {
                           "type": "string"
                         },
+                        "squashSubject": {
+                          "type": "string"
+                        },
                         "body": {
                           "type": "string"
                         },
@@ -26046,6 +26406,9 @@
                                     "type": "string"
                                   },
                                   "title": {
+                                    "type": "string"
+                                  },
+                                  "squashSubject": {
                                     "type": "string"
                                   },
                                   "body": {
@@ -32970,6 +33333,19 @@
             "model": {
               "type": "string"
             },
+            "modelEffort": {
+              "type": "string",
+              "enum": [
+                "off",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "default"
+              ]
+            },
             "place": {
               "type": "string"
             },
@@ -34749,6 +35125,19 @@
               "model": {
                 "type": "string"
               },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
+              },
               "place": {
                 "type": "string"
               },
@@ -36254,6 +36643,19 @@
               },
               "model": {
                 "type": "string"
+              },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
               },
               "body": {
                 "type": "string"
@@ -40384,6 +40786,19 @@
               "model": {
                 "type": "string"
               },
+              "modelEffort": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "minimal",
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "default"
+                ]
+              },
               "body": {
                 "type": "string"
               },
@@ -42307,6 +42722,19 @@
           },
           "model": {
             "type": "string"
+          },
+          "modelEffort": {
+            "type": "string",
+            "enum": [
+              "off",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "default"
+            ]
           },
           "body": {
             "type": "string"
@@ -54851,6 +55279,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -55002,7 +55434,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -55576,6 +56014,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -55727,7 +56169,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -56259,6 +56707,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -56410,7 +56862,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -57277,6 +57735,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -57428,7 +57890,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -57948,6 +58416,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -58099,7 +58571,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -58635,6 +59113,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -58786,7 +59268,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -59320,6 +59808,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -59471,7 +59963,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -60051,6 +60549,10 @@
                               "label",
                               "at"
                             ]
+                          },
+                          "blocked": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -60202,7 +60704,13 @@
                     },
                     "held": {
                       "type": "string",
-                      "const": "loopback-policy"
+                      "enum": [
+                        "loopback-policy"
+                      ]
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "client": {
                       "type": "object",
@@ -60728,6 +61236,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -60879,7 +61391,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -61408,6 +61926,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -61559,7 +62081,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -62108,6 +62636,10 @@
                               "label",
                               "at"
                             ]
+                          },
+                          "blocked": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -62259,7 +62791,13 @@
                     },
                     "held": {
                       "type": "string",
-                      "const": "loopback-policy"
+                      "enum": [
+                        "loopback-policy"
+                      ]
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "client": {
                       "type": "object",
@@ -62844,6 +63382,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -62995,7 +63537,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -63508,6 +64056,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -63659,7 +64211,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -75914,6 +76472,9 @@
                 "title": {
                   "type": "string"
                 },
+                "shortTitle": {
+                  "type": "string"
+                },
                 "goal": {
                   "anyOf": [
                     {
@@ -78233,6 +78794,9 @@
           "title": {
             "type": "string"
           },
+          "shortTitle": {
+            "type": "string"
+          },
           "goal": {
             "anyOf": [
               {
@@ -80454,6 +81018,9 @@
                   ]
                 },
                 "title": {
+                  "type": "string"
+                },
+                "shortTitle": {
                   "type": "string"
                 },
                 "goal": {
@@ -86006,6 +86573,14 @@
                       "insecure"
                     ]
                   },
+                  "policyBlocked": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "httpLocked": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "session": {
                     "type": "string"
                   },
@@ -87846,6 +88421,9 @@
               ]
             },
             "title": {
+              "type": "string"
+            },
+            "shortTitle": {
               "type": "string"
             },
             "goal": {
@@ -90067,6 +90645,9 @@
               ]
             },
             "title": {
+              "type": "string"
+            },
+            "shortTitle": {
               "type": "string"
             },
             "goal": {
@@ -93424,6 +94005,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -93433,6 +94020,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -93551,6 +94170,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -93650,6 +94285,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -93659,6 +94300,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -93777,6 +94450,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -93900,6 +94589,14 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableBrowserDownloads": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableBrowserHttpOverride": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -93916,6 +94613,52 @@
                 ]
               },
               "allowRemoteAccess": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserAllowedUrls": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserBlockedUrls": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "browserRequestHeaders": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "allowedInstallSources": {
                 "default": null,
                 "anyOf": [
                   {
@@ -94064,6 +94807,34 @@
               "allowManagedHooksOnly": {
                 "default": false,
                 "type": "boolean"
+              },
+              "allowedMcpServers": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "maxItems": 144,
+                    "type": "array",
+                    "items": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deniedMcpTools": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
               }
             },
             "required": [
@@ -94077,13 +94848,21 @@
               "disableClaudePluginSkills",
               "disableRepositorySkills",
               "disableBuiltInBrowserEngine",
+              "disableBrowserDownloads",
+              "disableBrowserHttpOverride",
               "allowedApprovalModes",
               "allowRemoteAccess",
+              "browserAllowedUrls",
+              "browserBlockedUrls",
+              "browserRequestHeaders",
+              "allowedInstallSources",
               "autoReview",
               "updateChannel",
               "runbooks",
               "hooks",
-              "allowManagedHooksOnly"
+              "allowManagedHooksOnly",
+              "allowedMcpServers",
+              "deniedMcpTools"
             ]
           }
         },
@@ -95041,6 +95820,15 @@
           },
           "showCrewModelNames": {
             "type": "boolean"
+          },
+          "crewLabels": {
+            "type": "string",
+            "enum": [
+              "model",
+              "key",
+              "short",
+              "off"
+            ]
           },
           "crewGrouping": {
             "type": "string",
@@ -107892,6 +108680,15 @@
               "showCrewModelNames": {
                 "type": "boolean"
               },
+              "crewLabels": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "key",
+                  "short",
+                  "off"
+                ]
+              },
               "crewGrouping": {
                 "type": "string",
                 "enum": [
@@ -109880,6 +110677,15 @@
           "showCrewModelNames": {
             "type": "boolean"
           },
+          "crewLabels": {
+            "type": "string",
+            "enum": [
+              "model",
+              "key",
+              "short",
+              "off"
+            ]
+          },
           "crewGrouping": {
             "type": "string",
             "enum": [
@@ -111778,7 +112584,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 11,
+            "maxItems": 12,
             "type": "array",
             "items": {
               "type": "string",
@@ -111788,6 +112594,7 @@
                 "window-wash",
                 "window-size",
                 "crew-model-names",
+                "crew-labels",
                 "ambient-music",
                 "notifications",
                 "cost-limit",
@@ -112518,6 +113325,15 @@
               },
               "showCrewModelNames": {
                 "type": "boolean"
+              },
+              "crewLabels": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "key",
+                  "short",
+                  "off"
+                ]
               },
               "crewGrouping": {
                 "type": "string",
@@ -115819,6 +116635,10 @@
               "type": "boolean",
               "const": true
             },
+            "policyBlocked": {
+              "type": "boolean",
+              "const": true
+            },
             "policyLocked": {
               "type": "boolean",
               "const": true
@@ -115910,6 +116730,10 @@
               "type": "boolean",
               "const": true
             },
+            "policyBlocked": {
+              "type": "boolean",
+              "const": true
+            },
             "policyLocked": {
               "type": "boolean",
               "const": true
@@ -115994,6 +116818,98 @@
               "type": "string"
             },
             "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyBlocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyLocked": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyReplacedBy": {
+              "type": "string"
+            },
+            "panels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "title"
+                ]
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "description",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "inf:settings:runbooks:remove": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "path": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "builtin",
+                "installed",
+                "personal"
+              ]
+            },
+            "error": {
+              "type": "string"
+            },
+            "policyOff": {
+              "type": "boolean",
+              "const": true
+            },
+            "policyBlocked": {
               "type": "boolean",
               "const": true
             },
@@ -132972,6 +133888,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -133659,6 +134576,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -134586,6 +135504,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -135380,6 +136299,10 @@
             "sharedData": {
               "type": "boolean",
               "const": true
+            },
+            "blocked": {
+              "type": "boolean",
+              "const": true
             }
           },
           "required": [
@@ -135438,6 +136361,10 @@
                 ]
               },
               "sharedData": {
+                "type": "boolean",
+                "const": true
+              },
+              "blocked": {
                 "type": "boolean",
                 "const": true
               }
@@ -138311,6 +139238,10 @@
                           "minLength": 1,
                           "maxLength": 64
                         },
+                        "short_title": {
+                          "type": "string",
+                          "minLength": 1
+                        },
                         "goal": {
                           "type": "string",
                           "minLength": 1,
@@ -138864,6 +139795,9 @@
                   "title": {
                     "type": "string"
                   },
+                  "shortTitle": {
+                    "type": "string"
+                  },
                   "goal": {
                     "type": "string"
                   },
@@ -138947,6 +139881,9 @@
                 "type": "object",
                 "properties": {
                   "title": {
+                    "type": "string"
+                  },
+                  "shortTitle": {
                     "type": "string"
                   },
                   "goal": {
@@ -140786,6 +141723,23 @@
                   "title": {
                     "type": "string"
                   },
+                  "squash": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "body": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "body"
+                    ],
+                    "additionalProperties": false
+                  },
                   "base": {
                     "type": "string",
                     "pattern": "^[0-9a-f]{40,64}$"
@@ -142078,6 +143032,29 @@
                       "replaceRegion": {
                         "type": "string",
                         "maxLength": 200000
+                      },
+                      "squash": {
+                        "type": "object",
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "reading": {
+                            "type": "string",
+                            "minLength": 64,
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "subject",
+                          "body",
+                          "reading"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "additionalProperties": false
@@ -142171,6 +143148,23 @@
                       },
                       "title": {
                         "type": "string"
+                      },
+                      "squash": {
+                        "type": "object",
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "body": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "subject",
+                          "body"
+                        ],
+                        "additionalProperties": false
                       },
                       "base": {
                         "type": "string",
@@ -149826,6 +150820,9 @@
                                     }
                                   }
                                 },
+                                "serverReason": {
+                                  "type": "string"
+                                },
                                 "bypassWithheld": {
                                   "type": "boolean",
                                   "const": true
@@ -152144,6 +153141,9 @@
                                         }
                                       }
                                     },
+                                    "serverReason": {
+                                      "type": "string"
+                                    },
                                     "bypassWithheld": {
                                       "type": "boolean",
                                       "const": true
@@ -152625,6 +153625,14 @@
                               "insecure"
                             ]
                           },
+                          "policyBlocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "httpLocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "session": {
                             "type": "string"
                           },
@@ -152970,6 +153978,57 @@
         "properties": {
           "installedOnly": {
             "type": "boolean"
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "browserBlockedUrls": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "browserAllowedUrls": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserRequestHeaders": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "disableBrowserDownloads": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableBrowserHttpOverride": {
+                "default": false,
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "browserBlockedUrls",
+              "browserAllowedUrls",
+              "browserRequestHeaders",
+              "disableBrowserDownloads",
+              "disableBrowserHttpOverride"
+            ]
           }
         },
         "required": [
@@ -156868,6 +157927,9 @@
                   }
                 }
               },
+              "serverReason": {
+                "type": "string"
+              },
               "bypassWithheld": {
                 "type": "boolean",
                 "const": true
@@ -158859,6 +159921,19 @@
             },
             "model": {
               "type": "string"
+            },
+            "modelEffort": {
+              "type": "string",
+              "enum": [
+                "off",
+                "minimal",
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "default"
+              ]
             },
             "place": {
               "type": "string"
@@ -162230,6 +163305,9 @@
                 "title": {
                   "type": "string"
                 },
+                "shortTitle": {
+                  "type": "string"
+                },
                 "goal": {
                   "anyOf": [
                     {
@@ -164498,6 +165576,9 @@
                   ]
                 },
                 "title": {
+                  "type": "string"
+                },
+                "shortTitle": {
                   "type": "string"
                 },
                 "goal": {
@@ -166799,6 +167880,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -167486,6 +168568,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -168273,6 +169356,7 @@
                       "window-wash",
                       "window-size",
                       "crew-model-names",
+                      "crew-labels",
                       "crew-grouping",
                       "side-by-side-views",
                       "ambient-music",
@@ -168629,6 +169713,15 @@
               },
               "showCrewModelNames": {
                 "type": "boolean"
+              },
+              "crewLabels": {
+                "type": "string",
+                "enum": [
+                  "model",
+                  "key",
+                  "short",
+                  "off"
+                ]
               },
               "crewGrouping": {
                 "type": "string",
@@ -171385,6 +172478,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -171536,7 +172633,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -172037,6 +173140,10 @@
               "type": "boolean"
             },
             "homeWork": {
+              "type": "boolean",
+              "const": true
+            },
+            "joinFailed": {
               "type": "boolean",
               "const": true
             },
@@ -173610,6 +174717,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -173619,6 +174732,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -173737,6 +174882,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -173836,6 +174997,12 @@
                     "disableBuiltInBrowserEngine": {
                       "type": "boolean"
                     },
+                    "disableBrowserDownloads": {
+                      "type": "boolean"
+                    },
+                    "disableBrowserHttpOverride": {
+                      "type": "boolean"
+                    },
                     "allowedApprovalModes": {
                       "maxItems": 256,
                       "type": "array",
@@ -173845,6 +175012,38 @@
                       }
                     },
                     "allowRemoteAccess": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserAllowedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserBlockedUrls": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "browserRequestHeaders": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "allowedInstallSources": {
                       "maxItems": 256,
                       "type": "array",
                       "items": {
@@ -173963,6 +175162,22 @@
                     },
                     "allowManagedHooksOnly": {
                       "type": "boolean"
+                    },
+                    "allowedMcpServers": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    },
+                    "deniedMcpTools": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
                     }
                   }
                 },
@@ -174086,6 +175301,14 @@
                 "default": false,
                 "type": "boolean"
               },
+              "disableBrowserDownloads": {
+                "default": false,
+                "type": "boolean"
+              },
+              "disableBrowserHttpOverride": {
+                "default": false,
+                "type": "boolean"
+              },
               "allowedApprovalModes": {
                 "default": null,
                 "anyOf": [
@@ -174102,6 +175325,52 @@
                 ]
               },
               "allowRemoteAccess": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserAllowedUrls": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "browserBlockedUrls": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "browserRequestHeaders": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
+              },
+              "allowedInstallSources": {
                 "default": null,
                 "anyOf": [
                   {
@@ -174250,6 +175519,34 @@
               "allowManagedHooksOnly": {
                 "default": false,
                 "type": "boolean"
+              },
+              "allowedMcpServers": {
+                "default": null,
+                "anyOf": [
+                  {
+                    "maxItems": 144,
+                    "type": "array",
+                    "items": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "maxLength": 2048
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "deniedMcpTools": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 2048
+                }
               }
             },
             "required": [
@@ -174263,13 +175560,21 @@
               "disableClaudePluginSkills",
               "disableRepositorySkills",
               "disableBuiltInBrowserEngine",
+              "disableBrowserDownloads",
+              "disableBrowserHttpOverride",
               "allowedApprovalModes",
               "allowRemoteAccess",
+              "browserAllowedUrls",
+              "browserBlockedUrls",
+              "browserRequestHeaders",
+              "allowedInstallSources",
               "autoReview",
               "updateChannel",
               "runbooks",
               "hooks",
-              "allowManagedHooksOnly"
+              "allowManagedHooksOnly",
+              "allowedMcpServers",
+              "deniedMcpTools"
             ]
           }
         },
@@ -189740,6 +191045,14 @@
                               "private",
                               "insecure"
                             ]
+                          },
+                          "policyBlocked": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "httpLocked": {
+                            "type": "boolean",
+                            "const": true
                           },
                           "session": {
                             "type": "string"

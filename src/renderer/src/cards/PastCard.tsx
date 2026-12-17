@@ -1,5 +1,5 @@
 import { markNumbers, placeKey } from "@shared/cardNotes";
-import { anythingElseOf, type CardWidth, type PastCard } from "@shared/cards";
+import { anythingElseOf, type CardWidth, cardModelWords, type PastCard } from "@shared/cards";
 import { formatDateTime, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
@@ -13,6 +13,7 @@ import { CardCorner } from "../design/cards/CardSize";
 import { ResponseCard } from "../design/cards/ResponseCard";
 import { RiskChart, riskBodyInset, riskChartBox } from "../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../design/cards/riskRadar";
+import { ModelChip } from "../design/core/ModelChip";
 import { useCutWords } from "../design/core/overflowTitle";
 import { TaskPriorityMark } from "../design/core/TaskPriorityMark";
 import { NoteAnchor } from "./AnnotationControls";
@@ -172,6 +173,7 @@ export function PastCardColumn({
   const clearRefusedLink = () => setRefusedState(null);
   // A card the app wrote itself is titled in the window's language (docs/i18n.md).
   const shownTitle = wordedTitle(past.title, past.body);
+  const writer = past.author === "firstmate" ? cardModelWords(past) : undefined;
   return (
     <ResponseCard
       bodyRef={bodyRef}
@@ -210,6 +212,11 @@ export function PastCardColumn({
             )}
             <CardCorner style={{ marginInlineStart: "auto" }} />
           </div>
+          {writer && (
+            <div style={{ padding: "var(--space-2) var(--space-4) 0" }}>
+              <ModelChip label={writer} />
+            </div>
+          )}
           <div
             data-past-title=""
             style={{

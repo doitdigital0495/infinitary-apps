@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -94,6 +94,8 @@ Puedes hablar todo lo que necesites: cada dos minutos más o menos, las palabras
 Para cambiar la tecla, o desactivar el dictado, usa **Dictado** en [Configuración → General](/es/settings/#general).
 
 ### Responder en una tarjeta {#answer-it-on-a-card}
+
+El encabezado de una tarjeta de tu primer oficial muestra qué modelo escribió esa versión y, si se conoce, su nivel de razonamiento.
 
 Cuando tu primer oficial o un tripulante trae una tarjeta, responde en la propia tarjeta.
 Lo que escribes debajo de una tarjeta le llega a quien la escribió.

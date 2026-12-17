@@ -108,6 +108,7 @@ const PATCH_COLUMNS = {
   projectId: "project_id",
   parentId: "parent_id",
   title: "title",
+  shortTitle: "short_title",
   goal: "goal",
   prompt: "prompt",
   repoId: "repo_id",
@@ -527,6 +528,7 @@ export class TaskStore {
         // The pin rides an imported task's line (INF-3127); a record from
         // before its column keeps the row unpinned.
         ...(this.columns().has("pinned_at") ? { pinned_at: record.pinnedAt ?? null } : {}),
+        ...(this.columns().has("short_title") ? { short_title: record.shortTitle ?? null } : {}),
         ...(this.columns().has("gate_cause") ? { gate_cause: record.gate?.cause ?? null } : {}),
         ...(this.columns().has("gate_update_json")
           ? { gate_update_json: updateJson(record.gate) }

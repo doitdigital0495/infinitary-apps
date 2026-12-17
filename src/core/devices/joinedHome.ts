@@ -16,6 +16,7 @@ import { type OwnList, ownListSchema } from "@shared/ownList";
 import {
   type Appearance,
   appearanceSchema,
+  crewLabelsOf,
   joinSize,
   type Layout,
   layoutSchema,
@@ -110,6 +111,16 @@ const panelProjectsFileSchema = z.strictObject({
   panels: panelProjectsSchema,
 });
 const smallerSizeFileSchema = z.strictObject({ version: z.literal(1), size: z.number() });
+/**
+ * The look's crew labels when they show a task's key or short title, beside
+ * the look for the same reason; `appearance.json` keeps Off and Model as
+ * `showCrewModelNames`, which an older version reads (`crewLabelsOf`).
+ */
+const CREW_LABELS_FILE = "crew-labels.json";
+const crewLabelsFileSchema = z.strictObject({
+  version: z.literal(1),
+  labels: z.enum(["key", "short"]),
+});
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
@@ -461,6 +472,7 @@ export class JoinedHome {
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
+      rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
     }
     this.noteLeft(note, unfinished, deviceId);
   }
@@ -583,9 +595,11 @@ export class JoinedHome {
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
       const size = joinSize(saved.size, this.smallerSize());
+      const crewLabels = this.crewLabels();
       const appearance = {
         ...saved,
         ...(size === undefined ? {} : { size }),
+        ...(crewLabels === null ? {} : { crewLabels }),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -596,9 +610,23 @@ export class JoinedHome {
   }
 
   setLook(look: OwnLook): void {
-    const { colorTheme, ownColorThemes, size: chosenSize, ...rest } = look.appearance;
+    const {
+      colorTheme,
+      ownColorThemes,
+      crewLabels: _crewLabels,
+      size: chosenSize,
+      ...rest
+    } = look.appearance;
     const size = splitSize(chosenSize);
-    const appearance = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
+    const labels = crewLabelsOf(look.appearance);
+    const appearance = {
+      ...rest,
+      showCrewModelNames: labels !== "off",
+      ...(size.look === undefined ? {} : { size: size.look }),
+    };
+    if (labels === "key" || labels === "short")
+      this.write(CREW_LABELS_FILE, { version: 1, labels });
+    else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
     if (size.below === undefined) rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
     else this.write(SMALLER_SIZE_FILE, { version: 1, size: size.below });
     // The marker goes first for a 0% look, and its failure fails the save:
@@ -679,6 +707,17 @@ export class JoinedHome {
       return smallerSizeFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).size;
     } catch {
       return undefined;
+    }
+  }
+
+  /** The saved crew labels beside the look; none, or a file that cannot be read, is null. */
+  private crewLabels(): "key" | "short" | null {
+    const path = join(this.dir, CREW_LABELS_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      return crewLabelsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).labels;
+    } catch {
+      return null;
     }
   }
 

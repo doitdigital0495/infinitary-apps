@@ -389,3 +389,123 @@ describe("an earlier workflow run's checks", () => {
     expect(await read()).toBe("red");
   });
 });
+
+describe("a branch's own checks beside a closed pull request (INF-11140)", () => {
+  it("leaves out the runs of a pull request closed without a merge at the branch's version", async () => {
+    // A batched change's branch as GitHub listed it after a crewmate opened a pull
+    // request of its own by mistake and closed it: the branch's push run passed,
+    // and the closed request's run failed one check at the same version.
+    const head = "7a6132ac59bf042c6f7a77204e9ca0c3d286e62e";
+    const branch = "inf/app-change-the-ready-list-takes-another-address-07f0";
+    const repo = { id: 1464393445, full_name: "octo/meter" };
+    const run = (id: number, name: string, event: string, conclusion: string, suite: number) => ({
+      id,
+      name,
+      event,
+      status: "completed",
+      conclusion,
+      check_suite_id: suite,
+      workflow_id: { ci: 424213310, "careful-review-check": 428245189 }[name],
+      run_number: id % 10_000,
+      run_attempt: 1,
+      head_sha: head,
+      head_branch: branch,
+      head_repository: repo,
+      pull_requests: linked,
+    });
+    const job = (id: number, name: string, conclusion: string, suite: number) => ({
+      id,
+      name,
+      status: "completed",
+      conclusion,
+      check_suite: { id: suite },
+      app: { slug: "github-actions" },
+      pull_requests: linked,
+    });
+    const request = {
+      number: 906,
+      state: "closed",
+      merged_at: null as string | null,
+      head: { ref: branch, sha: head, repo },
+    };
+    let linked: { number: number }[] = [];
+    let requests: { status?: number; json: unknown } = { json: [request] };
+    const { forge, seen } = await stub({
+      "GET /repos/octo/meter/pulls": () => requests,
+      [`GET /repos/octo/meter/commits/${head}/check-runs`]: () => ({
+        json: {
+          check_runs: [
+            job(
+              147903454459,
+              "Pull request · Tests a change reaches (Linux; part 3)",
+              "failure",
+              130266269299,
+            ),
+            job(147903454482, "Pull request · Code checks (Linux)", "success", 130266269299),
+            job(147903443466, "Pull request · Careful review check", "success", 130266262462),
+            job(
+              147885600833,
+              "Branch push · Tests a change reaches (Linux; part 3)",
+              "success",
+              130252761814,
+            ),
+            job(147885601210, "Branch push · Code checks (Linux)", "success", 130252761814),
+          ],
+        },
+      }),
+      [`GET /repos/octo/meter/commits/${head}/status`]: () => ({
+        json: { statuses: [{ context: "Contributor License Agreement", state: "success" }] },
+      }),
+      "GET /repos/octo/meter/actions/runs": () => ({
+        json: {
+          total_count: 3,
+          workflow_runs: [
+            run(48186681548, "ci", "pull_request", "failure", 130266269299),
+            run(
+              48186679019,
+              "careful-review-check",
+              "pull_request_target",
+              "success",
+              130266262462,
+            ),
+            run(48181567354, "ci", "push", "success", 130252761814),
+          ],
+        },
+      }),
+    });
+    const read = async () => {
+      const facts = await forge.checks({ url: null, branch, headSha: head });
+      return {
+        complete: facts.complete,
+        names: facts.items.map((item) => item.name),
+        overall: checkSnapshotSummary({ headSha: head, ...facts, absenceDeclared: false }).overall,
+      };
+    };
+    const ownChecks = [
+      "Branch push · Tests a change reaches (Linux; part 3)",
+      "Branch push · Code checks (Linux)",
+      "Contributor License Agreement",
+    ];
+
+    expect(await read()).toEqual({ complete: true, names: ownChecks, overall: "green" });
+    // GitHub links a run to no closed request, so the request is looked up by its source branch.
+    expect(
+      seen.filter(({ url }) => url.startsWith("/repos/octo/meter/pulls")).map(({ url }) => url),
+    ).toEqual([
+      `/repos/octo/meter/pulls?head=octo%3A${encodeURIComponent(branch)}&state=all&per_page=100`,
+    ]);
+
+    // Reopened, the request is open again: GitHub links its runs and they count.
+    request.state = "open";
+    linked = [{ number: 906 }];
+    expect(await read()).toMatchObject({ complete: true, overall: "red" });
+    expect((await read()).names).toHaveLength(6);
+
+    // A request list GitHub refuses proves nothing closed, so the runs count as read.
+    request.state = "closed";
+    linked = [];
+    requests = { status: 404, json: { message: "Not Found" } };
+    expect(await read()).toMatchObject({ complete: true, overall: "red" });
+    expect((await read()).names).toHaveLength(6);
+  });
+});

@@ -26,6 +26,15 @@ import {
   OUTLOOK_ABOUT,
   OUTLOOK_DATA_FENCE,
 } from "@shared/outlook";
+import {
+  allowedWords,
+  loaderSettings,
+  type McpPolicy,
+  type McpServerFacts,
+  NO_MCP_POLICY,
+  serverAllowed,
+  toolDenied,
+} from "@shared/mcpPolicy";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -33,12 +42,14 @@ import { type ProgramStarted, programSecretBroker } from "../../../secrets/progr
 import type { UseState } from "../../../secrets/requests";
 import {
   type IntegrationBinding,
+  type IntegrationCaller,
   type IntegrationConnection,
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   type IntegrationSignInHandle,
   integrationNotSent,
 } from "../../binding";
+import { type HeldReason, serverBlockedWords, toolDeniedWords } from "../../heldWords";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
 import {
   followsLoopbackRule,
@@ -68,7 +79,15 @@ import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
-import { type McpRuns, McpRunsError, parseRuns, runsWithKeys, STAYS_ON_LINE } from "./runs";
+import {
+  factsOf,
+  type McpRuns,
+  McpRunsError,
+  parseRuns,
+  runsWithKeys,
+  STAYS_ON_LINE,
+  serverFacts,
+} from "./runs";
 import {
   expiryOf,
   type McpChallenge,
@@ -185,16 +204,56 @@ export function mcpIntegration(
 ): IntegrationBinding & { moveKeys: () => Promise<void>; policyChanged: () => Promise<void> } {
   const store = new McpServerStore(options.root);
   const restrict = () => options.restrictLoopback?.() === true;
-  /** A saved server on this computer at an address the policy's rule refuses: listed, never started. */
-  const heldByPolicy = (server: Pick<McpSavedServer, "runs" | "network">): boolean => {
-    if (!restrict() || server.network !== "local") return false;
+  const mcpPolicy = (caller?: IntegrationCaller): McpPolicy =>
+    options.mcpPolicy?.(caller) ?? NO_MCP_POLICY;
+  /**
+   * Why the administrator's allowlist refuses a line, in the person's words,
+   * or undefined while it allows it: a line setting PATH or a loader
+   * variable, or a server no entry of some list names. A line this build
+   * cannot read names no server an entry could match, so it is refused too.
+   */
+  const policyRefusal = (line: string, policy = mcpPolicy()): string | undefined => {
+    const lists = policy.allowedMcpServers;
+    if (lists === null) return undefined;
+    let facts: McpServerFacts | undefined;
+    try {
+      const runs = parseRuns(line);
+      if (runs.kind === "program") {
+        const named = loaderSettings([...Object.keys(runs.env), ...Object.keys(runs.keys)]);
+        if (named.length > 0) return m.integrationsMcpPolicySetting({ names: named.join(", ") });
+      }
+      facts = factsOf(runs);
+    } catch {
+      facts = undefined;
+    }
+    if (facts && serverAllowed(lists, facts)) return undefined;
+    const allowed = allowedWords(lists);
+    return allowed.length === 0
+      ? m.integrationsMcpPolicyNone()
+      : m.integrationsMcpPolicyOnly({ servers: allowed.join(", ") });
+  };
+  /**
+   * What holds a saved server listed and never started: the allowlist that
+   * does not name it, or, on this computer, the loopback rule's address.
+   */
+  const heldByPolicy = (
+    server: Pick<McpSavedServer, "runs" | "network">,
+  ): HeldReason | undefined => {
+    if (policyRefusal(server.runs) !== undefined) return "server-policy";
+    if (!restrict() || server.network !== "local") return undefined;
     try {
       const runs = parseRuns(server.runs);
-      return runs.kind === "address" && !followsLoopbackRule(new URL(runs.url));
+      return runs.kind === "address" && !followsLoopbackRule(new URL(runs.url))
+        ? "loopback-policy"
+        : undefined;
     } catch {
-      return false;
+      return undefined;
     }
   };
+  const heldWords = (server: Pick<McpSavedServer, "runs">, held: HeldReason) =>
+    held === "server-policy"
+      ? (policyRefusal(server.runs) ?? m.integrationsMcpBlockedDetail())
+      : m.integrationsMcpLoopbackRule();
   // Undefined when the file is there but not read whole: then no key is
   // forgotten for seeming unnamed.
   const launched = store.read();
@@ -937,6 +996,10 @@ export function mcpIntegration(
     server: Pick<McpSavedServer, "id" | "name" | "runs" | "network">,
     heard?: (challenge: McpChallenge) => void,
   ): Promise<Link> => {
+    // Every start - an addition, an edit's candidate, a sign-in's probe, a
+    // call's or a look's link - is held to the allowlist here once more.
+    const refused = policyRefusal(server.runs);
+    if (refused) throw new McpConnectError(refused);
     let runs: McpRuns;
     try {
       runs = parseRuns(server.runs);
@@ -973,9 +1036,10 @@ export function mcpIntegration(
     const server = serverOf(id);
     // Held by the policy: refused with its words, and the row's health stays
     // as it was, so turning the key off starts it again as before.
-    if (heldByPolicy(server)) {
+    const held = heldByPolicy(server);
+    if (held) {
       await stop(id);
-      throw new McpConnectError(m.integrationsMcpLoopbackRule());
+      throw new McpConnectError(heldWords(server, held));
     }
     // A signed-out row asks for nothing until the person signs in again.
     if (server.health === "needs_reauth" && (signInOf(id) || outlook.signInOf(id))) {
@@ -1189,7 +1253,8 @@ export function mcpIntegration(
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
       health: server.health,
-      ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
+      ...withHeld(heldByPolicy(server)),
+      ...withFacts(serverFacts(server.runs)),
       name: server.name,
       runs: server.runs,
       ...runsAtOf(server.runs),
@@ -1227,6 +1292,9 @@ export function mcpIntegration(
       // The id is held before anything waits, so an overlapping addition takes another.
       const id = freeId(name, servers, claim);
       if (isOutlookCommandPrefix(typed)) {
+        // Before the browser opens for Microsoft.
+        const refused = policyRefusal(typed);
+        if (refused) throw new McpConnectError(refused);
         const { config, clientId, handle } = outlook.validateAdd(name, typed, signIn);
         adding.set(id, { name, runs: typed });
         let outlookMine: OutlookPendingSignIn | undefined;
@@ -1259,6 +1327,9 @@ export function mcpIntegration(
           throw new McpConnectError(
             "Runs names a key kept in Secrets: write the key itself, and Infinitary keeps it in Secrets for this server.",
           );
+        // Before its keys are kept or anything is reached.
+        const refused = policyRefusal(typed);
+        if (refused) throw new McpConnectError(refused);
         if (parsed.kind === "address") {
           address = parsed.url;
           network = (await readMcpDestination(reachOf(address), options.resolve, restrict())).mode;
@@ -1362,6 +1433,9 @@ export function mcpIntegration(
         .filter(Boolean)
         .join(" ");
       const keys = options.keys;
+      // Before its keys are kept or the candidate starts.
+      const refused = policyRefusal(line);
+      if (refused) throw new McpConnectError(refused);
       editing.set(id, candidateId);
       adding.set(candidateId, { name: before.name, runs: line });
       let kept: string[] = [];
@@ -1414,6 +1488,8 @@ export function mcpIntegration(
     signInAgain: async (id, handle) => {
       const server = serverOf(id);
       if (isOutlookRuns(server.runs)) {
+        const held = heldByPolicy(server);
+        if (held) throw new McpConnectError(heldWords(server, held));
         const { config, earlier } = outlook.prepareSignInAgain(id, server.name, server.runs);
         await stop(id);
         handle.signal.throwIfAborted();
@@ -1443,6 +1519,9 @@ export function mcpIntegration(
         throw new McpConnectError(`${server.name} runs on this computer and has no sign-in.`);
       const { url } = parseRuns(server.runs) as Extract<McpRuns, { kind: "address" }>;
       const network = server.network ?? "public";
+      // Before the probe and the browser: a blocked server is never signed in to.
+      const held = heldByPolicy(server);
+      if (held) throw new McpConnectError(heldWords(server, held));
       await stop(id);
       const earlier = signIns.find((entry) => entry.id === id);
       const earlierToken = access.get(id)?.token;
@@ -1481,7 +1560,8 @@ export function mcpIntegration(
     check: async (id) => {
       await stop(id);
       const server = servers.find((entry) => entry.id === id);
-      if (server && isOutlookRuns(server.runs)) {
+      // A held row skips the Microsoft check; `linkOf` below stops it and refuses.
+      if (server && isOutlookRuns(server.runs) && !heldByPolicy(server)) {
         if (server.health !== "needs_reauth" || !outlook.signInOf(id)) {
           try {
             await outlook.verifyConnection(id);
@@ -1539,8 +1619,12 @@ export function mcpIntegration(
       await refresh(id, linked());
     },
 
-    call: async (id, action, input, _caller, _confirmed, signal) => {
+    call: async (id, action, input, caller, _confirmed, signal) => {
       const server = serverOf(id);
+      // The service checked the caller's policy; this holds the call to it once more.
+      const policy = mcpPolicy(caller);
+      if (policyRefusal(server.runs, policy))
+        return { text: serverBlockedWords(server.name), refused: "refused" };
       // Connecting reaches the server and can outlast the command that asked:
       // a command stopped before its request leaves neither connects nor sends.
       const sendable = async (): Promise<Link | undefined> => {
@@ -1562,6 +1646,9 @@ export function mcpIntegration(
       }
       const tool = server.tools.find((entry) => entry.action === action);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
+      const facts = serverFacts(server.runs);
+      if (facts && toolDenied(policy.deniedMcpTools, facts, tool.tool))
+        return { text: toolDeniedWords(server.name, tool.tool), refused: "refused" };
       const slack = slackServer(server);
       const waiting = slack ? slackWaits.refusal(id, tool.tool) : undefined;
       if (waiting) return waiting;
@@ -1637,7 +1724,9 @@ export function mcpIntegration(
 
     /** The policy changed: a server it now holds stops at once, and every row says where it stands. */
     policyChanged: async () => {
-      await Promise.all(servers.filter(heldByPolicy).map((server) => stop(server.id)));
+      await Promise.all(
+        servers.filter((server) => heldByPolicy(server)).map((server) => stop(server.id)),
+      );
       options.changed();
     },
   };
@@ -1773,3 +1862,7 @@ function wordsOf(error: unknown, link?: Link): string {
   const message = error instanceof Error ? error.message : String(error);
   return `The server did not answer as an MCP server: ${clip(message, 200)}`;
 }
+
+const withHeld = (held: HeldReason | undefined) =>
+  held === "server-policy" ? { blocked: true as const } : held ? { held } : {};
+const withFacts = (mcpServer: McpServerFacts | undefined) => (mcpServer ? { mcpServer } : {});

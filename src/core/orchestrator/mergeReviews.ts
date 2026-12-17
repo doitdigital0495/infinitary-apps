@@ -2,7 +2,7 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
+import { changeNumberLabel, forgeOf } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
@@ -23,7 +23,6 @@ import {
   isTransientForgeFailure,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
-import { requireNamed } from "../workspace/naming";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -594,7 +593,6 @@ export class MergeReviews {
       body: "",
     };
     try {
-      requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
       const storied = await this.merges.withPublishedStory(taskId, forge, change);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
       change = storied.change;
@@ -939,8 +937,6 @@ export class MergeReviews {
     };
     let dispatched = false;
     try {
-      if (!isForkReview(review) && hasChangeRequests(forge.kind))
-        requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
       // The task's own pull request merges with its description, as the
       // finishing merge sends it.
       if (!isForkReview(review) && change.branch === this.options.tasks.get(taskId)?.branch) {
@@ -963,7 +959,6 @@ export class MergeReviews {
       const storied = await this.merges.withPublishedStory(taskId, storyForge, change, guard);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
       change = storied.change;
-      // The story publisher applies the active naming runbook; a fork adds no wording rule.
       const held = guard?.held?.();
       if (held) return { ok: false, stop: "guidance", text: held };
       if (isForkReview(review)) {

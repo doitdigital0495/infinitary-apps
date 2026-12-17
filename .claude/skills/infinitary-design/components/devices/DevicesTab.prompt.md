@@ -443,6 +443,11 @@ What this Mac saved after that never reached Mac Studio:", says which computer t
 A box lists the newest task feed lines this Mac saved after that copy, one row each with a `warn` dot: the task's title as the name, then the line and its time in `--fg-2`; with none, one row with an `ok` dot reads "Nothing: Mac Studio had everything this Mac saved."
 A last `--fg-2` sentence says this Mac keeps its own record of that time set aside, and nothing opens it again.
 
+**Work that could not join.**
+The work service on the first mate's own computer, whose work could not join the first mate at its start (`docs/devices.md`, "Work a move left beside the first mate"), keeps its own row, and its first strip, in `--warn` with no button, reads "Its work could not join your first mate on the same computer, so it keeps running as before.
+Your first mate tries again after its next update."
+Once its work joined, the computer is one row, this computer's own, and nothing says it was two.
+
 **Another version.**
 A computer that runs work, connected on another version of Infinitary than this computer's, says so on a strip of its own: "Has Infinitary 0.1.20, older than this computer's." or "Has Infinitary 0.1.31, newer than this computer's."
 One too old to say its version reads "Has an older Infinitary than this computer."

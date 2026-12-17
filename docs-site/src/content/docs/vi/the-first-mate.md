@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -94,6 +94,8 @@ Bạn có thể nói lâu bao nhiêu tùy ý: khoảng mỗi hai phút, những 
 Để đổi phím, hoặc tắt đọc chính tả, hãy dùng **Đọc chính tả** trong [Cài đặt → Chung](/vi/settings/#general).
 
 ### Trả lời trên thẻ {#answer-it-on-a-card}
+
+Đầu thẻ do thuyền phó viết cho biết mô hình nào đã viết phiên bản đó và mức suy luận nếu xác định được.
 
 Khi thuyền phó hoặc một thủy thủ mang đến một thẻ, hãy trả lời ngay trên thẻ đó.
 Những gì bạn gõ dưới một thẻ sẽ đến người đã viết thẻ.

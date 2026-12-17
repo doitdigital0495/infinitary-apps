@@ -271,6 +271,7 @@ export class BatchMerges {
         {
           ...change,
           title: only ? only.title : this.host.title(open.members),
+          ...(only?.squashSubject ? { squashSubject: only.squashSubject } : {}),
           // A squash lets the host pick the author, so its words credit every person.
           squashMessage: only
             ? withCredit(only.body, creditTrailer(only.credit, true))

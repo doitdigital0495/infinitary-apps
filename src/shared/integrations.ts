@@ -109,6 +109,11 @@ export const integrationActionViewSchema = z
      * the choice's label as the place worded it, and when it was sent.
      */
     placeKept: z.strictObject({ asker: z.string(), label: z.string(), at: z.number() }).optional(),
+    /**
+     * The administrator's `deniedMcpTools` denies the MCP tool it calls
+     * (docs/managed-policy.md): every call is refused. Absent otherwise.
+     */
+    blocked: z.literal(true).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
@@ -409,7 +414,15 @@ export const integrationViewSchema = z
      * this computer at an address the administrator's `restrictLoopbackMcp`
      * refuses (docs/managed-policy.md). Absent on a row that may start.
      */
-    held: z.literal("loopback-policy").optional(),
+    held: z.enum(["loopback-policy"]).optional(),
+    /**
+     * Listed but never started: an MCP server the administrator's
+     * `allowedMcpServers` does not allow, or Google while it allows none of
+     * the services its sign-in reaches (docs/managed-policy.md, "MCP
+     * servers"). Its own field, since `held` is a closed set an older view
+     * reads strictly; such a view shows the row by its health alone.
+     */
+    blocked: z.literal(true).optional(),
     /** The client it signs in as, for a kind that signs in as the person's own (Google). */
     client: integrationClientViewSchema.optional(),
     /**

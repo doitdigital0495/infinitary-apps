@@ -6,7 +6,6 @@ import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import type { RepoDelivery } from "@shared/repos";
 import type { Deliverable } from "@shared/routingPolicy";
-import type { NamingRule } from "@shared/runbooks";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
 import type { Unpushed } from "@shared/workCopies";
 import type { ComputerCopiesSide } from "../computers/copies";
@@ -233,8 +232,6 @@ export type SettleServiceHost = {
    */
   keptStopped?: (taskId: string, wake: import("./wakes").TypedWake) => void;
   removeQueuedApproval?: (taskId: string, removal: QueueApprovalRemoval) => Promise<void>;
-  /** The active naming runbook's rule, which names the footers a story's squash carries. */
-  namingRule?: () => NamingRule | null;
   closePullRequest?: (taskId: string) => Promise<PrOutcome>;
   /**
    * The pinned pull request by its number, for a kept approval's reconcile

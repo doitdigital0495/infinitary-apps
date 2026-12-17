@@ -173,6 +173,7 @@
   "devicesMountLimitNext": "请重启 {device} 以清除旧的挂载，然后重新添加它。",
   "devicesMoveCheckAddress": "检查",
   "devicesMoveDestinationSsh": "{computer} 目前使用 SSH。迁移后，那里的大副会接管它的工作，不再需要到它的 SSH 连接。",
+  "devicesMoveFirstMateStops": "在你于 {computer} 上登录 {provider} 之前，你的大副无法在那里回复，所以请在迁移前先在那里登录。",
   "devicesMoveGiveAddress": "输入另一个地址",
   "devicesMoveGivenAddressReached": "{name} 已在 {address} 响应。迁移后，你的设备会先尝试此地址。",
   "devicesMoveListed": "正在列出你的大副的记录中的文件，以复制到 {computer}：目前已找到 {count} 个。",
@@ -365,5 +366,9 @@
   "devicesUpdateSavingUntil": "如果到 {time} 仍有工作在运行，届时会停下，并在更新后继续。",
   "devicesUpdateWaitingFor": "正在等待 {tasks} 完成正在运行的内容。",
   "devicesWorkCopyGone": "{device} 上已经没有它的工作原先启动的那份 Infinitary 副本，所以它的工作现在从那里安装的 Infinitary 启动。",
+  "devicesWorkJoinHeldMessage": "Infinitary 开始把这台电脑的工作并入你的大副，但中途停止后未能把一切恢复原样。Infinitary 每次打开时都会再试一次。",
+  "devicesWorkJoinHeldNext": "关闭其他正在使用 Infinitary 文件夹中文件的程序，然后重新打开 Infinitary。",
+  "devicesWorkJoinHeldTitle": "Infinitary 暂时无法打开你保存的工作",
+  "devicesWorkJoined": "这台电脑的工作已并入你的大副：它的订阅、登录和任务现在都归你的大副所有，设置 → 设备中只显示一台电脑",
   "devicesWorkSavedByNewer": "这份工作由更新版本的 Infinitary 保存，所以这个版本不会改动它。请在这里安装那个更新的 Infinitary 以继续。"
 }

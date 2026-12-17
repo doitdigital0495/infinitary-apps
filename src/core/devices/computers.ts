@@ -249,6 +249,7 @@ export class Computers {
     const projects = working ? repos.list() : [];
     const resuming = working ? this.readResumingTasks() : new Map<string, string[]>();
     const booted = this.options.bootedAt();
+    const joinFailedId = this.options.joinFailedId?.() ?? null;
     const listening = work.listening();
     // What each app open now said of its version, read once for the whole list.
     const apps = appVersions(devices, this.options, this.appFollows);
@@ -306,7 +307,7 @@ export class Computers {
       return {
         ...device,
         inReach,
-        ...(device.id === this.options.homeWorkId ? { homeWork: true as const } : {}),
+        ...(joinFailedId && device.id === joinFailedId ? { joinFailed: true as const } : {}),
         ...(otherVersion ? { otherVersion } : {}),
         // On this computer's version, its work's version is said as it is.
         ...(version?.app && !otherVersion ? { workVersion: version.app } : {}),

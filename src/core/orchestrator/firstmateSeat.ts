@@ -17,6 +17,7 @@ import type {
   SessionFactories,
   SessionRenewal,
   SessionResume,
+  WritingModel,
 } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
@@ -105,7 +106,10 @@ type FirstmateSeatHost = {
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;
   /** The tools, paging each answer inside what the seat's client takes whole. */
-  tools(answerWhole: number | undefined): ReturnType<typeof buildFirstmateTools>;
+  tools(
+    answerWhole: number | undefined,
+    writingModel: () => WritingModel | undefined,
+  ): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
   /** A new session read no context of this app's: the next input is complete. */
   contextChanged(): void;
@@ -378,7 +382,11 @@ export class FirstmateSeat {
       fromBackend && fromBackend !== binding.backend
         ? undefined
         : this.recordedResume(binding.backend);
-    const tools = this.host.tools(factory.controlProfile.toolAnswerWhole);
+    // Bind each tool set to its own attachment, not the seat a later pick will open.
+    let writer: ModelSession | undefined;
+    const tools = this.host.tools(factory.controlProfile.toolAnswerWhole, () =>
+      writer?.writingModel?.(),
+    );
     this.toolsSha = toolsFingerprint(tools);
     this.promptSha = firstmatePromptSha(binding.backend);
     const sequences = this.host.sequences();
@@ -400,6 +408,7 @@ export class FirstmateSeat {
     // A session opened here - new, resumed or replaced - has read no
     // context this app can vouch for: its next input is complete.
     this.host.contextChanged();
+    writer = session;
     this.rememberResume(session);
     this.unsubscribe = session.subscribe((event) => this.host.onSessionEvent(event));
     const renewal = session.takeRenewal();

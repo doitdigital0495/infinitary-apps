@@ -11,7 +11,7 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
-    "f9ae5a5fa215678d"
+    "ce24689b954296dc"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -206,6 +206,12 @@ Infinitary 會保留已儲存的金鑰、檢查新程式的動作，並在新程
 這台電腦上的其他位址，例如 `http://[::1]:3000/mcp`、`http://127.0.0.2:3000/mcp` 或 `http://localhost/mcp`，會被拒絕，表單會說明原因。
 你之前用這類位址加入的伺服器會留在清單中並處於暫停狀態，直到你移除它或你的組織取消限制。
 同樣的限制也適用於這台電腦上的登入頁面。
+
+你的組織還可以只允許部分 MCP 伺服器，並封鎖它們的部分工具。
+這也適用於透過 MCP 伺服器連線的 Notion、Linear、Atlassian、Slack 和 Google。
+不被允許的伺服器無法加入，你之前加入的伺服器會顯示 **已被你的組織封鎖** 且不會啟動，它的金鑰和登入會保留，直到你移除它或你的組織允許它。
+被封鎖的工具仍列在其伺服器的動作中，標有 **已被你的組織封鎖**，船員無法呼叫它。
+這時 **設定**、**一般** 會在 **由你的組織設定** 下列出 **允許的 MCP 伺服器** 和 **已封鎖的 MCP 工具**。
 
 ### 要求你登入的伺服器 {#a-server-that-asks-you-to-sign-in}
 

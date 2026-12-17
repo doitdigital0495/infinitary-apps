@@ -1,4 +1,7 @@
 {
+  "feedAddRefusedNowhere": "Could not add \"{title}\": your organization's policy allows adding runbooks and panels from nowhere.",
+  "feedAddRefusedSources": "Could not add \"{title}\": your organization's policy allows adding runbooks and panels only from {entries}.",
+  "feedAddRefusedUnreadable": "Could not add \"{title}\": a source of your organization's policy could not be read, so no runbook or panel can be added from anywhere.",
   "feedAmbientMusicOff": "{who}ambient music off, volume {volume}%, style {style}",
   "feedAmbientMusicOffThere": "{who}ambient music off, volume {volume}%, style {style} on {computer}",
   "feedAmbientMusicOn": "{who}ambient music on, volume {volume}%, style {style}",
@@ -155,6 +158,7 @@
   "feedRunsOnFromHere": "{name} runs {where} now. Its next task starts there; the one running {here} finishes {here}.",
   "feedRunsOnHere": "{name} runs on {computer} now. Its next task starts {here}.",
   "feedRunsOnThere": "{name} runs {where} now. Its next task starts there; one already running finishes where it started.",
+  "feedServerReason": "{line} · The server said: {reason}",
   "feedStarted": "Started",
   "feedStopped": "Stopped",
   "feedTagCheckFinished": {

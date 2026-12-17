@@ -15,7 +15,6 @@ import {
   taskWorkBranch,
   type WorkingBranchProject,
 } from "@shared/workingBranch";
-import type { NamingRule } from "../../shared/runbooks";
 import type { Batches } from "../batches/batches";
 import { fixBase } from "../batches/combine";
 import { declarationOf, heldVersions } from "../batches/line";
@@ -31,7 +30,6 @@ import type { StepRunner } from "../freeze/passSteps";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { checkoutOf, git } from "../workspace/git";
-import { requireNamedRange } from "../workspace/naming";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
@@ -54,8 +52,6 @@ export type ChangeDeliveryOptions = {
    * recorder (docs/freeze-recorder.md, "Work outside the pass"); absent, they only run.
    */
   step?: StepRunner;
-  /** The active naming runbook's rule, read at each use; absent or null, no naming runbook is on. */
-  namingRule?: () => NamingRule | null;
   prepareContribution?: (taskId: string) => Promise<string | undefined>;
   tasks: TaskService;
   repos: RepoRegistry;
@@ -444,7 +440,7 @@ export class ChangeContext {
     return dir;
   }
 
-  /** Checks the branch's own commit names in the project's folder, and answers that folder. */
+  /** Resolves the branch's range in the project's folder, including a held repair's verified base. */
   async validateRange(
     task: TaskRecord | undefined,
     branch: string,
@@ -509,7 +505,7 @@ export class ChangeContext {
         }, so its own commits cannot be told from the work it carries. This repair stays measured from that version: ${found.unread ? "once it can be read here again, publish or approve this version again" : "build the fix again on it"}, or leave the batch to a new repair built on its current version.`,
       );
     const base = found?.held ?? (await this.defaultRangeBase(dir, task, forge, head, onto));
-    await requireNamedRange(dir, base, head, this.options.namingRule?.() ?? null);
+
     return { dir, rangeBase: base, ...(found?.held ? { heldBase: found.held } : {}) };
   }
 

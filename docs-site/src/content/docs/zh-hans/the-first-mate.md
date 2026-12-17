@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -94,6 +94,8 @@ description: 你的大副是谁，它做什么、不做什么，如何与它交�
 要更改这个键或关闭听写，请使用[设置 → 通用](/zh-hans/settings/#general)中的“**听写**”。
 
 ### 在卡片上回答 {#answer-it-on-a-card}
+
+大副所写卡片的顶部会显示撰写该版本的模型名称，以及已知的推理级别。
 
 当大副或船员送来一张卡片时，请直接在卡片上回答。
 你在卡片下输入的内容会发给写这张卡片的人。

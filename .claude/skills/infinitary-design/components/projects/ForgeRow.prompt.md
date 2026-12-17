@@ -17,9 +17,11 @@ Its accessible name is "Sign in to GitHub", or "Sign in to GitHub Enterprise on 
 Never draw two chips with the same name: GitLab's public chip serves both gitlab.com and a GitLab server until gitlab.com is signed in, then the server chip adds another host.
 
 The code aside opens under what started it, under the group's chips for a host not signed in yet or under a row signing in again, flush in the box, in `ConnectChips`' device-code shape.
-It reads one `--text-sm` line "Enter this code on GitHub:" with the code in a mono `--bg-3` chip with wide tracking and a small secondary "Copy code" beside it; then a small primary "Copy code and open GitHub", which copies the code and opens GitHub's page, and a ghost "Cancel"; then the `--text-sm --fg-3` line "Waiting for GitHub...".
+It reads one `--text-sm` line "Enter this code on GitHub:" with the code in a mono `--bg-3` chip with wide tracking and a small secondary "Copy code" beside it; then the full address the code is entered at in `ConnectChips`' `.fm-sign-in-url` box; then a small primary "Copy code and open GitHub", which copies the code and opens that page, a small secondary "Copy address" with its inline "Address copied." status, and a ghost "Cancel"; then the `--text-sm --fg-3` line "Waiting for GitHub...".
 Copy code copies only the code on screen and reads "Copying..." while the clipboard answers; then a polite live status says "Code copied." or, in `--danger`, "Could not copy the code.
 Select it and copy it yourself."
+When the system opener fails, as it does under WSL with no browser hand-off, the `--danger` `role="alert"` line "No browser opened.
+Copy the sign-in address below and open it in a browser." sits above the address box until a later open works.
 That feedback belongs to that code alone: a new code or a new try starts with none, and Copy code never opens the page or changes the sign-in.
 A code that ran out reads "The code expired." with a small secondary "Get a new code", which takes the focus; a code the host could not be asked for reads "Could not reach GitHub - try again." with a small secondary "Try again".
 The person saying no on GitHub's page is quiet: the aside simply closes.

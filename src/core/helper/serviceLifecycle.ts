@@ -168,7 +168,7 @@ export function agentPlist(options: {
  * for it; left to choose, Electron picks Wayland from the session the user's
  * systemd describes, a session the run must outlive and may not reach.
  */
-const OWN_DISPLAY_SWITCH = "--ozone-platform=x11";
+export const OWN_DISPLAY_SWITCH = "--ozone-platform=x11";
 
 /**
  * What a Linux unit does after every end of its run, a refused start, a

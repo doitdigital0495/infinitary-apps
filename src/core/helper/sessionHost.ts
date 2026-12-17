@@ -898,6 +898,7 @@ export class SessionHost {
         machine: LOCAL_MACHINE_ID,
         owner: held.task,
         cwd: folders.work,
+        scratch: folders.temp,
         binding,
         ...(spec.model ? { model: spec.model } : {}),
         speed: {

@@ -11,7 +11,7 @@ import {
   type WorkShapeAsk,
 } from "@shared/routingPolicy";
 import { tagExpressionRefusal } from "@shared/tagExpression";
-import { shortTaskTitle, taskTitleRefusal } from "@shared/taskTitle";
+import { shortTaskTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { keepAppToolMentions } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
@@ -236,6 +236,8 @@ export class TaskIntake {
    */
   async commission(input: {
     title: string;
+    /** The first mate's short title, refused past its room as the title is. */
+    shortTitle?: string;
     /** The structured intent (spawn v2); the host renders the fixed brief. */
     intent: SpawnIntent;
     repoId?: string;
@@ -313,6 +315,9 @@ export class TaskIntake {
     // before anything exists, never cut (docs/task-record.md, "A task's title").
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new Error(`${NOTHING_SPAWNED} ${titleRefused}`);
+    const shortRefused = input.shortTitle ? shortTitleRefusal(input.shortTitle) : undefined;
+    // i18n-exempt: served to the first mate's tool, never shown to a person
+    if (shortRefused) throw new Error(`${NOTHING_SPAWNED} ${shortRefused}`);
     // A personal-ui ask is bound by the host (Step 4): the personal
     // workspace, registered on first need, whatever repo_id came with it.
     const personalRepo = input.intent.kind === "personal-ui" ? this.personalRepo() : undefined;
@@ -448,6 +453,7 @@ export class TaskIntake {
     const graph = {
       ...(placement.parentId ? { parentId: placement.parentId } : {}),
       ...(input.priority !== undefined ? { priority: input.priority } : {}),
+      ...(input.shortTitle ? { shortTitle: input.shortTitle } : {}),
     };
 
     if (input.startAfter || placement.blockedBy.length > 0) {
@@ -540,6 +546,8 @@ export class TaskIntake {
   plan(
     input: {
       title: string;
+      /** Its author's short title, refused past its room as the title is. */
+      shortTitle?: string;
       intent: SpawnIntent;
       repoId?: string;
       parent?: string;
@@ -564,6 +572,9 @@ export class TaskIntake {
     // crewmate's start_program: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(input.title);
     if (titleRefused) throw new TaskGraphRefusal(`Nothing was filed. ${titleRefused}`);
+    const shortRefused = input.shortTitle ? shortTitleRefusal(input.shortTitle) : undefined;
+    // i18n-exempt: served to the author's tool, never shown to a person
+    if (shortRefused) throw new TaskGraphRefusal(`Nothing was filed. ${shortRefused}`);
     const placement = this.resolveGraphPlacement(input);
     const brief = renderIntentBrief(
       input.intent,
@@ -632,6 +643,7 @@ export class TaskIntake {
         id: taskId,
         kind: "work",
         title,
+        ...(input.shortTitle ? { shortTitle: input.shortTitle } : {}),
         prompt: brief,
         intent: input.intent,
         repoId: placement.repoId,
@@ -1000,12 +1012,19 @@ export class TaskIntake {
     intent: SpawnIntent,
     repoId: string | null,
     shape: WorkShape,
-    wait: { gate?: TaskGate; blockedBy?: string[]; parentId?: string; priority?: number },
+    wait: {
+      gate?: TaskGate;
+      blockedBy?: string[];
+      parentId?: string;
+      priority?: number;
+      shortTitle?: string;
+    },
   ): void {
     this.options.tasks.create({
       id: taskId,
       kind: "work",
       title,
+      ...(wait.shortTitle ? { shortTitle: wait.shortTitle } : {}),
       prompt: brief,
       intent,
       repoId,

@@ -12,22 +12,21 @@ import kotlin.math.ceil
  */
 object PhoneTakeBack {
     /**
-     * The message's id while the revert icon and Edit stand beside it: a message the computer named, not taken back,
-     * accepted no longer ago than the window (`TAKE_BACK_WINDOW_MS`). The strip's rounds are all messages, since the
-     * last turn holds no card round.
+     * The message's id while the revert icon and Edit stand beside it: a message (never a card round) the computer named,
+     * not taken back, accepted no longer ago than the window (`TAKE_BACK_WINDOW_MS`).
      */
-    fun revertible(round: PhoneLastRound, nowMs: Long): String? = if (remainingMs(round, nowMs) != null) round.askId else null
+    fun revertible(round: PhoneConversationRound, nowMs: Long): String? = if (remainingMs(round, nowMs) != null) round.askId else null
 
     /**
      * The message a draft marked by Edit still replaces: the newest message, not taken back. The window only gates
      * offering Edit, so a mark already shown outlives the minute.
      */
-    fun replaces(replacing: String?, newest: PhoneLastRound?): String? =
-        replacing?.takeIf { newest != null && newest.takenBack != true && newest.askId == it }
+    fun replaces(replacing: String?, newest: PhoneConversationRound?): String? =
+        replacing?.takeIf { newest != null && newest.kind == PhoneConversationRound.Kind.message && !newest.takenBack && newest.askId == it }
 
     /** How long until the round leaves the window, in ms; null once it has or never could. */
-    fun remainingMs(round: PhoneLastRound, nowMs: Long): Long? {
-        if (round.takenBack == true || round.askId == null) return null
+    fun remainingMs(round: PhoneConversationRound, nowMs: Long): Long? {
+        if (round.kind != PhoneConversationRound.Kind.message || round.takenBack || round.askId == null) return null
         val sentAt = round.sentAt ?: return null
         val left = sentAt + PhoneContract.takeBackWindowMs - nowMs
         return if (left >= 0) ceil(left).toLong() + 1 else null

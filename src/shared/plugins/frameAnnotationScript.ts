@@ -44,13 +44,19 @@ export const FRAME_ANNOTATION_SCRIPT = `
       CSS.highlights.set('inf-point-queued', new Highlight(...queued));
     }
   }
+  // A row's own text runs its cells' words together ("Browser testsLinuxFailed"), so a whole row reads each
+  // cell's words apart; the host reads a row's words the same way to find the note's place (cardNoteWhere.ts).
+  function annotationWords(el) {
+    if (el.tagName !== 'TR') return el.textContent;
+    return Array.from(el.cells, function(cell) { return cell.textContent.replace(/\\s+/g, ' ').trim(); }).filter(Boolean).join(' \\u00b7 ');
+  }
   // keys: picked by keys in visual mode, so the host gives focus back to the words after Queue.
   function pickAnnotation(el, span, focusComment, keys) {
     if (!el) return;
     var range = span ? annotationRange(el, span) : null;
     if (span && !range) return;
     var rect = (range || el).getBoundingClientRect();
-    var text = range ? range.toString() : el.textContent || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
+    var text = range ? range.toString() : annotationWords(el) || el.getAttribute('alt') || el.getAttribute('aria-label') || 'Picture';
     var note = { start: Number(el.getAttribute('data-inf-target')), kind: span ? 'text' : ({P:'paragraph',PRE:'code',BLOCKQUOTE:'quote',LI:'list item',DT:'list item',DD:'list item',TR:'table row',FIGURE:'figure',IMG:'picture',PICTURE:'picture',SVG:'drawing',CANVAS:'drawing',FIELDSET:'question',LABEL:'question',H1:'heading',H2:'heading',H3:'heading',H4:'heading',H5:'heading',H6:'heading'})[el.tagName] || 'question', excerpt: text.slice(0,240) };
     if (span) note.span = span;
     annotation.current = note; paintAnnotations();

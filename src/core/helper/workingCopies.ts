@@ -143,9 +143,6 @@ export class WorkingCopies {
     this.bundlesDir = join(dataDir, "bundles");
     this.artifactsDir = join(dataDir, "artifacts");
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? FETCH_TIMEOUT_MS;
-    // No naming rule here: the naming runbook lives at the home, and a
-    // commit this computer makes is a kept save the home reads, never a
-    // change it publishes.
     this.workspace = copyKeeper(
       {
         worktreesDir: this.worktreesDir,
@@ -155,7 +152,6 @@ export class WorkingCopies {
       },
       {
         ...(options.pnpm ? { pnpm: options.pnpm } : {}),
-        namingRule: () => null,
         knownHosts: this.knownHosts,
         pool: options.pool ?? {},
         fetchTimeoutMs: this.fetchTimeoutMs,

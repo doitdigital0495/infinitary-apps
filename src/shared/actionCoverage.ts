@@ -406,6 +406,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "crew-only",
     "The captain's Update panel on a panel whose background work the app refused; it tells the first mate, which starts the update, and nothing is set",
   ],
+  "inf:settings:runbooks:remove": [
+    "destructive",
+    "Deletes an added runbook's files and its panels' saved data on the captain's Remove in Settings → Runbooks; the first mate removes one through the runbook installer's remove action",
+  ],
   "inf:plugins:remove": [
     "destructive",
     "The captain's own Remove of a panel after its question deletes its files and saved data; the first mate removes one through personalize",

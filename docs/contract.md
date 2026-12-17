@@ -205,6 +205,8 @@ A card's data files (`docs/card-authoring.md`, "Data by reference"; added before
 
 A saved story's `version` is 1 or 2: version 2 carries up to six typed `checked` facts beside folded `verification` and optional `cardSections`, filled from the staged story's `sections` (`docs/forge.md`, "A section"), and a version-1 story stays readable and keeps its rendering (`docs/forge.md`, "Saved change stories").
 `inf:work:prepare-change` stages a saved change story, and change publication and merge cards may carry its revision.
+`story-squash-text` adds optional `squash` text to a staged story and `recovery.squash` to `inf:work:open-change` for a reading-bound reconciliation.
+A computer running work sends these fields only when the home lists that change; it never drops the author's commit words to satisfy an older schema.
 `open_change`'s input (`inf:work:open-change`) takes an optional `around`: one exact passage of the words around a published story and what replaces it.
 A home before `STORY_AROUND_SINCE` would strip `around` and answer as if nothing was asked, so a computer that runs work refuses such a call to it and sends nothing.
 

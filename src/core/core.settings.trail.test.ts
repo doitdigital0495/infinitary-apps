@@ -223,6 +223,41 @@ describe("the trail a change leaves, driven through the core with no Electron in
     }
   });
 
+  // The captain's ask (INF-13224) turned the crew model names switch into the
+  // crew labels choice; a panel's older switch still changes the same look,
+  // and one step writes one Activity line, never one for each line it moves.
+  it("writes one Activity line for a crew labels step, whichever line made it", async () => {
+    const appearance = await core.dispatch("inf:settings:appearance:get", []);
+    const changes: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel === "inf:event" && event.type === "personalized")
+        changes.push(`${event.actor} · ${event.text}`);
+    });
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    }).find((tool) => tool.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    try {
+      await core.dispatch("inf:settings:appearance:set", [
+        { ...appearance, crewLabels: "off", showCrewModelNames: false },
+      ]);
+      await change.run({
+        action: "crew-model-names",
+        value: { visible: true },
+        evidence: "show the crew labels again",
+      });
+      expect(changes).toEqual([
+        "captain · crew labels off",
+        "firstmate · crew labels show model names",
+      ]);
+    } finally {
+      detach();
+      await core.dispatch("inf:settings:appearance:set", [appearance]);
+    }
+  });
+
   it("settles a run of the captain's steps on one setting into one line and one operation", async () => {
     const appearance = await core.dispatch("inf:settings:appearance:get", []);
     const wash = ACTIONS["window-wash"];

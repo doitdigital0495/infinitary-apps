@@ -26,6 +26,7 @@ import {
   type SessionSpec,
   StoppedBeforeStartError,
   type ThinkingLevel,
+  type WritingModel,
 } from "../session/session";
 import { claimStagingFolder, type StagingFolder } from "../session/stagingFolders";
 import type { SessionRecordStore } from "../storage/sessionRecordStore";
@@ -78,7 +79,7 @@ import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord"
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
-import { claudeCodingReasoning } from "./reasoning";
+import { claudeCodingReasoning, claudeReasoningCapabilities } from "./reasoning";
 
 /** The progress a shortening of the conversation reports itself by, as Pi's does. */
 const [FOLD_TOOL] = PROGRESS_TOOL_NAMES;
@@ -187,6 +188,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private asked: string | undefined;
   /** The model the client last said answers, as Infinitary names it; what the session reports. */
   private answering: string | undefined;
+  private replyModel: string | undefined;
   private instructions: ServedInstructions | undefined;
   /** New instructions wait for the next prompt's attachment. */
   private reopen = false;
@@ -393,6 +395,22 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   setThinkingLevel(level: ThinkingLevel): void {
     if (!this.spec.thinking.perTurn) return;
     this.wantedEffort = level;
+  }
+
+  writingModel(): WritingModel | undefined {
+    const id = this.replyModel;
+    if (!id) return undefined;
+    const effort = this.connection?.effort;
+    const caps = claudeReasoningCapabilities(id);
+    // A rejected flag change leaves this connection at its last accepted effort. When
+    // the answering model does not offer that level, the applied level is unknown.
+    const modelEffort =
+      caps.fixed === "default" && /^claude-haiku-4-5(?:-|$)/.test(id)
+        ? "default"
+        : effort && (effort === "off" || caps.levels.includes(effort))
+          ? effort
+          : undefined;
+    return { model: claudeModelName(id) ?? id, ...(modelEffort ? { modelEffort } : {}) };
   }
 
   /** A coding session's effort is set once, on its opening query. */
@@ -850,6 +868,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // last client said about its turn - a pushed reading, an error, a tool
     // in flight - classifies this one's.
     this.normalizer = createNormalizerState();
+    this.replyModel = undefined;
     this.calls = calls;
     if (this.spec.builtins === "coding")
       this.emit({ type: "background_work_changed", count: undefined });
@@ -1034,8 +1053,19 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       permissionMode?: unknown;
       isReplay?: unknown;
       uuid?: unknown;
-      event?: { type?: unknown };
+      parent_tool_use_id?: unknown;
+      message?: { model?: unknown };
+      event?: { type?: unknown; message?: { model?: unknown } };
     };
+    if (record.parent_tool_use_id == null) {
+      const model =
+        record.type === "assistant"
+          ? record.message?.model
+          : record.type === "stream_event" && record.event?.type === "message_start"
+            ? record.event.message?.model
+            : undefined;
+      if (typeof model === "string" && model) this.replyModel = this.named(model);
+    }
     this.safeStop.track(message);
     if (record.type === "system" && record.subtype === "status") {
       this.foldStatus(record);
@@ -1419,6 +1449,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    */
   private serve(raw: string, fallback?: { from: string; category?: string }): void {
     const id = this.named(raw);
+    this.replyModel = id;
     if (!id || id === this.answering) return;
     this.answering = id;
     this.emit({

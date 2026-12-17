@@ -11,7 +11,7 @@ source:
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
-    "f9ae5a5fa215678d"
+    "ce24689b954296dc"
   "#a-server-that-asks-you-to-sign-in":
     "1a7eba7bde140bc3"
   "#slack":
@@ -206,6 +206,12 @@ Infinitary 会保留已保存的密钥，检查新程序的操作，并在新程
 这台电脑上的其他地址，例如 `http://[::1]:3000/mcp`、`http://127.0.0.2:3000/mcp` 或 `http://localhost/mcp`，会被拒绝，表单会说明原因。
 你之前用这类地址添加的服务器会保留在列表中并处于暂停状态，直到你移除它或你的组织取消限制。
 同样的限制也适用于这台电脑上的登录页面。
+
+你的组织还可以只允许部分 MCP 服务器，并阻止它们的部分工具。
+这也适用于通过 MCP 服务器连接的 Notion、Linear、Atlassian、Slack 和 Google。
+不被允许的服务器无法添加，你之前添加的服务器会显示 **已被你的组织阻止** 且不会启动，它的密钥和登录会保留，直到你移除它或你的组织允许它。
+被阻止的工具仍列在其服务器的操作中，标有 **已被你的组织阻止**，船员无法调用它。
+这时 **设置**、**通用** 会在 **由你的组织设置** 下列出 **允许的 MCP 服务器** 和 **已阻止的 MCP 工具**。
 
 ### 要求你登录的服务器 {#a-server-that-asks-you-to-sign-in}
 

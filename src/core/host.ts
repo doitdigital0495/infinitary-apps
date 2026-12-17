@@ -342,7 +342,14 @@ export type HostBrowserOpen = HostPageEvents & {
    * that its top-level move reached go through, and no other's
    * (docs/task-browser.md, "Where a page may go").
    */
-  allow: (request: { url: string; topLevel: boolean; page?: string }) => boolean;
+  allow: (request: { url: string; topLevel: boolean; frame?: boolean; page?: string }) => boolean;
+  /**
+   * The headers the organization adds to a request to `url` before it
+   * leaves (`browserRequestHeaders`, docs/task-browser.md, "An
+   * organization's rules"), each replacing a header of the same name the
+   * page set; none when absent.
+   */
+  headers?: (url: string) => readonly { name: string; value: string }[];
   proxy: HostBrowserProxy;
   onRefused: (refusal: HostBrowserRefusal) => void;
   /**
@@ -503,11 +510,12 @@ export type HostBrowserPage = {
   ) => Promise<HostBrowserInputAnswer>;
   /**
    * The captain holds the browser (docs/task-browser.md, "Copy"): from now
-   * until `revokeAsks`, a site of its pages may write the clipboard once his
-   * input reached it, as a site's copy button does in a person's browser.
-   * The grant is by site: in Chrome's kept profile it covers that site in
-   * every browser of the profile until `revokeAsks`. A page's own copy command
-   * is not held back by it.
+   * until `revokeAsks`, the page's copy commands run and a site of the page
+   * may write the clipboard once the captain's input reached it, as a site's
+   * copy button does in a person's browser. Until then, the page's guard
+   * refuses both. The write grant is by site: in Chrome's kept profile it
+   * covers that site in every browser of the profile until `revokeAsks`, and
+   * the guard still refuses a write in a page this was not called on.
    */
   allowCopies: () => void;
   /**

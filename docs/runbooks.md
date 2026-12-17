@@ -61,7 +61,13 @@ The rows are `runbookConsentBody` in `src/core/plugins/consentWords.ts`, each la
 Adding leaves one feed line, including that replacement; the built-in stays available to turn back on.
 An update cannot take a name from a different source or change a panel into a runbook.
 Ask the first mate to remove an added runbook by name; the installer's remove action uses its id and removes its files and record.
-Removal does not turn the replaced built-in back on or remove a separately installed panel.
+Removal does not turn the replaced built-in back on or remove a separately installed panel, except that removing a runbook the policy blocks (below) turns its replaced built-in on while that built-in serves in its place.
+
+An organization may limit where runbooks are added from with the `allowedInstallSources` policy key (`docs/managed-policy.md`, "Install sources").
+An add from a place no entry allows is refused before anything is fetched, and again at the Add it click.
+An added runbook whose saved source the policy no longer allows serves nowhere, and a built-in it replaced serves in its place.
+Its row in Settings > Runbooks reads Blocked by your organization, with Remove in place of its switch; Remove asks once in the row and removes it as the first mate's remove does (`inf:settings:runbooks:remove`), turning on the built-in it replaced only while that built-in serves in its place (the runbook's own switch on, the built-in neither locked nor replaced by a locked runbook), so removing it changes nothing the crew is served.
+Built-in runbooks and the person's own runbooks are never blocked by this key.
 
 An installed manifest uses the bundle's schema and additionally names `author` and `version`.
 The admission reader, `checkRunbookFiles`, accepts Markdown, text, JSON, HTML, CSS and pictures as plain files, not symlinks or executable source.
@@ -114,13 +120,13 @@ Customizing a built-in still starts through the copy action below, which leaves 
 
 Ask the first mate to copy a built-in runbook, with a new name and unused id.
 The asked `runbook-copy` catalog action copies its whole folder into `runbooks/<copyId>/` in the personal workspace and returns that editable path in the runbook list.
-The copy's manifest keeps its sections, selectors, skills, parts and naming rule, gives it its own identity, and names the built-in in `replaces`.
+The copy's manifest keeps its sections, selectors, skills and parts, gives it its own identity, and names the built-in in `replaces`.
 The copy starts off, so copying alone changes no served guidance.
 Existing ids and folders are never overwritten, and a linked personal runbooks root is refused.
 
 Edit the copy's files in the personal workspace, directly or through a crewmate working there.
 The global reader validates these plain folders through the same guidance-only boundary used for installed runbooks.
-The reads the core asks on its own main thread answer from the last walk: the offers and the naming rule, asked for every project list and every child's git environment; the runbook list behind the app panels' gates and the Programs switch, asked on every feed line, every project event and every crew brief; the wakes, asked on every pull request read; and a card section ("Card sections"), asked for each open card each time the fact strip is drawn again and for each section each time a story is drawn.
+The reads the core asks on its own main thread answer from the last walk: the offers, asked for every project list; the runbook list behind the app panels' gates and the Programs switch, asked on every feed line, every project event and every crew brief; the wakes, asked on every pull request read; and a card section ("Card sections"), asked for each open card each time the fact strip is drawn again and for each section each time a story is drawn.
 The last walk is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change; where that watch cannot start, nothing is kept and each of those reads walks afresh.
 Every other read walks them afresh and keeps its walk, so Settings → Runbooks, where a person looks right after editing a runbook by hand, shows the edit at once.
 Unlike an installer snapshot, the personal folder is the served source: edits reach the next idle boundary or new crew conversation without reinstalling.
@@ -203,7 +209,7 @@ Its review section (`review.md`, selected by `kind: review`) reaches every indep
 With no runbook reader present, the crewmate prompt serves the same bundled care sections itself (`careGuideFor`, `src/core/pi/piResources.ts`), so a crewmate on a work computer or in a test is told the same; the review section has no such fallback.
 Turning it off leaves the names on the record and serves no procedure for them.
 Batched pull requests holds `batch-repair`, which repairs a held batch of the captain's own approved changes: it accounts for every failed test against every change in the batch, then sends back the changes at fault, fixes forward, merges a version that passed on a rerun, or runs the failed checks again for a flake that still gets an owner (`docs/forge.md`, "Batches of your own").
-Its Careful section (`careful.md`, selected by `care: reviewed` and `delivery: queue-pr`) reaches only a Careful task on batched pull requests: when it repairs a held batch, the batch's own check run with its fix is the fix's delivery check, never a live-proof scenario, so it pushes and confirms its story once the code review passes, runs its live proof beside that run, keeps the story's title and What changed once the run started, and shows its merge card once its proof is accepted, the approval waiting for the run; for a held batch's fix only, this wins over the `careful-change` skill's push order and the proof handoff's "report without pushing" (`docs/forge.md`, "A held batch").
+Its Careful section (`careful.md`, selected by `care: reviewed` and `delivery: queue-pr`) reaches only a Careful task on batched pull requests: when it repairs a held batch, the batch's own check run with its fix is the fix's delivery check, never a live-proof scenario, so it pushes and confirms its story once the code review passes, runs its live proof beside that run, keeps the request title and squash message once the run started, and shows its merge card once its proof is accepted, the approval waiting for the run; for a held batch's fix only, this wins over the `careful-change` skill's push order and the proof handoff's "report without pushing" (`docs/forge.md`, "A held batch").
 A repair at Default or Quick is served nothing from it, and nothing the runbook serves makes a repair Careful: that stays each person's own choice of care.
 Its review section (`review.md`, selected by `kind: review` and a project) tells a reviewer that, for a change that repairs a held batch and carries a live validation record, a check only the batch's run with the fix can prove is not omitted coverage, and a scenario that waits on that run is an auto-fix finding.
 Its id is `batches`, and a person who turned it off under its earlier id, `queue`, keeps it off (`SettingsStore.getRunbookStates`).
@@ -259,13 +265,15 @@ Being on is the standing ask the Testing rules' intent word needs, and a propert
 Its review section, served to every review in a project, makes a rule that restates the code, an expected answer taken from the code under test, a missing break record, a spec check with no test tying it to the code or declared as a bounded check, a later method used where an earlier one applied with no reason given, a claim stronger than its method, a fixed entry the check's own run did not find first and an unstated rule into findings.
 Its first-mate guide relays an ask to prove or check every case into the task's brief, sends the same ask about existing code to one read-only research task, and repeats a proof claim only from a report that names a machine-checked proof of the real code.
 Its `formal-verification` skill holds whether a change has a rule, writing it plainly, choosing the method, the break check, checking existing code from a read-only task without changing the project, and the words for the card, with one file per method: `proofs.md` (first, where a prover reads the project's own language, never a copy, falling back to the next method when a proof does not finish), `models.md` (a spec check for orders of events, each failing order turned into a test of the real code, the model kept in the task's evidence) and `property-tests.md` (the fallback when no earlier method applies, the report saying why), with a bounded check written as a loop over every case in the project's test runner; checkers and provers install into the task's temporary folder, and a property-test library is the one test-only package a change may add.
-Commit and PR naming supplies guidance and the one naming rule the app holds (`naming` in its manifest, read by `Runbooks.naming()` from the first runbook that is on and declares one).
-The rule's `pattern` and `message` are what the commit-range, story-title and forge title checks test and say; its `compose` names each commit the app writes itself, `{summary}` standing for that commit's plain summary; its `footer` picks the lines of a pull request's own text that its squash commit message carries.
-The app keeps no naming convention of its own (`src/core/workspace/naming.ts`): with the built-in off and a copy or another runbook on, every name follows that runbook's rule, and with no naming runbook on nothing is checked and the app's own commits carry their plain summary.
-A project's own instructions and release tooling are unchanged either way.
-Its guide, served to the first mate and to code crewmates, also says in words how a task's branch is named: the built-in says `inf/` and a few lowercase words saying what the work does, and a turned-on copy says what its own guide says, with no pattern for the app to read.
-The first mate writes the name as the task's `branch` when it files or starts the task; the app adds a short code from the task's id, names a task left unnamed `inf/` and its title's slug, and refuses only a name git would refuse or one under its batch branches (`docs/architecture.md`, "A task's branch").
-The built-in guide also says to name a branch pushed only to request checks `tmp/` and a few hyphenated lowercase words; the app neither names nor manages those branches.
+Commit and PR naming supplies defaults in its written guide, not a convention the app tests.
+The first mate chooses the final branch before starting work, from the destination base's instructions and applicable standing directions; the crewmate chooses commit subjects, pull request titles and squash text independently the same way.
+The guide fills gaps, so a project may require an exact ticket branch and a ticket-first commit without changing the default for pull request titles.
+Git ref validity, ownership, occupied branches and repository checks still apply (`docs/architecture.md`, "A task's branch").
+Older personal and installed manifests still load.
+Their `naming.pattern`, `message`, `compose` and `footer` fields have no effect: describe any convention that exists only there in the guide.
+The app does not translate patterns into instructions.
+With no naming guide enabled, project instructions and applicable standing directions still apply.
+Bookkeeping commits with no author-supplied name carry a plain description.
 
 Runbook guidance may decide author choices on the cards it describes, such as voice, length, layout, opening and button names.
 The fixed card shape, merge authorization, consent, delivery and care facts remain core.

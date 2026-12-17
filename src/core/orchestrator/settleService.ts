@@ -343,12 +343,18 @@ export class SettleService {
           throw new Error("The current local story cannot be checked.");
         storyHead = await this.host.validateLocalStory(taskId);
       }
+      const story = this.host.tasks.get(taskId)?.delivery?.presentation?.revisions.at(-1);
+      const authored =
+        story?.squash && story.head === storyHead
+          ? { ...story.squash, head: story.head }
+          : undefined;
       const { mode, into } = await this.host.workspace.landTaskWork(
         {
           taskId,
           cwd: record.worktreeDir,
           branch: record.branch,
           repoDir,
+          ...(authored ? { authored } : {}),
         },
         beforeDispatch,
       );

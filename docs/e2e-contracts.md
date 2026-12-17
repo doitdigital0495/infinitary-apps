@@ -11,7 +11,7 @@ A stand-in for something outside the app (GitHub, a provider, the first mate's m
 A real guard that grows stronger then meets the same valid input it meets in use.
 
 - **A happy path satisfies the real input contract.**
-  Heads exist in the task branch's own git history, a pull request carries the title and body it was opened with, a provider object is complete, and a save point follows the naming runbook.
+  Heads exist in the task branch's own git history, a pull request carries the title and body it was opened with, a provider object is complete, and a save point keeps the chosen subject.
   The GitHub stand-in and the save-point helpers below keep that for forge and personal work.
 - **A stand-in is tested through its real producer and consumer.**
   `tests/githubStub.test.ts` drives the stand-in through the app's own forge.
@@ -59,7 +59,7 @@ The journey still owns its scenario values, enabled accounts, timestamps, author
 | A paired computer reached from elsewhere | `tests/e2e/deviceFixtures.ts` |
 | Staged card media directories | `tests/e2e/cardFixtures.ts` |
 | Closed tasks' working files kept apart | `tests/e2e/keptFilesFixtures.ts` |
-| Isolated service-manager behavior and retained sign-in sentinels | `tests/e2e/workFixtures.ts` |
+| Isolated service-manager behavior, retained sign-in sentinels, a taken-back join's note and a join held part way | `tests/e2e/workFixtures.ts` |
 
 The existing fixture helpers for Claude seats, GitHub, GitLab, knowledge, older profiles, project origins, card revisions, usage and crew rosters also declare their product readers.
 `e2e-fixture-owner` in `scripts/lint-e2e-frames.ts` checks journey files and their helpers, not unit files.
@@ -107,8 +107,8 @@ A merge is GitHub's squash at the head the app asks for, recorded with its title
 The mergeability read by number initially says clean, as GitHub's can lag; after a 405, reads of that head report the known conflict until it is resolved, so an idle boundary during a background repair does not request the same refused merge again.
 `headSha` and `setHead` name heads only for a change whose checks are read and that is never put in.
 A wrong or missing title, a head this Mac lacks, a head that moved, or failing checks is a named refusal case (`settle-effects.spec.ts`), never an accidentally malformed happy path.
-Personal workspace reports remain unmodified in the task record, while a report the naming runbook would refuse gets the runbook's `compose` form in git history (`chore:` under the built-in).
-A journey asserts what the save point promises (`tests/e2e/savePoints.ts`): exactly one new save point, named so the host's own guard (`requireNamed`, under the bundled naming runbook a journey's app runs with) accepts it, touching the intended files and carrying the report, with nothing left unsaved.
+Personal workspace reports remain unmodified in the task record; the save point carries the first sentence as its subject without applying a naming convention.
+A journey asserts what the save point promises (`tests/e2e/savePoints.ts`): exactly one new save point, touching the intended files and carrying the report, with nothing left unsaved.
 The exact subject belongs to the unit tests that compose it (`panelInstructions.test.ts`, `liveWorkspace.test.ts`, `personalExtensions.test.ts`), never to a journey.
 
 ## Scripted first mate turns
@@ -323,7 +323,7 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
 `tests/e2e/claude-crew-turn.spec.ts` is the first spec on it: a Claude crewmate's `emit_card` becomes a card, and a steer lands mid-turn.
 
 - **The box.**
-  The client runs with `CLAUDE_CONFIG_DIR`, `TMPDIR` and `CLAUDE_CODE_TMPDIR` inside the run's throwaway HOME - the account's own folder when the app names one, else that HOME's `.claude`, and a folder outside HOME is refused; the client keeps its own scratch in `/tmp/claude-<uid>` unless `CLAUDE_CODE_TMPDIR` names another folder, and never removes it - the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
+  The client runs with `CLAUDE_CONFIG_DIR`, `TMPDIR` and `CLAUDE_CODE_TMPDIR` inside the run's throwaway HOME - the account's own folder when the app names one, else that HOME's `.claude`, and a folder outside HOME is refused; the client keeps its own scratch in `/tmp/claude-<uid>` unless `CLAUDE_CODE_TMPDIR` names another folder, and never removes it, so the box keeps a `CLAUDE_CODE_TMPDIR` the app names inside that HOME, as a crewmate's task's temporary folder, and otherwise names its own - the dummy `MOCK_CLAUDE_API_KEY`, `ANTHROPIC_BASE_URL` at the mock provider, nonessential traffic and the updater off, and a Keychain shim first on its `PATH`.
   Neither the client nor the app inherits the session that ran the tests: the e2e global setup drops its `CLAUDECODE`, `AI_AGENT`, `CLAUDE_*` and `ANTHROPIC_*`, and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
   A run from a Claude crewmate therefore hands the client no messaging socket, token, session id or effort, and the client's entrypoint and SDK version are the SDK's own, as in CI; every `CLAUDE_*` it sees is the app's or the box's.
   The shim records each lookup and answers "not found" (exit 44).

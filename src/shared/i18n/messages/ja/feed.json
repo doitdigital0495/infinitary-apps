@@ -1,4 +1,7 @@
 {
+  "feedAddRefusedNowhere": "「{title}」を追加できませんでした：組織のポリシーで、ランブックとパネルはどこからも追加できません。",
+  "feedAddRefusedSources": "「{title}」を追加できませんでした：組織のポリシーで、ランブックとパネルは {entries} からのみ追加できます。",
+  "feedAddRefusedUnreadable": "「{title}」を追加できませんでした：組織のポリシーのソースを読み取れないため、ランブックもパネルもどこからも追加できません。",
   "feedAmbientMusicOff": "{who}アンビエント音楽オフ、音量 {volume}%、スタイル {style}",
   "feedAmbientMusicOffThere": "{who}{computer} のアンビエント音楽オフ、音量 {volume}%、スタイル {style}",
   "feedAmbientMusicOn": "{who}アンビエント音楽オン、音量 {volume}%、スタイル {style}",
@@ -151,6 +154,7 @@
   "feedRunsOnFromHere": "{name} は今後{where}実行されます。次のタスクはそちらで開始し、現在{here}実行中のタスクは{here}完了します。",
   "feedRunsOnHere": "{name} は今後 {computer} で実行されます。次のタスクは{here}開始します。",
   "feedRunsOnThere": "{name} は今後{where}実行されます。次のタスクはそちらで開始し、実行中のタスクは開始した場所で完了します。",
+  "feedServerReason": "{line} · サーバーの説明：{reason}",
   "feedStarted": "開始",
   "feedStopped": "停止",
   "feedTagCheckFinished": {

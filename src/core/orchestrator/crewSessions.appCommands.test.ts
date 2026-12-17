@@ -97,12 +97,14 @@ describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backen
     )) {
       const held = def.verbs.filter((v) => bridged.includes(v.tool)).map((v) => v.verb);
       expect(spec.instructions.base).toContain(
-        `\`${def.command}\`: ${appCommandDescription(def, held)} Verbs: ${held.join(", ")}`,
+        `\`${def.command}\`: ${appCommandDescription(def, held)}\n`,
       );
+      // Each held verb has its call template (INF-13056, part `call-templates`).
+      for (const verb of held)
+        expect(spec.instructions.base).toContain(`  - \`${def.command} ${verb}`);
     }
-    expect(spec.instructions.base).toContain(
-      "Read `infinitary-task-axi --help` once before first use: it lists every verb's usage and how to read a verb's flags.",
-    );
+    expect(spec.instructions.base).toContain('  - `infinitary-task-axi report --text "<text>"`');
+    expect(spec.instructions.base).not.toContain("before first use");
     expect(mentions(spec.instructions.base)).toEqual([]);
     expect(mentions(brief)).toEqual([]);
     expect(brief).toContain("infinitary-change-axi open");

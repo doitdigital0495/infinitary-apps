@@ -388,6 +388,9 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
         ...outputCap,
+        // The client keeps its scratch in `<CLAUDE_CODE_TMPDIR>/claude-<uid>`,
+        // else in /tmp, and never removes it; it ignores TMPDIR.
+        ...(spec.scratch !== undefined ? { CLAUDE_CODE_TMPDIR: spec.scratch } : {}),
       },
       // The person's own Claude configuration is not the app's: a session
       // imports no settings source on any machine. Of the person's own

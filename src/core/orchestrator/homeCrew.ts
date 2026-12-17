@@ -307,6 +307,11 @@ export function startHomeCrew({
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
+    computerPolicyOf: (taskId) =>
+      later
+        .port()
+        .at(tasks.get(taskId)?.deviceId ?? null)
+        .policy(),
     summaryPoint: () => settings.getSummaryPoint(),
     crewApproval,
     actionGate: (taskId, machineId, action, signal, approval) =>

@@ -65,6 +65,8 @@ const isolatedUnit = [
   // shared worker may already hold through another file's import.
   "src/core/devices/joinedHome.test.ts",
   "src/core/devices/firstMates.test.ts",
+  // Writes half a step-log line and fails, as on a full disk, by mocking node:fs.
+  "src/core/homeMove/handOverJournal.test.ts",
   // Builds every catalog line's request from any value by mocking ../pi/appTools,
   // which a shared worker may already hold, or would leak to panelChange.test.ts.
   "src/core/personal/panelChange.place.test.ts",
@@ -125,6 +127,8 @@ const isolatedUnit = [
   "src/core/models/accountStore.test.ts",
   "src/core/models/catalogReaders.test.ts",
   "src/core/orchestrator/localOrchestrator.test.ts",
+  // The multi-account seat fixture loads the Claude SDK, which writes a process environment variable.
+  "src/core/orchestrator/firstmateCardAuthor.test.ts",
   // Both mock the allowance HTTP client (`src/core/quota/http`).
   "src/core/orchestrator/firstmateSpentAttempt.test.ts",
   "src/core/quota/homeQuota.test.ts",
@@ -153,6 +157,7 @@ const isolatedUnit = [
   "src/core/pi/customApiParallelChecks.test.ts",
   "src/core/pi/customApiRefusedProfileOwner.test.ts",
   "src/core/pi/customApiThinkingReplaySession.test.ts",
+  "src/core/pi/customApiCompactedThinking.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
   "src/core/pi/customApiProtocol.test.ts",
   "src/core/pi/customApiTransport.pin.test.ts",
@@ -174,8 +179,16 @@ const isolatedUnit = [
   // It puts its Electron stand-in in Node's module cache for the updater library.
   "src/main/host/macUpdateFeed.test.ts",
   "src/main/host/macUpdates.test.ts",
+  // Its electron and platform mocks must reach pageClipboard.ts, which a shared
+  // worker may already hold unmocked, with no clipboard, through another file's
+  // import, such as reset/screen.test.ts's through windows.ts and taskBrowser.ts.
+  "src/main/host/pageClipboard.test.ts",
   "src/main/voice/voiceHelper.test.ts",
   "src/main/voice/voiceProtocol.test.ts",
+  // Its electron mock must reach windows.ts, which a shared worker may already
+  // hold unmocked, with no BrowserWindow, through another file's import, such
+  // as reset/screen.test.ts's through savedDataRefusal.ts.
+  "src/main/windows.test.ts",
   "src/main/work.test.ts",
   "src/renderer/src/app/appearance.test.ts",
   "src/renderer/src/app/cardActions.test.ts",

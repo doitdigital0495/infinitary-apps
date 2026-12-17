@@ -396,6 +396,38 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().showCrewModelNames).toBe(true);
   });
 
+  // The captain's ask (INF-13224): crew labels show the model, the task key, a
+  // short title, or nothing. A key or short choice keeps its own row, so an
+  // older build reading only the switch still shows labels.
+  it("keeps a key or short title label choice through restarts and partial writes", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setAppearance({ theme: "dark", crewLabels: "short", showCrewModelNames: true });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      crewLabels: "short",
+      showCrewModelNames: true,
+    });
+    settings.setAppearance({ theme: "light", washStrength: 60 });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      theme: "light",
+      crewLabels: "short",
+      showCrewModelNames: true,
+    });
+    settings.setAppearance({ theme: "light", crewLabels: "off", showCrewModelNames: false });
+    const off = new SettingsStore(db).getAppearance();
+    expect(off.showCrewModelNames).toBe(false);
+    expect(off.crewLabels).toBeUndefined();
+    settings.setAppearance({ theme: "light", crewLabels: "key", showCrewModelNames: true });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      crewLabels: "key",
+      showCrewModelNames: true,
+    });
+    settings.setAppearance({ theme: "light", crewLabels: "model", showCrewModelNames: true });
+    const model = new SettingsStore(db).getAppearance();
+    expect(model.showCrewModelNames).toBe(true);
+    expect(model.crewLabels).toBeUndefined();
+  });
+
   it("persists size and preserves it through partial appearance writes", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);

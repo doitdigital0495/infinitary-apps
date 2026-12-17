@@ -250,6 +250,8 @@ export type BrowsersCore = {
   serial<T>(taskId: string, run: () => Promise<T>): Promise<T>;
   /** Whether a name is on the captain's private sites list, as last read. */
   listed(hostname: string): boolean;
+  /** The organization's rules for this computer's browsers, as they stand now. */
+  rules(): import("@shared/browserRules").BrowserRules;
   /** Read the private sites list again, before a crewmate's open is checked. */
   readSites(taskId: string): Promise<void>;
   /** One click or resize at a time per browser, in the order they came. */

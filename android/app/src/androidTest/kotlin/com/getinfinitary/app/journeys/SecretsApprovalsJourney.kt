@@ -151,9 +151,8 @@ class SecretsApprovalsJourney : SecretsJourney() {
         val allow = By.res("approval-allow")
         assertEquals("Only this time", wordsOf("approval-allow", "Only this time"))
         assertEquals("Each Allow here asks for your screen lock.", wordsOf("approval-note"))
-        // The body's own words (who asks and why) are not read here: the System WebView, which runs the body in its
-        // own renderer, at times leaves that renderer's nodes out of the accessibility tree while the body is drawn
-        // whole. The secrets-use picture shows them; the rows this phone signs are checked on the computer below.
+        // The body's own words (who asks and why) are left to the secrets-use picture; the rows this phone signs are
+        // checked on the computer below.
         assertTrue(title, title.contains("the Planning calendar secret to "))
         assertFalse(dump(), exists(By.res("approval-secret-calendar")))
         waitUntilEnabled(allow, "Only this time")

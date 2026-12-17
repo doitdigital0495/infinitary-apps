@@ -779,8 +779,8 @@ export function handOffShape(
   if ("refused" in merging) return merging;
   // The first mate's branch name is taken as written or refused in words,
   // never rewritten to fit (docs/architecture.md, "A task's branch").
-  const branch = ask?.branch?.trim();
-  const branchRefused = branch ? branchNameRefusal(branch) : undefined;
+  const branch = ask?.branch;
+  const branchRefused = branch === undefined ? undefined : branchNameRefusal(branch);
   if (branchRefused) return { refused: branchRefused };
   const ref = ask?.branch_from?.trim();
   const source = ref ? branchFromSource(tasks, ref, repoId, selfId) : undefined;

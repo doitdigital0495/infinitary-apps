@@ -186,6 +186,8 @@ export class PageEvents {
         }
         entry.page = page;
         browser.pages.push(entry);
+        // Opened while the captain holds the browser, its sites may copy for the captain too.
+        if (browser.control === "captain") page.allowCopies();
         // A resize while it opened went to the pages it found; this one follows.
         if (!sameSize(viewport, browser.size)) {
           void page.resize({ ...browser.size }).catch(() => undefined);

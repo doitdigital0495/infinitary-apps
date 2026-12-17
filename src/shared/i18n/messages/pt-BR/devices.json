@@ -179,6 +179,7 @@
   "devicesMountLimitNext": "Reinicie {device} para limpar as montagens antigas e depois adicione-o de novo.",
   "devicesMoveCheckAddress": "Verificar",
   "devicesMoveDestinationSsh": "{computer} usa SSH agora. Depois da mudança, o imediato de lá assume o trabalho dele e não precisa mais de uma conexão SSH com ele.",
+  "devicesMoveFirstMateStops": "Seu imediato não consegue responder em {computer} até você fazer login em {provider} lá, então faça login lá antes de movê-lo.",
   "devicesMoveGiveAddress": "Informar outro endereço",
   "devicesMoveGivenAddressReached": "{name} respondeu em {address}. Após a transferência, seus dispositivos tentarão este endereço primeiro.",
   "devicesMoveListed": "Listando os arquivos do registro do seu imediato para copiar para {computer}: {count} encontrados até agora.",
@@ -377,5 +378,9 @@
   "devicesUpdateSavingUntil": "Se ainda houver trabalho rodando às {time}, ele é interrompido e continua depois da atualização.",
   "devicesUpdateWaitingFor": "Esperando {tasks} terminar o que está rodando.",
   "devicesWorkCopyGone": "{device} não tinha mais a cópia do Infinitary da qual o trabalho dele começava, então agora o trabalho começa pelo Infinitary instalado lá.",
+  "devicesWorkJoinHeldMessage": "O Infinitary começou a passar o trabalho deste computador para o seu imediato e não conseguiu desfazer tudo depois de parar no meio do caminho. O Infinitary tenta de novo sempre que é aberto.",
+  "devicesWorkJoinHeldNext": "Feche qualquer outro programa que use arquivos da pasta do Infinitary e abra o Infinitary de novo.",
+  "devicesWorkJoinHeldTitle": "O Infinitary ainda não conseguiu abrir seu trabalho salvo",
+  "devicesWorkJoined": "O trabalho deste computador passou para o seu imediato: as assinaturas, os logins e as tarefas dele agora são do seu imediato, e Ajustes → Dispositivos mostra um só computador",
   "devicesWorkSavedByNewer": "Uma versão mais nova do Infinitary salvou este trabalho, então esta versão o deixa como está. Instale aqui essa versão mais nova do Infinitary para continuar."
 }

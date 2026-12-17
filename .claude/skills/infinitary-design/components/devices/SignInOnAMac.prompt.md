@@ -21,7 +21,7 @@ While that device runs an older Infinitary, the chip stays disabled with "update
 **The sign-in, in the aside** (captain's pick: in Settings, beside this computer's sign-ins).
 The flow runs on that device and is drawn here by the one sign-in step every computer's group uses (`SignInStep`), under the row that started it or under the foot for a new account, headed "Sign in to Codex on Mac mini" ("as Builder" for a user).
 A group is one component wherever its computer is (`AccountGroup`): the same row order (the providers' order, then age), the same menu, and a refused change's words under its row.
-- a code to read, for Grok and GitHub: the code step this computer uses, "Enter this code on github.com:", the code in a mono `--bg-3` chip with wide tracking, a primary "Copy code and open github.com", and the line "Open the link in your browser here and enter this code.
+- a code to read, for Grok and GitHub: the code step this computer uses, "Enter this code on github.com:", the code in a mono `--bg-3` chip with wide tracking, the full address it is entered at with "Copy address", a primary "Copy code and open github.com" (the no-browser alert above the address when it opens nothing), and the line "Open the link in your browser here and enter this code.
   Mac mini finishes the sign-in itself."; once the code runs out, "The code expired." with "Get a new code".
 - the address the browser ends on, for a browser sign-in whose link sends the browser back to the computer it opens on (Codex, OpenRouter): that page waits on Mac mini, not here, so it cannot be reached, and its address carries what the sign-in needs.
   "Open the link in your browser here and sign in.

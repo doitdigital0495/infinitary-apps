@@ -14,11 +14,11 @@ import {
   COMPUTER_TAILNET,
   COMPUTER_UPDATING,
   CREW_GROUPING,
+  CREW_LABELS,
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
   FORGE_COMMIT_IDENTITY,
   HOME_ADDED_ADDRESSES,
-  HOME_MOVE_WORK,
   INTEGRATION_RUNS_AT,
   MCP_COMMAND_EDIT,
   OWN_COLOR_THEMES,
@@ -35,6 +35,7 @@ import {
   UPDATE_LET_GO_CHANGE,
   USAGE_WRAPPED_CHOICES,
   USAGE_WRAPPED_OPENED,
+  WORK_JOINS_HOME,
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
@@ -112,6 +113,7 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, AMBIENT_STYLE) ? [] : ["ambientStyle"]),
     ...(listsChange(hello.changes, AMBIENT_AWAY) ? [] : ["ambientPlaysWhenAway"]),
     ...(listsChange(hello.changes, CREW_GROUPING) ? [] : ["crewGrouping"]),
+    ...(listsChange(hello.changes, CREW_LABELS) ? [] : ["crewLabels"]),
     ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),
     ...(listsChange(hello.changes, SIDE_BY_SIDE_VIEWS) ? [] : ["sideBySideViews"]),
     ...(listsChange(hello.changes, SMALLER_SIZES) ? [] : [SIZES_BELOW_100]),
@@ -136,7 +138,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_UPDATING) ? [] : ["updating"]),
     // A device's restart, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, COMPUTER_RESTARTING) ? [] : ["restarting"]),
-    ...(listsChange(hello.changes, HOME_MOVE_WORK) ? [] : ["homeWork"]),
+    // A work service that could not join its home, which an older view's strict device list cannot read.
+    ...(listsChange(hello.changes, WORK_JOINS_HOME) ? [] : ["joinFailed"]),
     // A device's own name under the one the person chose, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, DEVICE_SAVED_NAMES) ? [] : ["ownName"]),
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),

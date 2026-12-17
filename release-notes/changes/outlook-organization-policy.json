@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "outlook-organization-policy",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Your organization's MCP server policy covers Outlook",
+      "body": "On a computer whose organization allows only some MCP servers, Outlook is now held to the same list: it is matched by its command, a blocked Outlook row shows Blocked by your organization and offers Remove, and no Microsoft sign-in opens for it. A tool the policy blocks, such as saving drafts, is marked and refused.",
+      "docsSite": ["manage-in-your-organization"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

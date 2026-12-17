@@ -31,7 +31,6 @@ import { currentChange, storyNeverSent } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import { earlyPublication, unresolvedPublication } from "../tasks/liveValidation";
 import { git, gitFailure, renamedFrom } from "../workspace/git";
-import { requireNamed, requireNamedRange } from "../workspace/naming";
 import { checkedOutRefFor } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import {
@@ -85,7 +84,7 @@ export const BATCH_OPEN_WORDS = {
   replacesPassedTrial: (head: string, cause: "words" | "version" = "words", version?: string) =>
     cause === "version"
       ? `Note: this restarts the passed early run at ${head} with the same files, because it confirms a new commit instead of ${version ?? "the earlier version"}. Keeping the earlier commit keeps that passed run.`
-      : `Note: this restarts the passed early run at ${head} with the same files, because the story's title or What changed moved. Keeping the earlier title and What changed keeps that passed run.`,
+      : `Note: this restarts the passed early run at ${head} with the same files, because the request title or squash message changed. Keeping the earlier title and squash message keeps that passed run.`,
   /** A branch renamed from the task's own, which would open a pull request that merges alone (INF-7081). */
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   renamed: (own: string, renamed: string) =>
@@ -117,6 +116,10 @@ export const LOCAL_BRANCH_WORDS = {
   card: (own: string, checkedOut: string, passed: boolean) =>
     `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
 } as const;
+
+function reconciledMessage(forge: Forge, change: ForgeChange): string {
+  return `Recorded the squash message for ${changeWords(forge, change)} at the current reading. No public text or merge approval changed.`;
+}
 
 export class ChangePublication {
   private readonly options: ChangeDeliveryOptions;
@@ -565,6 +568,7 @@ export class ChangePublication {
           input.recovery,
           input.around,
         );
+        if (input.recovery?.squash) return reconciledMessage(forge, change);
         await this.checks.run(taskId, "crewmate");
         return `Published the crew's story in a comment on ${numberLabel(forge, selected.number)}. The contributor's description is unchanged. ${change.url ?? ""}`;
       } catch (caught) {
@@ -613,7 +617,6 @@ export class ChangePublication {
       if (refused) return refused;
     }
     try {
-      requireNamed(input.title, "pull request title", this.options.namingRule?.() ?? null);
       if (own) await this.context.branchHome(record);
       // Where this Mac's git reads the branch: by its name, or another
       // branch from the computer that runs the task at the task's own ref
@@ -627,12 +630,7 @@ export class ChangePublication {
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
       const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
       if ("said" in onto) return onto.said;
-      if (existing && hasChangeRequests(forge.kind))
-        requireNamed(
-          changeTitle(forge.kind, existing) ?? "",
-          "existing pull request title",
-          this.options.namingRule?.() ?? null,
-        );
+
       const current = this.options.tasks.get(taskId);
       const policy =
         current &&
@@ -748,6 +746,8 @@ export class ChangePublication {
         return `Prepare the current change story with ${appTool("prepare_change")}, then pass its presentation revision, not body. Native media hosts confirm every selected attachment before publication; other description hosts receive text only. A plain branch keeps its story on the merge card. To change only the words around a published story, pass around. ${softHoldWords("story", "crewmate")}`;
       if (!usesStory && input.presentation !== undefined)
         return "This host or existing pull request does not use saved change stories. Keep its existing delivery.";
+      if (input.recovery?.squash && (!usesStory || !existing || input.around || input.record))
+        return "Reconcile a squash only on its existing published story; send no description edits or review record with it.";
       if (!usesStory && (input.around !== undefined || input.record))
         return "This pull request does not carry a saved story, so around and record have nothing to work on; pass body to replace its description.";
       if (
@@ -801,7 +801,7 @@ export class ChangePublication {
       // change that already has a pull request, targets another branch or
       // publishes a draft for its validation keeps its own.
       const batchRoute = batched && !existing && usesStory && !prerequisite;
-      // The commit names are checked once the route is chosen, from the base that route carries:
+      // The route determines which commit range this change carries:
       // a held batch's fix from its held version only where its batch carries it as its own
       // difference; any other route opens a pull request that merges the branch whole.
       await this.context.validateRange(
@@ -891,6 +891,7 @@ export class ChangePublication {
             ...(read === branch ? {} : { source: read }),
           },
         );
+        if (input.recovery?.squash) return reconciledMessage(forge, change);
         const place = forge.place ?? "the project's host";
         // INF-717: a renamed change says its new title, the story's.
         const renamed =
@@ -1123,7 +1124,7 @@ export class ChangePublication {
   /**
    * open_change in another project the app manages (INF-2510): the crewmate
    * pushed a branch to where that project lives. The host reads the branch
-   * into that project's folder, checks its commit names there, and opens the
+   * into that project's folder, verifies its history there, and opens the
    * change with the crewmate's description through that project's host. The
    * change becomes the task's current one, so check_change and the merge
    * read and act on it there. It carries no saved story: prepare_change
@@ -1150,17 +1151,11 @@ export class ChangePublication {
       return "A change in another project carries no saved story: pass body as its description, without presentation, around or recovery.";
     if (!existsSync(repo.path)) return `${repo.name}'s folder is gone; cannot open a change there.`;
     try {
-      requireNamed(input.title, "pull request title", this.options.namingRule?.() ?? null);
       await this.validateElsewhere(record.id, repo, branch, forge);
       const existing = await forge.changeFor(branch);
       let change: ForgeChange;
       let described = "";
       if (existing) {
-        requireNamed(
-          changeTitle(forge.kind, existing) ?? "",
-          "existing pull request title",
-          this.options.namingRule?.() ?? null,
-        );
         ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
       } else {
         if (input.body === undefined) return "The pull request description is missing.";
@@ -1185,8 +1180,8 @@ export class ChangePublication {
 
   /**
    * Reads a branch pushed to another managed project into that project's
-   * folder, beside its default branch, then checks the branch's own commit
-   * names there (INF-2510). Its private ref leaves the person's branches as
+   * folder, beside its default branch, then verifies that their histories
+   * have a common base (INF-2510). Its private ref leaves the person's branches as
    * they were.
    */
   private async validateElsewhere(
@@ -1222,8 +1217,7 @@ export class ChangePublication {
         true,
       );
     }
-    const base = await git(dir, ["merge-base", head, `refs/remotes/origin/${name}`]);
-    await requireNamedRange(dir, base, head, this.options.namingRule?.() ?? null);
+    await git(dir, ["merge-base", head, `refs/remotes/origin/${name}`]);
   }
 
   /** What open_change says when the host or the checks refused the change, in either project. */

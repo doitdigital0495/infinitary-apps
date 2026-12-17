@@ -164,7 +164,6 @@ describe("a change in line names the task out of the line it waits behind", () =
     const home = setup(undefined, {
       name: (taskId) => KEYS[taskId],
       mergeWait: (taskId) => (taskId === BASE.taskId ? "checks" : undefined),
-      moreBranchNames: ["infinitary-batch/c71d5e90"],
     });
     const notes = () =>
       home.heard.taskNotes.filter((note) => note.taskId === BUILT.taskId).map((note) => note.text);

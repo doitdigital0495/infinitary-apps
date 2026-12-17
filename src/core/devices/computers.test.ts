@@ -88,6 +88,30 @@ describe("a Mac that both controls this Firstmate and runs work", () => {
 });
 
 /**
+ * INF-13043: the work service beside this first mate whose join into it was
+ * taken back keeps its own row, which says so (`joinFailedId`, read from the
+ * join's failure note); every other row says nothing.
+ */
+describe("a work service whose join into this first mate was taken back", () => {
+  it("marks only that service's row", () => {
+    let failed: string | null = null;
+    const { computers, deviceId } = homeAt("192.168.65.2", undefined, {
+      joinFailedId: () => failed,
+    });
+    expect(computers.list().some((device) => device.joinFailed)).toBe(false);
+    failed = deviceId;
+    expect(
+      computers
+        .list()
+        .filter((device) => device.joinFailed)
+        .map((device) => device.id),
+    ).toEqual([deviceId]);
+    failed = "another-service";
+    expect(computers.list().some((device) => device.joinFailed)).toBe(false);
+  });
+});
+
+/**
  * Each copy's version (docs/devices.md, "Each copy's version"; INF-5372's plan,
  * piece 1): the version each app open on a device said in its hello, measured
  * against this computer's, beside its work's. The user's three copies: a Mac

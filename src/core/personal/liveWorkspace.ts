@@ -2,11 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { PERSONAL_ID_PATTERN } from "@shared/personal/manifest";
-import type { NamingRule } from "@shared/runbooks";
 import { cutText } from "@shared/textCut";
 import type { PanelSourceFile } from "../plugins/pluginLint";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
-import { namedSubject } from "../workspace/naming";
 import { PERSONAL_ENTRY_FILES } from "./compiler";
 
 /**
@@ -335,8 +333,7 @@ const SUBJECT_WIDTH = 72;
  * the last commit or on disk when the commit runs - stays out, so an edit
  * landing after the caller read what changed stays out with it; each top
  * level folder or file named in `leaveOut` stays out as well. The
- * report's first sentence is the subject, kept when the active naming
- * runbook accepts it and otherwise put in the runbook's form. The rest rides as the body, so the report stays whole in the history.
+ * report's first sentence is the subject. The rest rides as the body, so the report stays whole in the history.
  */
 export async function commitWorkspace(
   workspaceDir: string,
@@ -345,7 +342,6 @@ export async function commitWorkspace(
     only?: string[];
     panels?: string[];
     leaveOut?: string[];
-    namingRule?: NamingRule | null;
   } = {},
 ): Promise<WorkspaceCommit> {
   const only = options.only && options.only.length > 0 ? options.only : ["."];
@@ -372,12 +368,11 @@ export async function commitWorkspace(
     .filter(Boolean);
   if (changed.length === 0) return { committed: false, paths: [] };
   const { subject, body } = splitMessage(message);
-  const named = namedSubject(subject, options.namingRule ?? null, SUBJECT_WIDTH);
   await git(workspaceDir, [
     ...APP_GIT_IDENTITY,
     "commit",
     "-m",
-    named,
+    subject,
     ...(body ? ["-m", body] : []),
     ...(paths ? ["--only", "--", ...paths] : []),
   ]);

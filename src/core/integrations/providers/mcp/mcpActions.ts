@@ -164,6 +164,7 @@ export function actionsOf(
     description: tool.description ?? `The server's ${tool.tool} tool.`,
     input: outlook ? (OUTLOOK_INPUT_SCHEMAS[tool.tool] as z.ZodType) : looseInput,
     schema: tool.schema,
+    mcpTool: tool.tool,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
     ...(outlook && tool.tool === "create_draft" ? { noLasting: true as const } : {}),
   }));
