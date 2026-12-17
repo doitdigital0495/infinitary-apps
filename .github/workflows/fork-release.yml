@@ -1,13 +1,12 @@
 name: fork-release
 
-# Builds reviewed fork releases on the public fork's GitHub-hosted runners
-# (ubuntu-24.04 and windows-2025), never on upstream or self-hosted fleet-ci
-# (INA-8 / INA-20).
+# Builds reviewed fork releases on GitHub-hosted runners (ubuntu-24.04 and
+# windows-2025), never on upstream (docs/alpha.md, "Fork releases").
 #
 # Dispatch-only:
 # - dry-run: validates inputs, builds Linux x64 .deb (and test-installs it in
-#   a clean ubuntu:24.04 container), builds Windows x64 NSIS installer and zip
-#   (and verifies Infinitary.exe work version), assembles feeds/ and
+#   a clean ubuntu:24.04 container), calls windows.yml (hosted: true) to build
+#   the Windows x64 NSIS installer and zip, assembles feeds/ and
 #   releases/v<version>/ into the downloads archive with SHA256SUMS, and
 #   uploads the fork-release-bundle workflow artifact without creating a
 #   GitHub release.
@@ -41,6 +40,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   resolve:
@@ -77,6 +77,10 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
       - name: Resolve version, commit, and rollback target
         id: resolve
         env:
@@ -92,9 +96,11 @@ jobs:
             TARGET_COMMIT="$(git rev-parse refs/heads/main)"
           fi
 
-          EXISTING_TAGS="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name' 2>/dev/null || true)"
-          UPSTREAM_TAGS="$(curl --silent --show-error --fail "https://api.github.com/repos/infinitary-labs/infinitary-apps/tags?per_page=100" \
-            | node -e 'const fs = require("node:fs"); const data = JSON.parse(fs.readFileSync(0, "utf8")); if (Array.isArray(data)) console.log(data.map((t) => t.name).join("\n"));' 2>/dev/null || true)"
+          # Fail closed if GitHub cannot be read; cover all pages on both fork and upstream.
+          FORK_RELEASES="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name')"
+          FORK_TAGS="$(gh api --paginate "repos/${REPOSITORY}/tags" --jq '.[].name')"
+          EXISTING_TAGS="$(printf '%s\n%s\n' "$FORK_RELEASES" "$FORK_TAGS")"
+          UPSTREAM_TAGS="$(gh api --paginate "repos/infinitary-labs/infinitary-apps/tags" --jq '.[].name')"
 
           RESOLVED_JSON="$RUNNER_TEMP/fork-release-resolved.json"
           node scripts/fork-release.ts resolve \
@@ -150,6 +156,10 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
       - name: Generate and verify release notes catalog
         env:
           VERSION: ${{ needs.resolve.outputs.version }}
@@ -170,7 +180,7 @@ jobs:
       - name: Upload release notes catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: fork-release-notes-catalog
+          name: release-notes-catalog
           path: ${{ runner.temp }}/fork-release-notes/
           if-no-files-found: error
           retention-days: 3
@@ -213,7 +223,7 @@ jobs:
       - name: Fetch verified release notes catalog
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: fork-release-notes-catalog
+          name: release-notes-catalog
           path: ${{ runner.temp }}/fork-release-notes
 
       - name: Place release notes catalog
@@ -349,139 +359,47 @@ jobs:
             [[ "$answered" == "Infinitary ${VERSION} "* ]] || { echo "unexpected work version: $answered" >&2; exit 1; }
           CONTAINER_SCRIPT
 
-  windows-build:
-    name: Manual request · Build fork Windows installer
+  windows:
+    name: Manual request · Windows installer
     needs: [resolve, notes]
-    runs-on: windows-2025
-    timeout-minutes: 45
-    outputs:
-      sums: ${{ steps.installer.outputs.sums }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Check out pinned commit
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: ${{ needs.resolve.outputs.source_commit }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: ./.github/actions/pnpm
-
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: 24
-
-      - uses: ./.github/actions/electron-download
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        timeout-minutes: 20
-
-      - name: Build application
-        run: pnpm build
-        env:
-          INFINITARY_RELEASE_VERSION: ${{ needs.resolve.outputs.version }}
-
-      - name: Fetch verified release notes catalog
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: fork-release-notes-catalog
-          path: ${{ runner.temp }}/fork-release-notes
-
-      - name: Place release notes catalog
-        run: |
-          set -euo pipefail
-          cp "$RUNNER_TEMP/fork-release-notes/release-notes.json" packaging/generated/release-notes.json
-          rm -rf packaging/generated/release-notes
-          mkdir -p packaging/generated/release-notes/pictures
-          if [[ -d "$RUNNER_TEMP/fork-release-notes/release-notes/pictures" ]]; then
-            cp -R "$RUNNER_TEMP/fork-release-notes/release-notes/pictures/." packaging/generated/release-notes/pictures/
-          fi
-
-      - uses: ./.github/actions/electron-builder-tools
-
-      - name: Set up Go for built-in Tailscale helper
-        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b
-        with:
-          go-version-file: tailscale-helper/go.mod
-          cache-dependency-path: tailscale-helper/go.sum
-
-      - name: Build Windows installer and zip
-        id: installer
-        env:
-          VERSION: ${{ needs.resolve.outputs.version }}
-          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
-        run: |
-          set -euo pipefail
-          node scripts/build-tailscale.ts --target=win32-x64
-          node .github/actions/electron-download/zips.mjs win32 x64
-          pnpm exec electron-builder --win nsis zip --x64 --config electron-builder.win.yml --publish never \
-            -c.extraMetadata.version="$VERSION" \
-            -c.nsis.artifactName='Infinitary-${version}-windows-${arch}-setup.${ext}' \
-            -c.win.artifactName='Infinitary-${version}-windows-${arch}.zip' \
-            -c.electronDownload.cache="$electron_config_cache" \
-            -c.electronDownload.isVerifyChecksum=false
-
-          node scripts/release-notes.ts verify-package \
-            --catalog dist/win-unpacked/resources/release-notes.json \
-            --version "$VERSION" \
-            --source "$SOURCE_COMMIT"
-
-          installer="dist/Infinitary-${VERSION}-windows-x64-setup.exe"
-          zip="dist/Infinitary-${VERSION}-windows-x64.zip"
-          [[ -f "$installer" && -f "$zip" ]] || { echo "Missing Windows installer or zip" >&2; ls -la dist >&2; exit 1; }
-
-          unpacked="$RUNNER_TEMP/windows-zip"
-          rm -rf "$unpacked" && mkdir -p "$unpacked"
-          "/c/Windows/System32/tar.exe" -xf "$zip" -C "$unpacked"
-          [[ -f "$unpacked/Infinitary.exe" ]] || { echo "Zip has no Infinitary.exe" >&2; exit 1; }
-          answered="$(cd "$unpacked" && ./Infinitary.exe work version)" || { echo "work version ended $?" >&2; exit 1; }
-          answered="${answered//$'\r'/}"
-          answered="${answered#"${answered%%[![:space:]]*}"}"
-          answered="${answered%%$'\n'*}"
-          [[ "$answered" == "Infinitary ${VERSION} "* ]] || { echo "work version answered [$answered], not $VERSION" >&2; exit 1; }
-
-          mkdir -p fork-windows-installer
-          cp "$installer" "$zip" fork-windows-installer/
-          (
-            cd fork-windows-installer
-            sha256sum "Infinitary-${VERSION}-windows-x64-setup.exe" "Infinitary-${VERSION}-windows-x64.zip" | tee SHA256SUMS
-          )
-          {
-            echo 'sums<<SUMS_END'
-            cat fork-windows-installer/SHA256SUMS
-            echo SUMS_END
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Keep electron-builder tools
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/electron-builder-tools
-        with:
-          save: "true"
-
-      - name: Upload Windows installer and zip
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: fork-windows-installer
-          path: fork-windows-installer/
-          if-no-files-found: error
-          retention-days: 3
+    uses: ./.github/workflows/windows.yml
+    with:
+      trigger: Manual request
+      ref: ${{ needs.resolve.outputs.source_commit }}
+      version: ${{ needs.resolve.outputs.version }}
+      hosted: true
 
   assemble:
     name: Manual request · Assemble fork release bundle
-    needs: [resolve, linux-build, linux-check, windows-build]
+    needs: [resolve, linux-build, linux-check, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
     steps:
-      - name: Check out pinned commit
+      - name: Check out pinned commit release source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ needs.resolve.outputs.source_commit }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            packaging/release-source.json
+
+      - name: Check out workflow release tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .release-tooling
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fork-release.ts
+            src/shared/semver.ts
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
 
       - name: Fetch Linux deb artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -492,7 +410,7 @@ jobs:
       - name: Fetch Windows installer artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
-          name: fork-windows-installer
+          name: windows-installer
           path: ${{ runner.temp }}/fork-windows-installer
 
       - name: Fetch fork commit list
@@ -504,7 +422,7 @@ jobs:
       - name: Verify downloaded artifacts against build SHA256SUMS
         env:
           LINUX_SUMS: ${{ needs.linux-build.outputs.sums }}
-          WINDOWS_SUMS: ${{ needs.windows-build.outputs.sums }}
+          WINDOWS_SUMS: ${{ needs.windows.outputs.sums }}
         run: |
           set -euo pipefail
           (cd "$RUNNER_TEMP/fork-linux-deb" && printf '%s\n' "$LINUX_SUMS" | sha256sum -c -)
@@ -521,7 +439,7 @@ jobs:
           set -euo pipefail
           OUT="$RUNNER_TEMP/fork-release-bundle"
           rm -rf "$OUT"
-          node scripts/fork-release.ts assemble \
+          node .release-tooling/scripts/fork-release.ts assemble \
             --version "$VERSION" \
             --source-commit "$SOURCE_COMMIT" \
             --rollback-version "$ROLLBACK_VERSION" \
@@ -532,7 +450,7 @@ jobs:
             --windows-zip "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64.zip" \
             --fork-commits-file "$RUNNER_TEMP/fork-release-commits/fork-commits.txt" \
             --out "$OUT"
-          node scripts/fork-release.ts verify-bundle \
+          node .release-tooling/scripts/fork-release.ts verify-bundle \
             --dir "$OUT" \
             --version "$VERSION" \
             --source-commit "$SOURCE_COMMIT"
@@ -559,6 +477,12 @@ jobs:
           ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
         run: |
           set -euo pipefail
+          # contents: write sees draft releases too, so refuse any duplicate tag before creating.
+          EXISTING_RELEASES="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name')"
+          if printf '%s\n' "$EXISTING_RELEASES" | grep -Fxq "$TAG"; then
+            echo "::error title=Release already exists::A GitHub release (draft or published) already exists for ${TAG} on ${REPOSITORY}."
+            exit 1
+          fi
           OUT="$RUNNER_TEMP/fork-release-bundle"
           NOTES="$RUNNER_TEMP/fork-release-notes.md"
           {
@@ -566,7 +490,7 @@ jobs:
             echo ""
             echo "- Source commit: \`${SOURCE_COMMIT}\`"
             echo "- Upstream rollback target: \`${ROLLBACK_VERSION}\` (\`${ROLLBACK_TAG}\` at \`${ROLLBACK_COMMIT}\`)"
-            echo "- Status: draft (publish only after home and Workstation trials pass)"
+            echo "- Status: draft (publish only after Linux and Windows trials pass)"
             echo ""
             echo "### SHA256SUMS"
             echo '```'

@@ -11,6 +11,14 @@ User instructions and migration precautions are in `docs/mac-installation.md`.
 Upstream selects `downloads.getinfinitary.com`; its Cloudflare storage configuration is separate from the source repository's visibility.
 Linux, Windows and joined-computer builds from another release source do not fall back to upstream's historical tap when that source is missing or unreachable.
 Upstream builds retain that fallback.
+
+### Fork releases
+
+A fork cuts reviewed prereleases with the dispatch-only `.github/workflows/fork-release.yml` workflow (`scripts/fork-release.ts`).
+Its Linux jobs (`resolve`, `notes`, `linux-build`, `linux-check`, `assemble`) run on GitHub-hosted `ubuntu-24.04`, and its `windows` job calls `windows.yml` with `hosted: true` (`windows-2025`, skipping the self-hosted Windows 11 check).
+`resolve` refuses the upstream repository, non-SemVer or non-fork versions (versions must match `X.Y.Z-alpha.N` with `N >= 9001`), duplicate fork or upstream tags/releases, commits not reachable from `main`, commits predating `scripts/fork-release.ts`, upstream `packaging/release-source.json`, and fork-only changes to saved-data schema or format-revision files (`src/core/storage/migrations.ts`, `db.ts`, `knowledgeStore.ts`, `savedDataCompatibility.ts`, and `*migrat*.ts`) relative to the newest upstream ancestor tag.
+`dry-run` builds and checks the Linux x64 `.deb` (in a clean `ubuntu:24.04` container) and Windows x64 installer and zip, assembles `infinitary-builds.json`, `infinitary-<version>-downloads.tar.gz` (`feeds/` and `releases/v<version>/` with `.sha256` sidecars), `fork-release-manifest.json`, and `SHA256SUMS`, and uploads the `fork-release-bundle` artifact without creating a release.
+`build` does the same and saves a draft prerelease on the fork after checking that no draft or published release already uses the tag.
 The workflow keeps each immutable signed `v<version>` record on the active source repository using its own token.
 The source moves to the public development repository `infinitary-apps` at the cutover below; the preparation changes do not switch publication.
 Bucket-scoped R2 credentials publish the public copy only after storage is configured.

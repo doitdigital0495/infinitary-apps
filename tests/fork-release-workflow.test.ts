@@ -18,7 +18,7 @@ import { createUpdateChecker } from "../src/core/update/updateChecker";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
-// INA-8 / INA-20: fork release workflow and helper contracts on GitHub-hosted runners.
+// Fork release workflow and helper contracts (`docs/alpha.md`, "Fork releases").
 
 function git(cwd: string, args: string[]): string {
   return execFileSync("git", args, {
@@ -34,11 +34,17 @@ function git(cwd: string, args: string[]): string {
   }).trim();
 }
 
-function initFixtureRepo(options?: { upstreamReleaseSource?: boolean; addMigration?: boolean }) {
+function initFixtureRepo(options?: {
+  upstreamReleaseSource?: boolean;
+  addMigration?: boolean;
+  bumpFormatRevision?: boolean;
+  omitTooling?: boolean;
+}) {
   const dir = scratchDir("fork-release-repo-");
   git(dir, ["init", "-b", "main"]);
   mkdirSync(join(dir, "packaging"), { recursive: true });
   mkdirSync(join(dir, "src/core/storage"), { recursive: true });
+  mkdirSync(join(dir, "scripts"), { recursive: true });
   writeFileSync(
     join(dir, "packaging/release-source.json"),
     JSON.stringify({
@@ -48,6 +54,10 @@ function initFixtureRepo(options?: { upstreamReleaseSource?: boolean; addMigrati
     }),
   );
   writeFileSync(join(dir, "src/core/storage/migrations.ts"), "export const MIGRATIONS = [1];\n");
+  writeFileSync(
+    join(dir, "src/core/storage/savedDataCompatibility.ts"),
+    "export const PERSISTED_FORMAT_REVISION = 1;\n",
+  );
   writeFileSync(join(dir, "src/core/storage/taskEventStore.ts"), "export const v = 1;\n");
   git(dir, ["add", "."]);
   git(dir, ["commit", "-m", "chore: upstream base"]);
@@ -63,11 +73,20 @@ function initFixtureRepo(options?: { upstreamReleaseSource?: boolean; addMigrati
       }),
     );
   }
+  if (!options?.omitTooling) {
+    writeFileSync(join(dir, "scripts/fork-release.ts"), "export {};\n");
+  }
   writeFileSync(join(dir, "src/core/storage/taskEventStore.ts"), "export const v = 2;\n");
   if (options?.addMigration) {
     writeFileSync(
       join(dir, "src/core/storage/migrations.ts"),
       "export const MIGRATIONS = [1, 2];\n",
+    );
+  }
+  if (options?.bumpFormatRevision) {
+    writeFileSync(
+      join(dir, "src/core/storage/savedDataCompatibility.ts"),
+      "export const PERSISTED_FORMAT_REVISION = 2;\n",
     );
   }
   git(dir, ["add", "."]);
@@ -77,37 +96,53 @@ function initFixtureRepo(options?: { upstreamReleaseSource?: boolean; addMigrati
 }
 
 describe("fork-release.yml workflow contract", () => {
+  type Step = { uses?: string; with?: Record<string, unknown>; run?: string };
+  type Job = {
+    "runs-on"?: string;
+    uses?: string;
+    with?: Record<string, unknown>;
+    permissions?: Record<string, string>;
+    steps?: Step[];
+  };
   const workflow = loadYamlFile(".github/workflows/fork-release.yml") as {
     on: Record<string, unknown>;
     permissions: Record<string, string>;
-    jobs: Record<string, { "runs-on"?: string; permissions?: Record<string, string> }>;
+    jobs: Record<string, Job>;
   };
 
-  it("is dispatch-only and runs exclusively on GitHub-hosted ubuntu-24.04 and windows-2025 runners", () => {
+  it("is dispatch-only, calls windows.yml hosted, and runs Linux jobs on ubuntu-24.04", () => {
     expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
-    expect(workflow.permissions).toEqual({ contents: "read" });
-    const runners = Object.fromEntries(
-      Object.entries(workflow.jobs).map(([id, job]) => [id, job["runs-on"]]),
-    );
-    expect(runners).toEqual({
-      resolve: "ubuntu-24.04",
-      notes: "ubuntu-24.04",
-      "linux-build": "ubuntu-24.04",
-      "linux-check": "ubuntu-24.04",
-      "windows-build": "windows-2025",
-      assemble: "ubuntu-24.04",
-    });
+    expect(workflow.permissions).toEqual({ contents: "read", actions: "read" });
+    expect(workflow.jobs.resolve?.["runs-on"]).toBe("ubuntu-24.04");
+    expect(workflow.jobs.notes?.["runs-on"]).toBe("ubuntu-24.04");
+    expect(workflow.jobs["linux-build"]?.["runs-on"]).toBe("ubuntu-24.04");
+    expect(workflow.jobs["linux-check"]?.["runs-on"]).toBe("ubuntu-24.04");
+    expect(workflow.jobs.assemble?.["runs-on"]).toBe("ubuntu-24.04");
     expect(workflow.jobs.assemble?.permissions).toEqual({ contents: "write" });
+    expect(workflow.jobs.windows?.uses).toBe("./.github/workflows/windows.yml");
+    expect(workflow.jobs.windows?.with?.hosted).toBe(true);
+  });
+
+  it("sets up Node 24 in every job that runs TypeScript scripts directly", () => {
+    for (const id of ["resolve", "notes", "assemble"]) {
+      const steps = workflow.jobs[id]?.steps ?? [];
+      const setupNode = steps.find(
+        (step) =>
+          step.uses?.startsWith("actions/setup-node@") && step.with?.["node-version"] === 24,
+      );
+      expect(setupNode, `${id} sets up Node 24`).toBeDefined();
+    }
   });
 });
 
 describe("fork release guards and rollback resolution", () => {
-  it("accepts only fork alpha versions at or above alpha.9001", () => {
+  it("accepts only strict SemVer fork alpha versions at or above alpha.9001", () => {
     expect(() => validateForkVersion("0.8.19-alpha.9001")).not.toThrow();
     expect(() => validateForkVersion("0.9.0-alpha.10000")).not.toThrow();
+    expect(() => validateForkVersion("0.8.19-alpha.09001")).toThrow(/strict SemVer/);
     expect(() => validateForkVersion("0.8.19-alpha.190")).toThrow(/alpha\.9001/);
-    expect(() => validateForkVersion("0.8.19")).toThrow(/expected X\.Y\.Z-alpha\.N/);
-    expect(() => validateForkVersion("v0.8.19-alpha.9001")).toThrow(/expected X\.Y\.Z-alpha\.N/);
+    expect(() => validateForkVersion("0.8.19")).toThrow(/strict SemVer/);
+    expect(() => validateForkVersion("v0.8.19-alpha.9001")).toThrow(/strict SemVer/);
   });
 
   it("refuses upstream release-source.json configurations", () => {
@@ -127,10 +162,11 @@ describe("fork release guards and rollback resolution", () => {
     ).toThrow(/upstream downloadBase/);
   });
 
-  it("identifies saved-data schema and migration files without flagging non-migration stores or tests", () => {
+  it("identifies saved-data schema and format-revision files without flagging non-migration stores or tests", () => {
     expect(isSavedDataSchemaPath("src/core/storage/migrations.ts")).toBe(true);
     expect(isSavedDataSchemaPath("src/core/storage/db.ts")).toBe(true);
     expect(isSavedDataSchemaPath("src/core/storage/knowledgeStore.ts")).toBe(true);
+    expect(isSavedDataSchemaPath("src/core/storage/savedDataCompatibility.ts")).toBe(true);
     expect(isSavedDataSchemaPath("src/core/storage/cardMigrations.ts")).toBe(true);
     expect(isSavedDataSchemaPath("src/core/storage/taskEventStore.ts")).toBe(false);
     expect(isSavedDataSchemaPath("src/core/storage/taskMigrations.test.ts")).toBe(false);
@@ -151,18 +187,29 @@ describe("fork release guards and rollback resolution", () => {
     expect(resolved.forkCommits[0]).toContain("fix(updates): point fork at its own release source");
   });
 
-  it("refuses fork-only saved-data migrations since the upstream rollback target", () => {
-    const { dir, head } = initFixtureRepo({ addMigration: true });
+  it("refuses fork-only saved-data migrations and persisted format-revision bumps", () => {
+    const migrationFixture = initFixtureRepo({ addMigration: true });
     expect(() =>
       resolveForkRelease({
-        repo: dir,
+        repo: migrationFixture.dir,
         version: "0.8.19-alpha.9001",
-        commit: head,
+        commit: migrationFixture.head,
       }),
     ).toThrow(/saved-data schema or migration files changed.*src\/core\/storage\/migrations\.ts/);
+
+    const formatFixture = initFixtureRepo({ bumpFormatRevision: true });
+    expect(() =>
+      resolveForkRelease({
+        repo: formatFixture.dir,
+        version: "0.8.19-alpha.9001",
+        commit: formatFixture.head,
+      }),
+    ).toThrow(
+      /saved-data schema or migration files changed.*src\/core\/storage\/savedDataCompatibility\.ts/,
+    );
   });
 
-  it("refuses commits not on main, existing tags, and upstream release-source", () => {
+  it("refuses commits not on main, pre-tooling commits, existing tags, and upstream release-source", () => {
     const { dir, head } = initFixtureRepo();
     expect(() =>
       resolveForkRelease({
@@ -186,6 +233,15 @@ describe("fork release guards and rollback resolution", () => {
         mainRef: "refs/heads/main",
       }),
     ).toThrow(/not reachable from refs\/heads\/main/);
+
+    const preTooling = initFixtureRepo({ omitTooling: true });
+    expect(() =>
+      resolveForkRelease({
+        repo: preTooling.dir,
+        version: "0.8.19-alpha.9001",
+        commit: preTooling.head,
+      }),
+    ).toThrow(/predates scripts\/fork-release\.ts/);
 
     const upstreamFixture = initFixtureRepo({ upstreamReleaseSource: true });
     expect(() =>

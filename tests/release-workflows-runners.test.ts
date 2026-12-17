@@ -744,8 +744,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "mac-placement-probe.yml:when-cancelled",
     "mac-placement-probe.yml:on-failure",
     "mac-placement-probe.yml:verdict",
-    // INA-20: the fork's dispatch-only release workflow always runs on
-    // GitHub-hosted ubuntu-24.04 runners, never on self-hosted LINUX_RUNNER.
+    // Fork releases always run on GitHub's hosted ubuntu-24.04 machines
+    // (docs/testing.md, "A release's hosted machines"; docs/alpha.md, "Fork releases").
     "fork-release.yml:resolve",
     "fork-release.yml:notes",
     "fork-release.yml:linux-build",
@@ -1250,6 +1250,8 @@ describe("a release's hosted machines", () => {
       "contributors.yml:journeys",
       "contributors.yml:sweep",
       "contributors.yml:windows",
+      // Fork releases call windows.yml hosted on GitHub's Windows runners (docs/alpha.md, "Fork releases").
+      "fork-release.yml:windows",
       "journeys.yml:linux-overflow",
       "main.yml:verify",
       "release.yml:linux",

@@ -1,5 +1,5 @@
 /**
- * Fork release helpers for `.github/workflows/fork-release.yml` (INA-8 / INA-20).
+ * Fork release helpers for `.github/workflows/fork-release.yml` (`docs/alpha.md`, "Fork releases").
  *
  * Plain Node 24 TypeScript (type stripping, no third-party imports) so the
  * resolve job can run before `pnpm install`.
@@ -30,13 +30,12 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { compareSemver, isAlphaVersion, parseSemver } from "../src/shared/semver.ts";
 
 export const UPSTREAM_REPOSITORY = "infinitary-labs/infinitary-apps";
 export const UPSTREAM_DOWNLOAD_BASE = "https://downloads.getinfinitary.com/";
 export const MIN_FORK_ALPHA = 9001;
 
-const FORK_VERSION_RE = /^(\d+)\.(\d+)\.(\d+)-alpha\.(\d+)$/;
-const TAG_VERSION_RE = /^v(\d+)\.(\d+)\.(\d+)(?:-alpha\.(\d+))?$/;
 const SHA40_RE = /^[0-9a-f]{40}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
 
@@ -77,33 +76,14 @@ export type ForkReleaseManifest = {
   files: Array<{ name: string; size: number; sha256: string }>;
 };
 
-export function parseVersionTuple(version: string): [number, number, number, number] | null {
-  const m = /^(\d+)\.(\d+)\.(\d+)(?:-alpha\.(\d+))?$/.exec(version);
-  if (!m) return null;
-  const alpha = m[4] === undefined ? Number.POSITIVE_INFINITY : Number(m[4]);
-  return [Number(m[1]), Number(m[2]), Number(m[3]), alpha];
-}
-
-export function compareVersions(a: string, b: string): number {
-  const ta = parseVersionTuple(a);
-  const tb = parseVersionTuple(b);
-  if (!ta || !tb) return a.localeCompare(b);
-  for (let i = 0; i < 4; i++) {
-    const ai = ta[i] ?? 0;
-    const bi = tb[i] ?? 0;
-    if (ai !== bi) return ai - bi;
-  }
-  return 0;
-}
-
 export function validateForkVersion(version: string): void {
-  const match = FORK_VERSION_RE.exec(version);
-  if (!match) {
+  if (!isAlphaVersion(version)) {
     throw new Error(
-      `Invalid fork release version "${version}": expected X.Y.Z-alpha.N (for example 0.8.19-alpha.9001).`,
+      `Invalid fork release version "${version}": expected strict SemVer X.Y.Z-alpha.N (for example 0.8.19-alpha.9001).`,
     );
   }
-  const alphaNumber = Number(match[4]);
+  const parsed = parseSemver(version);
+  const alphaNumber = Number(parsed?.prerelease[1]);
   if (!Number.isSafeInteger(alphaNumber) || alphaNumber < MIN_FORK_ALPHA) {
     throw new Error(
       `Fork release version "${version}" uses alpha.${alphaNumber}, below the fork range alpha.${MIN_FORK_ALPHA} reserved to avoid colliding with upstream.`,
@@ -137,7 +117,9 @@ export function validateForkReleaseSource(config: unknown): ReleaseSourceConfig 
     baseUrl.username ||
     baseUrl.password
   ) {
-    throw new Error(`Invalid release-source downloadBase "${downloadBase}": must be an https:// origin with path "/".`);
+    throw new Error(
+      `Invalid release-source downloadBase "${downloadBase}": must be an https:// origin with path "/".`,
+    );
   }
   if (baseUrl.href === UPSTREAM_DOWNLOAD_BASE) {
     throw new Error(
@@ -154,13 +136,14 @@ export function validateForkReleaseSource(config: unknown): ReleaseSourceConfig 
   };
 }
 
-/** Files whose changes alter saved-data schemas and would make rollback to upstream lossy. */
+/** Files whose changes alter saved-data schemas or format revisions and make rollback to upstream lossy. */
 export function isSavedDataSchemaPath(filePath: string): boolean {
   if (filePath.endsWith(".test.ts")) return false;
   if (
     filePath === "src/core/storage/migrations.ts" ||
     filePath === "src/core/storage/db.ts" ||
-    filePath === "src/core/storage/knowledgeStore.ts"
+    filePath === "src/core/storage/knowledgeStore.ts" ||
+    filePath === "src/core/storage/savedDataCompatibility.ts"
   ) {
     return true;
   }
@@ -234,6 +217,12 @@ export function resolveForkRelease(options: {
     throw new Error(`Version ${version} (${tag}) already exists upstream; refusing to reuse it.`);
   }
 
+  if (!gitOk(repo, ["cat-file", "-e", `${commit}:scripts/fork-release.ts`])) {
+    throw new Error(
+      `Commit ${commit} predates scripts/fork-release.ts; pin a commit on fork main that includes the fork release tooling.`,
+    );
+  }
+
   let rawSource: string;
   try {
     rawSource = git(repo, ["show", `${commit}:packaging/release-source.json`]);
@@ -249,18 +238,22 @@ export function resolveForkRelease(options: {
 
   const upstreamAncestors: Array<{ tag: string; version: string }> = [];
   for (const candidate of mergedTags) {
-    const m = TAG_VERSION_RE.exec(candidate);
-    if (!m) continue;
-    const alpha = m[4] === undefined ? undefined : Number(m[4]);
-    if (alpha !== undefined && alpha >= MIN_FORK_ALPHA) continue;
-    upstreamAncestors.push({ tag: candidate, version: candidate.slice(1) });
+    if (!candidate.startsWith("v")) continue;
+    const candidateVersion = candidate.slice(1);
+    const parsed = parseSemver(candidateVersion);
+    if (!parsed || parsed.build.length > 0) continue;
+    if (parsed.prerelease.length > 0) {
+      if (!isAlphaVersion(candidateVersion)) continue;
+      if (Number(parsed.prerelease[1]) >= MIN_FORK_ALPHA) continue;
+    }
+    upstreamAncestors.push({ tag: candidate, version: candidateVersion });
   }
   if (upstreamAncestors.length === 0) {
     throw new Error(
       `No upstream release tag (vX.Y.Z or vX.Y.Z-alpha.N with N < ${MIN_FORK_ALPHA}) is an ancestor of ${commit}; cannot determine a rollback target.`,
     );
   }
-  upstreamAncestors.sort((a, b) => compareVersions(b.version, a.version));
+  upstreamAncestors.sort((a, b) => compareSemver(b.version, a.version) ?? 0);
   const rollback = upstreamAncestors[0];
   if (!rollback) {
     throw new Error(`No upstream release tag found as an ancestor of ${commit}.`);
@@ -390,7 +383,12 @@ export function assembleForkBundle(options: {
     if (basename(resolved) !== expectedName) {
       throw new Error(`Expected artifact named ${expectedName}, got ${basename(resolved)}`);
     }
-    return { path: resolved, name: expectedName, sha256: sha256File(resolved), size: statSync(resolved).size };
+    return {
+      path: resolved,
+      name: expectedName,
+      sha256: sha256File(resolved),
+      size: statSync(resolved).size,
+    };
   };
 
   const deb = checkInput(options.debPath, names.deb);
@@ -435,7 +433,13 @@ export function assembleForkBundle(options: {
   copyFileSync(windowsZip.path, join(outDir, names.windowsZip));
   writeFileSync(join(outDir, names.buildsFeed), feedJson);
 
-  const baseFiles = [names.deb, names.windowsExe, names.windowsZip, names.buildsFeed, names.downloadsArchive].sort();
+  const baseFiles = [
+    names.deb,
+    names.windowsExe,
+    names.windowsZip,
+    names.buildsFeed,
+    names.downloadsArchive,
+  ].sort();
   const manifestFiles = baseFiles.map((name) => {
     const full = join(outDir, name);
     return { name, size: statSync(full).size, sha256: sha256File(full) };
@@ -460,8 +464,7 @@ export function assembleForkBundle(options: {
   writeFileSync(join(outDir, names.manifest), `${JSON.stringify(manifest, null, 2)}\n`);
 
   const allSumFiles = [...baseFiles, names.manifest].sort();
-  const sumsText =
-    allSumFiles.map((name) => `${sha256File(join(outDir, name))}  ${name}`).join("\n") + "\n";
+  const sumsText = `${allSumFiles.map((name) => `${sha256File(join(outDir, name))}  ${name}`).join("\n")}\n`;
   writeFileSync(join(outDir, names.sums), sumsText);
 
   return manifest;
@@ -576,12 +579,16 @@ export function verifyForkBundle(options: {
     });
     const packedFeed = join(unpackDir, "feeds", names.buildsFeed);
     if (!existsSync(packedFeed) || readFileSync(packedFeed, "utf8") !== feedRaw) {
-      throw new Error("downloads archive feeds/infinitary-builds.json does not match top-level feed.");
+      throw new Error(
+        "downloads archive feeds/infinitary-builds.json does not match top-level feed.",
+      );
     }
     for (const name of [names.deb, names.windowsExe, names.windowsZip]) {
       const packedAsset = join(unpackDir, "releases", `v${options.version}`, name);
       if (!existsSync(packedAsset) || sha256File(packedAsset) !== byName.get(name)) {
-        throw new Error(`downloads archive releases/v${options.version}/${name} is missing or mismatched.`);
+        throw new Error(
+          `downloads archive releases/v${options.version}/${name} is missing or mismatched.`,
+        );
       }
       const packedSidecar = join(unpackDir, "releases", `v${options.version}`, `${name}.sha256`);
       const expectedSidecar = `${byName.get(name)}  ${name}\n`;
@@ -702,7 +709,9 @@ function main() {
     return;
   }
 
-  throw new Error(`Unknown command "${command ?? ""}". Expected resolve, assemble, or verify-bundle.`);
+  throw new Error(
+    `Unknown command "${command ?? ""}". Expected resolve, assemble, or verify-bundle.`,
+  );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
