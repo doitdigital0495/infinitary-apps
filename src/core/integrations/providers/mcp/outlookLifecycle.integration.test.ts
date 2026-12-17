@@ -98,7 +98,7 @@ async function outlookWorld(
               allowsUse: () => true,
               switchMark: () => 1,
               decide: async () => ({
-                job: { outcome: "answered", value: "inside", confidence: 1 },
+                job: { outcome: "answered", value: "inside", version: "test" },
               }),
             }),
             note: () => {},
