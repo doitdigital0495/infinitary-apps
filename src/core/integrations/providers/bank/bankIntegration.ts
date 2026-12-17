@@ -273,19 +273,22 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
     return used.result as EnableBankingBrokerResponse;
   }
 
-  function recordPendingRevocation(
-    sessionId: string,
+  function recordPendingRevocations(
+    sessionIds: readonly string[],
     opts: { markKeyForget?: boolean; markRemoval?: boolean } = {},
   ): void {
     const app = appStore.read();
     if (!app) return;
-    const nextRevocations = app.pendingRevocations.includes(sessionId)
-      ? app.pendingRevocations
-      : [...app.pendingRevocations, sessionId];
-    const nextRemovals =
-      opts.markRemoval && !app.pendingRemovals.includes(sessionId)
-        ? [...app.pendingRemovals, sessionId]
-        : app.pendingRemovals;
+    let nextRevocations = app.pendingRevocations;
+    let nextRemovals = app.pendingRemovals;
+    for (const sessionId of sessionIds) {
+      if (!nextRevocations.includes(sessionId)) {
+        nextRevocations = [...nextRevocations, sessionId];
+      }
+      if (opts.markRemoval && !nextRemovals.includes(sessionId)) {
+        nextRemovals = [...nextRemovals, sessionId];
+      }
+    }
     const nextForget = app.pendingKeyForget || Boolean(opts.markKeyForget);
     if (
       nextRevocations.length === app.pendingRevocations.length &&
@@ -300,6 +303,13 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       pendingRemovals: nextRemovals,
       pendingKeyForget: nextForget,
     });
+  }
+
+  function recordPendingRevocation(
+    sessionId: string,
+    opts: { markKeyForget?: boolean; markRemoval?: boolean } = {},
+  ): void {
+    recordPendingRevocations([sessionId], opts);
   }
 
   function clearPendingRemoval(sessionId: string): void {
@@ -488,7 +498,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
       expectedGeneration !== cacheGeneration ||
       !isConnectionStillCurrent(recordId, sessionId, stableId)
     ) {
-      return { transactions: fetched, usedCount: 0 };
+      return { transactions: [], usedCount: 0 };
     }
     const current = cacheStore.read();
     const entry: BankAccountCache = current[stableId] ?? { coveredRanges: [], readTimestamps: [] };
@@ -1557,22 +1567,31 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
               accounts,
             });
           }
-          // Record BOTH candidate sessions (superseded old + replacement new) BEFORE writing
-          // the row so a crash on either side of connectionsStore.write(all) preserves whichever
-          // session bank.json actually references and revokes the unused one on restart.
-          if (supersededSessionId && supersededSessionId !== sessionId) {
-            recordPendingRevocation(supersededSessionId);
-            recordPendingRevocation(sessionId);
-          }
-          // Clear any pendingKeyForget flag since a live connection now owns this app key.
-          const appBeforeCommit = appStore.read();
-          if (appBeforeCommit?.pendingKeyForget) {
-            appStore.write({ ...appBeforeCommit, pendingKeyForget: false });
-          }
+          // First durable write: record the exchanged session (and any superseded session on
+          // renewal) in ONE atomic write BEFORE writing bank.json, keeping any pendingKeyForget
+          // intact until the replacement row exists on disk.
+          recordPendingRevocations(
+            supersededSessionId && supersededSessionId !== sessionId
+              ? [supersededSessionId, sessionId]
+              : [sessionId],
+          );
           clearContinuationsFor(id);
           connectionsStore.write(all);
-          if (supersededSessionId && supersededSessionId !== sessionId) {
-            clearPendingRevocation(sessionId);
+          // Now that the row exists on disk, clear the committed sessionId from pendingRevocations
+          // and clear pendingKeyForget in one atomic write.
+          const appAfterCommit = appStore.read();
+          if (appAfterCommit) {
+            const nextRev = appAfterCommit.pendingRevocations.filter((s) => s !== sessionId);
+            if (
+              appAfterCommit.pendingKeyForget ||
+              nextRev.length !== appAfterCommit.pendingRevocations.length
+            ) {
+              appStore.write({
+                ...appAfterCommit,
+                pendingRevocations: nextRev,
+                pendingKeyForget: false,
+              });
+            }
           }
           // Notify listeners immediately so connectionRows reconciles any changed accountIdentity
           // BEFORE awaiting remote revocation of the superseded session.

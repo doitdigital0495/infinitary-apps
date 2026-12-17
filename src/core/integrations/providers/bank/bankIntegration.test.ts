@@ -35,6 +35,7 @@ type StandInState = {
   omitValidUntil?: boolean;
   omitAspspMaxConsent?: boolean;
   raboMaxConsentSeconds?: number;
+  page2NextCursor?: string;
   extraDuplicateBookings?: boolean;
   holdBalanceResponse?: () => Promise<void>;
   holdTransactionsResponse?: () => Promise<void>;
@@ -274,7 +275,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         res.end(
           JSON.stringify({
             transactions: page2Txs,
-            continuation_key: null,
+            continuation_key: cont === "page-2" ? (standIn.page2NextCursor ?? null) : null,
           }),
         );
         return;
@@ -1371,8 +1372,19 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       accounts: Array<{ next_continuation_key?: string }>;
     };
     expect(spanP1Data.accounts[0]?.next_continuation_key).toBe("page-2");
-    // Advance to 1 second before page 1's 30-day cutoff; inside the resumed HTTP call, cross the cutoff.
+    // Advance to 1 second before page 1's 30-day cutoff, spend 3 reads so page 2 uses slot 4
+    // and stops with provider-supplied next cursor "page-3" while crossing the 30-day cutoff.
     clock = spanPage1At + 30 * 24 * 60 * 60 * 1000 - 1000;
+    await committedRestart.service.call({ kind: "firstmate" }, "Rabobank", "balances", {
+      refresh: true,
+    });
+    await committedRestart.service.call({ kind: "firstmate" }, "Rabobank", "balances", {
+      refresh: true,
+    });
+    await committedRestart.service.call({ kind: "firstmate" }, "Rabobank", "balances", {
+      refresh: true,
+    });
+    standIn.page2NextCursor = "page-3";
     standIn.holdTransactionsResponse = async () => {
       clock = spanPage1At + 30 * 24 * 60 * 60 * 1000 + 5000;
     };
@@ -1383,6 +1395,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
       { account: "uid-rabo-1", continuation_key: "page-2" },
     );
     standIn.holdTransactionsResponse = undefined;
+    standIn.page2NextCursor = undefined;
     const spanP2Data = JSON.parse(fencedSpans(spanP2.text)[0]?.words ?? "{}") as {
       incomplete?: boolean;
       accounts: Array<{ next_continuation_key?: string }>;
@@ -1391,5 +1404,42 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     expect(spanP2Data.incomplete).toBe(true);
     expect(spanP2Data.accounts[0]?.next_continuation_key).toBeUndefined();
     expect(spanP2Data.transactions.some((t) => t.entry_reference === "tx-1")).toBe(false);
+    const spanCache = JSON.parse(readFileSync(join(root, "bank-cache.json"), "utf8"));
+    const cachedTxs: Array<{ entryReference?: string | null }> =
+      spanCache["hash-rabo-1"]?.transactions ?? [];
+    expect(cachedTxs.some((t) => t.entryReference === "tx-1")).toBe(false);
+
+    // 11. Settings Data Delete during an in-flight transactions read (generation mismatch):
+    // must NOT return pre-Delete pages to the caller.
+    clock += 25 * 60 * 60 * 1000;
+    let releaseDeleteRace!: () => void;
+    let deleteRaceHeld = false;
+    const deleteRaceStarted = new Promise<void>((resolve) => {
+      standIn.holdTransactionsResponse = () => {
+        if (deleteRaceHeld) return Promise.resolve();
+        deleteRaceHeld = true;
+        resolve();
+        return new Promise<void>((done) => {
+          releaseDeleteRace = done;
+        });
+      };
+    });
+    const deleteRaceCall = committedRestart.service.call(
+      { kind: "firstmate" },
+      "Rabobank",
+      "transactions",
+      { account: "uid-rabo-1", refresh: true },
+    );
+    await deleteRaceStarted;
+    await committedRestart.savedOutsideData.deleteNow();
+    releaseDeleteRace();
+    const deleteRaceRes = await deleteRaceCall;
+    standIn.holdTransactionsResponse = undefined;
+    const deleteRaceData = JSON.parse(fencedSpans(deleteRaceRes.text)[0]?.words ?? "{}") as {
+      incomplete?: boolean;
+      transactions: unknown[];
+    };
+    expect(deleteRaceData.incomplete).toBe(true);
+    expect(deleteRaceData.transactions).toEqual([]);
   });
 });
