@@ -19,6 +19,7 @@ import {
 import type { ForgeSignInState } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
 import { type IntegrationClientView, SIGN_IN_WAIT_MS } from "@shared/integrations";
+import type { z } from "zod";
 import type { IntegrationAnswer, IntegrationBinding, IntegrationConnection } from "../../binding";
 import type { IntegrationKeys } from "../../secrets";
 import {
@@ -50,9 +51,11 @@ import {
   type BankAccountCache,
   type BankAccountRecord,
   BankAppStore,
+  type BankBalanceItem,
   BankCacheStore,
   type BankConnectionRecord,
   BankConnectionsStore,
+  type BankCoveredRange,
   type BankTransactionItem,
 } from "./store";
 
