@@ -37,6 +37,7 @@ import {
   firstmateStuck,
 } from "./feedbackFromApp";
 import { FirstmateContext } from "./firstmateContext";
+import { isOutageRow } from "./outageRuns";
 import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
 import { FirstmatePictures } from "./firstmatePictures";
@@ -721,7 +722,9 @@ export class FirstmateAgent {
         .pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 })
         .filter(
           (row) =>
-            row.facts?.kind !== "answer-missing" && this.delivery.waitingOn(row).length === 0,
+            row.facts?.kind !== "answer-missing" &&
+            this.delivery.waitingOn(row).length === 0 &&
+            !isOutageRow(row, this.now()),
         ),
       admitted,
     );

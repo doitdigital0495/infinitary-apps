@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { ScheduleStore } from "../storage/scheduleStore";
-import { OUTAGE_RUN_TURNS, OUTAGE_WAIT_MS } from "./outageRuns";
+import { isOutageRow, OUTAGE_RUN_TURNS, OUTAGE_WAIT_MS } from "./outageRuns";
 import { Scheduler } from "./scheduler";
 import { renderWake } from "./wakes";
 
@@ -19,7 +19,8 @@ function setup() {
   const inbox = new InboxStore(db);
   const scheduler = new Scheduler({
     store,
-    notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+    // The host's own queue, which drops a wake that repeats the last acked one.
+    notify: (wake, origin) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin),
     inbox,
     broadcastEvent: () => {},
     now: () => OUTAGE_START,
@@ -123,7 +124,7 @@ describe("an automation run that waited out an outage", () => {
     if (!row) throw new Error("no row");
     end(f, [row.id], turn(RESUMED + MIN, [row.id], { toolCalls: [read] }));
     expect(f.store.waiting()).toHaveLength(5);
-    expect(f.store.get(f.ids[0] ?? "")).toBeDefined();
+    expect(f.store.runByInbox(row.id)?.delivery).toBe("handled");
   });
 
   it("is offered again when one turn served several runs and started none of their own work", () => {
@@ -144,12 +145,67 @@ describe("an automation run that waited out an outage", () => {
 
   it("settles as handled after its last allowed turn, so a model that never acts cannot loop", () => {
     const f = sixRuns();
+    const first = f.store.waiting()[0]?.id ?? -1;
     for (let n = 1; n <= OUTAGE_RUN_TURNS; n += 1) {
       const inboxId = f.store.waiting()[0]?.inboxId;
       if (inboxId == null) throw new Error("no row");
       end(f, [inboxId], turn(RESUMED + n * 2 * MIN, [inboxId]));
     }
     expect(f.store.waiting()).toHaveLength(5);
+    expect(f.store.waiting().some((run) => run.id === first)).toBe(false);
+  });
+
+  it("offers a lone run again on each turn, though the inbox drops a repeat of the last acked wake", () => {
+    const f = setup();
+    const rule = f.scheduler.create({ kind: "every", minutes: 60 }, "lone", true);
+    f.scheduler.tick(RESUMED, { catchUp: true });
+    for (let n = 1; n < OUTAGE_RUN_TURNS; n += 1) {
+      const inboxId = f.store.waiting()[0]?.inboxId;
+      if (inboxId == null) throw new Error("no row");
+      end(f, [inboxId], turn(RESUMED + n * 2 * MIN, [inboxId]));
+      expect(f.store.waiting()).toHaveLength(1);
+    }
+    expect(f.store.waiting()[0]?.scheduleId).toBe(rule.id);
+  });
+
+  it("offers a run again that waited fifteen minutes with no catch-up", () => {
+    const f = setup();
+    const rule = f.scheduler.create({ kind: "every", minutes: 60 }, "late", true);
+    f.scheduler.tick(rule.nextFire + 1);
+    const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    if (!row) throw new Error("no row");
+    end(f, [row.id], turn(rule.nextFire + OUTAGE_WAIT_MS + MIN, [row.id]));
+    expect(f.store.waiting()).toHaveLength(1);
+  });
+
+  it("is offered again when its turn's only tool calls failed", () => {
+    const f = sixRuns();
+    const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    if (!row) throw new Error("no row");
+    end(f, [row.id], turn(RESUMED + MIN, [row.id], { toolCalls: [{ ...read, isError: true }] }));
+    expect(f.store.waiting()).toHaveLength(6);
+  });
+
+  it("is offered again when a captain's words shared its turn and a tool call answered them", () => {
+    const f = sixRuns();
+    const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    if (!row) throw new Error("no row");
+    const shared = turn(RESUMED + MIN, [row.id], { toolCalls: [read] });
+    shared.served?.prompt.segments.push({ kind: "user", origin: "captain", length: 1 });
+    end(f, [row.id], shared);
+    expect(f.store.waiting()).toHaveLength(6);
+  });
+
+  it("is told apart from a fresh run by the lane, whichever way it waited", () => {
+    const wake = (facts: Partial<{ catchUp: boolean; again: number; missed: number }>) => ({
+      createdAt: RESUMED,
+      facts: { kind: "scheduled" as const, prompt: "p", catchUp: false, ...facts },
+    });
+    expect(isOutageRow(wake({}), RESUMED + MIN)).toBe(false);
+    expect(isOutageRow(wake({}), RESUMED + OUTAGE_WAIT_MS)).toBe(true);
+    expect(isOutageRow(wake({ catchUp: true }), RESUMED)).toBe(true);
+    expect(isOutageRow(wake({ missed: 1 }), RESUMED)).toBe(true);
+    expect(isOutageRow(wake({ again: 1 }), RESUMED)).toBe(true);
   });
 
   it("leaves a fresh run settled on acknowledgement, as before", () => {
