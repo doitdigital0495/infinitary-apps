@@ -155,7 +155,7 @@ it("propagates shutdownSignal to startCore and calls core.beginDispose when abor
 
   const home = new ShellHome(
     {
-      startCore: async (hooks) => {
+      startCore: async (hooks?: { shutdownSignal?: AbortSignal }) => {
         seenSignal = hooks?.shutdownSignal;
         await coreReady;
         return {
