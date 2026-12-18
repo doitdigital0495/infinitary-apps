@@ -169,6 +169,8 @@ export type PanelRuntimesOptions = {
   startMs?: number;
   killWaitMs?: number;
   minIntervalMs?: number;
+  /** Grace window for a worker exiting before its first message so imminent parent shutdown can reconcile it. */
+  preReadyExitGraceMs?: number;
   /** Aborted synchronously when app shutdown begins, before personal panels activate. */
   shutdownSignal?: AbortSignal;
 };
@@ -240,6 +242,7 @@ export class PanelRuntimes {
       startMs: this.options.startMs ?? PANEL_START_MS,
       killWaitMs: this.options.killWaitMs ?? PANEL_KILL_WAIT_MS,
       minIntervalMs: this.options.minIntervalMs ?? MIN_BACKGROUND_INTERVAL_MS,
+      preReadyExitGraceMs: this.options.preReadyExitGraceMs ?? PANEL_BEAT_MS,
       killPid: this.options.killPid ?? defaultKillPid,
       stops: this.options.stops,
       onStop: (stop) => {
@@ -292,6 +295,7 @@ type RuntimeSettings = {
   startMs: number;
   killWaitMs: number;
   minIntervalMs: number;
+  preReadyExitGraceMs: number;
   killPid: (pid: number) => void;
   stops: PanelStops;
   onStop: (stop: PanelStop) => void;
@@ -310,6 +314,7 @@ class Runtime implements PanelRuntime {
   private started = false;
   private lastCheck: number;
   private readonly watch: unknown;
+  private preReadyExitTimer: unknown = null;
   private exited = false;
   private readonly exitWaiters: (() => void)[] = [];
   private loading: Waiting | null = null;
@@ -528,6 +533,18 @@ class Runtime implements PanelRuntime {
     this.exited = true;
     for (const waiter of this.exitWaiters.splice(0)) waiter();
     if (this.state === "disposed" || this.state === "stopped") return;
+    // A worker killed before its first message had not yet installed its JS
+    // signal grace handler; hold stop persistence briefly so an imminent
+    // parent shutdown can dispose it without saving a false panel_stops row.
+    if (!this.started && this.settings.preReadyExitGraceMs > 0) {
+      this.clock.clearInterval(this.watch);
+      this.preReadyExitTimer = this.clock.setTimeout(() => {
+        this.preReadyExitTimer = null;
+        if (this.state === "disposed" || this.state === "stopped") return;
+        this.stop("exited", null);
+      }, this.settings.preReadyExitGraceMs);
+      return;
+    }
     this.stop("exited", null);
   }
 
@@ -558,6 +575,10 @@ class Runtime implements PanelRuntime {
 
   private end(error: Error): void {
     this.clock.clearInterval(this.watch);
+    if (this.preReadyExitTimer !== null) {
+      this.clock.clearTimeout(this.preReadyExitTimer);
+      this.preReadyExitTimer = null;
+    }
     for (const waiting of this.waiting.values()) waiting.reject(error);
     this.waiting.clear();
     if (this.loading && this.state === "disposed") {

@@ -440,4 +440,40 @@ describe("PanelRuntimes' watch", () => {
     expect(stopped).toEqual([]);
     expect(stops.holding(identity)).toBeNull();
   });
+
+  // Goal: a worker killed by SIGTERM between spawn and installing its JS signal handler
+  // (before its first message) must not write panel_stops if parent shutdown follows
+  // promptly, while an isolated startup exit outside shutdown still records panel_stops.
+  it("reconciles pre-ready worker exits with imminent shutdown while still recording isolated startup exits", async () => {
+    // Case 1: worker exits before its first message, then parent shutdown arrives within grace.
+    const shutting = setup();
+    const shuttingStart = shutting.runtimes.start(identity, "/tmp/pre-ready-quit.mjs", services);
+    const shuttingChild = shutting.children[0] as StandIn;
+    shuttingChild.exit(null);
+    expect(shutting.stopped).toEqual([]);
+    expect(shutting.stops.holding(identity)).toBeNull();
+
+    shutting.runtimes.beginShutdown();
+    await expect(shuttingStart).rejects.toThrow(/stopped by the app/);
+    shutting.clock.advance(BEAT * 2);
+    expect(shutting.stopped).toEqual([]);
+    expect(shutting.stops.holding(identity)).toBeNull();
+
+    // Case 2: worker exits before its first message outside shutdown -> records panel_stops once grace elapses.
+    const isolated = setup();
+    const isolatedStart = isolated.runtimes.start(identity, "/tmp/pre-ready-crash.mjs", services);
+    const isolatedChild = isolated.children[0] as StandIn;
+    isolatedChild.exit(1);
+    expect(isolated.stops.holding(identity)).toBeNull();
+
+    isolated.clock.advance(BEAT);
+    await expect(isolatedStart).rejects.toBeInstanceOf(PanelStoppedError);
+    expect(isolated.stopped).toMatchObject([
+      { reason: "exited", silentMs: null, termination: "confirmed" },
+    ]);
+    expect(isolated.stops.holding(identity)).toMatchObject({
+      reason: "exited",
+      termination: "confirmed",
+    });
+  });
 });
