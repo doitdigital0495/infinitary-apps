@@ -131,10 +131,10 @@ describe("fork-release.yml workflow contract", () => {
 
   // The captain's choice on the Windows checks' review card: the fresh
   // Windows 11 desktop checks run only where the fork has registered a
-  // machine for them (FORK_WINDOWS_CHECK_RUNNER), as hosted Windows Server
+  // machine for them (WINDOWS_CLEAN_RUNNER), as hosted Windows Server
   // cannot stand in for one. d:d-9jyc4g still holds for every other job.
   describe("its Windows checks, read as GitHub does", () => {
-    const withVariable = (value: string) => ({ vars: { FORK_WINDOWS_CHECK_RUNNER: value } });
+    const withVariable = (value: string) => ({ vars: { WINDOWS_CLEAN_RUNNER: value } });
     const startsWindowsUpdate = (value: string) =>
       Boolean(
         workflowValue(String(workflow.jobs["windows-update"]?.if ?? "true"), withVariable(value)),
@@ -164,6 +164,78 @@ describe("fork-release.yml workflow contract", () => {
       expect(assembles({ ...passed, "windows-update": "failure" })).toBe(false);
       expect(assembles({ ...passed, windows: "failure", "windows-update": "skipped" })).toBe(false);
       expect(assembles({ ...passed, linux: "failure", "windows-update": "success" })).toBe(false);
+    });
+  });
+
+  // d:d-9jyc4g: both Windows 11 checks run before assemble, so each call into
+  // windows.yml must start its own build steps and its own check job, and the
+  // two builds in one run must not share a concurrency group.
+  describe("its two calls into windows.yml, read as GitHub does", () => {
+    type WindowsStep = { name?: string; if?: string };
+    const windows = loadYamlFile(".github/workflows/windows.yml") as {
+      jobs: Record<string, { if?: string; concurrency?: { group: string }; steps?: WindowsStep[] }>;
+    };
+    const version = "0.8.19-alpha.9001";
+    const calls = {
+      windows: { hosted: false, update_check: false, version },
+      "windows-update": { hosted: false, update_check: true, version: "" },
+    };
+    // A called workflow never takes the dispatch-only reuse step, so it has no outputs.
+    const contexts = (inputs: Record<string, unknown>) => ({
+      inputs,
+      github: {
+        event_name: "workflow_dispatch",
+        workflow: "fork-release",
+        run_id: "1",
+        run_attempt: "1",
+      },
+      steps: { reuse: { outputs: {} }, catalog: { outcome: "success" } },
+    });
+    const ran = (call: keyof typeof calls, name: string): boolean => {
+      const step = windows.jobs.build?.steps?.find((candidate) => candidate.name === name);
+      expect(step, name).toBeDefined();
+      return Boolean(workflowValue(step?.if ?? "true", contexts(calls[call])));
+    };
+
+    it("passes each call the inputs the simulation reads", () => {
+      // The runner-enabled path: the variable that names the runner is set, so the call is not hosted.
+      expect(
+        workflowValue(String(workflow.jobs.windows?.with?.hosted), {
+          vars: { WINDOWS_CLEAN_RUNNER: "shell-pc-win11" },
+        }),
+      ).toBe(false);
+      expect(workflow.jobs["windows-update"]?.with?.version).toBeUndefined();
+      expect(workflow.jobs["windows-update"]?.with?.update_check).toBe(true);
+    });
+
+    it("builds the installer, with its release notes, only for the install check", () => {
+      for (const [name, installCheck] of [
+        ["Build the installer", true],
+        ["Fetch the verified release notes catalog", true],
+        ["Place the release notes catalog", true],
+        ["Verify the packaged release notes", true],
+        ["Build the update check's test versions", false],
+      ] as const) {
+        expect(ran("windows", name), `windows: ${name}`).toBe(installCheck);
+        expect(ran("windows-update", name), `windows-update: ${name}`).toBe(!installCheck);
+      }
+    });
+
+    it("starts the install job for one call and the update job for the other", () => {
+      const starts = (job: string, call: keyof typeof calls) =>
+        Boolean(workflowValue(windows.jobs[job]?.if ?? "true", contexts(calls[call])));
+      expect([starts("check", "windows"), starts("update", "windows")]).toEqual([true, false]);
+      expect([starts("check", "windows-update"), starts("update", "windows-update")]).toEqual([
+        false,
+        true,
+      ]);
+    });
+
+    it("gives the two builds in one run separate concurrency groups", () => {
+      const group = (call: keyof typeof calls) =>
+        workflowString(windows.jobs.build?.concurrency?.group ?? "", contexts(calls[call]));
+      expect(group("windows")).toBe("batch-stop-1-1-windows-build");
+      expect(group("windows-update")).toBe("batch-stop-1-1-windows-update-build");
     });
   });
 
