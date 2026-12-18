@@ -25,6 +25,11 @@ on:
         description: Branch, tag or SHA to package (default - the selected ref)
         required: false
         type: string
+      release_source_unreachable:
+        description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so each Ubuntu and Fedora check answers for it in its container with a stand-in that relays upstream's published releases (docs/linux-packages.md, "The checks")
+        required: false
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       trigger:
@@ -46,6 +51,11 @@ on:
         default: ""
       hosted:
         description: Run on GitHub's hosted Ubuntu, whatever LINUX_RUNNER says (docs/testing.md, "A release's hosted machines")
+        required: false
+        type: boolean
+        default: false
+      release_source_unreachable:
+        description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so each Ubuntu and Fedora check answers for it in its container with a stand-in that relays upstream's published releases (docs/linux-packages.md, "The checks")
         required: false
         type: boolean
         default: false
@@ -495,6 +505,7 @@ jobs:
           SYSTEM: ${{ matrix.system }}
           IMAGE: ${{ matrix.image }}
           NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
+          RELEASE_SOURCE_UNREACHABLE: ${{ inputs.release_source_unreachable }}
           VERSION: ${{ needs.build.outputs.version }}
       - name: Keep the pictures and results
         if: always()
@@ -721,6 +732,7 @@ jobs:
           SYSTEM: ${{ matrix.system }}
           IMAGE: ${{ matrix.image }}
           NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
+          RELEASE_SOURCE_UNREACHABLE: ${{ inputs.release_source_unreachable }}
           VERSION: ${{ needs.build-arm64.outputs.version }}
       - name: Keep the pictures and results
         if: always()

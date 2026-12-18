@@ -195,6 +195,9 @@ jobs:
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
       hosted: true
+      # The fork's download address is on its own tailnet, which GitHub's
+      # machines never join (docs/alpha.md, "Fork releases").
+      release_source_unreachable: true
 
   windows:
     name: Manual request · Windows installer
