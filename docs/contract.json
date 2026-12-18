@@ -65521,6 +65521,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -65672,7 +65676,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
@@ -66403,6 +66413,10 @@
                               "label",
                               "at"
                             ]
+                          },
+                          "blocked": {
+                            "type": "boolean",
+                            "const": true
                           }
                         },
                         "required": [
@@ -66554,7 +66568,13 @@
                     },
                     "held": {
                       "type": "string",
-                      "const": "loopback-policy"
+                      "enum": [
+                        "loopback-policy"
+                      ]
+                    },
+                    "blocked": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "client": {
                       "type": "object",
@@ -67138,6 +67158,10 @@
                           "label",
                           "at"
                         ]
+                      },
+                      "blocked": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -67289,7 +67313,13 @@
                 },
                 "held": {
                   "type": "string",
-                  "const": "loopback-policy"
+                  "enum": [
+                    "loopback-policy"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "client": {
                   "type": "object",
