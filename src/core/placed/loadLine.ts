@@ -198,7 +198,7 @@ export type LoadClaimAnswer =
  * empty, and once its passing window ends nothing starts behind it, so its
  * wrapper warns the caller, who alone knows whether the run can use less.
  */
-export type LoadLarge = { cpu?: number; memoryBytes?: number };
+export type LoadLarge = { cpu?: number; memoryBytes?: number; windowMs?: number };
 /**
  * What lets the line keep a repeated claim until its run changes: `signal`
  * ends the wait early, answering what the claim first found, and
@@ -1229,7 +1229,9 @@ export class LoadLine {
         ? { memoryBytes: empty.memoryBytes }
         : {}),
     };
-    return Object.keys(large).length ? { ...answer, large } : answer;
+    if (!Object.keys(large).length) return answer;
+    const windowMs = passingWindowMs(answer.demand.memoryBytes, empty.memoryBytes);
+    return { ...answer, large: windowMs === PASSING_WINDOW_MS ? large : { ...large, windowMs } };
   }
 
   /**

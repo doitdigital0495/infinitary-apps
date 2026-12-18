@@ -913,6 +913,18 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     expect(c).not.toHaveProperty("large.cpu");
     expect(d.state).toBe("waiting");
     expect(d).not.toHaveProperty("large");
+    // A CPU-only large ask with memory between a quarter and a half (6 GiB on 24 GiB) carries the 15-minute window.
+    const eRows = [...rows, ...leader(4703)];
+    const f2 = line(() => eRows);
+    f2.line.observe(busy, eRows);
+    await f2.line.forTask("A").claim({ pid: 4302, demand: { cpu: 8, memoryBytes: gib } });
+    const cpuLargeMidMem = await held(
+      f2.line.forTask("E").claim({ pid: 4703, demand: { cpu: 8, memoryBytes: 6 * gib } }),
+    );
+    expect(cpuLargeMidMem).toMatchObject({
+      state: "waiting",
+      large: { cpu: 11.2, windowMs: 15 * minute },
+    });
   });
 
   it("tells the crewmate what its large ask costs and how to ask less", () => {
@@ -930,9 +942,13 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     expect(
       loadLargeWords(hold, { cpu: 2, memoryBytes: 12 * gib }, { memoryBytes: 23_192_823_398 }),
     ).toContain("first in line for 15 minutes no run behind it starts");
+    // A CPU-only large ask whose memory exceeds a quarter of empty memory also gets 15 minutes.
+    expect(
+      loadLargeWords(hold, { cpu: 8, memoryBytes: 6 * gib }, { cpu: 11.2, windowMs: 15 * minute }),
+    ).toContain("first in line for 15 minutes no run behind it starts");
   });
 
-  // SCR-853 Fix 3 & F1 (captain chose quarter): ease the 5-minute passing freeze for asks over a quarter of empty memory.
+  // SCR-853 Fix 3 (captain chose quarter): ease the 5-minute passing freeze for asks over a quarter of empty memory.
   it("keeps passing open past 5 minutes for smaller runs behind a front ask over a quarter of memory, closing at 15 minutes", async () => {
     let rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
     const clock = { now: 0 };
@@ -943,7 +959,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     );
     f.line.observe(busy, rows);
     // On the 24 GiB reading, installed less 10% margin is 21.6 GiB (quarter = 5.4 GiB).
-    // A takes 6 CPU / 2 GiB, B asks 6 GiB (> quarter) and waits (free CPU 1.6 < 2 or memory), C and D are small (2 GiB <= quarter).
+    // A takes 2 CPU / 10 GiB, B asks 6 GiB (> quarter) and waits on memory, C and D are small (2 GiB <= quarter).
     expect(
       (await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 10 * gib } }))
         .state,
