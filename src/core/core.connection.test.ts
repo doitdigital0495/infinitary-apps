@@ -11,6 +11,7 @@ import {
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { HandoverOffer } from "@shared/actions";
+import { cardStackVersion } from "@shared/cardStackVersion";
 import type { Card } from "@shared/cards";
 import { CONNECTION_CLOSE, CONNECTION_PORT, REPLACED_PUSH_CHANNEL } from "@shared/connection";
 import { deviceJoinedLine, PAIRING_LINK_PREFIX, parsePairingLink } from "@shared/devices";
@@ -187,6 +188,38 @@ describe("the connection serves the core to paired devices", () => {
     ]);
     await connection.settled();
     expect(connection.listening()).toEqual([]);
+  });
+
+  it("compares a window's compatibility-filtered card snapshot (SCR-379)", async () => {
+    const { grant } = await pairDevice("view", "Planning laptop");
+    const view = await connectClient(grant, { changes: ["card-stack-sync"] });
+    core.services.supervisor.cards.put({
+      id: "card-fm-event-screen",
+      author: "host",
+      priority: 40,
+      title: "Turn on the event screen",
+      meta: "firstmate",
+      body: "<p>Choose whether to show the event screen.</p>",
+      actions: [
+        {
+          id: "turn-on",
+          label: "Turn on",
+          effect: { kind: "host", op: "turn-on-event-screen" },
+        },
+      ],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    const cards = (await view.invoke("inf:cards:list", [])) as Card[];
+    expect(cards.find((card) => card.id === "card-fm-event-screen")?.actions).toEqual([]);
+    const first = await view.invoke("inf:cards:sync", [await cardStackVersion(cards)]);
+    expect(first.stale).toBe(true);
+    expect(await view.invoke("inf:cards:sync", [first.version])).toEqual({
+      stale: false,
+      version: first.version,
+    });
+    await view.close();
+    await core.dispatch("inf:devices:remove", [grant.deviceId]);
   });
 
   // INF-2553 (the captain: "closing a card on the ios would not immediately take effect, but seems to rely on server

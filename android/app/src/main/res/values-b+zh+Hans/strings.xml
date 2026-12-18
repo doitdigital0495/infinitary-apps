@@ -1645,6 +1645,7 @@
     <string name="crewmateQueued">排队中</string>
     <string name="crewmateReport">汇报</string>
     <string name="crewmateRoutedAgain">%1$s 已不在设置中的任何级别里，所以这个任务现在改用 %2$s</string>
+    <string name="crewmateRunawayRetry">15 分钟后，或者当你发送消息或点击重试时，大副会再次尝试。</string>
     <string name="crewmateRunning">运行中…</string>
     <string name="crewmateSendsTo">发给船员</string>
     <string name="crewmateShowCard">显示卡片</string>
@@ -2237,6 +2238,7 @@
     <string name="firstCrewmateNowWorks">船员在工作</string>
     <string name="firstCrewmatePutAway">你可以收起这张卡片。工作会继续进行，同时你也可以让我做别的事。</string>
     <string name="firstCrewmateTitle">一位船员已接手</string>
+    <string name="firstmateStoppedRecovery">你的大副已停止。</string>
     <string name="followOnXLead">Infinitary 已入驻 X：关注\u0020</string>
     <string name="followOnXTail">，获取版本之间的最新消息。</string>
     <string name="fseventsdAfter">文件变更服务的内存用量从 %2$s 变为 %1$s。Infinitary 会在下一个回合重新打开受影响的 Claude Code 会话。</string>

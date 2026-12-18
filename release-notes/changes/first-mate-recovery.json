@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "first-mate-recovery",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Retry a stopped first mate from the message box",
+      "body": "When your first mate stops, Retry appears above the message box. If repeated failures pause your first mate, sending a message or waiting 15 minutes also lets it try again.",
+      "picture": {
+        "dark": "first-mate-recovery-dark.webp",
+        "light": "first-mate-recovery-light.webp",
+        "alt": "A Retry button above the message box after the first mate stops"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

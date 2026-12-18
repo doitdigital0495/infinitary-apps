@@ -10,6 +10,7 @@ import { SomeoneHere } from "@core/someoneHere";
 import { buildUpdateTarget } from "@core/update/updateChannels";
 import { createUpdateChecker, type UpdateChecker } from "@core/update/updateChecker";
 import { APP_UPDATE_LIVE } from "@shared/appFollow";
+import { cardStackVersion } from "@shared/cardStackVersion";
 import type { Card } from "@shared/cards";
 import type { DeviceKind } from "@shared/devices";
 import { HOME_CAPABILITIES } from "@shared/ipc";
@@ -131,6 +132,10 @@ export async function otherMac(
       return { ok: true };
     }
     if (channel === "inf:cards:list") return stage.cards;
+    if (channel === "inf:cards:sync") {
+      const version = await cardStackVersion(stage.cards);
+      return { stale: version !== (args as unknown[])[0], version };
+    }
     if (channel === "inf:integrations:sign-in-return") {
       returns.push((args as unknown[])[0]);
       return { status: 200, page: "Signed in to Google." };

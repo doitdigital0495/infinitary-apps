@@ -384,11 +384,7 @@ export class FirstmateAgent {
       premiumCanServe: () => premiumCanServe(this.options),
       askAgain: (askId) => this.askAgain(askId),
       retryConverse: () => {
-        this.seat.runawayRefused = false;
-        this.seat.runawayStreak = 0;
-        this.seat.reopenForRetry();
-        // The failed turn's words wait on the lane: Retry makes them due now.
-        this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+        this.clearRunawayGuard();
         void this.drainInbox();
       },
       converseAboutCard: (
@@ -545,6 +541,7 @@ export class FirstmateAgent {
       this.context.captainFilter = turn.projectFilter ?? undefined;
     const trimmed = text.trim();
     if (!trimmed && !images) return;
+    if (this.seat.runawayRefused) this.clearRunawayGuard();
     // An accepted turn owns copies of its pictures before anything records
     // or acknowledges it, so a parked or retried turn still has its bytes.
     const attachments =
@@ -931,7 +928,14 @@ export class FirstmateAgent {
     return undefined;
   }
 
+  private clearRunawayGuard(): void {
+    this.seat.clearRunaway();
+    this.seat.reopenForRetry();
+    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+  }
+
   private notifyCaptainChoice(wake: TypedWake, ref?: string): void {
+    if (this.seat.runawayRefused) this.clearRunawayGuard();
     this.options.inbox.enqueue(FIRSTMATE_RECIPIENT, wake, ref, "captain");
     void this.drainInbox();
   }
@@ -944,6 +948,13 @@ export class FirstmateAgent {
 
   /** A delivery-attempt poke (boot, the supervisor's shared tick). */
   pokeInbox(): void {
+    if (
+      this.seat.runawayRefused &&
+      this.seat.runawayRetryAt !== undefined &&
+      this.now() >= this.seat.runawayRetryAt
+    ) {
+      this.clearRunawayGuard();
+    }
     this.seat.checkSeat();
     void this.drainInbox();
   }

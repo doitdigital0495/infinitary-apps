@@ -423,6 +423,7 @@ const WORK_SETUP_NEWER = contractChange("work-setup-newer-work");
 const TYPED_ADDRESS = contractChange("browser-typed-address");
 /** What a computer can do, chosen as it is added (`device-add-abilities.md`). */
 const ADD_ABILITIES = contractChange("device-add-abilities");
+const CARD_STACK_SYNC = contractChange("card-stack-sync");
 
 /** Whether an add asks for what its form chose, which only a home with the change reads. */
 function formChoseAbilities(channel: string, rawArgs: readonly unknown[]): boolean {
@@ -643,7 +644,9 @@ export class ViewBackend {
       },
       onPush: (channel, pushed, replayed) => {
         // The first mate's own cards name its computer where they say this computer.
-        if (channel === "inf:cards") this.cardsHeard = namedCards(pushed, () => this.homeName());
+        if (channel === "inf:cards") {
+          this.cardsHeard = namedCards(pushed, () => this.homeName());
+        }
         const payload = channel === "inf:cards" ? this.approver.shown(this.cardsHeard) : pushed;
         // A use or the captain's switch for this Mac changed there.
         if (channel === "inf:secrets:changed") void this.approver.refresh();
@@ -1063,13 +1066,22 @@ export class ViewBackend {
           }),
           name,
         ) as InvokeResponse<C>;
+      const compatibleArgs =
+        (channel === "inf:cards:minimize" || channel === "inf:cards:close") &&
+        !listsChange(homeChanges, CARD_STACK_SYNC)
+          ? forwarded.slice(0, 2)
+          : forwarded;
       const args = panelReadArgsFor(
         channel,
         crewTranscriptArgsFor(
           channel,
           skippedAnswersFor(
             channel,
-            pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+            pressInputFor(
+              channel,
+              previewArgsFor(channel, compatibleArgs, homeChanges),
+              homeChanges,
+            ),
             homeChanges,
           ),
           homeChanges,
@@ -1133,6 +1145,10 @@ export class ViewBackend {
           ...(copied ? { copied } : {}),
         };
         if (copied) this.pairedCopyView = answer as SecretsView;
+      }
+      if (channel === "inf:cards:list") {
+        this.cardsHeard = namedHere(channel, answer, name);
+        return this.approver.shown(this.cardsHeard) as InvokeResponse<C>;
       }
       return namedHere(channel, answer, name) as InvokeResponse<C>;
     } catch (caught) {

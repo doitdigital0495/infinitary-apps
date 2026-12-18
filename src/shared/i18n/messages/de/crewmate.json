@@ -69,6 +69,7 @@
   "crewmateQueued": "eingereiht",
   "crewmateReport": "Bericht",
   "crewmateRoutedAgain": "{left} ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt {model}",
+  "crewmateRunawayRetry": "Dein erster Offizier versucht es nach 15 Minuten erneut oder wenn du eine Nachricht sendest oder Erneut versuchen drückst.",
   "crewmateRunning": "läuft …",
   "crewmateSendsTo": "an das Crewmitglied",
   "crewmateShowCard": "Karte anzeigen",

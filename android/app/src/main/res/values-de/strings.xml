@@ -1714,6 +1714,7 @@
     <string name="crewmateQueued">eingereiht</string>
     <string name="crewmateReport">Bericht</string>
     <string name="crewmateRoutedAgain">%1$s ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$s</string>
+    <string name="crewmateRunawayRetry">Dein erster Offizier versucht es nach 15 Minuten erneut oder wenn du eine Nachricht sendest oder Erneut versuchen drückst.</string>
     <string name="crewmateRunning">läuft …</string>
     <string name="crewmateSendsTo">an das Crewmitglied</string>
     <string name="crewmateShowCard">Karte anzeigen</string>
@@ -2319,6 +2320,7 @@
     <string name="firstCrewmateNowWorks">Ein Crewmitglied arbeitet</string>
     <string name="firstCrewmatePutAway">Du kannst diese Karte weglegen. Die Arbeit geht weiter, und du kannst mich in der Zwischenzeit um etwas anderes bitten.</string>
     <string name="firstCrewmateTitle">Ein Crewmitglied ist dran</string>
+    <string name="firstmateStoppedRecovery">Dein erster Offizier wurde angehalten.</string>
     <string name="followOnXLead">Infinitary ist auf X: Folge\u0020</string>
     <string name="followOnXTail">\u0020für Neuigkeiten zwischen den Releases.</string>
     <string name="fseventsdAfter">Der Speicherbedarf des Dateiänderungsdienstes sank von %2$s auf %1$s. Infinitary öffnet die betroffenen Claude-Code-Sitzungen bei der nächsten Anfrage erneut.</string>

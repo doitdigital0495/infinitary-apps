@@ -797,6 +797,7 @@ export type FirstmateApi = {
   };
   cards: {
     list: () => Promise<Card[]>;
+    sync?: (version: string) => Promise<{ stale: boolean; version: string }>;
     act: (
       cardId: string,
       actionId: string,

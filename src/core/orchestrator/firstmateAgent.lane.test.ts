@@ -551,8 +551,8 @@ describe("FirstmateAgent", () => {
     expect(card.body).toBe(FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS);
   });
 
-  it("refuses a third consecutive max_time_limit instead of hanging the orchestrator again", async () => {
-    const { agent, session, cards, supervisor } = setup();
+  it("holds operational wakes after two runaways until Retry (SCR-379)", async () => {
+    const { agent, session, cards, supervisor, db } = setup();
     await agent.converse("one");
     session.emitTurnFailed("Response incomplete: max_time_limit");
     session.resolveNextPrompt();
@@ -563,13 +563,94 @@ describe("FirstmateAgent", () => {
     await tick();
     expect(session.prompts).toHaveLength(2);
     const card = cards().find((entry) => entry.title === "Your first mate hit a problem") as Card;
-    expect(card.body).toContain("will not try again until you press Retry");
+    expect(card.body).toContain("try again after 15 minutes");
 
-    await agent.converse("three");
+    notifyProse(db, agent, "[fm-op] crewmate 1 reported on task ab12: done", "crewmate-report");
     await tick();
     expect(session.prompts).toHaveLength(2);
 
     supervisor.cardActions.act(card.id, "retry-firstmate");
+    await tick();
+    expect(session.prompts).toHaveLength(3);
+  });
+
+  it("does not guard against whole-turn cuts with a tool running (SCR-379)", async () => {
+    const { agent, session, db } = setup();
+    Object.assign(session, { toolRunningAtTurnCut: () => true });
+    await agent.converse("one");
+    session.emitTurnFailed("Turn timed out after 20 minutes");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("two");
+    session.emitTurnFailed("Turn timed out after 20 minutes");
+    session.resolveNextPrompt();
+    await tick();
+    notifyProse(db, agent, "[fm-op] crewmate 1 reported on task ab12: done", "crewmate-report");
+    await tick();
+    expect(session.prompts).toHaveLength(3);
+    expect(session.prompts[2]).toContain("crewmate 1 reported");
+  });
+
+  it("lets a captain message clear the runaway guard (SCR-379)", async () => {
+    const { agent, session } = setup();
+    await agent.converse("one");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("two");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("are you there?");
+    await tick();
+    expect(session.prompts).toHaveLength(3);
+    expect(session.prompts[2]).toContain("are you there?");
+  });
+
+  it("lets a captain's card answer clear the runaway guard (SCR-379)", async () => {
+    const { agent, session, supervisor } = setup();
+    await agent.converse("one");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("two");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    supervisor.cards.put({
+      id: "card-fm-schedule-choice",
+      author: "firstmate",
+      priority: 10,
+      title: "Choose a schedule",
+      meta: "firstmate",
+      body: "<p>When should the report run?</p>",
+      actions: [{ id: "morning", label: "In the morning", default: true }],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    supervisor.cardActions.act("card-fm-schedule-choice", "morning", "chrome");
+    await tick();
+    expect(session.prompts).toHaveLength(3);
+    expect(session.prompts[2]).toContain("In the morning");
+  });
+
+  it("retries a guarded turn after 15 minutes, not before (SCR-379)", async () => {
+    const { agent, session } = setup();
+    await agent.converse("one");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    session.resolveNextPrompt();
+    await tick();
+    await agent.converse("two");
+    session.emitTurnFailed("Response incomplete: max_time_limit");
+    const guardedAt = Date.now();
+    session.resolveNextPrompt();
+    await tick();
+    vi.setSystemTime(guardedAt + 14 * 60_000);
+    agent.pokeInbox();
+    await tick();
+    expect(session.prompts).toHaveLength(2);
+    vi.setSystemTime(guardedAt + 15 * 60_000);
+    agent.pokeInbox();
     await tick();
     expect(session.prompts).toHaveLength(3);
   });

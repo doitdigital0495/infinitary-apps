@@ -20,7 +20,9 @@ The evidence table below is what keeps those apart.
 ## The one table
 
 `card_observations` (migration 57) is append-only and card-owned.
-Its one writer is `CardStore.observe`, called only by the card stack's evidence owner `CardEvidence` (`src/core/orchestrator/cardEvidence.ts`) inside the same SQLite transaction as the card or thread write it describes, so a failed write leaves neither the row nor its evidence, and the in-memory stack moves only after the commit.
+Its one writer is `CardStore.observe`, called only by the card stack's evidence owner `CardEvidence` (`src/core/orchestrator/cardEvidence.ts`).
+An observation of a card or thread write shares that write's SQLite transaction, so a failed write leaves neither the row nor its evidence, and the in-memory stack moves only after the commit.
+An aside press records the request independently of any presentation write.
 Every payload is checked against its kind's schema in `src/shared/cards.ts` (`cardObservationPayloadSchemas`) before it is written.
 
 Each row carries the card id, its lifecycle id, the task id if any, the kind, the actor (`captain`, `firstmate`, `crewmate`, `host`, `frame`), the source (`chrome`, `frame`, `close-control`, `thread`, `tool`, `host`, `restore`, `stage`), the offer it is about, the capture version (`CARD_CAPTURE_VERSION`, 1), the app build, and the payload.
@@ -85,6 +87,8 @@ A closed card reads as the version last seen with `pastCardEndingWords`; an open
 A purged card is absent.
 The row's link goes through the one door above for a closed card (`window.infinitary.cards.showPast`) and `focusCard` for an open one.
 The shared minus puts a card aside or reads a note without writing a closing feed line.
+An `aside_press` observation records each window's request to put an open card aside, including a request for one already aside; its window identifier lasts for the window and its paired-computer identifier is present when known; an older window falls back to its connection identifier.
+It remains evidence of the request even if the presentation does not move.
 `CrewSupervisor.close` emits neither a `You closed` task line nor a plain `captain dismissed` line; the saved card remains accessible through its record.
 
 ### The stage

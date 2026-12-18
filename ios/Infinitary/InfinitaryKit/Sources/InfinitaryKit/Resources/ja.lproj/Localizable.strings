@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "待機中";
 "crewmateReport" = "報告";
 "crewmateRoutedAgain" = "%1$@ は設定のどのレベルにもなくなったため、このタスクは今後 %2$@ を使います";
+"crewmateRunawayRetry" = "15分後、またはメッセージを送信するか再試行を押すと、一等航海士が再試行します。";
 "crewmateRunning" = "実行中…";
 "crewmateSendsTo" = "乗組員へ";
 "crewmateShowCard" = "カードを表示";
@@ -1988,6 +1989,7 @@
 "firstCrewmateNowWorks" = "乗組員が作業中";
 "firstCrewmatePutAway" = "このカードはしまって大丈夫です。作業は続きますし、その間にほかのことを頼むこともできます。";
 "firstCrewmateTitle" = "乗組員が取りかかりました";
+"firstmateStoppedRecovery" = "一等航海士が停止しました。";
 "followOnXLead" = "Infinitary は X にいます。リリースの合間のニュースは ";
 "followOnXTail" = " をフォローしてください。";
 "fseventsdAfter" = "ファイル変更サービスのメモリ使用量は %2$@ から %1$@ になりました。Infinitary は影響を受けた Claude Code セッションを次のターンで開き直します。";

@@ -47,6 +47,7 @@ import type { SeatMoveReason, WakeSeat } from "./noticeWakes";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
+  firstmateTimeLimitCut,
   type SeatBackend,
   type SeatBinding,
   type SeatPause,
@@ -58,7 +59,7 @@ import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
 
 /**
  * Consecutive flagship runaways (max_time_limit / token-generation /
- * turn-timeout) after which Firstmate refuses a new turn until Retry.
+ * turn-timeout) after which Firstmate waits for a message, Retry or the recovery deadline.
  * Does not change the captain's chosen flagship model.
  */
 const RUNAWAY_REFUSE_AFTER = 2;
@@ -125,8 +126,9 @@ export class FirstmateSeat {
   boundLocal = false;
   /** Consecutive thinking-runaway failures; Reset on a clean turn or Retry. */
   runawayStreak = 0;
-  /** After RUNAWAY_REFUSE_AFTER, idle turns wait for Retry rather than hang. */
+  /** After RUNAWAY_REFUSE_AFTER, idle turns wait for a message, Retry or the recovery deadline. */
   runawayRefused = false;
+  runawayRetryAt: number | undefined;
   private readonly seats: SessionFactories;
   /** The tool surface fingerprint of the bound session (R2 contract stamp). */
   toolsSha: string | null = null;
@@ -259,8 +261,7 @@ export class FirstmateSeat {
     const session = this.session;
     this.detach();
     this.creating = undefined;
-    this.runawayStreak = 0;
-    this.runawayRefused = false;
+    this.clearRunaway();
     // Every backend keeps its own rolling session; the purge forgets them all.
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
@@ -1415,26 +1416,34 @@ export class FirstmateSeat {
     // The agent-down set (ruling D6): a host card under a stable id, so
     // repeated failures (a provider outage across several turns) revise
     // one card in place instead of stacking copies.
-    const body = this.runawayRefused
-      ? `${message}\n\nFirstmate will not try again until you press Retry.`
-      : message;
-    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body);
+    const body = this.runawayRefused ? `${message}\n\n${m.crewmateRunawayRetry()}` : message;
+    this.options.supervisor.cards.hostCards.addFirstmateFailureCard(body, this.runawayRefused);
+  }
+
+  clearRunaway(): void {
+    this.runawayStreak = 0;
+    this.runawayRefused = false;
+    this.runawayRetryAt = undefined;
   }
 
   /**
    * Last-resort safety net for a pinned reasoning flagship: after repeated
    * max_time_limit / token-generation failures, refuse the next idle turn
-   * instead of hanging again. Retry (or a clean turn) clears it. Never
+   * instead of hanging again. A message, Retry or the recovery deadline clears it. Never
    * changes the captain's chosen default flagship.
    */
   noteRunaway(error: string): void {
-    if (!isRunawayProviderError(error)) {
+    if (
+      (firstmateTimeLimitCut(error)?.bound === "turn" && this.session?.toolRunningAtTurnCut?.()) ||
+      !isRunawayProviderError(error)
+    ) {
       this.runawayStreak = 0;
       return;
     }
     this.runawayStreak += 1;
     if (this.runawayStreak >= RUNAWAY_REFUSE_AFTER) {
       this.runawayRefused = true;
+      this.runawayRetryAt = (this.options.now?.() ?? Date.now()) + 15 * 60_000;
     }
   }
 

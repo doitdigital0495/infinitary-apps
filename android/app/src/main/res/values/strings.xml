@@ -1714,6 +1714,7 @@
     <string name="crewmateQueued">queued</string>
     <string name="crewmateReport">Report</string>
     <string name="crewmateRoutedAgain">%1$s is on no level in Settings any more, so this task now uses %2$s</string>
+    <string name="crewmateRunawayRetry">Your first mate will try again after 15 minutes, or when you send a message or press Retry.</string>
     <string name="crewmateRunning">running…</string>
     <string name="crewmateSendsTo">to the crewmate</string>
     <string name="crewmateShowCard">Show the card</string>
@@ -2319,6 +2320,7 @@
     <string name="firstCrewmateNowWorks">A crewmate works</string>
     <string name="firstCrewmatePutAway">You can put this card away. The work goes on, and you can ask me for something else meanwhile.</string>
     <string name="firstCrewmateTitle">A crewmate is on it</string>
+    <string name="firstmateStoppedRecovery">Your first mate stopped.</string>
     <string name="followOnXLead">Infinitary is on X: follow\u0020</string>
     <string name="followOnXTail">\u0020for news between releases.</string>
     <string name="fseventsdAfter">The file change service went from %2$s to %1$s. Infinitary will reopen its affected Claude Code sessions at their next turn.</string>

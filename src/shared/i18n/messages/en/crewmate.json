@@ -69,6 +69,7 @@
   "crewmateQueued": "queued",
   "crewmateReport": "Report",
   "crewmateRoutedAgain": "{left} is on no level in Settings any more, so this task now uses {model}",
+  "crewmateRunawayRetry": "Your first mate will try again after 15 minutes, or when you send a message or press Retry.",
   "crewmateRunning": "running…",
   "crewmateSendsTo": "to the crewmate",
   "crewmateShowCard": "Show the card",

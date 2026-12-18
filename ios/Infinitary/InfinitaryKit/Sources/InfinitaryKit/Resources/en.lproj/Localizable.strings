@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "queued";
 "crewmateReport" = "Report";
 "crewmateRoutedAgain" = "%1$@ is on no level in Settings any more, so this task now uses %2$@";
+"crewmateRunawayRetry" = "Your first mate will try again after 15 minutes, or when you send a message or press Retry.";
 "crewmateRunning" = "running…";
 "crewmateSendsTo" = "to the crewmate";
 "crewmateShowCard" = "Show the card";
@@ -1988,6 +1989,7 @@
 "firstCrewmateNowWorks" = "A crewmate works";
 "firstCrewmatePutAway" = "You can put this card away. The work goes on, and you can ask me for something else meanwhile.";
 "firstCrewmateTitle" = "A crewmate is on it";
+"firstmateStoppedRecovery" = "Your first mate stopped.";
 "followOnXLead" = "Infinitary is on X: follow ";
 "followOnXTail" = " for news between releases.";
 "fseventsdAfter" = "The file change service went from %2$@ to %1$@. Infinitary will reopen its affected Claude Code sessions at their next turn.";

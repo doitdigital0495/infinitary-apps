@@ -1990,6 +1990,7 @@
     <string name="crewmateQueued">في قائمة الانتظار</string>
     <string name="crewmateReport">التقرير</string>
     <string name="crewmateRoutedAgain">لم يعد %1$s في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$s</string>
+    <string name="crewmateRunawayRetry">سيحاول نائب القبطان مجددًا بعد 15 دقيقة، أو عند إرسال رسالة أو الضغط على إعادة المحاولة.</string>
     <string name="crewmateRunning">قيد التشغيل…</string>
     <string name="crewmateSendsTo">إلى فرد الطاقم</string>
     <string name="crewmateShowCard">عرض البطاقة</string>
@@ -2647,6 +2648,7 @@
     <string name="firstCrewmateNowWorks">فرد من الطاقم يعمل</string>
     <string name="firstCrewmatePutAway">يمكنك إخفاء هذه البطاقة. يستمر العمل، ويمكنك أن تطلب مني شيئًا آخر في الأثناء.</string>
     <string name="firstCrewmateTitle">أحد أفراد الطاقم يتولى الأمر</string>
+    <string name="firstmateStoppedRecovery">توقف نائب القبطان.</string>
     <string name="followOnXLead">Infinitary موجود على X: تابع\u0020</string>
     <string name="followOnXTail">\u0020لمعرفة الأخبار بين الإصدارات.</string>
     <string name="fseventsdAfter">تغير استخدام خدمة تغييرات الملفات للذاكرة من %2$s إلى %1$s. سيعيد Infinitary فتح جلسات Claude Code المتأثرة في دورها التالي.</string>

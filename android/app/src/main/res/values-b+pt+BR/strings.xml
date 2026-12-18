@@ -1783,6 +1783,7 @@
     <string name="crewmateQueued">na fila</string>
     <string name="crewmateReport">Relatório</string>
     <string name="crewmateRoutedAgain">%1$s não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa %2$s</string>
+    <string name="crewmateRunawayRetry">Seu imediato tentará novamente após 15 minutos, ou quando você enviar uma mensagem ou selecionar Tentar de novo.</string>
     <string name="crewmateRunning">executando…</string>
     <string name="crewmateSendsTo">ao tripulante</string>
     <string name="crewmateShowCard">Mostrar o cartão</string>
@@ -2401,6 +2402,7 @@
     <string name="firstCrewmateNowWorks">Um tripulante trabalha</string>
     <string name="firstCrewmatePutAway">Você pode guardar este cartão. O trabalho continua, e enquanto isso você pode me pedir outra coisa.</string>
     <string name="firstCrewmateTitle">Um tripulante está cuidando disso</string>
+    <string name="firstmateStoppedRecovery">Seu imediato parou.</string>
     <string name="followOnXLead">O Infinitary está no X: siga\u0020</string>
     <string name="followOnXTail">\u0020para ver as novidades entre as versões.</string>
     <string name="fseventsdAfter">O uso de memória do serviço de alterações de arquivos passou de %2$s para %1$s. O Infinitary reabrirá as sessões afetadas do Claude Code no próximo turno.</string>

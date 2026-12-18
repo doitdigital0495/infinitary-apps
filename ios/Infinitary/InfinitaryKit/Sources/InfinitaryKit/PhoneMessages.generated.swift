@@ -1509,6 +1509,7 @@ public enum PhoneMessages {
     public static func `crewmateQueued`() -> String { PhoneWords.format("crewmateQueued", []) }
     public static func `crewmateReport`() -> String { PhoneWords.format("crewmateReport", []) }
     public static func `crewmateRoutedAgain`(`left`: String, `model`: String) -> String { PhoneWords.format("crewmateRoutedAgain", [`left`, `model`]) }
+    public static func `crewmateRunawayRetry`() -> String { PhoneWords.format("crewmateRunawayRetry", []) }
     public static func `crewmateRunning`() -> String { PhoneWords.format("crewmateRunning", []) }
     public static func `crewmateSendsTo`() -> String { PhoneWords.format("crewmateSendsTo", []) }
     public static func `crewmateShowCard`() -> String { PhoneWords.format("crewmateShowCard", []) }
@@ -2075,6 +2076,7 @@ public enum PhoneMessages {
     public static func `firstCrewmateNowWorks`() -> String { PhoneWords.format("firstCrewmateNowWorks", []) }
     public static func `firstCrewmatePutAway`() -> String { PhoneWords.format("firstCrewmatePutAway", []) }
     public static func `firstCrewmateTitle`() -> String { PhoneWords.format("firstCrewmateTitle", []) }
+    public static func `firstmateStoppedRecovery`() -> String { PhoneWords.format("firstmateStoppedRecovery", []) }
     public static func `followOnXLead`() -> String { PhoneWords.format("followOnXLead", []) }
     public static func `followOnXTail`() -> String { PhoneWords.format("followOnXTail", []) }
     public static func `fseventsdAfter`(`after`: String, `before`: String) -> String { PhoneWords.format("fseventsdAfter", [`after`, `before`]) }
@@ -9045,6 +9047,7 @@ extension PhoneWords {
         "crewmateQueued": [],
         "crewmateReport": [],
         "crewmateRoutedAgain": ["left", "model"],
+        "crewmateRunawayRetry": [],
         "crewmateRunning": [],
         "crewmateSendsTo": [],
         "crewmateShowCard": [],
@@ -9611,6 +9614,7 @@ extension PhoneWords {
         "firstCrewmateNowWorks": [],
         "firstCrewmatePutAway": [],
         "firstCrewmateTitle": [],
+        "firstmateStoppedRecovery": [],
         "followOnXLead": [],
         "followOnXTail": [],
         "fseventsdAfter": ["after", "before"],

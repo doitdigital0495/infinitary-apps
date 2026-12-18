@@ -1,4 +1,5 @@
 import { rmSync } from "node:fs";
+import { cardStackVersion } from "@shared/cardStackVersion";
 import type { FmEvent } from "@shared/events";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
@@ -6,6 +7,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { type Core, startCore } from "./index";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
+import { CardStore } from "./storage/cardStore";
 
 // This file is not about the utility-QoS clamp, so what the product spawns
 // runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -43,6 +45,76 @@ describe("the doors that bring a card or a release note forward, driven through 
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
     delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+  });
+
+  it("resends a stale card stack but not a current stack (SCR-379)", async () => {
+    core.services.supervisor.cards.hostCards.addSystemNoteCard(
+      "launch-sync",
+      "Launch plan",
+      "Review the launch.",
+    );
+    const version = await cardStackVersion(await core.dispatch("inf:cards:list", []));
+    expect(await core.dispatch("inf:cards:sync", [version])).toEqual({ stale: false, version });
+    await core.dispatch("inf:cards:minimize", ["launch-sync", true]);
+    expect((await core.dispatch("inf:cards:sync", [version])).stale).toBe(true);
+    const cards = await core.dispatch("inf:cards:list", []);
+    expect(cards.find((card) => card.id === "launch-sync")?.minimized).toBe(true);
+  });
+
+  it("records which window put a card aside, even if it is already aside (SCR-379)", async () => {
+    core.services.supervisor.cards.hostCards.addSystemNoteCard(
+      "launch-press",
+      "Launch review",
+      "Review the launch.",
+    );
+    const connection = { show: () => {}, onGone: () => {}, deviceId: "paired-computer" };
+    await core.dispatch(
+      "inf:cards:minimize",
+      ["launch-press", true, "d5c7e42e-843d-4c65-99f9-4182352ee00a"],
+      { kind: "captain" },
+      connection,
+    );
+    await core.dispatch(
+      "inf:cards:minimize",
+      ["launch-press", true, "d5c7e42e-843d-4c65-99f9-4182352ee00b"],
+      { kind: "captain" },
+      connection,
+    );
+    const presses = new CardStore(core.services.recordDatabase)
+      .observations("launch-press")
+      .filter((entry) => entry.kind === "aside_press");
+    expect(presses).toHaveLength(2);
+    expect(presses[0]?.payload).toMatchObject({ deviceId: "paired-computer" });
+    expect(presses[1]?.payload).toMatchObject({ deviceId: "paired-computer" });
+    expect(presses[0]?.payload).not.toEqual(presses[1]?.payload);
+  });
+
+  it("records the current card corner's put-aside presses from both windows (SCR-379)", async () => {
+    core.services.supervisor.cards.hostCards.addSystemNoteCard(
+      "launch-corner",
+      "Launch review",
+      "Review the launch.",
+    );
+    const connection = { show: () => {}, onGone: () => {}, deviceId: "paired-computer" };
+    await core.dispatch(
+      "inf:cards:close",
+      ["launch-corner", undefined, "d5c7e42e-843d-4c65-99f9-4182352ee00a"],
+      { kind: "captain" },
+      connection,
+    );
+    await core.dispatch(
+      "inf:cards:close",
+      ["launch-corner", undefined, "d5c7e42e-843d-4c65-99f9-4182352ee00b"],
+      { kind: "captain" },
+      connection,
+    );
+    const presses = new CardStore(core.services.recordDatabase)
+      .observations("launch-corner")
+      .filter((entry) => entry.kind === "aside_press");
+    expect(presses.map((press) => press.payload)).toEqual([
+      { deviceId: "paired-computer", windowId: "d5c7e42e-843d-4c65-99f9-4182352ee00a" },
+      { deviceId: "paired-computer", windowId: "d5c7e42e-843d-4c65-99f9-4182352ee00b" },
+    ]);
   });
 
   it("brings a closed card forward through the one show-card door for the captain and Firstmate alike", async () => {

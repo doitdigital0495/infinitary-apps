@@ -708,6 +708,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.viewer ??= {
         show: (frame) => showLive(client, frame),
         onGone: (listener) => client.gone.push(listener),
+        deviceId: client.device.id,
         get changes() {
           return client.changes;
         },

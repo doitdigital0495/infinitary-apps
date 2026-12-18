@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "대기 중";
 "crewmateReport" = "보고";
 "crewmateRoutedAgain" = "%1$@이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 %2$@을(를) 사용합니다";
+"crewmateRunawayRetry" = "15분 후 또는 메시지를 보내거나 다시 시도를 누르면 일등항해사가 다시 시도합니다.";
 "crewmateRunning" = "실행 중…";
 "crewmateSendsTo" = "선원에게";
 "crewmateShowCard" = "카드 보기";
@@ -1988,6 +1989,7 @@
 "firstCrewmateNowWorks" = "선원이 일하는 중";
 "firstCrewmatePutAway" = "이 카드는 치워도 돼요. 작업은 계속되고, 그동안 다른 일을 맡겨도 돼요.";
 "firstCrewmateTitle" = "선원이 맡았어요";
+"firstmateStoppedRecovery" = "일등항해사가 중지됐어요.";
 "followOnXLead" = "Infinitary가 X에 있어요. 릴리스 사이의 소식은 ";
 "followOnXTail" = " 계정을 팔로우해 받아 보세요.";
 "fseventsdAfter" = "파일 변경 서비스의 메모리 사용량이 %2$@에서 %1$@로 바뀌었어요. Infinitary는 영향받은 Claude Code 세션을 다음 턴에 다시 열어요.";

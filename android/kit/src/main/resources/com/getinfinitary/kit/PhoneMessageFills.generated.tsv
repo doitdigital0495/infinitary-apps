@@ -1503,6 +1503,7 @@ crewmateProgress
 crewmateQueued		
 crewmateReport		
 crewmateRoutedAgain	left,model	
+crewmateRunawayRetry		
 crewmateRunning		
 crewmateSendsTo		
 crewmateShowCard		
@@ -2069,6 +2070,7 @@ firstCrewmateNowWatch
 firstCrewmateNowWorks		
 firstCrewmatePutAway		
 firstCrewmateTitle		
+firstmateStoppedRecovery		
 followOnXLead		
 followOnXTail		
 fseventsdAfter	after,before	

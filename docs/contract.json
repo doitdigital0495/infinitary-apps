@@ -33342,6 +33342,9 @@
                   "default": {
                     "type": "boolean"
                   },
+                  "firstmateGuarded": {
+                    "type": "boolean"
+                  },
                   "keepsOpen": {
                     "type": "boolean"
                   },
@@ -34446,6 +34449,38 @@
         }
       }
     },
+    "inf:cards:sync": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "stale": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "stale",
+          "version"
+        ]
+      }
+    },
     "inf:cards:act": {
       "effect": "change",
       "reach": "views",
@@ -34682,11 +34717,16 @@
           },
           {
             "type": "boolean"
+          },
+          {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           }
         ],
         "items": false,
         "minItems": 2,
-        "maxItems": 2
+        "maxItems": 3
       },
       "response": {
         "type": "object",
@@ -35119,6 +35159,9 @@
                       ]
                     },
                     "default": {
+                      "type": "boolean"
+                    },
+                    "firstmateGuarded": {
                       "type": "boolean"
                     },
                     "keepsOpen": {
@@ -36279,6 +36322,9 @@
                       ]
                     },
                     "default": {
+                      "type": "boolean"
+                    },
+                    "firstmateGuarded": {
                       "type": "boolean"
                     },
                     "keepsOpen": {
@@ -38137,11 +38183,16 @@
           {
             "type": "string"
           },
-          {}
+          {},
+          {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 2
+        "maxItems": 3
       },
       "response": {
         "type": "object",
@@ -40410,6 +40461,9 @@
                     "default": {
                       "type": "boolean"
                     },
+                    "firstmateGuarded": {
+                      "type": "boolean"
+                    },
                     "keepsOpen": {
                       "type": "boolean"
                     },
@@ -42332,6 +42386,9 @@
                   ]
                 },
                 "default": {
+                  "type": "boolean"
+                },
+                "firstmateGuarded": {
                   "type": "boolean"
                 },
                 "keepsOpen": {
@@ -159230,6 +159287,9 @@
                     ]
                   },
                   "default": {
+                    "type": "boolean"
+                  },
+                  "firstmateGuarded": {
                     "type": "boolean"
                   },
                   "keepsOpen": {

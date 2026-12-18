@@ -1435,6 +1435,7 @@
 "crewmateQueued" = "eingereiht";
 "crewmateReport" = "Bericht";
 "crewmateRoutedAgain" = "%1$@ ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$@";
+"crewmateRunawayRetry" = "Dein erster Offizier versucht es nach 15 Minuten erneut oder wenn du eine Nachricht sendest oder Erneut versuchen drückst.";
 "crewmateRunning" = "läuft …";
 "crewmateSendsTo" = "an das Crewmitglied";
 "crewmateShowCard" = "Karte anzeigen";
@@ -1988,6 +1989,7 @@
 "firstCrewmateNowWorks" = "Ein Crewmitglied arbeitet";
 "firstCrewmatePutAway" = "Du kannst diese Karte weglegen. Die Arbeit geht weiter, und du kannst mich in der Zwischenzeit um etwas anderes bitten.";
 "firstCrewmateTitle" = "Ein Crewmitglied ist dran";
+"firstmateStoppedRecovery" = "Dein erster Offizier wurde angehalten.";
 "followOnXLead" = "Infinitary ist auf X: Folge ";
 "followOnXTail" = " für Neuigkeiten zwischen den Releases.";
 "fseventsdAfter" = "Der Speicherbedarf des Dateiänderungsdienstes sank von %2$@ auf %1$@. Infinitary öffnet die betroffenen Claude-Code-Sitzungen bei der nächsten Anfrage erneut.";

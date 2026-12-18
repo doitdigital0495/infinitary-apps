@@ -4,6 +4,7 @@ The task prompt at the foot of the home stage: how it takes more than one line, 
 The last turn, the captain's message and the first mate's reply above it, is part of the same dock (below, "The last turn").
 A card's one field uses the same field (below, "The card reply row").
 The card overlay's message box is this same message, lent to the overlay as it opens and handed back as it goes (`docs/card-overlay.md`, "The message box").
+When the first mate stops, a Retry line appears above the message box in both windows and disappears after recovery.
 The captain's decisions are the board review of 2026-09-28 (scout `fm3000-multiline-input-s1`): key model A, the stage lifts by half the growth with the shell kept clear, a long paste becomes a chip, and Up brings back the last message.
 How it looks is the design skill's `components/voice/VoiceInput.prompt.md`; this page is how it behaves and where that lives.
 
@@ -244,6 +245,7 @@ A round is one thing the captain did and what came back: a message and the reply
   A message round is 44 px tall and a lone card row 22 px; the two rounds are 10 px apart and the newest is 10 px above the input's top edge, in the slot hung from that edge, so it never moves the input; the notices stay under the input.
   The lane is each shown round's height and its 10 px: 108 px with two message rounds, 76 px with a message and a card row, and 54 px with one message (`lastTurnLane`, `promptGeometry.ts`).
   The stage's air already held one 22 px line and its gap there, so while a turn shows the rest of the lane (`lastTurnRise`) rides in `--prompt-rise`: the first mate and the card lift by half of it, a tall card's cap shrinks by all of it, and the input's own growth gives up as much.
+  When the first mate stops, the Retry line adds its measured height to both the lane and the rise, so the last message and card pager keep separate rows.
   An expanded panel beside the input always clears the whole 108 px lane, so a message coming or dissolving never moves it.
 
 ## Paste and limits

@@ -78,6 +78,9 @@ export function fakeBridge(answers: Answers = {}): FakeBridge {
       // Every window tells main whether it holds words not yet sent, and main
       // takes it from any window (docs/view.md, "Following the home's version").
       if (channel === "inf:update:unsent" && !table.has(channel)) return { ok: true };
+      // Every window checks its card stack on a timer; this home's is the one it drew.
+      if (channel === "inf:cards:sync" && !table.has(channel))
+        return { stale: false, version: args[0] };
       // Every window reads the yes its own computer's work half keeps (docs/managed-policy.md,
       // "A yes on this computer"); a computer that runs no work for another keeps none.
       if (channel === "inf:local-yes:work-get" && !table.has(channel))

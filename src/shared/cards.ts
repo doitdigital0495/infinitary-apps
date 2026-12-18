@@ -136,6 +136,8 @@ export const cardActionSchema = z.object({
    * decision carries an answer's proposed next step - no separate kind.
    */
   default: z.boolean().optional(),
+  /** The first mate's retry action follows its runaway guard, for notification transitions. */
+  firstmateGuarded: z.boolean().optional(),
   /**
    * Published compatibility only: contract 4.65 retired non-closing actions,
    * and migration 73 removes them from open cards. Changes come by reply.
@@ -1242,6 +1244,7 @@ export const CARD_OBSERVATION_KINDS = [
   "exit",
   "effect_receipt",
   "seen",
+  "aside_press",
 ] as const;
 export type CardObservationKind = (typeof CARD_OBSERVATION_KINDS)[number];
 
@@ -1494,6 +1497,10 @@ export const cardObservationPayloadSchemas = {
   exit: cardExitPayloadSchema,
   effect_receipt: cardEffectReceiptPayloadSchema,
   seen: cardSeenPayloadSchema,
+  aside_press: z.strictObject({
+    windowId: z.string().max(64),
+    deviceId: z.string().max(128).optional(),
+  }),
 } as const satisfies Record<CardObservationKind, z.ZodType>;
 
 export type CardObservationPayload<K extends CardObservationKind> = z.infer<
