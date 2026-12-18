@@ -1248,9 +1248,8 @@ describe("a release's hosted machines", () => {
       "contributors.yml:journeys",
       "contributors.yml:sweep",
       "contributors.yml:windows",
-      // Fork releases call linux-packages.yml and windows.yml hosted on GitHub's runners (docs/alpha.md, "Fork releases").
+      // Fork releases call linux-packages.yml hosted on GitHub's runners (docs/alpha.md, "Fork releases").
       "fork-release.yml:linux",
-      "fork-release.yml:windows",
       "journeys.yml:linux-overflow",
       "main.yml:verify",
       "release.yml:linux",

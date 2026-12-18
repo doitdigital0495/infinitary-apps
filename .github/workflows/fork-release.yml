@@ -5,7 +5,8 @@ name: fork-release
 #
 # Dispatch-only:
 # - dry-run: validates inputs, calls linux-packages.yml (hosted: true) and
-#   windows.yml (hosted: true) to build and check the Linux .deb and Windows
+#   windows.yml twice (the installer check and the update check, each on a
+#   fresh Windows 11 machine) to build and check the Linux .deb and Windows
 #   x64 NSIS installer and zip, assembles feeds/ and releases/v<version>/ into
 #   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
 #   workflow artifact without creating a GitHub release.
@@ -207,11 +208,24 @@ jobs:
       trigger: Manual request
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
-      hosted: true
+      # The installer builds on hosted windows-2025 and is checked on a fresh
+      # Windows 11 machine the fork registers under shell-pc-win11, so a
+      # missing runner leaves this job waiting rather than skipping the
+      # check (docs/alpha.md, "Fork releases").
+
+  windows-update:
+    name: Manual request · Windows update check
+    needs: [resolve, notes]
+    uses: ./.github/workflows/windows.yml
+    with:
+      trigger: Manual request
+      ref: ${{ needs.resolve.outputs.source_commit }}
+      version: ${{ needs.resolve.outputs.version }}
+      update_check: true
 
   assemble:
     name: Manual request · Assemble fork release bundle
-    needs: [resolve, linux, windows]
+    needs: [resolve, linux, windows, windows-update]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

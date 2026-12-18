@@ -102,6 +102,7 @@ describe("fork-release.yml workflow contract", () => {
     uses?: string;
     with?: Record<string, unknown>;
     permissions?: Record<string, string>;
+    needs?: string[];
     steps?: Step[];
   };
   const workflow = loadYamlFile(".github/workflows/fork-release.yml") as {
@@ -110,7 +111,7 @@ describe("fork-release.yml workflow contract", () => {
     jobs: Record<string, Job>;
   };
 
-  it("is dispatch-only, calls linux-packages.yml and windows.yml hosted, and runs its own jobs on ubuntu-24.04", () => {
+  it("is dispatch-only, calls linux-packages.yml hosted, calls windows.yml for the install and update checks on the fresh Windows 11 machine, and runs its own jobs on ubuntu-24.04", () => {
     expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
     expect(workflow.permissions).toEqual({ contents: "read", actions: "read" });
     expect(workflow.jobs.resolve?.["runs-on"]).toBe("ubuntu-24.04");
@@ -120,7 +121,16 @@ describe("fork-release.yml workflow contract", () => {
     expect(workflow.jobs.linux?.uses).toBe("./.github/workflows/linux-packages.yml");
     expect(workflow.jobs.linux?.with?.hosted).toBe(true);
     expect(workflow.jobs.windows?.uses).toBe("./.github/workflows/windows.yml");
-    expect(workflow.jobs.windows?.with?.hosted).toBe(true);
+    // d:d-9jyc4g: every check passes before a release, so neither Windows 11
+    // check is skipped as a hosted call skips them, and assemble waits on both.
+    expect(workflow.jobs.windows?.with?.hosted).toBeUndefined();
+    expect(workflow.jobs.windows?.with?.update_check).toBeUndefined();
+    expect(workflow.jobs["windows-update"]?.uses).toBe("./.github/workflows/windows.yml");
+    expect(workflow.jobs["windows-update"]?.with?.hosted).toBeUndefined();
+    expect(workflow.jobs["windows-update"]?.with?.update_check).toBe(true);
+    expect(workflow.jobs.assemble?.needs).toEqual(
+      expect.arrayContaining(["windows", "windows-update"]),
+    );
   });
 
   it("sets up Node 24 in every job that runs TypeScript scripts directly", () => {
