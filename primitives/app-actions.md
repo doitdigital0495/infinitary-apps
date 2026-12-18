@@ -64,6 +64,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
   The first mate refuses that click from any paired window, an older one or a phone included, so the card stays up wherever it was sent from.
   A computer card is offered only where its row shows the act, read by the row's own checks (`src/shared/deviceActs.ts`).
 - Catalog writes are ordered, so overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
+  Each queued write is time-limited (`CATALOG_QUEUE_TIMEOUT_MS`, 60 seconds) so a stuck write fails clearly and releases the queue for later writes, and writes holding the queue past `CATALOG_QUEUE_SLOW_MS` (5 seconds) log their channel and actor (`src/core/dispatcher/catalogQueue.ts`).
 
 ## Authority
 
