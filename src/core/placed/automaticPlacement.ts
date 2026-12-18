@@ -4,6 +4,7 @@ import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
 import { type ComputerReach, type DeviceView, deviceLabel, deviceTakesWork } from "@shared/devices";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import type { ComputerLoadReading } from "@shared/load";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
   PLACEMENT_FACT_MAX_AGE_MS,
@@ -62,6 +63,11 @@ type Read = { result: Promise<Facts | null>; started: number };
 
 /** The shortest processor window that may leave a computer short of processors for a start. */
 const DECIDING_SAMPLE_MS = 1_000;
+
+function waitingRunsOf(load?: ComputerLoadReading): number {
+  if (load?.status !== "fresh") return 0;
+  return load.runs.filter((run) => run.state === "waiting").length;
+}
 
 /**
  * Why a started task cannot move to a computer: the words, and whether that
@@ -421,6 +427,7 @@ export class AutomaticPlacement {
             : null;
         // An explicit start_now already owns acceptance of the existing fallback.
         if (model && options.ignoreAsk) model.requiresReasoningWait = false;
+        const liveRow = live.computers.find((row) => row.computerId === computer.computerId);
         return {
           computerId: computer.computerId,
           inReach: computer.computerId === null || this.options.work.inReach(computer.computerId),
@@ -438,8 +445,8 @@ export class AutomaticPlacement {
           projectAccess: valid ? read.facts.projectAccess : "unknown",
           ...(valid && read.facts.projectSignIn ? { projectSignIn: read.facts.projectSignIn } : {}),
           ...(valid && read.facts.projectUnanswered ? { projectUnanswered: true } : {}),
-          resources: live.computers.find((row) => row.computerId === computer.computerId)
-            ?.reading ?? { status: "unknown", reason: "missing" },
+          resources: liveRow?.reading ?? { status: "unknown", reason: "missing" },
+          waitingRuns: waitingRunsOf(liveRow?.load),
           model,
           // The home starts a task with no routed model on its runtime default;
           // a computer that runs work refuses one (`CrewStarts.startTask`).
@@ -469,9 +476,11 @@ export class AutomaticPlacement {
         now = this.now();
         const atCommit = this.options.resources.snapshot();
         for (const [index, candidate] of candidates.entries()) {
-          candidate.resources = atCommit.computers.find(
+          const commitRow = atCommit.computers.find(
             (row) => row.computerId === candidate.computerId,
-          )?.reading ?? { status: "unknown", reason: "missing" };
+          );
+          candidate.resources = commitRow?.reading ?? { status: "unknown", reason: "missing" };
+          candidate.waitingRuns = waitingRunsOf(commitRow?.load);
           const read = facts[index];
           if (!read || now < read.started || now - read.started > PLACEMENT_FACT_MAX_AGE_MS) {
             candidate.physicalComputerId = null;
@@ -724,11 +733,28 @@ export class AutomaticPlacement {
       if (pickable(row)) {
         const busy = row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy");
         const choice = row.model?.result.choice;
+        const swapUsedBytes =
+          row.resources.status === "fresh"
+            ? row.resources.observation.memory.swapUsedBytes
+            : undefined;
+        // roomFor reports unpenalized task headroom to cc13; rankScore carries the queue- and swap-penalized score for ordering.
+        const headroom =
+          !busy && row.remaining
+            ? Math.floor(
+                Math.min(
+                  row.remaining.cpu / requirements.demand.cpu,
+                  row.remaining.memoryBytes / requirements.demand.memoryBytes,
+                ),
+              )
+            : undefined;
         return [
           {
             ...base,
             status: busy ? "busy" : "room",
-            ...(!busy && row.score !== null ? { roomFor: Math.floor(row.score) } : {}),
+            ...(headroom !== undefined ? { roomFor: headroom } : {}),
+            ...(!busy && row.score !== null ? { rankScore: row.score } : {}),
+            ...(row.waitingRuns ? { waitingRuns: row.waitingRuns } : {}),
+            ...(swapUsedBytes ? { swapUsedBytes } : {}),
             ...(choice ? { model: `${choice.provider}/${choice.id}` } : {}),
             bestModel: !row.rejections.includes("model-preferred-elsewhere"),
           },

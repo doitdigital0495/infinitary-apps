@@ -52,6 +52,7 @@ import { automationHandlers } from "./dispatcher/automationHandlers";
 import { browserHandlers, NO_TASK_BROWSERS } from "./dispatcher/browserHandlers";
 import { cardMediaHandlers } from "./dispatcher/cardMedia";
 import { type CoreHandlers, createCatalogDispatch } from "./dispatcher/catalogDispatch";
+import { type CatalogQueueOptions, createCatalogQueue } from "./dispatcher/catalogQueue";
 import { crewGroupingHandlers } from "./dispatcher/crewGroupingHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
@@ -210,6 +211,8 @@ export type CoreDispatcherOptions = {
   customApiFile?: CustomApiFileSource;
   /** The windows the first mate asks; a test hands its own. */
   viewWindows?: ViewWindows;
+  /** Time limit and slow-hold logging overrides for the Settings queue; a test hands its own. */
+  catalogQueue?: CatalogQueueOptions;
 };
 
 export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispatch {
@@ -1451,9 +1454,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewWindows,
   });
 
-  // A rapid succession of Settings writes is one ordered trail. Without
-  // this seam, awaited snapshots can attribute the next write to both calls.
-  let catalogTail = Promise.resolve();
+  // A rapid succession of Settings writes is one ordered trail while each
+  // finishes within the queue limit; once a write passes the limit, the queue
+  // releases so later writes can run beside it while its caller still awaits
+  // its own result.
+  const catalogTail = createCatalogQueue(options.catalogQueue);
   // A large model download must not hold unrelated Settings writes behind it.
   // Its own queue still takes the readiness snapshot after the previous download.
   let voiceTail = Promise.resolve();
@@ -1685,11 +1690,6 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       });
       return result;
     }
-    const result = catalogTail.then(() => dispatch(channel, rawArgs, actor));
-    catalogTail = result.then(
-      () => undefined,
-      () => undefined,
-    );
-    return result;
+    return catalogTail.enqueue(channel, actor, () => dispatch(channel, rawArgs, actor));
   }
 }

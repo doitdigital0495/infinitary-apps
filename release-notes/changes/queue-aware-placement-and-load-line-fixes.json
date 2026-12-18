@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "queue-aware-placement-and-load-line-fixes",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Route work around queued or swapping computers and prevent heavy-run line stalls",
+      "body": "Automatic placement now counts waiting heavy runs and swap use when choosing a computer, large memory asks over a quarter of a computer's memory let smaller runs keep passing for 15 minutes instead of freezing after 5 minutes, and dropped outer shells no longer leave orphan or duplicate waiting holds.",
+      "noPicture": "Backend scheduling, load-line admission, and build sizing changes have no visible UI change.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -111,6 +111,8 @@ export type PlacementCandidate = {
   /** Known physical sharing group. No name/address/OS heuristic may supply this. */
   physicalComputerId: string | null;
   resources: ComputerResourceReading;
+  /** Heavy runs currently waiting in this computer's fresh load line; 0 or absent when empty or unread. */
+  waitingRuns?: number;
   /** From this computer's own routing pool; null means no current model facts. */
   model: RoutePreview | null;
   /**
@@ -140,6 +142,8 @@ export type PlacementEvaluation = {
   /** Exact tool identities for the typed missing-tool reasons. */
   missingTools: string[];
   resources: ComputerResourceReading;
+  /** Heavy runs currently waiting in this computer's fresh load line. */
+  waitingRuns?: number;
   model: RoutePreview | null;
   capacity: PlacementDemand | null;
   reserved: PlacementDemand;
@@ -256,6 +260,10 @@ export function evaluatePlacement(input: {
           memoryBytes: Math.max(0, capacity.memoryBytes - reserved.memoryBytes),
         }
       : null;
+    const waitingRuns =
+      typeof candidate.waitingRuns === "number" && Number.isFinite(candidate.waitingRuns)
+        ? Math.max(0, Math.floor(candidate.waitingRuns))
+        : 0;
     return {
       computerId: candidate.computerId,
       physicalComputerId: candidate.physicalComputerId,
@@ -263,6 +271,7 @@ export function evaluatePlacement(input: {
       ...(candidate.reach ? { reach: candidate.reach } : {}),
       missingTools,
       resources: candidate.resources,
+      ...(waitingRuns > 0 ? { waitingRuns } : {}),
       model: candidate.model,
       capacity,
       reserved,
@@ -291,10 +300,14 @@ export function evaluatePlacement(input: {
     if (candidate.remaining.cpu < requirements.demand.cpu) candidate.rejections.push("cpu-busy");
     if (candidate.remaining.memoryBytes < requirements.demand.memoryBytes)
       candidate.rejections.push("memory-busy");
-    candidate.score = Math.min(
+    // Swap and waiting heavy runs penalize ranking score without rejecting a lone compatible computer.
+    const swapUsedBytes = swapBytesOf(candidate.resources);
+    const effectiveMemoryBytes = Math.max(0, candidate.remaining.memoryBytes - swapUsedBytes);
+    const baseScore = Math.min(
       candidate.remaining.cpu / requirements.demand.cpu,
-      candidate.remaining.memoryBytes / requirements.demand.memoryBytes,
+      effectiveMemoryBytes / requirements.demand.memoryBytes,
     );
+    candidate.score = baseScore / (1 + (candidate.waitingRuns ?? 0));
   }
   // A computer kept out only by a project read that ran out of time is
   // compared for room too, so its wait reads room while room also refuses it
@@ -314,6 +327,10 @@ export function evaluatePlacement(input: {
     .sort((a, b) => {
       const capacity = (b.score ?? 0) - (a.score ?? 0);
       if (capacity) return capacity;
+      const waits = (a.waitingRuns ?? 0) - (b.waitingRuns ?? 0);
+      if (waits) return waits;
+      const swap = swapBytesOf(a.resources) - swapBytesOf(b.resources);
+      if (swap) return swap;
       // Stable independent of input order; no home-fallback or home preference.
       const aKey = a.computerId ?? "";
       const bKey = b.computerId ?? "";
@@ -584,6 +601,10 @@ function capacityOf(candidate: PlacementCandidate): PlacementDemand | null {
   const reading = candidate.resources;
   if (resourceRejection(reading) || reading.status !== "fresh") return null;
   return resourceCapacity(reading);
+}
+
+function swapBytesOf(reading: ComputerResourceReading): number {
+  return reading.status === "fresh" ? (reading.observation.memory.swapUsedBytes ?? 0) : 0;
 }
 
 function validDemand(demand: PlacementDemand): boolean {
