@@ -51,10 +51,12 @@ import {
   MCP_NOTES_THREE_MARKER,
   MCP_NOTES_TWICE_MARKER,
   type McpNotesFirstmateSeen,
+  MOLLIE_READ_MARKER,
   mcpNotes,
   mcpNotesFirstmate,
   mcpNotesThree,
   mcpNotesTwice,
+  mollieReadFirstmate,
 } from "./scenarios/mcpNotes";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
@@ -945,10 +947,12 @@ test("Slack connects through the team's own app from its setup by keys, and the 
 test("Mollie connects read-only from its chip with pinned read scopes and non-read tools switched off", async () => {
   const userDataDir = scratchDir("infinitary-mollie-");
   const mollie = await serveMollie();
+  const seen = { results: [] as string[] };
   try {
     launched = await launchSecrets({
       userDataDir,
       env: { INFINITARY_MOLLIE_URL: mollie.url },
+      scenarios: [mollieReadFirstmate(seen)],
     });
     const { app, page } = launched;
     await app.evaluate(({ shell }) => {
@@ -977,8 +981,12 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
       expect(asked.searchParams.get("scope")).toBe(MOLLIE_READ_SCOPES.join(" "));
       expect(asked.searchParams.get("code_challenge_method")).toBe("S256");
       expect(await mollie.browse(signInPage)).toContain(
-        m.integrationsSignInPageSignedIn({ name: MOLLIE_NAME }),
+        m.integrationsSignInPageReturn({ name: MOLLIE_NAME }),
       );
+      expect(mollie.registrations[0]).toMatchObject({
+        token_endpoint_auth_method: "none",
+        scope: MOLLIE_READ_SCOPES.join(" "),
+      });
     });
 
     await test.step("the row connects at Mollie's address, hides the chip, and starts write and unknown tools off", async () => {
@@ -1019,6 +1027,22 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
         .join("\n");
       for (const secret of [...mollie.lasting, ...mollie.access])
         expect(written).not.toContain(secret);
+    });
+
+    await test.step("calling a read tool returns realistic Mollie data fenced as mcp-data", async () => {
+      const view = await page.evaluate(() => window.infinitary.integrations.list());
+      const mollieRow = view.integrations.find((entry) => entry.id === "mcp-mollie");
+      if (!mollieRow) throw new Error("Mollie row missing");
+      await page.evaluate(
+        ([id, rev]) => window.infinitary.integrations.setRule(id, "list_payments", true, rev),
+        [mollieRow.id, mollieRow.runsRevision] as const,
+      );
+      await leaveSettings(page);
+      await askFirstmate(page, MOLLIE_READ_MARKER);
+      await expect.poll(() => seen.results.length, { timeout: 30_000 }).toBeGreaterThan(0);
+      expect(mollie.notes.calls).toEqual(["list_payments"]);
+      expect(seen.results[0]).toContain("mcp-data");
+      expect(seen.results[0]).toContain("tr_7UhSN1zuXS");
     });
   } finally {
     await launched?.close();

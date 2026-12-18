@@ -2521,6 +2521,7 @@
     <string name="integrationsMcpSignInReason">Infinitary가 내 앱의 비밀 값으로 %1$s 로그인을 완료해요.</string>
     <string name="integrationsMcpSignInResult">%1$s 로그인, 오래 쓰는 키는 비밀 정보에 보관</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows는 %1$s을(를) 단독으로 시작하지 않아요. JavaScript 파일이면 node.exe, Python 파일이면 python.exe처럼 이 파일을 실행하는 프로그램을 앞에 적으세요.</string>
+    <string name="integrationsMollieUnverifiedSignIn">저장된 Mollie 로그인에 검증된 읽기 전용 권한 목록이 없습니다. Mollie를 읽기 전용으로 연결하려면 다시 로그인하세요.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie가 쓰기 권한(%1$s)을 부여했습니다. Infinitary는 Mollie를 읽기 전용으로 연결하므로 이 로그인을 거부하고 아무것도 저장하지 않았습니다.</string>
     <string name="integrationsOutlookOfferBody">%1$s은 직접 등록한 Microsoft Entra 앱을 통해 읽기 및 받는 사람 없는 초안 저장 전용으로 Microsoft Outlook에 연결합니다. 실행 전 항상 카드로 확인합니다.</string>
     <string name="integrationsOutlookOfferOpen">연동 열기: Outlook 설정이 열리고, 연결을 누를 때까지 아무것도 시작되지 않습니다.</string>
@@ -2555,6 +2556,7 @@
     <string name="integrationsSignInNoneWaiting">기다리는 로그인이 없어요.</string>
     <string name="integrationsSignInPageAt">페이지 주소는 %1$s예요.</string>
     <string name="integrationsSignInPageNotSignedIn">%1$s에 로그인하지 않았어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.</string>
+    <string name="integrationsSignInPageReturn">Infinitary로 돌아가 %1$s 연결을 완료하세요. 이 탭은 닫아도 됩니다.</string>
     <string name="integrationsSignInPageSignedIn">%1$s에 로그인했어요. 이 탭을 닫고 Infinitary로 돌아가도 돼요.</string>
     <string name="integrationsSignInTimedOut">%1$s 로그인 시간이 지났어요. 15분 동안 페이지에서 아무것도 돌아오지 않았어요. 다시 시도하세요.</string>
     <string name="integrationsSignInWaiting">브라우저에서 %1$s 로그인을 마무리하세요.</string>

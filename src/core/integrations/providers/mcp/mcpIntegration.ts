@@ -64,7 +64,14 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
-import { isMollieRuns, MOLLIE_ABOUT, mollieRenewalRefusal, mollieSignInOptions } from "./mollie";
+import {
+  isMollieRuns,
+  MOLLIE_ABOUT,
+  mollieRenewalRefusal,
+  mollieRowHealth,
+  mollieSavedGrantAllowed,
+  mollieSignInOptions,
+} from "./mollie";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
@@ -650,8 +657,11 @@ export function mcpIntegration(
         setHealth(id, "unavailable");
         throw new McpConnectError(`${name}'s sign-in did not renew (status ${response.status}).`);
       }
-      const existing = servers.find((entry) => entry.id === id);
-      const writeRefusal = mollieRenewalRefusal(existing?.runs, signIn.resource, body.scope);
+      const writeRefusal = mollieRenewalRefusal(
+        servers.find((e) => e.id === id)?.runs,
+        signIn,
+        body.scope,
+      );
       if (writeRefusal) {
         signedOut(id);
         throw new McpSignedOutError(writeRefusal);
@@ -679,6 +689,8 @@ export function mcpIntegration(
    */
   const authOf = (id: string): AuthProvider => ({
     token: async () => {
+      if (!mollieSavedGrantAllowed(servers.find((e) => e.id === id)?.runs, signInOf(id)))
+        throw signedOut(id);
       const held = access.get(id);
       if (!held || (held.expiresAt !== undefined && held.expiresAt - now() < RENEW_EARLY_MS))
         await renew(id);
@@ -1186,18 +1198,9 @@ export function mcpIntegration(
     reach: slackApiReach(options.slackReach, networkOf, options.resolve),
     auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
   });
-  const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
-    try {
-      const runs = parseRuns(server.runs);
-      return runs.kind === "address" && isSlackAddress(runs.url);
-    } catch {
-      return false;
-    }
-  };
-
   const connectionOf = (server: McpSavedServer): IntegrationConnection => {
     const isOutlook = isOutlookRuns(server.runs);
-    const isSlack = slackServer(server);
+    const isSlack = isSlackAddress(server.runs.trim());
     const isMollie = isMollieRuns(server.runs);
     const about = isOutlook
       ? OUTLOOK_ABOUT
@@ -1209,7 +1212,7 @@ export function mcpIntegration(
     return {
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
-      health: server.health,
+      health: mollieRowHealth(server.runs, signInOf(server.id), server.health),
       ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
       name: server.name,
       runs: server.runs,
@@ -1583,7 +1586,7 @@ export function mcpIntegration(
       }
       const tool = server.tools.find((entry) => entry.action === action);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
-      const slack = slackServer(server);
+      const slack = isSlackAddress(server.runs.trim());
       const waiting = slack ? slackWaits.refusal(id, tool.tool) : undefined;
       if (waiting) return waiting;
       // The service checked this tool's current declaration and either a
@@ -1619,7 +1622,8 @@ export function mcpIntegration(
 
     look: async (id, event, cursor, filter): Promise<IntegrationLook> => {
       const server = serverOf(id);
-      if (slackServer(server) && isSlackEvent(event)) return slackLook(id, event, cursor, filter);
+      if (isSlackAddress(server.runs.trim()) && isSlackEvent(event))
+        return slackLook(id, event, cursor, filter);
       if (event !== MCP_RESOURCE_EVENT || !server.subscribe || server.resources.length === 0)
         throw new McpConnectError(`${server.name} tells of nothing called ${event}.`);
       const linked = await linkOf(id);

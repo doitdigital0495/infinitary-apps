@@ -2607,6 +2607,7 @@
     <string name="integrationsMcpSignInReason">Infinitary schließt deine Anmeldung bei %1$s mit dem Geheimnis deiner App ab.</string>
     <string name="integrationsMcpSignInResult">Eine Anmeldung bei %1$s, ihr dauerhafter Schlüssel in Geheimnisse</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows startet %1$s nicht von selbst: Setze das Programm, das die Datei ausführt, davor, etwa node.exe für eine JavaScript-Datei oder python.exe für eine Python-Datei.</string>
+    <string name="integrationsMollieUnverifiedSignIn">Die gespeicherte Mollie-Anmeldung hat keine geprüfte Nur-Lese-Berechtigungsliste. Melde dich erneut an, um Mollie schreibgeschützt zu verbinden.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie hat Schreibberechtigungen gewährt (%1$s). Infinitary verbindet Mollie nur lesend, daher wurde diese Anmeldung abgelehnt und nichts gespeichert.</string>
     <string name="integrationsOutlookOfferBody">%1$s verbindet sich nur zum Lesen und zum Erstellen von Entwürfen ohne Empfänger mit Microsoft Outlook, über eine Microsoft-Entra-App, die du selbst registrierst. Seine Aktionen fragen dich zuerst auf einer Karte.</string>
     <string name="integrationsOutlookOfferOpen">Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.</string>
@@ -2641,6 +2642,7 @@
     <string name="integrationsSignInNoneWaiting">Es wartet keine Anmeldung.</string>
     <string name="integrationsSignInPageAt">Die Seite liegt auf %1$s.</string>
     <string name="integrationsSignInPageNotSignedIn">Nicht bei %1$s angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.</string>
+    <string name="integrationsSignInPageReturn">Kehre zu Infinitary zurück, um die Verbindung zu %1$s abzuschließen. Du kannst diesen Tab schließen.</string>
     <string name="integrationsSignInPageSignedIn">Bei %1$s angemeldet. Du kannst diesen Tab schließen und zu Infinitary zurückkehren.</string>
     <string name="integrationsSignInTimedOut">Die Anmeldung bei %1$s ist abgelaufen: Von der Seite kam 15 Minuten lang nichts zurück. Versuch es noch einmal.</string>
     <string name="integrationsSignInWaiting">Schließe die Anmeldung bei %1$s in deinem Browser ab.</string>

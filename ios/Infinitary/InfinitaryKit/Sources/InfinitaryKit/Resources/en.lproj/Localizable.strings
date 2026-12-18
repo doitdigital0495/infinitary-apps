@@ -2260,6 +2260,7 @@
 "integrationsMcpSignInReason" = "Infinitary finishes your %1$@ sign-in with your app's secret.";
 "integrationsMcpSignInResult" = "A %1$@ sign-in, its lasting key kept in Secrets";
 "integrationsMcpWindowsOpensWithApp" = "Windows does not start %1$@ by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.";
+"integrationsMollieUnverifiedSignIn" = "Mollie's saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.";
 "integrationsMollieWriteScopeRefused" = "Mollie granted write permission (%1$@). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.";
 "integrationsOutlookOfferBody" = "%1$@ connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.";
 "integrationsOutlookOfferOpen" = "Open Integrations: Outlook's setup opens, and nothing starts until you press Connect.";
@@ -2294,6 +2295,7 @@
 "integrationsSignInNoneWaiting" = "No sign-in is waiting.";
 "integrationsSignInPageAt" = "The page is at %1$@.";
 "integrationsSignInPageNotSignedIn" = "Not signed in to %1$@. You can close this tab and go back to Infinitary.";
+"integrationsSignInPageReturn" = "Return to Infinitary to finish connecting %1$@. You can close this tab.";
 "integrationsSignInPageSignedIn" = "Signed in to %1$@. You can close this tab and go back to Infinitary.";
 "integrationsSignInTimedOut" = "The sign-in to %1$@ timed out: nothing came back from its page in 15 minutes. Try again.";
 "integrationsSignInWaiting" = "Finish signing in to %1$@ in your browser.";

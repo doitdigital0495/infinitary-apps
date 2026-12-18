@@ -132,9 +132,10 @@ export const looseInput = z.record(z.string(), z.unknown());
 
 /**
  * The server's tools as actions: each reads when the server marks it
- * read-only and changes otherwise, except at Slack's address, where the
- * binding's own table says what each does and a send's yes covers one
- * conversation (`./slack.ts`).
+ * read-only and changes otherwise, except at Slack's address (`./slack.ts`),
+ * Outlook's built-in connector, and Mollie's address (`./mollie.ts`), where
+ * the binding's own table says what each does and non-read or unknown Mollie
+ * tools start switched off.
  */
 const OUTLOOK_INPUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   list_mail: outlookListMailInputSchema,
@@ -153,6 +154,7 @@ export function actionsOf(
     : server.tools;
   const actions: IntegrationActionSpec[] = tools.map((tool) => ({
     name: tool.action,
+    tool: tool.tool,
     label: clip(tool.title ?? tool.tool, 64),
     effect: outlook
       ? tool.tool === "create_draft"

@@ -66,6 +66,8 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   issuer: string;
   /** Every client that registered, by id. */
   clients: Map<string, Client>;
+  /** Raw JSON bodies sent to `/register`, in order. */
+  registrations: Record<string, unknown>[];
   /** The scope each sign-in page was asked for, in order, empty when it named none. */
   scopesAsked: string[];
   /** Each renewal's lasting key, in order. */
@@ -135,9 +137,11 @@ export async function serveSignIn<Server extends SignedInServer>(
       ...(options.ownApp.scopes ? { scopes: options.ownApp.scopes } : {}),
     });
   const scopesAsked: string[] = [];
+  const registrations: Record<string, unknown>[] = [];
   const codes = new Map<string, Code>();
   const access = new Set<string>();
   const lasting = new Set<string>();
+  const lastingScopes = new Map<string, string | undefined>();
   const renewals: string[] = [];
   const renewalsAsked: string[] = [];
   const revoked: string[] = [];
@@ -156,7 +160,8 @@ export async function serveSignIn<Server extends SignedInServer>(
       lasting.add(refreshToken);
     }
     const granted = typeof options.grant === "function" ? options.grant() : options.grant;
-    const scope = granted ?? code.scope;
+    const scope = granted !== undefined ? granted || undefined : code.scope;
+    if (refreshToken) lastingScopes.set(refreshToken, scope);
     return {
       access_token: accessToken,
       token_type: "Bearer",
@@ -189,7 +194,8 @@ export async function serveSignIn<Server extends SignedInServer>(
         return;
       }
       if (request.method === "POST" && url.pathname === "/register" && options.register !== false) {
-        const asked = JSON.parse(raw) as { redirect_uris?: unknown };
+        const asked = JSON.parse(raw) as Record<string, unknown>;
+        registrations.push(asked);
         const redirects = Array.isArray(asked.redirect_uris)
           ? asked.redirect_uris.filter((entry): entry is string => typeof entry === "string")
           : [];
@@ -293,7 +299,7 @@ export async function serveSignIn<Server extends SignedInServer>(
             return;
           }
           renewals.push(refresh);
-          json(reply, 200, issue({ scope: SCOPE }, refresh));
+          json(reply, 200, issue({ scope: lastingScopes.get(refresh) ?? SCOPE }, refresh));
           return;
         }
         json(reply, 400, { error: "unsupported_grant_type" });
@@ -339,6 +345,7 @@ export async function serveSignIn<Server extends SignedInServer>(
     url: notes.url,
     issuer,
     clients,
+    registrations,
     scopesAsked,
     renewals,
     renewalsAsked,

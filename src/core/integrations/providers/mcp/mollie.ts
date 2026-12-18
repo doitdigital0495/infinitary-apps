@@ -1,6 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationEffect } from "@shared/integrations";
-import { isMollieAddress, MOLLIE_READ_SCOPES, mollieWriteScopes } from "@shared/mollie";
+import {
+  isMollieAddress,
+  isVerifiedMollieReadOnlyScope,
+  MOLLIE_READ_SCOPES,
+  mollieWriteScopes,
+} from "@shared/mollie";
 
 /**
  * What the MCP binding knows of Mollie's own MCP server (docs/integrations.md,
@@ -10,10 +15,11 @@ import { isMollieAddress, MOLLIE_READ_SCOPES, mollieWriteScopes } from "@shared/
  */
 
 /**
- * Known read-only (`list_*` and `get_*`) tools on Mollie's MCP server.
- * Any tool this table does not name defaults to `"changes"` and starts
- * switched off, whatever read-only mark the server advertises, so a write
- * tool or a tool Mollie adds later cannot run unless explicitly turned on.
+ * Known read-only (`list_*` and `get_*`) tools corresponding to the 14 tool
+ * areas documented at `https://docs.mollie.com/docs/mollie-mcp-server` ("What
+ * you can do"). Any tool this table does not name defaults to `"changes"` and
+ * starts switched off, whatever read-only mark the server advertises, so a
+ * write tool or a tool Mollie adds later cannot run unless explicitly turned on.
  */
 export const MOLLIE_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = {
   // Payments
@@ -76,7 +82,7 @@ export const MOLLIE_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = 
   // Organizations
   get_organization: "reads",
   get_current_organization: "reads",
-  // Refunds and chargebacks
+  // Refunds and chargebacks (settlement details)
   list_refunds: "reads",
   list_all_refunds: "reads",
   get_refund: "reads",
@@ -105,19 +111,36 @@ export const MOLLIE_ABOUT =
   "Known list and get tools read and ask before running; every other tool, including new tools Mollie adds, starts switched off. " +
   "Every answer arrives fenced as outside data (mcp-data).";
 
-/** Refusal words when a Mollie token or renewal answer carries any `.write` scope. */
-export function mollieScopeRefusal(granted: unknown): string | undefined {
-  if (typeof granted !== "string") return undefined;
-  const writes = mollieWriteScopes(granted);
-  return writes.length > 0
-    ? m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") })
-    : undefined;
+/**
+ * Unified Mollie grant check used across initial sign-in, Sign in again, and
+ * renewals: refuses any `.write` scope, and accepts an omitted scope only when
+ * `verifiedFallback` is already a verified read-only Mollie grant.
+ */
+export function mollieGrantRefusal(
+  granted: unknown,
+  verifiedFallback?: string,
+): string | undefined {
+  if (typeof granted === "string" && granted.trim() !== "") {
+    const writes = mollieWriteScopes(granted);
+    if (writes.length > 0)
+      return m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") });
+    if (!isVerifiedMollieReadOnlyScope(granted)) return m.integrationsMollieUnverifiedSignIn();
+    return undefined;
+  }
+  return isVerifiedMollieReadOnlyScope(verifiedFallback)
+    ? undefined
+    : m.integrationsMollieUnverifiedSignIn();
 }
 
 /** Pinned read-only scope options for `signInToServer` when signing in to Mollie's address. */
 export function mollieSignInOptions(url: string) {
+  const pinned = MOLLIE_READ_SCOPES.join(" ");
   return isMollieAddress(url)
-    ? { pinnedScopes: MOLLIE_READ_SCOPES, checkGrantedScope: mollieScopeRefusal }
+    ? {
+        pinnedScopes: MOLLIE_READ_SCOPES,
+        neutralReturn: true,
+        checkGrantedScope: (granted: string | undefined) => mollieGrantRefusal(granted, pinned),
+      }
     : {};
 }
 
@@ -126,12 +149,31 @@ export function isMollieRuns(runs: string): boolean {
   return isMollieAddress(runs.trim());
 }
 
+/** Whether a saved Mollie sign-in is safe to use without reauthorization. */
+export function mollieSavedGrantAllowed(
+  runs: string | undefined,
+  signIn: { resource?: string; scope?: string } | undefined,
+): boolean {
+  if (!signIn) return true;
+  const isMollie = runs !== undefined ? isMollieRuns(runs) : isMollieAddress(signIn.resource ?? "");
+  return !isMollie || isVerifiedMollieReadOnlyScope(signIn.scope);
+}
+
 /** Check a renewal response's scope when renewing a Mollie sign-in. */
 export function mollieRenewalRefusal(
   runs: string | undefined,
-  resource: string | undefined,
-  scope: unknown,
+  signIn: { resource?: string; scope?: string },
+  grantedScope: unknown,
 ): string | undefined {
-  const isMollie = runs !== undefined ? isMollieRuns(runs) : isMollieAddress(resource ?? "");
-  return isMollie ? mollieScopeRefusal(scope) : undefined;
+  const isMollie = runs !== undefined ? isMollieRuns(runs) : isMollieAddress(signIn.resource ?? "");
+  return isMollie ? mollieGrantRefusal(grantedScope, signIn.scope) : undefined;
+}
+
+/** Health of a Mollie row when its saved sign-in lacks a verified read-only scope. */
+export function mollieRowHealth<T extends string>(
+  runs: string,
+  signIn: { resource?: string; scope?: string } | undefined,
+  health: T,
+): T | "needs_reauth" {
+  return mollieSavedGrantAllowed(runs, signIn) ? health : "needs_reauth";
 }

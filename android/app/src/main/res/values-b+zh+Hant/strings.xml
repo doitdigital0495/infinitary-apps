@@ -2521,6 +2521,7 @@
     <string name="integrationsMcpSignInReason">Infinitary 用你 App 的用戶端密碼完成你的 %1$s 登入。</string>
     <string name="integrationsMcpSignInResult">一個 %1$s 登入，其長期金鑰保存在機密中</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows 不會直接啟動 %1$s：請在它前面寫上執行它的程式，例如 JavaScript 檔案用 node.exe，Python 檔案用 python.exe。</string>
+    <string name="integrationsMollieUnverifiedSignIn">已儲存的 Mollie 登入沒有經過驗證的唯讀權限清單。請重新登入以唯讀方式連線 Mollie。</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie 授予了寫入權限（%1$s）。Infinitary 僅以唯讀方式連線 Mollie，因此已拒絕此次登入且未儲存任何內容。</string>
     <string name="integrationsOutlookOfferBody">%1$s 透過你自行註冊的 Microsoft Entra 應用程式連線至 Microsoft Outlook，僅限閱讀與建立無收件者草稿。每項操作都會先在卡片上詢問你。</string>
     <string name="integrationsOutlookOfferOpen">開啟整合：Outlook 的設定會開啟，你按下連線之前什麼都不會開始。</string>
@@ -2555,6 +2556,7 @@
     <string name="integrationsSignInNoneWaiting">沒有正在等待的登入。</string>
     <string name="integrationsSignInPageAt">頁面位於 %1$s。</string>
     <string name="integrationsSignInPageNotSignedIn">未登入 %1$s。你可以關閉此分頁，回到 Infinitary。</string>
+    <string name="integrationsSignInPageReturn">返回 Infinitary 完成 %1$s 的連線。你可以關閉此分頁。</string>
     <string name="integrationsSignInPageSignedIn">已登入 %1$s。你可以關閉此分頁，回到 Infinitary。</string>
     <string name="integrationsSignInTimedOut">%1$s 的登入已逾時：15 分鐘內頁面沒有傳回任何內容。請再試一次。</string>
     <string name="integrationsSignInWaiting">請在瀏覽器中完成登入 %1$s。</string>

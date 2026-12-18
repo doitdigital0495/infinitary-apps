@@ -124,6 +124,8 @@ export async function signInToServer(options: {
    * sign-in; returning words refuses the sign-in and keeps nothing.
    */
   checkGrantedScope?: (granted: string | undefined) => string | undefined;
+  /** Show a neutral browser return page when post-callback scope verification can still refuse. */
+  neutralReturn?: boolean;
 }): Promise<McpIssued> {
   const { name, server, network, signal, app } = options;
   const restrict = options.restrictLoopback === true;
@@ -191,6 +193,7 @@ export async function signInToServer(options: {
     signal,
     name,
     ...(app ? { port: options.appPort } : {}),
+    ...(options.neutralReturn ? { neutralReturn: true } : {}),
   });
   try {
     const redirectUri = app

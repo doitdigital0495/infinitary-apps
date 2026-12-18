@@ -115,6 +115,11 @@ export type IntegrationActionSpec = {
    * (Mollie's non-read and unknown tools, docs/integrations.md "Mollie").
    */
   startsOff?: true;
+  /**
+   * The server's original tool identity when `name` was normalized (MCP tools),
+   * so `startsOff` opt-ins stay bound to that exact tool.
+   */
+  tool?: string;
 };
 
 /**

@@ -2521,6 +2521,7 @@
     <string name="integrationsMcpSignInReason">Infinitary hoàn tất đăng nhập %1$s của bạn bằng mã bí mật của ứng dụng bạn.</string>
     <string name="integrationsMcpSignInResult">Một đăng nhập %1$s, khóa lâu dài giữ trong Bí mật</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows không tự khởi động %1$s: hãy viết chương trình chạy tệp đó ở phía trước, chẳng hạn node.exe cho tệp JavaScript hoặc python.exe cho tệp Python.</string>
+    <string name="integrationsMollieUnverifiedSignIn">Thông tin đăng nhập Mollie đã lưu không có danh sách quyền chỉ đọc đã xác minh. Hãy đăng nhập lại để kết nối Mollie ở chế độ chỉ đọc.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie đã cấp quyền ghi (%1$s). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.</string>
     <string name="integrationsOutlookOfferBody">%1$s kết nối tới Microsoft Outlook chỉ để đọc và tạo bản nháp không người nhận, thông qua ứng dụng Microsoft Entra do bạn đăng ký. Các hành động đều hỏi bạn trên thẻ trước.</string>
     <string name="integrationsOutlookOfferOpen">Mở Tích hợp: phần thiết lập Outlook mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.</string>
@@ -2555,6 +2556,7 @@
     <string name="integrationsSignInNoneWaiting">Không có đăng nhập nào đang chờ.</string>
     <string name="integrationsSignInPageAt">Trang nằm tại %1$s.</string>
     <string name="integrationsSignInPageNotSignedIn">Chưa đăng nhập vào %1$s. Bạn có thể đóng tab này và quay lại Infinitary.</string>
+    <string name="integrationsSignInPageReturn">Quay lại Infinitary để hoàn tất kết nối %1$s. Bạn có thể đóng tab này.</string>
     <string name="integrationsSignInPageSignedIn">Đã đăng nhập vào %1$s. Bạn có thể đóng tab này và quay lại Infinitary.</string>
     <string name="integrationsSignInTimedOut">Quá thời gian đăng nhập vào %1$s: không nhận được phản hồi từ trang sau 15 phút. Hãy thử lại.</string>
     <string name="integrationsSignInWaiting">Hoàn tất đăng nhập vào %1$s trong trình duyệt của bạn.</string>

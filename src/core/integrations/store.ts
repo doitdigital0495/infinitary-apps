@@ -77,47 +77,78 @@ const entrySchema = z
   .strict();
 export type IntegrationSettings = z.infer<typeof entrySchema> & {
   renamed?: z.infer<typeof integrationRenameSchema>;
-  /** Actions with `startsOff: true` that the person explicitly turned on; stored in `actions-on.json`. */
-  on?: string[];
 };
 
-/** Whether an action is enabled under its settings (`startsOff` actions require explicit `on`). */
+/**
+ * Whether an action is enabled under its settings: an explicit `off` entry is
+ * always authoritative (even for `startsOff` actions), and a `startsOff`
+ * action is enabled only when its original tool identity is opted in for the
+ * current connection reference.
+ */
 export function actionEnabled(
-  settings: Pick<IntegrationSettings, "off" | "on">,
-  spec: { name: string; startsOff?: true },
+  settings: Pick<IntegrationSettings, "off">,
+  spec: { name: string; startsOff?: true; tool?: string },
+  enabledStartsOff?: readonly string[],
 ): boolean {
-  return spec.startsOff
-    ? settings.on?.includes(spec.name) === true
-    : !settings.off?.includes(spec.name);
+  if (settings.off?.includes(spec.name)) return false;
+  if (spec.startsOff) return enabledStartsOff?.includes(spec.tool ?? spec.name) === true;
+  return true;
 }
 
-/** Apply action on/off switch changes to `next`, returning the names whose enabled state changed. */
+/**
+ * Apply action on/off switch changes to `next` and the connection's `startsOff`
+ * opt-in list, returning the action names whose enabled state changed and the
+ * updated opt-in list (undefined when empty).
+ */
 export function applyActionSwitches(
   next: IntegrationSettings,
-  specs: readonly { name: string; startsOff?: true }[],
+  specs: readonly { name: string; startsOff?: true; tool?: string }[],
   patch: Record<string, boolean>,
-): string[] {
+  currentStartsOffOn?: readonly string[],
+): { flipped: string[]; startsOffOn: string[] | undefined } {
   const off = new Set(next.off ?? []);
-  const onSet = new Set(next.on ?? []);
+  const onSet = new Set(currentStartsOffOn ?? []);
   const flipped: string[] = [];
   for (const [name, on] of Object.entries(patch)) {
     const spec = specs.find((entry) => entry.name === name);
-    const wasOn = spec ? actionEnabled({ off: [...off], on: [...onSet] }, spec) : !off.has(name);
+    const id = spec?.tool ?? name;
+    const wasOn = spec ? actionEnabled({ off: [...off] }, spec, [...onSet]) : !off.has(name);
     if (spec && on !== wasOn) flipped.push(name);
     if (spec?.startsOff) {
-      off.delete(name);
-      if (on) onSet.add(name);
-      else onSet.delete(name);
+      if (on) {
+        off.delete(name);
+        onSet.add(id);
+      } else {
+        onSet.delete(id);
+      }
     } else {
-      onSet.delete(name);
+      onSet.delete(id);
       if (on) off.delete(name);
       else off.add(name);
     }
   }
   if (off.size > 0) next.off = [...off].sort();
   else delete next.off;
-  if (onSet.size > 0) next.on = [...onSet].sort();
-  else delete next.on;
+  return { flipped, startsOffOn: onSet.size > 0 ? [...onSet].sort() : undefined };
+}
+
+/** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
+export function saveActionSwitches(
+  store: IntegrationSettingsStore,
+  row: {
+    ref: string;
+    connection: { actions: readonly { name: string; startsOff?: true; tool?: string }[] };
+  },
+  next: IntegrationSettings,
+  patch: Record<string, boolean>,
+): string[] {
+  const { flipped, startsOffOn } = applyActionSwitches(
+    next,
+    row.connection.actions,
+    patch,
+    store.startsOffOn()[row.ref],
+  );
+  store.setStartsOffOn(row.ref, startsOffOn);
   return flipped;
 }
 
@@ -191,10 +222,6 @@ export class IntegrationSettingsStore {
       const entry = all[id];
       if (entry) entry.off = [...new Set([...(entry.off ?? []), ...off])].sort();
     }
-    for (const [id, on] of Object.entries(this.moreOn())) {
-      const entry = all[id];
-      if (entry && on.length > 0) entry.on = [...new Set(on)].sort();
-    }
     return all;
   }
 
@@ -206,9 +233,8 @@ export class IntegrationSettingsStore {
     const settings: z.infer<typeof fileSchema> = {};
     const repairs: z.infer<typeof repairsSchema> = {};
     const more: z.infer<typeof moreOffSchema> = {};
-    const moreOn: z.infer<typeof moreOffSchema> = {};
     const kept = this.moreOff();
-    for (const [id, { renamed, on, ...entry }] of Object.entries(all)) {
+    for (const [id, { renamed, ...entry }] of Object.entries(all)) {
       settings[id] = entry;
       // Once a connection has had more off actions than an older build
       // reads, its whole list stays here while any is off, so dropping back
@@ -217,15 +243,13 @@ export class IntegrationSettingsStore {
         more[id] = entry.off;
         settings[id] = { ...entry, off: entry.off.slice(0, OLDER_BUILD_OFF_MAX) };
       }
-      if (on && on.length > 0) moreOn[id] = on;
       if (renamed && entry.name) repairs[id] = { name: entry.name, renamed };
     }
-    // Write explanations and whole off/on lists first: if interrupted, they
+    // Write explanations and whole off lists first: if interrupted, they
     // apply only beside the matching settings, and joined with the older
     // settings every action off in the new list is still off.
     this.writeFile(REPAIRS_FILE, repairs);
     this.writeFile(MORE_OFF_FILE, more);
-    this.writeFile(MORE_ON_FILE, moreOn);
     this.writeFile(SETTINGS_FILE, settings);
   }
 
@@ -238,13 +262,33 @@ export class IntegrationSettingsStore {
     }
   }
 
-  /** Each connection's explicitly enabled `startsOff` actions; unreadable reads as none. */
-  private moreOn(): z.infer<typeof moreOffSchema> {
+  /** Connection-reference-bound opt-ins for `startsOff` actions (keyed by connection ref -> tool ids). */
+  startsOffOn(): Record<string, string[]> {
     try {
-      return moreOffSchema.parse(JSON.parse(readFileSync(join(this.root, MORE_ON_FILE), "utf8")));
+      return z
+        .record(z.string().min(1).max(64), z.array(z.string().min(1).max(128)))
+        .parse(JSON.parse(readFileSync(join(this.root, MORE_ON_FILE), "utf8")));
     } catch {
       return {};
     }
+  }
+
+  writeStartsOffOn(value: Record<string, string[]>): void {
+    this.writeFile(MORE_ON_FILE, value);
+  }
+
+  setStartsOffOn(ref: string, tools: string[] | undefined): void {
+    const all = this.startsOffOn();
+    if (tools && tools.length > 0) all[ref] = tools;
+    else delete all[ref];
+    this.writeStartsOffOn(all);
+  }
+
+  pruneStartsOffOn(liveRefs: readonly string[]): void {
+    const saved = this.startsOffOn();
+    const keep = new Set(liveRefs);
+    const next = Object.fromEntries(Object.entries(saved).filter(([ref]) => keep.has(ref)));
+    if (Object.keys(next).length !== Object.keys(saved).length) this.writeStartsOffOn(next);
   }
 
   /** Each id's connection reference; an unreadable file reads as none, so every one is made again. */

@@ -2521,6 +2521,7 @@
     <string name="integrationsMcpSignInReason">Infinitary がアプリのシークレットで %1$s のサインインを完了します。</string>
     <string name="integrationsMcpSignInResult">%1$s のサインイン。長期キーはシークレットに保管します</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows は %1$s を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。</string>
+    <string name="integrationsMollieUnverifiedSignIn">保存済みの Mollie サインインには検証済みの読み取り専用権限リストがありません。Mollie を読み取り専用で接続するには、もう一度サインインしてください。</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie が書き込み権限（%1$s）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。</string>
     <string name="integrationsOutlookOfferBody">%1$s は、ご自身で登録した Microsoft Entra アプリを使って、閲覧と宛先なしの下書き作成のみに限定して Microsoft Outlook に接続します。実行前に必ずカードで確認します。</string>
     <string name="integrationsOutlookOfferOpen">連携を開くと Outlook の設定が開きます。接続を押すまで何も始まりません。</string>
@@ -2555,6 +2556,7 @@
     <string name="integrationsSignInNoneWaiting">待機中のサインインはありません。</string>
     <string name="integrationsSignInPageAt">ページは %1$s にあります。</string>
     <string name="integrationsSignInPageNotSignedIn">%1$s にサインインしていません。このタブを閉じて Infinitary に戻れます。</string>
+    <string name="integrationsSignInPageReturn">Infinitary に戻って %1$s の接続を完了してください。このタブは閉じて構いません。</string>
     <string name="integrationsSignInPageSignedIn">%1$s にサインインしました。このタブを閉じて Infinitary に戻れます。</string>
     <string name="integrationsSignInTimedOut">%1$s のサインインがタイムアウトしました。15 分以内にページから応答がありませんでした。もう一度お試しください。</string>
     <string name="integrationsSignInWaiting">ブラウザで %1$s へのサインインを完了してください。</string>

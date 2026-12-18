@@ -2260,6 +2260,7 @@
 "integrationsMcpSignInReason" = "يكمل Infinitary تسجيل دخولك إلى %1$@ بسر تطبيقك.";
 "integrationsMcpSignInResult" = "تسجيل دخول إلى %1$@، مفتاحه الدائم محفوظ في الأسرار";
 "integrationsMcpWindowsOpensWithApp" = "لا يشغّل Windows الملف %1$@ بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.";
+"integrationsMollieUnverifiedSignIn" = "لا يحتوي تسجيل الدخول المحفوظ لـ Mollie على قائمة أذونات للقراءة فقط تم التحقق منها. سجّل الدخول مرة أخرى لربط Mollie للقراءة فقط.";
 "integrationsMollieWriteScopeRefused" = "منحت Mollie إذن كتابة (%1$@). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.";
 "integrationsOutlookOfferBody" = "يتصل %1$@ بـ Microsoft Outlook للقراءة وإنشاء المسودات بلا مستلمين فقط، عبر تطبيق Microsoft Entra تسجّله بنفسك. تسألك إجراءاته على بطاقة أولًا.";
 "integrationsOutlookOfferOpen" = "فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.";
@@ -2294,6 +2295,7 @@
 "integrationsSignInNoneWaiting" = "لا يوجد تسجيل دخول قيد الانتظار.";
 "integrationsSignInPageAt" = "الصفحة على %1$@.";
 "integrationsSignInPageNotSignedIn" = "لم يتم تسجيل الدخول إلى %1$@. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.";
+"integrationsSignInPageReturn" = "ارجع إلى Infinitary لإكمال ربط %1$@. يمكنك إغلاق هذا التبويب.";
 "integrationsSignInPageSignedIn" = "تم تسجيل الدخول إلى %1$@. يمكنك إغلاق هذا التبويب والعودة إلى Infinitary.";
 "integrationsSignInTimedOut" = "انتهت مهلة تسجيل الدخول إلى %1$@: لم يرجع شيء من صفحته خلال 15 دقيقة. حاول مرة أخرى.";
 "integrationsSignInWaiting" = "أكمل تسجيل الدخول إلى %1$@ في متصفحك.";

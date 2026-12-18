@@ -2693,6 +2693,7 @@
     <string name="integrationsMcpSignInReason">Infinitary termine votre connexion à %1$s avec le secret de votre app.</string>
     <string name="integrationsMcpSignInResult">Une connexion à %1$s, sa clé durable gardée dans Secrets</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows ne lance pas %1$s tout seul : placez devant le programme qui l’exécute, par exemple node.exe pour un fichier JavaScript ou python.exe pour un fichier Python.</string>
+    <string name="integrationsMollieUnverifiedSignIn">La connexion Mollie enregistrée ne dispose pas d’une liste vérifiée d’autorisations en lecture seule. Reconnectez-vous pour connecter Mollie en lecture seule.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie a accordé une autorisation d’écriture (%1$s). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.</string>
     <string name="integrationsOutlookOfferBody">%1$s se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d\'abord sur une carte.</string>
     <string name="integrationsOutlookOfferOpen">Ouvrir Intégrations : la configuration d\'Outlook s\'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.</string>
@@ -2727,6 +2728,7 @@
     <string name="integrationsSignInNoneWaiting">Aucune connexion n’est en attente.</string>
     <string name="integrationsSignInPageAt">La page est sur %1$s.</string>
     <string name="integrationsSignInPageNotSignedIn">Non connecté à %1$s. Vous pouvez fermer cet onglet et revenir à Infinitary.</string>
+    <string name="integrationsSignInPageReturn">Revenez dans Infinitary pour terminer la connexion à %1$s. Vous pouvez fermer cet onglet.</string>
     <string name="integrationsSignInPageSignedIn">Connecté à %1$s. Vous pouvez fermer cet onglet et revenir à Infinitary.</string>
     <string name="integrationsSignInTimedOut">La connexion à %1$s a expiré : sa page n’a rien renvoyé en 15 minutes. Réessayez.</string>
     <string name="integrationsSignInWaiting">Terminez la connexion à %1$s dans votre navigateur.</string>

@@ -2351,6 +2351,7 @@ public enum PhoneMessages {
     public static func `integrationsMcpSignInReason`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInReason", [`name`]) }
     public static func `integrationsMcpSignInResult`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInResult", [`name`]) }
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
+    public static func `integrationsMollieUnverifiedSignIn`() -> String { PhoneWords.format("integrationsMollieUnverifiedSignIn", []) }
     public static func `integrationsMollieWriteScopeRefused`(`scopes`: String) -> String { PhoneWords.format("integrationsMollieWriteScopeRefused", [`scopes`]) }
     public static func `integrationsOutlookOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsOutlookOfferBody", [`name`]) }
     public static func `integrationsOutlookOfferOpen`() -> String { PhoneWords.format("integrationsOutlookOfferOpen", []) }
@@ -2385,6 +2386,7 @@ public enum PhoneMessages {
     public static func `integrationsSignInNoneWaiting`() -> String { PhoneWords.format("integrationsSignInNoneWaiting", []) }
     public static func `integrationsSignInPageAt`(`host`: String) -> String { PhoneWords.format("integrationsSignInPageAt", [`host`]) }
     public static func `integrationsSignInPageNotSignedIn`(`name`: String) -> String { PhoneWords.format("integrationsSignInPageNotSignedIn", [`name`]) }
+    public static func `integrationsSignInPageReturn`(`name`: String) -> String { PhoneWords.format("integrationsSignInPageReturn", [`name`]) }
     public static func `integrationsSignInPageSignedIn`(`name`: String) -> String { PhoneWords.format("integrationsSignInPageSignedIn", [`name`]) }
     public static func `integrationsSignInTimedOut`(`name`: String) -> String { PhoneWords.format("integrationsSignInTimedOut", [`name`]) }
     public static func `integrationsSignInWaiting`(`name`: String) -> String { PhoneWords.format("integrationsSignInWaiting", [`name`]) }
@@ -9947,6 +9949,7 @@ extension PhoneWords {
         "integrationsMcpSignInReason": ["name"],
         "integrationsMcpSignInResult": ["name"],
         "integrationsMcpWindowsOpensWithApp": ["file"],
+        "integrationsMollieUnverifiedSignIn": [],
         "integrationsMollieWriteScopeRefused": ["scopes"],
         "integrationsOutlookOfferBody": ["name"],
         "integrationsOutlookOfferOpen": [],
@@ -9981,6 +9984,7 @@ extension PhoneWords {
         "integrationsSignInNoneWaiting": [],
         "integrationsSignInPageAt": ["host"],
         "integrationsSignInPageNotSignedIn": ["name"],
+        "integrationsSignInPageReturn": ["name"],
         "integrationsSignInPageSignedIn": ["name"],
         "integrationsSignInTimedOut": ["name"],
         "integrationsSignInWaiting": ["name"],

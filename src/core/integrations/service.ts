@@ -80,7 +80,7 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
-import { actionEnabled, applyActionSwitches, type IntegrationSettings } from "./store";
+import { actionEnabled, type IntegrationSettings, saveActionSwitches } from "./store";
 import {
   actionSignature,
   IntegrationYeses,
@@ -252,10 +252,7 @@ export class IntegrationsService {
       ...(view.paused ? { paused: true } : {}),
       ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
       actions: row.connection.actions.map((spec) =>
-        listedAction(
-          spec,
-          integrationRule(this.allowed(row, spec), actionEnabled(row.settings, spec)),
-        ),
+        listedAction(spec, integrationRule(this.allowed(row, spec), this.isEnabled(row, spec))),
       ),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
     };
@@ -289,7 +286,7 @@ export class IntegrationsService {
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
-        const enabled = actionEnabled(row.settings, spec);
+        const enabled = this.isEnabled(row, spec);
         return {
           name: spec.name,
           effect: spec.effect,
@@ -471,7 +468,7 @@ export class IntegrationsService {
     const now = this.rows().find((entry) => entry.connection.id === row.connection.id);
     if (!placed || !now || now.ref !== row.ref || now.settings.paused) return undefined;
     const nowSpec = now.connection.actions.find((entry) => entry.name === spec.name);
-    if (!nowSpec || !actionEnabled(now.settings, nowSpec) || nowSpec.unavailable) return undefined;
+    if (!nowSpec || !this.isEnabled(now, nowSpec) || nowSpec.unavailable) return undefined;
     if (actionSignature(nowSpec) !== actionSignature(spec)) return undefined;
     const view = this.viewOf(now);
     const caller: IntegrationCaller = { kind: "task", taskId };
@@ -545,7 +542,7 @@ export class IntegrationsService {
         text: `${view.name} has no action "${action}". Its actions: ${row.connection.actions.map((entry) => entry.name).join(", ")}.`,
         refused: "invalid",
       };
-    if (!actionEnabled(row.settings, spec))
+    if (!this.isEnabled(row, spec))
       return {
         text: `${view.name}'s action ${spec.name} is off. The captain turns it on in Settings → Integrations.`,
         refused: "refused",
@@ -713,7 +710,7 @@ export class IntegrationsService {
     const view = this.viewOf(row);
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
     if (view.paused) return done({ kind: "refused", why: `${view.name} is paused` });
-    if (!spec || !actionEnabled(row.settings, spec))
+    if (!spec || !this.isEnabled(row, spec))
       return done({ kind: "refused", why: `${view.name}'s action ${ask.action} is off` });
     const signature = ask.ahead?.signature ?? ask.signature;
     if (!signature || !signatureHolds(spec, signature))
@@ -1111,7 +1108,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.rows().find((entry) => entry.connection.id === id);
     const spec = row?.connection.actions.find((entry) => entry.name === action);
     if (!row || !spec || ref === undefined || row.ref !== ref) return undefined;
-    return integrationRule(this.allowed(row, spec), actionEnabled(row.settings, spec));
+    return integrationRule(this.allowed(row, spec), this.isEnabled(row, spec));
   }
 
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
@@ -1205,7 +1202,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   private readerRule(row: Row, spec: IntegrationActionSpec): ReaderRule {
     // A file-saving action is refused for a reader (`fileRefusal`) whatever the captain set.
     if (spec.delivers === "file") return "closed";
-    if (!actionEnabled(row.settings, spec)) return integrationRule(false, false);
+    if (!this.isEnabled(row, spec)) return integrationRule(false, false);
     return integrationRule(this.runsForReader(row, spec), true);
   }
 
@@ -1603,7 +1600,7 @@ Do not repeat this call; read ${name} to check what happened first.`
         throw new IntegrationRefusal(
           `${this.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
         );
-      for (const name of applyActionSwitches(next, row.connection.actions, patch.actions)) {
+      for (const name of saveActionSwitches(this.options.store, row, next, patch.actions)) {
         const spec = row.connection.actions.find((entry) => entry.name === name);
         if (spec) this.grant(row, spec, false);
       }
@@ -1683,7 +1680,12 @@ Do not repeat this call; read ${name} to check what happened first.`
     const away = reconcileRows(this.options.store, rows);
     this.yeses.prune(rows.map(yesRow), away);
     this.keeps.prune(rows.map((row) => row.ref));
+    this.options.store.pruneStartsOffOn(rows.map((row) => row.ref));
     return rows;
+  }
+
+  private isEnabled(row: Row, spec: IntegrationActionSpec): boolean {
+    return actionEnabled(row.settings, spec, this.options.store.startsOffOn()[row.ref]);
   }
 
   private viewOf(row: Row): IntegrationView {
@@ -1706,7 +1708,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.bank ? { bank: row.connection.bank } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
-        const enabled = actionEnabled(row.settings, spec);
+        const enabled = this.isEnabled(row, spec);
         const kept = this.keeps.keptFor(row.ref, spec.name);
         return {
           name: spec.name,

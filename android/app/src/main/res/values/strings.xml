@@ -2607,6 +2607,7 @@
     <string name="integrationsMcpSignInReason">Infinitary finishes your %1$s sign-in with your app\'s secret.</string>
     <string name="integrationsMcpSignInResult">A %1$s sign-in, its lasting key kept in Secrets</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows does not start %1$s by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.</string>
+    <string name="integrationsMollieUnverifiedSignIn">Mollie\'s saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie granted write permission (%1$s). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.</string>
     <string name="integrationsOutlookOfferBody">%1$s connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.</string>
     <string name="integrationsOutlookOfferOpen">Open Integrations: Outlook\'s setup opens, and nothing starts until you press Connect.</string>
@@ -2641,6 +2642,7 @@
     <string name="integrationsSignInNoneWaiting">No sign-in is waiting.</string>
     <string name="integrationsSignInPageAt">The page is at %1$s.</string>
     <string name="integrationsSignInPageNotSignedIn">Not signed in to %1$s. You can close this tab and go back to Infinitary.</string>
+    <string name="integrationsSignInPageReturn">Return to Infinitary to finish connecting %1$s. You can close this tab.</string>
     <string name="integrationsSignInPageSignedIn">Signed in to %1$s. You can close this tab and go back to Infinitary.</string>
     <string name="integrationsSignInTimedOut">The sign-in to %1$s timed out: nothing came back from its page in 15 minutes. Try again.</string>
     <string name="integrationsSignInWaiting">Finish signing in to %1$s in your browser.</string>
