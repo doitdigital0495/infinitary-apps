@@ -9,7 +9,7 @@
       "picture": {
         "dark": "bank-accounts-read-only-integration-dark.png",
         "light": "bank-accounts-read-only-integration-light.png",
-        "alt": "Settings Integrations showing linked Rabobank personal and Knab business read-only bank rows, an upcoming renewal notice with Sign in again, the Add Bank button, and bank data listed under Delete"
+        "alt": "The Connections card in Settings Integrations showing Rabobank expanded with its three read-only actions set to Asks you, Knab with an upcoming renewal cutoff notice and Sign in again button, and the Add Bank button"
       },
       "docsSite": ["integrations"],
       "provenance": { "origin": "change" }
