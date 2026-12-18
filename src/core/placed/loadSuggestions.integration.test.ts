@@ -469,7 +469,7 @@ place.close();
     expect(endedPlaceholder?.kind).toBeUndefined();
 
     // 3. Older launcher without `suggest`: runs through the same `rerun` (runAsHold) path,
-    //    omits `--kind`, and passes platform-sized BUILD_NEEDS fallback (4096 MiB on Linux, 6144 on macOS).
+    //    omits `--kind`, and passes platform-sized BUILD_NEEDS fallback (5632 MiB on Linux, 6144 on macOS).
     const fakeBin = join(dir, "old-bin");
     mkdirSync(fakeBin, { recursive: true });
     const fakeLoad = join(fakeBin, "infinitary-load-axi");

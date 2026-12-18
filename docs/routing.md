@@ -358,8 +358,8 @@ Among compatible computers with fresh facts, the best model preference is select
 If that preference has no capacity, the result waits rather than quietly choosing a weaker model on an idle computer.
 If no compatible fresh computer offers it, the existing fallback order ranks the available choices.
 A runtime default names no model, so it ranks after every computer whose preview names one.
-At equal model preference, the largest minimum of CPU headroom/demand and memory headroom/demand wins.
-A computer id breaks an exact tie deterministically, independently of input order; the home participates in the same comparison, with no fallback penalty or capacity bonus.
+At equal model preference, the largest score wins: the minimum of CPU headroom/demand and swap-adjusted memory headroom/demand (`max(0, remainingMemory - swapUsedBytes) / demand`), divided by `1 + waitingRuns` from the computer's fresh heavy-run line; swap and waiting runs never trigger `memory-busy` rejection for a lone compatible computer.
+Ties break by fewer waiting runs, then lower swap used, then computer id deterministically, independently of input order; the home participates in the same comparison, with no fallback penalty or capacity bonus.
 The result includes the candidate readings and their ages, capacity, reserved demand, remaining room, missing tools, model preview and typed rejection reasons.
 Automatic placement saves at most 64 candidate explanations, including the chosen computer, in one task-owned commitment snapshot.
 That snapshot is historical, never a fresh observation after restart; `docs/helper.md`, "Automatic starts", owns the commitment and recovery rules.

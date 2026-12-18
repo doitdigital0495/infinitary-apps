@@ -38,8 +38,10 @@ export type ComputerChoiceComputer = {
   here: boolean;
   /** Room to start now, busy, or out of reach. */
   status: "room" | "busy" | "away";
-  /** How many more tasks like this one it has room for now; absent when unread. */
+  /** How many more tasks like this one it has room for now (unpenalized); absent when unread. */
   roomFor?: number;
+  /** Queue- and swap-penalized placement score used for ordering computers with room; falls back to roomFor. */
+  rankScore?: number;
   /** Heavy runs currently waiting in this computer's fresh load line. */
   waitingRuns?: number;
   /** Swap bytes currently in use on this computer. */
@@ -345,8 +347,9 @@ export function readSignalPick(
   const most = (list: typeof pool) => {
     const continued = list.filter((row) => row.computer.continued);
     return (continued.length ? continued : list).reduce((a, b) => {
-      const roomDiff = (b.computer.roomFor ?? 0) - (a.computer.roomFor ?? 0);
-      if (roomDiff !== 0) return roomDiff > 0 ? b : a;
+      const aScore = a.computer.rankScore ?? a.computer.roomFor ?? 0;
+      const bScore = b.computer.rankScore ?? b.computer.roomFor ?? 0;
+      if (bScore !== aScore) return bScore > aScore ? b : a;
       const waitDiff = (a.computer.waitingRuns ?? 0) - (b.computer.waitingRuns ?? 0);
       if (waitDiff !== 0) return waitDiff > 0 ? b : a;
       const swapDiff = (a.computer.swapUsedBytes ?? 0) - (b.computer.swapUsedBytes ?? 0);
@@ -383,18 +386,6 @@ function computerLine(computer: ComputerChoiceComputer, version: QuestionVersion
   return [
     `${computer.name} (${where})`,
     status,
-    ...(computer.waitingRuns
-      ? [
-          // i18n-exempt: served only to the decision model, never shown to a person
-          `${computer.waitingRuns} heavy ${computer.waitingRuns === 1 ? "run" : "runs"} waiting in line`,
-        ]
-      : []),
-    ...(computer.swapUsedBytes
-      ? [
-          // i18n-exempt: served only to the decision model, never shown to a person
-          `${(computer.swapUsedBytes / 1024 ** 3).toFixed(1)} GiB swap in use`,
-        ]
-      : []),
     ...(computer.model ? [`best model here ${computer.model}`] : []),
     ...(computer.continued ? ["the work this task continues ran here"] : []),
   ].join("; ");

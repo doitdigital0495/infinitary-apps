@@ -1049,9 +1049,9 @@ child.on("exit", () => process.exit(0));
       "check-changed-4p",
     );
     expect(learningKind("typecheck", { processors: 2, memoryMib: 2048 })).toBe("typecheck");
-    expect(learningKind("build", { processors: 2, memoryMib: 4096 })).toBe("build");
-    // SCR-853 Fix 3: Linux builds ask 4 GiB instead of Mac-sized 6 GiB.
-    expect(buildNeeds("linux")).toEqual({ processors: 2, memoryMib: 4096 });
+    expect(learningKind("build", { processors: 2, memoryMib: 5632 })).toBe("build");
+    // SCR-853 Fix 3: Linux builds ask 5632 MiB (from 5357 MiB measured peak) instead of Mac-sized 6144 MiB.
+    expect(buildNeeds("linux")).toEqual({ processors: 2, memoryMib: 5632 });
     expect(buildNeeds("darwin")).toEqual({ processors: 2, memoryMib: 6144 });
   });
 

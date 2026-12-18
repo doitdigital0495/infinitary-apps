@@ -742,11 +742,22 @@ export class AutomaticPlacement {
           row.resources.status === "fresh"
             ? row.resources.observation.memory.swapUsedBytes
             : undefined;
+        // roomFor reports unpenalized task headroom to cc13; rankScore carries the queue- and swap-penalized score for ordering.
+        const headroom =
+          !busy && row.remaining
+            ? Math.floor(
+                Math.min(
+                  row.remaining.cpu / requirements.demand.cpu,
+                  row.remaining.memoryBytes / requirements.demand.memoryBytes,
+                ),
+              )
+            : undefined;
         return [
           {
             ...base,
             status: busy ? "busy" : "room",
-            ...(!busy && row.score !== null ? { roomFor: Math.floor(row.score) } : {}),
+            ...(headroom !== undefined ? { roomFor: headroom } : {}),
+            ...(!busy && row.score !== null ? { rankScore: row.score } : {}),
             ...(row.waitingRuns ? { waitingRuns: row.waitingRuns } : {}),
             ...(swapUsedBytes ? { swapUsedBytes } : {}),
             ...(choice ? { model: `${choice.provider}/${choice.id}` } : {}),

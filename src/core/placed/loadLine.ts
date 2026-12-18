@@ -75,11 +75,12 @@ const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
- * After it nothing passes. Only a run of the first run's own priority whose
- * task holds no more passes it (INF-10591, the captain's "only runs of its own
- * priority pass it"; INF-11418); a first run that a run ranking before it put
- * back, more urgent or of a task holding less, keeps the window time it used.
- * In memory only: a restart never restarts a window.
+ * After it nothing passes, except smaller runs passing a front ask over half
+ * of empty memory up to `LARGE_MEMORY_PASSING_WINDOW_MS`. Only a run of the
+ * first run's own priority whose task holds no more passes it (INF-10591, the
+ * captain's "only runs of its own priority pass it"; INF-11418); a first run
+ * that a run ranking before it put back, more urgent or of a task holding less,
+ * keeps the window time it used. In memory only: a restart never restarts a window.
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;
 /**
@@ -132,7 +133,7 @@ export type LoadJournalEntry = {
   capacity?: LoadDemand | null;
   /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
   basis?: "capacity" | "installed" | "override";
-  /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS), closed after it. */
+  /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS or LARGE_MEMORY_PASSING_WINDOW_MS), closed after it. */
   passing?: "window" | "closed";
   pressure?: string;
   running?: number;

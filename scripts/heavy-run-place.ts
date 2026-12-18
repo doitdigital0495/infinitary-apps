@@ -139,10 +139,10 @@ export const TYPECHECK_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: 2048 }
 /**
  * `pnpm build` (`scripts/build.ts`): a warm build measured 1.41 avg processors (83 s of CPU in 59 s) and a
  * peak of 5611 MiB summed over its processes on the Mac mini, under the 4 GiB heap bound each worker keeps.
- * On Linux a warm build measured ~4.1 GiB RSS, so Linux asks 4 GiB instead of Mac-sized 6 GiB.
+ * On Linux Ubuntu builds peaked at 5357 and 5329 MiB in the load journal, so Linux asks 5632 MiB instead of 6144 MiB.
  */
 export function buildNeeds(platform: NodeJS.Platform = process.platform): HeavyRunNeeds {
-  return { processors: 2, memoryMib: platform === "linux" ? 4096 : 6144 };
+  return { processors: 2, memoryMib: platform === "linux" ? 5632 : 6144 };
 }
 
 export const BUILD_NEEDS: HeavyRunNeeds = buildNeeds();
