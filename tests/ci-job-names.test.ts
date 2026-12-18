@@ -405,6 +405,24 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     scenario: { github: { event_name: "workflow_dispatch" } },
   },
   {
+    file: "fork-release.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { version: "0.8.19-alpha.9001", mode: "dry-run" },
+      needs: {
+        build: {
+          result: "success",
+          outputs: {
+            rounds: "[1]",
+            round_count: "1",
+            checks: '["card-overlay-windows","installed-windows"]',
+          },
+        },
+      },
+    },
+  },
+  {
     file: "wsl.yml",
     trigger: "Manual request",
     scenario: { github: { event_name: "workflow_dispatch" } },

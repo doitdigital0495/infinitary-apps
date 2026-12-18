@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-workflow",
+      "reason": "Internal fork CI release workflow and bundle helpers running on GitHub-hosted runners."
+    }
+  ]
+}
