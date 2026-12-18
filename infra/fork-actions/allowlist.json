@@ -1,0 +1,33 @@
+{
+  "requirePublic": true,
+  "actionsPermissions": {
+    "enabled": true,
+    "allowed_actions": "all"
+  },
+  "forkPrContributorApproval": "all_external_contributors",
+  "activeWorkflows": [
+    ".github/workflows/agent-memory.yml",
+    ".github/workflows/android.yml",
+    ".github/workflows/appimage-relaunch.yml",
+    ".github/workflows/batch-checks.yml",
+    ".github/workflows/batch-pull-request.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/claude-managed-tier.yml",
+    ".github/workflows/docs-site.yml",
+    ".github/workflows/installed-browser-policy.yml",
+    ".github/workflows/journeys.yml",
+    ".github/workflows/linux-packages.yml",
+    ".github/workflows/linux-startup.yml",
+    ".github/workflows/mac-placement-probe-leg.yml",
+    ".github/workflows/mac-placement-probe.yml",
+    ".github/workflows/phone.yml",
+    ".github/workflows/prompt-budget.yml",
+    ".github/workflows/replay.yml",
+    ".github/workflows/size-warning.yml",
+    ".github/workflows/source-journeys.yml",
+    ".github/workflows/verify.yml",
+    ".github/workflows/windows-feasibility.yml",
+    ".github/workflows/windows.yml",
+    ".github/workflows/wsl.yml"
+  ]
+}
