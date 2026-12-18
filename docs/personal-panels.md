@@ -417,7 +417,7 @@ A stop is written to the record before the process is killed (`PanelStops`, the 
 Its fields follow the freeze record's incident: an `incidentId`, the wall-clock `at` as a label, how long the loop was silent on a monotonic clock, and whether the process was seen to end.
 The owner kills the process, waits `PANEL_KILL_WAIT_MS` for its end, and kills it by its process id when it is still there; `termination` says whether the end was seen.
 A process that ends on its own is stopped the same way, with reason `exited`.
-On a clean app quit or stop signal (`SIGTERM`, `SIGINT`, `SIGHUP`), the host marks panel runtimes as shutting down synchronously before async network and SSH teardown runs, and each worker holds a brief grace window on group stop signals so a shutdown or VM reboot exit is not recorded as a panel stop while real crashes, external kills, hangs and forced stops outside shutdown are still recorded.
+On a clean app quit or stop signal (`SIGTERM`, `SIGINT`, `SIGHUP`), including while the home is still starting, the host signals panel runtimes to shut down synchronously before async network and SSH teardown runs, and each worker holds a brief grace window on group stop signals so healthy workers are not recorded as stopped and start again cleanly on the next launch, while real crashes, external kills, hangs and forced stops outside shutdown are still recorded.
 Every call waiting on it is refused with the stop's words; an unconfirmed outside effect is never replayed.
 
 A stop is keyed by source, panel id, `live` or `draft`, and the code version stopped.

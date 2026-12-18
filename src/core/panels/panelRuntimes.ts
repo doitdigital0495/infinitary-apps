@@ -169,6 +169,8 @@ export type PanelRuntimesOptions = {
   startMs?: number;
   killWaitMs?: number;
   minIntervalMs?: number;
+  /** Aborted synchronously when app shutdown begins, before personal panels activate. */
+  shutdownSignal?: AbortSignal;
 };
 
 type Waiting = { resolve: (value: unknown) => void; reject: (error: Error) => void };
@@ -177,10 +179,17 @@ export class PanelRuntimes {
   private readonly clock: PanelClock;
   private readonly live = new Set<Runtime>();
   private readonly stopListeners = new Set<(runtime: PanelRuntime, stop: PanelStop) => void>();
+  private readonly onShutdownSignal?: () => void;
   private shuttingDown = false;
 
   constructor(private readonly options: PanelRuntimesOptions) {
     this.clock = options.clock ?? realClock;
+    if (options.shutdownSignal?.aborted) {
+      this.shuttingDown = true;
+    } else if (options.shutdownSignal) {
+      this.onShutdownSignal = () => this.beginShutdown();
+      options.shutdownSignal.addEventListener("abort", this.onShutdownSignal, { once: true });
+    }
   }
 
   onStop(listener: (runtime: PanelRuntime, stop: PanelStop) => void): () => void {
@@ -257,6 +266,9 @@ export class PanelRuntimes {
    */
   beginShutdown(): void {
     this.shuttingDown = true;
+    if (this.onShutdownSignal) {
+      this.options.shutdownSignal?.removeEventListener("abort", this.onShutdownSignal);
+    }
     this.disposeAll();
   }
 

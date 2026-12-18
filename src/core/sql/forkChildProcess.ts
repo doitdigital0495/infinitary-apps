@@ -7,7 +7,11 @@ import type { HostChildProcess, HostChildSpawner } from "../host";
  * instead (src/main/host/electronHost.ts), because the packaged binary's
  * run-as-node fuse is off and `fork` would start the whole app.
  */
-export function forkChildProcess(entryPath: string): HostChildSpawner {
+export function forkChildProcess(
+  entryPath: string,
+  options?: { killSignal?: NodeJS.Signals },
+): HostChildSpawner {
+  const killSignal = options?.killSignal ?? "SIGKILL";
   return {
     spawn: (): HostChildProcess => {
       const child = fork(entryPath, [], {
@@ -18,7 +22,7 @@ export function forkChildProcess(entryPath: string): HostChildSpawner {
       const stop = (): void => {
         if (stopped) return;
         stopped = true;
-        child.kill("SIGKILL");
+        child.kill(killSignal);
       };
       const exitListeners: ((code: number | null) => void)[] = [];
       child.once("exit", (code) => {

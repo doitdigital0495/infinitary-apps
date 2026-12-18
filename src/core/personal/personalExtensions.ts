@@ -879,7 +879,6 @@ export class PersonalExtensions {
     this.stopWatching();
     this.events?.dispose();
     for (const off of this.unsubscribe) off();
-    for (const entry of [...this.loaded.values(), ...this.drafts.values()]) entry.server?.dispose();
     this.options.runtimes?.disposeAll();
     this.loaded.clear();
     this.drafts.clear();

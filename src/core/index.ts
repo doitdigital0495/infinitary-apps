@@ -79,6 +79,8 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /** Aborted synchronously when app shutdown begins, before personal panels activate. */
+  shutdownSignal?: AbortSignal;
 };
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
@@ -142,6 +144,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(options.shutdownSignal ? { shutdownSignal: options.shutdownSignal } : {}),
   });
   let standbys: Standbys | undefined;
   // One set of window asks, so a window's answer reaches the move's asks and the first mate's alike.

@@ -1,4 +1,3 @@
-import { fork } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -48,7 +47,9 @@ afterEach(() => {
   for (const runtimes of open.splice(0)) runtimes.disposeAll();
 });
 
-function setup(options: { spawner?: HostChildSpawner; startMs?: number } = {}) {
+function setup(
+  options: { spawner?: HostChildSpawner; startMs?: number; killPid?: (pid: number) => void } = {},
+) {
   const db = openInMemoryDatabase();
   const store = new PersonalStore(db);
   const stops = new PanelStops(db);
@@ -59,6 +60,7 @@ function setup(options: { spawner?: HostChildSpawner; startMs?: number } = {}) {
     beatMs: 100,
     silenceMs: 1_500,
     ...(options.startMs !== undefined ? { startMs: options.startMs } : {}),
+    ...(options.killPid ? { killPid: options.killPid } : {}),
     killWaitMs: 1_000,
     minIntervalMs: 50,
     onStop: (runtime, stop) => stopped.push({ runtime, stop }),
@@ -405,58 +407,45 @@ describe("a panel's background work reaches its integrations", () => {
 });
 
 /**
- * Forks the real panel worker and kills with SIGTERM (matching Electron's
- * utilityProcess.kill() on Linux/macOS) while exposing spawned PIDs and exit
- * promises so tests can exercise the real shutdown-versus-SIGTERM race.
+ * Wraps `forkChildProcess` to record spawned PIDs and exit codes without
+ * duplicating the Node fork adapter's IPC and exit bookkeeping.
  */
-function sigtermSpawner(entryPath: string): {
+function observeSpawner(base: HostChildSpawner): {
   spawner: HostChildSpawner;
   pids: number[];
   exited: Promise<number | null>[];
+  settled: boolean[];
 } {
   const pids: number[] = [];
   const exited: Promise<number | null>[] = [];
+  const settled: boolean[] = [];
   return {
     pids,
     exited,
+    settled,
     spawner: {
       spawn: () => {
-        const child = fork(entryPath, [], {
-          execArgv: [],
-          stdio: ["ignore", "inherit", "inherit", "ipc"],
-        });
+        const child = base.spawn();
+        const index = settled.length;
+        settled.push(false);
         if (child.pid !== undefined) pids.push(child.pid);
-        let done = false;
-        const exitListeners: ((code: number | null) => void)[] = [];
         exited.push(
           new Promise<number | null>((resolve) => {
-            child.once("exit", (code) => {
-              done = true;
-              for (const listener of exitListeners) listener(code);
+            child.onExit((code) => {
+              settled[index] = true;
               resolve(code);
             });
           }),
         );
-        return {
-          pid: child.pid,
-          postMessage: (message) => {
-            if (done || !child.connected) return;
-            child.send(message as never, () => {});
-          },
-          onMessage: (listener) => child.on("message", listener),
-          onExit: (listener) => {
-            exitListeners.push(listener);
-          },
-          kill: () => {
-            if (!done) child.kill("SIGTERM");
-          },
-        };
+        return child;
       },
     },
   };
 }
 
-describe("shutdown versus SIGTERM race on real panel workers", () => {
+const describePosix = process.platform === "win32" ? describe.skip : describe;
+
+describe("shutdown disposal and forced stop on real panel workers", () => {
   const identity = (id: string): PanelRuntimeIdentity => ({
     source: "yours",
     id,
@@ -464,60 +453,51 @@ describe("shutdown versus SIGTERM race on real panel workers", () => {
     version: "v1",
   });
 
-  // Goal + constraint: VM reboot sends SIGTERM to the cgroup (child and parent);
-  // even when SIGTERM hits the child slightly before parent shutdown begins,
-  // no panel_stops row is saved.
-  it("records no panel_stops row when SIGTERM hits a worker just before beginShutdown", async () => {
-    const helper = sigtermSpawner(ENTRY);
+  // Goal: clean shutdown via beginShutdown disposes responsive workers over IPC
+  // with exit code 0 and writes no panel_stops row (portable across all platforms).
+  it("disposes a running worker cleanly via IPC stop on beginShutdown without recording a panel_stops row", async () => {
+    const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
     const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
-    const entry = module("healthy", "export const actions = { ping: () => 'ok' };");
-    const id = identity("healthy");
-    await runtimes.start(id, entry, servicesFor("healthy"));
-    const pid = helper.pids[0] as number;
+    const entry = module("clean-shutdown", "export const actions = { ping: () => 'ok' };");
+    const id = identity("clean-shutdown");
+    await runtimes.start(id, entry, servicesFor("clean-shutdown"));
 
-    process.kill(pid, "SIGTERM");
-    await new Promise((resolve) => setTimeout(resolve, 30));
     runtimes.beginShutdown();
-    await helper.exited[0];
+    const exitCode = await helper.exited[0];
 
+    expect(exitCode).toBe(0);
     expect(runtimes.running).toBe(0);
     expect(stopped).toEqual([]);
     expect(stops.holding(id)).toBeNull();
   });
 
-  // Goal: real crashes and external SIGTERM outside shutdown are still recorded.
-  it("still records an exited panel_stops row when SIGTERM kills a worker outside shutdown", async () => {
-    const helper = sigtermSpawner(ENTRY);
-    const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
-    const entry = module("killed", "export const actions = { ping: () => 'ok' };");
-    const id = identity("killed");
-    await runtimes.start(id, entry, servicesFor("killed"));
-    const pid = helper.pids[0] as number;
-
-    process.kill(pid, "SIGTERM");
-    await helper.exited[0];
-    await until(() => stopped.length === 1);
-
-    expect(stops.holding(id)).toMatchObject({
-      reason: "exited",
-      termination: "confirmed",
-    });
-  });
-
   // Constraint: forced stop and Runtime.kill() keep working under SIGTERM-based kill().
-  it("confirms forced stop of a hung worker and promptly disposes a responsive worker under SIGTERM kill", async () => {
-    const helper = sigtermSpawner(ENTRY);
-    const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
+  // Asserts clean IPC exit code 0 for responsive dispose (distinguishing IPC stop from
+  // SIGTERM fallback) and actual SIGKILL escalation + signal exit (null) for a hung worker.
+  it("exits responsive workers cleanly via IPC stop and escalates hung workers to SIGKILL under SIGTERM kill", async () => {
+    const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
+    const sigkilledPids: number[] = [];
+    const { runtimes, stops, stopped, servicesFor, module } = setup({
+      spawner: helper.spawner,
+      killPid: (pid) => {
+        sigkilledPids.push(pid);
+        try {
+          process.kill(pid, "SIGKILL");
+        } catch {
+          // Already gone.
+        }
+      },
+    });
 
-    // Responsive worker disposed via runtime.dispose() exits promptly on stop message.
+    // Responsive worker disposed via runtime.dispose() exits with code 0 via IPC stop,
+    // never waiting for SIGTERM fallback (which exits with code null) or SIGKILL.
     const healthyEntry = module("dispose-fast", "export const actions = { ping: () => 'ok' };");
     const healthyId = identity("dispose-fast");
     const healthy = await runtimes.start(healthyId, healthyEntry, servicesFor("dispose-fast"));
-    const disposeStart = performance.now();
     healthy.dispose();
-    await helper.exited[0];
-    const disposeElapsedMs = performance.now() - disposeStart;
-    expect(disposeElapsedMs).toBeLessThan(800);
+    const healthyExitCode = await helper.exited[0];
+    expect(healthyExitCode).toBe(0);
+    expect(sigkilledPids).toEqual([]);
     expect(stops.holding(healthyId)).toBeNull();
 
     // Hung worker cannot answer SIGTERM, so Runtime.kill() escalates to SIGKILL and confirms termination.
@@ -527,14 +507,63 @@ describe("shutdown versus SIGTERM race on real panel workers", () => {
     );
     const hungId = identity("hung-sigterm");
     const hung = await runtimes.start(hungId, hungEntry, servicesFor("hung-sigterm"));
+    const hungPid = helper.pids[1] as number;
     const frozen = hung.invoke("freeze", null);
     await expect(frozen).rejects.toThrow(/stopped responding/);
-    await helper.exited[1];
+    const hungExitCode = await helper.exited[1];
     await until(() => stops.holding(hungId)?.termination === "confirmed");
+    expect(hungExitCode).toBeNull();
+    expect(sigkilledPids).toContain(hungPid);
     expect(stopped).toHaveLength(1);
     expect(stops.holding(hungId)).toMatchObject({
       reason: "unresponsive",
       termination: "confirmed",
+    });
+  });
+
+  describePosix("POSIX SIGTERM shutdown race", () => {
+    // Goal + constraint: VM reboot sends SIGTERM to the cgroup (child and parent);
+    // even when SIGTERM hits the child before parent shutdown begins, the worker
+    // holds its grace window so beginShutdown disposes it cleanly with no panel_stops row.
+    it("records no panel_stops row when SIGTERM hits a worker just before beginShutdown", async () => {
+      const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
+      const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
+      const entry = module("healthy", "export const actions = { ping: () => 'ok' };");
+      const id = identity("healthy");
+      await runtimes.start(id, entry, servicesFor("healthy"));
+      const pid = helper.pids[0] as number;
+
+      process.kill(pid, "SIGTERM");
+      // Wait briefly so the worker receives SIGTERM first while still inside its grace window.
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      expect(helper.settled[0]).toBe(false);
+      runtimes.beginShutdown();
+      const exitCode = await helper.exited[0];
+
+      expect(exitCode).toBe(0);
+      expect(runtimes.running).toBe(0);
+      expect(stopped).toEqual([]);
+      expect(stops.holding(id)).toBeNull();
+    });
+
+    // Goal: real crashes and external SIGTERM outside shutdown are still recorded.
+    it("still records an exited panel_stops row when SIGTERM kills a worker outside shutdown", async () => {
+      const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
+      const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
+      const entry = module("killed", "export const actions = { ping: () => 'ok' };");
+      const id = identity("killed");
+      await runtimes.start(id, entry, servicesFor("killed"));
+      const pid = helper.pids[0] as number;
+
+      process.kill(pid, "SIGTERM");
+      const exitCode = await helper.exited[0];
+      await until(() => stopped.length === 1);
+
+      expect(exitCode).toBeNull();
+      expect(stops.holding(id)).toMatchObject({
+        reason: "exited",
+        termination: "confirmed",
+      });
     });
   });
 });

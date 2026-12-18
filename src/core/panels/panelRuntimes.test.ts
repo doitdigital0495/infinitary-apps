@@ -380,4 +380,64 @@ describe("PanelRuntimes' watch", () => {
     expect(children).toHaveLength(2);
     expect(stops.holding(lateIdentity)).toBeNull();
   });
+
+  // Goal: a quit during startup (before home mode is published) must reach PanelRuntimes
+  // via shutdownSignal before personal-panel activation and while workers are already running.
+  it("honors shutdownSignal when aborted before construction or while workers are running", async () => {
+    const preAborted = new AbortController();
+    preAborted.abort();
+    const preChildren: StandIn[] = [];
+    const preStops = new PanelStops(openInMemoryDatabase());
+    const preRuntimes = new PanelRuntimes({
+      spawner: {
+        spawn: () => {
+          const child = new StandIn();
+          preChildren.push(child);
+          return child;
+        },
+      },
+      stops: preStops,
+      clock: new ManualClock(),
+      shutdownSignal: preAborted.signal,
+    });
+    await expect(preRuntimes.start(identity, "/tmp/pre.mjs", services)).rejects.toThrow(
+      /app is quitting/,
+    );
+    expect(preChildren).toHaveLength(0);
+    expect(preStops.holding(identity)).toBeNull();
+
+    const controller = new AbortController();
+    const children: StandIn[] = [];
+    const stops = new PanelStops(openInMemoryDatabase());
+    const stopped: PanelStop[] = [];
+    const runtimes = new PanelRuntimes({
+      spawner: {
+        spawn: () => {
+          const child = new StandIn();
+          children.push(child);
+          return child;
+        },
+      },
+      stops,
+      clock: new ManualClock(),
+      shutdownSignal: controller.signal,
+      onStop: (_runtime, stop) => stopped.push(stop),
+    });
+    const starting = runtimes.start(identity, "/tmp/during-boot.mjs", services);
+    const child = children[0] as StandIn;
+    child.say({ type: "loaded", actions: [], background: [] });
+    const runtime = await starting;
+    child.kill = () => {
+      child.killed += 1;
+    };
+
+    controller.abort();
+
+    expect(runtime.state).toBe("disposed");
+    expect(runtimes.running).toBe(0);
+    expect(child.sent).toContainEqual({ type: "stop" });
+    child.exit(null);
+    expect(stopped).toEqual([]);
+    expect(stops.holding(identity)).toBeNull();
+  });
 });

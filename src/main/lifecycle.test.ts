@@ -4,7 +4,7 @@ import { LaunchWatch } from "../core/personal/safeMode";
 import { openInMemoryDatabase } from "../core/storage/db";
 import { SettingsStore } from "../core/storage/settingsStore";
 import { type BeforeQuitEvent, deferCoreDisposal } from "./lifecycle";
-import { closeHome } from "./shellHome";
+import { closeHome, ShellHome } from "./shellHome";
 
 it("defers launch-marker disposal until an emitting SQLite query has returned", async () => {
   const db = openInMemoryDatabase();
@@ -139,4 +139,73 @@ it("calls core.beginDispose synchronously before closeHome awaits network and SS
     "stopSsh",
     "core.dispose",
   ]);
+});
+
+// Goal: a quit during home startup (while startCore or connection.settled() is still
+// pending, before Shell.mode is published) must reach PanelRuntimes synchronously via
+// shutdownSignal and invoke core.beginDispose once startCore returns.
+it("propagates shutdownSignal to startCore and calls core.beginDispose when aborted during startup", async () => {
+  const shutdown = new AbortController();
+  let seenSignal: AbortSignal | undefined;
+  let releaseCore!: () => void;
+  const coreReady = new Promise<void>((resolve) => {
+    releaseCore = resolve;
+  });
+  let beginDisposeCalls = 0;
+
+  const home = new ShellHome(
+    {
+      startCore: async (hooks) => {
+        seenSignal = hooks?.shutdownSignal;
+        await coreReady;
+        return {
+          beginDispose: () => {
+            beginDisposeCalls += 1;
+          },
+          events: { subscribe: () => () => {} },
+          services: {
+            workDevices: { attach: () => () => {} },
+            policy: {
+              subscribe: () => () => {},
+              current: () => ({ effective: { remoteAccess: { mode: "none" } } }),
+            },
+            devices: { followNetwork: () => () => {} },
+            sshConnections: { start: () => () => Promise.resolve() },
+            resetFarewells: { start: () => () => {} },
+            preferences: {},
+          },
+        } as never;
+      },
+      startConnection: () =>
+        ({
+          settled: () => Promise.resolve(),
+          localDoor: () => null,
+          close: () => Promise.resolve(),
+        }) as never,
+    } as never,
+    {
+      mode: null,
+      attendance: null,
+      shutdownSignal: shutdown.signal,
+      preferences: { use: () => {} } as never,
+      now: () => 0,
+      firstMates: {} as never,
+      ownPush: () => {},
+      readAgainHere: () => {},
+      linkBackHere: () => {},
+      dropLinks: () => {},
+    },
+  );
+
+  const starting = home.becomeHome();
+  expect(seenSignal).toBe(shutdown.signal);
+  expect(seenSignal?.aborted).toBe(false);
+
+  // Abort while startCore is still pending (before mode is published).
+  shutdown.abort();
+  expect(seenSignal?.aborted).toBe(true);
+
+  releaseCore();
+  await starting;
+  expect(beginDisposeCalls).toBe(1);
 });

@@ -120,6 +120,8 @@ export class Shell {
   private readonly joins: ShellJoins;
   /** This computer's own first mate's start, stop and move. */
   private readonly home: ShellHome;
+  /** Aborted synchronously when app shutdown begins, reaching cores still starting. */
+  private readonly shutdown = new AbortController();
 
   constructor(private readonly options: ShellOptions) {
     this.tailscale = new ShellTailscale(() => this.mode, options);
@@ -163,6 +165,7 @@ export class Shell {
       get attendance() {
         return shell.attendance;
       },
+      shutdownSignal: this.shutdown.signal,
       preferences: this.preferences,
       now: this.now,
       firstMates: this.firstMates,
@@ -932,6 +935,7 @@ export class Shell {
    * disposal awaits network or SSH teardown.
    */
   beginDispose(): void {
+    this.shutdown.abort();
     if (this.mode?.kind === "home") this.mode.core.beginDispose?.();
   }
 
