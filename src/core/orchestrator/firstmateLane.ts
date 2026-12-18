@@ -4,11 +4,7 @@ import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch } from "../knowledge/origin";
 import type { SelfSourceFacts } from "../selfSource/resolve";
 import type { ModelSession } from "../session/session";
-import {
-  FIRSTMATE_RECIPIENT,
-  type InboxRow,
-  WAKE_COALESCE_MS,
-} from "../storage/inboxStore";
+import { FIRSTMATE_RECIPIENT, type InboxRow, WAKE_COALESCE_MS } from "../storage/inboxStore";
 import type { AnswerDeliveryCheck } from "./answerDeliveryCheck";
 import type { ServedInput } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgentOptions";
@@ -47,9 +43,7 @@ export function servedTurn(
     const origin = wake.origin ?? "agent";
     const body = wake.body;
     segments.push(
-      origin === "captain"
-        ? { kind: "user", body, origin }
-        : { kind: "wake", body, origin },
+      origin === "captain" ? { kind: "user", body, origin } : { kind: "wake", body, origin },
     );
     sources.push({ id: wake.id, ref: wake.ref });
   }
@@ -158,8 +152,7 @@ export class FirstmateLane {
         row.facts?.kind === "panel-update-asked" ||
         row.facts?.kind === "move-space-asked" ||
         (row.facts?.kind === "captain-start" && row.facts.move === "start") ||
-        (row.facts?.kind === "firstmate-task-handed" &&
-          row.facts.by === "captain"),
+        (row.facts?.kind === "firstmate-task-handed" && row.facts.by === "captain"),
     );
     if (waited < this.coalesceMs && !waiting) {
       this.scheduleCoalesceDrain(this.coalesceMs - waited);
@@ -174,22 +167,10 @@ export class FirstmateLane {
     // A quit that lands while the drain waits ends it before it reads the
     // lane again: the rows stay undelivered for the next boot.
     const session = await this.host.seat.ensureSession();
-    if (
-      this.host.disposed() ||
-      !session ||
-      session.isStreaming() ||
-      this.host.running()
-    )
-      return;
+    if (this.host.disposed() || !session || session.isStreaming() || this.host.running()) return;
     // Paused (no account can serve): rows stay queued for a later drain.
     const admitted = await this.host.seat.admitTurn(session);
-    if (
-      this.host.disposed() ||
-      !admitted ||
-      admitted.isStreaming() ||
-      this.host.running()
-    )
-      return;
+    if (this.host.disposed() || !admitted || admitted.isStreaming() || this.host.running()) return;
     this.host.seat.serveInstructionsAt(admitted);
     this.host.announceLimitCut();
     // Admission, the instructions served or a cut turn may have queued a
@@ -209,9 +190,7 @@ export class FirstmateLane {
     );
     // The answer-delivery retry is served alone: a typed wake of its own,
     // never batched with anything and never carried on a captain's turn.
-    const retry = choice
-      ? undefined
-      : pending.find((row) => row.facts?.kind === "answer-missing");
+    const retry = choice ? undefined : pending.find((row) => row.facts?.kind === "answer-missing");
     // So is an answer a captain's message waits on: the turn that reads it
     // reads that message alone, so nothing else in it counts toward it
     // (docs/task-capture.md "Waiting for an answer"). Parked captain words
@@ -236,25 +215,20 @@ export class FirstmateLane {
           : outage
             ? [outage]
             : pending.filter(
-                (row) =>
-                  this.host.delivery.waitingOn(row).length === 0 &&
-                  !isOutageRow(row, after),
+                (row) => this.host.delivery.waitingOn(row).length === 0 && !isOutageRow(row, after),
               );
     if (batch.length === 0) return;
     // A choice's turn carries only that choice's own pictures (`choice-attachments.md`),
     // and so does any turn that serves fewer rows than were pending, such as an
     // outage run's: another row's pictures never ride on it.
     const batchImages =
-      batch.length === pending.length
-        ? served.images
-        : this.host.pictures.serve(batch).images;
+      batch.length === pending.length ? served.images : this.host.pictures.serve(batch).images;
     // WI-13: a parked captain turn keeps its judgment budget; operational
     // wakes run at the low default. Only the budget reads the batch as one:
     // each action's authority is its own source's (`./turnSources`).
     const thinkingLevel =
       classifyInboxBatch(batch).origin === "captain-turn" || retry
-        ? (this.host.options.captainThinking ??
-          FIRSTMATE_CAPTAIN_THINKING_LEVEL)
+        ? (this.host.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL)
         : FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
     admitted.setThinkingLevel(thinkingLevel);
     const aboutCardId = batch
@@ -268,11 +242,9 @@ export class FirstmateLane {
     // saved message (INF-6115 piece 3).
     const typedUnder = batch
       .map((row) =>
-        row.facts?.kind === "answer-missing" ||
-        row.facts?.kind === "captain-turn"
+        row.facts?.kind === "answer-missing" || row.facts?.kind === "captain-turn"
           ? row.facts.askId
-            ? this.host.options.tasks.capture.getAsk(row.facts.askId)
-                ?.typedUnder
+            ? this.host.options.tasks.capture.getAsk(row.facts.askId)?.typedUnder
             : undefined
           : undefined,
       )

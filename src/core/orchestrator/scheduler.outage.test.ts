@@ -20,8 +20,7 @@ function setup() {
   const scheduler = new Scheduler({
     store,
     // The host's own queue, which drops a wake that repeats the last acked one.
-    notify: (wake, origin) =>
-      inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin),
+    notify: (wake, origin) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin),
     inbox,
     broadcastEvent: () => {},
     now: () => OUTAGE_START,
@@ -89,17 +88,9 @@ const read = { id: "call-1", name: "tasks", isError: false };
 describe("an automation run that waited out an outage", () => {
   function sixRuns() {
     const f = setup();
-    const names = [
-      "board",
-      "heartbeat",
-      "ci",
-      "balance-a",
-      "balance-b",
-      "stuck",
-    ];
+    const names = ["board", "heartbeat", "ci", "balance-a", "balance-b", "stuck"];
     const ids = names.map(
-      (name) =>
-        f.scheduler.create({ kind: "every", minutes: 60 }, name, true).id,
+      (name) => f.scheduler.create({ kind: "every", minutes: 60 }, name, true).id,
     );
     // The app is first heard from again after the outage: each rule is due long since.
     f.scheduler.tick(RESUMED, { catchUp: true });
@@ -107,11 +98,7 @@ describe("an automation run that waited out an outage", () => {
   }
 
   /** The turn end: the host acks what the turn served, then notes the decision. */
-  function end(
-    f: ReturnType<typeof setup>,
-    rowIds: number[],
-    record: DecisionRecord,
-  ) {
+  function end(f: ReturnType<typeof setup>, rowIds: number[], record: DecisionRecord) {
     f.inbox.ack(rowIds);
     f.scheduler.noteDecision(record, "Found: nothing needed me.");
   }
@@ -173,11 +160,7 @@ describe("an automation run that waited out an outage", () => {
 
   it("offers a lone run again on each turn, though the inbox drops a repeat of the last acked wake", () => {
     const f = setup();
-    const rule = f.scheduler.create(
-      { kind: "every", minutes: 60 },
-      "lone",
-      true,
-    );
+    const rule = f.scheduler.create({ kind: "every", minutes: 60 }, "lone", true);
     f.scheduler.tick(RESUMED, { catchUp: true });
     for (let n = 1; n < OUTAGE_RUN_TURNS; n += 1) {
       const inboxId = f.store.waiting()[0]?.inboxId;
@@ -190,11 +173,7 @@ describe("an automation run that waited out an outage", () => {
 
   it("offers a run again that waited fifteen minutes with no catch-up", () => {
     const f = setup();
-    const rule = f.scheduler.create(
-      { kind: "every", minutes: 60 },
-      "late",
-      true,
-    );
+    const rule = f.scheduler.create({ kind: "every", minutes: 60 }, "late", true);
     f.scheduler.tick(rule.nextFire + 1);
     const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
     if (!row) throw new Error("no row");
@@ -233,11 +212,7 @@ describe("an automation run that waited out an outage", () => {
   it("keeps a one-time rule's run open and its rule in Automation until the first mate acts", () => {
     const f = setup();
     const at = OUTAGE_START + 10 * MIN;
-    const rule = f.scheduler.create(
-      { kind: "once", at },
-      "remind me about the cert",
-      true,
-    );
+    const rule = f.scheduler.create({ kind: "once", at }, "remind me about the cert", true);
     f.scheduler.tick(RESUMED, { catchUp: true });
     const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
     if (!row) throw new Error("no row");
@@ -258,8 +233,7 @@ describe("an automation run that waited out an outage", () => {
     // The turn count lives in memory, so a restarted scheduler offers "again 1" once more.
     const restarted = new Scheduler({
       store: f.store,
-      notify: (wake, origin) =>
-        f.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin),
+      notify: (wake, origin) => f.inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, origin),
       inbox: f.inbox,
       broadcastEvent: () => {},
       now: () => OUTAGE_START,
@@ -283,9 +257,7 @@ describe("an automation run that waited out an outage", () => {
   });
 
   it("is told apart from a fresh run by the lane, whichever way it waited", () => {
-    const wake = (
-      facts: Partial<{ catchUp: boolean; again: number; missed: number }>,
-    ) => ({
+    const wake = (facts: Partial<{ catchUp: boolean; again: number; missed: number }>) => ({
       createdAt: RESUMED,
       facts: {
         kind: "scheduled" as const,
@@ -303,11 +275,7 @@ describe("an automation run that waited out an outage", () => {
 
   it("leaves a fresh run settled on acknowledgement, as before", () => {
     const f = setup();
-    const rule = f.scheduler.create(
-      { kind: "every", minutes: 60 },
-      "fresh",
-      true,
-    );
+    const rule = f.scheduler.create({ kind: "every", minutes: 60 }, "fresh", true);
     f.scheduler.tick(rule.nextFire + 1);
     const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
     if (!row) throw new Error("no row");
