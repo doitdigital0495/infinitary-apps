@@ -18,7 +18,9 @@ import { markTaskBranch, TASK_BRANCH_PREFIX, taskOfBranch, unmarkTaskBranch } fr
  *
  * Without this, the working copy's checkout of `to` reads as no task branch
  * (`workspaceAt`), and every step that names the task's branch by its mark -
- * a computer's bundle home, a move, a remade copy, a close - acts on `from`.
+ * ordinary branch bundles home, a move, a remade copy, a close - acts on `from`
+ * (only a bring during a rebuild/restore transition pins the recorded branch by
+ * name until `moveOwnBranch` commits or `restore` finishes).
  *
  * `restore` undoes a move the task's record did not take, whole or partway:
  * `from` is the rebuilt branch the working copy still has checked out, so it

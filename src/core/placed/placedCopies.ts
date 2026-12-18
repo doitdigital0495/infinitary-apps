@@ -162,6 +162,13 @@ export class PlacedCopies {
   private stopping = false;
   /** Tasks whose working copy there is retired, so a second retirement says nothing twice. */
   private readonly retiredThere = new Set<string>();
+  /**
+   * Tasks mid-rebuild on a computer: `adoptBranchThere` may have moved the
+   * worker's mark off `from` before `moveOwnBranch` updates `record.branch` (or
+   * while a restore failed), so `bringBranchHome` pins `from` by name only
+   * during that transition and leaves ordinary copies mark-based.
+   */
+  private readonly adopting = new Map<string, { deviceId: string; from: string; to: string }>();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
   /** Closed tasks whose copy the feed said stays there at its close: said once. */
@@ -601,10 +608,21 @@ export class PlacedCopies {
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
-        // Name the task's branch explicitly when the computer accepts `branch` so a rebuild
-        // move on the worker before `moveOwnBranch` commits cannot bundle the rebuilt branch
-        // under the old ref's name.
-        const requested = other ? branch : this.sendsCheckedOut(deviceId) ? ownBranch : undefined;
+        const transition = this.adopting.get(taskId);
+        const rebuilding =
+          transition !== undefined &&
+          transition.deviceId === deviceId &&
+          transition.from === ownBranch;
+        if (transition && !rebuilding) this.adopting.delete(taskId);
+        // Pin `ownBranch` on `inf:working-copy:bundle` only while a rebuild/restore
+        // transition leaves the worker's mark ahead of `record.branch`, and only when
+        // the computer accepts `branch` (older computers fall back to mark-based
+        // bundling). Ordinary copies omit `branch` so they follow the worker's mark.
+        const requested = other
+          ? branch
+          : rebuilding && this.sendsCheckedOut(deviceId)
+            ? ownBranch
+            : undefined;
         const sha = await this.take(
           deviceId,
           taskId,
@@ -624,6 +642,7 @@ export class PlacedCopies {
                   sha,
                   at: this.options.now(),
                 });
+              else if (rebuilding) this.adopting.delete(taskId);
             }
           },
         );
@@ -694,6 +713,7 @@ export class PlacedCopies {
         throw new Error(
           "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
         );
+      if (!restore) this.adopting.set(taskId, { deviceId, from, to });
       await this.ask(deviceId, "inf:working-copy:adopt-branch", [
         // Stamped per attempt: a computer answers an order id it already applied
         // from memory, and the same move can be asked again after an undo.
@@ -705,6 +725,7 @@ export class PlacedCopies {
           ...(restore ? { restore } : {}),
         },
       ]);
+      if (restore) this.adopting.delete(taskId);
     });
   }
 
@@ -973,6 +994,7 @@ export class PlacedCopies {
     branch: string | null | undefined,
   ): Promise<void> {
     this.retiredThere.add(taskId);
+    this.adopting.delete(taskId);
     // A task that waits to branch from this one starts now, not at the next tick.
     this.options.workHome?.(taskId);
     // This Mac's copy of the branch goes with it, as a local task's does.
@@ -1196,6 +1218,7 @@ export class PlacedCopies {
       await this.download(deviceId, taskId, "move", out.pack.size, join(pack, ".."), pack);
       if ((await sha256Of(pack)) !== out.pack.sha256)
         throw new Error("The moved work that arrived is not what was packed.");
+      this.adopting.delete(taskId);
       return { head: out.head, branch: out.branch, repoDir };
     });
   }
@@ -1287,6 +1310,7 @@ export class PlacedCopies {
           },
         ]);
         if (ready.outcome !== "ready") throw new Error("The moved work was not taken there.");
+        this.adopting.delete(taskId);
         return { cwd: ready.dir, branch: ready.branch };
       } finally {
         await rm(bundleFile, { force: true });
@@ -1329,6 +1353,7 @@ export class PlacedCopies {
    * Mac still counts as there: nothing is left to bring home.
    */
   forget(taskId: string): void {
+    this.adopting.delete(taskId);
     const record = this.options.tasks.get(taskId);
     if (record?.workspaceState === "present" && TaskService.isClosed(record))
       this.options.tasks.placement.markWorkspaceRemoved(taskId);

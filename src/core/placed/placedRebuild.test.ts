@@ -18,6 +18,7 @@ import {
 } from "../../../tests/helpers/placedWorld";
 import { BATCH_OPEN_WORDS } from "../orchestrator/changePublication";
 import { git } from "../workspace/git";
+import { checkedOutRefFor } from "../workspace/workspaceService";
 
 // Intent: INF-11899's approved part I, an app change: "When a builder rebuilds a task on a
 // new branch, make that branch the task's change", with "the old tip stays a named reference
@@ -392,12 +393,13 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     }
   });
 
-  // Intent: INA-64, an app bug fix: even in the window after adoptBranchThere moves the worker's
-  // mark and before moveOwnBranch updates record.branch (or during a restore undo), bringBranchHome
-  // must name the recorded branch explicitly on inf:working-copy:bundle so it never overwrites
-  // refs/heads/<old> or fails fetching a mismatched bundle, and a late old-branch bring must not
-  // stamp shape.home_copy after record.branch moved.
-  it("bundles the recorded branch explicitly when the worker mark moved first and skips stale home_copy after moveOwnBranch", async () => {
+  // Intent: INA-64 (and review INA-191), an app bug fix: during the rebuild/restore transition
+  // after adoptBranchThere moves the worker's mark and before moveOwnBranch updates record.branch
+  // (or before a restore finishes), bringBranchHome pins the recorded branch on
+  // inf:working-copy:bundle so it never overwrites refs/heads/<old> or fails fetching a mismatched
+  // bundle, a late old-branch bring never stamps shape.home_copy after record.branch moved, and
+  // once restore or moveOwnBranch finishes, ordinary copies omit branch again.
+  it("pins the recorded branch only during a rebuild or restore transition and skips stale home_copy after moveOwnBranch", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)));
     const home = at.home();
@@ -425,6 +427,23 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
     expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
 
+    // A restore ends the rebuild transition so ordinary copies go back to omitting branch.
+    await home.placed.adoptBranch("t-explicit", rebuiltAtMain, old, true);
+    const realAskRestoreCheck = home.devices.ask.bind(home.devices);
+    let afterRestoreBranch: string | undefined = "sentinel";
+    const restoreSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:bundle") {
+        afterRestoreBranch = (args[2] as [{ branch?: string }])[0]?.branch;
+      }
+      return realAskRestoreCheck(...args);
+    });
+    try {
+      await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
+      expect(afterRestoreBranch).toBeUndefined();
+    } finally {
+      restoreSpy.mockRestore();
+    }
+
     // Unfetched commits on both branches exercise the bundle-transfer path and stale home_copy guard.
     await git(work, ["switch", "--quiet", old]);
     writeFileSync(join(work, "footer.html"), "<footer>crimson</footer>\n");
@@ -432,26 +451,28 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
     writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
     const tip = await commit(work, "feat: a blue footer");
-    await home.placed.adoptBranch("t-explicit", rebuiltAtMain, REBUILT);
+    await home.placed.adoptBranch("t-explicit", old, REBUILT);
 
     const bundleEntered = gate();
     const bundleRelease = gate();
-    let requestedBranch: string | undefined;
+    const requestedBranches: Array<string | undefined> = [];
     let heldOnce = false;
     const realAsk = home.devices.ask.bind(home.devices);
     const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-      if (args[1] === "inf:working-copy:bundle" && !heldOnce) {
-        heldOnce = true;
-        requestedBranch = (args[2] as [{ branch?: string }])[0]?.branch;
-        bundleEntered.open();
-        await bundleRelease.held;
+      if (args[1] === "inf:working-copy:bundle") {
+        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+        if (!heldOnce) {
+          heldOnce = true;
+          bundleEntered.open();
+          await bundleRelease.held;
+        }
       }
       return realAsk(...args);
     });
     try {
       const bringing = home.placed.bringBranchHome("t-explicit", true);
       await bundleEntered.held;
-      expect(requestedBranch).toBe(old);
+      expect(requestedBranches).toEqual([old]);
 
       home.tasks.delivery.moveOwnBranch("t-explicit", {
         to: REBUILT,
@@ -464,13 +485,106 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       await expect(bringing).resolves.toBe(project.home);
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip2);
       expect(home.tasks.get("t-explicit")?.shape?.home_copy).toBeUndefined();
+
+      await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([old, undefined]);
     } finally {
       bundleRelease.open();
       askSpy.mockRestore();
     }
 
-    await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
     expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
     expect(home.tasks.get("t-explicit")?.shape?.home_copy?.sha).toBe(tip);
+  });
+
+  // Intent: INA-191 review finding (ordinary-copy-uses-unmarked-ref), an app bug fix: ordinary
+  // copies must follow the worker's task mark (omitting branch on inf:working-copy:bundle) so a
+  // renamed task branch whose former name is reused for an unmarked branch at main never overwrites
+  // the home ref or home_copy checkpoint, both normally and after a completed rebuild, while
+  // explicit other-branch copies still pin their named branch.
+  it("keeps mark-based ordinary copies when the worker renames its branch and reuses the recorded name for an unmarked branch", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
+    await at.start("t-reused", "Make the footer blue.", repo.id);
+    const work = at.folders("t-reused").work;
+    const clone = await git(work, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    const old = await git(work, ["branch", "--show-current"]);
+    let workTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      workTip = await commit(work, "feat: a red footer");
+    } finally {
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-reused")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(workTip);
+
+    // Rename the marked branch and create an unmarked branch at project.main under the old name.
+    const renamed = "inf/footer-renamed";
+    await git(work, ["branch", "-m", old, renamed]);
+    await git(work, ["branch", old, project.main]);
+    expect(await git(clone, ["config", "--get", `branch.${renamed}.infinitaryTask`])).toBe(
+      "t-reused",
+    );
+
+    const requestedBranches: Array<string | undefined> = [];
+    const realAsk = home.devices.ask.bind(home.devices);
+    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:bundle") {
+        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+      }
+      return realAsk(...args);
+    });
+    try {
+      await expect(home.placed.bringBranchHome("t-reused", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(workTip);
+      expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(workTip);
+
+      // Restore the original branch name, complete a rebuild onto REBUILT, then rename REBUILT
+      // and reuse REBUILT at project.main to confirm transition state cleared after moveOwnBranch.
+      await git(work, ["branch", "-D", old]);
+      await git(work, ["branch", "-m", renamed, old]);
+      await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
+      writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
+      const tip = await commit(work, "feat: a blue footer");
+      await home.placed.adoptBranch("t-reused", old, REBUILT);
+      home.tasks.delivery.moveOwnBranch("t-reused", {
+        to: REBUILT,
+        formerHead: workTip,
+        text: "Rebuilt on main.",
+      });
+      await expect(home.placed.bringBranchHome("t-reused", true)).resolves.toBe(project.home);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
+      expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(tip);
+
+      const rebuiltRenamed = "inf/footer-rebuilt-renamed";
+      await git(work, ["branch", "-m", REBUILT, rebuiltRenamed]);
+      await git(work, ["branch", REBUILT, project.main]);
+      await expect(home.placed.bringBranchHome("t-reused", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined, undefined, undefined]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
+      expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(tip);
+
+      // Explicit other-branch copies still pin their named branch onto checkedOutRefFor.
+      const other = "inf/footer-other";
+      await git(work, ["switch", "--quiet", "-c", other, project.main]);
+      writeFileSync(join(work, "footer.html"), "<footer>green</footer>\n");
+      const otherTip = await commit(work, "feat: a green footer");
+      await expect(home.placed.bringBranchHome("t-reused", true, other)).resolves.toBe(
+        project.home,
+      );
+      expect(requestedBranches).toEqual([undefined, undefined, undefined, other]);
+      expect(await git(project.home, ["rev-parse", checkedOutRefFor("t-reused")])).toBe(otherTip);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
+      expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(tip);
+    } finally {
+      askSpy.mockRestore();
+    }
   });
 });

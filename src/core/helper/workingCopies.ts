@@ -603,7 +603,8 @@ export class WorkingCopies {
     return this.serial(task, async () => {
       const workspace = await this.copyOf(task);
       if (!workspace) return { sha: null };
-      // Another branch the crewmate checked out to deliver (INF-2490).
+      // Another branch the crewmate checked out to deliver (INF-2490), or the
+      // task's recorded branch pinned during a rebuild/restore transition.
       if (ref === "branch" && branch !== undefined)
         await git(workspace.repoDir, ["check-ref-format", "--branch", branch]);
       const own = branch ?? workspace.branch;

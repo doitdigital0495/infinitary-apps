@@ -324,10 +324,12 @@ export const workingCopyOrders = {
         ref: bundledRefSchema,
         have: z.array(commitSchema).max(64),
         /**
-         * With ref `branch`, another branch of the working copy's repository
-         * to bundle in place of the task's own (INF-2490): one the crewmate
-         * checked out to deliver. Sent only to a computer that lists
-         * `checked-out-branch`.
+         * With ref `branch`, a named branch of the working copy's repository
+         * to bundle in place of the task's marked branch: another branch the
+         * crewmate checked out to deliver (INF-2490), or the task's recorded
+         * branch pinned during a rebuild/restore transition while the worker's
+         * mark and home's record are out of step. Sent only to a computer that
+         * accepts `branch` (`takesCurrentWork`).
          */
         branch: z.string().min(1).max(255).optional(),
       }),
