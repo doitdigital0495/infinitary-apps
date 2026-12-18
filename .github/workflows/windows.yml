@@ -72,10 +72,6 @@ on:
         description: Build on GitHub's hosted Windows and skip the fresh Windows 11 check (an outside contributor's pull request)
         type: boolean
         default: false
-      check_runner:
-        description: The label the fresh-machine checks run on instead of the PC's Windows 11 machine, such as windows-2025 for GitHub's hosted Windows, a stand-in for a clean Windows 11 (a fork's release, docs/alpha.md, "Fork releases"); empty keeps the PC's machine
-        type: string
-        default: ''
       queue:
         description: The fresh Windows 11 machine's queue - release for a publishing release, batch for a merge batch, empty for any other run, which waits behind both
         required: false
@@ -616,13 +612,12 @@ jobs:
     # A fresh Windows 11 virtual machine on the PC for each check (the
     # captain's pick on INF-4243): a standard person signed in at its
     # desktop, no Git installed, removed when the job ends (docs/windows.md,
-    # "The checks"). A caller's check_runner names another label instead: a
-    # fork's release passes hosted windows-2025, a stand-in. The caller's queue picks the label: the PC's placement
+    # "The checks"). The caller's queue picks the label: the PC's placement
     # service starts a release's first, then a merge batch's, then every
     # other run's. Each queue needs a label of its own, since among jobs that
     # share one label GitHub hands a new runner the oldest job, whichever job
     # the service started it for.
-    runs-on: ${{ inputs.check_runner || vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
+    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
     # The installer journey's 45 minutes, or the card overlay's 20 after its
     # own install, with room.
     timeout-minutes: 80
@@ -671,23 +666,6 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "the portable Git unpacked with $($p.ExitCode)" }
           Add-Content $env:GITHUB_PATH (Join-Path $dir 'cmd')
           Add-Content $env:GITHUB_PATH (Join-Path $dir 'bin')
-      # GitHub's hosted Windows carries Git for Windows and a firewall that
-      # asks before an app listens, which a clean Windows 11 machine does
-      # not; the app's Git offer and the card overlay's journey assume the
-      # clean machine. A caller that names a hosted label (a fork's release)
-      # gets this step, which takes Git out of the machine's own places after
-      # the job's portable Git is on its steps' path, and turns the listen
-      # notices off. Hosted Windows Server stays a stand-in for a clean
-      # Windows 11, not one (docs/alpha.md, "Fork releases").
-      - name: Make the hosted machine look clean
-        if: ${{ startsWith(inputs.check_runner, 'windows-') }}
-        run: |
-          foreach ($dir in @("$env:ProgramFiles\Git", "${env:ProgramFiles(x86)}\Git")) {
-            if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
-          }
-          $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';' | Where-Object { $_ -and $_ -notmatch '\\Git\\' }
-          [Environment]::SetEnvironmentVariable('Path', ($machine -join ';'), 'Machine')
-          Set-NetFirewallProfile -All -NotifyOnListen False
       # A refused checkout waits as the build's does, in the portable Git's
       # bash rather than the job's PowerShell.
       - id: checkout
@@ -887,8 +865,8 @@ jobs:
       matrix:
         round: ${{ fromJSON(needs.build.outputs.rounds) }}
         channel: [alpha, stable]
-    # The check job's label, by the same queue and the same check_runner.
-    runs-on: ${{ inputs.check_runner || vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
+    # The check job's label, by the same queue.
+    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
     timeout-minutes: 60
     defaults:
       run:
@@ -911,23 +889,6 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "the portable Git unpacked with $($p.ExitCode)" }
           Add-Content $env:GITHUB_PATH (Join-Path $dir 'cmd')
           Add-Content $env:GITHUB_PATH (Join-Path $dir 'bin')
-      # GitHub's hosted Windows carries Git for Windows and a firewall that
-      # asks before an app listens, which a clean Windows 11 machine does
-      # not; the app's Git offer and the card overlay's journey assume the
-      # clean machine. A caller that names a hosted label (a fork's release)
-      # gets this step, which takes Git out of the machine's own places after
-      # the job's portable Git is on its steps' path, and turns the listen
-      # notices off. Hosted Windows Server stays a stand-in for a clean
-      # Windows 11, not one (docs/alpha.md, "Fork releases").
-      - name: Make the hosted machine look clean
-        if: ${{ startsWith(inputs.check_runner, 'windows-') }}
-        run: |
-          foreach ($dir in @("$env:ProgramFiles\Git", "${env:ProgramFiles(x86)}\Git")) {
-            if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
-          }
-          $machine = [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';' | Where-Object { $_ -and $_ -notmatch '\\Git\\' }
-          [Environment]::SetEnvironmentVariable('Path', ($machine -join ';'), 'Machine')
-          Set-NetFirewallProfile -All -NotifyOnListen False
       # Waits out GitHub refusing the job's token, as the check job does.
       - id: checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262

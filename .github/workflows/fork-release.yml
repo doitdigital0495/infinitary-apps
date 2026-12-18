@@ -5,9 +5,10 @@ name: fork-release
 #
 # Dispatch-only:
 # - dry-run: validates inputs, calls linux-packages.yml (hosted: true) and
-#   windows.yml twice (the installer check and the update check, each on
-#   hosted windows-2025 as a stand-in for a clean Windows 11) to build and check the Linux .deb and Windows
-#   x64 NSIS installer and zip, assembles feeds/ and releases/v<version>/ into
+#   windows.yml (hosted: true, which builds and checks the installer and zip
+#   without the fresh Windows 11 desktop checks, unless the repository
+#   variable FORK_WINDOWS_CHECK_RUNNER is set) to build and check the Linux
+#   .deb and Windows x64 NSIS installer and zip, assembles feeds/ and releases/v<version>/ into
 #   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
 #   workflow artifact without creating a GitHub release.
 # - build: does everything dry-run does, then creates a draft prerelease on
@@ -208,27 +209,30 @@ jobs:
       trigger: Manual request
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
-      # Hosted Windows Server stands in for a clean Windows 11 machine until
-      # the fork registers one: set the variable FORK_WINDOWS_CHECK_RUNNER to
-      # its label (shell-pc-win11) and the checks run there instead
-      # (docs/alpha.md, "Fork releases").
-      check_runner: ${{ vars.FORK_WINDOWS_CHECK_RUNNER || 'windows-2025' }}
+      # The fresh Windows 11 desktop checks need a machine the fork registers
+      # (label shell-pc-win11): until the variable FORK_WINDOWS_CHECK_RUNNER
+      # is set the call builds and checks the installer on hosted Windows and
+      # skips them (docs/alpha.md, "Fork releases").
+      hosted: ${{ vars.FORK_WINDOWS_CHECK_RUNNER == '' }}
 
   windows-update:
     name: Manual request · Windows update check
     needs: [resolve]
+    if: ${{ vars.FORK_WINDOWS_CHECK_RUNNER != '' }}
     uses: ./.github/workflows/windows.yml
     with:
       trigger: Manual request
       ref: ${{ needs.resolve.outputs.source_commit }}
       # Its test versions carry their own versions and no release notes, so it
       # passes no release version.
-      check_runner: ${{ vars.FORK_WINDOWS_CHECK_RUNNER || 'windows-2025' }}
       update_check: true
 
   assemble:
     name: Manual request · Assemble fork release bundle
     needs: [resolve, linux, windows, windows-update]
+    # The update check is skipped, not failed, while the fork has no clean
+    # Windows 11 runner; a skipped need would otherwise skip this job too.
+    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.windows-update.result) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

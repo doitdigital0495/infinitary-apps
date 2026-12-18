@@ -1250,6 +1250,9 @@ describe("a release's hosted machines", () => {
       "contributors.yml:windows",
       // Fork releases call linux-packages.yml hosted on GitHub's runners (docs/alpha.md, "Fork releases").
       "fork-release.yml:linux",
+      // ...and windows.yml hosted until the fork registers a clean Windows 11
+      // runner (FORK_WINDOWS_CHECK_RUNNER), so the desktop checks are skipped.
+      "fork-release.yml:windows",
       "journeys.yml:linux-overflow",
       "main.yml:verify",
       "release.yml:linux",
@@ -1304,47 +1307,12 @@ describe("windows.yml's runners", () => {
   });
 
   it.each(["check", "update"])(
-    "runs %s on the clean Windows 11 machine whatever else is set, absent a caller's check_runner",
+    "runs %s on the clean Windows 11 machine whatever else is set",
     (id) => {
       expect(runner(id, {})).toBe("shell-pc-win11");
       expect(runner(id, { WINDOWS_CLEAN_RUNNER: "clean" })).toBe("clean");
     },
   );
-
-  // d:d-9jyc4g with the captain's words "skip it" for the Windows 11 runner: a
-  // fork's release names the hosted machine as its stand-in, and a variable
-  // it may later set moves both checks onto a registered clean machine.
-  it.each(["check", "update"])("runs %s where a caller's check_runner names", (id) => {
-    expect(
-      runner(id, { WINDOWS_CLEAN_RUNNER: "clean" }, false, { check_runner: "windows-2025" }),
-    ).toBe("windows-2025");
-  });
-
-  // The hosted image carries Git and asks before an app listens, so the specs
-  // that assume a clean machine need it removed; the PC's own machine needs nothing.
-  it.each(["check", "update"])(
-    "makes a hosted machine look clean for %s only when check_runner names one",
-    (id) => {
-      const step = (
-        jobs[id] as { steps?: { name?: string; if?: string }[] } | undefined
-      )?.steps?.find((candidate) => candidate.name === "Make the hosted machine look clean");
-      expect(step, id).toBeDefined();
-      const runs = (check_runner: string) =>
-        workflowValue(step?.if ?? "", { inputs: { check_runner } });
-      expect(runs("windows-2025")).toBe(true);
-      expect(runs("")).toBe(false);
-      expect(runs("shell-pc-win11")).toBe(false);
-    },
-  );
-
-  it("has fork-release pass hosted Windows unless FORK_WINDOWS_CHECK_RUNNER names a label", () => {
-    const passed = (id: string, vars: Record<string, string>) =>
-      workflowString(jobsOf("fork-release.yml")[id]?.with?.check_runner ?? "", { vars });
-    for (const id of ["windows", "windows-update"]) {
-      expect(passed(id, {})).toBe("windows-2025");
-      expect(passed(id, { FORK_WINDOWS_CHECK_RUNNER: "shell-pc-win11" })).toBe("shell-pc-win11");
-    }
-  });
 
   /**
    * The PC's placement service starts a release's fresh Windows 11 jobs first,
