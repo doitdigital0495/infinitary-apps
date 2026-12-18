@@ -138,6 +138,7 @@ export class BranchAdoption {
       rmSync(this.fileOf(taskId), { force: true });
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
+      // i18n-exempt: internal diagnostic log line, never shown to a person
       this.log?.(`could not remove ${taskId}'s obsolete branch-adoption record: ${message}`);
     }
   }
