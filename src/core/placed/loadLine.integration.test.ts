@@ -1110,8 +1110,8 @@ describe("the declared heavy-run line through its native command", () => {
           claim: async (input) => {
             claims++;
             const answer = await load.claim(input);
-            // The next request is the first receipt. Only its own existing
-            // one-minute bound advances; native payload and cadence clocks stay real.
+            // The next request is the first receipt, whose own one-minute bound
+            // this clock holds; native payload and cadence clocks stay real.
             if (answer.state === "running")
               vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
             return answer;
@@ -1140,7 +1140,9 @@ describe("the declared heavy-run line through its native command", () => {
       await saved.promise;
       const durable = JSON.parse(readFileSync(stateFile, "utf8"))[0];
       expect(durable.launch).toEqual({ pid: receipts[0]?.payload, started: receipts[0]?.started });
-      vi.advanceTimersToNextTimer();
+      // On Linux the receipt's process reading can leave the memory reader's
+      // shorter guard pending too, so the next timer is not always the bound.
+      vi.runOnlyPendingTimers();
       vi.useRealTimers();
       await repeated.promise;
       late.resolve();
