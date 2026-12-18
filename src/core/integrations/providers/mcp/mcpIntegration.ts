@@ -65,11 +65,13 @@ import {
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
 import {
+  boundAuthProvider,
   isMollieRuns,
   mollieRenewalRefusal,
   mollieRowMeta,
   mollieSavedGrantAllowed,
   mollieSignInOptions,
+  signInAuthKey,
 } from "./mollie";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { OutlookGraphError } from "./outlookGraph";
@@ -223,7 +225,7 @@ export function mcpIntegration(
   /** A sign-in just made, before its server is saved or it replaces the one before it. */
   const pendingSignIns = new Map<string, McpSavedSignIn>();
   /** Each signed-in server's access key, in the app's memory only. */
-  const access = new Map<string, { token: string; expiresAt?: number }>();
+  const access = new Map<string, { token: string; expiresAt?: number; auth?: string }>();
   const renewing = new Map<string, Promise<void>>();
   /**
    * Sign-ins just removed or replaced, whose lasting key the broker revokes
@@ -498,13 +500,15 @@ export function mcpIntegration(
         signIn: true,
         resolve: (input) => {
           if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
-          const { server: id, op } = input;
+          const { server: id, op, auth } = input;
           if (typeof id !== "string") return undefined;
           if (op === "exchange") return exchangeRequest(id, input.form);
           if (op !== "renew" && op !== "revoke") return undefined;
           // Only a sign-in this binding holds; never a reference a caller made up.
           const held = forgetting.get(id);
           const signIn = op === "renew" ? signInOf(id) : held?.signIn;
+          if (op === "renew" && typeof auth === "string" && signInAuthKey(signIn) !== auth)
+            return undefined;
           const url = op === "renew" ? signIn?.token : signIn?.revoke;
           if (!signIn?.key || !url) return undefined;
           const name = op === "renew" ? nameOf(id) : (held?.name ?? nameOf(id));
@@ -616,12 +620,16 @@ export function mcpIntegration(
     }
   };
 
-  /** Trade a server's lasting key for a new access key, inside Secrets; one renewal at a time. */
-  const renew = (id: string): Promise<void> => {
-    const running = renewing.get(id);
+  /** Trade a server's lasting key for a new access key, inside Secrets; one renewal per authorization. */
+  const renew = (id: string, expectedAuth?: string): Promise<void> => {
+    const signIn = signInOf(id);
+    const authKey = signInAuthKey(signIn);
+    if (expectedAuth !== undefined && authKey !== expectedAuth) return Promise.resolve();
+    const renewKey = `${id}:${authKey ?? ""}`;
+    const running = renewing.get(renewKey);
     if (running) return running;
+    const isCurrent = () => signInAuthKey(signInOf(id)) === authKey;
     const made = (async () => {
-      const signIn = signInOf(id);
       const name = nameOf(id);
       if (!signIn?.key || !mollieSavedGrantAllowed(servers.find((e) => e.id === id)?.runs, signIn))
         throw signedOut(id);
@@ -635,8 +643,9 @@ export function mcpIntegration(
         id: randomUUID(),
         reason: m.integrationsMcpRenewReason({ name }),
         broker: SIGN_IN_BROKER,
-        input: { server: id, op: "renew" },
+        input: { server: id, op: "renew", ...(authKey ? { auth: authKey } : {}) },
       });
+      if (!isCurrent()) return;
       if (used.state === "unavailable") {
         setHealth(id, "unavailable");
         throw new McpConnectError(
@@ -649,10 +658,10 @@ export function mcpIntegration(
         throw new McpConnectError(`Could not reach ${name}'s sign-in to renew it.`);
       }
       const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+      if (!isCurrent()) return;
       const token =
         typeof body.access_token === "string" && body.access_token ? body.access_token : undefined;
       if (!response.ok || !token) {
-        // The sign-in refused the lasting key or the client itself: signed out there, or revoked.
         if (response.status === 400 || response.status === 401) throw signedOut(id);
         setHealth(id, "unavailable");
         throw new McpConnectError(`${name}'s sign-in did not renew (status ${response.status}).`);
@@ -667,40 +676,30 @@ export function mcpIntegration(
         throw new McpSignedOutError(writeRefusal);
       }
       const expiresAt = expiryOf(body.expires_in, now());
-      access.set(id, { token, ...(expiresAt !== undefined ? { expiresAt } : {}) });
-      // A new lasting key replaces the old one in place, under its reference.
-      if (typeof body.refresh_token === "string" && body.refresh_token)
+      access.set(id, { token, auth: authKey, ...(expiresAt !== undefined ? { expiresAt } : {}) });
+      if (typeof body.refresh_token === "string" && body.refresh_token && isCurrent())
         await keys.keepHidden({
           ref: signIn.key,
           label: `${name} sign-in`,
           value: Buffer.from(body.refresh_token, "utf8"),
         });
-    })().finally(() => {
-      renewing.delete(id);
-    });
-    renewing.set(id, made);
+    })().finally(() => renewing.delete(renewKey));
+    renewing.set(renewKey, made);
     return made;
   };
 
-  /**
-   * The key a signed-in server's requests carry: renewed before it runs
-   * out, and once more when the server refuses it; a refusal after that is
-   * the transport's, which `signedOutBy` reads as signed out.
-   */
-  const authOf = (id: string): AuthProvider => ({
-    token: async () => {
-      if (!mollieSavedGrantAllowed(servers.find((e) => e.id === id)?.runs, signInOf(id)))
-        throw signedOut(id);
-      const held = access.get(id);
-      if (!held || (held.expiresAt !== undefined && held.expiresAt - now() < RENEW_EARLY_MS))
-        await renew(id);
-      return access.get(id)?.token;
-    },
-    onUnauthorized: async () => {
-      access.delete(id);
-      await renew(id);
-    },
-  });
+  const authOf = (id: string): AuthProvider =>
+    boundAuthProvider({
+      boundAuth: signInAuthKey(signInOf(id)),
+      currentSignIn: () => signInOf(id),
+      runs: () => servers.find((e) => e.id === id)?.runs,
+      signedOut: () => signedOut(id),
+      getAccess: () => access.get(id),
+      clearAccess: () => access.delete(id),
+      now,
+      renewEarlyMs: RENEW_EARLY_MS,
+      renew: (expectedAuth) => renew(id, expectedAuth),
+    });
 
   /**
    * Tell the server's sign-in to forget a sign-in, as far as it offers and
@@ -852,6 +851,7 @@ export function mcpIntegration(
     pendingSignIns.set(id, record);
     access.set(id, {
       token: issued.accessToken,
+      auth: signInAuthKey(record),
       ...(issued.expiresAt !== undefined ? { expiresAt: issued.expiresAt } : {}),
     });
     return { record, token: issued.accessToken };
@@ -1208,7 +1208,7 @@ export function mcpIntegration(
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
       health: meta.health,
-      ...(meta.consentEpoch ? { consentEpoch: meta.consentEpoch } : {}),
+      ...(meta.accountIdentity ? { accountIdentity: meta.accountIdentity } : {}),
       ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
       name: server.name,
       runs: server.runs,

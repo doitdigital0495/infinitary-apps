@@ -80,6 +80,10 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   renewalsAsked: string[];
   /** Every token revoked, in order. */
   revoked: string[];
+  /** Every Bearer token seen on `/mcp` requests (empty string when absent), including rejected ones. */
+  bearersSeen: string[];
+  /** Optional hook awaited during a `refresh_token` exchange before answering. */
+  onRenewal?: (refresh: string) => Promise<void> | void;
   /** How many times the sign-in's document was asked for. */
   readonly documentsAsked: number;
   /** The access keys the server still takes. */
@@ -149,6 +153,7 @@ export async function serveSignIn<Server extends SignedInServer>(
   const renewals: string[] = [];
   const renewalsAsked: string[] = [];
   const revoked: string[] = [];
+  const bearersSeen: string[] = [];
   const token = () => randomBytes(18).toString("base64url");
   let notesOrigin = "";
   let documentsAsked = 0;
@@ -306,6 +311,7 @@ export async function serveSignIn<Server extends SignedInServer>(
         if (body.get("grant_type") === "refresh_token") {
           const refresh = body.get("refresh_token") ?? "";
           renewalsAsked.push(refresh);
+          if (standIn.onRenewal) await standIn.onRenewal(refresh);
           if (!lasting.has(refresh) || body.get("resource") !== `${notesOrigin}/mcp`) {
             json(reply, 400, { error: "invalid_grant" });
             return;
@@ -342,6 +348,7 @@ export async function serveSignIn<Server extends SignedInServer>(
       return true;
     }
     const bearer = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
+    bearersSeen.push(bearer ?? "");
     if (standIn.hold?.(bearer, reply)) return true;
     if (bearer && access.has(bearer) && !options.refuseKeys) return false;
     reply.writeHead(401, {
@@ -362,6 +369,7 @@ export async function serveSignIn<Server extends SignedInServer>(
     renewals,
     renewalsAsked,
     revoked,
+    bearersSeen,
     get documentsAsked() {
       return documentsAsked;
     },

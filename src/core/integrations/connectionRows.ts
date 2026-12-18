@@ -2,11 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
-import {
-  type IntegrationConnectionRefs,
-  type IntegrationSettingsStore,
-  startsOffKey,
-} from "./store";
+import type { IntegrationConnectionRefs, IntegrationSettingsStore } from "./store";
 import { actionSignature, signatureHolds } from "./yeses";
 
 type ConnectionRow = {
@@ -104,8 +100,15 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   for (const [ref, names] of Object.entries(chosen))
     if (known.has(ref) && names.length) kept[ref] = names;
   store.pruneGrants(chosen, kept, () => store.writeChosenAsks(kept));
-  const startsOff = store.loadAndPruneStartsOffOn(rows.map(startsOffKey));
-  for (const row of rows) row.startsOffOn = startsOff[startsOffKey(row)];
+  const validStartsOff = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const tokens = new Set<string>();
+    for (const spec of row.connection.actions)
+      if (spec.startsOff) tokens.add(spec.tool ?? spec.name);
+    validStartsOff.set(row.ref, tokens);
+  }
+  const startsOff = store.loadAndPruneStartsOffOn(validStartsOff);
+  for (const row of rows) row.startsOffOn = startsOff[row.ref];
   return away;
 }
 

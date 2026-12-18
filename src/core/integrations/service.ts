@@ -1593,20 +1593,18 @@ Do not repeat this call; read ${name} to check what happened first.`
       if (patch.paused) next.paused = true;
       else delete next.paused;
     }
-    if (patch.actions) {
-      const flipped = saveActionSwitches(
+    if (patch.actions)
+      for (const name of saveActionSwitches(
         this.options.store,
         row,
         this.viewOf(row).name,
         next,
         patch.actions,
         patch.actionTools,
-      );
-      for (const name of flipped) {
+      )) {
         const spec = row.connection.actions.find((entry) => entry.name === name);
         if (spec) this.grant(row, spec, false);
       }
-    }
     if (Object.keys(next).length > 0) all[id] = next;
     else delete all[id];
     this.options.store.write(all);
@@ -1718,7 +1716,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
-          ...(spec.startsOff && spec.tool ? { tool: spec.tool } : {}),
+          ...(spec.startsOff && spec.tool ? { tool: `${row.ref}:${spec.tool}` } : {}),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),

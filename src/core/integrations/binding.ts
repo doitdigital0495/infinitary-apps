@@ -203,11 +203,6 @@ export type IntegrationConnection = {
    * text alone cannot distinguish a changed approved account set (e.g. Bank rows).
    */
   accountIdentity?: string;
-  /**
-   * Authorization epoch for `startsOff` opt-ins when a provider has no account
-   * identity (Mollie): stable across token renewals, new on Sign in again.
-   */
-  consentEpoch?: string;
   health: ForgeSignInState;
   /** Its name until the person renames it; the kind's name without one. */
   name?: string;

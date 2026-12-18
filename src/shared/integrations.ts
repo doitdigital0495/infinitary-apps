@@ -118,7 +118,7 @@ export const integrationActionViewSchema = z
      * contract change), echoed back in `actionTools` so stale Settings switches
      * cannot opt in a replacement tool that normalized to the same action name.
      */
-    tool: z.string().min(1).max(128).optional(),
+    tool: z.string().min(1).max(256).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
@@ -571,7 +571,7 @@ export const integrationSettingsPatchSchema = z
     paused: z.boolean().optional(),
     actions: z.record(integrationActionNameSchema, z.boolean()).optional(),
     /** Original tool identity displayed by Settings when toggling a `startsOff` action. */
-    actionTools: z.record(integrationActionNameSchema, z.string().min(1).max(128)).optional(),
+    actionTools: z.record(integrationActionNameSchema, z.string().min(1).max(256)).optional(),
   })
   .strict();
 export type IntegrationSettingsPatch = z.infer<typeof integrationSettingsPatchSchema>;

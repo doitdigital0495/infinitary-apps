@@ -35,29 +35,22 @@ export function isMollieAddress(address: string): boolean {
 export const MOLLIE_NAME = "Mollie";
 
 /**
- * The 14 `.read` scopes mapped directly to the 14 hosted MCP server tool areas
- * documented at `https://docs.mollie.com/docs/mollie-mcp-server` ("What you can
- * do": Payments, Payment links, Customers, Subscriptions, Mandates, Captures,
- * Balances, Settlements, Sales invoices, Invoices, Payment methods, Terminals,
- * Webhooks, Profiles) and verified in `scopes_supported` at
+ * The 8 `.read` scopes mapped 1-to-1 to the 16 read tools published in Mollie's
+ * official `github.com/mollie/ai` (`packages/agent-toolkit/src/toolkit.ts`) and
+ * verified against each endpoint's OAuth permission in
+ * `https://docs.mollie.com/reference/` and `scopes_supported` at
  * `https://my.mollie.com/.well-known/oauth-authorization-server`.
- * Zero `.write` scopes and zero unrelated issuer scopes are requested.
+ * Zero `.write` scopes and zero unbacked scopes are requested.
  */
 export const MOLLIE_READ_SCOPES: readonly string[] = [
-  "balance-reports.read", // Balances: balance reports
-  "balances.read", // Balances: balance and balance transactions
-  "customers.read", // Customers
-  "invoices.read", // Invoices billed by Mollie
-  "mandates.read", // Mandates
-  "payment-links.read", // Payment links
-  "payments.read", // Payments, captures, chargebacks
-  "profiles.read", // Profiles and payment methods
-  "refunds.read", // Settlement refunds
-  "sales-invoices.read", // Sales invoices
-  "settlements.read", // Settlements
-  "subscriptions.read", // Subscriptions
-  "terminals.read", // Terminals
-  "webhooks.read", // Webhooks
+  "balances.read", // list_balances, get_balance
+  "customers.read", // list_customers, get_customer
+  "payment-links.read", // list_payment_links, get_payment_link, list_payment_link_payments
+  "payments.read", // list_payments, get_payment, list_methods
+  "refunds.read", // list_refunds
+  "sales-invoices.read", // list_sales_invoices, get_sales_invoice
+  "settlements.read", // list_settlements, get_settlement
+  "subscriptions.read", // list_subscriptions
 ];
 
 const MOLLIE_READ_SCOPE_SET = new Set<string>(MOLLIE_READ_SCOPES);

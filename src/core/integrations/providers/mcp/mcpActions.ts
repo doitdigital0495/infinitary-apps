@@ -13,7 +13,7 @@ import {
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
-import { mollieEffect, mollieStartsOff } from "./mollie";
+import { mollieEffect, mollieStartsOff, mollieToolIdentity } from "./mollie";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
 import type { McpSavedResource, McpSavedServer, McpSavedTool } from "./store";
@@ -154,7 +154,7 @@ export function actionsOf(
     : server.tools;
   const actions: IntegrationActionSpec[] = tools.map((tool) => ({
     name: tool.action,
-    tool: tool.tool,
+    tool: mollie ? mollieToolIdentity(tool) : tool.tool,
     label: clip(tool.title ?? tool.tool, 64),
     effect: outlook
       ? tool.tool === "create_draft"

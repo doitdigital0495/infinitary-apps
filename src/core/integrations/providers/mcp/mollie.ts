@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationEffect } from "@shared/integrations";
 import {
@@ -15,77 +16,38 @@ import {
  */
 
 /**
- * Known read-only (`list_*` and `get_*`) tools corresponding to the 14 tool
- * areas documented at `https://docs.mollie.com/docs/mollie-mcp-server` ("What
- * you can do"). Any tool this table does not name defaults to `"changes"` and
- * starts switched off, whatever read-only mark the server advertises, so a
- * write tool or a tool Mollie adds later cannot run unless explicitly turned on.
+ * The 16 read-only tools published verbatim in Mollie's official
+ * `github.com/mollie/ai` (`packages/agent-toolkit/src/toolkit.ts`), each backed
+ * by a `.read` scope in `MOLLIE_READ_SCOPES`. Any tool this table does not name
+ * — including write tools and any hosted tool whose exact name is not published
+ * there — defaults to `"changes"` and starts switched off, whatever read-only
+ * mark the server advertises.
  */
 export const MOLLIE_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = {
-  // Payments
+  // payments.read
   list_payments: "reads",
   get_payment: "reads",
-  // Payment links
+  list_methods: "reads",
+  // refunds.read
+  list_refunds: "reads",
+  // customers.read
+  list_customers: "reads",
+  get_customer: "reads",
+  // balances.read
+  list_balances: "reads",
+  get_balance: "reads",
+  // settlements.read
+  list_settlements: "reads",
+  get_settlement: "reads",
+  // subscriptions.read
+  list_subscriptions: "reads",
+  // sales-invoices.read
+  list_sales_invoices: "reads",
+  get_sales_invoice: "reads",
+  // payment-links.read
   list_payment_links: "reads",
   get_payment_link: "reads",
   list_payment_link_payments: "reads",
-  // Customers
-  list_customers: "reads",
-  get_customer: "reads",
-  list_customer_payments: "reads",
-  // Subscriptions
-  list_subscriptions: "reads",
-  list_all_subscriptions: "reads",
-  get_subscription: "reads",
-  list_subscription_payments: "reads",
-  // Mandates
-  list_mandates: "reads",
-  get_mandate: "reads",
-  // Captures
-  list_captures: "reads",
-  get_capture: "reads",
-  // Balances
-  list_balances: "reads",
-  get_balance: "reads",
-  get_primary_balance: "reads",
-  get_balance_report: "reads",
-  list_balance_transactions: "reads",
-  // Settlements
-  list_settlements: "reads",
-  get_settlement: "reads",
-  get_next_settlement: "reads",
-  get_open_settlement: "reads",
-  list_settlement_payments: "reads",
-  list_settlement_refunds: "reads",
-  list_settlement_chargebacks: "reads",
-  list_settlement_captures: "reads",
-  // Sales invoices
-  list_sales_invoices: "reads",
-  get_sales_invoice: "reads",
-  // Invoices
-  list_invoices: "reads",
-  get_invoice: "reads",
-  // Payment methods
-  list_methods: "reads",
-  list_all_methods: "reads",
-  get_method: "reads",
-  // Terminals
-  list_terminals: "reads",
-  get_terminal: "reads",
-  // Webhooks
-  list_webhooks: "reads",
-  get_webhook: "reads",
-  // Profiles
-  list_profiles: "reads",
-  get_profile: "reads",
-  get_current_profile: "reads",
-  // Refunds and chargebacks (settlement details)
-  list_refunds: "reads",
-  list_all_refunds: "reads",
-  get_refund: "reads",
-  list_chargebacks: "reads",
-  list_all_chargebacks: "reads",
-  get_chargeback: "reads",
 };
 
 export function mollieEffect(tool: string): IntegrationEffect {
@@ -172,25 +134,91 @@ export function mollieRenewalRefusal(
     : mollieGrantRefusal(undefined, signIn.scope);
 }
 
-/** Authorization epoch binding Mollie `startsOff` opt-ins to one sign-in (stable across renewals, new on Sign in again). */
-export function mollieConsentEpoch(
-  runs: string,
-  signIn: { clientId: string; signedInAt: number } | undefined,
-): string | undefined {
-  return isMollieRuns(runs) && signIn ? `${signIn.clientId}:${signIn.signedInAt}` : undefined;
+/** Fingerprint binding a Mollie `startsOff` opt-in to the tool's raw name and full definition. */
+export function mollieToolIdentity(tool: {
+  tool: string;
+  title?: string;
+  description?: string;
+  readOnly?: boolean;
+  schema?: unknown;
+}): string {
+  const hash = createHash("sha256")
+    .update(
+      JSON.stringify([
+        tool.tool,
+        tool.title ?? null,
+        tool.description ?? null,
+        tool.readOnly ?? null,
+        tool.schema ?? null,
+      ]),
+    )
+    .digest("hex")
+    .slice(0, 16);
+  return `${tool.tool}@${hash}`;
 }
 
-/** Mollie-specific connection fields: health (needs_reauth when unverified), consentEpoch, and about. */
+/** Stable authorization identity for one MCP sign-in (stable across renewals, new on Sign in again). */
+export function signInAuthKey(
+  signIn: { clientId: string; signedInAt: number; key?: string } | undefined,
+): string | undefined {
+  return signIn ? `${signIn.clientId}:${signIn.signedInAt}:${signIn.key ?? ""}` : undefined;
+}
+
+/** Authorization-bound MCP auth provider: ignores stale transports after Sign in again. */
+export function boundAuthProvider(args: {
+  boundAuth: string | undefined;
+  currentSignIn: () =>
+    | { resource?: string; scope?: string; clientId: string; signedInAt: number; key?: string }
+    | undefined;
+  runs: () => string | undefined;
+  signedOut: () => Error;
+  getAccess: () => { token: string; expiresAt?: number; auth?: string } | undefined;
+  clearAccess: () => void;
+  now: () => number;
+  renewEarlyMs: number;
+  renew: (expectedAuth?: string) => Promise<void>;
+}) {
+  const matches = () =>
+    args.boundAuth === undefined || signInAuthKey(args.currentSignIn()) === args.boundAuth;
+  const usable = () => {
+    const held = args.getAccess();
+    return held && (args.boundAuth === undefined || held.auth === args.boundAuth)
+      ? held
+      : undefined;
+  };
+  return {
+    token: async (): Promise<string | undefined> => {
+      if (!matches()) return undefined;
+      if (!mollieSavedGrantAllowed(args.runs(), args.currentSignIn())) throw args.signedOut();
+      const held = usable();
+      if (
+        !held ||
+        (held.expiresAt !== undefined && held.expiresAt - args.now() < args.renewEarlyMs)
+      )
+        await args.renew(args.boundAuth);
+      return usable()?.token;
+    },
+    onUnauthorized: async (): Promise<void> => {
+      if (!matches()) return;
+      if (usable()) args.clearAccess();
+      await args.renew(args.boundAuth);
+    },
+  };
+}
+
+/** Mollie-specific connection fields: health (needs_reauth when unverified), accountIdentity, and about. */
 export function mollieRowMeta<T extends string>(
   runs: string,
-  signIn: { resource?: string; scope?: string; clientId: string; signedInAt: number } | undefined,
+  signIn:
+    | { resource?: string; scope?: string; clientId: string; signedInAt: number; key?: string }
+    | undefined,
   health: T,
-): { health: T | "needs_reauth"; consentEpoch?: string; about?: string } {
+): { health: T | "needs_reauth"; accountIdentity?: string; about?: string } {
   const isMollie = isMollieRuns(runs);
-  const epoch = isMollie && signIn ? `${signIn.clientId}:${signIn.signedInAt}` : undefined;
+  const accountIdentity = isMollie ? signInAuthKey(signIn) : undefined;
   return {
     health: mollieSavedGrantAllowed(runs, signIn) ? health : "needs_reauth",
-    ...(epoch ? { consentEpoch: epoch } : {}),
+    ...(accountIdentity ? { accountIdentity } : {}),
     ...(isMollie ? { about: MOLLIE_ABOUT } : {}),
   };
 }

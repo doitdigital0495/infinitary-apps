@@ -133,9 +133,9 @@ export function applyActionSwitches(
   return { flipped, startsOffOn: onSet.size > 0 ? [...onSet].sort() : undefined };
 }
 
-/** Key under which a row's `startsOff` opt-ins live in `actions-on.json`. */
-export function startsOffKey(row: { ref: string; connection: { consentEpoch?: string } }): string {
-  return row.connection.consentEpoch ? `${row.ref}:${row.connection.consentEpoch}` : row.ref;
+/** Opaque token binding a Settings `startsOff` switch to the committed connection ref and displayed tool definition. */
+export function startsOffConsentToken(ref: string, tool: string): string {
+  return `${ref}:${tool}`;
 }
 
 /** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
@@ -145,7 +145,6 @@ export function saveActionSwitches(
     ref: string;
     startsOffOn?: readonly string[];
     connection: {
-      consentEpoch?: string;
       actions: readonly { name: string; startsOff?: true; tool?: string }[];
     };
   },
@@ -163,7 +162,12 @@ export function saveActionSwitches(
     );
   for (const [name, on] of Object.entries(patch)) {
     const spec = row.connection.actions.find((entry) => entry.name === name);
-    if (spec?.startsOff && on && spec.tool && actionTools?.[name] !== spec.tool)
+    if (
+      spec?.startsOff &&
+      on &&
+      spec.tool &&
+      actionTools?.[name] !== startsOffConsentToken(row.ref, spec.tool)
+    )
       throw new IntegrationRefusal(
         // i18n-exempt: refusal served to the caller, as in IntegrationsService
         `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,
@@ -175,7 +179,7 @@ export function saveActionSwitches(
     patch,
     row.startsOffOn,
   );
-  store.setStartsOffOn(startsOffKey(row), startsOffOn);
+  store.setStartsOffOn(row.ref, startsOffOn);
   return flipped;
 }
 
@@ -289,11 +293,11 @@ export class IntegrationSettingsStore {
     }
   }
 
-  /** Connection-reference/epoch-bound opt-ins for `startsOff` actions (keyed by consent key -> tool ids). */
+  /** Connection-reference-bound opt-ins for `startsOff` actions (keyed by ref -> tool identity tokens). */
   startsOffOn(): Record<string, string[]> {
     try {
       return z
-        .record(z.string().min(1).max(256), z.array(z.string().min(1).max(128)))
+        .record(z.string().min(1).max(256), z.array(z.string().min(1).max(256)))
         .parse(JSON.parse(readFileSync(join(this.root, MORE_ON_FILE), "utf8")));
     } catch {
       return {};
@@ -313,11 +317,18 @@ export class IntegrationSettingsStore {
     this.writeStartsOffOn(all);
   }
 
-  loadAndPruneStartsOffOn(liveKeys: readonly string[]): Record<string, string[]> {
+  loadAndPruneStartsOffOn(
+    validByRef: ReadonlyMap<string, ReadonlySet<string>>,
+  ): Record<string, string[]> {
     const saved = this.startsOffOn();
-    const keep = new Set(liveKeys);
-    const next = Object.fromEntries(Object.entries(saved).filter(([key]) => keep.has(key)));
-    if (Object.keys(next).length !== Object.keys(saved).length) this.writeStartsOffOn(next);
+    const next: Record<string, string[]> = {};
+    for (const [ref, tokens] of Object.entries(saved)) {
+      const allowed = validByRef.get(ref);
+      if (!allowed) continue;
+      const kept = tokens.filter((token) => allowed.has(token));
+      if (kept.length > 0) next[ref] = kept;
+    }
+    if (!isDeepStrictEqual(saved, next)) this.writeStartsOffOn(next);
     return next;
   }
 
