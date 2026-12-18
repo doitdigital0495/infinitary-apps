@@ -67,9 +67,17 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The captain's typed values on an ask card the app drew, sent with its one-time pass; never a first mate operation or an agent-authored form",
   ],
+  "inf:secrets:link": [
+    "credential",
+    "The captain's trusted Secrets link form for external credentials; never a first mate operation or an agent-authored form",
+  ],
   "inf:secrets:bring": [
     "credential",
     "The captain's ticks on a bring card the app drew, sent with its one-time pass; it carries no value and is never a first mate operation",
+  ],
+  "inf:integrations:onepassword:connect": [
+    "credential",
+    "Connects 1Password with a service-account token pasted by the captain in Settings; never a first mate operation, since no token may pass through an agent",
   ],
   "inf:accounts:allowance-reader": [
     "consent",

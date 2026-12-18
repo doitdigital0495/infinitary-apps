@@ -288,7 +288,8 @@ export function onePasswordIntegration(options: {
 
   async function listVaults(): Promise<OnePasswordVault[]> {
     assertNotPaused();
-    const record = currentRecord();
+    const record = store.read();
+    if (!record) return [];
     return runBroker<OnePasswordVault[]>(
       { op: "list-vaults", keyRef: record.keyRef },
       // i18n-exempt: internal broker audit reason
