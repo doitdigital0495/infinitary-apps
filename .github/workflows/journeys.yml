@@ -10,16 +10,15 @@ name: journeys
 # runs only the tagged tests there (INF-2480).
 # INF-800: on request, the journeys a branch names, placed the same way
 # (docs/testing.md, "Journeys on request").
-# INF-2139 (captain: "let's pull journeys and phone checks off PRs now"): a
-# pull request starts this workflow only through ci.yml's journeys job, for the
-# change's own listed journeys (docs/testing.md, "What a task branch requests"),
-# and main's desktop release
-# check and the alpha run every journey through verify.yml, so only a request
-# starts it; INF-2539 removed its pull-request paths.
-# An outside contributor's pull request is the one exception (docs/public-ci.md,
-# "Outside contributors"): a contributor cannot request a run, so contributors.yml calls
-# this workflow with hosted, which runs every job on GitHub's own machines and
-# never on the project's.
+# INF-2139 (captain: "let's pull journeys and phone checks off PRs now"): this
+# workflow starts on a manual request, or when a pull request calls it: ci.yml's
+# journeys job calls it for an internal task pull request's own listed journeys
+# (docs/testing.md, "What a task branch requests"), and contributors.yml's
+# journeys job calls it for an outside contributor's pull request (docs/public-ci.md,
+# "Outside contributors") with hosted, which runs every job on GitHub's own
+# machines and never on the project's. Main's desktop release check and the
+# alpha run every journey through verify.yml instead; INF-2539 removed its
+# pull-request paths.
 
 on:
   workflow_dispatch:

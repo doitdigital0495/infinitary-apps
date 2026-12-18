@@ -241,16 +241,32 @@ describe("an earlier journey proof across a rebase (scripts/journey-status.ts)",
     const remote = join(scratchDir("journey-status-remote-"), "origin.git");
     at.git("clone", "-q", "--bare", ".", remote);
     const checkout = join(scratchDir("journey-status-shallow-"), "checkout");
-    execFileSync("git", ["clone", "-q", "--depth", "3", "--branch", "1-merge", `file://${remote}`, checkout]);
+    execFileSync("git", [
+      "clone",
+      "-q",
+      "--depth",
+      "3",
+      "--branch",
+      "1-merge",
+      `file://${remote}`,
+      checkout,
+    ]);
     symlinkSync(join(root, "node_modules"), join(checkout, "node_modules"));
-    expect(execFileSync("git", ["-C", checkout, "rev-parse", "--is-shallow-repository"], { encoding: "utf8" }).trim()).toBe("true");
-    expect(execFileSync("git", ["-C", checkout, "for-each-ref", "refs/remotes/origin/main"], { encoding: "utf8" }).trim()).toBe("");
-    const ran = await step(
-      { ...at, dir: checkout },
-      ["branch", "--base", mainTip],
-      at.proved,
-      { GITHUB_REF_NAME: "1/merge", GITHUB_HEAD_REF: "inf/meter", CHANGE_HEAD: change },
-    );
+    expect(
+      execFileSync("git", ["-C", checkout, "rev-parse", "--is-shallow-repository"], {
+        encoding: "utf8",
+      }).trim(),
+    ).toBe("true");
+    expect(
+      execFileSync("git", ["-C", checkout, "for-each-ref", "refs/remotes/origin/main"], {
+        encoding: "utf8",
+      }).trim(),
+    ).toBe("");
+    const ran = await step({ ...at, dir: checkout }, ["branch", "--base", mainTip], at.proved, {
+      GITHUB_REF_NAME: "1/merge",
+      GITHUB_HEAD_REF: "inf/meter",
+      CHANGE_HEAD: change,
+    });
     expect(ran.code).toBe(0);
     expect(ran.posted).toEqual([
       {
