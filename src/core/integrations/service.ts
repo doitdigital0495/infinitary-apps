@@ -20,8 +20,7 @@ import {
   SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
-import { type Fence, fenced, fencedAnswer } from "@shared/outsideData";
-import type { PanelIntegrationUse } from "@shared/personal/contracts";
+import { FENCE_VALUE_BYTES, type Fence, fenced, fencedAnswer } from "@shared/outsideData";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
@@ -50,6 +49,7 @@ import {
 } from "./callAudit";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import {
+  CONNECTION_REF,
   checkGrant,
   commandRevision,
   forgetConnectionRef,
@@ -120,12 +120,6 @@ function yesRow(row: Row): YesRow {
 
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
-
-/** A connection's reference as `reconcileRows` gives it. */
-const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
-/** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
-const FENCE_VALUE_BYTES = 8;
 
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
@@ -383,7 +377,8 @@ export class IntegrationsService {
       keepAsk(
         {
           ...this.asked(caller, row, view.name, spec, parsed),
-          reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
+          reason:
+            caller.kind === "panel" ? panelUseOf(caller.panel, row, this.panelNamed)?.why : reason,
         },
         this.options.asks,
       );
@@ -418,7 +413,8 @@ export class IntegrationsService {
       return keepConfirm(
         {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
-          reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
+          reason:
+            caller.kind === "panel" ? panelUseOf(caller.panel, row, this.panelNamed)?.why : reason,
         },
         // No card of the app's own came before this call (INF-9048).
         { ...answer.confirm, unasked: true },
@@ -954,16 +950,14 @@ Do not repeat this call; read ${name} to check what happened first.`
     };
   }
 
-  private panelUse(panel: PanelCaller, row: Row): PanelIntegrationUse | undefined {
-    return panelUseOf(panel, row, (name) => this.find(name));
-  }
+  private readonly panelNamed = (name: string) => this.find(name);
 
   private panelRefusal(
     panel: PanelCaller,
     row: Row,
     what?: { action: string } | { event: string },
   ): IntegrationAnswer | undefined {
-    return panelRefusalOf(panel, row, this.names.rowName(row), (name) => this.find(name), what);
+    return panelRefusalOf(panel, row, this.names.rowName(row), this.panelNamed, what);
   }
 
   /**
@@ -974,7 +968,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   forPanel(panel: PanelCaller): PanelIntegrationsReach {
     const caller: IntegrationCaller = { kind: "panel", panel };
     const narrowed = (row: Row) => {
-      const use = this.panelUse(panel, row);
+      const use = panelUseOf(panel, row, this.panelNamed);
       return use
         ? { actions: new Set(use.actions ?? []), events: new Set(use.events ?? []) }
         : undefined;
@@ -1775,7 +1769,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.options.mcpPolicy?.(caller) ?? NO_MCP_POLICY;
   }
 
-  /** Why the administrator's MCP limits refuse this row, or a call of its action, to this caller. */
   private mcpRefused(
     caller: IntegrationCaller | undefined,
     row: Row,
@@ -1784,7 +1777,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     return mcpRefusal(this.mcpPolicy(caller), row.connection, this.names.rowName(row), spec);
   }
 
-  /** Whether the administrator's tool-deny rule holds this row's action. */
   private mcpDenied(row: Row, spec: IntegrationActionSpec): boolean {
     return mcpToolDenied(this.mcpPolicy(), row.connection, spec);
   }
