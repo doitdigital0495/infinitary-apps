@@ -114,9 +114,10 @@ export const integrationActionViewSchema = z
      */
     placeKept: z.strictObject({ asker: z.string(), label: z.string(), at: z.number() }).optional(),
     /**
-     * Original MCP tool identity for a `startsOff` action (`mollie-connector`
-     * contract change), echoed back in `actionTools` so stale Settings switches
-     * cannot opt in a replacement tool that normalized to the same action name.
+     * Opaque 64-hex consent token for Mollie tool actions (`mollie-connector`
+     * contract change), echoed back in `actionTools` on configure and as
+     * `expected` on `inf:integrations:rule` so stale Settings switches and
+     * Always-allow grants cannot cross an authorization or tool definition change.
      */
     tool: z.string().min(1).max(256).optional(),
   })

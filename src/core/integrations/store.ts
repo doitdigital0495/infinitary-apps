@@ -89,11 +89,12 @@ export type IntegrationSettings = z.infer<typeof entrySchema> & {
  */
 export function actionEnabled(
   settings: Pick<IntegrationSettings, "off">,
-  spec: { name: string; startsOff?: true; tool?: string },
+  spec: { name: string; startsOff?: true; tool?: string; consentId?: string },
   enabledStartsOff?: readonly string[],
 ): boolean {
   if (settings.off?.includes(spec.name)) return false;
-  if (spec.startsOff) return enabledStartsOff?.includes(spec.tool ?? spec.name) === true;
+  if (spec.startsOff)
+    return enabledStartsOff?.includes(spec.consentId ?? spec.tool ?? spec.name) === true;
   return true;
 }
 
@@ -104,7 +105,7 @@ export function actionEnabled(
  */
 export function applyActionSwitches(
   next: IntegrationSettings,
-  specs: readonly { name: string; startsOff?: true; tool?: string }[],
+  specs: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[],
   patch: Record<string, boolean>,
   currentStartsOffOn?: readonly string[],
 ): { flipped: string[]; startsOffOn: string[] | undefined } {
@@ -113,7 +114,7 @@ export function applyActionSwitches(
   const flipped: string[] = [];
   for (const [name, on] of Object.entries(patch)) {
     const spec = specs.find((entry) => entry.name === name);
-    const id = spec?.tool ?? name;
+    const id = spec?.consentId ?? spec?.tool ?? name;
     const wasOn = spec ? actionEnabled({ off: [...off] }, spec, [...onSet]) : !off.has(name);
     if (spec && on !== wasOn) flipped.push(name);
     if (spec?.startsOff) {
@@ -144,11 +145,10 @@ export function startsOffConsentToken(ref: string, tool: string): string {
 /** Optional `{ tool }` field for `IntegrationActionView` when the action requires consent-token binding. */
 export function actionToolViewField(
   ref: string,
-  spec: { startsOff?: true; tool?: string },
+  spec: { startsOff?: true; tool?: string; consentId?: string },
 ): { tool?: string } {
-  return (spec.startsOff || spec.tool?.includes("@")) && spec.tool
-    ? { tool: startsOffConsentToken(ref, spec.tool) }
-    : {};
+  const id = spec.consentId ?? (spec.startsOff ? spec.tool : undefined);
+  return id ? { tool: startsOffConsentToken(ref, id) } : {};
 }
 
 /** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
@@ -158,7 +158,7 @@ export function saveActionSwitches(
     ref: string;
     startsOffOn?: readonly string[];
     connection: {
-      actions: readonly { name: string; startsOff?: true; tool?: string }[];
+      actions: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[];
     };
   },
   rowName: string,
@@ -175,12 +175,8 @@ export function saveActionSwitches(
     );
   for (const [name, on] of Object.entries(patch)) {
     const spec = row.connection.actions.find((entry) => entry.name === name);
-    if (
-      spec?.startsOff &&
-      on &&
-      spec.tool &&
-      actionTools?.[name] !== startsOffConsentToken(row.ref, spec.tool)
-    )
+    const id = spec?.consentId ?? spec?.tool;
+    if (spec?.startsOff && on && id && actionTools?.[name] !== startsOffConsentToken(row.ref, id))
       throw new IntegrationRefusal(
         // i18n-exempt: refusal served to the caller, as in IntegrationsService
         `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,

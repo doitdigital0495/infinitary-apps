@@ -108,7 +108,7 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   for (const row of rows) {
     const tokens = new Set<string>();
     for (const spec of row.connection.actions)
-      if (spec.startsOff) tokens.add(spec.tool ?? spec.name);
+      if (spec.startsOff) tokens.add(spec.consentId ?? spec.tool ?? spec.name);
     validStartsOff.set(row.ref, tokens);
   }
   const startsOff = store.loadAndPruneStartsOffOn(validStartsOff);
@@ -125,7 +125,7 @@ export function commandRevision(row: ConnectionRow): string {
 export function checkGrant(
   row: ConnectionRow,
   expected: string | undefined,
-  spec?: { tool?: string },
+  spec?: { consentId?: string },
 ): void {
   if (row.connection.canEditRuns) {
     if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
@@ -133,9 +133,9 @@ export function checkGrant(
       throw new IntegrationRefusal(m.integrationsMcpGrantStale());
     return;
   }
-  if (spec?.tool?.includes("@")) {
+  if (spec?.consentId !== undefined) {
     if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
-    if (expected !== startsOffConsentToken(row.ref, spec.tool))
+    if (expected !== startsOffConsentToken(row.ref, spec.consentId))
       throw new IntegrationRefusal(m.integrationsMcpGrantStale());
   }
 }

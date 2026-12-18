@@ -120,6 +120,12 @@ export type IntegrationActionSpec = {
    * so `startsOff` opt-ins stay bound to that exact tool.
    */
   tool?: string;
+  /**
+   * Explicit tool-definition consent fingerprint set by connectors that bind
+   * switches, Always-allow grants, and pending asks to the full tool definition
+   * (Mollie), never inferred from raw tool-name spelling on other MCP servers.
+   */
+  consentId?: string;
 };
 
 /**

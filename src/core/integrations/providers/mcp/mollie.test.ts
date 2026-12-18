@@ -22,6 +22,8 @@ import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
+import { actionToolViewField } from "../../store";
+import { actionSignature } from "../../yeses";
 import { mcpIntegration } from "./mcpIntegration";
 import { MOLLIE_TOOL_EFFECTS, mollieEffect, mollieStartsOff, signedOutByAuth } from "./mollie";
 
@@ -64,6 +66,7 @@ async function mollieWorld(options?: {
   let service: IntegrationsService | undefined;
   const kept = new Map<string, IntegrationAsk>();
   const allowances = new Map<string, IntegrationAllowance[]>();
+  let onOpen: ((page: string) => Promise<void>) | undefined;
   const binding = mcpIntegration({
     root,
     env: () => hostEnv(),
@@ -73,10 +76,12 @@ async function mollieWorld(options?: {
     changed: () => service?.changed(),
     keys: secrets.keys,
     open: async (page) => {
-      browsed = mollie.browse(page).then((html) => {
+      browsed = (async () => {
+        if (onOpen) await onOpen(page);
+        const html = await mollie.browse(page);
         lastBrowserPage = html;
         return html;
-      });
+      })();
     },
     now: () => clock,
     mollieReach: mollie.url,
@@ -116,6 +121,10 @@ async function mollieWorld(options?: {
     service: integrations,
     mollie,
     secrets,
+    kept,
+    setOnOpen: (hook: ((page: string) => Promise<void>) | undefined) => {
+      onOpen = hook;
+    },
     add,
     browserPage: () => lastBrowserPage,
     call: (action: string, input: Record<string, unknown> = {}) =>
@@ -401,7 +410,10 @@ describe("Mollie read-only MCP connector", () => {
       if (staleToken) expect(seenAfter).not.toContain(staleToken);
     }
 
-    // Delayed HTTP 401 from an older link's unauthorized retry must not sign out or clear replacement B.
+    // Delayed HTTP 401 from an older link's in-flight callTool reaching `signedOutBy` AFTER
+    // Sign in again commits B: pause Sign in again at the browser (after `stop`), open link A
+    // via a normal call whose `/mcp` response is held, commit B (`installLink` replaces links.get),
+    // then answer link A's held request with 401 so `call` catches UnauthorizedError -> signedOutBy.
     const delayed = await mollieWorld({ lifetime: 3600 });
     await delayed.add();
     const rowA = delayed.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
@@ -412,34 +424,60 @@ describe("Mollie read-only MCP connector", () => {
       true,
       rowA.actions.find((a) => a.name === "get_balance")?.tool,
     );
-    let releaseRetryRenewal!: () => void;
-    let retryRenewalStarted!: () => void;
-    const retryStarted = new Promise<void>((resolve) => {
-      retryRenewalStarted = resolve;
+    const tokenA = [...delayed.mollie.access][0];
+    let browserOpened!: () => void;
+    let releaseBrowser!: () => void;
+    const browserReady = new Promise<void>((resolve) => {
+      browserOpened = resolve;
     });
-    const retryGate = new Promise<void>((resolve) => {
-      releaseRetryRenewal = resolve;
+    const browserGate = new Promise<void>((resolve) => {
+      releaseBrowser = resolve;
     });
-    delayed.mollie.onRenewal = async () => {
-      retryRenewalStarted();
-      await retryGate;
-    };
-    // Expire A's access token on the server so link A receives 401 and enters onUnauthorized -> renew.
-    delayed.mollie.expireAccess();
-    const inFlightA = delayed.call("get_balance", {});
-    await retryStarted;
+    delayed.setOnOpen(async () => {
+      browserOpened();
+      await browserGate;
+    });
 
-    // Commit replacement authorization B while A's unauthorized-retry renewal is paused.
-    delayed.mollie.onRenewal = undefined;
     const tokensBeforeB = new Set(delayed.mollie.access);
     delayed.advance(10_000);
-    await delayed.service.signInAgain(rowA.id);
+    const reauthB = delayed.service.signInAgain(rowA.id);
+    await browserReady;
+
+    // While Sign in again waits at the browser, open link A and hold its tools/call HTTP response.
+    let heldCallReply: import("node:http").ServerResponse | undefined;
+    let callHeld!: () => void;
+    const callHeldPromise = new Promise<void>((resolve) => {
+      callHeld = resolve;
+    });
+    let mcpRequestsA = 0;
+    delayed.mollie.hold = (bearer, reply) => {
+      if (bearer === tokenA) {
+        mcpRequestsA += 1;
+        // Let initialize / initialized / tools/list pass; hold the tools/call request.
+        if (mcpRequestsA >= 4 && !heldCallReply) {
+          heldCallReply = reply;
+          callHeld();
+          return true;
+        }
+      }
+      return false;
+    };
+    const inFlightA = delayed.call("get_balance", {});
+    await callHeldPromise;
+
+    // Commit replacement authorization B while link A is still open and awaiting its HTTP response.
+    delayed.mollie.hold = undefined;
+    delayed.setOnOpen(undefined);
+    releaseBrowser();
+    await reauthB;
     const tokenB = [...delayed.mollie.access].find((t) => !tokensBeforeB.has(t));
     expect(tokenB).toBeTruthy();
 
-    // Release A's paused renewal so link A retries /mcp, receives final 401 -> UnauthorizedError -> signedOutBy.
-    releaseRetryRenewal();
-    await inFlightA.catch(() => undefined);
+    // Answer link A's held tools/call with HTTP 401 so link A retries /mcp, receives final 401,
+    // and hits `call`'s `signedOutBy(id, error, link.auth)`. B must stay healthy with tokenB.
+    heldCallReply?.writeHead(401, { "www-authenticate": "Bearer" }).end();
+    const resA = await inFlightA;
+    expect(resA.refused).toBe("refused");
     expect(delayed.service.view().integrations.find((e) => e.id === rowA.id)?.health).toBe("ok");
     const rowB = delayed.service.view().integrations.find((e) => e.id === rowA.id);
     delayed.service.setRule(
@@ -491,12 +529,21 @@ describe("Mollie read-only MCP connector", () => {
     const pendingReauth = world.service.signInAgain(row.id);
     await heldPromise;
 
-    // Settings refreshes mid-connection: committed identity, Always allowed, and startsOff opt-in stay intact!
+    // Settings refreshes mid-connection: committed identity, Always allowed, and startsOff opt-in stay intact,
+    // and an ordinary approved read runs on the COMMITTED bearer (never the candidate bearer)!
+    const tokenA = [...tokensBefore][0];
     const midView = getRow();
     expect(midView.health).toBe("ok");
     expect(midView.actions.find((a) => a.name === "get_balance")?.rule).toBe("allow");
     expect(midView.actions.find((a) => a.name === MOLLIE_UNKNOWN_TOOL_ACTION)?.enabled).toBe(true);
     expect(midView.actions.find((a) => a.name === "get_balance")?.tool).toBe(balTool);
+    const bearersBeforeMidRead = world.mollie.bearersSeen.length;
+    const midRead = await world.call("get_balance", {});
+    expect(midRead.refused).toBeUndefined();
+    expect(midRead.text).toContain("bal_gVMhHKqSSRYJyPsuoPNFH");
+    const midBearers = world.mollie.bearersSeen.slice(bearersBeforeMidRead);
+    expect(midBearers).toContain(tokenA);
+    for (const seen of midBearers) expect(tokensBefore.has(seen)).toBe(true);
 
     // Candidate MCP connection fails with HTTP 500; committed row and credentials remain intact.
     world.mollie.hold = (bearer, reply) => {
@@ -635,17 +682,32 @@ describe("Mollie read-only MCP connector", () => {
     ).toThrow(/changed since Settings showed it/i);
     expect(unknownAction().enabled).toBe(false);
 
-    // Changing get_balance's inputSchema with an UNCHANGED description invalidates its stored Always allowed
-    // grant and rejects a stale setRule token from before the schema change.
+    // Changing get_balance's inputSchema with an UNCHANGED description invalidates:
+    // (1) a pending approval ask answered through sendTaken (refused with zero tool call),
+    // (2) its stored Always allowed grant, and (3) a stale setRule token from before the schema change.
+    world.kept.clear();
+    const askReply = await world.call("get_balance", {});
+    expect(askReply.refused).toBe("refused");
+    expect(world.kept.size).toBe(1);
+    const pendingAsk = [...world.kept.values()][0];
+    if (!pendingAsk) throw new Error("Pending ask missing");
+
     const postReauthBalanceToken = getRow().actions.find((a) => a.name === "get_balance")?.tool;
     world.service.setRule(row.id, "get_balance", true, postReauthBalanceToken);
     expect(getRow().actions.find((a) => a.name === "get_balance")?.rule).toBe("allow");
+    const callsBeforeSchemaChange = world.mollie.notes.calls.length;
     world.mollie.notes.changeBalanceSchemaOnly();
     await world.service.check(row.id);
     expect(getRow().actions.find((a) => a.name === "get_balance")?.rule).toBe("ask");
     expect(() =>
       world.service.setRule(row.id, "get_balance", true, postReauthBalanceToken),
     ).toThrow();
+    const sentStaleAsk = await world.service.sendTaken("task-1", { ask: pendingAsk }, "once");
+    expect(sentStaleAsk.ok).toBe(false);
+    expect(sentStaleAsk.outcome.kind).toBe("refused");
+    if (sentStaleAsk.outcome.kind === "refused")
+      expect(sentStaleAsk.outcome.why).toMatch(/changed since it was asked/i);
+    expect(world.mollie.notes.calls.length).toBe(callsBeforeSchemaChange);
 
     // Re-opt in under the new authorization, then change the tool's definition under the SAME raw name:
     // the opt-in is retired, stale switches are declined, and even reverting the definition starts Off.
@@ -729,31 +791,43 @@ describe("Mollie read-only MCP connector", () => {
     expect(mollieStartsOff("list_payments")).toBe(false);
     expect(mollieStartsOff("create_payment")).toBe(true);
     let signedOutCount = 0;
-    const stale = signedOutByAuth({
-      isUnauthorized: true,
-      hasSignIn: true,
-      currentAuth: "auth-B",
-      expectedAuth: "auth-A",
-      staleError: () => new Error("stale-auth"),
-      signOut: () => {
+    const stale = signedOutByAuth(
+      true,
+      true,
+      "auth-B",
+      "auth-A",
+      () => new Error("stale-auth"),
+      () => {
         signedOutCount += 1;
         return new Error("signed-out");
       },
-    });
+    );
     expect(stale?.message).toBe("stale-auth");
     expect(signedOutCount).toBe(0);
-    const current = signedOutByAuth({
-      isUnauthorized: true,
-      hasSignIn: true,
-      currentAuth: "auth-B",
-      expectedAuth: "auth-B",
-      staleError: () => new Error("stale-auth"),
-      signOut: () => {
+    const current = signedOutByAuth(
+      true,
+      true,
+      "auth-B",
+      "auth-B",
+      () => new Error("stale-auth"),
+      () => {
         signedOutCount += 1;
         return new Error("signed-out");
       },
-    });
+    );
     expect(current?.message).toBe("signed-out");
     expect(signedOutCount).toBe(1);
+
+    // An ordinary MCP tool whose raw name contains "@" without explicit consentId keeps standard signature and view behavior.
+    const ordinaryAtSpec = {
+      name: "team_read_notes",
+      tool: "team@read_notes",
+      label: "team@read_notes",
+      effect: "reads" as const,
+      description: "Read team notes.",
+      input: {} as never,
+    };
+    expect(actionSignature(ordinaryAtSpec)).toBe(JSON.stringify(["Read team notes.", "reads"]));
+    expect(actionToolViewField("c-ref-1", ordinaryAtSpec)).toEqual({});
   });
 });

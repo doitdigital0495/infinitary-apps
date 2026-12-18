@@ -233,18 +233,17 @@ export async function applyMcpRenewal(args: {
 }
 
 /** Scoped signed-out check: refuses stale authorizations without mutating a replacement sign-in. */
-export function signedOutByAuth<T extends Error>(args: {
-  isUnauthorized: boolean;
-  hasSignIn: boolean;
-  currentAuth: string | undefined;
-  expectedAuth: string | undefined;
-  staleError: () => T;
-  signOut: () => T;
-}): T | undefined {
-  if (!args.hasSignIn || !args.isUnauthorized) return undefined;
-  if (args.expectedAuth !== undefined && args.currentAuth !== args.expectedAuth)
-    return args.staleError();
-  return args.signOut();
+export function signedOutByAuth<T extends Error>(
+  isUnauthorized: boolean,
+  hasSignIn: boolean,
+  currentAuth: string | undefined,
+  expectedAuth: string | undefined,
+  staleError: () => T,
+  signOut: () => T,
+): T | undefined {
+  if (!hasSignIn || !isUnauthorized) return undefined;
+  if (expectedAuth !== undefined && currentAuth !== expectedAuth) return staleError();
+  return signOut();
 }
 
 /** Authorization-bound MCP auth provider: ignores stale transports after Sign in again. */

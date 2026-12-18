@@ -154,7 +154,8 @@ export function actionsOf(
     : server.tools;
   const actions: IntegrationActionSpec[] = tools.map((tool) => ({
     name: tool.action,
-    tool: mollie ? mollieToolIdentity(tool) : tool.tool,
+    tool: tool.tool,
+    ...(mollie ? { consentId: mollieToolIdentity(tool) } : {}),
     label: clip(tool.title ?? tool.tool, 64),
     effect: outlook
       ? tool.tool === "create_draft"
