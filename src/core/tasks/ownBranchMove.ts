@@ -1,5 +1,5 @@
 import { storyLedgers } from "../storage/changeProjection";
-import type { TaskWriter } from "./taskWriter";
+import { type TaskWriter, withShapeKey } from "./taskWriter";
 
 /** Where the task's work moved, the old branch's tip, and the timeline's line. */
 export type OwnBranchMove = { to: string; formerHead?: string; text: string };
@@ -8,10 +8,11 @@ export type OwnBranchMove = { to: string; formerHead?: string; text: string };
  * The builder rebuilt the task's work on another branch (docs/forge.md,
  * "A rebuild on a new branch"): `to` becomes the task's own branch, so
  * every reading, card, batch and review follows it. The old branch's story
- * ledger keeps its name, its tip is kept in `formerBranches`, and every
- * fact a reading took of the old branch goes, as a selection of another
- * change drops the facts it read (`TaskDeliveries.selectOwnChange`). The
- * caller checks who may move it (`declareRebuild`); this only writes.
+ * ledger keeps its name, its tip is kept in `formerBranches`, every fact a
+ * reading took of the old branch goes (as a selection of another change drops
+ * the facts it read in `TaskDeliveries.selectOwnChange`), and `home_copy` is
+ * cleared so the rebuilt branch starts afresh. The caller checks who may move
+ * it (`declareRebuild`); this only writes.
  */
 export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMove): void {
   writer.write(() => {
@@ -24,7 +25,14 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
     const ledgers = storyLedgers(record.delivery).map((ledger) =>
       ledger.branch ? ledger : { ...ledger, branch: from },
     );
-    writer.patch(id, { branch: move.to, updatedAt: at });
+    writer.patch(id, {
+      branch: move.to,
+      // What the home last brought belonged to the old branch; the rebuilt branch starts afresh.
+      ...(record.shape?.home_copy
+        ? { shape: withShapeKey(record.shape, "home_copy", undefined) }
+        : {}),
+      updatedAt: at,
+    });
     writer.writeDeliveryRecords(id, {
       formerBranches: [
         ...(record.delivery?.formerBranches ?? []),

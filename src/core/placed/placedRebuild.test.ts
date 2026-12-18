@@ -8,6 +8,7 @@ import {
   adoptHere,
   api,
   commit,
+  gate,
   gitProject,
   model,
   placedWorldHooks,
@@ -72,15 +73,23 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     const home = at.home();
     const { repo } = await adoptHere(home.repos, project.home);
     home.repos.configure(repo.id, { delivery: "direct-pr" });
-    model([{ text: "Started on the footer." }]);
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
     await at.start("t-rb", "Make the footer blue.", repo.id);
-    await expect.poll(() => home.tasks.get("t-rb")?.activity).toBe("idle");
 
     const work = at.folders("t-rb").work;
     const clone = await git(work, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
     const old = await git(work, ["branch", "--show-current"]);
-    writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
-    const oldTip = await commit(work, "feat: a red footer");
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+    } finally {
+      // Commit during Turn 1 so Turn 1's turn-end bringBranchHome lands oldTip, not project.main.
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-rb")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-rb")?.shape?.home_copy?.sha).toBe(oldTip);
     await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
     writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
     const tip = await commit(work, "feat: a blue footer");
@@ -198,17 +207,26 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     const { repo } = await adoptHere(home.repos, project.home);
     home.repos.configure(repo.id, { delivery: "queue-pr" });
     expect(home.repos.get(repo.id)?.host?.kind).toBe("github");
-    model([{ text: "Started on the footer." }]);
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
     // The computer's own GitHub sign-in, as the home reads it before a GitHub task starts there.
     await home.signIns.refresh(at.deviceId);
     await at.start("t-rbb", "Make the footer blue.", repo.id);
-    await expect.poll(() => home.tasks.get("t-rbb")?.activity).toBe("idle");
 
     const work = at.folders("t-rbb").work;
     const old = await git(work, ["branch", "--show-current"]);
-    writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
-    const oldTip = await commit(work, "feat: a red footer");
-    await git(work, ["push", "--quiet", "origin", `HEAD:refs/heads/${old}`]);
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+      await git(work, ["push", "--quiet", "origin", `HEAD:refs/heads/${old}`]);
+    } finally {
+      // Commit during Turn 1 and await its turn-end bringBranchHome before rebuilding so the
+      // background bring cannot race ahead of the commit and write project.main to refs/heads/<old>.
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-rbb")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-rbb")?.shape?.home_copy?.sha).toBe(oldTip);
     await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
     writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
     const tip = await commit(work, "feat: a blue footer");
@@ -246,9 +264,10 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     // The turn's end brought the rebuilt branch home under its own name, and the old one
     // home holds is its own tip, not the rebuild.
     await expect.poll(() => git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
-    expect(["", oldTip]).toContain(
+    await expect.poll(() => home.tasks.get("t-rbb")?.shape?.home_copy?.sha).toBe(tip);
+    expect(
       await git(project.home, ["for-each-ref", "--format=%(objectname)", `refs/heads/${old}`]),
-    );
+    ).toBe(oldTip);
 
     // The task moves to this Mac: its copy here has the rebuilt branch checked out at its
     // tip, the task's branch stays the rebuilt one, and the old branch is not deleted.
@@ -267,5 +286,191 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       "t-rbb",
     );
     expect(await git(project.origin, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+  });
+
+  // Intent: INA-64, an app bug fix: adoptBranchThere must serialize with an in-flight
+  // bringBranchHome on the task's queue so a rebuild never switches the worker's mark mid-bundle,
+  // and moveOwnBranch must clear the old branch's home_copy so away moves never cite the old tip.
+  it("waits for an in-flight branch copy home before moving the computer's branch mark and clears the old home copy on rebuild", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
+    await at.start("t-serial", "Make the footer blue.", repo.id);
+    const work = at.folders("t-serial").work;
+    const old = await git(work, ["branch", "--show-current"]);
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+    } finally {
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-serial")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-serial")?.shape?.home_copy?.sha).toBe(oldTip);
+
+    // Switch to REBUILT at project.main (already held on home) so an unserialized adopt would
+    // let the held bring overwrite refs/heads/<old> with project.main.
+    await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
+
+    const bundleEntered = gate();
+    const bundleRelease = gate();
+    const adoptCalled = gate();
+    const afterDeclare = gate();
+    const events: string[] = [];
+    let heldBundle = false;
+    let adoptOrderStarted = false;
+    const realAsk = home.devices.ask.bind(home.devices);
+    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:bundle" && !heldBundle) {
+        heldBundle = true;
+        bundleEntered.open();
+        await bundleRelease.held;
+        const result = await realAsk(...args);
+        events.push("bundle-done");
+        return result;
+      }
+      if (args[1] === "inf:working-copy:adopt-branch") {
+        adoptOrderStarted = true;
+        events.push("adopt-start");
+      }
+      return realAsk(...args);
+    });
+    const realAdopt = home.placed.copies.adoptBranchThere.bind(home.placed.copies);
+    const adoptSpy = vi
+      .spyOn(home.placed.copies, "adoptBranchThere")
+      .mockImplementation((taskId, from, to, restore) => {
+        adoptCalled.open();
+        return realAdopt(taskId, from, to, restore);
+      });
+    try {
+      const bringing = home.placed.bringBranchHome("t-serial", true);
+      await bundleEntered.held;
+
+      const steps: Step[] = [
+        {
+          tools: [
+            {
+              name: "check_change",
+              args: { rebuild: { branch: REBUILT, evidence: "Rebuilt on main." } },
+            },
+          ],
+        },
+        { held: afterDeclare.held, text: "Declared." },
+      ];
+      model(steps);
+      const asked = api.requests.length;
+      await home.supervisor.steer.steerCrewmate("t-serial", "Declare the rebuild.");
+      await adoptCalled.held;
+      // Round-trip over the same connection to prove adoptBranchThere is waiting on the serial
+      // queue rather than having already dispatched inf:working-copy:adopt-branch.
+      expect((await home.placed.checkedOut("t-serial"))?.branch).toBe(REBUILT);
+      expect(adoptOrderStarted).toBe(false);
+
+      bundleRelease.open();
+      await expect(bringing).resolves.toBe(project.home);
+      await expect.poll(() => api.requests.length - asked).toBe(steps.length);
+
+      expect(events).toEqual(["bundle-done", "adopt-start"]);
+      expect(home.tasks.get("t-serial")?.branch).toBe(REBUILT);
+      expect(home.tasks.get("t-serial")?.shape?.home_copy).toBeUndefined();
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+
+      afterDeclare.open();
+      await expect.poll(() => home.tasks.get("t-serial")?.activity).toBe("idle");
+      await expect.poll(() => home.tasks.get("t-serial")?.shape?.home_copy?.sha).toBe(project.main);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(project.main);
+    } finally {
+      bundleRelease.open();
+      afterDeclare.open();
+      adoptSpy.mockRestore();
+      askSpy.mockRestore();
+    }
+  });
+
+  // Intent: INA-64, an app bug fix: even in the window after adoptBranchThere moves the worker's
+  // mark and before moveOwnBranch updates record.branch (or during a restore undo), bringBranchHome
+  // must name the recorded branch explicitly on inf:working-copy:bundle so it never overwrites
+  // refs/heads/<old> or fails fetching a mismatched bundle, and a late old-branch bring must not
+  // stamp shape.home_copy after record.branch moved.
+  it("bundles the recorded branch explicitly when the worker mark moved first and skips stale home_copy after moveOwnBranch", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
+    await at.start("t-explicit", "Make the footer blue.", repo.id);
+    const work = at.folders("t-explicit").work;
+    const old = await git(work, ["branch", "--show-current"]);
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+    } finally {
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-explicit")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-explicit")?.shape?.home_copy?.sha).toBe(oldTip);
+
+    // Rebuilt branch at project.main exercises the no-bundle update-ref path while record.branch is still old.
+    const rebuiltAtMain = "inf/footer-rebuilt-main";
+    await git(work, ["switch", "--quiet", "-c", rebuiltAtMain, project.main]);
+    await home.placed.adoptBranch("t-explicit", old, rebuiltAtMain);
+    await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
+    expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+
+    // Unfetched commits on both branches exercise the bundle-transfer path and stale home_copy guard.
+    await git(work, ["switch", "--quiet", old]);
+    writeFileSync(join(work, "footer.html"), "<footer>crimson</footer>\n");
+    const oldTip2 = await commit(work, "feat: deepen the red footer");
+    await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
+    writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
+    const tip = await commit(work, "feat: a blue footer");
+    await home.placed.adoptBranch("t-explicit", rebuiltAtMain, REBUILT);
+
+    const bundleEntered = gate();
+    const bundleRelease = gate();
+    let requestedBranch: string | undefined;
+    let heldOnce = false;
+    const realAsk = home.devices.ask.bind(home.devices);
+    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:bundle" && !heldOnce) {
+        heldOnce = true;
+        requestedBranch = (args[2] as [{ branch?: string }])[0]?.branch;
+        bundleEntered.open();
+        await bundleRelease.held;
+      }
+      return realAsk(...args);
+    });
+    try {
+      const bringing = home.placed.bringBranchHome("t-explicit", true);
+      await bundleEntered.held;
+      expect(requestedBranch).toBe(old);
+
+      home.tasks.delivery.moveOwnBranch("t-explicit", {
+        to: REBUILT,
+        formerHead: oldTip2,
+        text: "Rebuilt on main.",
+      });
+      expect(home.tasks.get("t-explicit")?.shape?.home_copy).toBeUndefined();
+
+      bundleRelease.open();
+      await expect(bringing).resolves.toBe(project.home);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip2);
+      expect(home.tasks.get("t-explicit")?.shape?.home_copy).toBeUndefined();
+    } finally {
+      bundleRelease.open();
+      askSpy.mockRestore();
+    }
+
+    await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
+    expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
+    expect(home.tasks.get("t-explicit")?.shape?.home_copy?.sha).toBe(tip);
   });
 });

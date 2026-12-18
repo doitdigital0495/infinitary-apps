@@ -1106,7 +1106,7 @@ The home's own working copies and each computer's that runs work go by the same 
   `SEEDED_REF` counts as merged work where this computer reads what a working copy holds that never merged, so only the task's own commits are kept and brought home.
 - **Its work, as a bundle.**
   `inf:working-copy:bundle` writes the task's branch or its kept commit as a git bundle in `bundles/`, leaving out the commits the home says it has, or answers that the home has that commit already; `inf:working-copy:read` reads it to the home in pieces of `PLACED_COPY_CHUNK_BYTES`.
-  With `branch`, it bundles another branch of the working copy's repository in place of the task's own: one the crewmate checked out to deliver (INF-2490).
+  With `branch`, it bundles the named branch of the working copy's repository: the task's own branch as the home records it (so an overlapping rebuild move never bundles the rebuilt branch under the old ref), or another branch the crewmate checked out to deliver (INF-2490).
   `inf:working-copy:status` answers, with what the working copy holds, the branch it has checked out and that commit (`checkedOut`).
   One reading answers that branch, that commit and whether work is left to commit there (`checkedOut.dirty`, `checkoutOf`, `src/core/workspace/git.ts`), untracked files included whatever the repository's settings, as the home reads its own checkout.
   It also names the branch's former names, oldest first, as the branch's own log records each `git branch -m` (`checkedOut.renamedFrom`, `renamedFrom`), so the home can tell the task's own branch under a new name from another branch the crewmate checked out (docs/forge.md, "Batches of your own"); a computer without the change sends none.
@@ -1145,6 +1145,7 @@ The home's own working copies and each computer's that runs work go by the same 
   An older computer must update before continuing placed project work because it cannot verify the working copy’s effective fetch and push destinations.
 - **Reading its branch here.**
   Before this Mac's own git reads a placed task's branch - to open its change, to check a declared repair, to merge it, to merge it locally - the branch is brought home as a bundle of only the commits this Mac lacks, into `refs/heads/<branch>` of the task's repository here (`bringBranchHome`, called by `ChangeContext`, `ChangePublication` and `SettleService`).
+  On a computer that accepts `branch` on `inf:working-copy:bundle`, `bringBranchHome` names the task's recorded branch explicitly, `adoptBranchThere` serializes on the task's copy queue with it, and a bring skips recording `home_copy` if the task moved off that branch before the bring landed.
   This Mac's git reads it in that repository: the project's folder now, or this Mac's default workspace for a task with no project (`bringBranchHome` answers it).
   The record names this Mac's project folder, including after this Mac's folder moved (`docs/saved-data-compatibility.md`, "The one-time move").
   The read uses the project's folder as it stands, which can have moved again since the task started.

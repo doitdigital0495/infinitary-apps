@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "placed-rebuild-branch-copy-race",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Rebuilding a task on another computer no longer mixes the old and new branches",
+      "body": "When a crewmate on another computer rebuilt a task on a new branch while work from the old branch was still being copied home, the two steps could overlap and overwrite the old branch's local copy, fail the copy, or leave the old branch recorded as the latest copy at home. The branch switch now waits for any branch copy already in progress, copies always ask for the task's recorded branch by name, and switching to the rebuilt branch clears the old branch's saved copy record.",
+      "noPicture": "Nothing on screen changes: this fixes background branch copying when a task on another computer rebuilds on a new branch.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

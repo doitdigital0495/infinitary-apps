@@ -151,7 +151,7 @@ export class PreparationUnknown extends Error {}
 export class PreparationFailed extends Error {}
 
 export class PlacedCopies {
-  /** One bring-home or retirement per task at a time, in order. */
+  /** One bring-home, branch move or retirement per task at a time, in order. */
   private readonly chains = new KeyedTurns();
   /**
    * One landing or read of the task's refs here at a time (`landing`):
@@ -593,26 +593,38 @@ export class PlacedCopies {
         }
         // Another branch the crewmate checked out there comes to the task's
         // own ref for it (INF-2490); the task's branch to its own name.
-        const other = branch !== undefined && branch !== record.branch;
+        const ownBranch = record.branch;
+        const other = branch !== undefined && branch !== ownBranch;
         if (other && !this.sendsCheckedOut(deviceId))
           throw new Error("That computer needs an update to send another branch.");
-        const ref = other ? checkedOutRefFor(taskId) : `refs/heads/${record.branch}`;
+        const ref = other ? checkedOutRefFor(taskId) : `refs/heads/${ownBranch}`;
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
+        // Name the task's branch explicitly when the computer accepts `branch` so a rebuild
+        // move on the worker before `moveOwnBranch` commits cannot bundle the rebuilt branch
+        // under the old ref's name.
+        const requested = other ? branch : this.sendsCheckedOut(deviceId) ? ownBranch : undefined;
         const sha = await this.take(
           deviceId,
           taskId,
           into,
           "branch",
           ref,
-          other ? branch : undefined,
+          requested,
           async (sha) => {
             if (strict && (await commitOf(into, ref)) !== sha) throw notArrived();
             // What a move continues from if that computer is out of reach later
             // (docs/helper.md, "Moving a task off a computer that is out of reach").
-            if (!other && this.options.tasks.get(taskId)?.deviceId === deviceId)
-              this.options.tasks.placement.recordHomeCopy(taskId, { sha, at: this.options.now() });
+            // Skip stamping if the task moved off `ownBranch` while the bring ran.
+            if (!other) {
+              const current = this.options.tasks.get(taskId);
+              if (current?.deviceId === deviceId && current.branch === ownBranch)
+                this.options.tasks.placement.recordHomeCopy(taskId, {
+                  sha,
+                  at: this.options.now(),
+                });
+            }
           },
         );
         if (strict && !sha) throw notArrived();
@@ -672,26 +684,28 @@ export class PlacedCopies {
    * from `from` (`adoptTaskBranch`). Throws in words when that computer is
    * out of reach or lacks the order.
    */
-  async adoptBranchThere(taskId: string, from: string, to: string, restore = false): Promise<void> {
-    const deviceId = this.options.tasks.get(taskId)?.deviceId;
-    if (!deviceId) throw new Error("The task has no working copy on another computer.");
-    if (!this.options.devices.inReach(deviceId))
-      throw new Error("The computer holding the task's working copy is out of reach.");
-    if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
-      throw new Error(
-        "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
-      );
-    await this.ask(deviceId, "inf:working-copy:adopt-branch", [
-      // Stamped per attempt: a computer answers an order id it already applied
-      // from memory, and the same move can be asked again after an undo.
-      {
-        orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
-        task: taskId,
-        from,
-        to,
-        ...(restore ? { restore } : {}),
-      },
-    ]);
+  adoptBranchThere(taskId: string, from: string, to: string, restore = false): Promise<void> {
+    return this.serial(taskId, async () => {
+      const deviceId = this.options.tasks.get(taskId)?.deviceId;
+      if (!deviceId) throw new Error("The task has no working copy on another computer.");
+      if (!this.options.devices.inReach(deviceId))
+        throw new Error("The computer holding the task's working copy is out of reach.");
+      if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
+        throw new Error(
+          "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
+        );
+      await this.ask(deviceId, "inf:working-copy:adopt-branch", [
+        // Stamped per attempt: a computer answers an order id it already applied
+        // from memory, and the same move can be asked again after an undo.
+        {
+          orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
+          task: taskId,
+          from,
+          to,
+          ...(restore ? { restore } : {}),
+        },
+      ]);
+    });
   }
 
   /**
