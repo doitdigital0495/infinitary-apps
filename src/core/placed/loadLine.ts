@@ -32,6 +32,7 @@ import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
+import { CALLER_ENDED_WHY, isCallerGone, resolveCallers } from "./loadCaller";
 import { ENDED_FILE, EndedRuns, type LineEnded, lineEndedOf } from "./loadEnded";
 import { type LoadJobs, loadGroupExists, stopLoadGroup } from "./loadGroup";
 import { addReading, compareInLine, type InLine, taskHoldings } from "./loadOrder";
@@ -67,8 +68,6 @@ import { windowsJobs } from "./windowsProcesses";
 export const JOURNAL_MAX_BYTES = 1024 * 1024;
 /** The line's journal sits beside its saved holds. */
 export const JOURNAL_FILE = "journal.jsonl";
-/** The operating system's first process adopts a wrapper whose caller ended. */
-const ADOPTER_PID = 1;
 const CALLER_GONE = "The run's caller has ended, so the run left the line; nothing started.";
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
@@ -606,12 +605,12 @@ export class LoadLine {
           }),
         );
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
-        const orphaned = this.held.filter((held) => this.callerGone(held, byPid));
+        const orphaned = this.held.filter((held) => isCallerGone(held, byPid));
         for (const held of orphaned) this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
         if (orphaned.length)
           this.commit(
             this.held.filter((held) => !orphaned.includes(held)),
-            "its caller ended",
+            CALLER_ENDED_WHY,
           );
         for (const key of this.left.keys())
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
@@ -1005,24 +1004,7 @@ export class LoadLine {
     const gone = this.left.get(`${row.pid}:${row.started}`);
     if (gone) throw new Error(gone);
     const byPid = new Map(rows?.map((row) => [row.pid, row]));
-    // Only a leader with no parent the system can name takes the caller the wrapper names.
-    const named =
-      row.parent === 0 && Number.isSafeInteger(input.caller) && (input.caller ?? 0) > 0
-        ? byPid.get(input.caller ?? 0)
-        : undefined;
-    const parentRow = row.parent === ADOPTER_PID ? undefined : (byPid.get(row.parent) ?? named);
-    const caller =
-      parentRow && !parentRow.exited
-        ? { pid: parentRow.pid, started: parentRow.started }
-        : undefined;
-    const grandParentRow =
-      parentRow && parentRow.parent !== ADOPTER_PID && parentRow.parent !== 0
-        ? byPid.get(parentRow.parent)
-        : undefined;
-    const outerCaller =
-      grandParentRow && !grandParentRow.exited
-        ? { pid: grandParentRow.pid, started: grandParentRow.started }
-        : undefined;
+    const { caller, outerCaller } = resolveCallers(row, byPid, input.caller);
     const existing = this.held.find((held) => held.pid === row.pid && held.started === row.started);
     if (existing) {
       if (
@@ -1031,11 +1013,11 @@ export class LoadLine {
         existing.demand.memoryBytes !== demand.memoryBytes
       )
         throw new Error("This process group already declared a different hold.");
-      if (this.callerGone(existing, byPid)) {
+      if (isCallerGone(existing, byPid)) {
         this.left.set(`${row.pid}:${row.started}`, CALLER_GONE);
         this.commit(
           this.held.filter((held) => held.id !== existing.id),
-          "its caller ended",
+          CALLER_ENDED_WHY,
         );
         throw new Error(CALLER_GONE);
       }
@@ -1059,18 +1041,16 @@ export class LoadLine {
       this.admittedAt.delete(existing.id);
       this.uncollected.delete(existing.id);
     } else {
-      // Evict any orphaned waiting holds of this task before adding a new one, so an immediate
-      // retry after an outer-shell drop (such as exit 144) leaves no duplicate hold and can
-      // reclaim the kept place.
+      // Evict orphaned waiting holds of this task before adding a new one to prevent exit-144 duplicates.
       const orphanedForTask = this.held.filter(
-        (held) => held.taskId === taskId && this.callerGone(held, byPid),
+        (held) => held.taskId === taskId && isCallerGone(held, byPid),
       );
       if (orphanedForTask.length) {
         for (const held of orphanedForTask)
           this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
         this.commit(
           this.held.filter((held) => !orphanedForTask.includes(held)),
-          "its caller ended",
+          CALLER_ENDED_WHY,
         );
       }
       const place = this.keptPlace(taskId, demand);
@@ -1657,33 +1637,6 @@ export class LoadLine {
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
     this.options.changed?.();
     this.notify();
-  }
-
-  /**
-   * A waiter only: the recorded caller ended, or the wrapper now has another
-   * parent. A leader with no parent the system can name (Windows) keeps the
-   * caller its wrapper named, and leaves when that program ends.
-   */
-  private callerGone(held: Held, byPid: Map<number, ProcessReading>): boolean {
-    if (held.state !== "waiting" || !held.caller) return false;
-    const leader = byPid.get(held.pid);
-    if (!leader || leader.started !== held.started) return false;
-    const caller = byPid.get(held.caller.pid);
-    if (
-      (leader.parent !== 0 && leader.parent !== held.caller.pid) ||
-      !caller ||
-      caller.started !== held.caller.started ||
-      caller.exited === true
-    )
-      return true;
-    if (!held.outerCaller) return false;
-    const outer = byPid.get(held.outerCaller.pid);
-    return (
-      (caller.parent !== 0 && caller.parent !== held.outerCaller.pid) ||
-      !outer ||
-      outer.started !== held.outerCaller.started ||
-      outer.exited === true
-    );
   }
 
   /** The admitted program ran in the group leader; the group outliving it is leftovers. */

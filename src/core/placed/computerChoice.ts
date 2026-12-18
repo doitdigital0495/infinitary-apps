@@ -385,11 +385,15 @@ function computerLine(computer: ComputerChoiceComputer, version: QuestionVersion
     status,
     ...(computer.waitingRuns
       ? [
+          // i18n-exempt: served only to the decision model, never shown to a person
           `${computer.waitingRuns} heavy ${computer.waitingRuns === 1 ? "run" : "runs"} waiting in line`,
         ]
       : []),
     ...(computer.swapUsedBytes
-      ? [`${(computer.swapUsedBytes / 1024 ** 3).toFixed(1)} GiB swap in use`]
+      ? [
+          // i18n-exempt: served only to the decision model, never shown to a person
+          `${(computer.swapUsedBytes / 1024 ** 3).toFixed(1)} GiB swap in use`,
+        ]
       : []),
     ...(computer.model ? [`best model here ${computer.model}`] : []),
     ...(computer.continued ? ["the work this task continues ran here"] : []),
