@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CoreServices } from "../coreServices";
 import { createCoreDispatcher } from "../dispatcher";
+import { FIRSTMATE_TOOL_TIMEOUT_MS } from "../orchestrator/boundedFirstmateTools";
 import {
   CATALOG_QUEUE_SLOW_MS,
   CATALOG_QUEUE_TIMEOUT_MS,
@@ -8,30 +9,15 @@ import {
   describeCatalogActor,
 } from "./catalogQueue";
 
-/**
- * Intent (SCR-800 / captain ask: time-limit the Settings queue on the fork):
- * each queued Settings change in `catalogTail` has a time limit so one stuck
- * change fails clearly and releases the queue for later changes, and slow or
- * timed-out changes log their channel and actor.
- */
-function caughtError(promise: Promise<unknown>): Promise<Error> {
-  return promise.then(
-    () => {
-      throw new Error("Expected promise to reject");
-    },
-    (error: unknown) => (error instanceof Error ? error : new Error(String(error))),
-  );
-}
-
 describe("catalogQueue", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
 
-  it("exposes bounded defaults below the 2-minute first-mate tool limit", () => {
+  it("exposes bounded defaults below the first-mate tool limit", () => {
     expect(CATALOG_QUEUE_SLOW_MS).toBeGreaterThan(0);
     expect(CATALOG_QUEUE_TIMEOUT_MS).toBeGreaterThan(CATALOG_QUEUE_SLOW_MS);
-    expect(CATALOG_QUEUE_TIMEOUT_MS).toBeLessThan(120_000);
+    expect(CATALOG_QUEUE_TIMEOUT_MS).toBeLessThan(FIRSTMATE_TOOL_TIMEOUT_MS);
   });
 
   it("describes captain and firstmate actors clearly for queue logs", () => {
@@ -55,50 +41,101 @@ describe("catalogQueue", () => {
     );
   });
 
-  it("fails a change that never settles after the time limit and runs the next queued change", async () => {
+  it("releases the queue at the time limit so a later change runs while a stuck change stays pending", async () => {
     vi.useFakeTimers();
     const logs: string[] = [];
     const queue = createCatalogQueue({
       timeoutMs: 1_000,
       slowMs: 250,
       log: (line) => logs.push(line),
-      now: () => Date.now(),
     });
 
-    const stuck = queue.enqueue(
-      "inf:repos:configure",
-      { kind: "firstmate", wake: "captain", action: "project-settings" },
-      () => new Promise<string>(() => {}),
-    );
-    const stuckError = caughtError(stuck);
+    let stuckSettled = false;
+    void queue
+      .enqueue(
+        "inf:repos:configure",
+        { kind: "firstmate", wake: "captain", action: "project-settings" },
+        () => new Promise<string>(() => {}),
+      )
+      .then(() => {
+        stuckSettled = true;
+      });
 
+    let laterRan = false;
     const later = queue.enqueue("inf:settings:notifications:set", { kind: "captain" }, async () => {
+      laterRan = true;
       return "applied";
     });
 
     await vi.advanceTimersByTimeAsync(250);
+    expect(laterRan).toBe(false);
     expect(logs).toHaveLength(1);
     expect(logs[0]).toContain("inf:repos:configure");
     expect(logs[0]).toContain("firstmate (project-settings, wake: captain)");
 
     await vi.advanceTimersByTimeAsync(750);
-    const error = await stuckError;
-    expect(error).toBeInstanceOf(Error);
-    expect(error.message).toContain('Settings change "inf:repos:configure"');
-    expect(error.message).toContain("1s");
-    expect(error.message).not.toMatch(/timed out after/i);
-
     await expect(later).resolves.toBe("applied");
+    expect(stuckSettled).toBe(false);
     expect(logs.some((line) => line.includes("exceeded the 1s queue time limit"))).toBe(true);
+  });
+
+  it("lets a long-running change finish with its real result after releasing the queue", async () => {
+    vi.useFakeTimers();
+    const logs: string[] = [];
+    const queue = createCatalogQueue({
+      timeoutMs: 1_000,
+      slowMs: 250,
+      log: (line) => logs.push(line),
+    });
+
+    let finishSignIn!: (value: string) => void;
+    const signIn = queue.enqueue(
+      "inf:accounts:sign-in",
+      { kind: "captain" },
+      () =>
+        new Promise<string>((resolve) => {
+          finishSignIn = resolve;
+        }),
+    );
+
+    const later = queue.enqueue("inf:settings:notifications:set", { kind: "captain" }, async () => {
+      return "applied";
+    });
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(later).resolves.toBe("applied");
+
+    finishSignIn("signed-in");
+    await expect(signIn).resolves.toBe("signed-in");
+
+    let failSignIn!: (error: Error) => void;
+    const failingLong = queue.enqueue(
+      "inf:accounts:add",
+      { kind: "captain" },
+      () =>
+        new Promise<string>((_resolve, reject) => {
+          failSignIn = reject;
+        }),
+    );
+    const afterFailing = queue.enqueue("inf:settings:notifications:set", undefined, () => "ok");
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await expect(afterFailing).resolves.toBe("ok");
+
+    failSignIn(new Error("sign-in cancelled"));
+    await expect(failingLong).rejects.toThrow("sign-in cancelled");
+    expect(
+      logs.some((line) => line.includes("inf:accounts:sign-in") && line.includes("captain")),
+    ).toBe(true);
   });
 
   it("gives a queued change its own full time limit once it reaches the front", async () => {
     vi.useFakeTimers();
+    const logs: string[] = [];
     const queue = createCatalogQueue({
       timeoutMs: 1_000,
       slowMs: 500,
-      log: () => {},
-      now: () => Date.now(),
+      log: (line) => logs.push(line),
     });
 
     const first = queue.enqueue(
@@ -123,9 +160,11 @@ describe("catalogQueue", () => {
 
     await vi.advanceTimersByTimeAsync(800);
     await expect(second).resolves.toBe("second");
+    expect(logs.some((line) => line.includes("exceeded the"))).toBe(false);
   });
 
-  it("logs nothing for fast changes", async () => {
+  it("logs nothing for fast changes even after the slow and limit marks pass", async () => {
+    vi.useFakeTimers();
     const logs: string[] = [];
     const queue = createCatalogQueue({
       timeoutMs: 1_000,
@@ -139,75 +178,22 @@ describe("catalogQueue", () => {
       async () => true,
     );
     expect(value).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1_500);
     expect(logs).toEqual([]);
-  });
-
-  it("absorbs late settlement and late rejection of a timed-out change without blocking", async () => {
-    vi.useFakeTimers();
-    const logs: string[] = [];
-    const unhandled: unknown[] = [];
-    const onUnhandled = (reason: unknown) => unhandled.push(reason);
-    process.on("unhandledRejection", onUnhandled);
-
-    try {
-      const queue = createCatalogQueue({
-        timeoutMs: 500,
-        slowMs: 100,
-        log: (line) => logs.push(line),
-        now: () => Date.now(),
-      });
-
-      let rejectFirst!: (error: Error) => void;
-      const first = queue.enqueue(
-        "inf:repos:configure",
-        { kind: "firstmate", wake: "captain", action: "project-settings" },
-        () =>
-          new Promise<string>((_resolve, reject) => {
-            rejectFirst = reject;
-          }),
-      );
-      const firstError = caughtError(first);
-
-      let resolveSecond!: (value: string) => void;
-      const second = queue.enqueue(
-        "inf:automation:save",
-        { kind: "captain" },
-        () =>
-          new Promise<string>((resolve) => {
-            resolveSecond = resolve;
-          }),
-      );
-      const secondError = caughtError(second);
-
-      await vi.advanceTimersByTimeAsync(500);
-      expect((await firstError).message).toContain("500ms");
-
-      await vi.advanceTimersByTimeAsync(500);
-      expect((await secondError).message).toContain("500ms");
-
-      rejectFirst(new Error("late boom"));
-      resolveSecond("late ok");
-      await vi.advanceTimersByTimeAsync(10);
-
-      const third = await queue.enqueue("inf:settings:notifications:set", undefined, () => "ok");
-      expect(third).toBe("ok");
-      expect(unhandled).toEqual([]);
-      expect(
-        logs.some((line) => line.includes("failed after") && line.includes("inf:repos:configure")),
-      ).toBe(true);
-      expect(
-        logs.some((line) => line.includes("settled after") && line.includes("inf:automation:save")),
-      ).toBe(true);
-    } finally {
-      process.off("unhandledRejection", onUnhandled);
-    }
   });
 });
 
 describe("createCoreDispatcher catalogTail queue bounds", () => {
-  it("time-limits a stuck catalog change in createCoreDispatcher and applies the next Settings change", async () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("releases catalogTail at the limit so later Settings changes apply while a long change finishes", async () => {
+    vi.useFakeTimers();
     const logs: string[] = [];
     let notificationsEnabled = false;
+    let finishCheckDetails!: () => void;
     const repo = {
       id: "r1",
       name: "fork",
@@ -223,8 +209,11 @@ describe("createCoreDispatcher catalogTail queue bounds", () => {
       repos: {
         list: () => [repo],
         get: (id: string) => (id === repo.id ? repo : undefined),
-        checkDetails: () => new Promise<void>(() => {}),
-        configure: () => repo,
+        checkDetails: () =>
+          new Promise<void>((resolve) => {
+            finishCheckDetails = resolve;
+          }),
+        configure: (_id: string, changes: Record<string, unknown>) => ({ ...repo, ...changes }),
       },
       settings: {
         getNotificationsEnabled: () => notificationsEnabled,
@@ -258,30 +247,24 @@ describe("createCoreDispatcher catalogTail queue bounds", () => {
       host: { app: { version: "1.0.0", platform: "linux" } } as never,
       emit: () => {},
       catalogQueue: {
-        timeoutMs: 80,
-        slowMs: 25,
+        timeoutMs: 1_000,
+        slowMs: 250,
         log: (line) => logs.push(line),
       },
     });
 
-    const stuck = dispatch("inf:repos:configure", ["r1", { autonomy: true }], {
+    const slowChange = dispatch("inf:repos:configure", ["r1", { autonomy: true }], {
       kind: "firstmate",
       wake: "captain",
       action: "project-settings",
       evidence: "Turn on autonomy for fork",
       projectWords: true,
     });
-    const stuckError = caughtError(stuck);
 
     const next = dispatch("inf:settings:notifications:set", [true], { kind: "captain" });
 
-    const error = await stuckError;
-    expect(error).toBeInstanceOf(Error);
-    expect(error.message).toContain('Settings change "inf:repos:configure"');
-    expect(error.message).toContain("80ms");
-
-    await expect(next).resolves.toBe(true);
-    expect(notificationsEnabled).toBe(true);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(notificationsEnabled).toBe(false);
     expect(
       logs.some(
         (line) =>
@@ -290,12 +273,18 @@ describe("createCoreDispatcher catalogTail queue bounds", () => {
           line.includes("still holding the queue"),
       ),
     ).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(750);
+    await expect(next).resolves.toBe(true);
+    expect(notificationsEnabled).toBe(true);
     expect(
       logs.some(
         (line) =>
-          line.includes("inf:repos:configure") &&
-          line.includes("exceeded the 80ms queue time limit"),
+          line.includes("inf:repos:configure") && line.includes("exceeded the 1s queue time limit"),
       ),
     ).toBe(true);
+
+    finishCheckDetails();
+    await expect(slowChange).resolves.toMatchObject({ id: "r1", autonomy: true });
   });
 });

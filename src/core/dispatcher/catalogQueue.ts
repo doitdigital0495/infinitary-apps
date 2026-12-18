@@ -1,9 +1,9 @@
 import type { ActionActor } from "@shared/actions";
 
 /**
- * Bound each queued Settings change below the first mate's 2-minute tool
- * limit so a stuck change fails cleanly and releases the Settings queue for
- * later writes instead of holding every caller behind it.
+ * Release the Settings queue after this limit so one stuck or long-running
+ * change (such as a browser sign-in) cannot hold later Settings writes behind
+ * it, while still letting the caller's own promise settle with its real result.
  */
 export const CATALOG_QUEUE_TIMEOUT_MS = 60_000;
 
@@ -17,7 +17,6 @@ export type CatalogQueueOptions = {
   timeoutMs?: number;
   slowMs?: number;
   log?: (line: string) => void;
-  now?: () => number;
 };
 
 function formatDuration(ms: number): string {
@@ -44,114 +43,56 @@ export function describeCatalogActor(actor: ActionActor | undefined): string {
 /**
  * Serializes catalog Settings writes one at a time while bounding how long any
  * single write can hold the queue and logging the channel and actor of slow or
- * timed-out writes.
+ * long-running writes.
  */
 export function createCatalogQueue(options: CatalogQueueOptions = {}) {
   const timeoutMs = options.timeoutMs ?? CATALOG_QUEUE_TIMEOUT_MS;
   const slowMs = options.slowMs ?? CATALOG_QUEUE_SLOW_MS;
   const log = options.log ?? ((line: string) => console.warn(line));
-  const now = options.now ?? Date.now;
   let tail = Promise.resolve();
-
-  function runBounded<T>(
-    channel: string,
-    actor: ActionActor | undefined,
-    run: () => Promise<T> | T,
-  ): Promise<T> {
-    const startedAt = now();
-    const who = describeCatalogActor(actor);
-    let settled = false;
-    let timedOut = false;
-    let slowTimer: ReturnType<typeof setTimeout> | undefined;
-    let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const clearTimers = () => {
-      if (slowTimer !== undefined) {
-        clearTimeout(slowTimer);
-        slowTimer = undefined;
-      }
-      if (timeoutTimer !== undefined) {
-        clearTimeout(timeoutTimer);
-        timeoutTimer = undefined;
-      }
-    };
-
-    return new Promise<T>((resolve, reject) => {
-      if (slowMs > 0 && (timeoutMs <= 0 || slowMs < timeoutMs)) {
-        slowTimer = setTimeout(() => {
-          if (settled) return;
-          log(
-            // i18n-exempt: a log line in the home's own log, never shown in the app
-            `[dispatcher] Settings change ${channel} by ${who} is still holding the queue after ${formatDuration(now() - startedAt)}`,
-          );
-        }, slowMs);
-        slowTimer.unref?.();
-      }
-
-      if (timeoutMs > 0) {
-        timeoutTimer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          timedOut = true;
-          clearTimers();
-          log(
-            // i18n-exempt: a log line in the home's own log, never shown in the app
-            `[dispatcher] Settings change ${channel} by ${who} exceeded the ${formatDuration(timeoutMs)} queue time limit; releasing queue`,
-          );
-          // Avoid "timed out after" phrasing so callers never conflate a
-          // dispatcher queue limit with a provider runaway timeout.
-          reject(
-            new Error(
-              `Settings change "${channel}" exceeded the ${formatDuration(timeoutMs)} queue time limit; its outcome may be unknown and the queue moved on.`,
-            ),
-          );
-        }, timeoutMs);
-        timeoutTimer.unref?.();
-      }
-
-      const work = Promise.resolve().then(() => run());
-      work.then(
-        (value) => {
-          if (timedOut) {
-            log(
-              // i18n-exempt: a log line in the home's own log, never shown in the app
-              `[dispatcher] Settings change ${channel} by ${who} settled after ${formatDuration(now() - startedAt)} (past the queue time limit)`,
-            );
-            return;
-          }
-          if (settled) return;
-          settled = true;
-          clearTimers();
-          resolve(value);
-        },
-        (error) => {
-          if (timedOut) {
-            log(
-              // i18n-exempt: a log line in the home's own log, never shown in the app
-              `[dispatcher] Settings change ${channel} by ${who} failed after ${formatDuration(now() - startedAt)} (past the queue time limit)`,
-            );
-            return;
-          }
-          if (settled) return;
-          settled = true;
-          clearTimers();
-          reject(error);
-        },
-      );
-    });
-  }
 
   function enqueue<T>(
     channel: string,
     actor: ActionActor | undefined,
     run: () => Promise<T> | T,
   ): Promise<T> {
-    const result = tail.then(() => runBounded(channel, actor, run));
-    tail = result.then(
-      () => undefined,
-      () => undefined,
-    );
-    return result;
+    let releaseTail!: () => void;
+    const nextTail = new Promise<void>((resolve) => {
+      releaseTail = resolve;
+    });
+    const prevTail = tail;
+    tail = nextTail;
+
+    return prevTail.then(() => {
+      const startedAt = Date.now();
+      const who = describeCatalogActor(actor);
+
+      const slowTimer = setTimeout(() => {
+        log(
+          // i18n-exempt: a log line in the home's own log, never shown in the app
+          `[dispatcher] Settings change ${channel} by ${who} is still holding the queue after ${formatDuration(Date.now() - startedAt)}`,
+        );
+      }, slowMs);
+      slowTimer.unref?.();
+
+      const limitTimer = setTimeout(() => {
+        log(
+          // i18n-exempt: a log line in the home's own log, never shown in the app
+          `[dispatcher] Settings change ${channel} by ${who} exceeded the ${formatDuration(timeoutMs)} queue time limit; releasing queue`,
+        );
+        releaseTail();
+      }, timeoutMs);
+      limitTimer.unref?.();
+
+      const work = Promise.resolve().then(() => run());
+      const finish = () => {
+        clearTimeout(slowTimer);
+        clearTimeout(limitTimer);
+        releaseTail();
+      };
+      work.then(finish, finish);
+      return work;
+    });
   }
 
   return { enqueue };

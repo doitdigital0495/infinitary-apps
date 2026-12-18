@@ -1454,10 +1454,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewWindows,
   });
 
-  // A rapid succession of Settings writes is one ordered trail. Without
-  // this seam, awaited snapshots can attribute the next write to both calls.
-  // Each queued write is time-limited and slow holds are logged so a stuck
-  // write cannot block later Settings changes indefinitely.
+  // A rapid succession of Settings writes is one ordered trail while each
+  // finishes within the queue limit; once a write passes the limit, the queue
+  // releases so later writes can run beside it while its caller still awaits
+  // its own result.
   const catalogTail = createCatalogQueue(options.catalogQueue);
   // A large model download must not hold unrelated Settings writes behind it.
   // Its own queue still takes the readiness snapshot after the previous download.

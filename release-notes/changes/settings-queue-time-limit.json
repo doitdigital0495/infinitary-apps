@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "settings",
       "title": "A stuck Settings change no longer blocks later Settings changes",
-      "body": "Each queued Settings change now has a 60-second time limit, so a stuck change fails cleanly and lets later changes apply. Slow or timed-out changes are logged with the setting and who asked for it.",
+      "body": "Each queued Settings change now holds the Settings queue for at most 60 seconds before the queue moves on so later changes can apply, while a long-running change such as a sign-in still finishes with its own result. Slow holds and queue releases are logged with the setting and who asked for it.",
       "noPicture": "This bounds Settings queue waiting and adds diagnostic logging rather than changing a view or control.",
       "provenance": { "origin": "change" }
     }
