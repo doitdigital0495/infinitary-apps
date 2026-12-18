@@ -72,6 +72,7 @@ export function mcpPolicyGate(
   return { policyRefusal, heldByPolicy, heldWords };
 }
 
-const withHeld = (held: HeldReason | undefined) =>
+export const withHeld = (held: HeldReason | undefined) =>
   held === "server-policy" ? { blocked: true as const } : held ? { held } : {};
-const withFacts = (mcpServer: McpServerFacts | undefined) => (mcpServer ? { mcpServer } : {});
+export const withFacts = (mcpServer: McpServerFacts | undefined) =>
+  mcpServer ? { mcpServer } : {};
