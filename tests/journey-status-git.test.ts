@@ -31,6 +31,7 @@ type Posted = { sha: string; state: string; description: string; target_url?: st
  */
 function github(proved?: string) {
   const posted: Posted[] = [];
+  const asked: string[] = [];
   const server: Server = createServer((request, response) => {
     let body = "";
     request.on("data", (chunk) => {
@@ -38,6 +39,7 @@ function github(proved?: string) {
     });
     request.on("end", () => {
       const url = request.url ?? "";
+      asked.push(url);
       let answer: unknown = {};
       if (request.method === "POST")
         posted.push({ sha: url.split("/").pop() ?? "", ...JSON.parse(body) });
@@ -65,7 +67,7 @@ function github(proved?: string) {
       response.end(JSON.stringify(answer));
     });
   });
-  return { server, posted };
+  return { server, posted, asked };
 }
 
 let open: Server | undefined;
@@ -124,8 +126,13 @@ function project() {
  * version, as a workflow step does, against a GitHub that holds a passing
  * request at `proved`, if any.
  */
-async function step(at: ReturnType<typeof project>, args: string[], proved?: string) {
-  const { server, posted } = github(proved);
+async function step(
+  at: ReturnType<typeof project>,
+  args: string[],
+  proved?: string,
+  extra: NodeJS.ProcessEnv = {},
+) {
+  const { server, posted, asked } = github(proved);
   open = server;
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const port = (server.address() as AddressInfo).port;
@@ -142,13 +149,14 @@ async function step(at: ReturnType<typeof project>, args: string[], proved?: str
         GITHUB_API_URL: `http://127.0.0.1:${port}`,
         GITHUB_REF_NAME: at.git("rev-parse", "--abbrev-ref", "HEAD"),
         GITHUB_OUTPUT: outputs,
+        ...extra,
       },
     });
     child.on("exit", done);
   });
   open.close();
   open = undefined;
-  return { code, posted, outputs: readFileSync(outputs, "utf8") };
+  return { code, posted, asked, outputs: readFileSync(outputs, "utf8") };
 }
 
 /** Rebase the branch onto main, then run the code checks' step on it as ci.yml does. */
@@ -174,6 +182,37 @@ describe("an earlier journey proof across a rebase (scripts/journey-status.ts)",
     expect(head).not.toBe(at.proved);
     expect(outputs).toBe("");
     expect(posted).toEqual([
+      {
+        sha: head,
+        state: "success",
+        context: STATUS,
+        description: `1 journeys proved at ${at.proved.slice(0, 7)}; later files reach none of them`,
+        target_url: "https://github.test/runs/7",
+      },
+    ]);
+  });
+
+  // A pull request's merge checkout has no origin/main, only its own commits: the
+  // step fetches main itself, reads the proof by the branch's name, not the
+  // merge's, and posts the status on the change's head.
+  it("reads a proof from a pull request's merge checkout, fetching main and posting to the head", async () => {
+    const at = project();
+    at.write({ "docs/meter.md": "# Meter\n\nHow to read it.\n" });
+    const remote = join(scratchDir("journey-status-remote-"), "origin.git");
+    at.git("clone", "-q", "--bare", ".", remote);
+    at.git("remote", "add", "origin", remote);
+    at.git("checkout", "-q", "inf/meter");
+    at.git("rebase", "-q", "main");
+    const head = at.git("rev-parse", "HEAD");
+    const ran = await step(
+      at,
+      ["branch", "--base", at.git("merge-base", "main", "HEAD")],
+      at.proved,
+      { GITHUB_REF_NAME: "1/merge", GITHUB_HEAD_REF: "inf/meter", CHANGE_HEAD: head },
+    );
+    expect(ran.code).toBe(0);
+    expect(ran.asked.some((url) => url.includes("branch=inf%2Fmeter"))).toBe(true);
+    expect(ran.posted).toEqual([
       {
         sha: head,
         state: "success",

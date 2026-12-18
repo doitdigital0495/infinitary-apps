@@ -345,11 +345,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       );
       const fullSweep = id === "unit-tests" || id === "integration-tests" || id === "probe-tests";
       // A request reaches no change's tests; its sweep runs them all.
-      // journeys-list runs only on a pushed task branch or a branch_check request.
+      // journeys-list runs on an internal pull request; a batch's and an outside contributor's are skipped where that job's own condition is tested.
       const runs = fullSweep
         ? !change
         : id === "journeys-list"
-          ? eventName === "push"
+          ? eventName === "pull_request"
           : id === WIDE || !["reached-tests", "browser-tests", PARTS].includes(id) || change;
       expect(eligible.evaluate().coerceString(), id).toBe(String(runs));
       // A no-op success would not solve the problem: keep the real gate and
@@ -431,8 +431,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           ? [
               count?.run,
               `bash scripts/languages-on-main.sh ${from}`,
-              // A pushed task branch posts the status its journeys pass; a pull request has no request route.
-              ...(eventName === "push" ? [journeyStatus?.run] : []),
+              // An internal pull request posts the status its journeys pass.
+              ...(eventName === "pull_request" ? [journeyStatus?.run] : []),
               // Each part that starts at once counts the parts, and a change
               // of one part runs nothing more there.
               ...AT_ONCE.map((part) => partCount?.run?.replace('"$PART"', String(part))),
@@ -567,9 +567,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // (INF-5493, INF-8593); each runs only the branch checkout's script.
     const checkout = loadCi().jobs["code-checks"]?.steps[1];
     expect(checkout?.name).toBe(BRANCH_CHECKOUT);
-    const fetched = interpolated(checkout ?? {}, { github: { event_name: "push" } });
+    const fetched = interpolated(checkout ?? {}, { github: { event_name: "workflow_dispatch" } });
     expect(
-      ciJobs("push", false, undefined, held, REACH_PARTS_AT_ONCE + 2).map(({ id, runs }) => [
+      ciJobs("workflow_dispatch", false, undefined, held, REACH_PARTS_AT_ONCE + 2, true).map(({ id, runs }) => [
         id,
         runs,
       ]),
@@ -603,7 +603,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
   ])(
     "runs a pushed branch's check on a request for the branch check, %j in %i parts",
     (paths, parts) => {
-      const requested = ciJobs("workflow_dispatch", false, paths, "", parts, true);
+      const all = ciJobs("workflow_dispatch", false, paths, "", parts, true);
+      // The journey list joins a request for the branch check; a push starts none of it.
+      expect(all.map(({ id }) => id)).toContain("journeys-list");
+      const requested = all.filter(({ id }) => id !== "journeys-list");
       const pushed = ciJobs("push", false, paths, "", parts);
       expect(requested.map(({ id, runs }) => [id, runs])).toEqual(
         pushed.map(({ id, runs }) => [id, runs]),
@@ -1168,13 +1171,20 @@ describe("public CI admission", () => {
   });
 
   it("keeps the ordinary and swept internal PR routes, and starts no contributor job", () => {
-    expect(admitted(repository, "inf/ordinary")).toEqual([STARTED, ["build-and-check"], [], []]);
+    // The journey list starts on an internal pull request, and on no batch or outside one.
+    expect(admitted(repository, "inf/ordinary")).toEqual([
+      [...STARTED, "journeys-list"],
+      ["build-and-check"],
+      [],
+      [],
+    ]);
     expect(admitted(repository, "infinitary-batch/reviewed")).toEqual([
       [],
       ["build-and-check"],
       ["checks"],
       [],
     ]);
+    expect(admitted("someone/infinitary", "inf/ordinary")[0]).not.toContain("journeys-list");
   });
 });
 
@@ -1465,27 +1475,36 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     jobs: Record<string, Job>;
   };
 
-  it("posts the status from journeys-list on a pull request, a pushed branch or a branch check request only", () => {
+  it("starts the journey list and posts its status on an internal pull request or a branch check request only", () => {
     const listJob = loadCi().jobs["journeys-list"];
     const step = listJob?.steps.find((candidate) => candidate.name === STEP);
     expect(step?.run).toBe('node scripts/journey-status.ts branch --base "$CHANGE_BASE"');
-    const runs = (event_name: string, branch_check: boolean, batch: string) =>
-      workflowValue(listJob?.if ?? "", {
-        github: { event_name },
-        inputs: { branch_check },
-      }) === true &&
+    const repo = "infinitary-labs/infinitary-apps";
+    const pull = (headRepo: string, headRef: string) => ({
+      event_name: "pull_request",
+      repository: repo,
+      head_ref: headRef,
+      base_ref: "main",
+      event: {
+        repository: { default_branch: "main" },
+        pull_request: { head: { repo: { full_name: headRepo } } },
+      },
+    });
+    const starts = (github: object, branch_check: boolean, batch = "") =>
+      workflowValue(listJob?.if ?? "", { github, inputs: { branch_check } }) === true &&
       workflowValue(step?.if ?? "", {
-        github: { event_name },
+        github,
         inputs: { branch_check },
         steps: { base: { outputs: { batch } } },
       }) === true;
-    expect(runs("push", false, "")).toBe(true);
-    expect(runs("workflow_dispatch", true, "")).toBe(true);
-    // A held batch's fix requests no journey, so a branch on a batch's version posts nothing.
-    expect(runs("push", false, "c".repeat(40))).toBe(false);
-    // A pull request starts the list and posts its status; a plain request starts none.
-    expect(runs("pull_request", false, "")).toBe(true);
-    expect(runs("workflow_dispatch", false, "")).toBe(false);
+    // An internal pull request starts the list; a batch's and an outside contributor's pull request do not.
+    expect(starts(pull(repo, "inf/ordinary"), false)).toBe(true);
+    expect(starts(pull(repo, "infinitary-batch/reviewed"), false)).toBe(false);
+    expect(starts(pull("someone/infinitary", "inf/ordinary"), false)).toBe(false);
+    // A request starts it only when it names the branch check, and a held batch's fix requests no journey.
+    expect(starts({ event_name: "workflow_dispatch", repository: repo }, true)).toBe(true);
+    expect(starts({ event_name: "workflow_dispatch", repository: repo }, false)).toBe(false);
+    expect(starts(pull(repo, "inf/ordinary"), false, "c".repeat(40))).toBe(false);
   });
 
   it("requests the listed journeys once journeys-list reads the list, and cancels them when code-checks fails", () => {
@@ -1560,12 +1579,14 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     );
     // A request by hand names no base, so its chooser reads the list from main.
     expect(workflowValue(covers?.env?.BASE ?? "", { inputs: {} })).toBe("origin/main");
-    const reads = (event_name: string, ref: string) =>
-      workflowValue(covers?.if ?? "", { github: { event_name, ref } });
+    const reads = (event_name: string, ref: string, hosted = false) =>
+      workflowValue(covers?.if ?? "", { github: { event_name, ref }, inputs: { hosted } });
     expect(reads("push", "refs/heads/inf/x")).toBe(true);
     expect(reads("workflow_dispatch", "refs/heads/inf/x")).toBe(true);
     expect(reads("push", "refs/heads/main")).toBe(false);
-    expect(reads("pull_request", "refs/pull/1/merge")).toBe(false);
+    // A task's pull request marks its own journeys; a contributor's hosted call marks nothing.
+    expect(reads("pull_request", "refs/pull/1/merge")).toBe(true);
+    expect(reads("pull_request", "refs/pull/1/merge", true)).toBe(false);
   });
 
   it("lets only the jobs that post the status write statuses", () => {

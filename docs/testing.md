@@ -1391,7 +1391,7 @@ A request names a version a branch of the project holds (`docs/public-ci.md`, "A
 A diagnostic that needs the branch check asks for it by name: `ci.yml` requested on the branch with `branch_check: true` runs the jobs and steps a push of a task branch runs, measured from where the branch left `main`, or from the batch version it is built on, current or earlier, or the practice version, as a push finds it ("A pushed branch"), under `Manual request` names such as `Manual request · Build and critical path (Linux)`.
 A request without it runs only the code checks and the build, as before.
 A task's own branch keeps its `inf/` name, and its pull request runs its branch check, since that check is what its change needs to join a batch ("The swept batch").
-`tests/batch-pull.test.ts` holds that `ci.yml` and `docs-site.yml` have no push trigger, and `tests/release-workflows-pr-checks.test.ts` holds that a request naming `branch_check` starts the branch check's jobs.
+`tests/batch-pull.test.ts` holds that `ci.yml` has no push trigger, `tests/docs-site-publish-workflow.test.ts` holds that `docs-site.yml` has none, and `tests/release-workflows-pr-checks.test.ts` holds that a request naming `branch_check` starts the branch check's jobs.
 
 ### An outside contributor's pull request
 

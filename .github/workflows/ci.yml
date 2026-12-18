@@ -722,14 +722,14 @@ jobs:
     concurrency: ci-${{ github.run_id }}-${{ github.run_attempt }}-journeys
     needs: journeys-list
     if: ${{ !cancelled() && needs.journeys-list.result == 'success' && needs.journeys-list.outputs.journeys != '' }}
-    name: ${{ github.event_name == 'pull_request' && 'Pull request · Journeys the change requests' || 'Branch push · Journeys the change requests' }}
+    name: ${{ github.event_name == 'pull_request' && 'Pull request · Journeys the change requests' || 'Manual request · Journeys the change requests' }}
     permissions:
       contents: read
       actions: write
       statuses: write
     uses: ./.github/workflows/journeys.yml
     with:
-      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || 'Branch push' }}
+      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || 'Manual request' }}
       files: ${{ needs.journeys-list.outputs.journeys-files }}
       platforms: ${{ needs.journeys-list.outputs.journeys-platforms }}
       mac_once: ${{ needs.journeys-list.outputs.journeys-mac-once == 'true' }}

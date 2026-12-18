@@ -145,6 +145,27 @@ function listAt(version: string): string[] {
   }
 }
 
+/**
+ * Fetch origin/main with the token when this checkout lacks it: a pull request's
+ * merge checkout is shallow and carries only its merge commit and parents, so
+ * the chooser at an earlier version has no base to read the list from.
+ */
+function fetchMain(token: string): void {
+  try {
+    git(["rev-parse", "--verify", "-q", "origin/main^{commit}"]);
+    return;
+  } catch {
+    const auth = Buffer.from(`x-access-token:${token}`).toString("base64");
+    const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
+    git(["fetch", "-q", "--no-tags", "origin", "+refs/heads/main:refs/remotes/origin/main"], ROOT, {
+      ...process.env,
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: `http.${server}/.extraheader`,
+      GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${auth}`,
+    });
+  }
+}
+
 /** Fetch a version the branch no longer holds, such as one from before a rebase; false when GitHub no longer serves it. */
 function have(version: string, token: string): boolean {
   try {
@@ -246,6 +267,7 @@ async function keptProof(
       console.log(`The proved version ${run.head_sha} can no longer be fetched, so its proof cannot be read.`);
       return undefined;
     }
+    fetchMain(github.token);
     const proved = listAt(run.head_sha);
     // The files that differ from the proved version, read tree to tree, so a
     // rebase brings in only main's newer files, never the change's own edits again.
