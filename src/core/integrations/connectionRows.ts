@@ -138,3 +138,14 @@ export function replaceCommand(
   }
   return ref;
 }
+
+export function forgetConnectionRef(
+  store: IntegrationSettingsStore,
+  id: string,
+  onlyRef?: string,
+): void {
+  const refs = store.connections();
+  if (!refs[id] || (onlyRef !== undefined && refs[id].ref !== onlyRef)) return;
+  delete refs[id];
+  store.writeConnections(refs);
+}

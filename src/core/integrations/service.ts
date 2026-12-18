@@ -49,7 +49,13 @@ import {
   takenApproval,
 } from "./callAudit";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
-import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
+import {
+  checkGrant,
+  commandRevision,
+  forgetConnectionRef,
+  reconcileRows,
+  replaceCommand,
+} from "./connectionRows";
 import { saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { HELD_ROSTER_WORDS } from "./heldWords";
@@ -846,12 +852,11 @@ export class IntegrationsService {
     // stand-in label are not.
     const noted = !row.connection.fence && row.binding.fence !== undefined;
     try {
-      if (row.connection.canEditRuns || row.connection.accountIdentity !== undefined) {
-        const current = this.rows().find((entry) => entry.connection.id === row.connection.id);
-        if (!current || current.ref !== row.ref) {
-          return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
-        }
-      }
+      if (
+        (row.connection.canEditRuns || row.connection.accountIdentity !== undefined) &&
+        this.rows().find((entry) => entry.connection.id === row.connection.id)?.ref !== row.ref
+      )
+        return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
       const called = await (signal
         ? row.binding.call(row.connection.id, action, input, caller, confirmed, signal)
         : confirmed
@@ -1626,13 +1631,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
-    // Forget the connection reference before awaiting remote sign-out so a
-    // concurrent re-link under the same row id never inherits the old ref.
-    const refsBefore = this.options.store.connections();
-    if (refsBefore[id]) {
-      delete refsBefore[id];
-      this.options.store.writeConnections(refsBefore);
-    }
+    forgetConnectionRef(this.options.store, id);
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
@@ -1645,11 +1644,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       delete all[id];
       this.options.store.write(all);
     }
-    const refs = this.options.store.connections();
-    if (refs[id] && refs[id].ref === row.ref) {
-      delete refs[id];
-      this.options.store.writeConnections(refs);
-    }
+    forgetConnectionRef(this.options.store, id, row.ref);
     // A conversation in a turn is replaced once it pauses, so the row goes
     // without waiting for it.
     if (row.binding.kept && this.options.deleteOutside)
