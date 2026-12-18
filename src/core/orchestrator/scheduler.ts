@@ -27,6 +27,7 @@ import { localTimeZone } from "./calendar";
 import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
 import { checkNotesPage } from "./notesChecks";
+import { OUTAGE_RUN_TURNS, waitedOutOutage } from "./outageRuns";
 import { type RunView, runView } from "./scheduleRunView";
 import {
   checkTimes,
@@ -334,6 +335,8 @@ export class Scheduler {
   private readonly again = new Set<string>();
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
   private readonly failedLooks = new Map<string, FailedLooks>();
+  /** Turns that read each outage run and did nothing; a restart starts the count again. */
+  private readonly turnsWithoutAction = new Map<number, number>();
 
   constructor(private readonly options: SchedulerOptions) {
     const now = options.now;
@@ -954,11 +957,23 @@ export class Scheduler {
         if (runs.length < 2) return true;
         return started?.ruleId === run.scheduleId && started.at >= record.startedAt;
       });
+    // A turn that made a tool call and served only this run acted on it; one
+    // that served several runs acted on the runs whose own work it started.
+    const calledTool = record.disposition.toolCalls.some((call) => !call.isError);
     for (const run of runs) {
+      const own = tasksOf(run);
+      if (
+        waitedOutOutage(run, record.startedAt - run.firedAt) &&
+        own.length === 0 &&
+        !(runs.length === 1 && calledTool) &&
+        this.reoffer(run)
+      )
+        continue;
+      this.turnsWithoutAction.delete(run.id);
       this.options.store.settle(run.id, {
         delivery: "handled",
         at: record.endedAt,
-        tasks: tasksOf(run),
+        tasks: own,
         cards: record.disposition.cards,
         ...(found ? { found } : {}),
       });
@@ -972,6 +987,49 @@ export class Scheduler {
         );
     }
     this.retire();
+  }
+
+  /**
+   * Offer a run that waited out an outage to the first mate again, on a row
+   * of its own, since the turn that read it did nothing about it. False when
+   * it cannot be offered or has had its turns (`OUTAGE_RUN_TURNS`): it then
+   * settles, its history saying nothing was done.
+   */
+  private reoffer(run: RecordedRun): boolean {
+    const rule = this.options.store.get(run.scheduleId);
+    const turns = (this.turnsWithoutAction.get(run.id) ?? 0) + 1;
+    if (!rule || rule.state === "paused" || turns >= OUTAGE_RUN_TURNS) return false;
+    this.turnsWithoutAction.set(run.id, turns);
+    const spec = rule.spec;
+    const project = rule.projectId ? this.options.projectOf?.(rule.projectId) : undefined;
+    const events = run.events?.filter((item) => !item.screened);
+    const wake = wakeOf(
+      rule,
+      {
+        prompt: run.prompt,
+        catchUp: true,
+        missed: run.missed,
+        run: run.id,
+        waited: true,
+        again: true,
+        ...(events?.length && spec.kind === "event"
+          ? {
+              events: {
+                integration: spec.integration,
+                label: spec.event,
+                count: events.length,
+                ...(spec.waitsFor?.trim() ? { onlyIf: spec.waitsFor.trim() } : {}),
+              },
+            }
+          : {}),
+      },
+      project,
+      this.repositoryOf(rule),
+    );
+    const queued = this.options.notify(wake, "scheduled");
+    if (typeof queued !== "number") return false;
+    this.options.store.rebind(run.id, queued);
+    return true;
   }
 
   /**
@@ -1679,6 +1737,7 @@ function wakeOf(
     missed: number;
     run: number;
     waited?: true;
+    again?: true;
     events?: { integration: string; label: string; count: number; onlyIf?: string };
   },
   project: { key: string; name: string } | undefined,
@@ -1691,6 +1750,7 @@ function wakeOf(
     captainRequested: record.captainRequested === true,
     ...(run.missed > 0 ? { missed: run.missed } : {}),
     ...(run.waited ? { waited: true as const } : {}),
+    ...(run.again ? { again: true as const } : {}),
     ...(run.events ? { events: run.events } : {}),
     run: run.run,
     rule: { id: record.id, ...(record.name ? { name: record.name } : {}) },

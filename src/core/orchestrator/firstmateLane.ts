@@ -12,6 +12,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import type { FirstmatePictures } from "./firstmatePictures";
 import type { FirstmateSeat } from "./firstmateSeat";
 import type { FirstmateTurn } from "./firstmateTurn";
+import { waitedOutOutage } from "./outageRuns";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
@@ -194,13 +195,32 @@ export class FirstmateLane {
       choice || retry || words
         ? undefined
         : pending.find((row) => this.host.delivery.waitingOn(row).length > 0);
+    // A run that waited out an outage gets a turn of its own, the oldest first,
+    // so no other message's answer settles it (docs/automation.md, "Deliveries").
+    const outage =
+      choice || retry || words || answer
+        ? undefined
+        : pending.find(
+            (row) =>
+              row.facts?.kind === "scheduled" &&
+              waitedOutOutage(
+                {
+                  catchUp: row.facts.catchUp,
+                  missed: row.facts.missed ?? 0,
+                  waited: row.facts.waited,
+                },
+                now - row.createdAt,
+              ),
+          );
     const batch = choice
       ? [choice]
       : retry
         ? [retry]
         : answer
           ? [answer]
-          : pending.filter((row) => this.host.delivery.waitingOn(row).length === 0);
+          : outage
+            ? [outage]
+            : pending.filter((row) => this.host.delivery.waitingOn(row).length === 0);
     if (batch.length === 0) return;
     // A choice's turn carries only that choice's own pictures (`choice-attachments.md`).
     const batchImages = choice ? this.host.pictures.serve([choice]).images : served.images;

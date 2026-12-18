@@ -1,0 +1,166 @@
+import type { DecisionRecord } from "@shared/provenance";
+import { describe, expect, it } from "vitest";
+import { openInMemoryDatabase } from "../storage/db";
+import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { ScheduleStore } from "../storage/scheduleStore";
+import { OUTAGE_RUN_TURNS, OUTAGE_WAIT_MS } from "./outageRuns";
+import { Scheduler } from "./scheduler";
+import { renderWake } from "./wakes";
+
+// SCR-823's case: the first mate took no turn for over an hour, and when turns
+// resumed six automation runs were marked handled without their work.
+const MIN = 60_000;
+const OUTAGE_START = Date.UTC(2026, 11, 18, 7, 58);
+const RESUMED = Date.UTC(2026, 11, 18, 9, 14);
+
+function setup() {
+  const db = openInMemoryDatabase();
+  const store = new ScheduleStore(db);
+  const inbox = new InboxStore(db);
+  const scheduler = new Scheduler({
+    store,
+    notify: (wake, origin) => inbox.enqueue(FIRSTMATE_RECIPIENT, wake, undefined, origin),
+    inbox,
+    broadcastEvent: () => {},
+    now: () => OUTAGE_START,
+  });
+  return { store, inbox, scheduler };
+}
+
+/** A clean turn that served these inbox rows, as the first mate's turn end records it. */
+function turn(
+  startedAt: number,
+  inboxIds: number[],
+  work: { tasks?: string[]; toolCalls?: DecisionRecord["disposition"]["toolCalls"] } = {},
+): DecisionRecord {
+  return {
+    schema: 1,
+    decision: "d-outage",
+    startedAt,
+    endedAt: startedAt + MIN,
+    producer: {
+      actor: "firstmate",
+      role: "firstmate",
+      model: null,
+      accountId: null,
+      thinkingLevel: null,
+    },
+    contract: { version: "1", promptSha: null, toolsSha: null },
+    trigger: "wake",
+    served: {
+      sessionFile: null,
+      prompt: {
+        textSha256: "",
+        entryId: null,
+        parentEntryId: null,
+        frame: null,
+        segments: inboxIds.map((inboxId) => ({
+          kind: "wake" as const,
+          origin: "scheduled" as const,
+          length: 1,
+          inboxId,
+        })),
+        prefix: null,
+      },
+      steers: [],
+    },
+    disposition: {
+      outcome: "clean",
+      error: null,
+      inbox: "acked",
+      asks: [],
+      toolCalls: work.toolCalls ?? [],
+      cards: [],
+      tasks: work.tasks ?? [],
+      verdict: null,
+      outcomeId: null,
+      handoffInboxId: null,
+    },
+  };
+}
+
+const read = { id: "call-1", name: "tasks", isError: false };
+
+describe("an automation run that waited out an outage", () => {
+  function sixRuns() {
+    const f = setup();
+    const names = ["board", "heartbeat", "ci", "balance-a", "balance-b", "stuck"];
+    const ids = names.map(
+      (name) => f.scheduler.create({ kind: "every", minutes: 60 }, name, true).id,
+    );
+    // The app is first heard from again after the outage: each rule is due long since.
+    f.scheduler.tick(RESUMED, { catchUp: true });
+    return { ...f, ids };
+  }
+
+  /** The turn end: the host acks what the turn served, then notes the decision. */
+  function end(f: ReturnType<typeof sixRuns>, rowIds: number[], record: DecisionRecord) {
+    f.inbox.ack(rowIds);
+    f.scheduler.noteDecision(record, "Found: nothing needed me.");
+  }
+
+  it("stays open, offered again on its own row, when the turn that read it did nothing", () => {
+    const f = sixRuns();
+    const rows = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    expect(rows).toHaveLength(6);
+    const [row] = rows;
+    if (!row) throw new Error("no row");
+    end(f, [row.id], turn(RESUMED + MIN, [row.id]));
+
+    const waiting = f.store.waiting();
+    expect(waiting).toHaveLength(6);
+    const again = f.inbox
+      .allFor(FIRSTMATE_RECIPIENT)
+      .filter((r) => !rows.some((o) => o.id === r.id));
+    expect(again).toHaveLength(1);
+    expect(renderWake(again[0] as never)).toContain("offered again");
+    expect(f.store.runByInbox(again[0]?.id ?? -1)?.delivery).toBe("waiting");
+  });
+
+  it("is handled once its turn made a tool call", () => {
+    const f = sixRuns();
+    const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    if (!row) throw new Error("no row");
+    end(f, [row.id], turn(RESUMED + MIN, [row.id], { toolCalls: [read] }));
+    expect(f.store.waiting()).toHaveLength(5);
+    expect(f.store.get(f.ids[0] ?? "")).toBeDefined();
+  });
+
+  it("is offered again when one turn served several runs and started none of their own work", () => {
+    const f = sixRuns();
+    const rows = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    end(
+      f,
+      rows.map((r) => r.id),
+      turn(
+        RESUMED + MIN,
+        rows.map((r) => r.id),
+        { toolCalls: [read] },
+      ),
+    );
+    // A shared turn attributes a tool call to no run: all six are offered again.
+    expect(f.store.waiting()).toHaveLength(6);
+  });
+
+  it("settles as handled after its last allowed turn, so a model that never acts cannot loop", () => {
+    const f = sixRuns();
+    for (let n = 1; n <= OUTAGE_RUN_TURNS; n += 1) {
+      const inboxId = f.store.waiting()[0]?.inboxId;
+      if (inboxId == null) throw new Error("no row");
+      end(f, [inboxId], turn(RESUMED + n * 2 * MIN, [inboxId]));
+    }
+    expect(f.store.waiting()).toHaveLength(5);
+  });
+
+  it("leaves a fresh run settled on acknowledgement, as before", () => {
+    const f = setup();
+    const rule = f.scheduler.create({ kind: "every", minutes: 60 }, "fresh", true);
+    f.scheduler.tick(rule.nextFire + 1);
+    const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    if (!row) throw new Error("no row");
+    expect(OUTAGE_WAIT_MS).toBeGreaterThan(MIN);
+    f.inbox.ack([row.id]);
+    f.scheduler.noteDecision(turn(rule.nextFire + 2, [row.id]));
+    expect(f.store.waiting()).toHaveLength(0);
+  });
+});
