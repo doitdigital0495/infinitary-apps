@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "tests-scratch-copy-with-ubuntu-package",
+      "reason": "Test only: loopback SSH sessions in tests/helpers/sshServer.ts, direct shell checks in src/core/devices/farSystems.test.ts, and Linux join-command fixtures in src/core/devices/joinCommand.test.ts and tests/e2e/runWork.ts keep tests on their scratch copy when the Ubuntu package is installed. No shipped behavior changed."
+    }
+  ]
+}
