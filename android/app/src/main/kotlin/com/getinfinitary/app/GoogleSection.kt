@@ -88,6 +88,59 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
         state.problem?.let {
             Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("google-problem"))
         }
+        state.bankRows.forEach { bankRow ->
+            val bank = bankRow.bank
+            val validUntil = bank?.validUntil
+            val maxValidUntil = bank?.maxValidUntil
+            Column(
+                Modifier.fillMaxWidth().testTag("bank-row-${bankRow.id}"),
+                verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+            ) {
+                Text(
+                    bankRow.name ?: bank?.bank ?: PhoneMessages.`integrationsBankChip`(),
+                    style = PhoneFonts.headline,
+                    color = palette.text,
+                    modifier = Modifier.semantics { heading() },
+                )
+                bankRow.account?.let { summary ->
+                    Text(summary, style = PhoneFonts.callout, color = palette.secondary)
+                }
+                when {
+                    bankRow.health == "needs_reauth" -> Text(
+                        PhoneMessages.`phoneGoogleSignInAgainNeeded`(),
+                        style = PhoneFonts.callout,
+                        color = palette.warning,
+                    )
+                    bank?.renewingSoon == true && validUntil != null -> {
+                        val date = java.time.format.DateTimeFormatter
+                            .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                            .withZone(java.time.ZoneId.systemDefault())
+                            .format(java.time.Instant.ofEpochMilli(validUntil.toLong()))
+                        Text(
+                            PhoneMessages.`integrationsBankConsentEnding`(`date` = date),
+                            style = PhoneFonts.callout,
+                            color = palette.warning,
+                        )
+                    }
+                    bank?.renewingSoon == true && maxValidUntil != null -> {
+                        val date = java.time.format.DateTimeFormatter
+                            .ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+                            .withZone(java.time.ZoneId.systemDefault())
+                            .format(java.time.Instant.ofEpochMilli(maxValidUntil.toLong()))
+                        Text(
+                            PhoneMessages.`integrationsBankConsentCutoffEnding`(`date` = date),
+                            style = PhoneFonts.callout,
+                            color = palette.warning,
+                        )
+                    }
+                    bank != null && validUntil == null -> Text(
+                        PhoneMessages.`integrationsBankConsentUnknown`(),
+                        style = PhoneFonts.callout,
+                        color = palette.secondary,
+                    )
+                }
+            }
+        }
     }
 
     when (state.stage) {

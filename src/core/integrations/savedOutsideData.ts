@@ -120,6 +120,10 @@ export type SavedOutsideDataOptions = {
   };
   now: () => number;
   log: (line: string) => void;
+  /** Optional hook called when outside data is deleted (label omitted for global Data delete). */
+  onDelete?: (label?: string) => void;
+  /** Optional hook called on each retention sweep to expire local provider caches. */
+  onSweep?: () => void;
 };
 
 /** A conversation that follows once its computer is back in reach, or updated. */
@@ -133,16 +137,25 @@ export class SavedOutsideData {
   constructor(private readonly options: SavedOutsideDataOptions) {}
 
   /**
-   * The captain's delete: everything read so far goes from every
-   * conversation, now, or once a working one pauses or its computer is
-   * back in reach or updated.
+   * The captain's delete (when `label` is omitted): everything read so far goes
+   * from every conversation, hand-over file and panel store. When `label` is
+   * given (e.g. a single provider was removed), only conversation spans, rule
+   * runs and hand-over files for that label are deleted; shared panel stores
+   * cannot separate keys by provider label, so they remain under ordinary
+   * age-based retention and are cleared whole only by the global Delete.
    */
-  deleteNow(): Promise<OutsideDataDeleted> {
+  deleteNow(label?: string): Promise<OutsideDataDeleted> {
     return this.queue(async () => {
-      this.options.reads.setDeleteBefore(this.options.now());
-      this.panelsDo(() => this.options.panels?.deleteAll());
+      const now = this.options.now();
+      if (label) {
+        this.options.reads.setDeleteBeforeLabel(label, now);
+      } else {
+        this.options.reads.setDeleteBefore(now);
+        this.panelsDo(() => this.options.panels?.deleteAll());
+      }
+      this.options.onDelete?.(label);
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
-      const visits = await this.visitAll(readers, { full: true });
+      const visits = await this.visitAll(readers, { full: true, onlyLabel: label });
       const later = new Map<string, Later & { conversations: number }>();
       for (const visit of visits) {
         if (typeof visit !== "object") continue;
@@ -162,9 +175,10 @@ export class SavedOutsideData {
   /** The conversations whose words are now past their days, or before the captain's delete. */
   sweep(): Promise<void> {
     return this.queue(async () => {
+      this.options.onSweep?.();
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
-      this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
+      this.panelsDo(() => this.options.panels?.sweep(this.panelCutoffs()));
       const readers = this.options.reads.due(cutoff);
       if (readers.length) await this.visitAll(readers, { full: false });
     });
@@ -198,36 +212,66 @@ export class SavedOutsideData {
     const now = this.options.now();
     const asked = this.options.reads.deleteBefore() ?? Number.NEGATIVE_INFINITY;
     return new Map(
+      this.options.kept().map((kind) => {
+        const labelAsked =
+          this.options.reads.deleteBeforeLabel(kind.label) ?? Number.NEGATIVE_INFINITY;
+        return [kind.label, Math.max(now - kind.days * DAY_MS, asked, labelAsked)];
+      }),
+    );
+  }
+
+  /**
+   * Cutoffs for shared panel stores: age-based retention and global Delete only,
+   * never provider-specific Remove timestamps, since panel keys cannot be
+   * separated by provider label.
+   */
+  private panelCutoffs(): Map<string, number> {
+    const now = this.options.now();
+    const asked = this.options.reads.deleteBefore() ?? Number.NEGATIVE_INFINITY;
+    return new Map(
       this.options.kept().map((kind) => [kind.label, Math.max(now - kind.days * DAY_MS, asked)]),
     );
   }
 
-  private async visitAll(readers: readonly string[], mode: { full: boolean }): Promise<Visit[]> {
+  private async visitAll(
+    readers: readonly string[],
+    mode: { full: boolean; onlyLabel?: string },
+  ): Promise<Visit[]> {
     const cutoffs = this.cutoffs();
     const cutoff = this.cutoff();
     if (cutoff === undefined) return [];
-    const due: OutsideDue = {
-      kinds: this.options.kept().map((kind) => ({
+    const kinds = this.options
+      .kept()
+      .filter((kind) => !mode.onlyLabel || kind.label === mode.onlyLabel)
+      .map((kind) => ({
         label: kind.label,
         until: cutoffs.get(kind.label) ?? Number.NEGATIVE_INFINITY,
         note: outsideDataDeletedNote(kind.what),
-      })),
-      legacy: this.options.legacy(),
+      }));
+    if (kinds.length === 0) return [];
+    const due: OutsideDue = {
+      kinds,
+      legacy: mode.onlyLabel
+        ? this.options.legacy().filter((item) => item.label === mode.onlyLabel)
+        : this.options.legacy(),
     };
     const claude = new ClaudeFiles(this.options.claudeConfigDirs(), mode.full);
     const visits: Visit[] = [];
     for (const reader of readers) {
       let visit: Visit;
       try {
-        visit = await this.visit(reader, due, claude, mode.full, cutoff);
+        visit = await this.visit(reader, due, claude, mode.full, cutoff, mode.onlyLabel);
       } catch (error) {
         this.options.log(
           `[outside-data] ${reader}: ${error instanceof Error ? error.message : String(error)}`,
         );
         visit = "waiting";
       }
-      if (visit === "changed" || visit === "unchanged") this.options.reads.settle(reader, cutoff);
-      else if (visit === "gone") this.options.reads.forget(reader);
+      if (visit === "changed" || visit === "unchanged") {
+        // Only settle shared ledger hours on an all-provider pass so a scoped
+        // provider removal never hides older data from other providers.
+        if (!mode.onlyLabel) this.options.reads.settle(reader, cutoff);
+      } else if (visit === "gone") this.options.reads.forget(reader);
       // A conversation still working, one this pass could not finish, and
       // one whose computer it could not ask are read again, whole, on the next sweep.
       else this.options.reads.retry(reader);
@@ -242,6 +286,7 @@ export class SavedOutsideData {
     claude: ClaudeFiles,
     full: boolean,
     cutoff: number,
+    onlyLabel?: string,
   ): Promise<Visit> {
     const rule = dueRule(due.kinds);
     const legacy = due.legacy;
@@ -260,7 +305,11 @@ export class SavedOutsideData {
       const cutoffs = this.cutoffs();
       const dueSaved = this.options.reads
         .filesOf(reader)
-        .filter((entry) => entry.at <= (cutoffs.get(entry.label) ?? cutoff))
+        .filter(
+          (entry) =>
+            (!onlyLabel || entry.label === onlyLabel) &&
+            entry.at <= (cutoffs.get(entry.label) ?? cutoff),
+        )
         .map((entry) => entry.file);
       if (record.deviceId) {
         // Its conversation is on the computer that runs it: that computer replaces it there.

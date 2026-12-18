@@ -745,7 +745,7 @@ export function firstmateQuietCard(body: string): HostCard {
  * reply under it waits as a message on the first mate's inbox and is
  * answered in the thread once a turn runs.
  */
-export function firstmateFailureCard(body: string): HostCard {
+export function firstmateFailureCard(body: string, guarded = false): HostCard {
   return hostCard({
     id: FIRSTMATE_FAILURE_CARD_ID,
     title: FIRSTMATE_FAILURE_TITLE,
@@ -755,6 +755,7 @@ export function firstmateFailureCard(body: string): HostCard {
       {
         id: "retry-firstmate",
         label: "Retry",
+        ...(guarded ? { firstmateGuarded: true } : {}),
         variant: "primary",
         default: true,
         effect: { kind: "host", op: "retry-firstmate" },

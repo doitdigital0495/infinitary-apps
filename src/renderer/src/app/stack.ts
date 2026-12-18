@@ -3,6 +3,15 @@ import type { PanelCardHeight, PanelCardWidth, StoreValue } from "@shared/person
 import type { CardView } from "@shared/preferences";
 import { arrivedInBrowser } from "../cards/browserRequest";
 
+export function isProtectedRetry(card: Card): boolean {
+  return (
+    card.author === "host" &&
+    card.actions.some(
+      (action) => action.effect?.kind === "host" && action.effect.op === "retry-firstmate",
+    )
+  );
+}
+
 /**
  * The window's card stack as a pure model (docs/renderer.md): the entries it
  * holds, which of them are shown, and how a new snapshot of the cards is

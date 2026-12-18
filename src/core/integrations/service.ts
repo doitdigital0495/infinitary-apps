@@ -49,7 +49,13 @@ import {
   takenApproval,
 } from "./callAudit";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
-import { checkGrant, commandRevision, reconcileRows, replaceCommand } from "./connectionRows";
+import {
+  checkGrant,
+  commandRevision,
+  forgetConnectionRef,
+  reconcileRows,
+  replaceCommand,
+} from "./connectionRows";
 import { saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
@@ -59,6 +65,7 @@ import { FIRSTMATE_READER } from "./outsideReads";
 import { panelRefusalOf, panelUseOf } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
+import { type BankServiceOps, createBankServiceOps } from "./providers/bank/serviceOps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -852,8 +859,8 @@ export class IntegrationsService {
     const noted = !row.connection.fence && row.binding.fence !== undefined;
     try {
       if (
-        row.connection.canEditRuns &&
-        this.options.store.connections()[row.connection.id]?.ref !== row.ref
+        (row.connection.canEditRuns || row.connection.accountIdentity !== undefined) &&
+        this.rows().find((entry) => entry.connection.id === row.connection.id)?.ref !== row.ref
       )
         return { answer: { text: m.integrationsMcpEditChanged(), refused: "refused" } };
       const called = await (signal
@@ -1414,6 +1421,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     return this.changed();
   }
 
+  get bank(): BankServiceOps {
+    return createBankServiceOps(this.options.bindings, () => this.changed());
+  }
+
   /**
    * End the waiting sign-in. With `attempt`, only that attempt ends: a form
    * replacing its own server's attempt never ends one another window or a
@@ -1607,6 +1618,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    */
   async remove(id: string): Promise<IntegrationsView> {
     const row = this.byId(id);
+    forgetConnectionRef(this.options.store, id);
     try {
       await row.binding.remove(row.connection.id);
     } catch (error) {
@@ -1619,17 +1631,12 @@ Do not repeat this call; read ${name} to check what happened first.`
       delete all[id];
       this.options.store.write(all);
     }
-    // A connection added later under the same id is another one.
-    const refs = this.options.store.connections();
-    if (refs[id]) {
-      delete refs[id];
-      this.options.store.writeConnections(refs);
-    }
+    forgetConnectionRef(this.options.store, id, row.ref);
     // A conversation in a turn is replaced once it pauses, so the row goes
     // without waiting for it.
     if (row.binding.kept && this.options.deleteOutside)
       this.options
-        .deleteOutside()
+        .deleteOutside(row.binding.fence)
         .catch((error: unknown) =>
           console.warn(
             `[integrations] what agents read through ${id} could not be deleted: ${error instanceof Error ? error.message : String(error)}`,
@@ -1690,6 +1697,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.held ? { held: row.connection.held } : {}),
       ...(row.connection.blocked ? { blocked: true as const } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
+      ...(row.connection.bank ? { bank: row.connection.bank } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = !row.settings.off?.includes(spec.name);

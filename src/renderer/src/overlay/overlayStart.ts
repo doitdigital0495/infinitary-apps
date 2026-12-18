@@ -1,6 +1,7 @@
 import type { LentDraft } from "@shared/overlayDraft";
 import { followPresence } from "../ambient/presence";
 import { startCardDrafts } from "../app/cardDrafts";
+import { startCardStackSync } from "../app/cardStackSync";
 import { readCardsAgain } from "../app/cardsReadAgain";
 import type { DraftSync } from "../app/draftSync";
 import { composerOf, mainDraftOf } from "../app/lendDraft";
@@ -39,6 +40,7 @@ export function startOverlayStore(): Promise<void> {
     })
     .catch(() => {});
   window.infinitary.cards.onCards((cards) => get().applyCards(cards));
+  startCardStackSync(get);
   // The project focus holds other projects' cards back here as in the window (docs/project-focus.md).
   projectFocus.subscribe(() => get().applyHold());
   window.infinitary.cards.onThread((thread) => get().applyThread(thread.cardId, thread.messages));

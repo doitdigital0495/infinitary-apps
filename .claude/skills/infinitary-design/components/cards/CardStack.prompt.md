@@ -94,9 +94,9 @@ A revision or author answer returns one unread; a pointed-at card returns at the
 Their put-away state is saved and shared by desktop and native views.
 
 One command puts every card on the stage aside or brings them back (`Put every card aside or bring them back`, default ⌥⇧⌘M in every preset, INF-4002).
-With a card shown, it puts every card in the stack aside in one move, the window's panels hide, and focus lands in the main message with its words kept.
+With an unprotected card shown, it puts cards in the stack aside in one move, leaving the first mate’s Retry card in place, the window's panels hide, and focus lands in the main message with its words kept.
 Cards held back by the project focus stay held back, not put aside.
-On an empty stage the same key brings back every card put aside to its place in the stack, with its picks and drafts; hidden panels stay hidden.
+When the stage is empty or only the Retry card remains, the same key brings back every card put aside to its place in the stack, with its picks and drafts; hidden panels stay hidden.
 A ⌥-click on any card's minus is the same put-aside move.
 
 ## Held back by the project focus

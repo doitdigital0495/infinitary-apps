@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { writeRetiredMarker } from "../folderMove/record";
 import { CONNECT, farFolderArgs, LOOK, REMOVE } from "./farSystems";
+import { FIRSTMATE_PACKAGE_BIN, UBUNTU_PACKAGE_BIN } from "./ubuntuPackage";
 
 /**
  * The shell a home sends over SSH to find a computer's work (docs/devices.md,
@@ -57,9 +58,16 @@ function run(
   env: NodeJS.ProcessEnv,
   flavor: BuildFlavor = "release",
 ) {
+  // Keep direct /bin/sh kept-copy checks on the scratch folders even when the
+  // runner has the Ubuntu package installed.
+  const isolated = script
+    .split(UBUNTU_PACKAGE_BIN)
+    .join("/dev/null/infinitary")
+    .split(FIRSTMATE_PACKAGE_BIN)
+    .join("/dev/null/firstmate-3000");
   const ran = spawnSync(
     "/bin/sh",
-    ["-c", script, "firstmate", ...farFolderArgs(flavor), ...words],
+    ["-c", isolated, "firstmate", ...farFolderArgs(flavor), ...words],
     {
       env,
       encoding: "utf8",

@@ -61,7 +61,8 @@
 # lists, packages and mirror list in one folder of the runner's, mounted at
 # UBUNTU_APT, and a case downloads only what an earlier one did not.
 # Environment: IMAGE, NIXPKGS, VERSION (the version the app must report),
-# DISPLAY.
+# DISPLAY, RELEASE_SOURCE_UNREACHABLE (true when this run's machines cannot
+# reach the release source the packages name; a stand-in answers for it).
 set -euo pipefail
 
 SYSTEM="${1:-}"
@@ -99,6 +100,12 @@ NODE_DIR="$(dirname "$(dirname "$NODE")")"
 # The journey's own command: the checkout's Playwright, run by this runner's
 # Node, which the containers borrow read-only.
 JOURNEY=("$NODE" "$WORKSPACE/node_modules/@playwright/test/cli.js" test --config "$WORKSPACE/playwright.installed.config.ts")
+# The host name of the release source a run says it cannot reach, as
+# packaging/release-source.json names it, or nothing (updates with no password, below).
+STAND_IN_HOST=""
+if [[ "${RELEASE_SOURCE_UNREACHABLE:-}" == true ]]; then
+  STAND_IN_HOST="$("$NODE" -p 'new URL(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).downloadBase).hostname' "$WORKSPACE/packaging/release-source.json")"
+fi
 
 in_box() { docker exec "$NAME" bash -euo pipefail -c "$1"; }
 
@@ -286,6 +293,8 @@ container_without_sandbox() {
 # missed one catches up, or, with none, its channel's newest published
 # package or says nothing is newer. It installs once: a published package
 # replaces this one, and one published before this change has no updater.
+# A release source this run's machines cannot reach is answered for in the
+# box by a stand-in (STAND_IN_START, below), and the updater run is the same.
 # The account is a test one, tester. It runs after the journey, as the
 # updater may replace the package with a published one.
 UPDATER_DIR=/opt/infinitary/resources/updater
@@ -396,8 +405,65 @@ else
   esac
 fi
 echo "updater run: passed"'
+# A release source this run's machines cannot reach, as GitHub's cannot a
+# fork's address on its own tailnet, is answered for in the box by a stand-in
+# (scripts/release-source-stand-in.mjs) that relays upstream's published
+# releases under its name. The box trusts it through an authority made for
+# this run alone and limited by a name constraint to that one name, whose key
+# is deleted on the runner once the stand-in's certificate is made, and the
+# name points at the box. The updater keeps its own HTTPS checks.
+stand_in_keys() {
+  local host="$1" keys="$2"
+  cat > "$keys/openssl.cnf" <<EOF
+[req]
+distinguished_name = name
+prompt = no
+[name]
+CN = Infinitary package check stand-in authority
+[authority]
+basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+nameConstraints = critical, permitted;DNS:$host
+subjectKeyIdentifier = hash
+[source]
+basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:$host
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+EOF
+  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$keys/authority.key"
+  openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$keys/source.key"
+  openssl req -x509 -config "$keys/openssl.cnf" -extensions authority -key "$keys/authority.key" -days 1 -out "$keys/authority.crt"
+  openssl req -new -config "$keys/openssl.cnf" -subj "/CN=$host" -key "$keys/source.key" -out "$keys/source.csr"
+  openssl x509 -req -in "$keys/source.csr" -CA "$keys/authority.crt" -CAkey "$keys/authority.key" -set_serial 1 -days 1 -extfile "$keys/openssl.cnf" -extensions source -out "$keys/source.crt"
+  rm -f "$keys/authority.key" "$keys/source.csr" "$keys/openssl.cnf"
+}
+# shellcheck disable=SC2016 # the shell in the box expands it
+STAND_IN_START='keys=/tmp/release-source-stand-in
+if command -v update-ca-certificates >/dev/null; then
+  cp "$keys/authority.crt" /usr/local/share/ca-certificates/infinitary-package-check.crt
+  update-ca-certificates >/dev/null
+else
+  cp "$keys/authority.crt" /etc/pki/ca-trust/source/anchors/infinitary-package-check.crt
+  update-ca-trust extract
+fi
+echo "127.0.0.1 $STAND_IN_HOST" >> /etc/hosts
+# docker exec waits while anything holds its output open, so the stand-in
+# writes only to its own files.
+"$NODE" "$WORKSPACE/scripts/release-source-stand-in.mjs" "$keys/source.crt" "$keys/source.key" "$EVIDENCE/release-source-stand-in.log" "$keys/ready" < /dev/null > /dev/null 2> "$keys/stand-in.err" &
+for _ in $(seq 1 60); do [ -s "$keys/ready" ] && break; sleep 0.5; done
+[ -s "$keys/ready" ] || { cat "$keys/stand-in.err" >&2; echo "the stand-in for $STAND_IN_HOST did not start" >&2; exit 1; }
+echo "release source $STAND_IN_HOST: a stand-in in this box relays $(sed -n "s/^{\"relays\":\"\(.*\)\"}\$/\1/p" "$EVIDENCE/release-source-stand-in.log")"'
+# shellcheck disable=SC2016 # the shell in the box expands it
+STAND_IN_END='log="$EVIDENCE/release-source-stand-in.log"
+# The updater read its release source through the stand-in, not around it.
+grep -q "^{\"method\":\"GET\",\"path\":\"/releases/v999.0.0/[^\"]*\",\"status\":404}\$" "$log" || { echo "the updater did not read $STAND_IN_HOST through the stand-in" >&2; exit 1; }
+echo "stand-in reads: $(grep -c "\"status\":" "$log")"
+kill "$(cat /tmp/release-source-stand-in/ready)"'
 password_free() {
-  local remove="$1" reinstall="$2" upgrade="$3" files="$EVIDENCE/updater-files.txt" out="$EVIDENCE/password-free.txt"
+  local remove="$1" reinstall="$2" upgrade="$3" files="$EVIDENCE/updater-files.txt" out="$EVIDENCE/password-free.txt" keys
   in_box "$UPDATER_FILES" | tee "$files"
   [[ "$(grep -c ' root:root 755$' "$files")" == 3 ]] || fail "the updater's files are not root's alone with mode 755"
   in_box "export VERSION='$VERSION'; $RULE_CHECKS" | tee "$out" || fail "updates with no password did not hold: $(tail -n 1 "$out")"
@@ -409,7 +475,17 @@ password_free() {
   in_box '[ ! -e /etc/sudoers.d/infinitary-tester ]' || fail "removing the package left the rule"
   echo "removal took the rule: passed" | tee -a "$out"
   package_in_box "$reinstall" >/dev/null || fail "the package did not install again"
+  if [[ -n "$STAND_IN_HOST" ]]; then
+    keys="$(mktemp -d)"
+    stand_in_keys "$STAND_IN_HOST" "$keys"
+    docker cp "$keys/." "$NAME:/tmp/release-source-stand-in"
+    rm -rf "$keys"
+    in_box "export NODE='$NODE' WORKSPACE='$WORKSPACE' EVIDENCE='$EVIDENCE' STAND_IN_HOST='$STAND_IN_HOST'; $STAND_IN_START" | tee -a "$out" || fail "the stand-in for $STAND_IN_HOST did not start"
+  fi
   in_box "export VERSION='$VERSION'; $UPDATER_RUN" | tee -a "$out" || fail "the updater did not run with no password: $(tail -n 1 "$out")"
+  if [[ -n "$STAND_IN_HOST" ]]; then
+    in_box "export EVIDENCE='$EVIDENCE' STAND_IN_HOST='$STAND_IN_HOST'; $STAND_IN_END" | tee -a "$out" || fail "the updater did not read $STAND_IN_HOST through the stand-in"
+  fi
 }
 
 case "$SYSTEM" in

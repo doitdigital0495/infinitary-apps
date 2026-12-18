@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, type Locator, test } from "@playwright/test";
 import { eventsWords } from "@shared/automation";
 import { automationEventWords } from "@shared/automationWords";
+import { BANK_DATA_KEPT } from "@shared/bank";
 import {
   GOOGLE_CLIENT_SETUP_PAGE,
   GOOGLE_CLIENTS_PAGE,
@@ -679,8 +680,9 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
     await expect(data).toContainText(INTEGRATIONS_WORDS.data);
     const row = settingRow(page, "delete-outside-data");
     await expect(data.locator(row)).toHaveCount(1);
-    await expect(row).toContainText(SAVED_OUTSIDE_DATA_WORDS.title([GOOGLE_DATA_KEPT]));
-    await expect(row).toContainText(SAVED_OUTSIDE_DATA_WORDS.description([GOOGLE_DATA_KEPT]));
+    const allKept = [GOOGLE_DATA_KEPT, BANK_DATA_KEPT];
+    await expect(row).toContainText(SAVED_OUTSIDE_DATA_WORDS.title(allKept));
+    await expect(row).toContainText(SAVED_OUTSIDE_DATA_WORDS.description(allKept));
     // Armed on the first press, as Purge is; the second deletes.
     await pressKey(
       row.getByRole("button", { name: SAVED_OUTSIDE_DATA_WORDS.delete, exact: true }),

@@ -125,6 +125,15 @@ describe("the watched bounds on the host's one clock", () => {
     expect(fake.aborts).toEqual([]);
     ticks(1);
     expect(fake.aborts).toEqual([turnTimeoutErrorMessage(TURN_MS)]);
+    expect(session.toolRunningAtTurnCut?.()).toBe(true);
+    fake.emit({
+      type: "tool_end",
+      taskId: "firstmate",
+      callId: "c1",
+      toolName: "tasks",
+      isError: false,
+    });
+    expect(session.toolRunningAtTurnCut?.()).toBe(true);
   });
 
   it("watches nothing between prompts, and each prompt starts both clocks afresh", async () => {

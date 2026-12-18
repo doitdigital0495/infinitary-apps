@@ -1365,6 +1365,7 @@
   "settingsModelsSummaryDecisionsUnanswered": "решения: без ответа",
   "settingsModelsSummaryNew": "новых: {count}",
   "settingsModelsSummaryNotInUse": "не используется: {count}",
+  "settingsOutsideDataBankData": "банковские данные",
   "settingsOutsideDataDelete": "Удалить {what}",
   "settingsOutsideDataDeleteButton": "Удалить",
   "settingsOutsideDataDescription": "Заменяет {what}, которое прочитали старпом и экипаж, примечанием во всех сохранённых разговорах, которые хранят {computer} и компьютеры, выполняющие вашу работу. Кроме того, оно удаляется само через {days} дн. после прочтения.",

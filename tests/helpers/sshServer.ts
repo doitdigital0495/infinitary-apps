@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { APPIMAGE_LIBRARIES } from "../../src/core/devices/farSystems";
 import { shellWord } from "../../src/core/devices/joinCommand";
 import type { SshProgram } from "../../src/core/devices/ssh";
+import { FIRSTMATE_PACKAGE_BIN, UBUNTU_PACKAGE_BIN } from "../../src/core/devices/ubuntuPackage";
 import { claimedPort } from "./claimedPort";
 import { scratchDir, socketScratchDir } from "./scratchDirs";
 
@@ -109,6 +110,16 @@ export type SshServer = {
 
 const servers = new Set<ChildProcess>();
 const agents = new Set<number>();
+
+/**
+ * Non-executable stand-ins for both Ubuntu package paths so wrapped loopback
+ * SSH sessions keep kept-copy lookup on their scratch copy even on runners
+ * with Infinitary installed. Package tests override them via `options.programs`.
+ */
+const ABSENT_UBUNTU_PACKAGE_PATHS: Readonly<Record<string, string>> = {
+  [UBUNTU_PACKAGE_BIN]: "/dev/null/infinitary",
+  [FIRSTMATE_PACKAGE_BIN]: "/dev/null/firstmate-3000",
+};
 process.once("exit", () => {
   for (const server of servers) server.kill("SIGKILL");
   for (const pid of agents) stopAgent(pid);
@@ -440,7 +451,7 @@ export async function startSshServer(
         "}",
         // A request on a control socket carries no remote command to prefix.
         'let command = args.includes("-O") ? undefined : args.pop();',
-        `for (const [from, to] of Object.entries(${JSON.stringify({ ...options.downloads, ...options.programs })})) if (command) command = command.split(from).join(to);`,
+        `for (const [from, to] of Object.entries(${JSON.stringify({ ...ABSENT_UBUNTU_PACKAGE_PATHS, ...options.downloads, ...options.programs })})) if (command) command = command.split(from).join(to);`,
         // Another Mac cannot read the home computer's locality challenge.
         ...(options.elsewhere
           ? [

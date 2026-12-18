@@ -1,0 +1,376 @@
+name: fork-release
+
+# Builds reviewed fork releases on GitHub-hosted runners (ubuntu-24.04 and
+# windows-2025), never on upstream (docs/alpha.md, "Fork releases").
+#
+# Dispatch-only:
+# - dry-run: validates inputs, calls linux-packages.yml (hosted: true) and
+#   windows.yml (hosted: true) to build and check the Linux .deb and Windows
+#   x64 NSIS installer and zip, assembles feeds/ and releases/v<version>/ into
+#   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
+#   workflow artifact without creating a GitHub release.
+# - build: does everything dry-run does, then creates a draft prerelease on
+#   the fork with all assets attached. Nothing here publishes the release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Fork release version X.Y.Z-alpha.N (N >= 9001, e.g. 0.8.19-alpha.9001)
+        required: true
+        type: string
+      commit:
+        description: Full 40-character commit SHA on fork main to build (empty uses main HEAD)
+        required: false
+        default: ""
+        type: string
+      mode:
+        description: dry-run builds and checks artifacts only; build also saves a draft GitHub release
+        required: true
+        type: choice
+        default: dry-run
+        options:
+          - dry-run
+          - build
+
+# Queue fork release runs one at a time so linux-packages.yml's own per-commit
+# cancel-in-progress group never cancels an in-flight build-mode run.
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  resolve:
+    name: Manual request · Resolve fork release inputs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+      tag: ${{ steps.resolve.outputs.tag }}
+      source_commit: ${{ steps.resolve.outputs.source_commit }}
+      repository: ${{ steps.resolve.outputs.repository }}
+      download_base: ${{ steps.resolve.outputs.download_base }}
+      release_page: ${{ steps.resolve.outputs.release_page }}
+      rollback_version: ${{ steps.resolve.outputs.rollback_version }}
+      rollback_tag: ${{ steps.resolve.outputs.rollback_tag }}
+      rollback_commit: ${{ steps.resolve.outputs.rollback_commit }}
+      mode: ${{ steps.resolve.outputs.mode }}
+    steps:
+      - name: Refuse upstream repository
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ "$REPOSITORY" == "infinitary-labs/infinitary-apps" ]]; then
+            echo "::error title=Fork release workflow refused on upstream::fork-release.yml runs only on a fork, never on infinitary-labs/infinitary-apps."
+            exit 1
+          fi
+
+      - name: Check out fork main with full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      - name: Resolve version, commit, and rollback target
+        id: resolve
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+          INPUT_MODE: ${{ inputs.mode }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TARGET_COMMIT="$INPUT_COMMIT"
+          if [[ -z "$TARGET_COMMIT" ]]; then
+            TARGET_COMMIT="$(git rev-parse refs/heads/main)"
+          fi
+
+          # Fail closed if GitHub cannot be read; cover all pages on both fork and upstream.
+          FORK_RELEASES="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name')"
+          FORK_TAGS="$(gh api --paginate "repos/${REPOSITORY}/tags" --jq '.[].name')"
+          EXISTING_TAGS="$(printf '%s\n%s\n' "$FORK_RELEASES" "$FORK_TAGS")"
+          UPSTREAM_TAGS="$(gh api --paginate "repos/infinitary-labs/infinitary-apps/tags" --jq '.[].name')"
+
+          RESOLVED_JSON="$RUNNER_TEMP/fork-release-resolved.json"
+          node scripts/fork-release.ts resolve \
+            --version "$INPUT_VERSION" \
+            --commit "$TARGET_COMMIT" \
+            --main-ref refs/heads/main \
+            --existing-tags "$EXISTING_TAGS" \
+            --upstream-tags "$UPSTREAM_TAGS" \
+            > "$RESOLVED_JSON"
+          cat "$RESOLVED_JSON"
+
+          node -e '
+            const fs = require("node:fs");
+            const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            if (r.repository !== process.env.REPOSITORY) {
+              throw new Error(`packaging/release-source.json names ${r.repository}, not ${process.env.REPOSITORY}`);
+            }
+            const out = [
+              `version=${r.version}`,
+              `tag=${r.tag}`,
+              `source_commit=${r.sourceCommit}`,
+              `repository=${r.repository}`,
+              `download_base=${r.downloadBase}`,
+              `release_page=${r.releasePage}`,
+              `rollback_version=${r.rollbackVersion}`,
+              `rollback_tag=${r.rollbackTag}`,
+              `rollback_commit=${r.rollbackCommit}`,
+              `mode=${process.env.INPUT_MODE}`,
+            ];
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, out.join("\n") + "\n");
+            fs.writeFileSync(process.argv[2], (r.forkCommits || []).join("\n") + "\n");
+          ' "$RESOLVED_JSON" "$RUNNER_TEMP/fork-commits.txt"
+
+      - name: Upload fork commit list
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-release-commits
+          path: ${{ runner.temp }}/fork-commits.txt
+          if-no-files-found: error
+          retention-days: 3
+
+  notes:
+    name: Manual request · Build fork release notes catalog
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out pinned commit with full history
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      - name: Generate and verify release notes catalog
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="$RUNNER_TEMP/fork-release-notes"
+          mkdir -p "$OUT_DIR"
+          node scripts/release-notes.ts generate \
+            --version "$VERSION" \
+            --source "$SOURCE_COMMIT" \
+            --out "$OUT_DIR/release-notes.json"
+          node scripts/release-notes.ts verify-package \
+            --catalog "$OUT_DIR/release-notes.json" \
+            --version "$VERSION" \
+            --source "$SOURCE_COMMIT"
+
+      - name: Upload release notes catalog
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-notes-catalog
+          path: ${{ runner.temp }}/fork-release-notes/
+          if-no-files-found: error
+          retention-days: 3
+
+  linux:
+    name: Manual request · Linux packages
+    needs: [resolve, notes]
+    uses: ./.github/workflows/linux-packages.yml
+    with:
+      trigger: Manual request
+      ref: ${{ needs.resolve.outputs.source_commit }}
+      version: ${{ needs.resolve.outputs.version }}
+      hosted: true
+      # The fork's download address is on its own tailnet, which GitHub's
+      # machines never join (docs/alpha.md, "Fork releases").
+      release_source_unreachable: true
+
+  windows:
+    name: Manual request · Windows installer
+    needs: [resolve, notes]
+    uses: ./.github/workflows/windows.yml
+    with:
+      trigger: Manual request
+      ref: ${{ needs.resolve.outputs.source_commit }}
+      version: ${{ needs.resolve.outputs.version }}
+      hosted: true
+
+  assemble:
+    name: Manual request · Assemble fork release bundle
+    needs: [resolve, linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out pinned commit release source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            packaging/release-source.json
+
+      - name: Check out workflow release tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .release-tooling
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/actions/linux-packages/
+            scripts/linux-package-sums.ts
+            scripts/fork-release.ts
+            src/shared/semver.ts
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      - name: Fetch and verify Linux x64 packages
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with:
+          sums: ${{ needs.linux.outputs.sums }}
+          path: ${{ runner.temp }}/fork-linux-deb
+
+      - name: Fetch Windows installer artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: windows-installer
+          path: ${{ runner.temp }}/fork-windows-installer
+
+      - name: Fetch fork commit list
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: fork-release-commits
+          path: ${{ runner.temp }}/fork-release-commits
+
+      - name: Verify downloaded Windows artifact against build SHA256SUMS
+        env:
+          WINDOWS_SUMS: ${{ needs.windows.outputs.sums }}
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/fork-windows-installer" && printf '%s\n' "$WINDOWS_SUMS" | sha256sum -c -)
+
+      - name: Assemble downloads tree, feed, manifest, and SHA256SUMS
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
+          ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
+          ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/fork-release-bundle"
+          rm -rf "$OUT"
+          node .release-tooling/scripts/fork-release.ts assemble \
+            --version "$VERSION" \
+            --source-commit "$SOURCE_COMMIT" \
+            --rollback-version "$ROLLBACK_VERSION" \
+            --rollback-tag "$ROLLBACK_TAG" \
+            --rollback-commit "$ROLLBACK_COMMIT" \
+            --deb "$RUNNER_TEMP/fork-linux-deb/infinitary-${VERSION}-linux-amd64.deb" \
+            --windows-exe "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64-setup.exe" \
+            --windows-zip "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64.zip" \
+            --fork-commits-file "$RUNNER_TEMP/fork-release-commits/fork-commits.txt" \
+            --out "$OUT"
+          node .release-tooling/scripts/fork-release.ts verify-bundle \
+            --dir "$OUT" \
+            --version "$VERSION" \
+            --source-commit "$SOURCE_COMMIT"
+          (cd "$OUT" && sha256sum -c SHA256SUMS)
+
+      - name: Upload assembled fork release bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-release-bundle
+          path: ${{ runner.temp }}/fork-release-bundle/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Create draft GitHub release (build mode only)
+        if: ${{ needs.resolve.outputs.mode == 'build' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          VERSION: ${{ needs.resolve.outputs.version }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
+          ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
+          ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
+        run: |
+          set -euo pipefail
+          # contents: write sees draft releases too, so refuse any duplicate tag before creating.
+          EXISTING_RELEASES="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name')"
+          if printf '%s\n' "$EXISTING_RELEASES" | grep -Fxq "$TAG"; then
+            echo "::error title=Release already exists::A GitHub release (draft or published) already exists for ${TAG} on ${REPOSITORY}."
+            exit 1
+          fi
+          OUT="$RUNNER_TEMP/fork-release-bundle"
+          NOTES="$RUNNER_TEMP/fork-release-notes.md"
+          {
+            echo "Fork release \`${VERSION}\` built on GitHub-hosted runners."
+            echo ""
+            echo "- Source commit: \`${SOURCE_COMMIT}\`"
+            echo "- Upstream rollback target: \`${ROLLBACK_VERSION}\` (\`${ROLLBACK_TAG}\` at \`${ROLLBACK_COMMIT}\`)"
+            echo "- Status: draft (publish only after Linux and Windows trials pass)"
+            echo ""
+            echo "### SHA256SUMS"
+            echo '```'
+            cat "$OUT/SHA256SUMS"
+            echo '```'
+          } > "$NOTES"
+
+          gh release create "$TAG" \
+            --repo "$REPOSITORY" \
+            --draft \
+            --prerelease \
+            --target "$SOURCE_COMMIT" \
+            --title "Infinitary ${VERSION} (fork)" \
+            --notes-file "$NOTES" \
+            "$OUT/infinitary-${VERSION}-linux-amd64.deb" \
+            "$OUT/Infinitary-${VERSION}-windows-x64-setup.exe" \
+            "$OUT/Infinitary-${VERSION}-windows-x64.zip" \
+            "$OUT/infinitary-${VERSION}-downloads.tar.gz" \
+            "$OUT/infinitary-builds.json" \
+            "$OUT/fork-release-manifest.json" \
+            "$OUT/SHA256SUMS"
+
+      - name: Write run summary
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+          SOURCE_COMMIT: ${{ needs.resolve.outputs.source_commit }}
+          ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
+          ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
+          MODE: ${{ needs.resolve.outputs.mode }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Fork release (${MODE})"
+            echo ""
+            echo "- Version: \`${VERSION}\`"
+            echo "- Source commit: \`${SOURCE_COMMIT}\`"
+            echo "- Rollback target: \`${ROLLBACK_VERSION}\` (\`${ROLLBACK_TAG}\`)"
+            echo ""
+            echo "### SHA256SUMS"
+            echo '```'
+            cat "$RUNNER_TEMP/fork-release-bundle/SHA256SUMS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

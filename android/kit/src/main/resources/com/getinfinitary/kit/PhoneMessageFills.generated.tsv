@@ -1507,6 +1507,7 @@ crewmateProgress
 crewmateQueued		
 crewmateReport		
 crewmateRoutedAgain	left,model	
+crewmateRunawayRetry		
 crewmateRunning		
 crewmateSendsTo		
 crewmateShowCard		
@@ -2082,6 +2083,7 @@ firstCrewmateNowWatch
 firstCrewmateNowWorks		
 firstCrewmatePutAway		
 firstCrewmateTitle		
+firstmateStoppedRecovery		
 followOnXLead		
 followOnXTail		
 fseventsdAfter	after,before	
@@ -2187,6 +2189,62 @@ integrationsAskTaskRemovals
 integrationsAskTaskWhole		
 integrationsAskWhole		
 integrationsAsksAlwaysHereLine		
+integrationsBankActionAccounts		
+integrationsBankActionBalances		
+integrationsBankActionTransactions		
+integrationsBankAppIdLabel		
+integrationsBankChip		
+integrationsBankConsentCutoffEnding	date	
+integrationsBankConsentEnding	date	
+integrationsBankConsentUnknown		
+integrationsBankContinue		
+integrationsBankCopyCert		
+integrationsBankCopyRedirect		
+integrationsBankDownloadCert		
+integrationsBankEditApp		
+integrationsBankErrorAppNotSetUp		
+integrationsBankErrorAuthFailed	status	
+integrationsBankErrorBadAddress		
+integrationsBankErrorBankDeclined		
+integrationsBankErrorInactiveApp		
+integrationsBankErrorLinkExpired		
+integrationsBankErrorListingFailed	status	
+integrationsBankErrorMissingCode		
+integrationsBankErrorNoAccounts		
+integrationsBankErrorNoSecrets		
+integrationsBankErrorRequestFailed	state	
+integrationsBankErrorSecretsLocked		
+integrationsBankErrorSessionFailed	status	
+integrationsBankErrorUnknownRow		
+integrationsBankErrorWrongBank		
+integrationsBankErrorWrongRedirect		
+integrationsBankErrorWrongState		
+integrationsBankFilterLabel		
+integrationsBankFilterPlaceholder		
+integrationsBankFinish		
+integrationsBankOpenAgain		
+integrationsBankOpenFailed		
+integrationsBankOpenPanel		
+integrationsBankPasteLabel		
+integrationsBankPasteLead		
+integrationsBankPasteTitle		
+integrationsBankPickLead		
+integrationsBankPickTitle		
+integrationsBankRenewTitle	bank	
+integrationsBankRowSummaryMany	count,type	
+integrationsBankRowSummaryOne	type	
+integrationsBankSaveApp		
+integrationsBankSelectLabel		
+integrationsBankSetupLead		
+integrationsBankSetupStepActivate		
+integrationsBankSetupStepCert		
+integrationsBankSetupStepPanel		
+integrationsBankSetupStepRedirect		
+integrationsBankSetupTitle		
+integrationsBankStartAgain		
+integrationsBankTypeBusiness		
+integrationsBankTypeLabel		
+integrationsBankTypePersonal		
 integrationsClientFileNotTaken	name	
 integrationsConfirmKeeps	asker	
 integrationsConfirmNotNow		
@@ -5725,6 +5783,7 @@ settingsModelsSummaryDecisionsAuto
 settingsModelsSummaryDecisionsUnanswered		
 settingsModelsSummaryNew	count	
 settingsModelsSummaryNotInUse	count	
+settingsOutsideDataBankData		
 settingsOutsideDataDelete	what	
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	

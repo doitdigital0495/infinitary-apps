@@ -5,6 +5,7 @@ import { cardWords } from "@shared/cardWords";
 import { reportSummary } from "@shared/feed";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
+import * as m from "@shared/i18n/messages.generated";
 import { pastEndingWords } from "@shared/pastCard";
 import { cutText } from "@shared/textCut";
 import {
@@ -99,10 +100,15 @@ export const OBSERVATION_CONTENT: Record<CardObservationKind, TimelineContentKin
   exit: "card-exit",
   effect_receipt: "effect-result",
   seen: "card-seen",
+  aside_press: "card-availability",
 };
 
-/** Observations a view may fold: where a card stood on the stage, and that it was seen. */
-const QUIET_OBSERVATIONS: ReadonlySet<CardObservationKind> = new Set(["availability", "seen"]);
+/** Observations a view may fold: where a card stood, was seen, or was put aside. */
+const QUIET_OBSERVATIONS: ReadonlySet<CardObservationKind> = new Set([
+  "availability",
+  "seen",
+  "aside_press",
+]);
 
 /** The longest a summary reads; a longer first line ends in an ellipsis. */
 const SUMMARY_CHARS = 200;
@@ -720,6 +726,7 @@ function observationText(
       return null;
     case "availability":
     case "seen":
+    case "aside_press":
       return summary;
   }
 }
@@ -742,6 +749,8 @@ function observationSummary(observation: CardObservation, title: string | undefi
       return `${card}: its effect ${observation.payload.outcome}`;
     case "seen":
       return `${card} seen`;
+    case "aside_press":
+      return `${inLanguage(SOURCE_LANGUAGE, () => m.cardLeaveAside())}: ${card}`;
   }
 }
 

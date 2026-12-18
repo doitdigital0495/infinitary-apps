@@ -1513,6 +1513,7 @@ public enum PhoneMessages {
     public static func `crewmateQueued`() -> String { PhoneWords.format("crewmateQueued", []) }
     public static func `crewmateReport`() -> String { PhoneWords.format("crewmateReport", []) }
     public static func `crewmateRoutedAgain`(`left`: String, `model`: String) -> String { PhoneWords.format("crewmateRoutedAgain", [`left`, `model`]) }
+    public static func `crewmateRunawayRetry`() -> String { PhoneWords.format("crewmateRunawayRetry", []) }
     public static func `crewmateRunning`() -> String { PhoneWords.format("crewmateRunning", []) }
     public static func `crewmateSendsTo`() -> String { PhoneWords.format("crewmateSendsTo", []) }
     public static func `crewmateShowCard`() -> String { PhoneWords.format("crewmateShowCard", []) }
@@ -2088,6 +2089,7 @@ public enum PhoneMessages {
     public static func `firstCrewmateNowWorks`() -> String { PhoneWords.format("firstCrewmateNowWorks", []) }
     public static func `firstCrewmatePutAway`() -> String { PhoneWords.format("firstCrewmatePutAway", []) }
     public static func `firstCrewmateTitle`() -> String { PhoneWords.format("firstCrewmateTitle", []) }
+    public static func `firstmateStoppedRecovery`() -> String { PhoneWords.format("firstmateStoppedRecovery", []) }
     public static func `followOnXLead`() -> String { PhoneWords.format("followOnXLead", []) }
     public static func `followOnXTail`() -> String { PhoneWords.format("followOnXTail", []) }
     public static func `fseventsdAfter`(`after`: String, `before`: String) -> String { PhoneWords.format("fseventsdAfter", [`after`, `before`]) }
@@ -2193,6 +2195,62 @@ public enum PhoneMessages {
     public static func `integrationsAskTaskWhole`() -> String { PhoneWords.format("integrationsAskTaskWhole", []) }
     public static func `integrationsAskWhole`() -> String { PhoneWords.format("integrationsAskWhole", []) }
     public static func `integrationsAsksAlwaysHereLine`() -> String { PhoneWords.format("integrationsAsksAlwaysHereLine", []) }
+    public static func `integrationsBankActionAccounts`() -> String { PhoneWords.format("integrationsBankActionAccounts", []) }
+    public static func `integrationsBankActionBalances`() -> String { PhoneWords.format("integrationsBankActionBalances", []) }
+    public static func `integrationsBankActionTransactions`() -> String { PhoneWords.format("integrationsBankActionTransactions", []) }
+    public static func `integrationsBankAppIdLabel`() -> String { PhoneWords.format("integrationsBankAppIdLabel", []) }
+    public static func `integrationsBankChip`() -> String { PhoneWords.format("integrationsBankChip", []) }
+    public static func `integrationsBankConsentCutoffEnding`(`date`: String) -> String { PhoneWords.format("integrationsBankConsentCutoffEnding", [`date`]) }
+    public static func `integrationsBankConsentEnding`(`date`: String) -> String { PhoneWords.format("integrationsBankConsentEnding", [`date`]) }
+    public static func `integrationsBankConsentUnknown`() -> String { PhoneWords.format("integrationsBankConsentUnknown", []) }
+    public static func `integrationsBankContinue`() -> String { PhoneWords.format("integrationsBankContinue", []) }
+    public static func `integrationsBankCopyCert`() -> String { PhoneWords.format("integrationsBankCopyCert", []) }
+    public static func `integrationsBankCopyRedirect`() -> String { PhoneWords.format("integrationsBankCopyRedirect", []) }
+    public static func `integrationsBankDownloadCert`() -> String { PhoneWords.format("integrationsBankDownloadCert", []) }
+    public static func `integrationsBankEditApp`() -> String { PhoneWords.format("integrationsBankEditApp", []) }
+    public static func `integrationsBankErrorAppNotSetUp`() -> String { PhoneWords.format("integrationsBankErrorAppNotSetUp", []) }
+    public static func `integrationsBankErrorAuthFailed`(`status`: String) -> String { PhoneWords.format("integrationsBankErrorAuthFailed", [`status`]) }
+    public static func `integrationsBankErrorBadAddress`() -> String { PhoneWords.format("integrationsBankErrorBadAddress", []) }
+    public static func `integrationsBankErrorBankDeclined`() -> String { PhoneWords.format("integrationsBankErrorBankDeclined", []) }
+    public static func `integrationsBankErrorInactiveApp`() -> String { PhoneWords.format("integrationsBankErrorInactiveApp", []) }
+    public static func `integrationsBankErrorLinkExpired`() -> String { PhoneWords.format("integrationsBankErrorLinkExpired", []) }
+    public static func `integrationsBankErrorListingFailed`(`status`: String) -> String { PhoneWords.format("integrationsBankErrorListingFailed", [`status`]) }
+    public static func `integrationsBankErrorMissingCode`() -> String { PhoneWords.format("integrationsBankErrorMissingCode", []) }
+    public static func `integrationsBankErrorNoAccounts`() -> String { PhoneWords.format("integrationsBankErrorNoAccounts", []) }
+    public static func `integrationsBankErrorNoSecrets`() -> String { PhoneWords.format("integrationsBankErrorNoSecrets", []) }
+    public static func `integrationsBankErrorRequestFailed`(`state`: String) -> String { PhoneWords.format("integrationsBankErrorRequestFailed", [`state`]) }
+    public static func `integrationsBankErrorSecretsLocked`() -> String { PhoneWords.format("integrationsBankErrorSecretsLocked", []) }
+    public static func `integrationsBankErrorSessionFailed`(`status`: String) -> String { PhoneWords.format("integrationsBankErrorSessionFailed", [`status`]) }
+    public static func `integrationsBankErrorUnknownRow`() -> String { PhoneWords.format("integrationsBankErrorUnknownRow", []) }
+    public static func `integrationsBankErrorWrongBank`() -> String { PhoneWords.format("integrationsBankErrorWrongBank", []) }
+    public static func `integrationsBankErrorWrongRedirect`() -> String { PhoneWords.format("integrationsBankErrorWrongRedirect", []) }
+    public static func `integrationsBankErrorWrongState`() -> String { PhoneWords.format("integrationsBankErrorWrongState", []) }
+    public static func `integrationsBankFilterLabel`() -> String { PhoneWords.format("integrationsBankFilterLabel", []) }
+    public static func `integrationsBankFilterPlaceholder`() -> String { PhoneWords.format("integrationsBankFilterPlaceholder", []) }
+    public static func `integrationsBankFinish`() -> String { PhoneWords.format("integrationsBankFinish", []) }
+    public static func `integrationsBankOpenAgain`() -> String { PhoneWords.format("integrationsBankOpenAgain", []) }
+    public static func `integrationsBankOpenFailed`() -> String { PhoneWords.format("integrationsBankOpenFailed", []) }
+    public static func `integrationsBankOpenPanel`() -> String { PhoneWords.format("integrationsBankOpenPanel", []) }
+    public static func `integrationsBankPasteLabel`() -> String { PhoneWords.format("integrationsBankPasteLabel", []) }
+    public static func `integrationsBankPasteLead`() -> String { PhoneWords.format("integrationsBankPasteLead", []) }
+    public static func `integrationsBankPasteTitle`() -> String { PhoneWords.format("integrationsBankPasteTitle", []) }
+    public static func `integrationsBankPickLead`() -> String { PhoneWords.format("integrationsBankPickLead", []) }
+    public static func `integrationsBankPickTitle`() -> String { PhoneWords.format("integrationsBankPickTitle", []) }
+    public static func `integrationsBankRenewTitle`(`bank`: String) -> String { PhoneWords.format("integrationsBankRenewTitle", [`bank`]) }
+    public static func `integrationsBankRowSummaryMany`(`count`: String, `type`: String) -> String { PhoneWords.format("integrationsBankRowSummaryMany", [`count`, `type`]) }
+    public static func `integrationsBankRowSummaryOne`(`type`: String) -> String { PhoneWords.format("integrationsBankRowSummaryOne", [`type`]) }
+    public static func `integrationsBankSaveApp`() -> String { PhoneWords.format("integrationsBankSaveApp", []) }
+    public static func `integrationsBankSelectLabel`() -> String { PhoneWords.format("integrationsBankSelectLabel", []) }
+    public static func `integrationsBankSetupLead`() -> String { PhoneWords.format("integrationsBankSetupLead", []) }
+    public static func `integrationsBankSetupStepActivate`() -> String { PhoneWords.format("integrationsBankSetupStepActivate", []) }
+    public static func `integrationsBankSetupStepCert`() -> String { PhoneWords.format("integrationsBankSetupStepCert", []) }
+    public static func `integrationsBankSetupStepPanel`() -> String { PhoneWords.format("integrationsBankSetupStepPanel", []) }
+    public static func `integrationsBankSetupStepRedirect`() -> String { PhoneWords.format("integrationsBankSetupStepRedirect", []) }
+    public static func `integrationsBankSetupTitle`() -> String { PhoneWords.format("integrationsBankSetupTitle", []) }
+    public static func `integrationsBankStartAgain`() -> String { PhoneWords.format("integrationsBankStartAgain", []) }
+    public static func `integrationsBankTypeBusiness`() -> String { PhoneWords.format("integrationsBankTypeBusiness", []) }
+    public static func `integrationsBankTypeLabel`() -> String { PhoneWords.format("integrationsBankTypeLabel", []) }
+    public static func `integrationsBankTypePersonal`() -> String { PhoneWords.format("integrationsBankTypePersonal", []) }
     public static func `integrationsClientFileNotTaken`(`name`: String) -> String { PhoneWords.format("integrationsClientFileNotTaken", [`name`]) }
     public static func `integrationsConfirmKeeps`(`asker`: String) -> String { PhoneWords.format("integrationsConfirmKeeps", [`asker`]) }
     public static func `integrationsConfirmNotNow`() -> String { PhoneWords.format("integrationsConfirmNotNow", []) }
@@ -5731,6 +5789,7 @@ public enum PhoneMessages {
     public static func `settingsModelsSummaryDecisionsUnanswered`() -> String { PhoneWords.format("settingsModelsSummaryDecisionsUnanswered", []) }
     public static func `settingsModelsSummaryNew`(`count`: String) -> String { PhoneWords.format("settingsModelsSummaryNew", [`count`]) }
     public static func `settingsModelsSummaryNotInUse`(`count`: String) -> String { PhoneWords.format("settingsModelsSummaryNotInUse", [`count`]) }
+    public static func `settingsOutsideDataBankData`() -> String { PhoneWords.format("settingsOutsideDataBankData", []) }
     public static func `settingsOutsideDataDelete`(`what`: String) -> String { PhoneWords.format("settingsOutsideDataDelete", [`what`]) }
     public static func `settingsOutsideDataDeleteButton`() -> String { PhoneWords.format("settingsOutsideDataDeleteButton", []) }
     public static func `settingsOutsideDataDescription`(`computer`: String, `days`: String, `what`: String) -> String { PhoneWords.format("settingsOutsideDataDescription", [`computer`, `days`, `what`]) }
@@ -9111,6 +9170,7 @@ extension PhoneWords {
         "crewmateQueued": [],
         "crewmateReport": [],
         "crewmateRoutedAgain": ["left", "model"],
+        "crewmateRunawayRetry": [],
         "crewmateRunning": [],
         "crewmateSendsTo": [],
         "crewmateShowCard": [],
@@ -9686,6 +9746,7 @@ extension PhoneWords {
         "firstCrewmateNowWorks": [],
         "firstCrewmatePutAway": [],
         "firstCrewmateTitle": [],
+        "firstmateStoppedRecovery": [],
         "followOnXLead": [],
         "followOnXTail": [],
         "fseventsdAfter": ["after", "before"],
@@ -9791,6 +9852,62 @@ extension PhoneWords {
         "integrationsAskTaskWhole": [],
         "integrationsAskWhole": [],
         "integrationsAsksAlwaysHereLine": [],
+        "integrationsBankActionAccounts": [],
+        "integrationsBankActionBalances": [],
+        "integrationsBankActionTransactions": [],
+        "integrationsBankAppIdLabel": [],
+        "integrationsBankChip": [],
+        "integrationsBankConsentCutoffEnding": ["date"],
+        "integrationsBankConsentEnding": ["date"],
+        "integrationsBankConsentUnknown": [],
+        "integrationsBankContinue": [],
+        "integrationsBankCopyCert": [],
+        "integrationsBankCopyRedirect": [],
+        "integrationsBankDownloadCert": [],
+        "integrationsBankEditApp": [],
+        "integrationsBankErrorAppNotSetUp": [],
+        "integrationsBankErrorAuthFailed": ["status"],
+        "integrationsBankErrorBadAddress": [],
+        "integrationsBankErrorBankDeclined": [],
+        "integrationsBankErrorInactiveApp": [],
+        "integrationsBankErrorLinkExpired": [],
+        "integrationsBankErrorListingFailed": ["status"],
+        "integrationsBankErrorMissingCode": [],
+        "integrationsBankErrorNoAccounts": [],
+        "integrationsBankErrorNoSecrets": [],
+        "integrationsBankErrorRequestFailed": ["state"],
+        "integrationsBankErrorSecretsLocked": [],
+        "integrationsBankErrorSessionFailed": ["status"],
+        "integrationsBankErrorUnknownRow": [],
+        "integrationsBankErrorWrongBank": [],
+        "integrationsBankErrorWrongRedirect": [],
+        "integrationsBankErrorWrongState": [],
+        "integrationsBankFilterLabel": [],
+        "integrationsBankFilterPlaceholder": [],
+        "integrationsBankFinish": [],
+        "integrationsBankOpenAgain": [],
+        "integrationsBankOpenFailed": [],
+        "integrationsBankOpenPanel": [],
+        "integrationsBankPasteLabel": [],
+        "integrationsBankPasteLead": [],
+        "integrationsBankPasteTitle": [],
+        "integrationsBankPickLead": [],
+        "integrationsBankPickTitle": [],
+        "integrationsBankRenewTitle": ["bank"],
+        "integrationsBankRowSummaryMany": ["count", "type"],
+        "integrationsBankRowSummaryOne": ["type"],
+        "integrationsBankSaveApp": [],
+        "integrationsBankSelectLabel": [],
+        "integrationsBankSetupLead": [],
+        "integrationsBankSetupStepActivate": [],
+        "integrationsBankSetupStepCert": [],
+        "integrationsBankSetupStepPanel": [],
+        "integrationsBankSetupStepRedirect": [],
+        "integrationsBankSetupTitle": [],
+        "integrationsBankStartAgain": [],
+        "integrationsBankTypeBusiness": [],
+        "integrationsBankTypeLabel": [],
+        "integrationsBankTypePersonal": [],
         "integrationsClientFileNotTaken": ["name"],
         "integrationsConfirmKeeps": ["asker"],
         "integrationsConfirmNotNow": [],
@@ -13329,6 +13446,7 @@ extension PhoneWords {
         "settingsModelsSummaryDecisionsUnanswered": [],
         "settingsModelsSummaryNew": ["count"],
         "settingsModelsSummaryNotInUse": ["count"],
+        "settingsOutsideDataBankData": [],
         "settingsOutsideDataDelete": ["what"],
         "settingsOutsideDataDeleteButton": [],
         "settingsOutsideDataDescription": ["computer", "days", "what"],

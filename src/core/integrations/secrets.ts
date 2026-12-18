@@ -31,6 +31,18 @@ export interface IntegrationKeys {
     /** The app service it belongs to, when not an Integrations sign-in. */
     consumer?: SecretConsumer;
   }): Promise<string | undefined>;
+  /**
+   * Generate a secret inside protected custody (only once Secrets is open and
+   * unlocked), seal it as a hidden entry, zero the secret buffer, and return
+   * only the reference and public data (e.g. an X.509 certificate).
+   */
+  keepGeneratedHidden?<T>(input: {
+    ref?: string;
+    label: string;
+    generate: () => { value: Buffer; publicData: T };
+    forProgram?: true;
+    consumer?: SecretConsumer;
+  }): Promise<{ ref: string; publicData: T } | undefined>;
   /** Every key kept for a program, so the binding can forget one nothing names; undefined when Secrets cannot answer now. */
   programKeys(): Promise<string[] | undefined>;
   /** Forget a key the integration kept; answers whether it is gone. */

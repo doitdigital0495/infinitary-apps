@@ -415,6 +415,7 @@ export const LEDGER: Ledger = {
 
   wordsOnly: {
     "src/core/forge/presentationTiers.ts": "`placed` is the function that places a story's sections, not a place",
+    "src/core/orchestrator/cardService.ts": "`placed` puts a card on the stage, not on another computer",
     "src/core/orchestrator/changePublication.ts": "`elsewhere` is a change that targets another project's repository, not another computer",
     "src/core/orchestrator/crewBrief.ts": "`elsewhere` is code that lives in another project, not another computer",
     "src/core/orchestrator/doneClose.ts": "`elsewhere` is whether a change merged or was carried in another task, not a computer",

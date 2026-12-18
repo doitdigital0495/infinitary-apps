@@ -40,6 +40,13 @@ export const cardChannels = {
     request: z.tuple([]),
     response: cardsSnapshotSchema,
   },
+  "inf:cards:sync": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().regex(/^[a-f0-9]{64}$/)]),
+    response: z.object({ stale: z.boolean(), version: z.string().regex(/^[a-f0-9]{64}$/) }),
+  },
   // The last argument of act, close and reply is the shell's submission
   // metadata (`CardSubmission`): the gesture's id and the offer it had
   // mounted. The core reads it leniently and records it, refusing only a
@@ -63,7 +70,7 @@ export const cardChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string(), z.boolean()]),
+    request: z.tuple([z.string(), z.boolean(), z.string().uuid().optional()]),
     response: okSchema,
   },
   "inf:cards:show": {
@@ -77,7 +84,7 @@ export const cardChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string(), z.unknown().optional()]),
+    request: z.tuple([z.string(), z.unknown().optional(), z.string().uuid().optional()]),
     response: okSchema,
   },
   // A live note's own button (INF-2794, `Card.noteDone`): Done closes its

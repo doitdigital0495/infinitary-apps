@@ -27,6 +27,20 @@ Historical download URLs stay available; the readers retain their exact-version 
   The alpha notice ships with the build, and outside code merges only once its author accepted the Contributor License Agreement (`CLA.md`; `docs/public-ci.md`, "Outside contributors").
   The amendment is the EONA alpha-before-incorporating decision (captain, 2026-09-22: "on from the first cask: an anonymous daily count, opt-out, disclosed in the notice"), widened by the captain the same day for funnel and retention accounting: the Diagnostics switch is ON by default and carries an allowlisted set of anonymous usage events - the app opening, a first mate turn ending or failing, the first-run funnel - with the app version and an anonymous random install ID that resets when Diagnostics is turned off and back on, never anything typed; it is disclosed in the alpha notice and on the first launch, and turned off by the switch (`docs/sharing.md` is the one home).
 
+## Fork releases
+
+A fork cuts reviewed prereleases with the dispatch-only `.github/workflows/fork-release.yml` workflow (`scripts/fork-release.ts`).
+Its Linux jobs (`resolve`, `notes`, `assemble`) run on GitHub-hosted `ubuntu-24.04`, its `linux` job calls `linux-packages.yml` with `hosted: true`, and its `windows` job calls `windows.yml` with `hosted: true` (`windows-2025`, skipping the self-hosted Windows 11 check).
+The `linux` call builds and checks every package `linux-packages.yml` makes (x64 and arm64 Ubuntu `.deb`, Fedora `.rpm`, AppImage, Arch and Nix), so any failing leg holds the release; `assemble` takes only the x64 `.deb` from its verified `linux-packages` artifact.
+The fork's download address is on its own tailnet, which GitHub's machines never join, so the `linux` call also passes `release_source_unreachable: true`: each Ubuntu and Fedora check then runs the package's updater against a stand-in answering under that address in its container, which relays upstream's published releases (`docs/linux-packages.md`, "The checks"), and the fork's own feed stays outside these checks.
+`fork-release.yml` queues runs under one `fork-release` concurrency group (`cancel-in-progress: false`) so a second dispatch at the same commit cannot cancel an in-flight build's Linux packages.
+`resolve` refuses the upstream repository, non-SemVer or non-fork versions (versions must match strict SemVer `X.Y.Z-alpha.N` with `N >= 9001`), duplicate fork or upstream tags/releases, commits not reachable from `main`, commits predating `scripts/fork-release.ts`, upstream `packaging/release-source.json`, and fork-only changes to saved-data schema or format-revision files (`src/core/storage/migrations.ts`, `db.ts`, `knowledgeStore.ts`, `savedDataCompatibility.ts`, and `*migrat*.ts`) relative to the newest upstream ancestor tag.
+`dry-run` assembles `infinitary-builds.json`, `infinitary-<version>-downloads.tar.gz` (`feeds/` and `releases/v<version>/` with `.sha256` sidecars), `fork-release-manifest.json`, and `SHA256SUMS`, and uploads the `fork-release-bundle` artifact without creating a release.
+`build` does the same and saves a draft prerelease on the fork after checking under `contents: write` that no draft or published release already uses the tag.
+
+The home mirrors published fork releases into the folder its Tailscale serve exposes with the `infra/home-feed/` systemd user timer (`infra/home-feed/README.md`).
+It lists the fork's published, non-draft fork-version releases every 15 minutes, checks each new release's downloads archive against its `SHA256SUMS`, unpacks `feeds/` and `releases/v<version>/` outside the served folder, renames them in (release folder first, feed last) and keeps the newest three versions, so a refused or interrupted run leaves the served folder as it was.
+
 ## Update channels
 
 Every app update design follows the home-first rule (`docs/principles.md`, "The home computer updates first (captain, 2026-12-11)").

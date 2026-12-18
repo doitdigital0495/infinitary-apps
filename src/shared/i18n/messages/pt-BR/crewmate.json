@@ -73,6 +73,7 @@
   "crewmateQueued": "na fila",
   "crewmateReport": "Relatório",
   "crewmateRoutedAgain": "{left} não está mais em nenhum nível dos Ajustes, então esta tarefa agora usa {model}",
+  "crewmateRunawayRetry": "Seu imediato tentará novamente após 15 minutos, ou quando você enviar uma mensagem ou selecionar Tentar de novo.",
   "crewmateRunning": "executando…",
   "crewmateSendsTo": "ao tripulante",
   "crewmateShowCard": "Mostrar o cartão",

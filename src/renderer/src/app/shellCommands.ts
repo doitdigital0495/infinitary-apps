@@ -63,6 +63,7 @@ import {
 import { focusedColumn } from "./stage/columnFocus";
 import { columnBeside } from "./stage/viewColumns";
 import { type CommandSearchOnly, type ShellState, useShellStore } from "./store";
+import { toggleCardsAside } from "./toggleCardsAside";
 import {
   checkForUpdates,
   checksUpdates,
@@ -488,12 +489,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "views.left": () => stepView(-1),
   "views.right": () => stepView(1),
   "cards.minimize": () => onShownCard((stage) => stage.minimize?.()),
-  // INF-4002: every entry aside, or on an empty stage every card put aside back.
-  "cards.minimize-all": () => {
-    const shell = useShellStore.getState();
-    if (shownEntry(shell)) shell.putEveryCardAside();
-    else shell.bringBackEveryCard();
-  },
+  // INF-4002: put unprotected entries aside, or bring them back when none remain.
+  "cards.minimize-all": () => toggleCardsAside(useShellStore.getState()),
   "cards.done": (via) =>
     toShownPart(answerDoneButton, (button) => pressForCommand(button, "cards.done", via)),
   "cards.decline": (via) =>
