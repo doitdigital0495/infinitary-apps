@@ -130,8 +130,8 @@ export function onePasswordIntegration(options: {
   let health: ForgeSignInState = "ok";
   let disconnecting = false;
 
-  function activeRecord(): OnePasswordRecord | null {
-    return disconnecting ? null : store.read();
+  function activeRecord(): OnePasswordRecord | undefined {
+    return disconnecting ? undefined : store.read();
   }
 
   const broker: SecretBroker = {
