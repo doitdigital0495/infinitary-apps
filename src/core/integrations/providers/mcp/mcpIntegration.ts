@@ -66,9 +66,8 @@ import {
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
 import {
   isMollieRuns,
-  MOLLIE_ABOUT,
   mollieRenewalRefusal,
-  mollieRowHealth,
+  mollieRowMeta,
   mollieSavedGrantAllowed,
   mollieSignInOptions,
 } from "./mollie";
@@ -624,7 +623,8 @@ export function mcpIntegration(
     const made = (async () => {
       const signIn = signInOf(id);
       const name = nameOf(id);
-      if (!signIn?.key) throw signedOut(id);
+      if (!signIn?.key || !mollieSavedGrantAllowed(servers.find((e) => e.id === id)?.runs, signIn))
+        throw signedOut(id);
       const keys = options.keys;
       if (!keys?.shown())
         throw new McpConnectError(
@@ -660,7 +660,7 @@ export function mcpIntegration(
       const writeRefusal = mollieRenewalRefusal(
         servers.find((e) => e.id === id)?.runs,
         signIn,
-        body.scope,
+        body,
       );
       if (writeRefusal) {
         signedOut(id);
@@ -1202,17 +1202,13 @@ export function mcpIntegration(
     const isOutlook = isOutlookRuns(server.runs);
     const isSlack = isSlackAddress(server.runs.trim());
     const isMollie = isMollieRuns(server.runs);
-    const about = isOutlook
-      ? OUTLOOK_ABOUT
-      : isSlack
-        ? SLACK_ABOUT
-        : isMollie
-          ? MOLLIE_ABOUT
-          : undefined;
+    const meta = mollieRowMeta(server.runs, signInOf(server.id), server.health);
+    const about = isOutlook ? OUTLOOK_ABOUT : isSlack ? SLACK_ABOUT : meta.about;
     return {
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
-      health: mollieRowHealth(server.runs, signInOf(server.id), server.health),
+      health: meta.health,
+      ...(meta.consentEpoch ? { consentEpoch: meta.consentEpoch } : {}),
       ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
       name: server.name,
       runs: server.runs,
@@ -1469,7 +1465,8 @@ export function mcpIntegration(
       const network = server.network ?? "public";
       await stop(id);
       const earlier = signIns.find((entry) => entry.id === id);
-      const earlierToken = access.get(id)?.token;
+      const earlierAccess = access.get(id);
+      const earlierToken = earlierAccess?.token;
       // What the server asks for now, heard before any key is sent.
       let challenge: McpChallenge = {};
       const probe = await connect(server, (heard) => {
@@ -1496,6 +1493,7 @@ export function mcpIntegration(
         }
       } catch (error) {
         await dropPending(id, network, mine);
+        if (earlierAccess && !access.has(id)) access.set(id, earlierAccess);
         throw error;
       }
       // The sign-in this one replaced: the server forgets it, and so does Secrets.

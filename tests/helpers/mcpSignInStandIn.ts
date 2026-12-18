@@ -43,7 +43,11 @@ export type SignInStandInOptions = {
   /** The scopes the server's document lists, named by no 401, as Slack's server answers. */
   listed?: readonly string[];
   /** The scope the token answer grants, whatever the page was asked for. */
-  grant?: string | (() => string | undefined);
+  grant?:
+    | string
+    | { omit: true }
+    | { raw: unknown }
+    | (() => string | { omit: true } | { raw: unknown } | undefined);
 };
 
 type Client = { id: string; redirects: string[]; secret?: string; scopes?: readonly string[] };
@@ -160,14 +164,22 @@ export async function serveSignIn<Server extends SignedInServer>(
       lasting.add(refreshToken);
     }
     const granted = typeof options.grant === "function" ? options.grant() : options.grant;
-    const scope = granted !== undefined ? granted || undefined : code.scope;
-    if (refreshToken) lastingScopes.set(refreshToken, scope);
+    const omitScope = typeof granted === "object" && granted !== null && "omit" in granted;
+    const hasRawScope = typeof granted === "object" && granted !== null && "raw" in granted;
+    const scope = omitScope
+      ? undefined
+      : hasRawScope
+        ? undefined
+        : typeof granted === "string"
+          ? granted
+          : code.scope;
+    if (refreshToken && !omitScope && !hasRawScope) lastingScopes.set(refreshToken, scope);
     return {
       access_token: accessToken,
       token_type: "Bearer",
       expires_in: options.lifetime ?? 3600,
       ...(refresh && !options.rotate ? {} : { refresh_token: refreshToken }),
-      ...(scope ? { scope } : {}),
+      ...(hasRawScope ? { scope: granted.raw } : scope ? { scope } : {}),
     };
   };
 

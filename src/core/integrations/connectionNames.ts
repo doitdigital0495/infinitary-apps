@@ -16,6 +16,8 @@ export type IntegrationRow = {
   connection: IntegrationConnection;
   settings: IntegrationSettings;
   ref: string;
+  /** Snapshot of opted-in `startsOff` tool ids for this row's consent key, loaded once per `rows()`. */
+  startsOffOn?: readonly string[];
 };
 
 type Holder =

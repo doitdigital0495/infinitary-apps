@@ -1594,13 +1594,15 @@ Do not repeat this call; read ${name} to check what happened first.`
       else delete next.paused;
     }
     if (patch.actions) {
-      const known = new Set(row.connection.actions.map((spec) => spec.name));
-      const unknown = Object.keys(patch.actions).filter((name) => !known.has(name));
-      if (unknown.length > 0)
-        throw new IntegrationRefusal(
-          `${this.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
-        );
-      for (const name of saveActionSwitches(this.options.store, row, next, patch.actions)) {
+      const flipped = saveActionSwitches(
+        this.options.store,
+        row,
+        this.viewOf(row).name,
+        next,
+        patch.actions,
+        patch.actionTools,
+      );
+      for (const name of flipped) {
         const spec = row.connection.actions.find((entry) => entry.name === name);
         if (spec) this.grant(row, spec, false);
       }
@@ -1680,12 +1682,11 @@ Do not repeat this call; read ${name} to check what happened first.`
     const away = reconcileRows(this.options.store, rows);
     this.yeses.prune(rows.map(yesRow), away);
     this.keeps.prune(rows.map((row) => row.ref));
-    this.options.store.pruneStartsOffOn(rows.map((row) => row.ref));
     return rows;
   }
 
   private isEnabled(row: Row, spec: IntegrationActionSpec): boolean {
-    return actionEnabled(row.settings, spec, this.options.store.startsOffOn()[row.ref]);
+    return actionEnabled(row.settings, spec, row.startsOffOn);
   }
 
   private viewOf(row: Row): IntegrationView {
@@ -1717,6 +1718,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
+          ...(spec.startsOff && spec.tool ? { tool: spec.tool } : {}),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),

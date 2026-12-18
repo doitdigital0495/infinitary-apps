@@ -35,9 +35,9 @@ export function isMollieAddress(address: string): boolean {
 export const MOLLIE_NAME = "Mollie";
 
 /**
- * The 16 `.read` scopes chosen from Mollie's documented hosted MCP server tool
- * areas (`https://docs.mollie.com/docs/mollie-mcp-server`, "What you can do":
- * Payments, Payment links, Customers, Subscriptions, Mandates, Captures,
+ * The 14 `.read` scopes mapped directly to the 14 hosted MCP server tool areas
+ * documented at `https://docs.mollie.com/docs/mollie-mcp-server` ("What you can
+ * do": Payments, Payment links, Customers, Subscriptions, Mandates, Captures,
  * Balances, Settlements, Sales invoices, Invoices, Payment methods, Terminals,
  * Webhooks, Profiles) and verified in `scopes_supported` at
  * `https://my.mollie.com/.well-known/oauth-authorization-server`.
@@ -45,12 +45,10 @@ export const MOLLIE_NAME = "Mollie";
  */
 export const MOLLIE_READ_SCOPES: readonly string[] = [
   "balance-reports.read", // Balances: balance reports
-  "balance-transfers.read", // Balances: balance transfers
-  "balances.read", // Balances: balance and transactions
+  "balances.read", // Balances: balance and balance transactions
   "customers.read", // Customers
   "invoices.read", // Invoices billed by Mollie
   "mandates.read", // Mandates
-  "organizations.read", // Payment methods / organization
   "payment-links.read", // Payment links
   "payments.read", // Payments, captures, chargebacks
   "profiles.read", // Profiles and payment methods

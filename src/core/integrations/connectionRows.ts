@@ -2,10 +2,18 @@ import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
-import type { IntegrationConnectionRefs, IntegrationSettingsStore } from "./store";
+import {
+  type IntegrationConnectionRefs,
+  type IntegrationSettingsStore,
+  startsOffKey,
+} from "./store";
 import { actionSignature, signatureHolds } from "./yeses";
 
-type ConnectionRow = { connection: IntegrationConnection; ref: string };
+type ConnectionRow = {
+  connection: IntegrationConnection;
+  ref: string;
+  startsOffOn?: readonly string[];
+};
 
 function recoverCommands(
   store: IntegrationSettingsStore,
@@ -96,6 +104,8 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   for (const [ref, names] of Object.entries(chosen))
     if (known.has(ref) && names.length) kept[ref] = names;
   store.pruneGrants(chosen, kept, () => store.writeChosenAsks(kept));
+  const startsOff = store.loadAndPruneStartsOffOn(rows.map(startsOffKey));
+  for (const row of rows) row.startsOffOn = startsOff[startsOffKey(row)];
   return away;
 }
 

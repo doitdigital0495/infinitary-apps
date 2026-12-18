@@ -407,13 +407,24 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
       const rowFields = ["runsRevision", "runsAt", ...(dropBank ? ["bank"] : [])].filter(
         (field) => unread.includes(field) || (dropBank && field === "bank"),
       );
+      const dropActionTool = unread.includes("actionTool");
       const rows =
-        rowFields.length > 0
+        rowFields.length > 0 || dropActionTool
           ? {
               ...(unread.includes("runsRevision")
                 ? (without(filtered, ["refreshPending"]) as object)
                 : filtered),
-              integrations: filtered.integrations.map((row) => without(row, rowFields)),
+              integrations: filtered.integrations.map((row) => {
+                const stripped =
+                  rowFields.length > 0 ? (without(row, rowFields) as Record<string, unknown>) : row;
+                if (!dropActionTool || !Array.isArray(stripped.actions)) return stripped;
+                return {
+                  ...stripped,
+                  actions: stripped.actions.map((action: Record<string, unknown>) =>
+                    without(action, ["tool"]),
+                  ),
+                };
+              }),
             }
           : filtered;
       return unread.includes("signInAttempt") && listed.signingIn
@@ -492,6 +503,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
     (unread.includes("runsRevision") ||
       unread.includes("runsAt") ||
       unread.includes("signInAttempt") ||
+      unread.includes("actionTool") ||
       unread.includes("bankIntegration"))
   );
 }

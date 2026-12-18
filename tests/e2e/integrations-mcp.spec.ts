@@ -23,7 +23,7 @@ import { MOLLIE_MCP_ADDRESS, MOLLIE_NAME, MOLLIE_READ_SCOPES } from "../../src/s
 import { SLACK_MCP_ADDRESS, SLACK_NAME, SLACK_USER_SCOPES } from "../../src/shared/slack";
 import { serveSignInNotes } from "../helpers/mcpSignInStandIn";
 import { addedNote, NOTES_ADD_TOOL, NOTES_LIST_TITLE, SAMPLE_NOTES } from "../helpers/mcpStandIn";
-import { MOLLIE_UNKNOWN_TOOL, serveMollie } from "../helpers/mollieStandIn";
+import { MOLLIE_UNKNOWN_TOOL_ACTION, serveMollie } from "../helpers/mollieStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { serveSlack } from "../helpers/slackStandIn";
 import { cardBody } from "./frames";
@@ -1016,7 +1016,7 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
         enabled: false,
         rule: "never",
       });
-      expect(action(MOLLIE_UNKNOWN_TOOL)).toMatchObject({
+      expect(action(MOLLIE_UNKNOWN_TOOL_ACTION)).toMatchObject({
         effect: "changes",
         enabled: false,
         rule: "never",
@@ -1041,8 +1041,9 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
       await askFirstmate(page, MOLLIE_READ_MARKER);
       await expect.poll(() => seen.results.length, { timeout: 30_000 }).toBeGreaterThan(0);
       expect(mollie.notes.calls).toEqual(["list_payments"]);
-      expect(seen.results[0]).toContain("mcp-data");
-      expect(seen.results[0]).toContain("tr_7UhSN1zuXS");
+      expect(seen.results[0]).toMatch(
+        /\[\[mcp-data fence=([a-f0-9]+)[^\]]*\]\][\s\S]*tr_7UhSN1zuXS[\s\S]*\[\[\/mcp-data fence=\1\]\]/,
+      );
     });
   } finally {
     await launched?.close();

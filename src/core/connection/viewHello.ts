@@ -22,6 +22,7 @@ import {
   HOME_MOVE_WORK,
   INTEGRATION_RUNS_AT,
   MCP_COMMAND_EDIT,
+  MOLLIE_CONNECTOR,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
@@ -155,6 +156,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, INTEGRATION_RUNS_AT) ? [] : ["runsAt"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
+    // Original MCP tool identity on startsOff actions, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, MOLLIE_CONNECTOR) ? [] : ["actionTool"]),
     // The read-only Bank integration kind, which an older desktop view's closed kind list cannot read.
     // Phones decode `kind` as an open string and only list phone-specific changes in `hello.changes`.
     ...(isPhoneSystem(hello.system) || listsChange(hello.changes, BANK_INTEGRATION)

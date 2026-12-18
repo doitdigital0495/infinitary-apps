@@ -113,6 +113,12 @@ export const integrationActionViewSchema = z
      * the choice's label as the place worded it, and when it was sent.
      */
     placeKept: z.strictObject({ asker: z.string(), label: z.string(), at: z.number() }).optional(),
+    /**
+     * Original MCP tool identity for a `startsOff` action (`mollie-connector`
+     * contract change), echoed back in `actionTools` so stale Settings switches
+     * cannot opt in a replacement tool that normalized to the same action name.
+     */
+    tool: z.string().min(1).max(128).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
@@ -564,6 +570,8 @@ export const integrationSettingsPatchSchema = z
     name: integrationNameSchema.nullable().optional(),
     paused: z.boolean().optional(),
     actions: z.record(integrationActionNameSchema, z.boolean()).optional(),
+    /** Original tool identity displayed by Settings when toggling a `startsOff` action. */
+    actionTools: z.record(integrationActionNameSchema, z.string().min(1).max(128)).optional(),
   })
   .strict();
 export type IntegrationSettingsPatch = z.infer<typeof integrationSettingsPatchSchema>;

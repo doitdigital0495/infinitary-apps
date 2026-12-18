@@ -12,7 +12,9 @@ import { type SignInStandIn, serveSignIn } from "./mcpSignInStandIn";
  * resource metadata `scopes_supported` (matching Mollie's live server).
  */
 
-export const MOLLIE_UNKNOWN_TOOL = "mollie_tomorrow_tool";
+export const MOLLIE_UNKNOWN_TOOL = "mollie-tomorrow-tool";
+export const MOLLIE_UNKNOWN_TOOL_ACTION = "mollie_tomorrow_tool";
+export const MOLLIE_UNKNOWN_TOOL_REPLACEMENT = "mollie_tomorrow_tool";
 export const MOLLIE_REFRESH_TOOL = "mollie_added_later_tool";
 
 export type MollieMcp = {
@@ -21,12 +23,14 @@ export type MollieMcp = {
   calls: string[];
   /** Expose an extra unknown tool on subsequent `tools/list` refreshes. */
   revealExtraTool: () => void;
+  /** Replace the hyphenated unknown tool with an underscored tool that normalizes to the same action name. */
+  replaceUnknownTool: () => void;
   close: () => Promise<void>;
 };
 
 export type MollieStandIn = SignInStandIn<MollieMcp>;
 
-function mollieTools(extraToolVisible: () => boolean): McpServer {
+function mollieTools(extraToolVisible: () => boolean, unknownToolName: () => string): McpServer {
   const server = new McpServer({ name: "mollie-stand-in", version: "1.0.0" });
   const reads = { readOnlyHint: true } as const;
 
@@ -95,7 +99,7 @@ function mollieTools(extraToolVisible: () => boolean): McpServer {
   );
 
   server.registerTool(
-    MOLLIE_UNKNOWN_TOOL,
+    unknownToolName(),
     {
       description: "A tool Mollie adds later.",
       inputSchema: z.object({}),
@@ -127,15 +131,26 @@ async function serveMollieMcp(
   guard: (request: IncomingMessage, reply: ServerResponse) => boolean,
 ): Promise<MollieMcp> {
   let extraVisible = false;
+  let unknownName = MOLLIE_UNKNOWN_TOOL;
   const mollie: MollieMcp = {
     url: "",
     calls: [],
     revealExtraTool: () => {
       extraVisible = true;
     },
+    replaceUnknownTool: () => {
+      unknownName = MOLLIE_UNKNOWN_TOOL_REPLACEMENT;
+    },
     close: async () => {},
   };
-  const handler = createMcpHandler(() => mollieTools(() => extraVisible), { legacy: "reject" });
+  const handler = createMcpHandler(
+    () =>
+      mollieTools(
+        () => extraVisible,
+        () => unknownName,
+      ),
+    { legacy: "reject" },
+  );
   const http = createServer((request, reply) => {
     if (guard(request, reply)) {
       request.resume();
@@ -185,7 +200,11 @@ async function serveMollieMcp(
 }
 
 export function serveMollie(options?: {
-  grant?: string | (() => string | undefined);
+  grant?:
+    | string
+    | { omit: true }
+    | { raw: unknown }
+    | (() => string | { omit: true } | { raw: unknown } | undefined);
   lifetime?: number;
 }): Promise<MollieStandIn> {
   return serveSignIn(serveMollieMcp, {

@@ -79,9 +79,6 @@ export const MOLLIE_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = 
   list_profiles: "reads",
   get_profile: "reads",
   get_current_profile: "reads",
-  // Organizations
-  get_organization: "reads",
-  get_current_organization: "reads",
   // Refunds and chargebacks (settlement details)
   list_refunds: "reads",
   list_all_refunds: "reads",
@@ -113,23 +110,26 @@ export const MOLLIE_ABOUT =
 
 /**
  * Unified Mollie grant check used across initial sign-in, Sign in again, and
- * renewals: refuses any `.write` scope, and accepts an omitted scope only when
- * `verifiedFallback` is already a verified read-only Mollie grant.
+ * renewals: refuses any `.write` or unverified scope, rejects malformed
+ * (empty/non-string) scope fields, and accepts an omitted (`undefined`) scope
+ * ONLY when `verifiedFallback` is already a verified read-only Mollie grant.
  */
 export function mollieGrantRefusal(
   granted: unknown,
   verifiedFallback?: string,
 ): string | undefined {
-  if (typeof granted === "string" && granted.trim() !== "") {
-    const writes = mollieWriteScopes(granted);
-    if (writes.length > 0)
-      return m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") });
-    if (!isVerifiedMollieReadOnlyScope(granted)) return m.integrationsMollieUnverifiedSignIn();
-    return undefined;
+  if (granted === undefined) {
+    return isVerifiedMollieReadOnlyScope(verifiedFallback)
+      ? undefined
+      : m.integrationsMollieUnverifiedSignIn();
   }
-  return isVerifiedMollieReadOnlyScope(verifiedFallback)
-    ? undefined
-    : m.integrationsMollieUnverifiedSignIn();
+  if (typeof granted !== "string" || granted.trim() === "")
+    return m.integrationsMollieUnverifiedSignIn();
+  const writes = mollieWriteScopes(granted);
+  if (writes.length > 0)
+    return m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") });
+  if (!isVerifiedMollieReadOnlyScope(granted)) return m.integrationsMollieUnverifiedSignIn();
+  return undefined;
 }
 
 /** Pinned read-only scope options for `signInToServer` when signing in to Mollie's address. */
@@ -159,21 +159,38 @@ export function mollieSavedGrantAllowed(
   return !isMollie || isVerifiedMollieReadOnlyScope(signIn.scope);
 }
 
-/** Check a renewal response's scope when renewing a Mollie sign-in. */
+/** Check a renewal response's scope when renewing a Mollie sign-in (requires explicit `hasScope` distinction). */
 export function mollieRenewalRefusal(
   runs: string | undefined,
   signIn: { resource?: string; scope?: string },
-  grantedScope: unknown,
+  body: Record<string, unknown>,
 ): string | undefined {
   const isMollie = runs !== undefined ? isMollieRuns(runs) : isMollieAddress(signIn.resource ?? "");
-  return isMollie ? mollieGrantRefusal(grantedScope, signIn.scope) : undefined;
+  if (!isMollie) return undefined;
+  return Object.hasOwn(body, "scope")
+    ? mollieGrantRefusal(body.scope === undefined ? null : body.scope, signIn.scope)
+    : mollieGrantRefusal(undefined, signIn.scope);
 }
 
-/** Health of a Mollie row when its saved sign-in lacks a verified read-only scope. */
-export function mollieRowHealth<T extends string>(
+/** Authorization epoch binding Mollie `startsOff` opt-ins to one sign-in (stable across renewals, new on Sign in again). */
+export function mollieConsentEpoch(
   runs: string,
-  signIn: { resource?: string; scope?: string } | undefined,
+  signIn: { clientId: string; signedInAt: number } | undefined,
+): string | undefined {
+  return isMollieRuns(runs) && signIn ? `${signIn.clientId}:${signIn.signedInAt}` : undefined;
+}
+
+/** Mollie-specific connection fields: health (needs_reauth when unverified), consentEpoch, and about. */
+export function mollieRowMeta<T extends string>(
+  runs: string,
+  signIn: { resource?: string; scope?: string; clientId: string; signedInAt: number } | undefined,
   health: T,
-): T | "needs_reauth" {
-  return mollieSavedGrantAllowed(runs, signIn) ? health : "needs_reauth";
+): { health: T | "needs_reauth"; consentEpoch?: string; about?: string } {
+  const isMollie = isMollieRuns(runs);
+  const epoch = isMollie && signIn ? `${signIn.clientId}:${signIn.signedInAt}` : undefined;
+  return {
+    health: mollieSavedGrantAllowed(runs, signIn) ? health : "needs_reauth",
+    ...(epoch ? { consentEpoch: epoch } : {}),
+    ...(isMollie ? { about: MOLLIE_ABOUT } : {}),
+  };
 }

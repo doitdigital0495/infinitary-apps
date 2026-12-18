@@ -9,6 +9,7 @@ import {
 } from "@shared/integrations";
 import type { IntegrationPlaceGrant } from "@shared/writeAsk";
 import { z } from "zod";
+import { IntegrationRefusal } from "./serviceTypes";
 
 /**
  * The integrations' own settings (docs/integrations.md, "Where it lives"):
@@ -132,23 +133,47 @@ export function applyActionSwitches(
   return { flipped, startsOffOn: onSet.size > 0 ? [...onSet].sort() : undefined };
 }
 
+/** Key under which a row's `startsOff` opt-ins live in `actions-on.json`. */
+export function startsOffKey(row: { ref: string; connection: { consentEpoch?: string } }): string {
+  return row.connection.consentEpoch ? `${row.ref}:${row.connection.consentEpoch}` : row.ref;
+}
+
 /** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
 export function saveActionSwitches(
   store: IntegrationSettingsStore,
   row: {
     ref: string;
-    connection: { actions: readonly { name: string; startsOff?: true; tool?: string }[] };
+    startsOffOn?: readonly string[];
+    connection: {
+      consentEpoch?: string;
+      actions: readonly { name: string; startsOff?: true; tool?: string }[];
+    };
   },
+  rowName: string,
   next: IntegrationSettings,
   patch: Record<string, boolean>,
+  actionTools?: Record<string, string>,
 ): string[] {
+  const known = new Set(row.connection.actions.map((spec) => spec.name));
+  const unknown = Object.keys(patch).filter((name) => !known.has(name));
+  if (unknown.length > 0)
+    throw new IntegrationRefusal(
+      `${rowName} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
+    );
+  for (const [name, on] of Object.entries(patch)) {
+    const spec = row.connection.actions.find((entry) => entry.name === name);
+    if (spec?.startsOff && on && spec.tool && actionTools?.[name] !== spec.tool)
+      throw new IntegrationRefusal(
+        `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,
+      );
+  }
   const { flipped, startsOffOn } = applyActionSwitches(
     next,
     row.connection.actions,
     patch,
-    store.startsOffOn()[row.ref],
+    row.startsOffOn,
   );
-  store.setStartsOffOn(row.ref, startsOffOn);
+  store.setStartsOffOn(startsOffKey(row), startsOffOn);
   return flipped;
 }
 
@@ -262,11 +287,11 @@ export class IntegrationSettingsStore {
     }
   }
 
-  /** Connection-reference-bound opt-ins for `startsOff` actions (keyed by connection ref -> tool ids). */
+  /** Connection-reference/epoch-bound opt-ins for `startsOff` actions (keyed by consent key -> tool ids). */
   startsOffOn(): Record<string, string[]> {
     try {
       return z
-        .record(z.string().min(1).max(64), z.array(z.string().min(1).max(128)))
+        .record(z.string().min(1).max(256), z.array(z.string().min(1).max(128)))
         .parse(JSON.parse(readFileSync(join(this.root, MORE_ON_FILE), "utf8")));
     } catch {
       return {};
@@ -277,18 +302,21 @@ export class IntegrationSettingsStore {
     this.writeFile(MORE_ON_FILE, value);
   }
 
-  setStartsOffOn(ref: string, tools: string[] | undefined): void {
+  setStartsOffOn(key: string, tools: string[] | undefined): void {
     const all = this.startsOffOn();
-    if (tools && tools.length > 0) all[ref] = tools;
-    else delete all[ref];
+    const next = tools && tools.length > 0 ? tools : undefined;
+    if (isDeepStrictEqual(all[key], next)) return;
+    if (next) all[key] = next;
+    else delete all[key];
     this.writeStartsOffOn(all);
   }
 
-  pruneStartsOffOn(liveRefs: readonly string[]): void {
+  loadAndPruneStartsOffOn(liveKeys: readonly string[]): Record<string, string[]> {
     const saved = this.startsOffOn();
-    const keep = new Set(liveRefs);
-    const next = Object.fromEntries(Object.entries(saved).filter(([ref]) => keep.has(ref)));
+    const keep = new Set(liveKeys);
+    const next = Object.fromEntries(Object.entries(saved).filter(([key]) => keep.has(key)));
     if (Object.keys(next).length !== Object.keys(saved).length) this.writeStartsOffOn(next);
+    return next;
   }
 
   /** Each id's connection reference; an unreadable file reads as none, so every one is made again. */
