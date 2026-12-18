@@ -52,6 +52,7 @@ import {
   sourceRefFor,
   type WorktreeAcquisition,
 } from "../workspace/workspaceService";
+import { BranchAdoption } from "./branchAdoption";
 import { sendSourceFile } from "./sourceFiles";
 import { FOLLOWS_PROJECT_ADDRESS, type WorkDevices } from "./workDevices";
 
@@ -162,24 +163,7 @@ export class PlacedCopies {
   private stopping = false;
   /** Tasks whose working copy there is retired, so a second retirement says nothing twice. */
   private readonly retiredThere = new Set<string>();
-  /**
-   * Tasks with a rebuild/restore mark move on a computer: `confirmed` holds
-   * rebuilt branches the worker confirmed taking the task's mark (so
-   * `bringBranchHome` pins `from` by name until `moveOwnBranch` commits or a
-   * matching `restore` succeeds), and `unknown` holds attempts whose
-   * adopt/restore ask threw without confirming the worker's binding (so
-   * `bringBranchHome` leaves the last good ref and checkpoint untouched).
-   */
-  private readonly adopting = new Map<
-    string,
-    {
-      deviceId: string;
-      from: string;
-      stamp: string;
-      confirmed: Set<string>;
-      unknown: Set<string>;
-    }
-  >();
+  private readonly adopting: BranchAdoption;
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
   /** Closed tasks whose copy the feed said stays there at its close: said once. */
@@ -187,7 +171,9 @@ export class PlacedCopies {
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
-  constructor(private readonly options: PlacedCopiesOptions) {}
+  constructor(private readonly options: PlacedCopiesOptions) {
+    this.adopting = new BranchAdoption(options.tasks);
+  }
 
   /**
    * Asks the computer for the task's working copy: the project cloned there
@@ -619,20 +605,13 @@ export class PlacedCopies {
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
-        const stamp = this.placementStamp(taskId, deviceId);
-        const transition = this.adopting.get(taskId);
-        const sameTransition =
-          transition !== undefined &&
-          transition.deviceId === deviceId &&
-          transition.from === ownBranch &&
-          transition.stamp === stamp;
-        if (transition && !sameTransition) this.adopting.delete(taskId);
-        const active = sameTransition ? transition : undefined;
-        if (!other && active && active.unknown.size > 0)
+        const stamp = this.adopting.stamp(taskId, deviceId);
+        const adoption = this.adopting.stateFor(taskId, deviceId, ownBranch, stamp);
+        if (!other && adoption.kind === "unknown")
           throw new Error(
             "The task's branch on that computer could not be confirmed after an interrupted branch move.",
           );
-        const rebuilding = Boolean(active && active.confirmed.size > 0);
+        const rebuilding = adoption.kind === "confirmed";
         // Pin `ownBranch` on `inf:working-copy:bundle` only while a confirmed
         // rebuild transition leaves the worker's mark ahead of `record.branch`,
         // and only when the computer accepts `branch` (older computers fall back
@@ -660,13 +639,13 @@ export class PlacedCopies {
               if (
                 current?.deviceId === deviceId &&
                 current.branch === ownBranch &&
-                this.placementStamp(taskId, deviceId) === stamp
+                this.adopting.stamp(taskId, deviceId) === stamp
               )
                 this.options.tasks.placement.recordHomeCopy(taskId, {
                   sha,
                   at: this.options.now(),
                 });
-              else if (active && this.adopting.get(taskId) === active) this.adopting.delete(taskId);
+              else if (adoption.kind !== "none") this.adopting.clearToken(taskId, adoption.token);
             }
           },
         );
@@ -737,7 +716,7 @@ export class PlacedCopies {
         throw new Error(
           "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
         );
-      const stamp = this.placementStamp(taskId, deviceId);
+      const stamp = this.adopting.stamp(taskId, deviceId);
       try {
         await this.ask(deviceId, "inf:working-copy:adopt-branch", [
           // Stamped per attempt: a computer answers an order id it already applied
@@ -751,83 +730,13 @@ export class PlacedCopies {
           },
         ]);
       } catch (caught) {
-        if (!restore) {
-          const entry = this.adoptionFor(taskId, deviceId, from, stamp);
-          if (!entry.confirmed.has(to)) entry.unknown.add(to);
-        } else {
-          const entry = this.adopting.get(taskId);
-          if (
-            entry &&
-            entry.deviceId === deviceId &&
-            entry.from === to &&
-            entry.stamp === stamp &&
-            entry.confirmed.delete(from)
-          )
-            entry.unknown.add(from);
-        }
+        if (!restore) this.adopting.recordAdoptUnknown(taskId, deviceId, from, to, stamp);
+        else this.adopting.recordRestoreUnknown(taskId, deviceId, from, to, stamp);
         throw caught;
       }
-      if (!restore) {
-        const entry = this.adoptionFor(taskId, deviceId, from, stamp);
-        entry.unknown.delete(to);
-        entry.confirmed.add(to);
-      } else {
-        const entry = this.adopting.get(taskId);
-        if (entry && entry.deviceId === deviceId && entry.from === to && entry.stamp === stamp) {
-          entry.confirmed.delete(from);
-          entry.unknown.delete(from);
-          if (entry.confirmed.size === 0 && entry.unknown.size === 0) this.adopting.delete(taskId);
-        }
-      }
+      if (!restore) this.adopting.recordAdopt(taskId, deviceId, from, to, stamp);
+      else this.adopting.recordRestore(taskId, deviceId, from, to, stamp);
     });
-  }
-
-  /**
-   * Identifies the task's current committed placement on `deviceId`: only a
-   * committed computer move (which records `phase: "retiring"`) or a new start
-   * placement advances it, never an unfinished move attempt.
-   */
-  private placementStamp(taskId: string, deviceId: string): string {
-    const record = this.options.tasks.get(taskId);
-    const committedMoves = this.options.tasks
-      .timeline(taskId)
-      .filter(
-        (event) =>
-          (event.data as { computerMove?: { phase?: unknown } } | null)?.computerMove?.phase ===
-          "retiring",
-      ).length;
-    return `${deviceId}:${record?.placement?.snapshot.orderId ?? ""}:${committedMoves}`;
-  }
-
-  private adoptionFor(
-    taskId: string,
-    deviceId: string,
-    from: string,
-    stamp: string,
-  ): {
-    deviceId: string;
-    from: string;
-    stamp: string;
-    confirmed: Set<string>;
-    unknown: Set<string>;
-  } {
-    const existing = this.adopting.get(taskId);
-    if (
-      existing &&
-      existing.deviceId === deviceId &&
-      existing.from === from &&
-      existing.stamp === stamp
-    )
-      return existing;
-    const created = {
-      deviceId,
-      from,
-      stamp,
-      confirmed: new Set<string>(),
-      unknown: new Set<string>(),
-    };
-    this.adopting.set(taskId, created);
-    return created;
   }
 
   /**
@@ -1282,13 +1191,7 @@ export class PlacedCopies {
           : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
       },
     );
-    const movedEntry = this.adopting.get(taskId);
-    if (
-      movedEntry &&
-      movedEntry.deviceId === deviceId &&
-      this.options.tasks.get(taskId)?.deviceId !== deviceId
-    )
-      this.adopting.delete(taskId);
+    this.adopting.clearIfMovedOff(taskId, deviceId);
   }
 
   /**
@@ -1451,13 +1354,7 @@ export class PlacedCopies {
       await this.ask(deviceId, "inf:session:remove", [
         { orderId: `move-remove:${taskId}:${this.options.now()}`, task: taskId },
       ]);
-      const entry = this.adopting.get(taskId);
-      if (
-        entry &&
-        entry.deviceId === deviceId &&
-        this.options.tasks.get(taskId)?.deviceId !== deviceId
-      )
-        this.adopting.delete(taskId);
+      this.adopting.clearIfMovedOff(taskId, deviceId);
     });
   }
 
