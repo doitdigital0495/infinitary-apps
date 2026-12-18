@@ -60563,6 +60563,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "onepassword",
@@ -60978,6 +60979,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -61033,6 +61084,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "onepassword",
@@ -66015,6 +66067,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -66298,6 +66351,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -66350,6 +66404,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -66791,6 +66877,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -67185,6 +67272,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -67237,6 +67325,38 @@
                     },
                     "paused": {
                       "type": "boolean"
+                    },
+                    "onepassword": {
+                      "type": "object",
+                      "properties": {
+                        "vaults": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "multiVault": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "vaults",
+                        "multiVault"
+                      ]
                     },
                     "runs": {
                       "type": "string",
@@ -67678,6 +67798,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -67925,6 +68046,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -67977,6 +68099,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",

@@ -1790,12 +1790,10 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   private unknown(name: string, rows: Row[] = this.rows()): IntegrationAnswer {
     const names = rows.map((row) => this.names.rowName(row));
-    return {
-      text:
-        names.length > 0
-          ? `No integration named "${name}". Connected: ${names.join(", ")}.`
-          : `No integration named "${name}": nothing is connected. The captain connects one in Settings → Integrations.`,
-      refused: "invalid",
-    };
+    const text =
+      names.length > 0
+        ? `No integration named "${name}". Connected: ${names.join(", ")}.`
+        : `No integration named "${name}": nothing is connected. The captain connects one in Settings → Integrations.`;
+    return { text, refused: "invalid" };
   }
 }
