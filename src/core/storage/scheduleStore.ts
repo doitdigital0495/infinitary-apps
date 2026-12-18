@@ -606,6 +606,14 @@ export class ScheduleStore {
     return rows.map(runOf);
   }
 
+  /** A run still waiting is offered again on a new inbox row. */
+  rebind(runId: number, inboxId: number): void {
+    // i18n-exempt: SQL, never shown to a person
+    this.db
+      .prepare("UPDATE schedule_runs SET inbox_id = ? WHERE id = ? AND delivery = 'waiting'")
+      .run(inboxId, runId);
+  }
+
   runByInbox(inboxId: number): RecordedRun | undefined {
     const row = this.db
       .prepare(

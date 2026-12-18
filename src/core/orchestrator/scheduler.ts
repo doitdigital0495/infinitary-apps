@@ -27,6 +27,7 @@ import { localTimeZone } from "./calendar";
 import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
 import { checkNotesPage } from "./notesChecks";
+import { OUTAGE_RUN_TURNS, waitedOutOutage } from "./outageRuns";
 import { type RunView, runView } from "./scheduleRunView";
 import {
   checkTimes,
@@ -334,6 +335,8 @@ export class Scheduler {
   private readonly again = new Set<string>();
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
   private readonly failedLooks = new Map<string, FailedLooks>();
+  /** Turns that read each outage run and did nothing; a restart starts the count again. */
+  private readonly turnsWithoutAction = new Map<number, number>();
 
   constructor(private readonly options: SchedulerOptions) {
     const now = options.now;
@@ -922,7 +925,8 @@ export class Scheduler {
 
   /**
    * A turn's decision record (docs/automation.md, "Deliveries"): each
-   * delivery it served and acknowledged is handled, linked to the tasks and
+   * delivery it served and acknowledged is handled, except a run that waited
+   * out an outage which the turn did nothing about (`reoffer`), linked to the tasks and
    * cards the turn touched - less the tasks the turn's other messages were
    * about - and the turn's closing words as what the run found. A turn that
    * handled several runs links each only to the tasks its own run filed or
@@ -951,14 +955,28 @@ export class Scheduler {
         // their origin names its rule alone, and is matched by when it began.
         if (started?.run !== undefined)
           return started.ruleId === run.scheduleId && started.run === run.id;
-        if (runs.length < 2) return true;
+        if (runs.length < 2 && (soleInput || !outageRun(run))) return true;
         return started?.ruleId === run.scheduleId && started.at >= record.startedAt;
       });
+    // A tool call or an unattributed task counts for a run that waited out an
+    // outage only when its wake was the turn's sole input: with a captain's
+    // words or another wake beside it, the turn cannot be said to have acted on it.
+    const calledTool = record.disposition.toolCalls.some((call) => !call.isError);
+    const soleInput = segments.filter((segment) => segment.kind !== "context").length === 1;
+    const outageRun = (run: RecordedRun) =>
+      waitedOutOutage(
+        { ...run, again: this.turnsWithoutAction.get(run.id) },
+        record.startedAt - run.firedAt,
+      );
     for (const run of runs) {
+      const own = tasksOf(run);
+      if (outageRun(run) && own.length === 0 && !(soleInput && calledTool) && this.reoffer(run))
+        continue;
+      this.turnsWithoutAction.delete(run.id);
       this.options.store.settle(run.id, {
         delivery: "handled",
         at: record.endedAt,
-        tasks: tasksOf(run),
+        tasks: own,
         cards: record.disposition.cards,
         ...(found ? { found } : {}),
       });
@@ -972,6 +990,50 @@ export class Scheduler {
         );
     }
     this.retire();
+  }
+
+  /**
+   * Offer a run that waited out an outage to the first mate again, on a row
+   * of its own, since the turn that read it did nothing about it. False when
+   * it cannot be offered (its rule is paused, a draft, edited since the run
+   * or no longer listening) or has had its turns (`OUTAGE_RUN_TURNS`): it
+   * then settles as handled with that turn's closing words.
+   */
+  private reoffer(run: RecordedRun): boolean {
+    const rule = this.options.store.get(run.scheduleId);
+    const turns = (this.turnsWithoutAction.get(run.id) ?? 0) + 1;
+    // A one-time rule is "completed" while its delivery waits; only a rule that is
+    // gone, a draft or paused is let go.
+    if (
+      (rule?.state !== "enabled" && rule?.state !== "completed") ||
+      rule.revision !== run.revision ||
+      turns >= OUTAGE_RUN_TURNS
+    )
+      return false;
+    const spec = rule.spec;
+    const kept = run.events?.filter((item) => !item.screened);
+    const found = kept?.length && spec.kind === "event" ? this.listening(rule) : undefined;
+    if (kept?.length && spec.kind === "event" && !found) return false;
+    const project = rule.projectId ? this.options.projectOf?.(rule.projectId) : undefined;
+    const wake = wakeOf(
+      rule,
+      {
+        prompt: run.prompt,
+        catchUp: run.catchUp,
+        missed: run.missed,
+        run: run.id,
+        again: turns,
+        ...(run.inboxId !== null ? { after: run.inboxId } : {}),
+        ...(found && kept ? { events: eventsFact(found, kept.length, spec) } : {}),
+      },
+      project,
+      this.repositoryOf(rule),
+    );
+    const queued = this.options.notify(wake, "scheduled");
+    if (typeof queued !== "number") return false;
+    this.turnsWithoutAction.set(run.id, turns);
+    this.options.store.rebind(run.id, queued);
+    return true;
   }
 
   /**
@@ -1679,6 +1741,8 @@ function wakeOf(
     missed: number;
     run: number;
     waited?: true;
+    again?: number;
+    after?: number;
     events?: { integration: string; label: string; count: number; onlyIf?: string };
   },
   project: { key: string; name: string } | undefined,
@@ -1691,6 +1755,8 @@ function wakeOf(
     captainRequested: record.captainRequested === true,
     ...(run.missed > 0 ? { missed: run.missed } : {}),
     ...(run.waited ? { waited: true as const } : {}),
+    ...(run.again ? { again: run.again } : {}),
+    ...(run.after !== undefined ? { after: run.after } : {}),
     ...(run.events ? { events: run.events } : {}),
     run: run.run,
     rule: { id: record.id, ...(record.name ? { name: record.name } : {}) },
