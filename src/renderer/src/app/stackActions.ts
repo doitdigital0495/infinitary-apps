@@ -1,4 +1,5 @@
 import { type Card, onStage } from "@shared/cards";
+
 import { type CardIntent, cardEvidence, foldCards } from "@shared/intents";
 import type { PanelCardEmit, StoreValue } from "@shared/personal/contracts";
 import {
@@ -33,6 +34,7 @@ import {
   indexKeeping,
   isHeldEntry,
   isPanelCard,
+  isProtectedRetry,
   isTaskTab,
   LIST_LEAST,
   listRests,
@@ -271,7 +273,7 @@ export type StackSlice = {
    */
   goingAsideCardIds: string[];
   /**
-   * Put every card aside (INF-4002): every entry on the stack gets what its
+   * Put every card aside (INF-4002): unprotected entries on the stack get what their
    * own minus does - a card is put aside or, ended, closed, and a held view
    * hides - in one move. Cards the project focus holds back stay as they are.
    */
@@ -951,7 +953,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     putEveryCardAside: () => {
       const s = get();
       if (changesOff(s.thisMac)) return;
-      const cards = stackOf(s).filter((entry) => !isHeldEntry(entry));
+      const cards = stackOf(s).filter((entry) => !isHeldEntry(entry) && !isProtectedRetry(entry));
       const ids = cards.map((card) => card.id);
       noteCardPress(ids);
       // Each held view hides as its own Hide does, its reading place let go.

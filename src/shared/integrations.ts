@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bankRowViewSchema } from "./bank";
 import {
   hostOfServerIntegration,
   isServerIntegration,
@@ -42,6 +43,7 @@ export const integrationKindSchema = z.enum([
   "github-enterprise",
   "bitbucket",
   "google",
+  "bank",
   "mcp",
   "inbox",
   "stand-in",
@@ -54,6 +56,8 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   "github-enterprise": "GitHub Enterprise",
   bitbucket: "Bitbucket",
   google: "Google",
+  // i18n-exempt: integration kind name, beside Google and GitHub
+  bank: "Bank",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
   "stand-in": "Stand-in",
@@ -425,6 +429,8 @@ export const integrationViewSchema = z
     blocked: z.literal(true).optional(),
     /** The client it signs in as, for a kind that signs in as the person's own (Google). */
     client: integrationClientViewSchema.optional(),
+    /** Read-only bank connection facts (bank name, country, consent expiry); absent on other kinds. */
+    bank: bankRowViewSchema.optional(),
     /**
      * The place that asks the person itself before what it judges needs a
      * question (Google): Settings draws Always allowed as that place asking.

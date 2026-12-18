@@ -65,6 +65,7 @@
   "crewmateQueued": "待機中",
   "crewmateReport": "報告",
   "crewmateRoutedAgain": "{left} は設定のどのレベルにもなくなったため、このタスクは今後 {model} を使います",
+  "crewmateRunawayRetry": "15分後、またはメッセージを送信するか再試行を押すと、一等航海士が再試行します。",
   "crewmateRunning": "実行中…",
   "crewmateSendsTo": "乗組員へ",
   "crewmateShowCard": "カードを表示",

@@ -75,6 +75,7 @@ function serializedBoard(board: PushPayload<"inf:tasks">): string {
  * preload freezes it and exposes it as `window.infinitary`.
  */
 export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
+  const windowId = crypto.randomUUID();
   async function invoke<C extends InvokeChannel>(
     channel: C,
     ...args: InvokeRequest<C>
@@ -437,12 +438,16 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     cards: {
       list: () => invoke("inf:cards:list"),
+      sync: (version) => invoke("inf:cards:sync", version),
       act: (cardId, actionId, source, value, submission) =>
         readableRequest("inf:cards:act", () =>
           invoke("inf:cards:act", cardId, actionId, source, value, submission),
         ),
-      minimize: (cardId, minimized) => invoke("inf:cards:minimize", cardId, minimized),
-      close: (cardId, submission) => invoke("inf:cards:close", cardId, submission),
+      minimize: (cardId, minimized) =>
+        minimized
+          ? invoke("inf:cards:minimize", cardId, true, windowId)
+          : invoke("inf:cards:minimize", cardId, false),
+      close: (cardId, submission) => invoke("inf:cards:close", cardId, submission, windowId),
       noteDone: (cardId, submission, value) =>
         value
           ? invoke("inf:cards:note-done", cardId, submission, value)
@@ -1044,6 +1049,17 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
       keepClient: (kind, file) => invoke("inf:integrations:client", kind, file),
+      bank: {
+        prepare: () => invoke("inf:integrations:bank:prepare"),
+        saveApp: (input) => invoke("inf:integrations:bank:app", input),
+        aspsps: (country) => invoke("inf:integrations:bank:aspsps", country ?? "NL"),
+        linkStart: (input) => invoke("inf:integrations:bank:link-start", input),
+        linkFinish: (input) => invoke("inf:integrations:bank:link-finish", input),
+        linkCancel: (input) =>
+          input === undefined
+            ? invoke("inf:integrations:bank:link-cancel")
+            : invoke("inf:integrations:bank:link-cancel", input),
+      },
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
     observe: {

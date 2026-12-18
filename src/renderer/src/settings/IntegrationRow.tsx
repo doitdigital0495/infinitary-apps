@@ -9,6 +9,7 @@ import {
 } from "@shared/integrations";
 import { useRef } from "react";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
+import { bankConsentNotice } from "./BankSetup";
 import { forgeRowView } from "./ForgeSection";
 import { type GoogleClientState, googleNextWords } from "./GoogleClientSetup";
 
@@ -158,6 +159,7 @@ export function IntegrationRow({
   onEditCommand?: ((trigger: HTMLButtonElement) => void) | undefined;
 }) {
   const row = integrationRowView(integration, way);
+  const bankEnding = bankConsentNotice(integration);
   const menu = useRef<HTMLSpanElement>(null);
   return (
     <div
@@ -226,6 +228,10 @@ export function IntegrationRow({
           <span className="fm-forges-state" data-tone={client.tone} data-integration-client="">
             {client.words}
           </span>
+        ) : bankEnding ? (
+          <span className="fm-forges-state" data-tone="warn" data-bank-consent-ending="">
+            {bankEnding}
+          </span>
         ) : row.problem ? (
           <span className="fm-forges-state" data-tone="danger">
             {row.problem}
@@ -258,9 +264,9 @@ export function IntegrationRow({
             {m.settingsIntegrationsCheckNow()}
           </Button>
         )}
-        {!client && row.reauth && way !== "cli" && (
+        {!client && (row.reauth || bankEnding !== null) && way !== "cli" && (
           <Button
-            variant="primary"
+            variant={row.reauth ? "primary" : "secondary"}
             size="sm"
             pending={busy}
             pendingLabel={m.settingsIntegrationsStarting()}
@@ -283,7 +289,7 @@ export function IntegrationRow({
               onSelect: () => onPause(!integration.paused),
             },
             { separator: true },
-            ...(integration.kind === "mcp" && integration.signIn
+            ...((integration.kind === "mcp" || integration.kind === "bank") && integration.signIn
               ? [{ id: "sign-in", label: m.settingsIntegrationsSignInAgain(), onSelect: onSignIn }]
               : []),
             { id: "check", label: m.settingsIntegrationsCheckNow(), onSelect: onCheck },

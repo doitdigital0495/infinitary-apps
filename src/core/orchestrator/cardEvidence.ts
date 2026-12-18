@@ -32,8 +32,9 @@ import type { CardServiceHost, CloseOut } from "./cardStackTypes";
  * The card stack's evidence (docs/card-evidence.md): every observation the
  * record keeps about a card - its offers, what the stage did with them, an
  * interaction with its actions, how a lifecycle ended, a thread line and the
- * captain's sightings - written here, in the same transaction as the card
- * or thread write it describes, and nowhere else. It also reads that
+ * captain's sightings - written here and nowhere else. Observations of a card
+ * or thread write share its transaction; an aside press records the request
+ * independently, even when it makes no presentation change. It also reads
  * evidence back for what changed since the captain last looked.
  */
 
@@ -363,6 +364,24 @@ export class CardEvidence {
       },
     });
     return kept ? id : undefined;
+  }
+
+  /** Keep the window that sent a put-aside press, even if its card was already aside. */
+  noteAsidePress(card: Card, windowId: string, deviceId?: string): void {
+    if (!card.lifecycleId) return;
+    this.host.cardStore.observe({
+      id: randomUUID(),
+      kind: "aside_press",
+      cardId: card.id,
+      lifecycleId: card.lifecycleId,
+      taskId: card.taskId,
+      at: this.host.now(),
+      actor: "captain",
+      source: "chrome",
+      offerId: card.offerId,
+      build: this.host.build,
+      payload: { windowId, deviceId },
+    });
   }
 
   /**

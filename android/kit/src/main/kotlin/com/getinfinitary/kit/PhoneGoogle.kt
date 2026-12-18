@@ -66,7 +66,38 @@ data class PhoneIntegrations(val integrations: List<Row>, val addable: List<Adda
         }
     }
 
-    data class Row(val id: String, val kind: String, val account: String?, val health: String, val client: Client?)
+    data class Bank(
+        val bank: String,
+        val country: String,
+        val psuType: String,
+        val validUntil: Double? = null,
+        val maxValidUntil: Double? = null,
+        val renewingSoon: Boolean? = null,
+    ) {
+        companion object {
+            fun read(value: JsonElement?): Bank? {
+                if (value.isNull) return null
+                return Bank(
+                    bank = value["bank"].text ?: return null,
+                    country = value["country"].text ?: return null,
+                    psuType = value["psuType"].text ?: return null,
+                    validUntil = value["validUntil"].numeric,
+                    maxValidUntil = value["maxValidUntil"].numeric,
+                    renewingSoon = value["renewingSoon"].bool,
+                )
+            }
+        }
+    }
+
+    data class Row(
+        val id: String,
+        val kind: String,
+        val name: String? = null,
+        val account: String?,
+        val health: String,
+        val client: Client?,
+        val bank: Bank? = null,
+    )
     data class Addable(val kind: String, val client: Client?)
 
     companion object {
@@ -77,9 +108,11 @@ data class PhoneIntegrations(val integrations: List<Row>, val addable: List<Adda
                     Row(
                         id = row["id"].text ?: return@mapNotNull null,
                         kind = row["kind"].text ?: return@mapNotNull null,
+                        name = row["name"].text,
                         account = row["account"].text,
                         health = row["health"].text ?: "",
                         client = Client.read(row["client"]),
+                        bank = Bank.read(row["bank"]),
                     )
                 },
                 addable = value["addable"].list.mapNotNull { entry ->
@@ -244,6 +277,8 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
     data class State(
         /** Google's connection on the computer, or null when it has none. */
         val row: PhoneIntegrations.Row? = null,
+        /** Linked read-only bank rows on the computer. */
+        val bankRows: List<PhoneIntegrations.Row> = emptyList(),
         /** The computer's facts on the person's own Google client, from its row or, with none, its addable entry. */
         val client: PhoneIntegrations.Client? = null,
         /** Why the computer refused the client file, under the setup's field. */
@@ -578,6 +613,7 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         val row = view.integrations.firstOrNull { it.kind == PhoneGoogleWords.kind }
         current = current.copy(
             row = row,
+            bankRows = view.integrations.filter { it.kind == "bank" },
             client = row?.client ?: view.addable.firstOrNull { it.kind == PhoneGoogleWords.kind }?.client,
             read = true,
         )

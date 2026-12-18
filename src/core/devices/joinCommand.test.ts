@@ -20,6 +20,7 @@ import { LINUX_NEEDS } from "@shared/remoteLogin";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { macRelease } from "../../../tests/helpers/macRelease";
+import { pathWithout } from "../../../tests/helpers/pathWithout";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type HomeConnection, startConnection } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
@@ -358,7 +359,10 @@ function run(
       // other system a stand-in `uname` says Darwin, as the bundle the home
       // sends stands in a Mac's app.
       env: {
-        PATH: `${tools}/usr/bin:/bin:/usr/sbin:/sbin`,
+        // Hide any host-installed launcher on the system search path so Linux
+        // no-package cases never run `/usr/bin/infinitary`; scratch package
+        // cases still pass an explicit `linux.packageBin`.
+        PATH: `${tools}${pathWithout("/usr/bin:/bin:/usr/sbin:/sbin")}`,
         HOME: scratchDir("infinitary-command-user-"),
         LANG: "en_US.UTF-8",
         ...env,

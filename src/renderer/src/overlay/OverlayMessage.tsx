@@ -2,6 +2,7 @@ import type { LastTurn } from "@shared/lastTurn";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ComposerNotice } from "../app/ComposerNotice";
 import { mainInputHeld } from "../app/composer";
+import { FirstmateRetry } from "../app/FirstmateRetry";
 import { inputPlaceholder, useReturnToMessageKey } from "../app/HomePrompt";
 import { LastTurnRound } from "../app/LastTurn";
 import { useShellStore } from "../app/store";
@@ -133,6 +134,7 @@ export function OverlayMessage({ alone }: { alone: boolean }) {
           <LastTurnRound round={round} busy={busy} opens={null} />
         </div>
       )}
+      <FirstmateRetry />
       <VoiceInput
         mode="idle"
         width="100%"

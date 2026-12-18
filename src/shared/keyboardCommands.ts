@@ -601,8 +601,8 @@ export const KEYBOARD_COMMANDS = {
     risk: "view",
     keys: [{ key: "m", meta: true, shift: true }],
   },
-  // INF-4002: every entry on the stage gets what its own minus does, in one
-  // move; on an empty stage the same key brings back every card put aside.
+  // INF-4002: put unprotected entries aside in one move; when only Retry
+  // remains, the same key brings back every card put aside.
   // ⌥ means every, as ⌥⌘M minimizes every window of a Mac app.
   "cards.minimize-all": {
     get label() {

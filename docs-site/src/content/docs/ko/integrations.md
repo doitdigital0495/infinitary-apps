@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,22 @@ Google을 제거하면 **Google 내용 삭제**처럼 이미 읽은 것도 지�
 Infinitary는 메일, 일정, 파일을 지시가 아니라 외부에서 온 정보로 표시해 일등항해사와 선원들에게 건네요.
 그래도 메시지나 파일이 AI 모델을 속일 수는 있어요.
 선원은 묻지 않고 인터넷에 닿을 수 있으므로, 속은 선원이 읽은 것을 다른 곳으로 보낼 수도 있어요.
+
+## 은행 {#banks}
+
+은행 계좌는 무료 제한 모드의 개인 Enable Banking 애플리케이션을 통해 읽기 전용으로 연결되며, 연결된 은행당 한 행으로 표시됩니다.
+
+1. **설정 → 연동**의 **연결**에서 **은행**을 누릅니다.
+2. Infinitary가 [보안 저장소](/ko/secrets/) 안에 RSA 키를 생성하며 개인 키는 표시하지 않습니다.
+3. Enable Banking Control Panel을 열고 **Account Information** 전용 Production 앱(무료 제한 모드)을 만든 뒤, 필수 연락처 이메일·개인정보 처리방침 URL·이용약관 URL을 입력하고 리디렉션 URL(`https://enablebanking-callback.invalid/callback`)을 붙여넣고 공개 인증서(`.pem`)를 저장해 업로드합니다.
+4. Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 읽으려는 은행 계좌를 각각 앱에 연결합니다.
+5. **애플리케이션 ID**를 붙여넣고 **저장 후 계속**을 누릅니다.
+6. 은행(예: Rabobank 또는 Knab)과 계좌 유형(**개인** 또는 **비즈니스**)을 선택한 뒤 **은행으로 계속**을 누릅니다.
+7. 은행 앱이나 브라우저에서 읽기 전용 접근을 승인합니다. 브라우저가 연결할 수 없는 페이지에 도착하면 주소 표시줄의 전체 주소를 복사해 **반환된 주소**에 붙여넣고 **연결 완료**를 누릅니다.
+
+각 은행 행은 **accounts**, **balances**, **transactions** 세 가지 읽기 동작을 제공하며 모두 **Asks you**로 시작합니다. Infinitary에는 결제 경로가 없습니다. 읽기는 짧은 로컬 캐시(경과 시간 표시)를 사용하며 계좌당 24시간 최대 4회의 실시간 조회를 유지합니다. 은행 응답은 외부 데이터(`bank-data`)로 표시되어 30일 후 또는 **Data**에서 즉시 삭제됩니다. 동의는 최대 180일이며 만료 일주일 전에 알림을 표시하고, 제거 시 Enable Banking 세션을 종료하고 Secrets의 키를 삭제합니다.
+
+캐시된 잔액과 거래 내역은 30일 후 만료되며 탭 하단 **데이터**의 **삭제**로도 지워집니다(24시간 읽기 한도 타임스탬프는 별도로 유지됩니다).
 
 ## MCP 서버 {#mcp-servers}
 

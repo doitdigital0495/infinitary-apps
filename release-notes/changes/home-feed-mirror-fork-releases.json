@@ -1,0 +1,6 @@
+{
+  "entries": [],
+  "exclusions": [
+    { "id": "home-feed-mirror-fork-releases", "reason": "Adds the fork's own infra/home-feed scripts that mirror its published releases on the home computer; no part of the app a person uses changes." }
+  ]
+}

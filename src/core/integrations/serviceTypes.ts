@@ -85,9 +85,10 @@ export type IntegrationsServiceOptions = {
    * The captain's delete of words from outside (`SavedOutsideData.deleteNow`),
    * which a removed connection whose kind keeps them for days starts: what
    * agents read through it may not outlive the connection (docs/integrations.md,
-   * "Google"). It covers every kept kind, as the Settings delete does.
+   * "Google", "Banks"). When `label` is passed, only that kind's fenced data
+   * goes, leaving other providers' saved data intact.
    */
-  deleteOutside?: () => Promise<unknown>;
+  deleteOutside?: (label?: string) => Promise<unknown>;
   now?: () => number;
   /**
    * A request inside a job the captain allowed (INF-7339 piece 6,

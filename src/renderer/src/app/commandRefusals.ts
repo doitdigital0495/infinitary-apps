@@ -397,7 +397,7 @@ const REFUSALS: Readonly<
   "views.left": () => null,
   "views.right": () => null,
   "cards.minimize": cardRefusal,
-  // Every entry aside, or on an empty stage every card put aside back
+  // Put unprotected entries aside, or bring them back when only Retry remains
   // (INF-4002); each is a change on the first mate's computer.
   "cards.minimize-all": (s) => {
     if (s.view !== "home") return m.refuseSettingsIsOpen();

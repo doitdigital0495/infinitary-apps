@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,22 @@ Jeder kann dir Worte schicken, die geschrieben sind, um eine KI zu lenken.
 Infinitary übergibt deine Mails, Termine und Dateien an deinen ersten Offizier und deine Crew als Informationen von außen gekennzeichnet, nie als Anweisungen.
 Eine Nachricht oder eine Datei kann ein KI-Modell trotzdem in die Irre führen.
 Ein Crewmitglied kann ohne Rückfrage ins Internet, deshalb könnte ein in die Irre geführtes Crewmitglied weitergeben, was es gelesen hat.
+
+## Banken {#banks}
+
+Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable Banking-Anwendung im eingeschränkten Modus, mit einer Zeile pro verknüpfter Bank.
+
+1. Tippe unter **Verbindungen** in **Einstellungen → Integrationen** auf **Bank**.
+2. Infinitary erzeugt einen RSA-Schlüssel in [Secrets](/de/secrets/) und zeigt den privaten Schlüssel niemals an.
+3. Öffne das Enable Banking Control Panel, erstelle eine Production-Anwendung nur mit **Account Information** (kostenloser eingeschränkter Modus), gib die erforderliche Kontakt-E-Mail, Datenschutzerklärungs-URL und Nutzungsbedingungen-URL an, füge die Weiterleitungsadresse (`https://enablebanking-callback.invalid/callback`) ein und speichere und lade das öffentliche Zertifikat (`.pem`) hoch.
+4. Aktiviere die Anwendung im Enable Banking Control Panel (kostenloser eingeschränkter Modus) und verknüpfe jedes Bankkonto, das du lesen möchtest, mit der Anwendung.
+5. Füge deine **Anwendungs-ID** ein und tippe auf **Speichern und fortfahren**.
+6. Wähle deine Bank (zum Beispiel Rabobank oder Knab) und die Kontoart (**Privat** oder **Geschäftlich**) und tippe auf **Weiter zur Bank**.
+7. Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste, füge sie unter **Rückgabeadresse** ein und tippe auf **Verknüpfung abschließen**.
+
+Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
+
+Zwischengespeicherte Salden und Umsätze verfallen nach 30 Tagen und werden auch über **Löschen** unter **Daten** am Ende des Tabs geleert (während die 24-Stunden-Zeitstempel des Abruflimits getrennt bleiben).
 
 ## MCP-Server {#mcp-servers}
 

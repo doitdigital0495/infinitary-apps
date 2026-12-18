@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { ACTION_NAMES, ACTIONS, type ActionActor, type ActionName } from "@shared/actions";
 import { APP_FOLLOW_ONLY } from "@shared/appFollow";
+import { cardStackVersion } from "@shared/cardStackVersion";
 import { isCustomApiProvider } from "@shared/customApi";
 import { computerPresenceOf } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
@@ -738,6 +739,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       signInActions["inf:accounts:custom:recheck"](accountId, deviceId),
 
     "inf:cards:list": () => services.supervisor.cards.ended.stack().map(withoutDisabledBrowser),
+    "inf:cards:sync": async (version) => {
+      const cards = services.supervisor.cards.ended.stack().map(withoutDisabledBrowser);
+      const current = await cardStackVersion(cards);
+      return { stale: current !== version, version: current };
+    },
 
     // INF-2553: a captain's choice or close goes out to every view before its
     // result does, so a view settling its prediction on the next snapshot
@@ -1491,6 +1497,15 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
   // A view's watch of a task's browser (docs/task-browser.md, "The view"):
   // the captain's alone, wherever they sit, and its pictures go back to the
   // window or connection that asked.
+  const windowIds = new WeakMap<BrowserViewer, string>();
+  const recordAside = (cardId: string, fromWindow: string | undefined, viewer: BrowserViewer) => {
+    let windowId = fromWindow ?? windowIds.get(viewer);
+    if (!windowId) {
+      windowId = randomUUID();
+      windowIds.set(viewer, windowId);
+    }
+    services.supervisor.cards.recordAsidePress(cardId, windowId, viewer.deviceId);
+  };
   const answerViewer = async (
     channel: CoreInvokeChannel,
     rawArgs: unknown,
@@ -1574,8 +1589,20 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return Promise.reject(
         new Error(`${channel} is not a request a computer that runs work asks.`),
       );
-    const routed = () =>
-      route(channel as Exclude<C, WorkInvokeChannel>, rawArgs, actor) as Promise<InvokeResponse<C>>;
+    const routed = () => {
+      if (viewer && (actor ?? { kind: "captain" }).kind === "captain") {
+        if (channel === "inf:cards:minimize") {
+          const [cardId, minimized, fromWindow] = parseInvokeRequest("inf:cards:minimize", rawArgs);
+          if (minimized) recordAside(cardId, fromWindow, viewer);
+        } else if (channel === "inf:cards:close") {
+          const [cardId, , fromWindow] = parseInvokeRequest("inf:cards:close", rawArgs);
+          recordAside(cardId, fromWindow, viewer);
+        }
+      }
+      return route(channel as Exclude<C, WorkInvokeChannel>, rawArgs, actor) as Promise<
+        InvokeResponse<C>
+      >;
+    };
     // The captain's own input names where it came from (docs/devices.md, "Where the captain is").
     const answer = isCaptainInput(channel, actor)
       ? () => services.captainPlaces.during(routed)

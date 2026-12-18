@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { BANK_DATA_FENCE, BANK_DATA_KEPT } from "@shared/bank";
 import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
-import { fencedSpans } from "@shared/outsideData";
+import { fencedAnswer, fencedSpans } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -566,5 +567,88 @@ describe("words from outside in saved conversations", () => {
     await w.saved.sweep();
     expect(readFileSync(firstmateFile, "utf8")).not.toContain(LENA.subject);
     expect(readFileSync(firstmateFile, "utf8")).toContain(NOTE);
+  });
+
+  it("scopes provider-removal deletion to that provider's label without erasing another provider's saved data, files, panels, or pre-aged read hours", async () => {
+    const w = await world();
+    // Wire both Google and Bank kept labels in a SavedOutsideData instance with a panels spy.
+    const bankNote = outsideDataDeletedNote(BANK_DATA_KEPT.what);
+    const panelSweeps: Array<Map<string, number>> = [];
+    let panelDeleteAllCount = 0;
+    const savedBoth = new SavedOutsideData({
+      paths: w.paths,
+      reads: w.reads,
+      kept: () => [
+        { label: "google-data", ...GOOGLE_DATA_KEPT },
+        { label: BANK_DATA_FENCE, ...BANK_DATA_KEPT },
+      ],
+      legacy: () => [],
+      tasks: () => w.tasks.list(),
+      task: (id) => w.tasks.get(id),
+      runs: { rewrite: () => 0 },
+      inbox: { rewrite: () => 0 },
+      panels: {
+        sweep: (cutoffs) => {
+          panelSweeps.push(new Map(cutoffs));
+          return 0;
+        },
+        deleteAll: () => {
+          panelDeleteAllCount += 1;
+          return 1;
+        },
+      },
+      conversations: {
+        busy: () => false,
+        held: () => false,
+        release: async () => true,
+      },
+      claudeConfigDirs: () => [],
+      firstmateClaudeSessions: () => [],
+      placed: async () => "gone",
+      now: () => w.clock.now,
+      log: () => {},
+    });
+
+    const googleFile = await w.crewSaves("task-1", randomBytes(1_024));
+    const googleAnswer = await w.crewReads("task-1");
+    w.append(w.piFile, w.piTurn("call-google", googleAnswer));
+
+    // Advance 31 days so Google's read hour and hand-over file are already pre-aged (due).
+    w.clock.now += 31 * DAY;
+
+    const bankAnswer = fencedAnswer(JSON.stringify({ bank: "Rabobank", balance: "1234.56 EUR" }), {
+      label: BANK_DATA_FENCE,
+      value: "deadbeef01234567",
+      at: w.clock.now,
+    });
+    w.reads.note("task-1", w.clock.now);
+    w.append(w.piFile, w.piTurn("call-bank", bankAnswer));
+
+    // Scoped delete of bank-data scrubs bank content without touching shared panel stores,
+    // while keeping Google's pre-aged conversation content, hand-over file, and due read hour intact.
+    await savedBoth.deleteNow(BANK_DATA_FENCE);
+    expect(panelSweeps).toHaveLength(0);
+    expect(panelDeleteAllCount).toBe(0);
+    expect(existsSync(googleFile)).toBe(true);
+    expect(w.reads.filesOf("task-1")).toHaveLength(1);
+    const afterBankDelete = readFileSync(w.piFile, "utf8");
+    expect(afterBankDelete).toContain(bankNote);
+    expect(afterBankDelete).not.toContain("1234.56 EUR");
+    expect(afterBankDelete).toContain(LENA.subject);
+    expect(w.reads.due(w.clock.now)).toContain("task-1");
+
+    // A normal sweep now cleans the pre-aged Google content and hand-over file,
+    // passes ONLY age-based cutoffs (never the scoped Remove timestamp) to shared panels,
+    // and global deleteNow() clears shared panel stores whole.
+    await savedBoth.sweep();
+    expect(panelSweeps).toHaveLength(1);
+    expect(panelSweeps[0]?.get(BANK_DATA_FENCE)).toBe(w.clock.now - BANK_DATA_KEPT.days * DAY);
+    expect(existsSync(googleFile)).toBe(false);
+    expect(w.reads.filesOf("task-1")).toEqual([]);
+    const afterSweep = readFileSync(w.piFile, "utf8");
+    expect(afterSweep).toContain(NOTE);
+    expect(afterSweep).not.toContain(LENA.subject);
+    await savedBoth.deleteNow();
+    expect(panelDeleteAllCount).toBe(1);
   });
 });

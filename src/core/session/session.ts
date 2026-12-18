@@ -480,6 +480,8 @@ export type ModelSession = {
   /** The request executing a tool on this attachment, where the backend can identify it. */
   writingModel?(): WritingModel | undefined;
   isStreaming(): boolean;
+  /** Whether the last whole-turn bound found a tool still running when it cut the turn. */
+  toolRunningAtTurnCut?(): boolean;
   subscribe(listener: (event: SessionEvent) => void): () => void;
   /**
    * The shell commands its agent asks for, read from the harness's own view

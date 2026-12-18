@@ -65,6 +65,7 @@
   "crewmateQueued": "已排入佇列",
   "crewmateReport": "回報",
   "crewmateRoutedAgain": "{left} 已不在設定中的任何等級裡，所以這個任務現在改用 {model}",
+  "crewmateRunawayRetry": "15 分鐘後，或當你傳送訊息或按下重試時，大副會再次嘗試。",
   "crewmateRunning": "執行中…",
   "crewmateSendsTo": "給船員",
   "crewmateShowCard": "顯示卡片",

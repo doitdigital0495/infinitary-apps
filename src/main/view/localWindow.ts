@@ -199,7 +199,12 @@ export class LocalWindow {
     if (viewer && isBrowserWatchChannel(channel))
       return (await this.browsers.view(channel, rawArgs, viewer)) as InvokeResponse<C>;
     // The window's preload reads the answer against the contract, as before.
-    return (await this.link.invoke(channel, rawArgs)) as InvokeResponse<C>;
+    const args =
+      (channel === "inf:cards:minimize" || channel === "inf:cards:close") &&
+      !this.link.state().homeChanges?.includes("card-stack-sync")
+        ? rawArgs.slice(0, 2)
+        : rawArgs;
+    return (await this.link.invoke(channel, args)) as InvokeResponse<C>;
   }
 
   close(): void {

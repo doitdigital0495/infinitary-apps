@@ -216,4 +216,18 @@ class PhoneOnScreenTest {
             if (windows > 0) assertTrue("Open while a window is started $where", phone.open)
         }
     }
+
+    @Test fun bankRowsDecodeConsentAndAppCutoffFields() {
+        val raw = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"integrations":[{"id":"bank-rabobank","kind":"bank","name":"Rabobank","account":"Personal · 1 account","health":"ok","bank":{"bank":"Rabobank","country":"NL","psuType":"personal","validUntil":1792771200000,"maxValidUntil":1792771200000}},{"id":"bank-knab","kind":"bank","name":"Knab","account":"Business · 1 account","health":"ok","bank":{"bank":"Knab","country":"NL","psuType":"business","validUntil":null,"maxValidUntil":1792771200000,"renewingSoon":true}}],"addable":[{"kind":"bank","name":"Bank"}]}""",
+        )
+        val decoded = PhoneIntegrations.read(raw)
+        assertEquals(2, decoded.integrations.size)
+        assertEquals("Rabobank", decoded.integrations[0].bank?.bank)
+        assertEquals(1792771200000.0, decoded.integrations[0].bank?.validUntil)
+        assertEquals("Knab", decoded.integrations[1].bank?.bank)
+        assertNull(decoded.integrations[1].bank?.validUntil)
+        assertEquals(1792771200000.0, decoded.integrations[1].bank?.maxValidUntil)
+        assertEquals(true, decoded.integrations[1].bank?.renewingSoon)
+    }
 }

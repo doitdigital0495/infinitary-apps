@@ -15,6 +15,7 @@ import { serviceLabel } from "../../src/core/helper/background";
 import { HomeRoute } from "../../src/core/helper/route";
 import { hostEnv } from "../../src/core/hostEnv";
 import { claimedPort } from "../helpers/claimedPort";
+import { pathWithout } from "../helpers/pathWithout";
 import type { PlacedHome } from "../helpers/placedHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../helpers/socketForward";
@@ -315,7 +316,10 @@ export function terminal(command: string, env: NodeJS.ProcessEnv, input: string)
  * (tests/helpers/sshServer.ts); FUSE 2's `fusermount`; `ldconfig`'s list of
  * the AppImage's libraries - and `loginctl`, which writes down what it was
  * asked into `loginctl.asked` in `record` and refuses to keep this user's
- * work on after logout, so no test changes the runner's own. Xvfb stays the system's own, which the work mode draws on.
+ * work on after logout, so no test changes the runner's own. Any installed
+ * `infinitary` on `PATH` is hidden so a no-package join stays on the scratch
+ * copy rather than running the host package. Xvfb stays the system's own,
+ * which the work mode draws on.
  */
 export function onLinuxThatRunsIt(
   env: NodeJS.ProcessEnv,
@@ -341,7 +345,7 @@ export function onLinuxThatRunsIt(
     'if [ "$1" = show-user ]; then echo no; exit 0; fi',
     "exit 1",
   ]);
-  return { ...env, PATH: `${bin}:${env.PATH ?? ""}` };
+  return { ...env, PATH: `${bin}:${pathWithout(env.PATH ?? "")}` };
 }
 
 /**
