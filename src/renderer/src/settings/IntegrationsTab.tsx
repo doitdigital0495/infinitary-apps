@@ -380,6 +380,7 @@ export function IntegrationsTab(
     setSlackSetup(null);
     setOutlookSetup(null);
     setOutlookRemoved(null);
+    setOnePasswordSetup(null);
     setAdding(true);
   }, []);
   // Slack's setup opens in the form's place, with the form's own wait.

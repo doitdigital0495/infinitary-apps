@@ -24,6 +24,7 @@ export function OnePasswordPicker({
 }) {
   const [mode, setMode] = useState<"pick" | "ref">("pick");
   const [vaults, setVaults] = useState<OnePasswordVaultView[]>([]);
+  const [vaultsLoaded, setVaultsLoaded] = useState(false);
   const [items, setItems] = useState<OnePasswordItemSummaryView[]>([]);
   const [fields, setFields] = useState<OnePasswordFieldSummaryView[]>([]);
   const [vaultId, setVaultId] = useState("");
@@ -46,6 +47,7 @@ export function OnePasswordPicker({
       .then((loadedVaults) => {
         if (!live) return;
         setVaults(loadedVaults);
+        setVaultsLoaded(true);
         if (loadedVaults.length === 1) setVaultId(loadedVaults[0]!.id);
       })
       .catch((caught) => {
@@ -206,7 +208,7 @@ export function OnePasswordPicker({
             data-onepassword-vault=""
             value={vaultId}
             onChange={(event) => setVaultId(event.target.value)}
-            disabled={disabled || loading}
+            disabled={disabled || loading || (vaultsLoaded && vaults.length === 0)}
             style={selectStyle}
           >
             <option value="">{m.secretsLinkChooseVault()}</option>
@@ -216,6 +218,14 @@ export function OnePasswordPicker({
               </option>
             ))}
           </select>
+          {vaultsLoaded && !loading && !error && vaults.length === 0 ? (
+            <span
+              data-onepassword-no-vaults=""
+              style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}
+            >
+              {m.integrationsOnePasswordNoVaults()}
+            </span>
+          ) : null}
 
           {vaultId ? (
             <>
