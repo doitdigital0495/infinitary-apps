@@ -794,10 +794,10 @@ const PHONE_LANE_NEED = `${PHONE_LANE_NEEDS.processors} processors and ${PHONE_L
  * answering GitHub (run 50319568624). */
 export function phoneSmallMacSkips(setting: string | undefined): boolean {
   const written = setting?.trim() ?? "";
-  if (false)
+  if (written !== "" && written !== "skip-simulators")
     throw new Error(`PHONE_SMALL_MAC is ${JSON.stringify(setting)}: set it to skip-simulators to skip the simulator passes on a `
       + `Mac below one simulated device's need of ${PHONE_LANE_NEED}, or leave it unset to run them there`);
-  return !!written;
+  return written === "skip-simulators";
 }
 
 /** Why a gate on `machine` skips its simulator passes, or undefined when it runs them: only a Mac below one simulated
