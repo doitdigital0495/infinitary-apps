@@ -1,0 +1,190 @@
+#!/usr/bin/env bash
+# Mirrors the fork's published GitHub releases into the folder the home serves
+# as its update source: feeds/ and releases/v<version>/, newest three versions.
+#
+# Order is the safety property. A release is downloaded, checked against its
+# own SHA256SUMS and unpacked in $BASE/staging, outside the served folder, and
+# only then renamed into place (same filesystem, so a rename is atomic). The
+# feed is renamed last, so it never names a release folder that is not there,
+# and anything refused leaves the served folder exactly as it was.
+set -euo pipefail
+umask 022
+
+REPO=${HOME_FEED_REPO:-doitdigital0495/infinitary-apps}
+BASE=${HOME_FEED_BASE:-$HOME/infinitary-fork}
+API=${HOME_FEED_API:-https://api.github.com}
+# Asset URLs are built from the tag and asset name, never read from the API
+# answer, so a release cannot point the fetch at another host.
+PREFIX=${HOME_FEED_DOWNLOAD_PREFIX:-https://github.com/$REPO/releases/download/}
+PROTO=${HOME_FEED_PROTO:-=https}
+KEEP=3
+
+ROOT=$BASE/downloads
+STAGING=$BASE/staging
+STATE=$BASE/state
+VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$'
+
+log() { printf '%s\n' "$*" >&2; }
+
+case $(realpath -m -- "$BASE")/ in
+  "$(realpath -m -- "$HOME/.config/infinitary")"/*) log "Refusing: $BASE lies inside the app's data folder"; exit 2 ;;
+esac
+
+mkdir -p "$ROOT/feeds" "$ROOT/releases" "$STAGING" "$STATE"
+exec 9>"$STATE/lock"
+flock -n 9 || { log "Another sync is running"; exit 0; }
+find "$STAGING" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+
+# curl runs with the lock's descriptor closed (9>&-) so a curl that outlives a
+# killed sync cannot keep the next sync out.
+# A fork version is X.Y.Z-alpha.N with N >= 9001 (docs/alpha.md, "Fork releases").
+is_fork_version() {
+  [[ $1 =~ $VERSION_RE ]] && (( 10#${1##*-alpha.} >= 9001 ))
+}
+
+# Prints the versions of stdin, oldest first.
+sort_versions() {
+  sed -E 's/^(.*)-alpha\.([0-9]+)$/\1.\2 &/' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | cut -d' ' -f2
+}
+
+api_get() {
+  local auth=()
+  [[ -n ${GH_TOKEN:-} ]] && auth=(-H "Authorization: Bearer $GH_TOKEN")
+  curl --fail --silent --show-error --location --proto "$PROTO" --proto-redir "$PROTO" \
+    --max-time 60 --retry 2 -H 'Accept: application/vnd.github+json' "${auth[@]}" "$1" 9>&-
+}
+
+download() {
+  curl --fail --silent --show-error --location --proto "$PROTO" --proto-redir "$PROTO" \
+    --max-time 3600 --retry 2 -o "$2" "$1" 9>&-
+}
+
+sums_entry() { # sums-file name
+  awk -v n="$2" '$2 == n {print $1}' "$1"
+}
+
+# exit, not return: the caller runs this in a subshell inside an if, where set -e is off.
+fail() { log "Refused v$VERSION: $*"; exit 1; }
+
+# Downloads, checks and unpacks one version into $work/tree. Touches nothing served.
+fetch_and_check() {
+  local work=$1 v=$VERSION tag="v$VERSION" name base
+  base="${PREFIX}${tag}/"
+  local archive="infinitary-$v-downloads.tar.gz"
+  local deb="infinitary-$v-linux-amd64.deb"
+  local exe="Infinitary-$v-windows-x64-setup.exe"
+  local zip="Infinitary-$v-windows-x64.zip"
+  mkdir -p "$work/dl" "$work/tree"
+  for name in SHA256SUMS fork-release-manifest.json "$archive"; do
+    download "$base$name" "$work/dl/$name" || fail "could not download $name"
+  done
+  local sums="$work/dl/SHA256SUMS" line seen=""
+  while IFS= read -r line; do
+    [[ $line =~ ^[0-9a-f]{64}\ \ [A-Za-z0-9._-]+$ ]] || fail "malformed SHA256SUMS line"
+    name=${line:66}
+    [[ " $seen " != *" $name "* ]] || fail "SHA256SUMS names $name twice"
+    seen="$seen $name"
+  done < "$sums"
+  for name in "$archive" fork-release-manifest.json; do
+    [[ -n $(sums_entry "$sums" "$name") ]] || fail "SHA256SUMS has no entry for $name"
+    [[ $(sha256sum < "$work/dl/$name" | cut -d' ' -f1) == "$(sums_entry "$sums" "$name")" ]] \
+      || fail "$name does not match SHA256SUMS"
+  done
+  jq -e --arg v "$v" '.version == $v and .tag == ("v" + $v)' "$work/dl/fork-release-manifest.json" >/dev/null \
+    || fail "the manifest names another version"
+  local mismatched
+  mismatched=$(jq -r '.files[] | "\(.sha256)  \(.name)"' "$work/dl/fork-release-manifest.json" \
+    | while IFS= read -r line; do
+        [[ $(sums_entry "$sums" "${line:66}") == "${line:0:64}" ]] || echo "${line:66}"
+      done)
+  [[ -z $mismatched ]] || fail "the manifest and SHA256SUMS disagree on $mismatched"
+
+  # Only these paths may unpack: no link, device, absolute or parent path.
+  local want got
+  want=$(printf '%s\n' feeds/infinitary-builds.json \
+    "releases/v$v/$deb" "releases/v$v/$deb.sha256" "releases/v$v/$exe" "releases/v$v/$exe.sha256" \
+    "releases/v$v/$zip" "releases/v$v/$zip.sha256" | LC_ALL=C sort)
+  got=$(tar -tzf "$work/dl/$archive" | grep -v '/$' | LC_ALL=C sort) || fail "the archive does not list"
+  [[ $got == "$want" ]] || fail "the archive holds other paths than feeds/ and releases/v$v/"
+  if tar -tvzf "$work/dl/$archive" | grep -v '^[-d]' | grep -q .; then fail "the archive holds a link or special file"; fi
+  tar -xzf "$work/dl/$archive" -C "$work/tree" --no-same-owner --no-same-permissions \
+    || fail "the archive does not unpack"
+
+  local file digest feed="$work/tree/feeds/infinitary-builds.json"
+  for file in "$deb" "$exe" "$zip"; do
+    digest=$(sums_entry "$sums" "$file")
+    [[ -n $digest ]] || fail "SHA256SUMS has no entry for $file"
+    [[ $(sha256sum < "$work/tree/releases/$tag/$file" | cut -d' ' -f1) == "$digest" ]] \
+      || fail "$file does not match SHA256SUMS"
+    [[ $(cat "$work/tree/releases/$tag/$file.sha256") == "$digest  $file" ]] \
+      || fail "$file.sha256 does not match SHA256SUMS"
+  done
+  jq -e --arg v "$v" --arg deb "$(sums_entry "$sums" "$deb")" --arg exe "$(sums_entry "$sums" "$exe")" \
+    --arg zip "$(sums_entry "$sums" "$zip")" '
+      .schemaVersion == 1 and .channels.alpha.version == $v
+      and .channels.alpha.systems.linux.x64.deb.sha256 == $deb
+      and .channels.alpha.systems.windows.x64.exe.sha256 == $exe
+      and .channels.alpha.systems.windows.x64.zip.sha256 == $zip' "$feed" >/dev/null \
+    || fail "the feed does not match this release"
+  chmod -R u=rwX,go=rX "$work/tree"
+}
+
+installed_versions() {
+  local d
+  for d in "$ROOT"/releases/v*; do
+    if [[ -d $d ]]; then basename "$d" | cut -c2-; fi
+  done | sort_versions
+}
+
+FAILED=()
+LISTING=$STAGING/releases.json
+if ! api_get "$API/repos/$REPO/releases?per_page=100" > "$LISTING"; then
+  log "Could not list releases of $REPO"
+  FAILED+=("listing")
+  TARGETS=""
+else
+  TARGETS=$(jq -r '.[] | select(.draft == false) | .tag_name | select(startswith("v")) | .[1:]' "$LISTING" \
+    | while IFS= read -r v; do if is_fork_version "$v"; then echo "$v"; fi; done | sort_versions | tail -n "$KEEP")
+fi
+
+rm -f -- "$LISTING"
+for VERSION in $TARGETS; do
+  [[ -d $ROOT/releases/v$VERSION ]] && continue
+  work=$(mktemp -d "$STAGING/v$VERSION.XXXXXX")
+  if (fetch_and_check "$work"); then
+    cp "$work/tree/feeds/infinitary-builds.json" "$STATE/feed-v$VERSION.json.new"
+    mv -f "$STATE/feed-v$VERSION.json.new" "$STATE/feed-v$VERSION.json"
+    mv "$work/tree/releases/v$VERSION" "$ROOT/releases/v$VERSION"
+    log "Installed v$VERSION"
+  else
+    FAILED+=("$VERSION")
+  fi
+  rm -rf -- "$work"
+done
+
+NEWEST=$(installed_versions | tail -n 1)
+if [[ -n $NEWEST && -f $STATE/feed-v$NEWEST.json ]] \
+  && ! cmp -s "$STATE/feed-v$NEWEST.json" "$ROOT/feeds/infinitary-builds.json"; then
+  cp "$STATE/feed-v$NEWEST.json" "$STAGING/feed.new"
+  mv -f "$STAGING/feed.new" "$ROOT/feeds/infinitary-builds.json"
+  log "The feed now names v$NEWEST"
+fi
+
+# Prune only after the feed names the newest version.
+COUNT=$(installed_versions | wc -l)
+if (( COUNT > KEEP )); then
+  installed_versions | head -n "$(( COUNT - KEEP ))" | while IFS= read -r v; do
+    mv "$ROOT/releases/v$v" "$STAGING/pruned-v$v"
+    rm -rf -- "$STAGING/pruned-v$v"
+    rm -f -- "$STATE/feed-v$v.json"
+    log "Removed v$v"
+  done
+fi
+
+ok=true
+(( ${#FAILED[@]} == 0 )) || ok=false
+jq -n --argjson ok "$ok" --arg newest "$NEWEST" --arg at "$(date -u +%s)" --arg failed "${FAILED[*]:-}" \
+  '{ok: $ok, atEpoch: ($at | tonumber), newest: $newest, failed: ($failed | split(" ") | map(select(. != "")))}' \
+  > "$STATE/last-sync.json.new"
+mv -f "$STATE/last-sync.json.new" "$STATE/last-sync.json"
+$ok

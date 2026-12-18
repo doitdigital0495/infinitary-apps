@@ -37,6 +37,9 @@ The `linux` call builds and checks every package `linux-packages.yml` makes (x64
 `dry-run` assembles `infinitary-builds.json`, `infinitary-<version>-downloads.tar.gz` (`feeds/` and `releases/v<version>/` with `.sha256` sidecars), `fork-release-manifest.json`, and `SHA256SUMS`, and uploads the `fork-release-bundle` artifact without creating a release.
 `build` does the same and saves a draft prerelease on the fork after checking under `contents: write` that no draft or published release already uses the tag.
 
+The home mirrors published fork releases into the folder its Tailscale serve exposes with the `infra/home-feed/` systemd user timer (`infra/home-feed/README.md`).
+It lists the fork's published, non-draft fork-version releases every 15 minutes, checks each new release's downloads archive against its `SHA256SUMS`, unpacks `feeds/` and `releases/v<version>/` outside the served folder, renames them in (release folder first, feed last) and keeps the newest three versions, so a refused or interrupted run leaves the served folder as it was.
+
 ## Update channels
 
 Every app update design follows the home-first rule (`docs/principles.md`, "The home computer updates first (captain, 2026-12-11)").
