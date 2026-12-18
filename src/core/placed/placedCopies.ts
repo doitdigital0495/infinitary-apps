@@ -164,6 +164,7 @@ export class PlacedCopies {
   /** Tasks whose working copy there is retired, so a second retirement says nothing twice. */
   private readonly retiredThere = new Set<string>();
   private readonly adopting: BranchAdoption;
+  private adoptOrder = 0;
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
   /** Closed tasks whose copy the feed said stays there at its close: said once. */
@@ -172,7 +173,7 @@ export class PlacedCopies {
   private readonly listedKept = new Set<string>();
 
   constructor(private readonly options: PlacedCopiesOptions) {
-    this.adopting = new BranchAdoption(options.tasks);
+    this.adopting = new BranchAdoption(options.tasks, options.paths);
   }
 
   /**
@@ -605,12 +606,34 @@ export class PlacedCopies {
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
-        const stamp = this.adopting.stamp(taskId, deviceId);
-        const adoption = this.adopting.stateFor(taskId, deviceId, ownBranch, stamp);
-        if (!other && adoption.kind === "unknown")
-          throw new Error(
-            "The task's branch on that computer could not be confirmed after an interrupted branch move.",
-          );
+        let adoption = this.adopting.stateFor(taskId, deviceId, ownBranch);
+        if (!other && adoption.kind === "unknown") {
+          const unconfirmed = () =>
+            new Error(
+              "The task's branch on that computer could not be confirmed after an interrupted branch move.",
+            );
+          if (
+            !listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH)
+          )
+            throw unconfirmed();
+          for (const target of adoption.unknown) {
+            try {
+              await this.ask(deviceId, "inf:working-copy:adopt-branch", [
+                {
+                  orderId: `adopt-branch:${target}:${ownBranch}:${this.options.now()}:${++this.adoptOrder}`,
+                  task: taskId,
+                  from: target,
+                  to: ownBranch,
+                  restore: true,
+                },
+              ]);
+            } catch {
+              throw unconfirmed();
+            }
+            this.adopting.recordRestore(taskId, deviceId, target, ownBranch, adoption.stamp);
+          }
+          adoption = this.adopting.stateFor(taskId, deviceId, ownBranch);
+        }
         const rebuilding = adoption.kind === "confirmed";
         // Pin `ownBranch` on `inf:working-copy:bundle` only while a confirmed
         // rebuild transition leaves the worker's mark ahead of `record.branch`,
@@ -636,11 +659,7 @@ export class PlacedCopies {
             // Skip stamping if the task moved off `ownBranch` while the bring ran.
             if (!other) {
               const current = this.options.tasks.get(taskId);
-              if (
-                current?.deviceId === deviceId &&
-                current.branch === ownBranch &&
-                this.adopting.stamp(taskId, deviceId) === stamp
-              )
+              if (current?.deviceId === deviceId && current.branch === ownBranch)
                 this.options.tasks.placement.recordHomeCopy(taskId, {
                   sha,
                   at: this.options.now(),
@@ -717,23 +736,21 @@ export class PlacedCopies {
           "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
         );
       const stamp = this.adopting.stamp(taskId, deviceId);
-      try {
-        await this.ask(deviceId, "inf:working-copy:adopt-branch", [
-          // Stamped per attempt: a computer answers an order id it already applied
-          // from memory, and the same move can be asked again after an undo.
-          {
-            orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
-            task: taskId,
-            from,
-            to,
-            ...(restore ? { restore } : {}),
-          },
-        ]);
-      } catch (caught) {
-        if (!restore) this.adopting.recordAdoptUnknown(taskId, deviceId, from, to, stamp);
-        else this.adopting.recordRestoreUnknown(taskId, deviceId, from, to, stamp);
-        throw caught;
-      }
+      // Persist uncertain binding ahead of sending so a crash or lost reply
+      // still protects the recorded branch across a home restart.
+      if (!restore) this.adopting.recordAdoptPending(taskId, deviceId, from, to, stamp);
+      else this.adopting.recordRestorePending(taskId, deviceId, from, to, stamp);
+      await this.ask(deviceId, "inf:working-copy:adopt-branch", [
+        // Stamped per attempt: a computer answers an order id it already applied
+        // from memory, and the same move can be asked again after an undo.
+        {
+          orderId: `adopt-branch:${from}:${to}:${this.options.now()}:${++this.adoptOrder}`,
+          task: taskId,
+          from,
+          to,
+          ...(restore ? { restore } : {}),
+        },
+      ]);
       if (!restore) this.adopting.recordAdopt(taskId, deviceId, from, to, stamp);
       else this.adopting.recordRestore(taskId, deviceId, from, to, stamp);
     });
