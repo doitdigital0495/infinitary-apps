@@ -289,7 +289,36 @@ let shared: unknown = null;
 process.on("unhandledRejection", (reason) => log(`unhandled: ${errorText(reason)}`));
 process.on("uncaughtException", (error) => log(`uncaught: ${errorText(error)}`));
 
+/**
+ * Brief grace before exiting on a group stop signal (such as systemd SIGTERM
+ * on VM reboot) so the parent process can handle its own signal and mark
+ * runtimes disposed before observing our exit. Well under `PANEL_KILL_WAIT_MS`,
+ * so `Runtime.kill()` and external SIGTERM outside shutdown still terminate
+ * promptly and confirm exit.
+ */
+const PANEL_SIGNAL_GRACE_MS = 250;
+const PANEL_STOP_SIGNALS: readonly NodeJS.Signals[] = ["SIGINT", "SIGTERM", "SIGHUP"];
+let stoppingOnSignal = false;
+
+for (const signal of PANEL_STOP_SIGNALS) {
+  process.on(signal, () => {
+    if (stoppingOnSignal) return;
+    stoppingOnSignal = true;
+    setTimeout(() => {
+      for (const s of PANEL_STOP_SIGNALS) process.removeAllListeners(s);
+      try {
+        process.kill(process.pid, signal);
+      } catch {
+        process.exit(143);
+      }
+    }, PANEL_SIGNAL_GRACE_MS);
+  });
+}
+
 port.listen((message) => {
+  if (message.type === "stop") {
+    process.exit(0);
+  }
   if (message.type === "load") {
     if (currentId) return;
     currentId = message.id;

@@ -155,6 +155,7 @@ export async function createServices(
     paused?: boolean;
     accepted?: () => void;
     policy?: ManagedPolicyOwner;
+    shutdownSignal?: AbortSignal;
   } = {},
 ): Promise<CoreServices> {
   const startTimings = new StartTimings();
@@ -766,6 +767,7 @@ export async function createServices(
     pluginRecords,
     runbooks,
     clock: ticker,
+    ...(options.shutdownSignal ? { shutdownSignal: options.shutdownSignal } : {}),
     emit,
   });
   const { personal, panelMounts } = homePersonal;

@@ -40,6 +40,11 @@ export type Core = {
   /** Request channels in; validates and answers every core-surface channel. */
   readonly dispatch: CoreDispatch;
   /**
+   * Synchronously prepares shutdown-sensitive children (panel background
+   * workers) for quit without touching SQLite, before async teardown runs.
+   */
+  beginDispose?: () => void;
+  /**
    * Stops every timer, session, and child process the core owns. Resolves
    * once the crewmates it cut mid-turn have settled, within a bound.
    */
@@ -74,6 +79,8 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /** Aborted synchronously when app shutdown begins, before personal panels activate. */
+  shutdownSignal?: AbortSignal;
 };
 
 export async function startCore(given: HostCapabilities, options: CoreOptions = {}): Promise<Core> {
@@ -137,6 +144,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(options.shutdownSignal ? { shutdownSignal: options.shutdownSignal } : {}),
   });
   let standbys: Standbys | undefined;
   // One set of window asks, so a window's answer reaches the move's asks and the first mate's alike.
@@ -264,6 +272,9 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     paths: services.paths,
     events,
     dispatch,
+    beginDispose: () => {
+      services.personal.beginShutdown();
+    },
     dispose: () => {
       // A quit is asked for here: whatever this stop cuts is a quit's cut,
       // even when the shell's limit ends the process before it finishes.
