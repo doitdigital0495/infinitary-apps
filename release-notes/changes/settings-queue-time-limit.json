@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "settings-queue-time-limit",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A stuck Settings change no longer blocks later Settings changes",
+      "body": "A Settings change that takes a long time, such as a sign-in waiting on the browser, no longer holds up other Settings changes for more than a minute and still finishes on its own.",
+      "noPicture": "This bounds waiting between Settings changes rather than changing a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

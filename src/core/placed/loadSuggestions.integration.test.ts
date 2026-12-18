@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import type { ResourceObservation } from "@shared/resources";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { takeHeavyRunPlace } from "../../../scripts/heavy-run-place";
+import { BUILD_NEEDS, takeHeavyRunPlace } from "../../../scripts/heavy-run-place";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
@@ -469,7 +469,7 @@ place.close();
     expect(endedPlaceholder?.kind).toBeUndefined();
 
     // 3. Older launcher without `suggest`: runs through the same `rerun` (runAsHold) path,
-    //    omits `--kind`, and passes fixed Mac numbers (--processors 2 --memory-mib 6144).
+    //    omits `--kind`, and passes platform-sized BUILD_NEEDS fallback (5632 MiB on Linux, 6144 on macOS).
     const fakeBin = join(dir, "old-bin");
     mkdirSync(fakeBin, { recursive: true });
     const fakeLoad = join(fakeBin, "infinitary-load-axi");
@@ -505,7 +505,9 @@ exit 1
         INFINITARY_LOAD_HOLD: "",
       },
     });
-    expect(JSON.parse(oldRan.stdout.trim())).toEqual({ processors: 2, memoryMib: 6144 });
-    expect(readFileSync(recordedFlags, "utf8").trim()).toBe("--processors 2 --memory-mib 6144");
+    expect(JSON.parse(oldRan.stdout.trim())).toEqual(BUILD_NEEDS);
+    expect(readFileSync(recordedFlags, "utf8").trim()).toBe(
+      `--processors ${BUILD_NEEDS.processors} --memory-mib ${BUILD_NEEDS.memoryMib}`,
+    );
   });
 });

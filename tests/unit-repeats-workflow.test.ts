@@ -8,12 +8,26 @@ const jobs = loadYamlFile(".github/workflows/ci.yml").jobs as Record<string, Job
 // parts past the ones that start at once starts nothing
 // (release-workflows-pr-checks.test.ts holds a wider change's, INF-5493).
 const needs = { "code-checks": { outputs: { "reach-parts": "" } } };
+// An internal pull request of a task branch: the head repository is this one, not a batch.
+const internalPull = {
+  repository: "infinitary-labs/infinitary-apps",
+  head_ref: "inf/ordinary",
+  base_ref: "main",
+  event: {
+    repository: { default_branch: "main" },
+    pull_request: { head: { repo: { full_name: "infinitary-labs/infinitary-apps" } } },
+  },
+};
 const selected = (event: string, sweep = event !== "pull_request") =>
   Object.entries(jobs)
     .filter(
       ([, job]) =>
         job.if === undefined ||
-        workflowValue(job.if, { github: { event_name: event }, inputs: { sweep }, needs }) === true,
+        workflowValue(job.if, {
+          github: { event_name: event, ...(event === "pull_request" ? internalPull : {}) },
+          inputs: { sweep },
+          needs,
+        }) === true,
     )
     .map(([name]) => name)
     .sort();
@@ -36,6 +50,7 @@ describe("PR CI leaves edited-unit rounds to local proof", () => {
       "browser-tests",
       "build",
       "code-checks",
+      "journeys-list",
       "reached-tests",
       "reached-tests-parts",
     ]);
@@ -46,7 +61,7 @@ describe("PR CI leaves edited-unit rounds to local proof", () => {
   });
 
   it.each([
-    ["push", ["browser-tests", "journeys-list", "reached-tests", "reached-tests-parts"]],
+    ["push", ["browser-tests", "reached-tests", "reached-tests-parts"]],
     ["workflow_dispatch", []],
   ])("preserves full ordinary cohorts on %s, without repeat jobs", (event, reached) => {
     expect(selected(event)).toEqual(

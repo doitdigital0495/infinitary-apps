@@ -268,6 +268,34 @@ describe("the computer signals", () => {
         both,
       ),
     ).toBe(macMini.computerId);
+    // SCR-853 Fix 3: rankScore (queue- and swap-penalized) orders computers with room; on equal scores, prefer fewer waiting heavy runs, then less swap.
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 5, rankScore: 0.5, waitingRuns: 9 },
+          { ...mini, roomFor: 3, rankScore: 3, waitingRuns: 0 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 2, waitingRuns: 5, swapUsedBytes: 0 },
+          { ...mini, roomFor: 2, waitingRuns: 0, swapUsedBytes: 0 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 2, waitingRuns: 0, swapUsedBytes: 4 * 1024 ** 3 },
+          { ...mini, roomFor: 2, waitingRuns: 0, swapUsedBytes: 0 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
   });
 
   /**

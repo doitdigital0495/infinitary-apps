@@ -1,8 +1,7 @@
 name: docs-site
 
-# The docs site's check (docs/docs-site.md, "The check"): each pushed task
-# branch and pull request that touches the site, or the design system files
-# it reads, builds it from its own package and lockfile and opens every page
+# The docs site's check (docs/docs-site.md, "The check"): each pull request
+# that touches the site, or the design system files it reads, builds it from its own package and lockfile and opens every page
 # in a browser that may reach only the site itself, then runs the publish
 # checks' tests and a publish rehearsal. It holds no secret and publishes
 # nothing (docs-site-publish.yml publishes, from main); the app's own check (ci.yml) skips its build for a
@@ -11,22 +10,6 @@ name: docs-site
 # catalog's folder names only, never a message, and a new language also adds
 # its words file under docs-site/, so message edits start nothing here.
 on:
-  push:
-    branches:
-      - "inf/**"
-      - "fm/task-*"
-    paths:
-      - "docs-site/**"
-      - ".claude/skills/infinitary-design/tokens/colors.css"
-      - ".claude/skills/infinitary-design/tokens/fonts.css"
-      - ".claude/skills/infinitary-design/tokens/typography.css"
-      - ".claude/skills/infinitary-design/assets/fonts/**"
-      - ".claude/skills/infinitary-design/assets/app-icon.svg"
-      - ".github/workflows/docs-site.yml"
-      - "scripts/docs-site-whats-new.ts"
-      - "src/shared/i18n/languages.ts"
-      - "release-notes/archive.json"
-      - "release-notes/releases/**"
   pull_request:
     paths:
       - "docs-site/**"

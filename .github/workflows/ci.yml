@@ -1,6 +1,6 @@
 name: ci
 
-# A pushed task branch and a pull request run the branch check as three
+# A pull request of a task branch runs the branch check as three
 # Linux jobs side by side (INF-5577's review, the captain's pick "Split the
 # branch check into three jobs that run side by side"), each from its own
 # install:
@@ -27,17 +27,13 @@ name: ci
 # never in extra PR repeat jobs, and once more here beside the tests that read
 # a changed file. Full unit, integration and probe sweeps run here only on
 # request, never on PRs.
-# A change here is a pushed task branch with no pull request of its own
-# (docs/forge.md, "Batches of your own"), so each push of a task's branch,
-# named inf/* by the naming runbook's words or fm/task-* from before, starts
-# these jobs, measured from the commit the branch left main at. A branch built
-# on a batch's version, as a held batch's repair is, skips every step after
-# finding that version and passes in about a minute: the batch's own run
-# checks it with every change beside it once it joins, the release notes
-# included (docs/testing.md, "A pushed branch"). A pull request runs the same
-# jobs on its merge commit: another person's, or a task's own from before it.
-# A batch pull request skips them, since batch-pull-request.yml runs the swept
-# batch on that version.
+# A change here is a task's branch with its pull request: each pull request
+# starts these jobs, and a push starts none, so a branch with an open pull
+# request runs once per version (docs/testing.md, "A pushed branch"). They run
+# on the pull request's merge commit and never skip a step: the base is its
+# merge commit's first parent. A batch pull request skips them, since
+# batch-pull-request.yml runs the swept batch on that version; the journey jobs
+# also skip an outside contributor's pull request, which contributors.yml runs.
 # A push to main starts none of these jobs (INF-2340): main.yml's full check
 # runs the same commands in verify.yml's linux-checks lane and its Linux test
 # groups, every probe included.
@@ -73,20 +69,16 @@ on:
         required: false
         type: boolean
         default: false
-      # A check-only branch is outside the push allowlist; request the
-      # branch check explicitly here when the diagnostic needs it.
+      # A check-only branch starts nothing on push; request the branch check
+      # explicitly here when the diagnostic needs it.
       branch_check:
-        description: Run the branch check a pushed task branch runs, measured from where the branch left main
+        description: Run the branch check a task branch's pull request runs, measured from where the branch left main
         required: false
         type: boolean
         default: false
-  # Each push of a task's branch; the app's own batch branches
-  # (infinitary-batch/*), check-only branches (tmp/**) and main start nothing
-  # here (docs/testing.md, "A diagnostic branch").
-  push:
-    branches:
-      - "inf/**"
-      - "fm/task-*"
+  # A pull request runs the check once per version; a push of a task branch
+  # starts nothing here, so a branch with an open pull request does not run
+  # twice (docs/testing.md, "A diagnostic branch").
   pull_request:
 
 # The change's base reads the batch's runs to find an earlier batch version a
@@ -99,14 +91,14 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# The branch check's four jobs run on every pushed task branch and pull
-# request, including release notes, and each stops after its base step on a
-# branch built on a batch's or a practice version. A request runs the code
-# checks and the build; one that names branch_check runs the branch check as a
-# push of its branch does, and is what a diagnostic branch asks for when it
-# needs it.
-# Full sweeps run only on a request: a push and a pull request name no
-# sweep, so those jobs skip at the job boundary.
+# The branch check's four jobs run on every pull request, including release
+# notes, and never skip a step: a pull request's base is its merge commit's
+# first parent. A request runs the code checks and the build. One that names
+# branch_check instead runs the branch check measured from origin/main, and
+# stops after its base step on a branch built on a batch's or a practice
+# version; a diagnostic branch asks for it when it needs that.
+# Full sweeps run only on a request: a pull request names no sweep, so those
+# jobs skip at the job boundary.
 # Each test step ends at 30 minutes (INF-1083, the captain's choice for unit
 # tests): a stuck test or wait ends sooner, by its own cap of at most 10
 # minutes (docs/test-cohorts.md, "Budgets"), and these steps take about two.
@@ -668,8 +660,9 @@ jobs:
   # A branch the base step leaves to the batch's run, a held batch's fix or a
   # told rebuild, skips after its base step and requests none.
   journeys-list:
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check }}
-    name: ${{ github.event_name == 'push' && 'Branch push · Journeys list (Linux)' || 'Manual request · Journeys list (Linux)' }}
+    # A batch pull request and an outside contributor's pull request skip it: the swept batch and contributors.yml run their journeys.
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !(startsWith(github.head_ref, 'infinitary-batch/') && github.base_ref == github.event.repository.default_branch) || github.event_name == 'workflow_dispatch' && inputs.branch_check }}
+    name: ${{ github.event_name == 'pull_request' && 'Pull request · Journeys list (Linux)' || 'Manual request · Journeys list (Linux)' }}
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     # The workflow's reads, and the success the journeys step posts for a proof that still holds.
     permissions:
@@ -720,6 +713,8 @@ jobs:
         if: ${{ steps.base.outputs.batch == '' }}
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          # A pull request's merge commit is checked out; its status belongs to the head it was opened from.
+          CHANGE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/journey-status.ts branch --base "$CHANGE_BASE"
 
   # The journeys the change's chooser lists, run beside the branch check's
@@ -738,14 +733,14 @@ jobs:
     concurrency: ci-${{ github.run_id }}-${{ github.run_attempt }}-journeys
     needs: journeys-list
     if: ${{ !cancelled() && needs.journeys-list.result == 'success' && needs.journeys-list.outputs.journeys != '' }}
-    name: Branch push · Journeys the change requests
+    name: ${{ github.event_name == 'pull_request' && 'Pull request · Journeys the change requests' || 'Manual request · Journeys the change requests' }}
     permissions:
       contents: read
       actions: write
       statuses: write
     uses: ./.github/workflows/journeys.yml
     with:
-      trigger: Branch push
+      trigger: ${{ github.event_name == 'pull_request' && 'Pull request' || 'Manual request' }}
       files: ${{ needs.journeys-list.outputs.journeys-files }}
       platforms: ${{ needs.journeys-list.outputs.journeys-platforms }}
       mac_once: ${{ needs.journeys-list.outputs.journeys-mac-once == 'true' }}
@@ -757,7 +752,7 @@ jobs:
   cancel-journeys:
     needs: [code-checks, journeys-list]
     if: ${{ !cancelled() && needs.code-checks.result == 'failure' && needs.journeys-list.outputs.journeys != '' }}
-    name: ${{ github.event_name == 'push' && 'Branch push · Cancel journeys after failed code checks' || 'Manual request · Cancel journeys after failed code checks' }}
+    name: ${{ github.event_name == 'pull_request' && 'Pull request · Cancel journeys after failed code checks' || 'Manual request · Cancel journeys after failed code checks' }}
     concurrency:
       group: ci-${{ github.run_id }}-${{ github.run_attempt }}-journeys
       cancel-in-progress: true
@@ -776,7 +771,7 @@ jobs:
   hold-for-journeys:
     needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys]
     if: ${{ !cancelled() && needs.journeys-list.outputs.journeys != '' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
-    name: ${{ github.event_name == 'push' && 'Branch push · Hold for the journeys the change requests' || 'Manual request · Hold for the journeys the change requests' }}
+    name: ${{ github.event_name == 'pull_request' && 'Pull request · Hold for the journeys the change requests' || 'Manual request · Hold for the journeys the change requests' }}
     # Two API calls with no checkout, as journeys.yml's mark job.
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     permissions:
