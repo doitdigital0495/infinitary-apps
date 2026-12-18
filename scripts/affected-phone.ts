@@ -7,7 +7,8 @@ import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
 import {
   dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
-  type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePasses, phoneToolEntry,
+  type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_LANE_NEEDS, phonePasses, phoneSmallMacSkips,
+  PHONE_STORE_TEST, phoneToolEntry,
 } from "./phone-test-plan.ts";
 import { phoneJobMinutes, phoneMacPace, type PhoneJobMinutes } from "./phone-deadlines.ts";
 
@@ -1265,9 +1266,14 @@ function main(): void {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Native phone gate\n\n${reason}\n`);
     process.exitCode = 1;
   };
-  // The Macs' pace, read before anything else, so a pace that cannot be read is refused before a phone Mac is taken.
+  // The Macs' pace and whether a small one skips its simulator passes, read before anything else, so a setting that
+  // cannot be read is refused before a phone Mac is taken.
   let pace: number;
-  try { pace = phoneMacPace(process.env.PHONE_MAC_PACE); } catch (error) { refuse((error as Error).message); return; }
+  let smallMacSkips: boolean;
+  try {
+    pace = phoneMacPace(process.env.PHONE_MAC_PACE);
+    smallMacSkips = phoneSmallMacSkips(process.env.PHONE_SMALL_MAC);
+  } catch (error) { refuse((error as Error).message); return; }
   const readable = readableBase(values.base, git);
   if ("refused" in readable) {
     refuse(readable.refused);
@@ -1411,7 +1417,8 @@ function main(): void {
       `On the iPhone Duo: ${selection.duoParts.join(" ") || "none"}.`,
       `Two additional passes on the iPhone (the iPad and the Duo run each of their own parts once): ${repeats.repeatParts.join(" ") || "none"}.`,
       ...Object.entries(selection.named ? {} : selection.toolTests ?? {}).map(([part, tests]) => `Edited tool tests every ${part} pass runs: ${tests.join(", ")}.`),
-      "", ...(jobs.length && pace !== 1 ? [`This check's Macs take ${pace} times the recorded minutes (PHONE_MAC_PACE), so each job's steps stop at ${pace} times their limits: each gate at ${jobs[0]!.minutes.gate} minutes, and the first job at ${jobs[0]!.minutes.job}.`, ""] : []),
+      "", ...(jobs.length && smallMacSkips ? [`A Mac below one simulated device's need of ${PHONE_LANE_NEEDS.processors} processors and ${PHONE_LANE_NEEDS.memoryMib / 1024} GiB skips its simulator passes and runs the rest (PHONE_SMALL_MAC), naming each pass it skipped.`, ""] : []),
+      ...(jobs.length && pace !== 1 ? [`This check's Macs take ${pace} times the recorded minutes (PHONE_MAC_PACE), so each job's steps stop at ${pace} times their limits: each gate at ${jobs[0]!.minutes.gate} minutes, and the first job at ${jobs[0]!.minutes.job}.`, ""] : []),
       ...(jobs.length ? ["#### Jobs", "", ...jobs.map((job) => `- ${job.label}: ${job.passes.map((pass) => `${pass.part}${pass.round > 1 ? ` round ${pass.round}` : ""} (${pass.device})`).join(", ")}`), ""] : []), ...(placement.length ? ["#### Parts", "", ...placement.map(row), ""] : [])].join("\n"));
 }
 

@@ -785,6 +785,32 @@ export function phoneLanes({ processors, memoryBytes }: { processors: number; me
     Math.floor(memoryBytes / (PHONE_LANE_NEEDS.memoryMib * 1024 ** 2))));
 }
 
+const PHONE_LANE_NEED = `${PHONE_LANE_NEEDS.processors} processors and ${PHONE_LANE_NEEDS.memoryMib / 1024} GiB`;
+
+/** Whether a repository asks its phone Macs below one simulated device's need (`PHONE_LANE_NEEDS`) to skip their
+ * simulator passes, from its variable `PHONE_SMALL_MAC`: `skip-simulators` asks, unset does not, and any other value is
+ * refused, naming what passes. GitHub's free standard Mac with Xcode 27 has 3 processors and 7 GB: at five times the
+ * phone Macs' limits, three of its five iPhone passes failed on waits the busy Mac missed, and another job's Mac stopped
+ * answering GitHub (run 50319568624). */
+export function phoneSmallMacSkips(setting: string | undefined): boolean {
+  const written = setting?.trim() ?? "";
+  if (false)
+    throw new Error(`PHONE_SMALL_MAC is ${JSON.stringify(setting)}: set it to skip-simulators to skip the simulator passes on a `
+      + `Mac below one simulated device's need of ${PHONE_LANE_NEED}, or leave it unset to run them there`);
+  return !!written;
+}
+
+/** Why a gate on `machine` skips its simulator passes, or undefined when it runs them: only a Mac below one simulated
+ * device's need skips, and only where `phoneSmallMacSkips` asks. Unset, such a Mac runs them on the one simulator
+ * `phoneLanes` always gives, so a phone Mac that shrank still fails its passes rather than passing without them. A skip
+ * keeps the package tests, the app's build and the parts on the Mac itself. */
+export function phoneSimulatorSkip(setting: string | undefined, { processors, memoryBytes }: { processors: number; memoryBytes: number }): string | undefined {
+  if (!phoneSmallMacSkips(setting)) return undefined;
+  if (processors >= PHONE_LANE_NEEDS.processors && memoryBytes >= PHONE_LANE_NEEDS.memoryMib * 1024 ** 2) return undefined;
+  return `This Mac has ${processors} processors and ${(memoryBytes / 1024 ** 3).toFixed(1)} GiB of memory, below the `
+    + `${PHONE_LANE_NEED} one simulated device needs, and PHONE_SMALL_MAC is skip-simulators`;
+}
+
 /** INF-6407: how many of `phoneLanes`' places one simulated device of each kind takes; a kind not named takes one.
  * On the compute Mac VMs of 10 processor cores and 9 GiB, an iPhone Duo beside another simulated device slowed both
  * 1.8 to 3.6 times: its fold part's test took 257 to 275 seconds there against 145 alone on a rented Mac's VM, and

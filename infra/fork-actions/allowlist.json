@@ -33,6 +33,7 @@
   ],
   "variables": {
     "MAC_QUEUES": "{\"phone\":\"xcode-27\",\"phone_small\":\"xcode-27\"}",
-    "PHONE_MAC_PACE": "5"
+    "PHONE_MAC_PACE": "5",
+    "PHONE_SMALL_MAC": "skip-simulators"
   }
 }

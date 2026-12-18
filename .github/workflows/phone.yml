@@ -273,6 +273,7 @@ jobs:
           node scripts/affected-phone.ts --request --base "$BASE_REF" --head HEAD --device "$DEVICE" "${coverage[@]}" "${since[@]}" --placement "$RUNNER_TEMP/phone-placement.json" >> "$GITHUB_OUTPUT"
         env:
           PHONE_MAC_PACE: ${{ vars.PHONE_MAC_PACE }}
+          PHONE_SMALL_MAC: ${{ vars.PHONE_SMALL_MAC }}
           BASE_REF: ${{ inputs.base || 'origin/main' }}
           LAST_PASS: ${{ steps.last-pass.outputs.commit }}
           BATCH_RUNS_TOKEN: ${{ github.token }}
@@ -307,6 +308,7 @@ jobs:
           grep '^jobs=' "$RUNNER_TEMP/phone-release-jobs.txt" >> "$GITHUB_OUTPUT"
         env:
           PHONE_MAC_PACE: ${{ vars.PHONE_MAC_PACE }}
+          PHONE_SMALL_MAC: ${{ vars.PHONE_SMALL_MAC }}
   # Each job's name leads with the caller's trigger (scripts/ci-job-names.mjs).
   native-phone:
     needs: request
@@ -502,7 +504,9 @@ jobs:
         name: Read and recover on iPhone and iPad
         # A dealt job's gate is stopped at its `minutes.gate`, 30 on the phone Macs, inside its job's limit, so an
         # over-long gate fails the job and its results, cleanup and evidence upload still run; an undealt job's gate keeps
-        # 90 minutes. The gate waits PHONE_MAC_PACE times each of its own deadlines and XCTest's allowance.
+        # 90 minutes. The gate waits PHONE_MAC_PACE times each of its own deadlines and XCTest's allowance. On a Mac below
+        # one simulated device's need, PHONE_SMALL_MAC set to skip-simulators has it skip and name its simulator passes,
+        # and run its package tests, the app's build and its parts on the Mac itself (`phoneSimulatorSkip`).
         timeout-minutes: ${{ matrix.passes && matrix.minutes.gate || 90 }}
         if: ${{ steps.scope.outputs.gate == 'true' }}
         run: |
@@ -537,6 +541,7 @@ jobs:
           INFINITARY_PHONE_STOP_EARLY: ${{ needs.request.outputs.stop_early == 'true' && '1' || '0' }}
           INFINITARY_PHONE_PACKAGE_CACHE: ${{ runner.temp }}/swift-packages
           PHONE_MAC_PACE: ${{ vars.PHONE_MAC_PACE }}
+          PHONE_SMALL_MAC: ${{ vars.PHONE_SMALL_MAC }}
       # A failed attempt keeps the run's passes for a rerun of this job; a save that fails never fails the check. A dealt
       # job another job's failure cancelled keeps its own too, since a rerun of the failed jobs reruns it.
       - name: Keep the passes for a rerun of this job

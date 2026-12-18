@@ -1,7 +1,7 @@
 /** INF-64 piece 2's native gate: disposable real home, simulators sized to the Mac, no signing. */
 import { type ChildProcess, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism, totalmem, userInfo } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -30,7 +30,7 @@ import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
 import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phoneMacPace, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
 import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
-import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
+import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, phoneSimulatorSkip, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
 
 // INF-800: with CI mode on, the phone check runs only through CI (docs/testing.md).
 const refusal = ciModeRefusal("phone");
@@ -140,6 +140,10 @@ const testBudget = (part: string, tests: readonly string[] | undefined) =>
   tests?.includes(PHONE_STORE_TEST) ? STORE_TEST_BUDGET_MS : phonePartBudget(part, recordedTimes);
 // A part the gate started, on its device's simulator or on the Mac.
 const onePartOnly = !!(values.xctestrun || values.mac);
+// A gate on a Mac below one simulated device's need, where its repository asks, starts no simulator (`phoneSimulatorSkip`).
+const simulatorSkip = onePartOnly ? undefined
+  : phoneSimulatorSkip(process.env.PHONE_SMALL_MAC, { processors: availableParallelism(), memoryBytes: totalmem() });
+if (simulatorSkip && storeSizes) throw new Error(`The store's pictures need a simulator: ${simulatorSkip}`);
 const repeatTests: Record<string, string[]> = JSON.parse(values["repeat-tests"] || "{}");
 for (const [part, tests] of Object.entries(repeatTests)) {
   if (!Array.isArray(tests) || tests.some((test) => typeof test !== "string")) throw new Error("Repeat tests must be arrays of identifiers");
@@ -604,10 +608,16 @@ const pressesKeys = (part: string) => !!PHONE_PARTS.find((each) => each.name ===
 const everyPart = async () => {
   const xcode = await run("xcodebuild", ["-version"]);
   phoneXcode(xcode);
+  if (simulatorSkip) {
+    const skipped = left.filter((job) => !partOnMac(job.part)).map(phonePassName);
+    const line = `${simulatorSkip}, so this gate starts no simulator and skips ${skipped.length} simulator passes: ${skipped.join(", ") || "none"}`;
+    console.log(`::notice title=Simulator passes skipped::${line}`);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Native phone gate\n\n${line}\n`);
+  }
   // INF-2125 piece 3: the simulators the first lanes use start, and wait for their wallpaper prewarm, while Xcode
   // builds, so their first parts begin as the build ends, or as a lane's prewarm finishes when that comes later; a
   // lane past --simulators' places starts its own when its places free.
-  const starting = new Map(firstPhoneLanes(lanePlan, simulators)
+  const starting = new Map(simulatorSkip ? [] : firstPhoneLanes(lanePlan, simulators)
     .map(({ device, number }) => [`${device} ${number}`, startSimulator(device)] as const));
   // A start that fails is heard by its lane's open, and every start settles before the gate's cleanup.
   for (const started of starting.values()) started.catch(() => {});
@@ -617,7 +627,7 @@ const everyPart = async () => {
 const everyPartOn = async (starting: Map<string, Promise<Lane>>, xcode: string) => {
   // INF-4241 piece 8: the hinge helper builds beside the app when a Duo part, or a part that presses keys, runs; its
   // failure fails those parts.
-  if (jobs.some((job) => job.device === "duo" || pressesKeys(job.part))) {
+  if (!simulatorSkip && jobs.some((job) => job.device === "duo" || pressesKeys(job.part))) {
     hingeHelper = buildPhoneHinge(run, root);
     hingeHelper.catch(() => {});
   }
@@ -703,7 +713,7 @@ const everyPartOn = async (starting: Map<string, Promise<Lane>>, xcode: string) 
   // INF-4326 (INF-4241's speed-ups): a part on the Mac runs beside the device lanes, one at a time, with no simulator:
   // its child starts its own disposable home and runs its tests from the package build the gate's package tests made.
   const onMac = left.filter((job) => partOnMac(job.part));
-  const onDevices = left.filter((job) => !partOnMac(job.part));
+  const onDevices = simulatorSkip ? [] : left.filter((job) => !partOnMac(job.part));
   const macGate = async (job: PhoneJob, stopping: AbortSignal): Promise<PhonePassEnd> => {
     const name = phonePassName(job);
     const began = Date.now();
@@ -726,7 +736,7 @@ const everyPartOn = async (starting: Map<string, Promise<Lane>>, xcode: string) 
   const macOutcomes = runSideBySide(onMac, 1, macGate, stopEarly);
   macOutcomes.catch(() => {});
   // Any part failing fails the gate; with --stop-early the first failure stops the rest.
-  const deviceOutcomes = await runDeviceLanes(onDevices, simulators, {
+  const deviceOutcomes = !onDevices.length ? [] : await runDeviceLanes(onDevices, simulators, {
     open: async (device, stopping, number) => {
       const lane = await (starting.get(`${device} ${number}`) ?? startSimulator(device)).catch((error: Error) => {
         throw new Error(`${device}: the simulator of its lane ${number} could not start, so that lane ran none of its parts: ${error.message}`);
@@ -940,8 +950,10 @@ try {
     for (const failure of failures) console.log(`::error::${failure}`);
   }
   await (values.mac ? macPart() : values.xctestrun ? onePart() : everyPart());
-  if (failures.length > 0) throw new Error(`The simulator tests passed, but ${failures.length} earlier check(s) failed: ${failures.join("; ")}`);
-  console.log(only ? `Native ${only === "waits" ? "wait-clock" : "tool"} tests passed on ${devices.join(" and ")}, with disposable simulators and homes.`
+  if (failures.length > 0)
+    throw new Error(`${simulatorSkip ? "The app built" : "The simulator tests passed"}, but ${failures.length} earlier check(s) failed: ${failures.join("; ")}`);
+  console.log(simulatorSkip ? "Everything this Mac ran passed; it skipped the simulator passes it cannot hold, as PHONE_SMALL_MAC asks."
+    : only ? `Native ${only === "waits" ? "wait-clock" : "tool"} tests passed on ${devices.join(" and ")}, with disposable simulators and homes.`
     : values.mac ? `The ${values.part![0]} part passed on this Mac, beside the simulated devices, against its own disposable Mac.`
     : values.xctestrun ? `The ${values.part![0]} part passed on the gate's simulator and its own disposable Mac.`
     : `Every part passed on ${devices.join(" and ")}, each simulator started once and every part on its own disposable Mac.`);

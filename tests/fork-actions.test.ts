@@ -9,6 +9,7 @@ import {
   planWorkflowChanges,
 } from "../scripts/fork-actions-apply.ts";
 import { phoneJobMinutes, phoneMacPace } from "../scripts/phone-deadlines.ts";
+import { phoneSimulatorSkip } from "../scripts/phone-test-plan.ts";
 
 const allowlist = JSON.parse(readFileSync(DEFAULT_ALLOWLIST_PATH, "utf8"));
 const trackedVariables = Object.entries(allowlist.variables as Record<string, string>).map(
@@ -100,12 +101,14 @@ describe("fork-actions allowlist and apply planner", () => {
 
   // GitHub stops a job on its hosted runners at 360 minutes whatever its
   // timeout-minutes say, so the fork's pace keeps its longest phone job inside.
-  it("keeps the fork's phone Macs on GitHub's hosted queue at a pace whose longest job fits GitHub's limit", () => {
+  it("keeps the fork's phone Macs on GitHub's hosted queue at a pace whose longest job fits GitHub's limit, skipping the simulators they cannot hold", () => {
     const queues = JSON.parse(allowlist.variables.MAC_QUEUES);
     expect([queues.phone, queues.phone_small]).toEqual(["xcode-27", "xcode-27"]);
     const pace = phoneMacPace(allowlist.variables.PHONE_MAC_PACE);
     expect(pace).toBeGreaterThan(1);
     expect(phoneJobMinutes({ builds: true, pace }).job).toBeLessThanOrEqual(360);
+    // Their 3 processors cannot hold one simulated device, so the fork's phone jobs skip their simulator passes there.
+    expect(phoneSimulatorSkip(allowlist.variables.PHONE_SMALL_MAC, { processors: 3, memoryBytes: 7 * 1024 ** 3 })).toBeDefined();
   });
 
   // The fork's phone check runs on GitHub's hosted Macs only with MAC_QUEUES
