@@ -1,0 +1,505 @@
+import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join, relative } from "node:path";
+import { promisify } from "node:util";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { assembleForkBundle, expectedAssetNames } from "../scripts/fork-release.ts";
+import { hostEnv } from "../src/core/hostEnv";
+import { scratchDir } from "./helpers/scratchDirs";
+
+// infra/home-feed/sync.sh and check.sh against a local stand-in for GitHub's
+// releases API, serving bundles that scripts/fork-release.ts assembles (the
+// release run's own code path). INA-8's home-feed part: mirror published
+// releases, check each against its SHA256SUMS, keep the newest three, and
+// never serve a half-written or tampered tree.
+vi.setConfig({ testTimeout: 30_000 });
+
+const run = promisify(execFile);
+const SCRIPTS = join(process.cwd(), "infra/home-feed");
+const REPO = "fork-owner/infinitary-apps";
+const SOURCE_COMMIT = "da97bf089ff8bb442ff793005fba25d3667cb1ee";
+const ROLLBACK_COMMIT = "6fbe74cf75eea8a6983fefc5abea1c474293f5a7";
+
+type Bundle = Map<string, Buffer>;
+
+function sha(bytes: Buffer | string): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function buildBundle(version: string): Bundle {
+  const names = expectedAssetNames(version);
+  const root = scratchDir("inf-home-feed-bundle-");
+  const inputs = join(root, "in");
+  const out = join(root, "out");
+  mkdirSync(inputs);
+  writeFileSync(join(inputs, names.deb), `deb payload ${version}`.repeat(500));
+  writeFileSync(join(inputs, names.windowsExe), `exe payload ${version}`.repeat(500));
+  writeFileSync(join(inputs, names.windowsZip), `zip payload ${version}`.repeat(500));
+  assembleForkBundle({
+    version,
+    sourceCommit: SOURCE_COMMIT,
+    rollbackVersion: "0.8.19-alpha.190",
+    rollbackTag: "v0.8.19-alpha.190",
+    rollbackCommit: ROLLBACK_COMMIT,
+    debPath: join(inputs, names.deb),
+    windowsExePath: join(inputs, names.windowsExe),
+    windowsZipPath: join(inputs, names.windowsZip),
+    outDir: out,
+  });
+  return new Map(readdirSync(out).map((name) => [name, readFileSync(join(out, name))]));
+}
+
+// Rewrites SHA256SUMS and the manifest so they agree with the bundle's files,
+// leaving only what the caller changed on purpose to disagree.
+function resign(bundle: Bundle, skip: string[] = []) {
+  const manifestName = "fork-release-manifest.json";
+  const manifest = JSON.parse(String(bundle.get(manifestName)));
+  for (const file of manifest.files) {
+    if (!skip.includes(file.name)) file.sha256 = sha(bundle.get(file.name) as Buffer);
+  }
+  bundle.set(manifestName, Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
+  signSums(bundle);
+}
+
+function signSums(bundle: Bundle) {
+  const lines = [...bundle.keys()]
+    .filter((name) => name !== "SHA256SUMS")
+    .sort()
+    .map((name) => `${sha(bundle.get(name) as Buffer)}  ${name}`);
+  bundle.set("SHA256SUMS", Buffer.from(`${lines.join("\n")}\n`));
+}
+
+// Unpacks a bundle's downloads archive, lets the caller change the tree, packs
+// it again and re-signs everything except the files named in skip.
+async function repack(
+  bundle: Bundle,
+  version: string,
+  change: (tree: string) => void,
+  skip: string[] = [],
+) {
+  const archiveName = `infinitary-${version}-downloads.tar.gz`;
+  const work = scratchDir("inf-home-feed-repack-");
+  writeFileSync(join(work, "a.tgz"), bundle.get(archiveName) as Buffer);
+  await run("tar", ["-xzf", join(work, "a.tgz"), "-C", work]);
+  change(work);
+  await run("tar", ["-czf", join(work, "b.tgz"), "-C", work, "feeds", "releases"]);
+  bundle.set(archiveName, readFileSync(join(work, "b.tgz")));
+  resign(bundle, skip);
+}
+
+function treeDigest(root: string): string {
+  const lines: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir).sort()) {
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) {
+        lines.push(`d ${relative(root, full)}`);
+        walk(full);
+      } else lines.push(`f ${relative(root, full)} ${sha(readFileSync(full))}`);
+    }
+  };
+  walk(root);
+  return lines.join("\n");
+}
+
+const servers: Server[] = [];
+afterEach(async () => {
+  for (const server of servers.splice(0)) {
+    server.closeAllConnections();
+    await new Promise((done) => server.close(done));
+  }
+});
+
+async function standIn() {
+  const releases: { tag_name: string; draft: boolean }[] = [];
+  const bundles = new Map<string, Bundle>();
+  const archiveRequests: string[] = [];
+  const hold = { archive: false };
+  const served = { root: "" };
+  const server = createServer((req, res) => {
+    const url = req.url ?? "";
+    if (url.startsWith(`/repos/${REPO}/releases`)) {
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify(releases));
+      return;
+    }
+    if (url === "/other/feeds/infinitary-builds.json") {
+      res.end("{}"); // a feed that is not the folder's
+      return;
+    }
+    if (url.startsWith("/served/") && existsSync(join(served.root, url.slice(8)))) {
+      res.end(readFileSync(join(served.root, url.slice(8))));
+      return;
+    }
+    const m = /^\/dl\/(v[^/]+)\/([^/]+)$/.exec(url);
+    const body = m && bundles.get(m[1] as string)?.get(m[2] as string);
+    if (!body) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+    if (m[2]?.endsWith(".tar.gz")) {
+      archiveRequests.push(m[1] as string);
+      if (hold.archive) {
+        res.write(body.subarray(0, 10));
+        return; // never ends: the sync is killed meanwhile
+      }
+    }
+    res.end(body);
+  });
+  servers.push(server);
+  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const base = join(scratchDir("inf-home-feed-base-"), "infinitary-fork");
+  served.root = join(base, "downloads");
+  const env = {
+    ...hostEnv(),
+    HOME_FEED_REPO: REPO,
+    HOME_FEED_BASE: base,
+    HOME_FEED_API: origin,
+    HOME_FEED_DOWNLOAD_PREFIX: `${origin}/dl/`,
+    HOME_FEED_PROTO: "=http",
+    HOME_FEED_NO_SYSTEMD: "1",
+  };
+  const publish = (version: string, draft = false) => {
+    releases.unshift({ tag_name: `v${version}`, draft });
+    bundles.set(`v${version}`, buildBundle(version));
+  };
+  const sh = async (script: string, args: string[] = []) => {
+    try {
+      const { stdout, stderr } = await run("bash", [join(SCRIPTS, script), ...args], { env });
+      return { code: 0, out: stdout + stderr };
+    } catch (error) {
+      const failed = error as { code: number; stdout: string; stderr: string };
+      return { code: failed.code, out: failed.stdout + failed.stderr };
+    }
+  };
+  return {
+    origin,
+    releases,
+    bundles,
+    base,
+    root: join(base, "downloads"),
+    publish,
+    sh,
+    hold,
+    archiveRequests,
+    env,
+  };
+}
+
+// The scripts use setsid, flock and GNU realpath and sha256sum: Linux only.
+describe.runIf(process.platform === "linux")("home feed sync", () => {
+  it("unpacks a published release, skips a draft, and the check passes", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    home.publish("0.8.19-alpha.9002", true);
+    // an upstream-shaped alpha, which the release workflow never builds as a fork version
+    home.releases.unshift({ tag_name: "v0.8.19-alpha.190", draft: false });
+
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(0);
+
+    expect(readdirSync(join(home.root, "releases"))).toEqual(["v0.8.19-alpha.9001"]);
+    const names = expectedAssetNames("0.8.19-alpha.9001");
+    expect(readdirSync(join(home.root, "releases/v0.8.19-alpha.9001")).sort()).toEqual(
+      [names.deb, names.windowsExe, names.windowsZip]
+        .flatMap((name) => [name, `${name}.sha256`])
+        .sort(),
+    );
+    const bundle = home.bundles.get("v0.8.19-alpha.9001") as Bundle;
+    expect(readFileSync(join(home.root, "feeds/infinitary-builds.json"))).toEqual(
+      bundle.get("infinitary-builds.json"),
+    );
+    expect(home.archiveRequests).toEqual(["v0.8.19-alpha.9001"]);
+
+    const check = await home.sh("check.sh");
+    expect(check.out).toContain("ok:   feed names 0.8.19-alpha.9001");
+    expect(check.code).toBe(0);
+  });
+
+  it("keeps the newest three versions and points the feed at the newest", async () => {
+    const home = await standIn();
+    // Published out of order: the newest three are chosen by version, not by release date.
+    for (const n of [9003, 9001, 9004, 9002]) home.publish(`0.8.19-alpha.${n}`);
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    expect(readdirSync(join(home.root, "releases")).sort()).toEqual([
+      "v0.8.19-alpha.9002",
+      "v0.8.19-alpha.9003",
+      "v0.8.19-alpha.9004",
+    ]);
+    const feed = JSON.parse(readFileSync(join(home.root, "feeds/infinitary-builds.json"), "utf8"));
+    expect(feed.channels.alpha.version).toBe("0.8.19-alpha.9004");
+
+    home.publish("0.8.19-alpha.9005");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    expect(readdirSync(join(home.root, "releases")).sort()).toEqual([
+      "v0.8.19-alpha.9003",
+      "v0.8.19-alpha.9004",
+      "v0.8.19-alpha.9005",
+    ]);
+    expect((await home.sh("check.sh")).code).toBe(0);
+    const before = home.archiveRequests.length;
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    expect(home.archiveRequests.length).toBe(before);
+  });
+
+  it("refuses an archive that differs from SHA256SUMS and leaves the folder as it was", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    const before = treeDigest(home.root);
+
+    home.publish("0.8.19-alpha.9002");
+    const bundle = home.bundles.get("v0.8.19-alpha.9002") as Bundle;
+    const archive = bundle.get("infinitary-0.8.19-alpha.9002-downloads.tar.gz") as Buffer;
+    archive[archive.length - 20] = (archive[archive.length - 20] as number) ^ 0xff;
+
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(1);
+    expect(synced.out).toContain("does not match SHA256SUMS");
+    expect(treeDigest(home.root)).toBe(before);
+    expect(readdirSync(join(home.base, "staging"))).toEqual([]);
+  });
+
+  it("refuses a release whose inner file differs from SHA256SUMS even when the archive is re-signed", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    const before = treeDigest(home.root);
+
+    home.publish("0.8.19-alpha.9002");
+    const bundle = home.bundles.get("v0.8.19-alpha.9002") as Bundle;
+    const version = "0.8.19-alpha.9002";
+    // Re-pack with a different .deb and re-sign everything except the deb's own
+    // manifest entry: the archive hash now agrees, the deb does not.
+    await repack(
+      bundle,
+      version,
+      (tree) =>
+        writeFileSync(
+          join(tree, `releases/v${version}/${expectedAssetNames(version).deb}`),
+          "a different package",
+        ),
+      [expectedAssetNames(version).deb],
+    );
+
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(1);
+    expect(synced.out).toContain("does not match SHA256SUMS");
+    expect(treeDigest(home.root)).toBe(before);
+  });
+
+  it("refuses an archive that carries a path outside feeds/ and releases/v<version>/", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    const bundle = home.bundles.get("v0.8.19-alpha.9001") as Bundle;
+    const version = "0.8.19-alpha.9001";
+    await repack(bundle, version, (tree) => writeFileSync(join(tree, "feeds/extra.json"), "{}"));
+
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(1);
+    expect(synced.out).toContain("other paths");
+    expect(existsSync(join(home.root, "releases/v0.8.19-alpha.9001"))).toBe(false);
+    expect(readdirSync(join(home.root, "feeds"))).toEqual([]);
+  });
+
+  it("refuses an archive holding a hidden folder, even re-signed", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    await repack(home.bundles.get("v0.8.19-alpha.9001") as Bundle, "0.8.19-alpha.9001", (tree) =>
+      mkdirSync(join(tree, "releases/v0.8.19-alpha.9001/.hidden")),
+    );
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(1);
+    expect(synced.out).toContain("other folders");
+    expect(existsSync(join(home.root, "releases/v0.8.19-alpha.9001"))).toBe(false);
+  });
+
+  it("refuses an unpacked feed that differs from SHA256SUMS and a sidecar with extra newlines", async () => {
+    const version = "0.8.19-alpha.9001";
+    const home = await standIn();
+    home.publish(version);
+    await repack(home.bundles.get(`v${version}`) as Bundle, version, (tree) => {
+      const feed = join(tree, "feeds/infinitary-builds.json");
+      writeFileSync(feed, `${readFileSync(feed, "utf8")}\n`);
+    });
+    const feedRefused = await home.sh("sync.sh");
+    expect(feedRefused.code).toBe(1);
+    expect(feedRefused.out).toContain("the feed does not match SHA256SUMS");
+
+    const other = await standIn();
+    other.publish(version);
+    await repack(other.bundles.get(`v${version}`) as Bundle, version, (tree) => {
+      const sidecar = join(tree, `releases/v${version}/${expectedAssetNames(version).deb}.sha256`);
+      writeFileSync(sidecar, `${readFileSync(sidecar, "utf8")}\n`);
+    });
+    const sidecarRefused = await other.sh("sync.sh");
+    expect(sidecarRefused.code).toBe(1);
+    expect(sidecarRefused.out).toContain(".sha256 does not match SHA256SUMS");
+    expect(existsSync(join(other.root, "releases", `v${version}`))).toBe(false);
+  });
+
+  it("refuses a manifest with no files, a short digest, or a disagreeing digest", async () => {
+    const version = "0.8.19-alpha.9001";
+    const edits: [string, (manifest: { files: { sha256: string }[] }) => void][] = [
+      [
+        "does not list",
+        (m) => {
+          m.files = [];
+        },
+      ],
+      [
+        "does not list",
+        (m) => {
+          (m.files[0] as { sha256: string }).sha256 = "abc";
+        },
+      ],
+      [
+        "disagree on",
+        (m) => {
+          (m.files[0] as { sha256: string }).sha256 = "0".repeat(64);
+        },
+      ],
+    ];
+    for (const [message, edit] of edits) {
+      const home = await standIn();
+      home.publish(version);
+      const bundle = home.bundles.get(`v${version}`) as Bundle;
+      const manifest = JSON.parse(String(bundle.get("fork-release-manifest.json")));
+      edit(manifest);
+      bundle.set("fork-release-manifest.json", Buffer.from(JSON.stringify(manifest)));
+      signSums(bundle);
+      const synced = await home.sh("sync.sh");
+      expect(synced.code, message).toBe(1);
+      expect(synced.out, message).toContain(message);
+      expect(existsSync(join(home.root, "releases", `v${version}`)), message).toBe(false);
+    }
+  });
+
+  it("skips a tag with a leading zero and checks a final SHA256SUMS line with no newline", async () => {
+    const home = await standIn();
+    home.releases.unshift({ tag_name: "v0.8.19-alpha.09002", draft: false });
+    home.publish("0.8.19-alpha.9001");
+    const bundle = home.bundles.get("v0.8.19-alpha.9001") as Bundle;
+    const sums = String(bundle.get("SHA256SUMS")).trimEnd().split("\n");
+    sums[sums.length - 1] = `not-a-digest  ${sums[sums.length - 1]?.slice(66)}`;
+    bundle.set("SHA256SUMS", Buffer.from(sums.join("\n")));
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(1);
+    expect(synced.out).toContain("malformed SHA256SUMS line");
+    expect(home.archiveRequests).toEqual(["v0.8.19-alpha.9001"]);
+  });
+
+  it("still installs a good release when a sibling release is refused", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    home.publish("0.8.19-alpha.9002");
+    const bad = home.bundles.get("v0.8.19-alpha.9002") as Bundle;
+    bad.set("SHA256SUMS", Buffer.from("not a sums file\n"));
+    const synced = await home.sh("sync.sh");
+    expect(synced.code).toBe(1);
+    expect(readdirSync(join(home.root, "releases"))).toEqual(["v0.8.19-alpha.9001"]);
+    expect(
+      JSON.parse(readFileSync(join(home.root, "feeds/infinitary-builds.json"), "utf8")).channels
+        .alpha.version,
+    ).toBe("0.8.19-alpha.9001");
+    const check = await home.sh("check.sh");
+    expect(check.code).toBe(1);
+    expect(check.out).toContain("FAIL: last sync refused: 0.8.19-alpha.9002");
+  });
+
+  it("leaves the served folder as it was when a sync is killed mid-download", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    const before = treeDigest(home.root);
+
+    home.publish("0.8.19-alpha.9002");
+    home.hold.archive = true;
+    // setsid gives a process group that stands in for the service's cgroup, which systemd kills whole.
+    const child = execFile("setsid", ["bash", join(SCRIPTS, "sync.sh")], { env: home.env });
+    await vi.waitFor(() => expect(home.archiveRequests).toContain("v0.8.19-alpha.9002"));
+    process.kill(-(child.pid as number), "SIGKILL");
+    await vi.waitFor(() => expect(child.exitCode ?? child.signalCode).not.toBeNull());
+    expect(treeDigest(home.root)).toBe(before);
+
+    home.hold.archive = false;
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    expect(readdirSync(join(home.root, "releases")).sort()).toEqual([
+      "v0.8.19-alpha.9001",
+      "v0.8.19-alpha.9002",
+    ]);
+  });
+
+  it("changes nothing and fails when GitHub cannot be read", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    const before = treeDigest(home.root);
+    const dead = { ...home.env, HOME_FEED_API: "http://127.0.0.1:9" };
+    const result = await run("bash", [join(SCRIPTS, "sync.sh")], { env: dead }).then(
+      () => 0,
+      (error: { code: number }) => error.code,
+    );
+    expect(result).toBe(1);
+    expect(treeDigest(home.root)).toBe(before);
+  });
+
+  it("refuses a base folder inside the app's data folder", async () => {
+    const home = await standIn();
+    const scratchHome = scratchDir("inf-home-feed-home-");
+    const base = join(scratchHome, ".config/infinitary/feed");
+    const env = {
+      ...home.env,
+      HOME: scratchHome,
+      XDG_CONFIG_HOME: join(scratchHome, ".config"),
+      HOME_FEED_BASE: base,
+    };
+    const code = await run("bash", [join(SCRIPTS, "sync.sh")], { env }).then(
+      () => 0,
+      (error: { code: number }) => error.code,
+    );
+    expect(code).toBe(2);
+    expect(existsSync(join(base, "downloads"))).toBe(false);
+  });
+});
+
+describe.runIf(process.platform === "linux")("home feed check", () => {
+  it("reads the feed through a served address and fails on a missing or different one", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+
+    const good = await home.sh("check.sh", ["--url", `${home.origin}/served/`]);
+    expect(good.out).toContain("ok:   served feed equals the folder's");
+    expect(good.code).toBe(0);
+
+    const missing = await home.sh("check.sh", ["--url", `${home.origin}/nowhere/`]);
+    expect(missing.code).toBe(1);
+    expect(missing.out).toContain("FAIL: the feed at");
+
+    const differs = await home.sh("check.sh", ["--url", `${home.origin}/other/`]);
+    expect(differs.code).toBe(1);
+  });
+
+  it("fails a release folder whose package differs from its sidecar, with no ok line for it", async () => {
+    const home = await standIn();
+    home.publish("0.8.19-alpha.9001");
+    expect((await home.sh("sync.sh")).code).toBe(0);
+    const names = expectedAssetNames("0.8.19-alpha.9001");
+    writeFileSync(join(home.root, `releases/v0.8.19-alpha.9001/${names.deb}`), "changed");
+    const check = await home.sh("check.sh");
+    expect(check.code).toBe(1);
+    expect(check.out).toContain("does not match its sidecar");
+    expect(check.out).not.toContain("holds 3 checked files");
+  });
+
+  it("fails without a served folder", async () => {
+    const home = await standIn();
+    expect((await home.sh("check.sh")).code).toBe(1);
+  });
+});
