@@ -246,4 +246,32 @@ describe("Outlook under the organization's MCP server policy", () => {
     expect(answer.text).toContain("was not sent");
     expect(setup.reached()).toBe(before);
   });
+
+  it("sends nothing when its command stops while the call is still connecting", async () => {
+    const setup = await world();
+    const id = await setup.add();
+    await setup.setHome({
+      ...NO_MCP_POLICY,
+      allowedMcpServers: [entries({ serverCommand: setup.command })],
+    });
+    const sent = setup.standIn.graphRequests.length;
+    const stopped = new AbortController();
+
+    // The stop lands while the call waits for its link: only the check after
+    // connecting can hold the call back, not the check before it.
+    const answer = setup.binding.call(
+      id,
+      "list_mail",
+      { folder: "inbox" },
+      task,
+      undefined,
+      stopped.signal,
+    );
+    stopped.abort();
+
+    const outcome = await answer;
+    expect(outcome).toMatchObject({ refused: "refused" });
+    expect(outcome.text).toContain("was not sent");
+    expect(setup.standIn.graphRequests.length).toBe(sent);
+  });
 });
