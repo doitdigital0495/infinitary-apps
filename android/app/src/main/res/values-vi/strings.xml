@@ -2521,6 +2521,7 @@
     <string name="integrationsMcpSignInReason">Infinitary hoàn tất đăng nhập %1$s của bạn bằng mã bí mật của ứng dụng bạn.</string>
     <string name="integrationsMcpSignInResult">Một đăng nhập %1$s, khóa lâu dài giữ trong Bí mật</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows không tự khởi động %1$s: hãy viết chương trình chạy tệp đó ở phía trước, chẳng hạn node.exe cho tệp JavaScript hoặc python.exe cho tệp Python.</string>
+    <string name="integrationsMollieWriteScopeRefused">Mollie đã cấp quyền ghi (%1$s). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.</string>
     <string name="integrationsOutlookOfferBody">%1$s kết nối tới Microsoft Outlook chỉ để đọc và tạo bản nháp không người nhận, thông qua ứng dụng Microsoft Entra do bạn đăng ký. Các hành động đều hỏi bạn trên thẻ trước.</string>
     <string name="integrationsOutlookOfferOpen">Mở Tích hợp: phần thiết lập Outlook mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.</string>
     <string name="integrationsOutlookRemovedNotice">Đã dừng %1$s và xóa thông tin đăng nhập đã lưu khỏi Bí mật. Để thu hồi luôn quyền chấp thuận phía Microsoft, hãy gỡ ứng dụng trong phần quyền tài khoản Microsoft của bạn.</string>

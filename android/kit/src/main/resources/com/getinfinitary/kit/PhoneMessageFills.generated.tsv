@@ -2345,6 +2345,7 @@ integrationsMcpSignInOperation	name
 integrationsMcpSignInReason	name	
 integrationsMcpSignInResult	name	
 integrationsMcpWindowsOpensWithApp	file	
+integrationsMollieWriteScopeRefused	scopes	
 integrationsOutlookOfferBody	name	
 integrationsOutlookOfferOpen		
 integrationsOutlookRemovedNotice	name	

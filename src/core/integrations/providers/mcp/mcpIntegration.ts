@@ -20,7 +20,7 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
-import { isMollieAddress, MOLLIE_READ_SCOPES, mollieWriteScopes } from "@shared/mollie";
+import { isMollieAddress } from "@shared/mollie";
 import {
   isOutlookCommandPrefix,
   isOutlookRuns,
@@ -64,7 +64,7 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
-import { MOLLIE_ABOUT } from "./mollie";
+import { isMollieRuns, MOLLIE_ABOUT, mollieRenewalRefusal, mollieSignInOptions } from "./mollie";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
@@ -651,17 +651,10 @@ export function mcpIntegration(
         throw new McpConnectError(`${name}'s sign-in did not renew (status ${response.status}).`);
       }
       const existing = servers.find((entry) => entry.id === id);
-      if (
-        (existing ? mollieServer(existing) : isMollieAddress(signIn.resource ?? "")) &&
-        typeof body.scope === "string"
-      ) {
-        const writes = mollieWriteScopes(body.scope);
-        if (writes.length > 0) {
-          signedOut(id);
-          throw new McpSignedOutError(
-            m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") }),
-          );
-        }
+      const writeRefusal = mollieRenewalRefusal(existing?.runs, signIn.resource, body.scope);
+      if (writeRefusal) {
+        signedOut(id);
+        throw new McpSignedOutError(writeRefusal);
       }
       const expiresAt = expiryOf(body.expires_in, now());
       access.set(id, { token, ...(expiresAt !== undefined ? { expiresAt } : {}) });
@@ -792,16 +785,7 @@ export function mcpIntegration(
       ...(app ? { app } : {}),
       appPort: ownAppPort,
       ...(isSlackAddress(url) ? { declared: SLACK_USER_SCOPES } : {}),
-      ...(isMollieAddress(url)
-        ? {
-            pinnedScopes: MOLLIE_READ_SCOPES,
-            checkGrantedScope: (granted: string | undefined) => {
-              const writes = mollieWriteScopes(granted);
-              if (writes.length === 0) return undefined;
-              return m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") });
-            },
-          }
-        : {}),
+      ...mollieSignInOptions(url),
       open: async (page, to) => {
         await open(page, to);
         handle.opened({ page, again: () => open(page, to) });
@@ -1210,19 +1194,18 @@ export function mcpIntegration(
       return false;
     }
   };
-  const mollieServer = (server: Pick<McpSavedServer, "runs">): boolean => {
-    try {
-      const runs = parseRuns(server.runs);
-      return runs.kind === "address" && isMollieAddress(runs.url);
-    } catch {
-      return false;
-    }
-  };
 
   const connectionOf = (server: McpSavedServer): IntegrationConnection => {
     const isOutlook = isOutlookRuns(server.runs);
     const isSlack = slackServer(server);
-    const isMollie = mollieServer(server);
+    const isMollie = isMollieRuns(server.runs);
+    const about = isOutlook
+      ? OUTLOOK_ABOUT
+      : isSlack
+        ? SLACK_ABOUT
+        : isMollie
+          ? MOLLIE_ABOUT
+          : undefined;
     return {
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
@@ -1233,13 +1216,7 @@ export function mcpIntegration(
       ...runsAtOf(server.runs),
       ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
       actions: actionsOf(server, isSlack, isOutlook, isMollie),
-      ...(isOutlook
-        ? { about: OUTLOOK_ABOUT }
-        : isSlack
-          ? { about: SLACK_ABOUT }
-          : isMollie
-            ? { about: MOLLIE_ABOUT }
-            : {}),
+      ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
       (isOutlook && outlook.hasSignIn(server.id))

@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":

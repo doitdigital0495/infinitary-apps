@@ -80,7 +80,7 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
-import type { IntegrationSettings } from "./store";
+import { actionEnabled, applyActionSwitches, type IntegrationSettings } from "./store";
 import {
   actionSignature,
   IntegrationYeses,
@@ -130,11 +130,6 @@ const FENCE_VALUE_BYTES = 8;
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 
 /** One action as a list names it: its rule, and the inputs it requires when it has any. */
-function actionEnabled(settings: IntegrationSettings, spec: IntegrationActionSpec): boolean {
-  if (spec.startsOff) return settings.on?.includes(spec.name) === true;
-  return !settings.off?.includes(spec.name);
-}
-
 function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
   const required = requiredInputs(spec);
   return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
@@ -1608,28 +1603,10 @@ Do not repeat this call; read ${name} to check what happened first.`
         throw new IntegrationRefusal(
           `${this.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
         );
-      const off = new Set(next.off ?? []);
-      const onSet = new Set(next.on ?? []);
-      for (const [name, on] of Object.entries(patch.actions)) {
+      for (const name of applyActionSwitches(next, row.connection.actions, patch.actions)) {
         const spec = row.connection.actions.find((entry) => entry.name === name);
-        const wasOn = spec
-          ? actionEnabled({ off: [...off], on: [...onSet] }, spec)
-          : !off.has(name);
-        if (spec && on !== wasOn) this.grant(row, spec, false);
-        if (spec?.startsOff) {
-          off.delete(name);
-          if (on) onSet.add(name);
-          else onSet.delete(name);
-        } else {
-          onSet.delete(name);
-          if (on) off.delete(name);
-          else off.add(name);
-        }
+        if (spec) this.grant(row, spec, false);
       }
-      if (off.size > 0) next.off = [...off].sort();
-      else delete next.off;
-      if (onSet.size > 0) next.on = [...onSet].sort();
-      else delete next.on;
     }
     if (Object.keys(next).length > 0) all[id] = next;
     else delete all[id];

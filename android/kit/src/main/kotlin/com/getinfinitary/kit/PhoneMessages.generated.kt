@@ -2351,6 +2351,7 @@ object PhoneMessages {
     fun `integrationsMcpSignInReason`(`name`: String): String = PhoneWords.format("integrationsMcpSignInReason", listOf(`name`))
     fun `integrationsMcpSignInResult`(`name`: String): String = PhoneWords.format("integrationsMcpSignInResult", listOf(`name`))
     fun `integrationsMcpWindowsOpensWithApp`(`file`: String): String = PhoneWords.format("integrationsMcpWindowsOpensWithApp", listOf(`file`))
+    fun `integrationsMollieWriteScopeRefused`(`scopes`: String): String = PhoneWords.format("integrationsMollieWriteScopeRefused", listOf(`scopes`))
     fun `integrationsOutlookOfferBody`(`name`: String): String = PhoneWords.format("integrationsOutlookOfferBody", listOf(`name`))
     fun `integrationsOutlookOfferOpen`(): String = PhoneWords.format("integrationsOutlookOfferOpen", listOf())
     fun `integrationsOutlookRemovedNotice`(`name`: String): String = PhoneWords.format("integrationsOutlookRemovedNotice", listOf(`name`))

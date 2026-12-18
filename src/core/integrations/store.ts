@@ -81,6 +81,46 @@ export type IntegrationSettings = z.infer<typeof entrySchema> & {
   on?: string[];
 };
 
+/** Whether an action is enabled under its settings (`startsOff` actions require explicit `on`). */
+export function actionEnabled(
+  settings: Pick<IntegrationSettings, "off" | "on">,
+  spec: { name: string; startsOff?: true },
+): boolean {
+  return spec.startsOff
+    ? settings.on?.includes(spec.name) === true
+    : !settings.off?.includes(spec.name);
+}
+
+/** Apply action on/off switch changes to `next`, returning the names whose enabled state changed. */
+export function applyActionSwitches(
+  next: IntegrationSettings,
+  specs: readonly { name: string; startsOff?: true }[],
+  patch: Record<string, boolean>,
+): string[] {
+  const off = new Set(next.off ?? []);
+  const onSet = new Set(next.on ?? []);
+  const flipped: string[] = [];
+  for (const [name, on] of Object.entries(patch)) {
+    const spec = specs.find((entry) => entry.name === name);
+    const wasOn = spec ? actionEnabled({ off: [...off], on: [...onSet] }, spec) : !off.has(name);
+    if (spec && on !== wasOn) flipped.push(name);
+    if (spec?.startsOff) {
+      off.delete(name);
+      if (on) onSet.add(name);
+      else onSet.delete(name);
+    } else {
+      onSet.delete(name);
+      if (on) off.delete(name);
+      else off.add(name);
+    }
+  }
+  if (off.size > 0) next.off = [...off].sort();
+  else delete next.off;
+  if (onSet.size > 0) next.on = [...onSet].sort();
+  else delete next.on;
+  return flipped;
+}
+
 const idSchema = z.string().min(1).max(48);
 const fileSchema = z.record(idSchema, entrySchema);
 const moreOffSchema = z.record(idSchema, z.array(actionNameSchema));

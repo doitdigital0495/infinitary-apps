@@ -2351,6 +2351,7 @@ public enum PhoneMessages {
     public static func `integrationsMcpSignInReason`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInReason", [`name`]) }
     public static func `integrationsMcpSignInResult`(`name`: String) -> String { PhoneWords.format("integrationsMcpSignInResult", [`name`]) }
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
+    public static func `integrationsMollieWriteScopeRefused`(`scopes`: String) -> String { PhoneWords.format("integrationsMollieWriteScopeRefused", [`scopes`]) }
     public static func `integrationsOutlookOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsOutlookOfferBody", [`name`]) }
     public static func `integrationsOutlookOfferOpen`() -> String { PhoneWords.format("integrationsOutlookOfferOpen", []) }
     public static func `integrationsOutlookRemovedNotice`(`name`: String) -> String { PhoneWords.format("integrationsOutlookRemovedNotice", [`name`]) }
@@ -9946,6 +9947,7 @@ extension PhoneWords {
         "integrationsMcpSignInReason": ["name"],
         "integrationsMcpSignInResult": ["name"],
         "integrationsMcpWindowsOpensWithApp": ["file"],
+        "integrationsMollieWriteScopeRefused": ["scopes"],
         "integrationsOutlookOfferBody": ["name"],
         "integrationsOutlookOfferOpen": [],
         "integrationsOutlookRemovedNotice": ["name"],

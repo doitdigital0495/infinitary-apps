@@ -2260,6 +2260,7 @@
 "integrationsMcpSignInReason" = "Infinitary 用你的应用密钥完成你的 %1$@ 登录。";
 "integrationsMcpSignInResult" = "一个 %1$@ 登录，其长期密钥保存在机密中";
 "integrationsMcpWindowsOpensWithApp" = "Windows 不会直接启动 %1$@：请在它前面写上运行它的程序，例如 JavaScript 文件用 node.exe，Python 文件用 python.exe。";
+"integrationsMollieWriteScopeRefused" = "Mollie 授予了写入权限（%1$@）。Infinitary 仅以只读方式连接 Mollie，因此已拒绝此次登录且未保存任何内容。";
 "integrationsOutlookOfferBody" = "%1$@ 通过你自行注册的 Microsoft Entra 应用连接到 Microsoft Outlook，仅用于阅读和创建无收件人草稿。每项操作都会先在卡片上询问你。";
 "integrationsOutlookOfferOpen" = "打开集成：Outlook 的设置会打开，你按下连接之前什么都不会开始。";
 "integrationsOutlookRemovedNotice" = "已停止 %1$@ 并从机密中清除其保存的登录。若要同时撤销 Microsoft 的应用授权，请在你的 Microsoft 账户权限中移除此应用。";

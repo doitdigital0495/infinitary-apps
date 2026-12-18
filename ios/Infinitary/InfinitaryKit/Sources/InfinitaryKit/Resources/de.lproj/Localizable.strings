@@ -2260,6 +2260,7 @@
 "integrationsMcpSignInReason" = "Infinitary schließt deine Anmeldung bei %1$@ mit dem Geheimnis deiner App ab.";
 "integrationsMcpSignInResult" = "Eine Anmeldung bei %1$@, ihr dauerhafter Schlüssel in Geheimnisse";
 "integrationsMcpWindowsOpensWithApp" = "Windows startet %1$@ nicht von selbst: Setze das Programm, das die Datei ausführt, davor, etwa node.exe für eine JavaScript-Datei oder python.exe für eine Python-Datei.";
+"integrationsMollieWriteScopeRefused" = "Mollie hat Schreibberechtigungen gewährt (%1$@). Infinitary verbindet Mollie nur lesend, daher wurde diese Anmeldung abgelehnt und nichts gespeichert.";
 "integrationsOutlookOfferBody" = "%1$@ verbindet sich nur zum Lesen und zum Erstellen von Entwürfen ohne Empfänger mit Microsoft Outlook, über eine Microsoft-Entra-App, die du selbst registrierst. Seine Aktionen fragen dich zuerst auf einer Karte.";
 "integrationsOutlookOfferOpen" = "Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.";
 "integrationsOutlookRemovedNotice" = "%1$@ wurde gestoppt und die gespeicherte Anmeldung aus Geheimnisse gelöscht. Um auch die App-Einwilligung bei Microsoft zu widerrufen, entferne die App in deinen Microsoft-Kontoberechtigungen.";

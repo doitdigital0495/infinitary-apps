@@ -2260,6 +2260,7 @@
 "integrationsMcpSignInReason" = "Infinitary termina tu inicio de sesión en %1$@ con el secreto de tu app.";
 "integrationsMcpSignInResult" = "Un inicio de sesión en %1$@, con su clave duradera guardada en Secretos";
 "integrationsMcpWindowsOpensWithApp" = "Windows no inicia %1$@ por sí solo: pon delante el programa que lo ejecuta, como node.exe para un archivo JavaScript o python.exe para un archivo Python.";
+"integrationsMollieWriteScopeRefused" = "Mollie concedió permisos de escritura (%1$@). Infinitary conecta Mollie en modo de solo lectura, por lo que se rechazó este inicio de sesión y no se guardó nada.";
 "integrationsOutlookOfferBody" = "%1$@ se conecta a Microsoft Outlook solo para leer y crear borradores sin destinatarios, mediante una aplicación de Microsoft Entra que registras tú. Sus acciones te preguntan primero en una tarjeta.";
 "integrationsOutlookOfferOpen" = "Abrir Integraciones: se abre la configuración de Outlook, y nada empieza hasta que pulses Conectar.";
 "integrationsOutlookRemovedNotice" = "Se detuvo %1$@ y se borró su inicio de sesión guardado de Secretos. Para revocar también el consentimiento en Microsoft, quita la aplicación en los permisos de tu cuenta de Microsoft.";

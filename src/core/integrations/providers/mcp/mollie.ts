@@ -1,4 +1,6 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationEffect } from "@shared/integrations";
+import { isMollieAddress, MOLLIE_READ_SCOPES, mollieWriteScopes } from "@shared/mollie";
 
 /**
  * What the MCP binding knows of Mollie's own MCP server (docs/integrations.md,
@@ -102,3 +104,34 @@ export const MOLLIE_ABOUT =
   "Mollie, connected read-only through Mollie's own MCP server: sign-in requests only read scopes and refuses any write scope. " +
   "Known list and get tools read and ask before running; every other tool, including new tools Mollie adds, starts switched off. " +
   "Every answer arrives fenced as outside data (mcp-data).";
+
+/** Refusal words when a Mollie token or renewal answer carries any `.write` scope. */
+export function mollieScopeRefusal(granted: unknown): string | undefined {
+  if (typeof granted !== "string") return undefined;
+  const writes = mollieWriteScopes(granted);
+  return writes.length > 0
+    ? m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") })
+    : undefined;
+}
+
+/** Pinned read-only scope options for `signInToServer` when signing in to Mollie's address. */
+export function mollieSignInOptions(url: string) {
+  return isMollieAddress(url)
+    ? { pinnedScopes: MOLLIE_READ_SCOPES, checkGrantedScope: mollieScopeRefusal }
+    : {};
+}
+
+/** Whether a saved MCP server `runs` descriptor points to Mollie's MCP address. */
+export function isMollieRuns(runs: string): boolean {
+  return isMollieAddress(runs.trim());
+}
+
+/** Check a renewal response's scope when renewing a Mollie sign-in. */
+export function mollieRenewalRefusal(
+  runs: string | undefined,
+  resource: string | undefined,
+  scope: unknown,
+): string | undefined {
+  const isMollie = runs !== undefined ? isMollieRuns(runs) : isMollieAddress(resource ?? "");
+  return isMollie ? mollieScopeRefusal(scope) : undefined;
+}

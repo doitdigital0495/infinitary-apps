@@ -80814,6 +80814,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Windows does not start ${file} by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.`;
   }
+  function integrationsMollieWriteScopeRefused(input2) {
+    const scopes = input2.scopes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `منحت Mollie إذن كتابة (${scopes}). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.`;
+      case "de":
+        return `Mollie hat Schreibberechtigungen gewährt (${scopes}). Infinitary verbindet Mollie nur lesend, daher wurde diese Anmeldung abgelehnt und nichts gespeichert.`;
+      case "es":
+        return `Mollie concedió permisos de escritura (${scopes}). Infinitary conecta Mollie en modo de solo lectura, por lo que se rechazó este inicio de sesión y no se guardó nada.`;
+      case "fr":
+        return `Mollie a accordé une autorisation d’écriture (${scopes}). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.`;
+      case "ja":
+        return `Mollie が書き込み権限（${scopes}）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。`;
+      case "ko":
+        return `Mollie가 쓰기 권한(${scopes})을 부여했습니다. Infinitary는 Mollie를 읽기 전용으로 연결하므로 이 로그인을 거부하고 아무것도 저장하지 않았습니다.`;
+      case "pt-BR":
+        return `A Mollie concedeu permissão de gravação (${scopes}). O Infinitary conecta a Mollie somente para leitura, portanto este login foi recusado e nada foi salvo.`;
+      case "ru":
+        return `Mollie выдала разрешение на запись (${scopes}). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.`;
+      case "vi":
+        return `Mollie đã cấp quyền ghi (${scopes}). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.`;
+      case "zh-Hans":
+        return `Mollie 授予了写入权限（${scopes}）。Infinitary 仅以只读方式连接 Mollie，因此已拒绝此次登录且未保存任何内容。`;
+      case "zh-Hant":
+        return `Mollie 授予了寫入權限（${scopes}）。Infinitary 僅以唯讀方式連線 Mollie，因此已拒絕此次登入且未儲存任何內容。`;
+      case "en-XA":
+        return `[Ṁöļļîé ĝŕáñţéð ŵŕîţé þéŕɱîššîöñ (${scopes}). Îñƒîñîţáŕý çöññéçţš Ṁöļļîé ŕéáð-öñļý, šö ţĥîš šîĝñ-îñ ŵáš ŕéƒûšéð áñð ñöţĥîñĝ ŵáš šáṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mollie granted write permission (‬${scopes}‮). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.‬`;
+    }
+    return `Mollie granted write permission (${scopes}). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.`;
+  }
   function integrationsOutlookOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -220027,6 +220059,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpSignInReason,
     integrationsMcpSignInResult,
     integrationsMcpWindowsOpensWithApp,
+    integrationsMollieWriteScopeRefused,
     integrationsOutlookOfferBody,
     integrationsOutlookOfferOpen,
     integrationsOutlookRemovedNotice,
@@ -226302,6 +226335,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpSignInReason": ["name"],
     "integrationsMcpSignInResult": ["name"],
     "integrationsMcpWindowsOpensWithApp": ["file"],
+    "integrationsMollieWriteScopeRefused": ["scopes"],
     "integrationsOutlookOfferBody": ["name"],
     "integrationsOutlookOfferOpen": [],
     "integrationsOutlookRemovedNotice": ["name"],
@@ -245161,6 +245195,13 @@ ${startersHtml()}`;
        * "Outlook").
        */
       outlookConnector: literal(true).optional(),
+      /**
+       * The first mate's computer enforces the built-in read-only Mollie
+       * connector's scope lock and tool effects (the `mollie-connector` contract
+       * change), so Settings → Integrations offers the Mollie chip
+       * (docs/integrations.md, "Mollie").
+       */
+      mollieConnector: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

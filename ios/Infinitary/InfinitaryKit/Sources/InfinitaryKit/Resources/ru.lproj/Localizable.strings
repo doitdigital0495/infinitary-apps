@@ -2260,6 +2260,7 @@
 "integrationsMcpSignInReason" = "Infinitary завершает ваш вход в %1$@ с секретом вашего приложения.";
 "integrationsMcpSignInResult" = "Вход в %1$@; его постоянный ключ хранится в Секретах";
 "integrationsMcpWindowsOpensWithApp" = "Windows не запускает %1$@ сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.";
+"integrationsMollieWriteScopeRefused" = "Mollie выдала разрешение на запись (%1$@). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.";
 "integrationsOutlookOfferBody" = "%1$@ подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.";
 "integrationsOutlookOfferOpen" = "Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».";
 "integrationsOutlookRemovedNotice" = "%1$@ остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.";

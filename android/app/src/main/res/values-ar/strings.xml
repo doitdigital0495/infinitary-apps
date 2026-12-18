@@ -2951,6 +2951,7 @@
     <string name="integrationsMcpSignInReason">يكمل Infinitary تسجيل دخولك إلى %1$s بسر تطبيقك.</string>
     <string name="integrationsMcpSignInResult">تسجيل دخول إلى %1$s، مفتاحه الدائم محفوظ في الأسرار</string>
     <string name="integrationsMcpWindowsOpensWithApp">لا يشغّل Windows الملف %1$s بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.</string>
+    <string name="integrationsMollieWriteScopeRefused">منحت Mollie إذن كتابة (%1$s). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.</string>
     <string name="integrationsOutlookOfferBody">يتصل %1$s بـ Microsoft Outlook للقراءة وإنشاء المسودات بلا مستلمين فقط، عبر تطبيق Microsoft Entra تسجّله بنفسك. تسألك إجراءاته على بطاقة أولًا.</string>
     <string name="integrationsOutlookOfferOpen">فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.</string>
     <string name="integrationsOutlookRemovedNotice">تم إيقاف %1$s ومسح تسجيل دخوله المحفوظ من الأسرار. لإلغاء موافقة Microsoft أيضًا، أزل التطبيق من أذونات حسابك في Microsoft.</string>
