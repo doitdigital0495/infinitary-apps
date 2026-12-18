@@ -1034,7 +1034,7 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
       const mollieRow = view.integrations.find((entry) => entry.id === "mcp-mollie");
       if (!mollieRow) throw new Error("Mollie row missing");
       await page.evaluate(
-        ([id, rev]) => window.infinitary.integrations.setRule(id, "list_payments", true, rev),
+        ([id, rev]) => window.infinitary.integrations.rule(id, "list_payments", true, rev),
         [mollieRow.id, mollieRow.runsRevision] as const,
       );
       await leaveSettings(page);

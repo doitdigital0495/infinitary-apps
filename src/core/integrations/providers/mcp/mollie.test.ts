@@ -225,7 +225,7 @@ describe("Mollie read-only MCP connector", () => {
     const row = world.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
     if (!row) throw new Error("Mollie row missing");
     const custodyBefore = (await world.secrets.entries()).map((e) => ({
-      id: e.id,
+      ref: e.ref,
       updatedAt: e.updatedAt,
     }));
 
@@ -239,7 +239,7 @@ describe("Mollie read-only MCP connector", () => {
       MOLLIE_READ_SCOPES.join(" "),
     ]);
     const custodyAfter = (await world.secrets.entries()).map((e) => ({
-      id: e.id,
+      ref: e.ref,
       updatedAt: e.updatedAt,
     }));
     expect(custodyAfter).toEqual(custodyBefore);
@@ -273,7 +273,9 @@ describe("Mollie read-only MCP connector", () => {
     const saved = JSON.parse(readFileSync(signInsPath, "utf8")) as {
       signIns: Record<string, unknown>[];
     };
-    delete saved.signIns[0].scope;
+    const firstSignIn = saved.signIns[0];
+    if (!firstSignIn) throw new Error("Saved sign-in missing");
+    delete firstSignIn.scope;
     writeFileSync(signInsPath, JSON.stringify(saved, null, 2));
 
     // Reopen over the same folder: the unverified saved sign-in is marked needs_reauth and never used.
@@ -306,8 +308,10 @@ describe("Mollie read-only MCP connector", () => {
     const rawOn = JSON.parse(readFileSync(join(world.root, "actions-on.json"), "utf8"));
     const refs = Object.keys(rawOn);
     expect(refs).toHaveLength(1);
-    expect(refs[0]).not.toBe(row.id);
-    expect(rawOn[refs[0]]).toEqual([MOLLIE_UNKNOWN_TOOL]);
+    const ref = refs[0];
+    if (!ref) throw new Error("Connection ref missing");
+    expect(ref).not.toBe(row.id);
+    expect(rawOn[ref]).toEqual([MOLLIE_UNKNOWN_TOOL]);
 
     // An explicit `off` written in settings.json (e.g. by an older build) overrides actions-on.json.
     const withOff = {
