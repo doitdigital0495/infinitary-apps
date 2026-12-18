@@ -163,12 +163,17 @@ export class PlacedCopies {
   /** Tasks whose working copy there is retired, so a second retirement says nothing twice. */
   private readonly retiredThere = new Set<string>();
   /**
-   * Tasks mid-rebuild on a computer: `adoptBranchThere` may have moved the
-   * worker's mark off `from` before `moveOwnBranch` updates `record.branch` (or
-   * while a restore failed), so `bringBranchHome` pins `from` by name only
-   * during that transition and leaves ordinary copies mark-based.
+   * Tasks with a rebuild/restore mark move on a computer: `confirmed` holds
+   * rebuilt branches the worker confirmed taking the task's mark (so
+   * `bringBranchHome` pins `from` by name until `moveOwnBranch` commits or a
+   * matching `restore` succeeds), and `unknown` holds attempts whose
+   * adopt/restore ask threw without confirming the worker's binding (so
+   * `bringBranchHome` leaves the last good ref and checkpoint untouched).
    */
-  private readonly adopting = new Map<string, { deviceId: string; from: string; to: string }>();
+  private readonly adopting = new Map<
+    string,
+    { deviceId: string; from: string; confirmed: Set<string>; unknown: Set<string> }
+  >();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
   /** Closed tasks whose copy the feed said stays there at its close: said once. */
@@ -609,15 +614,22 @@ export class PlacedCopies {
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
         const transition = this.adopting.get(taskId);
-        const rebuilding =
+        const sameTransition =
           transition !== undefined &&
           transition.deviceId === deviceId &&
           transition.from === ownBranch;
-        if (transition && !rebuilding) this.adopting.delete(taskId);
-        // Pin `ownBranch` on `inf:working-copy:bundle` only while a rebuild/restore
-        // transition leaves the worker's mark ahead of `record.branch`, and only when
-        // the computer accepts `branch` (older computers fall back to mark-based
-        // bundling). Ordinary copies omit `branch` so they follow the worker's mark.
+        if (transition && !sameTransition) this.adopting.delete(taskId);
+        const active = sameTransition ? transition : undefined;
+        if (!other && active && active.unknown.size > 0)
+          throw new Error(
+            "The task's branch on that computer could not be confirmed after an interrupted branch move.",
+          );
+        const rebuilding = Boolean(active && active.confirmed.size > 0);
+        // Pin `ownBranch` on `inf:working-copy:bundle` only while a confirmed
+        // rebuild transition leaves the worker's mark ahead of `record.branch`,
+        // and only when the computer accepts `branch` (older computers fall back
+        // to mark-based bundling). Ordinary copies omit `branch` so they follow
+        // the worker's mark.
         const requested = other
           ? branch
           : rebuilding && this.sendsCheckedOut(deviceId)
@@ -642,7 +654,7 @@ export class PlacedCopies {
                   sha,
                   at: this.options.now(),
                 });
-              else if (rebuilding) this.adopting.delete(taskId);
+              else if (active && this.adopting.get(taskId) === active) this.adopting.delete(taskId);
             }
           },
         );
@@ -713,20 +725,69 @@ export class PlacedCopies {
         throw new Error(
           "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
         );
-      if (!restore) this.adopting.set(taskId, { deviceId, from, to });
-      await this.ask(deviceId, "inf:working-copy:adopt-branch", [
-        // Stamped per attempt: a computer answers an order id it already applied
-        // from memory, and the same move can be asked again after an undo.
-        {
-          orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
-          task: taskId,
-          from,
-          to,
-          ...(restore ? { restore } : {}),
-        },
-      ]);
-      if (restore) this.adopting.delete(taskId);
+      try {
+        await this.ask(deviceId, "inf:working-copy:adopt-branch", [
+          // Stamped per attempt: a computer answers an order id it already applied
+          // from memory, and the same move can be asked again after an undo.
+          {
+            orderId: `adopt-branch:${from}:${to}:${this.options.now()}`,
+            task: taskId,
+            from,
+            to,
+            ...(restore ? { restore } : {}),
+          },
+        ]);
+      } catch (caught) {
+        if (!restore) {
+          const entry = this.adoptionFor(taskId, deviceId, from);
+          if (!entry.confirmed.has(to)) entry.unknown.add(to);
+        } else {
+          const entry = this.adopting.get(taskId);
+          if (
+            entry &&
+            entry.deviceId === deviceId &&
+            entry.from === to &&
+            entry.confirmed.delete(from)
+          )
+            entry.unknown.add(from);
+        }
+        throw caught;
+      }
+      if (!restore) {
+        const entry = this.adoptionFor(taskId, deviceId, from);
+        entry.unknown.delete(to);
+        entry.confirmed.add(to);
+      } else {
+        const entry = this.adopting.get(taskId);
+        if (entry && entry.deviceId === deviceId && entry.from === to) {
+          entry.confirmed.delete(from);
+          entry.unknown.delete(from);
+          if (entry.confirmed.size === 0 && entry.unknown.size === 0) this.adopting.delete(taskId);
+        }
+      }
     });
+  }
+
+  /** Clears rebuild branch tracking once a committed move changes where the task runs. */
+  clearBranchAdoption(taskId: string): void {
+    this.adopting.delete(taskId);
+  }
+
+  private adoptionFor(
+    taskId: string,
+    deviceId: string,
+    from: string,
+  ): { deviceId: string; from: string; confirmed: Set<string>; unknown: Set<string> } {
+    const existing = this.adopting.get(taskId);
+    if (existing && existing.deviceId === deviceId && existing.from === from) return existing;
+    const created = {
+      deviceId,
+      from,
+      confirmed: new Set<string>(),
+      unknown: new Set<string>(),
+    };
+    this.adopting.set(taskId, created);
+    return created;
   }
 
   /**
@@ -1181,6 +1242,13 @@ export class PlacedCopies {
           : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
       },
     );
+    const movedEntry = this.adopting.get(taskId);
+    if (
+      movedEntry &&
+      movedEntry.deviceId === deviceId &&
+      this.options.tasks.get(taskId)?.deviceId !== deviceId
+    )
+      this.adopting.delete(taskId);
   }
 
   /**
@@ -1218,7 +1286,6 @@ export class PlacedCopies {
       await this.download(deviceId, taskId, "move", out.pack.size, join(pack, ".."), pack);
       if ((await sha256Of(pack)) !== out.pack.sha256)
         throw new Error("The moved work that arrived is not what was packed.");
-      this.adopting.delete(taskId);
       return { head: out.head, branch: out.branch, repoDir };
     });
   }
@@ -1310,7 +1377,6 @@ export class PlacedCopies {
           },
         ]);
         if (ready.outcome !== "ready") throw new Error("The moved work was not taken there.");
-        this.adopting.delete(taskId);
         return { cwd: ready.dir, branch: ready.branch };
       } finally {
         await rm(bundleFile, { force: true });
@@ -1345,6 +1411,13 @@ export class PlacedCopies {
       await this.ask(deviceId, "inf:session:remove", [
         { orderId: `move-remove:${taskId}:${this.options.now()}`, task: taskId },
       ]);
+      const entry = this.adopting.get(taskId);
+      if (
+        entry &&
+        entry.deviceId === deviceId &&
+        this.options.tasks.get(taskId)?.deviceId !== deviceId
+      )
+        this.adopting.delete(taskId);
     });
   }
 

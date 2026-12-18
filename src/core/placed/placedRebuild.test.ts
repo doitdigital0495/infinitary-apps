@@ -8,9 +8,12 @@ import {
   adoptHere,
   api,
   commit,
+  computerAccount,
   gate,
   gitProject,
+  MODEL,
   model,
+  PROVIDER,
   placedWorldHooks,
   type Step,
   said,
@@ -18,7 +21,7 @@ import {
 } from "../../../tests/helpers/placedWorld";
 import { BATCH_OPEN_WORDS } from "../orchestrator/changePublication";
 import { git } from "../workspace/git";
-import { checkedOutRefFor } from "../workspace/workspaceService";
+import { checkedOutRefFor, WorkspaceService } from "../workspace/workspaceService";
 
 // Intent: INF-11899's approved part I, an app change: "When a builder rebuilds a task on a
 // new branch, make that branch the task's change", with "the old tip stays a named reference
@@ -584,6 +587,218 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
       expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(tip);
     } finally {
+      askSpy.mockRestore();
+    }
+  });
+
+  // Intent: INA-191 review finding (branch-pin-outlives-unconfirmed-adopt), an app bug fix:
+  // a dropped adopt or restore leaves branch ownership unknown so bringBranchHome must leave the
+  // last good home ref and home_copy untouched instead of pinning an unmarked reused branch, while
+  // a later non-matching no-op restore must never clear an earlier confirmed rebuild pin.
+  it("leaves the last good ref and checkpoint untouched on unconfirmed adopt or restore and ignores non-matching restores", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
+    await at.start("t-ambig", "Make the footer blue.", repo.id);
+    const work = at.folders("t-ambig").work;
+    const old = await git(work, ["branch", "--show-current"]);
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+    } finally {
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-ambig")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+
+    // Part A: dropped adopt request and failed restore leave the binding unknown; renaming the
+    // marked branch and reusing its name at main must not overwrite home's ref or checkpoint.
+    const rebuiltDropped = "inf/footer-rebuilt-dropped";
+    await git(work, ["branch", rebuiltDropped, project.main]);
+    const realAsk = home.devices.ask.bind(home.devices);
+    let dropAdopt = true;
+    const requestedBranches: Array<string | undefined> = [];
+    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:adopt-branch" && dropAdopt) {
+        throw new Error("Connection dropped.");
+      }
+      if (args[1] === "inf:working-copy:bundle") {
+        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+      }
+      return realAsk(...args);
+    });
+    try {
+      await expect(home.placed.adoptBranch("t-ambig", old, rebuiltDropped)).rejects.toThrow(
+        "Connection dropped.",
+      );
+      await expect(home.placed.adoptBranch("t-ambig", rebuiltDropped, old, true)).rejects.toThrow(
+        "Connection dropped.",
+      );
+      dropAdopt = false;
+
+      const renamed = "inf/footer-ambig-renamed";
+      await git(work, ["branch", "-m", old, renamed]);
+      await git(work, ["branch", old, project.main]);
+
+      await expect(home.placed.bringBranchHome("t-ambig", false)).resolves.toBe(project.home);
+      await expect(home.placed.bringBranchHome("t-ambig", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(requestedBranches).toEqual([]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Resolving the matching attempt restores mark-based ordinary copies.
+      await home.placed.adoptBranch("t-ambig", rebuiltDropped, old, true);
+      await expect(home.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Part B: a later non-matching no-op restore never clears an earlier confirmed rebuild pin.
+      await git(work, ["branch", "-D", old]);
+      await git(work, ["branch", "-m", renamed, old]);
+      const rebuilt1 = "inf/footer-rebuilt-one";
+      const rebuilt2 = "inf/footer-rebuilt-two";
+      await git(work, ["switch", "--quiet", "-c", rebuilt1, project.main]);
+      await home.placed.adoptBranch("t-ambig", old, rebuilt1);
+
+      // Attempt a second rebuild to a branch that is not checked out (fails on worker), then run
+      // its matching no-op restore; rebuilt1's confirmed pin must stay active.
+      await expect(home.placed.adoptBranch("t-ambig", old, rebuilt2)).rejects.toThrow();
+      await home.placed.adoptBranch("t-ambig", rebuilt2, old, true);
+      await expect(home.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined, old]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Dropping the matching restore moves rebuilt1 to unknown and leaves ref/checkpoint untouched.
+      dropAdopt = true;
+      await expect(home.placed.adoptBranch("t-ambig", rebuilt1, old, true)).rejects.toThrow(
+        "Connection dropped.",
+      );
+      dropAdopt = false;
+      await expect(home.placed.bringBranchHome("t-ambig", false)).resolves.toBe(project.home);
+      await expect(home.placed.bringBranchHome("t-ambig", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(requestedBranches).toEqual([undefined, old]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Once the matching restore succeeds, ordinary mark-based copies resume.
+      await home.placed.adoptBranch("t-ambig", rebuilt1, old, true);
+      await expect(home.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined, old, undefined]);
+    } finally {
+      askSpy.mockRestore();
+    }
+  });
+
+  // Intent: INA-191 review finding (uncommitted-computer-move-clears-branch-pin), an app bug fix:
+  // moveOut and moveIn must not clear rebuild pinning before TaskMoves commits placement, so an
+  // unfinished move leaves the task on its original worker with pinning intact, and a committed
+  // move clears pinning once placement actually changes.
+  it("keeps rebuild pinning across an unfinished computer move and clears it once placement commits", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)), {
+      runsHere: true,
+      signedInTo: [computerAccount("acct_placed_move", PROVIDER)],
+      served: [{ accountId: "acct_placed_move", models: [{ provider: PROVIDER, id: MODEL }] }],
+    });
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
+    await at.start("t-move-pin", "Make the footer blue.", repo.id);
+    const work = at.folders("t-move-pin").work;
+    const old = await git(work, ["branch", "--show-current"]);
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+    } finally {
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-move-pin")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-move-pin")?.shape?.home_copy?.sha).toBe(oldTip);
+
+    const rebuiltAtMain = "inf/footer-move-rebuilt";
+    await git(work, ["switch", "--quiet", "-c", rebuiltAtMain, project.main]);
+    await home.placed.adoptBranch("t-move-pin", old, rebuiltAtMain);
+
+    const requestedBranches: Array<string | undefined> = [];
+    const realAsk = home.devices.ask.bind(home.devices);
+    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:bundle") {
+        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+      }
+      return realAsk(...args);
+    });
+    const failOnce = vi
+      .spyOn(WorkspaceService.prototype, "createTaskWorktree")
+      .mockRejectedValueOnce(new Error("destination disk full"));
+    try {
+      // Unfinished move through TaskMoves: moveOut packs the worker, destination fails before
+      // commitComputerMove, and the task stays on its original worker with pinning intact.
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-move-pin", RUNS_ON_THIS_MAC, "captain"),
+      ).toMatchObject({ ok: true });
+      await expect
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+      expect(home.tasks.get("t-move-pin")?.deviceId).toBe(at.deviceId);
+      expect(home.tasks.get("t-move-pin")?.branch).toBe(old);
+
+      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined, old]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-move-pin")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Direct moveIn before commitComputerMove also leaves pinning intact.
+      const pack = join(home.paths.crewmatesDir, "t-move-pin", "move", "uncommitted.pack");
+      const out = await home.placed.moveOut(at.deviceId, "t-move-pin", "uncommitted", pack);
+      await home.placed.moveIn(at.deviceId, "t-move-pin", "uncommitted", {
+        repoId: repo.id,
+        head: out.head,
+        branch: out.branch,
+        pack,
+      });
+      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
+      expect(requestedBranches).toEqual([undefined, old, undefined, old]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-move-pin")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Once a move commits placement, pinning clears and a later copy back on the worker is
+      // mark-based (omitting branch).
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-move-pin", RUNS_ON_THIS_MAC, "captain"),
+      ).toMatchObject({ ok: true });
+      await expect
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+      expect(home.tasks.get("t-move-pin")?.deviceId ?? null).toBeNull();
+      expect(home.tasks.get("t-move-pin")?.branch).toBe(rebuiltAtMain);
+
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-move-pin", at.deviceId, "captain"),
+      ).toMatchObject({ ok: true });
+      await expect
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+      expect(home.tasks.get("t-move-pin")?.deviceId).toBe(at.deviceId);
+      expect(home.tasks.get("t-move-pin")?.branch).toBe(rebuiltAtMain);
+
+      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
+      expect(requestedBranches.at(-1)).toBeUndefined();
+    } finally {
+      failOnce.mockRestore();
       askSpy.mockRestore();
     }
   });
