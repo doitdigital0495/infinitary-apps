@@ -24,6 +24,7 @@ import { z } from "zod";
 const SETTINGS_FILE = "settings.json";
 const REPAIRS_FILE = "name-repairs.json";
 const MORE_OFF_FILE = "actions-off.json";
+const MORE_ON_FILE = "actions-on.json";
 const CONNECTIONS_FILE = "connections.json";
 const COMMAND_RECOVERY_FILE = "command-recovery.json";
 const PLACES_FILE = "place-approvals.json";
@@ -76,6 +77,8 @@ const entrySchema = z
   .strict();
 export type IntegrationSettings = z.infer<typeof entrySchema> & {
   renamed?: z.infer<typeof integrationRenameSchema>;
+  /** Actions with `startsOff: true` that the person explicitly turned on; stored in `actions-on.json`. */
+  on?: string[];
 };
 
 const idSchema = z.string().min(1).max(48);
@@ -148,6 +151,10 @@ export class IntegrationSettingsStore {
       const entry = all[id];
       if (entry) entry.off = [...new Set([...(entry.off ?? []), ...off])].sort();
     }
+    for (const [id, on] of Object.entries(this.moreOn())) {
+      const entry = all[id];
+      if (entry && on.length > 0) entry.on = [...new Set(on)].sort();
+    }
     return all;
   }
 
@@ -159,8 +166,9 @@ export class IntegrationSettingsStore {
     const settings: z.infer<typeof fileSchema> = {};
     const repairs: z.infer<typeof repairsSchema> = {};
     const more: z.infer<typeof moreOffSchema> = {};
+    const moreOn: z.infer<typeof moreOffSchema> = {};
     const kept = this.moreOff();
-    for (const [id, { renamed, ...entry }] of Object.entries(all)) {
+    for (const [id, { renamed, on, ...entry }] of Object.entries(all)) {
       settings[id] = entry;
       // Once a connection has had more off actions than an older build
       // reads, its whole list stays here while any is off, so dropping back
@@ -169,13 +177,15 @@ export class IntegrationSettingsStore {
         more[id] = entry.off;
         settings[id] = { ...entry, off: entry.off.slice(0, OLDER_BUILD_OFF_MAX) };
       }
+      if (on && on.length > 0) moreOn[id] = on;
       if (renamed && entry.name) repairs[id] = { name: entry.name, renamed };
     }
-    // Write explanations and whole off lists first: if interrupted, they
+    // Write explanations and whole off/on lists first: if interrupted, they
     // apply only beside the matching settings, and joined with the older
     // settings every action off in the new list is still off.
     this.writeFile(REPAIRS_FILE, repairs);
     this.writeFile(MORE_OFF_FILE, more);
+    this.writeFile(MORE_ON_FILE, moreOn);
     this.writeFile(SETTINGS_FILE, settings);
   }
 
@@ -183,6 +193,15 @@ export class IntegrationSettingsStore {
   private moreOff(): z.infer<typeof moreOffSchema> {
     try {
       return moreOffSchema.parse(JSON.parse(readFileSync(join(this.root, MORE_OFF_FILE), "utf8")));
+    } catch {
+      return {};
+    }
+  }
+
+  /** Each connection's explicitly enabled `startsOff` actions; unreadable reads as none. */
+  private moreOn(): z.infer<typeof moreOffSchema> {
+    try {
+      return moreOffSchema.parse(JSON.parse(readFileSync(join(this.root, MORE_ON_FILE), "utf8")));
     } catch {
       return {};
     }

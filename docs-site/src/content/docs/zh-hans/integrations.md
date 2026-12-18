@@ -276,6 +276,17 @@ Infinitary 把你的 Microsoft 登录保存在[机密](/zh-hans/secrets/)中，�
 三项操作均默认设为**先询问你**，返回的邮件内容会作为不受信任的外部数据加围栏交给代理，且保存草稿的审批卡片仅提供**仅这一次**（不提供**始终允许**或**为此任务允许**）。
 移除该行会停止本地连接器、从[机密](/zh-hans/secrets/)中清除其保存的登录，并引导你前往 Microsoft 账户权限页面一并撤销应用授权。
 
+#### Mollie {#mollie}
+
+**MCP 服务器**旁的 **Mollie** 通过 Mollie 官方 MCP 服务器（`https://mcp.mollie.com/mcp`）以只读方式连接你的 Mollie 账户。
+
+1. 点击 **Mollie**，在浏览器中登录 Mollie 并批准只读访问权限。
+2. Infinitary 仅向 Mollie 请求读取权限；如果 Mollie 授予了任何写入权限，Infinitary 会拒绝此次登录且不保存任何内容。
+
+已知的列表和查询工具属于读取操作，默认处于**询问你**状态。
+其他所有 Mollie 工具（包括 Mollie 日后新增的工具）默认均处于关闭状态。
+Infinitary 会将你的 Mollie 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
+
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}
 
 有些服务，例如 Slack、Asana、HubSpot 和 GitHub，不允许 Infinitary 自行注册来登录。

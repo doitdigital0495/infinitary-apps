@@ -130,6 +130,11 @@ const FENCE_VALUE_BYTES = 8;
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 
 /** One action as a list names it: its rule, and the inputs it requires when it has any. */
+function actionEnabled(settings: IntegrationSettings, spec: IntegrationActionSpec): boolean {
+  if (spec.startsOff) return settings.on?.includes(spec.name) === true;
+  return !settings.off?.includes(spec.name);
+}
+
 function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
   const required = requiredInputs(spec);
   return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
@@ -254,7 +259,7 @@ export class IntegrationsService {
       actions: row.connection.actions.map((spec) =>
         listedAction(
           spec,
-          integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name)),
+          integrationRule(this.allowed(row, spec), actionEnabled(row.settings, spec)),
         ),
       ),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
@@ -289,7 +294,7 @@ export class IntegrationsService {
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
-        const enabled = !row.settings.off?.includes(spec.name);
+        const enabled = actionEnabled(row.settings, spec);
         return {
           name: spec.name,
           effect: spec.effect,
@@ -471,8 +476,7 @@ export class IntegrationsService {
     const now = this.rows().find((entry) => entry.connection.id === row.connection.id);
     if (!placed || !now || now.ref !== row.ref || now.settings.paused) return undefined;
     const nowSpec = now.connection.actions.find((entry) => entry.name === spec.name);
-    if (!nowSpec || now.settings.off?.includes(nowSpec.name) || nowSpec.unavailable)
-      return undefined;
+    if (!nowSpec || !actionEnabled(now.settings, nowSpec) || nowSpec.unavailable) return undefined;
     if (actionSignature(nowSpec) !== actionSignature(spec)) return undefined;
     const view = this.viewOf(now);
     const caller: IntegrationCaller = { kind: "task", taskId };
@@ -546,7 +550,7 @@ export class IntegrationsService {
         text: `${view.name} has no action "${action}". Its actions: ${row.connection.actions.map((entry) => entry.name).join(", ")}.`,
         refused: "invalid",
       };
-    if (row.settings.off?.includes(spec.name))
+    if (!actionEnabled(row.settings, spec))
       return {
         text: `${view.name}'s action ${spec.name} is off. The captain turns it on in Settings → Integrations.`,
         refused: "refused",
@@ -714,7 +718,7 @@ export class IntegrationsService {
     const view = this.viewOf(row);
     const spec = row.connection.actions.find((entry) => entry.name === ask.action);
     if (view.paused) return done({ kind: "refused", why: `${view.name} is paused` });
-    if (!spec || row.settings.off?.includes(spec.name))
+    if (!spec || !actionEnabled(row.settings, spec))
       return done({ kind: "refused", why: `${view.name}'s action ${ask.action} is off` });
     const signature = ask.ahead?.signature ?? ask.signature;
     if (!signature || !signatureHolds(spec, signature))
@@ -1112,7 +1116,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.rows().find((entry) => entry.connection.id === id);
     const spec = row?.connection.actions.find((entry) => entry.name === action);
     if (!row || !spec || ref === undefined || row.ref !== ref) return undefined;
-    return integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name));
+    return integrationRule(this.allowed(row, spec), actionEnabled(row.settings, spec));
   }
 
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
@@ -1206,7 +1210,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   private readerRule(row: Row, spec: IntegrationActionSpec): ReaderRule {
     // A file-saving action is refused for a reader (`fileRefusal`) whatever the captain set.
     if (spec.delivers === "file") return "closed";
-    if (row.settings.off?.includes(spec.name)) return integrationRule(false, false);
+    if (!actionEnabled(row.settings, spec)) return integrationRule(false, false);
     return integrationRule(this.runsForReader(row, spec), true);
   }
 
@@ -1605,14 +1609,27 @@ Do not repeat this call; read ${name} to check what happened first.`
           `${this.viewOf(row).name} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
         );
       const off = new Set(next.off ?? []);
+      const onSet = new Set(next.on ?? []);
       for (const [name, on] of Object.entries(patch.actions)) {
         const spec = row.connection.actions.find((entry) => entry.name === name);
-        if (spec && on !== !off.has(name)) this.grant(row, spec, false);
-        if (on) off.delete(name);
-        else off.add(name);
+        const wasOn = spec
+          ? actionEnabled({ off: [...off], on: [...onSet] }, spec)
+          : !off.has(name);
+        if (spec && on !== wasOn) this.grant(row, spec, false);
+        if (spec?.startsOff) {
+          off.delete(name);
+          if (on) onSet.add(name);
+          else onSet.delete(name);
+        } else {
+          onSet.delete(name);
+          if (on) off.delete(name);
+          else off.add(name);
+        }
       }
       if (off.size > 0) next.off = [...off].sort();
       else delete next.off;
+      if (onSet.size > 0) next.on = [...onSet].sort();
+      else delete next.on;
     }
     if (Object.keys(next).length > 0) all[id] = next;
     else delete all[id];
@@ -1712,7 +1729,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.bank ? { bank: row.connection.bank } : {}),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
-        const enabled = !row.settings.off?.includes(spec.name);
+        const enabled = actionEnabled(row.settings, spec);
         const kept = this.keeps.keptFor(row.ref, spec.name);
         return {
           name: spec.name,

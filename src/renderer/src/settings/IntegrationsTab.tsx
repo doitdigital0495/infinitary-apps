@@ -26,6 +26,7 @@ import {
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
+import { isMollieAddress, MOLLIE_MCP_ADDRESS, MOLLIE_NAME } from "@shared/mollie";
 import { OUTLOOK_NAME, outlookRevokePage, parseOutlookRuns } from "@shared/outlook";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
@@ -996,6 +997,28 @@ export function IntegrationsTab() {
                       <span>{pick.name}</span>
                     </button>
                   ))}
+                {/* Built-in read-only Mollie MCP pick (docs/integrations.md, "Mollie"). */}
+                {mcpAddable &&
+                  (!isView(thisMac) || thisMac.mollieConnector === true) &&
+                  !view.integrations.some(
+                    (row) => row.kind === "mcp" && isMollieAddress(row.runs ?? ""),
+                  ) && (
+                    <button
+                      type="button"
+                      className="fm-connect-chip"
+                      data-integration-mcp-pick={MOLLIE_NAME}
+                      aria-label={m.integrationsMcpAdd({ name: MOLLIE_NAME })}
+                      onClick={() =>
+                        openMcpForm({
+                          server: { name: MOLLIE_NAME, runs: MOLLIE_MCP_ADDRESS },
+                          go: true,
+                        })
+                      }
+                    >
+                      {plusIcon}
+                      <span>{MOLLIE_NAME}</span>
+                    </button>
+                  )}
                 {/* Slack signs in only with the team's own app; a second workspace adds another row. */}
                 {mcpAddable && (!isView(thisMac) || thisMac.mcpOwnApps === true) && (
                   <button

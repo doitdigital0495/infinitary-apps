@@ -1,0 +1,104 @@
+import type { IntegrationEffect } from "@shared/integrations";
+
+/**
+ * What the MCP binding knows of Mollie's own MCP server (docs/integrations.md,
+ * "Mollie"), which it tells by the server's address: which tools read, and
+ * that every other tool — unknown ones included — changes and starts switched
+ * off.
+ */
+
+/**
+ * Known read-only (`list_*` and `get_*`) tools on Mollie's MCP server.
+ * Any tool this table does not name defaults to `"changes"` and starts
+ * switched off, whatever read-only mark the server advertises, so a write
+ * tool or a tool Mollie adds later cannot run unless explicitly turned on.
+ */
+export const MOLLIE_TOOL_EFFECTS: Readonly<Record<string, IntegrationEffect>> = {
+  // Payments
+  list_payments: "reads",
+  get_payment: "reads",
+  // Payment links
+  list_payment_links: "reads",
+  get_payment_link: "reads",
+  list_payment_link_payments: "reads",
+  // Customers
+  list_customers: "reads",
+  get_customer: "reads",
+  list_customer_payments: "reads",
+  // Subscriptions
+  list_subscriptions: "reads",
+  list_all_subscriptions: "reads",
+  get_subscription: "reads",
+  list_subscription_payments: "reads",
+  // Mandates
+  list_mandates: "reads",
+  get_mandate: "reads",
+  // Captures
+  list_captures: "reads",
+  get_capture: "reads",
+  // Balances
+  list_balances: "reads",
+  get_balance: "reads",
+  get_primary_balance: "reads",
+  get_balance_report: "reads",
+  list_balance_transactions: "reads",
+  // Settlements
+  list_settlements: "reads",
+  get_settlement: "reads",
+  get_next_settlement: "reads",
+  get_open_settlement: "reads",
+  list_settlement_payments: "reads",
+  list_settlement_refunds: "reads",
+  list_settlement_chargebacks: "reads",
+  list_settlement_captures: "reads",
+  // Sales invoices
+  list_sales_invoices: "reads",
+  get_sales_invoice: "reads",
+  // Invoices
+  list_invoices: "reads",
+  get_invoice: "reads",
+  // Payment methods
+  list_methods: "reads",
+  list_all_methods: "reads",
+  get_method: "reads",
+  // Terminals
+  list_terminals: "reads",
+  get_terminal: "reads",
+  // Webhooks
+  list_webhooks: "reads",
+  get_webhook: "reads",
+  // Profiles
+  list_profiles: "reads",
+  get_profile: "reads",
+  get_current_profile: "reads",
+  // Organizations
+  get_organization: "reads",
+  get_current_organization: "reads",
+  // Refunds and chargebacks
+  list_refunds: "reads",
+  list_all_refunds: "reads",
+  get_refund: "reads",
+  list_chargebacks: "reads",
+  list_all_chargebacks: "reads",
+  get_chargeback: "reads",
+};
+
+export function mollieEffect(tool: string): IntegrationEffect {
+  return (Object.hasOwn(MOLLIE_TOOL_EFFECTS, tool) && MOLLIE_TOOL_EFFECTS[tool]) || "changes";
+}
+
+/** Non-read and unknown Mollie tools start switched off. */
+export function mollieStartsOff(tool: string): boolean {
+  return mollieEffect(tool) !== "reads";
+}
+
+/**
+ * What the crew reads about a Mollie row before its actions: it connects
+ * read-only with pinned read scopes, non-read tools start off, and every
+ * answer is fenced as untrusted outside data.
+ */
+// i18n-exempt: words served to the crew, which stay English
+export const MOLLIE_ABOUT =
+  "Mollie, connected read-only through Mollie's own MCP server: sign-in requests only read scopes and refuses any write scope. " +
+  "Known list and get tools read and ask before running; every other tool, including new tools Mollie adds, starts switched off. " +
+  "Every answer arrives fenced as outside data (mcp-data).";

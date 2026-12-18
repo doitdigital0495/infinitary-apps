@@ -220,6 +220,7 @@
   "integrationsMcpSignInReason": "Infinitary finishes your {name} sign-in with your app's secret.",
   "integrationsMcpSignInResult": "A {name} sign-in, its lasting key kept in Secrets",
   "integrationsMcpWindowsOpensWithApp": "Windows does not start {file} by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.",
+  "integrationsMollieWriteScopeRefused": "Mollie granted write permission ({scopes}). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.",
   "integrationsOutlookOfferBody": "{name} connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.",
   "integrationsOutlookOfferOpen": "Open Integrations: Outlook's setup opens, and nothing starts until you press Connect.",
   "integrationsOutlookRemovedNotice": "Stopped {name} and cleared its saved sign-in from Secrets. To revoke Microsoft's app consent too, remove the app from your Microsoft account permissions.",

@@ -276,6 +276,17 @@ Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Eleme
 Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und die Genehmigungskarte für das Speichern eines Entwurfs bietet nur **Nur dieses Mal** (ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**).
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
 
+#### Mollie {#mollie}
+
+**Mollie** neben **MCP-Server** verbindet dein Mollie-Konto schreibgeschützt über Mollies eigenen MCP-Server (`https://mcp.mollie.com/mcp`).
+
+1. Drücke auf **Mollie**, melde dich im Browser bei Mollie an und genehmige den schreibgeschützten Zugriff.
+2. Infinitary fordert bei Mollie nur Leseberechtigungen an und lehnt die Anmeldung ab, ohne etwas zu speichern, falls Mollie eine Schreibberechtigung gewährt.
+
+Bekannte Listen- und Abfrage-Tools lesen und starten mit **Fragt dich**.
+Jedes andere Mollie-Tool, einschließlich neuer Tools, die Mollie später hinzufügt, startet ausgeschaltet.
+Infinitary bewahrt deine Mollie-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
+
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 
 Manche Dienste, etwa Slack, Asana, HubSpot und GitHub, lassen Infinitary sich nicht selbst für die Anmeldung registrieren.

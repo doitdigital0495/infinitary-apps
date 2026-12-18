@@ -204,6 +204,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * "Outlook").
      */
     outlookConnector: z.literal(true).optional(),
+    /**
+     * The first mate's computer enforces the built-in read-only Mollie
+     * connector's scope lock and tool effects (the `mollie-connector` contract
+     * change), so Settings → Integrations offers the Mollie chip
+     * (docs/integrations.md, "Mollie").
+     */
+    mollieConnector: z.literal(true).optional(),
     homeUsageTaskSort: z.literal(true).optional(),
     /**
      * What this Mac's cards ask of the first mate there, read from its latest

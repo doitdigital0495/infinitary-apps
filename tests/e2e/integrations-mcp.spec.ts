@@ -19,9 +19,11 @@ import {
   mcpOwnAppReturn,
   NOT_ALLOWED_WHY,
 } from "../../src/shared/integrations";
+import { MOLLIE_MCP_ADDRESS, MOLLIE_NAME, MOLLIE_READ_SCOPES } from "../../src/shared/mollie";
 import { SLACK_MCP_ADDRESS, SLACK_NAME, SLACK_USER_SCOPES } from "../../src/shared/slack";
 import { serveSignInNotes } from "../helpers/mcpSignInStandIn";
 import { addedNote, NOTES_ADD_TOOL, NOTES_LIST_TITLE, SAMPLE_NOTES } from "../helpers/mcpStandIn";
+import { MOLLIE_UNKNOWN_TOOL, serveMollie } from "../helpers/mollieStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { serveSlack } from "../helpers/slackStandIn";
 import { cardBody } from "./frames";
@@ -926,5 +928,101 @@ test("Slack connects through the team's own app from its setup by keys, and the 
     await launched?.close();
     launched = undefined;
     await slack.close();
+  }
+});
+
+/*
+ * Scenario (INA-143 part 1, mollie_shape: hosted-pick):
+ * - Journey: the Mollie chip beside MCP server connects https://mcp.mollie.com/mcp
+ *   with pinned read scopes only; the connected row hides the Mollie chip, marks
+ *   known list/get tools as reads (enabled, ask) and write/unknown tools as
+ *   changes (switched off), and keeps tokens out of saved files.
+ * - Data: the stand-in Mollie (`tests/helpers/mollieStandIn.ts`), reached in
+ *   Mollie's address's place through `INFINITARY_MOLLIE_URL`.
+ * - Completion signal: the row's connected state, action rules, hidden chip,
+ *   and the stand-in's record of pinned read scopes.
+ */
+test("Mollie connects read-only from its chip with pinned read scopes and non-read tools switched off", async () => {
+  const userDataDir = scratchDir("infinitary-mollie-");
+  const mollie = await serveMollie();
+  try {
+    launched = await launchSecrets({
+      userDataDir,
+      env: { INFINITARY_MOLLIE_URL: mollie.url },
+    });
+    const { app, page } = launched;
+    await app.evaluate(({ shell }) => {
+      const opened: string[] = [];
+      (globalThis as { __fmOpened?: string[] }).__fmOpened = opened;
+      shell.openExternal = async (url: string) => {
+        opened.push(url);
+      };
+    });
+    const opened = () =>
+      app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened ?? []);
+    const tab = settingsSection(page, "integrations");
+
+    await test.step("the Mollie chip starts the browser sign-in with pinned read scopes only", async () => {
+      await runFromSearch(app, page, "settings.integrations");
+      const chip = tab.locator(`[data-integration-mcp-pick="${MOLLIE_NAME}"]`);
+      await expect(chip).toBeVisible({ timeout: 30_000 });
+      await pressKey(chip, "Enter");
+      await expect(tab.locator(`[data-integration-mcp-signing-in="${MOLLIE_NAME}"]`)).toContainText(
+        INTEGRATIONS_BROWSER_SIGN_IN_WORDS.waiting(MOLLIE_NAME),
+        { timeout: 30_000 },
+      );
+      await expect.poll(async () => (await opened()).length).toBe(1);
+      const signInPage = (await opened())[0] ?? "";
+      const asked = new URL(signInPage);
+      expect(asked.searchParams.get("scope")).toBe(MOLLIE_READ_SCOPES.join(" "));
+      expect(asked.searchParams.get("code_challenge_method")).toBe("S256");
+      expect(await mollie.browse(signInPage)).toContain(
+        m.integrationsSignInPageSignedIn({ name: MOLLIE_NAME }),
+      );
+    });
+
+    await test.step("the row connects at Mollie's address, hides the chip, and starts write and unknown tools off", async () => {
+      const row = tab.locator('[data-integration-row="mcp-mollie"]');
+      await expect(row).toContainText(INTEGRATIONS_MCP_WORDS.connected, { timeout: 30_000 });
+      await expect(tab.locator(`[data-integration-mcp-pick="${MOLLIE_NAME}"]`)).toHaveCount(0);
+      expect(mollie.scopesAsked).toEqual([MOLLIE_READ_SCOPES.join(" ")]);
+      expect(mollie.lasting.size).toBe(1);
+
+      const view = await page.evaluate(() => window.infinitary.integrations.list());
+      const mollieRow = view.integrations.find((entry) => entry.id === "mcp-mollie");
+      expect(mollieRow?.runs).toBe(MOLLIE_MCP_ADDRESS);
+      const action = (name: string) => mollieRow?.actions.find((entry) => entry.name === name);
+      expect(action("list_payments")).toMatchObject({
+        effect: "reads",
+        enabled: true,
+        rule: "ask",
+      });
+      expect(action("get_balance")).toMatchObject({ effect: "reads", enabled: true, rule: "ask" });
+      expect(action("create_payment")).toMatchObject({
+        effect: "changes",
+        enabled: false,
+        rule: "never",
+      });
+      expect(action("update_sales_invoice")).toMatchObject({
+        effect: "changes",
+        enabled: false,
+        rule: "never",
+      });
+      expect(action(MOLLIE_UNKNOWN_TOOL)).toMatchObject({
+        effect: "changes",
+        enabled: false,
+        rule: "never",
+      });
+
+      const written = ["mcp.json", "mcp-sign-ins.json"]
+        .map((file) => readFileSync(join(userDataDir, "integrations", file), "utf8"))
+        .join("\n");
+      for (const secret of [...mollie.lasting, ...mollie.access])
+        expect(written).not.toContain(secret);
+    });
+  } finally {
+    await launched?.close();
+    launched = undefined;
+    await mollie.close();
   }
 });

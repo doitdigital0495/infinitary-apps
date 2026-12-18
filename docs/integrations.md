@@ -418,6 +418,19 @@ Removing an Outlook row stops the child process, deletes its hidden Secrets entr
 The first mate's `integration-add` with kind `mcp` and `infinitary-outlook-mcp` puts up a card whose click opens Outlook's setup (`settingsItem` `outlook?name=…`), never starting a sign-in directly.
 Unpackaged test runs may set `INFINITARY_OUTLOOK_AUTH_URL` and `INFINITARY_OUTLOOK_GRAPH_URL` to reach a local stand-in server; packaged builds ignore both.
 
+## Mollie
+
+Mollie connects read-only through Mollie's own MCP server at `https://mcp.mollie.com/mcp` (`src/shared/mollie.ts`, `src/core/integrations/providers/mcp/mollie.ts`).
+A Mollie row is an MCP server row, kind `mcp`, that the binding knows by its address: no new integration kind is added, so phones and older builds read it as the MCP server row it is, while paired views gate the **Mollie** chip on `thisMac.mollieConnector` (`src/shared/contract-changes/mollie-connector.md`).
+
+Settings offers the **Mollie** chip beside **MCP server** and the other one-press MCP picks while no Mollie row is connected; pressing it starts the existing MCP browser sign-in (`signInToServer`) with RFC 7591 dynamic client registration (`token_endpoint_auth_method: "none"`) and PKCE (`S256`).
+Because Mollie's resource metadata lists no scopes, any sign-in or **Sign in again** at Mollie's address pins `MOLLIE_READ_SCOPES` (the 37 `.read` scopes from Mollie's authorization server metadata, and zero `.write` scopes).
+If Mollie's token answer or a renewal response returns a granted `scope` containing any `.write` scope, Infinitary refuses it and keeps nothing (no row, no sign-in record, no Secrets entry, and no access token).
+
+Mollie's tools take their effects from `MOLLIE_TOOL_EFFECTS` rather than the server's `readOnlyHint`: known `list_*` and `get_*` tools read and start at **Asks you**, while every other tool — including unknown tools Mollie adds later — has effect `changes` and starts switched off (`startsOff: true` on `IntegrationActionSpec`, with explicitly enabled actions stored in `userData/integrations/actions-on.json` beside `settings.json` so older builds' strict settings reader stays compatible).
+Answers reach agents fenced as untrusted outside data (`mcp-data`), like every server at an address.
+A development or end-to-end run may set `INFINITARY_MOLLIE_URL`, which the binding reaches in Mollie's address's place while the row keeps `https://mcp.mollie.com/mcp`; packaged builds ignore it.
+
 ## An MCP server's events
 
 An MCP server that lets a client subscribe to its resources tells one event, `resource_changed` ("A resource changed"): the binding subscribes when a rule first looks, through the 2026-07-28 era's `subscriptions/listen` or the 2025 era's per-resource subscribe, and keeps each change it hears with its resource's address.

@@ -20,6 +20,7 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
+import { isMollieAddress, MOLLIE_READ_SCOPES, mollieWriteScopes } from "@shared/mollie";
 import {
   isOutlookCommandPrefix,
   isOutlookRuns,
@@ -63,6 +64,7 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
+import { MOLLIE_ABOUT } from "./mollie";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
@@ -234,9 +236,13 @@ export function mcpIntegration(
   /** The network class each sign-in address the broker sends to was reached under. */
   const brokerNetworks = new Map<string, NonNullable<McpSavedServer["network"]>>();
   const slackWaits = slackRateWaits(now);
-  /** The address a saved line's address is reached at: Slack's stand-in in a run that names one. */
+  /** The address a saved line's address is reached at: Slack's or Mollie's stand-in in a run that names one. */
   const reachOf = (address: string): string =>
-    options.slackReach && isSlackAddress(address) ? options.slackReach : address;
+    options.slackReach && isSlackAddress(address)
+      ? options.slackReach
+      : options.mollieReach && isMollieAddress(address)
+        ? options.mollieReach
+        : address;
 
   const save = (next: McpSavedServer[]) => {
     store.write(next);
@@ -644,6 +650,19 @@ export function mcpIntegration(
         setHealth(id, "unavailable");
         throw new McpConnectError(`${name}'s sign-in did not renew (status ${response.status}).`);
       }
+      const existing = servers.find((entry) => entry.id === id);
+      if (
+        (existing ? mollieServer(existing) : isMollieAddress(signIn.resource ?? "")) &&
+        typeof body.scope === "string"
+      ) {
+        const writes = mollieWriteScopes(body.scope);
+        if (writes.length > 0) {
+          signedOut(id);
+          throw new McpSignedOutError(
+            m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") }),
+          );
+        }
+      }
       const expiresAt = expiryOf(body.expires_in, now());
       access.set(id, { token, ...(expiresAt !== undefined ? { expiresAt } : {}) });
       // A new lasting key replaces the old one in place, under its reference.
@@ -773,6 +792,16 @@ export function mcpIntegration(
       ...(app ? { app } : {}),
       appPort: ownAppPort,
       ...(isSlackAddress(url) ? { declared: SLACK_USER_SCOPES } : {}),
+      ...(isMollieAddress(url)
+        ? {
+            pinnedScopes: MOLLIE_READ_SCOPES,
+            checkGrantedScope: (granted: string | undefined) => {
+              const writes = mollieWriteScopes(granted);
+              if (writes.length === 0) return undefined;
+              return m.integrationsMollieWriteScopeRefused({ scopes: writes.join(", ") });
+            },
+          }
+        : {}),
       open: async (page, to) => {
         await open(page, to);
         handle.opened({ page, again: () => open(page, to) });
@@ -1181,10 +1210,19 @@ export function mcpIntegration(
       return false;
     }
   };
+  const mollieServer = (server: Pick<McpSavedServer, "runs">): boolean => {
+    try {
+      const runs = parseRuns(server.runs);
+      return runs.kind === "address" && isMollieAddress(runs.url);
+    } catch {
+      return false;
+    }
+  };
 
   const connectionOf = (server: McpSavedServer): IntegrationConnection => {
     const isOutlook = isOutlookRuns(server.runs);
     const isSlack = slackServer(server);
+    const isMollie = mollieServer(server);
     return {
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
@@ -1194,8 +1232,14 @@ export function mcpIntegration(
       runs: server.runs,
       ...runsAtOf(server.runs),
       ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
-      actions: actionsOf(server, isSlack, isOutlook),
-      ...(isOutlook ? { about: OUTLOOK_ABOUT } : isSlack ? { about: SLACK_ABOUT } : {}),
+      actions: actionsOf(server, isSlack, isOutlook, isMollie),
+      ...(isOutlook
+        ? { about: OUTLOOK_ABOUT }
+        : isSlack
+          ? { about: SLACK_ABOUT }
+          : isMollie
+            ? { about: MOLLIE_ABOUT }
+            : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
       (isOutlook && outlook.hasSignIn(server.id))

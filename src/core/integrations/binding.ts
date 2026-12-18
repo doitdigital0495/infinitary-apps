@@ -110,6 +110,11 @@ export type IntegrationActionSpec = {
    * (`Always allowed` in Settings still covers it through `setRule` and `granted`).
    */
   noLasting?: true;
+  /**
+   * The action starts switched off until the person explicitly turns it on
+   * (Mollie's non-read and unknown tools, docs/integrations.md "Mollie").
+   */
+  startsOff?: true;
 };
 
 /**

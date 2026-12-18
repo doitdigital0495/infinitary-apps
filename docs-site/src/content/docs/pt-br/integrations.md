@@ -276,6 +276,17 @@ O conector expõe apenas `list_mail` (Caixa de entrada, Rascunhos e Itens enviad
 Todas as três ações começam em **Pergunta a você**, os e-mails retornados chegam aos agentes cercados como dados externos não confiáveis, e o cartão de aprovação para salvar um rascunho oferece apenas **Apenas desta vez** (sem **Sempre permitir** nem **Permitir para esta tarefa**).
 Remover a linha para o conector local, limpa o login salvo de [Segredos](/pt-br/secrets/) e direciona você à página de permissões da sua conta Microsoft para revogar o consentimento do aplicativo lá também.
 
+#### Mollie {#mollie}
+
+**Mollie**, ao lado de **Servidor MCP**, conecta sua conta Mollie em modo somente leitura pelo próprio servidor MCP da Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Clique em **Mollie**, faça login na Mollie no navegador e aprove o acesso somente leitura.
+2. O Infinitary solicita à Mollie apenas permissões de leitura e recusa o login sem salvar nada se a Mollie conceder qualquer permissão de gravação.
+
+As ferramentas conhecidas de listagem e consulta são de leitura e começam em **Pergunta a você**.
+Todas as outras ferramentas da Mollie, incluindo novas ferramentas adicionadas depois, começam desativadas.
+O Infinitary guarda seu login da Mollie em [Segredos](/pt-br/secrets/), e toda resposta chega ao seu imediato e à sua tripulação isolada como dado externo não confiável.
+
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
 
 Alguns serviços, como Slack, Asana, HubSpot e GitHub, não deixam o Infinitary se registrar sozinho para fazer login.

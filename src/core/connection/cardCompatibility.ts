@@ -97,6 +97,8 @@ export const INTEGRATION_RUNS_AT = contractChange("integration-runs-at");
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
 export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
+/** Built-in read-only Mollie connector (`mollie-connector.md`). */
+export const MOLLIE_CONNECTOR = contractChange("mollie-connector");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");

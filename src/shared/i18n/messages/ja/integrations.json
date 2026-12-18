@@ -216,6 +216,7 @@
   "integrationsMcpSignInReason": "Infinitary がアプリのシークレットで {name} のサインインを完了します。",
   "integrationsMcpSignInResult": "{name} のサインイン。長期キーはシークレットに保管します",
   "integrationsMcpWindowsOpensWithApp": "Windows は {file} を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。",
+  "integrationsMollieWriteScopeRefused": "Mollie が書き込み権限（{scopes}）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。",
   "integrationsOutlookOfferBody": "{name} は、ご自身で登録した Microsoft Entra アプリを使って、閲覧と宛先なしの下書き作成のみに限定して Microsoft Outlook に接続します。実行前に必ずカードで確認します。",
   "integrationsOutlookOfferOpen": "連携を開くと Outlook の設定が開きます。接続を押すまで何も始まりません。",
   "integrationsOutlookRemovedNotice": "{name} を停止し、保存済みのサインインをシークレットから消去しました。Microsoft 側の同意も取り消すには、Microsoft アカウントの権限画面からこのアプリを削除してください。",

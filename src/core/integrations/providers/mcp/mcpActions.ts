@@ -13,6 +13,7 @@ import {
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
+import { mollieEffect, mollieStartsOff } from "./mollie";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
 import type { McpSavedResource, McpSavedServer, McpSavedTool } from "./store";
@@ -145,6 +146,7 @@ export function actionsOf(
   server: McpSavedServer,
   slack: boolean,
   outlook = false,
+  mollie = false,
 ): IntegrationActionSpec[] {
   const tools = outlook
     ? server.tools.filter((tool) => Object.hasOwn(OUTLOOK_INPUT_SCHEMAS, tool.tool))
@@ -158,14 +160,17 @@ export function actionsOf(
         : "reads"
       : slack
         ? slackEffect(tool.tool)
-        : tool.readOnly
-          ? "reads"
-          : "changes",
+        : mollie
+          ? mollieEffect(tool.tool)
+          : tool.readOnly
+            ? "reads"
+            : "changes",
     description: tool.description ?? `The server's ${tool.tool} tool.`,
     input: outlook ? (OUTLOOK_INPUT_SCHEMAS[tool.tool] as z.ZodType) : looseInput,
     schema: tool.schema,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
     ...(outlook && tool.tool === "create_draft" ? { noLasting: true as const } : {}),
+    ...(mollie && mollieStartsOff(tool.tool) ? { startsOff: true as const } : {}),
   }));
   if (server.resources.length > 0 || server.noResources) {
     const named = server.resources
