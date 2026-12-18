@@ -1032,6 +1032,7 @@ export function IntegrationsTab(
                           setError(null);
                           setAdding(false);
                           setSetup(false);
+                          setOnePasswordSetup(null);
                           setBankOpen((cur) => (cur === true ? null : true));
                         }}
                       >
@@ -1136,6 +1137,7 @@ export function IntegrationsTab(
                       setAdding(false);
                       setSlackSetup(null);
                       setOutlookSetup(null);
+                      setBankOpen(null);
                       setOnePasswordSetup(onePasswordSetup === "connect" ? null : "connect");
                     }}
                   >
