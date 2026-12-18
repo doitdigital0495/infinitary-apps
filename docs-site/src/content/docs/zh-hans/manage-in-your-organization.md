@@ -15,7 +15,7 @@ source:
   "#run-your-organizations-hooks":
     "b8d462f8e5666041"
   "#allow-only-some-mcp-servers":
-    "43eda37d3572713d"
+    "f4eca0dd4a180786"
   "#the-addresses-of-infinitarys-own-mcp-connections":
     "4c5abda72eb12768"
   "#mcp-servers-on-this-computer":

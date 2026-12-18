@@ -27,7 +27,7 @@ import { mcpIntegration } from "./mcpIntegration";
  * the row and every call, and a stopped command's call is still never sent.
  */
 
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 10_000 });
 
 vi.mock("../../../utilityQos", async (importOriginal) =>
   (await import("../../../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -203,8 +203,7 @@ describe("Outlook under the organization's MCP server policy", () => {
 
     await crew.call("Outlook", "list_mail", { folder: "inbox" }, undefined, REASON);
     const read = [...setup.kept.values()].at(-1);
-    if (read && read.id !== ask.id)
-      await setup.integrations.sendAsk(task.taskId, read.id, "once");
+    if (read && read.id !== ask.id) await setup.integrations.sendAsk(task.taskId, read.id, "once");
     expect(setup.standIn.graphRequests.length).toBeGreaterThan(before);
     expect(setup.standIn.graphRequests.slice(before).every((sent) => sent.method === "GET")).toBe(
       true,

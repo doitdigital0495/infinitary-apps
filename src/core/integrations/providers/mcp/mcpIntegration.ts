@@ -20,21 +20,13 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
+import { type McpPolicy, NO_MCP_POLICY, toolDenied } from "@shared/mcpPolicy";
 import {
   isOutlookCommandPrefix,
   isOutlookRuns,
   OUTLOOK_ABOUT,
   OUTLOOK_DATA_FENCE,
 } from "@shared/outlook";
-import {
-  allowedWords,
-  loaderSettings,
-  type McpPolicy,
-  type McpServerFacts,
-  NO_MCP_POLICY,
-  serverAllowed,
-  toolDenied,
-} from "@shared/mcpPolicy";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -49,10 +41,9 @@ import {
   type IntegrationSignInHandle,
   integrationNotSent,
 } from "../../binding";
-import { type HeldReason, serverBlockedWords, toolDeniedWords } from "../../heldWords";
+import { serverBlockedWords, toolDeniedWords } from "../../heldWords";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
 import {
-  followsLoopbackRule,
   guardedMcpFetch,
   guardedSignInFetch,
   holdMcpDestination,
@@ -74,16 +65,17 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
+import { mcpPolicyGate, withFacts, withHeld } from "./mcpPolicyGate";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
 import {
-  factsOf,
   type McpRuns,
   McpRunsError,
   parseRuns,
+  runsAtOf,
   runsWithKeys,
   STAYS_ON_LINE,
   serverFacts,
@@ -206,54 +198,7 @@ export function mcpIntegration(
   const restrict = () => options.restrictLoopback?.() === true;
   const mcpPolicy = (caller?: IntegrationCaller): McpPolicy =>
     options.mcpPolicy?.(caller) ?? NO_MCP_POLICY;
-  /**
-   * Why the administrator's allowlist refuses a line, in the person's words,
-   * or undefined while it allows it: a line setting PATH or a loader
-   * variable, or a server no entry of some list names. A line this build
-   * cannot read names no server an entry could match, so it is refused too.
-   */
-  const policyRefusal = (line: string, policy = mcpPolicy()): string | undefined => {
-    const lists = policy.allowedMcpServers;
-    if (lists === null) return undefined;
-    let facts: McpServerFacts | undefined;
-    try {
-      const runs = parseRuns(line);
-      if (runs.kind === "program") {
-        const named = loaderSettings([...Object.keys(runs.env), ...Object.keys(runs.keys)]);
-        if (named.length > 0) return m.integrationsMcpPolicySetting({ names: named.join(", ") });
-      }
-      facts = factsOf(runs);
-    } catch {
-      facts = undefined;
-    }
-    if (facts && serverAllowed(lists, facts)) return undefined;
-    const allowed = allowedWords(lists);
-    return allowed.length === 0
-      ? m.integrationsMcpPolicyNone()
-      : m.integrationsMcpPolicyOnly({ servers: allowed.join(", ") });
-  };
-  /**
-   * What holds a saved server listed and never started: the allowlist that
-   * does not name it, or, on this computer, the loopback rule's address.
-   */
-  const heldByPolicy = (
-    server: Pick<McpSavedServer, "runs" | "network">,
-  ): HeldReason | undefined => {
-    if (policyRefusal(server.runs) !== undefined) return "server-policy";
-    if (!restrict() || server.network !== "local") return undefined;
-    try {
-      const runs = parseRuns(server.runs);
-      return runs.kind === "address" && !followsLoopbackRule(new URL(runs.url))
-        ? "loopback-policy"
-        : undefined;
-    } catch {
-      return undefined;
-    }
-  };
-  const heldWords = (server: Pick<McpSavedServer, "runs">, held: HeldReason) =>
-    held === "server-policy"
-      ? (policyRefusal(server.runs) ?? m.integrationsMcpBlockedDetail())
-      : m.integrationsMcpLoopbackRule();
+  const { policyRefusal, heldByPolicy, heldWords } = mcpPolicyGate(mcpPolicy, restrict);
   // Undefined when the file is there but not read whole: then no key is
   // forgotten for seeming unnamed.
   const launched = store.read();
@@ -1732,17 +1677,6 @@ export function mcpIntegration(
   };
 }
 
-/** Where a saved line runs, for its row's line; a line that cannot be read names nowhere. */
-function runsAtOf(line: string): Pick<IntegrationConnection, "runsAt"> {
-  try {
-    const runs = parseRuns(line);
-    if (runs.kind === "program") return { runsAt: { kind: "program" } };
-    return { runsAt: { kind: "address", host: new URL(runs.url).host } };
-  } catch {
-    return {};
-  }
-}
-
 /**
  * The library's verdict on a probe that heard no answer with its own id
  * within `wait`; a later request's timeout carries the 60 s default instead.
@@ -1862,7 +1796,3 @@ function wordsOf(error: unknown, link?: Link): string {
   const message = error instanceof Error ? error.message : String(error);
   return `The server did not answer as an MCP server: ${clip(message, 200)}`;
 }
-
-const withHeld = (held: HeldReason | undefined) =>
-  held === "server-policy" ? { blocked: true as const } : held ? { held } : {};
-const withFacts = (mcpServer: McpServerFacts | undefined) => (mcpServer ? { mcpServer } : {});

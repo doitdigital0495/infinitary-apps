@@ -439,3 +439,9 @@ export type IntegrationBinding = {
   /** Stop whatever the binding started (an MCP server's program) as the app quits. */
   close?: () => Promise<void>;
 };
+
+/** One action as a list names it: its rule, and the inputs it requires when it has any. */
+export function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
+  const required = requiredInputs(spec);
+  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
+}

@@ -22,7 +22,6 @@ import {
 import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
 import { type Fence, fenced, fencedAnswer } from "@shared/outsideData";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
-import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
@@ -38,8 +37,8 @@ import {
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   integrationNotSent,
+  listedAction,
   type PanelCaller,
-  requiredInputs,
 } from "./binding";
 import {
   type CallApproval,
@@ -57,6 +56,7 @@ import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { panelRefusalOf, panelUseOf } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import {
@@ -123,12 +123,6 @@ const FENCE_VALUE_BYTES = 8;
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
-
-/** One action as a list names it: its rule, and the inputs it requires when it has any. */
-function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
-  const required = requiredInputs(spec);
-  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
-}
 
 export class IntegrationsService {
   /** The sign-in waiting for the person's browser, at most one at a time. */
@@ -251,9 +245,7 @@ export class IntegrationsService {
           spec,
           integrationRule(this.allowed(row, spec), !row.settings.off?.includes(spec.name)),
         ),
-        ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
-          ? { denied: DENIED_TOOL_WORDS }
-          : {}),
+        ...(this.mcpDenied(row, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
       })),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
     };
@@ -292,9 +284,7 @@ export class IntegrationsService {
           name: spec.name,
           effect: spec.effect,
           rule: integrationRule(this.allowed(row, spec), enabled),
-          ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
-            ? { denied: DENIED_TOOL_WORDS }
-            : {}),
+          ...(this.mcpDenied(row, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
           description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
           input: spec.schema ?? spec.input.toJSONSchema(),
         };
@@ -525,7 +515,7 @@ export class IntegrationsService {
         refused: "refused",
       };
     // Before the kind prepares it, so a server this caller's policy blocks is never started for it.
-    const blocked = mcpRefusal(this.mcpPolicy(caller), row.connection, this.names.rowName(row));
+    const blocked = this.mcpRefused(caller, row);
     if (blocked) return { text: blocked, refused: "refused" };
     const ref = row.ref;
     try {
@@ -556,12 +546,7 @@ export class IntegrationsService {
         refused: "refused",
       };
     if (spec.unavailable) return { text: spec.unavailable, refused: "refused" };
-    const denied = mcpRefusal(
-      this.mcpPolicy(caller),
-      row.connection,
-      this.names.rowName(row),
-      spec,
-    );
+    const denied = this.mcpRefused(caller, row, spec);
     if (denied) return { text: denied, refused: "refused" };
     const inputValue = input ?? {};
     const parsed = spec.input.safeParse(inputValue);
@@ -746,12 +731,7 @@ export class IntegrationsService {
     const noFile = this.fileRefusal(caller, view.name, spec);
     if (noFile) return done({ kind: "refused", why: noFile });
     // The policy may have changed while the ask waited for the captain.
-    const blocked = mcpRefusal(
-      this.mcpPolicy(caller),
-      row.connection,
-      this.names.rowName(row),
-      spec,
-    );
+    const blocked = this.mcpRefused(caller, row, spec);
     if (blocked) return done({ kind: "refused", why: blocked });
     // A row asked ahead keeps its task yes, for the scope its input still names, and runs nothing.
     if (ask.ahead) {
@@ -967,35 +947,16 @@ Do not repeat this call; read ${name} to check what happened first.`
     };
   }
 
-  /**
-   * The entry of a panel's manifest that names this row: the connection it
-   * names by name, id or reference is the row's (docs/integrations.md,
-   * "Names"), so a rename in Settings never strands it.
-   */
   private panelUse(panel: PanelCaller, row: Row): PanelIntegrationUse | undefined {
-    return panel.uses.find((use) => {
-      const named = this.find(use.integration);
-      return "connection" in named && named.connection.id === row.connection.id;
-    });
+    return panelUseOf(panel, row, (name) => this.find(name));
   }
 
-  /**
-   * Why a panel may not reach this row, action or event: its manifest names
-   * neither. Undefined when it does. One wording, the lint's too.
-   */
   private panelRefusal(
     panel: PanelCaller,
     row: Row,
     what?: { action: string } | { event: string },
   ): IntegrationAnswer | undefined {
-    const use = this.panelUse(panel, row);
-    const name = this.viewOf(row).name;
-    if (!use) return { text: undeclaredIntegrationMessage(name), refused: "refused" };
-    if (what && "action" in what && !use.actions?.includes(what.action))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
-    if (what && "event" in what && !use.events?.includes(what.event))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
-    return undefined;
+    return panelRefusalOf(panel, row, this.names.rowName(row), (name) => this.find(name), what);
   }
 
   /**
@@ -1740,9 +1701,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
-          ...(mcpToolDenied(this.mcpPolicy(), row.connection, spec)
-            ? { blocked: true as const }
-            : {}),
+          ...(this.mcpDenied(row, spec) ? { blocked: true as const } : {}),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),
@@ -1806,6 +1765,20 @@ Do not repeat this call; read ${name} to check what happened first.`
   /** The administrator's MCP limits on this caller, or the home's with no caller. */
   private mcpPolicy(caller?: IntegrationCaller): McpPolicy {
     return this.options.mcpPolicy?.(caller) ?? NO_MCP_POLICY;
+  }
+
+  /** Why the administrator's MCP limits refuse this row, or a call of its action, to this caller. */
+  private mcpRefused(
+    caller: IntegrationCaller | undefined,
+    row: Row,
+    spec?: IntegrationActionSpec,
+  ): string | undefined {
+    return mcpRefusal(this.mcpPolicy(caller), row.connection, this.names.rowName(row), spec);
+  }
+
+  /** Whether the administrator's tool-deny rule holds this row's action. */
+  private mcpDenied(row: Row, spec: IntegrationActionSpec): boolean {
+    return mcpToolDenied(this.mcpPolicy(), row.connection, spec);
   }
 
   private byId(id: string, rows: Row[] = this.rows()): Row {
