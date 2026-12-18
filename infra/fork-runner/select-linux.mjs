@@ -35,7 +35,7 @@ const outside = reach.elsewhere.filter((item) => !item.where.startsWith("a brows
 const exact = new Set(changed);
 const any = (patterns) => changed.some((path) => patterns.some((pattern) => pattern.endsWith("/") ? path.startsWith(pattern) : path === pattern));
 const docsSite = ["docs-site/", ".claude/skills/infinitary-design/tokens/colors.css", ".claude/skills/infinitary-design/tokens/fonts.css", ".claude/skills/infinitary-design/tokens/typography.css", ".claude/skills/infinitary-design/assets/fonts/", ".claude/skills/infinitary-design/assets/app-icon.svg", "scripts/docs-site-whats-new.ts", "src/shared/i18n/languages.ts", "release-notes/archive.json", "release-notes/releases/"];
-const packages = ["electron-builder.yml", "electron-builder.linux.yml", "packaging/linux/", "packaging/build/linux-icons/", "scripts/check-linux-package.sh", "scripts/linux-store-case.sh", "scripts/apt-next-mirror.sh", "scripts/package-check-attempts.sh", "scripts/linux-package-sums.ts", "scripts/linux-recipes.ts", "src/main/linuxStartup.ts", "tests/installed/", "playwright.installed.config.ts"];
+const packages = ["electron-builder.yml", "electron-builder.linux.yml", "packaging/linux/", "packaging/build/linux-icons/", "scripts/check-linux-package.sh", "scripts/linux-store-case.sh", "scripts/apt-next-mirror.sh", "scripts/package-check-attempts.sh", "scripts/release-source-stand-in.mjs", "scripts/linux-package-sums.ts", "scripts/linux-recipes.ts", "src/main/linuxStartup.ts", "tests/installed/", "playwright.installed.config.ts"];
 const replayDocs = await readFile("docs/replay-harness.md", "utf8");
 const gate = replayDocs.split("## The gate\n")[1]?.split("On a computer in CI mode")[0];
 if (!gate) throw new Error("Cannot read the replay gate trigger list");

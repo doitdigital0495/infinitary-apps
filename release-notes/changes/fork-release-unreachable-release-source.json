@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-release-unreachable-release-source",
-      "reason": "Only how a fork's release workflow checks its Linux packages changes: when the machines running the checks cannot reach the release source, the updater check expects that and leaves out its downloads. Nothing in the app changes."
+      "reason": "Only how a fork's release workflow checks its Linux packages changes: when the machines running the checks cannot reach the release source, a stand-in in each check's container answers for it with upstream's published releases, and the updater check runs in full. Nothing in the app changes."
     }
   ]
 }

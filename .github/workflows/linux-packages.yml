@@ -26,7 +26,7 @@ on:
         required: false
         type: string
       release_source_unreachable:
-        description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so the updater check expects that and leaves out its publish and install reads (docs/linux-packages.md, "The checks")
+        description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so each Ubuntu and Fedora check answers for it in its container with a stand-in that relays upstream's published releases (docs/linux-packages.md, "The checks")
         required: false
         type: boolean
         default: false
@@ -55,7 +55,7 @@ on:
         type: boolean
         default: false
       release_source_unreachable:
-        description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so the updater check expects that and leaves out its publish and install reads (docs/linux-packages.md, "The checks")
+        description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so each Ubuntu and Fedora check answers for it in its container with a stand-in that relays upstream's published releases (docs/linux-packages.md, "The checks")
         required: false
         type: boolean
         default: false
