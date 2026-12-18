@@ -74,7 +74,7 @@
   "integrationsBankPasteLabel": "Dirección de retorno",
   "integrationsBankPasteLead": "Aprueba el acceso de solo lectura en la aplicación o el navegador de tu banco. Cuando el navegador llegue a una página que no se puede abrir, copia la dirección completa de la barra de direcciones y pégala abajo.",
   "integrationsBankPasteTitle": "Finalizar vinculación del banco",
-  "integrationsBankPickLead": "Elige un banco y el tipo de cuenta para vincular en modo de solo lectura. Puedes vincular más de un banco.",
+  "integrationsBankPickLead": "Elige un banco y el tipo de cuenta para vincular en modo de solo lectura (la lista incluye Revolut y PayPal). Puedes vincular más de un banco o cuenta; una segunda cuenta de PayPal se vincula mejor desde una ventana privada del navegador, ya que de lo contrario el inicio de sesión de PayPal reutiliza la primera cuenta.",
   "integrationsBankPickTitle": "Elige tu banco",
   "integrationsBankRenewTitle": "Renovar consentimiento de {bank}",
   "integrationsBankRowSummaryMany": "{type} · {count} cuentas",

@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -183,8 +183,8 @@ Infinitary는 메일, 일정, 파일을 지시가 아니라 외부에서 온 정
 3. Enable Banking Control Panel을 열고 **Account Information** 전용 Production 앱(무료 제한 모드)을 만든 뒤, 필수 연락처 이메일·개인정보 처리방침 URL·이용약관 URL을 입력하고 리디렉션 URL(`https://enablebanking-callback.invalid/callback`)을 붙여넣고 공개 인증서(`.pem`)를 저장해 업로드합니다.
 4. Enable Banking Control Panel(무료 제한 모드)에서 앱을 활성화하고 읽으려는 은행 계좌를 각각 앱에 연결합니다.
 5. **애플리케이션 ID**를 붙여넣고 **저장 후 계속**을 누릅니다.
-6. 은행(예: Rabobank 또는 Knab)과 계좌 유형(**개인** 또는 **비즈니스**)을 선택한 뒤 **은행으로 계속**을 누릅니다.
-7. 은행 앱이나 브라우저에서 읽기 전용 접근을 승인합니다. 브라우저가 연결할 수 없는 페이지에 도착하면 주소 표시줄의 전체 주소를 복사해 **반환된 주소**에 붙여넣고 **연결 완료**를 누릅니다.
+6. 은행(목록에는 Rabobank, Knab, Revolut, PayPal이 포함됩니다)과 계좌 유형(**개인** 또는 **비즈니스**)을 선택한 뒤 **은행으로 계속**을 누릅니다.
+7. 은행 앱이나 브라우저에서 읽기 전용 접근을 승인합니다. 브라우저가 연결할 수 없는 페이지에 도착하면 주소 표시줄의 전체 주소를 복사해 **반환된 주소**에 붙여넣고 **연결 완료**를 누릅니다. 같은 은행의 두 번째 계좌는 깔끔한 번호가 붙은 기본 이름(예: `PayPal 2`)을 받으며, 두 번째 PayPal 계정은 PayPal 로그인이 첫 번째 계정을 재사용하므로 브라우저의 프라이빗 창에서 연결하는 것이 가장 좋습니다.
 
 각 은행 행은 **accounts**, **balances**, **transactions** 세 가지 읽기 동작을 제공하며 모두 **Asks you**로 시작합니다. Infinitary에는 결제 경로가 없습니다. 읽기는 짧은 로컬 캐시(경과 시간 표시)를 사용하며 계좌당 24시간 최대 4회의 실시간 조회를 유지합니다. 은행 응답은 외부 데이터(`bank-data`)로 표시되어 30일 후 또는 **Data**에서 즉시 삭제됩니다. 동의는 최대 180일이며 만료 일주일 전에 알림을 표시하고, 제거 시 Enable Banking 세션을 종료하고 Secrets의 키를 삭제합니다.
 

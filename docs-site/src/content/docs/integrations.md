@@ -148,8 +148,8 @@ Bank accounts connect read-only through your own free restricted-mode Enable Ban
 3. Open the Enable Banking Control Panel, create a Production application with **Account Information** only (free restricted mode), fill in the required contact email, privacy policy URL, and terms URL, paste the shown redirect URL (`https://enablebanking-callback.invalid/callback`), and save and upload the public certificate (`.pem`).
 4. Activate the application in the Enable Banking Control Panel (free restricted mode) and link each bank account you want to read to your application.
 5. Paste your **Application ID** and press **Save and continue**.
-6. Pick your bank (for example Rabobank or Knab) and account type (**Personal** or **Business**), then press **Continue to bank**.
-7. Approve read-only access in your bank's app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar, paste it into **Returned address**, and press **Finish linking**.
+6. Pick your bank (the list includes Rabobank, Knab, Revolut, and PayPal) and account type (**Personal** or **Business**), then press **Continue to bank**.
+7. Approve read-only access in your bank's app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar, paste it into **Returned address**, and press **Finish linking**. Linking a second account at the same bank gives it a clean numbered name (such as `PayPal 2`); a second PayPal account links best from a private browser window, since PayPal's login otherwise reuses the first account.
 
 Each bank row provides three read actions — **accounts**, **balances**, and **transactions** (with date filters and paging) — all starting at **Asks you**.
 No payment path exists in Infinitary.

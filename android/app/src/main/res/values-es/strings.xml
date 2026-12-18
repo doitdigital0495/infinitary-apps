@@ -2547,7 +2547,7 @@
     <string name="integrationsBankPasteLabel">Dirección de retorno</string>
     <string name="integrationsBankPasteLead">Aprueba el acceso de solo lectura en la aplicación o el navegador de tu banco. Cuando el navegador llegue a una página que no se puede abrir, copia la dirección completa de la barra de direcciones y pégala abajo.</string>
     <string name="integrationsBankPasteTitle">Finalizar vinculación del banco</string>
-    <string name="integrationsBankPickLead">Elige un banco y el tipo de cuenta para vincular en modo de solo lectura. Puedes vincular más de un banco.</string>
+    <string name="integrationsBankPickLead">Elige un banco y el tipo de cuenta para vincular en modo de solo lectura (la lista incluye Revolut y PayPal). Puedes vincular más de un banco o cuenta; una segunda cuenta de PayPal se vincula mejor desde una ventana privada del navegador, ya que de lo contrario el inicio de sesión de PayPal reutiliza la primera cuenta.</string>
     <string name="integrationsBankPickTitle">Elige tu banco</string>
     <string name="integrationsBankRenewTitle">Renovar consentimiento de %1$s</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s cuentas</string>

@@ -2383,7 +2383,7 @@
     <string name="integrationsBankPasteLabel">Địa chỉ trả về</string>
     <string name="integrationsBankPasteLead">Phê duyệt quyền chỉ đọc trong ứng dụng hoặc trình duyệt của ngân hàng. Khi trình duyệt dừng ở trang không thể truy cập, hãy sao chép toàn bộ địa chỉ từ thanh địa chỉ và dán vào bên dưới.</string>
     <string name="integrationsBankPasteTitle">Hoàn tất liên kết ngân hàng</string>
-    <string name="integrationsBankPickLead">Chọn ngân hàng và loại tài khoản để liên kết chỉ đọc. Bạn có thể liên kết nhiều ngân hàng.</string>
+    <string name="integrationsBankPickLead">Chọn ngân hàng và loại tài khoản để liên kết chỉ đọc (danh sách gồm cả Revolut và PayPal). Bạn có thể liên kết nhiều ngân hàng hoặc tài khoản; tài khoản PayPal thứ hai nên được liên kết từ cửa sổ trình duyệt riêng tư vì đăng nhập PayPal sẽ dùng lại tài khoản đầu tiên.</string>
     <string name="integrationsBankPickTitle">Chọn ngân hàng</string>
     <string name="integrationsBankRenewTitle">Gia hạn quyền đồng ý %1$s</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s tài khoản</string>

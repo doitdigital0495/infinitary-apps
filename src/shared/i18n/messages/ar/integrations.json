@@ -74,7 +74,7 @@
   "integrationsBankPasteLabel": "العنوان العائد",
   "integrationsBankPasteLead": "وافق على الوصول للقراءة فقط في تطبيق أو متصفح البنك. عندما يصل المتصفح إلى صفحة لا يمكن فتحها، انسخ العنوان الكامل من شريط العناوين والصقه أدناه.",
   "integrationsBankPasteTitle": "إكمال ربط البنك",
-  "integrationsBankPickLead": "اختر بنكًا ونوع الحساب للربط للقراءة فقط. يمكنك ربط أكثر من بنك.",
+  "integrationsBankPickLead": "اختر بنكًا ونوع الحساب للربط للقراءة فقط (تشمل القائمة Revolut وPayPal). يمكنك ربط أكثر من بنك أو حساب؛ ومن الأفضل ربط حساب PayPal ثانٍ من نافذة متصفح خاصة، لأن تسجيل الدخول إلى PayPal يعيد استخدام الحساب الأول خلاف ذلك.",
   "integrationsBankPickTitle": "اختر البنك",
   "integrationsBankRenewTitle": "تجديد موافقة {bank}",
   "integrationsBankRowSummaryMany": "{type} · {count} حسابات",

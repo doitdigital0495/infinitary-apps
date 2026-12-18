@@ -2134,7 +2134,7 @@
 "integrationsBankPasteLabel" = "Adresse de retour";
 "integrationsBankPasteLead" = "Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque. Lorsque le navigateur atteint une page inaccessible, copiez l'adresse complète dans la barre d'adresse et collez-la ci-dessous.";
 "integrationsBankPasteTitle" = "Terminer la liaison bancaire";
-"integrationsBankPickLead" = "Choisissez une banque et un type de compte à lier en lecture seule. Vous pouvez lier plusieurs banques.";
+"integrationsBankPickLead" = "Choisissez une banque et un type de compte à lier en lecture seule (la liste inclut Revolut et PayPal). Vous pouvez lier plusieurs banques ou comptes ; un second compte PayPal se lie mieux depuis une fenêtre de navigation privée, car la connexion PayPal réutilise sinon le premier compte.";
 "integrationsBankPickTitle" = "Choisissez votre banque";
 "integrationsBankRenewTitle" = "Renouveler le consentement %1$@";
 "integrationsBankRowSummaryMany" = "%2$@ · %1$@ comptes";

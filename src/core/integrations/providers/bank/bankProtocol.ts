@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { BankPsuType } from "@shared/bank";
 import * as m from "@shared/i18n/messages.generated";
+import { INTEGRATION_NAME_MAX } from "@shared/integrations";
 import { z } from "zod";
 import type { IntegrationActionSpec } from "../../binding";
 import type {
@@ -131,6 +132,19 @@ export function nextBankRowId(bank: string, existing: readonly BankConnectionRec
     if (!taken.has(candidate)) return candidate;
   }
   return `bank-${randomBytes(4).toString("hex")}`;
+}
+
+export function nextBankRowName(bank: string, existing: readonly BankConnectionRecord[]): string {
+  const taken = new Set(existing.map((r) => (r.name ?? r.bank).trim().toLowerCase()));
+  const base = bank.trim().slice(0, INTEGRATION_NAME_MAX).trimEnd() || m.integrationsBankChip();
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let n = 2; n < 1000; n++) {
+    const suffix = ` ${n}`;
+    const candidate = `${base.slice(0, INTEGRATION_NAME_MAX - suffix.length).trimEnd()}${suffix}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  const suffix = ` ${randomBytes(2).toString("hex")}`;
+  return `${base.slice(0, INTEGRATION_NAME_MAX - suffix.length).trimEnd()}${suffix}`;
 }
 
 export function isValidHttpsUrl(raw: string): boolean {

@@ -2465,7 +2465,7 @@
     <string name="integrationsBankPasteLabel">Returned address</string>
     <string name="integrationsBankPasteLead">Approve read-only access in your bank\'s app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar and paste it below.</string>
     <string name="integrationsBankPasteTitle">Finish linking your bank</string>
-    <string name="integrationsBankPickLead">Choose a bank and account type to link read-only. You can link more than one bank.</string>
+    <string name="integrationsBankPickLead">Choose a bank and account type to link read-only (the list includes Revolut and PayPal). You can link more than one bank or account; a second PayPal account links best from a private browser window, since PayPal\'s login otherwise reuses the first account.</string>
     <string name="integrationsBankPickTitle">Choose your bank</string>
     <string name="integrationsBankRenewTitle">Renew %1$s consent</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s accounts</string>

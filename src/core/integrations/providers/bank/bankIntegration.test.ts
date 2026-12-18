@@ -29,10 +29,13 @@ type StandInState = {
   balanceCalls: number;
   transactionCalls: number;
   aspspsStatusOverride?: number;
+  extraAspsps?: Record<string, unknown>[];
   deleteStatusOverride?: number;
   nextSessionBank?: string;
   nextSessionId?: string;
   nextSessionAccounts?: Record<string, unknown>[];
+  balancesByUid?: Record<string, Record<string, unknown>[]>;
+  transactionsByUid?: Record<string, Record<string, unknown>[]>;
   omitValidUntil?: boolean;
   omitAspspMaxConsent?: boolean;
   raboMaxConsentSeconds?: number;
@@ -100,6 +103,7 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
                 maximum_consent_validity: 15552000,
                 psu_types: ["personal", "business"],
               },
+              ...(standIn.extraAspsps ?? []),
             ],
           }),
         );
@@ -182,13 +186,15 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         return;
       }
       if (req.method === "GET" && /^\/accounts\/[^/]+\/balances$/.test(url.pathname)) {
+        const uid = url.pathname.split("/")[2] ?? "";
         standIn.providerAccountCalls += 1;
         standIn.balanceCalls += 1;
         if (standIn.holdBalanceResponse) await standIn.holdBalanceResponse();
+        const customBalances = standIn.balancesByUid?.[uid];
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
-            balances: [
+            balances: customBalances ?? [
               {
                 name: "Closing booked",
                 balance_amount: { amount: "1234.56", currency: "EUR" },
@@ -205,6 +211,12 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
         standIn.providerAccountCalls += 1;
         standIn.transactionCalls += 1;
         if (standIn.holdTransactionsResponse) await standIn.holdTransactionsResponse(uid);
+        const customTxs = standIn.transactionsByUid?.[uid];
+        if (customTxs !== undefined) {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ transactions: customTxs }));
+          return;
+        }
         const cont = url.searchParams.get("continuation_key");
         res.writeHead(200, { "Content-Type": "application/json" });
         if (!cont) {
@@ -1475,5 +1487,348 @@ describe("BankIntegration over PA-80 stand-in Enable Banking with real Secrets c
     standIn.holdTransactionsResponse = undefined;
     expect(deleteRaceRes.refused).toBe("refused");
     expect(deleteRaceRes.text).not.toContain("Albert Heijn");
+  });
+
+  // INA-143 part 2 (bank-revolut-paypal): duplicate bank rows get clean numbered default names
+  // (e.g. "PayPal 2") instead of clash-repair bracketed ids, and Revolut EUR/USD sessions plus
+  // PayPal multi-currency XXX wallets keep every currency intact across accounts, balances, and
+  // transactions.
+  it("gives duplicate bank rows clean numbered default names and preserves Revolut EUR/USD and PayPal XXX multi-currency reads", async () => {
+    const { secrets, service } = setupService();
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+
+    standIn.extraAspsps = [
+      {
+        name: "Revolut",
+        country: "NL",
+        bic: "REVOLT21",
+        beta: false,
+        maximum_consent_validity: 15552000,
+        psu_types: ["personal", "business"],
+      },
+      {
+        name: "PayPal",
+        country: "NL",
+        beta: false,
+        maximum_consent_validity: 15552000,
+        psu_types: ["personal", "business"],
+      },
+    ];
+
+    const { banks } = await service.bank.aspsps("NL");
+    expect(banks.map((b) => b.name)).toEqual(["Knab", "PayPal", "Rabobank", "Revolut"]);
+
+    // 1. Link Revolut holding both a EUR account and a USD account in one session (sharing an IBAN).
+    standIn.nextSessionBank = "Revolut";
+    standIn.nextSessionId = "sess-revolut-1";
+    standIn.nextSessionAccounts = [
+      {
+        uid: "uid-rev-eur",
+        account_id: { iban: "LT123250098765432100", other: null },
+        currency: "EUR",
+        name: "Revolut EUR",
+        cash_account_type: "CACC",
+        identification_hash: "hash-rev-eur",
+        usage: "PRIV",
+      },
+      {
+        uid: "uid-rev-usd",
+        account_id: { iban: "LT123250098765432100", other: null },
+        currency: "USD",
+        name: "Revolut USD",
+        cash_account_type: "CACC",
+        identification_hash: "hash-rev-usd",
+        usage: "PRIV",
+      },
+    ];
+    standIn.balancesByUid = {
+      "uid-rev-eur": [
+        {
+          name: "Closing available",
+          balance_amount: { amount: "1250.40", currency: "EUR" },
+          balance_type: "CLAV",
+          reference_date: "2026-12-17",
+        },
+      ],
+      "uid-rev-usd": [
+        {
+          name: "Closing available",
+          balance_amount: { amount: "840.25", currency: "USD" },
+          balance_type: "CLAV",
+          reference_date: "2026-12-17",
+        },
+      ],
+      "uid-pp-1": [
+        {
+          name: "Available EUR",
+          balance_amount: { amount: "125.50", currency: "EUR" },
+          balance_type: "ITAV",
+          reference_date: "2026-12-17",
+        },
+        {
+          name: "Available USD",
+          balance_amount: { amount: "42.00", currency: "USD" },
+          balance_type: "ITAV",
+          reference_date: "2026-12-17",
+        },
+      ],
+      "uid-pp-2": [
+        {
+          name: "Available EUR",
+          balance_amount: { amount: "18.75", currency: "EUR" },
+          balance_type: "ITAV",
+          reference_date: "2026-12-17",
+        },
+      ],
+    };
+    standIn.transactionsByUid = {
+      "uid-rev-eur": [
+        {
+          entry_reference: "rev-eur-tx-1",
+          booking_date: "2026-12-16",
+          value_date: "2026-12-16",
+          status: "BOOK",
+          credit_debit_indicator: "DBIT",
+          transaction_amount: { amount: "19.90", currency: "EUR" },
+          creditor: { name: "NS Groep" },
+          remittance_information: ["Train ticket"],
+        },
+      ],
+      "uid-rev-usd": [
+        {
+          entry_reference: "rev-usd-tx-1",
+          booking_date: "2026-12-16",
+          value_date: "2026-12-16",
+          status: "BOOK",
+          credit_debit_indicator: "DBIT",
+          transaction_amount: { amount: "29.00", currency: "USD" },
+          creditor: { name: "Cloud Host Inc" },
+          remittance_information: ["Monthly server"],
+        },
+      ],
+      "uid-pp-1": [
+        {
+          entry_reference: "pp-eur-tx-1",
+          booking_date: "2026-12-15",
+          value_date: "2026-12-15",
+          status: "BOOK",
+          credit_debit_indicator: "DBIT",
+          transaction_amount: { amount: "14.99", currency: "EUR" },
+          creditor: { name: "Bookshop EU" },
+          remittance_information: ["Paperback"],
+        },
+        {
+          entry_reference: "pp-usd-tx-1",
+          booking_date: "2026-12-16",
+          value_date: "2026-12-16",
+          status: "BOOK",
+          credit_debit_indicator: "CRDT",
+          transaction_amount: { amount: "55.00", currency: "USD" },
+          debtor: { name: "Refund US" },
+          remittance_information: ["Order refund"],
+        },
+      ],
+      "uid-pp-2": [
+        {
+          entry_reference: "pp2-eur-tx-1",
+          booking_date: "2026-12-16",
+          value_date: "2026-12-16",
+          status: "BOOK",
+          credit_debit_indicator: "DBIT",
+          transaction_amount: { amount: "7.50", currency: "EUR" },
+          creditor: { name: "Cafe" },
+          remittance_information: ["Lunch"],
+        },
+      ],
+    };
+
+    const revStart = await service.bank.linkStart({
+      bank: "Revolut",
+      country: "NL",
+      psuType: "personal",
+    });
+    const revState = new URL(revStart.url).searchParams.get("state") ?? "";
+    const { id: revId } = await service.bank.linkFinish({
+      linkId: revStart.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-rev&state=${encodeURIComponent(revState)}`,
+    });
+
+    service.setRule(revId, "accounts", true);
+    service.setRule(revId, "balances", true);
+    service.setRule(revId, "transactions", true);
+
+    const revAccountsRes = await service.call({ kind: "firstmate" }, "Revolut", "accounts", {});
+    const revAccountsData = JSON.parse(fencedSpans(revAccountsRes.text)[0]?.words ?? "{}") as {
+      accounts: Array<{ id: string; currency: string; iban: string | null }>;
+    };
+    expect(revAccountsData.accounts).toHaveLength(2);
+    expect(revAccountsData.accounts.map((a) => ({ id: a.id, currency: a.currency }))).toEqual([
+      { id: "hash-rev-eur", currency: "EUR" },
+      { id: "hash-rev-usd", currency: "USD" },
+    ]);
+
+    const revBalRes = await service.call({ kind: "firstmate" }, "Revolut", "balances", {});
+    const revBalData = JSON.parse(fencedSpans(revBalRes.text)[0]?.words ?? "{}") as {
+      accounts: Array<{
+        account_id: string;
+        balances: Array<{ amount: string; currency: string }>;
+      }>;
+    };
+    expect(
+      revBalData.accounts.map((a) => ({
+        id: a.account_id,
+        balances: a.balances.map((b) => ({ amount: b.amount, currency: b.currency })),
+      })),
+    ).toEqual([
+      { id: "hash-rev-eur", balances: [{ amount: "1250.40", currency: "EUR" }] },
+      { id: "hash-rev-usd", balances: [{ amount: "840.25", currency: "USD" }] },
+    ]);
+
+    const revTxRes = await service.call({ kind: "firstmate" }, "Revolut", "transactions", {});
+    const revTxData = JSON.parse(fencedSpans(revTxRes.text)[0]?.words ?? "{}") as {
+      transactions: Array<{ entry_reference: string; amount: string; currency: string }>;
+    };
+    expect(
+      revTxData.transactions.map((t) => ({
+        ref: t.entry_reference,
+        amount: t.amount,
+        currency: t.currency,
+      })),
+    ).toEqual([
+      { ref: "rev-eur-tx-1", amount: "19.90", currency: "EUR" },
+      { ref: "rev-usd-tx-1", amount: "29.00", currency: "USD" },
+    ]);
+
+    // 2. Link first personal PayPal multi-currency wallet (account currency XXX, no IBAN, EUR + USD balances).
+    standIn.nextSessionBank = "PayPal";
+    standIn.nextSessionId = "sess-paypal-1";
+    standIn.nextSessionAccounts = [
+      {
+        uid: "uid-pp-1",
+        account_id: { other: { identification: "paypal-wallet-1" } },
+        currency: "XXX",
+        name: "PayPal",
+        cash_account_type: "CACC",
+        identification_hash: "hash-pp-1",
+        usage: "PRIV",
+      },
+    ];
+    const pp1Start = await service.bank.linkStart({
+      bank: "PayPal",
+      country: "NL",
+      psuType: "personal",
+    });
+    const pp1State = new URL(pp1Start.url).searchParams.get("state") ?? "";
+    const { id: pp1Id } = await service.bank.linkFinish({
+      linkId: pp1Start.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-pp1&state=${encodeURIComponent(pp1State)}`,
+    });
+
+    // 3. Link second personal PayPal wallet: must get clean default name "PayPal 2" with no rename notice.
+    standIn.nextSessionBank = "PayPal";
+    standIn.nextSessionId = "sess-paypal-2";
+    standIn.nextSessionAccounts = [
+      {
+        uid: "uid-pp-2",
+        account_id: { other: { identification: "paypal-wallet-2" } },
+        currency: "XXX",
+        name: "PayPal",
+        cash_account_type: "CACC",
+        identification_hash: "hash-pp-2",
+        usage: "PRIV",
+      },
+    ];
+    const pp2Start = await service.bank.linkStart({
+      bank: "PayPal",
+      country: "NL",
+      psuType: "personal",
+    });
+    const pp2State = new URL(pp2Start.url).searchParams.get("state") ?? "";
+    const { id: pp2Id, view: afterSecondPayPal } = await service.bank.linkFinish({
+      linkId: pp2Start.linkId,
+      address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-pp2&state=${encodeURIComponent(pp2State)}`,
+    });
+
+    expect(pp1Id).toBe("bank-paypal");
+    expect(pp2Id).toBe("bank-paypal-2");
+    const pp1Row = afterSecondPayPal.integrations.find((r) => r.id === pp1Id);
+    const pp2Row = afterSecondPayPal.integrations.find((r) => r.id === pp2Id);
+    expect(pp1Row?.name).toBe("PayPal");
+    expect(pp1Row?.renamed).toBeUndefined();
+    expect(pp2Row?.name).toBe("PayPal 2");
+    expect(pp2Row?.renamed).toBeUndefined();
+
+    service.setRule(pp1Id, "accounts", true);
+    service.setRule(pp1Id, "balances", true);
+    service.setRule(pp1Id, "transactions", true);
+    service.setRule(pp2Id, "balances", true);
+
+    const pp1AccountsRes = await service.call({ kind: "firstmate" }, "PayPal", "accounts", {});
+    const pp1AccountsData = JSON.parse(fencedSpans(pp1AccountsRes.text)[0]?.words ?? "{}") as {
+      accounts: Array<{ id: string; currency: string; iban: string | null }>;
+    };
+    expect(pp1AccountsData.accounts).toEqual([
+      expect.objectContaining({ id: "hash-pp-1", currency: "XXX", iban: null }),
+    ]);
+
+    const pp1BalRes = await service.call({ kind: "firstmate" }, "PayPal", "balances", {});
+    const pp1BalData = JSON.parse(fencedSpans(pp1BalRes.text)[0]?.words ?? "{}") as {
+      accounts: Array<{
+        account_id: string;
+        balances: Array<{ amount: string; currency: string }>;
+      }>;
+    };
+    expect(
+      pp1BalData.accounts[0]?.balances.map((b) => ({ amount: b.amount, currency: b.currency })),
+    ).toEqual([
+      { amount: "125.50", currency: "EUR" },
+      { amount: "42.00", currency: "USD" },
+    ]);
+
+    const pp1TxRes = await service.call({ kind: "firstmate" }, "PayPal", "transactions", {});
+    const pp1TxData = JSON.parse(fencedSpans(pp1TxRes.text)[0]?.words ?? "{}") as {
+      transactions: Array<{ entry_reference: string; amount: string; currency: string }>;
+    };
+    expect(
+      pp1TxData.transactions.map((t) => ({
+        ref: t.entry_reference,
+        amount: t.amount,
+        currency: t.currency,
+      })),
+    ).toEqual([
+      { ref: "pp-usd-tx-1", amount: "55.00", currency: "USD" },
+      { ref: "pp-eur-tx-1", amount: "14.99", currency: "EUR" },
+    ]);
+
+    // Second PayPal row is independently addressable as "PayPal 2".
+    const pp2BalRes = await service.call({ kind: "firstmate" }, "PayPal 2", "balances", {});
+    const pp2BalData = JSON.parse(fencedSpans(pp2BalRes.text)[0]?.words ?? "{}") as {
+      accounts: Array<{ balances: Array<{ amount: string; currency: string }> }>;
+    };
+    expect(
+      pp2BalData.accounts[0]?.balances.map((b) => ({ amount: b.amount, currency: b.currency })),
+    ).toEqual([{ amount: "18.75", currency: "EUR" }]);
+
+    // 4. Persisted clean names survive restart, and removing "PayPal" does not rename "PayPal 2".
+    secrets.restart();
+    const restarted = setupService(secrets);
+    expect(
+      restarted.service
+        .view()
+        .integrations.filter((r) => r.bank?.bank === "PayPal")
+        .map((r) => ({ id: r.id, name: r.name, renamed: r.renamed })),
+    ).toEqual([
+      { id: "bank-paypal", name: "PayPal", renamed: undefined },
+      { id: "bank-paypal-2", name: "PayPal 2", renamed: undefined },
+    ]);
+
+    await restarted.service.remove(pp1Id);
+    expect(
+      restarted.service
+        .view()
+        .integrations.filter((r) => r.bank?.bank === "PayPal")
+        .map((r) => ({ id: r.id, name: r.name, renamed: r.renamed })),
+    ).toEqual([{ id: "bank-paypal-2", name: "PayPal 2", renamed: undefined }]);
   });
 });

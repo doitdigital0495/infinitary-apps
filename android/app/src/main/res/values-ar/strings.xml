@@ -2793,7 +2793,7 @@
     <string name="integrationsBankPasteLabel">العنوان العائد</string>
     <string name="integrationsBankPasteLead">وافق على الوصول للقراءة فقط في تطبيق أو متصفح البنك. عندما يصل المتصفح إلى صفحة لا يمكن فتحها، انسخ العنوان الكامل من شريط العناوين والصقه أدناه.</string>
     <string name="integrationsBankPasteTitle">إكمال ربط البنك</string>
-    <string name="integrationsBankPickLead">اختر بنكًا ونوع الحساب للربط للقراءة فقط. يمكنك ربط أكثر من بنك.</string>
+    <string name="integrationsBankPickLead">اختر بنكًا ونوع الحساب للربط للقراءة فقط (تشمل القائمة Revolut وPayPal). يمكنك ربط أكثر من بنك أو حساب؛ ومن الأفضل ربط حساب PayPal ثانٍ من نافذة متصفح خاصة، لأن تسجيل الدخول إلى PayPal يعيد استخدام الحساب الأول خلاف ذلك.</string>
     <string name="integrationsBankPickTitle">اختر البنك</string>
     <string name="integrationsBankRenewTitle">تجديد موافقة %1$s</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s حسابات</string>

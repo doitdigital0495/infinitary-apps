@@ -74,7 +74,7 @@
   "integrationsBankPasteLabel": "返回地址",
   "integrationsBankPasteLead": "请在银行应用或浏览器中批准只读访问。当浏览器停在无法访问的页面时，从地址栏复制完整地址并粘贴到下方。",
   "integrationsBankPasteTitle": "完成银行关联",
-  "integrationsBankPickLead": "选择要以只读方式关联的银行和账户类型。你可以关联多家银行。",
+  "integrationsBankPickLead": "选择要以只读方式关联的银行和账户类型（列表包含 Revolut 和 PayPal）。你可以关联多家银行或多个账户；第二个 PayPal 账户最好在浏览器的隐私窗口中关联，否则 PayPal 登录会复用第一个账户。",
   "integrationsBankPickTitle": "选择银行",
   "integrationsBankRenewTitle": "续期 {bank} 授权",
   "integrationsBankRowSummaryMany": "{type} · {count} 个账户",

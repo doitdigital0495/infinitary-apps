@@ -74,7 +74,7 @@
   "integrationsBankPasteLabel": "Rückgabeadresse",
   "integrationsBankPasteLead": "Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste und füge sie unten ein.",
   "integrationsBankPasteTitle": "Bankverknüpfung abschließen",
-  "integrationsBankPickLead": "Wähle eine Bank und den Kontotyp für die schreibgeschützte Verknüpfung. Du kannst mehrere Banken verknüpfen.",
+  "integrationsBankPickLead": "Wähle eine Bank und den Kontotyp für die schreibgeschützte Verknüpfung (die Liste enthält auch Revolut und PayPal). Du kannst mehrere Banken oder Konten verknüpfen; ein zweites PayPal-Konto verknüpfst du am besten in einem privaten Browserfenster, da die PayPal-Anmeldung sonst das erste Konto wiederverwendet.",
   "integrationsBankPickTitle": "Bank auswählen",
   "integrationsBankRenewTitle": "Einwilligung für {bank} erneuern",
   "integrationsBankRowSummaryMany": "{type} · {count} Konten",
