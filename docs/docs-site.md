@@ -141,7 +141,7 @@ It also opens the home page with the system asking for dark and then for light, 
 
 `--origin <address>` opens the pages at that address instead of serving `dist/`, and fails on anything the site's security policy blocks.
 
-`.github/workflows/docs-site.yml` runs the build, the check, the site's tests (`pnpm --dir docs-site test`: the publish checks' and the Markdown step's) and a publish rehearsal on each pushed task branch and pull request that touches `docs-site/`, the token and font files it reads, the app icon, the What's new script, the language list, the release-notes ledger or the workflow itself (a catalog message edit starts nothing: the site reads only the catalog's folder names, and a new language adds its words file under `docs-site/`), with the full history the What's new page reads.
+`.github/workflows/docs-site.yml` runs the build, the check, the site's tests (`pnpm --dir docs-site test`: the publish checks' and the Markdown step's) and a publish rehearsal on each pull request that touches `docs-site/`, the token and font files it reads, the app icon, the What's new script, the language list, the release-notes ledger or the workflow itself (a catalog message edit starts nothing: the site reads only the catalog's folder names, and a new language adds its words file under `docs-site/`), with the full history the What's new page reads.
 A pushed branch's run, and the publish, fetch only `main`'s history, every release tag (`v*`, stable and alpha) and the commit they check, with plain `git fetch` as the branch check does (`docs/testing.md`, "A pushed branch"), and leave out the repository's other branches; a pull request's run checks out its merge commit with every branch and tag.
 It holds no secret and publishes nothing.
 

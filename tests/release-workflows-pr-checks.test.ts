@@ -77,9 +77,6 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     ["requested full sweep", "workflow_dispatch", "", "refs/heads/fm/task-ci-contract"],
     ["ordinary proposal", "pull_request", "fm/task-ci-contract", "refs/pull/42/merge"],
     ["release notes and record", "pull_request", "fm/task-release-alpha", "refs/pull/471/merge"],
-    // INF-3759's plan, piece 2: a pushed task branch runs what its pull
-    // request runs, measured from the commit it left main at.
-    ["pushed task branch", "push", "", "refs/heads/fm/task-ci-contract"],
   ])("runs the real Linux gate for %s", (_name, eventName, headRef, ref) => {
     const ci = loadCi();
     const change = eventName !== "workflow_dispatch";
@@ -87,9 +84,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     expect(ci.on).toHaveProperty("pull_request", null);
     // INF-2340 (captain's route "drop-ci-main"): a push to main starts none of
     // these jobs, since main.yml's full check runs the same commands. The
-    // captain's pick on INF-3759, "the pushed branch": each push of a task's
-    // branch starts them (tests/batch-pull.test.ts holds which branches).
-    expect(Object.keys(ci.on).toSorted()).toEqual(["pull_request", "push", "workflow_dispatch"]);
+    // The captain's words "trim the double runs": a push of a task's branch
+    // starts none of them, since its pull request runs the same jobs once.
+    expect(Object.keys(ci.on).toSorted()).toEqual(["pull_request", "workflow_dispatch"]);
     const github = new data.Dictionary(
       { key: "event_name", value: new data.StringData(eventName) },
       { key: "head_ref", value: new data.StringData(headRef) },

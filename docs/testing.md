@@ -1354,7 +1354,7 @@ No pull request runs the Linux startup fixtures, the node-headers proof or the a
 
 ### A pushed branch
 
-The same jobs run for a pushed branch as for its pull request, named `Branch push · Code checks (Linux)`, `Branch push · Tests a change reaches (Linux)`, `Branch push · Browser tests (Linux; group 1/3)` to `(Linux; group 3/3)` and `Branch push · Build and critical path (Linux)` (INF-3759's plan, piece 2), with `Branch push · Tests a change reaches (Linux; part 2)` to `(Linux; part 4)` beside them, and `Branch push · Tests a change reaches (Linux; part 5/6)` and so on for a wider change's parts past the fourth.
+The same jobs run for a pull request, named `Pull request · Code checks (Linux)`, `Pull request · Tests a change reaches (Linux)`, `Pull request · Browser tests (Linux; group 1/3)` to `(Linux; group 3/3)` and `Pull request · Build and critical path (Linux)` (INF-3759's plan, piece 2), with `Pull request · Tests a change reaches (Linux; part 2)` to `(Linux; part 4)` beside them, and `Pull request · Tests a change reaches (Linux; part 5/6)` and so on for a wider change's parts past the fourth.
 A pull request's change starts at the base parent of its merge commit; a pushed branch has no merge commit, so its change starts at the commit the branch left `main` at.
 Each job's `Find the change's base` step, one shared action (`.github/actions/change-base`), finds that commit, and the release notes check, the paths step, the reader of changed files and the critical path all measure the change from it, so commits `main` gained since are never read as the branch's own.
 The release notes check alone reads the branch merged onto `main`'s current version with that version's `scripts/release-notes.ts` (`scripts/release-notes-change.sh`), as the batch will, so a release notes rule `main` gained after the branch left it refuses the change here rather than in its batch (INF-7820's weekly audit, the captain's pick "Run the release notes check with main's current rules"); a branch that does not merge onto `main` without conflicts keeps its own script, with a notice to bring it up to date.
@@ -1378,10 +1378,8 @@ The skip trusts nothing else: a branch no batch or practice version is under sta
 A pushed branch's checkout fetches `main`'s whole history, every batch branch, every release tag (`v*`, stable and alpha, which the release notes check reads) and the pushed commit to find it, and leaves out the repository's other branches, which no step reads.
 It is a plain `git fetch` of those refs, the same step in each job, since `actions/checkout` fetches either every branch or a shallow history.
 A pull request fetches two commits, never asks for earlier batch versions or practice versions, since a fork's commits could carry one, and so always starts at its merge commit's base parent.
-Each push of a task's branch starts `ci.yml`: one named `inf/...`, as the built-in naming runbook names a task's branch, or `fm/task-*`, as every task branch was named before (`docs/architecture.md`, "A task's branch").
-So a task's change is checked with no pull request of its own, which is how a change reaches a batch (INF-3759's plan, piece 3; "The swept batch").
-A branch under another name is checked by its pull request, or by a request by hand, as a diagnostic branch is (below).
-A task branch that still has a pull request runs the job for each, the push and the pull request.
+A pull request of a task's branch starts `ci.yml`, and a push alone starts nothing: a task branch named `inf/...`, as the built-in naming runbook names a task's branch, or `fm/task-*`, as every task branch was named before (`docs/architecture.md`, "A task's branch"), runs once per version, with its pull request (`.github/workflows/ci.yml`, trigger block).
+A branch with no pull request is checked by a request by hand, as a diagnostic branch is (below).
 A push of `main` or of a batch's own branch, `infinitary-batch/<id>`, starts nothing here, and the job skips itself on a batch pull request, whose changes each ran it already ("A batch pull request").
 `tests/batch-pull.test.ts` holds which pushes and pull requests run it.
 
