@@ -6,7 +6,11 @@
       "area": "settings",
       "title": "Cleaner default names and setup guidance for Revolut and PayPal bank rows",
       "body": "Linking a second account at the same bank in Settings → Integrations now gives it a clean numbered name such as PayPal 2 instead of adding its internal id in brackets. Bank setup and the Integrations guide now note that the Dutch bank list includes Revolut and PayPal and that a second PayPal account links best from a private browser window.",
-      "noPicture": "Only updates Bank setup text and default numbering on existing bank connection rows; no new layout or control.",
+      "picture": {
+        "dark": "bank-revolut-paypal-dark.png",
+        "light": "bank-revolut-paypal-light.png",
+        "alt": "Settings Integrations showing the Connections section with linked Revolut (personal, 2 accounts), PayPal (personal, 1 account), and PayPal 2 (personal, 1 account) bank rows, all signed in with no rename warning, above the + Bank button"
+      },
       "docsSite": ["integrations"],
       "provenance": { "origin": "change" }
     }
