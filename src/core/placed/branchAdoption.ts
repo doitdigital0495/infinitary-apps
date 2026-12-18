@@ -45,6 +45,7 @@ export class BranchAdoption {
   constructor(
     private readonly tasks: TaskService,
     private readonly paths: AppPaths,
+    private readonly log?: (line: string) => void,
   ) {}
 
   /**
@@ -133,7 +134,12 @@ export class BranchAdoption {
 
   delete(taskId: string): void {
     this.entries.set(taskId, null);
-    rmSync(this.fileOf(taskId), { force: true });
+    try {
+      rmSync(this.fileOf(taskId), { force: true });
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : String(caught);
+      this.log?.(`could not remove ${taskId}'s obsolete branch-adoption record: ${message}`);
+    }
   }
 
   private fileOf(taskId: string): string {

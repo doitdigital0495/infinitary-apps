@@ -173,7 +173,7 @@ export class PlacedCopies {
   private readonly listedKept = new Set<string>();
 
   constructor(private readonly options: PlacedCopiesOptions) {
-    this.adopting = new BranchAdoption(options.tasks, options.paths);
+    this.adopting = new BranchAdoption(options.tasks, options.paths, options.log);
   }
 
   /**

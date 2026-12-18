@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ChangePresentationDraft } from "@shared/changePresentation";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -941,6 +941,83 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     } finally {
       failOnce.mockRestore();
       askSpy.mockRestore();
+    }
+  });
+
+  // Intent: INA-191 round-4 finding (adoption-file-cleanup-interrupts-retirement), an app bug fix:
+  // a failure removing an obsolete branch-adoption file must not abort retiredHere, retireMoved,
+  // or forget before waking dependents, cleaning home refs, or marking a closed workspace removed.
+  it("completes retirement, moved-copy cleanup, and forget when removing an obsolete adoption file fails", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    model([{ text: "Started on the footer." }]);
+    await at.start("t-retire-clean", "Make the footer blue.", repo.id);
+    const work = at.folders("t-retire-clean").work;
+    const old = await git(work, ["branch", "--show-current"]);
+    await expect.poll(() => home.tasks.get("t-retire-clean")?.activity).toBe("idle");
+    await expect(home.placed.bringBranchHome("t-retire-clean", true)).resolves.toBe(project.home);
+    expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(project.main);
+
+    // Replace branch-adoption.json with a directory so non-recursive rmSync throws EISDIR.
+    const adoptionFile = join(
+      crewmatePlacedDir(home.paths, "t-retire-clean"),
+      "branch-adoption.json",
+    );
+    mkdirSync(adoptionFile, { recursive: true });
+    try {
+      // 1. retire -> retiredHere still cleans up home's branch ref and marks the task retired.
+      home.tasks.close("t-retire-clean", { status: "dropped", reason: "cancelled", actor: "host" });
+      await expect(home.placed.retireClosedCopy("t-retire-clean")).resolves.toBe("removed");
+      expect(
+        await git(project.home, ["for-each-ref", "--format=%(refname)", `refs/heads/${old}`]),
+      ).toBe("");
+      expect(home.tasks.get("t-retire-clean")?.workspaceState).toBe("removed");
+
+      // 2. forget still marks a closed task's workspace removed even when cleanup throws.
+      model([{ text: "Started forget copy." }]);
+      await at.start("t-forget-clean", "Check forget cleanup.", repo.id);
+      await expect.poll(() => home.tasks.get("t-forget-clean")?.activity).toBe("idle");
+      home.tasks.close("t-forget-clean", { status: "dropped", reason: "cancelled", actor: "host" });
+      const forgetAdoption = join(
+        crewmatePlacedDir(home.paths, "t-forget-clean"),
+        "branch-adoption.json",
+      );
+      mkdirSync(forgetAdoption, { recursive: true });
+      try {
+        expect(() => home.placed.copies.forget("t-forget-clean")).not.toThrow();
+        expect(home.tasks.get("t-forget-clean")?.workspaceState).toBe("removed");
+      } finally {
+        rmSync(forgetAdoption, { recursive: true, force: true });
+      }
+
+      // 3. retireMoved resolves cleanly even when removing an obsolete adoption file fails.
+      model([{ text: "Started moved copy." }]);
+      await at.start("t-moved-clean", "Check retireMoved cleanup.", repo.id);
+      const movedWork = at.folders("t-moved-clean").work;
+      const movedOld = await git(movedWork, ["branch", "--show-current"]);
+      await expect.poll(() => home.tasks.get("t-moved-clean")?.activity).toBe("idle");
+      const movedRebuilt = "inf/footer-moved-rebuilt";
+      await git(movedWork, ["switch", "--quiet", "-c", movedRebuilt, project.main]);
+      await home.placed.adoptBranch("t-moved-clean", movedOld, movedRebuilt);
+      const movedAdoption = join(
+        crewmatePlacedDir(home.paths, "t-moved-clean"),
+        "branch-adoption.json",
+      );
+      rmSync(movedAdoption, { force: true });
+      mkdirSync(movedAdoption, { recursive: true });
+      try {
+        home.tasks.placement.setDevice("t-moved-clean", null);
+        await expect(
+          home.placed.retireMoved(at.deviceId, "t-moved-clean"),
+        ).resolves.toBeUndefined();
+      } finally {
+        rmSync(movedAdoption, { recursive: true, force: true });
+      }
+    } finally {
+      rmSync(adoptionFile, { recursive: true, force: true });
     }
   });
 });
