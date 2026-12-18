@@ -76422,33 +76422,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsBankPickLead() {
     switch (currentLanguage()) {
       case "ar":
-        return `اختر بنكًا ونوع الحساب للربط للقراءة فقط. يمكنك ربط أكثر من بنك.`;
+        return `اختر بنكًا ونوع الحساب للربط للقراءة فقط (تشمل القائمة Revolut وPayPal). يمكنك ربط أكثر من بنك أو حساب؛ ومن الأفضل ربط حساب PayPal ثانٍ من نافذة متصفح خاصة، لأن تسجيل الدخول إلى PayPal يعيد استخدام الحساب الأول خلاف ذلك.`;
       case "de":
-        return `Wähle eine Bank und den Kontotyp für die schreibgeschützte Verknüpfung. Du kannst mehrere Banken verknüpfen.`;
+        return `Wähle eine Bank und den Kontotyp für die schreibgeschützte Verknüpfung (die Liste enthält auch Revolut und PayPal). Du kannst mehrere Banken oder Konten verknüpfen; ein zweites PayPal-Konto verknüpfst du am besten in einem privaten Browserfenster, da die PayPal-Anmeldung sonst das erste Konto wiederverwendet.`;
       case "es":
-        return `Elige un banco y el tipo de cuenta para vincular en modo de solo lectura. Puedes vincular más de un banco.`;
+        return `Elige un banco y el tipo de cuenta para vincular en modo de solo lectura (la lista incluye Revolut y PayPal). Puedes vincular más de un banco o cuenta; una segunda cuenta de PayPal se vincula mejor desde una ventana privada del navegador, ya que de lo contrario el inicio de sesión de PayPal reutiliza la primera cuenta.`;
       case "fr":
-        return `Choisissez une banque et un type de compte à lier en lecture seule. Vous pouvez lier plusieurs banques.`;
+        return `Choisissez une banque et un type de compte à lier en lecture seule (la liste inclut Revolut et PayPal). Vous pouvez lier plusieurs banques ou comptes ; un second compte PayPal se lie mieux depuis une fenêtre de navigation privée, car la connexion PayPal réutilise sinon le premier compte.`;
       case "ja":
-        return `読み取り専用で連携する銀行と口座種別を選択してください。複数の銀行を連携できます。`;
+        return `読み取り専用で連携する銀行と口座種別を選択してください（リストには Revolut と PayPal も含まれます）。複数の銀行や口座を連携できます。2 つ目の PayPal アカウントは、そのままでは最初のアカウントが再利用されるため、ブラウザのプライベートウィンドウから連携することをおすすめします。`;
       case "ko":
-        return `읽기 전용으로 연결할 은행과 계좌 유형을 선택하세요. 여러 은행을 연결할 수 있습니다.`;
+        return `읽기 전용으로 연결할 은행과 계좌 유형을 선택하세요(목록에는 Revolut과 PayPal도 포함됩니다). 여러 은행이나 계좌를 연결할 수 있으며, 두 번째 PayPal 계정은 PayPal 로그인이 첫 번째 계정을 재사용하므로 브라우저의 프라이빗 창에서 연결하는 것이 가장 좋습니다.`;
       case "pt-BR":
-        return `Escolha um banco e o tipo de conta para vincular somente leitura. Você pode vincular mais de um banco.`;
+        return `Escolha um banco e o tipo de conta para vincular somente leitura (a lista inclui Revolut e PayPal). Você pode vincular mais de um banco ou conta; uma segunda conta do PayPal vincula melhor em uma janela privativa do navegador, pois o login do PayPal reutiliza a primeira conta caso contrário.`;
       case "ru":
-        return `Выберите банк и тип счёта для подключения только для чтения. Можно подключить несколько банков.`;
+        return `Выберите банк и тип счёта для подключения только для чтения (в списке есть Revolut и PayPal). Можно подключить несколько банков или счетов; второй аккаунт PayPal лучше подключать в приватном окне браузера, иначе вход в PayPal повторно использует первый аккаунт.`;
       case "vi":
-        return `Chọn ngân hàng và loại tài khoản để liên kết chỉ đọc. Bạn có thể liên kết nhiều ngân hàng.`;
+        return `Chọn ngân hàng và loại tài khoản để liên kết chỉ đọc (danh sách gồm cả Revolut và PayPal). Bạn có thể liên kết nhiều ngân hàng hoặc tài khoản; tài khoản PayPal thứ hai nên được liên kết từ cửa sổ trình duyệt riêng tư vì đăng nhập PayPal sẽ dùng lại tài khoản đầu tiên.`;
       case "zh-Hans":
-        return `选择要以只读方式关联的银行和账户类型。你可以关联多家银行。`;
+        return `选择要以只读方式关联的银行和账户类型（列表包含 Revolut 和 PayPal）。你可以关联多家银行或多个账户；第二个 PayPal 账户最好在浏览器的隐私窗口中关联，否则 PayPal 登录会复用第一个账户。`;
       case "zh-Hant":
-        return `選擇要以唯讀方式連結的銀行與帳戶類型。你可以連結多家銀行。`;
+        return `選擇要以唯讀方式連結的銀行與帳戶類型（清單包含 Revolut 與 PayPal）。你可以連結多家銀行或多個帳戶；第二個 PayPal 帳號最好在瀏覽器的私密視窗中連結，否則 PayPal 登入會重複使用第一個帳號。`;
       case "en-XA":
-        return `[Çĥööšé á ƀáñķ áñð áççöûñţ ţýþé ţö ļîñķ ŕéáð-öñļý. Ýöû çáñ ļîñķ ɱöŕé ţĥáñ öñé ƀáñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Çĥööšé á ƀáñķ áñð áççöûñţ ţýþé ţö ļîñķ ŕéáð-öñļý (ţĥé ļîšţ îñçļûðéš Ŕéṽöļûţ áñð ÞáýÞáļ). Ýöû çáñ ļîñķ ɱöŕé ţĥáñ öñé ƀáñķ öŕ áççöûñţ; á šéçöñð ÞáýÞáļ áççöûñţ ļîñķš ƀéšţ ƒŕöɱ á þŕîṽáţé ƀŕöŵšéŕ ŵîñðöŵ, šîñçé ÞáýÞáļ'š ļöĝîñ öţĥéŕŵîšé ŕéûšéš ţĥé ƒîŕšţ áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Choose a bank and account type to link read-only. You can link more than one bank.‬`;
+        return `‮Choose a bank and account type to link read-only (the list includes Revolut and PayPal). You can link more than one bank or account; a second PayPal account links best from a private browser window, since PayPal's login otherwise reuses the first account.‬`;
     }
-    return `Choose a bank and account type to link read-only. You can link more than one bank.`;
+    return `Choose a bank and account type to link read-only (the list includes Revolut and PayPal). You can link more than one bank or account; a second PayPal account links best from a private browser window, since PayPal's login otherwise reuses the first account.`;
   }
   function integrationsBankPickTitle() {
     switch (currentLanguage()) {
