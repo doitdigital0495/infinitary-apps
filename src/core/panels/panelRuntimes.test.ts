@@ -446,11 +446,12 @@ describe("PanelRuntimes' watch", () => {
   // promptly, while definite startup crashes are persisted immediately even if quit follows,
   // and isolated ambiguous startup exits still record panel_stops once grace elapses.
   it("reconciles ambiguous pre-ready exits with imminent shutdown while recording definite startup crashes immediately", async () => {
-    // Case 1: ambiguous signal exit before first message, then parent shutdown arrives within grace.
+    // Case 1: ambiguous signal exit (null, as normalized by Electron/Node adapters) before first message,
+    // then parent shutdown arrives within grace.
     const shutting = setup();
     const shuttingStart = shutting.runtimes.start(identity, "/tmp/pre-ready-quit.mjs", services);
     const shuttingChild = shutting.children[0] as StandIn;
-    shuttingChild.exit(143);
+    shuttingChild.exit(null);
     expect(shutting.stopped).toEqual([]);
     expect(shutting.stops.holding(identity)).toBeNull();
 

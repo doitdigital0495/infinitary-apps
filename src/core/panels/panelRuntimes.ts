@@ -67,7 +67,7 @@ export const PANEL_KILL_WAIT_MS = 2_000;
 const PRE_READY_EXIT_GRACE_MS = 250;
 
 function isAmbiguousShutdownExit(code: number | null): boolean {
-  return code === null || code === 0 || code === 129 || code === 130 || code === 143;
+  return code === null || code === 0;
 }
 
 /**

@@ -3,8 +3,12 @@ import { expect, it, vi } from "vitest";
 import { LaunchWatch } from "../core/personal/safeMode";
 import { openInMemoryDatabase } from "../core/storage/db";
 import { SettingsStore } from "../core/storage/settingsStore";
+import { createPanelProcessSpawner, normalizeUtilityExitCode } from "./host/panelProcess";
 import { type BeforeQuitEvent, deferCoreDisposal } from "./lifecycle";
 import { closeHome, ShellHome } from "./shellHome";
+
+const mockUtilityFork = vi.hoisted(() => vi.fn());
+vi.mock("electron", () => ({ utilityProcess: { fork: mockUtilityFork } }));
 
 it("defers launch-marker disposal until an emitting SQLite query has returned", async () => {
   const db = openInMemoryDatabase();
@@ -208,4 +212,47 @@ it("propagates shutdownSignal to startCore and calls core.beginDispose when abor
   releaseCore();
   await starting;
   expect(beginDisposeCalls).toBe(1);
+});
+
+// Goal: Electron's utilityProcess forwards raw POSIX SIGTERM (15) as a numeric code;
+// normalize POSIX shutdown-signal statuses to null at the adapter without suppressing
+// definite crash code 1 or Windows exit codes.
+it("normalizes Electron POSIX shutdown-signal exit codes in the panel process adapter without suppressing definite crashes", () => {
+  expect(normalizeUtilityExitCode(15, "linux")).toBeNull();
+  expect(normalizeUtilityExitCode(143, "linux")).toBeNull();
+  expect(normalizeUtilityExitCode(130, "darwin")).toBeNull();
+  expect(normalizeUtilityExitCode(129, "linux")).toBeNull();
+  expect(normalizeUtilityExitCode(0, "linux")).toBe(0);
+  expect(normalizeUtilityExitCode(1, "linux")).toBe(1);
+  expect(normalizeUtilityExitCode(15, "win32")).toBe(15);
+  expect(normalizeUtilityExitCode(1, "win32")).toBe(1);
+
+  if (process.platform === "win32") return;
+  const fakeChild = Object.assign(new EventEmitter(), {
+    pid: 4242,
+    stdout: null,
+    stderr: null,
+    postMessage: vi.fn(),
+    kill: vi.fn(),
+  });
+  mockUtilityFork.mockReturnValueOnce(fakeChild);
+  const child = createPanelProcessSpawner("/tmp/panelProcess.js").spawn();
+  const seen: (number | null)[] = [];
+  child.onExit((code) => seen.push(code));
+  fakeChild.emit("exit", 15);
+  expect(seen).toEqual([null]);
+
+  const crashedChild = Object.assign(new EventEmitter(), {
+    pid: 4243,
+    stdout: null,
+    stderr: null,
+    postMessage: vi.fn(),
+    kill: vi.fn(),
+  });
+  mockUtilityFork.mockReturnValueOnce(crashedChild);
+  const child2 = createPanelProcessSpawner("/tmp/panelProcess.js").spawn();
+  const seen2: (number | null)[] = [];
+  child2.onExit((code) => seen2.push(code));
+  crashedChild.emit("exit", 1);
+  expect(seen2).toEqual([1]);
 });
