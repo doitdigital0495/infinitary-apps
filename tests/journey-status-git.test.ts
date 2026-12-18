@@ -223,6 +223,46 @@ describe("an earlier journey proof across a rebase (scripts/journey-status.ts)",
     ]);
   });
 
+  // ci.yml's pull-request checkout is shallow: main has moved two commits past the
+  // proof's branch point, and the depth stops before that point, so main's
+  // history is cut where the proof's base should be. Reading the proof needs main
+  // whole, and the status belongs on the change's own commit, not the merge's.
+  it("reads a proof from a shallow pull request merge checkout, unshallowing main, and posts to the change's head", async () => {
+    const at = project();
+    at.git("checkout", "-q", "main");
+    at.write({ "docs/other.md": "# Other\n" });
+    const mainTip = at.write({ "docs/more.md": "# More\n" });
+    at.git("checkout", "-q", "inf/meter");
+    const change = at.write({ "docs/meter.md": "# Meter\n\nHow to read it.\n" });
+    // The pull request's merge commit lives on its own branch, so main stays
+    // where it was and the proof's version is not yet reachable from main.
+    at.git("checkout", "-q", "-b", "1-merge", mainTip);
+    at.git("merge", "-q", "--no-ff", "-m", "Merge the change", "inf/meter");
+    const remote = join(scratchDir("journey-status-remote-"), "origin.git");
+    at.git("clone", "-q", "--bare", ".", remote);
+    const checkout = join(scratchDir("journey-status-shallow-"), "checkout");
+    execFileSync("git", ["clone", "-q", "--depth", "3", "--branch", "1-merge", `file://${remote}`, checkout]);
+    symlinkSync(join(root, "node_modules"), join(checkout, "node_modules"));
+    expect(execFileSync("git", ["-C", checkout, "rev-parse", "--is-shallow-repository"], { encoding: "utf8" }).trim()).toBe("true");
+    expect(execFileSync("git", ["-C", checkout, "for-each-ref", "refs/remotes/origin/main"], { encoding: "utf8" }).trim()).toBe("");
+    const ran = await step(
+      { ...at, dir: checkout },
+      ["branch", "--base", mainTip],
+      at.proved,
+      { GITHUB_REF_NAME: "1/merge", GITHUB_HEAD_REF: "inf/meter", CHANGE_HEAD: change },
+    );
+    expect(ran.code).toBe(0);
+    expect(ran.posted).toEqual([
+      {
+        sha: change,
+        state: "success",
+        context: STATUS,
+        description: `1 journeys proved at ${at.proved.slice(0, 7)}; later files reach none of them`,
+        target_url: "https://github.test/runs/7",
+      },
+    ]);
+  });
+
   it("drops the proof after a rebase onto a main change that reaches the proved journey", async () => {
     const at = project();
     at.write({ "src/meter.ts": "export function reading(): number {\n  return 2;\n}\n" });

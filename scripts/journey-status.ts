@@ -157,7 +157,10 @@ function fetchMain(token: string): void {
   } catch {
     const auth = Buffer.from(`x-access-token:${token}`).toString("base64");
     const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
-    git(["fetch", "-q", "--no-tags", "origin", "+refs/heads/main:refs/remotes/origin/main"], ROOT, {
+    // A shallow checkout keeps its parents only as grafts: without --unshallow,
+    // main's history stays cut where the checkout's own history stops.
+    const shallow = git(["rev-parse", "--is-shallow-repository"]).trim() === "true";
+    git(["fetch", "-q", "--no-tags", ...(shallow ? ["--unshallow"] : []), "origin", "+refs/heads/main:refs/remotes/origin/main"], ROOT, {
       ...process.env,
       GIT_CONFIG_COUNT: "1",
       GIT_CONFIG_KEY_0: `http.${server}/.extraheader`,
