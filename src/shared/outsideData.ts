@@ -21,6 +21,9 @@
 /** One span's fence: the label it is told by (`google-data`), its random value and when its words were read. */
 export type Fence = { label: string; value: string; at: number };
 
+/** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
+export const FENCE_VALUE_BYTES = 8;
+
 /** One fenced span found in text an agent received or the app saved. */
 export type FencedSpan = {
   label: string;
