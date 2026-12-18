@@ -42,7 +42,7 @@ importers:
   .:
     dependencies:
       '@1password/sdk':
-        specifier: ^0.6.0
+        specifier: 0.6.0
         version: 0.6.0
       '@anthropic-ai/claude-agent-sdk':
         specifier: 0.3.234
