@@ -10,14 +10,15 @@ name: journeys
 # runs only the tagged tests there (INF-2480).
 # INF-800: on request, the journeys a branch names, placed the same way
 # (docs/testing.md, "Journeys on request").
-# INF-2139 (captain: "let's pull journeys and phone checks off PRs now"): a
-# pull request no longer starts this workflow, and main's desktop release
-# check and the alpha run every journey through verify.yml, so only a request
-# starts it; INF-2539 removed its pull-request paths.
-# An outside contributor's pull request is the one exception (docs/public-ci.md,
-# "Outside contributors"): a contributor cannot request a run, so contributors.yml calls
-# this workflow with hosted, which runs every job on GitHub's own machines and
-# never on the project's.
+# INF-2139 (captain: "let's pull journeys and phone checks off PRs now"): this
+# workflow starts on a manual request, or when a pull request calls it: ci.yml's
+# journeys job calls it for an internal task pull request's own listed journeys
+# (docs/testing.md, "What a task branch requests"), and contributors.yml's
+# journeys job calls it for an outside contributor's pull request (docs/public-ci.md,
+# "Outside contributors") with hosted, which runs every job on GitHub's own
+# machines and never on the project's. Main's desktop release check and the
+# alpha run every journey through verify.yml instead; INF-2539 removed its
+# pull-request paths.
 
 on:
   workflow_dispatch:
@@ -124,7 +125,7 @@ jobs:
   # artifact of that name, then keep only the newest live first-attempt run holding it. Every run
   # marks itself before it looks, so whichever looks last sees both and the older one stops.
   replace-older-request:
-    name: Manual request · Replace an older request of the same journeys
+    name: ${{ inputs.trigger || 'Manual request' }} · Replace an older request of the same journeys
     # A contributor's call is replaced by contributors.yml's own group for its pull request.
     if: github.ref != 'refs/heads/main' && github.run_attempt == '1' && !inputs.hosted
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
@@ -426,13 +427,13 @@ jobs:
       # status "Journeys the change requests" success (scripts/journey-status.ts;
       # docs/testing.md, "What a task branch requests"). A request on a task
       # branch only: main and a contributor's call mark nothing; the branch check's
-      # own call (ci.yml's `journeys` job) runs on the push event. That call
+      # own call (ci.yml's `journeys` job) runs on the pull request. That call
       # passes the base its code checks read the list from, a batch's or
       # practice version for a branch built on one; a request by hand reads the
       # list from where the branch left main.
       - id: covers
         name: Read whether the request holds the change's journeys
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref != 'refs/heads/main'
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request') && github.ref != 'refs/heads/main' && !inputs.hosted
         # A chooser that cannot read the list marks nothing, and the journeys still run.
         continue-on-error: true
         run: node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS" --base "$BASE"
@@ -600,7 +601,7 @@ jobs:
   # requests"). A failed, cancelled or narrower request posts nothing, so the
   # change stays held. Its own job, so only it can write a status.
   mark-the-change-proved:
-    name: Manual request · Mark the change's journeys proved
+    name: ${{ inputs.trigger || 'Manual request' }} · Mark the change's journeys proved
     needs: [choose-journeys, linux-overflow, affected-journeys]
     if: ${{ !cancelled() && !inputs.hosted && needs.choose-journeys.outputs.proves == 'true' && needs.linux-overflow.result == 'success' && (needs.affected-journeys.result == 'success' || needs.affected-journeys.result == 'skipped') }}
     runs-on: ${{ inputs.hosted && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
@@ -615,7 +616,8 @@ jobs:
           script: |
             await github.rest.repos.createCommitStatus({
               ...context.repo,
-              sha: context.sha,
+              // A pull request's merge commit is checked out; its status belongs to the head it was opened from.
+              sha: context.payload.pull_request?.head.sha ?? context.sha,
               state: 'success',
               context: 'Journeys the change requests',
               description: `Run ${context.runId} passed the ${process.env.JOURNEYS} journeys the change requests`,

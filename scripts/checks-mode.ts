@@ -21,7 +21,7 @@ export type HeavyCheck = "journeys" | "phone" | "replay-gate" | "typecheck" | "l
 
 const DISPATCHES = "POST /repos/{owner}/{repo}/actions/workflows";
 const PULL_REQUEST_CHECKS =
-  "push your branch: its check \"Branch push · Code checks (Linux)\" (ci.yml's code-checks job) runs it. " +
+  "open your pull request: its check \"Pull request · Code checks (Linux)\" (ci.yml's code-checks job) runs it. " +
   `Before a pull request exists, start ci.yml on your branch: ${DISPATCHES}/ci.yml/dispatches with {"ref":"<branch>"}.`;
 const ROUTES: Record<HeavyCheck, { name: string; route: string }> = {
   journeys: {
