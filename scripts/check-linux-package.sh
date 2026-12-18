@@ -61,7 +61,8 @@
 # lists, packages and mirror list in one folder of the runner's, mounted at
 # UBUNTU_APT, and a case downloads only what an earlier one did not.
 # Environment: IMAGE, NIXPKGS, VERSION (the version the app must report),
-# DISPLAY.
+# DISPLAY, RELEASE_SOURCE_UNREACHABLE (true when this run's machines cannot
+# reach the release source the packages name).
 set -euo pipefail
 
 SYSTEM="${1:-}"
@@ -99,6 +100,12 @@ NODE_DIR="$(dirname "$(dirname "$NODE")")"
 # The journey's own command: the checkout's Playwright, run by this runner's
 # Node, which the containers borrow read-only.
 JOURNEY=("$NODE" "$WORKSPACE/node_modules/@playwright/test/cli.js" test --config "$WORKSPACE/playwright.installed.config.ts")
+# The release source a run says it cannot reach, as packaging/release-source.json
+# names it, or nothing (updates with no password, below).
+UNREACHABLE_SOURCE=""
+if [[ "${RELEASE_SOURCE_UNREACHABLE:-}" == true ]]; then
+  UNREACHABLE_SOURCE="$("$NODE" -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).downloadBase' "$WORKSPACE/packaging/release-source.json")"
+fi
 
 in_box() { docker exec "$NAME" bash -euo pipefail -c "$1"; }
 
@@ -286,6 +293,11 @@ container_without_sandbox() {
 # missed one catches up, or, with none, its channel's newest published
 # package or says nothing is newer. It installs once: a published package
 # replaces this one, and one published before this change has no updater.
+# A run whose machines cannot reach the release source, as GitHub's cannot a
+# fork's address on its own tailnet, says so (RELEASE_SOURCE_UNREACHABLE):
+# there the updater must name the source packaging/release-source.json names
+# and find it unreachable, and the publish and install reads are left to a
+# computer that reaches it.
 # The account is a test one, tester. It runs after the journey, as the
 # updater may replace the package with a published one.
 UPDATER_DIR=/opt/infinitary/resources/updater
@@ -343,12 +355,22 @@ env PKEXEC_UID="$uid" "$allow" on >/dev/null
 code=0; as_tester "sudo -n $updater $channel 0.0.1" > /tmp/updater.log 2>&1 || code=$?
 cat /tmp/updater.log; echo "updater exit: $code"
 [ "$code" = 3 ] && grep -q "^infinitary:current=" /tmp/updater.log || { echo "the updater did not refuse an older version" >&2; exit 1; }
+# The release source the updater names, built into it with the package.
+base="$(sed -n "s/^DOWNLOAD_BASE = \"\(https:[^\"]*\)\"$/\1/p" "$updater")"
 # A newer version the release source does not publish installs nothing.
 code=0; as_tester "sudo -n $updater $channel 999.0.0" > /tmp/updater.log 2>&1 || code=$?
 cat /tmp/updater.log; echo "updater exit: $code"
+if [ -n "$UNREACHABLE_SOURCE" ]; then
+  [ "$base" = "$UNREACHABLE_SOURCE" ] || { echo "the updater names ${base:-no release source}, not $UNREACHABLE_SOURCE" >&2; exit 1; }
+  # urllib names a failed connection URLError and an answer HTTPError, so an
+  # answering source fails here, as a source this run can reach must be read.
+  [ "$code" = 5 ] && grep -qx "infinitary:problem=the release source could not be read: URLError" /tmp/updater.log || { echo "the updater did not find $UNREACHABLE_SOURCE unreachable, exit $code" >&2; exit 1; }
+  echo "release source $base not reachable from here: publish and install reads left out"
+  echo "updater run: passed"
+  exit 0
+fi
 [ "$code" = 6 ] || { echo "the updater did not refuse a version the release source does not publish" >&2; exit 1; }
-# The newest version on the channel, read from the release source the updater names.
-base="$(sed -n "s/^DOWNLOAD_BASE = \"\(https:[^\"]*\)\"$/\1/p" "$updater")"
+# The newest version on the channel, read from that release source.
 # The release source refuses the user agent Python names by default, so each read names this check.
 newest="$(python3 -I -c "import json, sys, urllib.request; print(json.load(urllib.request.urlopen(urllib.request.Request(sys.argv[1], headers={\"User-Agent\": \"infinitary-package-check\"}), timeout=60))[\"channels\"][sys.argv[2]][\"version\"])" "${base}feeds/infinitary-builds.json" "$channel")"
 [ -n "$newest" ] || { echo "the release source named no newest version" >&2; exit 1; }
@@ -409,7 +431,7 @@ password_free() {
   in_box '[ ! -e /etc/sudoers.d/infinitary-tester ]' || fail "removing the package left the rule"
   echo "removal took the rule: passed" | tee -a "$out"
   package_in_box "$reinstall" >/dev/null || fail "the package did not install again"
-  in_box "export VERSION='$VERSION'; $UPDATER_RUN" | tee -a "$out" || fail "the updater did not run with no password: $(tail -n 1 "$out")"
+  in_box "export VERSION='$VERSION' UNREACHABLE_SOURCE='$UNREACHABLE_SOURCE'; $UPDATER_RUN" | tee -a "$out" || fail "the updater did not run with no password: $(tail -n 1 "$out")"
 }
 
 case "$SYSTEM" in

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-unreachable-release-source",
+      "reason": "Only how a fork's release workflow checks its Linux packages changes: when the machines running the checks cannot reach the release source, the updater check expects that and leaves out its downloads. Nothing in the app changes."
+    }
+  ]
+}
