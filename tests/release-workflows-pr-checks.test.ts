@@ -569,10 +569,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     expect(checkout?.name).toBe(BRANCH_CHECKOUT);
     const fetched = interpolated(checkout ?? {}, { github: { event_name: "workflow_dispatch" } });
     expect(
-      ciJobs("workflow_dispatch", false, undefined, held, REACH_PARTS_AT_ONCE + 2, true).map(({ id, runs }) => [
-        id,
-        runs,
-      ]),
+      ciJobs("workflow_dispatch", false, undefined, held, REACH_PARTS_AT_ONCE + 2, true).map(
+        ({ id, runs }) => [id, runs],
+      ),
     ).toEqual(
       [...STARTED, "journeys-list"]
         .flatMap((id) =>
