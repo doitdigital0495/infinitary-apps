@@ -423,7 +423,7 @@ export type IntegrationBinding = {
   /** Discover the replacement before handing its synchronous publish to the service. */
   editRuns?: (id: string, runs: string, commit: (save: () => void) => void) => Promise<void>;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
-  remove: (id: string) => void | Promise<void>;
+  remove: (id: string, ref?: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */
   prepare?: (id: string) => Promise<void>;
   /**

@@ -433,10 +433,10 @@ export function onePasswordIntegration(options: {
         refused: "refused",
       };
     },
-    async remove(id) {
+    async remove(id, ref) {
       if (id !== ONEPASSWORD_ID) return;
       const record = store.read();
-      const connection = options.connectionRef();
+      const connection = ref ?? options.connectionRef();
       if (connection) {
         await options.forgetLinks(connection).catch(() => {});
       }

@@ -1629,7 +1629,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     forgetConnectionRef(this.options.store, id);
     try {
-      await row.binding.remove(row.connection.id);
+      await row.binding.remove(row.connection.id, row.ref);
     } catch (error) {
       console.warn(
         `[integrations] ${id} could not be signed out where it lives; forgetting it here: ${error instanceof Error ? error.message : String(error)}`,
