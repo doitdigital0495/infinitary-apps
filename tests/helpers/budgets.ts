@@ -112,11 +112,16 @@ const scope = globalThis as { [CLOCK]?: LoadClock; [PACE]?: number };
  * recorded times its budgets count (`phoneMacPace` in
  * `scripts/phone-deadlines.ts`), the clock runs at that pace, so every
  * deadline the launcher sets waits `pace` times its budget (`pacedLoadClock`).
- * It answers how to put the process back on the wall clock.
+ * `start` starts the clock it paces, the computer's own unless a unit test
+ * gives one with a fixed load. It answers how to put the process back on the
+ * wall clock.
  */
-export function startPhoneLoadClock(pace = 1): () => void {
+export function startPhoneLoadClock(
+  pace = 1,
+  start: () => LoadClock & { stop(): void } = startLoadClock,
+): () => void {
   if (GRADES_BUDGETS || scope[CLOCK]) return () => undefined;
-  const clock = startLoadClock();
+  const clock = start();
   const kept = pace === 1 ? clock : pacedLoadClock(clock, pace);
   scope[CLOCK] = kept;
   scope[PACE] = pace;

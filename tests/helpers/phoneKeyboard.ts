@@ -6,13 +6,24 @@ import { pipeline } from "node:stream/promises";
 import { createGzip } from "node:zlib";
 import { keepPhoneDiagnostic } from "../../scripts/phone-checks.ts";
 
-import { budgetTimer, waitCap } from "./budgets.ts";
+import { budgetTimer, type DeadlineTimer, phoneClockPace, waitCap } from "./budgets.ts";
 import { logTime } from "./phonePhotos.ts";
 
 export type PhoneChord = { key: string; modifiers: string[] };
 type Registration = { pid: number; token: string; keys: Set<string>; timestamp: string };
 export type PhoneKeyWitness = Omit<Registration, "keys"> & PhoneChord;
 const signature = (chord: PhoneChord) => `${[...chord.modifiers].sort().join("|")}:${chord.key}`;
+
+/**
+ * The 30-second failure deadline of a witness the runner waits 40 seconds of its own load time for: a tap's outcome,
+ * a photo tap's preview (`askPhoneHome` in PhoneKeys.swift) and a chord's registration (`pressPhoneKey`). The runner's
+ * clock never runs at the Mac's pace (`PHONE_MAC_PACE`), so this deadline leaves the pace out too: stretched past the
+ * runner's 40 seconds, the runner's request would end first and fail the part on its own timeout, even for an unknown
+ * tap it lets pass (INF-2076), and the witness's reason would reach no one.
+ */
+function runnerWitnessTimer(fail: () => void): DeadlineTimer {
+  return budgetTimer(fail, 30_000 / phoneClockPace());
+}
 
 /** INF-355: an app-side keyCommands array is not the event router's acknowledgement. */
 export class PhoneKeyRegistrations {
@@ -94,10 +105,10 @@ export class PhoneKeyRegistrations {
         }
       };
       // A failure deadline, not a delay before sending: only an observed acknowledgement resolves.
-      const deadline = budgetTimer(() => {
+      const deadline = runnerWitnessTimer(() => {
         finish();
         reject(new Error(`No backboard registration for app ${pid}, ${signature(chord)}`));
-      }, 30_000);
+      });
       this.listeners.add(check);
       check();
     });
@@ -481,7 +492,7 @@ export class PhoneTouchOutcomes {
           outcome: "unknown",
           reason: `No touch screen witness since ${new Date(since).toISOString()}${recoveryFailure}`,
         });
-      const deadline = budgetTimer(unknown, 30_000);
+      const deadline = runnerWitnessTimer(unknown);
       const wall = setTimeout(unknown, Math.max(0, until - Date.now()));
       this.listeners.add(check);
       check();
@@ -613,13 +624,11 @@ export class PhonePickerPreviews {
         if (preview) finish({ previewed: true, timestamp: preview.timestamp, proof: preview.line });
       };
       // A failure deadline, not a delay: a photo the picker chose leaves no preview, and the runner stops asking.
-      const deadline = budgetTimer(
-        () =>
-          finish({
-            previewed: false,
-            reason: `No photo picker preview since ${new Date(since).toISOString()}${recoveryFailure}`,
-          }),
-        30_000,
+      const deadline = runnerWitnessTimer(() =>
+        finish({
+          previewed: false,
+          reason: `No photo picker preview since ${new Date(since).toISOString()}${recoveryFailure}`,
+        }),
       );
       this.listeners.add(check);
       check();

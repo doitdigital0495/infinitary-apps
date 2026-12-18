@@ -6,7 +6,14 @@ import { PassThrough } from "node:stream";
 import { gunzipSync } from "node:zlib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import touchRecords from "./fixtures/phone-touch-lost-lift.json";
-import { startLoadClock, waitCap } from "./helpers/budgets";
+import {
+  GRADES_BUDGETS,
+  LOAD_CLOCK_TICK_MS,
+  phoneClockPace,
+  startLoadClock,
+  startPhoneLoadClock,
+  waitCap,
+} from "./helpers/budgets";
 import {
   changePhoneTextSize,
   hardwareKeyboardArguments,
@@ -16,6 +23,7 @@ import {
   PHONE_TOUCH_REQUEST_BUDGET_MS,
   PhoneDisplayChanges,
   PhoneKeyRegistrations,
+  PhonePickerPreviews,
   PhoneTouchOutcomes,
   phoneApplicationPid,
   phoneDisplayDeadline,
@@ -1285,6 +1293,69 @@ describe("a tap's outcome on a host too starved to read its witness (INF-2076)",
     await observer.close();
   });
 });
+
+// The runner waits 40 seconds of its own load time for each of these witnesses (`askPhoneHome` and `pressPhoneKey` in
+// PhoneKeys.swift), and its clock never runs at the Mac's pace. A witness stretched past that loses to the runner's own
+// timeout, which fails the part even for an unknown tap the runner lets pass (INF-2076).
+describe.skipIf(GRADES_BUDGETS)(
+  "a witness the runner waits for, on a Mac slower than the phone Macs",
+  () => {
+    let restore: () => void = () => undefined;
+    afterEach(() => restore());
+
+    it.each([
+      [
+        "a tap's outcome",
+        () => {
+          const touches = new PhoneTouchOutcomes();
+          touches.receive(pickAttached);
+          return touches.outcome(pickBegan);
+        },
+        { outcome: "unknown", reason: "No touch screen witness since 2026-10-26T21:04:01.115Z" },
+      ],
+      [
+        "a photo tap's preview",
+        () => new PhonePickerPreviews().preview(photoTapBegan),
+        { previewed: false, reason: "No photo picker preview since 2026-10-27T11:06:57.803Z" },
+      ],
+      [
+        "a chord's registration",
+        () => new PhoneKeyRegistrations().wait(pid, dismiss),
+        `No backboard registration for app ${pid}, cmd|shft:k`,
+      ],
+    ])(
+      "waits its 30 seconds for %s and answers before the runner's request ends",
+      async (_, read, answer) => {
+        vi.useFakeTimers();
+        // GitHub's free standard Mac, at the pace of 5 the fork's phone check runs at; with no other work, load time is
+        // wall time.
+        restore = startPhoneLoadClock(5, () =>
+          startLoadClock(
+            () => Date.now(),
+            () => 0,
+            1,
+          ),
+        );
+        expect(phoneClockPace()).toBe(5);
+        let answered: unknown;
+        read().then(
+          (value: unknown) => {
+            answered = value;
+          },
+          (error: Error) => {
+            answered = error.message;
+          },
+        );
+        await vi.advanceTimersByTimeAsync(30_000 - LOAD_CLOCK_TICK_MS);
+        expect(answered).toBeUndefined();
+        await vi.advanceTimersByTimeAsync(
+          PHONE_TOUCH_REQUEST_BUDGET_MS - 30_000 + LOAD_CLOCK_TICK_MS - 1,
+        );
+        expect(answered).toEqual(answer);
+      },
+    );
+  },
+);
 
 // INF-2625's phone guard: the journey's display requests wait `displayBudget` seconds, the budget this mirrors
 // (INF-1786); a split of PhoneJourney may move it into any of the journey's files, and it stays the one value.
