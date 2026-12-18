@@ -59,6 +59,16 @@ export const PANEL_SILENCE_MS = 10_000;
 export const PANEL_START_MS = 60_000;
 /** How long a killed process has to end before it is killed by its process id. */
 export const PANEL_KILL_WAIT_MS = 2_000;
+/**
+ * Grace window before persisting a stop for a worker whose exit arrives before
+ * its first message with an ambiguous shutdown exit code (signal or clean exit),
+ * giving an imminent parent shutdown time to dispose it without losing definite crashes.
+ */
+const PRE_READY_EXIT_GRACE_MS = 250;
+
+function isAmbiguousShutdownExit(code: number | null): boolean {
+  return code === null || code === 0 || code === 129 || code === 130 || code === 143;
+}
 
 /**
  * One panel's integrations, as its process asks them: the service's
@@ -169,8 +179,6 @@ export type PanelRuntimesOptions = {
   startMs?: number;
   killWaitMs?: number;
   minIntervalMs?: number;
-  /** Grace window for a worker exiting before its first message so imminent parent shutdown can reconcile it. */
-  preReadyExitGraceMs?: number;
   /** Aborted synchronously when app shutdown begins, before personal panels activate. */
   shutdownSignal?: AbortSignal;
 };
@@ -242,7 +250,6 @@ export class PanelRuntimes {
       startMs: this.options.startMs ?? PANEL_START_MS,
       killWaitMs: this.options.killWaitMs ?? PANEL_KILL_WAIT_MS,
       minIntervalMs: this.options.minIntervalMs ?? MIN_BACKGROUND_INTERVAL_MS,
-      preReadyExitGraceMs: this.options.preReadyExitGraceMs ?? PANEL_BEAT_MS,
       killPid: this.options.killPid ?? defaultKillPid,
       stops: this.options.stops,
       onStop: (stop) => {
@@ -295,7 +302,6 @@ type RuntimeSettings = {
   startMs: number;
   killWaitMs: number;
   minIntervalMs: number;
-  preReadyExitGraceMs: number;
   killPid: (pid: number) => void;
   stops: PanelStops;
   onStop: (stop: PanelStop) => void;
@@ -332,7 +338,7 @@ class Runtime implements PanelRuntime {
     // What the process prints reaches the same log as `context.log`, after a
     // stop too: the last lines of a process that ended on its own say why.
     child.onOutput?.((stream, line) => services.log(`${stream}: ${line}`));
-    child.onExit(() => this.exitedOnItsOwn());
+    child.onExit((code) => this.exitedOnItsOwn(code));
     // The watch starts at spawn, so a process that never comes up is stopped too.
     this.watch = clock.setInterval(() => this.check(), settings.beatMs);
   }
@@ -529,20 +535,21 @@ class Runtime implements PanelRuntime {
     if (silentMs >= deadline) this.stop("unresponsive", Math.round(silentMs));
   }
 
-  private exitedOnItsOwn(): void {
+  private exitedOnItsOwn(code: number | null): void {
     this.exited = true;
     for (const waiter of this.exitWaiters.splice(0)) waiter();
     if (this.state === "disposed" || this.state === "stopped") return;
     // A worker killed before its first message had not yet installed its JS
-    // signal grace handler; hold stop persistence briefly so an imminent
-    // parent shutdown can dispose it without saving a false panel_stops row.
-    if (!this.started && this.settings.preReadyExitGraceMs > 0) {
+    // signal grace handler; hold stop persistence briefly only for ambiguous
+    // shutdown exits so an imminent parent shutdown can reconcile it while
+    // definite startup crashes are recorded immediately.
+    if (!this.started && isAmbiguousShutdownExit(code)) {
       this.clock.clearInterval(this.watch);
       this.preReadyExitTimer = this.clock.setTimeout(() => {
         this.preReadyExitTimer = null;
         if (this.state === "disposed" || this.state === "stopped") return;
         this.stop("exited", null);
-      }, this.settings.preReadyExitGraceMs);
+      }, PRE_READY_EXIT_GRACE_MS);
       return;
     }
     this.stop("exited", null);

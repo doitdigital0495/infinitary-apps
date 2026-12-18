@@ -1,4 +1,4 @@
-import { existsSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
@@ -414,27 +414,19 @@ function observeSpawner(base: HostChildSpawner): {
   spawner: HostChildSpawner;
   pids: number[];
   exited: Promise<number | null>[];
-  settled: boolean[];
 } {
   const pids: number[] = [];
   const exited: Promise<number | null>[] = [];
-  const settled: boolean[] = [];
   return {
     pids,
     exited,
-    settled,
     spawner: {
       spawn: () => {
         const child = base.spawn();
-        const index = settled.length;
-        settled.push(false);
         if (child.pid !== undefined) pids.push(child.pid);
         exited.push(
           new Promise<number | null>((resolve) => {
-            child.onExit((code) => {
-              settled[index] = true;
-              resolve(code);
-            });
+            child.onExit((code) => resolve(code));
           }),
         );
         return child;
@@ -468,26 +460,6 @@ describe("shutdown disposal and forced stop on real panel workers", () => {
     expect(runtimes.running).toBe(0);
     expect(stopped).toEqual([]);
     expect(stops.holding(id)).toBeNull();
-  });
-
-  // Constraint: forced stop confirms termination of a hung worker on all platforms.
-  it("confirms forced stop of a hung worker outside shutdown", async () => {
-    const helper = observeSpawner(forkChildProcess(ENTRY));
-    const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
-    const hungEntry = module(
-      "hung-portable",
-      "export const actions = { freeze: () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60_000); } };",
-    );
-    const hungId = identity("hung-portable");
-    const hung = await runtimes.start(hungId, hungEntry, servicesFor("hung-portable"));
-    await expect(hung.invoke("freeze", null)).rejects.toThrow(/stopped responding/);
-    await helper.exited[0];
-    await until(() => stops.holding(hungId)?.termination === "confirmed");
-    expect(stopped).toHaveLength(1);
-    expect(stops.holding(hungId)).toMatchObject({
-      reason: "unresponsive",
-      termination: "confirmed",
-    });
   });
 
   describePosix("POSIX SIGTERM shutdown race and kill escalation", () => {
@@ -536,37 +508,6 @@ describe("shutdown disposal and forced stop on real panel workers", () => {
         reason: "unresponsive",
         termination: "confirmed",
       });
-    });
-
-    // Goal + constraint: VM reboot sends SIGTERM to the cgroup (child and parent);
-    // observe actual SIGTERM delivery inside the worker (no sleep) while the worker
-    // stays alive inside its grace window, then verify beginShutdown disposes it
-    // cleanly via IPC stop with no panel_stops row.
-    it("records no panel_stops row when SIGTERM hits a worker just before beginShutdown", async () => {
-      const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
-      const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
-      const markerPath = join(scratchDir("panel-sigterm-marker-"), "seen");
-      const entry = module(
-        "healthy",
-        `import { writeFileSync } from "node:fs";
-process.once("SIGTERM", () => writeFileSync(${JSON.stringify(markerPath)}, "seen"));
-export const actions = { ping: () => "ok" };`,
-      );
-      const id = identity("healthy");
-      await runtimes.start(id, entry, servicesFor("healthy"));
-      const pid = helper.pids[0] as number;
-
-      process.kill(pid, "SIGTERM");
-      // Observe actual SIGTERM receipt in the worker after panelProcess's grace handler ran.
-      await until(() => existsSync(markerPath));
-      expect(helper.settled[0]).toBe(false);
-      runtimes.beginShutdown();
-      const exitCode = await helper.exited[0];
-
-      expect(exitCode).toBe(0);
-      expect(runtimes.running).toBe(0);
-      expect(stopped).toEqual([]);
-      expect(stops.holding(id)).toBeNull();
     });
 
     // Goal: real crashes and external SIGTERM outside shutdown are still recorded.

@@ -443,35 +443,55 @@ describe("PanelRuntimes' watch", () => {
 
   // Goal: a worker killed by SIGTERM between spawn and installing its JS signal handler
   // (before its first message) must not write panel_stops if parent shutdown follows
-  // promptly, while an isolated startup exit outside shutdown still records panel_stops.
-  it("reconciles pre-ready worker exits with imminent shutdown while still recording isolated startup exits", async () => {
-    // Case 1: worker exits before its first message, then parent shutdown arrives within grace.
+  // promptly, while definite startup crashes are persisted immediately even if quit follows,
+  // and isolated ambiguous startup exits still record panel_stops once grace elapses.
+  it("reconciles ambiguous pre-ready exits with imminent shutdown while recording definite startup crashes immediately", async () => {
+    // Case 1: ambiguous signal exit before first message, then parent shutdown arrives within grace.
     const shutting = setup();
     const shuttingStart = shutting.runtimes.start(identity, "/tmp/pre-ready-quit.mjs", services);
     const shuttingChild = shutting.children[0] as StandIn;
-    shuttingChild.exit(null);
+    shuttingChild.exit(143);
     expect(shutting.stopped).toEqual([]);
     expect(shutting.stops.holding(identity)).toBeNull();
 
     shutting.runtimes.beginShutdown();
     await expect(shuttingStart).rejects.toThrow(/stopped by the app/);
-    shutting.clock.advance(BEAT * 2);
+    shutting.clock.advance(500);
     expect(shutting.stopped).toEqual([]);
     expect(shutting.stops.holding(identity)).toBeNull();
 
-    // Case 2: worker exits before its first message outside shutdown -> records panel_stops once grace elapses.
+    // Case 2: ambiguous exit before first message outside shutdown -> records panel_stops once grace elapses.
     const isolated = setup();
-    const isolatedStart = isolated.runtimes.start(identity, "/tmp/pre-ready-crash.mjs", services);
+    const isolatedStart = isolated.runtimes.start(identity, "/tmp/pre-ready-signal.mjs", services);
     const isolatedChild = isolated.children[0] as StandIn;
-    isolatedChild.exit(1);
+    isolatedChild.exit(null);
     expect(isolated.stops.holding(identity)).toBeNull();
 
-    isolated.clock.advance(BEAT);
+    isolated.clock.advance(250);
     await expect(isolatedStart).rejects.toBeInstanceOf(PanelStoppedError);
     expect(isolated.stopped).toMatchObject([
       { reason: "exited", silentMs: null, termination: "confirmed" },
     ]);
     expect(isolated.stops.holding(identity)).toMatchObject({
+      reason: "exited",
+      termination: "confirmed",
+    });
+
+    // Case 3: definite startup crash (exit code 1) before quit -> persisted immediately even if quit follows right away.
+    const crashed = setup();
+    const crashedStart = crashed.runtimes.start(identity, "/tmp/pre-ready-crash.mjs", services);
+    const crashedChild = crashed.children[0] as StandIn;
+    crashedChild.exit(1);
+    expect(crashed.stopped).toMatchObject([
+      { reason: "exited", silentMs: null, termination: "confirmed" },
+    ]);
+    expect(crashed.stops.holding(identity)).toMatchObject({
+      reason: "exited",
+      termination: "confirmed",
+    });
+    crashed.runtimes.beginShutdown();
+    await expect(crashedStart).rejects.toBeInstanceOf(PanelStoppedError);
+    expect(crashed.stops.holding(identity)).toMatchObject({
       reason: "exited",
       termination: "confirmed",
     });
