@@ -415,8 +415,10 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
                 ? (without(filtered, ["refreshPending"]) as object)
                 : filtered),
               integrations: filtered.integrations.map((row) => {
-                const stripped =
-                  rowFields.length > 0 ? (without(row, rowFields) as Record<string, unknown>) : row;
+                const stripped = (rowFields.length > 0 ? without(row, rowFields) : row) as Record<
+                  string,
+                  unknown
+                >;
                 if (!dropActionTool || !Array.isArray(stripped.actions)) return stripped;
                 return {
                   ...stripped,

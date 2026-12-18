@@ -158,12 +158,14 @@ export function saveActionSwitches(
   const unknown = Object.keys(patch).filter((name) => !known.has(name));
   if (unknown.length > 0)
     throw new IntegrationRefusal(
+      // i18n-exempt: refusal served to the caller, as in IntegrationsService
       `${rowName} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
     );
   for (const [name, on] of Object.entries(patch)) {
     const spec = row.connection.actions.find((entry) => entry.name === name);
     if (spec?.startsOff && on && spec.tool && actionTools?.[name] !== spec.tool)
       throw new IntegrationRefusal(
+        // i18n-exempt: refusal served to the caller, as in IntegrationsService
         `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,
       );
   }
