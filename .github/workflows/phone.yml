@@ -38,7 +38,7 @@ name: phone
 # chooser builds the passes its device jobs ran and deals them into jobs of at most 20 recorded minutes, each device
 # past a job's first counted as 3 (scripts/affected-phone.ts, `dealPhonePasses`; INF-5546, INF-6058), one phone Mac
 # each, side by side, each stopped at 34 minutes, the first of several at 46, since it builds and shares the app first
-# (INF-6039; INF-6234 raised 14, 27 and 39 to 20, 34 and 46).
+# (INF-6039; INF-6234 raised 14, 27 and 39 to 20, 34 and 46), or PHONE_MAC_PACE times those on a slower Mac.
 # INF-7079's fix 5 (the captain's "Split TestFlight's every-device phone check into jobs of about 20 minutes that run
 # side by side, as branch phone checks already are"): the phone release's call, which names no device, is dealt the same
 # way as a request of every part on every device, and replaces INF-4241 piece 8's one build on one phone Mac for it. It
@@ -272,6 +272,7 @@ jobs:
           since=(); if [ -n "$LAST_PASS" ]; then since=(--since "$LAST_PASS"); fi
           node scripts/affected-phone.ts --request --base "$BASE_REF" --head HEAD --device "$DEVICE" "${coverage[@]}" "${since[@]}" --placement "$RUNNER_TEMP/phone-placement.json" >> "$GITHUB_OUTPUT"
         env:
+          PHONE_MAC_PACE: ${{ vars.PHONE_MAC_PACE }}
           BASE_REF: ${{ inputs.base || 'origin/main' }}
           LAST_PASS: ${{ steps.last-pass.outputs.commit }}
           BATCH_RUNS_TOKEN: ${{ github.token }}
@@ -304,6 +305,8 @@ jobs:
         run: |
           node scripts/affected-phone.ts --request --base HEAD --coverage "" > "$RUNNER_TEMP/phone-release-jobs.txt"
           grep '^jobs=' "$RUNNER_TEMP/phone-release-jobs.txt" >> "$GITHUB_OUTPUT"
+        env:
+          PHONE_MAC_PACE: ${{ vars.PHONE_MAC_PACE }}
   # Each job's name leads with the caller's trigger (scripts/ci-job-names.mjs).
   native-phone:
     needs: request
@@ -333,15 +336,15 @@ jobs:
       group: ${{ format('phone-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.key) }}
       queue: max
       cancel-in-progress: false
-    # INF-5387's plan, piece 2, INF-5546 and INF-6058: a dealt job of at most 20 recorded minutes (INF-6234), a later
-    # device's start included, ends its gate near 27.7 minutes on a phone Mac with one simulator, its wait for the wallpaper
-    # prewarm included, and sooner on one with two, and setup and evidence upload add up to about 3, so it is stopped
-    # at 34. INF-6039's plan, part 1: in a check of several jobs, job 1 builds the app (2.4 to 3.8 minutes measured,
-    # stopped at 12) and uploads it before its gate, whose own build it then skips, so job 1 gets the build step's 12
-    # minutes more, 46, and its gate's 30 still ends inside it. An undealt job keeps its limit for setup, checks, cleanup
-    # and evidence upload: 165 minutes for the ordinary pass, and 90 more for each of the two edited-part passes, which
-    # ran as jobs of 165 minutes each before INF-2582. The device gate has its own limit.
-    timeout-minutes: ${{ matrix.passes && (matrix.key == 'job-1' && strategy.job-total > 1 && 46 || 34) || 345 }}
+    # INF-5387's plan, piece 2, INF-5546 and INF-6058: a dealt job carries its limits in `minutes`, which the chooser
+    # sets from PHONE_JOB_LIMITS in scripts/phone-deadlines.ts: on the phone Macs it is stopped at 34 minutes, and job 1
+    # of several, which builds the app for the others before its gate (INF-6039's plan, part 1), at the build step's 12
+    # more, 46. On a Mac whose repository variable PHONE_MAC_PACE says it takes that many times the phone Macs' minutes,
+    # such as GitHub's own Macs on a fork, each limit is that many times as long (`phoneJobMinutes`). An undealt job, a
+    # wait-clock or tool request or a device's call, keeps its limit for setup, checks, cleanup and evidence upload: 165
+    # minutes for the ordinary pass, and 90 more for each of the two edited-part passes, which ran as jobs of 165 minutes
+    # each before INF-2582. The device gate has its own limit.
+    timeout-minutes: ${{ matrix.passes && matrix.minutes.job || 345 }}
     defaults:
       run:
         working-directory: Application Support/firstmate
@@ -413,7 +416,7 @@ jobs:
           cache: false
       - name: Build the phone app with embedded libtailscale (unsigned)
         if: ${{ steps.scope.outputs.gate == 'true' && (contains(toJSON(matrix.passes), '"tailscale"') || (!matrix.passes && (inputs.source_commit != '' || contains(inputs.parts, 'tailscale')))) }}
-        timeout-minutes: 15
+        timeout-minutes: ${{ matrix.passes && matrix.minutes.tailscale || 15 }}
         run: |
           ts_out="$RUNNER_TEMP/libtailscale-sim"
           bash scripts/build-phone-tailscale.sh --target ios-sim --out "$ts_out"
@@ -472,7 +475,7 @@ jobs:
       # A request dealt into one job shares nothing: its job builds in its gate as before.
       - name: Build the app once for this check's jobs
         if: ${{ steps.scope.outputs.gate == 'true' && matrix.passes && matrix.key == 'job-1' && strategy.job-total > 1 }}
-        timeout-minutes: 12
+        timeout-minutes: ${{ matrix.minutes.build }}
         run: node scripts/phone-build.ts --out "$RUNNER_TEMP/phone-build" --evidence "$RUNNER_TEMP/phone"
         env:
           INFINITARY_PHONE_PACKAGE_CACHE: ${{ runner.temp }}/swift-packages
@@ -497,10 +500,10 @@ jobs:
           path: ${{ runner.temp }}/phone-build
       - id: both
         name: Read and recover on iPhone and iPad
-        # A dealt job's gate is stopped at 30 minutes, inside its job's 34, so an over-long gate fails the job and its
-        # results, cleanup and evidence upload still run; an undealt job's gate keeps 90 minutes. Job 1 of a check of several
-        # jobs runs its build and upload steps before its gate, so its job keeps 12 minutes more, 46 (INF-6039's plan, part 1).
-        timeout-minutes: ${{ matrix.passes && 30 || 90 }}
+        # A dealt job's gate is stopped at its `minutes.gate`, 30 on the phone Macs, inside its job's limit, so an
+        # over-long gate fails the job and its results, cleanup and evidence upload still run; an undealt job's gate keeps
+        # 90 minutes. The gate waits PHONE_MAC_PACE times each of its own deadlines and XCTest's allowance.
+        timeout-minutes: ${{ matrix.passes && matrix.minutes.gate || 90 }}
         if: ${{ steps.scope.outputs.gate == 'true' }}
         run: |
           evidence="$RUNNER_TEMP/phone"
@@ -533,6 +536,7 @@ jobs:
           INFINITARY_PHONE_SITE_VISIT: ${{ inputs.site_visit && '1' || '0' }}
           INFINITARY_PHONE_STOP_EARLY: ${{ needs.request.outputs.stop_early == 'true' && '1' || '0' }}
           INFINITARY_PHONE_PACKAGE_CACHE: ${{ runner.temp }}/swift-packages
+          PHONE_MAC_PACE: ${{ vars.PHONE_MAC_PACE }}
       # A failed attempt keeps the run's passes for a rerun of this job; a save that fails never fails the check. A dealt
       # job another job's failure cancelled keeps its own too, since a rerun of the failed jobs reruns it.
       - name: Keep the passes for a rerun of this job

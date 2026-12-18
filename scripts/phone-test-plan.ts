@@ -244,6 +244,8 @@ export function partIdentifier(part: { test: string } | { suite: string }): stri
 /** INF-1083: ordinary XCTest must still stop a stuck test, not wait for the job limit.
  * INF-5387 piece 1: each ordinary test's allowance is its part's deadline (`phonePartBudget`), in whole seconds, so a
  * test that hangs while it runs ends with XCTest's own diagnosis; the part's xcodebuild has its own deadline after it.
+ * XCTest counts the allowance on the wall clock, so on a Mac with a pace (`phoneMacPace`) the gate passes that many
+ * times the deadline, as its own clock waits that many times it.
  * Quiet grading keeps Xcode's original allowances. Neither mode disables its timeouts.
  * INF-2052 (the captain's choice "Also stop Xcode collecting diagnostics after a failed part"): after a failed test
  * Xcode waited 600 seconds for the simulator's diagnostics and timed out with none, in each failed part of run

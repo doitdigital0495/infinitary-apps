@@ -247,7 +247,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the package tests are ended and kept as hung-*.txt; their failure is reported and the simulator tests still run",
     ),
     PHONE_JOB_BUDGET_MS: record(
-      "a request whose passes, and the starts of a job's later devices, add up to more is dealt into more jobs, each on its own phone Mac; a pass longer by itself runs in a job of its own, still stopped at the gate step's 30 minutes",
+      "a request whose passes, and the starts of a job's later devices, add up to more is dealt into more jobs, each on its own phone Mac; a pass longer by itself runs in a job of its own, still stopped at the gate step's 30 minutes (times the Mac's pace)",
+    ),
+    PHONE_JOB_LIMITS: record(
+      "a dealt job past its minutes is stopped by GitHub and its failed job is requested again; a slower Mac sets the PHONE_MAC_PACE variable, which multiplies every limit and gate deadline by its pace",
     ),
     PHONE_PART_BUDGET_FLOOR_MS: record(
       "a part past twice its recorded time fails naming itself; a part that grew records its new time in scripts/phone-part-times.json",
