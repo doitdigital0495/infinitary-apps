@@ -9,6 +9,7 @@ import {
   dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePasses, phoneToolEntry,
 } from "./phone-test-plan.ts";
+import { phoneJobMinutes, phoneMacPace, type PhoneJobMinutes } from "./phone-deadlines.ts";
 
 export { partTimes };
 
@@ -984,13 +985,16 @@ export function requestPasses(selection: RequestSelection): PhoneJob[] {
   });
 }
 
-/** One of phone.yml's dealt jobs, as the chooser's `jobs` output names it: its key, its check's name and its passes. */
-export type RequestJob = { key: string; label: string; passes: PhoneJob[] };
+/** One of phone.yml's dealt jobs, as the chooser's `jobs` output names it: its key, its check's name, its passes and the
+ * minutes phone.yml stops its steps at. */
+export type RequestJob = { key: string; label: string; passes: PhoneJob[]; minutes: PhoneJobMinutes };
 
-/** INF-5387's plan, piece 2: a manual request's passes dealt into jobs of at most the job budget's recorded minutes. */
-export function requestJobs(selection: RequestSelection, times: PhonePassTimes): RequestJob[] {
+/** INF-5387's plan, piece 2: a manual request's passes dealt into jobs of at most the job budget's recorded minutes,
+ * each with its limits on a phone Mac of `pace` (`phoneJobMinutes`): the first of several builds for the others. */
+export function requestJobs(selection: RequestSelection, times: PhonePassTimes, pace = 1): RequestJob[] {
   const dealt = dealPhonePasses(requestPasses(selection), times);
-  return dealt.map((job) => ({ key: `job-${job.number}`, label: dealtJobLabel(job, dealt.length), passes: job.passes }));
+  return dealt.map((job) => ({ key: `job-${job.number}`, label: dealtJobLabel(job, dealt.length), passes: job.passes,
+    minutes: phoneJobMinutes({ builds: job.number === 1 && dealt.length > 1, pace }) }));
 }
 
 /** Whether a request's first failed pass ends its other passes and jobs: a complete selection or one with edited-part
@@ -1256,11 +1260,17 @@ function main(): void {
   const root = fileURLToPath(new URL("..", import.meta.url));
   const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
   const virtualMac = Boolean(process.env.PHONE_VIRTUAL_MAC);
+  const refuse = (reason: string) => {
+    console.error(reason);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Native phone gate\n\n${reason}\n`);
+    process.exitCode = 1;
+  };
+  // The Macs' pace, read before anything else, so a pace that cannot be read is refused before a phone Mac is taken.
+  let pace: number;
+  try { pace = phoneMacPace(process.env.PHONE_MAC_PACE); } catch (error) { refuse((error as Error).message); return; }
   const readable = readableBase(values.base, git);
   if ("refused" in readable) {
-    console.error(readable.refused);
-    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Native phone gate\n\n${readable.refused}\n`);
-    process.exitCode = 1;
+    refuse(readable.refused);
     return;
   }
   const merged = requestBase(readable.base, values.head, git);
@@ -1378,7 +1388,7 @@ function main(): void {
   console.log(`parts=${kept.join(" ")}`);
   // INF-5387's plan, piece 2: the request's passes dealt into jobs, one phone Mac each (`phone.yml`'s matrix).
   const passTimes = JSON.parse(readFileSync(join(root, PHONE_PART_TIMES), "utf8")) as PhonePassTimes;
-  const jobs = run ? requestJobs(selection, passTimes) : [];
+  const jobs = run ? requestJobs(selection, passTimes, pace) : [];
   console.log(`jobs=${JSON.stringify(jobs)}`);
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
@@ -1401,7 +1411,8 @@ function main(): void {
       `On the iPhone Duo: ${selection.duoParts.join(" ") || "none"}.`,
       `Two additional passes on the iPhone (the iPad and the Duo run each of their own parts once): ${repeats.repeatParts.join(" ") || "none"}.`,
       ...Object.entries(selection.named ? {} : selection.toolTests ?? {}).map(([part, tests]) => `Edited tool tests every ${part} pass runs: ${tests.join(", ")}.`),
-      "", ...(jobs.length ? ["#### Jobs", "", ...jobs.map((job) => `- ${job.label}: ${job.passes.map((pass) => `${pass.part}${pass.round > 1 ? ` round ${pass.round}` : ""} (${pass.device})`).join(", ")}`), ""] : []), ...(placement.length ? ["#### Parts", "", ...placement.map(row), ""] : [])].join("\n"));
+      "", ...(jobs.length && pace !== 1 ? [`This check's Macs take ${pace} times the recorded minutes (PHONE_MAC_PACE), so each job's steps stop at ${pace} times their limits: each gate at ${jobs[0]!.minutes.gate} minutes, and the first job at ${jobs[0]!.minutes.job}.`, ""] : []),
+      ...(jobs.length ? ["#### Jobs", "", ...jobs.map((job) => `- ${job.label}: ${job.passes.map((pass) => `${pass.part}${pass.round > 1 ? ` round ${pass.round}` : ""} (${pass.device})`).join(", ")}`), ""] : []), ...(placement.length ? ["#### Parts", "", ...placement.map(row), ""] : [])].join("\n"));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

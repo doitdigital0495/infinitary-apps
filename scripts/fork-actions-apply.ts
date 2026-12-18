@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Plan or verify the fork's GitHub Actions settings and workflow allowlist
- * from saved github_read JSON responses (no raw tokens or network calls).
+ * Plan or verify the fork's GitHub Actions settings, workflow allowlist and
+ * repository variables from saved github_read JSON responses (no raw tokens
+ * or network calls).
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -30,6 +31,11 @@ export interface ForkApprovalPolicy {
   approval_policy?: string;
 }
 
+export interface ActionsVariable {
+  name: string;
+  value: string;
+}
+
 export interface AllowlistConfig {
   requirePublic: boolean;
   actionsPermissions: {
@@ -38,6 +44,8 @@ export interface AllowlistConfig {
   };
   forkPrContributorApproval: string;
   activeWorkflows: string[];
+  /** Repository variables the fork's workflows read, by name. */
+  variables?: Record<string, string>;
 }
 
 export interface ForkSnapshot {
@@ -45,10 +53,12 @@ export interface ForkSnapshot {
   permissions: ActionsPermissions;
   approval: ForkApprovalPolicy;
   workflows: WorkflowInfo[];
+  /** The fork's repository variables; tracked variables missing here are created. */
+  variables?: ActionsVariable[];
 }
 
 export interface PlannedWrite {
-  method: "PUT";
+  method: "PUT" | "POST" | "PATCH";
   path: string;
   body?: unknown;
 }
@@ -93,6 +103,23 @@ export function planWorkflowChanges(workflows: WorkflowInfo[], allowlist: Allowl
   }
 
   return { enable, disable, drift };
+}
+
+/**
+ * Compute the variable writes that make the fork's tracked variables match the
+ * allowlist. A variable the allowlist does not name is left as it is, since
+ * the fork's owner may keep others of their own.
+ */
+export function planVariableChanges(variables: ActionsVariable[], allowlist: AllowlistConfig) {
+  const create: ActionsVariable[] = [];
+  const update: Array<ActionsVariable & { actual: string }> = [];
+  const actual = new Map(variables.map((variable) => [variable.name, variable.value]));
+  for (const [name, value] of Object.entries(allowlist.variables ?? {})) {
+    const current = actual.get(name);
+    if (current === undefined) create.push({ name, value });
+    else if (current !== value) update.push({ name, value, actual: current });
+  }
+  return { create, update };
 }
 
 /**
@@ -146,6 +173,16 @@ export function evaluateForkSnapshot(snapshot: ForkSnapshot, allowlist: Allowlis
     errors.push(`${d.path} is ${d.actual}, expected ${d.expected}`);
   }
 
+  const variablePlan = planVariableChanges(snapshot.variables ?? [], allowlist);
+  for (const { name, value } of variablePlan.create) {
+    writes.push({ method: "POST", path: `/repos/${fullName}/actions/variables`, body: { name, value } });
+    errors.push(`variable ${name} is not set, expected ${JSON.stringify(value)}`);
+  }
+  for (const { name, value, actual } of variablePlan.update) {
+    writes.push({ method: "PATCH", path: `/repos/${fullName}/actions/variables/${name}`, body: { name, value } });
+    errors.push(`variable ${name} is ${JSON.stringify(actual)}, expected ${JSON.stringify(value)}`);
+  }
+
   return {
     repo: fullName,
     inSync: errors.length === 0,
@@ -171,6 +208,7 @@ function parseArgs(argv: string[]) {
     permissionsFile: "",
     approvalFile: "",
     workflowsFiles: [] as string[],
+    variablesFile: "",
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -192,6 +230,9 @@ function parseArgs(argv: string[]) {
     } else if (arg === "--workflows-file" && next) {
       args.workflowsFiles.push(next);
       i += 1;
+    } else if (arg === "--variables-file" && next) {
+      args.variablesFile = next;
+      i += 1;
     }
   }
   return args;
@@ -199,13 +240,20 @@ function parseArgs(argv: string[]) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (!args.repoFile || !args.permissionsFile || !args.approvalFile || args.workflowsFiles.length === 0) {
+  const allowlist = JSON.parse(readFileSync(args.allowlist, "utf8")) as AllowlistConfig;
+  const tracksVariables = Object.keys(allowlist.variables ?? {}).length > 0;
+  if (
+    !args.repoFile ||
+    !args.permissionsFile ||
+    !args.approvalFile ||
+    args.workflowsFiles.length === 0 ||
+    (tracksVariables && !args.variablesFile)
+  ) {
     throw new Error(
-      "Usage: node scripts/fork-actions-apply.ts [--verify|--plan] --repo-file <json> --permissions-file <json> --approval-file <json> --workflows-file <json> [--workflows-file <json> ...]",
+      "Usage: node scripts/fork-actions-apply.ts [--verify|--plan] --repo-file <json> --permissions-file <json> --approval-file <json> --workflows-file <json> [--workflows-file <json> ...] --variables-file <json>",
     );
   }
 
-  const allowlist = JSON.parse(readFileSync(args.allowlist, "utf8")) as AllowlistConfig;
   const repo = unwrapBody<RepoMetadata>(JSON.parse(readFileSync(args.repoFile, "utf8")));
   const permissions = unwrapBody<ActionsPermissions>(
     JSON.parse(readFileSync(args.permissionsFile, "utf8")),
@@ -221,7 +269,12 @@ function main() {
     workflows.push(...(page.workflows ?? []));
   }
 
-  const result = evaluateForkSnapshot({ repo, permissions, approval, workflows }, allowlist);
+  const variables = args.variablesFile
+    ? (unwrapBody<{ variables?: ActionsVariable[] }>(JSON.parse(readFileSync(args.variablesFile, "utf8")))
+        .variables ?? [])
+    : [];
+
+  const result = evaluateForkSnapshot({ repo, permissions, approval, workflows, variables }, allowlist);
   console.log(JSON.stringify(result, null, 2));
   if (args.mode === "verify" && !result.inSync) {
     process.exitCode = 1;

@@ -6,7 +6,7 @@ import { availableParallelism, totalmem, userInfo } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { parseArgs } from "node:util";
-import { budgetTimer, GRADES_BUDGETS, startPhoneLoadClock } from "../tests/helpers/budgets.ts";
+import { budgetTimer, GRADES_BUDGETS, phoneClockPace, startPhoneLoadClock } from "../tests/helpers/budgets.ts";
 import { phoneGuestJourneyFinished } from "../tests/helpers/phoneGuestLaunches.ts";
 import { observePhoneLog } from "../tests/helpers/phoneLogs.ts";
 import { capturePhoneIdleTimeout, capturePhoneKeyboardTimeout, phoneLaunchOwner, phoneLaunchProcesses, phoneProcessTable, phoneRenderProcesses } from "../tests/helpers/phoneStacks.ts";
@@ -27,7 +27,7 @@ import { buildPhoneHinge, type PhoneHinge, type PhoneKey, type PhoneTurn, pressP
 import { phoneRecording } from "./phone-recording.ts";
 import { phoneBuildArguments, readPhoneBuildIdentity, useSharedPhoneBuild } from "./phone-build.ts";
 import { checkPhoneBundleLoads } from "./phone-bundle-loads.ts";
-import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
+import { endPhoneHang, PHONE_COMMAND_BUDGET_MS, PHONE_WRAP_UP_BUDGET_MS, PhoneDeadlinePassed, phoneCommandBudget, phoneCommandName, phoneMacPace, phonePartBudget, withinPhoneDeadline } from "./phone-deadlines.ts";
 import { startPhoneGuestObserver } from "./phone-guest-observer.ts";
 import { buildPhoneFaceId, PHONE_BOOT_BUDGET_MS, PHONE_FACE_ID_BUDGET_MS, PHONE_PREWARM_BUDGET_MS, phoneFaceIdStarted, phonePrewarmFinished, phoneSharedCacheFolder, phoneSimulator, phoneSimulatorBooted, phoneSimulatorInEnglish, phoneXcode, removeEmptyPhoneSharedCache } from "./phone-simulator.ts";
 import { devicePartNames, PHONE_APP, PHONE_STORE_TEST, devicePhotos, endPhoneGate, firstPhoneLanes, macTestFilter, partHinge, PHONE_DEVICES, PHONE_PARTS, partOnMac, partPlanEdits, partPlanPath, type PhoneWork, phoneWork, phoneWorkPast, runSideBySide, type PhoneDevice, type PhoneJob, type PhonePassEnd, phonePassName, phoneCasesEnded, phoneSelectedCases, phoneSelectionRunsJourney, phoneTestSelection, phoneTestsStarted, phoneAnimationWaits, phoneExecutionArguments, phoneLanePlan, phoneLanes, phonePasses, phoneStopsEarly, PHONE_PART_TIMES, partTimes, runDeviceLanes } from "./phone-test-plan.ts";
@@ -118,6 +118,11 @@ if (values.mac && (values.xctestrun || values.part?.length !== 1 || !partOnMac(v
 if (values.test && !values.xctestrun && !values.mac) throw new Error("--test needs the gate's built test plan");
 if (values["tool-test"] && (!values.xctestrun || only)) throw new Error("--tool-test runs beside one part's own tests, from the gate's built test plan");
 if (values.passes && (values.xctestrun || values.mac)) throw new Error("--passes belongs to the gate, not one part");
+// The Mac's pace (`phoneMacPace`): every deadline below waits that many times its budget. A graded run measures each
+// duration against the phone Macs' own budgets on the wall clock, so it runs only at their pace.
+const macPace = phoneMacPace(process.env.PHONE_MAC_PACE);
+if (GRADES_BUDGETS && macPace !== 1)
+  throw new Error(`A graded run measures the phone Macs' own budgets, so it runs only on a Mac at their pace; this Mac's PHONE_MAC_PACE is ${macPace}`);
 if (values.plan && (values.part || values["iphone-part"] || values["repeat-part"] || values["repeat-tests"] || values.test || values["tool-test"] || values.device
   || values["every-device"] || values.both || values.ipad || values.xctestrun || values.mac || values.waits || values.tools))
   throw new Error("--plan names the job's passes itself, so it takes no parts, devices or selection");
@@ -184,7 +189,9 @@ process.env.INFINITARY_LOCAL_CODESIGN_DIR = join(home, "signing-unused");
 // The homes and helpers it starts read an administrator policy only from a
 // folder no source is in, never this Mac's own (docs/managed-policy.md).
 process.env.INFINITARY_MANAGED_POLICY_DIR = join(root, "no-managed-policy");
-startPhoneLoadClock();
+startPhoneLoadClock(macPace);
+if (macPace !== 1 && !onePartOnly)
+  console.log(`This Mac's pace is ${macPace} (PHONE_MAC_PACE): each deadline below waits ${macPace} times its minutes on the phone Macs.`);
 const runner = await openModuleRunner();
 const { hostEnv } = await runner.import<typeof import("../src/core/hostEnv")>(join(REPO_ROOT, "src/core/hostEnv.ts"));
 const env = { ...hostEnv(), HOME: home, CFFIXED_USER_HOME: home };
@@ -802,7 +809,7 @@ const onePart = async () => {
       sample: async (pid, destination) => { await run("/usr/bin/sample", [String(pid), "3", "1", "-mayDie", "-file", destination]); },
     });
     if (values["guest-observer"] && values.part![0]!.startsWith("cards-")) {
-      const execution = phoneExecutionArguments(false, partBudget / 1000);
+      const execution = phoneExecutionArguments(false, partBudget * phoneClockPace() / 1000);
       guestObserver = await startPhoneGuestObserver({ owner, env, evidence: join(evidence, "guest-observer"),
         sampleSeconds: Number(execution[execution.indexOf("-maximum-test-execution-time-allowance") + 1]),
       }, children);
@@ -850,7 +857,7 @@ const onePart = async () => {
   const cases = phoneSelectedCases(selection);
   const testsEnded = cases && phoneCasesEnded(cases);
   await finishPhoneCheck(run("xcodebuild", ["-xctestrun", plan, ...destination, ...selection,
-    ...phoneExecutionArguments(GRADES_BUDGETS, partBudget / 1000), "test-without-building"], false, (line) => {
+    ...phoneExecutionArguments(GRADES_BUDGETS, partBudget * phoneClockPace() / 1000), "test-without-building"], false, (line) => {
       idleStack?.receive(line);
       testsEnded?.receive(line);
       if (guestObserver && phoneGuestJourneyFinished(line, values.part![0]!)) guestObserver.stop();
