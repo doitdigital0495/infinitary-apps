@@ -986,6 +986,29 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     rows = without(without(rows, 4302), 4503);
     f.line.observe(busy, rows);
     expect(f.line.snapshot().runs.find((run) => run.taskId === "B")?.state).toBe("running");
+
+    // Contrast: a front ask at or below a quarter of empty memory (5 GiB <= 5.4 GiB) still closes at 5 minutes.
+    const smallClock = { now: 0 };
+    const smallRows = [...leader(4302), ...leader(4403), ...leader(4503)];
+    const g = line(
+      () => smallRows,
+      undefined,
+      () => smallClock.now,
+    );
+    g.line.observe(busy, smallRows);
+    expect(
+      (await g.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 10 * gib } }))
+        .state,
+    ).toBe("running");
+    expect(
+      (await g.line.forTask("B").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 5 * gib } }))
+        .state,
+    ).toBe("waiting");
+    smallClock.now = 5 * minute;
+    g.line.observe(busy, smallRows);
+    expect(
+      await g.line.forTask("C").claim({ pid: 4503, demand: { cpu: 1, memoryBytes: gib } }),
+    ).toMatchObject({ state: "waiting", reason: "line", ahead: 1 });
   });
 
   // INF-11418, the captain's "Least-held first": within one priority, a run starts ahead of

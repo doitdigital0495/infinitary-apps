@@ -91,6 +91,13 @@ export const PASSING_WINDOW_MS = 5 * 60_000;
  * preventing unbounded starvation.
  */
 export const LARGE_MEMORY_PASSING_WINDOW_MS = 15 * 60_000;
+
+/** Passing window for a front run: 15 minutes when its memory ask exceeds a quarter of empty memory, else 5 minutes. */
+export function passingWindowMs(memoryBytes: number, emptyMemoryBytes: number): number {
+  return emptyMemoryBytes > 0 && memoryBytes > emptyMemoryBytes / 4
+    ? LARGE_MEMORY_PASSING_WINDOW_MS
+    : PASSING_WINDOW_MS;
+}
 /**
  * How long a waiting run whose wrapper or caller ended keeps its place, so the
  * same task asking again with the same declaration rejoins where it was, such
@@ -1378,8 +1385,8 @@ export class LoadLine {
             this.front?.id === held.id
               ? this.now() - this.front.since
               : (this.used.get(held.id) ?? 0);
-          const largeMemory = installed > 0 && held.demand.memoryBytes > installed / 4;
-          const windowMs = largeMemory ? LARGE_MEMORY_PASSING_WINDOW_MS : PASSING_WINDOW_MS;
+          const windowMs = passingWindowMs(held.demand.memoryBytes, installed);
+          const largeMemory = windowMs > PASSING_WINDOW_MS;
           frontPassing = elapsed < windowMs;
           frontPassingSmallOnly = largeMemory && elapsed >= PASSING_WINDOW_MS && frontPassing;
           const passingRule: "window" | "closed" = frontPassing ? "window" : "closed";
