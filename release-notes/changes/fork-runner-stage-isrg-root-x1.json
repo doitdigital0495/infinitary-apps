@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-runner-stage-isrg-root-x1",
+      "reason": "Internal CI infrastructure change: stops tracking infra/fork-runner/isrg-root-x1.pem in git and stages the host's pinned ISRG Root X1 certificate during worker setup so tests/local-codesign.test.ts passes; nothing people using the app notice changes."
+    }
+  ]
+}
