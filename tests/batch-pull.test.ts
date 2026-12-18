@@ -1,4 +1,3 @@
-import { posix } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BATCH_BRANCH, BATCH_PULL_CHECKS, BATCH_PULL_RUN } from "../scripts/batch-pull.mjs";
 import { selectLanes } from "../scripts/check-lanes.mjs";
@@ -50,7 +49,7 @@ describe("batch-pull-request.yml", () => {
   // The captain's pick on INF-3759, "the pushed branch": a change's check is
   // the run the push of its own branch started, so a batch pull request,
   // whose changes each ran that check already, runs the batch's checks alone.
-  it("leaves the change's own check to each change's pushed branch", () => {
+  it("leaves the change's own check to its pull request", () => {
     const ci = workflow("ci.yml");
     // The change's check is jobs side by side (INF-5577's review, with the
     // browser tests of INF-7808's velocity review), which start or skip
@@ -78,22 +77,10 @@ describe("batch-pull-request.yml", () => {
         `${pull.head_ref} from ${pull.event.pull_request.head.repo.full_name}`,
       ).toBe(!starts(pull));
     expect(change(pullRequest(rehearsal.branch))).toBe(false);
-    // A task's branch starts the change's check at each push, named by the
-    // naming runbook's words or fm/task-<id> from before. The push of
-    // the batch's own branch starts nothing, so the batch's checks are the
-    // one run its pull request started.
-    const pushStarts = (branch: string) =>
-      ci.on.push!.branches!.some((pattern) => posix.matchesGlob(branch, pattern));
-    expect(pushStarts("fm/task-573def9c")).toBe(true);
-    expect(pushStarts("inf/branch-names-runbook-573d")).toBe(true);
-    expect(pushStarts(rehearsal.branch)).toBe(false);
-    // The captain's naming choice from the velocity review: a check-only
-    // branch uses tmp/ and does not start the task branch check on push.
-    expect(pushStarts("tmp/check-windows-overlay")).toBe(false);
-    expect(pushStarts("main")).toBe(false);
-    expect(
-      change({ event_name: "push", ref: "refs/heads/fm/task-573def9c", repository: REPOSITORY }),
-    ).toBe(true);
+    // A push of a task's branch starts nothing: its pull request runs the
+    // change's check once per version (the captain's words "trim the double
+    // runs"), so ci.yml has no push trigger at all.
+    expect(ci.on.push).toBeUndefined();
   });
 
   it("checks the pull request's own version, which a later push replaces", () => {

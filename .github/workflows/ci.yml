@@ -27,17 +27,12 @@ name: ci
 # never in extra PR repeat jobs, and once more here beside the tests that read
 # a changed file. Full unit, integration and probe sweeps run here only on
 # request, never on PRs.
-# A change here is a task's branch with its pull request, so each pull request
-# of a task's branch, named inf/* by the naming runbook's words or fm/task-*
-# from before, starts these jobs (a push alone starts nothing, so a branch with
-# a pull request runs once), measured from the commit the branch left main at. A branch built
-# on a batch's version, as a held batch's repair is, skips every step after
-# finding that version and passes in about a minute: the batch's own run
-# checks it with every change beside it once it joins, the release notes
-# included (docs/testing.md, "A pushed branch"). A pull request runs the same
-# jobs on its merge commit: another person's, or a task's own from before it.
-# A batch pull request skips them, since batch-pull-request.yml runs the swept
-# batch on that version.
+# A change here is a task's branch with its pull request: each pull request
+# starts these jobs, and a push starts none, so a branch with an open pull
+# request runs once per version (docs/testing.md, "A pushed branch"). They run
+# on the pull request's merge commit and never skip a step: the base is its
+# merge commit's first parent. A batch pull request skips them, since
+# batch-pull-request.yml runs the swept batch on that version.
 # A push to main starts none of these jobs (INF-2340): main.yml's full check
 # runs the same commands in verify.yml's linux-checks lane and its Linux test
 # groups, every probe included.
@@ -73,10 +68,10 @@ on:
         required: false
         type: boolean
         default: false
-      # A check-only branch is outside the push allowlist; request the
-      # branch check explicitly here when the diagnostic needs it.
+      # A check-only branch starts nothing on push; request the branch check
+      # explicitly here when the diagnostic needs it.
       branch_check:
-        description: Run the branch check a pushed task branch runs, measured from where the branch left main
+        description: Run the branch check a task branch's pull request runs, measured from where the branch left main
         required: false
         type: boolean
         default: false
@@ -95,13 +90,13 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# The branch check's four jobs run on every pull request, including release notes, and each stops after its base step on a
-# branch built on a batch's or a practice version. A request runs the code
-# checks and the build; one that names branch_check runs the branch check as a
-# push of its branch does, and is what a diagnostic branch asks for when it
-# needs it.
-# Full sweeps run only on a request: a push and a pull request name no
-# sweep, so those jobs skip at the job boundary.
+# The branch check's four jobs run on every pull request, including release
+# notes, and each stops after its base step on a branch built on a batch's or
+# a practice version. A request runs the code checks and the build; one that
+# names branch_check runs the branch check as a task branch's pull request
+# does, and is what a diagnostic branch asks for when it needs it.
+# Full sweeps run only on a request: a pull request names no sweep, so those
+# jobs skip at the job boundary.
 # Each test step ends at 30 minutes (INF-1083, the captain's choice for unit
 # tests): a stuck test or wait ends sooner, by its own cap of at most 10
 # minutes (docs/test-cohorts.md, "Budgets"), and these steps take about two.
