@@ -1,0 +1,3 @@
+`inf:working-copy:status` answers the optional `markedBranches`: every existing branch in the working copy's repository that currently carries this task's mark (or `fm/task-<id>`), sorted by name.
+A home reads it when reconciling an interrupted branch rebuild on a computer that runs work, clearing the pending rebuild guard and resuming branch copies or starting another rebuild only once the computer confirms the task's recorded branch is its sole marked branch.
+A computer without the change sends no `markedBranches`, so the home refuses new rebuilds there naming the update and holds any pending rebuild guard closed until that computer updates.

@@ -98,7 +98,8 @@ export async function declareRebuild(
       : await resolveCommit(located.dir, `refs/heads/${own}`)) ?? read.delivery?.headSha;
   const refusal = (): string | undefined => {
     const record = options.tasks.get(read.id);
-    if (!record || record.branch !== own) return REBUILD_WORDS.changed;
+    if (!record || record.branch !== own || (record.deviceId ?? null) !== (read.deviceId ?? null))
+      return REBUILD_WORDS.changed;
     if (record.delivery?.checkTarget) return REBUILD_WORDS.selected(own);
     if (checkedOut !== branch) return REBUILD_WORDS.notCheckedOut(branch, checkedOut);
     // The branches the host keeps tasks from writing to, as it does the default branch.
@@ -131,6 +132,30 @@ export async function declareRebuild(
   };
   const before = refusal();
   if (before) return { refused: before };
+  if (read.deviceId && options.rebuildBranch) {
+    const result = await options.rebuildBranch(read.id, read.deviceId, own, branch, () => {
+      const after = refusal();
+      if (after) return after;
+      options.tasks.delivery.moveOwnBranch(read.id, {
+        to: branch,
+        ...(formerHead ? { formerHead } : {}),
+        text: REBUILD_WORDS.timeline(own, formerHead, branch),
+      });
+      return undefined;
+    });
+    if (result.outcome === "moved")
+      return located.forge
+        ? { moved: REBUILD_WORDS.moved(own, formerHead, branch), local: false }
+        : { moved: REBUILD_WORDS.movedLocal(own, formerHead, branch), local: true };
+    if (result.outcome === "changed") return { refused: REBUILD_WORDS.changed };
+    const refused =
+      result.outcome === "refused" ? result.refused : REBUILD_WORDS.bindings(branch, result.error);
+    return {
+      refused: result.restoreError
+        ? `${refused.replace(/ Nothing moved\.$/, "")} ${REBUILD_WORDS.notRestored(own, branch, result.restoreError)}`
+        : refused,
+    };
+  }
   const adopt = (from: string, to: string, restore = false) =>
     read.deviceId
       ? (options.adoptBranch?.(read.id, from, to, restore) ??

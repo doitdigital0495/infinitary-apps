@@ -554,12 +554,14 @@ export class WorkingCopies {
       const origin = await git(left.repoDir, ["config", "--get", "remote.origin.url"]).catch(
         () => "",
       );
+      const markedBranches = await markedBranchesOf(left.repoDir, task);
       return {
         present: true,
         ...(await this.workspace.taskWorkStatus(left)),
         origin: origin || null,
         folder: null,
         leftoverBranch: left.branch,
+        markedBranches,
       };
     }
     const held = await this.workspace.taskWorkStatus(workspace, { strict: true });
@@ -577,11 +579,13 @@ export class WorkingCopies {
     const former = checkedOut?.branch ? await renamedFrom(workspace.cwd, checkedOut.branch) : [];
     const unpushed =
       pushed && checkedOut ? await unpushedPast(workspace.cwd, pushed, checkedOut.head) : undefined;
+    const markedBranches = await markedBranchesOf(workspace.repoDir, task);
     return {
       present: true,
       ...held,
       origin: origin || null,
       folder: workspace.cwd,
+      markedBranches,
       ...(checkedOut
         ? { checkedOut: { ...checkedOut, ...(former.length ? { renamedFrom: former } : {}) } }
         : {}),
@@ -603,8 +607,7 @@ export class WorkingCopies {
     return this.serial(task, async () => {
       const workspace = await this.copyOf(task);
       if (!workspace) return { sha: null };
-      // Another branch the crewmate checked out to deliver (INF-2490), or the
-      // task's recorded branch pinned during a rebuild/restore transition.
+      // Another branch the crewmate checked out to deliver (INF-2490).
       if (ref === "branch" && branch !== undefined)
         await git(workspace.repoDir, ["check-ref-format", "--branch", branch]);
       const own = branch ?? workspace.branch;
@@ -999,4 +1002,13 @@ function checked(task: string): string {
 async function keptRefHere(repoDir: string, task: string): Promise<string | null> {
   for (const name of keptRefsFor(task)) if (await commitOf(repoDir, name)) return name;
   return null;
+}
+
+/** Every existing branch in `repoDir` marked for `task` (or `fm/task-<id>`), sorted by name. */
+async function markedBranchesOf(repoDir: string, task: string): Promise<string[]> {
+  return (await taskBranches(repoDir))
+    .filter((entry) => entry.taskId === task)
+    .map((entry) => entry.branch)
+    .sort()
+    .slice(0, 64);
 }

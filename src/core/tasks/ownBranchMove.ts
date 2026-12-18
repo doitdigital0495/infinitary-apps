@@ -25,12 +25,15 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
     const ledgers = storyLedgers(record.delivery).map((ledger) =>
       ledger.branch ? ledger : { ...ledger, branch: from },
     );
+    let shape = record.shape;
+    // What the home last brought belonged to the old branch; the rebuilt branch starts afresh,
+    // and any in-progress placed branch rebuild settles in this same write.
+    if (shape?.home_copy) shape = withShapeKey(shape, "home_copy", undefined);
+    if (shape?.branch_rebuild !== undefined)
+      shape = withShapeKey(shape, "branch_rebuild", undefined);
     writer.patch(id, {
       branch: move.to,
-      // What the home last brought belonged to the old branch; the rebuilt branch starts afresh.
-      ...(record.shape?.home_copy
-        ? { shape: withShapeKey(record.shape, "home_copy", undefined) }
-        : {}),
+      ...(shape !== record.shape ? { shape } : {}),
       updatedAt: at,
     });
     writer.writeDeliveryRecords(id, {

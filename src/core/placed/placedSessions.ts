@@ -51,7 +51,12 @@ import { type HomePersonal, PersonalSync } from "./personalSync";
 import { accountKey, PlacedAccounts, type PlacedAccountsOptions } from "./placedAccounts";
 import type { CallbackReach } from "./placedCallbacks";
 import { PlacedCloses } from "./placedCloses";
-import { PlacedCopies, type PlacedCopiesOptions, type PlacedCopy } from "./placedCopies";
+import {
+  PlacedCopies,
+  type PlacedCopiesOptions,
+  type PlacedCopy,
+  type PlacedRebuildOutcome,
+} from "./placedCopies";
 import { PlacedLedger } from "./placedLedger";
 import { PlacedOpens } from "./placedOpens";
 import { deleteOutside, type OutsideReach } from "./placedOutside";
@@ -692,8 +697,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return this.copies.checkoutThere(taskId);
   }
 
-  adoptBranch(taskId: string, from: string, to: string, restore = false): Promise<void> {
-    return this.copies.adoptBranchThere(taskId, from, to, restore);
+  rebuildBranch(
+    taskId: string,
+    deviceId: string,
+    from: string,
+    to: string,
+    commit: () => string | undefined,
+  ): Promise<PlacedRebuildOutcome> {
+    return this.copies.rebuildBranchThere(taskId, deviceId, from, to, commit);
   }
 
   unpushed(taskId: string, pushed: string): Promise<Unpushed | undefined | null> {

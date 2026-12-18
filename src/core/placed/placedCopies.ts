@@ -52,7 +52,12 @@ import {
   sourceRefFor,
   type WorktreeAcquisition,
 } from "../workspace/workspaceService";
-import { BranchAdoption } from "./branchAdoption";
+import {
+  type BranchRebuildContext,
+  type PlacedRebuildOutcome,
+  rebuildPlacedBranch,
+  reconcileBranchRebuild,
+} from "./placedBranchRebuild";
 import { sendSourceFile } from "./sourceFiles";
 import { FOLLOWS_PROJECT_ADDRESS, type WorkDevices } from "./workDevices";
 
@@ -141,8 +146,6 @@ const HAVE_MAX = 64;
 const WORKING_COPY_UNPUSHED = contractChange("working-copy-unpushed");
 /** A placed start uses the project's working branch (`working-branch-prepare.md`). */
 const WORKING_BRANCH_PREPARE = contractChange("working-branch-prepare");
-/** A working copy there moves the task's branch mark to a rebuilt branch (`working-copy-adopt-branch.md`). */
-const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
 /** A review handoff reads the commits and paths since the reviewer's last read there (`review-since-read.md`). */
 const REVIEW_SINCE_READ = contractChange("review-since-read");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
@@ -150,6 +153,8 @@ const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 
 export class PreparationUnknown extends Error {}
 export class PreparationFailed extends Error {}
+
+export type { PlacedRebuildOutcome } from "./placedBranchRebuild";
 
 export class PlacedCopies {
   /** One bring-home, branch move or retirement per task at a time, in order. */
@@ -163,7 +168,6 @@ export class PlacedCopies {
   private stopping = false;
   /** Tasks whose working copy there is retired, so a second retirement says nothing twice. */
   private readonly retiredThere = new Set<string>();
-  private readonly adopting: BranchAdoption;
   private adoptOrder = 0;
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
@@ -172,9 +176,7 @@ export class PlacedCopies {
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
-  constructor(private readonly options: PlacedCopiesOptions) {
-    this.adopting = new BranchAdoption(options.tasks, options.paths, options.log);
-  }
+  constructor(private readonly options: PlacedCopiesOptions) {}
 
   /**
    * Asks the computer for the task's working copy: the project cloned there
@@ -606,45 +608,11 @@ export class PlacedCopies {
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
-        let adoption = this.adopting.stateFor(taskId, deviceId, ownBranch);
-        if (!other && adoption.kind === "unknown") {
-          const unconfirmed = () =>
-            new Error(
-              "The task's branch on that computer could not be confirmed after an interrupted branch move.",
-            );
-          if (
-            !listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH)
-          )
-            throw unconfirmed();
-          for (const target of adoption.unknown) {
-            try {
-              await this.ask(deviceId, "inf:working-copy:adopt-branch", [
-                {
-                  orderId: `adopt-branch:${target}:${ownBranch}:${this.options.now()}:${++this.adoptOrder}`,
-                  task: taskId,
-                  from: target,
-                  to: ownBranch,
-                  restore: true,
-                },
-              ]);
-            } catch {
-              throw unconfirmed();
-            }
-            this.adopting.recordRestore(taskId, deviceId, target, ownBranch, adoption.stamp);
-          }
-          adoption = this.adopting.stateFor(taskId, deviceId, ownBranch);
-        }
-        const rebuilding = adoption.kind === "confirmed";
-        // Pin `ownBranch` on `inf:working-copy:bundle` only while a confirmed
-        // rebuild transition leaves the worker's mark ahead of `record.branch`,
-        // and only when the computer accepts `branch` (older computers fall back
-        // to mark-based bundling). Ordinary copies omit `branch` so they follow
-        // the worker's mark.
-        const requested = other
-          ? branch
-          : rebuilding && this.sendsCheckedOut(deviceId)
-            ? ownBranch
-            : undefined;
+        if (!other && record.shape?.branch_rebuild !== undefined)
+          await this.reconcilePending(taskId, deviceId, ownBranch);
+        // Ordinary copies omit `branch` so the computer bundles its marked task
+        // branch; only an explicit other-branch copy pins that branch by name.
+        const requested = other ? branch : undefined;
         const sha = await this.take(
           deviceId,
           taskId,
@@ -664,7 +632,6 @@ export class PlacedCopies {
                   sha,
                   at: this.options.now(),
                 });
-              else if (adoption.kind !== "none") this.adopting.clearToken(taskId, adoption.token);
             }
           },
         );
@@ -719,41 +686,31 @@ export class PlacedCopies {
     return this.checkoutAt(deviceId, taskId);
   }
 
-  /**
-   * The task's work was rebuilt on `to`, which its working copy there has
-   * checked out: that computer moves the task's branch mark and own remote
-   * from `from` (`adoptTaskBranch`). Throws in words when that computer is
-   * out of reach or lacks the order.
-   */
-  adoptBranchThere(taskId: string, from: string, to: string, restore = false): Promise<void> {
-    return this.serial(taskId, async () => {
-      const deviceId = this.options.tasks.get(taskId)?.deviceId;
-      if (!deviceId) throw new Error("The task has no working copy on another computer.");
-      if (!this.options.devices.inReach(deviceId))
-        throw new Error("The computer holding the task's working copy is out of reach.");
-      if (!listsChange(this.options.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
-        throw new Error(
-          "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
-        );
-      const stamp = this.adopting.stamp(taskId, deviceId);
-      // Persist uncertain binding ahead of sending so a crash or lost reply
-      // still protects the recorded branch across a home restart.
-      if (!restore) this.adopting.recordAdoptPending(taskId, deviceId, from, to, stamp);
-      else this.adopting.recordRestorePending(taskId, deviceId, from, to, stamp);
-      await this.ask(deviceId, "inf:working-copy:adopt-branch", [
-        // Stamped per attempt: a computer answers an order id it already applied
-        // from memory, and the same move can be asked again after an undo.
-        {
-          orderId: `adopt-branch:${from}:${to}:${this.options.now()}:${++this.adoptOrder}`,
-          task: taskId,
-          from,
-          to,
-          ...(restore ? { restore } : {}),
-        },
-      ]);
-      if (!restore) this.adopting.recordAdopt(taskId, deviceId, from, to, stamp);
-      else this.adopting.recordRestore(taskId, deviceId, from, to, stamp);
-    });
+  /** Runs a placed task's rebuild declaration on its copy queue (`placedBranchRebuild.ts`). */
+  rebuildBranchThere(
+    taskId: string,
+    expectedDeviceId: string,
+    from: string,
+    to: string,
+    commit: () => string | undefined,
+  ): Promise<PlacedRebuildOutcome> {
+    return this.serial(taskId, () =>
+      rebuildPlacedBranch(this.rebuildContext(), taskId, expectedDeviceId, from, to, commit),
+    );
+  }
+
+  private reconcilePending(taskId: string, deviceId: string, ownBranch: string): Promise<void> {
+    return reconcileBranchRebuild(this.rebuildContext(), taskId, deviceId, ownBranch);
+  }
+
+  private rebuildContext(): BranchRebuildContext {
+    return {
+      tasks: this.options.tasks,
+      devices: this.options.devices,
+      ask: (deviceId, channel, args) => this.ask(deviceId, channel, args),
+      orderId: (from, to) =>
+        `adopt-branch:${from}:${to}:${this.options.now()}:${++this.adoptOrder}`,
+    };
   }
 
   /**
@@ -1021,7 +978,6 @@ export class PlacedCopies {
     branch: string | null | undefined,
   ): Promise<void> {
     this.retiredThere.add(taskId);
-    this.adopting.delete(taskId);
     // A task that waits to branch from this one starts now, not at the next tick.
     this.options.workHome?.(taskId);
     // This Mac's copy of the branch goes with it, as a local task's does.
@@ -1208,7 +1164,6 @@ export class PlacedCopies {
           : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
       },
     );
-    this.adopting.clearIfMovedOff(taskId, deviceId);
   }
 
   /**
@@ -1229,6 +1184,8 @@ export class PlacedCopies {
     return this.serial(taskId, async () => {
       const record = this.options.tasks.get(taskId);
       if (!record) throw new Error("The task has no record here.");
+      if (record.branch && record.shape?.branch_rebuild !== undefined)
+        await this.reconcilePending(taskId, deviceId, record.branch);
       const repoDir = await this.options.homeRepo(record.repoId ?? null);
       if (!repoDir) throw new Error(`${HERE.This} has no repository for this task's work.`);
       const out = await this.ask(deviceId, "inf:working-copy:move-out", [
@@ -1371,7 +1328,6 @@ export class PlacedCopies {
       await this.ask(deviceId, "inf:session:remove", [
         { orderId: `move-remove:${taskId}:${this.options.now()}`, task: taskId },
       ]);
-      this.adopting.clearIfMovedOff(taskId, deviceId);
     });
   }
 
@@ -1380,7 +1336,6 @@ export class PlacedCopies {
    * Mac still counts as there: nothing is left to bring home.
    */
   forget(taskId: string): void {
-    this.adopting.delete(taskId);
     const record = this.options.tasks.get(taskId);
     if (record?.workspaceState === "present" && TaskService.isClosed(record))
       this.options.tasks.placement.markWorkspaceRemoved(taskId);

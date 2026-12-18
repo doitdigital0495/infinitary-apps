@@ -185456,6 +185456,15 @@
                 "head",
                 "commits"
               ]
+            },
+            "markedBranches": {
+              "maxItems": 64,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              }
             }
           },
           "required": [

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ChangePresentationDraft } from "@shared/changePresentation";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -19,11 +19,10 @@ import {
   said,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { CONTRACT_CHANGES, changesWithout } from "../connection/contractChanges";
 import { BATCH_OPEN_WORDS } from "../orchestrator/changePublication";
-import { crewmatePlacedDir } from "../paths";
 import { git } from "../workspace/git";
-import { checkedOutRefFor, WorkspaceService } from "../workspace/workspaceService";
-import { BranchAdoption } from "./branchAdoption";
+import { checkedOutRefFor } from "../workspace/workspaceService";
 
 // Intent: INF-11899's approved part I, an app change: "When a builder rebuilds a task on a
 // new branch, make that branch the task's change", with "the old tip stays a named reference
@@ -294,10 +293,11 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     expect(await git(project.origin, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
   });
 
-  // Intent: INA-64, an app bug fix: adoptBranchThere must serialize with an in-flight
-  // bringBranchHome on the task's queue so a rebuild never switches the worker's mark mid-bundle,
-  // and moveOwnBranch must clear the old branch's home_copy so away moves never cite the old tip.
-  it("waits for an in-flight branch copy home before moving the computer's branch mark and clears the old home copy on rebuild", async () => {
+  // Intent: INA-64 (captain choice: simplify), an app bug fix: rebuildBranchThere holds the
+  // task's copy queue across the entire declaration so an in-flight bringBranchHome finishes
+  // before adopt-branch starts, a bringBranchHome arriving mid-declaration waits until
+  // moveOwnBranch commits, and moveOwnBranch clears home_copy and branch_rebuild atomically.
+  it("holds the task's copy queue across the full rebuild declaration and clears the old home copy and pending rebuild atomically", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)));
     const home = at.home();
@@ -324,36 +324,51 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
 
     const bundleEntered = gate();
     const bundleRelease = gate();
-    const adoptCalled = gate();
+    const adoptAfter = gate();
+    const adoptRelease = gate();
+    const rebuildCalled = gate();
     const afterDeclare = gate();
     const events: string[] = [];
     let heldBundle = false;
     let adoptOrderStarted = false;
+    let secondBringStarted = false;
     const realAsk = home.devices.ask.bind(home.devices);
     const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-      if (args[1] === "inf:working-copy:bundle" && !heldBundle) {
-        heldBundle = true;
-        bundleEntered.open();
-        await bundleRelease.held;
-        const result = await realAsk(...args);
-        events.push("bundle-done");
-        return result;
+      if (args[1] === "inf:working-copy:bundle") {
+        if (!heldBundle) {
+          heldBundle = true;
+          bundleEntered.open();
+          await bundleRelease.held;
+          const result = await realAsk(...args);
+          events.push("bundle1-done");
+          return result;
+        }
+        secondBringStarted = true;
+        events.push("bundle2-start");
       }
       if (args[1] === "inf:working-copy:adopt-branch") {
         adoptOrderStarted = true;
         events.push("adopt-start");
+        const result = await realAsk(...args);
+        // Hold right after worker adopt confirms and before moveOwnBranch commits.
+        adoptAfter.open();
+        await adoptRelease.held;
+        return result;
       }
       return realAsk(...args);
     });
-    const realAdopt = home.placed.copies.adoptBranchThere.bind(home.placed.copies);
-    const adoptSpy = vi
-      .spyOn(home.placed.copies, "adoptBranchThere")
-      .mockImplementation((taskId, from, to, restore) => {
-        adoptCalled.open();
-        return realAdopt(taskId, from, to, restore);
+    const realRebuild = home.placed.copies.rebuildBranchThere.bind(home.placed.copies);
+    const rebuildSpy = vi
+      .spyOn(home.placed.copies, "rebuildBranchThere")
+      .mockImplementation((taskId, deviceId, from, to, commitFn) => {
+        rebuildCalled.open();
+        return realRebuild(taskId, deviceId, from, to, () => {
+          events.push("commit-move");
+          return commitFn();
+        });
       });
     try {
-      const bringing = home.placed.bringBranchHome("t-serial", true);
+      const bringing1 = home.placed.bringBranchHome("t-serial", true);
       await bundleEntered.held;
 
       const steps: Step[] = [
@@ -370,144 +385,55 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       model(steps);
       const asked = api.requests.length;
       await home.supervisor.steer.steerCrewmate("t-serial", "Declare the rebuild.");
-      await adoptCalled.held;
-      // Round-trip over the same connection to prove adoptBranchThere is waiting on the serial
-      // queue rather than having already dispatched inf:working-copy:adopt-branch.
+      await rebuildCalled.held;
+      // Round-trip over the same connection to prove rebuildBranchThere waits on the copy queue.
       expect((await home.placed.checkedOut("t-serial"))?.branch).toBe(REBUILT);
       expect(adoptOrderStarted).toBe(false);
 
       bundleRelease.open();
-      await expect(bringing).resolves.toBe(project.home);
+      await expect(bringing1).resolves.toBe(project.home);
+      await adoptAfter.held;
+
+      // branch_rebuild is durably persisted while the declaration is in flight, and a concurrent
+      // bringBranchHome waits until moveOwnBranch commits instead of interleaving.
+      expect(home.tasks.get("t-serial")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: REBUILT,
+      });
+      const bringing2 = home.placed.bringBranchHome("t-serial", true);
+      expect((await home.placed.checkedOut("t-serial"))?.branch).toBe(REBUILT);
+      expect(secondBringStarted).toBe(false);
+
+      adoptRelease.open();
+      await expect(bringing2).resolves.toBe(project.home);
       await expect.poll(() => api.requests.length - asked).toBe(steps.length);
 
-      expect(events).toEqual(["bundle-done", "adopt-start"]);
+      expect(events).toEqual(["bundle1-done", "adopt-start", "commit-move", "bundle2-start"]);
       expect(home.tasks.get("t-serial")?.branch).toBe(REBUILT);
-      expect(home.tasks.get("t-serial")?.shape?.home_copy).toBeUndefined();
+      expect(home.tasks.get("t-serial")?.shape?.branch_rebuild).toBeUndefined();
+      expect(home.tasks.get("t-serial")?.shape?.home_copy?.sha).toBe(project.main);
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(project.main);
 
       afterDeclare.open();
       await expect.poll(() => home.tasks.get("t-serial")?.activity).toBe("idle");
-      await expect.poll(() => home.tasks.get("t-serial")?.shape?.home_copy?.sha).toBe(project.main);
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(project.main);
     } finally {
       bundleRelease.open();
+      adoptRelease.open();
       afterDeclare.open();
-      adoptSpy.mockRestore();
+      rebuildSpy.mockRestore();
       askSpy.mockRestore();
     }
   });
 
-  // Intent: INA-64 (and review INA-191), an app bug fix: during the rebuild/restore transition
-  // after adoptBranchThere moves the worker's mark and before moveOwnBranch updates record.branch
-  // (or before a restore finishes), bringBranchHome pins the recorded branch on
-  // inf:working-copy:bundle so it never overwrites refs/heads/<old> or fails fetching a mismatched
-  // bundle, a late old-branch bring never stamps shape.home_copy after record.branch moved, and
-  // once restore or moveOwnBranch finishes, ordinary copies omit branch again.
-  it("pins the recorded branch only during a rebuild or restore transition and skips stale home_copy after moveOwnBranch", async () => {
-    const project = await gitProject();
-    const at = await world(() => project.forge(Buffer.alloc(0)));
-    const home = at.home();
-    const { repo } = await adoptHere(home.repos, project.home);
-    home.repos.configure(repo.id, { delivery: "direct-pr" });
-    const turn1 = gate();
-    model([{ held: turn1.held, text: "Started on the footer." }]);
-    await at.start("t-explicit", "Make the footer blue.", repo.id);
-    const work = at.folders("t-explicit").work;
-    const old = await git(work, ["branch", "--show-current"]);
-    let oldTip: string;
-    try {
-      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
-      oldTip = await commit(work, "feat: a red footer");
-    } finally {
-      turn1.open();
-    }
-    await expect.poll(() => home.tasks.get("t-explicit")?.activity).toBe("idle");
-    await expect.poll(() => home.tasks.get("t-explicit")?.shape?.home_copy?.sha).toBe(oldTip);
-
-    // Rebuilt branch at project.main exercises the no-bundle update-ref path while record.branch is still old.
-    const rebuiltAtMain = "inf/footer-rebuilt-main";
-    await git(work, ["switch", "--quiet", "-c", rebuiltAtMain, project.main]);
-    await home.placed.adoptBranch("t-explicit", old, rebuiltAtMain);
-    await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
-    expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-
-    // A restore ends the rebuild transition so ordinary copies go back to omitting branch.
-    await home.placed.adoptBranch("t-explicit", rebuiltAtMain, old, true);
-    const realAskRestoreCheck = home.devices.ask.bind(home.devices);
-    let afterRestoreBranch: string | undefined = "sentinel";
-    const restoreSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-      if (args[1] === "inf:working-copy:bundle") {
-        afterRestoreBranch = (args[2] as [{ branch?: string }])[0]?.branch;
-      }
-      return realAskRestoreCheck(...args);
-    });
-    try {
-      await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
-      expect(afterRestoreBranch).toBeUndefined();
-    } finally {
-      restoreSpy.mockRestore();
-    }
-
-    // Unfetched commits on both branches exercise the bundle-transfer path and stale home_copy guard.
-    await git(work, ["switch", "--quiet", old]);
-    writeFileSync(join(work, "footer.html"), "<footer>crimson</footer>\n");
-    const oldTip2 = await commit(work, "feat: deepen the red footer");
-    await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
-    writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
-    const tip = await commit(work, "feat: a blue footer");
-    await home.placed.adoptBranch("t-explicit", old, REBUILT);
-
-    const bundleEntered = gate();
-    const bundleRelease = gate();
-    const requestedBranches: Array<string | undefined> = [];
-    let heldOnce = false;
-    const realAsk = home.devices.ask.bind(home.devices);
-    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-      if (args[1] === "inf:working-copy:bundle") {
-        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
-        if (!heldOnce) {
-          heldOnce = true;
-          bundleEntered.open();
-          await bundleRelease.held;
-        }
-      }
-      return realAsk(...args);
-    });
-    try {
-      const bringing = home.placed.bringBranchHome("t-explicit", true);
-      await bundleEntered.held;
-      expect(requestedBranches).toEqual([old]);
-
-      home.tasks.delivery.moveOwnBranch("t-explicit", {
-        to: REBUILT,
-        formerHead: oldTip2,
-        text: "Rebuilt on main.",
-      });
-      expect(home.tasks.get("t-explicit")?.shape?.home_copy).toBeUndefined();
-
-      bundleRelease.open();
-      await expect(bringing).resolves.toBe(project.home);
-      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip2);
-      expect(home.tasks.get("t-explicit")?.shape?.home_copy).toBeUndefined();
-
-      await expect(home.placed.bringBranchHome("t-explicit", true)).resolves.toBe(project.home);
-      expect(requestedBranches).toEqual([old, undefined]);
-    } finally {
-      bundleRelease.open();
-      askSpy.mockRestore();
-    }
-
-    expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
-    expect(home.tasks.get("t-explicit")?.shape?.home_copy?.sha).toBe(tip);
-  });
-
-  // Intent: INA-191 review finding (ordinary-copy-uses-unmarked-ref), an app bug fix: ordinary
-  // copies must follow the worker's task mark (omitting branch on inf:working-copy:bundle) so a
-  // renamed task branch whose former name is reused for an unmarked branch at main never overwrites
-  // the home ref or home_copy checkpoint, both normally and after a completed rebuild, while
-  // explicit other-branch copies still pin their named branch.
-  it("keeps mark-based ordinary copies when the worker renames its branch and reuses the recorded name for an unmarked branch", async () => {
+  // Intent: INA-191 review finding (ordinary-copy-uses-unmarked-ref) and simplified design:
+  // ordinary copies always follow the worker's task mark (omitting branch on
+  // inf:working-copy:bundle and making zero status RPCs or timeline reads) so a renamed branch
+  // whose former name is reused for an unmarked branch at main never overwrites refs/heads/<own>
+  // or shape.home_copy, while explicit other-branch copies still pin their named branch.
+  it("keeps mark-based ordinary copies with no extra status reads when a renamed branch's old name is reused, and pins only explicit other-branch copies", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)));
     const home = at.home();
@@ -538,8 +464,10 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     );
 
     const requestedBranches: Array<string | undefined> = [];
+    let statusCalls = 0;
     const realAsk = home.devices.ask.bind(home.devices);
     const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:status") statusCalls += 1;
       if (args[1] === "inf:working-copy:bundle") {
         requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
       }
@@ -548,22 +476,30 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     try {
       await expect(home.placed.bringBranchHome("t-reused", true)).resolves.toBe(project.home);
       expect(requestedBranches).toEqual([undefined]);
+      expect(statusCalls).toBe(0);
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(workTip);
       expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(workTip);
 
       // Restore the original branch name, complete a rebuild onto REBUILT, then rename REBUILT
-      // and reuse REBUILT at project.main to confirm transition state cleared after moveOwnBranch.
+      // and reuse REBUILT at project.main.
       await git(work, ["branch", "-D", old]);
       await git(work, ["branch", "-m", renamed, old]);
       await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
       writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
       const tip = await commit(work, "feat: a blue footer");
-      await home.placed.adoptBranch("t-reused", old, REBUILT);
-      home.tasks.delivery.moveOwnBranch("t-reused", {
-        to: REBUILT,
-        formerHead: workTip,
-        text: "Rebuilt on main.",
-      });
+      expect(
+        await home.placed.rebuildBranch("t-reused", at.deviceId, old, REBUILT, () => {
+          home.tasks.delivery.moveOwnBranch("t-reused", {
+            to: REBUILT,
+            formerHead: workTip,
+            text: "Rebuilt on main.",
+          });
+          return undefined;
+        }),
+      ).toEqual({ outcome: "moved" });
+      expect(home.tasks.get("t-reused")?.shape?.branch_rebuild).toBeUndefined();
+      expect(home.tasks.get("t-reused")?.shape?.home_copy).toBeUndefined();
+
       await expect(home.placed.bringBranchHome("t-reused", true)).resolves.toBe(project.home);
       expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
       expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(tip);
@@ -573,6 +509,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       await git(work, ["branch", REBUILT, project.main]);
       await expect(home.placed.bringBranchHome("t-reused", true)).resolves.toBe(project.home);
       expect(requestedBranches).toEqual([undefined, undefined, undefined]);
+      expect(statusCalls).toBe(0);
       expect(await git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
       expect(home.tasks.get("t-reused")?.shape?.home_copy?.sha).toBe(tip);
 
@@ -593,13 +530,12 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     }
   });
 
-  // Intent: INA-191 round-2/3 findings (branch-pin-outlives-unconfirmed-adopt,
-  // unresolved-rebuild-binding-lost-on-restart, lost-restore-reply-blocks-normal-copies), an app
-  // bug fix: uncertain adopt/restore outcomes persist across home restarts, leave the last good
-  // ref and checkpoint untouched while the worker cannot confirm them, resolve automatically via
-  // restore once the worker answers (recovering from lost restore replies and restarts), and
-  // preserve an earlier confirmed rebuild pin across non-matching no-op restores.
-  it("recovers unconfirmed adopt or restore across lost replies and home restarts while ignoring non-matching restores", async () => {
+  // Intent: INA-191 findings & captain choices (verify, pause-and-verify): recovery must verify
+  // the worker's actual markedBranches before clearing branch_rebuild or starting another adopt
+  // (so a no-op restore after renaming the rebuilt branch neither clears recovery nor allows two
+  // marks), lost restore replies recover cleanly on reconnect, malformed persisted branch_rebuild
+  // pauses until verified, and an older worker without working-copy-marked-branches fails closed.
+  it("verifies the worker's marked branch before clearing recovery, blocks duplicate adoptions on mismatch, and pauses on malformed or older-worker recovery", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)));
     const home = at.home();
@@ -607,8 +543,8 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     home.repos.configure(repo.id, { delivery: "direct-pr" });
     const turn1 = gate();
     model([{ held: turn1.held, text: "Started on the footer." }]);
-    await at.start("t-ambig", "Make the footer blue.", repo.id);
-    const work = at.folders("t-ambig").work;
+    await at.start("t-verify", "Make the footer blue.", repo.id);
+    const work = at.folders("t-verify").work;
     const clone = await git(work, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
     const old = await git(work, ["branch", "--show-current"]);
     let oldTip: string;
@@ -618,122 +554,277 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     } finally {
       turn1.open();
     }
-    await expect.poll(() => home.tasks.get("t-ambig")?.activity).toBe("idle");
-    await expect.poll(() => home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+    await expect.poll(() => home.tasks.get("t-verify")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-verify")?.shape?.home_copy?.sha).toBe(oldTip);
 
-    // Part A: dropped adopt request and failed restore leave the binding unknown; renaming the
-    // marked branch and reusing its name at main must not overwrite home's ref or checkpoint while
-    // unresolved, and once the worker answers again, bringBranchHome resolves via restore and
-    // resumes ordinary mark-based copies automatically.
-    const rebuiltDropped = "inf/footer-rebuilt-dropped";
-    await git(work, ["branch", rebuiltDropped, project.main]);
+    const rebuilt1 = "inf/footer-rebuilt-one";
+    const rebuilt1Renamed = "inf/footer-rebuilt-one-renamed";
+    const rebuilt2 = "inf/footer-rebuilt-two";
+    await git(work, ["switch", "--quiet", "-c", rebuilt1, project.main]);
+
     const realAsk = home.devices.ask.bind(home.devices);
-    let adoptMode: "normal" | "drop-before" | "drop-reply" = "drop-before";
-    const requestedBranches: Array<string | undefined> = [];
+    let adoptMode: "normal" | "drop-before" | "drop-reply" | "drop-restore-reply" = "drop-reply";
+    let dropNextRestore = true;
+    const bundleCalls: Array<string | undefined> = [];
+    const adoptRequests: Array<{ from: string; to: string; restore?: boolean }> = [];
     const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
       if (args[1] === "inf:working-copy:adopt-branch") {
-        if (adoptMode === "drop-before") throw new Error("Connection dropped.");
-        if (adoptMode === "drop-reply") {
+        const req = (args[2] as [{ from: string; to: string; restore?: boolean }])[0];
+        adoptRequests.push({
+          from: req.from,
+          to: req.to,
+          ...(req.restore ? { restore: true } : {}),
+        });
+        if (req.restore && dropNextRestore) {
+          dropNextRestore = false;
+          throw new Error("Connection dropped.");
+        }
+        if (!req.restore && adoptMode === "drop-reply") {
           await realAsk(...args);
           throw new Error("Reply dropped.");
         }
+        if (req.restore && adoptMode === "drop-restore-reply") {
+          await realAsk(...args);
+          throw new Error("Restore reply dropped.");
+        }
+        if (adoptMode === "drop-before") throw new Error("Connection dropped.");
       }
       if (args[1] === "inf:working-copy:bundle") {
-        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+        bundleCalls.push((args[2] as [{ branch?: string }])[0]?.branch);
       }
       return realAsk(...args);
     });
     try {
-      await expect(home.placed.adoptBranch("t-ambig", old, rebuiltDropped)).rejects.toThrow(
-        "Connection dropped.",
+      // Part A: adopt took effect on worker, reply dropped, restore failed; worker then renames
+      // the marked rebuilt branch so restore becomes a no-op returning {ok:true}.
+      const failed = await home.placed.rebuildBranch(
+        "t-verify",
+        at.deviceId,
+        old,
+        rebuilt1,
+        () => undefined,
       );
-      await expect(home.placed.adoptBranch("t-ambig", rebuiltDropped, old, true)).rejects.toThrow(
-        "Connection dropped.",
-      );
+      expect(failed).toMatchObject({ outcome: "failed", error: "Reply dropped." });
+      expect(failed.outcome === "failed" && failed.restoreError).toMatch(/could not be confirmed/i);
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuilt1,
+      });
 
-      const renamed = "inf/footer-ambig-renamed";
-      await git(work, ["branch", "-m", old, renamed]);
-      await git(work, ["branch", old, project.main]);
+      await git(work, ["branch", "-m", rebuilt1, rebuilt1Renamed]);
+      expect(
+        await git(clone, ["config", "--get", `branch.${rebuilt1Renamed}.infinitaryTask`]),
+      ).toBe("t-verify");
 
-      await expect(home.placed.bringBranchHome("t-ambig", false)).resolves.toBe(project.home);
-      await expect(home.placed.bringBranchHome("t-ambig", true)).rejects.toThrow(
+      // Even though restore(rebuilt1 -> old) now returns {ok:true} as a no-op, status.markedBranches
+      // reports [rebuilt1Renamed] !== [old], so recovery stays armed and touches nothing.
+      adoptMode = "normal";
+      await expect(home.placed.bringBranchHome("t-verify", false)).resolves.toBe(project.home);
+      await expect(home.placed.bringBranchHome("t-verify", true)).rejects.toThrow(
         /could not be confirmed/i,
       );
-      expect(requestedBranches).toEqual([]);
+      expect(bundleCalls).toEqual([]);
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuilt1,
+      });
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+      expect(home.tasks.get("t-verify")?.shape?.home_copy?.sha).toBe(oldTip);
 
-      // Once the worker answers again, bringBranchHome resolves the unknown binding on its own
-      // without needing another adoptBranch call, and follows the worker's mark (renamed -> oldTip).
-      adoptMode = "normal";
-      await expect(home.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
-      expect(requestedBranches).toEqual([undefined]);
-      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
-
-      // Part B: a later non-matching no-op restore never clears an earlier confirmed rebuild pin,
-      // and a lost restore reply recovers on the next ordinary copy once the worker answers.
-      await git(work, ["branch", "-D", old]);
-      await git(work, ["branch", "-m", renamed, old]);
-      const rebuilt1 = "inf/footer-rebuilt-one";
-      const rebuilt2 = "inf/footer-rebuilt-two";
-      await git(work, ["switch", "--quiet", "-c", rebuilt1, project.main]);
-      await home.placed.adoptBranch("t-ambig", old, rebuilt1);
-
-      await expect(home.placed.adoptBranch("t-ambig", old, rebuilt2)).rejects.toThrow();
-      await home.placed.adoptBranch("t-ambig", rebuilt2, old, true);
-      await expect(home.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
-      expect(requestedBranches).toEqual([undefined, old]);
-      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(home.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
-
-      // Worker actually restores old, but its reply is lost; while adopt-branch keeps dropping,
-      // bringBranchHome touches nothing, and once reachable again it resolves and resumes normal copies.
-      adoptMode = "drop-reply";
-      await expect(home.placed.adoptBranch("t-ambig", rebuilt1, old, true)).rejects.toThrow(
-        "Reply dropped.",
+      // A second rebuild onto rebuilt2 must refuse without starting another adoption or leaving two marks.
+      await git(work, ["switch", "--quiet", "-c", rebuilt2, project.main]);
+      const blocked = await home.placed.rebuildBranch(
+        "t-verify",
+        at.deviceId,
+        old,
+        rebuilt2,
+        () => undefined,
       );
-      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe("t-ambig");
-      adoptMode = "drop-before";
-      await expect(home.placed.bringBranchHome("t-ambig", false)).resolves.toBe(project.home);
-      await expect(home.placed.bringBranchHome("t-ambig", true)).rejects.toThrow(
+      expect(blocked).toMatchObject({ outcome: "failed" });
+      expect(adoptRequests.some((req) => req.to === rebuilt2 && !req.restore)).toBe(false);
+      await expect(
+        git(clone, ["config", "--get", `branch.${rebuilt2}.infinitaryTask`]),
+      ).rejects.toThrow();
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild?.to).toBe(rebuilt1);
+
+      // Once the renamed rebuilt branch is back under rebuilt1, restore moves the mark back to old,
+      // status.markedBranches confirms [old], branch_rebuild clears, and ordinary copies resume.
+      await git(work, ["branch", "-m", rebuilt1Renamed, rebuilt1]);
+      await expect(home.placed.bringBranchHome("t-verify", true)).resolves.toBe(project.home);
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeUndefined();
+      expect(bundleCalls).toEqual([undefined]);
+      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe(
+        "t-verify",
+      );
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(home.tasks.get("t-verify")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Part B: post-adopt refusal where worker actually restores old, but restore's reply drops.
+      await git(work, ["switch", "--quiet", rebuilt2]);
+      adoptMode = "drop-restore-reply";
+      const refused = await home.placed.rebuildBranch(
+        "t-verify",
+        at.deviceId,
+        old,
+        rebuilt2,
+        () => "Refused by approval.",
+      );
+      expect(refused).toMatchObject({ outcome: "refused", refused: "Refused by approval." });
+      expect(refused.outcome === "refused" && refused.restoreError).toMatch(
         /could not be confirmed/i,
       );
-      expect(requestedBranches).toEqual([undefined, old]);
-
-      adoptMode = "normal";
-      await expect(home.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
-      expect(requestedBranches).toEqual([undefined, old, undefined]);
-
-      // Part C: lost adopt reply + failed restore followed by a full home restart still protects
-      // refs/heads/<old> and shape.home_copy from the worker's already-marked rebuilt branch.
-      const rebuiltRestart = "inf/footer-rebuilt-restart";
-      await git(work, ["switch", "--quiet", "-c", rebuiltRestart, project.main]);
-      adoptMode = "drop-reply";
-      await expect(home.placed.adoptBranch("t-ambig", old, rebuiltRestart)).rejects.toThrow(
-        "Reply dropped.",
+      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe(
+        "t-verify",
       );
+
       adoptMode = "drop-before";
-      await expect(home.placed.adoptBranch("t-ambig", rebuiltRestart, old, true)).rejects.toThrow(
-        "Connection dropped.",
+      await expect(home.placed.bringBranchHome("t-verify", true)).rejects.toThrow(
+        /could not be confirmed/i,
       );
-      expect(await git(clone, ["config", "--get", `branch.${rebuiltRestart}.infinitaryTask`])).toBe(
-        "t-ambig",
+      adoptMode = "normal";
+      await expect(home.placed.bringBranchHome("t-verify", true)).resolves.toBe(project.home);
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeUndefined();
+      expect(bundleCalls).toEqual([undefined, undefined]);
+
+      // Part C: malformed persisted branch_rebuild pauses while worker's mark diverges, and clears
+      // once the worker confirms old is its sole marked branch.
+      await git(clone, ["config", `branch.${rebuilt2}.infinitaryTask`, "t-verify"]);
+      await git(clone, ["config", "--unset-all", `branch.${old}.infinitaryTask`]);
+      home.tasks.placement.setBranchRebuild("t-verify", { deviceId: at.deviceId } as never);
+      await expect(home.placed.bringBranchHome("t-verify", true)).rejects.toThrow(
+        /could not be confirmed/i,
       );
-      const adoptionFile = join(crewmatePlacedDir(home.paths, "t-ambig"), "branch-adoption.json");
-      expect(existsSync(adoptionFile)).toBe(true);
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeDefined();
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+
+      await git(clone, ["config", `branch.${old}.infinitaryTask`, "t-verify"]);
+      await git(clone, ["config", "--unset-all", `branch.${rebuilt2}.infinitaryTask`]);
+      await expect(home.placed.bringBranchHome("t-verify", true)).resolves.toBe(project.home);
+      expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeUndefined();
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+    } finally {
+      askSpy.mockRestore();
+    }
+
+    // Part D: older worker without working-copy-marked-branches refuses new rebuilds and holds an
+    // existing branch_rebuild closed until updated.
+    await at.restartComputer({ changes: changesWithout("working-copy-marked-branches") });
+    await expect
+      .poll(() =>
+        home.devices.version(at.deviceId)?.changes?.includes("working-copy-marked-branches"),
+      )
+      .toBe(false);
+    await at.inReach("t-verify");
+    const olderRefusal = await home.placed.rebuildBranch(
+      "t-verify",
+      at.deviceId,
+      old,
+      rebuilt2,
+      () => undefined,
+    );
+    expect(olderRefusal).toMatchObject({ outcome: "failed" });
+    expect(olderRefusal.outcome === "failed" && olderRefusal.error).toMatch(/Infinitary update/i);
+    expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeUndefined();
+
+    home.tasks.placement.setBranchRebuild("t-verify", {
+      deviceId: at.deviceId,
+      from: old,
+      to: rebuilt2,
+    });
+    await expect(home.placed.bringBranchHome("t-verify", true)).rejects.toThrow(
+      /could not be confirmed/i,
+    );
+    expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeDefined();
+
+    await at.restartComputer({ changes: CONTRACT_CHANGES.names });
+    await expect
+      .poll(() =>
+        home.devices.version(at.deviceId)?.changes?.includes("working-copy-marked-branches"),
+      )
+      .toBe(true);
+    await at.inReach("t-verify");
+    await expect(home.placed.bringBranchHome("t-verify", true)).resolves.toBe(project.home);
+    expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeUndefined();
+    expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+  });
+
+  // Intent: INA-191 findings & captain choice (restart: reconcile): a home restart after the
+  // worker confirmed adopt-branch (before moveOwnBranch committed) or after a lost adopt reply
+  // must preserve branch_rebuild in SQLite, protect refs/heads/<old> and home_copy while
+  // unconfirmed, and reconcile back to old before resuming mark-based ordinary copies.
+  it("reconciles an interrupted rebuild across a home restart whether the worker confirmed before moveOwnBranch or lost its reply", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    const home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    const turn1 = gate();
+    model([{ held: turn1.held, text: "Started on the footer." }]);
+    await at.start("t-restart", "Make the footer blue.", repo.id);
+    const work = at.folders("t-restart").work;
+    const clone = await git(work, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
+    const old = await git(work, ["branch", "--show-current"]);
+    let oldTip: string;
+    try {
+      writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
+      oldTip = await commit(work, "feat: a red footer");
+    } finally {
+      turn1.open();
+    }
+    await expect.poll(() => home.tasks.get("t-restart")?.activity).toBe("idle");
+    await expect.poll(() => home.tasks.get("t-restart")?.shape?.home_copy?.sha).toBe(oldTip);
+
+    // Part A: worker confirms adopt-branch, then home crashes before moveOwnBranch commits.
+    const rebuiltCrash = "inf/footer-rebuilt-crash";
+    await git(work, ["switch", "--quiet", "-c", rebuiltCrash, project.main]);
+    const adoptConfirmed = gate();
+    const realAsk = home.devices.ask.bind(home.devices);
+    const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+      if (args[1] === "inf:working-copy:adopt-branch") {
+        const req = (args[2] as [{ restore?: boolean }])[0];
+        if (req.restore) throw new Error("Process stopping before restore.");
+        const res = await realAsk(...args);
+        adoptConfirmed.open();
+        return res;
+      }
+      return realAsk(...args);
+    });
+    try {
+      await expect(
+        home.placed.rebuildBranch("t-restart", at.deviceId, old, rebuiltCrash, () => {
+          throw new Error("Simulated crash before moveOwnBranch.");
+        }),
+      ).rejects.toThrow("Simulated crash before moveOwnBranch.");
+      await adoptConfirmed.held;
+      expect(await git(clone, ["config", "--get", `branch.${rebuiltCrash}.infinitaryTask`])).toBe(
+        "t-restart",
+      );
+      expect(home.tasks.get("t-restart")?.branch).toBe(old);
+      expect(home.tasks.get("t-restart")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuiltCrash,
+      });
     } finally {
       askSpy.mockRestore();
     }
 
     await at.restartHome();
-    await at.inReach("t-ambig");
+    await at.inReach("t-restart");
     const restarted = at.home();
+    expect(restarted.tasks.get("t-restart")?.shape?.branch_rebuild).toEqual({
+      deviceId: at.deviceId,
+      from: old,
+      to: rebuiltCrash,
+    });
     const restartedAsk = restarted.devices.ask.bind(restarted.devices);
-    let dropAfterRestart = true;
+    const rebuiltReplyLost = "inf/footer-rebuilt-reply-lost";
+    let dropRestore = true;
     const afterRestartBranches: Array<string | undefined> = [];
     const restartedSpy = vi.spyOn(restarted.devices, "ask").mockImplementation(async (...args) => {
-      if (args[1] === "inf:working-copy:adopt-branch" && dropAfterRestart) {
+      if (args[1] === "inf:working-copy:adopt-branch" && dropRestore) {
         throw new Error("Connection dropped.");
       }
       if (args[1] === "inf:working-copy:bundle") {
@@ -742,35 +833,124 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       return restartedAsk(...args);
     });
     try {
-      await expect(restarted.placed.bringBranchHome("t-ambig", false)).resolves.toBe(project.home);
-      await expect(restarted.placed.bringBranchHome("t-ambig", true)).rejects.toThrow(
+      await expect(restarted.placed.bringBranchHome("t-restart", false)).resolves.toBe(
+        project.home,
+      );
+      await expect(restarted.placed.bringBranchHome("t-restart", true)).rejects.toThrow(
         /could not be confirmed/i,
       );
       expect(afterRestartBranches).toEqual([]);
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(restarted.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+      expect(restarted.tasks.get("t-restart")?.shape?.home_copy?.sha).toBe(oldTip);
 
-      // Once the worker responds after restart, bringBranchHome finishes the restore and lands oldTip.
-      dropAfterRestart = false;
-      await expect(restarted.placed.bringBranchHome("t-ambig", true)).resolves.toBe(project.home);
+      // Once the worker responds after restart, bringBranchHome reconciles back to old, clears
+      // branch_rebuild, and resumes ordinary mark-based copies.
+      dropRestore = false;
+      await expect(restarted.placed.bringBranchHome("t-restart", true)).resolves.toBe(project.home);
       expect(afterRestartBranches).toEqual([undefined]);
-      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe("t-ambig");
+      expect(restarted.tasks.get("t-restart")?.shape?.branch_rebuild).toBeUndefined();
+      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe(
+        "t-restart",
+      );
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(restarted.tasks.get("t-ambig")?.shape?.home_copy?.sha).toBe(oldTip);
+      expect(restarted.tasks.get("t-restart")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Confirm ordinary mark-based copy is not stuck pinned to old after restart reconciliation.
+      const renamedAfter = "inf/footer-after-restart-renamed";
+      await git(work, ["branch", "-m", old, renamedAfter]);
+      await git(work, ["branch", old, project.main]);
+      await expect(restarted.placed.bringBranchHome("t-restart", true)).resolves.toBe(project.home);
+      expect(afterRestartBranches).toEqual([undefined, undefined]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(restarted.tasks.get("t-restart")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Part B: adopt takes effect on worker, its reply drops, immediate restore fails, and home
+      // restarts; branch_rebuild still survives in SQLite and reconciles once the worker answers.
+      await git(work, ["branch", "-D", old]);
+      await git(work, ["branch", "-m", renamedAfter, old]);
+      await git(work, ["switch", "--quiet", "-c", rebuiltReplyLost, project.main]);
+      restartedSpy.mockImplementation(async (...args) => {
+        if (args[1] === "inf:working-copy:adopt-branch") {
+          const req = (args[2] as [{ restore?: boolean }])[0];
+          if (req.restore) throw new Error("Connection dropped.");
+          await restartedAsk(...args);
+          throw new Error("Reply dropped.");
+        }
+        return restartedAsk(...args);
+      });
+      const lostReply = await restarted.placed.rebuildBranch(
+        "t-restart",
+        at.deviceId,
+        old,
+        rebuiltReplyLost,
+        () => undefined,
+      );
+      expect(lostReply).toMatchObject({ outcome: "failed", error: "Reply dropped." });
       expect(
-        existsSync(join(crewmatePlacedDir(restarted.paths, "t-ambig"), "branch-adoption.json")),
-      ).toBe(false);
+        await git(clone, ["config", "--get", `branch.${rebuiltReplyLost}.infinitaryTask`]),
+      ).toBe("t-restart");
+      expect(restarted.tasks.get("t-restart")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuiltReplyLost,
+      });
     } finally {
       restartedSpy.mockRestore();
     }
+
+    await at.restartHome();
+    await at.inReach("t-restart");
+    const restarted2 = at.home();
+    expect(restarted2.tasks.get("t-restart")?.shape?.branch_rebuild).toEqual({
+      deviceId: at.deviceId,
+      from: old,
+      to: rebuiltReplyLost,
+    });
+    const restarted2Ask = restarted2.devices.ask.bind(restarted2.devices);
+    let dropRestore2 = true;
+    const afterRestart2Branches: Array<string | undefined> = [];
+    const restarted2Spy = vi
+      .spyOn(restarted2.devices, "ask")
+      .mockImplementation(async (...args) => {
+        if (args[1] === "inf:working-copy:adopt-branch" && dropRestore2) {
+          throw new Error("Connection dropped.");
+        }
+        if (args[1] === "inf:working-copy:bundle") {
+          afterRestart2Branches.push((args[2] as [{ branch?: string }])[0]?.branch);
+        }
+        return restarted2Ask(...args);
+      });
+    try {
+      await expect(restarted2.placed.bringBranchHome("t-restart", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(afterRestart2Branches).toEqual([]);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(restarted2.tasks.get("t-restart")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      dropRestore2 = false;
+      await expect(restarted2.placed.bringBranchHome("t-restart", true)).resolves.toBe(
+        project.home,
+      );
+      expect(afterRestart2Branches).toEqual([undefined]);
+      expect(restarted2.tasks.get("t-restart")?.shape?.branch_rebuild).toBeUndefined();
+      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe(
+        "t-restart",
+      );
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+      expect(restarted2.tasks.get("t-restart")?.shape?.home_copy?.sha).toBe(oldTip);
+    } finally {
+      restarted2Spy.mockRestore();
+    }
   });
 
-  // Intent: INA-191 round-2/3 findings (uncommitted-computer-move-clears-branch-pin,
-  // placement-stamp-scans-history-without-isolated-regression), an app bug fix: ordinary copies
-  // without an adoption entry avoid placement-stamp timeline reads, moveOut and moveIn must not
-  // clear rebuild pinning before commitComputerMove, committed moves clear pinning, and the
-  // placement stamp invalidates stale entries even without retireMoved cleanup.
-  it("keeps rebuild pinning across an unfinished computer move and clears it once placement commits", async () => {
+  // Intent: INA-191 findings (uncommitted-computer-move-clears-branch-pin,
+  // placement-stamp-scans-history-without-isolated-regression,
+  // adoption-file-cleanup-interrupts-retirement): branch_rebuild stays intact across unfinished
+  // moves and blocks moveOut until verified, clears atomically on commitComputerMove (including
+  // round-trips without retireMoved and with zero timeline scans), and clears atomically on
+  // retirement/forget with no separate journal file.
+  it("keeps branch_rebuild across unfinished moves, verifies before moveOut, and clears it atomically on committed moves and retirement", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)), {
       runsHere: true,
@@ -784,6 +964,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     model([{ held: turn1.held, text: "Started on the footer." }]);
     await at.start("t-move-pin", "Make the footer blue.", repo.id);
     const work = at.folders("t-move-pin").work;
+    const clone = await git(work, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
     const old = await git(work, ["branch", "--show-current"]);
     let oldTip: string;
     try {
@@ -795,118 +976,105 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     await expect.poll(() => home.tasks.get("t-move-pin")?.activity).toBe("idle");
     await expect.poll(() => home.tasks.get("t-move-pin")?.shape?.home_copy?.sha).toBe(oldTip);
 
-    // Ordinary copies with no adoption entry must not scan the task timeline for a placement stamp.
-    const stampSpy = vi.spyOn(BranchAdoption.prototype, "stamp");
-    try {
-      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
-      expect(stampSpy).not.toHaveBeenCalled();
-    } finally {
-      stampSpy.mockRestore();
-    }
-
+    // Leave an unresolved branch_rebuild with the worker's mark on rebuiltAtMain.
     const rebuiltAtMain = "inf/footer-move-rebuilt";
     await git(work, ["switch", "--quiet", "-c", rebuiltAtMain, project.main]);
-    await home.placed.adoptBranch("t-move-pin", old, rebuiltAtMain);
+    await git(clone, ["config", `branch.${rebuiltAtMain}.infinitaryTask`, "t-move-pin"]);
+    await git(clone, ["config", "--unset-all", `branch.${old}.infinitaryTask`]);
+    home.tasks.placement.setBranchRebuild("t-move-pin", {
+      deviceId: at.deviceId,
+      from: old,
+      to: rebuiltAtMain,
+    });
 
-    const requestedBranches: Array<string | undefined> = [];
-    const adoptOrders: unknown[] = [];
     const realAsk = home.devices.ask.bind(home.devices);
+    let blockRestore = true;
+    const adoptCalls: unknown[] = [];
     const askSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-      if (args[1] === "inf:working-copy:adopt-branch") adoptOrders.push(args[2]);
-      if (args[1] === "inf:working-copy:bundle") {
-        requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+      if (args[1] === "inf:working-copy:adopt-branch") {
+        adoptCalls.push(args[2]);
+        if (blockRestore) throw new Error("Connection dropped.");
       }
       return realAsk(...args);
     });
-    const failOnce = vi
-      .spyOn(WorkspaceService.prototype, "createTaskWorktree")
-      .mockRejectedValueOnce(new Error("destination disk full"));
     try {
-      // Unfinished move through TaskMoves: moveOut packs the worker, destination fails before
-      // commitComputerMove, and the task stays on its original worker with pinning intact.
+      // While the worker's mark cannot be confirmed back on old, TaskMoves fails packing without
+      // moving the task and preserves branch_rebuild.
       expect(
         await home.supervisor.moves.requestComputerMove("t-move-pin", RUNS_ON_THIS_MAC, "captain"),
       ).toMatchObject({ ok: true });
       await expect
-        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
-        .toBeUndefined();
-      expect(home.tasks.get("t-move-pin")?.deviceId).toBe(at.deviceId);
-      expect(home.tasks.get("t-move-pin")?.branch).toBe(old);
-
-      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
-      expect(requestedBranches).toEqual([undefined, old]);
-      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(home.tasks.get("t-move-pin")?.shape?.home_copy?.sha).toBe(oldTip);
-
-      // Direct moveIn before commitComputerMove also leaves pinning intact.
-      const pack = join(home.paths.crewmatesDir, "t-move-pin", "move", "uncommitted.pack");
-      const out = await home.placed.moveOut(at.deviceId, "t-move-pin", "uncommitted", pack);
-      await home.placed.moveIn(at.deviceId, "t-move-pin", "uncommitted", {
-        repoId: repo.id,
-        head: out.head,
-        branch: out.branch,
-        pack,
-      });
-      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
-      expect(requestedBranches).toEqual([undefined, old, undefined, old]);
-      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
-      expect(home.tasks.get("t-move-pin")?.shape?.home_copy?.sha).toBe(oldTip);
-
-      // Once a move commits placement, pinning clears and a later copy back on the worker is
-      // mark-based (omitting branch).
-      expect(
-        await home.supervisor.moves.requestComputerMove("t-move-pin", RUNS_ON_THIS_MAC, "captain"),
-      ).toMatchObject({ ok: true });
-      await expect
-        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
-        .toBeUndefined();
-      expect(home.tasks.get("t-move-pin")?.deviceId ?? null).toBeNull();
-      expect(home.tasks.get("t-move-pin")?.branch).toBe(rebuiltAtMain);
-
-      expect(
-        await home.supervisor.moves.requestComputerMove("t-move-pin", at.deviceId, "captain"),
-      ).toMatchObject({ ok: true });
-      await expect
-        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
-        .toBeUndefined();
-      expect(home.tasks.get("t-move-pin")?.deviceId).toBe(at.deviceId);
-      expect(home.tasks.get("t-move-pin")?.branch).toBe(rebuiltAtMain);
-
-      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
-      expect(requestedBranches.at(-1)).toBeUndefined();
-
-      // Isolated placement-stamp guard: commit a round-trip move off and back onto the same
-      // computer and branch WITHOUT retireMoved running; the stamp alone must invalidate the
-      // stale unknown entry so bringBranchHome sends no restore and omits branch.
-      let dropNextAdopt = true;
-      askSpy.mockImplementation(async (...args) => {
-        if (args[1] === "inf:working-copy:adopt-branch") {
-          adoptOrders.push(args[2]);
-          if (dropNextAdopt) {
-            dropNextAdopt = false;
-            throw new Error("Connection dropped.");
-          }
-        }
-        if (args[1] === "inf:working-copy:bundle") {
-          requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
-        }
-        return realAsk(...args);
-      });
-      await expect(
-        home.placed.adoptBranch("t-move-pin", rebuiltAtMain, "inf/footer-never-adopted"),
-      ).rejects.toThrow("Connection dropped.");
-      const adoptionFile = join(
-        crewmatePlacedDir(home.paths, "t-move-pin"),
-        "branch-adoption.json",
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move?.problem, {
+          timeout: 15_000,
+        })
+        .toMatch(/could not be confirmed/i);
+      expect(await home.supervisor.moves.cancelComputerMove("t-move-pin", "captain")).toMatchObject(
+        { ok: true },
       );
-      expect(existsSync(adoptionFile)).toBe(true);
-      const adoptCountBeforeMove = adoptOrders.length;
+      await expect
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+      expect(home.tasks.get("t-move-pin")?.deviceId).toBe(at.deviceId);
+      expect(home.tasks.get("t-move-pin")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuiltAtMain,
+      });
 
+      // Direct moveOut also refuses to pack the uncommitted rebuild while unconfirmed.
+      const pack = join(home.paths.crewmatesDir, "t-move-pin", "move", "blocked.pack");
+      await expect(home.placed.moveOut(at.deviceId, "t-move-pin", "blocked", pack)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(home.tasks.get("t-move-pin")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuiltAtMain,
+      });
+
+      // A failing moveIn before commitComputerMove leaves branch_rebuild intact.
+      await expect(
+        home.placed.moveIn(at.deviceId, "t-move-pin", "failed-in", {
+          repoId: repo.id,
+          head: oldTip,
+          branch: old,
+          pack,
+        }),
+      ).rejects.toThrow();
+      expect(home.tasks.get("t-move-pin")?.shape?.branch_rebuild).toEqual({
+        deviceId: at.deviceId,
+        from: old,
+        to: rebuiltAtMain,
+      });
+
+      // Once reachable, moveOut reconciles the mark back to old (never packing the uncommitted
+      // rebuilt branch while it is checked out), and once back on old it packs old cleanly.
+      blockRestore = false;
+      await expect(
+        home.placed.moveOut(at.deviceId, "t-move-pin", "reconciled-wrong-checkout", pack),
+      ).rejects.toThrow(new RegExp(`not its own branch ${old}`));
+      expect(home.tasks.get("t-move-pin")?.shape?.branch_rebuild).toBeUndefined();
+      expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe(
+        "t-move-pin",
+      );
+      await git(work, ["switch", "--quiet", old]);
+      const out = await home.placed.moveOut(at.deviceId, "t-move-pin", "reconciled", pack);
+      expect(out.branch).toBe(old);
+
+      // Re-arm branch_rebuild and commit a round-trip move off and back onto the same computer and
+      // branch WITHOUT retireMoved: commitComputerMove clears branch_rebuild atomically so the next
+      // bringBranchHome sends no restore and makes no extra timeline scans.
+      home.tasks.placement.setBranchRebuild("t-move-pin", {
+        deviceId: at.deviceId,
+        from: old,
+        to: "inf/footer-never-adopted",
+      });
+      const adoptsBeforeCommit = adoptCalls.length;
       home.tasks.placement.commitComputerMove("t-move-pin", {
         deviceId: null,
         repoDir: project.home,
         worktreeDir: "",
-        branch: rebuiltAtMain,
+        branch: old,
         move: {
           from: at.deviceId,
           to: RUNS_ON_THIS_MAC,
@@ -917,11 +1085,12 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
         actor: "captain",
         text: "Moved to this Mac.",
       });
+      expect(home.tasks.get("t-move-pin")?.shape?.branch_rebuild).toBeUndefined();
       home.tasks.placement.commitComputerMove("t-move-pin", {
         deviceId: at.deviceId,
         repoDir: project.home,
         worktreeDir: "",
-        branch: rebuiltAtMain,
+        branch: old,
         move: {
           from: RUNS_ON_THIS_MAC,
           to: at.deviceId,
@@ -935,89 +1104,21 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       home.tasks.placement.setComputerMove("t-move-pin", null);
 
       await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
-      expect(adoptOrders.length).toBe(adoptCountBeforeMove);
-      expect(requestedBranches.at(-1)).toBeUndefined();
-      expect(existsSync(adoptionFile)).toBe(false);
+      expect(adoptCalls.length).toBe(adoptsBeforeCommit);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
     } finally {
-      failOnce.mockRestore();
       askSpy.mockRestore();
     }
-  });
 
-  // Intent: INA-191 round-4 finding (adoption-file-cleanup-interrupts-retirement), an app bug fix:
-  // a failure removing an obsolete branch-adoption file must not abort retiredHere, retireMoved,
-  // or forget before waking dependents, cleaning home refs, or marking a closed workspace removed.
-  it("completes retirement, moved-copy cleanup, and forget when removing an obsolete adoption file fails", async () => {
-    const project = await gitProject();
-    const at = await world(() => project.forge(Buffer.alloc(0)));
-    const home = at.home();
-    const { repo } = await adoptHere(home.repos, project.home);
-    home.repos.configure(repo.id, { delivery: "direct-pr" });
-    model([{ text: "Started on the footer." }]);
-    await at.start("t-retire-clean", "Make the footer blue.", repo.id);
-    const work = at.folders("t-retire-clean").work;
-    const old = await git(work, ["branch", "--show-current"]);
-    await expect.poll(() => home.tasks.get("t-retire-clean")?.activity).toBe("idle");
-    await expect(home.placed.bringBranchHome("t-retire-clean", true)).resolves.toBe(project.home);
-    expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(project.main);
-
-    // Replace branch-adoption.json with a directory so non-recursive rmSync throws EISDIR.
-    const adoptionFile = join(
-      crewmatePlacedDir(home.paths, "t-retire-clean"),
-      "branch-adoption.json",
-    );
-    mkdirSync(adoptionFile, { recursive: true });
-    try {
-      // 1. retire -> retiredHere still cleans up home's branch ref and marks the task retired.
-      home.tasks.close("t-retire-clean", { status: "dropped", reason: "cancelled", actor: "host" });
-      await expect(home.placed.retireClosedCopy("t-retire-clean")).resolves.toBe("removed");
-      expect(
-        await git(project.home, ["for-each-ref", "--format=%(refname)", `refs/heads/${old}`]),
-      ).toBe("");
-      expect(home.tasks.get("t-retire-clean")?.workspaceState).toBe("removed");
-
-      // 2. forget still marks a closed task's workspace removed even when cleanup throws.
-      model([{ text: "Started forget copy." }]);
-      await at.start("t-forget-clean", "Check forget cleanup.", repo.id);
-      await expect.poll(() => home.tasks.get("t-forget-clean")?.activity).toBe("idle");
-      home.tasks.close("t-forget-clean", { status: "dropped", reason: "cancelled", actor: "host" });
-      const forgetAdoption = join(
-        crewmatePlacedDir(home.paths, "t-forget-clean"),
-        "branch-adoption.json",
-      );
-      mkdirSync(forgetAdoption, { recursive: true });
-      try {
-        expect(() => home.placed.copies.forget("t-forget-clean")).not.toThrow();
-        expect(home.tasks.get("t-forget-clean")?.workspaceState).toBe("removed");
-      } finally {
-        rmSync(forgetAdoption, { recursive: true, force: true });
-      }
-
-      // 3. retireMoved resolves cleanly even when removing an obsolete adoption file fails.
-      model([{ text: "Started moved copy." }]);
-      await at.start("t-moved-clean", "Check retireMoved cleanup.", repo.id);
-      const movedWork = at.folders("t-moved-clean").work;
-      const movedOld = await git(movedWork, ["branch", "--show-current"]);
-      await expect.poll(() => home.tasks.get("t-moved-clean")?.activity).toBe("idle");
-      const movedRebuilt = "inf/footer-moved-rebuilt";
-      await git(movedWork, ["switch", "--quiet", "-c", movedRebuilt, project.main]);
-      await home.placed.adoptBranch("t-moved-clean", movedOld, movedRebuilt);
-      const movedAdoption = join(
-        crewmatePlacedDir(home.paths, "t-moved-clean"),
-        "branch-adoption.json",
-      );
-      rmSync(movedAdoption, { force: true });
-      mkdirSync(movedAdoption, { recursive: true });
-      try {
-        home.tasks.placement.setDevice("t-moved-clean", null);
-        await expect(
-          home.placed.retireMoved(at.deviceId, "t-moved-clean"),
-        ).resolves.toBeUndefined();
-      } finally {
-        rmSync(movedAdoption, { recursive: true, force: true });
-      }
-    } finally {
-      rmSync(adoptionFile, { recursive: true, force: true });
-    }
+    // Closing and retiring or forgetting clears branch_rebuild atomically with workspace removal.
+    home.tasks.placement.setBranchRebuild("t-move-pin", {
+      deviceId: at.deviceId,
+      from: old,
+      to: rebuiltAtMain,
+    });
+    home.tasks.close("t-move-pin", { status: "dropped", reason: "cancelled", actor: "host" });
+    await expect(home.placed.retireClosedCopy("t-move-pin")).resolves.toBe("removed");
+    expect(home.tasks.get("t-move-pin")?.workspaceState).toBe("removed");
+    expect(home.tasks.get("t-move-pin")?.shape?.branch_rebuild).toBeUndefined();
   });
 });
