@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "stop-double-ci-runs",
+      "reason": "Internal CI work: the branch check and the docs site check now start once per pull request instead of once for the push and again for the pull request. No screen, app behavior or release changes."
+    }
+  ]
+}
