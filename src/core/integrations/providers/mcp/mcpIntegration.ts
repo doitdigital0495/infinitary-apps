@@ -486,7 +486,10 @@ export function mcpIntegration(
       hasSignIn: Boolean(current || pendingSignIns.has(id)),
       currentAuth: signInAuthKey(current),
       expectedAuth,
-      staleError: () => new McpSignedOutError(m.integrationsMcpSignedOut({ name: nameOf(id) })),
+      staleError: () =>
+        new McpSignedOutError(
+          `${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`,
+        ),
       signOut: () => signedOut(id),
     });
   };
