@@ -32,6 +32,7 @@ import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
 import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
+import { CALLER_ENDED_WHY, isCallerGone, resolveCallers } from "./loadCaller";
 import { ENDED_FILE, EndedRuns, type LineEnded, lineEndedOf } from "./loadEnded";
 import { type LoadJobs, loadGroupExists, stopLoadGroup } from "./loadGroup";
 import { addReading, compareInLine, type InLine, taskHoldings } from "./loadOrder";
@@ -67,8 +68,6 @@ import { windowsJobs } from "./windowsProcesses";
 export const JOURNAL_MAX_BYTES = 1024 * 1024;
 /** The line's journal sits beside its saved holds. */
 export const JOURNAL_FILE = "journal.jsonl";
-/** The operating system's first process adopts a wrapper whose caller ended. */
-const ADOPTER_PID = 1;
 const CALLER_GONE = "The run's caller has ended, so the run left the line; nothing started.";
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
@@ -76,13 +75,29 @@ const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
- * After it nothing passes. Only a run of the first run's own priority whose
- * task holds no more passes it (INF-10591, the captain's "only runs of its own
- * priority pass it"; INF-11418); a first run that a run ranking before it put
- * back, more urgent or of a task holding less, keeps the window time it used.
- * In memory only: a restart never restarts a window.
+ * After it nothing passes, except smaller runs passing a front ask over a quarter
+ * of empty memory up to `LARGE_MEMORY_PASSING_WINDOW_MS`. Only a run of the
+ * first run's own priority whose task holds no more passes it (INF-10591, the
+ * captain's "only runs of its own priority pass it"; INF-11418); a first run
+ * that a run ranking before it put back, more urgent or of a task holding less,
+ * keeps the window time it used. In memory only: a restart never restarts a window.
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;
+/**
+ * Extended passing window for a front run whose memory ask exceeds a quarter of
+ * what this computer gives one run with nothing else running: smaller runs (at most
+ * a quarter of empty memory) keep passing past `PASSING_WINDOW_MS` up to this bound
+ * so one large ask does not freeze the line after 5 minutes while still
+ * preventing unbounded starvation.
+ */
+export const LARGE_MEMORY_PASSING_WINDOW_MS = 15 * 60_000;
+
+/** Passing window for a front run: 15 minutes when its memory ask exceeds a quarter of empty memory, else 5 minutes. */
+export function passingWindowMs(memoryBytes: number, emptyMemoryBytes: number): number {
+  return emptyMemoryBytes > 0 && memoryBytes > emptyMemoryBytes / 4
+    ? LARGE_MEMORY_PASSING_WINDOW_MS
+    : PASSING_WINDOW_MS;
+}
 /**
  * How long a waiting run whose wrapper or caller ended keeps its place, so the
  * same task asking again with the same declaration rejoins where it was, such
@@ -125,7 +140,7 @@ export type LoadJournalEntry = {
   capacity?: LoadDemand | null;
   /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
   basis?: "capacity" | "installed" | "override";
-  /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS), closed after it. */
+  /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS or LARGE_MEMORY_PASSING_WINDOW_MS), closed after it. */
   passing?: "window" | "closed";
   pressure?: string;
   running?: number;
@@ -183,7 +198,7 @@ export type LoadClaimAnswer =
  * empty, and once its passing window ends nothing starts behind it, so its
  * wrapper warns the caller, who alone knows whether the run can use less.
  */
-export type LoadLarge = { cpu?: number; memoryBytes?: number };
+export type LoadLarge = { cpu?: number; memoryBytes?: number; windowMs?: number };
 /**
  * What lets the line keep a repeated claim until its run changes: `signal`
  * ends the wait early, answering what the claim first found, and
@@ -598,12 +613,12 @@ export class LoadLine {
           }),
         );
         // A waiter whose caller ended would start a run nobody reads (INF-2570).
-        const orphaned = this.held.filter((held) => this.callerGone(held, byPid));
+        const orphaned = this.held.filter((held) => isCallerGone(held, byPid));
         for (const held of orphaned) this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
         if (orphaned.length)
           this.commit(
             this.held.filter((held) => !orphaned.includes(held)),
-            "its caller ended",
+            CALLER_ENDED_WHY,
           );
         for (const key of this.left.keys())
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
@@ -997,16 +1012,7 @@ export class LoadLine {
     const gone = this.left.get(`${row.pid}:${row.started}`);
     if (gone) throw new Error(gone);
     const byPid = new Map(rows?.map((row) => [row.pid, row]));
-    // Only a leader with no parent the system can name takes the caller the wrapper names.
-    const named =
-      row.parent === 0 && Number.isSafeInteger(input.caller) && (input.caller ?? 0) > 0
-        ? byPid.get(input.caller ?? 0)
-        : undefined;
-    const parentRow = row.parent === ADOPTER_PID ? undefined : (byPid.get(row.parent) ?? named);
-    const caller =
-      parentRow && !parentRow.exited
-        ? { pid: parentRow.pid, started: parentRow.started }
-        : undefined;
+    const { caller, outerCaller } = resolveCallers(row, byPid, input.caller);
     const existing = this.held.find((held) => held.pid === row.pid && held.started === row.started);
     if (existing) {
       if (
@@ -1015,23 +1021,46 @@ export class LoadLine {
         existing.demand.memoryBytes !== demand.memoryBytes
       )
         throw new Error("This process group already declared a different hold.");
-      if (this.callerGone(existing, byPid)) {
+      if (isCallerGone(existing, byPid)) {
         this.left.set(`${row.pid}:${row.started}`, CALLER_GONE);
         this.commit(
           this.held.filter((held) => held.id !== existing.id),
-          "its caller ended",
+          CALLER_ENDED_WHY,
         );
         throw new Error(CALLER_GONE);
       }
       // A hold saved before callers were recorded learns its caller from a living wrapper.
-      if (existing.state === "waiting" && !existing.caller && caller)
+      if (
+        existing.state === "waiting" &&
+        ((!existing.caller && caller) || (!existing.outerCaller && outerCaller))
+      )
         this.commit(
-          this.held.map((held) => (held.id === existing.id ? { ...held, caller } : held)),
+          this.held.map((held) =>
+            held.id === existing.id
+              ? {
+                  ...held,
+                  ...(!held.caller && caller ? { caller } : {}),
+                  ...(!held.outerCaller && outerCaller ? { outerCaller } : {}),
+                }
+              : held,
+          ),
         );
       // Its own wrapper, verified: this answer collects a running hold, and a lapsed one rejoins.
       this.admittedAt.delete(existing.id);
       this.uncollected.delete(existing.id);
     } else {
+      // Evict orphaned waiting holds of this task before adding a new one to prevent exit-144 duplicates.
+      const orphanedForTask = this.held.filter(
+        (held) => held.taskId === taskId && isCallerGone(held, byPid),
+      );
+      if (orphanedForTask.length) {
+        for (const held of orphanedForTask)
+          this.left.set(`${held.pid}:${held.started}`, CALLER_GONE);
+        this.commit(
+          this.held.filter((held) => !orphanedForTask.includes(held)),
+          CALLER_ENDED_WHY,
+        );
+      }
       const place = this.keptPlace(taskId, demand);
       const held: Held = {
         id: randomUUID(),
@@ -1043,6 +1072,7 @@ export class LoadLine {
         started: row.started,
         state: "waiting",
         ...(caller ? { caller } : {}),
+        ...(outerCaller ? { outerCaller } : {}),
         joined: place?.joined ?? this.wallNow(),
       };
       const others = this.held.filter((held) => held.pid !== row.pid);
@@ -1199,7 +1229,9 @@ export class LoadLine {
         ? { memoryBytes: empty.memoryBytes }
         : {}),
     };
-    return Object.keys(large).length ? { ...answer, large } : answer;
+    if (!Object.keys(large).length) return answer;
+    const windowMs = passingWindowMs(answer.demand.memoryBytes, empty.memoryBytes);
+    return { ...answer, large: windowMs === PASSING_WINDOW_MS ? large : { ...large, windowMs } };
   }
 
   /**
@@ -1295,6 +1327,7 @@ export class LoadLine {
     const installed = most ?? 0;
     let front: string | undefined;
     let frontPassing = false;
+    let frontPassingSmallOnly = false;
     let blocked: string | undefined;
     let room: { id: string; free: LoadDemand } | undefined;
     const entries: Omit<LoadJournalEntry, "at">[] = [];
@@ -1327,6 +1360,7 @@ export class LoadLine {
         remaining !== null &&
         (front !== undefined
           ? frontPassing &&
+            (!frontPassingSmallOnly || held.demand.memoryBytes <= installed / 4) &&
             measured &&
             priority === frontPriority &&
             (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0)
@@ -1349,10 +1383,14 @@ export class LoadLine {
           frontTask = held.taskId;
           // A run that becomes first in this pass, because the first started, has the
           // window time it used before a more urgent run put it back, or none.
-          frontPassing =
+          const elapsed =
             this.front?.id === held.id
-              ? this.now() - this.front.since < PASSING_WINDOW_MS
-              : (this.used.get(held.id) ?? 0) < PASSING_WINDOW_MS;
+              ? this.now() - this.front.since
+              : (this.used.get(held.id) ?? 0);
+          const windowMs = passingWindowMs(held.demand.memoryBytes, installed);
+          const largeMemory = windowMs > PASSING_WINDOW_MS;
+          frontPassing = elapsed < windowMs;
+          frontPassingSmallOnly = largeMemory && elapsed >= PASSING_WINDOW_MS && frontPassing;
           const passingRule: "window" | "closed" = frontPassing ? "window" : "closed";
           // Uncovered startup charges can push the room below zero; none is free then.
           if (entry.capacity)
@@ -1609,24 +1647,6 @@ export class LoadLine {
     for (const held of next) if (!this.roots.has(held.id)) this.track(held);
     this.options.changed?.();
     this.notify();
-  }
-
-  /**
-   * A waiter only: the recorded caller ended, or the wrapper now has another
-   * parent. A leader with no parent the system can name (Windows) keeps the
-   * caller its wrapper named, and leaves when that program ends.
-   */
-  private callerGone(held: Held, byPid: Map<number, ProcessReading>): boolean {
-    if (held.state !== "waiting" || !held.caller) return false;
-    const leader = byPid.get(held.pid);
-    if (!leader || leader.started !== held.started) return false;
-    const caller = byPid.get(held.caller.pid);
-    return (
-      (leader.parent !== 0 && leader.parent !== held.caller.pid) ||
-      !caller ||
-      caller.started !== held.caller.started ||
-      caller.exited === true
-    );
   }
 
   /** The admitted program ran in the group leader; the group outliving it is leftovers. */

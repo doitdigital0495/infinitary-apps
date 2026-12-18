@@ -1092,3 +1092,82 @@ describe("signInHold when no computer took the task", () => {
     expect(hold([{ ...thisMac, projectAccess: "unknown" }])).toBeUndefined();
   });
 });
+
+// SCR-853 Fix 3: count heavy-run line wait depth and swap when choosing a computer.
+describe("evaluatePlacement counts heavy-run wait depth and swap", () => {
+  const GIB = 1024 ** 3;
+  const requirements = resolvePlacementRequirements({
+    project: { systems: ["linux"], chips: ["x64"] },
+    home: { system: "linux", chip: "x64" },
+    workingCopy: true,
+  });
+
+  const linuxCandidate = (
+    id: string,
+    opts: { availableGiB: number; swapGiB?: number; waitingRuns?: number },
+  ): PlacementCandidate =>
+    figured({
+      ...thisMac,
+      computerId: id,
+      physicalComputerId: (id === "worker-a" ? "a" : "b").repeat(64),
+      system: "linux",
+      chip: "x64",
+      ...(opts.waitingRuns !== undefined ? { waitingRuns: opts.waitingRuns } : {}),
+      resources: {
+        status: "fresh",
+        ageMs: 250,
+        observation: {
+          epoch: "11111111-1111-4111-8111-111111111111",
+          sequence: 1,
+          status: "sampled",
+          sampleMs: 2_000,
+          cpu: { logicalCpus: 12, idleFraction: 0.5 },
+          memory: {
+            totalBytes: 24 * GIB,
+            freeBytes: 2 * GIB,
+            availableBytes: opts.availableGiB * GIB,
+            ...(opts.swapGiB !== undefined ? { swapUsedBytes: opts.swapGiB * GIB } : {}),
+          },
+        },
+      },
+    });
+
+  it("prefers an idle non-swapping computer over one with waiting runs and swap", () => {
+    const queuedAndSwapping = linuxCandidate("worker-a", {
+      availableGiB: 16,
+      swapGiB: 6,
+      waitingRuns: 10,
+    });
+    const clean = linuxCandidate("worker-b", {
+      availableGiB: 12,
+      swapGiB: 0,
+      waitingRuns: 0,
+    });
+    const decision = evaluatePlacement({
+      requirements,
+      candidates: [queuedAndSwapping, clean],
+      reservations: [],
+    });
+    expect(decision.status).toBe("chosen");
+    expect(decision.chosen?.computerId).toBe("worker-b");
+    const aScore = decision.candidates.find((c) => c.computerId === "worker-a")?.score ?? 0;
+    const bScore = decision.candidates.find((c) => c.computerId === "worker-b")?.score ?? 0;
+    expect(bScore).toBeGreaterThan(aScore);
+  });
+
+  it("still admits a lone compatible computer with swap used or waiting runs", () => {
+    const loneSwapping = linuxCandidate("worker-a", {
+      availableGiB: 10,
+      swapGiB: 12,
+      waitingRuns: 8,
+    });
+    const decision = evaluatePlacement({
+      requirements,
+      candidates: [loneSwapping],
+      reservations: [],
+    });
+    expect(decision.status).toBe("chosen");
+    expect(decision.chosen?.computerId).toBe("worker-a");
+    expect(decision.candidates[0]?.rejections).toEqual([]);
+  });
+});
