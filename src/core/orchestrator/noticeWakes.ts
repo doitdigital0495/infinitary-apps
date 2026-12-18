@@ -29,15 +29,28 @@ import type { PlanCritiqueFinding } from "@shared/planCritique";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { FseventsdReading } from "@shared/resources";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
-import type { CorrectionInput, CorrectionReview } from "../decisions/correctionTypes";
+import type {
+  CorrectionInput,
+  CorrectionReview,
+} from "../decisions/correctionTypes";
 import type { FreezeLine } from "../freeze/freezeRecorder";
 import type { FreezeLocation, VersionSummary } from "../freeze/freezeTally";
 import { capWithOverflow } from "../overflow";
 import { failingReadWords } from "../personal/panelReadWords";
 import type { DiskWarningVolume } from "../placed/diskWarning";
-import type { LeftBehindFacts, LineBlockedRun } from "../placed/leftBehindNotices";
-import { type LineWaitFacts, lineMoveCard, lineMoveOffers } from "../placed/lineWait";
-import type { PressureLeftover, PressureTaskShare } from "../placed/resourcePressure";
+import type {
+  LeftBehindFacts,
+  LineBlockedRun,
+} from "../placed/leftBehindNotices";
+import {
+  type LineWaitFacts,
+  lineMoveCard,
+  lineMoveOffers,
+} from "../placed/lineWait";
+import type {
+  PressureLeftover,
+  PressureTaskShare,
+} from "../placed/resourcePressure";
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
 import { critiqueFindingsWords } from "./planCritiqueWords";
 import { readerSavedAnswer } from "./readerData";
@@ -87,7 +100,11 @@ export type NoticeFacts =
       /** Close outcomes only: neither liveness nor current memory use was measured. */
       recordedLeftovers?: PressureLeftover[];
       leftoverUse?: "unknown";
-      other?: { cpuCores?: number; residentBytes: number; processCount: number };
+      other?: {
+        cpuCores?: number;
+        residentBytes: number;
+        processCount: number;
+      };
       processCount?: number;
       swapUsedBytes?: number;
       fseventsd?: FseventsdReading;
@@ -127,8 +144,18 @@ export type NoticeFacts =
       warningId: string;
       writer: Extract<DiskGrowth, { kind: "task-file" }>;
     }
-  | { kind: "disk-floor-paused"; computerId: string | null; label: string; pause: DiskPause }
-  | { kind: "disk-warning-ended"; computerId: string | null; label: string; warningId: string }
+  | {
+      kind: "disk-floor-paused";
+      computerId: string | null;
+      label: string;
+      pause: DiskPause;
+    }
+  | {
+      kind: "disk-warning-ended";
+      computerId: string | null;
+      label: string;
+      warningId: string;
+    }
   | {
       /**
        * A finished task's run still counts as running in the computer's
@@ -357,7 +384,12 @@ export type NoticeFacts =
        */
       kind: "review-from-card";
       task: { id: string; key: string; title: string };
-      review?: { key: string; head: string; offered?: string; uncommitted?: true };
+      review?: {
+        key: string;
+        head: string;
+        offered?: string;
+        uncommitted?: true;
+      };
       undone?: string;
     }
   | {
@@ -422,6 +454,11 @@ export type NoticeFacts =
        * check never drops one as a copy of the last.
        */
       again?: number;
+      /**
+       * The inbox row this run was offered on before, so an offer after a restart
+       * (which forgets `again`) still differs from the row it replaces.
+       */
+      after?: number;
       /** The run this delivery records; absent on a wake queued before deliveries were followed. */
       run?: number;
       /** The rule it came from (docs/automation.md); absent on a wake queued before rules had one. */
@@ -441,7 +478,12 @@ export type NoticeFacts =
        * condition, which the first mate applies to each event whether or
        * not the event screen ran first.
        */
-      events?: { integration: string; label: string; count: number; onlyIf?: string };
+      events?: {
+        integration: string;
+        label: string;
+        count: number;
+        onlyIf?: string;
+      };
     }
   | {
       /**
@@ -540,11 +582,15 @@ export type SeatMoveReason = SeatPauseClass | "instructions";
 export const WELCOME_WAKE_WORDS = "has never seen a card";
 
 /** Which rule a scheduled wake came from and the project it names: ` by automation 1a2b "Weekly review" for project FI3 (firstmate-3000)`. */
-function scheduledSource(facts: Extract<WakeFacts, { kind: "scheduled" }>): string {
+function scheduledSource(
+  facts: Extract<WakeFacts, { kind: "scheduled" }>,
+): string {
   const rule = facts.rule
     ? ` by automation ${facts.rule.id}${facts.rule.name ? ` ${JSON.stringify(facts.rule.name)}` : ""}`
     : "";
-  const project = facts.project ? ` for project ${facts.project.key} (${facts.project.name})` : "";
+  const project = facts.project
+    ? ` for project ${facts.project.key} (${facts.project.name})`
+    : "";
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const repository = facts.repository
     ? `, declared in repository ${facts.repository.name}'s ${facts.repository.file} at ${facts.repository.commit.slice(0, 7)}`
@@ -552,15 +598,22 @@ function scheduledSource(facts: Extract<WakeFacts, { kind: "scheduled" }>): stri
   return rule + project + repository;
 }
 
-const FREEZE_UNCERTAIN_WORDS: Record<NonNullable<FreezeLine["uncertain"]>, string> = {
+const FREEZE_UNCERTAIN_WORDS: Record<
+  NonNullable<FreezeLine["uncertain"]>,
+  string
+> = {
   waited:
     "These names are uncertain: the main thread spent under half the stall on its own processor, so it was likely waiting on something outside JavaScript, such as another program or a file, and the names may come from code that ran after the wait.",
   late: "These names are uncertain: they were read only after the stall had ended, so they may come from code that ran later.",
 };
 
 function freezeRate(rate: NonNullable<SavedFreezeFacts["sinceStart"]>): string {
-  const minutes = Math.max(0, Date.parse(rate.until) - Date.parse(rate.since)) / 60_000;
-  const perMinute = minutes > 0 ? ` (about ${(rate.stalls / minutes).toFixed(1)} a minute)` : "";
+  const minutes =
+    Math.max(0, Date.parse(rate.until) - Date.parse(rate.since)) / 60_000;
+  const perMinute =
+    minutes > 0
+      ? ` (about ${(rate.stalls / minutes).toFixed(1)} a minute)`
+      : "";
   const unfinished =
     rate.interrupted > 0
       ? `, and found ${rate.interrupted} that never finished, a previous run's included, whose duration is unknown`
@@ -579,7 +632,10 @@ const FREEZE_REPAIR =
 function freezeLocationLine(location: FreezeLocation, place: number): string {
   const path = location.frames.length
     ? location.frames
-        .map((frame) => `${frame.name} (${frame.file}:${frame.line}:${frame.column})`)
+        .map(
+          (frame) =>
+            `${frame.name} (${frame.file}:${frame.line}:${frame.column})`,
+        )
         .join(" <- ")
     : "no JavaScript frames captured";
   const marks = [
@@ -596,8 +652,12 @@ function renderFreezeSummary(
 ): string {
   const minutes = summary.runningMs / 60_000;
   const perMinute =
-    minutes > 0 ? ` (about ${(summary.stalls / minutes).toFixed(1)} a minute awake)` : "";
-  const span = summary.firstAt ? `, from ${summary.firstAt} through ${summary.lastAt}` : "";
+    minutes > 0
+      ? ` (about ${(summary.stalls / minutes).toFixed(1)} a minute awake)`
+      : "";
+  const span = summary.firstAt
+    ? `, from ${summary.firstAt} through ${summary.lastAt}`
+    : "";
   const unfinished =
     summary.interrupted > 0
       ? `, and found ${summary.interrupted} that never finished, whose duration, processor time and location are unknown`
@@ -617,11 +677,14 @@ function renderFreezeSummary(
 
 /** A recorded main thread freeze: a version's summary, or a wake saved before INF-3044. */
 function renderFreezeRecorded(facts: FreezeFacts): string {
-  if ("summary" in facts) return renderFreezeSummary(facts.project, facts.summary);
+  if ("summary" in facts)
+    return renderFreezeSummary(facts.project, facts.summary);
   const path = facts.frames.length
     ? `One captured JavaScript location, innermost first (not a cause or per-function timing): ${facts.frames.map((frame) => `${frame.name} (${frame.file}:${frame.line}:${frame.column})`).join(" <- ")}.`
     : "The recorder captured no JavaScript frames; the cause remains unknown.";
-  const uncertain = facts.uncertain ? ` ${FREEZE_UNCERTAIN_WORDS[facts.uncertain]}` : "";
+  const uncertain = facts.uncertain
+    ? ` ${FREEZE_UNCERTAIN_WORDS[facts.uncertain]}`
+    : "";
   const duration =
     facts.wallMs === null
       ? "an unknown duration (recording was interrupted)"
@@ -641,12 +704,17 @@ function renderFreezeRecorded(facts: FreezeFacts): string {
 
 function personalWorkspaceWords(repoId: string | undefined): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  return repoId ? `the personal workspace (repo_id ${repoId})` : "the personal workspace";
+  return repoId
+    ? `the personal workspace (repo_id ${repoId})`
+    : "the personal workspace";
 }
 
-export const PANEL_UPDATE_ASKED_OPENING = "[fm-op] the captain pressed Update panel on their panel";
+export const PANEL_UPDATE_ASKED_OPENING =
+  "[fm-op] the captain pressed Update panel on their panel";
 
-function renderPanelUpdateAsked(facts: Extract<WakeFacts, { kind: "panel-update-asked" }>): string {
+function renderPanelUpdateAsked(
+  facts: Extract<WakeFacts, { kind: "panel-update-asked" }>,
+): string {
   const workspace = personalWorkspaceWords(facts.repoId);
   return `${PANEL_UPDATE_ASKED_OPENING} "${facts.panel.title}" (id ${facts.panel.id}). The app refuses its server.ts before it runs, because it is written for panel API ${facts.api} and this version serves panel API ${facts.serves.join(" or ")}, so its background work is paused; the panel still draws and its saved data is unchanged. Start one task in ${workspace} now, with no card first: its goal is to update that panel's code to the panel API this app serves, keeping what the panel does and its saved data, and its brief names the panel id and the personal-panel skill's "Updating a panel written for an earlier panel API". If a task is already updating this panel, start nothing. The dot by the panel's name clears by itself once its code is updated.`;
 }
@@ -657,21 +725,29 @@ export const MOVE_SPACE_ASKED_OPENING =
 /** A size as the move's sheet writes it: gigabytes of 1024 cubed bytes to one place, megabytes below one. */
 function moveSize(bytes: number): string {
   const gb = bytes / 1024 ** 3;
-  return gb >= 1 ? `${gb.toFixed(1)} GB` : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`;
+  return gb >= 1
+    ? `${gb.toFixed(1)} GB`
+    : `${Math.max(1, Math.round(bytes / 1024 ** 2))} MB`;
 }
 
-function renderMoveSpaceAsked(facts: Extract<WakeFacts, { kind: "move-space-asked" }>): string {
+function renderMoveSpaceAsked(
+  facts: Extract<WakeFacts, { kind: "move-space-asked" }>,
+): string {
   const where =
     // i18n-exempt: a wake served to the first mate, never shown to a person
-    facts.computerId === null ? "the computer you live on" : `computer id ${facts.computerId}`;
+    facts.computerId === null
+      ? "the computer you live on"
+      : `computer id ${facts.computerId}`;
   // i18n-exempt: a wake served to the first mate, never shown to a person
-  const purpose = facts.line === "space" ? "to receive the move" : "to prepare the move";
+  const purpose =
+    facts.line === "space" ? "to receive the move" : "to prepare the move";
   // i18n-exempt: a wake served to the first mate, never shown to a person
   const computer = `${facts.label} (${where})`;
   return `${MOVE_SPACE_ASKED_OPENING}, under its line for ${computer}: it has ${moveSize(facts.freeBytes)} free and needs about ${moveSize(facts.needBytes)} ${purpose}, so it is short about ${moveSize(facts.needBytes - facts.freeBytes)}. The press is the captain's yes to one read-only look for disk space to free on that computer, on their plan's allowance; it permits deleting nothing. Follow Computer cleanup's procedure for this press.`;
 }
 
-export const PANEL_READS_FAILING_OPENING = "[fm-op] a read of the captain's panel";
+export const PANEL_READS_FAILING_OPENING =
+  "[fm-op] a read of the captain's panel";
 
 function renderPanelReadsFailing(
   facts: Extract<WakeFacts, { kind: "panel-reads-failing" }>,
@@ -683,7 +759,9 @@ function renderPanelReadsFailing(
 export const PANEL_READS_ASKED_OPENING =
   "[fm-op] the captain pressed Ask the first mate on their panel";
 
-function renderPanelReadsAsked(facts: Extract<WakeFacts, { kind: "panel-reads-asked" }>): string {
+function renderPanelReadsAsked(
+  facts: Extract<WakeFacts, { kind: "panel-reads-asked" }>,
+): string {
   const workspace = personalWorkspaceWords(facts.repoId);
   const reads = facts.failing
     .map(
@@ -696,9 +774,12 @@ function renderPanelReadsAsked(facts: Extract<WakeFacts, { kind: "panel-reads-as
   return `${PANEL_READS_ASKED_OPENING} "${facts.panel.title}" (id ${facts.panel.id}), whose reads keep failing: ${reads}. The panel tells the captain you are looking into it. Find the cause now. When the panel's own code can fix it, start one task in ${workspace} with no card first, whose brief names the panel id, each failing read and its newest answer; if a task is already fixing this panel, start nothing. When only the captain can fix it, such as signing in again or raising a plan's limit, say so on one card naming that step. The dot clears by itself on the first read that works.`;
 }
 
-export const TEAM_QUEUE_LEFT_OPENING = "[fm-op] the team queue's files are still in project";
+export const TEAM_QUEUE_LEFT_OPENING =
+  "[fm-op] the team queue's files are still in project";
 
-function renderTeamQueueLeft(facts: Extract<WakeFacts, { kind: "team-queue-left" }>): string {
+function renderTeamQueueLeft(
+  facts: Extract<WakeFacts, { kind: "team-queue-left" }>,
+): string {
   const rule = facts.rule
     ? ` Its ${facts.rule} still requires the status ${BATCH_CHECK}, which nothing writes now, so no pull request there can pass that rule: name the rule on the card and in the task's brief, and say that someone who may change the project's rules has to drop that requirement.`
     : "";
@@ -712,8 +793,12 @@ function timesWords(count: number): string {
   return count === 1 ? "once" : count === 2 ? "twice" : `${count} times`;
 }
 
-function renderBatchHeld(facts: Extract<WakeFacts, { kind: "batch-held" }>): string {
-  const members = facts.members.map((member) => `${member.task} "${member.title}"`).join(", ");
+function renderBatchHeld(
+  facts: Extract<WakeFacts, { kind: "batch-held" }>,
+): string {
+  const members = facts.members
+    .map((member) => `${member.task} "${member.title}"`)
+    .join(", ");
   const history = facts.members
     .filter((member) => member.sentBack?.length)
     .map(
@@ -730,14 +815,19 @@ function renderBatchHeld(facts: Extract<WakeFacts, { kind: "batch-held" }>): str
 export const BATCH_STALLED_OPENING =
   "[fm-op] nothing moves a held batch of the captain's approved changes in project";
 
-function repairStateWords(repair: { status: string; activity: string | null }): string {
+function repairStateWords(repair: {
+  status: string;
+  activity: string | null;
+}): string {
   // i18n-exempt: a wake's words served to the first mate, never shown to a person
   if (repair.status === "open") return "open and not started";
   if (repair.activity === "interrupted") return "interrupted";
   return "idle";
 }
 
-function renderBatchStalled(facts: Extract<WakeFacts, { kind: "batch-stalled" }>): string {
+function renderBatchStalled(
+  facts: Extract<WakeFacts, { kind: "batch-stalled" }>,
+): string {
   const repair = facts.repair.task;
   // i18n-exempt: a wake served to the first mate, never shown to a person
   return `${BATCH_STALLED_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head} is held for ${facts.checks.length ? facts.checks.join(", ") : "its checks"}, its repair ${repair} is ${repairStateWords(facts.repair)}, no check of it runs and no fix joins it. The Batches panel and Settings show it as stuck, with Try again first. Read ${repair}'s latest report. If it has work left on this hold, steer it with this pull request and version. If you judge that running every check again answers the hold, such as a flake or a rerun that passed only some of those checks, try the batch again with app_change's project-batch-answer, giving your reason. Otherwise tell the captain on one card what stops it. You hear this once for this version.`;
@@ -746,7 +836,9 @@ function renderBatchStalled(facts: Extract<WakeFacts, { kind: "batch-stalled" }>
 export const BATCH_NO_CHECKS_OPENING =
   "[fm-op] no check has started on a batch of the captain's approved changes in project";
 
-function renderBatchNoChecks(facts: Extract<WakeFacts, { kind: "batch-no-checks" }>): string {
+function renderBatchNoChecks(
+  facts: Extract<WakeFacts, { kind: "batch-no-checks" }>,
+): string {
   // i18n-exempt: a wake served to the first mate, never shown to a person
   return `${BATCH_NO_CHECKS_OPENING} "${facts.project.name}" (repo_id ${facts.project.id}): ${facts.change}${facts.url ? ` (${facts.url})` : ""} at ${facts.head}, carrying ${facts.members.join(", ")}, has waited ${formatDurationShort(facts.waitedMs)} since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (app_change's project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with check_change absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with app_change's project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.`;
 }
@@ -761,7 +853,9 @@ const SEAT_PAUSE_WORDS: Record<SeatPauseClass, string> = {
   unavailable: "was no longer available",
 };
 
-function renderModelUnasked(facts: Extract<WakeFacts, { kind: "model-unasked" }>): string {
+function renderModelUnasked(
+  facts: Extract<WakeFacts, { kind: "model-unasked" }>,
+): string {
   const why =
     facts.cause === "fallback"
       ? `Claude Code moved it after ${facts.asked}'s safeguards stopped a reply${facts.category ? ` (${facts.category})` : ""}`
@@ -772,11 +866,15 @@ function renderModelUnasked(facts: Extract<WakeFacts, { kind: "model-unasked" }>
   return `[fm-op] ${facts.task.key} "${facts.task.title}" now answers on ${facts.served}, not on ${facts.asked}, the model it asked for: ${why}. ${who}`;
 }
 
-function renderSeatMoved(facts: Extract<WakeFacts, { kind: "seat-moved" }>): string {
+function renderSeatMoved(
+  facts: Extract<WakeFacts, { kind: "seat-moved" }>,
+): string {
   return renderSeatMovedHead(facts);
 }
 
-function renderSeatMovedHead(facts: Extract<WakeFacts, { kind: "seat-moved" }>): string {
+function renderSeatMovedHead(
+  facts: Extract<WakeFacts, { kind: "seat-moved" }>,
+): string {
   const seat = (entry: WakeSeat) => `${entry.provider} (${entry.model})`;
   const reason = facts.reason;
   const renewed = reason === "instructions";
@@ -798,7 +896,9 @@ function renderSeatMovedHead(facts: Extract<WakeFacts, { kind: "seat-moved" }>):
           ? `the captain said "${turn.asked}"`
           : "the captain spoke"
         : "operational updates",
-      turn.tools.length > 0 ? `you used ${turn.tools.join(", ")}` : "you used no tool",
+      turn.tools.length > 0
+        ? `you used ${turn.tools.join(", ")}`
+        : "you used no tool",
       ...(turn.said ? [`you said "${turn.said}"`] : []),
       ...(turn.failed ? ["the turn failed"] : []),
     ];
@@ -972,7 +1072,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
 };
 
 /** What a crewmate is told once a computer its task moved off while out of reach is back. */
-function awayCopyKeptWords(facts: Extract<NoticeFacts, { kind: "away-copy-kept" }>): string {
+function awayCopyKeptWords(
+  facts: Extract<NoticeFacts, { kind: "away-copy-kept" }>,
+): string {
   const copy = facts.folder
     ? `The working copy your task left there stays there, at ${facts.folder}`
     : "The working copy your task left there, if any, stays there";
