@@ -7,9 +7,6 @@ import { BANK_DEFAULT_REDIRECT_URL } from "@shared/bank";
 import { fencedSpans } from "@shared/outsideData";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
-import { appPathsFor } from "../../../paths";
-import { OutsideReads } from "../../outsideReads";
-import { SavedOutsideData } from "../../savedOutsideData";
 import { IntegrationsService } from "../../service";
 import { IntegrationSettingsStore } from "../../store";
 import { bankIntegration } from "./bankIntegration";
@@ -167,30 +164,18 @@ describe("BankIntegration Revolut EUR/USD, PayPal XXX multi-currency, and duplic
 
   function setupService(existingSecrets?: ReturnType<typeof integrationKeys>) {
     const secrets = existingSecrets ?? integrationKeys();
-    const paths = appPathsFor(root);
-    const reads = new OutsideReads(paths.integrationsDir);
-    const savedOutsideData = new SavedOutsideData({
-      paths,
-      reads,
-      now: () => clock,
-    });
-    const settingsStore = new IntegrationSettingsStore(paths.integrationsDir);
-    let service!: IntegrationsService;
     const binding = bankIntegration({
       root,
       keys: secrets.keys,
       baseUrl,
       allowLoopbackBaseUrl: true,
       now: () => clock,
-      changed: () => service?.notify(),
+      changed: () => {},
     });
-    service = new IntegrationsService({
+    const service = new IntegrationsService({
       bindings: [binding],
-      store: settingsStore,
-      reads,
+      store: new IntegrationSettingsStore(root),
       now: () => clock,
-      push: () => {},
-      savedOutsideData,
     });
     return { secrets, service };
   }
