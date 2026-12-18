@@ -423,12 +423,20 @@ describe("a phone Mac too small for a simulator", () => {
   // GitHub's documented machines: its free standard Mac with Xcode 27 (3 processors, 7 GB) and its xlarge Mac
   // (5 processors, 14 GB); INF-4308's reading of a compute Mac VM (sysctl hw.ncpu and hw.memsize); and the need itself.
   const freeMac = { processors: 3, memoryBytes: 7 * GiB };
-  const macs = [{ processors: 10, memoryBytes: 9_663_676_416 }, { processors: 5, memoryBytes: 14 * GiB }, { processors: 4, memoryBytes: 4 * GiB }];
+  const macs = [
+    { processors: 10, memoryBytes: 9_663_676_416 },
+    { processors: 5, memoryBytes: 14 * GiB },
+    { processors: 4, memoryBytes: 4 * GiB },
+  ];
   it("skips its simulator passes only where its repository asks, naming what it has against the need", () => {
-    expect(phoneSimulatorSkip("skip-simulators", freeMac)).toBe("This Mac has 3 processors and 7.0 GiB of memory, below the 4 processors "
-      + "and 4 GiB one simulated device needs, and PHONE_SMALL_MAC is skip-simulators");
-    expect(phoneSimulatorSkip("skip-simulators", { processors: 8, memoryBytes: 3 * GiB })).toBe("This Mac has 8 processors and 3.0 GiB "
-      + "of memory, below the 4 processors and 4 GiB one simulated device needs, and PHONE_SMALL_MAC is skip-simulators");
+    expect(phoneSimulatorSkip("skip-simulators", freeMac)).toBe(
+      "This Mac has 3 processors and 7.0 GiB of memory, below the 4 processors " +
+        "and 4 GiB one simulated device needs, and PHONE_SMALL_MAC is skip-simulators",
+    );
+    expect(phoneSimulatorSkip("skip-simulators", { processors: 8, memoryBytes: 3 * GiB })).toBe(
+      "This Mac has 8 processors and 3.0 GiB " +
+        "of memory, below the 4 processors and 4 GiB one simulated device needs, and PHONE_SMALL_MAC is skip-simulators",
+    );
     expect(phoneSimulatorSkip(undefined, freeMac)).toBeUndefined();
     expect(phoneSimulatorSkip("", freeMac)).toBeUndefined();
   });
@@ -439,8 +447,10 @@ describe("a phone Mac too small for a simulator", () => {
     }
   });
   it("refuses any other setting, naming what passes", () => {
-    expect(() => phoneSimulatorSkip("skip", macs[0]!)).toThrow("PHONE_SMALL_MAC is \"skip\": set it to skip-simulators to skip the "
-      + "simulator passes on a Mac below one simulated device's need of 4 processors and 4 GiB, or leave it unset to run them there");
+    expect(() => phoneSimulatorSkip("skip", macs[0]!)).toThrow(
+      'PHONE_SMALL_MAC is "skip": set it to skip-simulators to skip the ' +
+        "simulator passes on a Mac below one simulated device's need of 4 processors and 4 GiB, or leave it unset to run them there",
+    );
   });
 });
 

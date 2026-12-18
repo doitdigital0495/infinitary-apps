@@ -108,7 +108,12 @@ describe("fork-actions allowlist and apply planner", () => {
     expect(pace).toBeGreaterThan(1);
     expect(phoneJobMinutes({ builds: true, pace }).job).toBeLessThanOrEqual(360);
     // Their 3 processors cannot hold one simulated device, so the fork's phone jobs skip their simulator passes there.
-    expect(phoneSimulatorSkip(allowlist.variables.PHONE_SMALL_MAC, { processors: 3, memoryBytes: 7 * 1024 ** 3 })).toBeDefined();
+    expect(
+      phoneSimulatorSkip(allowlist.variables.PHONE_SMALL_MAC, {
+        processors: 3,
+        memoryBytes: 7 * 1024 ** 3,
+      }),
+    ).toBeDefined();
   });
 
   // The fork's phone check runs on GitHub's hosted Macs only with MAC_QUEUES
