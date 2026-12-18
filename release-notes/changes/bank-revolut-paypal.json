@@ -9,7 +9,7 @@
       "picture": {
         "dark": "bank-revolut-paypal-dark.png",
         "light": "bank-revolut-paypal-light.png",
-        "alt": "Settings Integrations showing the Connections section with linked Revolut (personal, 2 accounts), PayPal (personal, 1 account), and PayPal 2 (personal, 1 account) bank rows, all signed in with no rename warning, above the + Bank button"
+        "alt": "The Connections card showing linked Revolut (personal, 2 accounts), PayPal (personal, 1 account), and PayPal 2 expanded with its three read-only actions set to Asks you and no rename warning, above the + Bank button"
       },
       "docsSite": ["integrations"],
       "provenance": { "origin": "change" }
