@@ -22,6 +22,8 @@ import { INFINITARY_COMMAND } from "./commandWords";
 import type { InsideJobModels } from "./insideJob";
 import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
+import { bankIntegration } from "./providers/bank/bankIntegration";
+import { ENABLE_BANKING_API_URL } from "./providers/bank/broker";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
@@ -76,7 +78,7 @@ export function startHomeIntegrations(options: {
   /** The crew, built after the integrations and read only once an ask comes. */
   crew: () => IntegrationsCrew;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
-  deleteOutside: () => Promise<unknown>;
+  deleteOutside: (label?: string) => Promise<unknown>;
   /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */
   policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
   now: () => number;
@@ -95,6 +97,9 @@ export function startHomeIntegrations(options: {
   const outlookGraphUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "OUTLOOK_GRAPH_URL")?.trim();
+  const bankStandInUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "ENABLE_BANKING_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -131,6 +136,14 @@ export function startHomeIntegrations(options: {
         version: host.app.version,
       })
     : undefined;
+  const bankBinding = bankIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    baseUrl: bankStandInUrl || ENABLE_BANKING_API_URL,
+    ...(bankStandInUrl ? { allowLoopbackBaseUrl: true } : {}),
+    now,
+    changed: () => integrationsChanged(),
+  });
   const mcpBinding = mcpIntegration({
     root: paths.integrationsDir,
     env: () => hostEnv(),
@@ -187,6 +200,7 @@ export function startHomeIntegrations(options: {
         }),
       ),
       ...(googleBinding ? [googleBinding] : []),
+      bankBinding,
       mcpBinding,
       integrationInbox.binding(),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
@@ -242,7 +256,7 @@ export function startHomeIntegrations(options: {
       is: (taskId) => tasks.get(taskId)?.shape?.unsafe_data_reader === true,
       holds: (taskId, what) => tasks.delivery.markReaderHolds(taskId, what),
     },
-    deleteOutside: () => options.deleteOutside(),
+    deleteOutside: (label) => options.deleteOutside(label),
     // A decision model may place a call inside a job the captain allowed (INF-7339 piece 6).
     jobs: {
       models: () => options.decisions(),

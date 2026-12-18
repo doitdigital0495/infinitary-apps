@@ -1045,6 +1045,17 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
       keepClient: (kind, file) => invoke("inf:integrations:client", kind, file),
+      bank: {
+        prepare: () => invoke("inf:integrations:bank:prepare"),
+        saveApp: (input) => invoke("inf:integrations:bank:app", input),
+        aspsps: (country) => invoke("inf:integrations:bank:aspsps", country ?? "NL"),
+        linkStart: (input) => invoke("inf:integrations:bank:link-start", input),
+        linkFinish: (input) => invoke("inf:integrations:bank:link-finish", input),
+        linkCancel: (input) =>
+          input === undefined
+            ? invoke("inf:integrations:bank:link-cancel")
+            : invoke("inf:integrations:bank:link-cancel", input),
+      },
       onChange: (listener) => subscribe("inf:integrations", listener),
     },
     observe: {

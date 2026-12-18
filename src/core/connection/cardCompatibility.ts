@@ -385,19 +385,35 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
   if (integrationRowsRead(channel, unread)) {
-    type Listed = { integrations: object[]; signingIn?: object };
+    type Listed = {
+      integrations: { kind?: unknown }[];
+      addable?: { kind?: unknown }[];
+      signingIn?: object;
+    };
     const view = value as Partial<Listed> & { view?: Listed };
     const strip = (listed: Listed): object => {
-      const rowFields = ["runsRevision", "runsAt"].filter((field) => unread.includes(field));
+      const dropBank = unread.includes("bankIntegration");
+      const filtered = dropBank
+        ? {
+            ...listed,
+            integrations: listed.integrations.filter((row) => row.kind !== "bank"),
+            ...(Array.isArray(listed.addable)
+              ? { addable: listed.addable.filter((entry) => entry.kind !== "bank") }
+              : {}),
+          }
+        : listed;
+      const rowFields = ["runsRevision", "runsAt", ...(dropBank ? ["bank"] : [])].filter(
+        (field) => unread.includes(field) || (dropBank && field === "bank"),
+      );
       const rows =
         rowFields.length > 0
           ? {
               ...(unread.includes("runsRevision")
-                ? (without(listed, ["refreshPending"]) as object)
-                : listed),
-              integrations: listed.integrations.map((row) => without(row, rowFields)),
+                ? (without(filtered, ["refreshPending"]) as object)
+                : filtered),
+              integrations: filtered.integrations.map((row) => without(row, rowFields)),
             }
-          : listed;
+          : filtered;
       return unread.includes("signInAttempt") && listed.signingIn
         ? { ...rows, signingIn: without(listed.signingIn, ["attempt"]) }
         : rows;
@@ -473,7 +489,8 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
     (channel === "inf:integrations" || channel.startsWith("inf:integrations:")) &&
     (unread.includes("runsRevision") ||
       unread.includes("runsAt") ||
-      unread.includes("signInAttempt"))
+      unread.includes("signInAttempt") ||
+      unread.includes("bankIntegration"))
   );
 }
 
@@ -494,6 +511,7 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
+export const BANK_INTEGRATION = contractChange("bank-integration");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;

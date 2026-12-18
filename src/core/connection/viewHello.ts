@@ -8,6 +8,7 @@ import {
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
   ANDROID_SYSTEM,
+  BANK_INTEGRATION,
   CARD_VIEW,
   COLOR_THEME,
   COMPUTER_RESTARTING,
@@ -154,6 +155,11 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, INTEGRATION_RUNS_AT) ? [] : ["runsAt"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
+    // The read-only Bank integration kind, which an older desktop view's closed kind list cannot read.
+    // Phones decode `kind` as an open string and only list phone-specific changes in `hello.changes`.
+    ...(isPhoneSystem(hello.system) || listsChange(hello.changes, BANK_INTEGRATION)
+      ? []
+      : ["bankIntegration"]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.

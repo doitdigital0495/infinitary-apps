@@ -204,6 +204,65 @@ export class SecretAppServices {
   }
 
   /**
+   * Generate a secret inside protected custody only once Secrets is open, seal
+   * it as a hidden entry, zero the secret buffer, and return only the reference
+   * and public data. When Secrets is locked or unavailable, nothing is generated.
+   */
+  async keepGeneratedHidden<T>(input: {
+    ref?: string;
+    label: string;
+    generate: () => { value: Buffer; publicData: T };
+    forProgram?: true;
+    consumer?: SecretConsumer;
+  }): Promise<{ ref: string; publicData: T } | undefined> {
+    let secretValue: Buffer | undefined;
+    try {
+      const owner = await this.host.ready(true);
+      if (!owner) return undefined;
+      const hidden = {
+        discoverable: false,
+        ...(input.forProgram ? { forProgram: true as const } : {}),
+        ...(input.consumer ? { consumer: input.consumer } : {}),
+      };
+      if (input.ref) {
+        const current = (await owner.protected.metadata()).find((entry) => entry.ref === input.ref);
+        if (current?.discoverable) return undefined;
+      }
+      const generated = input.generate();
+      secretValue = generated.value;
+      if (input.ref) {
+        const written = await owner.protected.putSecret(
+          input.ref,
+          input.label,
+          secretValue,
+          hidden,
+        );
+        if (!written) return undefined;
+        this.unwritten.delete(written.ref);
+        return { ref: written.ref, publicData: generated.publicData };
+      }
+      for (;;) {
+        const ref = await this.freshReference(owner, input.label);
+        const written = await owner.protected
+          .putSecret(ref, input.label, secretValue, {
+            ...hidden,
+            expectedVersion: 0,
+            expectedRevision: null,
+          })
+          .finally(() => this.unwritten.delete(ref));
+        if (written) return { ref: written.ref, publicData: generated.publicData };
+        if (!(await owner.protected.metadata()).some((entry) => entry.ref === ref))
+          return undefined;
+      }
+    } catch {
+      return undefined;
+    } finally {
+      secretValue?.fill(0);
+      this.host.options.changed();
+    }
+  }
+
+  /**
    * A reference for a hidden entry before it is written, so a move can record
    * it first. No other fresh reference takes it until a keep writes it.
    */

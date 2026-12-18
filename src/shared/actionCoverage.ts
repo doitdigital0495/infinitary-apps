@@ -187,6 +187,23 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "Sign-in interaction: the browser's return from the computer the captain is at, handed once to the waiting sign-in",
   ],
+  "inf:integrations:bank:prepare": [
+    "credential",
+    "Sign-in preparation: generates the Enable Banking RSA key inside Secrets and returns only the public certificate",
+  ],
+  "inf:integrations:bank:app": [
+    "credential",
+    "Sign-in preparation: saves the captain's Enable Banking application id in Settings",
+  ],
+  "inf:integrations:bank:link-start": [
+    "credential",
+    "Sign-in interaction: starts a read-only bank authorization in the captain's browser",
+  ],
+  "inf:integrations:bank:link-finish": [
+    "credential",
+    "Sign-in interaction: exchanges the pasted bank callback address for a read-only session",
+  ],
+  "inf:integrations:bank:link-cancel": ["credential", "Sign-in cancellation"],
   "inf:devices:stop": ["credential", "Closes the captain's own open link; nothing is set"],
   "inf:devices:added-address:add": [
     "other-computer",

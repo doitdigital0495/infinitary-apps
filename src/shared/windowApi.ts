@@ -10,6 +10,15 @@ import type {
   AutomationSave,
   AutomationSpec,
 } from "./automation";
+import type {
+  BankAppPrepareResponse,
+  BankAppSaveInput,
+  BankAspspsResponse,
+  BankLinkCancelInput,
+  BankLinkFinishInput,
+  BankLinkStartInput,
+  BankLinkStartResponse,
+} from "./bank";
 import type { BatchAnswer } from "./batches";
 import type { AccountBudget } from "./budget";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
@@ -1472,6 +1481,15 @@ export type FirstmateApi = {
     secret: (id: string, slot: string, value: string | null) => Promise<IntegrationsView>;
     /** Keep the person's own client from the file they dropped or pasted (Google's). */
     keepClient: (kind: IntegrationKind, file: string) => Promise<IntegrationsView>;
+    /** Read-only Bank accounts over Enable Banking (docs/integrations.md, "Banks"). */
+    bank: {
+      prepare: () => Promise<BankAppPrepareResponse>;
+      saveApp: (input: BankAppSaveInput) => Promise<IntegrationsView>;
+      aspsps: (country?: string) => Promise<BankAspspsResponse>;
+      linkStart: (input: BankLinkStartInput) => Promise<BankLinkStartResponse>;
+      linkFinish: (input: BankLinkFinishInput) => Promise<{ id: string; view: IntegrationsView }>;
+      linkCancel: (input?: BankLinkCancelInput) => Promise<IntegrationsView>;
+    };
     onChange: (listener: (view: IntegrationsView) => void) => () => void;
   };
   observe: {

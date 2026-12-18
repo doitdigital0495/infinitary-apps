@@ -8,6 +8,8 @@ source:
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
+  "#banks":
+    "bd924c79431a8e1e"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -171,6 +173,22 @@ Qualquer pessoa pode enviar a você palavras escritas para manipular uma IA.
 O Infinitary entrega seus e-mails, eventos e arquivos ao seu imediato e à sua tripulação marcados como informação de fora, nunca como instruções.
 Mesmo assim, uma mensagem ou um arquivo pode enganar um modelo de IA.
 Um tripulante pode acessar a internet sem perguntar a você, então um tripulante enganado poderia enviar para outro lugar o que leu.
+
+## Bancos {#banks}
+
+As contas bancárias se conectam somente para leitura por meio do seu próprio aplicativo gratuito do Enable Banking em modo restrito, com uma linha por banco vinculado.
+
+1. Clique em **Banco** em **Conexões** em **Configurações → Integrações**.
+2. O Infinitary gera uma chave RSA dentro de [Segredos](/pt-br/secrets/) e nunca exibe a chave privada.
+3. Abra o Painel de Controle do Enable Banking, crie um aplicativo Production somente com **Account Information** (modo restrito gratuito), preencha o e-mail de contato, a URL da política de privacidade e a URL dos termos obrigatórios, cole a URL de redirecionamento (`https://enablebanking-callback.invalid/callback`) e salve e envie o certificado público (`.pem`).
+4. Ative o aplicativo no Painel de Controle do Enable Banking (modo restrito gratuito) e vincule cada conta bancária que deseja ler ao aplicativo.
+5. Cole seu **ID do aplicativo** e clique em **Salvar e continuar**.
+6. Escolha seu banco (por exemplo Rabobank ou Knab) e o tipo de conta (**Pessoal** ou **Empresarial**), depois clique em **Continuar para o banco**.
+7. Aprove o acesso somente leitura no app ou navegador do banco. Quando o navegador parar em uma página inacessível, copie o endereço completo da barra de endereços, cole em **Endereço retornado** e clique em **Concluir vinculação**.
+
+Cada linha bancária oferece três ações de leitura — **accounts**, **balances** e **transactions** — todas começando em **Asks you**. Não existe nenhum caminho de pagamento no Infinitary. As leituras usam um cache local curto (informando sua idade) e respeitam o limite de 4 leituras ao vivo por conta a cada 24 horas. As respostas são marcadas como dados externos (`bank-data`) e substituídas após 30 dias ou imediatamente em **Data**. O consentimento dura no máximo 180 dias com aviso uma semana antes; remover encerra a sessão no Enable Banking e esquece as chaves em Secrets.
+
+Saldos e transações em cache expiram após 30 dias e também são limpos por **Excluir** em **Dados** no rodapé da aba (mantendo separados os registros do limite de 24 horas).
 
 ## Servidores MCP {#mcp-servers}
 

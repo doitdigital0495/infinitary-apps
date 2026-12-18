@@ -54759,6 +54759,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -55141,6 +55142,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -55196,6 +55247,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -55484,6 +55536,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -55866,6 +55919,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -55921,6 +56024,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -56167,6 +56271,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -56549,6 +56654,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -56604,6 +56759,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -57185,6 +57341,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -57567,6 +57724,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -57622,6 +57829,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -57856,6 +58064,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -58238,6 +58447,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -58293,6 +58552,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -58543,6 +58803,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -58925,6 +59186,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -58980,6 +59291,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -59192,6 +59504,7 @@
               "github-enterprise",
               "bitbucket",
               "google",
+              "bank",
               "mcp",
               "inbox",
               "stand-in"
@@ -59228,6 +59541,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -59610,6 +59924,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -59665,6 +60029,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -59959,6 +60324,7 @@
                         "github-enterprise",
                         "bitbucket",
                         "google",
+                        "bank",
                         "mcp",
                         "inbox",
                         "stand-in"
@@ -60341,6 +60707,56 @@
                         "kept"
                       ]
                     },
+                    "bank": {
+                      "type": "object",
+                      "properties": {
+                        "bank": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "country": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$"
+                        },
+                        "psuType": {
+                          "type": "string",
+                          "enum": [
+                            "personal",
+                            "business"
+                          ]
+                        },
+                        "validUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "maxValidUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "renewingSoon": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "bank",
+                        "country",
+                        "psuType",
+                        "validUntil"
+                      ]
+                    },
                     "asker": {
                       "type": "string",
                       "minLength": 1,
@@ -60396,6 +60812,7 @@
                         "github-enterprise",
                         "bitbucket",
                         "google",
+                        "bank",
                         "mcp",
                         "inbox",
                         "stand-in"
@@ -60636,6 +61053,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -61018,6 +61436,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -61073,6 +61541,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -61316,6 +61785,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -61698,6 +62168,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -61753,6 +62273,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -61965,6 +62486,7 @@
               "github-enterprise",
               "bitbucket",
               "google",
+              "bank",
               "mcp",
               "inbox",
               "stand-in"
@@ -62016,6 +62538,7 @@
                         "github-enterprise",
                         "bitbucket",
                         "google",
+                        "bank",
                         "mcp",
                         "inbox",
                         "stand-in"
@@ -62398,6 +62921,56 @@
                         "kept"
                       ]
                     },
+                    "bank": {
+                      "type": "object",
+                      "properties": {
+                        "bank": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "country": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$"
+                        },
+                        "psuType": {
+                          "type": "string",
+                          "enum": [
+                            "personal",
+                            "business"
+                          ]
+                        },
+                        "validUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "maxValidUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "renewingSoon": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "bank",
+                        "country",
+                        "psuType",
+                        "validUntil"
+                      ]
+                    },
                     "asker": {
                       "type": "string",
                       "minLength": 1,
@@ -62453,6 +63026,7 @@
                         "github-enterprise",
                         "bitbucket",
                         "google",
+                        "bank",
                         "mcp",
                         "inbox",
                         "stand-in"
@@ -62752,6 +63326,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -63134,6 +63709,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -63189,6 +63814,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -63416,6 +64042,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -63798,6 +64425,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -63853,6 +64530,2395 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
+                    "mcp",
+                    "inbox",
+                    "stand-in"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "boolean"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_client",
+                        "deleted_client"
+                      ]
+                    },
+                    "retiring": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "runClient": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "endsAt": {
+                      "type": "number"
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "service"
+                          ]
+                        },
+                        "services": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar"
+                            ]
+                          }
+                        },
+                        "off": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar",
+                              "drive",
+                              "docs",
+                              "sheets"
+                            ]
+                          }
+                        },
+                        "link": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "refused",
+                        "link"
+                      ]
+                    },
+                    "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "name"
+              ]
+            }
+          },
+          "appEvents": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "events": {
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "filters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "defaultValue": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "label"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "every"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "events"
+              ]
+            }
+          },
+          "signingIn": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "page": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "name",
+              "page"
+            ]
+          }
+        },
+        "required": [
+          "integrations",
+          "addable"
+        ]
+      }
+    },
+    "inf:integrations:bank:prepare": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "certificate": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          },
+          "redirectUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "appId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "certificate",
+          "redirectUrl"
+        ]
+      }
+    },
+    "inf:integrations:bank:app": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "appId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "redirectUrl": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "appId"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "integrations": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "gitlab",
+                    "github-enterprise",
+                    "bitbucket",
+                    "google",
+                    "bank",
+                    "mcp",
+                    "inbox",
+                    "stand-in"
+                  ]
+                },
+                "host": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "renamed": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "for": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "for"
+                  ]
+                },
+                "account": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "health": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "needs_reauth",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "paused": {
+                  "type": "boolean"
+                },
+                "runs": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "reads",
+                          "changes",
+                          "sends"
+                        ]
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "rule": {
+                        "type": "string",
+                        "enum": [
+                          "allow",
+                          "ask",
+                          "never"
+                        ]
+                      },
+                      "placeKept": {
+                        "type": "object",
+                        "properties": {
+                          "asker": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "asker",
+                          "label",
+                          "at"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "effect",
+                      "enabled",
+                      "rule"
+                    ]
+                  }
+                },
+                "events": {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "filters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "defaultValue": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "label"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "every"
+                    ]
+                  }
+                },
+                "secrets": {
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "kept": {
+                        "type": "boolean"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "kept"
+                    ]
+                  }
+                },
+                "door": {
+                  "type": "object",
+                  "properties": {
+                    "command": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "line": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "link": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "linked",
+                            "offered",
+                            "unwritable",
+                            "taken"
+                          ]
+                        },
+                        "path": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "path"
+                      ]
+                    },
+                    "oldName": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "number"
+                        },
+                        "cwd": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "cwd"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "command",
+                    "line",
+                    "link"
+                  ]
+                },
+                "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "boolean"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_client",
+                        "deleted_client"
+                      ]
+                    },
+                    "retiring": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "runClient": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "endsAt": {
+                      "type": "number"
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "service"
+                          ]
+                        },
+                        "services": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar"
+                            ]
+                          }
+                        },
+                        "off": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar",
+                              "drive",
+                              "docs",
+                              "sheets"
+                            ]
+                          }
+                        },
+                        "link": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "refused",
+                        "link"
+                      ]
+                    },
+                    "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ]
+                },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "account",
+                "health",
+                "paused",
+                "actions"
+              ]
+            }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
+          },
+          "addable": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "gitlab",
+                    "github-enterprise",
+                    "bitbucket",
+                    "google",
+                    "bank",
+                    "mcp",
+                    "inbox",
+                    "stand-in"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "boolean"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_client",
+                        "deleted_client"
+                      ]
+                    },
+                    "retiring": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "runClient": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "endsAt": {
+                      "type": "number"
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "service"
+                          ]
+                        },
+                        "services": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar"
+                            ]
+                          }
+                        },
+                        "off": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar",
+                              "drive",
+                              "docs",
+                              "sheets"
+                            ]
+                          }
+                        },
+                        "link": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "refused",
+                        "link"
+                      ]
+                    },
+                    "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "name"
+              ]
+            }
+          },
+          "appEvents": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "events": {
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "filters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "defaultValue": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "label"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "every"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "events"
+              ]
+            }
+          },
+          "signingIn": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "page": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "name",
+              "page"
+            ]
+          }
+        },
+        "required": [
+          "integrations",
+          "addable"
+        ]
+      }
+    },
+    "inf:integrations:bank:aspsps": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "banks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "bic": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "psuTypes": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "personal",
+                      "business"
+                    ]
+                  }
+                },
+                "maxConsentValidity": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "name",
+                "country",
+                "psuTypes",
+                "maxConsentValidity"
+              ]
+            }
+          }
+        },
+        "required": [
+          "banks"
+        ]
+      }
+    },
+    "inf:integrations:bank:link-start": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "bank": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "country": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              "psuType": {
+                "type": "string",
+                "enum": [
+                  "personal",
+                  "business"
+                ]
+              },
+              "rowId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              }
+            },
+            "required": [
+              "bank",
+              "country",
+              "psuType"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "redirectUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "linkId",
+          "url",
+          "redirectUrl"
+        ]
+      }
+    },
+    "inf:integrations:bank:link-finish": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "linkId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "address": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "linkId",
+              "address"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,47}$"
+          },
+          "view": {
+            "type": "object",
+            "properties": {
+              "integrations": {
+                "maxItems": 64,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "github",
+                        "gitlab",
+                        "github-enterprise",
+                        "bitbucket",
+                        "google",
+                        "bank",
+                        "mcp",
+                        "inbox",
+                        "stand-in"
+                      ]
+                    },
+                    "host": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "renamed": {
+                      "type": "object",
+                      "properties": {
+                        "from": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "for": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        }
+                      },
+                      "required": [
+                        "from",
+                        "for"
+                      ]
+                    },
+                    "account": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "health": {
+                      "type": "string",
+                      "enum": [
+                        "ok",
+                        "needs_reauth",
+                        "unavailable",
+                        "unknown"
+                      ]
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    },
+                    "runs": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "runsRevision": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64
+                    },
+                    "runsAt": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "program"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "address"
+                            },
+                            "host": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 255
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "host"
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "effect": {
+                            "type": "string",
+                            "enum": [
+                              "reads",
+                              "changes",
+                              "sends"
+                            ]
+                          },
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "rule": {
+                            "type": "string",
+                            "enum": [
+                              "allow",
+                              "ask",
+                              "never"
+                            ]
+                          },
+                          "placeKept": {
+                            "type": "object",
+                            "properties": {
+                              "asker": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "asker",
+                              "label",
+                              "at"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "effect",
+                          "enabled",
+                          "rule"
+                        ]
+                      }
+                    },
+                    "events": {
+                      "maxItems": 256,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "every": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "filters": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "defaultValue": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "label"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "every"
+                        ]
+                      }
+                    },
+                    "secrets": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "kept": {
+                            "type": "boolean"
+                          },
+                          "optional": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "kept"
+                        ]
+                      }
+                    },
+                    "door": {
+                      "type": "object",
+                      "properties": {
+                        "command": {
+                          "type": "string",
+                          "maxLength": 4096
+                        },
+                        "line": {
+                          "type": "string",
+                          "maxLength": 8192
+                        },
+                        "link": {
+                          "type": "object",
+                          "properties": {
+                            "state": {
+                              "type": "string",
+                              "enum": [
+                                "linked",
+                                "offered",
+                                "unwritable",
+                                "taken"
+                              ]
+                            },
+                            "path": {
+                              "type": "string",
+                              "maxLength": 4096
+                            }
+                          },
+                          "required": [
+                            "state",
+                            "path"
+                          ]
+                        },
+                        "oldName": {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "number"
+                            },
+                            "cwd": {
+                              "type": "string",
+                              "maxLength": 4096
+                            }
+                          },
+                          "required": [
+                            "at",
+                            "cwd"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "command",
+                        "line",
+                        "link"
+                      ]
+                    },
+                    "signIn": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "held": {
+                      "type": "string",
+                      "const": "loopback-policy"
+                    },
+                    "client": {
+                      "type": "object",
+                      "properties": {
+                        "kept": {
+                          "type": "boolean"
+                        },
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_client",
+                            "deleted_client"
+                          ]
+                        },
+                        "retiring": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "runClient": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "endsAt": {
+                          "type": "number"
+                        },
+                        "mcp": {
+                          "type": "object",
+                          "properties": {
+                            "refused": {
+                              "type": "string",
+                              "enum": [
+                                "agent",
+                                "service"
+                              ]
+                            },
+                            "services": {
+                              "minItems": 1,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar"
+                                ]
+                              }
+                            },
+                            "off": {
+                              "minItems": 1,
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar",
+                                  "drive",
+                                  "docs",
+                                  "sheets"
+                                ]
+                              }
+                            },
+                            "link": {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          },
+                          "required": [
+                            "refused",
+                            "link"
+                          ]
+                        },
+                        "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "kept"
+                      ]
+                    },
+                    "bank": {
+                      "type": "object",
+                      "properties": {
+                        "bank": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "country": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{2}$"
+                        },
+                        "psuType": {
+                          "type": "string",
+                          "enum": [
+                            "personal",
+                            "business"
+                          ]
+                        },
+                        "validUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "maxValidUntil": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "renewingSoon": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "bank",
+                        "country",
+                        "psuType",
+                        "validUntil"
+                      ]
+                    },
+                    "asker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "account",
+                    "health",
+                    "paused",
+                    "actions"
+                  ]
+                }
+              },
+              "refreshPending": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "revision"
+                ]
+              },
+              "addable": {
+                "maxItems": 16,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "github",
+                        "gitlab",
+                        "github-enterprise",
+                        "bitbucket",
+                        "google",
+                        "bank",
+                        "mcp",
+                        "inbox",
+                        "stand-in"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "client": {
+                      "type": "object",
+                      "properties": {
+                        "kept": {
+                          "type": "boolean"
+                        },
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "invalid_client",
+                            "deleted_client"
+                          ]
+                        },
+                        "retiring": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "runClient": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "endsAt": {
+                          "type": "number"
+                        },
+                        "mcp": {
+                          "type": "object",
+                          "properties": {
+                            "refused": {
+                              "type": "string",
+                              "enum": [
+                                "agent",
+                                "service"
+                              ]
+                            },
+                            "services": {
+                              "minItems": 1,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar"
+                                ]
+                              }
+                            },
+                            "off": {
+                              "minItems": 1,
+                              "maxItems": 5,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "gmail",
+                                  "calendar",
+                                  "drive",
+                                  "docs",
+                                  "sheets"
+                                ]
+                              }
+                            },
+                            "link": {
+                              "type": "string",
+                              "maxLength": 2048
+                            }
+                          },
+                          "required": [
+                            "refused",
+                            "link"
+                          ]
+                        },
+                        "withoutDrive": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "kept"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "name"
+                  ]
+                }
+              },
+              "appEvents": {
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "events": {
+                      "maxItems": 32,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "every": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          },
+                          "filters": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "defaultValue": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "label"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "label",
+                          "every"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "events"
+                  ]
+                }
+              },
+              "signingIn": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "attempt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "page": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  }
+                },
+                "required": [
+                  "name",
+                  "page"
+                ]
+              }
+            },
+            "required": [
+              "integrations",
+              "addable"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "view"
+        ]
+      }
+    },
+    "inf:integrations:bank:link-cancel": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "linkId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "integrations": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "gitlab",
+                    "github-enterprise",
+                    "bitbucket",
+                    "google",
+                    "bank",
+                    "mcp",
+                    "inbox",
+                    "stand-in"
+                  ]
+                },
+                "host": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "renamed": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "for": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "for"
+                  ]
+                },
+                "account": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "health": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "needs_reauth",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "paused": {
+                  "type": "boolean"
+                },
+                "runs": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "reads",
+                          "changes",
+                          "sends"
+                        ]
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "rule": {
+                        "type": "string",
+                        "enum": [
+                          "allow",
+                          "ask",
+                          "never"
+                        ]
+                      },
+                      "placeKept": {
+                        "type": "object",
+                        "properties": {
+                          "asker": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "asker",
+                          "label",
+                          "at"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "effect",
+                      "enabled",
+                      "rule"
+                    ]
+                  }
+                },
+                "events": {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "filters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "defaultValue": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "label"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "every"
+                    ]
+                  }
+                },
+                "secrets": {
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "kept": {
+                        "type": "boolean"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "kept"
+                    ]
+                  }
+                },
+                "door": {
+                  "type": "object",
+                  "properties": {
+                    "command": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "line": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "link": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "linked",
+                            "offered",
+                            "unwritable",
+                            "taken"
+                          ]
+                        },
+                        "path": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "path"
+                      ]
+                    },
+                    "oldName": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "number"
+                        },
+                        "cwd": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "cwd"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "command",
+                    "line",
+                    "link"
+                  ]
+                },
+                "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "boolean"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_client",
+                        "deleted_client"
+                      ]
+                    },
+                    "retiring": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "runClient": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "endsAt": {
+                      "type": "number"
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "service"
+                          ]
+                        },
+                        "services": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar"
+                            ]
+                          }
+                        },
+                        "off": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar",
+                              "drive",
+                              "docs",
+                              "sheets"
+                            ]
+                          }
+                        },
+                        "link": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "refused",
+                        "link"
+                      ]
+                    },
+                    "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ]
+                },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "account",
+                "health",
+                "paused",
+                "actions"
+              ]
+            }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
+          },
+          "addable": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "gitlab",
+                    "github-enterprise",
+                    "bitbucket",
+                    "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -171296,6 +174362,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"
@@ -171678,6 +174745,56 @@
                     "kept"
                   ]
                 },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
                 "asker": {
                   "type": "string",
                   "minLength": 1,
@@ -171733,6 +174850,7 @@
                     "github-enterprise",
                     "bitbucket",
                     "google",
+                    "bank",
                     "mcp",
                     "inbox",
                     "stand-in"

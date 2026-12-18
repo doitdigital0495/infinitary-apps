@@ -188,6 +188,11 @@ export type IntegrationConnection = {
   host?: string;
   /** Who it is signed in as; null until it has answered once, or where nothing signs in. */
   account: string | null;
+  /**
+   * Optional stable identity fingerprint for approval scoping when display `account`
+   * text alone cannot distinguish a changed approved account set (e.g. Bank rows).
+   */
+  accountIdentity?: string;
   health: ForgeSignInState;
   /** Its name until the person renames it; the kind's name without one. */
   name?: string;
@@ -202,6 +207,8 @@ export type IntegrationConnection = {
   door?: IntegrationDoorView;
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
+  /** Read-only bank connection facts (`IntegrationView.bank`). */
+  bank?: IntegrationView["bank"];
   /** What holds it unstarted, for Settings (`IntegrationView.held`). */
   held?: IntegrationView["held"];
   /**

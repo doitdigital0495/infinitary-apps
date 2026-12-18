@@ -28,6 +28,8 @@ export const FIRSTMATE_READER = "firstmate";
 const fileSchema = z.object({
   /** The captain's last delete: everything read before it is due. */
   deleteBefore: z.number().nullable(),
+  /** Per-label delete timestamps (e.g. removing one provider scrubs only its fence label). */
+  deleteBeforeByLabel: z.record(z.string().min(1).max(64), z.number()).default({}),
   /** Each conversation's hours (`at / READ_HOUR_MS`, floored) that hold words not yet replaced. */
   hours: z.record(z.string().min(1).max(64), z.array(z.number().int().nonnegative())),
   /** Each task's files from outside in its hand-over folder: kept name, its kind's label, and when. */
@@ -129,9 +131,20 @@ export class OutsideReads {
     return this.state.deleteBefore;
   }
 
+  deleteBeforeLabel(label: string): number | null {
+    return this.state.deleteBeforeByLabel[label] ?? null;
+  }
+
   /** The captain asked to delete everything read before `at`. */
   setDeleteBefore(at: number): void {
     this.state.deleteBefore = Math.max(at, this.state.deleteBefore ?? 0);
+    this.write();
+  }
+
+  /** One provider was removed: delete only spans fenced under `label` read before `at`. */
+  setDeleteBeforeLabel(label: string, at: number): void {
+    const prev = this.state.deleteBeforeByLabel[label] ?? 0;
+    this.state.deleteBeforeByLabel[label] = Math.max(at, prev);
     this.write();
   }
 
@@ -139,7 +152,7 @@ export class OutsideReads {
     try {
       return fileSchema.parse(JSON.parse(readFileSync(join(this.root, FILE), "utf8")));
     } catch {
-      return { deleteBefore: null, hours: {}, files: {} };
+      return { deleteBefore: null, deleteBeforeByLabel: {}, hours: {}, files: {} };
     }
   }
 

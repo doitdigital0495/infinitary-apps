@@ -30,7 +30,7 @@ export function startHomeSavedOutsideData({
   outsideReads: SavedOutsideDataOptions["reads"];
   panelOutside: PanelOutsideData;
   tasks: Pick<TaskService, "get" | "list">;
-  integrations: Pick<IntegrationsService, "kept" | "legacyCalls">;
+  integrations: Pick<IntegrationsService, "kept" | "legacyCalls" | "bank">;
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
   settings: Pick<SettingsStore, "getFirstmateClaudeSession">;
   firstmate: Pick<FirstmateAgent, "conversationBusy" | "releaseConversation" | "conversationHeld">;
@@ -75,6 +75,10 @@ export function startHomeSavedOutsideData({
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
     now: ticker.now,
     log: (line) => console.warn(`[infinitary] ${line}`),
+    onDelete: (label) => {
+      if (!label) integrations.bank.clearCache();
+    },
+    onSweep: () => integrations.bank.pruneExpiredCache(),
   });
   ticker.register("outside-data", TICK_PERIOD_MS, () => savedOutsideData.sweep());
   return savedOutsideData;

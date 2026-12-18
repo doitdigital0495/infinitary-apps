@@ -1294,6 +1294,7 @@
   "settingsModelsSummaryDecisionsUnanswered": "quyết định: chưa trả lời",
   "settingsModelsSummaryNew": "{count} mới",
   "settingsModelsSummaryNotInUse": "{count} không dùng",
+  "settingsOutsideDataBankData": "dữ liệu ngân hàng",
   "settingsOutsideDataDelete": "Xóa {what}",
   "settingsOutsideDataDeleteButton": "Xóa",
   "settingsOutsideDataDescription": "Thay thế {what} mà thuyền phó và thủy thủ đoàn đã đọc bằng một ghi chú, trong mọi cuộc trò chuyện đã lưu trên {computer} và trên các máy tính chạy công việc của bạn. Dữ liệu này cũng tự động bị xóa sau {days} ngày kể từ khi đọc.",
