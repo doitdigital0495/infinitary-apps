@@ -44,7 +44,7 @@ struct PhoneGoogleSection: View {
                     .accessibilityIdentifier("google-problem")
             }
             ForEach(google.bankRows, id: \.id) { bankRow in
-                VStack(alignment: .leading, spacing: PhoneTheme.space1) {
+                VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                     Text(bankRow.name ?? bankRow.bank?.bank ?? PhoneMessages.integrationsBankChip())
                         .font(PhoneFont.headline)
                     if let summary = bankRow.account {
