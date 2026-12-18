@@ -72,6 +72,10 @@ on:
         description: Build on GitHub's hosted Windows and skip the fresh Windows 11 check (an outside contributor's pull request)
         type: boolean
         default: false
+      check_runner:
+        description: The label the fresh-machine checks run on instead of the PC's Windows 11 machine, such as windows-2025 for GitHub's hosted Windows, a stand-in for a clean Windows 11 (a fork's release, docs/alpha.md, "Fork releases"); empty keeps the PC's machine
+        type: string
+        default: ''
       queue:
         description: The fresh Windows 11 machine's queue - release for a publishing release, batch for a merge batch, empty for any other run, which waits behind both
         required: false
@@ -617,7 +621,7 @@ jobs:
     # other run's. Each queue needs a label of its own, since among jobs that
     # share one label GitHub hands a new runner the oldest job, whichever job
     # the service started it for.
-    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
+    runs-on: ${{ inputs.check_runner || vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
     # The installer journey's 45 minutes, or the card overlay's 20 after its
     # own install, with room.
     timeout-minutes: 80
@@ -866,7 +870,7 @@ jobs:
         round: ${{ fromJSON(needs.build.outputs.rounds) }}
         channel: [alpha, stable]
     # The check job's label, by the same queue.
-    runs-on: ${{ vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
+    runs-on: ${{ inputs.check_runner || vars.WINDOWS_CLEAN_RUNNER || (inputs.queue == 'release' && 'shell-pc-win11-release') || (inputs.queue == 'batch' && 'shell-pc-win11-batch') || 'shell-pc-win11' }}
     timeout-minutes: 60
     defaults:
       run:

@@ -5,8 +5,8 @@ name: fork-release
 #
 # Dispatch-only:
 # - dry-run: validates inputs, calls linux-packages.yml (hosted: true) and
-#   windows.yml twice (the installer check and the update check, each on a
-#   fresh Windows 11 machine) to build and check the Linux .deb and Windows
+#   windows.yml twice (the installer check and the update check, each on
+#   hosted windows-2025 as a stand-in for a clean Windows 11) to build and check the Linux .deb and Windows
 #   x64 NSIS installer and zip, assembles feeds/ and releases/v<version>/ into
 #   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
 #   workflow artifact without creating a GitHub release.
@@ -208,10 +208,11 @@ jobs:
       trigger: Manual request
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
-      # The installer builds on hosted windows-2025 and is checked on a fresh
-      # Windows 11 machine the fork registers under shell-pc-win11, so a
-      # missing runner leaves this job waiting rather than skipping the
-      # check (docs/alpha.md, "Fork releases").
+      # Hosted Windows Server stands in for a clean Windows 11 machine until
+      # the fork registers one: set the variable FORK_WINDOWS_CHECK_RUNNER to
+      # its label (shell-pc-win11) and the checks run there instead
+      # (docs/alpha.md, "Fork releases").
+      check_runner: ${{ vars.FORK_WINDOWS_CHECK_RUNNER || 'windows-2025' }}
 
   windows-update:
     name: Manual request · Windows update check
@@ -222,6 +223,7 @@ jobs:
       ref: ${{ needs.resolve.outputs.source_commit }}
       # Its test versions carry their own versions and no release notes, so it
       # passes no release version.
+      check_runner: ${{ vars.FORK_WINDOWS_CHECK_RUNNER || 'windows-2025' }}
       update_check: true
 
   assemble:

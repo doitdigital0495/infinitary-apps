@@ -1311,6 +1311,24 @@ describe("windows.yml's runners", () => {
     },
   );
 
+  // d:d-9jyc4g with the captain's words "skip it" for the Windows 11 runner: a
+  // fork's release names the hosted machine as its stand-in, and a variable
+  // it may later set moves both checks onto a registered clean machine.
+  it.each(["check", "update"])("runs %s where a caller's check_runner names", (id) => {
+    expect(
+      runner(id, { WINDOWS_CLEAN_RUNNER: "clean" }, false, { check_runner: "windows-2025" }),
+    ).toBe("windows-2025");
+  });
+
+  it("has fork-release pass hosted Windows unless FORK_WINDOWS_CHECK_RUNNER names a label", () => {
+    const passed = (id: string, vars: Record<string, string>) =>
+      workflowString(jobsOf("fork-release.yml")[id]?.with?.check_runner ?? "", { vars });
+    for (const id of ["windows", "windows-update"]) {
+      expect(passed(id, {})).toBe("windows-2025");
+      expect(passed(id, { FORK_WINDOWS_CHECK_RUNNER: "shell-pc-win11" })).toBe("shell-pc-win11");
+    }
+  });
+
   /**
    * The PC's placement service starts a release's fresh Windows 11 jobs first,
    * then a merge batch's, then every other run's, and each needs a label of its
