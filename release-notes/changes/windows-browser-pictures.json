@@ -3,10 +3,10 @@
     {
       "id": "windows-browser-pictures-stream",
       "kind": "fix",
-      "title": "Task browser screenshots no longer time out on Windows",
-      "body": "On Windows, when a task's browser runs in the browser installed on your computer, a crewmate taking a picture of the page now reads a frame from the page's picture stream instead of waiting on a screenshot that stalls while the window is minimized.",
+      "title": "A crewmate's pictures of a page no longer fail on Windows",
+      "body": "On Windows, when a task's browser runs in the browser installed on your computer, a crewmate can take pictures of the page again; before, each picture failed after a few seconds while the browser's window stayed minimized.",
       "area": "crewmates",
-      "noPicture": "The fix resolves a timeout when taking task browser screenshots on Windows rather than changing anything drawn on screen.",
+      "noPicture": "The fix resolves a timeout when taking task browser pictures on Windows rather than changing anything drawn on screen.",
       "provenance": { "origin": "change" }
     }
   ]
