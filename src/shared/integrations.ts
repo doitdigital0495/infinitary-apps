@@ -571,7 +571,7 @@ export const integrationSettingsPatchSchema = z
     name: integrationNameSchema.nullable().optional(),
     paused: z.boolean().optional(),
     actions: z.record(integrationActionNameSchema, z.boolean()).optional(),
-    /** Original tool identity displayed by Settings when toggling a `startsOff` action. */
+    /** Displayed opaque `action.tool` consent token echoed by Settings when toggling a `startsOff` action. */
     actionTools: z.record(integrationActionNameSchema, z.string().min(1).max(256)).optional(),
   })
   .strict();

@@ -708,7 +708,7 @@ export function mcpIntegration(
       getAccess: () => (isPending() ? pendingAccess.get(id) : access.get(id)),
       clearAccess: () => (isPending() ? pendingAccess.delete(id) : access.delete(id)),
       now,
-      renewEarlyMs: RENEW_EARLY_MS,
+      renewEarlyMs: () => (isPending() ? 0 : RENEW_EARLY_MS),
       renew: (auth) => (isPending() ? Promise.reject(signedOutError(id)) : renew(id, auth)),
     });
   };
@@ -1485,7 +1485,7 @@ export function mcpIntegration(
         mine = await signInFor(id, server.name, url, network, challenge, handle, earlier);
         const link = await connectSignedIn(server);
         try {
-          const lists = savedLists(await listed(link.client));
+          const lists = savedLists(await listed(link.client), serverOf(id));
           handle.signal.throwIfAborted();
           commitPending(id);
           update(id, { health: "ok", ...lists });

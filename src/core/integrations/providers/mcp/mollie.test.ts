@@ -830,4 +830,54 @@ describe("Mollie read-only MCP connector", () => {
     expect(actionSignature(ordinaryAtSpec)).toBe(JSON.stringify(["Read team notes.", "reads"]));
     expect(actionToolViewField("c-ref-1", ordinaryAtSpec)).toEqual({});
   });
+
+  it("preserves saved action names for colliding tools reordered during Sign in again and accepts short-lived (<30s) candidate tokens", async () => {
+    // Short-lived candidate token (15s, under 30s early-renewal window) succeeds on both Add and
+    // Sign in again without premature renewal, then renews normally once committed.
+    const world = await mollieWorld({ lifetime: 15 });
+    world.mollie.notes.setCollidingOrder("ab");
+    await world.add();
+    expect(world.mollie.renewalsAsked).toEqual([]);
+
+    const getRow = () => {
+      const found = world.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
+      if (!found) throw new Error("Mollie row missing");
+      return found;
+    };
+    const row = getRow();
+    const readPayments = row.actions.find((a) => a.label === "list_payments");
+    const collidingPayments = row.actions.find((a) => a.label === "list-payments");
+    if (!readPayments || !collidingPayments) throw new Error("Colliding tools missing");
+    expect(readPayments.name).toBe("list_payments");
+    expect(collidingPayments.name).toBe("list_payments_2");
+    expect(readPayments.enabled).toBe(true);
+
+    // Switch `list_payments` Off in settings.json, then flip discovery order during Sign in again:
+    // saved action names must stay pinned so `list_payments` stays Off and does not flip back On.
+    world.service.configure(row.id, { actions: { [readPayments.name]: false } });
+    expect(getRow().actions.find((a) => a.label === "list_payments")?.enabled).toBe(false);
+
+    world.mollie.notes.setCollidingOrder("ba");
+    world.advance(5_000);
+    await world.service.signInAgain(row.id);
+    expect(world.mollie.renewalsAsked).toEqual([]);
+
+    const afterReauth = getRow();
+    const readAfter = afterReauth.actions.find((a) => a.label === "list_payments");
+    const collidingAfter = afterReauth.actions.find((a) => a.label === "list-payments");
+    expect(readAfter?.name).toBe("list_payments");
+    expect(readAfter?.enabled).toBe(false);
+    expect(collidingAfter?.name).toBe("list_payments_2");
+
+    // After commit, normal early renewal still runs when the committed short-lived token approaches expiry.
+    world.service.setRule(
+      row.id,
+      "get_balance",
+      true,
+      afterReauth.actions.find((a) => a.name === "get_balance")?.tool,
+    );
+    const read = await world.call("get_balance", {});
+    expect(read.refused).toBeUndefined();
+    expect(world.mollie.renewalsAsked.length).toBeGreaterThanOrEqual(1);
+  });
 });

@@ -257,7 +257,7 @@ export function boundAuthProvider(args: {
   getAccess: () => { token: string; expiresAt?: number; auth?: string } | undefined;
   clearAccess: () => void;
   now: () => number;
-  renewEarlyMs: number;
+  renewEarlyMs: () => number;
   renew: (expectedAuth?: string) => Promise<void>;
 }) {
   const matches = () =>
@@ -275,7 +275,7 @@ export function boundAuthProvider(args: {
       const held = usable();
       if (
         !held ||
-        (held.expiresAt !== undefined && held.expiresAt - args.now() < args.renewEarlyMs)
+        (held.expiresAt !== undefined && held.expiresAt - args.now() < args.renewEarlyMs())
       )
         await args.renew(args.boundAuth);
       return usable()?.token;
