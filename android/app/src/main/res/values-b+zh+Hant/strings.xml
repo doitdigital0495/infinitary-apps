@@ -2383,7 +2383,7 @@
     <string name="integrationsBankPasteLabel">返回網址</string>
     <string name="integrationsBankPasteLead">請在銀行應用程式或瀏覽器中核准唯讀存取。當瀏覽器停在無法連線的頁面時，從網址列複製完整網址並貼上至下方。</string>
     <string name="integrationsBankPasteTitle">完成銀行連結</string>
-    <string name="integrationsBankPickLead">選擇要以唯讀方式連結的銀行與帳戶類型。你可以連結多家銀行。</string>
+    <string name="integrationsBankPickLead">選擇要以唯讀方式連結的銀行與帳戶類型（清單包含 Revolut 與 PayPal）。你可以連結多家銀行或多個帳戶；第二個 PayPal 帳號最好在瀏覽器的私密視窗中連結，否則 PayPal 登入會重複使用第一個帳號。</string>
     <string name="integrationsBankPickTitle">選擇銀行</string>
     <string name="integrationsBankRenewTitle">續期 %1$s 授權</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s 個帳戶</string>

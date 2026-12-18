@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } 
 import { join } from "node:path";
 import { bankPsuTypeSchema } from "@shared/bank";
 import { forgeSignInStateSchema } from "@shared/forges";
-import { integrationIdSchema } from "@shared/integrations";
+import { integrationIdSchema, integrationNameSchema } from "@shared/integrations";
 import { z } from "zod";
 
 /**
@@ -54,6 +54,8 @@ export type BankAccountRecord = z.infer<typeof bankAccountRecordSchema>;
 const bankConnectionRecordSchema = z
   .object({
     id: integrationIdSchema,
+    /** Clean default display name (e.g. "PayPal", "PayPal 2"); older records omit it and fall back to `bank`. */
+    name: integrationNameSchema.optional(),
     bank: z.string().min(1).max(200),
     country: z.string().regex(/^[A-Z]{2}$/),
     psuType: bankPsuTypeSchema,

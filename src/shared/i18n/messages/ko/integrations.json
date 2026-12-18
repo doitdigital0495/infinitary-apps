@@ -74,7 +74,7 @@
   "integrationsBankPasteLabel": "반환된 주소",
   "integrationsBankPasteLead": "은행 앱이나 브라우저에서 읽기 전용 액세스를 승인하세요. 브라우저가 연결할 수 없는 페이지에 도달하면 주소 표시줄의 전체 주소를 복사해 아래에 붙여 넣으세요.",
   "integrationsBankPasteTitle": "은행 연결 완료",
-  "integrationsBankPickLead": "읽기 전용으로 연결할 은행과 계좌 유형을 선택하세요. 여러 은행을 연결할 수 있습니다.",
+  "integrationsBankPickLead": "읽기 전용으로 연결할 은행과 계좌 유형을 선택하세요(목록에는 Revolut과 PayPal도 포함됩니다). 여러 은행이나 계좌를 연결할 수 있으며, 두 번째 PayPal 계정은 PayPal 로그인이 첫 번째 계정을 재사용하므로 브라우저의 프라이빗 창에서 연결하는 것이 가장 좋습니다.",
   "integrationsBankPickTitle": "은행 선택",
   "integrationsBankRenewTitle": "{bank} 동의 갱신",
   "integrationsBankRowSummaryMany": "{type} · 계좌 {count}개",

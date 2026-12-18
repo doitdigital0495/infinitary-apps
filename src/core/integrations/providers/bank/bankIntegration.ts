@@ -33,6 +33,7 @@ import {
   isValidHttpsUrl,
   mergeTransactions,
   nextBankRowId,
+  nextBankRowName,
   parseBalances,
   parseSessionAccounts,
   parseTransactionsPage,
@@ -1133,7 +1134,7 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
               });
         return {
           id: record.id,
-          name: record.bank,
+          name: record.name ?? record.bank,
           account,
           accountIdentity: accountIdentityOf(record),
           health: effectiveHealth(record),
@@ -1561,8 +1562,10 @@ export function bankIntegration(options: BankIntegrationOptions): BankIntegratio
             };
           } else {
             id = nextBankRowId(pending.bank, all);
+            const name = nextBankRowName(pending.bank, all);
             all.push({
               id,
+              name,
               bank: pending.bank,
               country: pending.country,
               psuType: pending.psuType,

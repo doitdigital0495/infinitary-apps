@@ -2383,7 +2383,7 @@
     <string name="integrationsBankPasteLabel">返されたアドレス</string>
     <string name="integrationsBankPasteLead">銀行のアプリまたはブラウザで読み取り専用アクセスを承認してください。到達できないページが表示されたら、アドレスバーのURL全体をコピーして下に貼り付けてください。</string>
     <string name="integrationsBankPasteTitle">銀行連携を完了</string>
-    <string name="integrationsBankPickLead">読み取り専用で連携する銀行と口座種別を選択してください。複数の銀行を連携できます。</string>
+    <string name="integrationsBankPickLead">読み取り専用で連携する銀行と口座種別を選択してください（リストには Revolut と PayPal も含まれます）。複数の銀行や口座を連携できます。2 つ目の PayPal アカウントは、そのままでは最初のアカウントが再利用されるため、ブラウザのプライベートウィンドウから連携することをおすすめします。</string>
     <string name="integrationsBankPickTitle">銀行を選択</string>
     <string name="integrationsBankRenewTitle">%1$sの同意を更新</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s口座</string>

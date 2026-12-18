@@ -2629,7 +2629,7 @@
     <string name="integrationsBankPasteLabel">Возвращённый адрес</string>
     <string name="integrationsBankPasteLead">Подтвердите доступ только для чтения в приложении или браузере банка. Когда браузер откроет недоступную страницу, скопируйте полный адрес из адресной строки и вставьте его ниже.</string>
     <string name="integrationsBankPasteTitle">Завершить подключение банка</string>
-    <string name="integrationsBankPickLead">Выберите банк и тип счёта для подключения только для чтения. Можно подключить несколько банков.</string>
+    <string name="integrationsBankPickLead">Выберите банк и тип счёта для подключения только для чтения (в списке есть Revolut и PayPal). Можно подключить несколько банков или счетов; второй аккаунт PayPal лучше подключать в приватном окне браузера, иначе вход в PayPal повторно использует первый аккаунт.</string>
     <string name="integrationsBankPickTitle">Выберите банк</string>
     <string name="integrationsBankRenewTitle">Продлить согласие %1$s</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s счетов</string>

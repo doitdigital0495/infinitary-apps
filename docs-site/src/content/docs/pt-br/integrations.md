@@ -9,7 +9,7 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -183,8 +183,8 @@ As contas bancárias se conectam somente para leitura por meio do seu próprio a
 3. Abra o Painel de Controle do Enable Banking, crie um aplicativo Production somente com **Account Information** (modo restrito gratuito), preencha o e-mail de contato, a URL da política de privacidade e a URL dos termos obrigatórios, cole a URL de redirecionamento (`https://enablebanking-callback.invalid/callback`) e salve e envie o certificado público (`.pem`).
 4. Ative o aplicativo no Painel de Controle do Enable Banking (modo restrito gratuito) e vincule cada conta bancária que deseja ler ao aplicativo.
 5. Cole seu **ID do aplicativo** e clique em **Salvar e continuar**.
-6. Escolha seu banco (por exemplo Rabobank ou Knab) e o tipo de conta (**Pessoal** ou **Empresarial**), depois clique em **Continuar para o banco**.
-7. Aprove o acesso somente leitura no app ou navegador do banco. Quando o navegador parar em uma página inacessível, copie o endereço completo da barra de endereços, cole em **Endereço retornado** e clique em **Concluir vinculação**.
+6. Escolha seu banco (a lista inclui Rabobank, Knab, Revolut e PayPal) e o tipo de conta (**Pessoal** ou **Empresarial**), depois clique em **Continuar para o banco**.
+7. Aprove o acesso somente leitura no app ou navegador do banco. Quando o navegador parar em uma página inacessível, copie o endereço completo da barra de endereços, cole em **Endereço retornado** e clique em **Concluir vinculação**. Vincular uma segunda conta do mesmo banco dá a ela um nome numerado limpo (como `PayPal 2`); uma segunda conta do PayPal vincula melhor em uma janela privativa do navegador, pois o login do PayPal reutiliza a primeira conta caso contrário.
 
 Cada linha bancária oferece três ações de leitura — **accounts**, **balances** e **transactions** — todas começando em **Asks you**. Não existe nenhum caminho de pagamento no Infinitary. As leituras usam um cache local curto (informando sua idade) e respeitam o limite de 4 leituras ao vivo por conta a cada 24 horas. As respostas são marcadas como dados externos (`bank-data`) e substituídas após 30 dias ou imediatamente em **Data**. O consentimento dura no máximo 180 dias com aviso uma semana antes; remover encerra a sessão no Enable Banking e esquece as chaves em Secrets.
 

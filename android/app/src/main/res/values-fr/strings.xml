@@ -2547,7 +2547,7 @@
     <string name="integrationsBankPasteLabel">Adresse de retour</string>
     <string name="integrationsBankPasteLead">Approuvez l\'accès en lecture seule dans l\'application ou le navigateur de votre banque. Lorsque le navigateur atteint une page inaccessible, copiez l\'adresse complète dans la barre d\'adresse et collez-la ci-dessous.</string>
     <string name="integrationsBankPasteTitle">Terminer la liaison bancaire</string>
-    <string name="integrationsBankPickLead">Choisissez une banque et un type de compte à lier en lecture seule. Vous pouvez lier plusieurs banques.</string>
+    <string name="integrationsBankPickLead">Choisissez une banque et un type de compte à lier en lecture seule (la liste inclut Revolut et PayPal). Vous pouvez lier plusieurs banques ou comptes ; un second compte PayPal se lie mieux depuis une fenêtre de navigation privée, car la connexion PayPal réutilise sinon le premier compte.</string>
     <string name="integrationsBankPickTitle">Choisissez votre banque</string>
     <string name="integrationsBankRenewTitle">Renouveler le consentement %1$s</string>
     <string name="integrationsBankRowSummaryMany">%2$s · %1$s comptes</string>

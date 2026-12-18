@@ -74,7 +74,7 @@
   "integrationsBankPasteLabel": "返されたアドレス",
   "integrationsBankPasteLead": "銀行のアプリまたはブラウザで読み取り専用アクセスを承認してください。到達できないページが表示されたら、アドレスバーのURL全体をコピーして下に貼り付けてください。",
   "integrationsBankPasteTitle": "銀行連携を完了",
-  "integrationsBankPickLead": "読み取り専用で連携する銀行と口座種別を選択してください。複数の銀行を連携できます。",
+  "integrationsBankPickLead": "読み取り専用で連携する銀行と口座種別を選択してください（リストには Revolut と PayPal も含まれます）。複数の銀行や口座を連携できます。2 つ目の PayPal アカウントは、そのままでは最初のアカウントが再利用されるため、ブラウザのプライベートウィンドウから連携することをおすすめします。",
   "integrationsBankPickTitle": "銀行を選択",
   "integrationsBankRenewTitle": "{bank}の同意を更新",
   "integrationsBankRowSummaryMany": "{type} · {count}口座",
