@@ -177,6 +177,7 @@ export class PanelRuntimes {
   private readonly clock: PanelClock;
   private readonly live = new Set<Runtime>();
   private readonly stopListeners = new Set<(runtime: PanelRuntime, stop: PanelStop) => void>();
+  private shuttingDown = false;
 
   constructor(private readonly options: PanelRuntimesOptions) {
     this.clock = options.clock ?? realClock;
@@ -213,6 +214,11 @@ export class PanelRuntimes {
     entryPath: string,
     services: PanelRuntimeServices,
   ): Promise<PanelRuntime> {
+    if (this.shuttingDown) {
+      return Promise.reject(
+        new Error(`"${identity.id}"'s background work did not start: the app is quitting`),
+      );
+    }
     const held = this.options.stops.holding(identity);
     if (held) return Promise.reject(new PanelStoppedError(held));
     const spawner = this.options.spawner;
@@ -242,6 +248,16 @@ export class PanelRuntimes {
   disposeAll(): void {
     for (const runtime of [...this.live]) runtime.dispose();
     this.live.clear();
+  }
+
+  /**
+   * The app is quitting: dispose every running or starting runtime now and
+   * refuse new starts, without touching the database, so a signal ending a
+   * worker during shutdown cannot persist a `panel_stops` row.
+   */
+  beginShutdown(): void {
+    this.shuttingDown = true;
+    this.disposeAll();
   }
 
   /** How many runtimes are running now, for tests and Diagnostics. */
@@ -345,6 +361,13 @@ class Runtime implements PanelRuntime {
     if (this.state === "disposed" || this.state === "stopped") return;
     this.state = "disposed";
     this.end(new Error(`"${this.identity.id}"'s background work was stopped by the app`));
+    if (!this.exited) {
+      try {
+        this.send({ type: "stop" });
+      } catch {
+        // The child may already be gone; kill() still ensures it ends.
+      }
+    }
     void this.kill();
     this.settings.onGone();
   }

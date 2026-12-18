@@ -247,9 +247,14 @@ export class ShellHome {
 export async function closeHome(mode: {
   connection: { close: () => Promise<void> };
   stopSsh: () => Promise<void>;
-  core: { dispose: () => Promise<void> };
+  core: { beginDispose?: () => void; dispose: () => Promise<void> };
 }): Promise<void> {
   let failed: { error: unknown } | undefined;
+  try {
+    mode.core.beginDispose?.();
+  } catch (error) {
+    failed ??= { error };
+  }
   for (const step of [
     () => mode.connection.close(),
     () => mode.stopSsh(),

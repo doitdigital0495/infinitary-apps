@@ -1229,7 +1229,10 @@ export async function startApp(
       // saved data (`accepted`, above), not only once its first mate started; one that controls
       // another computer reads none, and ends below. Once a stop was asked, the stop alone ends
       // the run, with its own reason, after that disposal.
-      if (windowless) deferCoreDisposal(app, () => shell.dispose());
+      if (windowless)
+        deferCoreDisposal(app, () => shell.dispose(), {
+          beforeDispose: () => shell.beginDispose(),
+        });
       // Before a run from source first opens the person's own record, and
       // before any run whose build would migrate it past what the installed
       // app opens, it keeps a copy to go back to
@@ -1393,7 +1396,9 @@ export async function startApp(
       reopen = opened.reopen;
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
-      deferCoreDisposal(app, () => shell.dispose());
+      deferCoreDisposal(app, () => shell.dispose(), {
+        beforeDispose: () => shell.beginDispose(),
+      });
     });
     // The window's start leaves a failure to the process's own handlers
     // (./processErrors.ts); a run that could not start ends with its reason,

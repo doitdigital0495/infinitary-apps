@@ -926,8 +926,18 @@ export class Shell {
     return this.dispatch("inf:plugins:library", [{ version }]);
   }
 
+  /**
+   * Synchronously marks shutdown-sensitive core children (panel background
+   * workers) as shutting down without touching SQLite, before deferred
+   * disposal awaits network or SSH teardown.
+   */
+  beginDispose(): void {
+    if (this.mode?.kind === "home") this.mode.core.beginDispose?.();
+  }
+
   /** Stops whatever this app is running, for a quit. */
   async dispose(): Promise<void> {
+    this.beginDispose();
     this.stopPolicy?.();
     // A start still going on finishes first, so its first mate is stopped too.
     await this.home.homing;

@@ -334,4 +334,50 @@ describe("PanelRuntimes' watch", () => {
       ["refresh", 3_600_000, null],
     ]);
   });
+
+  // Goal: on a clean app quit or VM reboot (SIGTERM), keep panel worker exits
+  // from being saved as panel_stops rows, including in-flight starts.
+  it("disposes running and starting runtimes on beginShutdown, records no panel_stops, and refuses new starts", async () => {
+    const { children, runtimes, stops, stopped } = setup();
+    const runningStart = runtimes.start(identity, "/tmp/running.mjs", services);
+    const runningChild = children[0] as StandIn;
+    runningChild.say({ type: "loaded", actions: [], background: [] });
+    const runtime = await runningStart;
+
+    const loadingIdentity: PanelRuntimeIdentity = { ...identity, id: "loading" };
+    const loadingStart = runtimes.start(loadingIdentity, "/tmp/loading.mjs", services);
+    const loadingChild = children[1] as StandIn;
+    // Simulate a child that exits asynchronously after SIGTERM rather than synchronously in kill().
+    runningChild.kill = () => {
+      runningChild.killed += 1;
+    };
+    loadingChild.kill = () => {
+      loadingChild.killed += 1;
+    };
+
+    runtimes.beginShutdown();
+
+    expect(runtime.state).toBe("disposed");
+    expect(runtimes.running).toBe(0);
+    expect(runningChild.sent).toContainEqual({ type: "stop" });
+    expect(loadingChild.sent).toContainEqual({ type: "stop" });
+    expect(runningChild.killed).toBe(1);
+    expect(loadingChild.killed).toBe(1);
+    await expect(loadingStart).rejects.toThrow(/stopped by the app/);
+
+    // Subsequent worker exits (e.g. from SIGTERM during reboot) must not record panel_stops.
+    runningChild.exit(null);
+    loadingChild.exit(null);
+    expect(stopped).toEqual([]);
+    expect(stops.holding(identity)).toBeNull();
+    expect(stops.holding(loadingIdentity)).toBeNull();
+
+    // New starts racing with shutdown are rejected without spawning or writing stops.
+    const lateIdentity: PanelRuntimeIdentity = { ...identity, id: "late" };
+    await expect(runtimes.start(lateIdentity, "/tmp/late.mjs", services)).rejects.toThrow(
+      /app is quitting/,
+    );
+    expect(children).toHaveLength(2);
+    expect(stops.holding(lateIdentity)).toBeNull();
+  });
 });

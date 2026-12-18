@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "panel-shutdown-no-false-stop",
+      "kind": "fix",
+      "area": "other",
+      "title": "Quitting the app or restarting a computer no longer marks healthy panels as stopped",
+      "body": "When the app quits cleanly or a Linux computer restarts, panel background work is now stopped before the rest of shutdown runs so healthy panels are not recorded as having exited on their own. Panels that genuinely crash or stop responding outside shutdown are still stopped and marked as before.",
+      "noPicture": "No screen changes: healthy panels simply remain running across a clean quit or restart instead of showing a stopped mark.",
+      "noDocsSite": "No docs site page describes the shutdown behavior of panel background workers.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
