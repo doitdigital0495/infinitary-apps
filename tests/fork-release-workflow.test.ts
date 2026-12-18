@@ -15,7 +15,7 @@ import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
 import { buildsFileSchema, channelBuildsProblem } from "../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, releaseSource } from "../src/core/update/releaseSource";
 import { createUpdateChecker } from "../src/core/update/updateChecker";
-import { loadYamlFile } from "./helpers/releaseWorkflows";
+import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // Fork release workflow and helper contracts (`docs/alpha.md`, "Fork releases").
@@ -131,6 +131,73 @@ describe("fork-release.yml workflow contract", () => {
     expect(workflow.jobs.assemble?.needs).toEqual(
       expect.arrayContaining(["windows", "windows-update"]),
     );
+  });
+
+  // d:d-9jyc4g: both Windows 11 checks run before assemble, so each call into
+  // windows.yml must start its own build steps and its own check job, and the
+  // two builds in one run must not share a concurrency group.
+  describe("its two calls into windows.yml, read as GitHub does", () => {
+    type WindowsStep = { name?: string; if?: string };
+    const windows = loadYamlFile(".github/workflows/windows.yml") as {
+      jobs: Record<string, { if?: string; concurrency?: { group: string }; steps?: WindowsStep[] }>;
+    };
+    const version = "0.8.19-alpha.9001";
+    const calls = {
+      windows: { hosted: false, update_check: false, version },
+      "windows-update": { hosted: false, update_check: true, version: "" },
+    };
+    // A called workflow never takes the dispatch-only reuse step, so it has no outputs.
+    const contexts = (inputs: Record<string, unknown>) => ({
+      inputs,
+      github: {
+        event_name: "workflow_dispatch",
+        workflow: "fork-release",
+        run_id: "1",
+        run_attempt: "1",
+      },
+      steps: { reuse: { outputs: {} }, catalog: { outcome: "success" } },
+    });
+    const ran = (call: keyof typeof calls, name: string): boolean => {
+      const step = windows.jobs.build?.steps?.find((candidate) => candidate.name === name);
+      expect(step, name).toBeDefined();
+      return Boolean(workflowValue(step?.if ?? "true", contexts(calls[call])));
+    };
+
+    it("passes each call the inputs the simulation reads", () => {
+      expect(workflow.jobs.windows?.with?.hosted).toBeUndefined();
+      expect(workflow.jobs["windows-update"]?.with?.version).toBeUndefined();
+      expect(workflow.jobs["windows-update"]?.with?.update_check).toBe(true);
+    });
+
+    it("builds the installer, with its release notes, only for the install check", () => {
+      for (const [name, installCheck] of [
+        ["Build the installer", true],
+        ["Fetch the verified release notes catalog", true],
+        ["Place the release notes catalog", true],
+        ["Verify the packaged release notes", true],
+        ["Build the update check's test versions", false],
+      ] as const) {
+        expect(ran("windows", name), `windows: ${name}`).toBe(installCheck);
+        expect(ran("windows-update", name), `windows-update: ${name}`).toBe(!installCheck);
+      }
+    });
+
+    it("starts the install job for one call and the update job for the other", () => {
+      const starts = (job: string, call: keyof typeof calls) =>
+        Boolean(workflowValue(windows.jobs[job]?.if ?? "true", contexts(calls[call])));
+      expect([starts("check", "windows"), starts("update", "windows")]).toEqual([true, false]);
+      expect([starts("check", "windows-update"), starts("update", "windows-update")]).toEqual([
+        false,
+        true,
+      ]);
+    });
+
+    it("gives the two builds in one run separate concurrency groups", () => {
+      const group = (call: keyof typeof calls) =>
+        workflowString(windows.jobs.build?.concurrency?.group ?? "", contexts(calls[call]));
+      expect(group("windows")).toBe("batch-stop-1-1-windows-build");
+      expect(group("windows-update")).toBe("batch-stop-1-1-windows-update-build");
+    });
   });
 
   it("sets up Node 24 in every job that runs TypeScript scripts directly", () => {

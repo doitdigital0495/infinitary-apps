@@ -141,7 +141,9 @@ jobs:
     # jobs failed (release.yml's stop, scripts/batch-stop.mjs); nothing else
     # enters it.
     concurrency:
-      group: ${{ format('batch-stop-{0}-{1}-windows-build', github.run_id, github.run_attempt) }}
+      # A caller that asks for both the installer check and the update check
+      # (fork-release.yml) runs two builds in one run, which share no group.
+      group: ${{ format('batch-stop-{0}-{1}-windows-{2}build', github.run_id, github.run_attempt, inputs.update_check && 'update-' || '') }}
     # The update check looks for an earlier run's test installers and reads
     # its artifacts (scripts/windows-update-builds.ts).
     permissions:
@@ -153,7 +155,7 @@ jobs:
       # The update check's installers: the artifact, named by the key of
       # what they are built from, and the run that keeps it, this one's when
       # it built them.
-      installers: ${{ format('windows-update-installers-{0}', steps.reuse.outputs.key) }}
+      installers: ${{ steps.reuse.outputs.key && format('windows-update-installers-{0}', steps.reuse.outputs.key) || 'windows-update-installers' }}
       installers_run: ${{ steps.reuse.outputs.run || github.run_id }}
       # The check's installer, the same way: a request keeps it under its
       # inputs' key, a batch and a release under its plain name.
@@ -405,7 +407,7 @@ jobs:
       # artifact fetch").
       - id: catalog
         name: Fetch the verified release notes catalog
-        if: ${{ inputs.version }}
+        if: ${{ inputs.version && !inputs.update_check }}
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         continue-on-error: true
         with: &catalog-artifact
@@ -449,7 +451,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with: *catalog-artifact
       - name: Place the release notes catalog
-        if: ${{ inputs.version }}
+        if: ${{ inputs.version && !inputs.update_check }}
         run: |
           set -euo pipefail
           cp "$RUNNER_TEMP/release-notes/release-notes.json" packaging/generated/release-notes.json
@@ -550,7 +552,7 @@ jobs:
       # The packaged catalog is this exact version and source, before the
       # installer leaves the job.
       - name: Verify the packaged release notes
-        if: ${{ inputs.version }}
+        if: ${{ inputs.version && !inputs.update_check }}
         env:
           VERSION: ${{ inputs.version }}
           SOURCE_COMMIT: ${{ inputs.ref }}
@@ -586,7 +588,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: ${{ !steps.reuse.outputs.run }}
         with:
-          name: ${{ inputs.update_check && format('windows-update-installers-{0}', steps.reuse.outputs.key) || steps.reuse.outputs.key && format('windows-installer-{0}', steps.reuse.outputs.key) || 'windows-installer' }}
+          name: ${{ inputs.update_check && (steps.reuse.outputs.key && format('windows-update-installers-{0}', steps.reuse.outputs.key) || 'windows-update-installers') || steps.reuse.outputs.key && format('windows-installer-{0}', steps.reuse.outputs.key) || 'windows-installer' }}
           path: windows-installer/
           if-no-files-found: error
           # An installer is already compressed.
@@ -844,7 +846,7 @@ jobs:
   update:
     name: ${{ format('{0} · Update the Windows app on {1} (fresh Windows 11{2})', (inputs.trigger || 'Manual request'), matrix.channel, (strategy.job-total > 2 && format('; round {0}', matrix.round) || '')) }}
     needs: build
-    # On request only (docs/windows.md, "The update check"): each channel's
+    # On request, or when fork-release.yml calls it (docs/windows.md, "The update check"): each channel's
     # older test version installed on its own fresh Windows 11 machine,
     # updated by the app itself from the machine's own feed. Each round is a
     # fresh machine on the same test installers. With more than one round the

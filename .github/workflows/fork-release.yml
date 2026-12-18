@@ -215,12 +215,13 @@ jobs:
 
   windows-update:
     name: Manual request · Windows update check
-    needs: [resolve, notes]
+    needs: [resolve]
     uses: ./.github/workflows/windows.yml
     with:
       trigger: Manual request
       ref: ${{ needs.resolve.outputs.source_commit }}
-      version: ${{ needs.resolve.outputs.version }}
+      # Its test versions carry their own versions and no release notes, so it
+      # passes no release version.
       update_check: true
 
   assemble:
