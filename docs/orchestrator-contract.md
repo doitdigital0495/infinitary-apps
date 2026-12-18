@@ -101,7 +101,7 @@ Scheduled authority is persisted when an action naming the captain's authority c
 An action on a captain-set schedule's run is stamped `scheduled`, and one on an autonomous or legacy schedule's run is stamped `other`; neither refuses an asked change, and the first mate never quotes a schedule it set itself as the captain's ask.
 The stamp is each action's, from the source it names (`docs/task-capture.md`, "Mechanics"): a turn that holds a run beside the captain's message stamps the action naming the message `captain` and the one naming the run `scheduled`.
 A recurring schedule made by an action that names no message of the captain's is saved as a draft that runs only once the captain turns it on, and `schedule_prompt`'s `draft` keeps an underspecified ask for the captain to finish (`docs/automation.md`, "Drafts").
-Catalog writes are ordered so overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
+Catalog writes are ordered while each finishes within the queue time limit (`CATALOG_QUEUE_TIMEOUT_MS`, 60 seconds) so normal overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call; once a write passes that limit, the queue releases for later writes while the long-running caller still awaits its own result.
 Before piece 3, other changing channels remained named in the shrinking parity inventory.
 Piece 2 removes ten channels, bringing the ceiling to 18; its initial ceiling was 28 after the new dictation setter joined main before piece 1 shipped; dictation migration remains in piece 3.
 Theme/panel changes in `personalize` began refusing report wakes in piece 1; piece 4 replaces those write paths with the catalog.

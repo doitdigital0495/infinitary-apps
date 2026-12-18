@@ -63,7 +63,8 @@ The captain's click alone is no ground: a control with none of these is a catalo
 - A hand-over card whose act Settings shows only on the first mate's own computer (moving it, keeping a copy, keeping one of two first mates, its Secrets) carries `fromHome`; on a computer that controls the first mate its button sends nothing, and the card stays up and names the computer to choose it on.
   The first mate refuses that click from any paired window, an older one or a phone included, so the card stays up wherever it was sent from.
   A computer card is offered only where its row shows the act, read by the row's own checks (`src/shared/deviceActs.ts`).
-- Catalog writes are ordered, so overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
+- Catalog writes are ordered while each finishes within the queue time limit (`CATALOG_QUEUE_TIMEOUT_MS`, 60 seconds), so normal overlapping Settings calls cannot duplicate a change or attribute the next value to the previous call.
+  Once a write passes that limit, the queue logs its channel and actor and releases so later Settings writes can run beside it while the long-running caller still awaits its own result, and writes holding the queue past `CATALOG_QUEUE_SLOW_MS` (5 seconds) log their channel and actor (`src/core/dispatcher/catalogQueue.ts`).
 
 ## Authority
 
