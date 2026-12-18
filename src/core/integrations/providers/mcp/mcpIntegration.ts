@@ -449,13 +449,12 @@ export function mcpIntegration(
     if (servers.some((entry) => entry.id === id)) update(id, { health });
   };
 
-  /** The sign-in ended: the row says so, and every request refuses until the person signs in again. */
+  const signedOutError = (id: string) =>
+    new McpSignedOutError(`${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`);
   const signedOut = (id: string): McpSignedOutError => {
     access.delete(id);
     setHealth(id, "needs_reauth");
-    return new McpSignedOutError(
-      `${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`,
-    );
+    return signedOutError(id);
   };
   const outlook = new OutlookBridge({
     root: options.root,
@@ -486,10 +485,7 @@ export function mcpIntegration(
       hasSignIn: Boolean(current || pendingSignIns.has(id)),
       currentAuth: signInAuthKey(current),
       expectedAuth,
-      staleError: () =>
-        new McpSignedOutError(
-          `${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`,
-        ),
+      staleError: () => signedOutError(id),
       signOut: () => signedOut(id),
     });
   };
