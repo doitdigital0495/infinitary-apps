@@ -50,6 +50,8 @@ export type LinkedSecretHistory = {
 
 export type LinkedSecretSource = {
   id: LinkedSecretSourceId;
+  /** Returns whether `connection` is still active and not disconnecting. */
+  hasConnection?: (connection: string) => boolean;
   /** Reads the current value live from the source. Returns undefined when unavailable. */
   read(target: LinkedSecretTarget): Promise<LinkedSecretRead | undefined>;
 };

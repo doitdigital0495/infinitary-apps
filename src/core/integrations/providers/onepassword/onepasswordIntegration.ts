@@ -129,6 +129,7 @@ export function onePasswordIntegration(options: {
   const now = options.now ?? Date.now;
   let health: ForgeSignInState = "ok";
   let disconnecting = false;
+  let epoch = 0;
 
   function activeRecord(): OnePasswordRecord | undefined {
     return disconnecting ? undefined : store.read();
@@ -218,6 +219,7 @@ export function onePasswordIntegration(options: {
     if (!options.keys.shown()) throw noSecretsError();
     if (disconnecting) throw notConnectedError();
     if (token.length === 0) throw new Error("Paste a 1Password service account token.");
+    const startEpoch = epoch;
     const existing = activeRecord();
     if (replaceExisting && !existing) throw notConnectedError();
     if (!replaceExisting && existing) {
@@ -235,6 +237,10 @@ export function onePasswordIntegration(options: {
         "Secrets is locked or unavailable. Unlock or set it up in Settings -> Secrets first.",
       );
     }
+    if (disconnecting || epoch !== startEpoch) {
+      await options.keys.forgetHidden(keyRef).catch(() => {});
+      throw notConnectedError();
+    }
     let vaults: OnePasswordVault[];
     try {
       vaults = await runBroker<OnePasswordVault[]>(
@@ -247,6 +253,10 @@ export function onePasswordIntegration(options: {
       throw error instanceof Error
         ? error
         : new Error("Could not verify the 1Password service account token.");
+    }
+    if (disconnecting || epoch !== startEpoch) {
+      await options.keys.forgetHidden(keyRef).catch(() => {});
+      throw notConnectedError();
     }
     const multiVault = vaults.length > 1;
     store.write({
@@ -265,8 +275,12 @@ export function onePasswordIntegration(options: {
 
   const linkedSource: LinkedSecretSource = {
     id: "onepassword",
+    hasConnection(connection) {
+      return !disconnecting && Boolean(activeRecord()) && options.connectionRef() === connection;
+    },
     async read(target) {
       if (options.isPaused?.()) return undefined;
+      const startEpoch = epoch;
       const record = activeRecord();
       const connection = options.connectionRef();
       if (!record || !connection || target.connection !== connection) return undefined;
@@ -284,6 +298,10 @@ export function onePasswordIntegration(options: {
         );
         if (!result || !Buffer.isBuffer(result.value) || result.value.length === 0)
           return undefined;
+        if (disconnecting || epoch !== startEpoch) {
+          result.value.fill(0);
+          return undefined;
+        }
         health = "ok";
         return result;
       } catch {
@@ -413,8 +431,10 @@ export function onePasswordIntegration(options: {
     },
     async check(id) {
       if (id !== ONEPASSWORD_ID) return;
+      const startEpoch = epoch;
       const record = activeRecord();
       if (!record) {
+        if (disconnecting || epoch !== startEpoch) return;
         health = "needs_reauth";
         options.changed();
         return;
@@ -425,11 +445,13 @@ export function onePasswordIntegration(options: {
           // i18n-exempt: internal broker audit reason
           "Check 1Password service account",
         );
+        if (disconnecting || epoch !== startEpoch) return;
         const multiVault = vaults.length > 1;
         store.write({ ...record, vaults, multiVault });
         health = "ok";
         options.changed();
       } catch {
+        if (disconnecting || epoch !== startEpoch) return;
         health = "needs_reauth";
         options.changed();
       }
@@ -446,6 +468,7 @@ export function onePasswordIntegration(options: {
       const record = store.read();
       const connection = ref ?? options.connectionRef();
       disconnecting = true;
+      epoch += 1;
       try {
         if (connection) {
           await options.forgetLinks(connection).catch(() => {});

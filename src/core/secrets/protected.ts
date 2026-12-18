@@ -1400,6 +1400,8 @@ export class ProtectedSecrets implements SecretsBackend {
   ): Promise<LinkEntry | undefined> {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return undefined;
+      const source = this.linkedSources.get(target.source);
+      if (source?.hasConnection && !source.hasConnection(target.connection)) return undefined;
       if (await this.ready?.vault.entry(ref)) return undefined;
       const previous = await this.ready?.links.entry(ref);
       if (
