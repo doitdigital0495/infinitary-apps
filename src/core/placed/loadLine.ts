@@ -75,7 +75,7 @@ const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
- * After it nothing passes, except smaller runs passing a front ask over half
+ * After it nothing passes, except smaller runs passing a front ask over a quarter
  * of empty memory up to `LARGE_MEMORY_PASSING_WINDOW_MS`. Only a run of the
  * first run's own priority whose task holds no more passes it (INF-10591, the
  * captain's "only runs of its own priority pass it"; INF-11418); a first run
@@ -84,10 +84,10 @@ const MIB = 1024 ** 2;
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;
 /**
- * Extended passing window for a front run whose memory ask exceeds half of what
- * this computer gives one run with nothing else running: smaller runs (at most
- * half of empty memory) keep passing past `PASSING_WINDOW_MS` up to this bound
- * so one oversized ask does not freeze the line after 5 minutes while still
+ * Extended passing window for a front run whose memory ask exceeds a quarter of
+ * what this computer gives one run with nothing else running: smaller runs (at most
+ * a quarter of empty memory) keep passing past `PASSING_WINDOW_MS` up to this bound
+ * so one large ask does not freeze the line after 5 minutes while still
  * preventing unbounded starvation.
  */
 export const LARGE_MEMORY_PASSING_WINDOW_MS = 15 * 60_000;
@@ -1351,7 +1351,7 @@ export class LoadLine {
         remaining !== null &&
         (front !== undefined
           ? frontPassing &&
-            (!frontPassingSmallOnly || held.demand.memoryBytes <= installed / 2) &&
+            (!frontPassingSmallOnly || held.demand.memoryBytes <= installed / 4) &&
             measured &&
             priority === frontPriority &&
             (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0)
@@ -1378,7 +1378,7 @@ export class LoadLine {
             this.front?.id === held.id
               ? this.now() - this.front.since
               : (this.used.get(held.id) ?? 0);
-          const largeMemory = installed > 0 && held.demand.memoryBytes > installed / 2;
+          const largeMemory = installed > 0 && held.demand.memoryBytes > installed / 4;
           const windowMs = largeMemory ? LARGE_MEMORY_PASSING_WINDOW_MS : PASSING_WINDOW_MS;
           frontPassing = elapsed < windowMs;
           frontPassingSmallOnly = largeMemory && elapsed >= PASSING_WINDOW_MS && frontPassing;

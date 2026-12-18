@@ -567,6 +567,10 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
   // 3. A priority change never stops, pauses or puts back a running run.
   it("obeys the priority order and the 5-minute passing rule across generated sequences of arrivals, priorities, clocks, pressure and restarts", async () => {
     const fiveMinutesMs = 5 * 60_000;
+    const fifteenMinutesMs = 15 * 60_000;
+    const quarterEmptyMemory = Math.floor(busy.memory.totalBytes * 0.9) / 4;
+    const windowMsFor = (run: LoadRun) =>
+      run.demand.memoryBytes > quarterEmptyMemory ? fifteenMinutesMs : fiveMinutesMs;
     const seed = 20261205;
     const cases = Number(process.env.LOAD_LINE_PROPERTY_CASES ?? 120);
     let state = seed >>> 0;
@@ -794,13 +798,16 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
           expect(priorityOf(passed.taskId)).toBe(priorityOf(admit.taskId));
           expect(admit.basis).toBe("capacity");
           const since = windowSince(passed.id, prevFrontId, prevFrontSince);
-          expect(clock.now - since).toBeLessThan(fiveMinutesMs);
+          const elapsed = clock.now - since;
+          expect(elapsed).toBeLessThan(windowMsFor(passed));
+          if (elapsed >= fiveMinutesMs && admit.demand)
+            expect(admit.demand.memoryBytes).toBeLessThanOrEqual(quarterEmptyMemory);
           expect(beforeRunningCount > 0 || newAdmits.length > 1).toBe(true);
         }
         const afterWaitingFront = ranked(afterRuns)[0];
         if (afterWaitingFront) {
           const since = windowSince(afterWaitingFront.id, prevFrontId, prevFrontSince);
-          const windowOpen = clock.now - since < fiveMinutesMs;
+          const windowOpen = clock.now - since < windowMsFor(afterWaitingFront);
           // A run ranked behind a first in line that was already waiting starts only as its pass.
           const frontPriorIdx = beforeWaiting.findIndex((run) => run.id === afterWaitingFront.id);
           if (frontPriorIdx >= 0) {
@@ -925,8 +932,8 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     ).toContain("first in line for 15 minutes no run behind it starts");
   });
 
-  // SCR-853 Fix 3: ease the 5-minute passing freeze for asks over half a computer's memory.
-  it("keeps passing open past 5 minutes for smaller runs behind a front ask over half of memory, closing at 15 minutes", async () => {
+  // SCR-853 Fix 3 & F1 (captain chose quarter): ease the 5-minute passing freeze for asks over a quarter of empty memory.
+  it("keeps passing open past 5 minutes for smaller runs behind a front ask over a quarter of memory, closing at 15 minutes", async () => {
     let rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
     const clock = { now: 0 };
     const f = line(
@@ -935,18 +942,18 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       () => clock.now,
     );
     f.line.observe(busy, rows);
-    // On the 24 GiB reading, installed less 10% margin is 21.6 GiB (half = 10.8 GiB).
-    // A takes 2 CPU / 2 GiB, B asks 12 GiB (> half) and waits, C and D are small (2 GiB <= half).
+    // On the 24 GiB reading, installed less 10% margin is 21.6 GiB (quarter = 5.4 GiB).
+    // A takes 6 CPU / 2 GiB, B asks 6 GiB (> quarter) and waits (free CPU 1.6 < 2 or memory), C and D are small (2 GiB <= quarter).
     expect(
-      (await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 2 * gib } }))
+      (await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 10 * gib } }))
         .state,
     ).toBe("running");
     const big = await f.line
       .forTask("B")
-      .claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 12 * gib } });
+      .claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 6 * gib } });
     expect(big).toMatchObject({ state: "waiting", reason: "capacity", ahead: 0 });
 
-    // At 6 minutes (past 5-minute PASSING_WINDOW_MS), small run C still passes B.
+    // At 6 minutes (past 5-minute PASSING_WINDOW_MS), small run C (2 GiB <= quarter) still passes B.
     clock.now = 6 * minute;
     f.line.observe(busy, rows);
     expect(
@@ -969,7 +976,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
         ),
     ).toHaveLength(1);
     expect(
-      await f.line.forTask("D").claim({ pid: 4603, demand: { cpu: 2, memoryBytes: 2 * gib } }),
+      await f.line.forTask("D").claim({ pid: 4603, demand: { cpu: 1, memoryBytes: 2 * gib } }),
     ).toMatchObject({
       state: "waiting",
       reason: "line",
