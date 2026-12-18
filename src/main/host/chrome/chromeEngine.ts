@@ -56,6 +56,15 @@ export function chromeTooOld(product: string, platform: NodeJS.Platform): boolea
   return major === undefined || major < minimumChromeMajor(platform);
 }
 
+/**
+ * Whether pictures come from the page's picture stream rather than Chrome's
+ * screenshot: Chrome on Linux and Windows never answers `Page.captureScreenshot`
+ * for a minimized window (docs/task-browser.md, "Installed browser engines").
+ */
+export function usesPictureStream(platform: NodeJS.Platform): boolean {
+  return platform === "linux" || platform === "win32";
+}
+
 /** How long Chrome has to start and answer before the built-in engine opens instead. */
 const START_MS = 20_000;
 /** How long Chrome has to close on its own before it is ended. */
@@ -891,7 +900,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         cookies: context.cookies,
         clipboard: options.clipboard,
         grants: context.grants,
-        pictureFromStream: options.platform === "linux",
+        pictureFromStream: usesPictureStream(options.platform),
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
         claims,
         close: () => release(state, context),
@@ -928,7 +937,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       cookies: context.cookies,
       clipboard: options.clipboard,
       grants: context.grants,
-      pictureFromStream: options.platform === "linux",
+      pictureFromStream: usesPictureStream(options.platform),
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
       claims,
       close: () => {
