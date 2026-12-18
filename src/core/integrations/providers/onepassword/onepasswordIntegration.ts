@@ -128,6 +128,11 @@ export function onePasswordIntegration(options: {
   const store = new OnePasswordStore(options.root);
   const now = options.now ?? Date.now;
   let health: ForgeSignInState = "ok";
+  let disconnecting = false;
+
+  function activeRecord(): OnePasswordRecord | null {
+    return disconnecting ? null : store.read();
+  }
 
   const broker: SecretBroker = {
     id: ONEPASSWORD_BROKER,
@@ -180,7 +185,7 @@ export function onePasswordIntegration(options: {
   }
 
   function currentRecord(): OnePasswordRecord {
-    const record = store.read();
+    const record = activeRecord();
     if (!record) throw notConnectedError();
     return record;
   }
@@ -192,7 +197,7 @@ export function onePasswordIntegration(options: {
   }
 
   function status(): OnePasswordStatus {
-    const record = store.read();
+    const record = activeRecord();
     if (!record) {
       return { connected: false, vaults: [], multiVault: false };
     }
@@ -211,8 +216,9 @@ export function onePasswordIntegration(options: {
     replaceExisting: boolean,
   ): Promise<OnePasswordStatus> {
     if (!options.keys.shown()) throw noSecretsError();
+    if (disconnecting) throw notConnectedError();
     if (token.length === 0) throw new Error("Paste a 1Password service account token.");
-    const existing = store.read();
+    const existing = activeRecord();
     if (replaceExisting && !existing) throw notConnectedError();
     if (!replaceExisting && existing) {
       throw new Error("1Password is already connected. Replace its token instead.");
@@ -261,7 +267,7 @@ export function onePasswordIntegration(options: {
     id: "onepassword",
     async read(target) {
       if (options.isPaused?.()) return undefined;
-      const record = store.read();
+      const record = activeRecord();
       const connection = options.connectionRef();
       if (!record || !connection || target.connection !== connection) return undefined;
       try {
@@ -288,7 +294,7 @@ export function onePasswordIntegration(options: {
 
   async function listVaults(): Promise<OnePasswordVault[]> {
     assertNotPaused();
-    const record = store.read();
+    const record = activeRecord();
     if (!record) return [];
     return runBroker<OnePasswordVault[]>(
       { op: "list-vaults", keyRef: record.keyRef },
@@ -323,6 +329,7 @@ export function onePasswordIntegration(options: {
     fieldId: string;
   }): Promise<ResolvedOnePasswordTarget> {
     assertNotPaused();
+    if (disconnecting) throw notConnectedError();
     const connection = options.connectionRef();
     if (!connection) throw notConnectedError();
     const details = await getItemFields(target.vaultId, target.itemId);
@@ -348,6 +355,7 @@ export function onePasswordIntegration(options: {
     if (!parsed) {
       throw new Error("Paste a 1Password secret reference like op://Vault/Item/field.");
     }
+    if (disconnecting) throw notConnectedError();
     const connection = options.connectionRef();
     if (!connection) throw notConnectedError();
     const vaults = await listVaults();
@@ -385,7 +393,7 @@ export function onePasswordIntegration(options: {
     // i18n-exempt: product name
     identity: { id: ONEPASSWORD_ID, name: DESTINATION },
     connections() {
-      const record = store.read();
+      const record = activeRecord();
       if (!record) return [];
       return [
         {
@@ -405,7 +413,7 @@ export function onePasswordIntegration(options: {
     },
     async check(id) {
       if (id !== ONEPASSWORD_ID) return;
-      const record = store.read();
+      const record = activeRecord();
       if (!record) {
         health = "needs_reauth";
         options.changed();
@@ -437,15 +445,20 @@ export function onePasswordIntegration(options: {
       if (id !== ONEPASSWORD_ID) return;
       const record = store.read();
       const connection = ref ?? options.connectionRef();
-      if (connection) {
-        await options.forgetLinks(connection).catch(() => {});
+      disconnecting = true;
+      try {
+        if (connection) {
+          await options.forgetLinks(connection).catch(() => {});
+        }
+        if (record) {
+          await options.keys.forgetHidden(record.keyRef).catch(() => {});
+        }
+        store.clear();
+        health = "ok";
+      } finally {
+        disconnecting = false;
+        options.changed();
       }
-      if (record) {
-        await options.keys.forgetHidden(record.keyRef).catch(() => {});
-      }
-      store.clear();
-      health = "ok";
-      options.changed();
     },
     connect: (token) => validateAndSave(token, false),
     replaceToken: (token) => validateAndSave(token, true),

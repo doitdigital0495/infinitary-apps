@@ -5,7 +5,7 @@ import type {
   OnePasswordVaultView,
 } from "@shared/integrations";
 import { SECRETS_WORDS, type SecretLinkTargetInput, type SecretsView } from "@shared/secrets";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { SettingError } from "./settingRows";
 
@@ -33,6 +33,7 @@ export function OnePasswordPicker({
   const [reference, setReference] = useState("");
   const [pickLoading, setPickLoading] = useState(false);
   const [resolving, setResolving] = useState(false);
+  const resolveSeqRef = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const vaultSelectId = useId();
   const itemSelectId = useId();
@@ -123,7 +124,22 @@ export function OnePasswordPicker({
     };
   }, [vaultId, itemId]);
 
+  useEffect(
+    () => () => {
+      resolveSeqRef.current += 1;
+    },
+    [],
+  );
+
+  function switchMode(next: "pick" | "ref") {
+    resolveSeqRef.current += 1;
+    setResolving(false);
+    setMode(next);
+  }
+
   function selectField(nextFieldId: string) {
+    resolveSeqRef.current += 1;
+    setResolving(false);
     setFieldId(nextFieldId);
     const vault = vaults.find((v) => v.id === vaultId);
     const item = items.find((i) => i.id === itemId);
@@ -145,16 +161,20 @@ export function OnePasswordPicker({
   async function resolvePasted() {
     const trimmed = reference.trim();
     if (!trimmed) return;
+    const seq = resolveSeqRef.current + 1;
+    resolveSeqRef.current = seq;
     setResolving(true);
     setError(null);
     try {
       const { connection: _ignored, ...resolved } =
         await window.infinitary.integrations.onepassword.resolve(trimmed);
+      if (resolveSeqRef.current !== seq) return;
       onPicked({ source: "onepassword", ...resolved });
     } catch (caught) {
+      if (resolveSeqRef.current !== seq) return;
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      setResolving(false);
+      if (resolveSeqRef.current === seq) setResolving(false);
     }
   }
 
@@ -178,7 +198,7 @@ export function OnePasswordPicker({
           type="button"
           size="sm"
           variant={mode === "pick" ? "primary" : "ghost"}
-          onClick={() => setMode("pick")}
+          onClick={() => switchMode("pick")}
           disabled={disabled}
           data-onepassword-mode="pick"
         >
@@ -188,7 +208,7 @@ export function OnePasswordPicker({
           type="button"
           size="sm"
           variant={mode === "ref" ? "primary" : "ghost"}
-          onClick={() => setMode("ref")}
+          onClick={() => switchMode("ref")}
           disabled={disabled}
           data-onepassword-mode="ref"
         >

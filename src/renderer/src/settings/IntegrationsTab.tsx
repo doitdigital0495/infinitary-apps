@@ -1137,7 +1137,6 @@ export function IntegrationsTab(
                       setAdding(false);
                       setSlackSetup(null);
                       setOutlookSetup(null);
-                      setBankOpen(null);
                       setOnePasswordSetup(onePasswordSetup === "connect" ? null : "connect");
                     }}
                   >
