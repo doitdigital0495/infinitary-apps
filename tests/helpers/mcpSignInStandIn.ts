@@ -82,8 +82,13 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   revoked: string[];
   /** Every Bearer token seen on `/mcp` requests (empty string when absent), including rejected ones. */
   bearersSeen: string[];
-  /** Optional hook awaited during a `refresh_token` exchange before answering. */
-  onRenewal?: (refresh: string) => Promise<void> | void;
+  /** Every computed `/token` renewal response, in order (captured before `onRenewal` pauses). */
+  renewalResponses: Array<{ status: number; body: Record<string, unknown> }>;
+  /** Optional hook awaited after computing a `refresh_token` response and before sending it. */
+  onRenewal?: (
+    refresh: string,
+    planned: { status: number; body: Record<string, unknown> },
+  ) => Promise<void> | void;
   /** How many times the sign-in's document was asked for. */
   readonly documentsAsked: number;
   /** The access keys the server still takes. */
@@ -154,6 +159,7 @@ export async function serveSignIn<Server extends SignedInServer>(
   const renewalsAsked: string[] = [];
   const revoked: string[] = [];
   const bearersSeen: string[] = [];
+  const renewalResponses: Array<{ status: number; body: Record<string, unknown> }> = [];
   const token = () => randomBytes(18).toString("base64url");
   let notesOrigin = "";
   let documentsAsked = 0;
@@ -311,13 +317,17 @@ export async function serveSignIn<Server extends SignedInServer>(
         if (body.get("grant_type") === "refresh_token") {
           const refresh = body.get("refresh_token") ?? "";
           renewalsAsked.push(refresh);
-          if (standIn.onRenewal) await standIn.onRenewal(refresh);
-          if (!lasting.has(refresh) || body.get("resource") !== `${notesOrigin}/mcp`) {
-            json(reply, 400, { error: "invalid_grant" });
-            return;
-          }
-          renewals.push(refresh);
-          json(reply, 200, issue({ scope: lastingScopes.get(refresh) ?? SCOPE }, refresh));
+          const valid = lasting.has(refresh) && body.get("resource") === `${notesOrigin}/mcp`;
+          const planned: { status: number; body: Record<string, unknown> } = valid
+            ? {
+                status: 200,
+                body: issue({ scope: lastingScopes.get(refresh) ?? SCOPE }, refresh),
+              }
+            : { status: 400, body: { error: "invalid_grant" } };
+          if (valid) renewals.push(refresh);
+          renewalResponses.push(planned);
+          if (standIn.onRenewal) await standIn.onRenewal(refresh, planned);
+          json(reply, planned.status, planned.body);
           return;
         }
         json(reply, 400, { error: "unsupported_grant_type" });
@@ -370,6 +380,7 @@ export async function serveSignIn<Server extends SignedInServer>(
     renewalsAsked,
     revoked,
     bearersSeen,
+    renewalResponses,
     get documentsAsked() {
       return documentsAsked;
     },

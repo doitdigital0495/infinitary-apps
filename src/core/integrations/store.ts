@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -133,9 +134,21 @@ export function applyActionSwitches(
   return { flipped, startsOffOn: onSet.size > 0 ? [...onSet].sort() : undefined };
 }
 
-/** Opaque token binding a Settings `startsOff` switch to the committed connection ref and displayed tool definition. */
+/** 64-hex token binding a Settings switch or Always-allow grant to the committed ref and displayed tool definition. */
 export function startsOffConsentToken(ref: string, tool: string): string {
-  return `${ref}:${tool}`;
+  return createHash("sha256")
+    .update(JSON.stringify([ref, tool]))
+    .digest("hex");
+}
+
+/** Optional `{ tool }` field for `IntegrationActionView` when the action requires consent-token binding. */
+export function actionToolViewField(
+  ref: string,
+  spec: { startsOff?: true; tool?: string },
+): { tool?: string } {
+  return (spec.startsOff || spec.tool?.includes("@")) && spec.tool
+    ? { tool: startsOffConsentToken(ref, spec.tool) }
+    : {};
 }
 
 /** Apply and persist action switches for `row`, returning action names whose enabled state changed. */

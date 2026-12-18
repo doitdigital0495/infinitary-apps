@@ -80,7 +80,12 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
-import { actionEnabled, type IntegrationSettings, saveActionSwitches } from "./store";
+import {
+  actionEnabled,
+  actionToolViewField,
+  type IntegrationSettings,
+  saveActionSwitches,
+} from "./store";
 import {
   actionSignature,
   IntegrationYeses,
@@ -1114,9 +1119,9 @@ Do not repeat this call; read ${name} to check what happened first.`
   /** Captain-only action-catalog setting, separate from agents' rename/pause changes. */
   setRule(id: string, action: string, allowed: boolean, expected?: string): IntegrationsView {
     const row = this.byId(id);
-    if (allowed) checkGrant(row, expected);
     const spec = row.connection.actions.find((entry) => entry.name === action);
     if (!spec) throw new IntegrationRefusal(`${this.viewOf(row).name} has no action ${action}.`);
+    if (allowed) checkGrant(row, expected, spec);
     // Kept before the grant goes, so no reading between them finds the place asking.
     if (!allowed) chooseAsks(this.options.store, row, spec, true);
     this.grant(row, spec, allowed);
@@ -1683,9 +1688,8 @@ Do not repeat this call; read ${name} to check what happened first.`
     return rows;
   }
 
-  private isEnabled(row: Row, spec: IntegrationActionSpec): boolean {
-    return actionEnabled(row.settings, spec, row.startsOffOn);
-  }
+  private isEnabled = (row: Row, spec: IntegrationActionSpec) =>
+    actionEnabled(row.settings, spec, row.startsOffOn);
 
   private viewOf(row: Row): IntegrationView {
     return {
@@ -1716,7 +1720,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
-          ...(spec.startsOff && spec.tool ? { tool: `${row.ref}:${spec.tool}` } : {}),
+          ...actionToolViewField(row.ref, spec),
         };
       }),
       ...(row.connection.events?.length ? { events: row.connection.events.map(eventView) } : {}),

@@ -1033,9 +1033,12 @@ test("Mollie connects read-only from its chip with pinned read scopes and non-re
       const view = await page.evaluate(() => window.infinitary.integrations.list());
       const mollieRow = view.integrations.find((entry) => entry.id === "mcp-mollie");
       if (!mollieRow) throw new Error("Mollie row missing");
+      const listPaymentsTool =
+        mollieRow.actions.find((action) => action.name === "list_payments")?.tool ??
+        mollieRow.runsRevision;
       await page.evaluate(
         ([id, rev]) => window.infinitary.integrations.rule(id, "list_payments", true, rev),
-        [mollieRow.id, mollieRow.runsRevision] as const,
+        [mollieRow.id, listPaymentsTool] as const,
       );
       await leaveSettings(page);
       await askFirstmate(page, MOLLIE_READ_MARKER);

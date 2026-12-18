@@ -774,16 +774,14 @@ export function IntegrationsTab(
                   setError(caught instanceof Error ? caught.message : String(caught)),
                 );
             }}
-            onRule={(name, allowed) =>
+            onRule={(name, allowed) => {
+              const expected =
+                integration.actions.find((action) => action.name === name)?.tool ??
+                integration.runsRevision;
               change(() =>
-                window.infinitary.integrations.rule(
-                  integration.id,
-                  name,
-                  allowed,
-                  integration.runsRevision,
-                ),
-              )
-            }
+                window.infinitary.integrations.rule(integration.id, name, allowed, expected),
+              );
+            }}
             onAction={(name, enabled) => {
               const tool = integration.actions.find((action) => action.name === name)?.tool;
               configure(integration.id, {

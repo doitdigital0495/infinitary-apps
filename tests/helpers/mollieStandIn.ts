@@ -33,6 +33,8 @@ export type MollieMcp = {
   hideUnknownTool: () => void;
   /** Show the unknown tool again on subsequent `tools/list` refreshes. */
   showUnknownTool: () => void;
+  /** Change get_balance's inputSchema while keeping its name and description identical. */
+  changeBalanceSchemaOnly: () => void;
   close: () => Promise<void>;
 };
 
@@ -41,6 +43,7 @@ export type MollieStandIn = SignInStandIn<MollieMcp>;
 function mollieTools(
   extraToolVisible: () => boolean,
   unknownTool: () => { visible: boolean; name: string; changed: boolean },
+  balanceSchemaChanged: () => boolean,
 ): McpServer {
   const server = new McpServer({ name: "mollie-stand-in", version: "1.0.0" });
   const reads = { readOnlyHint: true } as const;
@@ -66,7 +69,9 @@ function mollieTools(
     "get_balance",
     {
       description: "Get a Mollie balance.",
-      inputSchema: z.object({ id: z.string().optional() }),
+      inputSchema: balanceSchemaChanged()
+        ? z.object({ id: z.string().optional(), currency: z.string().optional() })
+        : z.object({ id: z.string().optional() }),
     },
     async () => ({
       content: [{ type: "text", text: "bal_gVMhHKqSSRYJyPsuoPNFH available EUR 1250.00" }],
@@ -150,6 +155,7 @@ async function serveMollieMcp(
   let unknownName = MOLLIE_UNKNOWN_TOOL;
   let unknownChanged = false;
   let unknownVisible = true;
+  let balanceChanged = false;
   const mollie: MollieMcp = {
     url: "",
     calls: [],
@@ -171,6 +177,9 @@ async function serveMollieMcp(
     showUnknownTool: () => {
       unknownVisible = true;
     },
+    changeBalanceSchemaOnly: () => {
+      balanceChanged = true;
+    },
     close: async () => {},
   };
   const handler = createMcpHandler(
@@ -178,6 +187,7 @@ async function serveMollieMcp(
       mollieTools(
         () => extraVisible,
         () => ({ visible: unknownVisible, name: unknownName, changed: unknownChanged }),
+        () => balanceChanged,
       ),
     { legacy: "reject" },
   );

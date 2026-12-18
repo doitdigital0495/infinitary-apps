@@ -2,7 +2,11 @@ import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
-import type { IntegrationConnectionRefs, IntegrationSettingsStore } from "./store";
+import {
+  type IntegrationConnectionRefs,
+  type IntegrationSettingsStore,
+  startsOffConsentToken,
+} from "./store";
 import { actionSignature, signatureHolds } from "./yeses";
 
 type ConnectionRow = {
@@ -118,11 +122,22 @@ export function commandRevision(row: ConnectionRow): string {
     .digest("hex");
 }
 
-export function checkGrant(row: ConnectionRow, expected: string | undefined): void {
-  if (!row.connection.canEditRuns) return;
-  if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
-  if (expected !== commandRevision(row))
-    throw new IntegrationRefusal(m.integrationsMcpGrantStale());
+export function checkGrant(
+  row: ConnectionRow,
+  expected: string | undefined,
+  spec?: { tool?: string },
+): void {
+  if (row.connection.canEditRuns) {
+    if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
+    if (expected !== commandRevision(row))
+      throw new IntegrationRefusal(m.integrationsMcpGrantStale());
+    return;
+  }
+  if (spec?.tool?.includes("@")) {
+    if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
+    if (expected !== startsOffConsentToken(row.ref, spec.tool))
+      throw new IntegrationRefusal(m.integrationsMcpGrantStale());
+  }
 }
 
 export function replaceCommand(

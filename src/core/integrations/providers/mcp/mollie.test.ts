@@ -16,7 +16,6 @@ import { integrationKeys } from "../../../../../tests/helpers/integrationKeys";
 import {
   MOLLIE_REFRESH_TOOL,
   MOLLIE_UNKNOWN_TOOL_ACTION,
-  MOLLIE_UNKNOWN_TOOL_REPLACEMENT,
   serveMollie,
 } from "../../../../../tests/helpers/mollieStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
@@ -24,7 +23,7 @@ import { hostEnv } from "../../../hostEnv";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
-import { MOLLIE_TOOL_EFFECTS, mollieEffect, mollieStartsOff } from "./mollie";
+import { MOLLIE_TOOL_EFFECTS, mollieEffect, mollieStartsOff, signedOutByAuth } from "./mollie";
 
 /**
  * Built-in read-only Mollie connector (docs/integrations.md, "Mollie"; INA-143
@@ -202,7 +201,9 @@ describe("Mollie read-only MCP connector", () => {
     expect(refusedUnknown.refused).toBe("refused");
     expect(world.mollie.notes.calls).toEqual([]);
 
-    world.service.setRule(row.id, "list_payments", true, row.runsRevision);
+    const listPaymentsTool = row.actions.find((a) => a.name === "list_payments")?.tool;
+    expect(listPaymentsTool).toMatch(/^[0-9a-f]{64}$/);
+    world.service.setRule(row.id, "list_payments", true, listPaymentsTool);
     const readAnswer = await world.call("list_payments", {});
     expect(readAnswer.refused).toBeUndefined();
     expect(readAnswer.text).toMatch(
@@ -229,7 +230,12 @@ describe("Mollie read-only MCP connector", () => {
     await world.add();
     const row = world.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
     if (!row) throw new Error("Mollie row missing");
-    world.service.setRule(row.id, "get_balance", true, row.runsRevision);
+    world.service.setRule(
+      row.id,
+      "get_balance",
+      true,
+      row.actions.find((a) => a.name === "get_balance")?.tool,
+    );
 
     const signInsPath = join(world.root, "mcp-sign-ins.json");
     const signInBefore = readFileSync(signInsPath, "utf8");
@@ -283,7 +289,8 @@ describe("Mollie read-only MCP connector", () => {
         .view()
         .integrations.find((entry) => entry.name === MOLLIE_NAME);
       if (!isolatedRow) throw new Error("Isolated Mollie row missing");
-      isolated.service.setRule(isolatedRow.id, "get_balance", true, isolatedRow.runsRevision);
+      const isolatedBalanceTool = isolatedRow.actions.find((a) => a.name === "get_balance")?.tool;
+      isolated.service.setRule(isolatedRow.id, "get_balance", true, isolatedBalanceTool);
       const isolatedSignInsPath = join(isolated.root, "mcp-sign-ins.json");
       const signInSnap = readFileSync(isolatedSignInsPath, "utf8");
       const custodySnap = (await isolated.secrets.entries()).map((e) => ({
@@ -313,14 +320,15 @@ describe("Mollie read-only MCP connector", () => {
     }
   });
 
-  it("ignores a superseded in-flight renewal after Sign in again commits a replacement authorization", async () => {
+  it("ignores both a superseded succeeding renewal, a superseded refusing renewal, and a delayed 401 from an older link after Sign in again commits", async () => {
     for (const staleOutcome of ["succeed", "refuse"] as const) {
       let nextGrant: GrantSpec;
       const world = await mollieWorld({ grant: () => nextGrant, lifetime: 60 });
       await world.add();
       const row = world.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
       if (!row) throw new Error("Mollie row missing");
-      world.service.setRule(row.id, "get_balance", true, row.runsRevision);
+      const balToolA = row.actions.find((a) => a.name === "get_balance")?.tool;
+      world.service.setRule(row.id, "get_balance", true, balToolA);
 
       let releaseRenewal!: () => void;
       let renewalStarted!: () => void;
@@ -335,13 +343,25 @@ describe("Mollie read-only MCP connector", () => {
         await gate;
       };
 
-      // Trigger authorization A's renewal and pause it in flight.
+      // Trigger authorization A's renewal and pause it AFTER the stand-in computes its response
+      // (a real 200 read-only token + rotated refresh for "succeed", or a real 200 .write scope
+      // refusal for "refuse").
       world.advance(120_000);
       nextGrant = staleOutcome === "refuse" ? "balances.read balances.write" : undefined;
       const staleCall = world.call("get_balance", {});
       await started;
 
-      // Commit replacement authorization B while A's renewal is still in flight.
+      const planned = world.mollie.renewalResponses[0];
+      expect(planned?.status).toBe(200);
+      if (staleOutcome === "succeed") {
+        expect(typeof planned?.body.access_token).toBe("string");
+        expect(typeof planned?.body.refresh_token).toBe("string");
+      } else {
+        expect(planned?.body.scope).toBe("balances.read balances.write");
+      }
+      const staleToken = String(planned?.body.access_token ?? "");
+
+      // Commit replacement authorization B while A's renewal response is still held in flight.
       world.mollie.onRenewal = undefined;
       nextGrant = undefined;
       const tokensBeforeB = new Set(world.mollie.access);
@@ -349,6 +369,7 @@ describe("Mollie read-only MCP connector", () => {
       await world.service.signInAgain(row.id);
       const tokenB = [...world.mollie.access].find((t) => !tokensBeforeB.has(t));
       expect(tokenB).toBeTruthy();
+      expect(tokenB).not.toBe(staleToken);
       const signInsPath = join(world.root, "mcp-sign-ins.json");
       const signInB = readFileSync(signInsPath, "utf8");
       const custodyB = (await world.secrets.entries()).map((e) => ({
@@ -356,7 +377,7 @@ describe("Mollie read-only MCP connector", () => {
         updatedAt: e.updatedAt,
       }));
 
-      // Release A's stale renewal and let it finish; B must stay healthy and keep its own token & custody.
+      // Release A's stale renewal response; B must stay healthy and keep its own token & custody.
       releaseRenewal();
       await staleCall.catch(() => undefined);
 
@@ -365,12 +386,139 @@ describe("Mollie read-only MCP connector", () => {
       expect(
         (await world.secrets.entries()).map((e) => ({ ref: e.ref, updatedAt: e.updatedAt })),
       ).toEqual(custodyB);
-      world.service.setRule(row.id, "get_balance", true, row.runsRevision);
+      const rowB = world.service.view().integrations.find((e) => e.id === row.id);
+      world.service.setRule(
+        row.id,
+        "get_balance",
+        true,
+        rowB?.actions.find((a) => a.name === "get_balance")?.tool,
+      );
       const bearersBeforeRead = world.mollie.bearersSeen.length;
       const readB = await world.call("get_balance", {});
       expect(readB.refused).toBeUndefined();
-      expect(world.mollie.bearersSeen.slice(bearersBeforeRead)).toContain(tokenB);
+      const seenAfter = world.mollie.bearersSeen.slice(bearersBeforeRead);
+      expect(seenAfter).toContain(tokenB);
+      if (staleToken) expect(seenAfter).not.toContain(staleToken);
     }
+
+    // Delayed HTTP 401 from an older link's unauthorized retry must not sign out or clear replacement B.
+    const delayed = await mollieWorld({ lifetime: 3600 });
+    await delayed.add();
+    const rowA = delayed.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
+    if (!rowA) throw new Error("Mollie row missing");
+    delayed.service.setRule(
+      rowA.id,
+      "get_balance",
+      true,
+      rowA.actions.find((a) => a.name === "get_balance")?.tool,
+    );
+    let releaseRetryRenewal!: () => void;
+    let retryRenewalStarted!: () => void;
+    const retryStarted = new Promise<void>((resolve) => {
+      retryRenewalStarted = resolve;
+    });
+    const retryGate = new Promise<void>((resolve) => {
+      releaseRetryRenewal = resolve;
+    });
+    delayed.mollie.onRenewal = async () => {
+      retryRenewalStarted();
+      await retryGate;
+    };
+    // Expire A's access token on the server so link A receives 401 and enters onUnauthorized -> renew.
+    delayed.mollie.expireAccess();
+    const inFlightA = delayed.call("get_balance", {});
+    await retryStarted;
+
+    // Commit replacement authorization B while A's unauthorized-retry renewal is paused.
+    delayed.mollie.onRenewal = undefined;
+    const tokensBeforeB = new Set(delayed.mollie.access);
+    delayed.advance(10_000);
+    await delayed.service.signInAgain(rowA.id);
+    const tokenB = [...delayed.mollie.access].find((t) => !tokensBeforeB.has(t));
+    expect(tokenB).toBeTruthy();
+
+    // Release A's paused renewal so link A retries /mcp, receives final 401 -> UnauthorizedError -> signedOutBy.
+    releaseRetryRenewal();
+    await inFlightA.catch(() => undefined);
+    expect(delayed.service.view().integrations.find((e) => e.id === rowA.id)?.health).toBe("ok");
+    const rowB = delayed.service.view().integrations.find((e) => e.id === rowA.id);
+    delayed.service.setRule(
+      rowA.id,
+      "get_balance",
+      true,
+      rowB?.actions.find((a) => a.name === "get_balance")?.tool,
+    );
+    const bearersBeforeB = delayed.mollie.bearersSeen.length;
+    const readB = await delayed.call("get_balance", {});
+    expect(readB.refused).toBeUndefined();
+    expect(delayed.mollie.bearersSeen.slice(bearersBeforeB)).toContain(tokenB);
+  });
+
+  it("keeps committed identity, opt-ins, approvals, and credentials intact when a Sign in again candidate fails its MCP connection while Settings refreshes", async () => {
+    const world = await mollieWorld({ lifetime: 3600 });
+    await world.add();
+    const getRow = () => {
+      const found = world.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
+      if (!found) throw new Error("Mollie row missing");
+      return found;
+    };
+    const row = getRow();
+    const balTool = row.actions.find((a) => a.name === "get_balance")?.tool;
+    const unknownTool = row.actions.find((a) => a.name === MOLLIE_UNKNOWN_TOOL_ACTION)?.tool;
+    if (!balTool || !unknownTool) throw new Error("Expected Mollie action tokens");
+    world.service.setRule(row.id, "get_balance", true, balTool);
+    world.service.configure(row.id, {
+      actions: { [MOLLIE_UNKNOWN_TOOL_ACTION]: true },
+      actionTools: { [MOLLIE_UNKNOWN_TOOL_ACTION]: unknownTool },
+    });
+
+    const tokensBefore = new Set(world.mollie.access);
+    let candidateHeld!: () => void;
+    const heldPromise = new Promise<void>((resolve) => {
+      candidateHeld = resolve;
+    });
+    let candidateReply: import("node:http").ServerResponse | undefined;
+    world.mollie.hold = (bearer, reply) => {
+      if (bearer && !tokensBefore.has(bearer)) {
+        candidateReply = reply;
+        candidateHeld();
+        return true;
+      }
+      return false;
+    };
+
+    world.advance(10_000);
+    const pendingReauth = world.service.signInAgain(row.id);
+    await heldPromise;
+
+    // Settings refreshes mid-connection: committed identity, Always allowed, and startsOff opt-in stay intact!
+    const midView = getRow();
+    expect(midView.health).toBe("ok");
+    expect(midView.actions.find((a) => a.name === "get_balance")?.rule).toBe("allow");
+    expect(midView.actions.find((a) => a.name === MOLLIE_UNKNOWN_TOOL_ACTION)?.enabled).toBe(true);
+    expect(midView.actions.find((a) => a.name === "get_balance")?.tool).toBe(balTool);
+
+    // Candidate MCP connection fails with HTTP 500; committed row and credentials remain intact.
+    world.mollie.hold = (bearer, reply) => {
+      if (bearer && !tokensBefore.has(bearer)) {
+        reply.writeHead(500).end("server error");
+        return true;
+      }
+      return false;
+    };
+    candidateReply?.writeHead(500).end("server error");
+    await expect(pendingReauth).rejects.toThrow();
+    world.mollie.hold = undefined;
+
+    const afterView = getRow();
+    expect(afterView.health).toBe("ok");
+    expect(afterView.actions.find((a) => a.name === "get_balance")?.rule).toBe("allow");
+    expect(afterView.actions.find((a) => a.name === MOLLIE_UNKNOWN_TOOL_ACTION)?.enabled).toBe(
+      true,
+    );
+    const read = await world.call("get_balance", {});
+    expect(read.refused).toBeUndefined();
+    expect(read.text).toContain("bal_gVMhHKqSSRYJyPsuoPNFH");
   });
 
   it("refuses a pre-existing legacy Mollie sign-in before any token use, outgoing bearer, or renewal attempt", async () => {
@@ -378,7 +526,12 @@ describe("Mollie read-only MCP connector", () => {
     await world.add();
     const row = world.service.view().integrations.find((entry) => entry.name === MOLLIE_NAME);
     if (!row) throw new Error("Mollie row missing");
-    world.service.setRule(row.id, "list_payments", true, row.runsRevision);
+    world.service.setRule(
+      row.id,
+      "list_payments",
+      true,
+      row.actions.find((a) => a.name === "list_payments")?.tool,
+    );
 
     // Simulate an older build's generic Mollie sign-in saved without a scope field.
     const signInsPath = join(world.root, "mcp-sign-ins.json");
@@ -446,7 +599,9 @@ describe("Mollie read-only MCP connector", () => {
     expect(rawSettings[row.id]?.on).toBeUndefined();
 
     // Ordinary token renewal preserves both opted-in startsOff tools and Always allowed rules.
-    world.service.setRule(row.id, "get_balance", true, row.runsRevision);
+    const initialBalanceToken = getRow().actions.find((a) => a.name === "get_balance")?.tool;
+    expect(() => world.service.setRule(row.id, "get_balance", true)).toThrow();
+    world.service.setRule(row.id, "get_balance", true, initialBalanceToken);
     world.advance(120_000);
     expect((await world.call("get_balance", {})).refused).toBeUndefined();
     expect(unknownAction().enabled).toBe(true);
@@ -461,7 +616,7 @@ describe("Mollie read-only MCP connector", () => {
     expect(unknownAction().enabled).toBe(false);
 
     // Re-enabling clears explicit Off; Sign in again rotates row ref so both Always allowed rules
-    // and startsOff opt-ins reset, and a stale displayed token from before Sign in again is declined.
+    // and startsOff opt-ins reset, and stale displayed tokens for BOTH configure and setRule are declined.
     world.service.configure(row.id, {
       actions: { [MOLLIE_UNKNOWN_TOOL_ACTION]: true },
       actionTools: { [MOLLIE_UNKNOWN_TOOL_ACTION]: initialDisplayedToken },
@@ -471,6 +626,7 @@ describe("Mollie read-only MCP connector", () => {
     await world.service.signInAgain(row.id);
     expect(unknownAction().enabled).toBe(false);
     expect(getRow().actions.find((a) => a.name === "get_balance")?.rule).toBe("ask");
+    expect(() => world.service.setRule(row.id, "get_balance", true, initialBalanceToken)).toThrow();
     expect(() =>
       world.service.configure(row.id, {
         actions: { [MOLLIE_UNKNOWN_TOOL_ACTION]: true },
@@ -478,6 +634,18 @@ describe("Mollie read-only MCP connector", () => {
       }),
     ).toThrow(/changed since Settings showed it/i);
     expect(unknownAction().enabled).toBe(false);
+
+    // Changing get_balance's inputSchema with an UNCHANGED description invalidates its stored Always allowed
+    // grant and rejects a stale setRule token from before the schema change.
+    const postReauthBalanceToken = getRow().actions.find((a) => a.name === "get_balance")?.tool;
+    world.service.setRule(row.id, "get_balance", true, postReauthBalanceToken);
+    expect(getRow().actions.find((a) => a.name === "get_balance")?.rule).toBe("allow");
+    world.mollie.notes.changeBalanceSchemaOnly();
+    await world.service.check(row.id);
+    expect(getRow().actions.find((a) => a.name === "get_balance")?.rule).toBe("ask");
+    expect(() =>
+      world.service.setRule(row.id, "get_balance", true, postReauthBalanceToken),
+    ).toThrow();
 
     // Re-opt in under the new authorization, then change the tool's definition under the SAME raw name:
     // the opt-in is retired, stale switches are declined, and even reverting the definition starts Off.
@@ -530,9 +698,11 @@ describe("Mollie read-only MCP connector", () => {
       enabled: false,
       rule: "never",
     });
-    expect(refreshed.actions.find((a) => a.name === MOLLIE_UNKNOWN_TOOL_ACTION)?.tool).toContain(
-      `${MOLLIE_UNKNOWN_TOOL_REPLACEMENT}@`,
-    );
+    const replacedToken = refreshed.actions.find(
+      (a) => a.name === MOLLIE_UNKNOWN_TOOL_ACTION,
+    )?.tool;
+    expect(replacedToken).toMatch(/^[0-9a-f]{64}$/);
+    expect(replacedToken).not.toBe(beforeReplaceToken);
     expect(() =>
       world.service.configure(row.id, {
         actions: { [MOLLIE_UNKNOWN_TOOL_ACTION]: true },
@@ -558,5 +728,32 @@ describe("Mollie read-only MCP connector", () => {
     expect(mollieEffect("create_payment")).toBe("changes");
     expect(mollieStartsOff("list_payments")).toBe(false);
     expect(mollieStartsOff("create_payment")).toBe(true);
+    let signedOutCount = 0;
+    const stale = signedOutByAuth({
+      isUnauthorized: true,
+      hasSignIn: true,
+      currentAuth: "auth-B",
+      expectedAuth: "auth-A",
+      staleError: () => new Error("stale-auth"),
+      signOut: () => {
+        signedOutCount += 1;
+        return new Error("signed-out");
+      },
+    });
+    expect(stale?.message).toBe("stale-auth");
+    expect(signedOutCount).toBe(0);
+    const current = signedOutByAuth({
+      isUnauthorized: true,
+      hasSignIn: true,
+      currentAuth: "auth-B",
+      expectedAuth: "auth-B",
+      staleError: () => new Error("stale-auth"),
+      signOut: () => {
+        signedOutCount += 1;
+        return new Error("signed-out");
+      },
+    });
+    expect(current?.message).toBe("signed-out");
+    expect(signedOutCount).toBe(1);
   });
 });

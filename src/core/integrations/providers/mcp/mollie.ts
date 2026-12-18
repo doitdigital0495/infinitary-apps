@@ -164,6 +164,89 @@ export function signInAuthKey(
   return signIn ? `${signIn.clientId}:${signIn.signedInAt}:${signIn.key ?? ""}` : undefined;
 }
 
+/** Validate a parsed renewal HTTP response and return the issued token or refusal kind. */
+export function evaluateRenewalResponse(
+  runs: string | undefined,
+  signIn: { resource?: string; scope?: string },
+  response: { ok: boolean; status: number },
+  body: Record<string, unknown>,
+):
+  | { ok: true; token: string; expiresIn: unknown; refreshToken?: string }
+  | { ok: false; kind: "signedOut"; message?: string }
+  | { ok: false; kind: "unavailable"; status: number } {
+  const token =
+    typeof body.access_token === "string" && body.access_token ? body.access_token : undefined;
+  if (!response.ok || !token) {
+    return response.status === 400 || response.status === 401
+      ? { ok: false, kind: "signedOut" }
+      : { ok: false, kind: "unavailable", status: response.status };
+  }
+  const refusal = mollieRenewalRefusal(runs, signIn, body);
+  if (refusal) return { ok: false, kind: "signedOut", message: refusal };
+  return {
+    ok: true,
+    token,
+    expiresIn: body.expires_in,
+    ...(typeof body.refresh_token === "string" && body.refresh_token
+      ? { refreshToken: body.refresh_token }
+      : {}),
+  };
+}
+
+/** Run the parsed renewal response through Mollie's grant check and apply access/refresh updates only while current. */
+export async function applyMcpRenewal(args: {
+  runs: string | undefined;
+  name: string;
+  signIn: { resource?: string; scope?: string; key: string };
+  authKey: string | undefined;
+  response: Response;
+  isCurrent: () => boolean;
+  expiryOf: (expiresIn: unknown) => number | undefined;
+  setAccess: (entry: { token: string; expiresAt?: number; auth?: string }) => void;
+  keepRefresh: (ref: string, label: string, value: Buffer) => Promise<unknown>;
+  signedOut: () => Error;
+  signedOutWith: (message: string) => Error;
+  unavailable: (status: number) => Error;
+}): Promise<void> {
+  const body = (await args.response.json().catch(() => ({}))) as Record<string, unknown>;
+  if (!args.isCurrent()) return;
+  const evaluated = evaluateRenewalResponse(args.runs, args.signIn, args.response, body);
+  if (!evaluated.ok) {
+    if (evaluated.kind === "signedOut") {
+      const err = args.signedOut();
+      throw evaluated.message ? args.signedOutWith(evaluated.message) : err;
+    }
+    throw args.unavailable(evaluated.status);
+  }
+  const expiresAt = args.expiryOf(evaluated.expiresIn);
+  args.setAccess({
+    token: evaluated.token,
+    auth: args.authKey,
+    ...(expiresAt !== undefined ? { expiresAt } : {}),
+  });
+  if (evaluated.refreshToken && args.isCurrent())
+    await args.keepRefresh(
+      args.signIn.key,
+      `${args.name} sign-in`,
+      Buffer.from(evaluated.refreshToken, "utf8"),
+    );
+}
+
+/** Scoped signed-out check: refuses stale authorizations without mutating a replacement sign-in. */
+export function signedOutByAuth<T extends Error>(args: {
+  isUnauthorized: boolean;
+  hasSignIn: boolean;
+  currentAuth: string | undefined;
+  expectedAuth: string | undefined;
+  staleError: () => T;
+  signOut: () => T;
+}): T | undefined {
+  if (!args.hasSignIn || !args.isUnauthorized) return undefined;
+  if (args.expectedAuth !== undefined && args.currentAuth !== args.expectedAuth)
+    return args.staleError();
+  return args.signOut();
+}
+
 /** Authorization-bound MCP auth provider: ignores stale transports after Sign in again. */
 export function boundAuthProvider(args: {
   boundAuth: string | undefined;
