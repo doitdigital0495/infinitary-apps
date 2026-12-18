@@ -462,8 +462,6 @@ export type CrewMachines = {
    * callbacks answered - is set aside, so the new one's numbers start fresh.
    */
   forgetExecution?(taskId: string): void;
-  /** Clears any rebuild branch tracking after a committed move changes placement (`PlacedCopies.clearBranchAdoption`). */
-  clearBranchAdoption?(taskId: string): void;
   /**
    * A closed task's working copy there retired now, for a close that waits
    * on it (`PlacedSessions.retireClosedCopy`); `discard` is the person's own.

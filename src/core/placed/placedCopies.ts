@@ -172,7 +172,13 @@ export class PlacedCopies {
    */
   private readonly adopting = new Map<
     string,
-    { deviceId: string; from: string; confirmed: Set<string>; unknown: Set<string> }
+    {
+      deviceId: string;
+      from: string;
+      stamp: string;
+      confirmed: Set<string>;
+      unknown: Set<string>;
+    }
   >();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
@@ -613,11 +619,13 @@ export class PlacedCopies {
         const notArrived = () =>
           new Error("The source branch did not arrive at its current commit.");
         const into = repoDir;
+        const stamp = this.placementStamp(taskId, deviceId);
         const transition = this.adopting.get(taskId);
         const sameTransition =
           transition !== undefined &&
           transition.deviceId === deviceId &&
-          transition.from === ownBranch;
+          transition.from === ownBranch &&
+          transition.stamp === stamp;
         if (transition && !sameTransition) this.adopting.delete(taskId);
         const active = sameTransition ? transition : undefined;
         if (!other && active && active.unknown.size > 0)
@@ -649,7 +657,11 @@ export class PlacedCopies {
             // Skip stamping if the task moved off `ownBranch` while the bring ran.
             if (!other) {
               const current = this.options.tasks.get(taskId);
-              if (current?.deviceId === deviceId && current.branch === ownBranch)
+              if (
+                current?.deviceId === deviceId &&
+                current.branch === ownBranch &&
+                this.placementStamp(taskId, deviceId) === stamp
+              )
                 this.options.tasks.placement.recordHomeCopy(taskId, {
                   sha,
                   at: this.options.now(),
@@ -725,6 +737,7 @@ export class PlacedCopies {
         throw new Error(
           "The computer holding the task's working copy needs an Infinitary update before it can move the task to another branch.",
         );
+      const stamp = this.placementStamp(taskId, deviceId);
       try {
         await this.ask(deviceId, "inf:working-copy:adopt-branch", [
           // Stamped per attempt: a computer answers an order id it already applied
@@ -739,7 +752,7 @@ export class PlacedCopies {
         ]);
       } catch (caught) {
         if (!restore) {
-          const entry = this.adoptionFor(taskId, deviceId, from);
+          const entry = this.adoptionFor(taskId, deviceId, from, stamp);
           if (!entry.confirmed.has(to)) entry.unknown.add(to);
         } else {
           const entry = this.adopting.get(taskId);
@@ -747,6 +760,7 @@ export class PlacedCopies {
             entry &&
             entry.deviceId === deviceId &&
             entry.from === to &&
+            entry.stamp === stamp &&
             entry.confirmed.delete(from)
           )
             entry.unknown.add(from);
@@ -754,12 +768,12 @@ export class PlacedCopies {
         throw caught;
       }
       if (!restore) {
-        const entry = this.adoptionFor(taskId, deviceId, from);
+        const entry = this.adoptionFor(taskId, deviceId, from, stamp);
         entry.unknown.delete(to);
         entry.confirmed.add(to);
       } else {
         const entry = this.adopting.get(taskId);
-        if (entry && entry.deviceId === deviceId && entry.from === to) {
+        if (entry && entry.deviceId === deviceId && entry.from === to && entry.stamp === stamp) {
           entry.confirmed.delete(from);
           entry.unknown.delete(from);
           if (entry.confirmed.size === 0 && entry.unknown.size === 0) this.adopting.delete(taskId);
@@ -768,21 +782,47 @@ export class PlacedCopies {
     });
   }
 
-  /** Clears rebuild branch tracking once a committed move changes where the task runs. */
-  clearBranchAdoption(taskId: string): void {
-    this.adopting.delete(taskId);
+  /**
+   * Identifies the task's current committed placement on `deviceId`: only a
+   * committed computer move (which records `phase: "retiring"`) or a new start
+   * placement advances it, never an unfinished move attempt.
+   */
+  private placementStamp(taskId: string, deviceId: string): string {
+    const record = this.options.tasks.get(taskId);
+    const committedMoves = this.options.tasks
+      .timeline(taskId)
+      .filter(
+        (event) =>
+          (event.data as { computerMove?: { phase?: unknown } } | null)?.computerMove?.phase ===
+          "retiring",
+      ).length;
+    return `${deviceId}:${record?.placement?.snapshot.orderId ?? ""}:${committedMoves}`;
   }
 
   private adoptionFor(
     taskId: string,
     deviceId: string,
     from: string,
-  ): { deviceId: string; from: string; confirmed: Set<string>; unknown: Set<string> } {
+    stamp: string,
+  ): {
+    deviceId: string;
+    from: string;
+    stamp: string;
+    confirmed: Set<string>;
+    unknown: Set<string>;
+  } {
     const existing = this.adopting.get(taskId);
-    if (existing && existing.deviceId === deviceId && existing.from === from) return existing;
+    if (
+      existing &&
+      existing.deviceId === deviceId &&
+      existing.from === from &&
+      existing.stamp === stamp
+    )
+      return existing;
     const created = {
       deviceId,
       from,
+      stamp,
       confirmed: new Set<string>(),
       unknown: new Set<string>(),
     };

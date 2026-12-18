@@ -1480,7 +1480,6 @@ export class TaskMoves {
         ...(away ? { awayCopy: { from: move.from, head: out.head, at: this.host.now() } } : {}),
       });
       committed = true;
-      machines?.clearBranchAdoption?.(taskId);
       // A computer that runs work binds its own account there again.
       this.options.tasks.placement.setAccountId(taskId, accountId ?? null);
       this.host.broadcastCrewCounts();

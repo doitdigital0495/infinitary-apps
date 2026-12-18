@@ -797,6 +797,42 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
 
       await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
       expect(requestedBranches.at(-1)).toBeUndefined();
+
+      // Even returning to the same computer and branch after committed moves clears stale
+      // adoption tracking from the earlier placement.
+      let dropNextAdopt = true;
+      askSpy.mockImplementation(async (...args) => {
+        if (args[1] === "inf:working-copy:adopt-branch" && dropNextAdopt) {
+          dropNextAdopt = false;
+          throw new Error("Connection dropped.");
+        }
+        if (args[1] === "inf:working-copy:bundle") {
+          requestedBranches.push((args[2] as [{ branch?: string }])[0]?.branch);
+        }
+        return realAsk(...args);
+      });
+      await expect(
+        home.placed.adoptBranch("t-move-pin", rebuiltAtMain, "inf/footer-never-adopted"),
+      ).rejects.toThrow("Connection dropped.");
+      await expect(home.placed.bringBranchHome("t-move-pin", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-move-pin", RUNS_ON_THIS_MAC, "captain"),
+      ).toMatchObject({ ok: true });
+      await expect
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-move-pin", at.deviceId, "captain"),
+      ).toMatchObject({ ok: true });
+      await expect
+        .poll(() => home.tasks.get("t-move-pin")?.shape?.computer_move, { timeout: 15_000 })
+        .toBeUndefined();
+      expect(home.tasks.get("t-move-pin")?.deviceId).toBe(at.deviceId);
+      expect(home.tasks.get("t-move-pin")?.branch).toBe(rebuiltAtMain);
+      await expect(home.placed.bringBranchHome("t-move-pin", true)).resolves.toBe(project.home);
+      expect(requestedBranches.at(-1)).toBeUndefined();
     } finally {
       failOnce.mockRestore();
       askSpy.mockRestore();

@@ -676,10 +676,6 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (existsSync(dir)) renameSync(dir, `${dir}-before-${this.options.now()}`);
   }
 
-  clearBranchAdoption(taskId: string): void {
-    this.copies.clearBranchAdoption(taskId);
-  }
-
   workStatus(taskId: string): Promise<{ dirty: boolean; unlandedCommits: number } | null> {
     return this.copies.status(taskId);
   }
