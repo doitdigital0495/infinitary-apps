@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "94ba4e72b4fd4cd9"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -110,7 +112,7 @@ Google ne l’examine pas, n’affiche aucun avertissement et ne met pas fin à 
    - Appuyez sur Continue, puis sur Download JSON.
 
    Laissez tout le reste tel quel.
-3. Déposez ce fichier sur **Déposez le fichier de client ici**, choisissez-le avec **Choisir un fichier**, ou collez son contenu dans **Fichier de client**.
+3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles, recommande un jeton en lecture seule et avertit s’il atteint plus d’un coffre.
 4. Appuyez sur **Garder et se connecter**.
 5. Lisez **Avant de connecter Google** : ce qu’Infinitary utilise de votre compte, où cela va et combien de temps cela reste.
 6. Appuyez sur **Accepter et continuer vers Google**, ou sur **Annuler** pour ne rien demander à Google.
@@ -420,3 +422,15 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
 
 - [Secrets](/fr/secrets/)
 - [Automatisation](/fr/automation/)
+
+## 1Password {#1password}
+
+1Password connecte un compte de service 1Password comme source en direct pour [Secrets](/fr/secrets/#link-from-1password).
+Il n'expose aucune action aux agents : votre second et votre équipage ne parcourent jamais vos coffres et n'appellent jamais 1Password directement.
+
+1. Sous **Connexions**, choisissez **1Password**.
+2. Collez votre jeton de compte de service 1Password dans le champ masqué et choisissez **Connecter 1Password**.
+3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles et vous avertit s'il peut écrire dans un coffre ou accéder à plusieurs coffres.
+
+Utilisez un compte de service en lecture seule limité à un seul coffre dédié.
+Choisissez **Remplacer le jeton** pour le faire tourner, ou **Déconnecter** pour oublier le jeton et supprimer tous les éléments liés de Secrets.

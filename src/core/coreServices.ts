@@ -50,6 +50,7 @@ import type { FreezeRecorder } from "./freeze/freezeRecorder";
 import type { StepRunner } from "./freeze/passSteps";
 import type { HomeImages } from "./image/homeImages";
 import type { Inbox, IntegrationsService, SavedOutsideData } from "./integrations";
+import type { OnePasswordBinding } from "./integrations/providers/onepassword/onepasswordIntegration";
 import type { JobManager } from "./jobs/jobManager";
 import type { KnowledgeService } from "./knowledge/knowledgeService";
 import type { ServedModels } from "./models/servedModels";
@@ -262,6 +263,8 @@ export type CoreServices = {
   integrations: IntegrationsService;
   /** The inbox integration's door, key and receipts (docs/integrations.md, "The inbox"). */
   integrationInbox: Inbox;
+  /** 1Password service account binding and live linked credential source. */
+  onepassword: OnePasswordBinding;
   /** Trusted Secrets controls; only its closed command facade reaches a crewmate. */
   secrets: SecretsSettings;
   /** Bringing secrets from another tool: Infinitary's own card and the window's Bring (docs/secrets.md). */

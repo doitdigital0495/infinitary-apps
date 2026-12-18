@@ -1629,7 +1629,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     forgetConnectionRef(this.options.store, id);
     try {
-      await row.binding.remove(row.connection.id);
+      await row.binding.remove(row.connection.id, row.ref);
     } catch (error) {
       console.warn(
         `[integrations] ${id} could not be signed out where it lives; forgetting it here: ${error instanceof Error ? error.message : String(error)}`,
@@ -1705,6 +1705,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
       ...(row.connection.door ? { door: row.connection.door } : {}),
+      ...(row.connection.onepassword ? { onepassword: row.connection.onepassword } : {}),
       ...(row.connection.signIn ? { signIn: true as const } : {}),
       ...(row.connection.held ? { held: row.connection.held } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
@@ -1789,12 +1790,10 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   private unknown(name: string, rows: Row[] = this.rows()): IntegrationAnswer {
     const names = rows.map((row) => this.names.rowName(row));
-    return {
-      text:
-        names.length > 0
-          ? `No integration named "${name}". Connected: ${names.join(", ")}.`
-          : `No integration named "${name}": nothing is connected. The captain connects one in Settings → Integrations.`,
-      refused: "invalid",
-    };
+    const text =
+      names.length > 0
+        ? `No integration named "${name}". Connected: ${names.join(", ")}.`
+        : `No integration named "${name}": nothing is connected. The captain connects one in Settings → Integrations.`;
+    return { text, refused: "invalid" };
   }
 }

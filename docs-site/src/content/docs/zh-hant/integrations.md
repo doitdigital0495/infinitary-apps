@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "94ba4e72b4fd4cd9"
 title: 整合
 description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓你的大副和船員能使用它們，並選擇每一個可以不經詢問就做哪些事。
 ---
@@ -110,7 +112,7 @@ Google 不會審核它，不會顯示警告，也不會在 7 天後結束它的�
    - 按 Continue，然後按 Download JSON。
 
    其他都保持原樣。
-3. 把這個檔案拖到寫著 **把用戶端檔案拖到這裡** 的地方，用 **選擇檔案** 挑選它，或把它的內容貼到 **用戶端檔案**。
+3. Infinitary 會將權杖隱藏保存在 Secrets 中，列出可存取的保險庫，建議使用唯讀權杖，並在其涵蓋多個保險庫時發出警告。
 4. 按 **保存並登入**。
 5. 閱讀 **連結 Google 之前**：Infinitary 會使用你帳號中的哪些內容、這些內容會送到哪裡，以及保留多久。
 6. 按 **接受並前往 Google**，或按 **取消**，不向 Google 要求任何東西。
@@ -420,3 +422,15 @@ Gmail 自動化會在郵件抵達後約六分鐘內得知哪個對話收到了�
 
 - [機密](/zh-hant/secrets/)
 - [自動化](/zh-hant/automation/)
+
+## 1Password {#1password}
+
+1Password 透過服務帳號作為 [密鑰](/zh-hant/secrets/#link-from-1password) 的即時來源。
+它不向代理開放任何動作：大副與船員不會瀏覽你的保險庫，也不會直接呼叫 1Password。
+
+1. 在 **連線** 下選擇 **1Password**。
+2. 將 1Password 服務帳號權杖貼到遮罩欄位中，然後選擇 **連線 1Password**。
+3. Infinitary 會將權杖隱藏保存在密鑰中，列出可存取的保險庫，並在權杖具備寫入權限或可存取多個保險庫時發出警告。
+
+建議使用僅限單一專用保險庫的唯讀服務帳號。
+選擇 **更換權杖** 進行輪換，或選擇 **中斷連線** 遺忘權杖並移除所有已連結的 1Password 項目。

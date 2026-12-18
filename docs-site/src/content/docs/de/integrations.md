@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "94ba4e72b4fd4cd9"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -110,7 +112,7 @@ Google prüft ihn nicht, zeigt keine Warnung und beendet seine Anmeldung nicht n
    - Drück Continue und dann Download JSON.
 
    Lass alles andere, wie es ist.
-3. Leg diese Datei auf **Client-Datei hier ablegen** ab, wähl sie mit **Datei auswählen** aus oder füg ihren Inhalt in **Client-Datei** ein.
+3. Infinitary speichert das Token verborgen in Secrets, listet erreichbare Tresore auf, empfiehlt ein schreibgeschütztes Token und warnt bei mehr als einem Tresor.
 4. Drück **Aufbewahren und anmelden**.
 5. Lies **Bevor du Google verbindest**: was Infinitary aus deinem Konto verwendet, wohin es geht und wie lange es bleibt.
 6. Drück **Akzeptieren und weiter zu Google**, oder **Abbrechen**, wenn Google nichts erfahren soll.
@@ -420,3 +422,15 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#private-sites).
 
 - [Geheimnisse](/de/secrets/)
 - [Automatisierung](/de/automation/)
+
+## 1Password {#1password}
+
+1Password verbindet einen 1Password-Service-Account als Live-Quelle für [Secrets](/de/secrets/#link-from-1password).
+Es stellt keine Agenten-Aktionen bereit: Weder der Erste Offizier noch die Crew durchsuchen deine Tresore oder sprechen 1Password direkt an.
+
+1. Wähle unter **Verbindungen** den Eintrag **1Password**.
+2. Füge dein 1Password-Service-Account-Token in das verdeckte Feld ein und wähle **1Password verbinden**.
+3. Infinitary speichert das Token verborgen in Secrets, listet die erreichbaren Tresore auf und warnt dich, wenn das Token schreiben kann oder mehr als einen Tresor erreicht.
+
+Verwende einen schreibgeschützten Service-Account für einen einzelnen dedizierten Tresor.
+Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergessen und alle verknüpften 1Password-Einträge aus Secrets zu entfernen.

@@ -255,3 +255,17 @@ If that computer already keeps secrets of its own, a card there asks which set t
 It brings no saved decisions and no approving devices, so each use asks you again and each phone is set up again.
 
 See also [Your other computers](/your-other-computers/#move-your-first-mate) and [What leaves your computer](/what-leaves-your-computer/#secrets).
+
+## Link from 1Password
+
+Once you connect a 1Password service account in **Settings**, then **Integrations**, you can link items straight from 1Password without copying their values into Infinitary.
+
+1. Choose **Link from 1Password** in **Settings**, then **Secrets**, or choose **Choose from 1Password** on a crewmate's ask card.
+2. Pick a vault, item and field by name, or paste a 1Password secret reference (`op://Vault/Item/field`).
+3. Give the link a **Name** and an optional **Place**, then choose **Link credential**.
+
+New links start at **Asks you**.
+Each time you allow a run, Infinitary reads the current value live from 1Password, hands it only to the approved program, and clears it from memory with no caching.
+**Use history** records the vault and item names, their IDs and the item's last-edited time.
+Open a linked row and choose **Stop sharing** to remove the link; the item stays in 1Password.
+Recovery backups, standby copies and home moves carry only stored secrets, so re-link 1Password items after a restore or move.

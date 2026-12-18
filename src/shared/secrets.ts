@@ -39,6 +39,48 @@ export const SECRET_STATE_WORDS: Record<z.infer<typeof secretStateSchema>, strin
 export const secretConsumerSchema = z.enum(["usage-report", "web-search", "decision-models"]);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
+export const secretLinkedMetaSchema = z.strictObject({
+  source: z.literal("onepassword"),
+  connection: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldName: z.string().min(1),
+});
+export type SecretLinkedMeta = z.infer<typeof secretLinkedMetaSchema>;
+
+export const secretLinkedHistorySchema = z.strictObject({
+  ref: secretRefSchema,
+  source: z.literal("onepassword"),
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldId: z.string().min(1),
+  fieldName: z.string().min(1),
+  itemUpdatedAt: z.number().optional(),
+});
+export type SecretLinkedHistory = z.infer<typeof secretLinkedHistorySchema>;
+
+export const secretLinkTargetInputSchema = z.strictObject({
+  source: z.literal("onepassword"),
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldId: z.string().min(1),
+  fieldName: z.string().min(1),
+  sectionId: z.string().optional(),
+  sectionName: z.string().optional(),
+});
+export type SecretLinkTargetInput = z.infer<typeof secretLinkTargetInputSchema>;
+
+export const secretLinkInputSchema = z.strictObject({
+  label: z.string().trim().min(1),
+  environment: z.string(),
+  target: secretLinkTargetInputSchema,
+});
+export type SecretLinkInput = z.infer<typeof secretLinkInputSchema>;
+
 export const secretMetadataSchema = z.strictObject({
   ref: secretRefSchema,
   label: z.string(),
@@ -54,6 +96,11 @@ export const secretMetadataSchema = z.strictObject({
   lastTask: z.string().optional(),
   /** The last use was the captain's own Copy value (docs/secrets.md, "Copying a value"). */
   lastCopied: z.literal(true).optional(),
+  /**
+   * A live linked credential (such as 1Password, docs/secrets.md, "Linked credentials"):
+   * sealed in `links/` instead of `values/`, read live at use time and never cached.
+   */
+  linked: secretLinkedMetaSchema.optional(),
   /**
    * A sign-in the app keeps for one of its own services, hidden from the crew
    * (docs/secrets.md, "App sign-ins"): the page offers its Integrations row,
@@ -133,6 +180,8 @@ export const secretHistorySchema = z.strictObject({
   /** Historical metadata imported from a recovery archive, never live authority. */
   recoveredFrom: z.string().optional(),
   recoveredAt: z.number().optional(),
+  /** Linked credential audit metadata (vault/item names, IDs and item's last-edited time). */
+  linked: z.array(secretLinkedHistorySchema).optional(),
   /**
    * The line counts an app sign-in's uses on one day (docs/secrets.md,
    * "History"): how many, when the first was asked, and how many ended each
@@ -346,6 +395,8 @@ export const secretsViewSchema = z.strictObject({
    * whose reference the controller chose can be found in this view.
    */
   saved: z.strictObject({ ref: secretRefSchema, version: z.number().int().positive() }).optional(),
+  /** Whether a 1Password service account is connected in Integrations, so Link from 1Password is offered. */
+  onepasswordConnected: z.boolean().optional(),
 });
 export const secretEntryInputSchema = z.strictObject({
   /**
@@ -1564,7 +1615,15 @@ export function secretKeepFields(card: {
  */
 export const secretKeepInputSchema = z.strictObject({
   pass: z.string().min(1).max(64),
-  values: z.array(z.strictObject({ field: z.string().min(1).max(32), value: z.string() })).min(1),
+  values: z
+    .array(
+      z.strictObject({
+        field: z.string().min(1).max(32),
+        value: z.string(),
+        linked: secretLinkTargetInputSchema.optional(),
+      }),
+    )
+    .min(1),
 });
 export type SecretKeepInput = z.infer<typeof secretKeepInputSchema>;
 /** Whether the values were kept, and the host's words for the card when they were not. */

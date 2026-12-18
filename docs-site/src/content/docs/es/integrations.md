@@ -36,6 +36,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "94ba4e72b4fd4cd9"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -110,7 +112,7 @@ Google no lo revisa, no muestra ninguna advertencia y no cierra su sesión a los
    - Pulsa Continue y luego Download JSON.
 
    Deja todo lo demás como está.
-3. Suelta ese archivo en **Suelta aquí el archivo de cliente**, elígelo con **Elegir archivo**, o pega su contenido en **Archivo de cliente**.
+3. Infinitary guarda el token oculto en Secrets, muestra las bóvedas accesibles, recomienda un token de solo lectura y advierte si alcanza más de una bóveda.
 4. Presiona **Guardar e iniciar sesión**.
 5. Lee **Antes de conectar Google**: lo que Infinitary usa de tu cuenta, adónde va y cuánto tiempo se queda.
 6. Presiona **Aceptar y continuar a Google**, o **Cancelar** para no pedirle nada a Google.
@@ -420,3 +422,15 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#private-sites)
 
 - [Secretos](/es/secrets/)
 - [Automatización](/es/automation/)
+
+## 1Password {#1password}
+
+1Password conecta una cuenta de servicio de 1Password como fuente en vivo para [Secretos](/es/secrets/#link-from-1password).
+No expone acciones para agentes: tu primer oficial y tu equipo nunca exploran tus bóvedas ni llaman a 1Password directamente.
+
+1. En **Conexiones**, elige **1Password**.
+2. Pega tu token de cuenta de servicio de 1Password en el campo oculto y elige **Conectar 1Password**.
+3. Infinitary guarda el token oculto en Secretos, enumera las bóvedas accesibles y te advierte si puede escribir en una bóveda o alcanza más de una bóveda.
+
+Usa una cuenta de servicio de solo lectura limitada a una bóveda dedicada.
+Elige **Reemplazar token** para rotar el token o **Desconectar** para olvidar el token y quitar todos los elementos vinculados de Secretos.

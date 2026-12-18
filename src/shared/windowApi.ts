@@ -113,6 +113,11 @@ import type {
   IntegrationPlacesView,
   IntegrationSignInConsent,
   IntegrationsView,
+  OnePasswordConnectInput,
+  OnePasswordItemFieldsView,
+  OnePasswordItemSummaryView,
+  OnePasswordResolvedTargetView,
+  OnePasswordVaultView,
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
@@ -194,6 +199,7 @@ import type {
   SecretEntryInput,
   SecretKeep,
   SecretKeepInput,
+  SecretLinkInput,
   SecretRehearsal,
   SecretRehearsalInput,
   SecretsView,
@@ -253,6 +259,7 @@ export type FirstmateApi = {
     shown: () => Promise<{ shown: boolean; crewOff?: boolean }>;
     view: () => Promise<SecretsView>;
     entry: (input: SecretEntryInput) => Promise<SecretsView>;
+    link: (input: SecretLinkInput) => Promise<SecretsView>;
     action: (input: SecretAction) => Promise<SecretsView>;
     rehearse: (input: SecretRehearsalInput) => Promise<SecretRehearsal>;
     /** Keep on an ask card: its one-time pass and the values typed into its masked fields. */
@@ -1489,6 +1496,13 @@ export type FirstmateApi = {
       linkStart: (input: BankLinkStartInput) => Promise<BankLinkStartResponse>;
       linkFinish: (input: BankLinkFinishInput) => Promise<{ id: string; view: IntegrationsView }>;
       linkCancel: (input?: BankLinkCancelInput) => Promise<IntegrationsView>;
+    };
+    onepassword: {
+      connect: (input: OnePasswordConnectInput) => Promise<IntegrationsView>;
+      vaults: () => Promise<OnePasswordVaultView[]>;
+      items: (vaultId: string) => Promise<OnePasswordItemSummaryView[]>;
+      fields: (vaultId: string, itemId: string) => Promise<OnePasswordItemFieldsView>;
+      resolve: (reference: string) => Promise<OnePasswordResolvedTargetView>;
     };
     onChange: (listener: (view: IntegrationsView) => void) => () => void;
   };

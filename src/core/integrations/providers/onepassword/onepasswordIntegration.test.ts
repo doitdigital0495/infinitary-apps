@@ -1,0 +1,245 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { disposableCustody } from "../../../../../tests/helpers/disposableCustody";
+import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
+import { hostEnv } from "../../../hostEnv";
+import { ProtectedSecrets } from "../../../secrets/protected";
+import { SecretsSettings } from "../../../secrets/settings";
+import type { IntegrationKeys } from "../../secrets";
+import {
+  parseSecretReference,
+  type StandInOnePasswordData,
+  standInOnePasswordClient,
+} from "./client";
+import { ONEPASSWORD_ID, onePasswordIntegration } from "./onepasswordIntegration";
+
+// Intent: 1Password Integrations kind with no agent actions, hidden service
+// account token used only by a signIn broker, stable account summary across
+// vault/token changes, pause enforcement, vault listing and write/multi-vault
+// warnings, reference resolution without values, live reads with no caching,
+// token replacement, and Disconnect forgetting token + links.
+
+const TOKEN_1 = "ops_invented_service_account_token_1";
+const TOKEN_2 = "ops_invented_service_account_token_2";
+const SECRET_V1 = "op_invented_grafana_v1_secret";
+const SECRET_V2 = "op_invented_grafana_v2_rotated";
+
+function makeFixture(dir: string, data: StandInOnePasswordData): string {
+  const path = join(dir, "standin-op.json");
+  writeFileSync(path, JSON.stringify(data));
+  return path;
+}
+
+function makeHarness(fixturePath: string) {
+  const dir = scratchDir("op-integration-");
+  const custody = disposableCustody();
+  const secrets = new SecretsSettings({
+    open: (initialize) =>
+      ProtectedSecrets.open({
+        dir: join(dir, "secrets"),
+        custody,
+        authentication: { available: async () => true, confirm: async () => true },
+        environment: hostEnv,
+        initialize,
+      }),
+    raise: () => {},
+    withdraw: () => {},
+    changed: () => {},
+  });
+  const keys: IntegrationKeys = {
+    shown: () => true,
+    reference: (label) => secrets.reference(label),
+    keepHidden: (input) => secrets.keepHidden(input),
+    programKeys: () => secrets.programKeys(),
+    forgetHidden: (ref) => secrets.forgetHidden(ref),
+    registerBroker: (broker) => secrets.registerBroker(broker),
+    use: (input) => secrets.use(input),
+  };
+  let connRef: string | undefined = "c-op-test-1";
+  let paused = false;
+  const forgottenConnections: string[] = [];
+  const binding = onePasswordIntegration({
+    root: join(dir, "integrations"),
+    keys,
+    client: standInOnePasswordClient(fixturePath),
+    connectionRef: () => connRef,
+    isPaused: () => paused,
+    forgetLinks: async (connection) => {
+      forgottenConnections.push(connection);
+      return secrets.forgetLinksForConnection(connection);
+    },
+    changed: () => {},
+  });
+  secrets.registerLinkedSource(binding.linkedSource);
+  secrets.setLinkedTargetResolver(async (target) => {
+    const verified = await binding.verifyTarget(target);
+    return { source: "onepassword", ...verified };
+  });
+  return {
+    binding,
+    secrets,
+    forgottenConnections,
+    setPaused: (value: boolean) => {
+      paused = value;
+    },
+    clearConnRef: () => {
+      connRef = undefined;
+    },
+  };
+}
+
+describe("parseSecretReference", () => {
+  it("parses 3-part and 4-part op:// references and rejects invalid strings", () => {
+    expect(parseSecretReference("op://Staging/Grafana/token")).toEqual({
+      vault: "Staging",
+      item: "Grafana",
+      field: "token",
+    });
+    expect(parseSecretReference("  op://Staging/Grafana/API/token?attribute=otp  ")).toEqual({
+      vault: "Staging",
+      item: "Grafana",
+      section: "API",
+      field: "token",
+    });
+    expect(parseSecretReference("https://example.com/a/b/c")).toBeUndefined();
+    expect(parseSecretReference("op://VaultOnly/ItemOnly")).toBeUndefined();
+    expect(parseSecretReference("op://Vault//field")).toBeUndefined();
+  });
+});
+
+describe("onePasswordIntegration", () => {
+  it("connects with a hidden token, reports write & multi-vault warnings, exposes zero agent actions, resolves references and reads live", async () => {
+    const dir = scratchDir("op-fixture-");
+    const data: StandInOnePasswordData = {
+      token: TOKEN_1,
+      vaults: [
+        {
+          id: "v-staging",
+          name: "Infinitary Staging",
+          items: [
+            {
+              id: "i-grafana",
+              title: "Grafana Read-Only",
+              updatedAt: 1_760_000_000_000,
+              fields: [
+                {
+                  id: "f-token",
+                  label: "credential",
+                  sectionId: "sec-api",
+                  sectionName: "API",
+                  value: SECRET_V1,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "v-extra",
+          name: "Extra Vault",
+          items: [],
+        },
+      ],
+    };
+    const fixture = makeFixture(dir, data);
+    const { binding, secrets, forgottenConnections, setPaused, clearConnRef } =
+      makeHarness(fixture);
+
+    // Invalid token refuses and keeps nothing.
+    await expect(binding.connect(Buffer.from("ops_wrong_token", "utf8"))).rejects.toThrow();
+    expect(binding.connections()).toEqual([]);
+
+    // Valid token connects, lists vaults, warns on multi-vault, and exposes 0 agent actions.
+    const connected = await binding.connect(Buffer.from(TOKEN_1, "utf8"));
+    expect(connected.connected).toBe(true);
+    expect(connected.multiVault).toBe(true);
+    expect(connected.vaults.map((v) => v.name)).toEqual(["Infinitary Staging", "Extra Vault"]);
+
+    const rows = binding.connections();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.account).toBeNull();
+    expect(rows[0]!.actions).toEqual([]);
+    expect(rows[0]!.events).toEqual([]);
+    expect(rows[0]!.onepassword?.multiVault).toBe(true);
+
+    // Service account token is hidden from the crew catalog.
+    const view = await secrets.view();
+    expect(view.entries.some((e) => e.kept === true)).toBe(true);
+    expect(await secrets.commandFor({ task: "t1" }).list()).toEqual([]);
+
+    // Resolve op:// reference to IDs without returning any value.
+    const resolved = await binding.resolveReference(
+      "op://Infinitary Staging/Grafana Read-Only/API/credential",
+    );
+    expect(resolved).toEqual({
+      connection: "c-op-test-1",
+      vaultId: "v-staging",
+      vaultName: "Infinitary Staging",
+      itemId: "i-grafana",
+      itemName: "Grafana Read-Only",
+      fieldId: "f-token",
+      fieldName: "credential",
+      sectionId: "sec-api",
+      sectionName: "API",
+    });
+    expect(JSON.stringify(resolved)).not.toContain(SECRET_V1);
+
+    // Live read returns SECRET_V1, then SECRET_V2 after rotation (no caching).
+    const read1 = await binding.linkedSource.read({ source: "onepassword", ...resolved });
+    expect(read1?.value.toString("utf8")).toBe(SECRET_V1);
+    expect(read1?.itemUpdatedAt).toBe(1_760_000_000_000);
+    read1?.value.fill(0);
+
+    data.vaults[0]!.items[0]!.fields[0]!.value = SECRET_V2;
+    data.vaults[0]!.items[0]!.updatedAt = 1_760_000_090_000;
+    writeFileSync(fixture, JSON.stringify(data));
+    const read2 = await binding.linkedSource.read({ source: "onepassword", ...resolved });
+    expect(read2?.value.toString("utf8")).toBe(SECRET_V2);
+    expect(read2?.itemUpdatedAt).toBe(1_760_000_090_000);
+    read2?.value.fill(0);
+
+    // Pausing the row stops both live reads and picker calls.
+    setPaused(true);
+    expect(await binding.linkedSource.read({ source: "onepassword", ...resolved })).toBeUndefined();
+    await expect(binding.listVaults()).rejects.toThrow(/paused/i);
+    await expect(
+      binding.resolveReference("op://Infinitary Staging/Grafana Read-Only/API/credential"),
+    ).rejects.toThrow(/paused/i);
+    setPaused(false);
+
+    // Replace token with a bad token fails without breaking the active connection.
+    await expect(binding.replaceToken(Buffer.from("ops_bad", "utf8"))).rejects.toThrow();
+    expect(binding.status().connected).toBe(true);
+
+    // Replace token with TOKEN_2 (now single vault) keeps the stable account
+    // summary and updates warnings cleanly without breaking existing links.
+    data.token = TOKEN_2;
+    data.vaults = [data.vaults[0]!];
+    writeFileSync(fixture, JSON.stringify(data));
+    const replaced = await binding.replaceToken(Buffer.from(TOKEN_2, "utf8"));
+    expect(replaced.multiVault).toBe(false);
+    expect(binding.connections()[0]!.account).toBeNull();
+    const readAfterReplace = await binding.linkedSource.read({
+      source: "onepassword",
+      ...resolved,
+    });
+    expect(readAfterReplace?.value.toString("utf8")).toBe(SECRET_V2);
+    readAfterReplace?.value.fill(0);
+
+    // Disconnect removes links (stamped by core via verifyTarget) and forgets the hidden token.
+    const { connection: _ignored, ...targetInput } = resolved;
+    await secrets.putLink({
+      label: "Grafana",
+      environment: "Staging",
+      target: { source: "onepassword", ...targetInput },
+    });
+    expect((await secrets.view()).entries.some((e) => e.linked !== undefined)).toBe(true);
+    await binding.remove(ONEPASSWORD_ID);
+    clearConnRef();
+    expect(forgottenConnections).toEqual(["c-op-test-1"]);
+    expect(binding.connections()).toEqual([]);
+    const afterDisconnect = await secrets.view();
+    expect(afterDisconnect.entries).toEqual([]);
+    expect(await binding.linkedSource.read({ source: "onepassword", ...resolved })).toBeUndefined();
+  });
+});

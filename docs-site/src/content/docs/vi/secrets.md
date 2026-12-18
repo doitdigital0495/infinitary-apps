@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "69b7d1a8f974e5a5"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -288,3 +290,17 @@ Nếu máy tính đó đã giữ các bí mật riêng, một thẻ ở đó s�
 Nó không mang theo quyết định đã lưu hay thiết bị duyệt nào, nên mỗi lần dùng sẽ hỏi lại bạn và mỗi điện thoại phải được thiết lập lại.
 
 Xem thêm [Các máy tính khác của bạn](/vi/your-other-computers/#move-your-first-mate) và [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#secrets).
+
+## Liên kết từ 1Password {#link-from-1password}
+
+Sau khi kết nối tài khoản dịch vụ 1Password trong **Cài đặt** → **Tích hợp**, bạn có thể liên kết mục trực tiếp từ 1Password mà không sao chép giá trị vào Infinitary.
+
+1. Chọn **Liên kết từ 1Password** trong **Cài đặt** → **Bí mật**, hoặc chọn **Chọn từ 1Password** trên thẻ yêu cầu của thành viên đội.
+2. Chọn kho, mục và trường theo tên, hoặc dán tham chiếu bí mật 1Password (`op://Vault/Item/field`).
+3. Đặt **Tên** và **Nơi dùng** (tùy chọn), rồi chọn **Liên kết thông tin xác thực**.
+
+Liên kết mới luôn bắt đầu ở mức **Hỏi bạn**.
+Mỗi lần bạn cho phép chạy, Infinitary đọc trực tiếp giá trị hiện tại từ 1Password, chỉ đưa cho chương trình được duyệt và xóa sạch khỏi bộ nhớ mà không lưu đệm.
+**Lịch sử sử dụng** ghi lại tên và ID của kho và mục cùng thời điểm chỉnh sửa gần nhất của mục.
+Mở hàng đã liên kết và chọn **Ngừng chia sẻ** để gỡ liên kết; mục gốc vẫn ở nguyên trong 1Password.
+Bản sao lưu khôi phục, bản dự phòng và chuyển máy chủ chỉ mang theo bí mật đã lưu, vì vậy hãy liên kết lại các mục 1Password sau khi khôi phục hoặc chuyển.

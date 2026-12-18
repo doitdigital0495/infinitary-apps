@@ -387,3 +387,15 @@ See [The crew's browser](/the-crews-browser/#private-sites).
 
 - [Secrets](/secrets/)
 - [Automation](/automation/)
+
+## 1Password
+
+1Password connects a 1Password service account as a live source for [Secrets](/secrets/#link-from-1password).
+It exposes no agent actions: your first mate and crew never browse your vaults or call 1Password directly.
+
+1. Under **Connections**, choose **1Password**.
+2. Paste your 1Password service account token into the masked token field and choose **Connect 1Password**.
+3. Infinitary keeps the token hidden in Secrets, lists the vaults the token can reach, recommends a read-only token, and warns you if it reaches more than one vault.
+
+Use a read-only service account limited to one dedicated vault.
+Choose **Replace token** to rotate the service account token, or **Disconnect** to forget the token and remove every linked 1Password item from Secrets.

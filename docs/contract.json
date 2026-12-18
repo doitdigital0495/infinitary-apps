@@ -54762,6 +54762,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -54814,6 +54815,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -55255,6 +55288,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -55556,6 +55590,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -55608,6 +55643,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -56049,6 +56116,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -56296,6 +56364,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -56348,6 +56417,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -56789,6 +56890,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -57371,6 +57473,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -57423,6 +57526,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -57864,6 +57999,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -58099,6 +58235,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -58151,6 +58288,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -58592,6 +58761,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -58843,6 +59013,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -58895,6 +59066,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -59336,6 +59539,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -59549,6 +59753,7 @@
               "bank",
               "mcp",
               "inbox",
+              "onepassword",
               "stand-in"
             ]
           },
@@ -59586,6 +59791,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -59638,6 +59844,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -60079,6 +60317,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -60275,6 +60514,1025 @@
         ]
       }
     },
+    "inf:integrations:onepassword:connect": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384
+              },
+              "replace": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "token"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "integrations": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "gitlab",
+                    "github-enterprise",
+                    "bitbucket",
+                    "google",
+                    "bank",
+                    "mcp",
+                    "inbox",
+                    "onepassword",
+                    "stand-in"
+                  ]
+                },
+                "host": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "renamed": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "for": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "for"
+                  ]
+                },
+                "account": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 100
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "health": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "needs_reauth",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "paused": {
+                  "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
+                },
+                "runs": {
+                  "type": "string",
+                  "maxLength": 2048
+                },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                "runsAt": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "program"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "address"
+                        },
+                        "host": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 255
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "host"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "effect": {
+                        "type": "string",
+                        "enum": [
+                          "reads",
+                          "changes",
+                          "sends"
+                        ]
+                      },
+                      "enabled": {
+                        "type": "boolean"
+                      },
+                      "rule": {
+                        "type": "string",
+                        "enum": [
+                          "allow",
+                          "ask",
+                          "never"
+                        ]
+                      },
+                      "placeKept": {
+                        "type": "object",
+                        "properties": {
+                          "asker": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "asker",
+                          "label",
+                          "at"
+                        ]
+                      },
+                      "tool": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "effect",
+                      "enabled",
+                      "rule"
+                    ]
+                  }
+                },
+                "events": {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "filters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "defaultValue": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "label"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "every"
+                    ]
+                  }
+                },
+                "secrets": {
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "kept": {
+                        "type": "boolean"
+                      },
+                      "optional": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "kept"
+                    ]
+                  }
+                },
+                "door": {
+                  "type": "object",
+                  "properties": {
+                    "command": {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    "line": {
+                      "type": "string",
+                      "maxLength": 8192
+                    },
+                    "link": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "linked",
+                            "offered",
+                            "unwritable",
+                            "taken"
+                          ]
+                        },
+                        "path": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "path"
+                      ]
+                    },
+                    "oldName": {
+                      "type": "object",
+                      "properties": {
+                        "at": {
+                          "type": "number"
+                        },
+                        "cwd": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "required": [
+                        "at",
+                        "cwd"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "command",
+                    "line",
+                    "link"
+                  ]
+                },
+                "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "held": {
+                  "type": "string",
+                  "const": "loopback-policy"
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "boolean"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_client",
+                        "deleted_client"
+                      ]
+                    },
+                    "retiring": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "runClient": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "endsAt": {
+                      "type": "number"
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "service"
+                          ]
+                        },
+                        "services": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar"
+                            ]
+                          }
+                        },
+                        "off": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar",
+                              "drive",
+                              "docs",
+                              "sheets"
+                            ]
+                          }
+                        },
+                        "link": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "refused",
+                        "link"
+                      ]
+                    },
+                    "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ]
+                },
+                "bank": {
+                  "type": "object",
+                  "properties": {
+                    "bank": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "country": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{2}$"
+                    },
+                    "psuType": {
+                      "type": "string",
+                      "enum": [
+                        "personal",
+                        "business"
+                      ]
+                    },
+                    "validUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxValidUntil": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "renewingSoon": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "bank",
+                    "country",
+                    "psuType",
+                    "validUntil"
+                  ]
+                },
+                "asker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "account",
+                "health",
+                "paused",
+                "actions"
+              ]
+            }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
+          },
+          "addable": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github",
+                    "gitlab",
+                    "github-enterprise",
+                    "bitbucket",
+                    "google",
+                    "bank",
+                    "mcp",
+                    "inbox",
+                    "onepassword",
+                    "stand-in"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "client": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "boolean"
+                    },
+                    "refused": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_client",
+                        "deleted_client"
+                      ]
+                    },
+                    "retiring": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "runClient": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "endsAt": {
+                      "type": "number"
+                    },
+                    "mcp": {
+                      "type": "object",
+                      "properties": {
+                        "refused": {
+                          "type": "string",
+                          "enum": [
+                            "agent",
+                            "service"
+                          ]
+                        },
+                        "services": {
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar"
+                            ]
+                          }
+                        },
+                        "off": {
+                          "minItems": 1,
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "gmail",
+                              "calendar",
+                              "drive",
+                              "docs",
+                              "sheets"
+                            ]
+                          }
+                        },
+                        "link": {
+                          "type": "string",
+                          "maxLength": 2048
+                        }
+                      },
+                      "required": [
+                        "refused",
+                        "link"
+                      ]
+                    },
+                    "withoutDrive": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "name"
+              ]
+            }
+          },
+          "appEvents": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "events": {
+                  "maxItems": 32,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "every": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "filters": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "defaultValue": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "label"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "label",
+                      "every"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "events"
+              ]
+            }
+          },
+          "signingIn": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "attempt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "page": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "name",
+              "page"
+            ]
+          }
+        },
+        "required": [
+          "integrations",
+          "addable"
+        ]
+      }
+    },
+    "inf:integrations:onepassword:vaults": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "inf:integrations:onepassword:items": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "vaultId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "vaultId"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "category": {
+              "type": "string"
+            },
+            "updatedAt": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ]
+        }
+      }
+    },
+    "inf:integrations:onepassword:fields": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "vaultId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "itemId": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "vaultId",
+              "itemId"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "vaultId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vaultName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "type": "number"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "type": {
+                  "type": "string"
+                },
+                "sectionId": {
+                  "type": "string"
+                },
+                "sectionName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "vaultId",
+          "vaultName",
+          "itemId",
+          "itemName",
+          "fields"
+        ]
+      }
+    },
+    "inf:integrations:onepassword:resolve": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "reference"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "connection": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vaultId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vaultName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fieldId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fieldName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sectionId": {
+            "type": "string"
+          },
+          "sectionName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection",
+          "vaultId",
+          "vaultName",
+          "itemId",
+          "itemName",
+          "fieldId",
+          "fieldName"
+        ]
+      }
+    },
     "inf:integrations:add": {
       "effect": "change",
       "reach": "views",
@@ -60374,6 +61632,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -60426,6 +61685,38 @@
                     },
                     "paused": {
                       "type": "boolean"
+                    },
+                    "onepassword": {
+                      "type": "object",
+                      "properties": {
+                        "vaults": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "multiVault": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "vaults",
+                        "multiVault"
+                      ]
                     },
                     "runs": {
                       "type": "string",
@@ -60867,6 +62158,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -61108,6 +62400,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -61160,6 +62453,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -61601,6 +62926,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -61845,6 +63171,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -61897,6 +63224,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -62338,6 +63697,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -62551,6 +63911,7 @@
               "bank",
               "mcp",
               "inbox",
+              "onepassword",
               "stand-in"
             ]
           },
@@ -62603,6 +63964,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -62655,6 +64017,38 @@
                     },
                     "paused": {
                       "type": "boolean"
+                    },
+                    "onepassword": {
+                      "type": "object",
+                      "properties": {
+                        "vaults": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "multiVault": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "vaults",
+                        "multiVault"
+                      ]
                     },
                     "runs": {
                       "type": "string",
@@ -63096,6 +64490,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -63396,6 +64791,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -63448,6 +64844,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -63889,6 +65317,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -64117,6 +65546,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -64169,6 +65599,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -64610,6 +66072,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -64893,6 +66356,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -64945,6 +66409,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -65386,6 +66882,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -65780,6 +67277,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -65832,6 +67330,38 @@
                     },
                     "paused": {
                       "type": "boolean"
+                    },
+                    "onepassword": {
+                      "type": "object",
+                      "properties": {
+                        "vaults": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ]
+                          }
+                        },
+                        "multiVault": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "vaults",
+                        "multiVault"
+                      ]
                     },
                     "runs": {
                       "type": "string",
@@ -66273,6 +67803,7 @@
                         "bank",
                         "mcp",
                         "inbox",
+                        "onepassword",
                         "stand-in"
                       ]
                     },
@@ -66520,6 +68051,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -66572,6 +68104,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -67013,6 +68577,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -122373,6 +123938,55 @@
                     },
                     "value": {
                       "type": "string"
+                    },
+                    "linked": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "const": "onepassword"
+                        },
+                        "vaultId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "vaultName": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "itemId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "itemName": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "fieldId": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "fieldName": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "sectionId": {
+                          "type": "string"
+                        },
+                        "sectionName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "vaultId",
+                        "vaultName",
+                        "itemId",
+                        "itemName",
+                        "fieldId",
+                        "fieldName"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -122766,6 +124380,38 @@
                   "type": "boolean",
                   "const": true
                 },
+                "linked": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "const": "onepassword"
+                    },
+                    "connection": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "vaultName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "itemName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "fieldName": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "connection",
+                    "vaultName",
+                    "itemName",
+                    "fieldName"
+                  ]
+                },
                 "kept": {
                   "type": "boolean",
                   "const": true
@@ -123021,6 +124667,59 @@
                 },
                 "recoveredAt": {
                   "type": "number"
+                },
+                "linked": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "const": "onepassword"
+                      },
+                      "vaultId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "vaultName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemUpdatedAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "ref",
+                      "source",
+                      "vaultId",
+                      "vaultName",
+                      "itemId",
+                      "itemName",
+                      "fieldId",
+                      "fieldName"
+                    ]
+                  }
                 },
                 "counted": {
                   "type": "object",
@@ -123309,6 +125008,9 @@
               "ref",
               "version"
             ]
+          },
+          "onepasswordConnected": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -123627,6 +125329,38 @@
                   "type": "boolean",
                   "const": true
                 },
+                "linked": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "const": "onepassword"
+                    },
+                    "connection": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "vaultName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "itemName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "fieldName": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "connection",
+                    "vaultName",
+                    "itemName",
+                    "fieldName"
+                  ]
+                },
                 "kept": {
                   "type": "boolean",
                   "const": true
@@ -123882,6 +125616,59 @@
                 },
                 "recoveredAt": {
                   "type": "number"
+                },
+                "linked": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "const": "onepassword"
+                      },
+                      "vaultId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "vaultName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemUpdatedAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "ref",
+                      "source",
+                      "vaultId",
+                      "vaultName",
+                      "itemId",
+                      "itemName",
+                      "fieldId",
+                      "fieldName"
+                    ]
+                  }
                 },
                 "counted": {
                   "type": "object",
@@ -124170,6 +125957,981 @@
               "ref",
               "version"
             ]
+          },
+          "onepasswordConnected": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "availability",
+          "home",
+          "offeredCard",
+          "entries",
+          "uses",
+          "rules",
+          "history",
+          "historyBytes",
+          "recoveryAvailable",
+          "reads",
+          "devices",
+          "message"
+        ]
+      }
+    },
+    "inf:secrets:link": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "environment": {
+                "type": "string"
+              },
+              "target": {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "const": "onepassword"
+                  },
+                  "vaultId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "vaultName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "itemId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "itemName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fieldId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "fieldName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sectionId": {
+                    "type": "string"
+                  },
+                  "sectionName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "vaultId",
+                  "vaultName",
+                  "itemId",
+                  "itemName",
+                  "fieldId",
+                  "fieldName"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "label",
+              "environment",
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": [
+              "not-enabled",
+              "available",
+              "locked",
+              "unavailable",
+              "uninitialized",
+              "lost",
+              "tampered"
+            ]
+          },
+          "home": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offeredCard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "handedOff": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "about": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "forget"
+                          },
+                          "ref": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "ref"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "rule"
+                          },
+                          "rule": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "rule"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "device"
+                          },
+                          "device": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "device"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "history"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      }
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "confirm": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "pass": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "pass"
+                    ]
+                  },
+                  "keep": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "pass": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "pass"
+                    ]
+                  },
+                  "removal": {
+                    "type": "object",
+                    "properties": {
+                      "request": {
+                        "type": "string"
+                      },
+                      "home": {
+                        "type": "string"
+                      },
+                      "digest": {
+                        "type": "string"
+                      },
+                      "nonce": {
+                        "type": "string"
+                      },
+                      "expires": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "request",
+                      "home",
+                      "digest",
+                      "nonce",
+                      "expires"
+                    ]
+                  }
+                },
+                "required": [
+                  "about",
+                  "title",
+                  "lines",
+                  "confirm",
+                  "keep"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signedRemovalsHere": {
+            "type": "boolean"
+          },
+          "setUpHere": {
+            "type": "boolean"
+          },
+          "pairedCopyHere": {
+            "type": "boolean"
+          },
+          "removalMac": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ref": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "revision": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "updatedAt": {
+                  "type": "number"
+                },
+                "environment": {
+                  "type": "string"
+                },
+                "lastRequest": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastTask": {
+                  "type": "string"
+                },
+                "lastCopied": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "linked": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "const": "onepassword"
+                    },
+                    "connection": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "vaultName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "itemName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "fieldName": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "connection",
+                    "vaultName",
+                    "itemName",
+                    "fieldName"
+                  ]
+                },
+                "kept": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "forProgram": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "consumer": {
+                  "type": "string",
+                  "enum": [
+                    "usage-report",
+                    "web-search",
+                    "decision-models"
+                  ]
+                },
+                "unnamed": {
+                  "type": "boolean",
+                  "const": true
+                }
+              },
+              "required": [
+                "ref",
+                "label",
+                "version",
+                "revision",
+                "updatedAt",
+                "environment",
+                "lastRequest"
+              ]
+            }
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "request": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "executing",
+                    "completed",
+                    "denied",
+                    "cancelled",
+                    "expired",
+                    "invalidated",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "recipient": {
+                  "type": "string"
+                },
+                "facts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "value"
+                    ]
+                  }
+                },
+                "secrets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "number"
+                      },
+                      "environment": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "ref",
+                      "label",
+                      "version",
+                      "environment"
+                    ]
+                  }
+                },
+                "shortReadEligible": {
+                  "type": "boolean"
+                },
+                "expires": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "exitCode": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "request",
+                "state",
+                "reason",
+                "recipient",
+                "facts",
+                "secrets",
+                "shortReadEligible",
+                "expires"
+              ]
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "never",
+                    "ask",
+                    "allow"
+                  ]
+                },
+                "secret": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                },
+                "operation": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "effect",
+                "secret"
+              ]
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "request": {
+                  "type": "string"
+                },
+                "intent": {
+                  "type": "string"
+                },
+                "program": {
+                  "type": "string"
+                },
+                "secrets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "requestedAt": {
+                  "type": "number"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "executing",
+                    "completed",
+                    "denied",
+                    "cancelled",
+                    "expired",
+                    "invalidated",
+                    "unavailable",
+                    "unknown"
+                  ]
+                },
+                "exitCode": {
+                  "type": "number"
+                },
+                "approval": {
+                  "type": "string",
+                  "enum": [
+                    "local",
+                    "remote",
+                    "rule",
+                    "short-read"
+                  ]
+                },
+                "signIn": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "given": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "computer": {
+                  "type": "string"
+                },
+                "brought": {
+                  "type": "string"
+                },
+                "copied": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "forTask": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "device": {
+                  "type": "string"
+                },
+                "reconciled": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "recoveredFrom": {
+                  "type": "string"
+                },
+                "recoveredAt": {
+                  "type": "number"
+                },
+                "linked": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "const": "onepassword"
+                      },
+                      "vaultId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "vaultName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemUpdatedAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "ref",
+                      "source",
+                      "vaultId",
+                      "vaultName",
+                      "itemId",
+                      "itemName",
+                      "fieldId",
+                      "fieldName"
+                    ]
+                  }
+                },
+                "counted": {
+                  "type": "object",
+                  "properties": {
+                    "uses": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "first": {
+                      "type": "number"
+                    },
+                    "states": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "waiting",
+                          "executing",
+                          "completed",
+                          "denied",
+                          "cancelled",
+                          "expired",
+                          "invalidated",
+                          "unavailable",
+                          "unknown"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    }
+                  },
+                  "required": [
+                    "uses",
+                    "first",
+                    "states"
+                  ]
+                }
+              },
+              "required": [
+                "request",
+                "intent",
+                "program",
+                "secrets",
+                "reason",
+                "requestedAt",
+                "state"
+              ]
+            }
+          },
+          "historyBytes": {
+            "type": "number",
+            "minimum": 0
+          },
+          "recoveryAvailable": {
+            "type": "boolean"
+          },
+          "reads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "destination": {
+                  "type": "string"
+                },
+                "secrets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "expires": {
+                  "type": "number"
+                },
+                "remaining": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "label",
+                "destination",
+                "secrets",
+                "expires",
+                "remaining"
+              ]
+            }
+          },
+          "allowances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "program": {
+                  "type": "string"
+                },
+                "secrets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "task": {
+                  "type": "string"
+                },
+                "computer": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "program",
+                "secrets",
+                "task"
+              ]
+            }
+          },
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "device": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "generation": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "code": {
+                  "type": "string"
+                },
+                "paired": {
+                  "type": "string"
+                },
+                "stopping": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "device",
+                "label",
+                "generation",
+                "code"
+              ]
+            }
+          },
+          "phones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "paired": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "comparing"
+                  ]
+                },
+                "card": {
+                  "type": "string"
+                },
+                "needs": {
+                  "type": "string",
+                  "enum": [
+                    "windows-hello"
+                  ]
+                }
+              },
+              "required": [
+                "paired",
+                "state"
+              ]
+            }
+          },
+          "copy": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "no-confirmation"
+            ]
+          },
+          "allows": {
+            "type": "string",
+            "enum": [
+              "here",
+              "elsewhere",
+              "nowhere"
+            ]
+          },
+          "install": {
+            "type": "string",
+            "enum": [
+              "appimage",
+              "nix",
+              "package",
+              "other"
+            ]
+          },
+          "desktop": {
+            "type": "string",
+            "enum": [
+              "none",
+              "remote"
+            ]
+          },
+          "setup": {
+            "type": "string",
+            "enum": [
+              "no-keyring",
+              "no-store"
+            ]
+          },
+          "keyringPassword": {
+            "type": "boolean"
+          },
+          "copied": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "clears": {
+                "type": "number"
+              },
+              "concealed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ref",
+              "clears",
+              "concealed"
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "saved": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "version": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "ref",
+              "version"
+            ]
+          },
+          "onepasswordConnected": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -124970,6 +127732,38 @@
                   "type": "boolean",
                   "const": true
                 },
+                "linked": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "const": "onepassword"
+                    },
+                    "connection": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "vaultName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "itemName": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "fieldName": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "connection",
+                    "vaultName",
+                    "itemName",
+                    "fieldName"
+                  ]
+                },
                 "kept": {
                   "type": "boolean",
                   "const": true
@@ -125225,6 +128019,59 @@
                 },
                 "recoveredAt": {
                   "type": "number"
+                },
+                "linked": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ref": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "const": "onepassword"
+                      },
+                      "vaultId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "vaultName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldId": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "fieldName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "itemUpdatedAt": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "ref",
+                      "source",
+                      "vaultId",
+                      "vaultName",
+                      "itemId",
+                      "itemName",
+                      "fieldId",
+                      "fieldName"
+                    ]
+                  }
                 },
                 "counted": {
                   "type": "object",
@@ -125513,6 +128360,9 @@
               "ref",
               "version"
             ]
+          },
+          "onepasswordConnected": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -174457,6 +177307,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },
@@ -174509,6 +177360,38 @@
                 },
                 "paused": {
                   "type": "boolean"
+                },
+                "onepassword": {
+                  "type": "object",
+                  "properties": {
+                    "vaults": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name"
+                        ]
+                      }
+                    },
+                    "multiVault": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "vaults",
+                    "multiVault"
+                  ]
                 },
                 "runs": {
                   "type": "string",
@@ -174950,6 +177833,7 @@
                     "bank",
                     "mcp",
                     "inbox",
+                    "onepassword",
                     "stand-in"
                   ]
                 },

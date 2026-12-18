@@ -30,6 +30,13 @@ import { googleSetup } from "./providers/google/client";
 import { googleIntegration } from "./providers/google/googleIntegration";
 import { INBOX_ID, Inbox, launcherDataDir } from "./providers/inbox";
 import { mcpIntegration } from "./providers/mcp/mcpIntegration";
+import { standInOnePasswordClient } from "./providers/onepassword/client";
+import {
+  ONEPASSWORD_ID,
+  type OnePasswordBinding,
+  onePasswordIntegration,
+} from "./providers/onepassword/onepasswordIntegration";
+import { sdkOnePasswordClient } from "./providers/onepassword/sdkClient";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
@@ -49,6 +56,8 @@ export type HomeIntegrations = {
   integrations: IntegrationsService;
   /** The inbox (docs/integrations.md, "The inbox"): the door the person's own programs drop events through. */
   inbox: Inbox;
+  /** 1Password service account binding and live linked credential source. */
+  onepassword: OnePasswordBinding;
   /** One ask per panel and action at a time (docs/integrations.md, "Panels"). */
   panelAsks: PanelAsks;
   /** Move a key an earlier version kept outside Secrets - a sign-in's file, an MCP server's line - into Secrets, once Secrets exists. */
@@ -63,7 +72,7 @@ export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "session
 export function startHomeIntegrations(options: {
   host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage" | "outlookMcpProcess">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
-  standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir">;
+  standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir" | "onepassword">;
   /** The folder of the app's own task commands, the inbox's among them. */
   axiBinDir: string;
   forgeSignIns: ForgeSignIns;
@@ -85,6 +94,10 @@ export function startHomeIntegrations(options: {
   emit: CoreEventSink;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
   audit?: (owner: string, call: IntegrationCallAudit) => void;
+  /** Removes every linked Secrets entry owned by a 1Password connection when it disconnects. */
+  forgetLinks: (connection: string) => Promise<string[]>;
+  /** Called when 1Password connection state changes so Settings -> Secrets refreshes. */
+  onOnePasswordChanged?: () => void;
 }): HomeIntegrations {
   const { host, paths, standIns, forgeSignIns, gateway: githubGateway, tasks, now } = options;
   // Google signs in as the person's own client; a packaged run names none, so
@@ -171,6 +184,21 @@ export function startHomeIntegrations(options: {
   });
   options.policy.subscribe(() => void mcpBinding.policyChanged());
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);
+  const onePasswordBinding = onePasswordIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    client: standIns.onepassword
+      ? standInOnePasswordClient(standIns.onepassword)
+      : sdkOnePasswordClient(host.app.version),
+    connectionRef: () => integrationSettings.connections()[ONEPASSWORD_ID]?.ref,
+    isPaused: () => integrationSettings.read()[ONEPASSWORD_ID]?.paused === true,
+    forgetLinks: options.forgetLinks,
+    changed: () => {
+      integrationsChanged();
+      options.onOnePasswordChanged?.();
+    },
+    now,
+  });
   // The inbox's switch is its connection's pause (INF-1567): off, its door refuses.
   integrationInbox.pausedThrough(() => integrationSettings.read()[INBOX_ID]?.paused === true);
   const panelAsks = new PanelAsks(paths.integrationsDir);
@@ -206,6 +234,7 @@ export function startHomeIntegrations(options: {
       ...(googleBinding ? [googleBinding] : []),
       bankBinding,
       mcpBinding,
+      onePasswordBinding,
       integrationInbox.binding(),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
@@ -289,6 +318,7 @@ export function startHomeIntegrations(options: {
   return {
     integrations,
     inbox: integrationInbox,
+    onepassword: onePasswordBinding,
     panelAsks,
     outsideReads,
     moveKeys: async () => {

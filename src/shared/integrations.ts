@@ -46,6 +46,7 @@ export const integrationKindSchema = z.enum([
   "bank",
   "mcp",
   "inbox",
+  "onepassword",
   "stand-in",
 ]);
 export type IntegrationKind = z.infer<typeof integrationKindSchema>;
@@ -60,6 +61,7 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   bank: "Bank",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
+  onepassword: "1Password",
   "stand-in": "Stand-in",
 };
 
@@ -367,6 +369,67 @@ export const integrationClientFileSchema = z
   .min(1)
   .max(16 * 1024);
 
+export const onePasswordVaultSchema = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1),
+});
+export type OnePasswordVaultView = z.infer<typeof onePasswordVaultSchema>;
+
+export const onePasswordViewSchema = z.strictObject({
+  vaults: z.array(onePasswordVaultSchema),
+  multiVault: z.boolean(),
+});
+export type OnePasswordRowView = z.infer<typeof onePasswordViewSchema>;
+
+export const onePasswordConnectInputSchema = z.strictObject({
+  token: z
+    .string()
+    .min(1)
+    .max(16 * 1024),
+  replace: z.boolean().optional(),
+});
+export type OnePasswordConnectInput = z.infer<typeof onePasswordConnectInputSchema>;
+
+export const onePasswordItemSummarySchema = z.strictObject({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  category: z.string().optional(),
+  updatedAt: z.number().optional(),
+});
+export type OnePasswordItemSummaryView = z.infer<typeof onePasswordItemSummarySchema>;
+
+export const onePasswordFieldSummarySchema = z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  type: z.string().optional(),
+  sectionId: z.string().optional(),
+  sectionName: z.string().optional(),
+});
+export type OnePasswordFieldSummaryView = z.infer<typeof onePasswordFieldSummarySchema>;
+
+export const onePasswordItemFieldsSchema = z.strictObject({
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  updatedAt: z.number().optional(),
+  fields: z.array(onePasswordFieldSummarySchema),
+});
+export type OnePasswordItemFieldsView = z.infer<typeof onePasswordItemFieldsSchema>;
+
+export const onePasswordResolvedTargetSchema = z.strictObject({
+  connection: z.string().min(1),
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldId: z.string().min(1),
+  fieldName: z.string().min(1),
+  sectionId: z.string().optional(),
+  sectionName: z.string().optional(),
+});
+export type OnePasswordResolvedTargetView = z.infer<typeof onePasswordResolvedTargetSchema>;
+
 export const integrationViewSchema = z
   .object({
     id: integrationIdSchema,
@@ -383,6 +446,8 @@ export const integrationViewSchema = z
     health: forgeSignInStateSchema,
     /** Paused: nobody reaches it until it is resumed. */
     paused: z.boolean(),
+    /** 1Password service-account vault summary and warnings (no agent actions). */
+    onepassword: onePasswordViewSchema.optional(),
     /**
      * What an MCP server's row runs: the program and its arguments, or its
      * address. Settings alone shows it - a command line may hold a secret,

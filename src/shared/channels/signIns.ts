@@ -56,6 +56,11 @@ import {
   integrationSignInAttemptSchema,
   integrationSignInConsentSchema,
   integrationsViewSchema,
+  onePasswordConnectInputSchema,
+  onePasswordItemFieldsSchema,
+  onePasswordItemSummarySchema,
+  onePasswordResolvedTargetSchema,
+  onePasswordVaultSchema,
 } from "../integrations";
 import { slotSchema } from "../modelSlots";
 import { providerViewSchema } from "../providers";
@@ -575,6 +580,42 @@ export const signInChannels = {
     reach: "views",
     request: z.tuple([integrationKindSchema, integrationClientFileSchema]),
     response: integrationsViewSchema,
+  },
+  // 1Password service account setup and captain-window item picker.
+  "inf:integrations:onepassword:connect": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([onePasswordConnectInputSchema]),
+    response: integrationsViewSchema,
+  },
+  "inf:integrations:onepassword:vaults": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(onePasswordVaultSchema),
+  },
+  "inf:integrations:onepassword:items": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.strictObject({ vaultId: z.string().min(1) })]),
+    response: z.array(onePasswordItemSummarySchema),
+  },
+  "inf:integrations:onepassword:fields": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.strictObject({ vaultId: z.string().min(1), itemId: z.string().min(1) })]),
+    response: onePasswordItemFieldsSchema,
+  },
+  "inf:integrations:onepassword:resolve": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.strictObject({ reference: z.string().min(1).max(1024) })]),
+    response: onePasswordResolvedTargetSchema,
   },
   "inf:integrations:add": {
     effect: "change",

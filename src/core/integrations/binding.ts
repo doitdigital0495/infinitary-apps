@@ -221,6 +221,8 @@ export type IntegrationConnection = {
   events?: readonly IntegrationEventSpec[];
   /** The inbox's door, for Settings alone (`IntegrationView.door`). */
   door?: IntegrationDoorView;
+  /** 1Password vault summary and warnings, for Settings alone (`IntegrationView.onepassword`). */
+  onepassword?: IntegrationView["onepassword"];
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
   /** Read-only bank connection facts (`IntegrationView.bank`). */
@@ -421,7 +423,7 @@ export type IntegrationBinding = {
   /** Discover the replacement before handing its synchronous publish to the service. */
   editRuns?: (id: string, runs: string, commit: (save: () => void) => void) => Promise<void>;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
-  remove: (id: string) => void | Promise<void>;
+  remove: (id: string, ref?: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */
   prepare?: (id: string) => Promise<void>;
   /**

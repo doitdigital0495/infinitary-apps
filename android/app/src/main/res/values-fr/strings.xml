@@ -2695,6 +2695,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows ne lance pas %1$s tout seul : placez devant le programme qui l’exécute, par exemple node.exe pour un fichier JavaScript ou python.exe pour un fichier Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">La connexion Mollie enregistrée ne dispose pas d’une liste vérifiée d’autorisations en lecture seule. Reconnectez-vous pour connecter Mollie en lecture seule.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie a accordé une autorisation d’écriture (%1$s). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.</string>
+    <string name="integrationsOnePasswordCancel">Annuler</string>
+    <string name="integrationsOnePasswordConnect">Connecter 1Password</string>
+    <string name="integrationsOnePasswordConnecting">Connexion…</string>
+    <string name="integrationsOnePasswordDisconnect">Déconnecter</string>
+    <string name="integrationsOnePasswordNoActions">Aucune action d\'agent. Liez des éléments dans Réglages → Secrets.</string>
+    <string name="integrationsOnePasswordNoVaults">Aucun coffre accessible.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Utilisez un jeton de compte de service en lecture seule limité au plus petit nombre de coffres.</string>
+    <string name="integrationsOnePasswordReplace">Remplacer le jeton</string>
+    <string name="integrationsOnePasswordSaveToken">Enregistrer le jeton</string>
+    <string name="integrationsOnePasswordToken">Jeton de compte de service</string>
+    <string name="integrationsOnePasswordTokenHint">Conservé dans Secrets et masqué à votre équipage. Utilisez un compte de service en lecture seule limité à un seul coffre.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">Collez votre jeton de compte de service 1Password</string>
+    <string name="integrationsOnePasswordVaults">Coffres : %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">Avertissement : ce jeton accède à %1$s coffres. Le limiter à un seul coffre dédié est plus sûr.</string>
     <string name="integrationsOutlookOfferBody">%1$s se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d\'abord sur une carte.</string>
     <string name="integrationsOutlookOfferOpen">Ouvrir Intégrations : la configuration d\'Outlook s\'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l\'application dans les autorisations de votre compte Microsoft.</string>
@@ -5146,6 +5160,7 @@
     <string name="secretsAskByCrewmate">Écrit par l’équipier. Vérifiez chaque adresse avant de vous connecter.</string>
     <string name="secretsAskByFirstMate">Écrit par le second. Vérifiez chaque adresse avant de vous connecter.</string>
     <string name="secretsAskCheckAgain">Vérifier à nouveau</string>
+    <string name="secretsAskChooseOnePassword">Choisir depuis 1Password</string>
     <string name="secretsAskClosed">La tâche qui a demandé est fermée, donc rien n’a été enregistré.</string>
     <string name="secretsAskDontSave">Ne pas enregistrer</string>
     <string name="secretsAskElsewhere">Aucun champ ici ? Répondez à cette carte dans Infinitary sur l’ordinateur du second, ou mettez Infinitary à jour sur celui-ci.</string>
@@ -5155,6 +5170,7 @@
     <string name="secretsAskGone">Cette carte ne demande plus rien. Rien n’a été enregistré.</string>
     <string name="secretsAskHowMany">Comment les obtenir</string>
     <string name="secretsAskHowOne">Comment l’obtenir</string>
+    <string name="secretsAskLinkedReady">1Password : %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">Déverrouillez-le pour enregistrer, et déverrouillez le stockage des secrets de votre système quand il le demande.</string>
     <string name="secretsAskLockedHowMac">Déverrouillez-le pour enregistrer. Si le trousseau le demande, saisissez le mot de passe du Mac et choisissez « Toujours autoriser ».</string>
     <string name="secretsAskLockedTitle">Le stockage de Secrets est verrouillé</string>
@@ -5194,6 +5210,7 @@
     </plurals>
     <string name="secretsAskTitleOne">Ajouter %1$s à Secrets ?</string>
     <string name="secretsAskTitleTwo">Ajouter %1$s et %2$s à Secrets ?</string>
+    <string name="secretsAskTypeValue">Saisir une valeur à la place</string>
     <string name="secretsAskUnavailable">Secrets n’a pas pu enregistrer cela pour l’instant. Rien n’a été enregistré ; réessayez Enregistrer.</string>
     <string name="secretsAskUnlock">Déverrouiller</string>
     <string name="secretsBringApproveHere">Cette importation donne une clé conservée à son programme : elle demande donc votre approbation depuis un téléphone, un Mac ou un PC Windows configuré pour approuver l’utilisation des secrets, ou depuis l’ordinateur du second. Rien n’a été lancé.</string>
@@ -5210,9 +5227,28 @@
     <string name="secretsEnrollConfirmReason">laisser %1$s approuver les utilisations de Secrets sur %2$s</string>
     <string name="secretsEnrollHomeReason">Autoriser %1$s à approuver l’utilisation des secrets.</string>
     <string name="secretsHistoryExportTitle">Exporter l’historique des Secrets</string>
+    <string name="secretsHistoryLinked">1Password : %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">Élément modifié %1$s</string>
     <string name="secretsKeyOpenTitle">Choisir sa clé de récupération séparée</string>
     <string name="secretsKeySaveMessage">Conservez cette clé à l’écart de l’archive. Quiconque possède les deux peut lire les secrets enregistrés. Cette clé ne peut pas être réinitialisée.</string>
     <string name="secretsKeySaveTitle">Enregistrer la clé de récupération séparée</string>
+    <string name="secretsLinkChooseField">Choisir un champ</string>
+    <string name="secretsLinkChooseItem">Choisir un élément</string>
+    <string name="secretsLinkChooseVault">Choisir un coffre</string>
+    <string name="secretsLinkEmpty">Rien trouvé dans ce coffre.</string>
+    <string name="secretsLinkField">Champ</string>
+    <string name="secretsLinkFromOnePassword">Lier depuis 1Password</string>
+    <string name="secretsLinkItem">Élément</string>
+    <string name="secretsLinkLoading">Chargement depuis 1Password…</string>
+    <string name="secretsLinkPickerTab">Choisir un élément</string>
+    <string name="secretsLinkReference">Référence secrète</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">Coller une référence</string>
+    <string name="secretsLinkResolve">Trouver l\'élément</string>
+    <string name="secretsLinkResolved">Lié à %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">Lier l\'identifiant</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">Coffre</string>
     <string name="secretsMacConfirmBring">donner une fois des clés conservées à un programme pour importer des secrets sur %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">autoriser une fois %1$s utilisation des Secrets sur %2$s</item>
@@ -5271,6 +5307,10 @@
         <item quantity="many">Donner des secrets à %1$s programmes ?</item>
         <item quantity="other">Donner des secrets à %1$s programmes ?</item>
     </plurals>
+    <string name="secretsStopSharing">Arrêter le partage</string>
+    <string name="secretsStopSharingBody">Infinitary cessera de partager cet élément 1Password avec votre équipage. L\'élément reste dans 1Password.</string>
+    <string name="secretsStopSharingTitle">Arrêter de partager %1$s ?</string>
+    <string name="secretsStoppedSharing">Partage depuis 1Password arrêté.</string>
     <string name="secretsWindowAdded">%1$s a ajouté %2$s à Secrets.</string>
     <string name="secretsWindowApprover">%1$s a confirmé que %2$s approuve les utilisations de Secrets.</string>
     <string name="secretsWindowCancelled">%1$s a annulé la demande en attente pour %2$s.</string>

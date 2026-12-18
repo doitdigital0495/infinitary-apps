@@ -2523,6 +2523,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows 不会直接启动 %1$s：请在它前面写上运行它的程序，例如 JavaScript 文件用 node.exe，Python 文件用 python.exe。</string>
     <string name="integrationsMollieUnverifiedSignIn">已保存的 Mollie 登录没有经过验证的只读权限列表。请重新登录以只读方式连接 Mollie。</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie 授予了写入权限（%1$s）。Infinitary 仅以只读方式连接 Mollie，因此已拒绝此次登录且未保存任何内容。</string>
+    <string name="integrationsOnePasswordCancel">取消</string>
+    <string name="integrationsOnePasswordConnect">连接 1Password</string>
+    <string name="integrationsOnePasswordConnecting">正在连接…</string>
+    <string name="integrationsOnePasswordDisconnect">断开连接</string>
+    <string name="integrationsOnePasswordNoActions">无代理操作。请在设置 → 密钥中关联项目。</string>
+    <string name="integrationsOnePasswordNoVaults">没有可访问的保险库。</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">请使用仅限最少必要保险库的只读服务账号令牌。</string>
+    <string name="integrationsOnePasswordReplace">更换令牌</string>
+    <string name="integrationsOnePasswordSaveToken">保存令牌</string>
+    <string name="integrationsOnePasswordToken">服务账号令牌</string>
+    <string name="integrationsOnePasswordTokenHint">保存在密钥中并对船员隐藏。建议使用仅限单个保险库的只读服务账号。</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">粘贴你的 1Password 服务账号令牌</string>
+    <string name="integrationsOnePasswordVaults">保险库：%1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">警告：此令牌可访问 %1$s 个保险库。将其限制在一个专用保险库更安全。</string>
     <string name="integrationsOutlookOfferBody">%1$s 通过你自行注册的 Microsoft Entra 应用连接到 Microsoft Outlook，仅用于阅读和创建无收件人草稿。每项操作都会先在卡片上询问你。</string>
     <string name="integrationsOutlookOfferOpen">打开集成：Outlook 的设置会打开，你按下连接之前什么都不会开始。</string>
     <string name="integrationsOutlookRemovedNotice">已停止 %1$s 并从机密中清除其保存的登录。若要同时撤销 Microsoft 的应用授权，请在你的 Microsoft 账户权限中移除此应用。</string>
@@ -4782,6 +4796,7 @@
     <string name="secretsAskByCrewmate">由船员编写。登录前请核对每个地址。</string>
     <string name="secretsAskByFirstMate">由大副编写。登录前请核对每个地址。</string>
     <string name="secretsAskCheckAgain">再次检查</string>
+    <string name="secretsAskChooseOnePassword">从 1Password 选择</string>
     <string name="secretsAskClosed">提出请求的任务已关闭，因此没有保存任何内容。</string>
     <string name="secretsAskDontSave">不保存</string>
     <string name="secretsAskElsewhere">这里没有输入框？请在大副所在电脑上的 Infinitary 中回答这张卡片，或在这台电脑上更新 Infinitary。</string>
@@ -4791,6 +4806,7 @@
     <string name="secretsAskGone">这张卡片已不再请求。没有保存任何内容。</string>
     <string name="secretsAskHowMany">获取方法</string>
     <string name="secretsAskHowOne">获取方法</string>
+    <string name="secretsAskLinkedReady">1Password：%3$s / %2$s（%1$s）</string>
     <string name="secretsAskLockedHow">解锁后才能保存；系统的机密存储询问时，请将其解锁。</string>
     <string name="secretsAskLockedHowMac">解锁后才能保存。如果钥匙串询问，请输入 Mac 密码并选择“始终允许”。</string>
     <string name="secretsAskLockedTitle">机密存储已锁定</string>
@@ -4826,6 +4842,7 @@
     </plurals>
     <string name="secretsAskTitleOne">将 %1$s 添加到机密？</string>
     <string name="secretsAskTitleTwo">将 %1$s 和 %2$s 添加到机密？</string>
+    <string name="secretsAskTypeValue">改为输入值</string>
     <string name="secretsAskUnavailable">机密暂时无法保存它。没有保存任何内容；请再试一次保存。</string>
     <string name="secretsAskUnlock">解锁</string>
     <string name="secretsBringApproveHere">这次导入会把保存的密钥交给它的程序，所以需要你在已设置为批准机密使用的手机、Mac 或 Windows 电脑 上批准，或在大副所在的电脑上批准。没有运行任何内容。</string>
@@ -4842,9 +4859,28 @@
     <string name="secretsEnrollConfirmReason">允许 %1$s 批准 %2$s 上机密的使用</string>
     <string name="secretsEnrollHomeReason">允许 %1$s 批准机密使用。</string>
     <string name="secretsHistoryExportTitle">导出机密历史记录</string>
+    <string name="secretsHistoryLinked">1Password：%3$s（%4$s）/ %1$s（%2$s）</string>
+    <string name="secretsHistoryLinkedEdited">项目编辑于 %1$s</string>
     <string name="secretsKeyOpenTitle">选择它单独的恢复密钥</string>
     <string name="secretsKeySaveMessage">请将此密钥与存档分开保管。同时拥有两者的人都能读取已保存的机密。密钥无法重置。</string>
     <string name="secretsKeySaveTitle">保存单独的恢复密钥</string>
+    <string name="secretsLinkChooseField">选择字段</string>
+    <string name="secretsLinkChooseItem">选择项目</string>
+    <string name="secretsLinkChooseVault">选择保险库</string>
+    <string name="secretsLinkEmpty">此保险库中未找到任何项目。</string>
+    <string name="secretsLinkField">字段</string>
+    <string name="secretsLinkFromOnePassword">从 1Password 关联</string>
+    <string name="secretsLinkItem">项目</string>
+    <string name="secretsLinkLoading">正在从 1Password 加载…</string>
+    <string name="secretsLinkPickerTab">选择项目</string>
+    <string name="secretsLinkReference">密钥引用</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">粘贴引用</string>
+    <string name="secretsLinkResolve">查找项目</string>
+    <string name="secretsLinkResolved">已关联到 %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">关联凭据</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s（%1$s）</string>
+    <string name="secretsLinkVault">保险库</string>
     <string name="secretsMacConfirmBring">在 %1$s 上导入机密时，将保存的密钥交给程序一次</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">在 %2$s 上允许一次 %1$s 次机密使用</item>
@@ -4891,6 +4927,10 @@
     <plurals name="secretsRowsTitle">
         <item quantity="other">将机密交给 %1$s 个程序？</item>
     </plurals>
+    <string name="secretsStopSharing">停止共享</string>
+    <string name="secretsStopSharingBody">Infinitary 将停止与你的船员共享此 1Password 项目。该项目仍保留在 1Password 中。</string>
+    <string name="secretsStopSharingTitle">停止共享 %1$s？</string>
+    <string name="secretsStoppedSharing">已停止从 1Password 共享。</string>
     <string name="secretsWindowAdded">%1$s 在机密中添加了 %2$s。</string>
     <string name="secretsWindowApprover">%1$s 确认了 %2$s 可以批准机密的使用。</string>
     <string name="secretsWindowCancelled">%1$s 取消了对 %2$s 的待处理请求。</string>

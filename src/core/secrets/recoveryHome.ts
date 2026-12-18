@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { z } from "zod";
 import type { CustodyRead, CustodyWrite, SecretCustody } from "./custody";
 import { canonical, sha256 } from "./custody";
+import { SecretLinks } from "./links";
 import { SecretVault } from "./vault";
 
 const headSchema = z.strictObject({
@@ -118,6 +119,7 @@ export async function secretHistoryFiles(base: string): Promise<string[]> {
 
 async function hasProtectedRecords(dir: string): Promise<boolean> {
   if (await SecretVault.hasRecords(dir)) return true;
+  if (await SecretLinks.hasRecords(dir)) return true;
   try {
     return (await readdir(dir)).some(
       (name) =>

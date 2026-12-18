@@ -2781,6 +2781,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows не запускает %1$s сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">У сохраненного входа Mollie нет проверенного списка разрешений только для чтения. Войдите снова, чтобы подключить Mollie только для чтения.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie выдала разрешение на запись (%1$s). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.</string>
+    <string name="integrationsOnePasswordCancel">Отмена</string>
+    <string name="integrationsOnePasswordConnect">Подключить 1Password</string>
+    <string name="integrationsOnePasswordConnecting">Подключение…</string>
+    <string name="integrationsOnePasswordDisconnect">Отключить</string>
+    <string name="integrationsOnePasswordNoActions">Нет действий для агентов. Связывайте элементы в Настройки → Секреты.</string>
+    <string name="integrationsOnePasswordNoVaults">Нет доступных сейфов.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Используйте токен сервисной записи только для чтения с доступом к минимальному числу сейфов.</string>
+    <string name="integrationsOnePasswordReplace">Заменить токен</string>
+    <string name="integrationsOnePasswordSaveToken">Сохранить токен</string>
+    <string name="integrationsOnePasswordToken">Токен сервисной учётной записи</string>
+    <string name="integrationsOnePasswordTokenHint">Хранится в Секретах и скрыт от команды. Используйте сервисную запись только для чтения с доступом к одному сейфу.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">Вставьте токен сервисной записи 1Password</string>
+    <string name="integrationsOnePasswordVaults">Сейфы: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">Предупреждение: этот токен имеет доступ к %1$s сейфам. Безопаснее ограничить его одним выделенным сейфом.</string>
     <string name="integrationsOutlookOfferBody">%1$s подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.</string>
     <string name="integrationsOutlookOfferOpen">Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».</string>
     <string name="integrationsOutlookRemovedNotice">%1$s остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.</string>
@@ -5328,6 +5342,7 @@
     <string name="secretsAskByCrewmate">Написано членом экипажа. Проверьте каждый адрес, прежде чем входить.</string>
     <string name="secretsAskByFirstMate">Написано старпомом. Проверьте каждый адрес, прежде чем входить.</string>
     <string name="secretsAskCheckAgain">Проверить снова</string>
+    <string name="secretsAskChooseOnePassword">Выбрать из 1Password</string>
     <string name="secretsAskClosed">Задача, которая запрашивала секрет, закрыта, поэтому ничего не сохранено.</string>
     <string name="secretsAskDontSave">Не сохранять</string>
     <string name="secretsAskElsewhere">Здесь нет поля? Ответьте на эту карточку в Infinitary на компьютере старпома или обновите Infinitary на этом компьютере.</string>
@@ -5337,6 +5352,7 @@
     <string name="secretsAskGone">Эта карточка больше ничего не спрашивает. Ничего не сохранено.</string>
     <string name="secretsAskHowMany">Как их получить</string>
     <string name="secretsAskHowOne">Как его получить</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">Разблокируйте Секреты, чтобы сохранить это, а когда система попросит, разблокируйте и системное хранилище секретов.</string>
     <string name="secretsAskLockedHowMac">Разблокируйте Секреты, чтобы сохранить это. Если Связка ключей попросит, введите пароль от компьютера и выберите «Всегда разрешать».</string>
     <string name="secretsAskLockedTitle">Секреты заблокированы</string>
@@ -5378,6 +5394,7 @@
     </plurals>
     <string name="secretsAskTitleOne">Добавить %1$s в Секреты?</string>
     <string name="secretsAskTitleTwo">Добавить %1$s и %2$s в Секреты?</string>
+    <string name="secretsAskTypeValue">Ввести значение вручную</string>
     <string name="secretsAskUnavailable">Сейчас не удалось сохранить это в Секреты. Ничего не сохранено; нажмите «Сохранить» ещё раз.</string>
     <string name="secretsAskUnlock">Разблокировать</string>
     <string name="secretsBringApproveHere">Этот перенос передаёт сохранённый ключ своей программе, поэтому нужно ваше одобрение с телефона, Mac или ПК с Windows, настроенного на одобрение использования секретов, или с компьютера старпома. Ничего не запущено.</string>
@@ -5394,9 +5411,28 @@
     <string name="secretsEnrollConfirmReason">разрешить %1$s одобрять использование Секретов на компьютере %2$s</string>
     <string name="secretsEnrollHomeReason">Разрешить %1$s одобрять использование Секретов.</string>
     <string name="secretsHistoryExportTitle">Экспортировать историю Секретов</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">Элемент изменён %1$s</string>
     <string name="secretsKeyOpenTitle">Выберите отдельный ключ восстановления</string>
     <string name="secretsKeySaveMessage">Храните этот ключ отдельно от архива. Любой, у кого есть и то и другое, может прочитать сохранённые секреты. Сбросить ключ нельзя.</string>
     <string name="secretsKeySaveTitle">Сохранить отдельный ключ восстановления</string>
+    <string name="secretsLinkChooseField">Выберите поле</string>
+    <string name="secretsLinkChooseItem">Выберите элемент</string>
+    <string name="secretsLinkChooseVault">Выберите сейф</string>
+    <string name="secretsLinkEmpty">В этом сейфе ничего не найдено.</string>
+    <string name="secretsLinkField">Поле</string>
+    <string name="secretsLinkFromOnePassword">Связать из 1Password</string>
+    <string name="secretsLinkItem">Элемент</string>
+    <string name="secretsLinkLoading">Загрузка из 1Password…</string>
+    <string name="secretsLinkPickerTab">Выбрать элемент</string>
+    <string name="secretsLinkReference">Ссылка на секрет</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">Вставить ссылку</string>
+    <string name="secretsLinkResolve">Найти элемент</string>
+    <string name="secretsLinkResolved">Связано с %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">Связать учётные данные</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">Сейф</string>
     <string name="secretsMacConfirmBring">передать сохранённые ключи программе один раз, чтобы перенести секреты на компьютере %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">разрешить один раз %1$s использование Секретов на компьютере %2$s</item>
@@ -5461,6 +5497,10 @@
         <item quantity="many">Передать секреты %1$s программам?</item>
         <item quantity="other">Передать секреты %1$s программам?</item>
     </plurals>
+    <string name="secretsStopSharing">Прекратить доступ</string>
+    <string name="secretsStopSharingBody">Infinitary перестанет передавать этот элемент 1Password вашей команде. Сам элемент останется в 1Password.</string>
+    <string name="secretsStopSharingTitle">Прекратить доступ к %1$s?</string>
+    <string name="secretsStoppedSharing">Доступ из 1Password прекращён.</string>
     <string name="secretsWindowAdded">Компьютер %1$s добавил %2$s в Секреты.</string>
     <string name="secretsWindowApprover">Компьютер %1$s подтвердил, что %2$s одобряет использование Секретов.</string>
     <string name="secretsWindowCancelled">Компьютер %1$s отменил ожидающий запрос для %2$s.</string>

@@ -2523,6 +2523,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows không tự khởi động %1$s: hãy viết chương trình chạy tệp đó ở phía trước, chẳng hạn node.exe cho tệp JavaScript hoặc python.exe cho tệp Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">Thông tin đăng nhập Mollie đã lưu không có danh sách quyền chỉ đọc đã xác minh. Hãy đăng nhập lại để kết nối Mollie ở chế độ chỉ đọc.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie đã cấp quyền ghi (%1$s). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.</string>
+    <string name="integrationsOnePasswordCancel">Hủy</string>
+    <string name="integrationsOnePasswordConnect">Kết nối 1Password</string>
+    <string name="integrationsOnePasswordConnecting">Đang kết nối…</string>
+    <string name="integrationsOnePasswordDisconnect">Ngắt kết nối</string>
+    <string name="integrationsOnePasswordNoActions">Không có hành động cho tác nhân. Hãy liên kết mục trong Cài đặt → Bí mật.</string>
+    <string name="integrationsOnePasswordNoVaults">Không có kho nào truy cập được.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Hãy dùng mã tài khoản dịch vụ chỉ đọc giới hạn ở ít kho nhất có thể.</string>
+    <string name="integrationsOnePasswordReplace">Thay mã thông báo</string>
+    <string name="integrationsOnePasswordSaveToken">Lưu mã thông báo</string>
+    <string name="integrationsOnePasswordToken">Mã thông báo tài khoản dịch vụ</string>
+    <string name="integrationsOnePasswordTokenHint">Được giữ trong Bí mật và ẩn khỏi đội của bạn. Nên dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">Dán mã thông báo tài khoản dịch vụ 1Password</string>
+    <string name="integrationsOnePasswordVaults">Kho: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">Cảnh báo: mã này truy cập được %1$s kho. Giới hạn trong một kho riêng sẽ an toàn hơn.</string>
     <string name="integrationsOutlookOfferBody">%1$s kết nối tới Microsoft Outlook chỉ để đọc và tạo bản nháp không người nhận, thông qua ứng dụng Microsoft Entra do bạn đăng ký. Các hành động đều hỏi bạn trên thẻ trước.</string>
     <string name="integrationsOutlookOfferOpen">Mở Tích hợp: phần thiết lập Outlook mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.</string>
     <string name="integrationsOutlookRemovedNotice">Đã dừng %1$s và xóa thông tin đăng nhập đã lưu khỏi Bí mật. Để thu hồi luôn quyền chấp thuận phía Microsoft, hãy gỡ ứng dụng trong phần quyền tài khoản Microsoft của bạn.</string>
@@ -4782,6 +4796,7 @@
     <string name="secretsAskByCrewmate">Do thủy thủ viết. Hãy kiểm tra từng địa chỉ trước khi đăng nhập.</string>
     <string name="secretsAskByFirstMate">Do thuyền phó viết. Hãy kiểm tra từng địa chỉ trước khi đăng nhập.</string>
     <string name="secretsAskCheckAgain">Kiểm tra lại</string>
+    <string name="secretsAskChooseOnePassword">Chọn từ 1Password</string>
     <string name="secretsAskClosed">Tác vụ gửi yêu cầu đã đóng, nên không có gì được lưu.</string>
     <string name="secretsAskDontSave">Không lưu</string>
     <string name="secretsAskElsewhere">Không thấy ô nhập ở đây? Hãy trả lời thẻ này trong Infinitary trên máy tính của thuyền phó, hoặc cập nhật Infinitary trên máy tính này.</string>
@@ -4791,6 +4806,7 @@
     <string name="secretsAskGone">Thẻ này không còn yêu cầu nữa. Không có gì được lưu.</string>
     <string name="secretsAskHowMany">Cách lấy</string>
     <string name="secretsAskHowOne">Cách lấy</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">Mở khóa để lưu mục này, và mở khóa kho bí mật của hệ thống khi được hỏi.</string>
     <string name="secretsAskLockedHowMac">Mở khóa để lưu mục này. Nếu Chuỗi khóa hỏi, hãy nhập mật khẩu Mac của bạn và chọn Luôn cho phép.</string>
     <string name="secretsAskLockedTitle">Kho lưu trữ Bí mật đang bị khóa</string>
@@ -4826,6 +4842,7 @@
     </plurals>
     <string name="secretsAskTitleOne">Thêm %1$s vào Bí mật?</string>
     <string name="secretsAskTitleTwo">Thêm %1$s và %2$s vào Bí mật?</string>
+    <string name="secretsAskTypeValue">Nhập giá trị thay thế</string>
     <string name="secretsAskUnavailable">Bí mật hiện không thể lưu mục này. Chưa có gì được lưu; hãy thử Lưu lại.</string>
     <string name="secretsAskUnlock">Mở khóa</string>
     <string name="secretsBringApproveHere">Thao tác lấy này cấp một khóa đã lưu cho chương trình của nó, nên cần bạn duyệt từ một điện thoại, máy Mac hay máy tính Windows có bật duyệt việc dùng bí mật, hoặc từ máy tính của thuyền phó. Không có gì đã chạy.</string>
@@ -4842,9 +4859,28 @@
     <string name="secretsEnrollConfirmReason">cho %1$s duyệt các lần dùng Bí mật trên %2$s</string>
     <string name="secretsEnrollHomeReason">Cho phép %1$s duyệt việc dùng bí mật.</string>
     <string name="secretsHistoryExportTitle">Xuất lịch sử Bí mật</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">Mục đã chỉnh sửa %1$s</string>
     <string name="secretsKeyOpenTitle">Chọn khóa khôi phục riêng của tệp lưu trữ</string>
     <string name="secretsKeySaveMessage">Giữ khóa này tách biệt với tệp lưu trữ. Bất kỳ ai có cả hai đều có thể đọc các bí mật đã lưu. Khóa này không thể đặt lại.</string>
     <string name="secretsKeySaveTitle">Lưu khóa khôi phục riêng</string>
+    <string name="secretsLinkChooseField">Chọn một trường</string>
+    <string name="secretsLinkChooseItem">Chọn một mục</string>
+    <string name="secretsLinkChooseVault">Chọn một kho</string>
+    <string name="secretsLinkEmpty">Không tìm thấy mục nào trong kho này.</string>
+    <string name="secretsLinkField">Trường</string>
+    <string name="secretsLinkFromOnePassword">Liên kết từ 1Password</string>
+    <string name="secretsLinkItem">Mục</string>
+    <string name="secretsLinkLoading">Đang tải từ 1Password…</string>
+    <string name="secretsLinkPickerTab">Chọn mục</string>
+    <string name="secretsLinkReference">Tham chiếu bí mật</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">Dán tham chiếu</string>
+    <string name="secretsLinkResolve">Tìm mục</string>
+    <string name="secretsLinkResolved">Đã liên kết với %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">Liên kết thông tin xác thực</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">Kho</string>
     <string name="secretsMacConfirmBring">cấp các khóa đã lưu cho một chương trình một lần để lấy bí mật trên %1$s</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="other">cho phép %1$s lần dùng Bí mật một lần trên %2$s</item>
@@ -4891,6 +4927,10 @@
     <plurals name="secretsRowsTitle">
         <item quantity="other">Cấp bí mật cho %1$s chương trình?</item>
     </plurals>
+    <string name="secretsStopSharing">Ngừng chia sẻ</string>
+    <string name="secretsStopSharingBody">Infinitary sẽ ngừng chia sẻ mục 1Password này với đội của bạn. Mục này vẫn ở nguyên trong 1Password.</string>
+    <string name="secretsStopSharingTitle">Ngừng chia sẻ %1$s?</string>
+    <string name="secretsStoppedSharing">Đã ngừng chia sẻ từ 1Password.</string>
     <string name="secretsWindowAdded">%1$s đã thêm %2$s vào Bí mật.</string>
     <string name="secretsWindowApprover">%1$s đã xác nhận %2$s được duyệt các lần dùng Bí mật.</string>
     <string name="secretsWindowCancelled">%1$s đã hủy yêu cầu đang chờ cho %2$s.</string>

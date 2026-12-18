@@ -93,6 +93,8 @@ export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
 export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 /** A view that reads where an MCP server's row runs (`integration-runs-at.md`), which an older view reads strictly. */
 export const INTEGRATION_RUNS_AT = contractChange("integration-runs-at");
+/** 1Password integration kind and linked Secrets entries (`secrets-onepassword.md`). */
+export const SECRETS_ONEPASSWORD = contractChange("secrets-onepassword");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
@@ -386,6 +388,28 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
+  if (
+    unread.includes("onepassword") &&
+    (channel === "inf:secrets:view" ||
+      channel === "inf:secrets:entry" ||
+      channel === "inf:secrets:action") &&
+    "entries" in value &&
+    Array.isArray((value as { entries?: unknown }).entries)
+  ) {
+    const view = value as {
+      entries: object[];
+      history?: object[];
+      onepasswordConnected?: unknown;
+    };
+    const { onepasswordConnected: _op, ...rest } = view;
+    return {
+      ...rest,
+      entries: view.entries.map((entry) => without(entry, ["linked"])),
+      ...(Array.isArray(view.history)
+        ? { history: view.history.map((item) => without(item, ["linked"])) }
+        : {}),
+    };
+  }
   if (integrationRowsRead(channel, unread)) {
     type Listed = {
       integrations: { kind?: unknown }[];
@@ -395,17 +419,37 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const view = value as Partial<Listed> & { view?: Listed };
     const strip = (listed: Listed): object => {
       const dropBank = unread.includes("bankIntegration");
-      const filtered = dropBank
-        ? {
-            ...listed,
-            integrations: listed.integrations.filter((row) => row.kind !== "bank"),
-            ...(Array.isArray(listed.addable)
-              ? { addable: listed.addable.filter((entry) => entry.kind !== "bank") }
-              : {}),
-          }
-        : listed;
-      const rowFields = ["runsRevision", "runsAt", ...(dropBank ? ["bank"] : [])].filter(
-        (field) => unread.includes(field) || (dropBank && field === "bank"),
+      const dropOnePassword = unread.includes("onepassword");
+      const filtered =
+        dropBank || dropOnePassword
+          ? {
+              ...listed,
+              integrations: listed.integrations.filter(
+                (row) =>
+                  (!dropBank || row.kind !== "bank") &&
+                  (!dropOnePassword || row.kind !== "onepassword"),
+              ),
+              ...(Array.isArray(listed.addable)
+                ? {
+                    addable: listed.addable.filter(
+                      (entry) =>
+                        (!dropBank || entry.kind !== "bank") &&
+                        (!dropOnePassword || entry.kind !== "onepassword"),
+                    ),
+                  }
+                : {}),
+            }
+          : listed;
+      const rowFields = [
+        "runsRevision",
+        "runsAt",
+        ...(dropBank ? ["bank"] : []),
+        ...(dropOnePassword ? ["onepassword"] : []),
+      ].filter(
+        (field) =>
+          unread.includes(field) ||
+          (dropBank && field === "bank") ||
+          (dropOnePassword && field === "onepassword"),
       );
       const dropActionTool = unread.includes("actionTool");
       const rows =
@@ -506,7 +550,8 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("runsAt") ||
       unread.includes("signInAttempt") ||
       unread.includes("actionTool") ||
-      unread.includes("bankIntegration"))
+      unread.includes("bankIntegration") ||
+      unread.includes("onepassword"))
   );
 }
 

@@ -2347,6 +2347,20 @@ integrationsMcpSignInResult	name
 integrationsMcpWindowsOpensWithApp	file	
 integrationsMollieUnverifiedSignIn		
 integrationsMollieWriteScopeRefused	scopes	
+integrationsOnePasswordCancel		
+integrationsOnePasswordConnect		
+integrationsOnePasswordConnecting		
+integrationsOnePasswordDisconnect		
+integrationsOnePasswordNoActions		
+integrationsOnePasswordNoVaults		
+integrationsOnePasswordReadOnlyAdvice		
+integrationsOnePasswordReplace		
+integrationsOnePasswordSaveToken		
+integrationsOnePasswordToken		
+integrationsOnePasswordTokenHint		
+integrationsOnePasswordTokenPlaceholder		
+integrationsOnePasswordVaults	vaults	
+integrationsOnePasswordWarnMultiVault	count	
 integrationsOutlookOfferBody	name	
 integrationsOutlookOfferOpen		
 integrationsOutlookRemovedNotice	name	
@@ -4414,6 +4428,7 @@ secretsAskAskedTask	task
 secretsAskByCrewmate		
 secretsAskByFirstMate		
 secretsAskCheckAgain		
+secretsAskChooseOnePassword		
 secretsAskClosed		
 secretsAskDontSave		
 secretsAskElsewhere		
@@ -4423,6 +4438,7 @@ secretsAskFields
 secretsAskGone		
 secretsAskHowMany		
 secretsAskHowOne		
+secretsAskLinkedReady	field,item,vault	
 secretsAskLockedHow		
 secretsAskLockedHowMac		
 secretsAskLockedTitle		
@@ -4454,6 +4470,7 @@ secretsAskStillNoStoreTitle
 secretsAskTitleMany	count	count
 secretsAskTitleOne	name	
 secretsAskTitleTwo	first,second	
+secretsAskTypeValue		
 secretsAskUnavailable		
 secretsAskUnlock		
 secretsBringApproveHere		
@@ -4470,9 +4487,28 @@ secretsEnrollConfirmOn	computer,home
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
 secretsHistoryExportTitle		
+secretsHistoryLinked	item,itemId,vault,vaultId	
+secretsHistoryLinkedEdited	when	
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
 secretsKeySaveTitle		
+secretsLinkChooseField		
+secretsLinkChooseItem		
+secretsLinkChooseVault		
+secretsLinkEmpty		
+secretsLinkField		
+secretsLinkFromOnePassword		
+secretsLinkItem		
+secretsLinkLoading		
+secretsLinkPickerTab		
+secretsLinkReference		
+secretsLinkReferencePlaceholder		
+secretsLinkReferenceTab		
+secretsLinkResolve		
+secretsLinkResolved	field,item,vault	
+secretsLinkSave		
+secretsLinkSourceLine	field,item,vault	
+secretsLinkVault		
 secretsMacConfirmBring	home	
 secretsMacConfirmRows	count,home	count
 secretsMacConfirmTask	count,home	count
@@ -4507,6 +4543,10 @@ secretsRowsOn	computer
 secretsRowsOnce		
 secretsRowsTicked		
 secretsRowsTitle	count	count
+secretsStopSharing		
+secretsStopSharingBody		
+secretsStopSharingTitle	name	
+secretsStoppedSharing		
 secretsWindowAdded	computer,secret	
 secretsWindowApprover	computer,device	
 secretsWindowCancelled	computer,secret	

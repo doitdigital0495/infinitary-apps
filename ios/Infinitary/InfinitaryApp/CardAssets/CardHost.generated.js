@@ -80877,6 +80877,442 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Mollie granted write permission (${scopes}). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.`;
   }
+  function integrationsOnePasswordCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function integrationsOnePasswordConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط 1Password`;
+      case "de":
+        return `1Password verbinden`;
+      case "es":
+        return `Conectar 1Password`;
+      case "fr":
+        return `Connecter 1Password`;
+      case "ja":
+        return `1Password を接続`;
+      case "ko":
+        return `1Password 연결`;
+      case "pt-BR":
+        return `Conectar 1Password`;
+      case "ru":
+        return `Подключить 1Password`;
+      case "vi":
+        return `Kết nối 1Password`;
+      case "zh-Hans":
+        return `连接 1Password`;
+      case "zh-Hant":
+        return `連線 1Password`;
+      case "en-XA":
+        return `[Çöññéçţ 1Þáššŵöŕð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect 1Password‬`;
+    }
+    return `Connect 1Password`;
+  }
+  function integrationsOnePasswordConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال…`;
+      case "de":
+        return `Verbinde…`;
+      case "es":
+        return `Conectando…`;
+      case "fr":
+        return `Connexion…`;
+      case "ja":
+        return `接続中…`;
+      case "ko":
+        return `연결 중…`;
+      case "pt-BR":
+        return `Conectando…`;
+      case "ru":
+        return `Подключение…`;
+      case "vi":
+        return `Đang kết nối…`;
+      case "zh-Hans":
+        return `正在连接…`;
+      case "zh-Hant":
+        return `正在連線…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Connecting…‬`;
+    }
+    return `Connecting…`;
+  }
+  function integrationsOnePasswordDisconnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قطع الاتصال`;
+      case "de":
+        return `Trennen`;
+      case "es":
+        return `Desconectar`;
+      case "fr":
+        return `Déconnecter`;
+      case "ja":
+        return `接続解除`;
+      case "ko":
+        return `연결 해제`;
+      case "pt-BR":
+        return `Desconectar`;
+      case "ru":
+        return `Отключить`;
+      case "vi":
+        return `Ngắt kết nối`;
+      case "zh-Hans":
+        return `断开连接`;
+      case "zh-Hant":
+        return `中斷連線`;
+      case "en-XA":
+        return `[Ðîšçöññéçţ ~~~~]`;
+      case "ar-XB":
+        return `‮Disconnect‬`;
+    }
+    return `Disconnect`;
+  }
+  function integrationsOnePasswordNoActions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد إجراءات للوكلاء. اربط العناصر في الإعدادات → الأسرار.`;
+      case "de":
+        return `Keine Agenten-Aktionen. Verknüpfe Einträge unter Einstellungen → Secrets.`;
+      case "es":
+        return `Sin acciones para agentes. Vincula elementos en Ajustes → Secretos.`;
+      case "fr":
+        return `Aucune action d'agent. Liez des éléments dans Réglages → Secrets.`;
+      case "ja":
+        return `エージェントのアクションはありません。設定 → シークレットから項目をリンクしてください。`;
+      case "ko":
+        return `에이전트 작업이 없습니다. 설정 → 시크릿에서 항목을 연결하세요.`;
+      case "pt-BR":
+        return `Sem ações para agentes. Vincule itens em Configurações → Segredos.`;
+      case "ru":
+        return `Нет действий для агентов. Связывайте элементы в Настройки → Секреты.`;
+      case "vi":
+        return `Không có hành động cho tác nhân. Hãy liên kết mục trong Cài đặt → Bí mật.`;
+      case "zh-Hans":
+        return `无代理操作。请在设置 → 密钥中关联项目。`;
+      case "zh-Hant":
+        return `沒有代理動作。請在設定 → 密鑰中連結項目。`;
+      case "en-XA":
+        return `[Ñö áĝéñţ áçţîöñš. Ļîñķ îţéɱš îñ Šéţţîñĝš → Šéçŕéţš. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No agent actions. Link items in Settings → Secrets.‬`;
+    }
+    return `No agent actions. Link items in Settings → Secrets.`;
+  }
+  function integrationsOnePasswordNoVaults() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد خزائن يمكن الوصول إليها.`;
+      case "de":
+        return `Keine erreichbaren Tresore.`;
+      case "es":
+        return `Sin bóvedas accesibles.`;
+      case "fr":
+        return `Aucun coffre accessible.`;
+      case "ja":
+        return `アクセス可能な保管庫がありません。`;
+      case "ko":
+        return `접근 가능한 보관함이 없습니다.`;
+      case "pt-BR":
+        return `Nenhum cofre acessível.`;
+      case "ru":
+        return `Нет доступных сейфов.`;
+      case "vi":
+        return `Không có kho nào truy cập được.`;
+      case "zh-Hans":
+        return `没有可访问的保险库。`;
+      case "zh-Hant":
+        return `沒有可存取的保險庫。`;
+      case "en-XA":
+        return `[Ñö áççéššîƀļé ṽáûļţš. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮No accessible vaults.‬`;
+    }
+    return `No accessible vaults.`;
+  }
+  function integrationsOnePasswordReadOnlyAdvice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم رمز حساب خدمة للقراءة فقط مقتصرًا على أقل عدد ممكن من الخزائن.`;
+      case "de":
+        return `Verwende ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.`;
+      case "es":
+        return `Usa un token de cuenta de servicio de solo lectura limitado al menor número de bóvedas.`;
+      case "fr":
+        return `Utilisez un jeton de compte de service en lecture seule limité au plus petit nombre de coffres.`;
+      case "ja":
+        return `必要最小限の保管庫に限定した読み取り専用のサービスアカウントトークンを使用してください。`;
+      case "ko":
+        return `필요한 최소 보관함으로 제한된 읽기 전용 서비스 계정 토큰을 사용하세요.`;
+      case "pt-BR":
+        return `Use um token de conta de serviço somente leitura limitado ao menor número de cofres.`;
+      case "ru":
+        return `Используйте токен сервисной записи только для чтения с доступом к минимальному числу сейфов.`;
+      case "vi":
+        return `Hãy dùng mã tài khoản dịch vụ chỉ đọc giới hạn ở ít kho nhất có thể.`;
+      case "zh-Hans":
+        return `请使用仅限最少必要保险库的只读服务账号令牌。`;
+      case "zh-Hant":
+        return `請使用僅限最少必要保險庫的唯讀服務帳號權杖。`;
+      case "en-XA":
+        return `[Ûšé á ŕéáð-öñļý šéŕṽîçé áççöûñţ ţöķéñ šçöþéð ţö ţĥé ƒéŵéšţ ṽáûļţš ñééðéð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use a read-only service account token scoped to the fewest vaults needed.‬`;
+    }
+    return `Use a read-only service account token scoped to the fewest vaults needed.`;
+  }
+  function integrationsOnePasswordReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال الرمز`;
+      case "de":
+        return `Token ersetzen`;
+      case "es":
+        return `Reemplazar token`;
+      case "fr":
+        return `Remplacer le jeton`;
+      case "ja":
+        return `トークンを置換`;
+      case "ko":
+        return `토큰 교체`;
+      case "pt-BR":
+        return `Substituir token`;
+      case "ru":
+        return `Заменить токен`;
+      case "vi":
+        return `Thay mã thông báo`;
+      case "zh-Hans":
+        return `更换令牌`;
+      case "zh-Hant":
+        return `更換權杖`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţöķéñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Replace token‬`;
+    }
+    return `Replace token`;
+  }
+  function integrationsOnePasswordSaveToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الرمز`;
+      case "de":
+        return `Token speichern`;
+      case "es":
+        return `Guardar token`;
+      case "fr":
+        return `Enregistrer le jeton`;
+      case "ja":
+        return `トークンを保存`;
+      case "ko":
+        return `토큰 저장`;
+      case "pt-BR":
+        return `Salvar token`;
+      case "ru":
+        return `Сохранить токен`;
+      case "vi":
+        return `Lưu mã thông báo`;
+      case "zh-Hans":
+        return `保存令牌`;
+      case "zh-Hant":
+        return `儲存權杖`;
+      case "en-XA":
+        return `[Šáṽé ţöķéñ ~~~~]`;
+      case "ar-XB":
+        return `‮Save token‬`;
+    }
+    return `Save token`;
+  }
+  function integrationsOnePasswordToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رمز حساب الخدمة`;
+      case "de":
+        return `Service-Account-Token`;
+      case "es":
+        return `Token de cuenta de servicio`;
+      case "fr":
+        return `Jeton de compte de service`;
+      case "ja":
+        return `サービスアカウントトークン`;
+      case "ko":
+        return `서비스 계정 토큰`;
+      case "pt-BR":
+        return `Token de conta de serviço`;
+      case "ru":
+        return `Токен сервисной учётной записи`;
+      case "vi":
+        return `Mã thông báo tài khoản dịch vụ`;
+      case "zh-Hans":
+        return `服务账号令牌`;
+      case "zh-Hant":
+        return `服務帳號權杖`;
+      case "en-XA":
+        return `[Šéŕṽîçé áççöûñţ ţöķéñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Service account token‬`;
+    }
+    return `Service account token`;
+  }
+  function integrationsOnePasswordTokenHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `محفوظ في الأسرار ومخفي عن طاقمك. استخدم حساب خدمة للقراءة فقط مقتصراً على خزنة واحدة.`;
+      case "de":
+        return `In Secrets gespeichert und vor deiner Crew verborgen. Verwende einen schreibgeschützten Service-Account für einen einzelnen Tresor.`;
+      case "es":
+        return `Guardado en Secretos y oculto para tu equipo. Usa una cuenta de servicio de solo lectura limitada a una bóveda.`;
+      case "fr":
+        return `Conservé dans Secrets et masqué à votre équipage. Utilisez un compte de service en lecture seule limité à un seul coffre.`;
+      case "ja":
+        return `シークレットに保存され、クルーからは見えません。1つの保管庫に限定された読み取り専用サービスアカウントの使用をおすすめします。`;
+      case "ko":
+        return `시크릿에 보관되며 크루에게 숨겨집니다. 하나의 보관함으로 제한된 읽기 전용 서비스 계정을 사용하세요.`;
+      case "pt-BR":
+        return `Guardado em Segredos e oculto da sua equipe. Use uma conta de serviço somente leitura limitada a um cofre.`;
+      case "ru":
+        return `Хранится в Секретах и скрыт от команды. Используйте сервисную запись только для чтения с доступом к одному сейфу.`;
+      case "vi":
+        return `Được giữ trong Bí mật và ẩn khỏi đội của bạn. Nên dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho.`;
+      case "zh-Hans":
+        return `保存在密钥中并对船员隐藏。建议使用仅限单个保险库的只读服务账号。`;
+      case "zh-Hant":
+        return `保存在密鑰中並對船員隱藏。建議使用僅限單一保險庫的唯讀服務帳號。`;
+      case "en-XA":
+        return `[Ķéþţ îñ Šéçŕéţš áñð ĥîððéñ ƒŕöɱ ýöûŕ çŕéŵ. Ûšé á ŕéáð-öñļý šéŕṽîçé áççöûñţ ļîɱîţéð ţö öñé ṽáûļţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept in Secrets and hidden from your crew. Use a read-only service account limited to one vault.‬`;
+    }
+    return `Kept in Secrets and hidden from your crew. Use a read-only service account limited to one vault.`;
+  }
+  function integrationsOnePasswordTokenPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز حساب خدمة 1Password`;
+      case "de":
+        return `1Password Service-Account-Token einfügen`;
+      case "es":
+        return `Pega tu token de cuenta de servicio de 1Password`;
+      case "fr":
+        return `Collez votre jeton de compte de service 1Password`;
+      case "ja":
+        return `1Password サービスアカウントトークンを貼り付け`;
+      case "ko":
+        return `1Password 서비스 계정 토큰 붙여넣기`;
+      case "pt-BR":
+        return `Cole seu token de conta de serviço do 1Password`;
+      case "ru":
+        return `Вставьте токен сервисной записи 1Password`;
+      case "vi":
+        return `Dán mã thông báo tài khoản dịch vụ 1Password`;
+      case "zh-Hans":
+        return `粘贴你的 1Password 服务账号令牌`;
+      case "zh-Hant":
+        return `貼上你的 1Password 服務帳號權杖`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ 1Þáššŵöŕð šéŕṽîçé áççöûñţ ţöķéñ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your 1Password service account token‬`;
+    }
+    return `Paste your 1Password service account token`;
+  }
+  function integrationsOnePasswordVaults(input2) {
+    const vaults = input2.vaults;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخزائن: ${vaults}`;
+      case "de":
+        return `Tresore: ${vaults}`;
+      case "es":
+        return `Bóvedas: ${vaults}`;
+      case "fr":
+        return `Coffres : ${vaults}`;
+      case "ja":
+        return `保管庫: ${vaults}`;
+      case "ko":
+        return `보관함: ${vaults}`;
+      case "pt-BR":
+        return `Cofres: ${vaults}`;
+      case "ru":
+        return `Сейфы: ${vaults}`;
+      case "vi":
+        return `Kho: ${vaults}`;
+      case "zh-Hans":
+        return `保险库：${vaults}`;
+      case "zh-Hant":
+        return `保險庫：${vaults}`;
+      case "en-XA":
+        return `[Ṽáûļţš: ${vaults} ~~~]`;
+      case "ar-XB":
+        return `‮Vaults: ‬${vaults}`;
+    }
+    return `Vaults: ${vaults}`;
+  }
+  function integrationsOnePasswordWarnMultiVault(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحذير: يصل هذا الرمز إلى ${count} خزائن. قصره على خزنة واحدة مخصصة أكثر أماناً.`;
+      case "de":
+        return `Warnung: Dieses Token erreicht ${count} Tresore. Eine Beschränkung auf einen dedizierten Tresor ist sicherer.`;
+      case "es":
+        return `Advertencia: este token alcanza ${count} bóvedas. Limitarlo a una bóveda dedicada es más seguro.`;
+      case "fr":
+        return `Avertissement : ce jeton accède à ${count} coffres. Le limiter à un seul coffre dédié est plus sûr.`;
+      case "ja":
+        return `警告: このトークンは ${count} 個の保管庫にアクセスできます。専用の1保管庫に限定する方が安全です。`;
+      case "ko":
+        return `경고: 이 토큰은 ${count}개 보관함에 접근할 수 있습니다. 전용 보관함 하나로 제한하는 것이 더 안전합니다.`;
+      case "pt-BR":
+        return `Aviso: este token acessa ${count} cofres. Limitá-lo a um cofre dedicado é mais seguro.`;
+      case "ru":
+        return `Предупреждение: этот токен имеет доступ к ${count} сейфам. Безопаснее ограничить его одним выделенным сейфом.`;
+      case "vi":
+        return `Cảnh báo: mã này truy cập được ${count} kho. Giới hạn trong một kho riêng sẽ an toàn hơn.`;
+      case "zh-Hans":
+        return `警告：此令牌可访问 ${count} 个保险库。将其限制在一个专用保险库更安全。`;
+      case "zh-Hant":
+        return `警告：此權杖可存取 ${count} 個保險庫。將其限制在一個專用保險庫更安全。`;
+      case "en-XA":
+        return `[Ŵáŕñîñĝ: ţĥîš ţöķéñ ŕéáçĥéš ${count} ṽáûļţš. Ļîɱîţîñĝ îţ ţö öñé ðéðîçáţéð ṽáûļţ îš šáƒéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Warning: this token reaches ‬${count}‮ vaults. Limiting it to one dedicated vault is safer.‬`;
+    }
+    return `Warning: this token reaches ${count} vaults. Limiting it to one dedicated vault is safer.`;
+  }
   function integrationsOutlookOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -112471,6 +112907,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Check again`;
   }
+  function secretsAskChooseOnePassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر من 1Password`;
+      case "de":
+        return `Aus 1Password wählen`;
+      case "es":
+        return `Elegir de 1Password`;
+      case "fr":
+        return `Choisir depuis 1Password`;
+      case "ja":
+        return `1Password から選択`;
+      case "ko":
+        return `1Password에서 선택`;
+      case "pt-BR":
+        return `Escolher do 1Password`;
+      case "ru":
+        return `Выбрать из 1Password`;
+      case "vi":
+        return `Chọn từ 1Password`;
+      case "zh-Hans":
+        return `从 1Password 选择`;
+      case "zh-Hant":
+        return `從 1Password 選擇`;
+      case "en-XA":
+        return `[Çĥööšé ƒŕöɱ 1Þáššŵöŕð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose from 1Password‬`;
+    }
+    return `Choose from 1Password`;
+  }
   function secretsAskClosed() {
     switch (currentLanguage()) {
       case "ar":
@@ -112749,6 +113216,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮How to get it‬`;
     }
     return `How to get it`;
+  }
+  function secretsAskLinkedReady(input2) {
+    const field = input2.field;
+    const item = input2.item;
+    const vault = input2.vault;
+    switch (currentLanguage()) {
+      case "ar":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "de":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "es":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "fr":
+        return `1Password : ${vault} / ${item} (${field})`;
+      case "ja":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "ko":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "pt-BR":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "ru":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "vi":
+        return `1Password: ${vault} / ${item} (${field})`;
+      case "zh-Hans":
+        return `1Password：${vault} / ${item}（${field}）`;
+      case "zh-Hant":
+        return `1Password：${vault} / ${item}（${field}）`;
+      case "en-XA":
+        return `[1Þáššŵöŕð: ${vault} / ${item} (${field}) ~~~~~~]`;
+      case "ar-XB":
+        return `‮1Password: ‬${vault}‮ / ‬${item}‮ (‬${field}‮)‬`;
+    }
+    return `1Password: ${vault} / ${item} (${field})`;
   }
   function secretsAskLockedHow() {
     switch (currentLanguage()) {
@@ -113878,6 +114379,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add ${first} and ${second} to Secrets?`;
   }
+  function secretsAskTypeValue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب القيمة بدلاً من ذلك`;
+      case "de":
+        return `Stattdessen Wert eingeben`;
+      case "es":
+        return `Escribir el valor en su lugar`;
+      case "fr":
+        return `Saisir une valeur à la place`;
+      case "ja":
+        return `代わりに値を入力`;
+      case "ko":
+        return `대신 값 입력`;
+      case "pt-BR":
+        return `Digitar valor em vez disso`;
+      case "ru":
+        return `Ввести значение вручную`;
+      case "vi":
+        return `Nhập giá trị thay thế`;
+      case "zh-Hans":
+        return `改为输入值`;
+      case "zh-Hant":
+        return `改為輸入值`;
+      case "en-XA":
+        return `[Ţýþé ṽáļûé îñšţéáð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Type value instead‬`;
+    }
+    return `Type value instead`;
+  }
   function secretsAskUnavailable() {
     switch (currentLanguage()) {
       case "ar":
@@ -114381,6 +114913,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Export Secrets history`;
   }
+  function secretsHistoryLinked(input2) {
+    const item = input2.item;
+    const itemId = input2.itemId;
+    const vault = input2.vault;
+    const vaultId = input2.vaultId;
+    switch (currentLanguage()) {
+      case "ar":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "de":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "es":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "fr":
+        return `1Password : ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "ja":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "ko":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "pt-BR":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "ru":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "vi":
+        return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+      case "zh-Hans":
+        return `1Password：${vault}（${vaultId}）/ ${item}（${itemId}）`;
+      case "zh-Hant":
+        return `1Password：${vault}（${vaultId}）/ ${item}（${itemId}）`;
+      case "en-XA":
+        return `[1Þáššŵöŕð: ${vault} (${vaultId}) / ${item} (${itemId}) ~~~~~~~]`;
+      case "ar-XB":
+        return `‮1Password: ‬${vault}‮ (‬${vaultId}‮) / ‬${item}‮ (‬${itemId}‮)‬`;
+    }
+    return `1Password: ${vault} (${vaultId}) / ${item} (${itemId})`;
+  }
+  function secretsHistoryLinkedEdited(input2) {
+    const when = input2.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم تعديل العنصر ${when}`;
+      case "de":
+        return `Eintrag bearbeitet ${when}`;
+      case "es":
+        return `Elemento editado ${when}`;
+      case "fr":
+        return `Élément modifié ${when}`;
+      case "ja":
+        return `項目の編集日時 ${when}`;
+      case "ko":
+        return `항목 수정 ${when}`;
+      case "pt-BR":
+        return `Item editado ${when}`;
+      case "ru":
+        return `Элемент изменён ${when}`;
+      case "vi":
+        return `Mục đã chỉnh sửa ${when}`;
+      case "zh-Hans":
+        return `项目编辑于 ${when}`;
+      case "zh-Hant":
+        return `項目編輯於 ${when}`;
+      case "en-XA":
+        return `[Îţéɱ éðîţéð ${when} ~~~~]`;
+      case "ar-XB":
+        return `‮Item edited ‬${when}`;
+    }
+    return `Item edited ${when}`;
+  }
   function secretsKeyOpenTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -114473,6 +115072,539 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Save the separate recovery key‬`;
     }
     return `Save the separate recovery key`;
+  }
+  function secretsLinkChooseField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر حقلاً`;
+      case "de":
+        return `Feld wählen`;
+      case "es":
+        return `Elige un campo`;
+      case "fr":
+        return `Choisir un champ`;
+      case "ja":
+        return `フィールドを選択`;
+      case "ko":
+        return `필드 선택`;
+      case "pt-BR":
+        return `Escolha um campo`;
+      case "ru":
+        return `Выберите поле`;
+      case "vi":
+        return `Chọn một trường`;
+      case "zh-Hans":
+        return `选择字段`;
+      case "zh-Hant":
+        return `選擇欄位`;
+      case "en-XA":
+        return `[Çĥööšé á ƒîéļð ~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a field‬`;
+    }
+    return `Choose a field`;
+  }
+  function secretsLinkChooseItem() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر عنصراً`;
+      case "de":
+        return `Eintrag wählen`;
+      case "es":
+        return `Elige un elemento`;
+      case "fr":
+        return `Choisir un élément`;
+      case "ja":
+        return `項目を選択`;
+      case "ko":
+        return `항목 선택`;
+      case "pt-BR":
+        return `Escolha um item`;
+      case "ru":
+        return `Выберите элемент`;
+      case "vi":
+        return `Chọn một mục`;
+      case "zh-Hans":
+        return `选择项目`;
+      case "zh-Hant":
+        return `選擇項目`;
+      case "en-XA":
+        return `[Çĥööšé áñ îţéɱ ~~~~~]`;
+      case "ar-XB":
+        return `‮Choose an item‬`;
+    }
+    return `Choose an item`;
+  }
+  function secretsLinkChooseVault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر خزنة`;
+      case "de":
+        return `Tresor wählen`;
+      case "es":
+        return `Elige una bóveda`;
+      case "fr":
+        return `Choisir un coffre`;
+      case "ja":
+        return `保管庫を選択`;
+      case "ko":
+        return `보관함 선택`;
+      case "pt-BR":
+        return `Escolha um cofre`;
+      case "ru":
+        return `Выберите сейф`;
+      case "vi":
+        return `Chọn một kho`;
+      case "zh-Hans":
+        return `选择保险库`;
+      case "zh-Hant":
+        return `選擇保險庫`;
+      case "en-XA":
+        return `[Çĥööšé á ṽáûļţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a vault‬`;
+    }
+    return `Choose a vault`;
+  }
+  function secretsLinkEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم العثور على شيء في هذه الخزنة.`;
+      case "de":
+        return `In diesem Tresor wurde nichts gefunden.`;
+      case "es":
+        return `No se encontró nada en esta bóveda.`;
+      case "fr":
+        return `Rien trouvé dans ce coffre.`;
+      case "ja":
+        return `この保管庫には項目がありません。`;
+      case "ko":
+        return `이 보관함에 항목이 없습니다.`;
+      case "pt-BR":
+        return `Nada encontrado neste cofre.`;
+      case "ru":
+        return `В этом сейфе ничего не найдено.`;
+      case "vi":
+        return `Không tìm thấy mục nào trong kho này.`;
+      case "zh-Hans":
+        return `此保险库中未找到任何项目。`;
+      case "zh-Hant":
+        return `此保險庫中找不到任何項目。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ ƒöûñð îñ ţĥîš ṽáûļţ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing found in this vault.‬`;
+    }
+    return `Nothing found in this vault.`;
+  }
+  function secretsLinkField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحقل`;
+      case "de":
+        return `Feld`;
+      case "es":
+        return `Campo`;
+      case "fr":
+        return `Champ`;
+      case "ja":
+        return `フィールド`;
+      case "ko":
+        return `필드`;
+      case "pt-BR":
+        return `Campo`;
+      case "ru":
+        return `Поле`;
+      case "vi":
+        return `Trường`;
+      case "zh-Hans":
+        return `字段`;
+      case "zh-Hant":
+        return `欄位`;
+      case "en-XA":
+        return `[Ƒîéļð ~~]`;
+      case "ar-XB":
+        return `‮Field‬`;
+    }
+    return `Field`;
+  }
+  function secretsLinkFromOnePassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط من 1Password`;
+      case "de":
+        return `Aus 1Password verknüpfen`;
+      case "es":
+        return `Vincular desde 1Password`;
+      case "fr":
+        return `Lier depuis 1Password`;
+      case "ja":
+        return `1Password からリンク`;
+      case "ko":
+        return `1Password에서 연결`;
+      case "pt-BR":
+        return `Vincular do 1Password`;
+      case "ru":
+        return `Связать из 1Password`;
+      case "vi":
+        return `Liên kết từ 1Password`;
+      case "zh-Hans":
+        return `从 1Password 关联`;
+      case "zh-Hant":
+        return `從 1Password 連結`;
+      case "en-XA":
+        return `[Ļîñķ ƒŕöɱ 1Þáššŵöŕð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Link from 1Password‬`;
+    }
+    return `Link from 1Password`;
+  }
+  function secretsLinkItem() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العنصر`;
+      case "de":
+        return `Eintrag`;
+      case "es":
+        return `Elemento`;
+      case "fr":
+        return `Élément`;
+      case "ja":
+        return `項目`;
+      case "ko":
+        return `항목`;
+      case "pt-BR":
+        return `Item`;
+      case "ru":
+        return `Элемент`;
+      case "vi":
+        return `Mục`;
+      case "zh-Hans":
+        return `项目`;
+      case "zh-Hant":
+        return `項目`;
+      case "en-XA":
+        return `[Îţéɱ ~~]`;
+      case "ar-XB":
+        return `‮Item‬`;
+    }
+    return `Item`;
+  }
+  function secretsLinkLoading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحميل من 1Password…`;
+      case "de":
+        return `Lade aus 1Password…`;
+      case "es":
+        return `Cargando desde 1Password…`;
+      case "fr":
+        return `Chargement depuis 1Password…`;
+      case "ja":
+        return `1Password から読み込み中…`;
+      case "ko":
+        return `1Password에서 불러오는 중…`;
+      case "pt-BR":
+        return `Carregando do 1Password…`;
+      case "ru":
+        return `Загрузка из 1Password…`;
+      case "vi":
+        return `Đang tải từ 1Password…`;
+      case "zh-Hans":
+        return `正在从 1Password 加载…`;
+      case "zh-Hant":
+        return `正在從 1Password 載入…`;
+      case "en-XA":
+        return `[Ļöáðîñĝ ƒŕöɱ 1Þáššŵöŕð… ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Loading from 1Password…‬`;
+    }
+    return `Loading from 1Password…`;
+  }
+  function secretsLinkPickerTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر عنصراً`;
+      case "de":
+        return `Eintrag wählen`;
+      case "es":
+        return `Elegir elemento`;
+      case "fr":
+        return `Choisir un élément`;
+      case "ja":
+        return `項目を選択`;
+      case "ko":
+        return `항목 선택`;
+      case "pt-BR":
+        return `Escolher item`;
+      case "ru":
+        return `Выбрать элемент`;
+      case "vi":
+        return `Chọn mục`;
+      case "zh-Hans":
+        return `选择项目`;
+      case "zh-Hant":
+        return `選擇項目`;
+      case "en-XA":
+        return `[Çĥööšé îţéɱ ~~~~]`;
+      case "ar-XB":
+        return `‮Choose item‬`;
+    }
+    return `Choose item`;
+  }
+  function secretsLinkReference() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرجع سري`;
+      case "de":
+        return `Secret-Referenz`;
+      case "es":
+        return `Referencia secreta`;
+      case "fr":
+        return `Référence secrète`;
+      case "ja":
+        return `シークレット参照`;
+      case "ko":
+        return `시크릿 참조`;
+      case "pt-BR":
+        return `Referência secreta`;
+      case "ru":
+        return `Ссылка на секрет`;
+      case "vi":
+        return `Tham chiếu bí mật`;
+      case "zh-Hans":
+        return `密钥引用`;
+      case "zh-Hant":
+        return `密鑰參照`;
+      case "en-XA":
+        return `[Šéçŕéţ ŕéƒéŕéñçé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Secret reference‬`;
+    }
+    return `Secret reference`;
+  }
+  function secretsLinkReferencePlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `op://Vault/Item/field`;
+      case "de":
+        return `op://Vault/Item/field`;
+      case "es":
+        return `op://Vault/Item/field`;
+      case "fr":
+        return `op://Vault/Item/field`;
+      case "ja":
+        return `op://Vault/Item/field`;
+      case "ko":
+        return `op://Vault/Item/field`;
+      case "pt-BR":
+        return `op://Vault/Item/field`;
+      case "ru":
+        return `op://Vault/Item/field`;
+      case "vi":
+        return `op://Vault/Item/field`;
+      case "zh-Hans":
+        return `op://Vault/Item/field`;
+      case "zh-Hant":
+        return `op://Vault/Item/field`;
+      case "en-XA":
+        return `[öþ://Ṽáûļţ/Îţéɱ/ƒîéļð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮op://Vault/Item/field‬`;
+    }
+    return `op://Vault/Item/field`;
+  }
+  function secretsLinkReferenceTab() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لصق مرجع`;
+      case "de":
+        return `Referenz einfügen`;
+      case "es":
+        return `Pegar referencia`;
+      case "fr":
+        return `Coller une référence`;
+      case "ja":
+        return `参照を貼り付け`;
+      case "ko":
+        return `참조 붙여넣기`;
+      case "pt-BR":
+        return `Colar referência`;
+      case "ru":
+        return `Вставить ссылку`;
+      case "vi":
+        return `Dán tham chiếu`;
+      case "zh-Hans":
+        return `粘贴引用`;
+      case "zh-Hant":
+        return `貼上參照`;
+      case "en-XA":
+        return `[Þášţé ŕéƒéŕéñçé ~~~~~]`;
+      case "ar-XB":
+        return `‮Paste reference‬`;
+    }
+    return `Paste reference`;
+  }
+  function secretsLinkResolve() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث عن العنصر`;
+      case "de":
+        return `Eintrag finden`;
+      case "es":
+        return `Buscar elemento`;
+      case "fr":
+        return `Trouver l'élément`;
+      case "ja":
+        return `項目を検索`;
+      case "ko":
+        return `항목 찾기`;
+      case "pt-BR":
+        return `Encontrar item`;
+      case "ru":
+        return `Найти элемент`;
+      case "vi":
+        return `Tìm mục`;
+      case "zh-Hans":
+        return `查找项目`;
+      case "zh-Hant":
+        return `尋找項目`;
+      case "en-XA":
+        return `[Ƒîñð îţéɱ ~~~]`;
+      case "ar-XB":
+        return `‮Find item‬`;
+    }
+    return `Find item`;
+  }
+  function secretsLinkResolved(input2) {
+    const field = input2.field;
+    const item = input2.item;
+    const vault = input2.vault;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرتبط بـ ${vault} / ${item} / ${field}`;
+      case "de":
+        return `Verknüpft mit ${vault} / ${item} / ${field}`;
+      case "es":
+        return `Vinculado a ${vault} / ${item} / ${field}`;
+      case "fr":
+        return `Lié à ${vault} / ${item} / ${field}`;
+      case "ja":
+        return `${vault} / ${item} / ${field} にリンク済み`;
+      case "ko":
+        return `${vault} / ${item} / ${field}에 연결됨`;
+      case "pt-BR":
+        return `Vinculado a ${vault} / ${item} / ${field}`;
+      case "ru":
+        return `Связано с ${vault} / ${item} / ${field}`;
+      case "vi":
+        return `Đã liên kết với ${vault} / ${item} / ${field}`;
+      case "zh-Hans":
+        return `已关联到 ${vault} / ${item} / ${field}`;
+      case "zh-Hant":
+        return `已連結至 ${vault} / ${item} / ${field}`;
+      case "en-XA":
+        return `[Ļîñķéð ţö ${vault} / ${item} / ${field} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Linked to ‬${vault}‮ / ‬${item}‮ / ‬${field}`;
+    }
+    return `Linked to ${vault} / ${item} / ${field}`;
+  }
+  function secretsLinkSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط بيانات الاعتماد`;
+      case "de":
+        return `Zugangsdaten verknüpfen`;
+      case "es":
+        return `Vincular credencial`;
+      case "fr":
+        return `Lier l'identifiant`;
+      case "ja":
+        return `認証情報をリンク`;
+      case "ko":
+        return `자격 증명 연결`;
+      case "pt-BR":
+        return `Vincular credencial`;
+      case "ru":
+        return `Связать учётные данные`;
+      case "vi":
+        return `Liên kết thông tin xác thực`;
+      case "zh-Hans":
+        return `关联凭据`;
+      case "zh-Hant":
+        return `連結憑證`;
+      case "en-XA":
+        return `[Ļîñķ çŕéðéñţîáļ ~~~~~]`;
+      case "ar-XB":
+        return `‮Link credential‬`;
+    }
+    return `Link credential`;
+  }
+  function secretsLinkSourceLine(input2) {
+    const field = input2.field;
+    const item = input2.item;
+    const vault = input2.vault;
+    switch (currentLanguage()) {
+      case "ar":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "de":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "es":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "fr":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "ja":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "ko":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "pt-BR":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "ru":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "vi":
+        return `1Password · ${vault} / ${item} (${field})`;
+      case "zh-Hans":
+        return `1Password · ${vault} / ${item}（${field}）`;
+      case "zh-Hant":
+        return `1Password · ${vault} / ${item}（${field}）`;
+      case "en-XA":
+        return `[1Þáššŵöŕð · ${vault} / ${item} (${field}) ~~~~~~]`;
+      case "ar-XB":
+        return `‮1Password · ‬${vault}‮ / ‬${item}‮ (‬${field}‮)‬`;
+    }
+    return `1Password · ${vault} / ${item} (${field})`;
+  }
+  function secretsLinkVault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الخزنة`;
+      case "de":
+        return `Tresor`;
+      case "es":
+        return `Bóveda`;
+      case "fr":
+        return `Coffre`;
+      case "ja":
+        return `保管庫`;
+      case "ko":
+        return `보관함`;
+      case "pt-BR":
+        return `Cofre`;
+      case "ru":
+        return `Сейф`;
+      case "vi":
+        return `Kho`;
+      case "zh-Hans":
+        return `保险库`;
+      case "zh-Hant":
+        return `保險庫`;
+      case "en-XA":
+        return `[Ṽáûļţ ~~]`;
+      case "ar-XB":
+        return `‮Vault‬`;
+    }
+    return `Vault`;
   }
   function secretsMacConfirmBring(input2) {
     const home = input2.home;
@@ -116016,6 +117148,131 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `Give secrets to ${count} programs?`;
     }
+  }
+  function secretsStopSharing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف المشاركة`;
+      case "de":
+        return `Freigabe beenden`;
+      case "es":
+        return `Dejar de compartir`;
+      case "fr":
+        return `Arrêter le partage`;
+      case "ja":
+        return `共有を停止`;
+      case "ko":
+        return `공유 중지`;
+      case "pt-BR":
+        return `Parar de compartilhar`;
+      case "ru":
+        return `Прекратить доступ`;
+      case "vi":
+        return `Ngừng chia sẻ`;
+      case "zh-Hans":
+        return `停止共享`;
+      case "zh-Hant":
+        return `停止分享`;
+      case "en-XA":
+        return `[Šţöþ šĥáŕîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮Stop sharing‬`;
+    }
+    return `Stop sharing`;
+  }
+  function secretsStopSharingBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيتوقف Infinitary عن مشاركة عنصر 1Password هذا مع طاقمك. يبقى العنصر في 1Password.`;
+      case "de":
+        return `Infinitary teilt diesen 1Password-Eintrag nicht mehr mit deiner Crew. Der Eintrag bleibt in 1Password.`;
+      case "es":
+        return `Infinitary dejará de compartir este elemento de 1Password con tu equipo. El elemento permanece en 1Password.`;
+      case "fr":
+        return `Infinitary cessera de partager cet élément 1Password avec votre équipage. L'élément reste dans 1Password.`;
+      case "ja":
+        return `Infinitary はこの 1Password 項目をクルーと共有しなくなります。項目は 1Password に残ります。`;
+      case "ko":
+        return `Infinitary는 이 1Password 항목을 크루와 더 이상 공유하지 않습니다. 항목은 1Password에 그대로 유지됩니다.`;
+      case "pt-BR":
+        return `O Infinitary deixará de compartilhar este item do 1Password com sua equipe. O item continua no 1Password.`;
+      case "ru":
+        return `Infinitary перестанет передавать этот элемент 1Password вашей команде. Сам элемент останется в 1Password.`;
+      case "vi":
+        return `Infinitary sẽ ngừng chia sẻ mục 1Password này với đội của bạn. Mục này vẫn ở nguyên trong 1Password.`;
+      case "zh-Hans":
+        return `Infinitary 将停止与你的船员共享此 1Password 项目。该项目仍保留在 1Password 中。`;
+      case "zh-Hant":
+        return `Infinitary 將停止與你的船員分享此 1Password 項目。該項目仍保留在 1Password 中。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŵîļļ šţöþ šĥáŕîñĝ ţĥîš 1Þáššŵöŕð îţéɱ ŵîţĥ ýöûŕ çŕéŵ. Ţĥé îţéɱ šţáýš îñ 1Þáššŵöŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary will stop sharing this 1Password item with your crew. The item stays in 1Password.‬`;
+    }
+    return `Infinitary will stop sharing this 1Password item with your crew. The item stays in 1Password.`;
+  }
+  function secretsStopSharingTitle(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف مشاركة ${name}؟`;
+      case "de":
+        return `Freigabe für ${name} beenden?`;
+      case "es":
+        return `¿Dejar de compartir ${name}?`;
+      case "fr":
+        return `Arrêter de partager ${name} ?`;
+      case "ja":
+        return `${name} の共有を停止しますか？`;
+      case "ko":
+        return `${name} 공유를 중지할까요?`;
+      case "pt-BR":
+        return `Parar de compartilhar ${name}?`;
+      case "ru":
+        return `Прекратить доступ к ${name}?`;
+      case "vi":
+        return `Ngừng chia sẻ ${name}?`;
+      case "zh-Hans":
+        return `停止共享 ${name}？`;
+      case "zh-Hant":
+        return `停止分享 ${name}？`;
+      case "en-XA":
+        return `[Šţöþ šĥáŕîñĝ ${name}? ~~~~~]`;
+      case "ar-XB":
+        return `‮Stop sharing ‬${name}‮?‬`;
+    }
+    return `Stop sharing ${name}?`;
+  }
+  function secretsStoppedSharing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم إيقاف المشاركة من 1Password.`;
+      case "de":
+        return `Freigabe aus 1Password beendet.`;
+      case "es":
+        return `Se dejó de compartir desde 1Password.`;
+      case "fr":
+        return `Partage depuis 1Password arrêté.`;
+      case "ja":
+        return `1Password からの共有を停止しました。`;
+      case "ko":
+        return `1Password 공유가 중지되었습니다.`;
+      case "pt-BR":
+        return `Compartilhamento do 1Password interrompido.`;
+      case "ru":
+        return `Доступ из 1Password прекращён.`;
+      case "vi":
+        return `Đã ngừng chia sẻ từ 1Password.`;
+      case "zh-Hans":
+        return `已停止从 1Password 共享。`;
+      case "zh-Hant":
+        return `已停止從 1Password 分享。`;
+      case "en-XA":
+        return `[Šţöþþéð šĥáŕîñĝ ƒŕöɱ 1Þáššŵöŕð. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stopped sharing from 1Password.‬`;
+    }
+    return `Stopped sharing from 1Password.`;
   }
   function secretsWindowAdded(input2) {
     const computer = input2.computer;
@@ -220124,6 +221381,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpWindowsOpensWithApp,
     integrationsMollieUnverifiedSignIn,
     integrationsMollieWriteScopeRefused,
+    integrationsOnePasswordCancel,
+    integrationsOnePasswordConnect,
+    integrationsOnePasswordConnecting,
+    integrationsOnePasswordDisconnect,
+    integrationsOnePasswordNoActions,
+    integrationsOnePasswordNoVaults,
+    integrationsOnePasswordReadOnlyAdvice,
+    integrationsOnePasswordReplace,
+    integrationsOnePasswordSaveToken,
+    integrationsOnePasswordToken,
+    integrationsOnePasswordTokenHint,
+    integrationsOnePasswordTokenPlaceholder,
+    integrationsOnePasswordVaults,
+    integrationsOnePasswordWarnMultiVault,
     integrationsOutlookOfferBody,
     integrationsOutlookOfferOpen,
     integrationsOutlookRemovedNotice,
@@ -221030,6 +222301,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskByCrewmate,
     secretsAskByFirstMate,
     secretsAskCheckAgain,
+    secretsAskChooseOnePassword,
     secretsAskClosed,
     secretsAskDontSave,
     secretsAskElsewhere,
@@ -221039,6 +222311,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskGone,
     secretsAskHowMany,
     secretsAskHowOne,
+    secretsAskLinkedReady,
     secretsAskLockedHow,
     secretsAskLockedHowMac,
     secretsAskLockedTitle,
@@ -221070,6 +222343,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAskTitleMany,
     secretsAskTitleOne,
     secretsAskTitleTwo,
+    secretsAskTypeValue,
     secretsAskUnavailable,
     secretsAskUnlock,
     secretsBringApproveHere,
@@ -221086,9 +222360,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollConfirmReason,
     secretsEnrollHomeReason,
     secretsHistoryExportTitle,
+    secretsHistoryLinked,
+    secretsHistoryLinkedEdited,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
     secretsKeySaveTitle,
+    secretsLinkChooseField,
+    secretsLinkChooseItem,
+    secretsLinkChooseVault,
+    secretsLinkEmpty,
+    secretsLinkField,
+    secretsLinkFromOnePassword,
+    secretsLinkItem,
+    secretsLinkLoading,
+    secretsLinkPickerTab,
+    secretsLinkReference,
+    secretsLinkReferencePlaceholder,
+    secretsLinkReferenceTab,
+    secretsLinkResolve,
+    secretsLinkResolved,
+    secretsLinkSave,
+    secretsLinkSourceLine,
+    secretsLinkVault,
     secretsMacConfirmBring,
     secretsMacConfirmRows,
     secretsMacConfirmTask,
@@ -221123,6 +222416,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsRowsOnce,
     secretsRowsTicked,
     secretsRowsTitle,
+    secretsStopSharing,
+    secretsStopSharingBody,
+    secretsStopSharingTitle,
+    secretsStoppedSharing,
     secretsWindowAdded,
     secretsWindowApprover,
     secretsWindowCancelled,
@@ -226402,6 +227699,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpWindowsOpensWithApp": ["file"],
     "integrationsMollieUnverifiedSignIn": [],
     "integrationsMollieWriteScopeRefused": ["scopes"],
+    "integrationsOnePasswordCancel": [],
+    "integrationsOnePasswordConnect": [],
+    "integrationsOnePasswordConnecting": [],
+    "integrationsOnePasswordDisconnect": [],
+    "integrationsOnePasswordNoActions": [],
+    "integrationsOnePasswordNoVaults": [],
+    "integrationsOnePasswordReadOnlyAdvice": [],
+    "integrationsOnePasswordReplace": [],
+    "integrationsOnePasswordSaveToken": [],
+    "integrationsOnePasswordToken": [],
+    "integrationsOnePasswordTokenHint": [],
+    "integrationsOnePasswordTokenPlaceholder": [],
+    "integrationsOnePasswordVaults": ["vaults"],
+    "integrationsOnePasswordWarnMultiVault": ["count"],
     "integrationsOutlookOfferBody": ["name"],
     "integrationsOutlookOfferOpen": [],
     "integrationsOutlookRemovedNotice": ["name"],
@@ -227308,6 +228619,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskByCrewmate": [],
     "secretsAskByFirstMate": [],
     "secretsAskCheckAgain": [],
+    "secretsAskChooseOnePassword": [],
     "secretsAskClosed": [],
     "secretsAskDontSave": [],
     "secretsAskElsewhere": [],
@@ -227317,6 +228629,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskGone": [],
     "secretsAskHowMany": [],
     "secretsAskHowOne": [],
+    "secretsAskLinkedReady": ["field", "item", "vault"],
     "secretsAskLockedHow": [],
     "secretsAskLockedHowMac": [],
     "secretsAskLockedTitle": [],
@@ -227348,6 +228661,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAskTitleMany": ["count"],
     "secretsAskTitleOne": ["name"],
     "secretsAskTitleTwo": ["first", "second"],
+    "secretsAskTypeValue": [],
     "secretsAskUnavailable": [],
     "secretsAskUnlock": [],
     "secretsBringApproveHere": [],
@@ -227364,9 +228678,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollConfirmReason": ["device", "home"],
     "secretsEnrollHomeReason": ["device"],
     "secretsHistoryExportTitle": [],
+    "secretsHistoryLinked": ["item", "itemId", "vault", "vaultId"],
+    "secretsHistoryLinkedEdited": ["when"],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],
     "secretsKeySaveTitle": [],
+    "secretsLinkChooseField": [],
+    "secretsLinkChooseItem": [],
+    "secretsLinkChooseVault": [],
+    "secretsLinkEmpty": [],
+    "secretsLinkField": [],
+    "secretsLinkFromOnePassword": [],
+    "secretsLinkItem": [],
+    "secretsLinkLoading": [],
+    "secretsLinkPickerTab": [],
+    "secretsLinkReference": [],
+    "secretsLinkReferencePlaceholder": [],
+    "secretsLinkReferenceTab": [],
+    "secretsLinkResolve": [],
+    "secretsLinkResolved": ["field", "item", "vault"],
+    "secretsLinkSave": [],
+    "secretsLinkSourceLine": ["field", "item", "vault"],
+    "secretsLinkVault": [],
     "secretsMacConfirmBring": ["home"],
     "secretsMacConfirmRows": ["count", "home"],
     "secretsMacConfirmTask": ["count", "home"],
@@ -227401,6 +228734,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsRowsOnce": [],
     "secretsRowsTicked": [],
     "secretsRowsTitle": ["count"],
+    "secretsStopSharing": [],
+    "secretsStopSharingBody": [],
+    "secretsStopSharingTitle": ["name"],
+    "secretsStoppedSharing": [],
     "secretsWindowAdded": ["computer", "secret"],
     "secretsWindowApprover": ["computer", "device"],
     "secretsWindowCancelled": ["computer", "secret"],

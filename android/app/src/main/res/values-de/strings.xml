@@ -2609,6 +2609,20 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows startet %1$s nicht von selbst: Setze das Programm, das die Datei ausführt, davor, etwa node.exe für eine JavaScript-Datei oder python.exe für eine Python-Datei.</string>
     <string name="integrationsMollieUnverifiedSignIn">Die gespeicherte Mollie-Anmeldung hat keine geprüfte Nur-Lese-Berechtigungsliste. Melde dich erneut an, um Mollie schreibgeschützt zu verbinden.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie hat Schreibberechtigungen gewährt (%1$s). Infinitary verbindet Mollie nur lesend, daher wurde diese Anmeldung abgelehnt und nichts gespeichert.</string>
+    <string name="integrationsOnePasswordCancel">Abbrechen</string>
+    <string name="integrationsOnePasswordConnect">1Password verbinden</string>
+    <string name="integrationsOnePasswordConnecting">Verbinde…</string>
+    <string name="integrationsOnePasswordDisconnect">Trennen</string>
+    <string name="integrationsOnePasswordNoActions">Keine Agenten-Aktionen. Verknüpfe Einträge unter Einstellungen → Secrets.</string>
+    <string name="integrationsOnePasswordNoVaults">Keine erreichbaren Tresore.</string>
+    <string name="integrationsOnePasswordReadOnlyAdvice">Verwende ein schreibgeschütztes Service-Account-Token für möglichst wenige Tresore.</string>
+    <string name="integrationsOnePasswordReplace">Token ersetzen</string>
+    <string name="integrationsOnePasswordSaveToken">Token speichern</string>
+    <string name="integrationsOnePasswordToken">Service-Account-Token</string>
+    <string name="integrationsOnePasswordTokenHint">In Secrets gespeichert und vor deiner Crew verborgen. Verwende einen schreibgeschützten Service-Account für einen einzelnen Tresor.</string>
+    <string name="integrationsOnePasswordTokenPlaceholder">1Password Service-Account-Token einfügen</string>
+    <string name="integrationsOnePasswordVaults">Tresore: %1$s</string>
+    <string name="integrationsOnePasswordWarnMultiVault">Warnung: Dieses Token erreicht %1$s Tresore. Eine Beschränkung auf einen dedizierten Tresor ist sicherer.</string>
     <string name="integrationsOutlookOfferBody">%1$s verbindet sich nur zum Lesen und zum Erstellen von Entwürfen ohne Empfänger mit Microsoft Outlook, über eine Microsoft-Entra-App, die du selbst registrierst. Seine Aktionen fragen dich zuerst auf einer Karte.</string>
     <string name="integrationsOutlookOfferOpen">Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s wurde gestoppt und die gespeicherte Anmeldung aus Geheimnisse gelöscht. Um auch die App-Einwilligung bei Microsoft zu widerrufen, entferne die App in deinen Microsoft-Kontoberechtigungen.</string>
@@ -4964,6 +4978,7 @@
     <string name="secretsAskByCrewmate">Vom Crewmitglied geschrieben. Prüfe jede Adresse, bevor du dich anmeldest.</string>
     <string name="secretsAskByFirstMate">Vom ersten Offizier geschrieben. Prüfe jede Adresse, bevor du dich anmeldest.</string>
     <string name="secretsAskCheckAgain">Erneut prüfen</string>
+    <string name="secretsAskChooseOnePassword">Aus 1Password wählen</string>
     <string name="secretsAskClosed">Die Aufgabe, die gefragt hat, ist geschlossen, daher wurde nichts gespeichert.</string>
     <string name="secretsAskDontSave">Nicht speichern</string>
     <string name="secretsAskElsewhere">Hier ist kein Feld zu sehen? Beantworte diese Karte in Infinitary auf dem Computer deines ersten Offiziers, oder aktualisiere Infinitary auf diesem.</string>
@@ -4973,6 +4988,7 @@
     <string name="secretsAskGone">Diese Karte fragt nicht mehr. Nichts wurde gespeichert.</string>
     <string name="secretsAskHowMany">So bekommst du sie</string>
     <string name="secretsAskHowOne">So bekommst du es</string>
+    <string name="secretsAskLinkedReady">1Password: %3$s / %2$s (%1$s)</string>
     <string name="secretsAskLockedHow">Entsperre ihn, um zu speichern, und entsperre den Geheimnisspeicher deines Systems, wenn er fragt.</string>
     <string name="secretsAskLockedHowMac">Entsperre ihn, um zu speichern. Wenn der Schlüsselbund fragt, gib dein Mac-Passwort ein und wähle „Immer erlauben“.</string>
     <string name="secretsAskLockedTitle">Der Speicher für Geheimnisse ist gesperrt</string>
@@ -5010,6 +5026,7 @@
     </plurals>
     <string name="secretsAskTitleOne">%1$s zu Geheimnisse hinzufügen?</string>
     <string name="secretsAskTitleTwo">%1$s und %2$s zu Geheimnisse hinzufügen?</string>
+    <string name="secretsAskTypeValue">Stattdessen Wert eingeben</string>
     <string name="secretsAskUnavailable">Geheimnisse konnte das gerade nicht speichern. Nichts wurde gespeichert; versuche es mit Speichern erneut.</string>
     <string name="secretsAskUnlock">Entsperren</string>
     <string name="secretsBringApproveHere">Diese Übernahme gibt ihrem Programm einen aufbewahrten Schlüssel, deshalb braucht sie deine Freigabe von einem Telefon, Mac oder Windows-PC, das Geheimnisse freigeben darf, oder vom Computer deines ersten Offiziers. Nichts wurde ausgeführt.</string>
@@ -5026,9 +5043,28 @@
     <string name="secretsEnrollConfirmReason">%1$s Nutzungen von Geheimnisse auf %2$s freigeben lassen</string>
     <string name="secretsEnrollHomeReason">%1$s Geheimnisse freigeben lassen.</string>
     <string name="secretsHistoryExportTitle">Verlauf der Geheimnisse exportieren</string>
+    <string name="secretsHistoryLinked">1Password: %3$s (%4$s) / %1$s (%2$s)</string>
+    <string name="secretsHistoryLinkedEdited">Eintrag bearbeitet %1$s</string>
     <string name="secretsKeyOpenTitle">Den zugehörigen Wiederherstellungsschlüssel wählen</string>
     <string name="secretsKeySaveMessage">Bewahre diesen Schlüssel getrennt vom Archiv auf. Wer beides hat, kann die gespeicherten Geheimnisse lesen. Der Schlüssel lässt sich nicht zurücksetzen.</string>
     <string name="secretsKeySaveTitle">Separaten Wiederherstellungsschlüssel sichern</string>
+    <string name="secretsLinkChooseField">Feld wählen</string>
+    <string name="secretsLinkChooseItem">Eintrag wählen</string>
+    <string name="secretsLinkChooseVault">Tresor wählen</string>
+    <string name="secretsLinkEmpty">In diesem Tresor wurde nichts gefunden.</string>
+    <string name="secretsLinkField">Feld</string>
+    <string name="secretsLinkFromOnePassword">Aus 1Password verknüpfen</string>
+    <string name="secretsLinkItem">Eintrag</string>
+    <string name="secretsLinkLoading">Lade aus 1Password…</string>
+    <string name="secretsLinkPickerTab">Eintrag wählen</string>
+    <string name="secretsLinkReference">Secret-Referenz</string>
+    <string name="secretsLinkReferencePlaceholder">op://Vault/Item/field</string>
+    <string name="secretsLinkReferenceTab">Referenz einfügen</string>
+    <string name="secretsLinkResolve">Eintrag finden</string>
+    <string name="secretsLinkResolved">Verknüpft mit %3$s / %2$s / %1$s</string>
+    <string name="secretsLinkSave">Zugangsdaten verknüpfen</string>
+    <string name="secretsLinkSourceLine">1Password · %3$s / %2$s (%1$s)</string>
+    <string name="secretsLinkVault">Tresor</string>
     <string name="secretsMacConfirmBring">einem Programm einmal aufbewahrte Schlüssel geben, um Geheimnisse auf %1$s zu übernehmen</string>
     <plurals name="secretsMacConfirmRows">
         <item quantity="one">%1$s Nutzung der Geheimnisse auf %2$s einmal erlauben</item>
@@ -5081,6 +5117,10 @@
         <item quantity="one">Geheimnisse an %1$s Programm geben?</item>
         <item quantity="other">Geheimnisse an %1$s Programme geben?</item>
     </plurals>
+    <string name="secretsStopSharing">Freigabe beenden</string>
+    <string name="secretsStopSharingBody">Infinitary teilt diesen 1Password-Eintrag nicht mehr mit deiner Crew. Der Eintrag bleibt in 1Password.</string>
+    <string name="secretsStopSharingTitle">Freigabe für %1$s beenden?</string>
+    <string name="secretsStoppedSharing">Freigabe aus 1Password beendet.</string>
     <string name="secretsWindowAdded">%1$s hat %2$s zu Geheimnisse hinzugefügt.</string>
     <string name="secretsWindowApprover">%1$s hat bestätigt, dass %2$s Nutzungen von Geheimnisse freigibt.</string>
     <string name="secretsWindowCancelled">%1$s hat die wartende Anfrage für %2$s abgebrochen.</string>

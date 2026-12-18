@@ -32,6 +32,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "69b7d1a8f974e5a5"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -288,3 +290,17 @@ Si esa computadora ya guarda secretos propios, una tarjeta ahí pregunta qué co
 No se lleva decisiones guardadas ni dispositivos que aprueban, así que cada uso vuelve a preguntarte y cada teléfono se vuelve a configurar.
 
 Consulta también [Tus otras computadoras](/es/your-other-computers/#move-your-first-mate) y [Lo que sale de tu computadora](/es/what-leaves-your-computer/#secrets).
+
+## Vincular desde 1Password {#link-from-1password}
+
+Cuando conectes una cuenta de servicio de 1Password en **Ajustes** → **Integraciones**, podrás vincular elementos directamente desde 1Password sin copiar sus valores en Infinitary.
+
+1. Elige **Vincular desde 1Password** en **Ajustes** → **Secretos**, o **Elegir de 1Password** en la tarjeta de solicitud de un compañero de equipo.
+2. Elige una bóveda, un elemento y un campo por nombre, o pega una referencia secreta de 1Password (`op://Vault/Item/field`).
+3. Dale un **Nombre** y un **Lugar** opcional, y elige **Vincular credencial**.
+
+Los enlaces nuevos empiezan en **Te pregunta**.
+Cada vez que apruebas una ejecución, Infinitary lee el valor actual en vivo desde 1Password, lo entrega solo al programa aprobado y lo limpia de memoria sin almacenarlo en caché.
+El **Historial de uso** registra los nombres de la bóveda y del elemento, sus ID y la fecha de última edición del elemento.
+Abre una fila vinculada y elige **Dejar de compartir** para quitar el enlace; el elemento permanece en 1Password.
+Las copias de recuperación, copias en espera y traslados del hogar solo incluyen secretos guardados, así que vuelve a vincular los elementos de 1Password tras restaurar o mover.
