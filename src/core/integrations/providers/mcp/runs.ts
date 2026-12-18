@@ -1,6 +1,7 @@
 import type { McpServerFacts } from "@shared/mcpPolicy";
 import { secretRefSchema } from "@shared/secrets";
 import { hostPlatform } from "../../../platform";
+import type { IntegrationConnection } from "../../binding";
 
 /**
  * What an MCP server runs (docs/integrations.md, "MCP servers"): the
@@ -197,4 +198,15 @@ function splitWords(line: string, plainBackslash: boolean): Word[] {
   at = line.length;
   end();
   return words;
+}
+
+/** Where a saved line runs, for its row's line; a line that cannot be read names nowhere. */
+export function runsAtOf(line: string): Pick<IntegrationConnection, "runsAt"> {
+  try {
+    const runs = parseRuns(line);
+    if (runs.kind === "program") return { runsAt: { kind: "program" } };
+    return { runsAt: { kind: "address", host: new URL(runs.url).host } };
+  } catch {
+    return {};
+  }
 }

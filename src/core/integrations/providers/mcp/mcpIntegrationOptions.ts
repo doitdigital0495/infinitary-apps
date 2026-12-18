@@ -1,5 +1,5 @@
-import type { HostChildSpawner } from "../../../host";
 import type { McpPolicy } from "@shared/mcpPolicy";
+import type { HostChildSpawner } from "../../../host";
 import type { SignInReturnTo } from "../../../signInReturns";
 import type { IntegrationCaller } from "../../binding";
 import type { IntegrationKeys } from "../../secrets";
