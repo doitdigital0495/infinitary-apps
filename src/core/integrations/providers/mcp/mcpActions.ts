@@ -13,6 +13,7 @@ import {
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
+import { mollieEffect, mollieStartsOff, mollieToolIdentity } from "./mollie";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
 import type { McpSavedResource, McpSavedServer, McpSavedTool } from "./store";
@@ -131,9 +132,10 @@ export const looseInput = z.record(z.string(), z.unknown());
 
 /**
  * The server's tools as actions: each reads when the server marks it
- * read-only and changes otherwise, except at Slack's address, where the
- * binding's own table says what each does and a send's yes covers one
- * conversation (`./slack.ts`).
+ * read-only and changes otherwise, except at Slack's address (`./slack.ts`),
+ * Outlook's built-in connector, and Mollie's address (`./mollie.ts`), where
+ * the binding's own table says what each does and non-read or unknown Mollie
+ * tools start switched off.
  */
 const OUTLOOK_INPUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   list_mail: outlookListMailInputSchema,
@@ -145,12 +147,15 @@ export function actionsOf(
   server: McpSavedServer,
   slack: boolean,
   outlook = false,
+  mollie = false,
 ): IntegrationActionSpec[] {
   const tools = outlook
     ? server.tools.filter((tool) => Object.hasOwn(OUTLOOK_INPUT_SCHEMAS, tool.tool))
     : server.tools;
   const actions: IntegrationActionSpec[] = tools.map((tool) => ({
     name: tool.action,
+    tool: tool.tool,
+    ...(mollie ? { consentId: mollieToolIdentity(tool) } : {}),
     label: clip(tool.title ?? tool.tool, 64),
     effect: outlook
       ? tool.tool === "create_draft"
@@ -158,14 +163,17 @@ export function actionsOf(
         : "reads"
       : slack
         ? slackEffect(tool.tool)
-        : tool.readOnly
-          ? "reads"
-          : "changes",
+        : mollie
+          ? mollieEffect(tool.tool)
+          : tool.readOnly
+            ? "reads"
+            : "changes",
     description: tool.description ?? `The server's ${tool.tool} tool.`,
     input: outlook ? (OUTLOOK_INPUT_SCHEMAS[tool.tool] as z.ZodType) : looseInput,
     schema: tool.schema,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
     ...(outlook && tool.tool === "create_draft" ? { noLasting: true as const } : {}),
+    ...(mollie && mollieStartsOff(tool.tool) ? { startsOff: true as const } : {}),
   }));
   if (server.resources.length > 0 || server.noResources) {
     const named = server.resources

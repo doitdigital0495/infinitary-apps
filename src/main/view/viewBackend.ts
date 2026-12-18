@@ -5,6 +5,7 @@ import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/autom
 import {
   HOME_ADDED_ADDRESSES,
   MCP_OWN_APPS,
+  MOLLIE_CONNECTOR,
   OUTLOOK_CONNECTOR,
   SIGN_IN_ATTEMPTS,
 } from "@core/connection/cardCompatibility";
@@ -855,6 +856,9 @@ export class ViewBackend {
       ...(listsChange(state.homeChanges, MCP_OWN_APPS) ? { mcpOwnApps: true as const } : {}),
       ...(listsChange(state.homeChanges, OUTLOOK_CONNECTOR)
         ? { outlookConnector: true as const }
+        : {}),
+      ...(listsChange(state.homeChanges, MOLLIE_CONNECTOR)
+        ? { mollieConnector: true as const }
         : {}),
       ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
         ? { homeUsageTaskSort: true as const }

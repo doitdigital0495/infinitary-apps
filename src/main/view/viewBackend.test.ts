@@ -12,6 +12,7 @@ import { customApiConnectInputSchema } from "@shared/customApi";
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { MOLLIE_MCP_ADDRESS, showsMollieChip } from "@shared/mollie";
 import type { OwnList, OwnListRemoval } from "@shared/ownList";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import {
@@ -1723,6 +1724,32 @@ it("says to update an older home before a work computer signs in with another ac
   changes = ["computer-sign-in-channels", "computer-sign-in-another"];
   await view.dispatch("inf:accounts:sign-in", [...another] as never);
   expect(invoke).toHaveBeenCalledExactlyOnceWith("inf:accounts:sign-in", [...another]);
+});
+
+// INA-182: paired views advertise `mollieConnector` and show the Mollie chip only when the
+// home's welcome lists `mollie-connector`; an unresolved `thisMac` or older home hides the chip
+// while existing ordinary MCP Mollie rows remain readable.
+it("gates thisMac.mollieConnector and the Mollie chip on homeChanges listing mollie-connector", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-mollie-connector-", () => changes, vi.fn());
+  const existingMollieRow = [{ kind: "mcp", runs: MOLLIE_MCP_ADDRESS }];
+
+  expect(showsMollieChip(null, [])).toBe(false);
+  expect(view.thisMac()).not.toHaveProperty("mollieConnector");
+  expect(showsMollieChip(view.thisMac(), [])).toBe(false);
+
+  changes = ["outlook-connector"];
+  expect(view.thisMac()).not.toHaveProperty("mollieConnector");
+  expect(showsMollieChip(view.thisMac(), [])).toBe(false);
+
+  changes = ["outlook-connector", "mollie-connector"];
+  expect(view.thisMac()).toMatchObject({ mollieConnector: true });
+  expect(showsMollieChip(view.thisMac(), [])).toBe(true);
+  expect(showsMollieChip(view.thisMac(), existingMollieRow)).toBe(false);
+
+  changes = ["outlook-connector"];
+  expect(view.thisMac()).not.toHaveProperty("mollieConnector");
+  expect(showsMollieChip(view.thisMac(), [])).toBe(false);
 });
 
 // INF-12012: a Linux package app viewing a home elsewhere installs its own update, and the tick

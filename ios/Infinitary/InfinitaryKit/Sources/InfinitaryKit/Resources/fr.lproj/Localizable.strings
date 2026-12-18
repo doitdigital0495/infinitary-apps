@@ -2260,6 +2260,8 @@
 "integrationsMcpSignInReason" = "Infinitary termine votre connexion à %1$@ avec le secret de votre app.";
 "integrationsMcpSignInResult" = "Une connexion à %1$@, sa clé durable gardée dans Secrets";
 "integrationsMcpWindowsOpensWithApp" = "Windows ne lance pas %1$@ tout seul : placez devant le programme qui l’exécute, par exemple node.exe pour un fichier JavaScript ou python.exe pour un fichier Python.";
+"integrationsMollieUnverifiedSignIn" = "La connexion Mollie enregistrée ne dispose pas d’une liste vérifiée d’autorisations en lecture seule. Reconnectez-vous pour connecter Mollie en lecture seule.";
+"integrationsMollieWriteScopeRefused" = "Mollie a accordé une autorisation d’écriture (%1$@). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.";
 "integrationsOutlookOfferBody" = "%1$@ se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d'abord sur une carte.";
 "integrationsOutlookOfferOpen" = "Ouvrir Intégrations : la configuration d'Outlook s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.";
 "integrationsOutlookRemovedNotice" = "%1$@ a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l'application dans les autorisations de votre compte Microsoft.";
@@ -2293,6 +2295,7 @@
 "integrationsSignInNoneWaiting" = "Aucune connexion n’est en attente.";
 "integrationsSignInPageAt" = "La page est sur %1$@.";
 "integrationsSignInPageNotSignedIn" = "Non connecté à %1$@. Vous pouvez fermer cet onglet et revenir à Infinitary.";
+"integrationsSignInPageReturn" = "Revenez dans Infinitary pour terminer la connexion à %1$@. Vous pouvez fermer cet onglet.";
 "integrationsSignInPageSignedIn" = "Connecté à %1$@. Vous pouvez fermer cet onglet et revenir à Infinitary.";
 "integrationsSignInTimedOut" = "La connexion à %1$@ a expiré : sa page n’a rien renvoyé en 15 minutes. Réessayez.";
 "integrationsSignInWaiting" = "Terminez la connexion à %1$@ dans votre navigateur.";

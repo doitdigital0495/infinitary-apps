@@ -110,6 +110,22 @@ export type IntegrationActionSpec = {
    * (`Always allowed` in Settings still covers it through `setRule` and `granted`).
    */
   noLasting?: true;
+  /**
+   * The action starts switched off until the person explicitly turns it on
+   * (Mollie's non-read and unknown tools, docs/integrations.md "Mollie").
+   */
+  startsOff?: true;
+  /**
+   * The server's original tool identity when `name` was normalized (MCP tools),
+   * so `startsOff` opt-ins stay bound to that exact tool.
+   */
+  tool?: string;
+  /**
+   * Explicit tool-definition consent fingerprint set by connectors that bind
+   * switches, Always-allow grants, and pending asks to the full tool definition
+   * (Mollie), never inferred from raw tool-name spelling on other MCP servers.
+   */
+  consentId?: string;
 };
 
 /**

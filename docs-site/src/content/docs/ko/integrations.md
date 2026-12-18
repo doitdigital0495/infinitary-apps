@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -275,6 +277,17 @@ Infinitary는 Microsoft 로그인을 [비밀 정보](/ko/secrets/)에 보관하�
 커넥터는 `list_mail`(받은 편지함, 임시 보관함, 보낸 편지함), `read_mail`(첨부 없는 일반 텍스트), 받는 사람 없는 `create_draft`만 제공하며 보내기, 답장, 전달, 수정, 삭제, 받는 사람, 첨부 파일, 공유 사서함은 거부합니다.
 세 작업 모두 **매번 확인**으로 시작하고, 반환된 메일은 신뢰할 수 없는 외부 데이터로 울타리 처리되어 에이전트에 전달되며, 초안 저장 승인 카드에는 **이번만**만 제공됩니다(**항상 허용**이나 **이 작업에서 허용**은 없음).
 행을 제거하면 로컬 커넥터가 중지되고 저장된 로그인이 [비밀 정보](/ko/secrets/)에서 지워지며, Microsoft 계정 권한 페이지에서 앱 동의도 철회할 수 있도록 안내합니다.
+
+#### Mollie {#mollie}
+
+**MCP 서버** 옆의 **Mollie**는 Mollie 자체 MCP 서버(`https://mcp.mollie.com/mcp`)를 통해 Mollie 계정에 읽기 전용으로 연결합니다.
+
+1. **Mollie**를 누르고 브라우저에서 Mollie에 로그인한 뒤 읽기 전용 액세스를 승인하세요.
+2. Infinitary는 Mollie에 읽기 권한만 요청하며, Mollie가 쓰기 권한을 부여하면 아무것도 저장하지 않고 로그인을 거부합니다.
+
+알려진 목록 및 조회 도구는 읽기 도구로 분류되며 **확인 후 실행**으로 시작합니다.
+Mollie가 나중에 추가하는 새 도구를 포함해 그 밖의 모든 Mollie 도구는 꺼진 상태로 시작합니다.
+Infinitary는 Mollie 로그인을 [시크릿](/ko/secrets/)에 보관하며, 모든 응답은 신뢰할 수 없는 외부 데이터로 격리되어 일등항해사와 크루에게 전달됩니다.
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}
 

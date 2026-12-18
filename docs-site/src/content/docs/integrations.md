@@ -245,6 +245,17 @@ The connector exposes `list_mail` (Inbox, Drafts and Sent Items), `read_mail` (p
 All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and the approval card for **Save an Outlook draft** offers only **Only this time** (no **Always allow** or **Allow for this task**).
 Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.
 
+#### Mollie
+
+**Mollie**, beside **MCP server**, connects your Mollie account read-only through Mollie's own MCP server (`https://mcp.mollie.com/mcp`).
+
+1. Press **Mollie**, sign in to Mollie in your browser and approve read-only access.
+2. Infinitary asks Mollie only for read permissions and refuses the sign-in without saving anything if Mollie grants any write permission.
+
+Known list and look-up tools read and start at **Asks you**.
+Every other Mollie tool, including new tools Mollie adds later, starts switched off.
+Infinitary keeps your Mollie sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
+
 #### A server that needs an app of your own
 
 Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.

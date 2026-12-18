@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -275,6 +277,17 @@ Infinitary 把你的 Microsoft 登入保存在[機密](/zh-hant/secrets/)中，�
 連接器僅開放 `list_mail`（收件匣、草稿與寄件備份）、`read_mail`（不含附件的純文字）以及無收件者的 `create_draft`，並拒絕寄送、回覆、轉寄、編輯、刪除、收件者、附件與共用信箱。
 三項操作均預設為**先問過你**，傳回的郵件內容會作為不受信任的外部資料加上圍欄交給代理，且儲存草稿的核准卡片僅提供**僅這一次**（不提供**一律允許**或**為此任務允許**）。
 移除該列會停止本機連接器、從[機密](/zh-hant/secrets/)中清除其儲存的登入，並引導你前往 Microsoft 帳戶權限頁面一併撤銷應用程式授權。
+
+#### Mollie {#mollie}
+
+**MCP 伺服器**旁的 **Mollie** 透過 Mollie 官方 MCP 伺服器（`https://mcp.mollie.com/mcp`）以唯讀方式連線你的 Mollie 帳戶。
+
+1. 點按 **Mollie**，在瀏覽器中登入 Mollie 並核准唯讀存取權限。
+2. Infinitary 僅向 Mollie 請求讀取權限；若 Mollie 授予任何寫入權限，Infinitary 會拒絕此次登入且不儲存任何內容。
+
+已知的列表與查詢工具屬於讀取操作，預設為**詢問你**。
+其他所有 Mollie 工具（包含 Mollie 日後新增的工具）預設皆為關閉。
+Infinitary 會將你的 Mollie 登入憑證保存在[密鑰](/zh-hant/secrets/)中，所有回應內容都會以不可信的外部資料隔離後再交給大副與船員。
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 

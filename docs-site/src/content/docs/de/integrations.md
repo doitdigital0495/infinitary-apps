@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -275,6 +277,17 @@ Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf,
 Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Elemente), `read_mail` (Klartext ohne Anhänge) und `create_draft` ohne Empfänger an und lehnt Senden, Antworten, Weiterleiten, Bearbeiten, Löschen, Empfänger, Anhänge und geteilte Postfächer ab.
 Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und die Genehmigungskarte für das Speichern eines Entwurfs bietet nur **Nur dieses Mal** (ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**).
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
+
+#### Mollie {#mollie}
+
+**Mollie** neben **MCP-Server** verbindet dein Mollie-Konto schreibgeschützt über Mollies eigenen MCP-Server (`https://mcp.mollie.com/mcp`).
+
+1. Drücke auf **Mollie**, melde dich im Browser bei Mollie an und genehmige den schreibgeschützten Zugriff.
+2. Infinitary fordert bei Mollie nur Leseberechtigungen an und lehnt die Anmeldung ab, ohne etwas zu speichern, falls Mollie eine Schreibberechtigung gewährt.
+
+Bekannte Listen- und Abfrage-Tools lesen und starten mit **Fragt dich**.
+Jedes andere Mollie-Tool, einschließlich neuer Tools, die Mollie später hinzufügt, startet ausgeschaltet.
+Infinitary bewahrt deine Mollie-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 

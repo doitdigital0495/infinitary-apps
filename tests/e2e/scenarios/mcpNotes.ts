@@ -92,6 +92,36 @@ export const MCP_NOTES_FIRSTMATE_REASON = "You asked me to keep this reminder in
 export const MCP_NOTES_FIRSTMATE_REMINDER = "Water the plants on Sunday";
 export type McpNotesFirstmateSeen = { wakes: string[] };
 
+export const MOLLIE_READ_MARKER = "list my recent Mollie payments for verification";
+export type MollieReadSeen = { results: string[] };
+
+/** First mate reads `list_payments` from the connected Mollie MCP row and records the fenced result. */
+export function mollieReadFirstmate(seen: MollieReadSeen): Scenario {
+  return () =>
+    ({ body, isFirstmate, wantsStream }) => {
+      if (!isFirstmate || !wantsStream) return undefined;
+      const current = sinceLastUser(body);
+      if (!current.user.includes(MOLLIE_READ_MARKER)) return undefined;
+      if (current.results.length > 0) {
+        seen.results.push(...current.results);
+        return { text: "Listed your recent Mollie payments." };
+      }
+      return {
+        calls: [
+          {
+            name: "use_integration",
+            args: {
+              name: "Mollie",
+              action: "list_payments",
+              input: {},
+              reason: "You asked to list recent Mollie payments.",
+            },
+          },
+        ],
+      };
+    };
+}
+
 export function mcpNotesFirstmate(seen: McpNotesFirstmateSeen): Scenario {
   return () =>
     ({ body, isFirstmate, wantsStream }) => {

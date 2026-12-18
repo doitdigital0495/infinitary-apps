@@ -20,6 +20,7 @@ import {
   MCP_OWN_APP_PORT,
   mcpOwnAppReturn,
 } from "@shared/integrations";
+import { isMollieAddress } from "@shared/mollie";
 import {
   isOutlookCommandPrefix,
   isOutlookRuns,
@@ -63,6 +64,16 @@ import {
   toolAnswer,
 } from "./mcpActions";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
+import {
+  applyMcpRenewal,
+  boundAuthProvider,
+  isMollieRuns,
+  mollieRowMeta,
+  mollieSavedGrantAllowed,
+  mollieSignInOptions,
+  signedOutByAuth,
+  signInAuthKey,
+} from "./mollie";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
@@ -170,6 +181,8 @@ type Link = {
   /** The end of what the program wrote to stderr, for the words when it fails to start. */
   stderr: string;
   closed: boolean;
+  /** Authorization identity of the sign-in that opened this link, if signed in. */
+  auth?: string;
   /** It reaches Slack's MCP server, whose refusals have words of their own. */
   slack?: true;
 };
@@ -212,10 +225,9 @@ export function mcpIntegration(
   const launchedSignIns = signInStore.read();
   let signIns = launchedSignIns ?? [];
   let leftUnreadable = false;
-  /** A sign-in just made, before its server is saved or it replaces the one before it. */
   const pendingSignIns = new Map<string, McpSavedSignIn>();
-  /** Each signed-in server's access key, in the app's memory only. */
-  const access = new Map<string, { token: string; expiresAt?: number }>();
+  const pendingAccess = new Map<string, { token: string; expiresAt?: number; auth?: string }>();
+  const access = new Map<string, { token: string; expiresAt?: number; auth?: string }>();
   const renewing = new Map<string, Promise<void>>();
   /**
    * Sign-ins just removed or replaced, whose lasting key the broker revokes
@@ -234,9 +246,13 @@ export function mcpIntegration(
   /** The network class each sign-in address the broker sends to was reached under. */
   const brokerNetworks = new Map<string, NonNullable<McpSavedServer["network"]>>();
   const slackWaits = slackRateWaits(now);
-  /** The address a saved line's address is reached at: Slack's stand-in in a run that names one. */
+  /** The address a saved line's address is reached at: Slack's or Mollie's stand-in in a run that names one. */
   const reachOf = (address: string): string =>
-    options.slackReach && isSlackAddress(address) ? options.slackReach : address;
+    options.slackReach && isSlackAddress(address)
+      ? options.slackReach
+      : options.mollieReach && isMollieAddress(address)
+        ? options.mollieReach
+        : address;
 
   const save = (next: McpSavedServer[]) => {
     store.write(next);
@@ -255,8 +271,15 @@ export function mcpIntegration(
       console.warn("[integrations] the MCP sign-ins file could not be read; leaving it as it is");
     }
   };
-  const signInOf = (id: string): McpSavedSignIn | undefined =>
-    pendingSignIns.get(id) ?? signIns.find((entry) => entry.id === id);
+  const committedSignInOf = (id: string) => signIns.find((e) => e.id === id);
+  const commitPending = (id: string) => {
+    const made = pendingSignIns.get(id);
+    if (made) saveSignIns([...signIns.filter((e) => e.id !== id), made]);
+    const token = pendingAccess.get(id);
+    if (token) access.set(id, token);
+    pendingSignIns.delete(id);
+    pendingAccess.delete(id);
+  };
   const serverOf = (id: string): McpSavedServer => {
     const server = servers.find((entry) => entry.id === id);
     if (!server) throw new McpConnectError(`No MCP server ${id}.`);
@@ -315,6 +338,7 @@ export function mcpIntegration(
     server: Pick<McpSavedServer, "id" | "runs" | "network">,
     link: Link,
     heard?: (challenge: McpChallenge) => void,
+    pending = false,
   ): Transport => {
     if (isOutlookRuns(server.runs)) return outlook.createTransport(server.id, server.runs);
     const runs = parseRuns(server.runs);
@@ -339,9 +363,10 @@ export function mcpIntegration(
           fetch: listening,
         });
       }
+      const signIn = pending ? pendingSignIns.get(server.id) : committedSignInOf(server.id);
       return new StreamableHTTPClientTransport(new URL(destination.baseUrl), {
         fetch: guarded,
-        ...(signInOf(server.id) ? { authProvider: authOf(server.id) } : {}),
+        ...(signIn ? { authProvider: authOf(server.id, pending) } : {}),
       });
     }
     const env = { ...hostEnv(), ...runs.env };
@@ -381,7 +406,11 @@ export function mcpIntegration(
     link: Link,
     transport: () => Transport,
     id?: string,
+    pending = false,
   ): Promise<Link> => {
+    link.auth = id
+      ? signInAuthKey(pending ? pendingSignIns.get(id) : committedSignInOf(id))
+      : undefined;
     let made: Transport;
     try {
       made = transport();
@@ -404,7 +433,10 @@ export function mcpIntegration(
       } else await link.client.connect(made);
     } catch (error) {
       await link.client.close().catch(() => undefined);
-      throw (id ? signedOutBy(id, error) : undefined) ?? new McpConnectError(wordsOf(error, link));
+      throw (
+        (id ? signedOutBy(id, error, link.auth) : undefined) ??
+        new McpConnectError(wordsOf(error, link))
+      );
     }
     return link;
   };
@@ -419,13 +451,12 @@ export function mcpIntegration(
     if (servers.some((entry) => entry.id === id)) update(id, { health });
   };
 
-  /** The sign-in ended: the row says so, and every request refuses until the person signs in again. */
+  const signedOutError = (id: string) =>
+    new McpSignedOutError(`${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`);
   const signedOut = (id: string): McpSignedOutError => {
     access.delete(id);
     setHealth(id, "needs_reauth");
-    return new McpSignedOutError(
-      `${nameOf(id)} is signed out. Sign in again in Settings → Integrations.`,
-    );
+    return signedOutError(id);
   };
   const outlook = new OutlookBridge({
     root: options.root,
@@ -445,17 +476,18 @@ export function mcpIntegration(
     onConnectError: (message) => new McpConnectError(message),
   });
 
-  /** A request a signed-in server refused even with a key just renewed: signed out. */
-  const signedOutBy = (id: string, error: unknown): McpSignedOutError | undefined => {
-    if (error instanceof McpSignedOutError) return error;
-    if (!signInOf(id)) return undefined;
-    if (
-      error instanceof UnauthorizedError ||
-      (SdkHttpError.isInstance(error) && error.status === 401)
-    )
-      return signedOut(id);
-    return undefined;
-  };
+  const signedOutBy = (id: string, error: unknown, expectedAuth?: string) =>
+    error instanceof McpSignedOutError
+      ? error
+      : signedOutByAuth(
+          error instanceof UnauthorizedError ||
+            (SdkHttpError.isInstance(error) && error.status === 401),
+          Boolean(committedSignInOf(id) || pendingSignIns.has(id)),
+          signInAuthKey(committedSignInOf(id)),
+          expectedAuth,
+          () => signedOutError(id),
+          () => signedOut(id),
+        );
 
   /** Two servers sending to one sign-in address under different classes: the strictest. */
   const sendsUnder = (url: string, network: NonNullable<McpSavedServer["network"]>) => {
@@ -486,13 +518,15 @@ export function mcpIntegration(
         signIn: true,
         resolve: (input) => {
           if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
-          const { server: id, op } = input;
+          const { server: id, op, auth } = input;
           if (typeof id !== "string") return undefined;
           if (op === "exchange") return exchangeRequest(id, input.form);
           if (op !== "renew" && op !== "revoke") return undefined;
           // Only a sign-in this binding holds; never a reference a caller made up.
           const held = forgetting.get(id);
-          const signIn = op === "renew" ? signInOf(id) : held?.signIn;
+          const signIn = op === "renew" ? committedSignInOf(id) : held?.signIn;
+          if (op === "renew" && typeof auth === "string" && signInAuthKey(signIn) !== auth)
+            return undefined;
           const url = op === "renew" ? signIn?.token : signIn?.revoke;
           if (!signIn?.key || !url) return undefined;
           const name = op === "renew" ? nameOf(id) : (held?.name ?? nameOf(id));
@@ -604,14 +638,19 @@ export function mcpIntegration(
     }
   };
 
-  /** Trade a server's lasting key for a new access key, inside Secrets; one renewal at a time. */
-  const renew = (id: string): Promise<void> => {
-    const running = renewing.get(id);
+  /** Trade a server's lasting key for a new access key, inside Secrets; one renewal per authorization. */
+  const renew = (id: string, expectedAuth?: string): Promise<void> => {
+    const signIn = committedSignInOf(id);
+    const authKey = signInAuthKey(signIn);
+    if (expectedAuth !== undefined && authKey !== expectedAuth) return Promise.resolve();
+    const renewKey = `${id}:${authKey ?? ""}`;
+    const running = renewing.get(renewKey);
     if (running) return running;
+    const isCurrent = () => signInAuthKey(committedSignInOf(id)) === authKey;
     const made = (async () => {
-      const signIn = signInOf(id);
       const name = nameOf(id);
-      if (!signIn?.key) throw signedOut(id);
+      if (!signIn?.key || !mollieSavedGrantAllowed(servers.find((e) => e.id === id)?.runs, signIn))
+        throw signedOut(id);
       const keys = options.keys;
       if (!keys?.shown())
         throw new McpConnectError(
@@ -622,8 +661,9 @@ export function mcpIntegration(
         id: randomUUID(),
         reason: m.integrationsMcpRenewReason({ name }),
         broker: SIGN_IN_BROKER,
-        input: { server: id, op: "renew" },
+        input: { server: id, op: "renew", ...(authKey ? { auth: authKey } : {}) },
       });
+      if (!isCurrent()) return;
       if (used.state === "unavailable") {
         setHealth(id, "unavailable");
         throw new McpConnectError(
@@ -635,48 +675,43 @@ export function mcpIntegration(
         setHealth(id, "unavailable");
         throw new McpConnectError(`Could not reach ${name}'s sign-in to renew it.`);
       }
-      const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-      const token =
-        typeof body.access_token === "string" && body.access_token ? body.access_token : undefined;
-      if (!response.ok || !token) {
-        // The sign-in refused the lasting key or the client itself: signed out there, or revoked.
-        if (response.status === 400 || response.status === 401) throw signedOut(id);
-        setHealth(id, "unavailable");
-        throw new McpConnectError(`${name}'s sign-in did not renew (status ${response.status}).`);
-      }
-      const expiresAt = expiryOf(body.expires_in, now());
-      access.set(id, { token, ...(expiresAt !== undefined ? { expiresAt } : {}) });
-      // A new lasting key replaces the old one in place, under its reference.
-      if (typeof body.refresh_token === "string" && body.refresh_token)
-        await keys.keepHidden({
-          ref: signIn.key,
-          label: `${name} sign-in`,
-          value: Buffer.from(body.refresh_token, "utf8"),
-        });
-    })().finally(() => {
-      renewing.delete(id);
-    });
-    renewing.set(id, made);
+      await applyMcpRenewal({
+        runs: servers.find((e) => e.id === id)?.runs,
+        name,
+        signIn: { ...signIn, key: signIn.key },
+        authKey,
+        response,
+        isCurrent,
+        expiryOf: (v) => expiryOf(v, now()),
+        setAccess: (entry) => access.set(id, entry),
+        keepRefresh: (ref, label, value) => keys.keepHidden({ ref, label, value }),
+        signedOut: () => signedOut(id),
+        signedOutWith: (msg) => new McpSignedOutError(msg),
+        unavailable: (status) => {
+          setHealth(id, "unavailable");
+          return new McpConnectError(`${name}'s sign-in did not renew (status ${status}).`);
+        },
+      });
+    })().finally(() => renewing.delete(renewKey));
+    renewing.set(renewKey, made);
     return made;
   };
 
-  /**
-   * The key a signed-in server's requests carry: renewed before it runs
-   * out, and once more when the server refuses it; a refusal after that is
-   * the transport's, which `signedOutBy` reads as signed out.
-   */
-  const authOf = (id: string): AuthProvider => ({
-    token: async () => {
-      const held = access.get(id);
-      if (!held || (held.expiresAt !== undefined && held.expiresAt - now() < RENEW_EARLY_MS))
-        await renew(id);
-      return access.get(id)?.token;
-    },
-    onUnauthorized: async () => {
-      access.delete(id);
-      await renew(id);
-    },
-  });
+  const authOf = (id: string, pending = false): AuthProvider => {
+    const boundAuth = signInAuthKey(pending ? pendingSignIns.get(id) : committedSignInOf(id));
+    const isPending = () => pending && signInAuthKey(pendingSignIns.get(id)) === boundAuth;
+    return boundAuthProvider({
+      boundAuth,
+      currentSignIn: () => (isPending() ? pendingSignIns.get(id) : committedSignInOf(id)),
+      runs: () => servers.find((e) => e.id === id)?.runs,
+      signedOut: () => (isPending() ? signedOutError(id) : signedOut(id)),
+      getAccess: () => (isPending() ? pendingAccess.get(id) : access.get(id)),
+      clearAccess: () => (isPending() ? pendingAccess.delete(id) : access.delete(id)),
+      now,
+      renewEarlyMs: () => (isPending() ? 0 : RENEW_EARLY_MS),
+      renew: (auth) => (isPending() ? Promise.reject(signedOutError(id)) : renew(id, auth)),
+    });
+  };
 
   /**
    * Tell the server's sign-in to forget a sign-in, as far as it offers and
@@ -773,6 +808,7 @@ export function mcpIntegration(
       ...(app ? { app } : {}),
       appPort: ownAppPort,
       ...(isSlackAddress(url) ? { declared: SLACK_USER_SCOPES } : {}),
+      ...mollieSignInOptions(url),
       open: async (page, to) => {
         await open(page, to);
         handle.opened({ page, again: () => open(page, to) });
@@ -825,19 +861,14 @@ export function mcpIntegration(
       handle.signal.throwIfAborted();
     }
     pendingSignIns.set(id, record);
-    access.set(id, {
+    pendingAccess.set(id, {
       token: issued.accessToken,
+      auth: signInAuthKey(record),
       ...(issued.expiresAt !== undefined ? { expiresAt: issued.expiresAt } : {}),
     });
     return { record, token: issued.accessToken };
   };
 
-  /**
-   * An attempt's sign-in that did not lead to a working server: the server
-   * forgets it too. A later attempt for the same server (Sign in again
-   * pressed twice) may hold `id`'s pending sign-in and access key by now,
-   * so only this attempt's own are let go.
-   */
   const dropPending = async (
     id: string,
     network: NonNullable<McpSavedServer["network"]>,
@@ -845,7 +876,7 @@ export function mcpIntegration(
   ) => {
     if (!mine || signIns.includes(mine.record)) return;
     if (pendingSignIns.get(id) === mine.record) pendingSignIns.delete(id);
-    if (access.get(id)?.token === mine.token) access.delete(id);
+    if (pendingAccess.get(id)?.token === mine.token) pendingAccess.delete(id);
     await forgetSignIn(mine.record, network, mine.token);
   };
   let registered = false;
@@ -936,6 +967,7 @@ export function mcpIntegration(
   const connect = async (
     server: Pick<McpSavedServer, "id" | "name" | "runs" | "network">,
     heard?: (challenge: McpChallenge) => void,
+    pending = false,
   ): Promise<Link> => {
     let runs: McpRuns;
     try {
@@ -946,22 +978,23 @@ export function mcpIntegration(
     if (runs.kind === "program" && Object.keys(runs.keys).length > 0)
       return startKept(server, runs);
     const link = newLink();
-    return connectOver(link, () => transportOf(server, link, heard), heard ? undefined : server.id);
+    return connectOver(
+      link,
+      () => transportOf(server, link, heard, pending),
+      heard ? undefined : server.id,
+      pending,
+    );
   };
 
-  /** Reach a server with the sign-in just made: a refusal now is the server's, not an ended sign-in. */
-  const connectSignedIn = async (
+  const connectSignedIn = (
     server: Pick<McpSavedServer, "id" | "name" | "runs" | "network">,
-  ): Promise<Link> => {
-    try {
-      return await connect(server);
-    } catch (error) {
+  ): Promise<Link> =>
+    connect(server, undefined, true).catch((error) => {
       if (!(error instanceof McpSignedOutError)) throw error;
       throw new McpConnectError(
         `${server.name} refused the sign-in you just made. Check that the account you signed in with can use it.`,
       );
-    }
-  };
+    });
 
   const currentLink = (id: string, pending: Promise<Link>, link: Link): Link => {
     if (links.get(id) !== pending || link.closed)
@@ -978,7 +1011,7 @@ export function mcpIntegration(
       throw new McpConnectError(m.integrationsMcpLoopbackRule());
     }
     // A signed-out row asks for nothing until the person signs in again.
-    if (server.health === "needs_reauth" && (signInOf(id) || outlook.signInOf(id))) {
+    if (server.health === "needs_reauth" && (committedSignInOf(id) || outlook.signInOf(id))) {
       await stop(id);
       throw signedOut(id);
     }
@@ -1171,31 +1204,27 @@ export function mcpIntegration(
 
   const { look: slackLook } = slackEventLooks(now, nameOf, signedOut, {
     reach: slackApiReach(options.slackReach, networkOf, options.resolve),
-    auth: (id) => (signInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined),
+    auth: (id) =>
+      committedSignInOf(id) && serverOf(id).health !== "needs_reauth" ? authOf(id) : undefined,
   });
-  const slackServer = (server: Pick<McpSavedServer, "runs">): boolean => {
-    try {
-      const runs = parseRuns(server.runs);
-      return runs.kind === "address" && isSlackAddress(runs.url);
-    } catch {
-      return false;
-    }
-  };
-
   const connectionOf = (server: McpSavedServer): IntegrationConnection => {
     const isOutlook = isOutlookRuns(server.runs);
-    const isSlack = slackServer(server);
+    const isSlack = isSlackAddress(server.runs.trim());
+    const isMollie = isMollieRuns(server.runs);
+    const meta = mollieRowMeta(server.runs, committedSignInOf(server.id), server.health);
+    const about = isOutlook ? OUTLOOK_ABOUT : isSlack ? SLACK_ABOUT : meta.about;
     return {
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
-      health: server.health,
+      health: meta.health,
+      ...(meta.accountIdentity ? { accountIdentity: meta.accountIdentity } : {}),
       ...(heldByPolicy(server) ? { held: "loopback-policy" as const } : {}),
       name: server.name,
       runs: server.runs,
       ...runsAtOf(server.runs),
       ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
-      actions: actionsOf(server, isSlack, isOutlook),
-      ...(isOutlook ? { about: OUTLOOK_ABOUT } : isSlack ? { about: SLACK_ABOUT } : {}),
+      actions: actionsOf(server, isSlack, isOutlook, isMollie),
+      ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
       (isOutlook && outlook.hasSignIn(server.id))
@@ -1313,10 +1342,7 @@ export function mcpIntegration(
           // A sign-in its wait ended (cancelled, replaced or past its time
           // limit) while the server answered is never saved.
           if (pendingSignIns.has(id)) signIn?.signal.throwIfAborted();
-          // The sign-in first: one left without its server is forgotten at the next start.
-          const made = pendingSignIns.get(id);
-          if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
-          pendingSignIns.delete(id);
+          commitPending(id);
           save([
             ...servers,
             {
@@ -1454,18 +1480,16 @@ export function mcpIntegration(
       await probe?.client.close().catch(() => undefined);
       // A later Sign in again may have signed in while the server answered.
       handle.signal.throwIfAborted();
-      access.delete(id);
       let mine: PendingSignIn | undefined;
       try {
         mine = await signInFor(id, server.name, url, network, challenge, handle, earlier);
         const link = await connectSignedIn(server);
         try {
+          const lists = savedLists(await listed(link.client), serverOf(id));
           handle.signal.throwIfAborted();
-          const made = pendingSignIns.get(id);
-          if (made) saveSignIns([...signIns.filter((entry) => entry.id !== id), made]);
-          pendingSignIns.delete(id);
+          commitPending(id);
+          update(id, { health: "ok", ...lists });
           installLink(id, link);
-          await refresh(id, link);
         } catch (error) {
           await link.client.close().catch(() => undefined);
           throw error;
@@ -1562,7 +1586,7 @@ export function mcpIntegration(
       }
       const tool = server.tools.find((entry) => entry.action === action);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
-      const slack = slackServer(server);
+      const slack = isSlackAddress(server.runs.trim());
       const waiting = slack ? slackWaits.refusal(id, tool.tool) : undefined;
       if (waiting) return waiting;
       // The service checked this tool's current declaration and either a
@@ -1581,7 +1605,7 @@ export function mcpIntegration(
       } catch (error) {
         if (isOutlookRuns(server.runs)) outlook.rethrowToolError(id, error);
         // A key the server refused, or one that could not be renewed, never reached the tool.
-        const out = signedOutBy(id, error);
+        const out = signedOutBy(id, error, link.auth);
         if (out) throw out;
         if (error instanceof McpConnectError) throw error;
         // Slack refused the call for its rate: the tool did not run, and waits out its Retry-After.
@@ -1598,7 +1622,8 @@ export function mcpIntegration(
 
     look: async (id, event, cursor, filter): Promise<IntegrationLook> => {
       const server = serverOf(id);
-      if (slackServer(server) && isSlackEvent(event)) return slackLook(id, event, cursor, filter);
+      if (isSlackAddress(server.runs.trim()) && isSlackEvent(event))
+        return slackLook(id, event, cursor, filter);
       if (event !== MCP_RESOURCE_EVENT || !server.subscribe || server.resources.length === 0)
         throw new McpConnectError(`${server.name} tells of nothing called ${event}.`);
       const linked = await linkOf(id);

@@ -2,10 +2,18 @@ import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
-import type { IntegrationConnectionRefs, IntegrationSettingsStore } from "./store";
+import {
+  type IntegrationConnectionRefs,
+  type IntegrationSettingsStore,
+  startsOffConsentToken,
+} from "./store";
 import { actionSignature, signatureHolds } from "./yeses";
 
-type ConnectionRow = { connection: IntegrationConnection; ref: string };
+type ConnectionRow = {
+  connection: IntegrationConnection;
+  ref: string;
+  startsOffOn?: readonly string[];
+};
 
 function recoverCommands(
   store: IntegrationSettingsStore,
@@ -96,6 +104,15 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   for (const [ref, names] of Object.entries(chosen))
     if (known.has(ref) && names.length) kept[ref] = names;
   store.pruneGrants(chosen, kept, () => store.writeChosenAsks(kept));
+  const validStartsOff = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const tokens = new Set<string>();
+    for (const spec of row.connection.actions)
+      if (spec.startsOff) tokens.add(spec.consentId ?? spec.tool ?? spec.name);
+    validStartsOff.set(row.ref, tokens);
+  }
+  const startsOff = store.loadAndPruneStartsOffOn(validStartsOff);
+  for (const row of rows) row.startsOffOn = startsOff[row.ref];
   return away;
 }
 
@@ -105,11 +122,22 @@ export function commandRevision(row: ConnectionRow): string {
     .digest("hex");
 }
 
-export function checkGrant(row: ConnectionRow, expected: string | undefined): void {
-  if (!row.connection.canEditRuns) return;
-  if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
-  if (expected !== commandRevision(row))
-    throw new IntegrationRefusal(m.integrationsMcpGrantStale());
+export function checkGrant(
+  row: ConnectionRow,
+  expected: string | undefined,
+  spec?: { consentId?: string },
+): void {
+  if (row.connection.canEditRuns) {
+    if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
+    if (expected !== commandRevision(row))
+      throw new IntegrationRefusal(m.integrationsMcpGrantStale());
+    return;
+  }
+  if (spec?.consentId !== undefined) {
+    if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
+    if (expected !== startsOffConsentToken(row.ref, spec.consentId))
+      throw new IntegrationRefusal(m.integrationsMcpGrantStale());
+  }
 }
 
 export function replaceCommand(

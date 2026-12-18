@@ -2521,6 +2521,8 @@
     <string name="integrationsMcpSignInReason">Infinitary 用你的应用密钥完成你的 %1$s 登录。</string>
     <string name="integrationsMcpSignInResult">一个 %1$s 登录，其长期密钥保存在机密中</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows 不会直接启动 %1$s：请在它前面写上运行它的程序，例如 JavaScript 文件用 node.exe，Python 文件用 python.exe。</string>
+    <string name="integrationsMollieUnverifiedSignIn">已保存的 Mollie 登录没有经过验证的只读权限列表。请重新登录以只读方式连接 Mollie。</string>
+    <string name="integrationsMollieWriteScopeRefused">Mollie 授予了写入权限（%1$s）。Infinitary 仅以只读方式连接 Mollie，因此已拒绝此次登录且未保存任何内容。</string>
     <string name="integrationsOutlookOfferBody">%1$s 通过你自行注册的 Microsoft Entra 应用连接到 Microsoft Outlook，仅用于阅读和创建无收件人草稿。每项操作都会先在卡片上询问你。</string>
     <string name="integrationsOutlookOfferOpen">打开集成：Outlook 的设置会打开，你按下连接之前什么都不会开始。</string>
     <string name="integrationsOutlookRemovedNotice">已停止 %1$s 并从机密中清除其保存的登录。若要同时撤销 Microsoft 的应用授权，请在你的 Microsoft 账户权限中移除此应用。</string>
@@ -2554,6 +2556,7 @@
     <string name="integrationsSignInNoneWaiting">没有正在等待的登录。</string>
     <string name="integrationsSignInPageAt">页面位于 %1$s。</string>
     <string name="integrationsSignInPageNotSignedIn">未登录 %1$s。你可以关闭此标签页，回到 Infinitary。</string>
+    <string name="integrationsSignInPageReturn">返回 Infinitary 完成 %1$s 的连接。你可以关闭此标签页。</string>
     <string name="integrationsSignInPageSignedIn">已登录 %1$s。你可以关闭此标签页，回到 Infinitary。</string>
     <string name="integrationsSignInTimedOut">%1$s 的登录已超时：15 分钟内页面没有返回任何内容。请重试。</string>
     <string name="integrationsSignInWaiting">请在浏览器中完成 %1$s 的登录。</string>

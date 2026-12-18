@@ -91,6 +91,9 @@ export function startHomeIntegrations(options: {
   // a sign-in made with Infinitary's retired client cannot renew.
   const google = googleSetup({ packaged: host.app.packaged });
   const slackReach = host.app.packaged ? undefined : settingFrom(process.env, "SLACK_URL")?.trim();
+  const mollieReach = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "MOLLIE_URL")?.trim();
   const outlookAuthUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "OUTLOOK_AUTH_URL")?.trim();
@@ -159,8 +162,9 @@ export function startHomeIntegrations(options: {
     },
     now,
     restrictLoopback: () => options.policy.current().effective.restrictLoopbackMcp === true,
-    // An unpackaged run may name a stand-in Slack, reached in Slack's place.
+    // An unpackaged run may name a stand-in Slack or Mollie, reached in its place.
     ...(slackReach ? { slackReach } : {}),
+    ...(mollieReach ? { mollieReach } : {}),
     ...(host.outlookMcpProcess ? { outlookProcess: host.outlookMcpProcess } : {}),
     ...(outlookAuthUrl ? { outlookAuthUrl } : {}),
     ...(outlookGraphUrl ? { outlookGraphUrl } : {}),

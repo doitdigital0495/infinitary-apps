@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -275,6 +277,17 @@ Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/),
 El conector expone únicamente `list_mail` (Bandeja de entrada, Borradores y Elementos enviados), `read_mail` (texto sin formato y sin adjuntos) y `create_draft` sin destinatarios, y rechaza envíos, respuestas, reenvíos, ediciones, eliminaciones, destinatarios, adjuntos y buzones compartidos.
 Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y la tarjeta de aprobación para guardar un borrador ofrece solo **Solo esta vez** (sin **Permitir siempre** ni **Permitir para esta tarea**).
 Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento.
+
+#### Mollie {#mollie}
+
+**Mollie**, junto a **Servidor MCP**, conecta tu cuenta de Mollie en modo de solo lectura a través del servidor MCP propio de Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Pulsa **Mollie**, inicia sesión en Mollie en tu navegador y aprueba el acceso de solo lectura.
+2. Infinitary solicita a Mollie únicamente permisos de lectura y rechaza el inicio de sesión sin guardar nada si Mollie concede algún permiso de escritura.
+
+Las herramientas conocidas de listado y consulta leen y comienzan en **Te pregunta**.
+Todas las demás herramientas de Mollie, incluidas las nuevas que Mollie añada más adelante, comienzan desactivadas.
+Infinitary guarda tu inicio de sesión de Mollie en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 

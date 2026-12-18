@@ -2779,6 +2779,8 @@
     <string name="integrationsMcpSignInReason">Infinitary завершает ваш вход в %1$s с секретом вашего приложения.</string>
     <string name="integrationsMcpSignInResult">Вход в %1$s; его постоянный ключ хранится в Секретах</string>
     <string name="integrationsMcpWindowsOpensWithApp">Windows не запускает %1$s сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.</string>
+    <string name="integrationsMollieUnverifiedSignIn">У сохраненного входа Mollie нет проверенного списка разрешений только для чтения. Войдите снова, чтобы подключить Mollie только для чтения.</string>
+    <string name="integrationsMollieWriteScopeRefused">Mollie выдала разрешение на запись (%1$s). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.</string>
     <string name="integrationsOutlookOfferBody">%1$s подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.</string>
     <string name="integrationsOutlookOfferOpen">Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».</string>
     <string name="integrationsOutlookRemovedNotice">%1$s остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.</string>
@@ -2812,6 +2814,7 @@
     <string name="integrationsSignInNoneWaiting">Нет ожидающего входа.</string>
     <string name="integrationsSignInPageAt">Страница находится по адресу %1$s.</string>
     <string name="integrationsSignInPageNotSignedIn">Вход в %1$s не выполнен. Можно закрыть эту вкладку и вернуться в Infinitary.</string>
+    <string name="integrationsSignInPageReturn">Вернитесь в Infinitary, чтобы завершить подключение %1$s. Эту вкладку можно закрыть.</string>
     <string name="integrationsSignInPageSignedIn">Вход в %1$s выполнен. Можно закрыть эту вкладку и вернуться в Infinitary.</string>
     <string name="integrationsSignInTimedOut">Время входа в %1$s истекло: за 15 мин со страницы входа ничего не пришло. Попробуйте снова.</string>
     <string name="integrationsSignInWaiting">Завершите вход в %1$s в браузере.</string>

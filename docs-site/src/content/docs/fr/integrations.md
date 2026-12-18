@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -275,6 +277,17 @@ Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votr
 Le connecteur expose uniquement `list_mail` (Boîte de réception, Brouillons et Éléments envoyés), `read_mail` (texte brut sans pièces jointes) et `create_draft` sans destinataire, et refuse l'envoi, la réponse, le transfert, la modification, la suppression, les destinataires, les pièces jointes et les boîtes partagées.
 Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et la carte d'approbation pour enregistrer un brouillon propose uniquement **Seulement cette fois** (sans **Toujours autoriser** ni **Autoriser pour cette tâche**).
 Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement.
+
+#### Mollie {#mollie}
+
+**Mollie**, à côté de **Serveur MCP**, connecte votre compte Mollie en lecture seule via le serveur MCP de Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Cliquez sur **Mollie**, connectez-vous à Mollie dans votre navigateur et approuvez l’accès en lecture seule.
+2. Infinitary ne demande à Mollie que des autorisations de lecture et refuse la connexion sans rien enregistrer si Mollie accorde une autorisation d’écriture.
+
+Les outils connus de liste et de consultation lisent et démarrent sur **Vous demande**.
+Tous les autres outils Mollie, y compris les nouveaux outils ajoutés par Mollie par la suite, démarrent désactivés.
+Infinitary conserve votre connexion Mollie dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 

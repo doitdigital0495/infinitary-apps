@@ -80814,6 +80814,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Windows does not start ${file} by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.`;
   }
+  function integrationsMollieUnverifiedSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتوي تسجيل الدخول المحفوظ لـ Mollie على قائمة أذونات للقراءة فقط تم التحقق منها. سجّل الدخول مرة أخرى لربط Mollie للقراءة فقط.`;
+      case "de":
+        return `Die gespeicherte Mollie-Anmeldung hat keine geprüfte Nur-Lese-Berechtigungsliste. Melde dich erneut an, um Mollie schreibgeschützt zu verbinden.`;
+      case "es":
+        return `El inicio de sesión guardado de Mollie no tiene una lista verificada de permisos de solo lectura. Inicia sesión de nuevo para conectar Mollie en modo de solo lectura.`;
+      case "fr":
+        return `La connexion Mollie enregistrée ne dispose pas d’une liste vérifiée d’autorisations en lecture seule. Reconnectez-vous pour connecter Mollie en lecture seule.`;
+      case "ja":
+        return `保存済みの Mollie サインインには検証済みの読み取り専用権限リストがありません。Mollie を読み取り専用で接続するには、もう一度サインインしてください。`;
+      case "ko":
+        return `저장된 Mollie 로그인에 검증된 읽기 전용 권한 목록이 없습니다. Mollie를 읽기 전용으로 연결하려면 다시 로그인하세요.`;
+      case "pt-BR":
+        return `O login salvo da Mollie não tem uma lista verificada de permissões somente leitura. Faça login novamente para conectar a Mollie somente para leitura.`;
+      case "ru":
+        return `У сохраненного входа Mollie нет проверенного списка разрешений только для чтения. Войдите снова, чтобы подключить Mollie только для чтения.`;
+      case "vi":
+        return `Thông tin đăng nhập Mollie đã lưu không có danh sách quyền chỉ đọc đã xác minh. Hãy đăng nhập lại để kết nối Mollie ở chế độ chỉ đọc.`;
+      case "zh-Hans":
+        return `已保存的 Mollie 登录没有经过验证的只读权限列表。请重新登录以只读方式连接 Mollie。`;
+      case "zh-Hant":
+        return `已儲存的 Mollie 登入沒有經過驗證的唯讀權限清單。請重新登入以唯讀方式連線 Mollie。`;
+      case "en-XA":
+        return `[Ṁöļļîé'š šáṽéð šîĝñ-îñ ðöéš ñöţ ĥáṽé á ṽéŕîƒîéð ŕéáð-öñļý þéŕɱîššîöñ ļîšţ. Šîĝñ îñ áĝáîñ ţö çöññéçţ Ṁöļļîé ŕéáð-öñļý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mollie's saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.‬`;
+    }
+    return `Mollie's saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.`;
+  }
+  function integrationsMollieWriteScopeRefused(input2) {
+    const scopes = input2.scopes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `منحت Mollie إذن كتابة (${scopes}). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.`;
+      case "de":
+        return `Mollie hat Schreibberechtigungen gewährt (${scopes}). Infinitary verbindet Mollie nur lesend, daher wurde diese Anmeldung abgelehnt und nichts gespeichert.`;
+      case "es":
+        return `Mollie concedió permisos de escritura (${scopes}). Infinitary conecta Mollie en modo de solo lectura, por lo que se rechazó este inicio de sesión y no se guardó nada.`;
+      case "fr":
+        return `Mollie a accordé une autorisation d’écriture (${scopes}). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.`;
+      case "ja":
+        return `Mollie が書き込み権限（${scopes}）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。`;
+      case "ko":
+        return `Mollie가 쓰기 권한(${scopes})을 부여했습니다. Infinitary는 Mollie를 읽기 전용으로 연결하므로 이 로그인을 거부하고 아무것도 저장하지 않았습니다.`;
+      case "pt-BR":
+        return `A Mollie concedeu permissão de gravação (${scopes}). O Infinitary conecta a Mollie somente para leitura, portanto este login foi recusado e nada foi salvo.`;
+      case "ru":
+        return `Mollie выдала разрешение на запись (${scopes}). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.`;
+      case "vi":
+        return `Mollie đã cấp quyền ghi (${scopes}). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.`;
+      case "zh-Hans":
+        return `Mollie 授予了写入权限（${scopes}）。Infinitary 仅以只读方式连接 Mollie，因此已拒绝此次登录且未保存任何内容。`;
+      case "zh-Hant":
+        return `Mollie 授予了寫入權限（${scopes}）。Infinitary 僅以唯讀方式連線 Mollie，因此已拒絕此次登入且未儲存任何內容。`;
+      case "en-XA":
+        return `[Ṁöļļîé ĝŕáñţéð ŵŕîţé þéŕɱîššîöñ (${scopes}). Îñƒîñîţáŕý çöññéçţš Ṁöļļîé ŕéáð-öñļý, šö ţĥîš šîĝñ-îñ ŵáš ŕéƒûšéð áñð ñöţĥîñĝ ŵáš šáṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mollie granted write permission (‬${scopes}‮). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.‬`;
+    }
+    return `Mollie granted write permission (${scopes}). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.`;
+  }
   function integrationsOutlookOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -81843,6 +81906,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not signed in to ‬${name}‮. You can close this tab and go back to Infinitary.‬`;
     }
     return `Not signed in to ${name}. You can close this tab and go back to Infinitary.`;
+  }
+  function integrationsSignInPageReturn(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ارجع إلى Infinitary لإكمال ربط ${name}. يمكنك إغلاق هذا التبويب.`;
+      case "de":
+        return `Kehre zu Infinitary zurück, um die Verbindung zu ${name} abzuschließen. Du kannst diesen Tab schließen.`;
+      case "es":
+        return `Vuelve a Infinitary para terminar de conectar ${name}. Puedes cerrar esta pestaña.`;
+      case "fr":
+        return `Revenez dans Infinitary pour terminer la connexion à ${name}. Vous pouvez fermer cet onglet.`;
+      case "ja":
+        return `Infinitary に戻って ${name} の接続を完了してください。このタブは閉じて構いません。`;
+      case "ko":
+        return `Infinitary로 돌아가 ${name} 연결을 완료하세요. 이 탭은 닫아도 됩니다.`;
+      case "pt-BR":
+        return `Volte ao Infinitary para concluir a conexão com ${name}. Você pode fechar esta aba.`;
+      case "ru":
+        return `Вернитесь в Infinitary, чтобы завершить подключение ${name}. Эту вкладку можно закрыть.`;
+      case "vi":
+        return `Quay lại Infinitary để hoàn tất kết nối ${name}. Bạn có thể đóng tab này.`;
+      case "zh-Hans":
+        return `返回 Infinitary 完成 ${name} 的连接。你可以关闭此标签页。`;
+      case "zh-Hant":
+        return `返回 Infinitary 完成 ${name} 的連線。你可以關閉此分頁。`;
+      case "en-XA":
+        return `[Ŕéţûŕñ ţö Îñƒîñîţáŕý ţö ƒîñîšĥ çöññéçţîñĝ ${name}. Ýöû çáñ çļöšé ţĥîš ţáƀ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Return to Infinitary to finish connecting ‬${name}‮. You can close this tab.‬`;
+    }
+    return `Return to Infinitary to finish connecting ${name}. You can close this tab.`;
   }
   function integrationsSignInPageSignedIn(input2) {
     const name = input2.name;
@@ -220027,6 +220122,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpSignInReason,
     integrationsMcpSignInResult,
     integrationsMcpWindowsOpensWithApp,
+    integrationsMollieUnverifiedSignIn,
+    integrationsMollieWriteScopeRefused,
     integrationsOutlookOfferBody,
     integrationsOutlookOfferOpen,
     integrationsOutlookRemovedNotice,
@@ -220060,6 +220157,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsSignInNoneWaiting,
     integrationsSignInPageAt,
     integrationsSignInPageNotSignedIn,
+    integrationsSignInPageReturn,
     integrationsSignInPageSignedIn,
     integrationsSignInTimedOut,
     integrationsSignInWaiting,
@@ -226302,6 +226400,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpSignInReason": ["name"],
     "integrationsMcpSignInResult": ["name"],
     "integrationsMcpWindowsOpensWithApp": ["file"],
+    "integrationsMollieUnverifiedSignIn": [],
+    "integrationsMollieWriteScopeRefused": ["scopes"],
     "integrationsOutlookOfferBody": ["name"],
     "integrationsOutlookOfferOpen": [],
     "integrationsOutlookRemovedNotice": ["name"],
@@ -226335,6 +226435,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsSignInNoneWaiting": [],
     "integrationsSignInPageAt": ["host"],
     "integrationsSignInPageNotSignedIn": ["name"],
+    "integrationsSignInPageReturn": ["name"],
     "integrationsSignInPageSignedIn": ["name"],
     "integrationsSignInTimedOut": ["name"],
     "integrationsSignInWaiting": ["name"],
@@ -245161,6 +245262,13 @@ ${startersHtml()}`;
        * "Outlook").
        */
       outlookConnector: literal(true).optional(),
+      /**
+       * The first mate's computer enforces the built-in read-only Mollie
+       * connector's scope lock and tool effects (the `mollie-connector` contract
+       * change), so Settings → Integrations offers the Mollie chip
+       * (docs/integrations.md, "Mollie").
+       */
+      mollieConnector: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

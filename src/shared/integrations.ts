@@ -113,6 +113,13 @@ export const integrationActionViewSchema = z
      * the choice's label as the place worded it, and when it was sent.
      */
     placeKept: z.strictObject({ asker: z.string(), label: z.string(), at: z.number() }).optional(),
+    /**
+     * Opaque 64-hex consent token for Mollie tool actions (`mollie-connector`
+     * contract change), echoed back in `actionTools` on configure and as
+     * `expected` on `inf:integrations:rule` so stale Settings switches and
+     * Always-allow grants cannot cross an authorization or tool definition change.
+     */
+    tool: z.string().min(1).max(256).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
@@ -564,6 +571,8 @@ export const integrationSettingsPatchSchema = z
     name: integrationNameSchema.nullable().optional(),
     paused: z.boolean().optional(),
     actions: z.record(integrationActionNameSchema, z.boolean()).optional(),
+    /** Displayed opaque `action.tool` consent token echoed by Settings when toggling a `startsOff` action. */
+    actionTools: z.record(integrationActionNameSchema, z.string().min(1).max(256)).optional(),
   })
   .strict();
 export type IntegrationSettingsPatch = z.infer<typeof integrationSettingsPatchSchema>;

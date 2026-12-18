@@ -20,6 +20,8 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -275,6 +277,17 @@ Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật
 Trình kết nối chỉ mở `list_mail` (Hộp thư đến, Thư nháp và Mục đã gửi), `read_mail` (văn bản thuần không tệp đính kèm) và `create_draft` không người nhận, đồng thời từ chối gửi, trả lời, chuyển tiếp, chỉnh sửa, xóa, người nhận, tệp đính kèm và hộp thư dùng chung.
 Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thẻ phê duyệt cho thao tác lưu bản nháp chỉ cung cấp **Chỉ lần này** (không có **Luôn cho phép** hay **Cho phép cho tác vụ này**).
 Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.
+
+#### Mollie {#mollie}
+
+**Mollie**, bên cạnh **Máy chủ MCP**, kết nối tài khoản Mollie của bạn ở chế độ chỉ đọc qua máy chủ MCP riêng của Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Nhấn **Mollie**, đăng nhập vào Mollie trong trình duyệt và chấp thuận quyền truy cập chỉ đọc.
+2. Infinitary chỉ yêu cầu Mollie cấp quyền đọc và từ chối đăng nhập mà không lưu gì nếu Mollie cấp bất kỳ quyền ghi nào.
+
+Các công cụ liệt kê và tra cứu đã biết thuộc nhóm đọc và bắt đầu ở chế độ **Hỏi bạn**.
+Mọi công cụ Mollie khác, kể cả các công cụ mới mà Mollie thêm sau này, đều bắt đầu ở trạng thái tắt.
+Infinitary lưu thông tin đăng nhập Mollie trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
 

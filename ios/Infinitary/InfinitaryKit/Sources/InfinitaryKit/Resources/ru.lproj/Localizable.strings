@@ -2260,6 +2260,8 @@
 "integrationsMcpSignInReason" = "Infinitary завершает ваш вход в %1$@ с секретом вашего приложения.";
 "integrationsMcpSignInResult" = "Вход в %1$@; его постоянный ключ хранится в Секретах";
 "integrationsMcpWindowsOpensWithApp" = "Windows не запускает %1$@ сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.";
+"integrationsMollieUnverifiedSignIn" = "У сохраненного входа Mollie нет проверенного списка разрешений только для чтения. Войдите снова, чтобы подключить Mollie только для чтения.";
+"integrationsMollieWriteScopeRefused" = "Mollie выдала разрешение на запись (%1$@). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.";
 "integrationsOutlookOfferBody" = "%1$@ подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.";
 "integrationsOutlookOfferOpen" = "Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».";
 "integrationsOutlookRemovedNotice" = "%1$@ остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.";
@@ -2293,6 +2295,7 @@
 "integrationsSignInNoneWaiting" = "Нет ожидающего входа.";
 "integrationsSignInPageAt" = "Страница находится по адресу %1$@.";
 "integrationsSignInPageNotSignedIn" = "Вход в %1$@ не выполнен. Можно закрыть эту вкладку и вернуться в Infinitary.";
+"integrationsSignInPageReturn" = "Вернитесь в Infinitary, чтобы завершить подключение %1$@. Эту вкладку можно закрыть.";
 "integrationsSignInPageSignedIn" = "Вход в %1$@ выполнен. Можно закрыть эту вкладку и вернуться в Infinitary.";
 "integrationsSignInTimedOut" = "Время входа в %1$@ истекло: за 15 мин со страницы входа ничего не пришло. Попробуйте снова.";
 "integrationsSignInWaiting" = "Завершите вход в %1$@ в браузере.";

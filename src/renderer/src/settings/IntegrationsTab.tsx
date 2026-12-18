@@ -26,9 +26,11 @@ import {
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
+import { MOLLIE_MCP_ADDRESS, MOLLIE_NAME, showsMollieChip } from "@shared/mollie";
 import { OUTLOOK_NAME, outlookRevokePage, parseOutlookRuns } from "@shared/outlook";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
+import type { ThisMac } from "@shared/thisMac";
 import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
@@ -117,11 +119,14 @@ const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null 
 
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 
-export function IntegrationsTab() {
-  const thisMac = useShellStore((s) => s.thisMac);
-  const [view, setView] = useState<IntegrationsView>(EMPTY);
+export function IntegrationsTab(
+  props: { initialView?: IntegrationsView; thisMac?: ThisMac | null } = {},
+) {
+  const storeThisMac = useShellStore((s) => s.thisMac);
+  const thisMac = "thisMac" in props ? (props.thisMac ?? null) : storeThisMac;
+  const [view, setView] = useState<IntegrationsView>(props.initialView ?? EMPTY);
   const [forges, setForges] = useState<ForgesView>(NO_FORGES);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(props.initialView !== undefined);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
   const [starting, setStarting] = useState(false);
@@ -769,19 +774,21 @@ export function IntegrationsTab() {
                   setError(caught instanceof Error ? caught.message : String(caught)),
                 );
             }}
-            onRule={(name, allowed) =>
+            onRule={(name, allowed) => {
+              const expected =
+                integration.actions.find((action) => action.name === name)?.tool ??
+                integration.runsRevision;
               change(() =>
-                window.infinitary.integrations.rule(
-                  integration.id,
-                  name,
-                  allowed,
-                  integration.runsRevision,
-                ),
-              )
-            }
-            onAction={(name, enabled) =>
-              configure(integration.id, { actions: { [name]: enabled } })
-            }
+                window.infinitary.integrations.rule(integration.id, name, allowed, expected),
+              );
+            }}
+            onAction={(name, enabled) => {
+              const tool = integration.actions.find((action) => action.name === name)?.tool;
+              configure(integration.id, {
+                actions: { [name]: enabled },
+                ...(tool ? { actionTools: { [name]: tool } } : {}),
+              });
+            }}
           />
         )}
         {open === integration.id &&
@@ -996,6 +1003,24 @@ export function IntegrationsTab() {
                       <span>{pick.name}</span>
                     </button>
                   ))}
+                {/* Built-in read-only Mollie MCP pick (docs/integrations.md, "Mollie"). */}
+                {mcpAddable && showsMollieChip(thisMac, view.integrations) && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-mcp-pick={MOLLIE_NAME}
+                    aria-label={m.integrationsMcpAdd({ name: MOLLIE_NAME })}
+                    onClick={() =>
+                      openMcpForm({
+                        server: { name: MOLLIE_NAME, runs: MOLLIE_MCP_ADDRESS },
+                        go: true,
+                      })
+                    }
+                  >
+                    {plusIcon}
+                    <span>{MOLLIE_NAME}</span>
+                  </button>
+                )}
                 {/* Slack signs in only with the team's own app; a second workspace adds another row. */}
                 {mcpAddable && (!isView(thisMac) || thisMac.mcpOwnApps === true) && (
                   <button
