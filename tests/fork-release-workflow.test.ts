@@ -111,7 +111,7 @@ describe("fork-release.yml workflow contract", () => {
     jobs: Record<string, Job>;
   };
 
-  it("is dispatch-only, calls linux-packages.yml hosted, calls windows.yml for the install and update checks on the fresh Windows 11 machine, and runs its own jobs on ubuntu-24.04", () => {
+  it("is dispatch-only, calls linux-packages.yml hosted, calls windows.yml for the install and update checks on a runner it names, and runs its own jobs on ubuntu-24.04", () => {
     expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
     expect(workflow.permissions).toEqual({ contents: "read", actions: "read" });
     expect(workflow.jobs.resolve?.["runs-on"]).toBe("ubuntu-24.04");

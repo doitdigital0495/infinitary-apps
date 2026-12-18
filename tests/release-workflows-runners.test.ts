@@ -1304,7 +1304,7 @@ describe("windows.yml's runners", () => {
   });
 
   it.each(["check", "update"])(
-    "runs %s on the clean Windows 11 machine whatever else is set",
+    "runs %s on the clean Windows 11 machine whatever else is set, absent a caller's check_runner",
     (id) => {
       expect(runner(id, {})).toBe("shell-pc-win11");
       expect(runner(id, { WINDOWS_CLEAN_RUNNER: "clean" })).toBe("clean");
@@ -1319,6 +1319,23 @@ describe("windows.yml's runners", () => {
       runner(id, { WINDOWS_CLEAN_RUNNER: "clean" }, false, { check_runner: "windows-2025" }),
     ).toBe("windows-2025");
   });
+
+  // The hosted image carries Git and asks before an app listens, so the specs
+  // that assume a clean machine need it removed; the PC's own machine needs nothing.
+  it.each(["check", "update"])(
+    "makes a hosted machine look clean for %s only when check_runner names one",
+    (id) => {
+      const step = (
+        jobs[id] as { steps?: { name?: string; if?: string }[] } | undefined
+      )?.steps?.find((candidate) => candidate.name === "Make the hosted machine look clean");
+      expect(step, id).toBeDefined();
+      const runs = (check_runner: string) =>
+        workflowValue(step?.if ?? "", { inputs: { check_runner } });
+      expect(runs("windows-2025")).toBe(true);
+      expect(runs("")).toBe(false);
+      expect(runs("shell-pc-win11")).toBe(false);
+    },
+  );
 
   it("has fork-release pass hosted Windows unless FORK_WINDOWS_CHECK_RUNNER names a label", () => {
     const passed = (id: string, vars: Record<string, string>) =>

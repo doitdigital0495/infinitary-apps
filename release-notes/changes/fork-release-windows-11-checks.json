@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-release-windows-11-checks",
-      "reason": "A fork's release workflow now runs the fresh Windows 11 install and update checks instead of skipping them; it changes only how a fork's releases are checked, nothing a person of the app sees."
+      "reason": "A fork's release workflow now runs the Windows install and update checks, on hosted Windows as a stand-in for a clean Windows 11, instead of skipping them; it changes only how a fork's releases are checked, nothing a person of the app sees."
     }
   ]
 }
