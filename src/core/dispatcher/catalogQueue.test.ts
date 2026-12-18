@@ -14,6 +14,15 @@ import {
  * change fails clearly and releases the queue for later changes, and slow or
  * timed-out changes log their channel and actor.
  */
+function caughtError(promise: Promise<unknown>): Promise<Error> {
+  return promise.then(
+    () => {
+      throw new Error("Expected promise to reject");
+    },
+    (error: unknown) => (error instanceof Error ? error : new Error(String(error))),
+  );
+}
+
 describe("catalogQueue", () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -61,7 +70,7 @@ describe("catalogQueue", () => {
       { kind: "firstmate", wake: "captain", action: "project-settings" },
       () => new Promise<string>(() => {}),
     );
-    const stuckError = stuck.catch((error: Error) => error);
+    const stuckError = caughtError(stuck);
 
     const later = queue.enqueue("inf:settings:notifications:set", { kind: "captain" }, async () => {
       return "applied";
@@ -157,7 +166,7 @@ describe("catalogQueue", () => {
             rejectFirst = reject;
           }),
       );
-      const firstError = first.catch((error: Error) => error);
+      const firstError = caughtError(first);
 
       let resolveSecond!: (value: string) => void;
       const second = queue.enqueue(
@@ -168,7 +177,7 @@ describe("catalogQueue", () => {
             resolveSecond = resolve;
           }),
       );
-      const secondError = second.catch((error: Error) => error);
+      const secondError = caughtError(second);
 
       await vi.advanceTimersByTimeAsync(500);
       expect((await firstError).message).toContain("500ms");
@@ -262,7 +271,7 @@ describe("createCoreDispatcher catalogTail queue bounds", () => {
       evidence: "Turn on autonomy for fork",
       projectWords: true,
     });
-    const stuckError = stuck.catch((error: Error) => error);
+    const stuckError = caughtError(stuck);
 
     const next = dispatch("inf:settings:notifications:set", [true], { kind: "captain" });
 
