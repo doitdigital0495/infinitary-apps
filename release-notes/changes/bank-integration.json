@@ -6,7 +6,11 @@
       "area": "settings",
       "title": "Connect bank accounts read-only in Settings → Integrations",
       "body": "You can now connect bank accounts read-only in Settings → Integrations, one row per bank, using your own free Enable Banking application. Infinitary creates the signing key inside Secrets and never shows the private key. Each bank row offers accounts, balances, and transactions as read actions that ask before running, caches reads with their age within four unattended reads per account a day, marks bank data as outside information kept for 30 days, and alerts you a week before consent ends.",
-      "noPicture": "Hero pictures are captured in the post-review proof handoff.",
+      "picture": {
+        "dark": "bank-accounts-read-only-integration-dark.png",
+        "light": "bank-accounts-read-only-integration-light.png",
+        "alt": "Settings Integrations showing linked Rabobank personal and Knab business read-only bank rows, an upcoming renewal notice with Sign in again, the Add Bank button, and bank data listed under Delete"
+      },
       "docsSite": ["integrations"],
       "provenance": { "origin": "change" }
     }
