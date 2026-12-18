@@ -2,7 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { budgetTimer, type DeadlineTimer, GRADES_BUDGETS } from "./budgets.ts";
+import { budgetTimer, type DeadlineTimer, GRADES_BUDGETS, phoneClockPace } from "./budgets.ts";
 
 // INF-804: on a fresh simulator Photos hands over a chosen photo only once it has opened its shared-with-you
 // library, which took up to six minutes after boot with simulators booting side by side. A part that chooses a
@@ -191,15 +191,20 @@ export async function photosOpened({
     const took = SCHEDULER_TOOK.exec(line)?.[1];
     if (took && at > (taken.get(took) ?? "")) taken.set(took, at);
   };
+  // The ceiling counts from boot, so it runs on the wall clock; on a Mac with a pace (`phoneClockPace`), whose boot
+  // and prewarm deadlines already wait that many times theirs, it waits that many times its minutes too.
+  const pace = phoneClockPace();
+  const ceiling = (GRADES_BUDGETS ? 15 : 20) * 60_000 * pace;
   const deadline = setTimeout(
     () =>
       fail(
         new Error(
-          `Photos had not opened its shared-with-you library ${GRADES_BUDGETS ? "fifteen" : "twenty"} minutes after boot,` +
+          `Photos had not opened its shared-with-you library ${GRADES_BUDGETS ? "fifteen" : "twenty"} minutes after boot` +
+            `${pace === 1 ? "" : `, ${(ceiling / 60_000).toFixed(1)} minutes at this Mac's pace of ${pace}`},` +
             " and a part that chooses a photo needs it",
         ),
       ),
-    Math.max(0, booting.getTime() + (GRADES_BUDGETS ? 15 : 20) * 60_000 - Date.now()),
+    Math.max(0, booting.getTime() + ceiling - Date.now()),
   );
   const stop = () =>
     fail(new Error("The gate stopped before Photos opened its shared-with-you library"));

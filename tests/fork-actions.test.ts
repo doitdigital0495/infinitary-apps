@@ -102,7 +102,7 @@ describe("fork-actions allowlist and apply planner", () => {
   // timeout-minutes say, so the fork's pace keeps its longest phone job inside.
   it("keeps the fork's phone Macs on GitHub's hosted queue at a pace whose longest job fits GitHub's limit", () => {
     const queues = JSON.parse(allowlist.variables.MAC_QUEUES);
-    expect(queues.phone).toBe(queues.phone_small);
+    expect([queues.phone, queues.phone_small]).toEqual(["xcode-27", "xcode-27"]);
     const pace = phoneMacPace(allowlist.variables.PHONE_MAC_PACE);
     expect(pace).toBeGreaterThan(1);
     expect(phoneJobMinutes({ builds: true, pace }).job).toBeLessThanOrEqual(360);
