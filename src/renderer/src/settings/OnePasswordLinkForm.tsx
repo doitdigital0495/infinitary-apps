@@ -31,7 +31,8 @@ export function OnePasswordPicker({
   const [itemId, setItemId] = useState("");
   const [fieldId, setFieldId] = useState("");
   const [reference, setReference] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [pickLoading, setPickLoading] = useState(false);
+  const [resolving, setResolving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const vaultSelectId = useId();
   const itemSelectId = useId();
@@ -40,7 +41,7 @@ export function OnePasswordPicker({
 
   useEffect(() => {
     let live = true;
-    setLoading(true);
+    setPickLoading(true);
     setError(null);
     void window.infinitary.integrations.onepassword
       .vaults()
@@ -55,7 +56,7 @@ export function OnePasswordPicker({
         setError(caught instanceof Error ? caught.message : String(caught));
       })
       .finally(() => {
-        if (live) setLoading(false);
+        if (live) setPickLoading(false);
       });
     return () => {
       live = false;
@@ -71,7 +72,7 @@ export function OnePasswordPicker({
       return;
     }
     let live = true;
-    setLoading(true);
+    setPickLoading(true);
     setError(null);
     setItemId("");
     setFields([]);
@@ -87,7 +88,7 @@ export function OnePasswordPicker({
         setError(caught instanceof Error ? caught.message : String(caught));
       })
       .finally(() => {
-        if (live) setLoading(false);
+        if (live) setPickLoading(false);
       });
     return () => {
       live = false;
@@ -101,7 +102,7 @@ export function OnePasswordPicker({
       return;
     }
     let live = true;
-    setLoading(true);
+    setPickLoading(true);
     setError(null);
     setFieldId("");
     void window.infinitary.integrations.onepassword
@@ -115,7 +116,7 @@ export function OnePasswordPicker({
         setError(caught instanceof Error ? caught.message : String(caught));
       })
       .finally(() => {
-        if (live) setLoading(false);
+        if (live) setPickLoading(false);
       });
     return () => {
       live = false;
@@ -144,7 +145,7 @@ export function OnePasswordPicker({
   async function resolvePasted() {
     const trimmed = reference.trim();
     if (!trimmed) return;
-    setLoading(true);
+    setResolving(true);
     setError(null);
     try {
       const { connection: _ignored, ...resolved } =
@@ -153,7 +154,7 @@ export function OnePasswordPicker({
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      setLoading(false);
+      setResolving(false);
     }
   }
 
@@ -208,7 +209,7 @@ export function OnePasswordPicker({
             data-onepassword-vault=""
             value={vaultId}
             onChange={(event) => setVaultId(event.target.value)}
-            disabled={disabled || loading || (vaultsLoaded && vaults.length === 0)}
+            disabled={disabled || pickLoading || (vaultsLoaded && vaults.length === 0)}
             style={selectStyle}
           >
             <option value="">{m.secretsLinkChooseVault()}</option>
@@ -218,7 +219,7 @@ export function OnePasswordPicker({
               </option>
             ))}
           </select>
-          {vaultsLoaded && !loading && !error && vaults.length === 0 ? (
+          {vaultsLoaded && !pickLoading && !error && vaults.length === 0 ? (
             <span
               data-onepassword-no-vaults=""
               style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}
@@ -240,7 +241,7 @@ export function OnePasswordPicker({
                 data-onepassword-item=""
                 value={itemId}
                 onChange={(event) => setItemId(event.target.value)}
-                disabled={disabled || loading}
+                disabled={disabled || pickLoading}
                 style={selectStyle}
               >
                 <option value="">{m.secretsLinkChooseItem()}</option>
@@ -266,7 +267,7 @@ export function OnePasswordPicker({
                 data-onepassword-field=""
                 value={fieldId}
                 onChange={(event) => selectField(event.target.value)}
-                disabled={disabled || loading}
+                disabled={disabled || pickLoading}
                 style={selectStyle}
               >
                 <option value="">{m.secretsLinkChooseField()}</option>
@@ -294,7 +295,7 @@ export function OnePasswordPicker({
               value={reference}
               onChange={(event) => setReference(event.target.value)}
               placeholder={m.secretsLinkReferencePlaceholder()}
-              disabled={disabled || loading}
+              disabled={disabled || resolving}
             />
           </div>
           <Button
@@ -302,7 +303,7 @@ export function OnePasswordPicker({
             size="sm"
             variant="ghost"
             onClick={() => void resolvePasted()}
-            disabled={disabled || loading || !reference.trim()}
+            disabled={disabled || resolving || !reference.trim()}
             data-onepassword-resolve=""
           >
             {m.secretsLinkResolve()}
@@ -310,7 +311,7 @@ export function OnePasswordPicker({
         </div>
       )}
 
-      {loading ? (
+      {(mode === "pick" ? pickLoading : resolving) ? (
         <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
           {m.secretsLinkLoading()}
         </span>
