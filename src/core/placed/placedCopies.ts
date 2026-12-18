@@ -686,14 +686,23 @@ export class PlacedCopies {
     return this.checkoutAt(deviceId, taskId);
   }
 
-  /** Runs a placed task's rebuild declaration on its copy queue (`placedBranchRebuild.ts`). */
+  /**
+   * Runs a placed task's rebuild declaration on its copy queue
+   * (`placedBranchRebuild.ts`); answers undefined when the task runs locally.
+   */
   rebuildBranchThere(
     taskId: string,
-    expectedDeviceId: string,
+    expectedDeviceId: string | null,
     from: string,
     to: string,
     commit: () => string | undefined,
-  ): Promise<PlacedRebuildOutcome> {
+  ): Promise<PlacedRebuildOutcome | undefined> {
+    if (!expectedDeviceId) {
+      const current = this.options.tasks.get(taskId);
+      if (!current || current.branch !== from || (current.deviceId ?? null) !== null)
+        return Promise.resolve({ outcome: "changed" });
+      return Promise.resolve(undefined);
+    }
     return this.serial(taskId, () =>
       rebuildPlacedBranch(this.rebuildContext(), taskId, expectedDeviceId, from, to, commit),
     );

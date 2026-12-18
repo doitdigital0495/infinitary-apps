@@ -699,11 +699,11 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
 
   rebuildBranch(
     taskId: string,
-    deviceId: string,
+    deviceId: string | null,
     from: string,
     to: string,
     commit: () => string | undefined,
-  ): Promise<PlacedRebuildOutcome> {
+  ): Promise<PlacedRebuildOutcome | undefined> {
     return this.copies.rebuildBranchThere(taskId, deviceId, from, to, commit);
   }
 

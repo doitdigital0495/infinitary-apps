@@ -23768,6 +23768,11 @@ ${events}` : prompt;
   });
   object({ sha: string().min(1), at: number() });
   object({
+    deviceId: string().min(1),
+    from: string().min(1),
+    to: string().min(1)
+  });
+  object({
     from: string().min(1),
     head: string().min(1),
     at: number(),

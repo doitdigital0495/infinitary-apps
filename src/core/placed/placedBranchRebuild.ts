@@ -44,15 +44,16 @@ const UNCONFIRMED_WORDS =
 export async function rebuildPlacedBranch(
   context: BranchRebuildContext,
   taskId: string,
-  expectedDeviceId: string,
+  expectedDeviceId: string | null,
   from: string,
   to: string,
   commit: () => string | undefined,
-): Promise<PlacedRebuildOutcome> {
+): Promise<PlacedRebuildOutcome | undefined> {
   const record = context.tasks.get(taskId);
-  if (!record || record.branch !== from || record.deviceId !== expectedDeviceId)
+  if (!record || record.branch !== from || (record.deviceId ?? null) !== expectedDeviceId)
     return { outcome: "changed" };
   const deviceId = record.deviceId;
+  if (!deviceId) return undefined;
   if (!context.devices.inReach(deviceId))
     return {
       outcome: "failed",

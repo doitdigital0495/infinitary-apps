@@ -130,11 +130,11 @@ export type ChangeDeliveryOptions = {
    * Runs a placed task's rebuild declaration on its copy queue
    * (`PlacedCopies.rebuildBranchThere`), reconciling any interrupted rebuild
    * before moving the working copy's mark and committing `commit` under the
-   * same queue lock.
+   * same queue lock; answers undefined when the task runs locally.
    */
   rebuildBranch?: (
     taskId: string,
-    deviceId: string,
+    deviceId: string | null,
     from: string,
     to: string,
     commit: () => string | undefined,
@@ -143,6 +143,7 @@ export type ChangeDeliveryOptions = {
     | { outcome: "changed" }
     | { outcome: "refused"; refused: string; restoreError?: string }
     | { outcome: "failed"; error: string; restoreError?: string }
+    | undefined
   >;
   /**
    * Moves the task's branch mark and own remote to `to` in its working copy

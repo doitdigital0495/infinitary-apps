@@ -605,7 +605,9 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
         () => undefined,
       );
       expect(failed).toMatchObject({ outcome: "failed", error: "Reply dropped." });
-      expect(failed.outcome === "failed" && failed.restoreError).toMatch(/could not be confirmed/i);
+      expect(failed?.outcome === "failed" && failed.restoreError).toMatch(
+        /could not be confirmed/i,
+      );
       expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toEqual({
         deviceId: at.deviceId,
         from: old,
@@ -672,7 +674,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
         () => "Refused by approval.",
       );
       expect(refused).toMatchObject({ outcome: "refused", refused: "Refused by approval." });
-      expect(refused.outcome === "refused" && refused.restoreError).toMatch(
+      expect(refused?.outcome === "refused" && refused.restoreError).toMatch(
         /could not be confirmed/i,
       );
       expect(await git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).toBe(
@@ -725,7 +727,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       () => undefined,
     );
     expect(olderRefusal).toMatchObject({ outcome: "failed" });
-    expect(olderRefusal.outcome === "failed" && olderRefusal.error).toMatch(/Infinitary update/i);
+    expect(olderRefusal?.outcome === "failed" && olderRefusal.error).toMatch(/Infinitary update/i);
     expect(home.tasks.get("t-verify")?.shape?.branch_rebuild).toBeUndefined();
 
     home.tasks.placement.setBranchRebuild("t-verify", {

@@ -132,27 +132,37 @@ export async function declareRebuild(
   };
   const before = refusal();
   if (before) return { refused: before };
-  if (read.deviceId && options.rebuildBranch) {
-    const result = await options.rebuildBranch(read.id, read.deviceId, own, branch, () => {
-      const after = refusal();
-      if (after) return after;
-      options.tasks.delivery.moveOwnBranch(read.id, {
-        to: branch,
-        ...(formerHead ? { formerHead } : {}),
-        text: REBUILD_WORDS.timeline(own, formerHead, branch),
-      });
-      return undefined;
+  const commit = (): string | undefined => {
+    const after = refusal();
+    if (after) return after;
+    options.tasks.delivery.moveOwnBranch(read.id, {
+      to: branch,
+      ...(formerHead ? { formerHead } : {}),
+      text: REBUILD_WORDS.timeline(own, formerHead, branch),
     });
-    if (result.outcome === "moved")
-      return located.forge
-        ? { moved: REBUILD_WORDS.moved(own, formerHead, branch), local: false }
-        : { moved: REBUILD_WORDS.movedLocal(own, formerHead, branch), local: true };
-    if (result.outcome === "changed") return { refused: REBUILD_WORDS.changed };
+    return undefined;
+  };
+  const movedResult = () =>
+    located.forge
+      ? { moved: REBUILD_WORDS.moved(own, formerHead, branch), local: false }
+      : { moved: REBUILD_WORDS.movedLocal(own, formerHead, branch), local: true };
+  const rebuilt = await options.rebuildBranch?.(
+    read.id,
+    read.deviceId ?? null,
+    own,
+    branch,
+    commit,
+  );
+  if (rebuilt) {
+    if (rebuilt.outcome === "moved") return movedResult();
+    if (rebuilt.outcome === "changed") return { refused: REBUILD_WORDS.changed };
     const refused =
-      result.outcome === "refused" ? result.refused : REBUILD_WORDS.bindings(branch, result.error);
+      rebuilt.outcome === "refused"
+        ? rebuilt.refused
+        : REBUILD_WORDS.bindings(branch, rebuilt.error);
     return {
-      refused: result.restoreError
-        ? `${refused.replace(/ Nothing moved\.$/, "")} ${REBUILD_WORDS.notRestored(own, branch, result.restoreError)}`
+      refused: rebuilt.restoreError
+        ? `${refused.replace(/ Nothing moved\.$/, "")} ${REBUILD_WORDS.notRestored(own, branch, rebuilt.restoreError)}`
         : refused,
     };
   }
@@ -161,6 +171,17 @@ export async function declareRebuild(
       ? (options.adoptBranch?.(read.id, from, to, restore) ??
         Promise.reject(new Error("This app cannot reach the task's working copy there.")))
       : localAdopt(read, from, to, restore);
+  return adoptAndCommit(adopt, own, branch, commit, movedResult);
+}
+
+/** Runs `adopt`, then `commit`, restoring the repository's marks on any failure or refusal. */
+async function adoptAndCommit(
+  adopt: (from: string, to: string, restore: boolean) => Promise<void>,
+  own: string,
+  branch: string,
+  commit: () => string | undefined,
+  movedResult: () => { moved: string; local: boolean },
+): Promise<{ refused: string } | { moved: string; local: boolean }> {
   // The repository's marks go back to the branch the record still names,
   // after a move refused partway or a refusal that arrived during it; an
   // undo that fails is named in place of "Nothing moved.".
@@ -176,22 +197,15 @@ export async function declareRebuild(
     };
   };
   try {
-    await adopt(own, branch);
+    await adopt(own, branch, false);
   } catch (caught) {
     return undone(
       REBUILD_WORDS.bindings(branch, caught instanceof Error ? caught.message : String(caught)),
     );
   }
-  const after = refusal();
+  const after = commit();
   if (after) return undone(after);
-  options.tasks.delivery.moveOwnBranch(read.id, {
-    to: branch,
-    ...(formerHead ? { formerHead } : {}),
-    text: REBUILD_WORDS.timeline(own, formerHead, branch),
-  });
-  return located.forge
-    ? { moved: REBUILD_WORDS.moved(own, formerHead, branch), local: false }
-    : { moved: REBUILD_WORDS.movedLocal(own, formerHead, branch), local: true };
+  return movedResult();
 }
 
 /** Where a rebuild is read: the project's folder, and the forge where the project lives unless its work merges locally. */
