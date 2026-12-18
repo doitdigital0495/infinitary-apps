@@ -459,6 +459,7 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 1,
       origin,
       folder: copies.dir("t-keep"),
+      markedBranches: ["fm/task-t-keep"],
       checkedOut: { branch: "fm/task-t-keep", head: tip, dirty: true },
     });
 
@@ -562,6 +563,7 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 2,
       origin,
       folder: copies.dir(task),
+      markedBranches: [`fm/task-${task}`],
       checkedOut: { branch: null, head: checkedOut, dirty: false },
     });
 
@@ -687,6 +689,7 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 0,
       origin,
       folder: copies.dir(task),
+      markedBranches: [`fm/task-${task}`],
       checkedOut: { branch: `fm/task-${task}`, head: main, dirty: true },
     });
     const { kept } = await copies.keep(task);
@@ -873,6 +876,7 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 1,
       origin: null,
       folder: copies.dir("t-meter"),
+      markedBranches: ["fm/task-t-meter"],
       checkedOut: { branch: "fm/task-t-meter", head, dirty: true },
     });
     const { kept } = await copies.keep("t-meter");
