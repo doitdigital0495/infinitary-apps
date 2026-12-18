@@ -37,7 +37,6 @@ import {
   firstmateStuck,
 } from "./feedbackFromApp";
 import { FirstmateContext } from "./firstmateContext";
-import { isOutageRow } from "./outageRuns";
 import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
 import { FirstmatePictures } from "./firstmatePictures";
@@ -53,6 +52,7 @@ import {
   type TurnEnd,
   turnFailureReason,
 } from "./firstmateTurn";
+import { isOutageRow } from "./outageRuns";
 
 export type { FirstmateTurn } from "./firstmateTurn";
 

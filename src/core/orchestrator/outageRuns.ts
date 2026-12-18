@@ -1,4 +1,4 @@
-import type { NoticeFacts } from "./noticeWakes";
+import type { WakeFacts } from "./wakes";
 
 /**
  * An automation run that waited out an outage (docs/automation.md,
@@ -27,7 +27,7 @@ export function waitedOutOutage(
 }
 
 /** Whether an inbox row is a scheduled wake for a run that waited out an outage. */
-export function isOutageRow(row: { createdAt: number; facts?: NoticeFacts }, now: number): boolean {
+export function isOutageRow(row: { createdAt: number; facts?: WakeFacts }, now: number): boolean {
   const facts = row.facts;
   return (
     facts?.kind === "scheduled" &&

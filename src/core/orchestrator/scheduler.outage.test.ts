@@ -95,7 +95,7 @@ describe("an automation run that waited out an outage", () => {
   }
 
   /** The turn end: the host acks what the turn served, then notes the decision. */
-  function end(f: ReturnType<typeof sixRuns>, rowIds: number[], record: DecisionRecord) {
+  function end(f: ReturnType<typeof setup>, rowIds: number[], record: DecisionRecord) {
     f.inbox.ack(rowIds);
     f.scheduler.noteDecision(record, "Found: nothing needed me.");
   }

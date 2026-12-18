@@ -1002,12 +1002,7 @@ export class Scheduler {
   private reoffer(run: RecordedRun): boolean {
     const rule = this.options.store.get(run.scheduleId);
     const turns = (this.turnsWithoutAction.get(run.id) ?? 0) + 1;
-    if (
-      !rule ||
-      rule.state !== "enabled" ||
-      rule.revision !== run.revision ||
-      turns >= OUTAGE_RUN_TURNS
-    )
+    if (rule?.state !== "enabled" || rule.revision !== run.revision || turns >= OUTAGE_RUN_TURNS)
       return false;
     const spec = rule.spec;
     const kept = run.events?.filter((item) => !item.screened);
