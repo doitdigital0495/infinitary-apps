@@ -22,12 +22,13 @@ KEEP=3
 ROOT=$BASE/downloads
 STAGING=$BASE/staging
 STATE=$BASE/state
-VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$'
+NUM='(0|[1-9][0-9]*)'
+VERSION_RE="^$NUM\\.$NUM\\.$NUM-alpha\\.$NUM\$"
 
 log() { printf '%s\n' "$*" >&2; }
 
 case $(realpath -m -- "$BASE")/ in
-  "$(realpath -m -- "$HOME/.config/infinitary")"/*) log "Refusing: $BASE lies inside the app's data folder"; exit 2 ;;
+  "$(realpath -m -- "${XDG_CONFIG_HOME:-$HOME/.config}/infinitary")"/*) log "Refusing: $BASE lies inside the app's data folder"; exit 2 ;;
 esac
 
 mkdir -p "$ROOT/feeds" "$ROOT/releases" "$STAGING" "$STATE"
@@ -79,7 +80,7 @@ fetch_and_check() {
     download "$base$name" "$work/dl/$name" || fail "could not download $name"
   done
   local sums="$work/dl/SHA256SUMS" line seen=""
-  while IFS= read -r line; do
+  while IFS= read -r line || [[ -n $line ]]; do
     [[ $line =~ ^[0-9a-f]{64}\ \ [A-Za-z0-9._-]+$ ]] || fail "malformed SHA256SUMS line"
     name=${line:66}
     [[ " $seen " != *" $name "* ]] || fail "SHA256SUMS names $name twice"
@@ -92,21 +93,31 @@ fetch_and_check() {
   done
   jq -e --arg v "$v" '.version == $v and .tag == ("v" + $v)' "$work/dl/fork-release-manifest.json" >/dev/null \
     || fail "the manifest names another version"
-  local mismatched
-  mismatched=$(jq -r '.files[] | "\(.sha256)  \(.name)"' "$work/dl/fork-release-manifest.json" \
-    | while IFS= read -r line; do
-        [[ $(sums_entry "$sums" "${line:66}") == "${line:0:64}" ]] || echo "${line:66}"
-      done)
-  [[ -z $mismatched ]] || fail "the manifest and SHA256SUMS disagree on $mismatched"
+  # Every package and the archive must be listed, each with a real digest.
+  jq -e --arg a "$archive" --arg d "$deb" --arg e "$exe" --arg z "$zip" '
+      (.files | type == "array")
+      and all(.files[]; (.name | type == "string") and (.sha256 | type == "string" and test("^[0-9a-f]{64}$")))
+      and ([.files[].name] as $n | all([$a, $d, $e, $z][]; . as $want | $n | index($want) != null))' \
+    "$work/dl/fork-release-manifest.json" >/dev/null || fail "the manifest does not list the archive and packages with digests"
+  local mline
+  while IFS= read -r mline; do
+    [[ $(sums_entry "$sums" "${mline#* }") == "${mline%% *}" ]] \
+      || fail "the manifest and SHA256SUMS disagree on ${mline#* }"
+  done < <(jq -r '.files[] | "\(.sha256) \(.name)"' "$work/dl/fork-release-manifest.json")
 
   # Only these paths may unpack: no link, device, absolute or parent path.
-  local want got
+  local want got listing types
   want=$(printf '%s\n' feeds/infinitary-builds.json \
     "releases/v$v/$deb" "releases/v$v/$deb.sha256" "releases/v$v/$exe" "releases/v$v/$exe.sha256" \
     "releases/v$v/$zip" "releases/v$v/$zip.sha256" | LC_ALL=C sort)
-  got=$(tar -tzf "$work/dl/$archive" | grep -v '/$' | LC_ALL=C sort) || fail "the archive does not list"
+  listing=$(tar -tzf "$work/dl/$archive") || fail "the archive does not list"
+  got=$(grep -v '/$' <<< "$listing" | LC_ALL=C sort || true)
   [[ $got == "$want" ]] || fail "the archive holds other paths than feeds/ and releases/v$v/"
-  if tar -tvzf "$work/dl/$archive" | grep -v '^[-d]' | grep -q .; then fail "the archive holds a link or special file"; fi
+  # Folders may only be the three that hold those files.
+  [[ -z $(grep '/$' <<< "$listing" | grep -vxF -e feeds/ -e releases/ -e "releases/v$v/" || true) ]] \
+    || fail "the archive holds other folders than feeds/ and releases/v$v/"
+  types=$(tar -tvzf "$work/dl/$archive") || fail "the archive does not list"
+  [[ -z $(grep -v '^[-d]' <<< "$types" || true) ]] || fail "the archive holds a link or special file"
   tar -xzf "$work/dl/$archive" -C "$work/tree" --no-same-owner --no-same-permissions \
     || fail "the archive does not unpack"
 
@@ -116,9 +127,11 @@ fetch_and_check() {
     [[ -n $digest ]] || fail "SHA256SUMS has no entry for $file"
     [[ $(sha256sum < "$work/tree/releases/$tag/$file" | cut -d' ' -f1) == "$digest" ]] \
       || fail "$file does not match SHA256SUMS"
-    [[ $(cat "$work/tree/releases/$tag/$file.sha256") == "$digest  $file" ]] \
+    printf '%s  %s\n' "$digest" "$file" | cmp -s - "$work/tree/releases/$tag/$file.sha256" \
       || fail "$file.sha256 does not match SHA256SUMS"
   done
+  [[ $(sha256sum < "$feed" | cut -d' ' -f1) == "$(sums_entry "$sums" infinitary-builds.json)" ]] \
+    || fail "the feed does not match SHA256SUMS"
   jq -e --arg v "$v" --arg deb "$(sums_entry "$sums" "$deb")" --arg exe "$(sums_entry "$sums" "$exe")" \
     --arg zip "$(sums_entry "$sums" "$zip")" '
       .schemaVersion == 1 and .channels.alpha.version == $v

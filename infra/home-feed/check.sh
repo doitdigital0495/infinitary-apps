@@ -37,34 +37,47 @@ else
 fi
 
 feed=$ROOT/feeds/infinitary-builds.json
-if [[ ! -f $feed ]]; then
+if [[ ! -d $ROOT ]]; then
+  no "no served folder at $ROOT"
+elif [[ ! -f $feed ]]; then
   no "no feed at $feed"
 else
   version=$(jq -r '.channels.alpha.version // empty' "$feed")
   [[ -n $version ]] && ok "feed names $version" || no "feed has no alpha version"
-  newest=$(for d in "$ROOT"/releases/v*; do [[ -d $d ]] && basename "$d" | cut -c2-; done \
+  newest=$(for d in "$ROOT"/releases/v*; do if [[ -d $d ]]; then basename "$d" | cut -c2-; fi; done \
     | sed -E 's/^(.*)-alpha\.([0-9]+)$/\1.\2 &/' | sort -t. -k1,1n -k2,2n -k3,3n -k4,4n | cut -d' ' -f2 | tail -n 1)
   [[ $newest == "$version" ]] && ok "feed names the newest folder" || no "newest folder is v$newest, feed names v$version"
+
+  count=0
+  for d in "$ROOT"/releases/v*; do
+    [[ -d $d ]] || continue
+    count=$((count + 1))
+    files=0
+    folder_ok=1
+    for sidecar in "$d"/*.sha256; do
+      [[ -f $sidecar ]] || continue
+      files=$((files + 1))
+      if ! (cd "$d" && sha256sum --strict -c "$(basename "$sidecar")" >/dev/null 2>&1); then
+        no "$(basename "$d")/$(basename "${sidecar%.sha256}") does not match its sidecar"
+        folder_ok=0
+      fi
+    done
+    if (( files != 3 )); then no "$(basename "$d") has $files sidecars, expected 3"; folder_ok=0; fi
+    (( folder_ok )) && ok "$(basename "$d") holds 3 checked files"
+  done
+  (( count >= 1 && count <= 3 )) && ok "$count release folders" || no "$count release folders, expected 1 to 3"
+  leftovers=$(find "$ROOT" -name '.*' | head -n 1)
+  [[ -z $leftovers ]] && ok "no hidden leftovers in the served folder" || no "hidden file in the served folder: $leftovers"
 fi
 
-count=0
-for d in "$ROOT"/releases/v*; do
-  [[ -d $d ]] || continue
-  count=$((count + 1))
-  files=0
-  for sidecar in "$d"/*.sha256; do
-    [[ -f $sidecar ]] || continue
-    files=$((files + 1))
-    (cd "$d" && sha256sum --strict -c "$(basename "$sidecar")" >/dev/null 2>&1) || no "$(basename "$d")/$(basename "${sidecar%.sha256}") does not match its sidecar"
-  done
-  (( files == 3 )) && ok "$(basename "$d") holds 3 checked files" || no "$(basename "$d") has $files sidecars, expected 3"
-done
-(( count >= 1 && count <= 3 )) && ok "$count release folders" || no "$count release folders, expected 1 to 3"
-leftovers=$(find "$ROOT" -name '.*' | head -n 1)
-[[ -z $leftovers ]] && ok "no hidden leftovers in the served folder" || no "hidden file in the served folder: $leftovers"
-
 if [[ -n $url ]]; then
-  served=$(curl --fail --silent --show-error --max-time 30 "${url%/}/feeds/infinitary-builds.json") \
-    && [[ $served == "$(cat "$feed")" ]] && ok "served feed equals the folder's" || no "the feed at $url differs or cannot be read"
+  served=$(mktemp)
+  if [[ -f $feed ]] && curl --fail --silent --show-error --max-time 30 -o "$served" "${url%/}/feeds/infinitary-builds.json" \
+    && [[ -s $served ]] && cmp -s "$served" "$feed"; then
+    ok "served feed equals the folder's"
+  else
+    no "the feed at $url differs, is empty or cannot be read"
+  fi
+  rm -f "$served"
 fi
 exit $bad

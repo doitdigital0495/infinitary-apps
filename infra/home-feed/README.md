@@ -26,6 +26,6 @@ bash infra/home-feed/check.sh --url https://<home's tailnet name>/   # also read
 bash infra/home-feed/remove.sh       # stops and removes the units; the served folder stays
 ```
 
-`install.sh` copies the scripts to `~/.local/share/infinitary-fork-home-feed/bin`, writes `infinitary-fork-home-feed.service` and `.timer` under `~/.config/systemd/user`, and is safe to run again. Setting `HOME_FEED_REPO`, `HOME_FEED_BASE`, `HOME_FEED_API`, `HOME_FEED_DOWNLOAD_PREFIX`, `HOME_FEED_PROTO`, `HOME_FEED_UNIT` or `HOME_FEED_BIN` when installing changes the names it uses (tests and drills use scratch ones). Every script refuses a base folder inside `~/.config/infinitary`, the app's data folder.
+`install.sh` copies the scripts to `~/.local/share/infinitary-fork-home-feed/bin`, writes `infinitary-fork-home-feed.service` and `.timer` under `~/.config/systemd/user`, and is safe to run again. Setting `HOME_FEED_REPO`, `HOME_FEED_BASE`, `HOME_FEED_API`, `HOME_FEED_DOWNLOAD_PREFIX`, `HOME_FEED_PROTO`, `HOME_FEED_UNIT` or `HOME_FEED_BIN` when installing changes the names it uses (tests and drills use scratch ones). `install.sh` and `sync.sh` refuse a base folder inside the app's data folder (`~/.config/infinitary`, or under `XDG_CONFIG_HOME` when set).
 
 `GH_TOKEN`, when set in the service environment, raises GitHub's anonymous read limit; the fork is public and 15-minute polling stays far below it.
