@@ -920,6 +920,65 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
         { cpu: 11.2, memoryBytes: 23_192_823_398 },
       ),
     ).toContain("asks for 10 of the 11.2 processors and 12288 of the 22118 MiB of memory this");
+    expect(
+      loadLargeWords(hold, { cpu: 2, memoryBytes: 12 * gib }, { memoryBytes: 23_192_823_398 }),
+    ).toContain("first in line for 15 minutes no run behind it starts");
+  });
+
+  // SCR-853 Fix 3: ease the 5-minute passing freeze for asks over half a computer's memory.
+  it("keeps passing open past 5 minutes for smaller runs behind a front ask over half of memory, closing at 15 minutes", async () => {
+    let rows = [...leader(4302), ...leader(4403), ...leader(4503), ...leader(4603)];
+    const clock = { now: 0 };
+    const f = line(
+      () => rows,
+      undefined,
+      () => clock.now,
+    );
+    f.line.observe(busy, rows);
+    // On the 24 GiB reading, installed less 10% margin is 21.6 GiB (half = 10.8 GiB).
+    // A takes 2 CPU / 2 GiB, B asks 12 GiB (> half) and waits, C and D are small (2 GiB <= half).
+    expect(
+      (await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 2 * gib } }))
+        .state,
+    ).toBe("running");
+    const big = await f.line
+      .forTask("B")
+      .claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 12 * gib } });
+    expect(big).toMatchObject({ state: "waiting", reason: "capacity", ahead: 0 });
+
+    // At 6 minutes (past 5-minute PASSING_WINDOW_MS), small run C still passes B.
+    clock.now = 6 * minute;
+    f.line.observe(busy, rows);
+    expect(
+      (await f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 2, memoryBytes: 2 * gib } }))
+        .state,
+    ).toBe("running");
+    expect(
+      f.journal().find((entry) => entry.event === "admit" && entry.taskId === "C"),
+    ).toMatchObject({ basis: "capacity", passed: big.id });
+
+    // At 15 minutes (LARGE_MEMORY_PASSING_WINDOW_MS), passing closes so B cannot starve.
+    clock.now = 15 * minute;
+    f.line.observe(busy, rows);
+    expect(
+      f
+        .journal()
+        .filter(
+          (entry) =>
+            entry.event === "blocked" && entry.taskId === "B" && entry.passing === "closed",
+        ),
+    ).toHaveLength(1);
+    expect(
+      await f.line.forTask("D").claim({ pid: 4603, demand: { cpu: 2, memoryBytes: 2 * gib } }),
+    ).toMatchObject({
+      state: "waiting",
+      reason: "line",
+      ahead: 1,
+    });
+    // Once A and C finish, B starts alone.
+    rows = without(without(rows, 4302), 4503);
+    f.line.observe(busy, rows);
+    expect(f.line.snapshot().runs.find((run) => run.taskId === "B")?.state).toBe("running");
   });
 
   // INF-11418, the captain's "Least-held first": within one priority, a run starts ahead of

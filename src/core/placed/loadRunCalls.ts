@@ -25,6 +25,10 @@ export const heldSchema = z.object({
   launch: z.object({ pid: z.number().int().positive(), started: z.string().min(1) }).optional(),
   /** The process that started the waiting wrapper; its end means nobody reads the run. */
   caller: z.object({ pid: z.number().int().positive(), started: z.string().min(1) }).optional(),
+  /** The parent of `caller` (such as the outer shell); its end orphans a surviving wrapper. */
+  outerCaller: z
+    .object({ pid: z.number().int().positive(), started: z.string().min(1) })
+    .optional(),
   /**
    * When the run joined the line, in milliseconds on this computer's wall clock.
    * Additive: a hold saved without it takes the time this code first reads it.

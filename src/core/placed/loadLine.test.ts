@@ -710,6 +710,49 @@ describe("reservations that nothing uses", () => {
     ]);
   });
 
+  // SCR-853 Fix 3: stop exit-144 outer-shell drops from leaving orphan or duplicate holds.
+  it("removes a waiter whose outer shell ended even when its inner wrapper stays alive, and prevents duplicate holds on retry", async () => {
+    // 4210 = outer shell (Claude bash), 4402 = inner wrapper (infinitary-load-run), 4403 = group leader.
+    let rows = table(`  4210     1  4210 0:00.05  4100 Tue Nov  3 21:19:00 2026
+  4301  4210  4210 0:00.02  2800 Tue Nov  3 21:20:01 2026
+  4302  4301  4302 0:00.04  3120 Tue Nov  3 21:20:01 2026
+  4402  4210  4210 0:00.02  2800 Tue Nov  3 21:25:10 2026
+  4403  4402  4403 0:00.03  3100 Tue Nov  3 21:25:10 2026
+`);
+    const f = line(() => rows);
+    f.line.observe(busy, rows);
+    const running = await f.line
+      .forTask("running")
+      .claim({ pid: 4302, demand: { cpu: 8, memoryBytes: 8 * gib } });
+    expect(running.state).toBe("running");
+    const firstWait = { pid: 4403, demand: { cpu: 4, memoryBytes: 10 * gib } };
+    expect((await f.line.forTask("MIKO-376").claim(firstWait)).state).toBe("waiting");
+
+    // Outer shell 4210 exits (exit 144), reparenting wrapper 4402 to init (1) while 4402 and 4403 stay alive,
+    // and MIKO-376 starts a new shell (4600 -> 4601 -> 4602) before the next observe() pass.
+    rows = [
+      ...rows
+        .filter((row) => row.pid !== 4210)
+        .map((row) => (row.pid === 4301 || row.pid === 4402 ? { ...row, parent: 1 } : row)),
+      ...table(`  4600     1  4600 0:00.05  4100 Tue Nov  3 21:26:00 2026
+  4601  4600  4600 0:00.02  2800 Tue Nov  3 21:26:01 2026
+  4602  4601  4602 0:00.03  3100 Tue Nov  3 21:26:01 2026
+`),
+    ];
+
+    // claimOnce() must evict the orphaned 4403 hold immediately so no duplicate waiting hold exists.
+    const retry = await f.line
+      .forTask("MIKO-376")
+      .claim({ pid: 4602, demand: { cpu: 4, memoryBytes: 10 * gib } });
+    expect(retry.state).toBe("waiting");
+    expect(f.line.snapshot().runs.map((r) => [r.taskId, r.state])).toEqual([
+      ["running", "running"],
+      ["MIKO-376", "waiting"],
+    ]);
+    // Late claim from the orphaned wrapper 4403 is refused with caller has ended.
+    await expect(f.line.forTask("MIKO-376").claim(firstWait)).rejects.toThrow("caller has ended");
+  });
+
   it("on Windows, removes a waiter whose wrapper's named caller ended", async () => {
     // INF-4253: Git Bash starts a heavy run's leader with no parent Windows can
     // name, so the wrapper names the shell that ran it. Rows are shaped like

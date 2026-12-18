@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ResourceObservation } from "@shared/resources";
 import { describe, expect, it } from "vitest";
-import { learningKind } from "../../../scripts/heavy-run-place";
+import { buildNeeds, learningKind } from "../../../scripts/heavy-run-place";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { loadAxi, peakLine } from "../axi/loadCommands";
 import { JobManager, withJobStop } from "../jobs/jobManager";
@@ -1049,7 +1049,10 @@ child.on("exit", () => process.exit(0));
       "check-changed-4p",
     );
     expect(learningKind("typecheck", { processors: 2, memoryMib: 2048 })).toBe("typecheck");
-    expect(learningKind("build", { processors: 2, memoryMib: 6144 })).toBe("build");
+    expect(learningKind("build", { processors: 2, memoryMib: 4096 })).toBe("build");
+    // SCR-853 Fix 3: Linux builds ask 4 GiB instead of Mac-sized 6 GiB.
+    expect(buildNeeds("linux")).toEqual({ processors: 2, memoryMib: 4096 });
+    expect(buildNeeds("darwin")).toEqual({ processors: 2, memoryMib: 6144 });
   });
 
   it("formats peakLine and handles loadAxi suggest/claim with --kind", async () => {

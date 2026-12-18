@@ -268,6 +268,25 @@ describe("the computer signals", () => {
         both,
       ),
     ).toBe(macMini.computerId);
+    // SCR-853 Fix 3: on equal roomFor, prefer fewer waiting heavy runs, then less swap.
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 2, waitingRuns: 5, swapUsedBytes: 0 },
+          { ...mini, roomFor: 2, waitingRuns: 0, swapUsedBytes: 0 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
+    expect(
+      pick(
+        [
+          { ...book, roomFor: 2, waitingRuns: 0, swapUsedBytes: 4 * 1024 ** 3 },
+          { ...mini, roomFor: 2, waitingRuns: 0, swapUsedBytes: 0 },
+        ],
+        both,
+      ),
+    ).toBe(macMini.computerId);
   });
 
   /**

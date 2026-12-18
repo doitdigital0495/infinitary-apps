@@ -139,6 +139,7 @@ The saved holds keep their shape and their arrival order; the order by priority 
 The first in line is the most urgent waiting run whose task holds the least, and of those the one that joined first, and it alone has the no-admitted-run exception below.
 Runs pass it with one bounded exception (INF-9271, the captain's 5 minutes).
 While the run first in line does not fit, a later run of the same priority that fits the measured room beside the running runs may start ahead of it, during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line.
+When the run first in line asks for more than half of what this computer gives one run with nothing else running (`installed / 2`), smaller same-priority runs (asking at most half) may keep passing it up to `LARGE_MEMORY_PASSING_WINDOW_MS` (15 minutes) before passing closes.
 A less urgent run never passes it (INF-10591, the captain's "only runs of its own priority pass it, for 5 minutes as now"), and neither does a run whose task holds more than the first in line's task, counting the runs that pass starts (INF-11418).
 After the window nothing passes until the first in line starts; a run that ranks before it, more urgent or of a task holding less, can still join ahead of it and become first.
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.
@@ -307,7 +308,7 @@ From then on the hold reserves nothing beyond what its surviving processes measu
 Such a run carries `processesLeft`, how many living processes the newest readable table listed in its group, so the bare command and the task's Run row say its program ended and how many processes it left (`load-processes-left.md`).
 Until the first reading after a restart, a restored hold keeps its full declaration.
 
-A waiting run whose caller has gone leaves the line (INF-2570).
+A waiting run whose caller or outer caller (the parent of the wrapper that started the group leader) has gone leaves the line (INF-2570), and a new claim from the same task evicts any orphaned waiting holds of that task before joining so an outer-shell drop leaves no orphan or duplicate holds.
 At its first claim the line records the waiting wrapper's parent process and birth stamp, unless that parent is the system's first process.
 When a readable table shows that parent ended, changed birth stamp, or the wrapper now has another parent, the line removes the waiting hold and refuses that wrapper's next claim, which ends it.
 A running group keeps its hold whatever becomes of its caller, and a hold saved without a caller learns it from the next claim of a wrapper whose parent is still alive.
