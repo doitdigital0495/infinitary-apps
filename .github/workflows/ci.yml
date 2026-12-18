@@ -91,10 +91,11 @@ concurrency:
   cancel-in-progress: true
 
 # The branch check's four jobs run on every pull request, including release
-# notes, and each stops after its base step on a branch built on a batch's or
-# a practice version. A request runs the code checks and the build; one that
-# names branch_check runs the branch check as a task branch's pull request
-# does, and is what a diagnostic branch asks for when it needs it.
+# notes, and never skip a step: a pull request's base is its merge commit's
+# first parent. A request runs the code checks and the build; one that names
+# branch_check runs the branch check measured from origin/main, where it stops
+# after its base step on a branch built on a batch's or a practice version, and
+# is what a diagnostic branch asks for when it needs it.
 # Full sweeps run only on a request: a pull request names no sweep, so those
 # jobs skip at the job boundary.
 # Each test step ends at 30 minutes (INF-1083, the captain's choice for unit

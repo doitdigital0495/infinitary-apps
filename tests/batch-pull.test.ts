@@ -47,8 +47,8 @@ describe("batch-pull-request.yml", () => {
   });
 
   // The captain's pick on INF-3759, "the pushed branch": a change's check is
-  // the run the push of its own branch started, so a batch pull request,
-  // whose changes each ran that check already, runs the batch's checks alone.
+  // the run its own pull request started, so a batch pull request, whose
+  // changes each ran that check already, runs the batch's checks alone.
   it("leaves the change's own check to its pull request", () => {
     const ci = workflow("ci.yml");
     // The change's check is jobs side by side (INF-5577's review, with the
