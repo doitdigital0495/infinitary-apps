@@ -426,13 +426,13 @@ jobs:
       # status "Journeys the change requests" success (scripts/journey-status.ts;
       # docs/testing.md, "What a task branch requests"). A request on a task
       # branch only: main and a contributor's call mark nothing; the branch check's
-      # own call (ci.yml's `journeys` job) runs on the push event. That call
+      # own call (ci.yml's `journeys` job) runs on the pull request. That call
       # passes the base its code checks read the list from, a batch's or
       # practice version for a branch built on one; a request by hand reads the
       # list from where the branch left main.
       - id: covers
         name: Read whether the request holds the change's journeys
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref != 'refs/heads/main'
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event_name == 'pull_request') && github.ref != 'refs/heads/main'
         # A chooser that cannot read the list marks nothing, and the journeys still run.
         continue-on-error: true
         run: node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS" --base "$BASE"
@@ -615,7 +615,8 @@ jobs:
           script: |
             await github.rest.repos.createCommitStatus({
               ...context.repo,
-              sha: context.sha,
+              // A pull request's merge commit is checked out; its status belongs to the head it was opened from.
+              sha: context.payload.pull_request?.head.sha ?? context.sha,
               state: 'success',
               context: 'Journeys the change requests',
               description: `Run ${context.runId} passed the ${process.env.JOURNEYS} journeys the change requests`,

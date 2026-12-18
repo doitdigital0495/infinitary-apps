@@ -170,6 +170,10 @@ function have(version: string, token: string): boolean {
 
 async function branch(base: string): Promise<void> {
   const head = git(["rev-parse", "HEAD"]).trim();
+  // A pull request checks out its merge commit, but its status belongs to the
+  // head commit the pull request was opened from: the page reads that one, and
+  // hold-for-journeys posts there.
+  const sha = process.env.CHANGE_HEAD || head;
   const listed = requestList(base, head);
   if (listed.length === 0) {
     console.log("The change's chooser lists no journey to request, so no status holds it.");
@@ -178,16 +182,16 @@ async function branch(base: string): Promise<void> {
   console.log(`The change's chooser lists ${listed.length} journeys to request:\n${listed.join("\n")}`);
   const github = api();
   // A request that finished before this step already proved this version.
-  if ((await github.status(head))?.state === "success") {
-    console.log(`"${STATUS}" already reads success on ${head}.`);
+  if ((await github.status(sha))?.state === "success") {
+    console.log(`"${STATUS}" already reads success on ${sha}.`);
     return;
   }
-  const branchName = process.env.GITHUB_REF_NAME ?? git(["rev-parse", "--abbrev-ref", "HEAD"]).trim();
+  const branchName = process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || git(["rev-parse", "--abbrev-ref", "HEAD"]).trim();
   try {
-    const kept = await keptProof(github, branchName, head, listed);
+    const kept = await keptProof(github, branchName, sha, listed);
     if (kept) {
       console.log(`${kept.description} (${kept.link}).`);
-      await github.post(head, "success", kept.description, kept.link);
+      await github.post(sha, "success", kept.description, kept.link);
       return;
     }
   } catch (error) {
@@ -196,8 +200,8 @@ async function branch(base: string): Promise<void> {
   }
   // A covering request that passed while the earlier proof was weighed has
   // marked this version already, and holding it again would hide that.
-  if ((await github.status(head))?.state === "success") {
-    console.log(`"${STATUS}" turned success on ${head} meanwhile.`);
+  if ((await github.status(sha))?.state === "success") {
+    console.log(`"${STATUS}" turned success on ${sha} meanwhile.`);
     return;
   }
   // ci.yml's last job posts the failure once every branch check job passed:
@@ -206,7 +210,7 @@ async function branch(base: string): Promise<void> {
   // so the crewmate is woken once, when the request is due (INF-10364's
   // review, the captain's picks "Show the status red until the journeys
   // pass" and "Turn it red from a last job once checks pass").
-  console.log(`No proof holds at ${head}: the branch check's last job holds it for ${listed.length} journeys once its other jobs pass.`);
+  console.log(`No proof holds at ${sha}: the branch check's last job holds it for ${listed.length} journeys once its other jobs pass.`);
   if (process.env.GITHUB_OUTPUT) {
     // The request ci.yml's `journeys` job makes beside the branch check: an
     // edited journey also runs on the Mac, every test once (docs/testing.md,
@@ -218,7 +222,7 @@ async function branch(base: string): Promise<void> {
     // here, never by every journey that version's other changes reach.
     appendFileSync(
       process.env.GITHUB_OUTPUT,
-      `hold=${listed.length}\nhead=${head}\nfiles=${listed.join(" ")}\nplatforms=${mac ? "both" : "linux"}\nmac-once=${mac}\nbase=${base}\n`,
+      `hold=${listed.length}\nhead=${sha}\nfiles=${listed.join(" ")}\nplatforms=${mac ? "both" : "linux"}\nmac-once=${mac}\nbase=${base}\n`,
     );
   }
 }

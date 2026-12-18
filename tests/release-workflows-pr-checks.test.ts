@@ -1465,7 +1465,7 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     jobs: Record<string, Job>;
   };
 
-  it("posts the status from journeys-list on a pushed branch or a branch check request only", () => {
+  it("posts the status from journeys-list on a pull request, a pushed branch or a branch check request only", () => {
     const listJob = loadCi().jobs["journeys-list"];
     const step = listJob?.steps.find((candidate) => candidate.name === STEP);
     expect(step?.run).toBe('node scripts/journey-status.ts branch --base "$CHANGE_BASE"');
@@ -1483,8 +1483,8 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     expect(runs("workflow_dispatch", true, "")).toBe(true);
     // A held batch's fix requests no journey, so a branch on a batch's version posts nothing.
     expect(runs("push", false, "c".repeat(40))).toBe(false);
-    // A pull request and a plain request are no task branch's push.
-    expect(runs("pull_request", false, "")).toBe(false);
+    // A pull request starts the list and posts its status; a plain request starts none.
+    expect(runs("pull_request", false, "")).toBe(true);
     expect(runs("workflow_dispatch", false, "")).toBe(false);
   });
 
