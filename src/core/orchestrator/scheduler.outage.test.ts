@@ -256,6 +256,21 @@ describe("an automation run that waited out an outage", () => {
     expect(f.store.runByInbox(row.id)?.delivery).toBe("handled");
   });
 
+  it.each([
+    ["a draft", { state: "draft" as const }],
+    ["edited since the run", { revision: 99 }],
+  ])("settles a run whose rule became %s instead of offering it again", (_name, change) => {
+    const f = sixRuns();
+    const [row] = f.inbox.allFor(FIRSTMATE_RECIPIENT);
+    const run = f.store.runByInbox(row?.id ?? -1);
+    if (!row || !run) throw new Error("no row");
+    const rule = f.store.get(run.scheduleId);
+    if (!rule) throw new Error("no rule");
+    f.store.save({ ...rule, ...change });
+    end(f, [row.id], turn(RESUMED + MIN, [row.id]));
+    expect(f.store.runByInbox(row.id)?.delivery).toBe("handled");
+  });
+
   it("is told apart from a fresh run by the lane, whichever way it waited", () => {
     const wake = (facts: Partial<{ catchUp: boolean; again: number; missed: number }>) => ({
       createdAt: RESUMED,

@@ -128,6 +128,28 @@ describe("FirstmateAgent", () => {
     await tick();
   });
 
+  it("keeps a run that waited out an outage off a captain's turn, which carries the other wakes", async () => {
+    const { agent, db, session } = setup({ coalesceMs: 10_000 });
+    notifyProse(
+      db,
+      agent,
+      '[fm-op] crewmate 1 reported on task ab12 "x": done',
+      "crewmate-report",
+      "ab12",
+    );
+    agent.notifyOp(outageWake("Review the board."), "scheduled");
+    await agent.converse("what changed?");
+    const first = session.prompts[0] as string;
+    expect(first).toContain("crewmate 1 reported");
+    expect(first).not.toContain("Review the board.");
+    expect(new InboxStore(db).pending(FIRSTMATE_RECIPIENT, Date.now(), { limit: 20 })).toHaveLength(
+      1,
+    );
+    session.emitTurnEnd("Here.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
   it("delivers a closed answer choice once after a busy turn", async () => {
     const { agent, session, db } = setup();
     await agent.converse("start work");
