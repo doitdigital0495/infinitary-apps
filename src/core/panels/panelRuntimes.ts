@@ -539,9 +539,9 @@ class Runtime implements PanelRuntime {
     this.exited = true;
     for (const waiter of this.exitWaiters.splice(0)) waiter();
     if (this.state === "disposed" || this.state === "stopped") return;
-    // A worker killed before its first message had not yet installed its JS
-    // signal grace handler; hold stop persistence briefly only for ambiguous
-    // shutdown exits so an imminent parent shutdown can reconcile it while
+    // Before the worker sends its first message, hold stop persistence briefly
+    // for ambiguous shutdown exits so an imminent parent shutdown can reconcile
+    // them (including a worker killed before its JS signal handler ran) while
     // definite startup crashes are recorded immediately.
     if (!this.started && isAmbiguousShutdownExit(code)) {
       this.clock.clearInterval(this.watch);
