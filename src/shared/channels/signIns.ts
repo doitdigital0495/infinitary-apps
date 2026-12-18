@@ -667,12 +667,7 @@ export const signInChannels = {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([
-      z
-        .string()
-        .regex(/^[A-Z]{2}$/)
-        .optional(),
-    ]),
+    request: z.tuple([z.string().regex(/^[A-Z]{2}$/)]),
     response: bankAspspsResponseSchema,
   },
   "inf:integrations:bank:link-start": {
