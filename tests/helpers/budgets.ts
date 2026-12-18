@@ -5,6 +5,7 @@ import {
   type DeadlineTimer,
   LOAD_CLOCK_TICK_MS,
   type LoadClock,
+  pacedLoadClock,
   processorShare,
   tickedLoadClock,
   waitCap,
@@ -102,11 +103,39 @@ export function startLoadClock(
 }
 
 const CLOCK = Symbol.for("infinitary.loadClock");
-const scope = globalThis as { [CLOCK]?: LoadClock };
+const PACE = Symbol.for("infinitary.loadClockPace");
+const scope = globalThis as { [CLOCK]?: LoadClock; [PACE]?: number };
 
-/** The native phone launcher opts its Node failure timers into the same clock as journeys. */
-export function startPhoneLoadClock(): void {
-  if (!GRADES_BUDGETS) scope[CLOCK] ??= startLoadClock();
+/**
+ * The native phone launcher opts its Node failure timers into the same clock
+ * as journeys. On a Mac `pace` times slower than the phone Macs whose
+ * recorded times its budgets count (`phoneMacPace` in
+ * `scripts/phone-deadlines.ts`), the clock runs at that pace, so every
+ * deadline the launcher sets waits `pace` times its budget (`pacedLoadClock`).
+ * `start` starts the clock it paces, the computer's own unless a unit test
+ * gives one with a fixed load. It answers how to put the process back on the
+ * wall clock.
+ */
+export function startPhoneLoadClock(
+  pace = 1,
+  start: () => LoadClock & { stop(): void } = startLoadClock,
+): () => void {
+  if (GRADES_BUDGETS || scope[CLOCK]) return () => undefined;
+  const clock = start();
+  const kept = pace === 1 ? clock : pacedLoadClock(clock, pace);
+  scope[CLOCK] = kept;
+  scope[PACE] = pace;
+  return () => {
+    clock.stop();
+    if (scope[CLOCK] !== kept) return;
+    delete scope[CLOCK];
+    delete scope[PACE];
+  };
+}
+
+/** The pace the phone launcher's clock runs at; 1 where it keeps none. */
+export function phoneClockPace(): number {
+  return scope[PACE] ?? 1;
 }
 
 /**

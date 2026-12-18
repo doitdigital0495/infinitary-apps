@@ -5,7 +5,7 @@
 import { execFile } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { budgetTimer, type DeadlineTimer } from "../tests/helpers/budgets.ts";
+import { budgetTimer, type DeadlineTimer, phoneClockPace } from "../tests/helpers/budgets.ts";
 
 /** A simulator-control command or any other small one: `simctl`, `plutil`, `ps`, `sample`. The longest such command the
  * 3-hour check's own evidence shows (a photo import, about 106 seconds between its logs) doubled and rounded up. */
@@ -32,13 +32,12 @@ export const PHONE_WRAP_UP_BUDGET_MS = 60_000;
  * the first part about a minute late and cleans up. INF-6058: it also starts no part until the simulator's wallpaper
  * prewarm has finished, which on the phone Macs came 1.1 and 2.0 minutes after the build ended (runs 44868828667 and
  * 44965884426). So a job of 20 recorded minutes ends near 27.7 minutes there (20 × 1.08 + 3.1 + 1 + 2.0), inside the
- * gate step's 30-minute limit
- * in phone.yml, and sooner on a phone Mac with two simulators. The first job's package tests add about a minute,
- * which its Mac part, counted here though it runs beside the simulators, covers.
+ * gate step's 30-minute limit (`PHONE_JOB_LIMITS`), and sooner on a phone Mac with two simulators. The first job's
+ * package tests add about a minute, which its Mac part, counted here though it runs beside the simulators, covers.
  * INF-6039's plan, part 1: in a request dealt into several jobs, the first job builds the app in a step of its own
- * before its gate and uploads it for the others, and its gate and theirs skip the build when they take it; the first
- * job's build and upload then come before its gate, so that job's limit in phone.yml is 12 minutes longer, 46, the
- * build step's own limit, and its gate's 30 still ends inside it.
+ * before its gate and uploads it for the others, and its gate and theirs skip the build when they take it.
+ * On a Mac with a pace (`phoneMacPace`) each cost counted here, a pass or a later device's start, takes about that many
+ * times its minutes, so the same dealing fits the limits `phoneJobMinutes` paces for it.
  * INF-6234's plan: raised from 14 recorded minutes to 20, since about 40% of each job is start-up and clean-up and the
  * phone Macs were nearly full at peak, so fewer, longer jobs finish a check sooner. */
 export const PHONE_JOB_BUDGET_MS = 20 * 60_000;
@@ -50,7 +49,55 @@ export const PHONE_JOB_BUDGET_MS = 20 * 60_000;
  * (run 45005056719). */
 export const PHONE_DEVICE_START_MS = 3 * 60_000;
 
+/** The minutes phone.yml stops a dealt job's steps at on the phone Macs: the job (`job`), its gate step (`gate`), the
+ * build the first of several jobs makes for the others before its gate (`build`, INF-6039's plan, part 1, measured at
+ * 2.4 to 3.8 minutes) and the unsigned Tailscale build of a job holding that part (`tailscale`, INF-9620 part 2). A job of
+ * `PHONE_JOB_BUDGET_MS` ends its gate near 27.7 minutes (above), inside the gate's 30; setup and the evidence upload add
+ * about 3, so the job is stopped at 34, and the first of several gets the build's minutes more, so its gate's 30 still
+ * ends inside it. The gate stops first, so an over-long one fails its job, whose results, cleanup and evidence upload
+ * still run. */
+export const PHONE_JOB_LIMITS = { job: 34, gate: 30, build: 12, tailscale: 15 } as const;
+
+/** A dealt job's limits in minutes, as phone.yml reads them from its matrix entry. */
+export type PhoneJobMinutes = { job: number; gate: number; build: number; tailscale: number };
+
+/** `PHONE_JOB_LIMITS` on a Mac of `pace` (`phoneMacPace`), each rounded up to a whole minute; `builds`, the first job of
+ * several, which builds for the others before its gate, gets the build's minutes more. */
+export function phoneJobMinutes({ builds, pace }: { builds: boolean; pace: number }): PhoneJobMinutes {
+  const paced = (minutes: number) => Math.ceil(minutes * pace);
+  return {
+    job: paced(PHONE_JOB_LIMITS.job) + (builds ? paced(PHONE_JOB_LIMITS.build) : 0),
+    gate: paced(PHONE_JOB_LIMITS.gate),
+    build: paced(PHONE_JOB_LIMITS.build),
+    tailscale: paced(PHONE_JOB_LIMITS.tailscale),
+  };
+}
+
+/** A phone Mac's pace, from the repository variable `PHONE_MAC_PACE`: how many of its own minutes the phone check's
+ * work takes for each minute it took on the phone Macs whose recorded times every budget and limit here counts. Unset,
+ * it is 1. A Mac with a pace stops each dealt job's steps at that many times their minutes (`phoneJobMinutes`) and
+ * waits that many times each gate deadline (`startPhoneLoadClock`) and XCTest's per-test allowance. GitHub's free
+ * standard Mac with Xcode 27 and three processors built the app in 9.4 minutes where the phone Macs take 2.0 to 2.4,
+ * started a simulator and ended its wallpaper prewarm in 9.3 where they take 1.8 to 2.3, and ran join-read past 14
+ * minutes where it recorded 4.2 (run 50290201170), so the gate's 30 minutes, join-read's own deadline and its 600-second
+ * XCTest allowance each stopped it there. Anything but a number of at least 1 is refused, naming what passes. */
+export function phoneMacPace(text: string | undefined): number {
+  const written = text?.trim() ?? "";
+  if (!written) return 1;
+  const pace = /^\d+(\.\d+)?$/.test(written) ? Number(written) : Number.NaN;
+  if (!(pace >= 1))
+    throw new Error(`PHONE_MAC_PACE is ${JSON.stringify(text)}: set it to a number of at least 1, such as 4 for a Mac that `
+      + "takes four times the recorded minutes, or leave it unset for the phone Macs they were recorded on");
+  return pace;
+}
+
 export const phoneMinutes = (ms: number): string => (ms / 60_000).toFixed(1);
+
+/** On a Mac with a pace, what a failure adds to a deadline's minutes: the minutes it waited there. */
+const atPace = (budget: number): string => {
+  const pace = phoneClockPace();
+  return pace === 1 ? "" : `, ${phoneMinutes(budget * pace)} minutes at this Mac's pace of ${pace}`;
+};
 
 /** A part's recorded time, from each part's longer device time; a part with no recorded time counts as the median
  * recorded part, and with no record at all as nothing. */
@@ -94,11 +141,11 @@ export async function withinPhoneDeadline<T>(name: string, budget: number, work:
   const timers: DeadlineTimer[] = [];
   let settled = false;
   const passed = new Promise<string>((resolve) => {
-    timers.push(budgetTimer(() => resolve(`its ${phoneMinutes(budget)}-minute deadline`), budget));
+    timers.push(budgetTimer(() => resolve(`its ${phoneMinutes(budget)}-minute deadline${atPace(budget)}`), budget));
     const ending = wrapUp;
     if (ending) void ending.after.then(() => {
-      if (!settled) timers.push(budgetTimer(() => resolve(`${phoneMinutes(ending.budget)} minutes of its last test's end`),
-        ending.budget));
+      if (!settled) timers.push(budgetTimer(() => resolve(`${phoneMinutes(ending.budget)} minutes of its last test's end${
+        atPace(ending.budget)}`), ending.budget));
     }, () => {});
   });
   let missed: string;

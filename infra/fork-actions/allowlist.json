@@ -14,6 +14,7 @@
     ".github/workflows/ci.yml",
     ".github/workflows/claude-managed-tier.yml",
     ".github/workflows/docs-site.yml",
+    ".github/workflows/fork-release.yml",
     ".github/workflows/installed-browser-policy.yml",
     ".github/workflows/journeys.yml",
     ".github/workflows/linux-packages.yml",
@@ -29,5 +30,10 @@
     ".github/workflows/windows-feasibility.yml",
     ".github/workflows/windows.yml",
     ".github/workflows/wsl.yml"
-  ]
+  ],
+  "variables": {
+    "MAC_QUEUES": "{\"phone\":\"xcode-27\",\"phone_small\":\"xcode-27\"}",
+    "PHONE_MAC_PACE": "5",
+    "PHONE_SMALL_MAC": "skip-simulators"
+  }
 }
