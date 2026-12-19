@@ -33,10 +33,30 @@ export async function adoptTaskBranch(input: {
   from: string;
   to: string;
   restore?: boolean;
+  /**
+   * With `restore`, the commit `to` held before the interrupted move: refuse
+   * without moving any mark or remote unless `refs/heads/<to>` still points at
+   * this commit.
+   */
+  expectedHead?: string;
 }): Promise<void> {
   const { repoDir, cwd, taskId, from, to } = input;
+  if (from === to) throw new Error(`${to} is already the task's branch.`);
   if (input.restore) {
     if ((await taskOfBranch(repoDir, from)) !== taskId) return;
+    if (input.expectedHead) {
+      const tip = await git(repoDir, [
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        `refs/heads/${to}^{commit}`,
+      ]).catch(() => "");
+      if (!tip) throw new Error(`The branch ${to} does not exist to restore the task's mark to.`);
+      if (tip !== input.expectedHead)
+        throw new Error(
+          `The branch ${to} now points to ${tip.slice(0, 12)} instead of ${input.expectedHead.slice(0, 12)}, so the task's mark stays on ${from}.`,
+        );
+    }
   } else if (from.startsWith(TASK_BRANCH_PREFIX))
     throw new Error(
       `${from} is the task's by its name, which no mark can take back, so the task's work cannot move off it.`,

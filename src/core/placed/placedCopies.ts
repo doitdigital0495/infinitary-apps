@@ -719,6 +719,12 @@ export class PlacedCopies {
       ask: (deviceId, channel, args) => this.ask(deviceId, channel, args),
       orderId: (from, to) =>
         `adopt-branch:${from}:${to}:${this.options.now()}:${++this.adoptOrder}`,
+      homeBranchHead: async (taskId, branch) => {
+        const record = this.options.tasks.get(taskId);
+        const repoDir = await this.options.homeRepo(record?.repoId ?? null).catch(() => undefined);
+        if (!repoDir || !existsSync(repoDir)) return undefined;
+        return (await commitOf(repoDir, `refs/heads/${branch}`)) ?? undefined;
+      },
     };
   }
 

@@ -68,8 +68,9 @@ export async function workingCopyOrder<H extends CopyingConversation>(
       );
     }
     case "inf:working-copy:status": {
-      const [{ task, pushed }] = request as WorkOrderRequest<"inf:working-copy:status">;
-      return copies.status(task, pushed);
+      const [{ task, pushed, expectedHead }] =
+        request as WorkOrderRequest<"inf:working-copy:status">;
+      return copies.status(task, pushed, expectedHead);
     }
     case "inf:working-copy:check-files": {
       const [{ task, files }] = request as WorkOrderRequest<"inf:working-copy:check-files">;
@@ -165,7 +166,13 @@ export async function workingCopyOrder<H extends CopyingConversation>(
         break;
       case "inf:working-copy:adopt-branch": {
         const [adopt] = request as WorkOrderRequest<"inf:working-copy:adopt-branch">;
-        await copies.adoptBranch(held.task, adopt.from, adopt.to, adopt.restore === true);
+        await copies.adoptBranch(
+          held.task,
+          adopt.from,
+          adopt.to,
+          adopt.restore === true,
+          adopt.expectedHead,
+        );
         answer = { ok: true };
         break;
       }

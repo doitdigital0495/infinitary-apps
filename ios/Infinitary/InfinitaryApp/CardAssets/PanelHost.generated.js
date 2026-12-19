@@ -244409,8 +244409,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   const branchRebuildSchema = object({
     deviceId: string().min(1),
     from: string().min(1),
-    to: string().min(1)
-  });
+    to: string().min(1),
+    fromHead: string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
+  }).refine((value) => value.from !== value.to);
   const awayCopySchema = object({
     from: string().min(1),
     head: string().min(1),

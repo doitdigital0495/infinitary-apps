@@ -281,8 +281,16 @@ export const workingCopyOrders = {
     /**
      * `pushed`: the version where the project lives, which the answer's
      * `unpushed` is read against; absent asks nothing of it.
+     * `expectedHead`: a commit each marked branch's `holdsExpected` is checked
+     * against (`working-copy-marked-branches.md`); absent omits `holdsExpected`.
      */
-    request: z.tuple([z.object({ task: placedTaskIdSchema, pushed: commitSchema.optional() })]),
+    request: z.tuple([
+      z.object({
+        task: placedTaskIdSchema,
+        pushed: commitSchema.optional(),
+        expectedHead: commitSchema.optional(),
+      }),
+    ]),
     response: z.object({
       present: z.boolean(),
       dirty: z.boolean(),
@@ -311,11 +319,21 @@ export const workingCopyOrders = {
       unpushed: unpushedSchema.optional(),
       /**
        * Every existing branch in the working copy's repository that currently
-       * carries this task's mark (or `fm/task-<id>`), sorted by name; absent
-       * from a computer without `working-copy-marked-branches` and when no copy
-       * is there.
+       * carries this task's mark (or `fm/task-<id>`), sorted by name with its
+       * current commit `head` and optional `holdsExpected` against the
+       * request's `expectedHead`; absent from a computer without
+       * `working-copy-marked-branches` and when no copy is there.
        */
-      markedBranches: z.array(taskBranchSchema).max(64).optional(),
+      markedBranches: z
+        .array(
+          z.object({
+            branch: taskBranchSchema,
+            head: commitSchema,
+            holdsExpected: z.boolean().optional(),
+          }),
+        )
+        .max(64)
+        .optional(),
     }),
   },
   /**
@@ -386,6 +404,12 @@ export const workingCopyOrders = {
       from: z.string().min(1).max(255),
       to: z.string().min(1).max(255),
       restore: z.boolean().optional(),
+      /**
+       * With `restore`, the commit `to` held before the interrupted move
+       * (`working-copy-marked-branches.md`): the restore refuses without moving
+       * any mark unless `refs/heads/<to>` still points at it.
+       */
+      expectedHead: commitSchema.optional(),
     }),
     response: doneSchema,
   },

@@ -649,16 +649,21 @@ export type HomeCopy = z.infer<typeof homeCopySchema>;
 
 /**
  * A placed task's branch rebuild in progress on another computer
- * (docs/forge.md, "A rebuild on a new branch"): recorded before asking that
- * computer to move the task's mark from `from` to `to`, and cleared once
- * `moveOwnBranch` commits `to`, placement commits elsewhere or retires, or
- * recovery confirms the computer marks `from` alone. Written only by the host.
+ * (docs/forge.md, "A rebuild on a new branch"): recorded with `fromHead` (the
+ * commit `from` held there before the mark moved) before asking that computer
+ * to move the task's mark from `from` to `to`, and cleared once `moveOwnBranch`
+ * commits `to`, placement commits elsewhere or retires, or recovery confirms
+ * the computer marks `from` alone at or past `fromHead`. Written only by the
+ * host.
  */
-export const branchRebuildSchema = z.object({
-  deviceId: z.string().min(1),
-  from: z.string().min(1),
-  to: z.string().min(1),
-});
+export const branchRebuildSchema = z
+  .object({
+    deviceId: z.string().min(1),
+    from: z.string().min(1),
+    to: z.string().min(1),
+    fromHead: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/),
+  })
+  .refine((value) => value.from !== value.to);
 export type BranchRebuild = z.infer<typeof branchRebuildSchema>;
 
 /**

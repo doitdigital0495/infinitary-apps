@@ -185345,6 +185345,10 @@
                 "pushed": {
                   "type": "string",
                   "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                },
+                "expectedHead": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
                 }
               },
               "required": [
@@ -185461,9 +185465,25 @@
               "maxItems": 64,
               "type": "array",
               "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 255
+                "type": "object",
+                "properties": {
+                  "branch": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "head": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
+                  },
+                  "holdsExpected": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "branch",
+                  "head"
+                ]
               }
             }
           },
@@ -185722,6 +185742,10 @@
                 },
                 "restore": {
                   "type": "boolean"
+                },
+                "expectedHead": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
                 }
               },
               "required": [

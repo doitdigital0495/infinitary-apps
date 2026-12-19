@@ -6,7 +6,7 @@ import type { WorkDevices } from "./workDevices";
 
 /** A working copy there moves the task's branch mark to a rebuilt branch (`working-copy-adopt-branch.md`). */
 const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
-/** A working copy's status lists every existing branch carrying the task's mark (`working-copy-marked-branches.md`). */
+/** A working copy's status reports marked branches with heads and restore verifies expectedHead (`working-copy-marked-branches.md`). */
 const WORKING_COPY_MARKED_BRANCHES = contractChange("working-copy-marked-branches");
 
 /** The outcome of running a placed task's rebuild declaration on its task queue. */
@@ -26,6 +26,8 @@ export type BranchRebuildContext = {
     args: unknown,
   ) => Promise<WorkOrderResponse<C>>;
   orderId: (from: string, to: string) => string;
+  /** The commit `refs/heads/<branch>` holds on this home, if any, when `home_copy` is absent. */
+  homeBranchHead: (taskId: string, branch: string) => Promise<string | undefined>;
 };
 
 // i18n-exempt: internal error returned to crewmate tool answers and developer logs, never shown directly to a person
@@ -34,12 +36,13 @@ const UNCONFIRMED_WORDS =
 
 /**
  * Runs a placed task's rebuild declaration while the caller holds the task's
- * copy queue: reconciles any interrupted rebuild first, records
- * `WorkShape.branch_rebuild` before asking that computer to move the mark from
+ * copy queue: reconciles any interrupted rebuild first, confirms `from` is the
+ * sole marked branch there and records `WorkShape.branch_rebuild` (with its
+ * current commit `fromHead`) before asking that computer to move the mark from
  * `from` to `to`, commits the home branch move (`commit`, which clears
  * `branch_rebuild` atomically) while still holding the queue, or reconciles
- * back to `from` and confirms the computer's actual marked branches on any
- * failure or refusal.
+ * back to `from` and confirms the computer's actual marked branch and commit on
+ * any failure or refusal.
  */
 export async function rebuildPlacedBranch(
   context: BranchRebuildContext,
@@ -54,6 +57,12 @@ export async function rebuildPlacedBranch(
     return { outcome: "changed" };
   const deviceId = record.deviceId;
   if (!deviceId) return undefined;
+  if (from === to)
+    return {
+      outcome: "failed",
+      // i18n-exempt: served to the crewmate in check_change's answer, never shown directly to a person
+      error: `${to} is already this task's branch.`,
+    };
   if (!context.devices.inReach(deviceId))
     return {
       outcome: "failed",
@@ -81,9 +90,23 @@ export async function rebuildPlacedBranch(
   const beforeAdopt = context.tasks.get(taskId);
   if (!beforeAdopt || beforeAdopt.branch !== from || beforeAdopt.deviceId !== deviceId)
     return { outcome: "changed" };
+  // Confirm `from` is the sole marked branch there and capture its commit SHA
+  // before moving the mark so recovery verifies the original ref before restoring.
+  let fromHead: string;
+  try {
+    const status = await context.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
+    const marked = status.markedBranches;
+    if (!status.present || !marked || marked.length !== 1 || marked[0]?.branch !== from)
+      return { outcome: "failed", error: UNCONFIRMED_WORDS };
+    fromHead = marked[0].head;
+  } catch (caught) {
+    return { outcome: "failed", error: messageOf(caught) };
+  }
+  const ready = context.tasks.get(taskId);
+  if (!ready || ready.branch !== from || ready.deviceId !== deviceId) return { outcome: "changed" };
   // Persist before asking so a crash, lost reply or failed restore still
-  // guards the recorded branch across a home restart.
-  context.tasks.placement.setBranchRebuild(taskId, { deviceId, from, to });
+  // guards the recorded branch and its pre-move commit across a home restart.
+  context.tasks.placement.setBranchRebuild(taskId, { deviceId, from, to, fromHead });
   const tryReconcile = () =>
     reconcileBranchRebuild(context, taskId, deviceId, from).then(
       () => undefined,
@@ -117,11 +140,14 @@ export async function rebuildPlacedBranch(
 
 /**
  * Reconciles a persisted `WorkShape.branch_rebuild` before copying the task's
- * branch home, packing it to move, or starting another rebuild: restores the
- * worker's mark when a valid target is recorded, then confirms via
- * `inf:working-copy:status` that `ownBranch` is the sole branch marked for
- * this task before clearing `branch_rebuild`. Fails closed on any mismatch or
- * unreadable record, leaving the last good home ref and `home_copy` untouched.
+ * branch home, packing it to move, or starting another rebuild: requires
+ * verification capability before sending any restore, restores only when the
+ * saved record matches this computer and `ownBranch` with `from !== to` (and
+ * the worker confirms `ownBranch` still holds `fromHead`), then confirms via
+ * `inf:working-copy:status` that `ownBranch` is the sole marked branch holding
+ * the expected commit before clearing `branch_rebuild`. Inconsistent, self-move
+ * or malformed records issue no restore and stay armed until independently
+ * verified or cleared by a committed placement transition.
  */
 export async function reconcileBranchRebuild(
   context: BranchRebuildContext,
@@ -129,17 +155,27 @@ export async function reconcileBranchRebuild(
   deviceId: string,
   ownBranch: string,
 ): Promise<void> {
-  const raw = context.tasks.get(taskId)?.shape?.branch_rebuild;
+  const record = context.tasks.get(taskId);
+  const raw = record?.shape?.branch_rebuild;
   if (raw === undefined) return;
   const parsed = branchRebuildSchema.safeParse(raw);
-  if (parsed.success) {
+  const consistent =
+    parsed.success &&
+    parsed.data.deviceId === deviceId &&
+    parsed.data.from === ownBranch &&
+    parsed.data.from !== parsed.data.to;
+  // Check reachability and verification capability before sending any mutating restore order.
+  if (!context.devices.inReach(deviceId)) throw new Error(UNCONFIRMED_WORDS);
+  const changes = context.devices.version(deviceId)?.changes;
+  if (
+    !listsChange(changes, WORKING_COPY_MARKED_BRANCHES) ||
+    (consistent && !listsChange(changes, WORKING_COPY_ADOPT_BRANCH))
+  )
+    throw new Error(UNCONFIRMED_WORDS);
+  let expectedHead: string | undefined;
+  if (consistent) {
     const pending = parsed.data;
-    if (pending.deviceId !== deviceId || pending.from !== ownBranch) {
-      context.tasks.placement.setBranchRebuild(taskId, null);
-      return;
-    }
-    if (!listsChange(context.devices.version(deviceId)?.changes, WORKING_COPY_ADOPT_BRANCH))
-      throw new Error(UNCONFIRMED_WORDS);
+    expectedHead = pending.fromHead;
     try {
       await context.ask(deviceId, "inf:working-copy:adopt-branch", [
         {
@@ -148,22 +184,34 @@ export async function reconcileBranchRebuild(
           from: pending.to,
           to: ownBranch,
           restore: true,
+          expectedHead: pending.fromHead,
         },
       ]);
     } catch {
       throw new Error(UNCONFIRMED_WORDS);
     }
+  } else {
+    // Malformed, self-move or mismatched record: never clear without proof and
+    // never issue a restore from it; verify independently against home's commit.
+    expectedHead =
+      (await context.homeBranchHead(taskId, ownBranch)) ?? record?.shape?.home_copy?.sha;
   }
-  if (!listsChange(context.devices.version(deviceId)?.changes, WORKING_COPY_MARKED_BRANCHES))
-    throw new Error(UNCONFIRMED_WORDS);
   let status: WorkOrderResponse<"inf:working-copy:status">;
   try {
-    status = await context.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
+    status = await context.ask(deviceId, "inf:working-copy:status", [
+      { task: taskId, ...(expectedHead ? { expectedHead } : {}) },
+    ]);
   } catch {
     throw new Error(UNCONFIRMED_WORDS);
   }
   const marked = status.markedBranches;
-  if (!status.present || !marked || marked.length !== 1 || marked[0] !== ownBranch)
+  if (
+    !status.present ||
+    !marked ||
+    marked.length !== 1 ||
+    marked[0]?.branch !== ownBranch ||
+    (expectedHead !== undefined && marked[0].holdsExpected !== true)
+  )
     throw new Error(UNCONFIRMED_WORDS);
   const current = context.tasks.get(taskId);
   if (current?.deviceId === deviceId && current.branch === ownBranch)

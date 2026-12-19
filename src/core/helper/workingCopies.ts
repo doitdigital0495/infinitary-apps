@@ -546,6 +546,7 @@ export class WorkingCopies {
   async status(
     task: string,
     pushed?: string,
+    expectedHead?: string,
   ): Promise<WorkOrderResponse<"inf:working-copy:status">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) {
@@ -554,7 +555,7 @@ export class WorkingCopies {
       const origin = await git(left.repoDir, ["config", "--get", "remote.origin.url"]).catch(
         () => "",
       );
-      const markedBranches = await markedBranchesOf(left.repoDir, task);
+      const markedBranches = await markedBranchesOf(left.repoDir, task, expectedHead);
       return {
         present: true,
         ...(await this.workspace.taskWorkStatus(left)),
@@ -579,7 +580,7 @@ export class WorkingCopies {
     const former = checkedOut?.branch ? await renamedFrom(workspace.cwd, checkedOut.branch) : [];
     const unpushed =
       pushed && checkedOut ? await unpushedPast(workspace.cwd, pushed, checkedOut.head) : undefined;
-    const markedBranches = await markedBranchesOf(workspace.repoDir, task);
+    const markedBranches = await markedBranchesOf(workspace.repoDir, task, expectedHead);
     return {
       present: true,
       ...held,
@@ -667,7 +668,13 @@ export class WorkingCopies {
    * own remote move to it from `from` (`adoptTaskBranch`); `restore`
    * undoes a move the home's record did not take.
    */
-  adoptBranch(task: string, from: string, to: string, restore = false): Promise<void> {
+  adoptBranch(
+    task: string,
+    from: string,
+    to: string,
+    restore = false,
+    expectedHead?: string,
+  ): Promise<void> {
     return this.serial(task, async () => {
       if (!this.has(task)) throw new Error("No working copy is here for this task.");
       const workspace = await this.workspace.workspaceAt(checked(task));
@@ -679,6 +686,7 @@ export class WorkingCopies {
         from,
         to,
         restore,
+        ...(expectedHead ? { expectedHead } : {}),
       });
     });
   }
@@ -1004,11 +1012,32 @@ async function keptRefHere(repoDir: string, task: string): Promise<string | null
   return null;
 }
 
-/** Every existing branch in `repoDir` marked for `task` (or `fm/task-<id>`), sorted by name. */
-async function markedBranchesOf(repoDir: string, task: string): Promise<string[]> {
-  return (await taskBranches(repoDir))
+/** Every existing branch in `repoDir` marked for `task` (or `fm/task-<id>`), sorted by name with its commit head. */
+async function markedBranchesOf(
+  repoDir: string,
+  task: string,
+  expectedHead?: string,
+): Promise<{ branch: string; head: string; holdsExpected?: boolean }[]> {
+  const branches = (await taskBranches(repoDir))
     .filter((entry) => entry.taskId === task)
     .map((entry) => entry.branch)
     .sort()
     .slice(0, 64);
+  const found: { branch: string; head: string; holdsExpected?: boolean }[] = [];
+  for (const branch of branches) {
+    const head = await commitOf(repoDir, `refs/heads/${branch}`);
+    if (!head) continue;
+    if (expectedHead === undefined) {
+      found.push({ branch, head });
+      continue;
+    }
+    const holdsExpected =
+      head === expectedHead ||
+      (await git(repoDir, ["merge-base", "--is-ancestor", expectedHead, head]).then(
+        () => true,
+        () => false,
+      ));
+    found.push({ branch, head, holdsExpected });
+  }
+  return found;
 }
