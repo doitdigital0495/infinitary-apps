@@ -185346,6 +185346,9 @@
                   "type": "string",
                   "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"
                 },
+                "includeMarkedBranches": {
+                  "type": "boolean"
+                },
                 "expectedHead": {
                   "type": "string",
                   "pattern": "^[0-9a-f]{40}(?:[0-9a-f]{24})?$"

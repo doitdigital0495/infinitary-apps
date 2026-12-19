@@ -281,13 +281,16 @@ export const workingCopyOrders = {
     /**
      * `pushed`: the version where the project lives, which the answer's
      * `unpushed` is read against; absent asks nothing of it.
+     * `includeMarkedBranches`: include `markedBranches` in the answer
+     * (`working-copy-marked-branches.md`); omitted on ordinary status reads.
      * `expectedHead`: a commit each marked branch's `holdsExpected` is checked
-     * against (`working-copy-marked-branches.md`); absent omits `holdsExpected`.
+     * against (implies `includeMarkedBranches`); absent omits `holdsExpected`.
      */
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
         pushed: commitSchema.optional(),
+        includeMarkedBranches: z.boolean().optional(),
         expectedHead: commitSchema.optional(),
       }),
     ]),
@@ -321,8 +324,9 @@ export const workingCopyOrders = {
        * Every existing branch in the working copy's repository that currently
        * carries this task's mark (or `fm/task-<id>`), sorted by name with its
        * current commit `head` and optional `holdsExpected` against the
-       * request's `expectedHead`; absent from a computer without
-       * `working-copy-marked-branches` and when no copy is there.
+       * request's `expectedHead`; included only when `includeMarkedBranches`
+       * or `expectedHead` was requested, and absent from a computer without
+       * `working-copy-marked-branches` or when no copy is there.
        */
       markedBranches: z
         .array(

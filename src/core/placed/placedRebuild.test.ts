@@ -811,12 +811,14 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
   });
 
   // Intent: INA-191 findings (restore-can-verify-an-unrelated-reused-name,
-  // inconsistent-pending-rebuild-does-not-fail-closed): restore refuses without moving any mark
+  // inconsistent-pending-rebuild-does-not-fail-closed,
+  // invalid-rebuild-can-clear-without-trustworthy-commit,
+  // marked-branch-list-breaks-ordinary-worker-status): restore refuses without moving any mark
   // when the unmarked old branch name was renamed and reused at main, status rejects an unrelated
-  // reused branch marked at main, and malformed, mismatched (`from`/`deviceId`) or self-move
-  // (`from === to`) branch_rebuild records issue zero restore orders and stay armed until the
-  // worker's real binding holding home's commit is independently verified.
-  it("refuses to restore onto an unrelated reused old branch name and fails closed without restoring for inconsistent or self-move branch_rebuild records", async () => {
+  // reused branch marked at main, malformed/mismatched/self-move branch_rebuild records issue zero
+  // restore orders and stay armed when home_copy evidence is missing or contradicted by home's ref,
+  // and ordinary status, checkout and retirement still succeed beside a >255-char marked nested ref.
+  it("refuses to restore onto an unrelated reused old branch name, fails closed on missing or conflicting invalid-record commit evidence, and keeps ordinary status working beside a long marked ref", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)));
     const home = at.home();
@@ -832,6 +834,43 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     try {
       writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
       oldTip = await commit(work, "feat: a red footer");
+
+      // Part 0: invalid branch_rebuild with missing home_copy evidence (both when refs/heads/<old>
+      // is absent on home AND when an untied refs/heads/<old> exists at project.main) must fail
+      // closed with ZERO restore or bundle orders even while the worker's sole marked branch is old.
+      expect(home.tasks.get("t-guard")?.shape?.home_copy).toBeUndefined();
+      const missingRealAsk = home.devices.ask.bind(home.devices);
+      const missingOrders: string[] = [];
+      const missingSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
+        missingOrders.push(args[1]);
+        return missingRealAsk(...args);
+      });
+      try {
+        home.tasks.placement.setBranchRebuild("t-guard", {
+          deviceId: "other-device",
+          from: old,
+          to: "inf/footer-guard-missing",
+          fromHead: oldTip,
+        });
+        await expect(home.placed.bringBranchHome("t-guard", true)).rejects.toThrow(
+          /could not be confirmed/i,
+        );
+        expect(missingOrders).toEqual([]);
+        expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeDefined();
+
+        // Even if an untied refs/heads/<old> exists on home at project.main while home_copy is
+        // still absent, invalid recovery must stay closed with zero restore or bundle orders.
+        await git(project.home, ["update-ref", `refs/heads/${old}`, project.main]);
+        await expect(home.placed.bringBranchHome("t-guard", true)).rejects.toThrow(
+          /could not be confirmed/i,
+        );
+        expect(missingOrders).toEqual([]);
+        expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeDefined();
+      } finally {
+        missingSpy.mockRestore();
+        await git(project.home, ["update-ref", "-d", `refs/heads/${old}`]).catch(() => undefined);
+        home.tasks.placement.setBranchRebuild("t-guard", null);
+      }
     } finally {
       turn1.open();
     }
@@ -1006,12 +1045,13 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       expect(home.tasks.get("t-guard")?.shape?.home_copy?.sha).toBe(oldTip);
 
       // Inconsistent record while worker marks an unrelated reused old at project.main still fails
-      // closed against home's refs/heads/<old> (oldTip) with zero restore orders sent.
+      // closed against home_copy.sha (oldTip) with zero restore or bundle orders sent.
       await git(work, ["branch", "-m", old, oldSaved]);
       await git(work, ["branch", old, project.main]);
       await git(clone, ["config", "--unset-all", `branch.${oldSaved}.infinitaryTask`]);
       await git(clone, ["config", `branch.${old}.infinitaryTask`, "t-guard"]);
       const adoptsBeforeUnrelated = adoptRequests.length;
+      const bundlesBeforeUnrelated = bundleCalls.length;
       home.tasks.placement.setBranchRebuild("t-guard", {
         deviceId: "other-device",
         from: old,
@@ -1022,9 +1062,87 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
         /could not be confirmed/i,
       );
       expect(adoptRequests.length).toBe(adoptsBeforeUnrelated);
+      expect(bundleCalls.length).toBe(bundlesBeforeUnrelated);
       expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeDefined();
       expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
       expect(home.tasks.get("t-guard")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Part C: conflicting home commit evidence (home's refs/heads/<old> reused at project.main
+      // contradicting home_copy.sha === oldTip) must fail closed with ZERO restore or bundle
+      // orders both when the worker holds unrelated project.main AND when it holds genuine oldTip.
+      await git(project.home, ["update-ref", `refs/heads/${old}`, project.main]);
+      const adoptsBeforeConflict1 = adoptRequests.length;
+      const bundlesBeforeConflict1 = bundleCalls.length;
+      await expect(home.placed.bringBranchHome("t-guard", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(adoptRequests.length).toBe(adoptsBeforeConflict1);
+      expect(bundleCalls.length).toBe(bundlesBeforeConflict1);
+      expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeDefined();
+      expect(home.tasks.get("t-guard")?.shape?.home_copy?.sha).toBe(oldTip);
+      expect(await git(project.home, ["rev-parse", `refs/heads/${old}`])).toBe(project.main);
+
+      // Restore genuine old at oldTip on the worker; home's conflicting ref STILL keeps the guard
+      // closed so neither restore nor bundle runs until the contradiction is resolved.
+      await git(clone, ["config", "--unset-all", `branch.${old}.infinitaryTask`]);
+      await git(work, ["branch", "-D", old]);
+      await git(work, ["branch", "-m", oldSaved, old]);
+      await git(clone, ["config", `branch.${old}.infinitaryTask`, "t-guard"]);
+      const adoptsBeforeConflict2 = adoptRequests.length;
+      const bundlesBeforeConflict2 = bundleCalls.length;
+      await expect(home.placed.bringBranchHome("t-guard", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(adoptRequests.length).toBe(adoptsBeforeConflict2);
+      expect(bundleCalls.length).toBe(bundlesBeforeConflict2);
+      expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeDefined();
+      expect(home.tasks.get("t-guard")?.shape?.home_copy?.sha).toBe(oldTip);
+
+      // Part D: ordinary status, checkout and retirement over the real paired RPC parser succeed
+      // even when a Git-valid nested branch longer than 255 characters carries the task's mark
+      // while a short branch is checked out, while rebuild recovery still fails closed.
+      await git(project.home, ["update-ref", `refs/heads/${old}`, oldTip]);
+      home.tasks.placement.setBranchRebuild("t-guard", null);
+      await git(work, ["switch", "--quiet", old]);
+      const longMarked = `inf/${Array.from({ length: 14 }, (_, i) => `seg${i}-${"a".repeat(16)}`).join("/")}`;
+      expect(longMarked.length).toBeGreaterThan(255);
+      await git(work, ["branch", longMarked, project.main]);
+      await git(clone, ["config", `branch.${longMarked}.infinitaryTask`, "t-guard"]);
+
+      expect(await home.placed.checkedOut("t-guard")).toMatchObject({
+        branch: old,
+        head: oldTip,
+        dirty: false,
+      });
+      expect(await home.placed.unpushed("t-guard", project.main)).toMatchObject({
+        head: oldTip,
+      });
+      const ordinaryStatus = await home.devices.ask(at.deviceId, "inf:working-copy:status", [
+        { task: "t-guard" },
+      ]);
+      expect(ordinaryStatus).toMatchObject({ present: true });
+      expect(ordinaryStatus.markedBranches).toBeUndefined();
+
+      // With branch_rebuild armed, opt-in markedBranches verification still fails closed rather
+      // than ignoring the long marked branch.
+      const bundlesBeforeLong = bundleCalls.length;
+      home.tasks.placement.setBranchRebuild("t-guard", {
+        deviceId: "other-device",
+        from: old,
+        to: rebuilt,
+        fromHead: oldTip,
+      });
+      await expect(home.placed.bringBranchHome("t-guard", true)).rejects.toThrow(
+        /could not be confirmed/i,
+      );
+      expect(bundleCalls.length).toBe(bundlesBeforeLong);
+      expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeDefined();
+
+      // Retirement reads ordinary worker status without markedBranches and cleans up cleanly.
+      home.tasks.close("t-guard", { status: "dropped", reason: "cancelled", actor: "host" });
+      await expect(home.placed.retireClosedCopy("t-guard")).resolves.toBe("removed");
+      expect(home.tasks.get("t-guard")?.workspaceState).toBe("removed");
+      expect(home.tasks.get("t-guard")?.shape?.branch_rebuild).toBeUndefined();
     } finally {
       askSpy.mockRestore();
     }

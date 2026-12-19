@@ -30,6 +30,9 @@ export type BranchRebuildContext = {
   homeBranchHead: (taskId: string, branch: string) => Promise<string | undefined>;
 };
 
+/** A full git commit SHA (SHA-1 or SHA-256), matching `commitSchema`. */
+const COMMIT_SHA = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
+
 // i18n-exempt: internal error returned to crewmate tool answers and developer logs, never shown directly to a person
 const UNCONFIRMED_WORDS =
   "The task's branch on that computer could not be confirmed after an interrupted branch move.";
@@ -94,7 +97,9 @@ export async function rebuildPlacedBranch(
   // before moving the mark so recovery verifies the original ref before restoring.
   let fromHead: string;
   try {
-    const status = await context.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
+    const status = await context.ask(deviceId, "inf:working-copy:status", [
+      { task: taskId, includeMarkedBranches: true },
+    ]);
     const marked = status.markedBranches;
     if (!status.present || !marked || marked.length !== 1 || marked[0]?.branch !== from)
       return { outcome: "failed", error: UNCONFIRMED_WORDS };
@@ -172,7 +177,7 @@ export async function reconcileBranchRebuild(
     (consistent && !listsChange(changes, WORKING_COPY_ADOPT_BRANCH))
   )
     throw new Error(UNCONFIRMED_WORDS);
-  let expectedHead: string | undefined;
+  let expectedHead: string;
   if (consistent) {
     const pending = parsed.data;
     expectedHead = pending.fromHead;
@@ -191,15 +196,20 @@ export async function reconcileBranchRebuild(
       throw new Error(UNCONFIRMED_WORDS);
     }
   } else {
-    // Malformed, self-move or mismatched record: never clear without proof and
-    // never issue a restore from it; verify independently against home's commit.
-    expectedHead =
-      (await context.homeBranchHead(taskId, ownBranch)) ?? record?.shape?.home_copy?.sha;
+    // Malformed, self-move or mismatched record: never issue a restore from it
+    // and never clear without positive, uncontradicted commit evidence tied to
+    // the task's verified home checkpoint.
+    const homeCopySha = record?.shape?.home_copy?.sha;
+    if (!homeCopySha || !COMMIT_SHA.test(homeCopySha)) throw new Error(UNCONFIRMED_WORDS);
+    const homeRefHead = await context.homeBranchHead(taskId, ownBranch);
+    if (homeRefHead !== undefined && homeRefHead !== homeCopySha)
+      throw new Error(UNCONFIRMED_WORDS);
+    expectedHead = homeCopySha;
   }
   let status: WorkOrderResponse<"inf:working-copy:status">;
   try {
     status = await context.ask(deviceId, "inf:working-copy:status", [
-      { task: taskId, ...(expectedHead ? { expectedHead } : {}) },
+      { task: taskId, includeMarkedBranches: true, expectedHead },
     ]);
   } catch {
     throw new Error(UNCONFIRMED_WORDS);
@@ -210,7 +220,7 @@ export async function reconcileBranchRebuild(
     !marked ||
     marked.length !== 1 ||
     marked[0]?.branch !== ownBranch ||
-    (expectedHead !== undefined && marked[0].holdsExpected !== true)
+    marked[0].holdsExpected !== true
   )
     throw new Error(UNCONFIRMED_WORDS);
   const current = context.tasks.get(taskId);

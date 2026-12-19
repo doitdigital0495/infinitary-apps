@@ -68,9 +68,9 @@ export async function workingCopyOrder<H extends CopyingConversation>(
       );
     }
     case "inf:working-copy:status": {
-      const [{ task, pushed, expectedHead }] =
+      const [{ task, pushed, includeMarkedBranches, expectedHead }] =
         request as WorkOrderRequest<"inf:working-copy:status">;
-      return copies.status(task, pushed, expectedHead);
+      return copies.status(task, pushed, { includeMarkedBranches, expectedHead });
     }
     case "inf:working-copy:check-files": {
       const [{ task, files }] = request as WorkOrderRequest<"inf:working-copy:check-files">;

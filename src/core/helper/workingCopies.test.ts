@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
+import { workingCopyOrders } from "@shared/workCopyOrders";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { bundleRef, takeBundle } from "../workspace/bundles";
@@ -459,7 +460,6 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 1,
       origin,
       folder: copies.dir("t-keep"),
-      markedBranches: [{ branch: "fm/task-t-keep", head: tip }],
       checkedOut: { branch: "fm/task-t-keep", head: tip, dirty: true },
     });
 
@@ -563,7 +563,6 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 2,
       origin,
       folder: copies.dir(task),
-      markedBranches: [{ branch: `fm/task-${task}`, head: onBranch }],
       checkedOut: { branch: null, head: checkedOut, dirty: false },
     });
 
@@ -689,7 +688,6 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 0,
       origin,
       folder: copies.dir(task),
-      markedBranches: [{ branch: `fm/task-${task}`, head: main }],
       checkedOut: { branch: `fm/task-${task}`, head: main, dirty: true },
     });
     const { kept } = await copies.keep(task);
@@ -876,7 +874,6 @@ describe("the working copies a computer that runs work keeps", () => {
       unlandedCommits: 1,
       origin: null,
       folder: copies.dir("t-meter"),
-      markedBranches: [{ branch: "fm/task-t-meter", head }],
       checkedOut: { branch: "fm/task-t-meter", head, dirty: true },
     });
     const { kept } = await copies.keep("t-meter");
@@ -942,7 +939,7 @@ describe("the working copies a computer that runs work keeps", () => {
     expect(existsSync(join(dir, ".infinitary-artifacts", "run-41", "artifact-10.zip"))).toBe(false);
   });
 
-  it("checks expectedHead on status and refuses to restore a mark onto an unrelated reused branch or self-move", async () => {
+  it("omits markedBranches on ordinary status, checks expectedHead when requested, and refuses restore onto an unrelated reused branch or self-move", async () => {
     const { origin, main } = await project();
     const { copies } = computer();
     const task = "t-expected-head";
@@ -955,18 +952,31 @@ describe("the working copies a computer that runs work keeps", () => {
     writeFileSync(join(dir, "footer.html"), "<footer>red</footer>\n");
     const oldTip = await commitAll(dir, "feat: red footer");
 
+    // Ordinary status omits markedBranches; opting in returns marked branches with heads and holdsExpected.
+    expect((await copies.status(task)).markedBranches).toBeUndefined();
+    expect(
+      (await copies.status(task, undefined, { includeMarkedBranches: true })).markedBranches,
+    ).toEqual([{ branch: old, head: oldTip }]);
+
     // Exact head and descendants satisfy expectedHead; unrelated commits do not.
-    expect((await copies.status(task, undefined, oldTip)).markedBranches).toEqual([
-      { branch: old, head: oldTip, holdsExpected: true },
-    ]);
+    expect(
+      (await copies.status(task, undefined, { includeMarkedBranches: true, expectedHead: oldTip }))
+        .markedBranches,
+    ).toEqual([{ branch: old, head: oldTip, holdsExpected: true }]);
     writeFileSync(join(dir, "footer.html"), "<footer>crimson</footer>\n");
     const nextTip = await commitAll(dir, "feat: crimson footer");
-    expect((await copies.status(task, undefined, oldTip)).markedBranches).toEqual([
-      { branch: old, head: nextTip, holdsExpected: true },
-    ]);
-    expect((await copies.status(task, undefined, "a".repeat(40))).markedBranches).toEqual([
-      { branch: old, head: nextTip, holdsExpected: false },
-    ]);
+    expect(
+      (await copies.status(task, undefined, { includeMarkedBranches: true, expectedHead: oldTip }))
+        .markedBranches,
+    ).toEqual([{ branch: old, head: nextTip, holdsExpected: true }]);
+    expect(
+      (
+        await copies.status(task, undefined, {
+          includeMarkedBranches: true,
+          expectedHead: "a".repeat(40),
+        })
+      ).markedBranches,
+    ).toEqual([{ branch: old, head: nextTip, holdsExpected: false }]);
 
     // Self-move restore is refused without unmarking the branch or releasing its remote.
     await inheritWorktreeRemotes(clone, dir, { origin }, old);
@@ -991,7 +1001,10 @@ describe("the working copies a computer that runs work keeps", () => {
     await expect(git(clone, ["config", "--get", `branch.${old}.infinitaryTask`])).rejects.toThrow();
 
     await git(clone, ["config", `branch.${old}.infinitaryTask`, task]);
-    expect((await copies.status(task, undefined, nextTip)).markedBranches).toEqual([
+    expect(
+      (await copies.status(task, undefined, { includeMarkedBranches: true, expectedHead: nextTip }))
+        .markedBranches,
+    ).toEqual([
       { branch: old, head: main, holdsExpected: false },
       { branch: rebuilt, head: main, holdsExpected: false },
     ]);
@@ -1001,14 +1014,28 @@ describe("the working copies a computer that runs work keeps", () => {
     await git(dir, ["branch", "-D", old]);
     await git(dir, ["branch", "-m", oldSaved, old]);
     await copies.adoptBranch(task, rebuilt, old, true, nextTip);
-    expect((await copies.status(task, undefined, nextTip)).markedBranches).toEqual([
-      { branch: old, head: nextTip, holdsExpected: true },
-    ]);
+    expect(
+      (await copies.status(task, undefined, { includeMarkedBranches: true, expectedHead: nextTip }))
+        .markedBranches,
+    ).toEqual([{ branch: old, head: nextTip, holdsExpected: true }]);
     await git(dir, ["branch", extra, main]);
     await git(clone, ["config", `branch.${extra}.infinitaryTask`, task]);
-    expect((await copies.status(task, undefined, nextTip)).markedBranches).toEqual([
+    expect(
+      (await copies.status(task, undefined, { includeMarkedBranches: true, expectedHead: nextTip }))
+        .markedBranches,
+    ).toEqual([
       { branch: old, head: nextTip, holdsExpected: true },
       { branch: extra, head: main, holdsExpected: false },
     ]);
+
+    // A Git-valid nested branch longer than 255 characters carrying the task's mark must not break
+    // ordinary status reads or response schema parsing while a short branch is checked out.
+    const longMarked = `inf/${Array.from({ length: 14 }, (_, i) => `seg${i}-${"a".repeat(16)}`).join("/")}`;
+    expect(longMarked.length).toBeGreaterThan(255);
+    await git(dir, ["branch", longMarked, main]);
+    await git(clone, ["config", `branch.${longMarked}.infinitaryTask`, task]);
+    const ordinary = await copies.status(task);
+    expect(ordinary.markedBranches).toBeUndefined();
+    expect(workingCopyOrders["inf:working-copy:status"].response.parse(ordinary)).toEqual(ordinary);
   });
 });

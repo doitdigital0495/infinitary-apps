@@ -546,8 +546,9 @@ export class WorkingCopies {
   async status(
     task: string,
     pushed?: string,
-    expectedHead?: string,
+    marked?: { includeMarkedBranches?: boolean; expectedHead?: string },
   ): Promise<WorkOrderResponse<"inf:working-copy:status">> {
+    const wantMarked = Boolean(marked?.includeMarkedBranches || marked?.expectedHead);
     const workspace = await this.workspaceOf(task);
     if (!workspace) {
       const left = await this.leftoverOf(task);
@@ -555,14 +556,16 @@ export class WorkingCopies {
       const origin = await git(left.repoDir, ["config", "--get", "remote.origin.url"]).catch(
         () => "",
       );
-      const markedBranches = await markedBranchesOf(left.repoDir, task, expectedHead);
+      const markedBranches = wantMarked
+        ? await markedBranchesOf(left.repoDir, task, marked?.expectedHead)
+        : undefined;
       return {
         present: true,
         ...(await this.workspace.taskWorkStatus(left)),
         origin: origin || null,
         folder: null,
         leftoverBranch: left.branch,
-        markedBranches,
+        ...(markedBranches ? { markedBranches } : {}),
       };
     }
     const held = await this.workspace.taskWorkStatus(workspace, { strict: true });
@@ -580,13 +583,15 @@ export class WorkingCopies {
     const former = checkedOut?.branch ? await renamedFrom(workspace.cwd, checkedOut.branch) : [];
     const unpushed =
       pushed && checkedOut ? await unpushedPast(workspace.cwd, pushed, checkedOut.head) : undefined;
-    const markedBranches = await markedBranchesOf(workspace.repoDir, task, expectedHead);
+    const markedBranches = wantMarked
+      ? await markedBranchesOf(workspace.repoDir, task, marked?.expectedHead)
+      : undefined;
     return {
       present: true,
       ...held,
       origin: origin || null,
       folder: workspace.cwd,
-      markedBranches,
+      ...(markedBranches ? { markedBranches } : {}),
       ...(checkedOut
         ? { checkedOut: { ...checkedOut, ...(former.length ? { renamedFrom: former } : {}) } }
         : {}),
