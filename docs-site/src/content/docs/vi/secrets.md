@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "b3aa55749f08022c"
+    "083bc07492b7c838"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -176,7 +176,7 @@ Bí mật mới bắt đầu ở **Hỏi bạn**, nên hiện một thẻ trừ 
 
 Chọn **Luôn cho phép**, rồi đánh dấu các dự án và máy tính mà nó áp dụng.
 Bạn chọn ít nhất một dự án và ít nhất một máy tính; máy tính của thuyền phó được đánh dấu sẵn.
-Khi đó thủy thủ đoàn dùng bí mật mà không cần thẻ nếu một chương trình chạy từ tác vụ của dự án đã chọn, trên máy tính đã chọn.
+Khi đó thủy thủ đoàn dùng bí mật mà không cần thẻ nếu một chương trình chạy trong bản sao làm việc của tác vụ thuộc dự án đã chọn, trên máy tính đã chọn.
 Mọi bí mật mà một lần chạy nêu tên đều phải cho phép, và quyết định đã lưu là **Không bao giờ** hoặc **Hỏi** vẫn được ưu tiên.
 
 Máy tính của bạn yêu cầu xác nhận mỗi khi bạn bật, thay đổi hoặc quay lại **Hỏi bạn**.

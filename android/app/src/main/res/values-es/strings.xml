@@ -5242,9 +5242,10 @@
     <string name="secretsGrantAsks">Te pregunta</string>
     <string name="secretsGrantComputers">En estas computadoras</string>
     <string name="secretsGrantConfirmSave">Confirma que la tripulación puede usar siempre %1$s donde elegiste.</string>
-    <string name="secretsGrantConfirmStop">Confirma que la tripulación te pregunta de nuevo antes de usar %1$s.</string>
+    <string name="secretsGrantConfirmStop">Confirma que %1$s pierde su regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.</string>
     <string name="secretsGrantDraft">Aún sin guardar. Nada está siempre permitido hasta que confirmes.</string>
-    <string name="secretsGrantExplain">La tripulación lo usa sin tarjeta cuando un programa se ejecuta desde una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.</string>
+    <string name="secretsGrantDraftEdit">Cambios sin guardar. La regla guardada sigue aplicándose hasta que confirmes.</string>
+    <string name="secretsGrantExplain">La tripulación lo usa sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.</string>
     <string name="secretsGrantGone">Ya no está disponible, por lo que no se conserva: %1$s</string>
     <string name="secretsGrantHomeComputer">La computadora del primer oficial</string>
     <string name="secretsGrantNeedChoices">Elige al menos un proyecto y una computadora. No cambió nada.</string>

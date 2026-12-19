@@ -4319,9 +4319,10 @@
 "secretsGrantAsks" = "Vous demande";
 "secretsGrantComputers" = "Sur ces ordinateurs";
 "secretsGrantConfirmSave" = "Confirmez que l’équipage peut toujours utiliser %1$@ là où vous l’avez choisi.";
-"secretsGrantConfirmStop" = "Confirmez que l’équipage vous redemande avant d’utiliser %1$@.";
+"secretsGrantConfirmStop" = "Confirmez que %1$@ perd sa règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.";
 "secretsGrantDraft" = "Pas encore enregistré. Rien n’est toujours autorisé tant que vous ne confirmez pas.";
-"secretsGrantExplain" = "L’équipage l’utilise sans carte quand un programme s’exécute depuis une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.";
+"secretsGrantDraftEdit" = "Modifications non enregistrées. La règle enregistrée continue de s’appliquer tant que vous ne confirmez pas.";
+"secretsGrantExplain" = "L’équipage l’utilise sans carte quand un programme s’exécute dans la copie de travail d’une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.";
 "secretsGrantGone" = "N’existe plus, donc non conservé : %1$@";
 "secretsGrantHomeComputer" = "L’ordinateur du second";
 "secretsGrantNeedChoices" = "Choisissez au moins un projet et un ordinateur. Rien n’a changé.";

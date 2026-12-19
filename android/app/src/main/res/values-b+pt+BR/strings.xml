@@ -5242,9 +5242,10 @@
     <string name="secretsGrantAsks">Pergunta a você</string>
     <string name="secretsGrantComputers">Nestes computadores</string>
     <string name="secretsGrantConfirmSave">Confirme que a tripulação pode sempre usar %1$s onde você escolheu.</string>
-    <string name="secretsGrantConfirmStop">Confirme que a tripulação volta a perguntar antes de usar %1$s.</string>
+    <string name="secretsGrantConfirmStop">Confirme que %1$s perde a regra «Sempre permitido». Decisões salvas e permissões de tarefa continuam valendo.</string>
     <string name="secretsGrantDraft">Ainda não salvo. Nada fica sempre permitido até você confirmar.</string>
-    <string name="secretsGrantExplain">A tripulação usa sem cartão quando um programa roda a partir de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.</string>
+    <string name="secretsGrantDraftEdit">Alterações não salvas. A regra salva continua valendo até você confirmar.</string>
+    <string name="secretsGrantExplain">A tripulação usa sem cartão quando um programa roda dentro da cópia de trabalho de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.</string>
     <string name="secretsGrantGone">Não está mais disponível, por isso não é mantido: %1$s</string>
     <string name="secretsGrantHomeComputer">O computador do imediato</string>
     <string name="secretsGrantNeedChoices">Escolha pelo menos um projeto e um computador. Nada mudou.</string>

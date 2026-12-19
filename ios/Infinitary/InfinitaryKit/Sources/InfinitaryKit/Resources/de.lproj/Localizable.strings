@@ -4319,9 +4319,10 @@
 "secretsGrantAsks" = "Fragt dich";
 "secretsGrantComputers" = "Auf diesen Computern";
 "secretsGrantConfirmSave" = "Bestätige, dass die Crew %1$@ dort immer nutzen darf, wo du es gewählt hast.";
-"secretsGrantConfirmStop" = "Bestätige, dass die Crew dich vor jeder Nutzung von %1$@ wieder fragt.";
+"secretsGrantConfirmStop" = "Bestätige, dass %1$@ seine Regel „Immer erlaubt“ verliert. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.";
 "secretsGrantDraft" = "Noch nicht gespeichert. Nichts ist immer erlaubt, bis du bestätigst.";
-"secretsGrantExplain" = "Die Crew nutzt es ohne Karte, wenn ein Programm aus einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.";
+"secretsGrantDraftEdit" = "Änderungen noch nicht gespeichert. Die gespeicherte Regel gilt weiter, bis du bestätigst.";
+"secretsGrantExplain" = "Die Crew nutzt es ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.";
 "secretsGrantGone" = "Nicht mehr verfügbar, daher nicht beibehalten: %1$@";
 "secretsGrantHomeComputer" = "Der Computer des ersten Offiziers";
 "secretsGrantNeedChoices" = "Wähle mindestens ein Projekt und einen Computer. Nichts wurde geändert.";

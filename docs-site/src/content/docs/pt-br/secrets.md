@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "b3aa55749f08022c"
+    "083bc07492b7c838"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -176,7 +176,7 @@ Segredos novos começam em **Pergunta a você**, que mostra um cartão, a menos 
 
 Escolha **Sempre permitido** e marque os projetos e os computadores que ele cobre.
 Você escolhe pelo menos um projeto e pelo menos um computador; o computador do imediato já vem marcado.
-A tripulação então usa o segredo sem cartão quando um programa roda a partir de uma tarefa de um projeto escolhido, em um computador escolhido.
+A tripulação então usa o segredo sem cartão quando um programa roda dentro da cópia de trabalho de uma tarefa de um projeto escolhido, em um computador escolhido.
 Todo segredo que uma execução nomeia precisa permiti-lo, e uma decisão salva de **Nunca** ou **Perguntar** continua valendo.
 
 Seu computador pede confirmação sempre que você o ativa, o altera ou volta para **Pergunta a você**.

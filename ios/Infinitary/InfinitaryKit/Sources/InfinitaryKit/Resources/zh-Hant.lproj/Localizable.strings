@@ -4319,9 +4319,10 @@
 "secretsGrantAsks" = "每次詢問";
 "secretsGrantComputers" = "在這些電腦上";
 "secretsGrantConfirmSave" = "確認船員可在你選定的範圍內一律使用%1$@。";
-"secretsGrantConfirmStop" = "確認船員在使用%1$@之前會再次詢問你。";
+"secretsGrantConfirmStop" = "確認%1$@不再有「一律允許」規則。已儲存的決定和任務允許仍然有效。";
 "secretsGrantDraft" = "尚未儲存。在你確認之前，沒有任何內容被一律允許。";
-"secretsGrantExplain" = "當程式從所選專案的任務中執行時，船員不需卡片即可使用。已儲存的「永不」或「詢問」決定仍然優先。";
+"secretsGrantDraftEdit" = "變更尚未儲存。在你確認之前，已儲存的規則繼續生效。";
+"secretsGrantExplain" = "當程式在所選專案任務的工作副本內執行時，船員不需卡片即可使用。已儲存的「永不」或「詢問」決定仍然優先。";
 "secretsGrantGone" = "已無法使用，因此不再保留：%1$@";
 "secretsGrantHomeComputer" = "大副的電腦";
 "secretsGrantNeedChoices" = "請至少選擇一個專案和一部電腦。沒有任何變更。";

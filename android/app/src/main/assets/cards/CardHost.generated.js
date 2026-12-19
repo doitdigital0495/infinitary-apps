@@ -115387,33 +115387,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `أكّد أن الطاقم سيسألك مجددًا قبل استخدام ${name}.`;
+        return `أكّد أن ${name} يفقد قاعدة «مسموح دائمًا». تظل القرارات المحفوظة وأذونات المهام سارية.`;
       case "de":
-        return `Bestätige, dass die Crew dich vor jeder Nutzung von ${name} wieder fragt.`;
+        return `Bestätige, dass ${name} seine Regel „Immer erlaubt“ verliert. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.`;
       case "es":
-        return `Confirma que la tripulación te pregunta de nuevo antes de usar ${name}.`;
+        return `Confirma que ${name} pierde su regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.`;
       case "fr":
-        return `Confirmez que l’équipage vous redemande avant d’utiliser ${name}.`;
+        return `Confirmez que ${name} perd sa règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.`;
       case "ja":
-        return `乗組員が${name}を使う前に再び確認することを確認してください。`;
+        return `${name}の「常に許可」ルールがなくなることを確認してください。保存済みの判断とタスクの許可は引き続き有効です。`;
       case "ko":
-        return `선원들이 ${name}을(를) 사용하기 전에 다시 묻도록 확인하세요.`;
+        return `${name}의 항상 허용 규칙이 없어짐을 확인하세요. 저장된 결정과 작업 허용은 계속 적용됩니다.`;
       case "pt-BR":
-        return `Confirme que a tripulação volta a perguntar antes de usar ${name}.`;
+        return `Confirme que ${name} perde a regra «Sempre permitido». Decisões salvas e permissões de tarefa continuam valendo.`;
       case "ru":
-        return `Подтвердите, что экипаж снова спрашивает вас перед использованием ${name}.`;
+        return `Подтвердите, что у ${name} исчезает правило «Разрешено всегда». Сохранённые решения и разрешения для задач продолжают действовать.`;
       case "vi":
-        return `Xác nhận rằng thủy thủ đoàn sẽ hỏi lại bạn trước khi dùng ${name}.`;
+        return `Xác nhận rằng ${name} mất quy tắc Luôn cho phép. Quyết định đã lưu và quyền cho tác vụ vẫn áp dụng.`;
       case "zh-Hans":
-        return `确认船员在使用${name}之前会再次询问你。`;
+        return `确认${name}不再有“始终允许”规则。已保存的决定和任务允许仍然有效。`;
       case "zh-Hant":
-        return `確認船員在使用${name}之前會再次詢問你。`;
+        return `確認${name}不再有「一律允許」規則。已儲存的決定和任務允許仍然有效。`;
       case "en-XA":
-        return `[Çöñƒîŕɱ ţĥáţ ţĥé çŕéŵ ášķš ýöû áĝáîñ ƀéƒöŕé ûšîñĝ ${name}. ~~~~~~~~~~~~~~~~~]`;
+        return `[Çöñƒîŕɱ ţĥáţ ${name} ļöšéš îţš Åļŵáýš áļļöŵéð ŕûļé. Šáṽéð ðéçîšîöñš áñð ţášķ áļļöŵáñçéš šţîļļ áþþļý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Confirm that the crew asks you again before using ‬${name}‮.‬`;
+        return `‮Confirm that ‬${name}‮ loses its Always allowed rule. Saved decisions and task allowances still apply.‬`;
     }
-    return `Confirm that the crew asks you again before using ${name}.`;
+    return `Confirm that ${name} loses its Always allowed rule. Saved decisions and task allowances still apply.`;
   }
   function secretsGrantDraft() {
     switch (currentLanguage()) {
@@ -115446,36 +115446,67 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not saved yet. Nothing is always allowed until you confirm.`;
   }
+  function secretsGrantDraftEdit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُحفظ التغييرات بعد. تظل القاعدة المحفوظة سارية حتى تؤكد.`;
+      case "de":
+        return `Änderungen noch nicht gespeichert. Die gespeicherte Regel gilt weiter, bis du bestätigst.`;
+      case "es":
+        return `Cambios sin guardar. La regla guardada sigue aplicándose hasta que confirmes.`;
+      case "fr":
+        return `Modifications non enregistrées. La règle enregistrée continue de s’appliquer tant que vous ne confirmez pas.`;
+      case "ja":
+        return `変更はまだ保存されていません。確認するまで、保存済みのルールが引き続き適用されます。`;
+      case "ko":
+        return `변경 사항이 아직 저장되지 않았습니다. 확인하기 전까지 저장된 규칙이 계속 적용됩니다.`;
+      case "pt-BR":
+        return `Alterações não salvas. A regra salva continua valendo até você confirmar.`;
+      case "ru":
+        return `Изменения не сохранены. Сохранённое правило действует, пока вы не подтвердите.`;
+      case "vi":
+        return `Chưa lưu thay đổi. Quy tắc đã lưu vẫn áp dụng cho đến khi bạn xác nhận.`;
+      case "zh-Hans":
+        return `更改尚未保存。在你确认之前，已保存的规则继续生效。`;
+      case "zh-Hant":
+        return `變更尚未儲存。在你確認之前，已儲存的規則繼續生效。`;
+      case "en-XA":
+        return `[Éðîţš ñöţ šáṽéð ýéţ. Ţĥé šáṽéð ŕûļé ķééþš áþþļýîñĝ ûñţîļ ýöû çöñƒîŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edits not saved yet. The saved rule keeps applying until you confirm.‬`;
+    }
+    return `Edits not saved yet. The saved rule keeps applying until you confirm.`;
+  }
   function secretsGrantExplain() {
     switch (currentLanguage()) {
       case "ar":
-        return `يستخدمه الطاقم دون بطاقة عندما يعمل برنامج من مهمة في مشروع مختار. يبقى قرار «أبدًا» أو «اسأل» المحفوظ هو الأقوى.`;
+        return `يستخدمه الطاقم دون بطاقة عندما يعمل برنامج داخل النسخة العاملة لمهمة في مشروع مختار. يبقى قرار «أبدًا» أو «اسأل» المحفوظ هو الأقوى.`;
       case "de":
-        return `Die Crew nutzt es ohne Karte, wenn ein Programm aus einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.`;
+        return `Die Crew nutzt es ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.`;
       case "es":
-        return `La tripulación lo usa sin tarjeta cuando un programa se ejecuta desde una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.`;
+        return `La tripulación lo usa sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.`;
       case "fr":
-        return `L’équipage l’utilise sans carte quand un programme s’exécute depuis une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.`;
+        return `L’équipage l’utilise sans carte quand un programme s’exécute dans la copie de travail d’une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.`;
       case "ja":
-        return `選んだプロジェクトのタスクからプログラムが実行されると、乗組員はカードなしで使います。保存済みの「許可しない」または「確認する」の判断が引き続き優先されます。`;
+        return `選んだプロジェクトのタスクの作業コピー内でプログラムが実行されると、乗組員はカードなしで使います。保存済みの「許可しない」または「確認する」の判断が引き続き優先されます。`;
       case "ko":
-        return `선택한 프로젝트의 작업에서 프로그램이 실행되면 선원들이 카드 없이 사용합니다. 저장된 허용 안 함 또는 묻기 결정이 계속 우선합니다.`;
+        return `선택한 프로젝트의 작업 사본 안에서 프로그램이 실행되면 선원들이 카드 없이 사용합니다. 저장된 허용 안 함 또는 묻기 결정이 계속 우선합니다.`;
       case "pt-BR":
-        return `A tripulação usa sem cartão quando um programa roda a partir de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.`;
+        return `A tripulação usa sem cartão quando um programa roda dentro da cópia de trabalho de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.`;
       case "ru":
-        return `Экипаж использует его без карточки, когда программа запускается из задачи выбранного проекта. Сохранённое решение «Никогда» или «Спрашивать» по-прежнему главнее.`;
+        return `Экипаж использует его без карточки, когда программа запускается внутри рабочей копии задачи выбранного проекта. Сохранённое решение «Никогда» или «Спрашивать» по-прежнему главнее.`;
       case "vi":
-        return `Thủy thủ đoàn dùng mà không cần thẻ khi một chương trình chạy từ tác vụ của dự án đã chọn. Quyết định đã lưu là Không bao giờ hoặc Hỏi vẫn được ưu tiên.`;
+        return `Thủy thủ đoàn dùng mà không cần thẻ khi một chương trình chạy trong bản sao làm việc của tác vụ thuộc dự án đã chọn. Quyết định đã lưu là Không bao giờ hoặc Hỏi vẫn được ưu tiên.`;
       case "zh-Hans":
-        return `当程序从所选项目的任务中运行时，船员无需卡片即可使用。已保存的“从不”或“询问”决定仍然优先。`;
+        return `当程序在所选项目任务的工作副本内运行时，船员无需卡片即可使用。已保存的“从不”或“询问”决定仍然优先。`;
       case "zh-Hant":
-        return `當程式從所選專案的任務中執行時，船員不需卡片即可使用。已儲存的「永不」或「詢問」決定仍然優先。`;
+        return `當程式在所選專案任務的工作副本內執行時，船員不需卡片即可使用。已儲存的「永不」或「詢問」決定仍然優先。`;
       case "en-XA":
-        return `[Ţĥé çŕéŵ ûšéš îţ ŵîţĥ ñö çáŕð ŵĥéñ á þŕöĝŕáɱ ŕûñš ƒŕöɱ á ţášķ îñ á þîçķéð þŕöĵéçţ. Å šáṽéð Ñéṽéŕ öŕ Åšķ ðéçîšîöñ šţîļļ ŵîñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé çŕéŵ ûšéš îţ ŵîţĥ ñö çáŕð ŵĥéñ á þŕöĝŕáɱ ŕûñš îñšîðé ţĥé ŵöŕķîñĝ çöþý öƒ á ţášķ îñ á þîçķéð þŕöĵéçţ. Å šáṽéð Ñéṽéŕ öŕ Åšķ ðéçîšîöñ šţîļļ ŵîñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The crew uses it with no card when a program runs from a task in a picked project. A saved Never or Ask decision still wins.‬`;
+        return `‮The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins.‬`;
     }
-    return `The crew uses it with no card when a program runs from a task in a picked project. A saved Never or Ask decision still wins.`;
+    return `The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins.`;
   }
   function secretsGrantGone(input2) {
     const names = input2.names;
@@ -223317,6 +223348,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGrantConfirmSave,
     secretsGrantConfirmStop,
     secretsGrantDraft,
+    secretsGrantDraftEdit,
     secretsGrantExplain,
     secretsGrantGone,
     secretsGrantHomeComputer,
@@ -229665,6 +229697,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGrantConfirmSave": ["name"],
     "secretsGrantConfirmStop": ["name"],
     "secretsGrantDraft": [],
+    "secretsGrantDraftEdit": [],
     "secretsGrantExplain": [],
     "secretsGrantGone": ["names"],
     "secretsGrantHomeComputer": [],

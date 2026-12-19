@@ -73,25 +73,36 @@ async function fixture(options: { choices?: boolean; confirm?: boolean } = {}) {
   return { settings, replace, confirms: () => confirms };
 }
 
-const allow = (projects: string[], computers: string[]) => ({
-  kind: "allow-always" as const,
-  ref: "deploy-key",
-  projects,
-  computers,
-});
+/** The action a window sends: the row it shows names the credential it saw. */
+async function allow(settings: SecretsSettings, projects: string[], computers: string[]) {
+  const row = (await settings.view()).entries[0];
+  if (!row) throw new Error("No row shown.");
+  return {
+    kind: "allow-always" as const,
+    ref: row.ref,
+    version: row.version,
+    revision: row.revision,
+    projects,
+    computers,
+  };
+}
 
 describe("the Always allowed switch on a Secrets row", () => {
   it("saves the picked projects and computers under one confirmation, and Asks you removes them under another", async () => {
     const { settings, confirms } = await fixture();
     const before = confirms();
-    const saved = await settings.action(allow(["WEB"], [GRANT_HOME_COMPUTER, "work-1"]));
+    const saved = await settings.action(
+      await allow(settings, ["WEB"], [GRANT_HOME_COMPUTER, "work-1"]),
+    );
     expect(saved.grants).toMatchObject([
       { secret: "deploy-key", projects: ["WEB"], computers: [GRANT_HOME_COMPUTER, "work-1"] },
     ]);
     expect(saved.grantChoices).toEqual(CHOICES);
     expect(confirms() - before).toBe(1);
 
-    const changed = await settings.action(allow(["WEB", "DOCS"], [GRANT_HOME_COMPUTER]));
+    const changed = await settings.action(
+      await allow(settings, ["WEB", "DOCS"], [GRANT_HOME_COMPUTER]),
+    );
     expect(changed.grants).toHaveLength(1);
     expect(changed.grants?.[0]).toMatchObject({ projects: ["WEB", "DOCS"] });
 
@@ -102,7 +113,7 @@ describe("the Always allowed switch on a Secrets row", () => {
 
   it("saves nothing when the confirmation is refused", async () => {
     const { settings } = await fixture({ confirm: false });
-    const view = await settings.action(allow(["WEB"], [GRANT_HOME_COMPUTER]));
+    const view = await settings.action(await allow(settings, ["WEB"], [GRANT_HOME_COMPUTER]));
     expect(view.grants).toEqual([]);
   });
 
@@ -115,7 +126,7 @@ describe("the Always allowed switch on a Secrets row", () => {
       [["NOPE"], [GRANT_HOME_COMPUTER]],
       [["WEB"], ["invented-computer"]],
     ] as const) {
-      const view = await settings.action(allow([...projects], [...computers]));
+      const view = await settings.action(await allow(settings, [...projects], [...computers]));
       expect(view.grants).toEqual([]);
     }
     expect(confirms()).toBe(before);
@@ -124,13 +135,32 @@ describe("the Always allowed switch on a Secrets row", () => {
   it("saves nothing when the credential was replaced after the row was read", async () => {
     const { settings, replace } = await fixture();
     replace.next = true;
-    const view = await settings.action(allow(["WEB"], [GRANT_HOME_COMPUTER]));
+    const view = await settings.action(await allow(settings, ["WEB"], [GRANT_HOME_COMPUTER]));
     expect(view.grants).toEqual([]);
+  });
+
+  it("asks nothing when the row shown names a credential that was replaced before the click", async () => {
+    const { settings, confirms } = await fixture();
+    const shown = await allow(settings, ["WEB"], [GRANT_HOME_COMPUTER]);
+    const row = (await settings.view()).entries[0];
+    if (!row) throw new Error("No row shown.");
+    await settings.put({
+      ref: row.ref,
+      label: row.label,
+      value: "replacement-invented-token",
+      expectedVersion: row.version,
+      expectedRevision: row.revision,
+      environment: "",
+    });
+    const before = confirms();
+    const view = await settings.action(shown);
+    expect(view.grants).toEqual([]);
+    expect(confirms()).toBe(before);
   });
 
   it("offers no switch where the home lists no projects and computers", async () => {
     const { settings } = await fixture({ choices: false });
-    const view = await settings.action(allow(["WEB"], [GRANT_HOME_COMPUTER]));
+    const view = await settings.action(await allow(settings, ["WEB"], [GRANT_HOME_COMPUTER]));
     expect(view.grants).toBeUndefined();
     expect(view.grantChoices).toBeUndefined();
   });

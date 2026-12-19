@@ -4874,9 +4874,10 @@
     <string name="secretsGrantAsks">Hỏi bạn</string>
     <string name="secretsGrantComputers">Trên các máy tính này</string>
     <string name="secretsGrantConfirmSave">Xác nhận rằng thủy thủ đoàn luôn được dùng %1$s ở nơi bạn đã chọn.</string>
-    <string name="secretsGrantConfirmStop">Xác nhận rằng thủy thủ đoàn sẽ hỏi lại bạn trước khi dùng %1$s.</string>
+    <string name="secretsGrantConfirmStop">Xác nhận rằng %1$s mất quy tắc Luôn cho phép. Quyết định đã lưu và quyền cho tác vụ vẫn áp dụng.</string>
     <string name="secretsGrantDraft">Chưa được lưu. Chưa có gì được luôn cho phép cho đến khi bạn xác nhận.</string>
-    <string name="secretsGrantExplain">Thủy thủ đoàn dùng mà không cần thẻ khi một chương trình chạy từ tác vụ của dự án đã chọn. Quyết định đã lưu là Không bao giờ hoặc Hỏi vẫn được ưu tiên.</string>
+    <string name="secretsGrantDraftEdit">Chưa lưu thay đổi. Quy tắc đã lưu vẫn áp dụng cho đến khi bạn xác nhận.</string>
+    <string name="secretsGrantExplain">Thủy thủ đoàn dùng mà không cần thẻ khi một chương trình chạy trong bản sao làm việc của tác vụ thuộc dự án đã chọn. Quyết định đã lưu là Không bao giờ hoặc Hỏi vẫn được ưu tiên.</string>
     <string name="secretsGrantGone">Không còn khả dụng nên không được giữ lại: %1$s</string>
     <string name="secretsGrantHomeComputer">Máy tính của thuyền phó</string>
     <string name="secretsGrantNeedChoices">Chọn ít nhất một dự án và một máy tính. Không có gì thay đổi.</string>

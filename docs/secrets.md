@@ -570,7 +570,7 @@ The card's Always allow line says how far a project key reaches (`SECRET_APPROVA
 ## Always allowed
 
 Always allowed is a switch on every crew-visible Secrets row, linked or kept, between Asks you (the default) and Always allowed (INA-7's plan, part 3, the captain's answer "Any program the crew runs inside the projects you pick").
-It widens the recorded rule that a lasting Allow names one exact run: an Always allowed secret goes to any program the crew runs from a task of a picked project, on a picked computer, with no card and no confirmation per run.
+It widens the recorded rule that a lasting Allow names one exact run: an Always allowed secret goes to any program the crew runs inside the working copy of a task of a picked project, on a picked computer, with no card and no confirmation per run.
 Only a project the person picks counts: a grant names at least one project, by its key, and no grant covers every project, so a run from a task of no picked project asks as before.
 A run is covered by the host's own records, never by the request: the project is the key of the project the asking task belongs to (`projectOf` in `ProtectedSecretsOptions`, from the task record), and the computer is the first mate's own (`home`) or the id of the computer that runs work the program runs on (`UseComputer.id`).
 The person ticks each computer apart, and the first mate's computer starts ticked; a grant names at least one.

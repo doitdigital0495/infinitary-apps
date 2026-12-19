@@ -4510,6 +4510,7 @@ public enum PhoneMessages {
     public static func `secretsGrantConfirmSave`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmSave", [`name`]) }
     public static func `secretsGrantConfirmStop`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmStop", [`name`]) }
     public static func `secretsGrantDraft`() -> String { PhoneWords.format("secretsGrantDraft", []) }
+    public static func `secretsGrantDraftEdit`() -> String { PhoneWords.format("secretsGrantDraftEdit", []) }
     public static func `secretsGrantExplain`() -> String { PhoneWords.format("secretsGrantExplain", []) }
     public static func `secretsGrantGone`(`names`: String) -> String { PhoneWords.format("secretsGrantGone", [`names`]) }
     public static func `secretsGrantHomeComputer`() -> String { PhoneWords.format("secretsGrantHomeComputer", []) }
@@ -12178,6 +12179,7 @@ extension PhoneWords {
         "secretsGrantConfirmSave": ["name"],
         "secretsGrantConfirmStop": ["name"],
         "secretsGrantDraft": [],
+        "secretsGrantDraftEdit": [],
         "secretsGrantExplain": [],
         "secretsGrantGone": ["names"],
         "secretsGrantHomeComputer": [],

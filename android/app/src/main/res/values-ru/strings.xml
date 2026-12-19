@@ -5426,9 +5426,10 @@
     <string name="secretsGrantAsks">Спрашивает вас</string>
     <string name="secretsGrantComputers">На этих компьютерах</string>
     <string name="secretsGrantConfirmSave">Подтвердите, что экипаж всегда может использовать %1$s там, где вы выбрали.</string>
-    <string name="secretsGrantConfirmStop">Подтвердите, что экипаж снова спрашивает вас перед использованием %1$s.</string>
+    <string name="secretsGrantConfirmStop">Подтвердите, что у %1$s исчезает правило «Разрешено всегда». Сохранённые решения и разрешения для задач продолжают действовать.</string>
     <string name="secretsGrantDraft">Ещё не сохранено. Пока вы не подтвердите, ничего не разрешено всегда.</string>
-    <string name="secretsGrantExplain">Экипаж использует его без карточки, когда программа запускается из задачи выбранного проекта. Сохранённое решение «Никогда» или «Спрашивать» по-прежнему главнее.</string>
+    <string name="secretsGrantDraftEdit">Изменения не сохранены. Сохранённое правило действует, пока вы не подтвердите.</string>
+    <string name="secretsGrantExplain">Экипаж использует его без карточки, когда программа запускается внутри рабочей копии задачи выбранного проекта. Сохранённое решение «Никогда» или «Спрашивать» по-прежнему главнее.</string>
     <string name="secretsGrantGone">Больше недоступно, поэтому не сохраняется: %1$s</string>
     <string name="secretsGrantHomeComputer">Компьютер старпома</string>
     <string name="secretsGrantNeedChoices">Выберите хотя бы один проект и один компьютер. Ничего не изменилось.</string>

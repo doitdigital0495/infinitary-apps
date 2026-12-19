@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "b3aa55749f08022c"
+    "083bc07492b7c838"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -176,7 +176,7 @@ Un nouveau secret commence à **Vous demande**, ce qui fait apparaître une cart
 
 Choisissez **Toujours autorisé**, puis cochez les projets et les ordinateurs qu’il couvre.
 Vous choisissez au moins un projet et au moins un ordinateur, et l’ordinateur du second est coché d’emblée.
-L’équipage utilise alors le secret sans carte quand un programme s’exécute depuis une tâche d’un projet choisi, sur un ordinateur choisi.
+L’équipage utilise alors le secret sans carte quand un programme s’exécute dans la copie de travail d’une tâche d’un projet choisi, sur un ordinateur choisi.
 Chaque secret qu’une exécution nomme doit l’autoriser, et une décision enregistrée **Jamais** ou **Demander** l’emporte toujours.
 
 Votre ordinateur vous demande de confirmer chaque fois que vous l’activez, le modifiez ou revenez à **Vous demande**.

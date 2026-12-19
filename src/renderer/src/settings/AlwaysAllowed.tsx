@@ -14,12 +14,17 @@ type Act = (action: SecretAction) => Promise<void>;
  */
 export function AlwaysAllowed({
   secret,
+  version,
+  revision,
   view,
   act,
   busy,
   canWrite,
 }: {
   secret: string;
+  /** The credential the row shows, so a save names exactly it. */
+  version: number;
+  revision: string;
   view: SecretsView;
   act: Act;
   busy: boolean;
@@ -29,26 +34,29 @@ export function AlwaysAllowed({
   const grant = view.grants?.find((one) => one.secret === secret);
   const group = useId();
   const [wantsAlways, setWantsAlways] = useState(false);
-  // A project or computer the home no longer lists cannot be unticked, so only the listed ones are edited
-  // and saving drops the rest.
-  const listed = {
-    projects: new Set(choices?.projects.map((project) => project.key)),
-    computers: new Set(choices?.computers.map((computer) => computer.id)),
-  };
-  const [projects, setProjects] = useState<string[]>(
-    (grant?.projects ?? []).filter((key) => listed.projects.has(key)),
-  );
-  const [computers, setComputers] = useState<string[]>(
-    grant ? grant.computers.filter((id) => listed.computers.has(id)) : [GRANT_HOME_COMPUTER],
-  );
+  const [picked, setPicked] = useState<{ projects: string[]; computers: string[] }>({
+    projects: grant?.projects ?? [],
+    computers: grant?.computers ?? [GRANT_HOME_COMPUTER],
+  });
   if (!choices) return null;
+  // The draft is read against the choices as they are now, so one that disappeared while the row was open
+  // is neither shown nor sent, and a grant that still names it is told apart from the draft.
+  const listed = {
+    projects: new Set(choices.projects.map((project) => project.key)),
+    computers: new Set(choices.computers.map((computer) => computer.id)),
+  };
+  const projects = picked.projects.filter((key) => listed.projects.has(key));
+  const computers = picked.computers.filter((id) => listed.computers.has(id));
   const gone = [
     ...(grant?.projects ?? []).filter((key) => !listed.projects.has(key)),
     ...(grant?.computers ?? []).filter((id) => !listed.computers.has(id)),
   ];
   const always = grant !== undefined || wantsAlways;
-  const toggle = (list: string[], set: (next: string[]) => void, one: string) =>
-    set(list.includes(one) ? list.filter((kept) => kept !== one) : [...list, one]);
+  const toggle = (list: string[], key: "projects" | "computers", one: string) =>
+    setPicked({
+      ...picked,
+      [key]: list.includes(one) ? list.filter((kept) => kept !== one) : [...list, one],
+    });
   const saved =
     grant !== undefined &&
     gone.length === 0 &&
@@ -88,6 +96,9 @@ export function AlwaysAllowed({
         <div className="fm-secrets-form">
           <p className="fm-secrets-muted">{m.secretsGrantExplain()}</p>
           {grant === undefined && <p className="fm-secrets-muted">{m.secretsGrantDraft()}</p>}
+          {grant !== undefined && !saved && (
+            <p className="fm-secrets-muted">{m.secretsGrantDraftEdit()}</p>
+          )}
           {gone.length > 0 && (
             <p className="fm-secrets-muted">{m.secretsGrantGone({ names: gone.join(", ") })}</p>
           )}
@@ -102,7 +113,7 @@ export function AlwaysAllowed({
                   <input
                     type="checkbox"
                     checked={projects.includes(project.key)}
-                    onChange={() => toggle(projects, setProjects, project.key)}
+                    onChange={() => toggle(projects, "projects", project.key)}
                   />{" "}
                   {project.name} <span className="fm-secrets-mono">{project.key}</span>
                 </span>
@@ -117,7 +128,7 @@ export function AlwaysAllowed({
                   <input
                     type="checkbox"
                     checked={computers.includes(computer.id)}
-                    onChange={() => toggle(computers, setComputers, computer.id)}
+                    onChange={() => toggle(computers, "computers", computer.id)}
                   />{" "}
                   {computerLabel(computer.id, computer.label)}
                 </span>
@@ -128,7 +139,16 @@ export function AlwaysAllowed({
             <Button
               variant="primary"
               off={saved || projects.length === 0 || computers.length === 0}
-              onClick={() => void act({ kind: "allow-always", ref: secret, projects, computers })}
+              onClick={() =>
+                void act({
+                  kind: "allow-always",
+                  ref: secret,
+                  version,
+                  revision,
+                  projects,
+                  computers,
+                })
+              }
             >
               {m.secretsGrantSave()}
             </Button>

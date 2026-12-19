@@ -139,7 +139,7 @@ New secrets start at **Asks you**, which raises a card unless a saved decision o
 
 Choose **Always allowed**, then tick the projects and the computers it covers.
 You pick at least one project and at least one computer, and your first mate's computer starts ticked.
-The crew then uses the secret with no card when a program runs from a task of a picked project, on a picked computer.
+The crew then uses the secret with no card when a program runs inside the working copy of a task of a picked project, on a picked computer.
 Every secret a run names must allow it, and a saved **Never** or **Ask** decision still wins.
 
 Your computer asks you to confirm each time you turn it on, change it or go back to **Asks you**.

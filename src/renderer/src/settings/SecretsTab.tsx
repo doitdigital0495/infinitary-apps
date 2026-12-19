@@ -943,6 +943,8 @@ function OwnSecret({
       <AlwaysAllowed
         key={JSON.stringify(view.grants?.find((one) => one.secret === entry.ref) ?? null)}
         secret={entry.ref}
+        version={entry.version}
+        revision={entry.revision}
         view={view}
         act={act}
         busy={busy}

@@ -1,12 +1,13 @@
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { GRANT_HOME_COMPUTER } from "@shared/secrets";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import type { FreshAuthentication } from "./approvals";
 import type { AlwaysAllowedRule } from "./authority";
+import { SecretAuthorityChanges } from "./authorityChanges";
 import { ProtectedSecrets } from "./protected";
 import { openRecovery } from "./recoveryArchive";
 import { type Injection, SecretRequests } from "./requests";
@@ -218,6 +219,30 @@ describe("Always allowed on the protected owner", () => {
     ).toBe("saved");
     expect(archived).toMatchObject([{ request: covered.request, state: "completed" }]);
     expect(archived).not.toMatchObject([{ grant: expect.anything() }]);
+  });
+
+  it("never overwrites a rule saved while the next grant was being prepared", async () => {
+    const cwd = cwdWithScript();
+    const { backend, requests } = await owner(cwd);
+    await setGrants(backend, [grant()]);
+    const never = { id: "never-other", effect: "never" as const, secret: "other" };
+    const read = backend.metadata.bind(backend);
+    let saved = false;
+    vi.spyOn(backend, "metadata").mockImplementation(async () => {
+      const entries = await read();
+      if (!saved) {
+        saved = true;
+        await setGrants(backend, [grant()], [never]);
+      }
+      return entries;
+    });
+    const changes = new SecretAuthorityChanges({ now: Date.now, options: {} } as never);
+    const next = { projects: ["ALPH"], computers: [GRANT_HOME_COMPUTER] };
+    expect(await changes.setGrant({ protected: backend, requests }, "other", next, "Save")).toBe(
+      false,
+    );
+    expect(backend.authority()?.rules).toEqual([never]);
+    expect(backend.authority()?.grants?.map((one) => one.secret)).toEqual(["staging"]);
   });
 
   it("keeps a grant when only a rule or a device changes", async () => {

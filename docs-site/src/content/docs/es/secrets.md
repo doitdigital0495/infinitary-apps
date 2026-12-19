@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "b3aa55749f08022c"
+    "083bc07492b7c838"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -176,7 +176,7 @@ Los secretos nuevos empiezan en **Te pregunta**, que muestra una tarjeta salvo q
 
 Elige **Siempre permitido** y marca los proyectos y las computadoras que cubre.
 Elige al menos un proyecto y al menos una computadora; la computadora del primer oficial ya viene marcada.
-La tripulación usa entonces el secreto sin tarjeta cuando un programa se ejecuta desde una tarea de un proyecto elegido, en una computadora elegida.
+La tripulación usa entonces el secreto sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido, en una computadora elegida.
 Todo secreto que nombra una ejecución debe permitirlo, y una decisión guardada de **Nunca** o **Preguntar** sigue ganando.
 
 Tu computadora te pide confirmar cada vez que lo activas, lo cambias o vuelves a **Te pregunta**.

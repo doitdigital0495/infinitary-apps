@@ -4874,9 +4874,10 @@
     <string name="secretsGrantAsks">每次询问</string>
     <string name="secretsGrantComputers">在这些电脑上</string>
     <string name="secretsGrantConfirmSave">确认船员可以在你选定的范围内始终使用%1$s。</string>
-    <string name="secretsGrantConfirmStop">确认船员在使用%1$s之前会再次询问你。</string>
+    <string name="secretsGrantConfirmStop">确认%1$s不再有“始终允许”规则。已保存的决定和任务允许仍然有效。</string>
     <string name="secretsGrantDraft">尚未保存。在你确认之前，没有任何内容被始终允许。</string>
-    <string name="secretsGrantExplain">当程序从所选项目的任务中运行时，船员无需卡片即可使用。已保存的“从不”或“询问”决定仍然优先。</string>
+    <string name="secretsGrantDraftEdit">更改尚未保存。在你确认之前，已保存的规则继续生效。</string>
+    <string name="secretsGrantExplain">当程序在所选项目任务的工作副本内运行时，船员无需卡片即可使用。已保存的“从不”或“询问”决定仍然优先。</string>
     <string name="secretsGrantGone">已不可用，因此不再保留：%1$s</string>
     <string name="secretsGrantHomeComputer">大副的电脑</string>
     <string name="secretsGrantNeedChoices">请至少选择一个项目和一台电脑。没有任何更改。</string>

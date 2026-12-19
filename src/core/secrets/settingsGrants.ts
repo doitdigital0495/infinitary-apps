@@ -32,7 +32,14 @@ export async function changeAlwaysAllowed(
   changes: SecretAuthorityChanges,
   choices: SecretsView["grantChoices"],
   action:
-    | { kind: "allow-always"; ref: string; projects: string[]; computers: string[] }
+    | {
+        kind: "allow-always";
+        ref: string;
+        version: number;
+        revision: string;
+        projects: string[];
+        computers: string[];
+      }
     | { kind: "stop-allow-always"; ref: string },
 ): Promise<string> {
   const entries = await owner.protected.metadata();
@@ -53,6 +60,11 @@ export async function changeAlwaysAllowed(
     projects: new Set(choices.projects.map((project) => project.key)),
     computers: new Set(choices.computers.map((computer) => computer.id)),
   };
+  if (
+    entry.version !== action.version ||
+    ("revision" in entry ? entry.revision : undefined) !== action.revision
+  )
+    return m.secretsGrantUnchanged();
   const projects = [...new Set(action.projects)].filter((key) => known.projects.has(key));
   const computers = [...new Set(action.computers)].filter((id) => known.computers.has(id));
   if (
@@ -68,11 +80,7 @@ export async function changeAlwaysAllowed(
     entry.ref,
     { projects, computers },
     m.secretsGrantConfirmSave({ name }),
-    {
-      ref: entry.ref,
-      version: entry.version,
-      ...("revision" in entry ? { revision: entry.revision } : {}),
-    },
+    { ref: entry.ref, version: action.version, revision: action.revision },
   );
   return saved ? m.secretsGrantSaved({ name }) : m.secretsGrantUnchanged();
 }

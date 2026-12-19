@@ -510,6 +510,9 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("allow-always"),
     ref: secretRefSchema,
+    // The credential the row showed; a different one is refused before anything is asked.
+    version: z.number().int().positive(),
+    revision: z.string().regex(/^[0-9a-f]{64}$/),
     projects: z.array(projectKeySchema).min(1).max(200),
     computers: z.array(z.string().min(1).max(128)).min(1).max(200),
   }),

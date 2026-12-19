@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "b3aa55749f08022c"
+    "083bc07492b7c838"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -176,7 +176,7 @@ Neue Geheimnisse starten bei **Fragt dich**: Eine Karte erscheint, sofern keine 
 
 Wähle **Immer erlaubt** und hake die Projekte und die Computer an, die es abdeckt.
 Du wählst mindestens ein Projekt und mindestens einen Computer; der Computer deines ersten Offiziers ist vorab angehakt.
-Die Crew nutzt das Geheimnis dann ohne Karte, wenn ein Programm aus einer Aufgabe eines gewählten Projekts auf einem gewählten Computer läuft.
+Die Crew nutzt das Geheimnis dann ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts auf einem gewählten Computer läuft.
 Jedes Geheimnis, das ein Lauf nennt, muss es erlauben, und eine gespeicherte Entscheidung **Nie** oder **Fragen** gilt weiter.
 
 Dein Computer bittet dich um Bestätigung, wenn du es einschaltest, änderst oder zu **Fragt dich** zurückkehrst.
