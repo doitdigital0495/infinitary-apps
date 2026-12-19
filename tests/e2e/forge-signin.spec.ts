@@ -179,9 +179,11 @@ test("Settings -> Integrations offers the GitHub sign-in as optional, and each w
 
   // The words: nothing a person reads here names the machinery.
   const words = (await forges.innerText()).toLowerCase();
-  for (const never of ["token", "credential", "oauth", "keyring", "device code", " cli", " gh "]) {
+  for (const never of ["token", "credential", "oauth", "keyring", "device code", " gh "]) {
     expect(words, never).not.toContain(never);
   }
+  // The word cli itself, not the start of a connection's name such as ClickUp.
+  expect(words).not.toMatch(/\bcli\b/);
   await page.keyboard.press("Escape");
 });
 
