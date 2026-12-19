@@ -46,6 +46,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { AlwaysAllowed } from "./AlwaysAllowed";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { OnePasswordLinkForm } from "./OnePasswordLinkForm";
 import { SecretQuestion } from "./SecretQuestion";
@@ -252,7 +253,9 @@ function SecretsPage() {
   };
   const answer: Answer = (pass, confirmed) => {
     const asks = questionTrigger.current;
-    const forgetting = confirmed && question?.about.kind === "forget";
+    const forgetting = confirmed && question?.about.kind === "forget" && !question.grant;
+    const grantRef =
+      question?.grant && question.about.kind === "forget" ? question.about.ref : null;
     // After Forget the row is gone: focus the next secret, or Add secret when none is left.
     const row = forgetting
       ? root.current?.querySelector("[data-secret-question]")?.closest("li")
@@ -262,12 +265,17 @@ function SecretsPage() {
       ? () =>
           (next?.isConnected ? next.querySelector<HTMLElement>("summary") : null) ??
           root.current?.querySelector<HTMLElement>("[data-secret-add]")
-      : () =>
-          (asks
-            ? root.current?.querySelector<HTMLElement>(
-                `[data-secret-asks="${CSS.escape(asks)}"] button`,
-              )
-            : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
+      : grantRef
+        ? () =>
+            root.current?.querySelector<HTMLElement>(
+              `[data-secret-grant="${CSS.escape(grantRef)}"] input:checked`,
+            )
+        : () =>
+            (asks
+              ? root.current?.querySelector<HTMLElement>(
+                  `[data-secret-asks="${CSS.escape(asks)}"] button`,
+                )
+              : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
     void act({ kind: "answer", pass });
   };
   /** Closing the row or area a question sits in drops it, and changes nothing. */
@@ -819,6 +827,7 @@ function SecretRow({
             <OwnSecret
               entry={entry}
               asking={asking}
+              act={act}
               canWrite={canWrite}
               entryNote={entryNote}
               onReplace={onReplace}
@@ -867,6 +876,7 @@ function SecretRow({
 function OwnSecret({
   entry,
   asking,
+  act,
   canWrite,
   entryNote,
   onReplace,
@@ -875,6 +885,7 @@ function OwnSecret({
 }: {
   entry: Entry;
   asking: Asking;
+  act: Act;
   canWrite: boolean;
   entryNote: string | undefined;
   onReplace: (trigger: HTMLButtonElement) => void;
@@ -936,6 +947,20 @@ function OwnSecret({
           </div>
         </>
       )}
+      <AlwaysAllowed
+        key={JSON.stringify([
+          view.grants?.find((one) => one.secret === entry.ref) ?? null,
+          entry.version,
+          entry.revision,
+        ])}
+        secret={entry.ref}
+        version={entry.version}
+        revision={entry.revision}
+        view={view}
+        act={act}
+        busy={busy}
+        canWrite={canWrite}
+      />
       {rules.length > 0 && <Decisions rules={rules} at={at} asking={asking} />}
     </>
   );
@@ -1518,6 +1543,7 @@ function History({ asking, refresh }: { asking: Asking; refresh: () => Promise<v
                       : m.settingsSecretsAllowedForItsTask()
                   }`
                 : ""}
+              {item.grant ? ` · ${m.secretsHistoryAlwaysAllowed({ project: item.grant })}` : ""}
               {item.brought ? ` · ${m.settingsSecretsBroughtFrom({ tool: item.brought })}` : ""}
               {item.reconciled && !item.recoveredFrom
                 ? ` · ${SECRETS_RECOVERY_WORDS.reconciledAfterRestart}`

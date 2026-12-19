@@ -1,4 +1,9 @@
-import { approvesSecretUses, type DeviceView, isControllingComputer } from "@shared/devices";
+import {
+  approvesSecretUses,
+  type DeviceView,
+  deviceTakesWork,
+  isControllingComputer,
+} from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
 import type { HomeDevices } from "../devices/homeDevices";
@@ -54,6 +59,11 @@ export function startHomeSecrets({
     emit,
     homeName,
     computerName: (device) => deviceById(device)?.name,
+    workComputers: () =>
+      devices
+        .list()
+        .filter((device) => deviceTakesWork(device))
+        .map((device) => ({ id: device.id, label: device.name })),
     approvingMac: (id) =>
       workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) &&
       devices

@@ -4498,6 +4498,33 @@ secretsEnrollConfirmHere
 secretsEnrollConfirmOn	computer,home	
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
+secretsGrantAlways		
+secretsGrantAskedHere		
+secretsGrantAsks		
+secretsGrantComputers		
+secretsGrantConfirmSave	name	
+secretsGrantConfirmStop	name	
+secretsGrantDraft		
+secretsGrantDraftEdit	computers,projects	
+secretsGrantExplain		
+secretsGrantGone	names	
+secretsGrantHomeComputer		
+secretsGrantMacBusy	mac	
+secretsGrantNeedChoices		
+secretsGrantNoProjects		
+secretsGrantOnMac	mac	
+secretsGrantProjects		
+secretsGrantReadOnlyHome		
+secretsGrantReadOnlyWindow		
+secretsGrantRemoved	name	
+secretsGrantSave		
+secretsGrantSaved	name	
+secretsGrantSignedBody		
+secretsGrantSignedConfirm		
+secretsGrantSignedKeep		
+secretsGrantSwitch		
+secretsGrantUnchanged		
+secretsHistoryAlwaysAllowed	project	
 secretsHistoryExportTitle		
 secretsHistoryLinked	item,itemId,vault,vaultId	
 secretsHistoryLinkedEdited	when	

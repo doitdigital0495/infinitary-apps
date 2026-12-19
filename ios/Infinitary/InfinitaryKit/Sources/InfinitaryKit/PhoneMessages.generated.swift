@@ -4504,6 +4504,33 @@ public enum PhoneMessages {
     public static func `secretsEnrollConfirmOn`(`computer`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmOn", [`computer`, `home`]) }
     public static func `secretsEnrollConfirmReason`(`device`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmReason", [`device`, `home`]) }
     public static func `secretsEnrollHomeReason`(`device`: String) -> String { PhoneWords.format("secretsEnrollHomeReason", [`device`]) }
+    public static func `secretsGrantAlways`() -> String { PhoneWords.format("secretsGrantAlways", []) }
+    public static func `secretsGrantAskedHere`() -> String { PhoneWords.format("secretsGrantAskedHere", []) }
+    public static func `secretsGrantAsks`() -> String { PhoneWords.format("secretsGrantAsks", []) }
+    public static func `secretsGrantComputers`() -> String { PhoneWords.format("secretsGrantComputers", []) }
+    public static func `secretsGrantConfirmSave`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmSave", [`name`]) }
+    public static func `secretsGrantConfirmStop`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmStop", [`name`]) }
+    public static func `secretsGrantDraft`() -> String { PhoneWords.format("secretsGrantDraft", []) }
+    public static func `secretsGrantDraftEdit`(`computers`: String, `projects`: String) -> String { PhoneWords.format("secretsGrantDraftEdit", [`computers`, `projects`]) }
+    public static func `secretsGrantExplain`() -> String { PhoneWords.format("secretsGrantExplain", []) }
+    public static func `secretsGrantGone`(`names`: String) -> String { PhoneWords.format("secretsGrantGone", [`names`]) }
+    public static func `secretsGrantHomeComputer`() -> String { PhoneWords.format("secretsGrantHomeComputer", []) }
+    public static func `secretsGrantMacBusy`(`mac`: String) -> String { PhoneWords.format("secretsGrantMacBusy", [`mac`]) }
+    public static func `secretsGrantNeedChoices`() -> String { PhoneWords.format("secretsGrantNeedChoices", []) }
+    public static func `secretsGrantNoProjects`() -> String { PhoneWords.format("secretsGrantNoProjects", []) }
+    public static func `secretsGrantOnMac`(`mac`: String) -> String { PhoneWords.format("secretsGrantOnMac", [`mac`]) }
+    public static func `secretsGrantProjects`() -> String { PhoneWords.format("secretsGrantProjects", []) }
+    public static func `secretsGrantReadOnlyHome`() -> String { PhoneWords.format("secretsGrantReadOnlyHome", []) }
+    public static func `secretsGrantReadOnlyWindow`() -> String { PhoneWords.format("secretsGrantReadOnlyWindow", []) }
+    public static func `secretsGrantRemoved`(`name`: String) -> String { PhoneWords.format("secretsGrantRemoved", [`name`]) }
+    public static func `secretsGrantSave`() -> String { PhoneWords.format("secretsGrantSave", []) }
+    public static func `secretsGrantSaved`(`name`: String) -> String { PhoneWords.format("secretsGrantSaved", [`name`]) }
+    public static func `secretsGrantSignedBody`() -> String { PhoneWords.format("secretsGrantSignedBody", []) }
+    public static func `secretsGrantSignedConfirm`() -> String { PhoneWords.format("secretsGrantSignedConfirm", []) }
+    public static func `secretsGrantSignedKeep`() -> String { PhoneWords.format("secretsGrantSignedKeep", []) }
+    public static func `secretsGrantSwitch`() -> String { PhoneWords.format("secretsGrantSwitch", []) }
+    public static func `secretsGrantUnchanged`() -> String { PhoneWords.format("secretsGrantUnchanged", []) }
+    public static func `secretsHistoryAlwaysAllowed`(`project`: String) -> String { PhoneWords.format("secretsHistoryAlwaysAllowed", [`project`]) }
     public static func `secretsHistoryExportTitle`() -> String { PhoneWords.format("secretsHistoryExportTitle", []) }
     public static func `secretsHistoryLinked`(`item`: String, `itemId`: String, `vault`: String, `vaultId`: String) -> String { PhoneWords.format("secretsHistoryLinked", [`item`, `itemId`, `vault`, `vaultId`]) }
     public static func `secretsHistoryLinkedEdited`(`when`: String) -> String { PhoneWords.format("secretsHistoryLinkedEdited", [`when`]) }
@@ -12154,6 +12181,33 @@ extension PhoneWords {
         "secretsEnrollConfirmOn": ["computer", "home"],
         "secretsEnrollConfirmReason": ["device", "home"],
         "secretsEnrollHomeReason": ["device"],
+        "secretsGrantAlways": [],
+        "secretsGrantAskedHere": [],
+        "secretsGrantAsks": [],
+        "secretsGrantComputers": [],
+        "secretsGrantConfirmSave": ["name"],
+        "secretsGrantConfirmStop": ["name"],
+        "secretsGrantDraft": [],
+        "secretsGrantDraftEdit": ["computers", "projects"],
+        "secretsGrantExplain": [],
+        "secretsGrantGone": ["names"],
+        "secretsGrantHomeComputer": [],
+        "secretsGrantMacBusy": ["mac"],
+        "secretsGrantNeedChoices": [],
+        "secretsGrantNoProjects": [],
+        "secretsGrantOnMac": ["mac"],
+        "secretsGrantProjects": [],
+        "secretsGrantReadOnlyHome": [],
+        "secretsGrantReadOnlyWindow": [],
+        "secretsGrantRemoved": ["name"],
+        "secretsGrantSave": [],
+        "secretsGrantSaved": ["name"],
+        "secretsGrantSignedBody": [],
+        "secretsGrantSignedConfirm": [],
+        "secretsGrantSignedKeep": [],
+        "secretsGrantSwitch": [],
+        "secretsGrantUnchanged": [],
+        "secretsHistoryAlwaysAllowed": ["project"],
         "secretsHistoryExportTitle": [],
         "secretsHistoryLinked": ["item", "itemId", "vault", "vaultId"],
         "secretsHistoryLinkedEdited": ["when"],

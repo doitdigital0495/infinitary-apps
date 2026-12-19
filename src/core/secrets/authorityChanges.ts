@@ -1,10 +1,11 @@
+import { randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import { secretName as nameOf } from "@shared/secretNames";
 import { SAVED_DECISION_WORDS, type SecretsView } from "@shared/secrets";
 import { askingView } from "../askedFromAView";
 import { withoutKept } from "./answersForUse";
 import type { RemoteDecision } from "./approvals";
-import type { ApprovalDevice, Authority, Rule } from "./authority";
+import type { AlwaysAllowedRule, ApprovalDevice, Authority, Rule } from "./authority";
 import type { ProtectedSecrets } from "./protected";
 import { type RemovalQuestion, removeRule, withoutRemoval } from "./removalQuestion";
 import { SECRET_REQUEST_LIFETIME_MS, type SecretRequests } from "./requests";
@@ -33,6 +34,7 @@ export type AuthorityChangesHost = {
       keep: string;
       removal?: Question["removal"];
       handedOff?: true;
+      grant?: true;
       onKeep?: (proof?: RemoteDecision) => Promise<void>;
     },
     window?: string,
@@ -81,12 +83,17 @@ export class SecretAuthorityChanges {
     devices: ApprovalDevice[],
     reason: string,
     revision?: number,
+    grants?: AlwaysAllowedRule[],
+    bound?: { ref: string; version: number; revision?: string },
   ): Promise<boolean> {
+    // The revision is checked after the read, so a change saved meanwhile is never overwritten by stale rules.
+    const entries = await owner.protected.metadata();
     const current = owner.protected.authority();
     if (!current || (revision !== undefined && current.revision !== revision)) return false;
     const proposal = owner.protected.proposeAuthority({
-      rules: withoutKept(rules, await owner.protected.metadata()),
+      rules: withoutKept(rules, entries),
       devices,
+      ...(grants ? { grants } : {}),
     });
     if (!proposal) return false;
     const proof = await owner.protected.confirmAuthority(
@@ -94,7 +101,106 @@ export class SecretAuthorityChanges {
       this.host.now() + SECRET_REQUEST_LIFETIME_MS,
       reason,
     );
-    return !!proof && (await owner.protected.saveAuthority(proposal.authority, proof)) === "stored";
+    return (
+      !!proof &&
+      (await owner.protected.saveAuthority(proposal.authority, proof, bound)) === "stored"
+    );
+  }
+
+  /**
+   * One secret's Always allowed, set or removed under this computer's fresh
+   * confirmation of that exact revision (docs/secrets.md, "Always allowed");
+   * an Asks you switch is `grant` undefined. Every other rule and device stays.
+   */
+  async setGrant(
+    owner: Owner,
+    secret: string,
+    grant: Pick<AlwaysAllowedRule, "projects" | "computers"> | undefined,
+    reason: string,
+    /** The credential the person saw; a grant is saved only while it is still that exact one. */
+    bound?: { ref: string; version: number; revision?: string },
+    /** The lines said once an approving computer's signature settles the change. */
+    after?: { saved: string; unchanged: string },
+  ): Promise<boolean | { asked: string }> {
+    const authority = owner.protected.authority();
+    if (!authority) return false;
+    const others = (authority.grants ?? []).filter((one) => one.secret !== secret);
+    const kept = (authority.grants ?? []).find((one) => one.secret === secret);
+    const next = grant
+      ? [...others, { id: kept?.id ?? randomUUID(), secret, ...structuredClone(grant) }]
+      : others;
+    const credential = grant ? bound : undefined;
+    // Where this computer cannot confirm the person, or the change came from a
+    // window on another computer, an enrolled approving computer signs it.
+    if (askingView() !== undefined || !(await owner.protected.canConfirm()))
+      return this.signGrant(owner, authority, secret, next, credential, reason, after);
+    return this.saveAuthority(
+      owner,
+      authority.rules,
+      authority.devices,
+      reason,
+      authority.revision,
+      next,
+      credential,
+    );
+  }
+
+  /**
+   * Asks the approving computer to sign one secret's Always allowed change: the
+   * window that asked when it is an enrolled approving device, else a paired
+   * Mac that approves (`removalMac`). The exact digest is what it signs, so
+   * the saved rules and devices cannot change under it.
+   */
+  private signGrant(
+    owner: Owner,
+    authority: Authority,
+    secret: string,
+    grants: AlwaysAllowedRule[],
+    bound: { ref: string; version: number; revision?: string } | undefined,
+    title: string,
+    after: { saved: string; unchanged: string } | undefined,
+  ): false | { asked: string } {
+    const remote = askingView();
+    const target = remote ? undefined : this.removalMac(authority.devices);
+    const paired = remote ?? target?.paired;
+    if (!paired) return false;
+    if (target && this.host.liveQuestion(target.paired)) {
+      return { asked: m.secretsGrantMacBusy({ mac: target.label }) };
+    }
+    const signed = owner.protected.proposeAuthorityRemoval(
+      { rules: authority.rules, devices: authority.devices, grants },
+      paired,
+      this.host.now() + SECRET_REQUEST_LIFETIME_MS,
+      { grants: true, bound },
+    );
+    if (!signed) return false;
+    if (!after) return false;
+    const { saved, unchanged } = after;
+    const status = (message: string) => {
+      if (target) this.host.said.set("", message);
+      this.host.say(message);
+    };
+    this.host.askInPlace(
+      `grant-${secret}`,
+      // The question sits on the secret's row, where the switch is.
+      { kind: "forget", ref: secret },
+      title,
+      [m.secretsGrantSignedBody()],
+      {
+        confirm: {
+          label: m.secretsGrantSignedConfirm(),
+          run: async (proof) => status((await signed.save(proof)) ? saved : unchanged),
+        },
+        keep: m.secretsGrantSignedKeep(),
+        ...(target ? { onKeep: async () => status(unchanged), handedOff: true as const } : {}),
+        removal: signed.challenge,
+        grant: true,
+      },
+      ...(target ? [target.paired] : []),
+    );
+    return {
+      asked: target ? m.secretsGrantOnMac({ mac: target.label }) : m.secretsGrantAskedHere(),
+    };
   }
 
   async offerDecisions(

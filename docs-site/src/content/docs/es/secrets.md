@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -166,6 +168,22 @@ Cada decisión que guardaste con **Permitir siempre** aparece como una frase.
 
 Solo guardas una decisión en la tarjeta de una petición.
 Aquí puedes **Quitar** una: tu computadora te pide confirmar, y la tripulación vuelve a preguntarte antes de su próximo uso.
+
+## Siempre permitido {#always-allowed}
+
+Cada secreto que la tripulación puede ver tiene un interruptor en su fila: **Te pregunta** o **Siempre permitido**.
+Los secretos nuevos empiezan en **Te pregunta**, que muestra una tarjeta salvo que una decisión guardada o un permiso de tarea cubra el uso.
+
+Elige **Siempre permitido** y marca los proyectos y las computadoras que cubre.
+Elige al menos un proyecto y al menos una computadora; la computadora del primer oficial ya viene marcada.
+La tripulación usa entonces el secreto sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido, en una computadora elegida.
+Todo secreto que nombra una ejecución debe permitirlo, y una decisión guardada de **Nunca** o **Preguntar** sigue ganando.
+
+Tu computadora te pide confirmar cada vez que lo activas, lo cambias o vuelves a **Te pregunta**.
+Si tu equipo no puede confirmarte, o lo cambias desde otro equipo, un equipo emparejado que ya aprueba usos firma en su lugar el cambio exacto.
+Volver a **Te pregunta** quita solo esta regla; una decisión guardada o un permiso de tarea aún puede cubrir una ejecución.
+El **historial de uso** marca una ejecución así como siempre permitida en ese proyecto.
+«Siempre permitido» cubre cualquier programa que la tripulación ejecute allí, no una ejecución exacta; elige solo proyectos de confianza.
 
 ## Aprobar desde tu teléfono {#approve-from-your-phone}
 
