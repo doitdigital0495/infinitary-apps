@@ -131,6 +131,17 @@ describe("Outlook delete and move: Deleted Items is the end of the road", () => 
     expect(standIn.forbiddenGraphRequests).toEqual([]);
   });
 
+  it("move_mail refuses a Deleted Items or Recoverable Items name without any Graph request", async () => {
+    const { standIn, run } = await world();
+    for (const destination of ["deleteditems", "recoverableitemsdeletions"]) {
+      const mark = standIn.graphRequests.length;
+      await expect(
+        run("move_mail", { message_id: INBOX_MESSAGE, destination }),
+      ).rejects.toBeInstanceOf(OutlookGraphError);
+      expect(standIn.graphRequests.slice(mark)).toEqual([]);
+    }
+  });
+
   it("move_mail refuses Deleted Items, Recoverable Items and their subfolders by name or by id, before any move", async () => {
     const { standIn, run } = await world();
     for (const destination of [
