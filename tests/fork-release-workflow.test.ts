@@ -36,6 +36,7 @@ import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
 import { buildsFileSchema, channelBuildsProblem } from "../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, releaseSource } from "../src/core/update/releaseSource";
 import { createUpdateChecker } from "../src/core/update/updateChecker";
+import { brandAssetNames, previousAssetNames } from "../src/shared/brand";
 import {
   jobStarts,
   loadYamlFile,
@@ -625,9 +626,29 @@ const realBuild = JSON.parse(read("tests/fixtures/fork-release/build-run-5030447
   run: RunAnswer;
   jobs: JobAnswer[];
 };
-const realDraft = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
-  release: ReleaseAnswer;
-};
+// The recorded draft was published under the previous download names; its
+// asset names move to the current ones so its ids and sizes stay real.
+const realDraft = (() => {
+  const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
+    release: ReleaseAnswer;
+  };
+  const before = previousAssetNames("0.8.19-alpha.9001");
+  const now = brandAssetNames("0.8.19-alpha.9001");
+  const renamed: Record<string, string> = {
+    [before.windowsExe]: now.windowsExe,
+    [before.windowsZip]: now.windowsZip,
+    [before.linuxDeb]: now.linuxDeb,
+  };
+  return {
+    release: {
+      ...recorded.release,
+      assets: recorded.release.assets.map((asset) => ({
+        ...asset,
+        name: renamed[asset.name] ?? asset.name,
+      })),
+    },
+  };
+})();
 const realSums = read("tests/fixtures/fork-release/SHA256SUMS-0.8.19-alpha.9001");
 
 describe("the publish gate on a build run's checks", () => {
@@ -938,7 +959,7 @@ describe("the publish gate on a draft's files", () => {
     const changed = assembled();
     writeFileSync(join(changed.out, changed.names.deb), "tampered-bytes");
     expect(verify(changed.out, changed.release)).toThrow(
-      /^SHA-256 mismatch for infinitary-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
+      /^SHA-256 mismatch for miko-crew-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
     );
 
     const relisted = assembled();
@@ -951,7 +972,7 @@ describe("the publish gate on a draft's files", () => {
         ),
       }),
     ).toThrow(
-      `GitHub lists Infinitary-0.8.19-alpha.9001-windows-x64-setup.exe as ${otherDigest}, but its verified bytes are sha256:${sha256("synthetic-nsis-payload-for-checksum-test")}.`,
+      `GitHub lists Miko-Crew-0.8.19-alpha.9001-windows-x64-setup.exe as ${otherDigest}, but its verified bytes are sha256:${sha256("synthetic-nsis-payload-for-checksum-test")}.`,
     );
 
     const retargeted = assembled();
@@ -1257,7 +1278,7 @@ esac
       });
       expect(run.failedAt).toBe("Download the draft's files and verify them");
       expect(run.stderr).toMatch(
-        /SHA-256 mismatch for infinitary-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
+        /SHA-256 mismatch for miko-crew-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
       );
       expect(run.patches).toEqual([]);
     });

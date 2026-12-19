@@ -6,7 +6,7 @@ import {
   downloadPrefixOf,
   GIT_COMMIT,
   publicTagFor,
-  releasePageOf,
+  releasePageMatches,
   SHA256,
   TAP,
   type TapNames,
@@ -121,7 +121,7 @@ export function channelBuildsProblem(
   const versionProblem = channelVersionProblem(channel, entry.version);
   if (versionProblem) return versionProblem;
   const tag = publicTagFor(entry.version, tap) as string;
-  if (entry.releaseUrl !== releasePageOf(tag, tap)) {
+  if (!releasePageMatches(entry.releaseUrl, tag, tap)) {
     // i18n-exempt: a reason parseBuilds weighs, never shown to a person
     return `${channel} builds' release page is not the tap's ${tag} release`;
   }

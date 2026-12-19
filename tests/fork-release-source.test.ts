@@ -3,7 +3,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
-import { publicBuildsUrl, releaseSource } from "../src/core/update/releaseSource";
+import { channelBuildsProblem } from "../src/core/update/releaseBuilds";
+import {
+  PUBLIC_RELEASE_NAMES,
+  publicBuildsUrl,
+  releaseSource,
+} from "../src/core/update/releaseSource";
 import { createUpdateChecker } from "../src/core/update/updateChecker";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -22,7 +27,7 @@ describe("fork release source", () => {
   it("offers and resolves a published fork build", async () => {
     const version = "0.8.19-alpha.9002";
     const download = {
-      url: `${releaseSource.downloadBase}releases/v${version}/infinitary-${version}-linux-amd64.deb`,
+      url: `${releaseSource.downloadBase}releases/v${version}/miko-crew-${version}-linux-amd64.deb`,
       sha256: "a".repeat(64),
     };
     const feed = {
@@ -142,9 +147,36 @@ describe("fork release source", () => {
         await expect(lookup).resolves.toBeNull();
         expect(requests).toEqual([
           publicBuildsUrl,
-          `${releaseSource.downloadBase}releases/v0.8.19-alpha.9001/infinitary-0.8.19-alpha.9001-linux-amd64.deb.sha256`,
+          `${releaseSource.downloadBase}releases/v0.8.19-alpha.9001/miko-crew-0.8.19-alpha.9001-linux-amd64.deb.sha256`,
         ]);
       }
     });
   }
+});
+
+// The fork's name moved to a new repository; a build that knows both release pages still reads a feed that names either.
+describe("the release page a feed names", () => {
+  const version = "0.8.19-alpha.9001";
+  const base = `${releaseSource.downloadBase}releases/v${version}/`;
+  const sha256 = "a".repeat(64);
+  const feedFor = (releaseUrl: string) => ({
+    version,
+    releaseUrl,
+    sourceCommit: "da97bf089ff8bb442ff793005fba25d3667cb1ee",
+    systems: {
+      linux: {
+        x64: { deb: { url: `${base}miko-crew-${version}-linux-amd64.deb`, sha256 } },
+      },
+    },
+  });
+  const problem = (releaseUrl: string) =>
+    channelBuildsProblem("alpha", feedFor(releaseUrl) as never, PUBLIC_RELEASE_NAMES);
+
+  it("accepts the former fork release page and the new one, and refuses another repository's", () => {
+    expect(problem("https://github.com/doitdigital0495/infinitary-apps/releases")).toBeNull();
+    expect(problem("https://github.com/doitdigital0495/miko-crew/releases")).toBeNull();
+    expect(problem("https://github.com/someone-else/infinitary-apps/releases")).toMatch(
+      /release page is not the tap's/,
+    );
+  });
 });

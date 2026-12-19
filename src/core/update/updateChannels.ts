@@ -28,6 +28,12 @@ export type TapNames = {
   /** Build-owned object-storage destination; absent for the unchanged Homebrew taps. */
   downloadBase?: string;
   releasePage?: string;
+  /**
+   * Further release pages a feed may name for the same release, beside
+   * `releasePage`: the fork's feed keeps its old address until every computer
+   * runs the build that knows the new one (docs/fork-brand.md).
+   */
+  alsoReleasePages?: readonly string[];
   /** What `brew install --cask` names the tap by, `owner/name`. */
   tap: string;
   stableTagPrefix: string;
@@ -105,6 +111,11 @@ export function caskSwitchCommand(
 
 export function releasePageOf(tag: string, tap: TapNames): string {
   return tap.releasePage ?? `https://github.com/${tap.repo}/releases/tag/${tag}`;
+}
+
+/** Whether a feed's release page is this tag's release on the tap, at any address the tap accepts. */
+export function releasePageMatches(page: string, tag: string, tap: TapNames): boolean {
+  return page === releasePageOf(tag, tap) || (tap.alsoReleasePages ?? []).includes(page);
 }
 
 export function downloadPrefixOf(tag: string, tap: TapNames): string {
@@ -317,7 +328,7 @@ export function targetProblem(
   const versionProblem = channelVersionProblem(channel, target.version);
   if (versionProblem) return versionProblem;
   const tag = publicTagFor(target.version, tap) as string;
-  if (target.releaseUrl !== releasePageOf(tag, tap)) {
+  if (!releasePageMatches(target.releaseUrl, tag, tap)) {
     return `${channel} release page is not the tap's ${tag} release`;
   }
   const downloadProblem = downloadUrlProblem(target.version, target.downloadUrl, tap);

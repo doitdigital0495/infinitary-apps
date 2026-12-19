@@ -42,6 +42,13 @@ import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import {
+  BRAND_FILE_STEM,
+  BRAND_NAME,
+  BRAND_PACKAGE_STEM,
+  brandAssetNames,
+  previousAssetNames,
+} from "../src/shared/brand.ts";
 import { compareSemver, isAlphaVersion, parseSemver } from "../src/shared/semver.ts";
 
 export const UPSTREAM_REPOSITORY = "infinitary-labs/infinitary-apps";
@@ -337,16 +344,34 @@ export function sha256File(filePath: string): string {
   return createHash("sha256").update(readFileSync(filePath)).digest("hex");
 }
 
-export function expectedAssetNames(version: string) {
+/**
+ * The files a fork release carries. A release made before the rename carries
+ * the older download names (`previous`); every release since carries the
+ * name setting's (packaging/brand.json).
+ */
+export function expectedAssetNames(version: string, generation: "brand" | "previous" = "brand") {
+  const downloads = generation === "brand" ? brandAssetNames(version) : previousAssetNames(version);
   return {
-    deb: `infinitary-${version}-linux-amd64.deb`,
-    windowsExe: `Infinitary-${version}-windows-x64-setup.exe`,
-    windowsZip: `Infinitary-${version}-windows-x64.zip`,
+    deb: downloads.linuxDeb,
+    windowsExe: downloads.windowsExe,
+    windowsZip: downloads.windowsZip,
     downloadsArchive: `infinitary-${version}-downloads.tar.gz`,
     buildsFeed: "infinitary-builds.json",
     manifest: "fork-release-manifest.json",
     sums: "SHA256SUMS",
   };
+}
+
+/** The names the build jobs' own files carry, which assembling renames to `expectedAssetNames`. */
+export function builtAssetNames(version: string) {
+  return expectedAssetNames(version, "previous");
+}
+
+/** Which generation of download names a folder of a release's files holds. */
+export function assetNamesIn(version: string, dir: string) {
+  const brand = expectedAssetNames(version, "brand");
+  const previous = expectedAssetNames(version, "previous");
+  return !existsSync(join(dir, brand.deb)) && existsSync(join(dir, previous.deb)) ? previous : brand;
 }
 
 export function buildForkFeed(options: {
@@ -412,14 +437,15 @@ export function assembleForkBundle(options: {
     JSON.parse(readFileSync(options.releaseSourcePath || "packaging/release-source.json", "utf8")),
   );
   const names = expectedAssetNames(options.version);
+  const built = builtAssetNames(options.version);
 
-  const checkInput = (filePath: string, expectedName: string) => {
+  const checkInput = (filePath: string, builtName: string, expectedName: string) => {
     const resolved = resolve(filePath);
     if (!existsSync(resolved) || !lstatSync(resolved).isFile()) {
       throw new Error(`Missing release artifact: ${filePath}`);
     }
-    if (basename(resolved) !== expectedName) {
-      throw new Error(`Expected artifact named ${expectedName}, got ${basename(resolved)}`);
+    if (basename(resolved) !== builtName && basename(resolved) !== expectedName) {
+      throw new Error(`Expected artifact named ${builtName}, got ${basename(resolved)}`);
     }
     return {
       path: resolved,
@@ -429,9 +455,9 @@ export function assembleForkBundle(options: {
     };
   };
 
-  const deb = checkInput(options.debPath, names.deb);
-  const windowsExe = checkInput(options.windowsExePath, names.windowsExe);
-  const windowsZip = checkInput(options.windowsZipPath, names.windowsZip);
+  const deb = checkInput(options.debPath, built.deb, names.deb);
+  const windowsExe = checkInput(options.windowsExePath, built.windowsExe, names.windowsExe);
+  const windowsZip = checkInput(options.windowsZipPath, built.windowsZip, names.windowsZip);
 
   const outDir = resolve(options.outDir);
   mkdirSync(outDir, { recursive: true });
@@ -554,7 +580,7 @@ export function verifyForkBundle(options: {
 }): { verifiedFiles: number; version: string } {
   validateForkVersion(options.version);
   const dir = resolve(options.dir);
-  const names = expectedAssetNames(options.version);
+  const names = assetNamesIn(options.version, dir);
   const sumsPath = join(dir, names.sums);
   if (!existsSync(sumsPath)) {
     throw new Error(`Missing ${names.sums} in ${dir}`);
@@ -818,8 +844,13 @@ export function findForkDraft(options: { releases: ReleaseAnswer[]; version: str
       `The draft for ${tag} targets "${release.target_commitish}", not the full commit a build names.`,
     );
   }
-  const expected = Object.values(expectedAssetNames(options.version));
   const held = release.assets.map((asset) => asset.name);
+  const brandNames = expectedAssetNames(options.version);
+  const expected = Object.values(
+    !held.includes(brandNames.deb) && held.includes(expectedAssetNames(options.version, "previous").deb)
+      ? expectedAssetNames(options.version, "previous")
+      : brandNames,
+  );
   const missing = expected.filter((name) => !held.includes(name));
   const extra = held.filter((name) => !expected.includes(name));
   if (missing.length > 0 || extra.length > 0 || held.length !== expected.length) {
@@ -860,7 +891,7 @@ export function readForkDraftProvenance(options: DraftCheck): {
 } {
   const { draft, version } = options;
   const dir = resolve(options.dir);
-  const names = expectedAssetNames(version);
+  const names = assetNamesIn(version, dir);
   if (draft.tag !== `v${version}`) {
     throw new Error(`The draft is for ${draft.tag}, not v${version}.`);
   }
@@ -944,7 +975,7 @@ export function readForkDraftProvenance(options: DraftCheck): {
 export function verifyForkDraft(options: DraftCheck): ReturnType<typeof readForkDraftProvenance> {
   const { draft, version } = options;
   const dir = resolve(options.dir);
-  const names = expectedAssetNames(version);
+  const names = assetNamesIn(version, dir);
   const provenance = readForkDraftProvenance(options);
   verifyForkBundle({ dir, version, sourceCommit: draft.sourceCommit });
 
@@ -1115,6 +1146,13 @@ function readJsonLines<T>(path: string): T[] {
 
 function main() {
   const [command, ...rest] = process.argv.slice(2);
+  if (command === "brand-env") {
+    // Shell assignments for a workflow step: the name setting, quoted.
+    process.stdout.write(
+      `BRAND_NAME='${BRAND_NAME}'\nBRAND_FILE_STEM='${BRAND_FILE_STEM}'\nBRAND_PACKAGE_STEM='${BRAND_PACKAGE_STEM}'\n`,
+    );
+    return;
+  }
   if (command === "resolve") {
     const { values } = parseArgs({
       args: rest,
