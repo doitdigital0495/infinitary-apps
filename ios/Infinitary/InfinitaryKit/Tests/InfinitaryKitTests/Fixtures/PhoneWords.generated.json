@@ -2455,6 +2455,8 @@
   {"said":{"m":"integrationsOnePasswordTokenPlaceholder"},"words":"Paste your 1Password service account token"},
   {"said":{"m":"integrationsOnePasswordVaults","a":{"vaults":"‹vaults›"}},"words":"Vaults: ‹vaults›"},
   {"said":{"m":"integrationsOnePasswordWarnMultiVault","a":{"count":"‹count›"}},"words":"Warning: this token reaches ‹count› vaults. Limiting it to one dedicated vault is safer."},
+  {"said":{"m":"integrationsOutlookAreasEdit"},"words":"Change what Outlook can reach"},
+  {"said":{"m":"integrationsOutlookAreasHint"},"words":"Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again."},
   {"said":{"m":"integrationsOutlookOfferBody","a":{"name":"‹name›"}},"words":"‹name› connects to Microsoft Outlook with a separate switch for each action: reading mail, saving drafts that are never sent, organizing and deleting mail, people and calendar lookups, and mailbox settings. You register a Microsoft Entra app, and its actions ask you on a card first."},
   {"said":{"m":"integrationsOutlookOfferOpen"},"words":"Open Integrations: Outlook's setup opens, and nothing starts until you press Connect."},
   {"said":{"m":"integrationsOutlookRemovedNotice","a":{"name":"‹name›"}},"words":"Stopped ‹name› and cleared its saved sign-in from Secrets. To revoke Microsoft's app consent too, remove the app from your Microsoft account permissions."},

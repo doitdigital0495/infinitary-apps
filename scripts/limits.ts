@@ -597,11 +597,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an older build rejects a sign-ins file holding a longer scope; a longer granted scope is left out of the saved record, and the sign-in is kept and works",
     ),
   },
-  // Built-in local Outlook read-and-draft connector (docs/integrations.md, "Outlook"):
+  // Built-in local Outlook connector (docs/integrations.md, "Outlook"):
   // bounded Microsoft Graph responses, paging, and plain-text message/draft sizes.
   "src/core/integrations/providers/mcp/outlookGraph.ts": {
     MAX_FOLDER_DEPTH: physical(
-      "move_mail checks a destination folder's parents up to 12 levels deep and refuses a deeper one as not found, so the caller names a shallower folder",
+      "a move, a rule or a new folder checks the folder's parents up to 20 levels, Outlook's own nesting limit, and refuses one it cannot trace to the top of the mailbox; the caller names a folder nearer the top",
     ),
     GRAPH_MAX_RESPONSE_BYTES: physical(
       "a Microsoft Graph response over 512 KiB is cancelled before buffering whole so one oversized message cannot exhaust memory; request fewer items with limit or read one message",

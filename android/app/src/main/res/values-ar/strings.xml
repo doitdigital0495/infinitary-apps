@@ -3015,6 +3015,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">الصق رمز حساب خدمة 1Password</string>
     <string name="integrationsOnePasswordVaults">الخزائن: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">تحذير: يصل هذا الرمز إلى %1$s خزائن. قصره على خزنة واحدة مخصصة أكثر أماناً.</string>
+    <string name="integrationsOutlookAreasEdit">تغيير ما يمكن لـ Outlook الوصول إليه</string>
+    <string name="integrationsOutlookAreasHint">يؤدي الحفظ إلى مسح الموافقات الدائمة السابقة. تطلب المنطقة التي تحددها الآن أذوناتها من Microsoft عند تسجيل الدخول مرة أخرى.</string>
     <string name="integrationsOutlookOfferBody">يتصل %1$s بـ Microsoft Outlook بمفتاح منفصل لكل إجراء: قراءة البريد، وحفظ مسودات لا تُرسل أبدًا، وتنظيم البريد وحذفه، والبحث عن الأشخاص والتقويم، وإعدادات صندوق البريد. تسجّل تطبيق Microsoft Entra، وتسألك إجراءاته أولًا على بطاقة.</string>
     <string name="integrationsOutlookOfferOpen">فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.</string>
     <string name="integrationsOutlookRemovedNotice">تم إيقاف %1$s ومسح تسجيل دخوله المحفوظ من الأسرار. لإلغاء موافقة Microsoft أيضًا، أزل التطبيق من أذونات حسابك في Microsoft.</string>

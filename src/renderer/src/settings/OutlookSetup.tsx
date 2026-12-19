@@ -3,11 +3,9 @@ import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATION_NAME_MAX } from "@shared/integrations";
 import {
   isValidOutlookClientId,
-  isValidOutlookMailbox,
   isValidOutlookTenantId,
   OUTLOOK_AREAS,
   OUTLOOK_ENTRA_REGISTER_PAGE,
-  OUTLOOK_MAILBOXES_MAX,
   OUTLOOK_NAME,
   type OutlookArea,
   type OutlookMailboxType,
@@ -25,6 +23,7 @@ import {
 } from "react";
 import { Button, GroupedPills, Input } from "../design";
 import { addSigningIn, type McpFormWait } from "./McpAddForm";
+import { OutlookAreaFields, outlookAreaChoice } from "./OutlookAreaFields";
 
 /**
  * Outlook guided setup (docs/integrations.md, "Outlook"): guides the person
@@ -34,17 +33,6 @@ import { addSigningIn, type McpFormWait } from "./McpAddForm";
  * mailboxes, and starts loopback PKCE sign-in on Connect.
  */
 
-const AREA_LABELS: Record<OutlookArea, () => string> = {
-  shared: () => m.integrationsOutlookSetupAreaShared(),
-  people: () => m.integrationsOutlookSetupAreaPeople(),
-  calendar: () => m.integrationsOutlookSetupAreaCalendar(),
-  settings: () => m.integrationsOutlookSetupAreaSettings(),
-};
-
-/** The shared mailbox addresses in a field, split on commas, spaces and line breaks. */
-function mailboxesIn(text: string): string[] {
-  return text.split(/[\s,;]+/).filter(Boolean);
-}
 export function OutlookSetup({
   name: named,
   attempts,
@@ -86,21 +74,18 @@ export function OutlookSetup({
     mailboxType === "work" && trimmedTenant !== "" && !isValidOutlookTenantId(trimmedTenant);
   const clientInvalid = trimmedClient !== "" && !isValidOutlookClientId(trimmedClient);
 
-  // A personal Outlook.com account has no shared mailboxes, so that area never applies.
-  const offered = OUTLOOK_AREAS.filter((area) => mailboxType === "work" || area !== "shared");
-  const chosen = offered.filter((area) => areas.includes(area));
-  const wantsShared = chosen.includes("shared");
-  const mailboxes = wantsShared
-    ? [...new Set(mailboxesIn(mailboxText).map((x) => x.toLowerCase()))]
-    : [];
-  const mailboxesInvalid =
-    mailboxes.length > OUTLOOK_MAILBOXES_MAX || !mailboxes.every(isValidOutlookMailbox);
+  const { chosen, mailboxes, mailboxesInvalid, mailboxesMissing } = outlookAreaChoice(
+    mailboxType,
+    areas,
+    mailboxText,
+  );
   const permissions = outlookScopesFor(chosen, mailboxType)
     .filter((scope) => !["openid", "profile", "email", "offline_access"].includes(scope))
     .join(", ");
 
   const ready =
     !mailboxesInvalid &&
+    !mailboxesMissing &&
     trimmedName !== "" &&
     !nameTooLong &&
     isValidOutlookClientId(trimmedClient) &&
@@ -174,65 +159,14 @@ export function OutlookSetup({
             />
           </div>
         </div>
-        <fieldset
-          className="fm-forges-field"
-          style={{ maxWidth: "none" }}
-          data-integration-outlook-areas=""
+        <OutlookAreaFields
+          mailboxType={mailboxType}
+          areas={areas}
+          onAreas={setAreas}
+          mailboxText={mailboxText}
+          onMailboxText={setMailboxText}
           disabled={connecting}
-        >
-          <legend style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}>
-            {m.integrationsOutlookSetupAreas()}
-          </legend>
-          {offered.map((area) => (
-            <label
-              key={area}
-              style={{ display: "flex", gap: "var(--space-2)", alignItems: "baseline" }}
-            >
-              <input
-                type="checkbox"
-                data-integration-outlook-area={area}
-                checked={areas.includes(area)}
-                onChange={(event) =>
-                  setAreas((now) =>
-                    event.target.checked ? [...now, area] : now.filter((x) => x !== area),
-                  )
-                }
-              />
-              <span>{AREA_LABELS[area]()}</span>
-            </label>
-          ))}
-          {wantsShared && (
-            <div className="fm-forges-field">
-              <label htmlFor={`${ids}-mailboxes`}>{m.integrationsOutlookSetupMailboxes()}</label>
-              <Input
-                mono
-                id={`${ids}-mailboxes`}
-                value={mailboxText}
-                // i18n-exempt: address format placeholder
-                placeholder="team@contoso.com, support@contoso.com"
-                autoComplete="off"
-                spellCheck={false}
-                aria-invalid={mailboxesInvalid || undefined}
-                aria-describedby={`${ids}-mailboxes-note`}
-                data-integration-outlook-mailboxes=""
-                onChange={(event) => setMailboxText(event.target.value)}
-              />
-              <span
-                id={`${ids}-mailboxes-note`}
-                style={{
-                  fontSize: mailboxesInvalid ? "var(--text-sm)" : "var(--text-xs)",
-                  color: mailboxesInvalid ? "var(--danger)" : "var(--fg-3)",
-                }}
-              >
-                {mailboxesInvalid
-                  ? m.integrationsOutlookSetupMailboxesInvalid({
-                      max: formatNumber(OUTLOOK_MAILBOXES_MAX),
-                    })
-                  : m.integrationsOutlookSetupMailboxesHint()}
-              </span>
-            </div>
-          )}
-        </fieldset>
+        />
         <ol className="fm-integrations-setup-steps">
           <li>
             <p>{m.integrationsOutlookSetupStepRegister()}</p>

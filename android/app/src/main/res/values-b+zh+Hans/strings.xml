@@ -2585,6 +2585,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">粘贴你的 1Password 服务账号令牌</string>
     <string name="integrationsOnePasswordVaults">保险库：%1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">警告：此令牌可访问 %1$s 个保险库。将其限制在一个专用保险库更安全。</string>
+    <string name="integrationsOutlookAreasEdit">更改 Outlook 可访问的范围</string>
+    <string name="integrationsOutlookAreasHint">保存会清除之前的长期批准。现在勾选的区域会在你重新登录时向 Microsoft 请求其权限。</string>
     <string name="integrationsOutlookOfferBody">%1$s 连接 Microsoft Outlook，每个操作都有单独的开关：读取邮件、保存永不发送的草稿、整理和删除邮件、查找人员和日历，以及邮箱设置。你需要注册一个 Microsoft Entra 应用，其操作会先在卡片上询问你。</string>
     <string name="integrationsOutlookOfferOpen">打开集成：Outlook 的设置会打开，你按下连接之前什么都不会开始。</string>
     <string name="integrationsOutlookRemovedNotice">已停止 %1$s 并从机密中清除其保存的登录。若要同时撤销 Microsoft 的应用授权，请在你的 Microsoft 账户权限中移除此应用。</string>

@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "96879f710903ca59"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -316,7 +316,7 @@ Les actions sont :
 - **Calendrier, lecture seule :** lister les événements et trouver des plages libres.
 - **Paramètres de la boîte :** les lire ; définir la réponse automatique, lister, créer et supprimer des règles de la boîte de réception. Les changements de règles démarrent désactivés et demandent à chaque fois, et une règle ne transfère ni ne redirige jamais le courrier.
 
-Chaque action peut nommer une boîte partagée de la liste donnée à la configuration, et seulement celles-là.
+Les actions de courrier, de contacts et de calendrier peuvent nommer une boîte partagée de la liste donnée à la configuration, et seulement celles-là.
 Infinitary n'envoie jamais de courrier, ne supprime jamais définitivement et refuse `Mail.Send`, l'écriture du calendrier et des contacts, et toute autre autorisation hors de cette liste.
 Les actions dont vous n'avez pas coché l'autorisation le disent et demandent de vous reconnecter après l'avoir cochée ; une connexion établie avant ces actions continue de fonctionner pour ce qu'elle avait déjà le droit de faire.
 Vous pouvez modifier les zones cochées et les boîtes partagées sur la ligne de la connexion dans les Réglages.

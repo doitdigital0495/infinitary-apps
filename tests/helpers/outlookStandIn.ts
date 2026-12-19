@@ -195,9 +195,33 @@ export async function startOutlookStandIn(
         ["archive", "Archive"],
         ["junkemail", "Junk Email"],
         ["outbox", "Outbox"],
-        ["recoverableitemsdeletions", "Recoverable Items"],
       ] as const
-    ).map(([key, name]) => ({ key, id: folderIdOf(key), name, parentKey: null })),
+    ).map(([key, name]) => ({ key, id: folderIdOf(key), name, parentKey: "msgfolderroot" })),
+    // Top of the mailbox's own folders; Recoverable Items sit beside it, never under it.
+    {
+      key: "msgfolderroot",
+      id: folderIdOf("msgfolderroot"),
+      name: "Top of Information Store",
+      parentKey: null,
+    },
+    {
+      key: "recoverableitems",
+      id: folderIdOf("recoverableitems"),
+      name: "Recoverable Items",
+      parentKey: null,
+    },
+    {
+      key: "recoverableitemsdeletions",
+      id: folderIdOf("recoverableitemsdeletions"),
+      name: "Deletions",
+      parentKey: "recoverableitems",
+    },
+    {
+      key: "recoverableitemspurges",
+      id: folderIdOf("recoverableitemspurges"),
+      name: "Purges",
+      parentKey: "recoverableitems",
+    },
     { key: "projects", id: folderIdOf("projects"), name: "Projects", parentKey: "inbox" },
     { key: "trashold", id: folderIdOf("trashold"), name: "Old stuff", parentKey: "deleteditems" },
   ];
@@ -643,7 +667,7 @@ export async function startOutlookStandIn(
           const top = Number(q.get("$top") ?? "50");
           sendJson(res, 200, {
             value: box.folders
-              .filter((folder) => !folder.parentKey)
+              .filter((folder) => folder.parentKey === "msgfolderroot")
               .slice(0, top)
               .map(folderJson),
           });
@@ -697,7 +721,7 @@ export async function startOutlookStandIn(
             key: `custom${folderSeq}`,
             id: `AAMkFolderCustom${folderSeq}=`,
             name: String(payload.displayName ?? ""),
-            parentKey: null,
+            parentKey: "msgfolderroot",
           };
           box.folders.push(created);
           sendJson(res, 201, folderJson(created));

@@ -2324,6 +2324,8 @@
 "integrationsOnePasswordTokenPlaceholder" = "Dán mã thông báo tài khoản dịch vụ 1Password";
 "integrationsOnePasswordVaults" = "Kho: %1$@";
 "integrationsOnePasswordWarnMultiVault" = "Cảnh báo: mã này truy cập được %1$@ kho. Giới hạn trong một kho riêng sẽ an toàn hơn.";
+"integrationsOutlookAreasEdit" = "Thay đổi phạm vi Outlook có thể truy cập";
+"integrationsOutlookAreasHint" = "Lưu sẽ xóa các phê duyệt lâu dài trước đó. Khu vực bạn chọn bây giờ sẽ xin quyền từ Microsoft khi bạn đăng nhập lại.";
 "integrationsOutlookOfferBody" = "%1$@ kết nối với Microsoft Outlook với một công tắc riêng cho từng hành động: đọc thư, lưu thư nháp không bao giờ được gửi, sắp xếp và xóa thư, tra cứu người và lịch, và cài đặt hộp thư. Bạn đăng ký một ứng dụng Microsoft Entra, và các hành động của nó sẽ hỏi bạn trước trên một thẻ.";
 "integrationsOutlookOfferOpen" = "Mở Tích hợp: phần thiết lập Outlook mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.";
 "integrationsOutlookRemovedNotice" = "Đã dừng %1$@ và xóa thông tin đăng nhập đã lưu khỏi Bí mật. Để thu hồi luôn quyền chấp thuận phía Microsoft, hãy gỡ ứng dụng trong phần quyền tài khoản Microsoft của bạn.";

@@ -2324,6 +2324,8 @@
 "integrationsOnePasswordTokenPlaceholder" = "1Password Service-Account-Token einfügen";
 "integrationsOnePasswordVaults" = "Tresore: %1$@";
 "integrationsOnePasswordWarnMultiVault" = "Warnung: Dieses Token erreicht %1$@ Tresore. Eine Beschränkung auf einen dedizierten Tresor ist sicherer.";
+"integrationsOutlookAreasEdit" = "Ändern, was Outlook erreichen kann";
+"integrationsOutlookAreasHint" = "Speichern widerruft frühere dauerhafte Freigaben. Ein neu angehakter Bereich fragt bei Microsoft nach seinen Berechtigungen, sobald du dich erneut anmeldest.";
 "integrationsOutlookOfferBody" = "%1$@ verbindet sich mit Microsoft Outlook, mit einem eigenen Schalter für jede Aktion: Mails lesen, Entwürfe speichern, die nie gesendet werden, Mails ordnen und löschen, Personen- und Kalenderabfragen sowie Postfacheinstellungen. Du registrierst eine Microsoft-Entra-App, und ihre Aktionen fragen dich zuerst auf einer Karte.";
 "integrationsOutlookOfferOpen" = "Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.";
 "integrationsOutlookRemovedNotice" = "%1$@ wurde gestoppt und die gespeicherte Anmeldung aus Geheimnisse gelöscht. Um auch die App-Einwilligung bei Microsoft zu widerrufen, entferne die App in deinen Microsoft-Kontoberechtigungen.";

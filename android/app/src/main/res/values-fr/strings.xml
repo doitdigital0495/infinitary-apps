@@ -2757,6 +2757,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Collez votre jeton de compte de service 1Password</string>
     <string name="integrationsOnePasswordVaults">Coffres : %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Avertissement : ce jeton accède à %1$s coffres. Le limiter à un seul coffre dédié est plus sûr.</string>
+    <string name="integrationsOutlookAreasEdit">Modifier ce qu\'Outlook peut atteindre</string>
+    <string name="integrationsOutlookAreasHint">L\'enregistrement efface les autorisations permanentes antérieures. Une zone cochée maintenant demande ses autorisations à Microsoft à la prochaine connexion.</string>
     <string name="integrationsOutlookOfferBody">%1$s se connecte à Microsoft Outlook avec un interrupteur distinct pour chaque action : lire le courrier, enregistrer des brouillons qui ne sont jamais envoyés, classer et supprimer le courrier, rechercher des personnes et le calendrier, et les paramètres de la boîte aux lettres. Vous enregistrez une application Microsoft Entra, et ses actions vous demandent d\'abord sur une carte.</string>
     <string name="integrationsOutlookOfferOpen">Ouvrir Intégrations : la configuration d\'Outlook s\'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l\'application dans les autorisations de votre compte Microsoft.</string>

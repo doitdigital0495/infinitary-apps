@@ -82809,6 +82809,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Warning: this token reaches ${count} vaults. Limiting it to one dedicated vault is safer.`;
   }
+  function integrationsOutlookAreasEdit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير ما يمكن لـ Outlook الوصول إليه`;
+      case "de":
+        return `Ändern, was Outlook erreichen kann`;
+      case "es":
+        return `Cambiar lo que Outlook puede alcanzar`;
+      case "fr":
+        return `Modifier ce qu'Outlook peut atteindre`;
+      case "ja":
+        return `Outlookが届く範囲を変更`;
+      case "ko":
+        return `Outlook이 닿는 범위 변경`;
+      case "pt-BR":
+        return `Alterar o que o Outlook pode acessar`;
+      case "ru":
+        return `Изменить, до чего Outlook может дотянуться`;
+      case "vi":
+        return `Thay đổi phạm vi Outlook có thể truy cập`;
+      case "zh-Hans":
+        return `更改 Outlook 可访问的范围`;
+      case "zh-Hant":
+        return `變更 Outlook 可存取的範圍`;
+      case "en-XA":
+        return `[Çĥáñĝé ŵĥáţ Öûţļööķ çáñ ŕéáçĥ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change what Outlook can reach‬`;
+    }
+    return `Change what Outlook can reach`;
+  }
+  function integrationsOutlookAreasHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يؤدي الحفظ إلى مسح الموافقات الدائمة السابقة. تطلب المنطقة التي تحددها الآن أذوناتها من Microsoft عند تسجيل الدخول مرة أخرى.`;
+      case "de":
+        return `Speichern widerruft frühere dauerhafte Freigaben. Ein neu angehakter Bereich fragt bei Microsoft nach seinen Berechtigungen, sobald du dich erneut anmeldest.`;
+      case "es":
+        return `Al guardar se borran las aprobaciones permanentes anteriores. Un área que marques ahora pide sus permisos a Microsoft cuando vuelvas a iniciar sesión.`;
+      case "fr":
+        return `L'enregistrement efface les autorisations permanentes antérieures. Une zone cochée maintenant demande ses autorisations à Microsoft à la prochaine connexion.`;
+      case "ja":
+        return `保存すると、以前の常時許可は取り消されます。今チェックした領域は、再度サインインするときにMicrosoftへ権限を求めます。`;
+      case "ko":
+        return `저장하면 이전의 상시 승인이 지워집니다. 지금 선택한 영역은 다시 로그인할 때 Microsoft에 권한을 요청합니다.`;
+      case "pt-BR":
+        return `Salvar apaga as aprovações permanentes anteriores. Uma área marcada agora pede suas permissões à Microsoft quando você entrar de novo.`;
+      case "ru":
+        return `Сохранение сбрасывает прежние постоянные разрешения. Отмеченная сейчас область запрашивает свои разрешения у Microsoft при повторном входе.`;
+      case "vi":
+        return `Lưu sẽ xóa các phê duyệt lâu dài trước đó. Khu vực bạn chọn bây giờ sẽ xin quyền từ Microsoft khi bạn đăng nhập lại.`;
+      case "zh-Hans":
+        return `保存会清除之前的长期批准。现在勾选的区域会在你重新登录时向 Microsoft 请求其权限。`;
+      case "zh-Hant":
+        return `儲存會清除先前的長期核准。現在勾選的區域會在你重新登入時向 Microsoft 要求其權限。`;
+      case "en-XA":
+        return `[Šáṽîñĝ çļéáŕš éáŕļîéŕ ļášţîñĝ áþþŕöṽáļš. Åñ áŕéá ýöû ţîçķ ñöŵ ášķš Ṁîçŕöšöƒţ ƒöŕ îţš þéŕɱîššîöñš ŵĥéñ ýöû šîĝñ îñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.‬`;
+    }
+    return `Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.`;
+  }
   function integrationsOutlookOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -225127,6 +225189,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOnePasswordTokenPlaceholder,
     integrationsOnePasswordVaults,
     integrationsOnePasswordWarnMultiVault,
+    integrationsOutlookAreasEdit,
+    integrationsOutlookAreasHint,
     integrationsOutlookOfferBody,
     integrationsOutlookOfferOpen,
     integrationsOutlookRemovedNotice,
@@ -231563,6 +231627,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOnePasswordTokenPlaceholder": [],
     "integrationsOnePasswordVaults": ["vaults"],
     "integrationsOnePasswordWarnMultiVault": ["count"],
+    "integrationsOutlookAreasEdit": [],
+    "integrationsOutlookAreasHint": [],
     "integrationsOutlookOfferBody": ["name"],
     "integrationsOutlookOfferOpen": [],
     "integrationsOutlookRemovedNotice": ["name"],
@@ -250513,8 +250579,8 @@ ${startersHtml()}`;
        */
       mcpOwnApps: literal(true).optional(),
       /**
-       * The first mate's computer includes the built-in local Outlook
-       * read-and-draft connector (the `outlook-connector` contract change), so
+       * The first mate's computer includes the built-in local
+       * Outlook connector (the `outlook-connector` contract change), so
        * Settings → Integrations offers the Outlook chip (docs/integrations.md,
        * "Outlook").
        */

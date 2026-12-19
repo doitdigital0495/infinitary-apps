@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "96879f710903ca59"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -316,7 +316,7 @@ Las acciones son:
 - **Calendario, solo lectura:** listar eventos y encontrar horas libres.
 - **Configuración del buzón:** leerla; establecer la respuesta automática, listar, crear y eliminar reglas de la bandeja de entrada. Los cambios de reglas empiezan desactivados y preguntan cada vez, y una regla nunca reenvía ni redirige correo.
 
-Cada acción puede nombrar un buzón compartido de la lista que diste en la configuración, y solo esos.
+Las acciones de correo, contactos y calendario pueden nombrar un buzón compartido de la lista que diste en la configuración, y solo esos.
 Infinitary nunca envía correo, nunca elimina de forma permanente y rechaza `Mail.Send`, la escritura de calendario y contactos y cualquier otro permiso fuera de esta lista.
 Las acciones cuyo permiso no marcaste lo indican y requieren que vuelvas a iniciar sesión tras marcarlo; una conexión hecha antes de estas acciones sigue funcionando para lo que ya tenía permitido.
 Puedes cambiar las áreas marcadas y los buzones compartidos en la fila de la conexión en Ajustes.

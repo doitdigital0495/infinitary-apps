@@ -458,19 +458,18 @@ export const outlookFindFreeTimeInputSchema = z.strictObject({
   mailbox: mailboxSchema,
 });
 
-export const outlookReadMailboxSettingsInputSchema = z.strictObject({ mailbox: mailboxSchema });
+export const outlookReadMailboxSettingsInputSchema = z.strictObject({});
 
 export const outlookSetAutoReplyInputSchema = z.strictObject({
   status: z.enum(["disabled", "alwaysEnabled", "scheduled"]),
   internal_message: z.string().max(OUTLOOK_BODY_MAX_CHARS).optional(),
   external_message: z.string().max(OUTLOOK_BODY_MAX_CHARS).optional(),
-  external_audience: z.enum(["none", "contactsOnly", "all"]).default("all"),
+  external_audience: z.enum(["none", "contactsOnly", "all"]).optional(),
   scheduled_start: dateTimeSchema.optional(),
   scheduled_end: dateTimeSchema.optional(),
-  mailbox: mailboxSchema,
 });
 
-export const outlookListRulesInputSchema = z.strictObject({ mailbox: mailboxSchema });
+export const outlookListRulesInputSchema = z.strictObject({});
 
 export const outlookCreateRuleInputSchema = z.strictObject({
   display_name: z.string().trim().min(1).max(255),
@@ -485,12 +484,10 @@ export const outlookCreateRuleInputSchema = z.strictObject({
     .max(OUTLOOK_CATEGORIES_MAX)
     .optional(),
   stop_processing_rules: z.boolean().optional(),
-  mailbox: mailboxSchema,
 });
 
 export const outlookDeleteRuleInputSchema = z.strictObject({
   rule_id: outlookMessageIdSchema,
-  mailbox: mailboxSchema,
 });
 
 export type OutlookEffect = "reads" | "changes";
@@ -516,7 +513,7 @@ export type OutlookActionSpec = {
   workOnly?: true;
   /** The setup area that adds the action's permissions, absent when always asked. */
   area?: OutlookArea;
-  /** Extra Graph route words: the message's changing parts are not idempotent. */
+  /** Sets the MCP idempotentHint: repeating the call changes nothing more. */
   idempotent?: boolean;
 };
 
@@ -768,8 +765,7 @@ const SPECS: readonly OutlookActionSpec[] = [
     effect: "reads",
     input: outlookReadMailboxSettingsInputSchema,
     needs: ["mailboxsettings.readwrite"],
-    sharedNeeds: ["mail.readwrite.shared"],
-    mailbox: true,
+    mailbox: false,
     area: "settings",
     idempotent: true,
   },
@@ -781,8 +777,7 @@ const SPECS: readonly OutlookActionSpec[] = [
     effect: "changes",
     input: outlookSetAutoReplyInputSchema,
     needs: ["mailboxsettings.readwrite"],
-    sharedNeeds: ["mail.readwrite.shared"],
-    mailbox: true,
+    mailbox: false,
     area: "settings",
     startsOff: true,
     noLasting: true,
@@ -795,8 +790,7 @@ const SPECS: readonly OutlookActionSpec[] = [
     effect: "reads",
     input: outlookListRulesInputSchema,
     needs: ["mailboxsettings.readwrite"],
-    sharedNeeds: ["mail.readwrite.shared"],
-    mailbox: true,
+    mailbox: false,
     area: "settings",
     idempotent: true,
   },
@@ -808,8 +802,7 @@ const SPECS: readonly OutlookActionSpec[] = [
     effect: "changes",
     input: outlookCreateRuleInputSchema,
     needs: ["mailboxsettings.readwrite"],
-    sharedNeeds: ["mail.readwrite.shared"],
-    mailbox: true,
+    mailbox: false,
     area: "settings",
     startsOff: true,
     noLasting: true,
@@ -821,8 +814,7 @@ const SPECS: readonly OutlookActionSpec[] = [
     effect: "changes",
     input: outlookDeleteRuleInputSchema,
     needs: ["mailboxsettings.readwrite"],
-    sharedNeeds: ["mail.readwrite.shared"],
-    mailbox: true,
+    mailbox: false,
     area: "settings",
     startsOff: true,
     noLasting: true,
@@ -906,6 +898,8 @@ export type OutlookAccess = {
   account: string;
   mailboxType: OutlookMailboxType;
   scopes: readonly string[];
+  /** The areas ticked on the row: Microsoft also returns permissions granted earlier or tenant-wide, so a granted permission never opens an unticked area. */
+  areas: readonly OutlookArea[];
   mailboxes: readonly string[];
 };
 
@@ -920,18 +914,22 @@ export function outlookPermissionWords(scope: string): string {
  */
 export function outlookUnavailable(
   spec: OutlookActionSpec,
-  access: Pick<OutlookAccess, "mailboxType" | "scopes">,
+  access: Pick<OutlookAccess, "mailboxType" | "scopes" | "areas">,
 ): string | undefined {
   // i18n-exempt: words served to the crew, which stay English
   if (spec.workOnly && access.mailboxType === "personal") {
     // i18n-exempt: words served to the agent, never shown to a person
     return `${spec.title} is not offered for personal Outlook.com accounts; Microsoft does not support it there.`;
   }
+  if (spec.area && !access.areas.includes(spec.area)) {
+    // i18n-exempt: words served to the agent, never shown to a person
+    return `${spec.title} needs the ${spec.area} area: tick it on the connection's row in Settings, then sign in again.`;
+  }
   const missing = spec.needs.filter((scope) => !access.scopes.includes(scope));
   if (missing.length === 0) return undefined;
   const names = missing.map(outlookPermissionWords).join(", ");
   // i18n-exempt: words served to the crew, which stay English
-  return `Sign in again to allow ${names}${spec.area ? `: tick the ${spec.area} area in the connection's setup first` : ""}.`;
+  return `Sign in again to allow ${names}${spec.area ? `: tick the ${spec.area} area on the connection's row in Settings first` : ""}.`;
 }
 
 /**
@@ -957,14 +955,18 @@ export function outlookMailboxRefusal(
     // i18n-exempt: words served to the agent, never shown to a person
     return "A personal Outlook.com account has no shared mailboxes.";
   }
+  if (!access.areas.includes("shared")) {
+    // i18n-exempt: words served to the agent, never shown to a person
+    return "Shared mailboxes need the shared mailboxes area: tick it on the connection's row in Settings, then sign in again.";
+  }
   if (!access.mailboxes.includes(mailbox.toLowerCase())) {
     // i18n-exempt: words served to the agent, never shown to a person
-    return `${mailbox} is not on this connection's shared mailbox list. Add it in the connection's setup first.`;
+    return `${mailbox} is not on this connection's shared mailbox list. Add it on the connection's row in Settings first.`;
   }
   const missing = spec.sharedNeeds.filter((scope) => !access.scopes.includes(scope));
   if (missing.length > 0) {
     // i18n-exempt: words served to the agent, never shown to a person
-    return `Sign in again to allow ${missing.map(outlookPermissionWords).join(", ")}: tick the shared mailboxes area in the connection's setup first.`;
+    return `Sign in again to allow ${missing.map(outlookPermissionWords).join(", ")}: tick the shared mailboxes area on the connection's row in Settings first.`;
   }
   return undefined;
 }

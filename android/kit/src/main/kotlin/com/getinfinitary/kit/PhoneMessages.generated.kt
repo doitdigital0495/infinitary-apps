@@ -2415,6 +2415,8 @@ object PhoneMessages {
     fun `integrationsOnePasswordTokenPlaceholder`(): String = PhoneWords.format("integrationsOnePasswordTokenPlaceholder", listOf())
     fun `integrationsOnePasswordVaults`(`vaults`: String): String = PhoneWords.format("integrationsOnePasswordVaults", listOf(`vaults`))
     fun `integrationsOnePasswordWarnMultiVault`(`count`: String): String = PhoneWords.format("integrationsOnePasswordWarnMultiVault", listOf(`count`))
+    fun `integrationsOutlookAreasEdit`(): String = PhoneWords.format("integrationsOutlookAreasEdit", listOf())
+    fun `integrationsOutlookAreasHint`(): String = PhoneWords.format("integrationsOutlookAreasHint", listOf())
     fun `integrationsOutlookOfferBody`(`name`: String): String = PhoneWords.format("integrationsOutlookOfferBody", listOf(`name`))
     fun `integrationsOutlookOfferOpen`(): String = PhoneWords.format("integrationsOutlookOfferOpen", listOf())
     fun `integrationsOutlookRemovedNotice`(`name`: String): String = PhoneWords.format("integrationsOutlookRemovedNotice", listOf(`name`))

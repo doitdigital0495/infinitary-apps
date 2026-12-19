@@ -2585,6 +2585,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">1Password 서비스 계정 토큰 붙여넣기</string>
     <string name="integrationsOnePasswordVaults">보관함: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">경고: 이 토큰은 %1$s개 보관함에 접근할 수 있습니다. 전용 보관함 하나로 제한하는 것이 더 안전합니다.</string>
+    <string name="integrationsOutlookAreasEdit">Outlook이 닿는 범위 변경</string>
+    <string name="integrationsOutlookAreasHint">저장하면 이전의 상시 승인이 지워집니다. 지금 선택한 영역은 다시 로그인할 때 Microsoft에 권한을 요청합니다.</string>
     <string name="integrationsOutlookOfferBody">%1$s은(는) Microsoft Outlook에 연결되며 메일 읽기, 전송되지 않는 임시 보관 메일 저장, 메일 정리와 삭제, 사람 및 일정 검색, 사서함 설정까지 동작마다 별도의 스위치를 둡니다. 직접 Microsoft Entra 앱을 등록하며, 동작은 실행 전에 카드로 먼저 묻습니다.</string>
     <string name="integrationsOutlookOfferOpen">연동 열기: Outlook 설정이 열리고, 연결을 누를 때까지 아무것도 시작되지 않습니다.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s을(를) 중지하고 저장된 로그인 정보를 비밀 정보에서 지웠습니다. Microsoft 앱 동의도 철회하려면 Microsoft 계정 권한에서 이 앱을 제거하세요.</string>

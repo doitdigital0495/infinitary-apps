@@ -2585,6 +2585,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">貼上你的 1Password 服務帳號權杖</string>
     <string name="integrationsOnePasswordVaults">保險庫：%1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">警告：此權杖可存取 %1$s 個保險庫。將其限制在一個專用保險庫更安全。</string>
+    <string name="integrationsOutlookAreasEdit">變更 Outlook 可存取的範圍</string>
+    <string name="integrationsOutlookAreasHint">儲存會清除先前的長期核准。現在勾選的區域會在你重新登入時向 Microsoft 要求其權限。</string>
     <string name="integrationsOutlookOfferBody">%1$s 連接 Microsoft Outlook，每個動作都有獨立的開關：讀取郵件、儲存永不寄出的草稿、整理與刪除郵件、搜尋人員與行事曆，以及信箱設定。你需要註冊一個 Microsoft Entra 應用程式，其動作會先在卡片上詢問你。</string>
     <string name="integrationsOutlookOfferOpen">開啟整合：Outlook 的設定會開啟，你按下連線之前什麼都不會開始。</string>
     <string name="integrationsOutlookRemovedNotice">已停止 %1$s 並從機密中清除其儲存的登入。若要一併撤銷 Microsoft 的應用程式授權，請在你的 Microsoft 帳戶權限中移除此應用程式。</string>

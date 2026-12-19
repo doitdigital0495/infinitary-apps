@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "96879f710903ca59"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -316,7 +316,7 @@ As ações são:
 - **Agenda, somente leitura:** listar eventos e encontrar horários livres.
 - **Configurações da caixa de correio:** lê-las; definir a resposta automática, listar, criar e excluir regras da caixa de entrada. Mudanças de regras começam desativadas e perguntam toda vez, e uma regra nunca encaminha nem redireciona e-mails.
 
-Cada ação pode indicar uma caixa compartilhada da lista que você deu na configuração, e somente essas.
+As ações de e-mail, contatos e calendário podem indicar uma caixa compartilhada da lista que você deu na configuração, e somente essas.
 O Infinitary nunca envia e-mails, nunca exclui permanentemente e recusa `Mail.Send`, a escrita de agenda e contatos e qualquer outra permissão fora desta lista.
 Ações cuja permissão você não marcou dizem isso e exigem que você entre de novo depois de marcá-la; uma conexão feita antes dessas ações continua funcionando para o que já lhe era permitido.
 Você pode mudar as áreas marcadas e as caixas compartilhadas na linha da conexão em Ajustes.

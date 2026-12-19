@@ -2409,6 +2409,8 @@ integrationsOnePasswordTokenHint
 integrationsOnePasswordTokenPlaceholder		
 integrationsOnePasswordVaults	vaults	
 integrationsOnePasswordWarnMultiVault	count	
+integrationsOutlookAreasEdit		
+integrationsOutlookAreasHint		
 integrationsOutlookOfferBody	name	
 integrationsOutlookOfferOpen		
 integrationsOutlookRemovedNotice	name	

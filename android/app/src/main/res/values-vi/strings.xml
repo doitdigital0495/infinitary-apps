@@ -2585,6 +2585,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Dán mã thông báo tài khoản dịch vụ 1Password</string>
     <string name="integrationsOnePasswordVaults">Kho: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Cảnh báo: mã này truy cập được %1$s kho. Giới hạn trong một kho riêng sẽ an toàn hơn.</string>
+    <string name="integrationsOutlookAreasEdit">Thay đổi phạm vi Outlook có thể truy cập</string>
+    <string name="integrationsOutlookAreasHint">Lưu sẽ xóa các phê duyệt lâu dài trước đó. Khu vực bạn chọn bây giờ sẽ xin quyền từ Microsoft khi bạn đăng nhập lại.</string>
     <string name="integrationsOutlookOfferBody">%1$s kết nối với Microsoft Outlook với một công tắc riêng cho từng hành động: đọc thư, lưu thư nháp không bao giờ được gửi, sắp xếp và xóa thư, tra cứu người và lịch, và cài đặt hộp thư. Bạn đăng ký một ứng dụng Microsoft Entra, và các hành động của nó sẽ hỏi bạn trước trên một thẻ.</string>
     <string name="integrationsOutlookOfferOpen">Mở Tích hợp: phần thiết lập Outlook mở ra, và không gì bắt đầu cho đến khi bạn nhấn Kết nối.</string>
     <string name="integrationsOutlookRemovedNotice">Đã dừng %1$s và xóa thông tin đăng nhập đã lưu khỏi Bí mật. Để thu hồi luôn quyền chấp thuận phía Microsoft, hãy gỡ ứng dụng trong phần quyền tài khoản Microsoft của bạn.</string>

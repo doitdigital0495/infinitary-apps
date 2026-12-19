@@ -143,7 +143,7 @@ export const looseInput = z.record(z.string(), z.unknown());
  * give way to four actions that file each call by its verb.
  */
 /** What an Outlook row's sign-in lets its actions reach, read from its saved sign-in. */
-export type OutlookRowFacts = Pick<OutlookAccess, "mailboxType" | "scopes">;
+export type OutlookRowFacts = Pick<OutlookAccess, "mailboxType" | "scopes" | "areas">;
 
 /**
  * An Outlook action's place is its mailbox, so Allow for this task and Always

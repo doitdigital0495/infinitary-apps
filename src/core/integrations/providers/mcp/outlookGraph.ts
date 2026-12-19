@@ -262,23 +262,9 @@ const LIST_SELECT =
   "id,subject,from,toRecipients,receivedDateTime,sentDateTime,isRead,isDraft,bodyPreview,hasAttachments,parentFolderId,flag,categories";
 const FOLDER_SELECT =
   "id,displayName,parentFolderId,childFolderCount,unreadItemCount,totalItemCount";
-const MAX_FOLDER_DEPTH = 12;
+const MAX_FOLDER_DEPTH = 20;
 
-/**
- * Folders a message may never be moved to: Deleted Items and everything under
- * Recoverable Items. Deleting has its own action, which moves to Deleted Items
- * and starts off; nothing here reaches Recoverable Items, which Outlook hides.
- */
-const SAFE_WELL_KNOWN_DESTINATIONS = new Set([
-  "inbox",
-  "drafts",
-  "sentitems",
-  "archive",
-  "junkemail",
-  "outbox",
-]);
-const FORBIDDEN_DESTINATION_ROOTS = ["deleteditems", "recoverableitemsdeletions"] as const;
-
+/** Names refused before any request: Deleted Items and Recoverable Items cannot hold a move or a new folder. */
 function isForbiddenFolderName(ref: string): boolean {
   const lower = ref.toLowerCase();
   return lower === "deleteditems" || lower.startsWith("recoverableitems");
@@ -501,43 +487,44 @@ function odataString(text: string): string {
 }
 
 /**
- * Resolve a destination folder for a move or a rule to what Graph takes, or
- * refuse it: Deleted Items and Recoverable Items, by name or by id, and every
- * subfolder of them, are never a destination. A raw folder id is looked up and
- * its parents walked, so a copied Deleted Items id cannot slip through.
+ * Resolve a folder named by a well-known name or an id to the id Graph takes,
+ * or refuse it. The folder must trace up through its parents to the top of
+ * the mailbox's own folders (`msgfolderroot`) without passing Deleted Items:
+ * that shuts out Deleted Items and everything under it, and every Recoverable
+ * Items folder, which sits beside the top rather than under it. A folder
+ * nested past the walk's limit or one the walk cannot trace is refused too.
  */
-async function safeDestination(graph: Graph, base: string, ref: string): Promise<string> {
-  // i18n-exempt: error message served to the crew, which stays English
-  const refusal = new OutlookGraphError(
-    "Mail is never moved to Deleted Items or Recoverable Items. Use delete_mail to delete.",
-  );
+async function safeFolder(
+  graph: Graph,
+  base: string,
+  ref: string,
+  refusal: OutlookGraphError,
+): Promise<string> {
   if (isForbiddenFolderName(ref)) throw refusal;
-  if (SAFE_WELL_KNOWN_DESTINATIONS.has(ref.toLowerCase())) return ref.toLowerCase();
-  const forbidden = new Set<string>();
-  for (const root of FORBIDDEN_DESTINATION_ROOTS) {
+  const idOf = async (name: string): Promise<string> => {
     const found = await graph.send(
       {
         method: "GET",
-        path: `${base}/mailFolders/${root}`,
+        path: `${base}/mailFolders/${name}`,
         query: { $select: "id" },
         write: false,
         // i18n-exempt: words served to the agent, never shown to a person
-        what: "check the destination folder",
+        what: "check the folder",
       },
       true,
     );
-    const id = str(found.json.id);
-    if (id) forbidden.add(id);
-    // A mailbox with no Recoverable Items folder has nothing to protect there; Deleted Items must exist.
-    else if (root === "deleteditems") {
-      throw new OutlookGraphError(
-        "Could not tell which folder is Deleted Items; the move was not made.",
-      );
-    }
+    return str(found.json.id);
+  };
+  const top = await idOf("msgfolderroot");
+  const deleted = await idOf("deleteditems");
+  if (!top || !deleted) {
+    throw new OutlookGraphError(
+      "Could not tell where this mailbox's folders start; nothing was changed.",
+    );
   }
   let current = ref;
   let resolved = "";
-  for (let depth = 0; depth < MAX_FOLDER_DEPTH; depth++) {
+  for (let depth = 0; depth <= MAX_FOLDER_DEPTH; depth++) {
     const folder = await graph.send(
       {
         method: "GET",
@@ -545,23 +532,34 @@ async function safeDestination(graph: Graph, base: string, ref: string): Promise
         query: { $select: "id,parentFolderId" },
         write: false,
         // i18n-exempt: words served to the agent, never shown to a person
-        what: "check the destination folder",
+        what: "check the folder",
       },
       true,
     );
     if (folder.status === 404) {
       if (depth === 0) throw new OutlookGraphError("That Outlook folder was not found.");
-      break;
+      throw refusal;
     }
     const id = str(folder.json.id);
-    if (depth === 0) resolved = id;
-    if (!id || forbidden.has(id)) throw refusal;
+    if (!id || id === deleted) throw refusal;
+    if (depth === 0) {
+      if (id === top) throw refusal;
+      resolved = id;
+    } else if (id === top) {
+      return resolved;
+    }
     const parent = str(folder.json.parentFolderId);
-    if (!parent) break;
+    if (!parent) throw refusal;
     current = parent;
   }
-  return resolved;
+  throw refusal;
 }
+
+// i18n-exempt: words served to the agent, never shown to a person
+const moveRefusal = () =>
+  new OutlookGraphError(
+    "Mail is never moved to Deleted Items, Recoverable Items or a folder that cannot be traced to the top of the mailbox. Use delete_mail to delete.",
+  );
 
 /**
  * Execute one allowed Outlook Graph operation with a caller-supplied
@@ -793,7 +791,7 @@ export async function executeOutlookGraph(
     case "delete_mail": {
       const destination =
         op === "move_mail"
-          ? await safeDestination(graph, base, input.destination)
+          ? await safeFolder(graph, base, input.destination, moveRefusal())
           : op === "archive_mail"
             ? "archive"
             : "deleteditems";
@@ -841,12 +839,18 @@ export async function executeOutlookGraph(
     }
 
     case "create_folder": {
-      const parent = input.parent_folder as string | undefined;
-      if (parent && isForbiddenFolderName(parent)) {
-        throw new OutlookGraphError(
-          "Folders are never made in Deleted Items or Recoverable Items.",
-        );
-      }
+      const named = input.parent_folder as string | undefined;
+      const parent = named
+        ? await safeFolder(
+            graph,
+            base,
+            named,
+            // i18n-exempt: words served to the agent, never shown to a person
+            new OutlookGraphError(
+              "Folders are never made in Deleted Items, Recoverable Items or a folder that cannot be traced to the top of the mailbox.",
+            ),
+          )
+        : undefined;
       const { json } = await graph.send({
         method: "POST",
         path: parent
@@ -1074,7 +1078,9 @@ export async function executeOutlookGraph(
       }
       const setting: Record<string, unknown> = {
         status: input.status,
-        externalAudience: input.external_audience,
+        ...(input.external_audience !== undefined
+          ? { externalAudience: input.external_audience }
+          : {}),
         ...(input.internal_message !== undefined
           ? { internalReplyMessage: input.internal_message }
           : {}),
@@ -1142,7 +1148,7 @@ export async function executeOutlookGraph(
           : {}),
       };
       if (input.move_to_folder !== undefined) {
-        actions.moveToFolder = await safeDestination(graph, base, input.move_to_folder);
+        actions.moveToFolder = await safeFolder(graph, base, input.move_to_folder, moveRefusal());
       }
       const effects = Object.keys(actions).filter((key) => key !== "stopProcessingRules");
       if (effects.length === 0) {

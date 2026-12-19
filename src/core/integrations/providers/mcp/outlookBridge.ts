@@ -134,9 +134,13 @@ export class OutlookBridge {
   }
 
   /** What the row's recorded sign-in lets its actions reach; nothing before it has one. */
-  rowFacts(id: string): Pick<OutlookAccess, "mailboxType" | "scopes"> {
+  rowFacts(id: string): Pick<OutlookAccess, "mailboxType" | "scopes" | "areas"> {
     const signIn = this.signInOf(id);
-    return { mailboxType: signIn?.mailboxType ?? "work", scopes: signIn?.scopes ?? [] };
+    return {
+      mailboxType: signIn?.mailboxType ?? "work",
+      scopes: signIn?.scopes ?? [],
+      areas: parseOutlookRuns(this.options.runsOf?.(id))?.areas ?? [],
+    };
   }
 
   hasSignIn(id: string): boolean {
@@ -582,6 +586,7 @@ export class OutlookBridge {
       account: signIn.account,
       mailboxType: signIn.mailboxType,
       scopes: signIn.scopes,
+      areas: parseOutlookRuns(this.options.runsOf?.(id))?.areas ?? [],
       mailboxes: parseOutlookRuns(this.options.runsOf?.(id))?.mailboxes ?? [],
     };
     const runOnce = async (token: string) =>

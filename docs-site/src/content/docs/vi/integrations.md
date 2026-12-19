@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "96879f710903ca59"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -316,7 +316,7 @@ Các hành động gồm:
 - **Lịch, chỉ đọc:** liệt kê sự kiện và tìm thời gian rảnh.
 - **Cài đặt hộp thư:** đọc chúng; đặt trả lời tự động, liệt kê, tạo và xóa quy tắc hộp thư đến. Thay đổi quy tắc mặc định tắt và hỏi mỗi lần, và một quy tắc không bao giờ chuyển tiếp hay chuyển hướng thư.
 
-Mỗi hành động có thể nêu một hộp thư dùng chung trong danh sách bạn đã cung cấp khi thiết lập, và chỉ những hộp thư đó.
+Các hành động thư, danh bạ và lịch có thể nêu một hộp thư dùng chung trong danh sách bạn đã cung cấp khi thiết lập, và chỉ những hộp thư đó.
 Infinitary không bao giờ gửi thư, không bao giờ xóa vĩnh viễn, và từ chối `Mail.Send`, việc ghi lịch và danh bạ, cùng mọi quyền khác ngoài danh sách này.
 Các hành động mà bạn chưa đánh dấu quyền sẽ nói rõ điều đó và cần bạn đăng nhập lại sau khi đánh dấu; kết nối tạo trước các hành động này vẫn hoạt động với những gì nó đã được phép.
 Bạn có thể đổi các vùng đã đánh dấu và hộp thư dùng chung trên hàng của kết nối trong Cài đặt.

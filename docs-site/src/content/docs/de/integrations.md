@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "96879f710903ca59"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -316,7 +316,7 @@ Die Aktionen sind:
 - **Kalender, nur Lesen:** Termine auflisten und freie Zeiten finden.
 - **Postfacheinstellungen:** sie lesen; die automatische Antwort setzen, Posteingangsregeln auflisten, anlegen und löschen. Regeländerungen starten ausgeschaltet und fragen jedes Mal, und eine Regel leitet nie Mails weiter oder um.
 
-Jede Aktion kann ein gemeinsames Postfach aus der Liste nennen, die du in der Einrichtung angegeben hast, und nur diese.
+Mail-, Kontakt- und Kalenderaktionen können ein gemeinsames Postfach aus der Liste nennen, die du in der Einrichtung angegeben hast, und nur diese.
 Infinitary sendet nie Mails, löscht nie endgültig und verweigert `Mail.Send`, das Schreiben von Kalender und Kontakten und jede andere Berechtigung außerhalb dieser Liste.
 Aktionen, deren Berechtigung du nicht angehakt hast, sagen das und verlangen eine neue Anmeldung, nachdem du sie angehakt hast; eine Verbindung aus der Zeit vor diesen Aktionen funktioniert weiter für das, was sie schon durfte.
 Du kannst die angehakten Bereiche und gemeinsamen Postfächer in der Zeile der Verbindung in den Einstellungen ändern.

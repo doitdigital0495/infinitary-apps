@@ -2671,6 +2671,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Paste your 1Password service account token</string>
     <string name="integrationsOnePasswordVaults">Vaults: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Warning: this token reaches %1$s vaults. Limiting it to one dedicated vault is safer.</string>
+    <string name="integrationsOutlookAreasEdit">Change what Outlook can reach</string>
+    <string name="integrationsOutlookAreasHint">Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.</string>
     <string name="integrationsOutlookOfferBody">%1$s connects to Microsoft Outlook with a separate switch for each action: reading mail, saving drafts that are never sent, organizing and deleting mail, people and calendar lookups, and mailbox settings. You register a Microsoft Entra app, and its actions ask you on a card first.</string>
     <string name="integrationsOutlookOfferOpen">Open Integrations: Outlook\'s setup opens, and nothing starts until you press Connect.</string>
     <string name="integrationsOutlookRemovedNotice">Stopped %1$s and cleared its saved sign-in from Secrets. To revoke Microsoft\'s app consent too, remove the app from your Microsoft account permissions.</string>

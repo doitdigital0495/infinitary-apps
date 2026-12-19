@@ -288,6 +288,8 @@
   "integrationsOnePasswordTokenPlaceholder": "Pega tu token de cuenta de servicio de 1Password",
   "integrationsOnePasswordVaults": "Bóvedas: {vaults}",
   "integrationsOnePasswordWarnMultiVault": "Advertencia: este token alcanza {count} bóvedas. Limitarlo a una bóveda dedicada es más seguro.",
+  "integrationsOutlookAreasEdit": "Cambiar lo que Outlook puede alcanzar",
+  "integrationsOutlookAreasHint": "Al guardar se borran las aprobaciones permanentes anteriores. Un área que marques ahora pide sus permisos a Microsoft cuando vuelvas a iniciar sesión.",
   "integrationsOutlookOfferBody": "{name} se conecta a Microsoft Outlook con un interruptor propio para cada acción: leer correo, guardar borradores que nunca se envían, organizar y borrar correo, buscar personas y calendario, y la configuración del buzón. Registras una app de Microsoft Entra y sus acciones te preguntan antes en una tarjeta.",
   "integrationsOutlookOfferOpen": "Abrir Integraciones: se abre la configuración de Outlook, y nada empieza hasta que pulses Conectar.",
   "integrationsOutlookRemovedNotice": "Se detuvo {name} y se borró su inicio de sesión guardado de Secretos. Para revocar también el consentimiento en Microsoft, quita la aplicación en los permisos de tu cuenta de Microsoft.",

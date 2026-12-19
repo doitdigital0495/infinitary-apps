@@ -2757,6 +2757,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Pega tu token de cuenta de servicio de 1Password</string>
     <string name="integrationsOnePasswordVaults">Bóvedas: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Advertencia: este token alcanza %1$s bóvedas. Limitarlo a una bóveda dedicada es más seguro.</string>
+    <string name="integrationsOutlookAreasEdit">Cambiar lo que Outlook puede alcanzar</string>
+    <string name="integrationsOutlookAreasHint">Al guardar se borran las aprobaciones permanentes anteriores. Un área que marques ahora pide sus permisos a Microsoft cuando vuelvas a iniciar sesión.</string>
     <string name="integrationsOutlookOfferBody">%1$s se conecta a Microsoft Outlook con un interruptor propio para cada acción: leer correo, guardar borradores que nunca se envían, organizar y borrar correo, buscar personas y calendario, y la configuración del buzón. Registras una app de Microsoft Entra y sus acciones te preguntan antes en una tarjeta.</string>
     <string name="integrationsOutlookOfferOpen">Abrir Integraciones: se abre la configuración de Outlook, y nada empieza hasta que pulses Conectar.</string>
     <string name="integrationsOutlookRemovedNotice">Se detuvo %1$s y se borró su inicio de sesión guardado de Secretos. Para revocar también el consentimiento en Microsoft, quita la aplicación en los permisos de tu cuenta de Microsoft.</string>

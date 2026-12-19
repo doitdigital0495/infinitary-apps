@@ -2324,6 +2324,8 @@
 "integrationsOnePasswordTokenPlaceholder" = "Cole seu token de conta de serviço do 1Password";
 "integrationsOnePasswordVaults" = "Cofres: %1$@";
 "integrationsOnePasswordWarnMultiVault" = "Aviso: este token acessa %1$@ cofres. Limitá-lo a um cofre dedicado é mais seguro.";
+"integrationsOutlookAreasEdit" = "Alterar o que o Outlook pode acessar";
+"integrationsOutlookAreasHint" = "Salvar apaga as aprovações permanentes anteriores. Uma área marcada agora pede suas permissões à Microsoft quando você entrar de novo.";
 "integrationsOutlookOfferBody" = "%1$@ se conecta ao Microsoft Outlook com uma chave separada para cada ação: ler e-mails, salvar rascunhos que nunca são enviados, organizar e excluir e-mails, buscar pessoas e agenda, e configurações da caixa de correio. Você registra um app do Microsoft Entra, e suas ações perguntam antes em um cartão.";
 "integrationsOutlookOfferOpen" = "Abrir Integrações: a configuração do Outlook abre, e nada começa até você pressionar Conectar.";
 "integrationsOutlookRemovedNotice" = "%1$@ foi parado e o login salvo foi apagado de Segredos. Para revogar também o consentimento na Microsoft, remova o aplicativo nas permissões da sua conta Microsoft.";

@@ -275,7 +275,7 @@ The actions are:
 - **Calendar, read only:** list events and find free time.
 - **Mailbox settings:** read them; set the automatic reply, list, create and delete inbox rules. Rule changes start off and ask every time, and a rule never forwards or redirects mail.
 
-Every action can name a shared mailbox from the list you gave in setup, and only those.
+Mail, contact and calendar actions can name a shared mailbox from the list you gave in setup, and only those.
 Infinitary never sends mail, never deletes permanently, and refuses `Mail.Send`, calendar and contact writing, and every other permission outside this list.
 Actions whose permission you did not tick say so and need you to sign in again after ticking them; a connection made before these actions keeps working for what it was already allowed.
 You can change the ticked areas and shared mailboxes on the connection's row in Settings.

@@ -2671,6 +2671,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">1Password Service-Account-Token einfügen</string>
     <string name="integrationsOnePasswordVaults">Tresore: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Warnung: Dieses Token erreicht %1$s Tresore. Eine Beschränkung auf einen dedizierten Tresor ist sicherer.</string>
+    <string name="integrationsOutlookAreasEdit">Ändern, was Outlook erreichen kann</string>
+    <string name="integrationsOutlookAreasHint">Speichern widerruft frühere dauerhafte Freigaben. Ein neu angehakter Bereich fragt bei Microsoft nach seinen Berechtigungen, sobald du dich erneut anmeldest.</string>
     <string name="integrationsOutlookOfferBody">%1$s verbindet sich mit Microsoft Outlook, mit einem eigenen Schalter für jede Aktion: Mails lesen, Entwürfe speichern, die nie gesendet werden, Mails ordnen und löschen, Personen- und Kalenderabfragen sowie Postfacheinstellungen. Du registrierst eine Microsoft-Entra-App, und ihre Aktionen fragen dich zuerst auf einer Karte.</string>
     <string name="integrationsOutlookOfferOpen">Integrationen öffnen: Die Einrichtung für Outlook öffnet sich, und nichts beginnt, bevor du Verbinden drückst.</string>
     <string name="integrationsOutlookRemovedNotice">%1$s wurde gestoppt und die gespeicherte Anmeldung aus Geheimnisse gelöscht. Um auch die App-Einwilligung bei Microsoft zu widerrufen, entferne die App in deinen Microsoft-Kontoberechtigungen.</string>

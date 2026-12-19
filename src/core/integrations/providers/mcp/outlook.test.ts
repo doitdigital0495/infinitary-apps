@@ -57,6 +57,7 @@ const ACCESS = {
   account: "alex@contoso.example",
   mailboxType: "work" as const,
   scopes: outlookScopesFor(OUTLOOK_AREAS, "work").map((scope) => scope.toLowerCase()),
+  areas: [...OUTLOOK_AREAS],
   mailboxes: [] as string[],
 };
 const NO_AREAS = { areas: [], mailboxes: [] };

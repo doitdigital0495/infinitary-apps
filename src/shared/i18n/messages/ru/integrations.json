@@ -292,6 +292,8 @@
   "integrationsOnePasswordTokenPlaceholder": "Вставьте токен сервисной записи 1Password",
   "integrationsOnePasswordVaults": "Сейфы: {vaults}",
   "integrationsOnePasswordWarnMultiVault": "Предупреждение: этот токен имеет доступ к {count} сейфам. Безопаснее ограничить его одним выделенным сейфом.",
+  "integrationsOutlookAreasEdit": "Изменить, до чего Outlook может дотянуться",
+  "integrationsOutlookAreasHint": "Сохранение сбрасывает прежние постоянные разрешения. Отмеченная сейчас область запрашивает свои разрешения у Microsoft при повторном входе.",
   "integrationsOutlookOfferBody": "{name} подключается к Microsoft Outlook с отдельным переключателем для каждого действия: чтение почты, сохранение черновиков, которые никогда не отправляются, упорядочивание и удаление почты, поиск людей и календаря, настройки почтового ящика. Вы регистрируете приложение Microsoft Entra, а его действия сначала спрашивают вас на карточке.",
   "integrationsOutlookOfferOpen": "Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».",
   "integrationsOutlookRemovedNotice": "{name} остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.",

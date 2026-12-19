@@ -2324,6 +2324,8 @@
 "integrationsOnePasswordTokenPlaceholder" = "الصق رمز حساب خدمة 1Password";
 "integrationsOnePasswordVaults" = "الخزائن: %1$@";
 "integrationsOnePasswordWarnMultiVault" = "تحذير: يصل هذا الرمز إلى %1$@ خزائن. قصره على خزنة واحدة مخصصة أكثر أماناً.";
+"integrationsOutlookAreasEdit" = "تغيير ما يمكن لـ Outlook الوصول إليه";
+"integrationsOutlookAreasHint" = "يؤدي الحفظ إلى مسح الموافقات الدائمة السابقة. تطلب المنطقة التي تحددها الآن أذوناتها من Microsoft عند تسجيل الدخول مرة أخرى.";
 "integrationsOutlookOfferBody" = "يتصل %1$@ بـ Microsoft Outlook بمفتاح منفصل لكل إجراء: قراءة البريد، وحفظ مسودات لا تُرسل أبدًا، وتنظيم البريد وحذفه، والبحث عن الأشخاص والتقويم، وإعدادات صندوق البريد. تسجّل تطبيق Microsoft Entra، وتسألك إجراءاته أولًا على بطاقة.";
 "integrationsOutlookOfferOpen" = "فتح التكاملات: يُفتح إعداد Outlook، ولا يبدأ شيء حتى تضغط اتصال.";
 "integrationsOutlookRemovedNotice" = "تم إيقاف %1$@ ومسح تسجيل دخوله المحفوظ من الأسرار. لإلغاء موافقة Microsoft أيضًا، أزل التطبيق من أذونات حسابك في Microsoft.";

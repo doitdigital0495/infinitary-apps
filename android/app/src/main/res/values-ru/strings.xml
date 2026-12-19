@@ -2843,6 +2843,8 @@
     <string name="integrationsOnePasswordTokenPlaceholder">Вставьте токен сервисной записи 1Password</string>
     <string name="integrationsOnePasswordVaults">Сейфы: %1$s</string>
     <string name="integrationsOnePasswordWarnMultiVault">Предупреждение: этот токен имеет доступ к %1$s сейфам. Безопаснее ограничить его одним выделенным сейфом.</string>
+    <string name="integrationsOutlookAreasEdit">Изменить, до чего Outlook может дотянуться</string>
+    <string name="integrationsOutlookAreasHint">Сохранение сбрасывает прежние постоянные разрешения. Отмеченная сейчас область запрашивает свои разрешения у Microsoft при повторном входе.</string>
     <string name="integrationsOutlookOfferBody">%1$s подключается к Microsoft Outlook с отдельным переключателем для каждого действия: чтение почты, сохранение черновиков, которые никогда не отправляются, упорядочивание и удаление почты, поиск людей и календаря, настройки почтового ящика. Вы регистрируете приложение Microsoft Entra, а его действия сначала спрашивают вас на карточке.</string>
     <string name="integrationsOutlookOfferOpen">Открыть Интеграции: откроется настройка Outlook, и ничего не начнётся, пока вы не нажмёте «Подключить».</string>
     <string name="integrationsOutlookRemovedNotice">%1$s остановлен, а сохранённый вход удалён из Секретов. Чтобы отозвать согласие и в Microsoft, удалите приложение в разрешениях вашей учётной записи Microsoft.</string>

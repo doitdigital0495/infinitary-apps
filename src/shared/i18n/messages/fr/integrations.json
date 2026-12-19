@@ -288,6 +288,8 @@
   "integrationsOnePasswordTokenPlaceholder": "Collez votre jeton de compte de service 1Password",
   "integrationsOnePasswordVaults": "Coffres : {vaults}",
   "integrationsOnePasswordWarnMultiVault": "Avertissement : ce jeton accède à {count} coffres. Le limiter à un seul coffre dédié est plus sûr.",
+  "integrationsOutlookAreasEdit": "Modifier ce qu'Outlook peut atteindre",
+  "integrationsOutlookAreasHint": "L'enregistrement efface les autorisations permanentes antérieures. Une zone cochée maintenant demande ses autorisations à Microsoft à la prochaine connexion.",
   "integrationsOutlookOfferBody": "{name} se connecte à Microsoft Outlook avec un interrupteur distinct pour chaque action : lire le courrier, enregistrer des brouillons qui ne sont jamais envoyés, classer et supprimer le courrier, rechercher des personnes et le calendrier, et les paramètres de la boîte aux lettres. Vous enregistrez une application Microsoft Entra, et ses actions vous demandent d'abord sur une carte.",
   "integrationsOutlookOfferOpen": "Ouvrir Intégrations : la configuration d'Outlook s'ouvre, et rien ne démarre avant que vous appuyiez sur Connecter.",
   "integrationsOutlookRemovedNotice": "{name} a été arrêté et sa connexion enregistrée a été effacée de Secrets. Pour révoquer aussi le consentement chez Microsoft, retirez l'application dans les autorisations de votre compte Microsoft.",

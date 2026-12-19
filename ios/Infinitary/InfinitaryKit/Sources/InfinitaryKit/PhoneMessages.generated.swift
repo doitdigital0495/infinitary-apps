@@ -2415,6 +2415,8 @@ public enum PhoneMessages {
     public static func `integrationsOnePasswordTokenPlaceholder`() -> String { PhoneWords.format("integrationsOnePasswordTokenPlaceholder", []) }
     public static func `integrationsOnePasswordVaults`(`vaults`: String) -> String { PhoneWords.format("integrationsOnePasswordVaults", [`vaults`]) }
     public static func `integrationsOnePasswordWarnMultiVault`(`count`: String) -> String { PhoneWords.format("integrationsOnePasswordWarnMultiVault", [`count`]) }
+    public static func `integrationsOutlookAreasEdit`() -> String { PhoneWords.format("integrationsOutlookAreasEdit", []) }
+    public static func `integrationsOutlookAreasHint`() -> String { PhoneWords.format("integrationsOutlookAreasHint", []) }
     public static func `integrationsOutlookOfferBody`(`name`: String) -> String { PhoneWords.format("integrationsOutlookOfferBody", [`name`]) }
     public static func `integrationsOutlookOfferOpen`() -> String { PhoneWords.format("integrationsOutlookOfferOpen", []) }
     public static func `integrationsOutlookRemovedNotice`(`name`: String) -> String { PhoneWords.format("integrationsOutlookRemovedNotice", [`name`]) }
@@ -10172,6 +10174,8 @@ extension PhoneWords {
         "integrationsOnePasswordTokenPlaceholder": [],
         "integrationsOnePasswordVaults": ["vaults"],
         "integrationsOnePasswordWarnMultiVault": ["count"],
+        "integrationsOutlookAreasEdit": [],
+        "integrationsOutlookAreasHint": [],
         "integrationsOutlookOfferBody": ["name"],
         "integrationsOutlookOfferOpen": [],
         "integrationsOutlookRemovedNotice": ["name"],
