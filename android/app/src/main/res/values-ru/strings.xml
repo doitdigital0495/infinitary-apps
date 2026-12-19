@@ -2781,7 +2781,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows не запускает %1$s сам по себе: укажите перед ним программу, которая его выполняет, например node.exe для файла JavaScript или python.exe для файла Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">У сохраненного входа Mollie нет проверенного списка разрешений только для чтения. Войдите снова, чтобы подключить Mollie только для чтения.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie выдала разрешение на запись (%1$s). Infinitary подключает Mollie только для чтения, поэтому этот вход был отклонен и ничего не сохранено.</string>
-    <string name="integrationsNoAlwaysAllowed">«%1$s» спрашивает при каждом вызове, поэтому его нельзя перевести в режим «Всегда разрешать».</string>
+    <string name="integrationsNoAlwaysAllowed">«%1$s» спрашивает при каждом вызове, поэтому его нельзя перевести в режим «Всегда разрешено».</string>
     <string name="integrationsOnePasswordAccountAdvice">1Password снова попросит подтвердить Infinitary после 10 минут бездействия или блокировки. Infinitary читает только связанные вами элементы, хотя 1Password даёт ему доступ ко всей учётной записи.</string>
     <string name="integrationsOnePasswordAccountHint">В приложении 1Password на %1$s откройте Settings → Developer и включите Integrate with other apps. Затем 1Password попросит подтвердить Infinitary и спросит снова после 10 минут бездействия или блокировки. Infinitary никогда не хранит ваш пароль или Secret Key.</string>
     <string name="integrationsOnePasswordAccountLinked">Ваша собственная учётная запись: %1$s</string>

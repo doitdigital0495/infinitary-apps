@@ -81116,21 +81116,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const action = input2.action;
     switch (currentLanguage()) {
       case "ar":
-        return `«${action}» يسأل في كل مرة، لذا لا يمكن ضبطه على «السماح دائمًا».`;
+        return `«${action}» يسأل في كل مرة، لذا لا يمكن ضبطه على «مسموح دائمًا».`;
       case "de":
-        return `„${action}“ fragt bei jedem Aufruf nach und lässt sich daher nicht auf „Immer erlauben“ stellen.`;
+        return `„${action}“ fragt bei jedem Aufruf nach und lässt sich daher nicht auf „Immer erlaubt“ stellen.`;
       case "es":
-        return `«${action}» pregunta en cada llamada, así que no se puede fijar en «Permitir siempre».`;
+        return `«${action}» pregunta en cada llamada, así que no se puede fijar en «Siempre permitida».`;
       case "fr":
-        return `« ${action} » demande à chaque appel et ne peut donc pas être réglé sur « Toujours autoriser ».`;
+        return `« ${action} » demande à chaque appel et ne peut donc pas être réglé sur « Toujours autorisée ».`;
       case "ja":
         return `「${action}」は呼び出しのたびに確認するため、「常に許可」には設定できません。`;
       case "ko":
         return `“${action}”은(는) 호출할 때마다 묻기 때문에 ‘항상 허용’으로 설정할 수 없습니다.`;
       case "pt-BR":
-        return `“${action}” pergunta a cada chamada, então não pode ser definido como “Sempre permitir”.`;
+        return `“${action}” pergunta a cada chamada, então não pode ser definido como “Sempre permitida”.`;
       case "ru":
-        return `«${action}» спрашивает при каждом вызове, поэтому его нельзя перевести в режим «Всегда разрешать».`;
+        return `«${action}» спрашивает при каждом вызове, поэтому его нельзя перевести в режим «Всегда разрешено».`;
       case "vi":
         return `“${action}” hỏi ở mỗi lần gọi nên không thể đặt thành “Luôn cho phép”.`;
       case "zh-Hans":

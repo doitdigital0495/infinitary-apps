@@ -2953,7 +2953,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">لا يشغّل Windows الملف %1$s بمفرده: ضع قبله البرنامج الذي يشغّله، مثل node.exe لملف JavaScript أو python.exe لملف Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">لا يحتوي تسجيل الدخول المحفوظ لـ Mollie على قائمة أذونات للقراءة فقط تم التحقق منها. سجّل الدخول مرة أخرى لربط Mollie للقراءة فقط.</string>
     <string name="integrationsMollieWriteScopeRefused">منحت Mollie إذن كتابة (%1$s). يربط Infinitary حساب Mollie للقراءة فقط، لذلك تم رفض تسجيل الدخول هذا ولم يُحفظ شيء.</string>
-    <string name="integrationsNoAlwaysAllowed">«%1$s» يسأل في كل مرة، لذا لا يمكن ضبطه على «السماح دائمًا».</string>
+    <string name="integrationsNoAlwaysAllowed">«%1$s» يسأل في كل مرة، لذا لا يمكن ضبطه على «مسموح دائمًا».</string>
     <string name="integrationsOnePasswordAccountAdvice">يطلب 1Password موافقتك على Infinitary مجددًا بعد 10 دقائق من الخمول أو عند القفل. يقرأ Infinitary العناصر التي تربطها فقط، رغم أن 1Password يمنحه الوصول إلى حسابك بالكامل.</string>
     <string name="integrationsOnePasswordAccountHint">في تطبيق 1Password على %1$s، افتح Settings → Developer وفعّل Integrate with other apps. سيطلب 1Password بعدها موافقتك على Infinitary، ويطلبها مجددًا بعد 10 دقائق من الخمول أو عند القفل. لا يحتفظ Infinitary أبدًا بكلمة مرورك أو Secret Key.</string>
     <string name="integrationsOnePasswordAccountLinked">حسابك الشخصي: %1$s</string>

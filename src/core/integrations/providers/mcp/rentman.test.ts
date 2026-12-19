@@ -70,10 +70,20 @@ function savedTool(tool: string): McpSavedTool {
         expand: { type: "string" },
       }
     : { requested_capability: { type: "string" } };
+  // Each resource words its own notes, as Rentman's tools do: its expandable fields, and its
+  // named operations with the fields they take.
+  if (verbs) {
+    properties.expand = { type: "string", description: `Expandable fields for ${tool}: creator.` };
+    properties.id = { type: "number", description: `Item ID of a ${tool} record.` };
+  }
+  const operations = (verbs ?? [])
+    .filter((verb) => verb.startsWith("create_:"))
+    .map((verb) => `  ${verb} (requires id) \u2014 data: ${tool} field of ${verb} (string)`);
   return {
     tool,
     action: tool,
     readOnly: false,
+    description: `Work with ${tool}.\n\nActions:\n  describe\n  list\n${operations.join("\n")}`,
     schema: { type: "object", properties },
   };
 }
@@ -215,6 +225,12 @@ describe("Rentman's verb table", () => {
     expect(Object.keys(changeSchema.properties).sort()).toEqual([
       "action",
       "data",
+      "id",
+      "resource",
+    ]);
+    const readSchema = specs.read?.schema as typeof changeSchema;
+    expect(Object.keys(readSchema.properties).sort()).toEqual([
+      "action",
       "expand",
       "fields",
       "filter",
@@ -224,10 +240,27 @@ describe("Rentman's verb table", () => {
       "resource",
       "sort",
     ]);
+    // Each resource words expand and id its own way, so no one resource's words are shown for all.
+    expect(JSON.stringify(readSchema.properties.expand)).not.toContain("creator");
+    expect(JSON.stringify(readSchema.properties.id)).not.toContain("a accessories record");
+    // Only the resources that take a delete are offered to remove; the named operations' own lines reach change.
+    const removeSchema = specs.remove?.schema as typeof changeSchema;
+    expect(Object.keys(removeSchema.properties).sort()).toEqual(["action", "id", "resource"]);
+    expect(removeSchema.properties.resource?.enum).toContain("accessories");
+    expect(removeSchema.properties.resource?.enum).not.toContain("actualcontent");
+    expect(specs.change?.offers).toContain(
+      "projects create_:setStatus (requires id) \u2014 data: projects field of create_:setStatus (string)",
+    );
+    expect(specs.read?.offers).not.toContain("requires id");
     expect(changeSchema.required).toEqual(["resource", "action"]);
     expect(changeSchema.properties.action?.enum).toContain("create_:setStatus");
     expect(changeSchema.properties.action?.enum).not.toContain("list");
-    expect(changeSchema.properties.resource?.enum).toHaveLength(71);
+    expect(changeSchema.properties.resource?.enum).toEqual(
+      Object.entries(RENTMAN_TOOLS)
+        .filter(([, verbs]) => verbs.some((verb) => expectedAction(verb) === "change"))
+        .map(([tool]) => tool)
+        .sort(),
+    );
     expect(specs.read?.description).toContain("describe returns the record fields");
   });
 

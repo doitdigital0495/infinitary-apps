@@ -168,7 +168,7 @@ function declaredVerbs(schema: Record<string, unknown> | undefined): string[] {
  * Rentman adds keeps every one.
  */
 export function rentmanActions(
-  tools: readonly { tool: string; schema?: Record<string, unknown> }[],
+  tools: readonly { tool: string; description?: string; schema?: Record<string, unknown> }[],
 ): IntegrationActionSpec[] {
   if (tools.length === 0) return [];
   const resourceTools = tools
@@ -181,6 +181,20 @@ export function rentmanActions(
       resource: tool.tool,
       verbs: declaredVerbs(tool.schema).filter((verb) => rentmanVerbAction(verb) === action),
     }));
+  const resourcesFor = (action: "read" | "change" | "remove") => {
+    const takes = verbsFor(action).filter((entry) => entry.verbs.length > 0);
+    return takes.length > 0 ? takes.map((entry) => entry.resource) : resources;
+  };
+  // The operations a resource names in its own description, one line each, such as
+  // "create_:setStatus (requires id) — data: ...": the fields they take are nowhere else.
+  const namedLines = (action: "change") =>
+    resourceTools.flatMap((tool) =>
+      (tool.description ?? "")
+        .split("\n")
+        .filter((line) => /^ {2}\S+_:\S+/.test(line))
+        .filter((line) => rentmanVerbAction(line.trim().split(/\s/)[0] ?? "") === action)
+        .map((line) => `${tool.tool} ${line.trim().slice(0, 400)}`),
+    );
   const offersFor = (action: "read" | "change" | "remove") => {
     const named = verbsFor(action).filter((entry) => entry.verbs.length > 0);
     const list = (named.length > 0 ? named : resources.map((resource) => ({ resource, verbs: [] })))
@@ -188,28 +202,62 @@ export function rentmanActions(
         entry.verbs.length > 0 ? `${entry.resource} (${entry.verbs.join(", ")})` : entry.resource,
       )
       .join("; ");
+    const operations = action === "change" ? namedLines("change") : [];
     // i18n-exempt: words served to the crew, which stay English
-    return `Its resources now, with the verbs each takes here: ${list || "none"}.`;
+    return `Its resources now, with the verbs each takes here: ${list || "none"}.${
+      operations.length > 0
+        ? ` What each named operation takes, as Rentman words it: ${operations.join(" | ")}`
+        : ""
+    }`;
   };
-  // What every resource takes besides its verb, from the first tool that declares it.
-  const shared: Record<string, unknown> = {};
-  for (const tool of resourceTools) {
-    const properties = (tool.schema?.properties ?? {}) as Record<string, unknown>;
-    for (const [name, property] of Object.entries(properties))
-      if (name !== "action" && name !== "reason" && !(name in shared)) shared[name] = property;
-  }
+  // The arguments an action takes besides its verb, from the saved tools; where the tools word
+  // one differently the words are neutral, since no one tool's note holds for all.
+  const argumentsOf: Record<"read" | "change" | "remove", readonly string[]> = {
+    read: ["id", "limit", "next_page_url", "sort", "fields", "filter", "expand"],
+    change: ["id", "data"],
+    remove: ["id"],
+  };
+  const NEUTRAL: Record<string, string> = {
+    // i18n-exempt: words served to the crew, which stay English
+    id: "The record's id, for the verbs that act on one record.",
+    // i18n-exempt: words served to the crew, which stay English
+    data: "The record's fields; describe returns them for create and update, and a named operation's are in its line in offers.",
+    // i18n-exempt: words served to the crew, which stay English
+    expand:
+      "Comma-separated field names to expand inline; which ones a resource accepts is in its describe.",
+  };
+  const sharedFor = (action: "read" | "change" | "remove") => {
+    const out: Record<string, unknown> = {};
+    for (const name of argumentsOf[action]) {
+      const seen = resourceTools
+        .map((tool) => (tool.schema?.properties as Record<string, unknown> | undefined)?.[name])
+        .filter((property): property is Record<string, unknown> => property !== undefined);
+      const first = seen[0];
+      if (!first) continue;
+      const same = seen.every((property) => property.description === first.description);
+      const neutral = NEUTRAL[name];
+      out[name] = same
+        ? first
+        : (({ description: _words, ...rest }) => ({
+            ...rest,
+            ...(neutral ? { description: neutral } : {}),
+          }))(first);
+    }
+    return out;
+  };
   const verbSchema = (action: "read" | "change" | "remove", described: string) => {
     const verbs = [...new Set(verbsFor(action).flatMap((entry) => entry.verbs))];
+    const named = resourcesFor(action);
     return {
       type: "object",
       required: ["resource", "action"],
       properties: {
-        ...shared,
+        ...sharedFor(action),
         resource: {
           type: "string",
           // i18n-exempt: words served to the crew, which stay English
           description: "The Rentman tool to call, such as projects or contacts.",
-          ...(resources.length > 0 ? { enum: resources } : {}),
+          ...(named.length > 0 ? { enum: named } : {}),
         },
         action: {
           type: "string",
@@ -242,7 +290,7 @@ export function rentmanActions(
       effect: EFFECTS.change,
       // i18n-exempt: words served to the crew, which stay English
       description:
-        "Change something in Rentman: call one of its resources with create, update or a named operation as action (create_:setStatus, create_:cancel, create_:reserveEquipment, create_:createFromTemplate). The schema lists the other arguments; data holds the record's fields, which describe lists. One yes covers one resource.",
+        "Change something in Rentman: call one of its resources with create, update or a named operation as action (create_:setStatus, create_:cancel, create_:reserveEquipment, create_:createFromTemplate). The schema lists the other arguments; data holds the record's fields: describe returns them for create and update, and a named operation's own are in its line in offers. One yes covers one resource.",
       offers: offersFor("change"),
       input: verbInput("change"),
       schema: verbSchema(
