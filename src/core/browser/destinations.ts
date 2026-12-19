@@ -275,7 +275,7 @@ export function captainAddress(
     else return { ok: false, kind: "words" };
   }
   const url = parse(written);
-  if (!url || !url.hostname) return { ok: false, kind: "words" };
+  if (!url?.hostname) return { ok: false, kind: "words" };
   let upgraded = false;
   if (url.protocol === "http:" && !isLoopbackHost(url.hostname)) {
     const literal = literalAddress(url.hostname);

@@ -100,6 +100,7 @@ import {
   scopeOf,
   signatureHolds,
   type YesRow,
+  yesRowOf,
 } from "./yeses";
 
 /**
@@ -120,10 +121,6 @@ export {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
-
-function yesRow(row: Row): YesRow {
-  return { id: row.connection.id, ref: row.ref, actions: row.connection.actions };
-}
 
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
@@ -249,10 +246,7 @@ export class IntegrationsService {
       ...(view.paused ? { paused: true } : {}),
       ...heldFacts(view),
       actions: row.connection.actions.map((spec) => ({
-        ...listedAction(
-          spec,
-          integrationRule(this.allowed(row, spec), this.isEnabled(row, spec)),
-        ),
+        ...listedAction(spec, integrationRule(this.allowed(row, spec), this.isEnabled(row, spec))),
         ...(this.mcpDenied(row, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
       })),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
@@ -1117,7 +1111,7 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /** Settings' list of saved places and open tasks' yeses (INF-7339 piece 2). */
   places(): IntegrationPlacesView {
-    return this.yeses.view(this.rows().map(yesRow), this.options.openAllowances?.() ?? []);
+    return this.yeses.view(this.rows().map(yesRowOf), this.options.openAllowances?.() ?? []);
   }
 
   /** The captain's Remove on one saved place, in Settings: the next call there asks. */
@@ -1673,7 +1667,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       );
     this.names.repairNames(rows, settings);
     const away = reconcileRows(this.options.store, rows);
-    this.yeses.prune(rows.map(yesRow), away);
+    this.yeses.prune(rows.map(yesRowOf), away);
     this.keeps.prune(rows.map((row) => row.ref));
     return rows;
   }
