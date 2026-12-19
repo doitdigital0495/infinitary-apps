@@ -6625,11 +6625,12 @@
     <string name="settingsDevicesPanelCopyCommand">نسخ الأمر</string>
     <string name="settingsDevicesPanelCopyLink">نسخ الرابط</string>
     <string name="settingsDevicesPanelLinkLabel">رابط جديد</string>
-    <string name="settingsDevicesPanelPhoneAppScan">امسح هذا الرمز بكاميرا هاتفك للحصول على Infinitary من App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScan">امسح هذا الرمز بكاميرا iPhone أو iPad للحصول على Infinitary من App Store.</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">امسح رمزًا بكاميرا هاتفك للحصول على Infinitary: من App Store لـ iPhone أو iPad، ومن Google Play لهاتف Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">احصل على Infinitary لـ iPhone وiPad من App Store.</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">احصل على Infinitary لهواتف Android من Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">لدي التطبيق</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">إذا كان Infinitary على هاتفك بالفعل، فاضغط «لدي التطبيق».</string>
     <string name="settingsDevicesPanelPhoneLabel">رابط جديد · هاتف</string>
     <string name="settingsDevicesPanelPhoneStepApp">احصل على التطبيق</string>
     <string name="settingsDevicesPanelPhoneStepJoin">الانضمام</string>

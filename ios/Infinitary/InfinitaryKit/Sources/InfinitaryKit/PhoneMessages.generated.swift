@@ -5246,6 +5246,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesPanelPhoneAppStore`() -> String { PhoneWords.format("settingsDevicesPanelPhoneAppStore", []) }
     public static func `settingsDevicesPanelPhoneGooglePlay`() -> String { PhoneWords.format("settingsDevicesPanelPhoneGooglePlay", []) }
     public static func `settingsDevicesPanelPhoneHaveApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneHaveApp", []) }
+    public static func `settingsDevicesPanelPhoneHaveAppSay`() -> String { PhoneWords.format("settingsDevicesPanelPhoneHaveAppSay", []) }
     public static func `settingsDevicesPanelPhoneLabel`() -> String { PhoneWords.format("settingsDevicesPanelPhoneLabel", []) }
     public static func `settingsDevicesPanelPhoneStepApp`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepApp", []) }
     public static func `settingsDevicesPanelPhoneStepJoin`() -> String { PhoneWords.format("settingsDevicesPanelPhoneStepJoin", []) }
@@ -12928,6 +12929,7 @@ extension PhoneWords {
         "settingsDevicesPanelPhoneAppStore": [],
         "settingsDevicesPanelPhoneGooglePlay": [],
         "settingsDevicesPanelPhoneHaveApp": [],
+        "settingsDevicesPanelPhoneHaveAppSay": [],
         "settingsDevicesPanelPhoneLabel": [],
         "settingsDevicesPanelPhoneStepApp": [],
         "settingsDevicesPanelPhoneStepJoin": [],

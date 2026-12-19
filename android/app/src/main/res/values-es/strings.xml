@@ -6031,11 +6031,12 @@
     <string name="settingsDevicesPanelCopyCommand">Copiar comando</string>
     <string name="settingsDevicesPanelCopyLink">Copiar enlace</string>
     <string name="settingsDevicesPanelLinkLabel">Enlace nuevo</string>
-    <string name="settingsDevicesPanelPhoneAppScan">Escanea este código con la cámara de tu teléfono para conseguir Infinitary en el App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScan">Escanea este código con la cámara de un iPhone o iPad para conseguir Infinitary en el App Store.</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">Escanea un código con la cámara de tu teléfono para conseguir Infinitary: en el App Store para un iPhone o iPad, en Google Play para un teléfono Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Consigue Infinitary para iPhone y iPad en el App Store.</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">Consigue Infinitary para teléfonos Android en Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Ya tengo la app</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">Si ya tienes Infinitary en tu teléfono, pulsa Ya tengo la app.</string>
     <string name="settingsDevicesPanelPhoneLabel">Enlace nuevo · un teléfono</string>
     <string name="settingsDevicesPanelPhoneStepApp">Consigue la app</string>
     <string name="settingsDevicesPanelPhoneStepJoin">Unirse</string>

@@ -5038,11 +5038,12 @@
 "settingsDevicesPanelCopyCommand" = "复制命令";
 "settingsDevicesPanelCopyLink" = "复制链接";
 "settingsDevicesPanelLinkLabel" = "新链接";
-"settingsDevicesPanelPhoneAppScan" = "用手机相机扫描此二维码，从 App Store 获取 Infinitary。";
+"settingsDevicesPanelPhoneAppScan" = "用 iPhone 或 iPad 的相机扫描此二维码，从 App Store 获取 Infinitary。";
 "settingsDevicesPanelPhoneAppScanStores" = "用手机相机扫描二维码获取 Infinitary：iPhone 或 iPad 用 App Store，Android 手机用 Google Play。";
 "settingsDevicesPanelPhoneAppStore" = "在 App Store 获取 iPhone 和 iPad 版 Infinitary。";
 "settingsDevicesPanelPhoneGooglePlay" = "在 Google Play 获取 Android 手机版 Infinitary。";
 "settingsDevicesPanelPhoneHaveApp" = "我已有 App";
+"settingsDevicesPanelPhoneHaveAppSay" = "如果手机上已经有 Infinitary，请按“我已有 App”。";
 "settingsDevicesPanelPhoneLabel" = "新链接 · 手机";
 "settingsDevicesPanelPhoneStepApp" = "获取 App";
 "settingsDevicesPanelPhoneStepJoin" = "连接";

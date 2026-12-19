@@ -11,6 +11,7 @@ The visual rules live in the design skill's `components/devices/PhoneView.prompt
 ## Joining and trust
 
 Settings → Devices → **A phone** on the Mac opens a panel in two steps, one locally generated QR code at a time: **Get the app**, a code the phone's camera opens the App Store listing with (`APP_STORE_PAGE` in `src/shared/sitePages.ts`), beside one for Google Play once Infinitary is listed there (`GOOGLE_PLAY_PAGE`), then **Join**, the same one-use computer link's code, Copy link and Stop it.
+Get the app names the phone each code is for and says that a phone already holding Infinitary goes on with **I have the app**, since a phone app reads a store's code as a damaged link; an Android phone, while Google Play does not list the app (`GOOGLE_PLAY_PAGE`), goes straight on to Join.
 The panel opens at Get the app, or at Join when the computer's list already holds a phone, whether from + A phone or the first mate's Connect your phone card; Join makes the link, so its ten minutes start there, and going back stops it.
 Every build of the Mac app offers **A phone**, installed and development alike (`docs/devices.md`, "Settings -> Devices").
 The panel explains whether its link prefers a detected private-network address, with local fallbacks, or offers local addresses only.

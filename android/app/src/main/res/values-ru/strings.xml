@@ -6229,11 +6229,12 @@
     <string name="settingsDevicesPanelCopyCommand">Скопировать команду</string>
     <string name="settingsDevicesPanelCopyLink">Скопировать ссылку</string>
     <string name="settingsDevicesPanelLinkLabel">Новая ссылка</string>
-    <string name="settingsDevicesPanelPhoneAppScan">Отсканируйте этот код камерой телефона, чтобы установить Infinitary из App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScan">Отсканируйте этот код камерой iPhone или iPad, чтобы установить Infinitary из App Store.</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">Отсканируйте код камерой телефона, чтобы установить Infinitary: из App Store для iPhone или iPad, из Google Play для телефона Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Установите Infinitary для iPhone и iPad из App Store.</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">Установите Infinitary для телефонов Android из Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Приложение уже установлено</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">Если Infinitary уже есть на телефоне, нажмите «Приложение уже установлено».</string>
     <string name="settingsDevicesPanelPhoneLabel">Новая ссылка · телефон</string>
     <string name="settingsDevicesPanelPhoneStepApp">Установить приложение</string>
     <string name="settingsDevicesPanelPhoneStepJoin">Подключиться</string>

@@ -139494,33 +139494,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesPanelPhoneAppScan() {
     switch (currentLanguage()) {
       case "ar":
-        return `امسح هذا الرمز بكاميرا هاتفك للحصول على Infinitary من App Store.`;
+        return `امسح هذا الرمز بكاميرا iPhone أو iPad للحصول على Infinitary من App Store.`;
       case "de":
-        return `Scanne diesen Code mit der Kamera deines Telefons, um Infinitary aus dem App Store zu holen.`;
+        return `Scanne diesen Code mit der Kamera eines iPhone oder iPad, um Infinitary aus dem App Store zu holen.`;
       case "es":
-        return `Escanea este código con la cámara de tu teléfono para conseguir Infinitary en el App Store.`;
+        return `Escanea este código con la cámara de un iPhone o iPad para conseguir Infinitary en el App Store.`;
       case "fr":
-        return `Scannez ce code avec l’appareil photo de votre téléphone pour obtenir Infinitary dans l’App Store.`;
+        return `Scannez ce code avec l’appareil photo d’un iPhone ou d’un iPad pour obtenir Infinitary dans l’App Store.`;
       case "ja":
-        return `スマートフォンのカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。`;
+        return `iPhone・iPad のカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。`;
       case "ko":
-        return `휴대폰 카메라로 이 코드를 스캔해 App Store에서 Infinitary를 받으세요.`;
+        return `iPhone이나 iPad 카메라로 이 코드를 스캔해 App Store에서 Infinitary를 받으세요.`;
       case "pt-BR":
-        return `Escaneie este código com a câmera do celular para baixar o Infinitary na App Store.`;
+        return `Escaneie este código com a câmera de um iPhone ou iPad para baixar o Infinitary na App Store.`;
       case "ru":
-        return `Отсканируйте этот код камерой телефона, чтобы установить Infinitary из App Store.`;
+        return `Отсканируйте этот код камерой iPhone или iPad, чтобы установить Infinitary из App Store.`;
       case "vi":
-        return `Quét mã này bằng camera điện thoại để tải Infinitary từ App Store.`;
+        return `Quét mã này bằng camera của iPhone hoặc iPad để tải Infinitary từ App Store.`;
       case "zh-Hans":
-        return `用手机相机扫描此二维码，从 App Store 获取 Infinitary。`;
+        return `用 iPhone 或 iPad 的相机扫描此二维码，从 App Store 获取 Infinitary。`;
       case "zh-Hant":
-        return `用手機相機掃描這個條碼，從 App Store 取得 Infinitary。`;
+        return `用 iPhone 或 iPad 的相機掃描這個條碼，從 App Store 取得 Infinitary。`;
       case "en-XA":
-        return `[Šçáñ ţĥîš çöðé ŵîţĥ ýöûŕ þĥöñé’š çáɱéŕá ţö ĝéţ Îñƒîñîţáŕý ƒŕöɱ ţĥé Åþþ Šţöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šçáñ ţĥîš çöðé ŵîţĥ áñ îÞĥöñé’š öŕ îÞáð’š çáɱéŕá ţö ĝéţ Îñƒîñîţáŕý ƒŕöɱ ţĥé Åþþ Šţöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Scan this code with your phone’s camera to get Infinitary from the App Store.‬`;
+        return `‮Scan this code with an iPhone’s or iPad’s camera to get Infinitary from the App Store.‬`;
     }
-    return `Scan this code with your phone’s camera to get Infinitary from the App Store.`;
+    return `Scan this code with an iPhone’s or iPad’s camera to get Infinitary from the App Store.`;
   }
   function settingsDevicesPanelPhoneAppScanStores() {
     switch (currentLanguage()) {
@@ -139645,6 +139645,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮I have the app‬`;
     }
     return `I have the app`;
+  }
+  function settingsDevicesPanelPhoneHaveAppSay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إذا كان Infinitary على هاتفك بالفعل، فاضغط «لدي التطبيق».`;
+      case "de":
+        return `Ist Infinitary schon auf deinem Telefon, wähle „Ich habe die App“.`;
+      case "es":
+        return `Si ya tienes Infinitary en tu teléfono, pulsa Ya tengo la app.`;
+      case "fr":
+        return `Si Infinitary est déjà sur votre téléphone, appuyez sur J’ai l’app.`;
+      case "ja":
+        return `スマートフォンに Infinitary がすでに入っている場合は、「アプリを入手済み」を押してください。`;
+      case "ko":
+        return `휴대폰에 이미 Infinitary가 있다면 앱이 있어요를 누르세요.`;
+      case "pt-BR":
+        return `Se o Infinitary já está no seu celular, pressione Já tenho o app.`;
+      case "ru":
+        return `Если Infinitary уже есть на телефоне, нажмите «Приложение уже установлено».`;
+      case "vi":
+        return `Nếu điện thoại đã có Infinitary, hãy nhấn Tôi đã có ứng dụng.`;
+      case "zh-Hans":
+        return `如果手机上已经有 Infinitary，请按“我已有 App”。`;
+      case "zh-Hant":
+        return `如果手機上已經有 Infinitary，請按「我已有 App」。`;
+      case "en-XA":
+        return `[Îƒ Îñƒîñîţáŕý îš áļŕéáðý öñ ýöûŕ þĥöñé, þŕéšš Î ĥáṽé ţĥé áþþ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮If Infinitary is already on your phone, press I have the app.‬`;
+    }
+    return `If Infinitary is already on your phone, press I have the app.`;
   }
   function settingsDevicesPanelPhoneLabel() {
     switch (currentLanguage()) {
@@ -224492,6 +224523,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesPanelPhoneAppStore,
     settingsDevicesPanelPhoneGooglePlay,
     settingsDevicesPanelPhoneHaveApp,
+    settingsDevicesPanelPhoneHaveAppSay,
     settingsDevicesPanelPhoneLabel,
     settingsDevicesPanelPhoneStepApp,
     settingsDevicesPanelPhoneStepJoin,
@@ -230854,6 +230886,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesPanelPhoneAppStore": [],
     "settingsDevicesPanelPhoneGooglePlay": [],
     "settingsDevicesPanelPhoneHaveApp": [],
+    "settingsDevicesPanelPhoneHaveAppSay": [],
     "settingsDevicesPanelPhoneLabel": [],
     "settingsDevicesPanelPhoneStepApp": [],
     "settingsDevicesPanelPhoneStepJoin": [],

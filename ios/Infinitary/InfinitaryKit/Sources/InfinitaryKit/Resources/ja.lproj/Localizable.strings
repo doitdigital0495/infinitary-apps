@@ -5038,11 +5038,12 @@
 "settingsDevicesPanelCopyCommand" = "コマンドをコピー";
 "settingsDevicesPanelCopyLink" = "リンクをコピー";
 "settingsDevicesPanelLinkLabel" = "新しいリンク";
-"settingsDevicesPanelPhoneAppScan" = "スマートフォンのカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。";
+"settingsDevicesPanelPhoneAppScan" = "iPhone・iPad のカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。";
 "settingsDevicesPanelPhoneAppScanStores" = "スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。";
 "settingsDevicesPanelPhoneAppStore" = "iPhone・iPad 版の Infinitary は App Store で入手できます。";
 "settingsDevicesPanelPhoneGooglePlay" = "Android スマートフォン版の Infinitary は Google Play で入手できます。";
 "settingsDevicesPanelPhoneHaveApp" = "アプリを入手済み";
+"settingsDevicesPanelPhoneHaveAppSay" = "スマートフォンに Infinitary がすでに入っている場合は、「アプリを入手済み」を押してください。";
 "settingsDevicesPanelPhoneLabel" = "新しいリンク · スマートフォン";
 "settingsDevicesPanelPhoneStepApp" = "アプリを入手";
 "settingsDevicesPanelPhoneStepJoin" = "接続";

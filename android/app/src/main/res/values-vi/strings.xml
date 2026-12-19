@@ -5635,11 +5635,12 @@
     <string name="settingsDevicesPanelCopyCommand">Sao chép lệnh</string>
     <string name="settingsDevicesPanelCopyLink">Sao chép liên kết</string>
     <string name="settingsDevicesPanelLinkLabel">Liên kết mới</string>
-    <string name="settingsDevicesPanelPhoneAppScan">Quét mã này bằng camera điện thoại để tải Infinitary từ App Store.</string>
+    <string name="settingsDevicesPanelPhoneAppScan">Quét mã này bằng camera của iPhone hoặc iPad để tải Infinitary từ App Store.</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">Quét một mã bằng camera điện thoại để tải Infinitary: App Store cho iPhone hoặc iPad, Google Play cho điện thoại Android.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Tải Infinitary cho iPhone và iPad trên App Store.</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">Tải Infinitary cho điện thoại Android trên Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Tôi đã có ứng dụng</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">Nếu điện thoại đã có Infinitary, hãy nhấn Tôi đã có ứng dụng.</string>
     <string name="settingsDevicesPanelPhoneLabel">Liên kết mới · một điện thoại</string>
     <string name="settingsDevicesPanelPhoneStepApp">Tải ứng dụng</string>
     <string name="settingsDevicesPanelPhoneStepJoin">Tham gia</string>

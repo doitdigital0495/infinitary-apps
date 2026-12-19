@@ -5246,6 +5246,7 @@ object PhoneMessages {
     fun `settingsDevicesPanelPhoneAppStore`(): String = PhoneWords.format("settingsDevicesPanelPhoneAppStore", listOf())
     fun `settingsDevicesPanelPhoneGooglePlay`(): String = PhoneWords.format("settingsDevicesPanelPhoneGooglePlay", listOf())
     fun `settingsDevicesPanelPhoneHaveApp`(): String = PhoneWords.format("settingsDevicesPanelPhoneHaveApp", listOf())
+    fun `settingsDevicesPanelPhoneHaveAppSay`(): String = PhoneWords.format("settingsDevicesPanelPhoneHaveAppSay", listOf())
     fun `settingsDevicesPanelPhoneLabel`(): String = PhoneWords.format("settingsDevicesPanelPhoneLabel", listOf())
     fun `settingsDevicesPanelPhoneStepApp`(): String = PhoneWords.format("settingsDevicesPanelPhoneStepApp", listOf())
     fun `settingsDevicesPanelPhoneStepJoin`(): String = PhoneWords.format("settingsDevicesPanelPhoneStepJoin", listOf())

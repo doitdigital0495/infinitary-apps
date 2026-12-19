@@ -5635,11 +5635,12 @@
     <string name="settingsDevicesPanelCopyCommand">コマンドをコピー</string>
     <string name="settingsDevicesPanelCopyLink">リンクをコピー</string>
     <string name="settingsDevicesPanelLinkLabel">新しいリンク</string>
-    <string name="settingsDevicesPanelPhoneAppScan">スマートフォンのカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。</string>
+    <string name="settingsDevicesPanelPhoneAppScan">iPhone・iPad のカメラでこのコードを読み取ると、App Store で Infinitary を入手できます。</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">スマートフォンのカメラでコードを読み取ると Infinitary を入手できます。iPhone・iPad は App Store、Android スマートフォンは Google Play です。</string>
     <string name="settingsDevicesPanelPhoneAppStore">iPhone・iPad 版の Infinitary は App Store で入手できます。</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">Android スマートフォン版の Infinitary は Google Play で入手できます。</string>
     <string name="settingsDevicesPanelPhoneHaveApp">アプリを入手済み</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">スマートフォンに Infinitary がすでに入っている場合は、「アプリを入手済み」を押してください。</string>
     <string name="settingsDevicesPanelPhoneLabel">新しいリンク · スマートフォン</string>
     <string name="settingsDevicesPanelPhoneStepApp">アプリを入手</string>
     <string name="settingsDevicesPanelPhoneStepJoin">接続</string>
