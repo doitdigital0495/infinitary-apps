@@ -315,8 +315,6 @@ import Observation
     @ObservationIgnored private var homeHearsShown = false
     /// When this connection's hello went, until the phone has said how long its catch-up took to show.
     @ObservationIgnored private var helloSent: ContinuousClock.Instant?
-    /// The current connection's catch-up showed (`settleCatchUp`): only then does the next round dial at once.
-    @ObservationIgnored private var shownOnConnection = false
     /// None for the sample, which reaches no computer and so needs no key of this phone's.
     @ObservationIgnored private let phone: PhoneIdentity?
     /// The made-up computer the first screen offers (`PhoneSampleHome`): its connection is answered on this phone.
@@ -1262,15 +1260,7 @@ import Observation
             if dialed == nil { dialed = await dial(PhoneAddresses.preferred(mac.addresses + discoveries), generation: current) }
             guard alive(current) else { dialed?.transport?.close(); return }
             if let dialed, await serve(dialed, generation: current) {
-                if shownOnConnection || replacement != nil || !alive(current) {
-                    attempt = 0
-                    continue
-                }
-                // In reach whose catch-up never showed, such as a board this phone refuses each time, waits longer
-                // each round as a failed one does, so the refusal never redials at dial speed (#1955).
-                contact = "reaching"
-                attempt += 1
-                await waitBetweenRounds(Self.wait(after: attempt))
+                attempt = 0
                 continue
             }
             guard alive(current) else { return }
@@ -1293,7 +1283,6 @@ import Observation
     private func serve(_ dialed: Dialed, generation current: Int) async -> Bool {
         let (address, transport, socket) = (dialed.address, dialed.transport, dialed.socket)
         self.socket = socket; self.transport = transport; serving = address; servingOverTailscale = dialed.overTailscale; cutting = nil
-        shownOnConnection = false
         var reached = false
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
@@ -1721,7 +1710,6 @@ import Observation
     /// INF-4207 piece 2: the catch-up ends once every first read has answered and the replay's last push is shown.
     private func settleCatchUp() {
         guard contact == "in-reach", caughtUp, sequence >= welcomeSeq, held == nil else { return }
-        shownOnConnection = true
         tellShown()
         catchingUp = nil
     }

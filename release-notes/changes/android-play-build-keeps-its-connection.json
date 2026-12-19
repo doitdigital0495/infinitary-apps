@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "devices",
       "title": "The Android app from Google Play stays connected when a task waits with a saved reason",
-      "body": "The Android app from Google Play could not read the words of a reason your computer saved, such as a crewmate's follow-up waiting for your first mate's look. With such a task open, it refused the task list, dropped the connection and dialed again at once, round after round, so your phone or tablet kept going between connected and out of reach. It now reads those reasons and shows them in your language. The Android and iPhone apps also wait longer between tries when a connection ends before it finished catching up, rather than trying again at once.",
+      "body": "The Android app from Google Play could not read the words of a reason your computer saved, such as a crewmate's follow-up waiting for your first mate's look. With such a task open, it refused the task list, dropped the connection and dialed again at once, round after round, so your phone or tablet kept going between connected and out of reach. It now reads those reasons and shows them in your language. The Android app also waits longer between tries when a connection ends before it finished catching up, rather than trying again at once.",
       "noPicture": "The fix is a connection that stays up and words that read, which look the same as a working connection in a still picture.",
       "provenance": { "origin": "change" }
     }
