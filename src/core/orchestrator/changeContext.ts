@@ -127,9 +127,27 @@ export type ChangeDeliveryOptions = {
    */
   checkedOut?: (taskId: string) => Promise<CheckedOut | null>;
   /**
+   * Runs a placed task's rebuild declaration on its copy queue
+   * (`PlacedCopies.rebuildBranchThere`), reconciling any interrupted rebuild
+   * before moving the working copy's mark and committing `commit` under the
+   * same queue lock; answers undefined when the task runs locally.
+   */
+  rebuildBranch?: (
+    taskId: string,
+    deviceId: string | null,
+    from: string,
+    to: string,
+    commit: () => string | undefined,
+  ) => Promise<
+    | { outcome: "moved" }
+    | { outcome: "changed" }
+    | { outcome: "refused"; refused: string; restoreError?: string }
+    | { outcome: "failed"; error: string; restoreError?: string }
+    | undefined
+  >;
+  /**
    * Moves the task's branch mark and own remote to `to` in its working copy
-   * on another computer (`PlacedCopies.adoptBranchThere`); throws in words.
-   * Absent, a placed task's rebuild is refused.
+   * on another computer (unit-test seam when `rebuildBranch` is absent).
    */
   adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
   /**

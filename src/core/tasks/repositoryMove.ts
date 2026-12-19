@@ -210,7 +210,11 @@ export function restartInRepository(
       : {}),
     backlogSince: null,
     // What this Mac brought home was the copy that is gone.
-    shape: withShapeKey(record.shape, "home_copy", undefined),
+    shape: withShapeKey(
+      withShapeKey(record.shape, "home_copy", undefined),
+      "branch_rebuild",
+      undefined,
+    ),
     updatedAt: at,
   });
   const line = saidLine(said("feedRepositoryRestarted", { repository: target.name }));

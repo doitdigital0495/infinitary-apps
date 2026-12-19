@@ -250370,6 +250370,12 @@ ${startersHtml()}`;
     at: number()
   });
   const homeCopySchema = object({ sha: string().min(1), at: number() });
+  const branchRebuildSchema = object({
+    deviceId: string().min(1),
+    from: string().min(1),
+    to: string().min(1),
+    fromHead: string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
+  }).refine((value) => value.from !== value.to);
   const awayCopySchema = object({
     from: string().min(1),
     head: string().min(1),
@@ -252576,6 +252582,8 @@ ${startersHtml()}`;
     move_cancel: moveCancelSchema.optional(),
     /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
     home_copy: homeCopySchema.optional(),
+    /** A placed task's branch rebuild in progress on another computer, written only by the host (`branchRebuildSchema`). */
+    branch_rebuild: branchRebuildSchema.optional(),
     /** What it left on computers it moved off while they were out of reach, written only by the host (`awayCopySchema`). */
     away_copies: array(awayCopySchema).max(16).optional(),
     /**

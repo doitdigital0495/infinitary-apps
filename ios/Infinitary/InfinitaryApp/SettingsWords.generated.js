@@ -23775,6 +23775,12 @@ ${events}` : prompt;
   });
   object({ sha: string().min(1), at: number() });
   object({
+    deviceId: string().min(1),
+    from: string().min(1),
+    to: string().min(1),
+    fromHead: string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/)
+  }).refine((value) => value.from !== value.to);
+  object({
     from: string().min(1),
     head: string().min(1),
     at: number(),
