@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "add3c32844603e78"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -479,3 +481,14 @@ Tu propia cuenta aún no se ofrece: Ajustes deja esa opción desactivada hasta q
 
 Usa una cuenta de servicio de solo lectura limitada a una bóveda dedicada.
 Elige **Reemplazar token** para rotar el token o **Desconectar** para olvidar el token y quitar todos los elementos vinculados de Secretos.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden conecta tu propia administración de e-Boekhouden mediante su API, una conexión por administración.
+
+1. En **Conexiones**, elige **e-Boekhouden**.
+2. Pega tu token de API en el campo oculto y elige **Conectar e-Boekhouden**. Infinitary lo comprueba y lo guarda oculto en Secrets.
+
+Tu primer oficial y la tripulación pueden leer registros (pregunta antes), crear o modificar relaciones, productos, cuentas, centros de coste, miembros, asientos y facturas (pregunta antes y los datos se comprueban antes de enviarse) y borrar centros de coste y productos (desactivado hasta que lo actives). Un cambio sin respuesta clara nunca se envía dos veces.
+
+Elige **Sustituir token** para rotarlo o **Quitar** para olvidarlo.

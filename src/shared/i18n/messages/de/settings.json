@@ -1328,6 +1328,7 @@
   "settingsOutsideDataDelete": "{what} löschen",
   "settingsOutsideDataDeleteButton": "Löschen",
   "settingsOutsideDataDescription": "Ersetzt die {what}, die dein erster Offizier und deine Crew gelesen haben, in jeder gespeicherten Unterhaltung durch eine Notiz, auf {computer} und auf den Computern, die deine Arbeit ausführen. Sie verschwinden außerdem von selbst {days} Tage, nachdem sie gelesen wurden.",
+  "settingsOutsideDataEboekhoudenData": "e-Boekhouden-Daten",
   "settingsOutsideDataGoogleContent": "Google-Inhalte",
   "settingsPanelsAppOnlyHides": "Die eigenen Panels der App lassen sich nur ausblenden",
   "settingsPanelsBottom": "Unten",

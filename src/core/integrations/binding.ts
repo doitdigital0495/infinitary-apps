@@ -145,6 +145,12 @@ export function requiredInputs(spec: IntegrationActionSpec): string[] {
     : [];
 }
 
+/** One action as a list names it: its rule, and the inputs it requires when it has any. */
+export function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
+  const required = requiredInputs(spec);
+  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
+}
+
 /**
  * Something a connection can tell (docs/integrations.md, "What an integration can tell"): a rule
  * listening to it looks every `every` minutes through the binding's `look`.

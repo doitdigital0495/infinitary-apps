@@ -308,6 +308,15 @@ export function IntegrationRow({
             ...((integration.kind === "mcp" || integration.kind === "bank") && integration.signIn
               ? [{ id: "sign-in", label: m.settingsIntegrationsSignInAgain(), onSelect: onSignIn }]
               : []),
+            ...(integration.kind === "eboekhouden"
+              ? [
+                  {
+                    id: "replace-token",
+                    label: m.integrationsEboekhoudenReplace(),
+                    onSelect: onSignIn,
+                  },
+                ]
+              : []),
             { id: "check", label: m.settingsIntegrationsCheckNow(), onSelect: onCheck },
             ...(onEditCommand
               ? [

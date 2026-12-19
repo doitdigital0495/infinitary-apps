@@ -1350,6 +1350,7 @@
   "settingsOutsideDataDelete": "Eliminar {what}",
   "settingsOutsideDataDeleteButton": "Eliminar",
   "settingsOutsideDataDescription": "Reemplaza por una nota el {what} que leyeron tu primer oficial y tu tripulación, en cada conversación guardada, en {computer} y en las computadoras que ejecutan tu trabajo. También se borra solo {days} días después de leerse.",
+  "settingsOutsideDataEboekhoudenData": "datos de e-Boekhouden",
   "settingsOutsideDataGoogleContent": "contenido de Google",
   "settingsPanelsAppOnlyHides": "Los paneles propios de la app solo se pueden ocultar",
   "settingsPanelsBottom": "Abajo",

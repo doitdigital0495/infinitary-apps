@@ -1306,6 +1306,7 @@
   "settingsOutsideDataDelete": "删除 {what}",
   "settingsOutsideDataDeleteButton": "删除",
   "settingsOutsideDataDescription": "在 {computer} 以及运行你工作的电脑上的每一段已保存的对话中，把你的大副和船员读过的 {what}替换成一条说明。它在被读取 {days} 天后也会自行删除。",
+  "settingsOutsideDataEboekhoudenData": "e-Boekhouden 数据",
   "settingsOutsideDataGoogleContent": "Google 内容",
   "settingsPanelsAppOnlyHides": "应用自带的面板只能隐藏",
   "settingsPanelsBottom": "底部",

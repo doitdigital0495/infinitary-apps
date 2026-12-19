@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "add3c32844603e78"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -479,3 +481,14 @@ Dein eigenes Konto wird noch nicht angeboten: Die Einstellungen lassen diese Wah
 
 Verwende einen schreibgeschützten Service-Account für einen einzelnen dedizierten Tresor.
 Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergessen und alle verknüpften 1Password-Einträge aus Secrets zu entfernen.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden verbindet deine eigene e-Boekhouden-Administration über deren API, eine Verbindung pro Administration.
+
+1. Wähle unter **Verbindungen** **e-Boekhouden**.
+2. Füge dein API-Token in das verdeckte Feld ein und wähle **e-Boekhouden verbinden**. Infinitary prüft es und speichert es verborgen in Secrets.
+
+Dein Erster Offizier und die Crew können Datensätze lesen (fragt vorher nach), Relationen, Produkte, Sachkonten, Kostenstellen, Mitglieder, Mutationen und Rechnungen anlegen oder ändern (fragt vorher nach, die Daten werden vor dem Senden geprüft) und Kostenstellen und Produkte löschen (aus, bis du es einschaltest). Eine Änderung ohne klare Antwort wird nie zweimal gesendet.
+
+Wähle **Token ersetzen** zum Rotieren oder **Entfernen**, um es zu vergessen.

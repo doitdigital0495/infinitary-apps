@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "add3c32844603e78"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -479,3 +481,14 @@ Votre propre compte n'est pas encore proposé : les réglages laissent ce choix 
 
 Utilisez un compte de service en lecture seule limité à un seul coffre dédié.
 Choisissez **Remplacer le jeton** pour le faire tourner, ou **Déconnecter** pour oublier le jeton et supprimer tous les éléments liés de Secrets.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden relie votre propre administration e-Boekhouden via son API, une connexion par administration.
+
+1. Sous **Connexions**, choisissez **e-Boekhouden**.
+2. Collez votre jeton d'API dans le champ masqué et choisissez **Connecter e-Boekhouden**. Infinitary le vérifie puis le garde masqué dans Secrets.
+
+Votre premier officier et l'équipage peuvent lire des enregistrements (demande d'abord), créer ou modifier des relations, produits, comptes, centres de coûts, membres, mutations et factures (demande d'abord, et les données sont vérifiées avant l'envoi) et supprimer des centres de coûts et des produits (désactivé tant que vous ne l'activez pas). Une modification sans réponse claire n'est jamais envoyée deux fois.
+
+Choisissez **Remplacer le jeton** pour le renouveler ou **Retirer** pour l'oublier.
