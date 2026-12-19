@@ -37,6 +37,17 @@ describe("reading the updated app from outside", () => {
     ).toBeNull();
   });
 
+  it("finds the card-alert dialog's Not now button in the dump the updated app wrote on first open", () => {
+    // Taken from the failed hosted run's dump of the release app (button bounds as uiautomator wrote them).
+    const ask = dump(
+      node('text="Get a notification for each card?" resource-id="push-ask" bounds="[24,212][289,234]"'),
+      node('text="Not now" resource-id="push-not-now" bounds="[101,379][198,427]"'),
+      node('text="Turn on" resource-id="push-turn-on" bounds="[206,379][296,427]"'),
+    );
+    expect(centreOf(ask, "push-not-now")).toEqual({ x: 150, y: 403 });
+    expect(centreOf(joined, "push-not-now")).toBeNull();
+  });
+
   it("reads a card's title from an element's text", () => {
     expect(showsText(joined, "Your phone is reading your Mac")).toBe(true);
     expect(showsText(joined, "Welcome aboard Infinitary")).toBe(false);

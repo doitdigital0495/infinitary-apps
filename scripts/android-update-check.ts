@@ -58,6 +58,13 @@ async function waitForScreen(accept: (dump: string) => boolean, seconds: number,
   let last = "";
   for (let waited = 0; waited < seconds; waited += 3) {
     last = dumpScreen();
+    // An app that has not been asked about card alerts yet asks on first open, in a dialog over the tab bar.
+    const notNow = centreOf(last, "push-not-now");
+    if (notNow) {
+      tap(notNow);
+      await sleep(1_000);
+      continue;
+    }
     if (accept(last)) return last;
     await sleep(3_000);
   }
