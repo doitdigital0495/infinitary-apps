@@ -116,7 +116,9 @@ export class RecoverySealing {
       // counted line stay with this home's own history.
       history: structuredClone(ready.journal.history())
         .filter((item) => !item.counted)
-        .map(({ computer: _, brought: __, copied: ___, linked: ____, grant: _____, ...item }) => item),
+        .map(
+          ({ computer: _, brought: __, copied: ___, linked: ____, grant: _____, ...item }) => item,
+        ),
     };
     try {
       const entries = await ready.vault.recoveryEntries();
