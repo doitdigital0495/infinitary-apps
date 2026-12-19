@@ -430,6 +430,10 @@
     {
       "name": "policy addresses",
       "about": "The HTTPS address an organization's administrator serves its signed policy from"
+    },
+    {
+      "name": "1Password",
+      "about": "1Password vaults reached through a service account token kept in Secrets for live linked credentials"
     }
   ],
   "links": [
@@ -2377,6 +2381,16 @@
       "from": "usageReport",
       "to": "integrations",
       "why": "reaches the reporting connection's address through an MCP server's guarded fetch"
+    },
+    {
+      "from": "integrations",
+      "to": "secrets",
+      "why": "keeps the 1Password service account token as a hidden entry and registers 1Password as a live linked secret source"
+    },
+    {
+      "from": "integrations",
+      "to": "1Password",
+      "why": "lists vaults, items and fields and reads linked credentials live through the service account's sign-in broker"
     },
     {
       "from": "usageReport",

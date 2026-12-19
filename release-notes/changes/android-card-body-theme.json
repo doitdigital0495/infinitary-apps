@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-body-theme",
+      "reason": "On Android a card's body stands on the card's own surface in Dark and in every dark color theme, where the web view drew its own black canvas behind it; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}

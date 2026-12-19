@@ -17,6 +17,7 @@ import { LocalWindow } from "./view/localWindow";
 export type ShellHomeHost = {
   mode: HomeMode | ViewMode | BesideMode | null;
   readonly attendance: Attendance | null;
+  readonly shutdownSignal?: AbortSignal;
   preferences: SwitchablePreferences;
   now: () => number;
   firstMates: FirstMates;
@@ -66,7 +67,9 @@ export class ShellHome {
     this.coreStarted = true;
     const core = await this.options.startCore({
       onHomeMoved: (handOver) => void this.homeMoved(handOver),
+      ...(this.host.shutdownSignal ? { shutdownSignal: this.host.shutdownSignal } : {}),
     });
+    if (this.host.shutdownSignal?.aborted) core.beginDispose?.();
     const connection = this.options.startConnection(core);
     // This computer's window is a view of its first mate like any other
     // (docs/view.md): its requests and pushes go over the connection,
@@ -247,9 +250,14 @@ export class ShellHome {
 export async function closeHome(mode: {
   connection: { close: () => Promise<void> };
   stopSsh: () => Promise<void>;
-  core: { dispose: () => Promise<void> };
+  core: { beginDispose?: () => void; dispose: () => Promise<void> };
 }): Promise<void> {
   let failed: { error: unknown } | undefined;
+  try {
+    mode.core.beginDispose?.();
+  } catch (error) {
+    failed ??= { error };
+  }
   for (const step of [
     () => mode.connection.close(),
     () => mode.stopSsh(),

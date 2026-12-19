@@ -1,5 +1,6 @@
 import { createInterface } from "node:readline";
 import type { HostChildProcess, HostChildSpawner } from "@core/host";
+import { hostPlatform } from "@core/platform";
 import { utilityProcess } from "electron";
 
 type OutputListener = Parameters<NonNullable<HostChildProcess["onOutput"]>>[0];
@@ -16,6 +17,23 @@ type OutputListener = Parameters<NonNullable<HostChildProcess["onOutput"]>>[0];
  * Both streams are always read, so a panel that prints a lot never waits on
  * a full pipe.
  */
+/**
+ * Electron 43's utilityProcess forwards raw POSIX waitpid signal numbers (such
+ * as 15 for external SIGTERM) and shell-style 128+sig codes as numeric `exit`
+ * codes, whereas Node's `fork` reports `null` for signal exits. Normalize
+ * unambiguous POSIX shutdown-signal codes to `null` here at the Electron
+ * adapter without touching code `1` (which collides with a definite JS crash).
+ */
+export function normalizeUtilityExitCode(
+  code: number,
+  platform: NodeJS.Platform = hostPlatform(),
+): number | null {
+  if (platform !== "win32" && (code === 15 || code === 143 || code === 130 || code === 129)) {
+    return null;
+  }
+  return code;
+}
+
 export function createPanelProcessSpawner(entryPath: string): HostChildSpawner {
   return {
     spawn: (): HostChildProcess => {
@@ -28,7 +46,8 @@ export function createPanelProcessSpawner(entryPath: string): HostChildSpawner {
       const outputListeners: OutputListener[] = [];
       child.once("exit", (code) => {
         exited = true;
-        for (const listener of exitListeners) listener(code);
+        const normalized = normalizeUtilityExitCode(code);
+        for (const listener of exitListeners) listener(normalized);
       });
       for (const [stream, readable] of [
         ["stdout", child.stdout],

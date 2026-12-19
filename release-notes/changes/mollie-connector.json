@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "mollie-connector",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Connect Mollie read-only from Settings → Integrations",
+      "body": "A Mollie button beside MCP server in Settings → Integrations connects your Mollie account read-only through Mollie's own MCP server. Infinitary asks only for read permissions and refuses the sign-in without saving anything if Mollie grants any write permission. Known list and look-up tools start at Asks you, every other tool starts switched off, and every answer reaches your first mate and your crew fenced as untrusted data from outside.",
+      "picture": {
+        "dark": "mollie-connector-dark.webp",
+        "light": "mollie-connector-light.webp",
+        "alt": "The Connections section in Settings → Integrations showing the Mollie button beside MCP server, Notion, Linear, Atlassian, Slack, and Outlook"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

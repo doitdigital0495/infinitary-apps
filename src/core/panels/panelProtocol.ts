@@ -59,7 +59,9 @@ export type PanelParentMessage =
       items: { id: string; summary: string }[];
     }
   | { type: "answer"; ask: number; ok: true; value: unknown }
-  | { type: "answer"; ask: number; ok: false; message: string };
+  | { type: "answer"; ask: number; ok: false; message: string }
+  /** Parent is disposing this runtime: exit at once without waiting on a signal grace period. */
+  | { type: "stop" };
 
 /** The panel process to the core. */
 export type PanelChildMessage =

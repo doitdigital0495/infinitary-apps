@@ -1,0 +1,147 @@
+{
+  "source": "GET /repos/doitdigital0495/infinitary-apps/actions/runs/50304474747 and its jobs?filter=latest, read 2026-12-19, trimmed to the fields the publish gate reads, head_branch included",
+  "run": {
+    "id": 50304474747,
+    "path": ".github/workflows/fork-release.yml",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "repository": {
+      "full_name": "doitdigital0495/infinitary-apps"
+    }
+  },
+  "jobs": [
+    {
+      "name": "Manual request · Resolve fork release inputs",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Build fork release notes catalog",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Windows installer / Manual request · Build the Windows installer",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Build Linux packages",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Build Linux packages (ARM64)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; Fedora; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run AppImage (ARM64; Fedora; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; Nix on Ubuntu 24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; Ubuntu 24.04 host)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; Arch; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; Ubuntu 26.04 container)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; openSUSE Tumbleweed; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (ARM64; Ubuntu 24.04 container)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 24.04 container)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (openSUSE Tumbleweed; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 24.04 host)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Arch; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 26.04 host)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 26.04 container)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run AppImage (Fedora; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Nix on Ubuntu 24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (openSUSE Leap 16.0 container)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Linux packages / Manual request · Install and run package (Fedora; latest image)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Manual request · Windows installer / ${{ ((inputs.trigger || 'Manual request')) }} · Update the Windows app on ${{ matrix.channel }} (fresh Windows 11${{ ((((strategy.job-total > 2) && format('; round {0}', matrix.round)) || '')) }})",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Manual request · Windows installer / ${{ ((inputs.trigger || 'Manual request')) }} · ${{ ((((matrix.journey == 'card-overlay-windows') && 'Show the card overlay over a game') || 'Install and run the Windows app')) }} (fresh Windows 11${{ ((((needs.build.outputs.round_count != '1') && format('; round {0} of {1}', matrix.round, needs.build.outputs.round_count)) || '')) }})",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Manual request · Assemble fork release bundle",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}

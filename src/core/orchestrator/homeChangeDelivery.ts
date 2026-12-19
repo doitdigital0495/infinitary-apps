@@ -62,7 +62,7 @@ export function startHomeChangeDelivery({
   directions: Pick<StandingDirections, "standing">;
   placed: Pick<
     PlacedSessions,
-    "copies" | "bringBranchHome" | "checkedOut" | "unpushed" | "adoptBranch"
+    "copies" | "bringBranchHome" | "checkedOut" | "unpushed" | "rebuildBranch"
   >;
   paths: AppPaths;
   workspace: ChangeDeliveryOptions["workspace"];
@@ -158,7 +158,8 @@ export function startHomeChangeDelivery({
     bringBranchHome: (taskId, strict, branch) => placed.bringBranchHome(taskId, strict, branch),
     checkedOut: (taskId) => placed.checkedOut(taskId),
     unpushed: (taskId, pushed) => placed.unpushed(taskId, pushed),
-    adoptBranch: (taskId, from, to, restore) => placed.adoptBranch(taskId, from, to, restore),
+    rebuildBranch: (taskId, deviceId, from, to, commit) =>
+      placed.rebuildBranch(taskId, deviceId, from, to, commit),
     verifyValidationEvidence: (taskId) =>
       later.supervisor().reportIntake.verifyValidationEvidence(taskId),
     proofDir: (taskId) => crewmateCardPicturesDir(paths, taskId),

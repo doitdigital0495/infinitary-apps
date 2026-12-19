@@ -135,6 +135,7 @@
   "phoneChecksRunning": "运行中",
   "phoneChecksSkipped": "已跳过",
   "phoneChecksWaitingToStart": "等待启动",
+  "phoneClickUpSignInAgainNeeded": "ClickUp 需要新的令牌。",
   "phoneCommonCancel": "取消",
   "phoneCommonClose": "关闭",
   "phoneCommonContinue": "继续",

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { PairedCopyAnswer, PairedCopyInput } from "@shared/secrets";
+import { GRANT_HOME_COMPUTER, type PairedCopyAnswer, type PairedCopyInput } from "@shared/secrets";
 import { secretAllowsWhere } from "./approvalCard";
 import {
   type FreshAuthentication,
@@ -11,15 +11,30 @@ import {
   type RemoteDecision,
   type RowsDecision,
 } from "./approvals";
-import { type Authority, type Evaluation, ProtectedAuthority } from "./authority";
+import { type Authority, type Evaluation, ProtectedAuthority, type RunPlace } from "./authority";
 import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import { type MoveSeal, type StandbyFiles, takeoverStart } from "./carriedApprovers";
+import { openLinks, type SealedForCopies } from "./carriedLinks";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
+import {
+  type LinkedSecretHistory,
+  type LinkedSecretSource,
+  type LinkedSecretTarget,
+  LinkedSecretUnavailable,
+} from "./linkedSource";
+import { type LinkEntry, SecretLinks } from "./links";
+import type {
+  ProtectedSecretsOptions,
+  RecoveryRestore,
+  SecretsStartOver,
+  UseDescription,
+} from "./protectedTypes";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
+  elsewhereInCopy,
   elsewhereOperations,
   type PreparedRecipient,
   prepareRecipient,
@@ -31,6 +46,7 @@ import {
   openRecovery,
   type RecoveryContents,
   type RecoveryFiles,
+  withLinks,
 } from "./recoveryArchive";
 import {
   hasSecretHomeRecords,
@@ -75,63 +91,19 @@ export type { BrokerUseDescription, PreparedSecret, RecoveryBackup, RecoverySave
 /** Whether this owner can serve uses, or why not. Every state but `available` refuses every use. */
 export type SecretsAvailability = "available" | CustodyRefusal | "tampered";
 
-export type ProtectedSecretsOptions = {
-  /** The owner's private folder, outside every project: `<userData>/secrets`. */
-  dir: string;
-  custody: SecretCustody;
-  /** Absent on a computer that cannot confirm the person (a headless start): human Allow waits. */
-  authentication?: FreshAuthentication;
-  /** The host environment a recipient's few base variables come from (`hostEnv`). */
-  environment: () => NodeJS.ProcessEnv;
-  now?: () => number;
-  /** Trusted consumer adapters, supplied as code by composition, never from agent or saved input. */
-  brokers?: readonly SecretBroker[];
-  /** A task's app-made working copy here, and on the computer that runs work it is placed on, so
-   * a saved decision follows the project (docs/secrets.md, "A decision that follows the project"). */
-  workingCopy?: (task: string) => WorkingCopy | undefined;
-  placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
-  /**
-   * Whether the paired device an enrolled key came from may still approve
-   * (`approvesSecretUses`): a computer whose Can control your first mate is
-   * off keeps its key but its window is refused, so it is never named as where
-   * to allow (docs/secrets.md, "Saved decisions"). Absent, every key counts.
-   */
-  approves?: (paired: string) => boolean;
-  /**
-   * Create the root key when nothing was ever sealed here. Only the trusted
-   * controller's first Add sets it; an ordinary start never creates custody.
-   */
-  initialize?: boolean;
-};
-
-/** What a trusted approval screen shows: checked facts, and the requester's words beside them. */
-export type UseDescription = {
-  request: string;
-  /** The operation key a saved Allow names (`recipient.ts`), so a card can save this exact run. */
-  operation: string;
-  /** Every key a saved decision may name for this run (`PreparedRecipient.operations`). */
-  operations: string[];
-  facts: RecipientFacts;
-  /** The computer the program runs on, when it is not this one. */
-  computer?: UseComputer;
-  secrets: PreparedSecret[];
-  reason: string;
-  evaluation: Evaluation;
-  /**
-   * The task Allow for this task would cover, when the card may offer it
-   * (docs/secrets.md, "Allow for this task"): a task asked, the program runs
-   * on this computer or on a computer that runs a covered run in place, and
-   * no saved Ask covers the run.
-   */
-  forTask?: string;
-  /** The task allowance this use ran under, with no card. */
-  allowance?: string;
-};
+export type {
+  MoveOwner,
+  ProtectedSecretsOptions,
+  RecoveryRestore,
+  SecretsStartOver,
+  UseDescription,
+} from "./protectedTypes";
 
 type Ready = {
   home: SecretHome;
   keys: RootKeys;
   vault: SecretVault;
+  links: SecretLinks;
   authority: ProtectedAuthority;
   journal: UseJournal;
   local: LocalApprovals;
@@ -139,31 +111,6 @@ type Ready = {
 };
 
 type Ended = Exclude<UseState, "waiting" | "executing" | "completed">;
-export type RecoveryRestore =
-  | "restored"
-  | "refused"
-  | "invalid"
-  | "busy"
-  | "changed"
-  | "locked"
-  | "unavailable"
-  | "unknown";
-/** What a move asks of the owner on the old home (docs/devices.md, "Secrets in a move"). */
-export type MoveOwner = Pick<
-  ProtectedSecrets,
-  "canConfirm" | "confirmMove" | "sealForMove" | "endMove"
->;
-/** A start-over's outcome; `unneeded` when storage does not read lost or tampered. */
-export type SecretsStartOver =
-  | "started"
-  | "unneeded"
-  | "refused"
-  | "busy"
-  | "changed"
-  | "locked"
-  | "unavailable"
-  | "unknown";
-
 const RESTORE_REASON =
   "Restore the selected Secrets archive, replace this computer's stored values and reset all saved permissions and approval devices.";
 const STANDBY_REPLACE_REASON =
@@ -185,6 +132,7 @@ export class ProtectedSecrets implements SecretsBackend {
   private readonly forTaskRecords = new Map<string, TaskUseSecret[]>();
   private readonly now: () => number;
   private readonly brokered: BrokeredUses;
+  private readonly linkedSources = new Map<string, LinkedSecretSource>();
   private readonly readAccess: ReadAccess;
   private readonly copies: SecretCopies;
   private readonly taskUses: TaskUses;
@@ -230,10 +178,17 @@ export class ProtectedSecrets implements SecretsBackend {
       canConfirm: () => this.canConfirm(),
     });
     for (const broker of options.brokers ?? []) this.registerBroker(broker);
+    for (const source of options.linkedSources ?? []) this.registerLinkedSource(source);
   }
 
   registerBroker(broker: SecretBroker): void {
     this.brokered.registerBroker(broker);
+  }
+
+  /** Trusted-code-only linked credential source; never registered from IPC, agent or saved data. */
+  registerLinkedSource(source: LinkedSecretSource): void {
+    if (this.linkedSources.has(source.id)) throw new Error("Duplicate linked secret source.");
+    this.linkedSources.set(source.id, source);
   }
 
   /**
@@ -263,6 +218,7 @@ export class ProtectedSecrets implements SecretsBackend {
       home,
       keys,
       vault: new SecretVault(home.dir, keys, now),
+      links: new SecretLinks(home.dir, keys, now),
       authority,
       journal: await UseJournal.open(home.dir, keys, now),
       local: new LocalApprovals(options.authentication, now),
@@ -382,6 +338,17 @@ export class ProtectedSecrets implements SecretsBackend {
     );
   }
 
+  /** Where a crew run comes from for Always allowed: its task's project and the computer it runs on. */
+  private placeOf(
+    asker: UseAsker | undefined,
+    computer: string | undefined,
+    inCopy: boolean,
+  ): RunPlace {
+    // A run outside the working copy the host recorded for the task asks, whatever its task's project.
+    const project = asker && inCopy ? this.options.projectOf?.(asker.task) : undefined;
+    return { ...(project ? { project } : {}), computer: computer ?? GRANT_HOME_COMPUTER };
+  }
+
   /**
    * The task allowance that covers this run (docs/secrets.md, "Allow for this
    * task"): the asking task's, on the computer the program runs on (absent
@@ -392,13 +359,14 @@ export class ProtectedSecrets implements SecretsBackend {
     ready: Ready,
     asker: UseAsker | undefined,
     entries: VaultEntry[],
-    recipient: Pick<PreparedRecipient, "facts" | "operations">,
+    recipient: Pick<PreparedRecipient, "facts" | "operations" | "inCopy">,
     computer: string | undefined,
   ): TaskUse | undefined {
     if (!asker) return undefined;
     const saved = ready.authority.evaluate(
       entries.map((entry) => entry.ref),
       recipient.operations,
+      this.placeOf(asker, computer, recipient.inCopy === true),
     );
     if (saved.effect !== "ask" || saved.matched.length > 0) return undefined;
     const program = recipient.facts.interpreter ?? recipient.facts.executable;
@@ -438,6 +406,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const recipient: PreparedRecipient = {
       facts,
       ...elsewhereOperations(use.computer.id, facts, place),
+      inCopy: elsewhereInCopy(facts, place),
       // That computer checks its bound files again right before the start.
       check: async () => true,
       launch: async (values, _base, authorized, launched) =>
@@ -482,6 +451,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const recipient: PreparedRecipient = {
       facts,
       ...elsewhereOperations(use.computer.id, facts, undefined),
+      inCopy: false,
       // That computer checks its bound files again right before the start.
       check: async () => true,
       launch: async (values, _base, authorized, launched) =>
@@ -491,14 +461,19 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.offerUse(ready, request, input, entries, recipient, {}, use.computer, true);
   }
 
+  /** Reads a secret entry from either the sealed vault or the separate links store. */
+  private async anyEntry(ready: Ready, ref: string): Promise<VaultEntry | LinkEntry | undefined> {
+    return (await ready.vault.entry(ref)) ?? (await ready.links.entry(ref));
+  }
+
   /** Every secret a crew request names, each one the crew may use; nothing when any is not. */
   private async crewEntries(
     ready: Ready,
     env: Record<string, string>,
-  ): Promise<VaultEntry[] | undefined> {
-    const entries: VaultEntry[] = [];
+  ): Promise<(VaultEntry | LinkEntry)[] | undefined> {
+    const entries: (VaultEntry | LinkEntry)[] = [];
     for (const ref of [...new Set(Object.values(env))].sort()) {
-      const entry = await ready.vault.entry(ref);
+      const entry = await this.anyEntry(ready, ref);
       // Unknown and hidden references answer the same: unavailable, naming nothing.
       if (!entry?.discoverable) return undefined;
       entries.push(entry);
@@ -524,7 +499,8 @@ export class ProtectedSecrets implements SecretsBackend {
   ): Promise<Prepared> {
     const refs = entries.map((entry) => entry.ref);
     const authority = ready.authority.authority;
-    const saved = ready.authority.evaluate(refs, recipient.operations);
+    const place = this.placeOf(asker, computer?.id, recipient.inCopy === true);
+    const saved = ready.authority.evaluate(refs, recipient.operations, place);
     // Only a run that no saved decision covers can be allowed for its task:
     // here, or on a computer that binds a covered run again in place. One
     // without that change keeps today's card, since it would run the next
@@ -548,6 +524,29 @@ export class ProtectedSecrets implements SecretsBackend {
     if (evaluation.effect === "ask" && (await secretAllowsWhere(this)) === "nowhere")
       return recipient.dispose().then(() => ({ refused: "confirmation" }));
     const versions = entries.map(({ ref, version, revision }) => ({ ref, version, revision }));
+    const requestedLinked: LinkedSecretHistory[] = [];
+    for (const entry of entries) {
+      if (!("linked" in entry)) continue;
+      const opened = await ready.links.open(entry.ref);
+      if (
+        !opened ||
+        opened.entry.version !== entry.version ||
+        opened.entry.revision !== entry.revision
+      ) {
+        await recipient.dispose();
+        return undefined;
+      }
+      requestedLinked.push({
+        ref: entry.ref,
+        source: opened.target.source,
+        vaultId: opened.target.vaultId,
+        vaultName: opened.target.vaultName,
+        itemId: opened.target.itemId,
+        itemName: opened.target.itemName,
+        fieldId: opened.target.fieldId,
+        fieldName: opened.target.fieldName,
+      });
+    }
     const digest = sha256(
       canonical({
         home: authority.home,
@@ -572,6 +571,8 @@ export class ProtectedSecrets implements SecretsBackend {
         rule: evaluation.effect,
         ...(computer ? { computer: computer.label } : {}),
         ...(covered ? { forTask: true as const } : {}),
+        ...(saved.grant && !freshOnly ? { grant: saved.grant } : {}),
+        ...(requestedLinked.length ? { linked: requestedLinked } : {}),
       });
       if (evaluation.effect === "allow" && !covered)
         await ready.journal.append({ kind: "approved", request, method: "rule" });
@@ -615,12 +616,12 @@ export class ProtectedSecrets implements SecretsBackend {
       !this.retired &&
       this.ready === ready &&
       writes() === written &&
-      canonical(ready.authority.evaluate(refs, recipient.operations)) === decided &&
+      canonical(ready.authority.evaluate(refs, recipient.operations, place)) === decided &&
       (!covered || this.taskUses.has(covered.id));
     const current = async (): Promise<boolean> => {
       if (!(await this.custodyCurrent()) || !authorized()) return false;
       for (const { ref, version, revision } of versions) {
-        const entry = await ready.vault.entry(ref);
+        const entry = await this.anyEntry(ready, ref);
         if (
           !authorized() ||
           !entry?.discoverable ||
@@ -645,21 +646,73 @@ export class ProtectedSecrets implements SecretsBackend {
           return { state: "unavailable" };
         }
         const values: Record<string, Buffer> = {};
+        const completedLinked: LinkedSecretHistory[] = [];
         try {
           for (const [name, ref] of Object.entries(input.env)) {
-            const opened = await ready.vault.open(ref);
             const bound = versions.find((one) => one.ref === ref);
+            const opened = await ready.vault.open(ref);
+            if (opened) {
+              if (
+                !bound ||
+                opened.entry.version !== bound.version ||
+                opened.entry.revision !== bound.revision
+              ) {
+                opened.value.fill(0);
+                await end("invalidated");
+                return { state: "invalidated" };
+              }
+              values[name] = opened.value;
+              continue;
+            }
+            const openedLink = await ready.links.open(ref);
             if (
-              !opened ||
+              !openedLink ||
               !bound ||
-              opened.entry.version !== bound.version ||
-              opened.entry.revision !== bound.revision
+              openedLink.entry.version !== bound.version ||
+              openedLink.entry.revision !== bound.revision
             ) {
-              opened?.value.fill(0);
               await end("invalidated");
               return { state: "invalidated" };
             }
-            values[name] = opened.value;
+            const source = this.linkedSources.get(openedLink.target.source);
+            if (!source) {
+              await end("unavailable");
+              return { state: "unavailable" };
+            }
+            let promptWait: LinkedSecretUnavailable | undefined;
+            const live = await source.read(openedLink.target).catch((failure: unknown) => {
+              if (failure instanceof LinkedSecretUnavailable) promptWait = failure;
+              return undefined;
+            });
+            if (!live || live.value.length === 0) {
+              live?.value.fill(0);
+              await end("unavailable");
+              return promptWait
+                ? { state: "unavailable", reason: promptWait.reason, where: promptWait.where }
+                : { state: "unavailable" };
+            }
+            values[name] = live.value;
+            const stillLink = await ready.links.entry(ref);
+            if (
+              !stillLink ||
+              !stillLink.discoverable ||
+              stillLink.version !== bound.version ||
+              stillLink.revision !== bound.revision
+            ) {
+              await end("invalidated");
+              return { state: "invalidated" };
+            }
+            completedLinked.push({
+              ref,
+              source: openedLink.target.source,
+              vaultId: openedLink.target.vaultId,
+              vaultName: live.vaultName ?? openedLink.target.vaultName,
+              itemId: openedLink.target.itemId,
+              itemName: live.itemName ?? openedLink.target.itemName,
+              fieldId: openedLink.target.fieldId,
+              fieldName: openedLink.target.fieldName,
+              ...(live.itemUpdatedAt !== undefined ? { itemUpdatedAt: live.itemUpdatedAt } : {}),
+            });
           }
           if (!(await current())) {
             await end("invalidated");
@@ -682,7 +735,12 @@ export class ProtectedSecrets implements SecretsBackend {
           }
           recorded = true;
           await ready.journal
-            .append({ kind: "completed", request, exitCode: launched.exitCode })
+            .append({
+              kind: "completed",
+              request,
+              exitCode: launched.exitCode,
+              ...(completedLinked.length ? { linked: completedLinked } : {}),
+            })
             .catch(() => {
               // The effect happened; the next open reads this use as unknown, which is honest.
             });
@@ -796,7 +854,7 @@ export class ProtectedSecrets implements SecretsBackend {
    */
   private async stillSaved(ready: Ready, records: readonly TaskUseSecret[]): Promise<boolean> {
     for (const record of records) {
-      const entry = await ready.vault.entry(record.ref);
+      const entry = await this.anyEntry(ready, record.ref);
       if (
         !entry?.discoverable ||
         entry.version !== record.version ||
@@ -894,12 +952,14 @@ export class ProtectedSecrets implements SecretsBackend {
     return description ? structuredClone(description) : undefined;
   }
 
-  /** Metadata for the trusted Settings view, including entries hidden from agents. */
-  async metadata(): Promise<VaultEntry[]> {
+  /** Metadata for the trusted Settings view, including hidden entries and linked credentials. */
+  async metadata(): Promise<(VaultEntry | LinkEntry)[]> {
     if (this.retired) return [];
     try {
-      const entries = (await this.ready?.vault.list()) ?? [];
-      return this.retired ? [] : entries;
+      const vaultEntries = (await this.ready?.vault.list()) ?? [];
+      const linkEntries = (await this.ready?.links.list()) ?? [];
+      if (this.retired) return [];
+      return [...vaultEntries, ...linkEntries].sort((a, b) => a.ref.localeCompare(b.ref));
     } catch (error) {
       // A read already in flight can meet retirement's cleared derived keys.
       if (this.retired) return [];
@@ -1058,7 +1118,7 @@ export class ProtectedSecrets implements SecretsBackend {
 
   /** The next revision and the digest the captain approves before it is saved. */
   proposeAuthority(
-    next: Pick<Authority, "rules" | "devices">,
+    next: Pick<Authority, "rules" | "devices" | "grants">,
   ): { authority: Authority; digest: string } | undefined {
     return this.ready?.authority.proposal(next);
   }
@@ -1071,17 +1131,30 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.ready?.local.confirm("authority", digest, expires, reason);
   }
 
+  /**
+   * A removal, or with `only.grants` one secret's Always allowed change, signed
+   * by an enrolled approving device. A `bound` credential is rechecked before
+   * the signature is spent.
+   */
   proposeAuthorityRemoval(
-    next: Pick<Authority, "rules" | "devices">,
+    next: Pick<Authority, "rules" | "devices" | "grants">,
     paired: string,
     expires: number,
+    only?: { grants: true; bound?: { ref: string; version: number; revision?: string } },
   ) {
-    const removal = this.ready?.authority.removal(next, paired, expires, this.now);
+    const authority = this.ready?.authority;
+    const removal = only
+      ? authority?.grantChange(next, paired, expires, this.now)
+      : authority?.removal(next, paired, expires, this.now);
     if (!removal) return undefined;
     return {
       challenge: removal.challenge,
       save: async (proof: RemoteDecision | undefined) =>
-        (await this.writeAuthority(removal.authority, () => removal.consume(proof))) === "stored",
+        (await this.writeAuthority(
+          removal.authority,
+          () => removal.consume(proof),
+          only?.bound,
+        )) === "stored",
     };
   }
 
@@ -1105,16 +1178,36 @@ export class ProtectedSecrets implements SecretsBackend {
     );
   }
 
-  async saveAuthority(authority: Authority, proof: unknown) {
-    return this.writeAuthority(authority, ({ local }) =>
-      local.consume(proof, "authority", sha256(canonical(authority))),
+  async saveAuthority(
+    authority: Authority,
+    proof: unknown,
+    /** The credential the confirmed change names; a replaced or rewritten one refuses it before the proof is spent. */
+    bound?: { ref: string; version: number; revision?: string },
+  ) {
+    return this.writeAuthority(
+      authority,
+      ({ local }) => local.consume(proof, "authority", sha256(canonical(authority))),
+      bound,
     );
   }
 
-  private async writeAuthority(authority: Authority, authorize: (ready: Ready) => boolean) {
+  private async writeAuthority(
+    authority: Authority,
+    authorize: (ready: Ready) => boolean,
+    bound?: { ref: string; version: number; revision?: string },
+  ) {
     return this.change(async () => {
       const ready = this.ready;
       if (!ready || !(await this.custodyCurrent())) return "unavailable";
+      if (bound) {
+        const still = await this.anyEntry(ready, bound.ref);
+        if (
+          !still?.discoverable ||
+          still.version !== bound.version ||
+          ("revision" in still ? still.revision : undefined) !== bound.revision
+        )
+          return "refused";
+      }
       if (!authorize(ready)) return "refused";
       try {
         const saved = await ready.authority.save(authority);
@@ -1161,7 +1254,11 @@ export class ProtectedSecrets implements SecretsBackend {
       if ("refused" in recipient) return { problem: recipient.refused };
       const { facts } = recipient;
       const refs = entries.map((entry) => entry.ref);
-      const saved = ready.authority.evaluate(refs, recipient.operations).effect;
+      const saved = ready.authority.evaluate(
+        refs,
+        recipient.operations,
+        this.placeOf(asker, undefined, recipient.inCopy === true),
+      ).effect;
       // A run the asking task's allowance covers answers allow, as its use runs with no card.
       const decision =
         saved === "ask" && this.allowanceFor(ready, asker, entries, recipient, undefined)
@@ -1208,17 +1305,22 @@ export class ProtectedSecrets implements SecretsBackend {
     const refs = [...new Set(Object.values(input.env))].sort();
     const entries: VaultEntry[] = [];
     for (const ref of refs) {
-      const entry = await ready.vault.entry(ref);
+      const entry = await this.anyEntry(ready, ref);
       if (!entry?.discoverable) return { problem: "secret" };
       entries.push(entry);
     }
     const place = asker ? this.options.placedCopy?.(asker.task, computer.id) : undefined;
     const { operations } = elsewhereOperations(computer.id, facts, place);
-    const decision = ready.authority.evaluate(refs, operations).effect;
+    const inCopy = elsewhereInCopy(facts, place);
+    const decision = ready.authority.evaluate(
+      refs,
+      operations,
+      this.placeOf(asker, computer.id, inCopy),
+    ).effect;
     if (
       decision === "ask" &&
       computer.inPlace &&
-      this.allowanceFor(ready, asker, entries, { facts, operations }, computer.id)
+      this.allowanceFor(ready, asker, entries, { facts, operations, inCopy }, computer.id)
     )
       return { decision: "allow" };
     return { decision };
@@ -1271,6 +1373,7 @@ export class ProtectedSecrets implements SecretsBackend {
   ): Promise<VaultEntry | undefined> {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return undefined;
+      if (await this.ready?.links.entry(ref)) return undefined;
       const previous = await this.ready?.vault.entry(ref);
       if (
         (options.expectedVersion !== undefined &&
@@ -1286,6 +1389,115 @@ export class ProtectedSecrets implements SecretsBackend {
       // Only the allowances naming this secret end; another secret's write, such as a sign-in renewing its token, leaves them.
       this.taskUses.end({ ref });
       return this.ready?.vault.put(ref, label, value, options);
+    });
+  }
+
+  /** Trusted link write from the captain's window. Sealed in `links/`, never `values/`. */
+  async putLink(
+    ref: string,
+    label: string,
+    target: LinkedSecretTarget,
+    options: {
+      discoverable?: boolean;
+      environment?: string;
+      expectedVersion?: number;
+      expectedRevision?: string | null;
+    } = {},
+  ): Promise<LinkEntry | undefined> {
+    return this.change(async () => {
+      if (!(await this.custodyCurrent())) return undefined;
+      const source = this.linkedSources.get(target.source);
+      if (source?.connection && source.connection() !== target.connection) return undefined;
+      if (await this.ready?.vault.entry(ref)) return undefined;
+      const previous = await this.ready?.links.entry(ref);
+      if (
+        (options.expectedVersion !== undefined &&
+          options.expectedVersion !== (previous?.version ?? 0)) ||
+        (options.expectedRevision !== undefined &&
+          options.expectedRevision !== (previous?.revision ?? null))
+      )
+        return undefined;
+      this.materialEpoch += 1;
+      this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
+      this.endReadAccess();
+      this.taskUses.end({ ref });
+      return this.ready?.links.put(ref, label, target, options);
+    });
+  }
+
+  /** Stop sharing one linked credential. Invalidates waiting uses and task allowances for it. */
+  async forgetLink(
+    ref: string,
+    expectedVersion?: number,
+    expectedRevision?: string,
+  ): Promise<boolean> {
+    return this.change(async () => {
+      if (!(await this.custodyCurrent())) return false;
+      const current = await this.ready?.links.entry(ref);
+      if (!current) return false;
+      if (
+        (expectedVersion !== undefined && current.version !== expectedVersion) ||
+        (expectedRevision !== undefined && current.revision !== expectedRevision)
+      )
+        return false;
+      this.materialEpoch += 1;
+      this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
+      this.endReadAccess();
+      this.taskUses.end({ ref });
+      await this.ready?.links.remove(ref);
+      return true;
+    });
+  }
+
+  /** Disconnect: removes every linked credential belonging to `connection`. */
+  async forgetLinksForConnection(connection: string): Promise<string[]> {
+    return this.change(async () => {
+      if (!(await this.custodyCurrent()) || !this.ready) return [];
+      const removed = await this.ready.links.removeByConnection(connection);
+      if (removed.length > 0) {
+        this.materialEpoch += 1;
+        this.endReadAccess();
+        for (const ref of removed) {
+          this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
+          this.taskUses.end({ ref });
+        }
+      }
+      return removed;
+    });
+  }
+
+  /**
+   * A link whose connection this home does not have follows the one it does:
+   * a restored backup's 1Password is connected again here, under a reference
+   * of its own, and the link still names its exact vault, item and field
+   * there. A link a saved Allow or an Always allowed rule names stays where it was, since a kept yes
+   * never reaches another connection.
+   */
+  async rejoinLinks(): Promise<string[]> {
+    return this.change(async () => {
+      if (!(await this.custodyCurrent()) || !this.ready) return [];
+      const { links, authority } = this.ready;
+      const rejoined: string[] = [];
+      for (const { ref } of await links.list()) {
+        const opened = await links.open(ref);
+        if (!opened) continue;
+        const connection = this.linkedSources.get(opened.target.source)?.connection?.();
+        if (!connection || connection === opened.target.connection) continue;
+        if (
+          authority.authority.rules.some(
+            (rule) => rule.effect === "allow" && rule.secret === ref,
+          ) ||
+          authority.authority.grants?.some((grant) => grant.secret === ref)
+        )
+          continue;
+        this.materialEpoch += 1;
+        this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
+        this.endReadAccess();
+        this.taskUses.end({ ref });
+        await links.put(ref, opened.entry.label, { ...opened.target, connection });
+        rejoined.push(ref);
+      }
+      return rejoined;
     });
   }
 
@@ -1341,7 +1553,9 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.sealing.sealedState();
   }
 
-  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T): Promise<T | "unavailable"> {
+  sealForStandbys<T>(
+    seal: (files: SealedForCopies, home: string) => T,
+  ): Promise<T | "unavailable"> {
     return this.sealing.sealForStandbys(seal);
   }
 
@@ -1366,7 +1580,9 @@ export class ProtectedSecrets implements SecretsBackend {
    * lock (docs/devices.md, "Secrets on a computer that keeps a copy"): the
    * archive opens only with the key that lock opened, and becomes a new home
    * of Secrets exactly as a restore does - a fresh root, no saved decisions
-   * and no approving devices. Where Secrets here hold none of their own it
+   * and no approving devices. The links sealed beside the archive come with
+   * it; links that do not open with it refuse the whole file, as a damaged
+   * archive does. Where Secrets here hold none of their own it
    * asks no confirmation, since the captain confirmed this computer's lock on
    * it when it was named; replacing values this computer keeps (`replaceOwn`)
    * asks a fresh confirmation, as a restore does. The one exception to the
@@ -1380,7 +1596,7 @@ export class ProtectedSecrets implements SecretsBackend {
     pause: () => Promise<(() => void) | undefined>,
     replaceOwn = false,
   ): Promise<RecoveryRestore> {
-    const carried = files.carried;
+    const { carried, links } = files;
     const archive = Buffer.from(files.archive);
     const key = Buffer.from(files.key);
     return this.change(async () => {
@@ -1389,9 +1605,11 @@ export class ProtectedSecrets implements SecretsBackend {
         if (this.retired) return "unavailable";
         if (this.brokered.holdsResults()) return "busy";
         contents = openRecovery(archive, key);
-        if (!contents) return "invalid";
+        const carriedLinks = links === undefined ? [] : openLinks({ archive, key }, links);
+        const whole = contents && carriedLinks && withLinks(contents, carriedLinks);
+        if (!whole) return "invalid";
         const start = takeoverStart({ archive, key, carried }, replaceOwn, STANDBY_REPLACE_REASON);
-        return await this.replaceHome(start.reason, contents, pause, start.devices);
+        return await this.replaceHome(start.reason, whole, pause, start.devices);
       } catch {
         return "unavailable";
       } finally {

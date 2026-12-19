@@ -76,7 +76,10 @@ export type ShellOptions = {
    * Starts this Mac's own core. A process starts it at most once.
    * `onHomeMoved` hears the first mate move to another computer.
    */
-  startCore: (hooks?: { onHomeMoved?: (handOver: HomeHandOver | null) => void }) => Promise<Core>;
+  startCore: (hooks?: {
+    onHomeMoved?: (handOver: HomeHandOver | null) => void;
+    shutdownSignal?: AbortSignal;
+  }) => Promise<Core>;
   /**
    * A first mate started by a command with no window ends its run once it
    * moved to another computer (docs/devices.md, "Moving the first mate"):

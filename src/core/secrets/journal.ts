@@ -14,6 +14,7 @@ import {
   countedEntries,
   countedHistory,
 } from "./historyCounts";
+import type { LinkedSecretHistory } from "./linkedSource";
 import type { EndedUseReceipt, UseReceipt, UseState } from "./requests";
 
 /** How a use was approved: fresh authentication here, a signed decision elsewhere, or a saved rule. */
@@ -71,11 +72,22 @@ export type JournalEntry =
        * predates it reads a use with no approval.
        */
       forTask?: true;
+      /**
+       * Always allowed let it run (docs/secrets.md, "Always allowed"): the key
+       * of the project whose grant covered it. It rides the request, as
+       * `forTask` does, so a build that predates it reads a saved decision.
+       */
+      grant?: string;
+      /**
+       * Linked credential metadata (1Password vault/item/field IDs and link-time names).
+       * Never holds a secret value; an older build ignores this optional field.
+       */
+      linked?: LinkedSecretHistory[];
     }
   | { kind: "approved"; request: string; method: ApprovalMethod; device?: string }
   /** Written and synced before the recipient starts; the effect may follow. */
   | { kind: "consumed"; request: string }
-  | { kind: "completed"; request: string; exitCode?: number }
+  | { kind: "completed"; request: string; exitCode?: number; linked?: LinkedSecretHistory[] }
   /** `reconciled` marks a state the owner settled at its next open, not one it watched happen. */
   | { kind: "ended"; request: string; state: EndState; reconciled?: true }
   /** An app sign-in's uses on one day, counted on one line by a fold (docs/secrets.md, "History"). */
@@ -97,6 +109,8 @@ export type HistoryItem = {
   signIn?: true;
   /** The person gave its keys with the program (docs/secrets.md, "Programs that keep running"); no one approved it. */
   given?: true;
+  /** The project key whose Always allowed rule covered the run (docs/secrets.md, "Always allowed"); no one approved it. */
+  grant?: string;
   /** The computer that runs work the program ran on, when it was not this one. */
   computer?: string;
   /** A bring, by the tool it brought secrets from (docs/secrets.md, "Bringing secrets from another tool"). */
@@ -107,6 +121,8 @@ export type HistoryItem = {
   reconciled?: true;
   recoveredFrom?: string;
   recoveredAt?: number;
+  /** Linked credential audit metadata (vault/item names, IDs and last-edited time). */
+  linked?: LinkedSecretHistory[];
   /**
    * A line counting an app sign-in's uses on one day (docs/secrets.md,
    * "History"): how many, when the first was asked, and how many ended each
@@ -350,6 +366,8 @@ export class UseJournal {
           ...(entry.brought ? { brought: entry.brought } : {}),
           ...(entry.copied ? { copied: true as const } : {}),
           ...(entry.forTask ? { forTask: true as const } : {}),
+          ...(entry.grant ? { grant: entry.grant } : {}),
+          ...(entry.linked?.length ? { linked: entry.linked } : {}),
         });
         continue;
       }
@@ -363,6 +381,7 @@ export class UseJournal {
       else if (entry.kind === "completed") {
         item.state = "completed";
         if (entry.exitCode !== undefined) item.exitCode = entry.exitCode;
+        if (entry.linked?.length) item.linked = entry.linked;
       } else {
         item.state = entry.state;
         if (entry.reconciled) item.reconciled = true;

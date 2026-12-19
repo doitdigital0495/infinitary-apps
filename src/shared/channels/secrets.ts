@@ -14,6 +14,7 @@ import {
   secretEntryInputSchema,
   secretKeepInputSchema,
   secretKeepSchema,
+  secretLinkInputSchema,
   secretRehearsalInputSchema,
   secretRehearsalSchema,
   secretsViewSchema,
@@ -108,6 +109,13 @@ export const secretsChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([secretEntryInputSchema]),
+    response: secretsViewSchema,
+  },
+  "inf:secrets:link": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([secretLinkInputSchema]),
     response: secretsViewSchema,
   },
   // The only value-bearing reply; never served to renderer IPC or command callers.

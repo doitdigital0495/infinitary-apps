@@ -113,3 +113,17 @@ export function tickedLoadClock(
     },
   };
 }
+
+/**
+ * `clock` on a computer `pace` times slower than the one whose times a budget
+ * was measured on: it counts `pace` of `clock`'s milliseconds as one, so each
+ * timer waits `pace` times its budget in load time, and by a wall cap of
+ * `waitCap` of that, never the shorter budget's cap.
+ */
+export function pacedLoadClock<Clock extends LoadClock>(clock: Clock, pace: number): Clock {
+  return {
+    ...clock,
+    now: () => clock.now() / pace,
+    timer: (fire, deadline) => clock.timer(fire, deadline * pace),
+  };
+}

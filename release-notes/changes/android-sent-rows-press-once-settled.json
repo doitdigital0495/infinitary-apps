@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-sent-rows-press-once-settled",
+      "reason": "The Android test that checks pictures a person sent now presses the Crewmate tab's first picture only once the task record stands where it stood before the computer went out of reach, since the picture can load while the out-of-reach lines still push it down and the press then misses; tests only, nothing in the app changes."
+    }
+  ]
+}

@@ -9,7 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -20,6 +22,10 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -34,6 +40,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "f8b40f091bfc5b65"
 title: 整合
 description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓你的大副和船員能使用它們，並選擇每一個可以不經詢問就做哪些事。
 ---
@@ -108,7 +116,7 @@ Google 不會審核它，不會顯示警告，也不會在 7 天後結束它的�
    - 按 Continue，然後按 Download JSON。
 
    其他都保持原樣。
-3. 把這個檔案拖到寫著 **把用戶端檔案拖到這裡** 的地方，用 **選擇檔案** 挑選它，或把它的內容貼到 **用戶端檔案**。
+3. Infinitary 會將權杖隱藏保存在 Secrets 中，列出可存取的保險庫，建議使用唯讀權杖，並在其涵蓋多個保險庫時發出警告。
 4. 按 **保存並登入**。
 5. 閱讀 **連結 Google 之前**：Infinitary 會使用你帳號中的哪些內容、這些內容會送到哪裡，以及保留多久。
 6. 按 **接受並前往 Google**，或按 **取消**，不向 Google 要求任何東西。
@@ -183,12 +191,29 @@ Infinitary 把你的郵件、活動和檔案交給大副和船員時，會標示
 3. 開啟 Enable Banking Control Panel，建立僅包含 **Account Information** 的 Production 應用程式（免費受限模式），填寫必填的聯絡電子郵件、隱私權政策網址與條款網址，貼上重新導向網址（`https://enablebanking-callback.invalid/callback`），並儲存後上傳公開憑證（`.pem`）。
 4. 在 Enable Banking Control Panel（免費受限模式）中啟用應用程式，並將每個要讀取的銀行帳戶連結到該應用程式。
 5. 貼上**應用程式 ID** 並點選**儲存並繼續**。
-6. 選擇銀行（例如 Rabobank 或 Knab）與帳戶類型（**個人**或**企業**），然後點選**前往銀行**。
-7. 在銀行應用程式或瀏覽器中核准唯讀存取。當瀏覽器停在無法開啟的頁面時，從網址列複製完整網址，貼到**回傳網址**中，並點選**完成連結**。
+6. 選擇銀行（清單包含 Rabobank、Knab、Revolut 與 PayPal）與帳戶類型（**個人**或**企業**），然後點選**前往銀行**。
+7. 在銀行應用程式或瀏覽器中核准唯讀存取。當瀏覽器停在無法開啟的頁面時，從網址列複製完整網址，貼到**回傳網址**中，並點選**完成連結**。連結同一家銀行的第二個帳戶會獲得清楚的編號名稱（例如 `PayPal 2`）；第二個 PayPal 帳號最好在瀏覽器的私密視窗中連結，否則 PayPal 登入會重複使用第一個帳號。
 
 每家銀行列提供三個唯讀動作——**accounts**、**balances** 與 **transactions**——預設皆為 **Asks you**。Infinitary 中不存在任何付款路徑。讀取使用短期本機快取（標明快取時間），並將每個帳戶每 24 小時的即時讀取限制在 4 次以內。銀行回應會標記為外部資料（`bank-data`），30 天後或在 **Data** 中立即替換為提示。授權最長 180 天，到期前一週顯示提醒；移除時會在 Enable Banking 結束工作階段並忘記 Secrets 中的金鑰。
 
 快取的餘額與交易紀錄會在 30 天後過期，也可透過分頁底部**資料**中的**刪除**立即清除（24 小時讀取上限的時間戳會分開保留）。
+
+## ClickUp {#clickup}
+
+ClickUp 透過你的個人 API 權杖連線，權杖能存取的每個工作區各占一列。
+
+1. 在 ClickUp 中開啟你的頭像，選擇**設定**和**應用程式**，複製你的個人 API 權杖。
+2. 在**設定 → 整合**的**連線**中點選 **ClickUp**。
+3. 將權杖貼到欄位，點選**連線 ClickUp**。
+
+Infinitary 會向 ClickUp 檢查權杖，把它保存在[密鑰](/zh-hant/secrets/)中，對你的船員隱藏，並且只傳送到 `api.clickup.com`。
+每一列提供三個動作：**read**、**change** 和 **comment**，全部從 **詢問你** 開始。
+**change** 和 **comment** 每次針對一個位置詢問：一個 ClickUp 清單、一個 Doc、一個聊天頻道或訊息，或一個工作區的時間條目。
+沒有任何動作能刪除任務、清單、留言或文件。
+ClickUp 的速率限制擋下讀取時，Infinitary 會等待並重試；更改或留言只傳送一次，不會替你重複。
+ClickUp 的回答會標示為來自外部的資料（`clickup-data`），在已儲存的對話中 30 天後，或立即透過分頁底部的**資料**，替換為一則說明。
+當 ClickUp 不再接受權杖時，該列顯示**重新登入**，會開啟權杖欄位。
+移除最後一列會讓密鑰中的權杖被遺忘。
 
 ## MCP 伺服器 {#mcp-servers}
 
@@ -281,6 +306,34 @@ Infinitary 把你的 Microsoft 登入保存在[機密](/zh-hant/secrets/)中，�
 連接器僅開放 `list_mail`（收件匣、草稿與寄件備份）、`read_mail`（不含附件的純文字）以及無收件者的 `create_draft`，並拒絕寄送、回覆、轉寄、編輯、刪除、收件者、附件與共用信箱。
 三項操作均預設為**先問過你**，傳回的郵件內容會作為不受信任的外部資料加上圍欄交給代理，且儲存草稿的核准卡片僅提供**僅這一次**（不提供**一律允許**或**為此任務允許**）。
 移除該列會停止本機連接器、從[機密](/zh-hant/secrets/)中清除其儲存的登入，並引導你前往 Microsoft 帳戶權限頁面一併撤銷應用程式授權。
+
+#### Mollie {#mollie}
+
+**MCP 伺服器**旁的 **Mollie** 透過 Mollie 官方 MCP 伺服器（`https://mcp.mollie.com/mcp`）以唯讀方式連線你的 Mollie 帳戶。
+
+1. 點按 **Mollie**，在瀏覽器中登入 Mollie 並核准唯讀存取權限。
+2. Infinitary 僅向 Mollie 請求讀取權限；若 Mollie 授予任何寫入權限，Infinitary 會拒絕此次登入且不儲存任何內容。
+
+已知的列表與查詢工具屬於讀取操作，預設為**詢問你**。
+其他所有 Mollie 工具（包含 Mollie 日後新增的工具）預設皆為關閉。
+Infinitary 會將你的 Mollie 登入憑證保存在[密鑰](/zh-hant/secrets/)中，所有回應內容都會以不可信的外部資料隔離後再交給大副與船員。
+
+#### Rentman {#rentman}
+
+**MCP 伺服器**旁的 **Rentman** 透過 Rentman 官方 MCP 伺服器（`https://mcp.rentman.net/mcp`）連線你的 Rentman 帳戶。
+
+1. 點按 **Rentman**，在瀏覽器中登入 Rentman。
+2. 你已在該位址新增的 MCP 伺服器會在更新時成為此連線，無需重新登入。
+
+Rentman 的每個工具在一次呼叫中同時包含讀取與變更，因此 Infinitary 以四個動作取代它們：
+
+- **從 Rentman 讀取**用於列出、查詢與描述記錄，預設為**詢問你**。
+- **變更 Rentman**用於建立與更新記錄，預設為**詢問你**；長期許可只適用於一類記錄，例如專案。
+- **在 Rentman 中刪除**預設為關閉，開啟後每次都會詢問。
+- **向 Rentman 傳送意見**預設為關閉，開啟後每次都會詢問。
+
+Rentman 日後新增的任何項目都視為變更，但日後新增的刪除或移除除外，它們歸入刪除動作。
+Infinitary 會將你的 Rentman 登入憑證保存在[密鑰](/zh-hant/secrets/)中，所有回應內容都會以不可信的外部資料隔離後再交給大副與船員。
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 
@@ -413,3 +466,17 @@ Gmail 自動化會在郵件抵達後約六分鐘內得知哪個對話收到了�
 
 - [機密](/zh-hant/secrets/)
 - [自動化](/zh-hant/automation/)
+
+## 1Password {#1password}
+
+1Password 會連接 1Password 服務帳戶，作為 [Secrets](/zh-hant/secrets/#link-from-1password) 的即時來源。
+它不向代理開放任何動作：大副與船員不會瀏覽你的保險庫，也不會直接呼叫 1Password。
+
+暫不提供你自己的帳戶：在 1Password 能夠不讀取值而以穩定 ID 指明欄位之前，設定會關閉這個選項，Mac 上也一樣。目前請使用服務帳戶。
+
+1. 在 **連線** 下選擇 **1Password**。
+2. 選擇 **服務帳戶**，將其權杖貼到隱藏的權杖欄位中，然後選擇 **連接 1Password**。
+3. Infinitary 會將權杖隱藏保存在密鑰中，列出可存取的保險庫，並在權杖具備寫入權限或可存取多個保險庫時發出警告。
+
+建議使用僅限單一專用保險庫的唯讀服務帳號。
+選擇 **更換權杖** 進行輪換，或選擇 **中斷連線** 遺忘權杖並移除所有已連結的 1Password 項目。

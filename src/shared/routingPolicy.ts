@@ -9,6 +9,7 @@ import {
 import { modelSwitchSchema } from "./modelSwitch";
 import {
   awayCopySchema,
+  branchRebuildSchema,
   computerMoveSchema,
   homeCopySchema,
   moveCancelSchema,
@@ -259,6 +260,8 @@ export const workShapeSchema = z.object({
   move_cancel: moveCancelSchema.optional(),
   /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
   home_copy: homeCopySchema.optional(),
+  /** A placed task's branch rebuild in progress on another computer, written only by the host (`branchRebuildSchema`). */
+  branch_rebuild: branchRebuildSchema.optional(),
   /** What it left on computers it moved off while they were out of reach, written only by the host (`awayCopySchema`). */
   away_copies: z.array(awayCopySchema).max(16).optional(),
   /**
@@ -592,6 +595,7 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "model_switch",
   "move_cancel",
   "home_copy",
+  "branch_rebuild",
   "away_copies",
   "program_part",
   "built_on",

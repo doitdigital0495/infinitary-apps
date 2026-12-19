@@ -143,6 +143,7 @@
   "phoneChecksRunning": "en curso",
   "phoneChecksSkipped": "omitidas",
   "phoneChecksWaitingToStart": "esperando inicio",
+  "phoneClickUpSignInAgainNeeded": "ClickUp necesita un token nuevo.",
   "phoneCommonCancel": "Cancelar",
   "phoneCommonClose": "Cerrar",
   "phoneCommonContinue": "Continuar",

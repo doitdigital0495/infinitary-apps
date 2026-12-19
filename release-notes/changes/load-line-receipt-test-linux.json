@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "load-line-receipt-test-linux",
+      "reason": "Makes the test of a heavy run's repeated start receipt end the receipt's own one-minute wait on Linux, where a shorter timer could be pending first. Nothing in the app changes."
+    }
+  ]
+}

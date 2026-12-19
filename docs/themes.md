@@ -106,6 +106,7 @@ Every `PhoneTheme` color resolves from the window's traits: the chosen theme's p
 The window carries the pick twice, as its interface style (the base) and as a trait of its own (`PhoneColorThemeTrait`), which is bridged into SwiftUI's environment, so SwiftUI's own views redraw when the pick moves between two themes on one base.
 Words on an accent-filled control use the theme's `onAccent`, at least 4.5:1.
 Cards and panels are still told dark or light, the theme's base, and get `frameThemeRule` at birth and on every change, as on the computer (`cardHost.ts`, `panelHost.ts`).
+The page around each frame wears the same base as its own `color-scheme`, because while the two differ Chromium draws the frame over an opaque canvas of its own, hiding the card or panel behind it, as WebKit does when the page is opaque.
 The crew's palette cache, the media viewer's page background and the scene's colors follow the pick.
 Device, Dark, Light and the launch screen keep their colors.
 

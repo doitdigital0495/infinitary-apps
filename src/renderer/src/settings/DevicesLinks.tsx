@@ -643,23 +643,30 @@ const STORE_NAMES = { "app-store": "App Store", "google-play": "Google Play" } a
 /**
  * Get the app's codes, one per store that lists Infinitary (`phoneAppStores`):
  * the App Store's alone says it in the step's sentence, and with Google Play
- * beside it each code carries its store's name.
+ * beside it each code carries its store's name. Each sentence names the phone
+ * its code is for, and the next one sends a phone that already holds the app
+ * to I have the app, since a phone app reads a store's code as a damaged link.
  */
 export function PhoneStores({
   stores = phoneAppStores(),
 }: {
   stores?: ReturnType<typeof phoneAppStores>;
 }) {
+  const haveApp = (
+    <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneHaveAppSay()}</div>
+  );
   if (stores.length === 1)
     return (
       <>
         <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScan()}</div>
+        {haveApp}
         <PhoneCode link={stores[0]?.page ?? ""} label={m.settingsDevicesPhoneAppCodeLabel()} />
       </>
     );
   return (
     <>
       <div className="fm-devices-panel-say">{m.settingsDevicesPanelPhoneAppScanStores()}</div>
+      {haveApp}
       <div className="fm-devices-stores">
         {stores.map(({ store, page }) => (
           <figure key={store} className="fm-devices-store" data-phone-store={store}>

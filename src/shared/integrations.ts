@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bankRowViewSchema } from "./bank";
+import { clickupRowViewSchema } from "./clickup";
 import {
   hostOfServerIntegration,
   isServerIntegration,
@@ -44,8 +45,10 @@ export const integrationKindSchema = z.enum([
   "bitbucket",
   "google",
   "bank",
+  "clickup",
   "mcp",
   "inbox",
+  "onepassword",
   "stand-in",
 ]);
 export type IntegrationKind = z.infer<typeof integrationKindSchema>;
@@ -58,8 +61,11 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   google: "Google",
   // i18n-exempt: integration kind name, beside Google and GitHub
   bank: "Bank",
+  // i18n-exempt: integration kind name, beside Google and GitHub
+  clickup: "ClickUp",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
+  onepassword: "1Password",
   "stand-in": "Stand-in",
 };
 
@@ -118,6 +124,13 @@ export const integrationActionViewSchema = z
      * (docs/managed-policy.md): every call is refused. Absent otherwise.
      */
     blocked: z.literal(true).optional(),
+    /**
+     * Opaque 64-hex consent token for Mollie tool actions (`mollie-connector`
+     * contract change), echoed back in `actionTools` on configure and as
+     * `expected` on `inf:integrations:rule` so stale Settings switches and
+     * Always-allow grants cannot cross an authorization or tool definition change.
+     */
+    tool: z.string().min(1).max(256).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
@@ -365,6 +378,86 @@ export const integrationClientFileSchema = z
   .min(1)
   .max(16 * 1024);
 
+export const onePasswordVaultSchema = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1),
+});
+export type OnePasswordVaultView = z.infer<typeof onePasswordVaultSchema>;
+
+export const onePasswordModeSchema = z.enum(["service-account", "desktop"]);
+export type OnePasswordModeView = z.infer<typeof onePasswordModeSchema>;
+
+export const onePasswordViewSchema = z.strictObject({
+  vaults: z.array(onePasswordVaultSchema),
+  multiVault: z.boolean(),
+  /** Absent for a service account, and to a view that predates `secrets-onepassword-desktop`. */
+  mode: onePasswordModeSchema.optional(),
+  /** The account name given for the desktop sign-in. */
+  account: z.string().min(1).optional(),
+});
+export type OnePasswordRowView = z.infer<typeof onePasswordViewSchema>;
+
+export const onePasswordConnectInputSchema = z.union([
+  z.strictObject({
+    token: z
+      .string()
+      .min(1)
+      .max(16 * 1024),
+    replace: z.boolean().optional(),
+  }),
+  /** The account name as 1Password's app shows it, for the desktop sign-in; it has no token to replace. */
+  z.strictObject({ desktopAccount: z.string().trim().min(1).max(256) }),
+]);
+export type OnePasswordConnectInput = z.infer<typeof onePasswordConnectInputSchema>;
+
+/** Whether 1Password's own prompt can appear on the computer that keeps Secrets. */
+export const onePasswordDesktopSupportSchema = z.strictObject({
+  state: z.enum(["available", "no-app", "no-screen", "deferred"]),
+  /** The computer where 1Password waits, by its name. */
+  computer: z.string().min(1),
+});
+export type OnePasswordDesktopSupportView = z.infer<typeof onePasswordDesktopSupportSchema>;
+
+export const onePasswordItemSummarySchema = z.strictObject({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  category: z.string().optional(),
+  updatedAt: z.number().optional(),
+});
+export type OnePasswordItemSummaryView = z.infer<typeof onePasswordItemSummarySchema>;
+
+export const onePasswordFieldSummarySchema = z.strictObject({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  type: z.string().optional(),
+  sectionId: z.string().optional(),
+  sectionName: z.string().optional(),
+});
+export type OnePasswordFieldSummaryView = z.infer<typeof onePasswordFieldSummarySchema>;
+
+export const onePasswordItemFieldsSchema = z.strictObject({
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  updatedAt: z.number().optional(),
+  fields: z.array(onePasswordFieldSummarySchema),
+});
+export type OnePasswordItemFieldsView = z.infer<typeof onePasswordItemFieldsSchema>;
+
+export const onePasswordResolvedTargetSchema = z.strictObject({
+  connection: z.string().min(1),
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldId: z.string().min(1),
+  fieldName: z.string().min(1),
+  sectionId: z.string().optional(),
+  sectionName: z.string().optional(),
+});
+export type OnePasswordResolvedTargetView = z.infer<typeof onePasswordResolvedTargetSchema>;
+
 export const integrationViewSchema = z
   .object({
     id: integrationIdSchema,
@@ -381,6 +474,8 @@ export const integrationViewSchema = z
     health: forgeSignInStateSchema,
     /** Paused: nobody reaches it until it is resumed. */
     paused: z.boolean(),
+    /** 1Password service-account vault summary and warnings (no agent actions). */
+    onepassword: onePasswordViewSchema.optional(),
     /**
      * What an MCP server's row runs: the program and its arguments, or its
      * address. Settings alone shows it - a command line may hold a secret,
@@ -431,6 +526,8 @@ export const integrationViewSchema = z
     client: integrationClientViewSchema.optional(),
     /** Read-only bank connection facts (bank name, country, consent expiry); absent on other kinds. */
     bank: bankRowViewSchema.optional(),
+    /** The ClickUp workspace one row reads; absent on other kinds. */
+    clickup: clickupRowViewSchema.optional(),
     /**
      * The place that asks the person itself before what it judges needs a
      * question (Google): Settings draws Always allowed as that place asking.
@@ -577,6 +674,8 @@ export const integrationSettingsPatchSchema = z
     name: integrationNameSchema.nullable().optional(),
     paused: z.boolean().optional(),
     actions: z.record(integrationActionNameSchema, z.boolean()).optional(),
+    /** Displayed opaque `action.tool` consent token echoed by Settings when toggling a `startsOff` action. */
+    actionTools: z.record(integrationActionNameSchema, z.string().min(1).max(256)).optional(),
   })
   .strict();
 export type IntegrationSettingsPatch = z.infer<typeof integrationSettingsPatchSchema>;

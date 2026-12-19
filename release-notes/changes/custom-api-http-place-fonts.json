@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "custom-api-http-place-fonts",
+      "reason": "A browser test of the custom connection form now draws the form in its dialog with the app's stylesheet and fonts, so it passes on a computer with few fonts; nothing in the app changes."
+    }
+  ]
+}

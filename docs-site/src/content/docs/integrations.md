@@ -148,8 +148,8 @@ Bank accounts connect read-only through your own free restricted-mode Enable Ban
 3. Open the Enable Banking Control Panel, create a Production application with **Account Information** only (free restricted mode), fill in the required contact email, privacy policy URL, and terms URL, paste the shown redirect URL (`https://enablebanking-callback.invalid/callback`), and save and upload the public certificate (`.pem`).
 4. Activate the application in the Enable Banking Control Panel (free restricted mode) and link each bank account you want to read to your application.
 5. Paste your **Application ID** and press **Save and continue**.
-6. Pick your bank (for example Rabobank or Knab) and account type (**Personal** or **Business**), then press **Continue to bank**.
-7. Approve read-only access in your bank's app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar, paste it into **Returned address**, and press **Finish linking**.
+6. Pick your bank (the list includes Rabobank, Knab, Revolut, and PayPal) and account type (**Personal** or **Business**), then press **Continue to bank**.
+7. Approve read-only access in your bank's app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar, paste it into **Returned address**, and press **Finish linking**. Linking a second account at the same bank gives it a clean numbered name (such as `PayPal 2`); a second PayPal account links best from a private browser window, since PayPal's login otherwise reuses the first account.
 
 Each bank row provides three read actions — **accounts**, **balances**, and **transactions** (with date filters and paging) — all starting at **Asks you**.
 No payment path exists in Infinitary.
@@ -158,6 +158,23 @@ Cached balances and transactions expire after 30 days and are also cleared by **
 Bank answers are marked as data from outside (`bank-data`) and replaced with a note in saved conversations after 30 days, or immediately from **Data** at the foot of the tab (removing a bank row deletes only saved bank data without affecting other providers).
 Bank consent lasts at most 180 days: Infinitary shows a notice a week before it ends and shows **Sign in again** when it expires.
 Removing a bank row ends its session at Enable Banking and forgets its keys in Secrets once no bank rows remain.
+
+## ClickUp
+
+ClickUp connects through your personal API token, with one row for each workspace the token reaches.
+
+1. In ClickUp, open your avatar, then **Settings** and **Apps**, and copy your personal API token.
+2. Press **ClickUp** under **Connections** in **Settings → Integrations**.
+3. Paste the token into the field and press **Connect ClickUp**.
+
+Infinitary checks the token with ClickUp and keeps it in [Secrets](/secrets/), hidden from your crew, and sends it only to `api.clickup.com`.
+Each row offers three actions, **read**, **change** and **comment**, all starting at **Asks you**.
+**change** and **comment** are asked for one place at a time: a ClickUp List, a Doc, a chat channel or message, or one workspace's time entries.
+Nothing can delete a task, List, comment or Doc.
+When ClickUp's rate limit stops a read, Infinitary waits and tries again; a change or comment is sent once and never repeated for you.
+ClickUp answers are marked as data from outside (`clickup-data`) and replaced with a note in saved conversations after 30 days, or at once from **Data** at the foot of the tab.
+When ClickUp stops accepting the token, the row shows **Sign in again**, which opens the token field.
+Removing the last row forgets the token in Secrets.
 
 ## MCP servers
 
@@ -250,6 +267,34 @@ Infinitary keeps your Microsoft sign-in in [Secrets](/secrets/), and your first 
 The connector exposes `list_mail` (Inbox, Drafts and Sent Items), `read_mail` (plain text without attachments) and recipient-free `create_draft` only, and refuses sending, replying, forwarding, editing, deleting, recipients, attachments and shared mailboxes.
 All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and the approval card for **Save an Outlook draft** offers only **Only this time** (no **Always allow** or **Allow for this task**).
 Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.
+
+#### Mollie
+
+**Mollie**, beside **MCP server**, connects your Mollie account read-only through Mollie's own MCP server (`https://mcp.mollie.com/mcp`).
+
+1. Press **Mollie**, sign in to Mollie in your browser and approve read-only access.
+2. Infinitary asks Mollie only for read permissions and refuses the sign-in without saving anything if Mollie grants any write permission.
+
+Known list and look-up tools read and start at **Asks you**.
+Every other Mollie tool, including new tools Mollie adds later, starts switched off.
+Infinitary keeps your Mollie sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
+
+#### Rentman
+
+**Rentman**, beside **MCP server**, connects your Rentman account through Rentman's own MCP server (`https://mcp.rentman.net/mcp`).
+
+1. Press **Rentman** and sign in to Rentman in your browser.
+2. A Rentman server you already added at that address becomes this connection when you update, with no new sign-in.
+
+Each Rentman tool mixes reading and changing in one call, so Infinitary shows four actions in their place:
+
+- **Read from Rentman** lists, looks up and describes records, and starts at **Asks you**.
+- **Change Rentman** creates and updates records, and starts at **Asks you**; a lasting yes covers one kind of record, such as projects.
+- **Delete in Rentman** starts switched off and asks every time once you turn it on.
+- **Send feedback to Rentman** starts switched off and asks every time once you turn it on.
+
+Anything Rentman adds later counts as a change, except a later delete or removal, which stays with the delete action.
+Infinitary keeps your Rentman sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
 
 #### A server that needs an app of your own
 
@@ -382,3 +427,17 @@ See [The crew's browser](/the-crews-browser/#private-sites).
 
 - [Secrets](/secrets/)
 - [Automation](/automation/)
+
+## 1Password
+
+1Password connects a 1Password service account as a live source for [Secrets](/secrets/#link-from-1password).
+It exposes no agent actions: your first mate and crew never browse your vaults or call 1Password directly.
+
+Your own account is not offered yet: Settings keeps that choice off until 1Password can name a field by a stable ID without reading its value, on a Mac too. Use a service account for now.
+
+1. Under **Connections**, choose **1Password**.
+2. Choose **A service account**, paste its token into the masked token field and choose **Connect 1Password**.
+3. With a service account, Infinitary keeps the token hidden in Secrets, lists the vaults the token can reach, recommends a read-only token, and warns you if it reaches more than one vault.
+
+Use a read-only service account limited to one dedicated vault.
+Choose **Replace token** to rotate the service account token, or **Disconnect** to forget the token and remove every linked 1Password item from Secrets.

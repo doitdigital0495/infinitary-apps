@@ -184,6 +184,8 @@ private struct PhoneSignedIn: Decodable, Sendable { let id: String; let view: Ph
     public private(set) var row: PhoneIntegrations.Row?
     /// Linked read-only bank rows on the computer.
     public private(set) var bankRows: [PhoneIntegrations.Row] = []
+    /// ClickUp's workspace rows on the computer.
+    public private(set) var clickupRows: [PhoneIntegrations.Row] = []
     /// The computer's facts on the person's own Google client, from its row or, with none, its addable entry.
     public private(set) var client: PhoneIntegrations.Client?
     /// Why the computer refused the client file, under the setup's field.
@@ -436,6 +438,7 @@ private struct PhoneSignedIn: Decodable, Sendable { let id: String; let view: Ph
     private func take(_ view: PhoneIntegrations) {
         row = view.integrations.first { $0.kind == PhoneGoogleWords.kind }
         bankRows = view.integrations.filter { $0.kind == "bank" }
+        clickupRows = view.integrations.filter { $0.kind == "clickup" }
         client = row?.client ?? view.addable?.first { $0.kind == PhoneGoogleWords.kind }?.client
         read = true
     }

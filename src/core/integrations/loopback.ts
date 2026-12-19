@@ -61,6 +61,8 @@ export async function listenOnLoopback(options: {
    * `127.0.0.1`, for providers whose registered redirect URI is `http://localhost`.
    */
   localhost?: boolean;
+  /** Show a neutral return-to-Infinitary page when post-callback checks can still refuse the sign-in. */
+  neutralReturn?: boolean;
 }): Promise<Loopback> {
   const servers = [createServer()];
   const close = () => {
@@ -126,9 +128,15 @@ function listen(
 /** The code the browser brings back with this sign-in's state; anything else is turned away. */
 function waitForCode(
   server: Server,
-  options: { state: string; path: string; signal: AbortSignal; name: string },
+  options: {
+    state: string;
+    path: string;
+    signal: AbortSignal;
+    name: string;
+    neutralReturn?: boolean;
+  },
 ): Promise<LoopbackAnswer> {
-  const { state, path, signal, name } = options;
+  const { state, path, signal, name, neutralReturn } = options;
   return new Promise((resolve, reject) => {
     const cancelled = () => reject(new LoopbackError("The sign-in was cancelled."));
     if (signal.aborted) cancelled();
@@ -150,7 +158,9 @@ function waitForCode(
       response.end(
         page(
           code
-            ? m.integrationsSignInPageSignedIn({ name })
+            ? neutralReturn
+              ? m.integrationsSignInPageReturn({ name })
+              : m.integrationsSignInPageSignedIn({ name })
             : m.integrationsSignInPageNotSignedIn({ name }),
         ),
       );

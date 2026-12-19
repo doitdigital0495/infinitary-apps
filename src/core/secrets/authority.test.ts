@@ -1,10 +1,18 @@
-import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { evaluateRules, ProtectedAuthority, type Rule } from "./authority";
-import { RootKeys, sha256 } from "./custody";
+import { type AlwaysAllowedRule, evaluateRules, ProtectedAuthority, type Rule } from "./authority";
+import { canonical, RootKeys, sha256 } from "./custody";
 
 // Intent: INF-1085's saved settings (new policy Ask; Never overrides Ask, then
 // Allow; every required secret evaluated) and INF-1105's protected rules: an
@@ -194,5 +202,307 @@ describe("a setup a controlling computer confirmed", () => {
     expect(added && (await authority.save(added.authority))).toBe("stored");
     const replaced = authority.enrollment({ rules, devices: [STUDIO, air(2)] }, controller);
     expect(replaced?.authority.devices).toEqual([STUDIO, air(2)]);
+  });
+});
+
+// Intent: the captain's slice 3 - Always allowed is a new rule kind that comes
+// last (Never, Ask, an exact-run Allow, then Always allowed), every secret in a
+// run must allow it, and an older build reads a record holding grants
+// unchanged, never as tampered (docs/secrets.md, "Always allowed").
+const STAGING_GRANT: AlwaysAllowedRule = {
+  id: "grant-staging",
+  secret: "staging-deploy",
+  projects: ["WEB"],
+  computers: ["home", "work-1"],
+};
+const IN_WEB = { project: "WEB", computer: "home" };
+
+describe("Always allowed in rule evaluation", () => {
+  const grants = [STAGING_GRANT, { ...STAGING_GRANT, id: "grant-db", secret: "staging-db" }];
+
+  it("allows a run in a picked project on a picked computer and names the grant", () => {
+    expect(evaluateRules([], ["staging-deploy"], DEPLOY, grants, IN_WEB)).toEqual({
+      effect: "allow",
+      matched: ["grant-staging"],
+      grant: "WEB",
+    });
+  });
+
+  it("asks for another project, another computer, no project, and a secret with no grant", () => {
+    const asks = (place: Parameters<typeof evaluateRules>[4], secrets = ["staging-deploy"]) =>
+      evaluateRules([], secrets, DEPLOY, grants, place).effect;
+    expect(asks({ project: "DOCS", computer: "home" })).toBe("ask");
+    expect(asks({ project: "WEB", computer: "work-2" })).toBe("ask");
+    expect(asks({ computer: "home" })).toBe("ask");
+    expect(asks(undefined)).toBe("ask");
+    expect(asks(IN_WEB, ["staging-deploy", "prod-deploy"])).toBe("ask");
+  });
+
+  it("puts a grant after Never, Ask and an exact Allow", () => {
+    const secret = "staging-deploy";
+    expect(
+      evaluateRules([{ id: "never", effect: "never", secret }], [secret], DEPLOY, grants, IN_WEB)
+        .effect,
+    ).toBe("never");
+    expect(
+      evaluateRules([{ id: "ask", effect: "ask", secret }], [secret], DEPLOY, grants, IN_WEB),
+    ).toEqual({ effect: "ask", matched: ["ask"] });
+    // An exact Allow already allows it, so the run is not marked as Always allowed.
+    expect(evaluateRules([allowDeploy], [secret], DEPLOY, grants, IN_WEB)).toEqual({
+      effect: "allow",
+      matched: ["allow-deploy"],
+    });
+    // An Ask naming another run leaves the grant to decide.
+    expect(
+      evaluateRules(
+        [{ id: "ask-other", effect: "ask", secret, operation: MIGRATE }],
+        [secret],
+        DEPLOY,
+        grants,
+        IN_WEB,
+      ).effect,
+    ).toBe("allow");
+  });
+
+  it("lets a run with a grant on one secret and an exact Allow on another run", () => {
+    const rules: Rule[] = [{ ...allowDeploy, secret: "staging-db" }];
+    const run = evaluateRules(rules, ["staging-deploy", "staging-db"], DEPLOY, grants, IN_WEB);
+    expect(run).toEqual({
+      effect: "allow",
+      matched: ["allow-deploy", "grant-staging"],
+      grant: "WEB",
+    });
+  });
+});
+
+describe("a record holding grants", () => {
+  /**
+   * What a build before grants checks of a stored record: the check, the
+   * head's revision and digest, and the shape of its rules and devices. It
+   * never looks at another field, so a grants list is neither read nor refused.
+   */
+  async function olderBuildReads(
+    dir: string,
+    keys: RootKeys,
+    custody: ReturnType<typeof disposableCustody>,
+  ) {
+    const stored = JSON.parse(readFileSync(join(dir, "authority.json"), "utf8"));
+    const head = await custody.read("authority-head");
+    if (head.kind !== "value") throw new Error(head.kind);
+    const expected = JSON.parse(head.bytes.toString("utf8"));
+    const { authority, mac } = stored;
+    return (
+      keys.verify("authority", canonical(authority), mac) &&
+      authority.revision === expected.revision &&
+      sha256(canonical(authority)) === expected.digest &&
+      authority.rules.every(
+        (rule: Rule) =>
+          ["never", "ask", "allow"].includes(rule.effect) &&
+          (rule.effect !== "allow" || rule.operation !== undefined),
+      )
+    );
+  }
+
+  /**
+   * A save by a build that predates grants: the next revision of the rules and
+   * devices it knows, its own check, and a head of revision and digest only.
+   */
+  async function olderBuildSaves(
+    dir: string,
+    keys: RootKeys,
+    custody: ReturnType<typeof disposableCustody>,
+    rules: Rule[],
+  ) {
+    const stored = JSON.parse(readFileSync(join(dir, "authority.json"), "utf8"));
+    const next = {
+      home: stored.authority.home,
+      revision: stored.authority.revision + 1,
+      rules,
+      devices: stored.authority.devices,
+    };
+    const text = canonical(next);
+    writeFileSync(
+      join(dir, "authority.json"),
+      JSON.stringify({ authority: next, mac: keys.mac("authority", text) }),
+    );
+    await custody.write(
+      "authority-head",
+      Buffer.from(JSON.stringify({ revision: next.revision, digest: sha256(text) })),
+    );
+  }
+
+  it("keeps the grants when a build that predates them saves the record, and writes them back at the next save", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    const after = await loaded(load);
+    expect(after.authority.rules).toEqual([allowDeploy]);
+    expect(after.authority.grants).toEqual([STAGING_GRANT]);
+    expect(after.evaluate(["staging-deploy"], DEPLOY, IN_WEB).effect).toBe("allow");
+    await after.save(after.proposal({ rules: [allowDeploy], devices: [] }).authority);
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("never brings back grants the person removed, even after an older build saved", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
+  it("writes a head a build before grants parses strictly, with no key beyond revision and digest", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const head = await custody.read("authority-head");
+    if (head.kind !== "value") throw new Error(head.kind);
+    expect(Object.keys(JSON.parse(head.bytes.toString("utf8"))).sort()).toEqual([
+      "digest",
+      "revision",
+    ]);
+  });
+
+  it("refuses a removal it cannot first make safe in the kept copy, so no removed grant can come back", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    rmSync(join(dir, "grants.json"));
+    mkdirSync(join(dir, "grants.json"));
+    const removal = authority.proposal({ rules: [], devices: [], grants: [] });
+    expect(await authority.save(removal.authority)).toBe("unavailable");
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("keeps only the grants both records hold in the copy written before the head moves, so a failed later write still leaves a removed grant out", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    const other = { ...STAGING_GRANT, id: "g2", secret: "other-key" };
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT, other] }).authority,
+    );
+    const write = custody.write.bind(custody);
+    let beforeHead = "";
+    custody.write = async (slot, bytes) => {
+      if (slot === "authority-head") beforeHead = readFileSync(join(dir, "grants.json"), "utf8");
+      const stored = await write(slot, bytes);
+      if (slot === "authority-head") {
+        // The write after the rename then fails, as a full disk would.
+        rmSync(join(dir, "grants.json"));
+        mkdirSync(join(dir, "grants.json"));
+      }
+      return stored;
+    };
+    const removal = authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] });
+    expect(await authority.save(removal.authority)).toBe("stored");
+    // The failed write left the copy as it was before the head moved.
+    rmSync(join(dir, "grants.json"), { recursive: true });
+    writeFileSync(join(dir, "grants.json"), beforeHead);
+    custody.write = write;
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("brings a stale kept copy in step with the record when it opens, so a removed grant stays removed after an older build saves", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const path = join(dir, "grants.json");
+    const full = readFileSync(path, "utf8");
+    await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
+    writeFileSync(path, full);
+    await loaded(load);
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
+  it("ignores an older kept copy put back after the person removed the grant", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const path = join(dir, "grants.json");
+    const before = readFileSync(path, "utf8");
+    await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
+    writeFileSync(path, before);
+    expect((await loaded(load)).authority.grants).toEqual([]);
+  });
+
+  it("ignores a kept copy whose check fails", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const path = join(dir, "grants.json");
+    const kept = JSON.parse(readFileSync(path, "utf8"));
+    kept.grants = [{ ...STAGING_GRANT, projects: ["WEB", "DOC"] }];
+    writeFileSync(path, JSON.stringify(kept));
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
+  it("matches nothing for a run another secret still asks, so a task allowance stays available", () => {
+    const evaluation = evaluateRules(
+      [],
+      ["staging-deploy", "unlisted"],
+      DEPLOY,
+      [STAGING_GRANT],
+      IN_WEB,
+    );
+    expect(evaluation).toEqual({ effect: "ask", matched: [] });
+  });
+
+  it("reads unchanged to an older build, and a newer build reloads the grants", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    const next = authority.proposal({ rules: [allowDeploy], devices: [], grants: [STAGING_GRANT] });
+    expect(await authority.save(next.authority)).toBe("stored");
+    expect(await olderBuildReads(dir, keys, custody)).toBe(true);
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("refuses a record whose grant names no project or no computer, or a project key that is no key", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const authority = await loaded((await owner(dir)).load);
+    const save = (grant: AlwaysAllowedRule) =>
+      authority.save(authority.proposal({ rules: [], devices: [], grants: [grant] }).authority);
+    expect(await save({ ...STAGING_GRANT, projects: [] })).toBe("invalid");
+    expect(await save({ ...STAGING_GRANT, computers: [] })).toBe("invalid");
+    expect(await save({ ...STAGING_GRANT, projects: ["website-project"] })).toBe("invalid");
+  });
+
+  it("keeps the grants when only a rule changes, and drops them only when told", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const authority = await loaded((await owner(dir)).load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const rule = authority.proposal({ rules: [allowDeploy], devices: [] });
+    expect(rule.authority.grants).toEqual([STAGING_GRANT]);
+    const cleared = authority.proposal({ rules: [], devices: [], grants: [] });
+    expect(cleared.authority.grants).toEqual([]);
   });
 });

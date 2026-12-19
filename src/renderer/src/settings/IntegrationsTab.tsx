@@ -26,9 +26,12 @@ import {
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
 } from "@shared/integrations";
+import { MOLLIE_MCP_ADDRESS, MOLLIE_NAME, showsMollieChip } from "@shared/mollie";
 import { OUTLOOK_NAME, outlookRevokePage, parseOutlookRuns } from "@shared/outlook";
+import { RENTMAN_MCP_ADDRESS, RENTMAN_NAME, showsRentmanChip } from "@shared/rentman";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
+import type { ThisMac } from "@shared/thisMac";
 import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
@@ -50,6 +53,7 @@ import { splitIntegrations } from "./integrationSplit";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { BankSetup } from "./BankSetup";
+import { ClickUpChip, ClickUpSetup, useClickUpSetup } from "./ClickUpSetup";
 import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
@@ -57,6 +61,7 @@ import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
+import { OnePasswordSetup } from "./OnePasswordSetup";
 import { OutlookSetup } from "./OutlookSetup";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
@@ -117,11 +122,14 @@ const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null 
 
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 
-export function IntegrationsTab() {
-  const thisMac = useShellStore((s) => s.thisMac);
-  const [view, setView] = useState<IntegrationsView>(EMPTY);
+export function IntegrationsTab(
+  props: { initialView?: IntegrationsView; thisMac?: ThisMac | null } = {},
+) {
+  const storeThisMac = useShellStore((s) => s.thisMac);
+  const thisMac = "thisMac" in props ? (props.thisMac ?? null) : storeThisMac;
+  const [view, setView] = useState<IntegrationsView>(props.initialView ?? EMPTY);
   const [forges, setForges] = useState<ForgesView>(NO_FORGES);
-  const [loaded, setLoaded] = useState(false);
+  const [loaded, setLoaded] = useState(props.initialView !== undefined);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
   const [starting, setStarting] = useState(false);
@@ -142,6 +150,8 @@ export function IntegrationsTab() {
   const [outlookRemoved, setOutlookRemoved] = useState<{ name: string; revokeUrl: string } | null>(
     null,
   );
+  /** 1Password service-account setup or token replacement form. */
+  const [onePasswordSetup, setOnePasswordSetup] = useState<"connect" | "replace" | null>(null);
   /**
    * Where an MCP server's sign-in waits for the browser: the form that
    * connected, by its key and the server's name, or the row signing in
@@ -163,6 +173,7 @@ export function IntegrationsTab() {
   const [bankOpen, setBankOpen] = useState<string | true | null>(null);
   const bankChip = useRef<HTMLButtonElement>(null);
   const hostSignIn = useForgeHostSignIn();
+  const clickup = useClickUpSetup(loaded, setView);
   const pending = useShellStore((s) => s.pendingForgeSignIn);
   // The words from outside this build keeps for a while, deleted in the Data section below.
   const [kept, setKept] = useState<readonly KeptOutsideData[]>([]);
@@ -372,6 +383,7 @@ export function IntegrationsTab() {
     setSlackSetup(null);
     setOutlookSetup(null);
     setOutlookRemoved(null);
+    setOnePasswordSetup(null);
     setAdding(true);
   }, []);
   // Slack's setup opens in the form's place, with the form's own wait.
@@ -674,9 +686,11 @@ export function IntegrationsTab() {
                       setError(null);
                       setBankOpen(integration.id);
                     }
-                  : integration.host
-                    ? () => hostSignIn.connect(integration.host ?? "")
-                    : () => beginSignIn(integration.kind)
+                  : integration.kind === "clickup"
+                    ? () => clickup.setOpen(integration.id)
+                    : integration.host
+                      ? () => hostSignIn.connect(integration.host ?? "")
+                      : () => beginSignIn(integration.kind)
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
@@ -725,6 +739,14 @@ export function IntegrationsTab() {
             {googleReturn.cleared}
           </p>
         )}
+        {integration.kind === "clickup" && clickup.open === integration.id && (
+          <ClickUpSetup
+            key={`replace-${integration.id}`}
+            replace
+            onConnected={clickup.connected}
+            onCancel={() => clickup.setOpen(null)}
+          />
+        )}
         {integration.kind === "bank" && bankOpen === integration.id && (
           <BankSetup
             key={`renew-${integration.id}`}
@@ -760,7 +782,92 @@ export function IntegrationsTab() {
               }}
             />
           )}
-        {open === integration.id && (
+        {integration.kind === "onepassword" && integration.onepassword && (
+          <div
+            data-onepassword-details=""
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "var(--space-2)",
+              padding: "var(--space-2) var(--space-3)",
+              fontSize: "var(--text-xs)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {integration.onepassword.mode === "desktop" ? (
+              <>
+                <p style={{ margin: 0 }} data-onepassword-account-linked="">
+                  {m.integrationsOnePasswordAccountLinked({
+                    account: integration.onepassword.account ?? "",
+                  })}
+                </p>
+                <p style={{ margin: 0, color: "var(--fg-2)" }} data-onepassword-account-advice="">
+                  {m.integrationsOnePasswordAccountAdvice()}
+                </p>
+              </>
+            ) : (
+              <>
+                <p style={{ margin: 0 }} data-onepassword-vaults="">
+                  {integration.onepassword.vaults.length > 0
+                    ? m.integrationsOnePasswordVaults({
+                        vaults: formatList(integration.onepassword.vaults.map((v) => v.name)),
+                      })
+                    : m.integrationsOnePasswordNoVaults()}
+                </p>
+                <p style={{ margin: 0, color: "var(--fg-2)" }} data-onepassword-readonly-advice="">
+                  {m.integrationsOnePasswordReadOnlyAdvice()}
+                </p>
+                {integration.onepassword.multiVault && (
+                  <p
+                    style={{ margin: 0, color: "var(--warn)" }}
+                    role="status"
+                    data-onepassword-warn-multi=""
+                  >
+                    {m.integrationsOnePasswordWarnMultiVault({
+                      count: String(integration.onepassword.vaults.length),
+                    })}
+                  </p>
+                )}
+              </>
+            )}
+            <p style={{ margin: 0, color: "var(--fg-3)" }} data-onepassword-no-actions="">
+              {m.integrationsOnePasswordNoActions()}
+            </p>
+            <div style={{ display: "flex", gap: "var(--space-2)" }}>
+              {integration.onepassword.mode !== "desktop" && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-onepassword-replace=""
+                  onClick={() => setOnePasswordSetup("replace")}
+                >
+                  {m.integrationsOnePasswordReplace()}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-onepassword-disconnect=""
+                onClick={() => change(() => window.infinitary.integrations.remove(integration.id))}
+              >
+                {m.integrationsOnePasswordDisconnect()}
+              </Button>
+            </div>
+            {onePasswordSetup === "replace" && (
+              <OnePasswordSetup
+                replace
+                onConnected={(next) => {
+                  setView(next);
+                  setOnePasswordSetup(null);
+                }}
+                onCancel={() => setOnePasswordSetup(null)}
+              />
+            )}
+          </div>
+        )}
+        {open === integration.id && integration.kind !== "onepassword" && (
           <IntegrationActions
             integration={integration}
             places={places}
@@ -773,19 +880,21 @@ export function IntegrationsTab() {
                   setError(caught instanceof Error ? caught.message : String(caught)),
                 );
             }}
-            onRule={(name, allowed) =>
+            onRule={(name, allowed) => {
+              const expected =
+                integration.actions.find((action) => action.name === name)?.tool ??
+                integration.runsRevision;
               change(() =>
-                window.infinitary.integrations.rule(
-                  integration.id,
-                  name,
-                  allowed,
-                  integration.runsRevision,
-                ),
-              )
-            }
-            onAction={(name, enabled) =>
-              configure(integration.id, { actions: { [name]: enabled } })
-            }
+                window.infinitary.integrations.rule(integration.id, name, allowed, expected),
+              );
+            }}
+            onAction={(name, enabled) => {
+              const tool = integration.actions.find((action) => action.name === name)?.tool;
+              configure(integration.id, {
+                actions: { [name]: enabled },
+                ...(tool ? { actionTools: { [name]: tool } } : {}),
+              });
+            }}
           />
         )}
         {open === integration.id &&
@@ -850,10 +959,14 @@ export function IntegrationsTab() {
   const bankAppKept =
     view.addable.find((entry) => entry.kind === "bank")?.client?.kept === true ||
     view.integrations.some((row) => row.kind === "bank" && row.client?.kept === true);
+  const onePasswordConnected = view.integrations.some((row) => row.kind === "onepassword");
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
+    !onePasswordConnected ||
+    onePasswordSetup === "connect" ||
     adding ||
     bankOpen === true ||
+    clickup.open === true ||
     (setup && !googleRow) ||
     (notice !== null && !view.integrations.some((row) => row.kind === notice)) ||
     (browser !== null && !view.integrations.some((row) => row.kind === browser));
@@ -954,12 +1067,25 @@ export function IntegrationsTab() {
                           setError(null);
                           setAdding(false);
                           setSetup(false);
+                          setOnePasswordSetup(null);
                           setBankOpen((cur) => (cur === true ? null : true));
                         }}
                       >
                         {plusIcon}
                         <span>{m.integrationsBankChip()}</span>
                       </button>
+                    ) : kind.kind === "clickup" ? (
+                      <ClickUpChip
+                        name={kind.name}
+                        setup={clickup}
+                        onPress={() => {
+                          setError(null);
+                          setAdding(false);
+                          setSetup(false);
+                          setOnePasswordSetup(null);
+                          setBankOpen(null);
+                        }}
+                      />
                     ) : kind.kind === "google" && googleNeedsSetup ? (
                       <button
                         type="button"
@@ -1000,6 +1126,42 @@ export function IntegrationsTab() {
                       <span>{pick.name}</span>
                     </button>
                   ))}
+                {/* Built-in read-only Mollie MCP pick (docs/integrations.md, "Mollie"). */}
+                {mcpAddable && showsMollieChip(thisMac, view.integrations) && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-mcp-pick={MOLLIE_NAME}
+                    aria-label={m.integrationsMcpAdd({ name: MOLLIE_NAME })}
+                    onClick={() =>
+                      openMcpForm({
+                        server: { name: MOLLIE_NAME, runs: MOLLIE_MCP_ADDRESS },
+                        go: true,
+                      })
+                    }
+                  >
+                    {plusIcon}
+                    <span>{MOLLIE_NAME}</span>
+                  </button>
+                )}
+                {/* Built-in Rentman MCP pick (docs/integrations.md, "Rentman"). */}
+                {mcpAddable && showsRentmanChip(thisMac, view.integrations) && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-mcp-pick={RENTMAN_NAME}
+                    aria-label={m.integrationsMcpAdd({ name: RENTMAN_NAME })}
+                    onClick={() =>
+                      openMcpForm({
+                        server: { name: RENTMAN_NAME, runs: RENTMAN_MCP_ADDRESS },
+                        go: true,
+                      })
+                    }
+                  >
+                    {plusIcon}
+                    <span>{RENTMAN_NAME}</span>
+                  </button>
+                )}
                 {/* Slack signs in only with the team's own app; a second workspace adds another row. */}
                 {mcpAddable && (!isView(thisMac) || thisMac.mcpOwnApps === true) && (
                   <button
@@ -1030,7 +1192,33 @@ export function IntegrationsTab() {
                     <span>{OUTLOOK_NAME}</span>
                   </button>
                 )}
+                {!onePasswordConnected && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-connect="onepassword"
+                    aria-expanded={onePasswordSetup === "connect"}
+                    onClick={() => {
+                      setAdding(false);
+                      setSlackSetup(null);
+                      setOutlookSetup(null);
+                      setOnePasswordSetup(onePasswordSetup === "connect" ? null : "connect");
+                    }}
+                  >
+                    {plusIcon}
+                    <span>{INTEGRATION_KIND_NAMES.onepassword}</span>
+                  </button>
+                )}
               </div>
+            )}
+            {onePasswordSetup === "connect" && !onePasswordConnected && (
+              <OnePasswordSetup
+                onConnected={(next) => {
+                  setView(next);
+                  setOnePasswordSetup(null);
+                }}
+                onCancel={() => setOnePasswordSetup(null)}
+              />
             )}
             {adding && slackSetup && (
               <SlackSetup
@@ -1107,6 +1295,16 @@ export function IntegrationsTab() {
                 onCancel={() => {
                   setBankOpen(null);
                   bankChip.current?.focus();
+                }}
+              />
+            )}
+            {clickup.open === true && (
+              <ClickUpSetup
+                key="new-clickup"
+                onConnected={clickup.connected}
+                onCancel={() => {
+                  clickup.setOpen(null);
+                  clickup.chip.current?.focus();
                 }}
               />
             )}

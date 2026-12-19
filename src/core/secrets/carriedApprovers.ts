@@ -1,7 +1,8 @@
-import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import { z } from "zod";
 import type { ApprovalDevice } from "./authority";
+import { openBeside, sealBeside } from "./besideArchive";
+import type { SealedForCopies } from "./carriedLinks";
 import { canonical } from "./custody";
 import type { RecoveryFiles } from "./recoveryArchive";
 
@@ -9,25 +10,19 @@ import type { RecoveryFiles } from "./recoveryArchive";
  * The approving devices a move carries beside its sealed values
  * (docs/devices.md, "Approving devices in a move"): kept apart from the
  * recovery archive, which holds no enrolled device and which a backup and a
- * copy's takeover also open, and sealed under a key derived from the
- * archive's own key, bound to that exact archive and to the one lock the
- * captain confirmed at Move now. Only a first mate that opens the archive
- * with that same lock starts with these devices.
+ * copy's takeover also open, and sealed beside it (`besideArchive.ts`) for
+ * the one lock the captain confirmed at Move now. Only a first mate that
+ * opens the archive with that same lock starts with these devices.
  */
-const MAGIC = Buffer.from("infinitary-move-approvers/1\n");
-const INFO = "infinitary-move-approvers/1";
-// File-format fields, not resource limits.
-const KEY_BYTES = 32;
-const NONCE_BYTES = 12;
-const TAG_BYTES = 16;
+const KIND = "infinitary-move-approvers/1";
 /**
- * The archive and key a copy or a move hands over, with a move's sealed
+ * The archive, key and links a copy or a move hands over, with a move's sealed
  * approving devices and the public half of the lock that opened the archive.
  */
-export type StandbyFiles = RecoveryFiles & { carried?: { approvers: string; lock: string } };
+export type StandbyFiles = SealedForCopies & { carried?: { approvers: string; lock: string } };
 /** A move's seal: the archive under a fresh key, this home, the lock the captain confirmed and the approving devices held now. */
 export type MoveSeal<T> = (
-  files: RecoveryFiles,
+  files: SealedForCopies,
   home: string,
   /** The destination's lock the captain confirmed, with its ML-KEM half when it gave one. */
   lock: { device: string; key: string; pq?: string },
@@ -52,45 +47,33 @@ const carriedSchema = z.strictObject({
     .refine((devices) => new Set(devices.map(({ device }) => device)).size === devices.length),
 });
 
-function keyFor(files: RecoveryFiles, digest: Buffer): Buffer {
-  return Buffer.from(hkdfSync("sha256", files.key, digest, Buffer.from(INFO), KEY_BYTES));
-}
-
 /** The devices sealed for one move, as base64: only the archive's key and that archive open them. */
 export function sealApprovers(
   files: RecoveryFiles,
   lock: string,
   devices: ApprovalDevice[],
 ): string {
-  const digest = createHash("sha256").update(files.archive).digest();
-  const key = keyFor(files, digest);
-  const body = Buffer.from(
-    canonical(
-      carriedSchema.parse({
-        format: 1,
-        lock,
-        // Only the fields this format carries, so a destination of any version opens it:
-        // which computer confirmed a device's setup (`confirmedOn`) stays with the old home.
-        devices: devices.map(({ device, label, generation, publicKey, paired }) => ({
-          device,
-          label,
-          generation,
-          publicKey,
-          ...(paired ? { paired } : {}),
-        })),
-      }),
+  return sealBeside(
+    files,
+    KIND,
+    Buffer.from(
+      canonical(
+        carriedSchema.parse({
+          format: 1,
+          lock,
+          // Only the fields this format carries, so a destination of any version opens it:
+          // which computer confirmed a device's setup (`confirmedOn`) stays with the old home.
+          devices: devices.map(({ device, label, generation, publicKey, paired }) => ({
+            device,
+            label,
+            generation,
+            publicKey,
+            ...(paired ? { paired } : {}),
+          })),
+        }),
+      ),
     ),
   );
-  try {
-    const nonce = randomBytes(NONCE_BYTES);
-    const cipher = createCipheriv("aes-256-gcm", key, nonce);
-    cipher.setAAD(Buffer.concat([MAGIC, digest]));
-    const encrypted = Buffer.concat([cipher.update(body), cipher.final()]);
-    return Buffer.concat([MAGIC, nonce, cipher.getAuthTag(), encrypted]).toString("base64");
-  } finally {
-    key.fill(0);
-    body.fill(0);
-  }
 }
 
 /**
@@ -103,34 +86,15 @@ export function openApprovers(
   sealed: string,
   lock: string,
 ): ApprovalDevice[] | undefined {
-  const bytes = Buffer.from(sealed, "base64");
-  const bodyStart = MAGIC.length + NONCE_BYTES + TAG_BYTES;
-  if (bytes.length <= bodyStart || !bytes.subarray(0, MAGIC.length).equals(MAGIC)) return undefined;
-  const digest = createHash("sha256").update(files.archive).digest();
-  const key = keyFor(files, digest);
-  try {
-    const decipher = createDecipheriv(
-      "aes-256-gcm",
-      key,
-      bytes.subarray(MAGIC.length, MAGIC.length + NONCE_BYTES),
-    );
-    decipher.setAAD(Buffer.concat([MAGIC, digest]));
-    decipher.setAuthTag(bytes.subarray(MAGIC.length + NONCE_BYTES, bodyStart));
-    const body = Buffer.concat([decipher.update(bytes.subarray(bodyStart)), decipher.final()]);
-    const parsed = carriedSchema.safeParse(JSON.parse(body.toString("utf8")));
-    if (!parsed.success || parsed.data.lock !== lock) return undefined;
-    return parsed.data.devices.map((device) => ({
-      device: device.device,
-      label: device.label,
-      generation: device.generation,
-      publicKey: device.publicKey,
-      ...(device.paired ? { paired: device.paired } : {}),
-    }));
-  } catch {
-    return undefined;
-  } finally {
-    key.fill(0);
-  }
+  const parsed = carriedSchema.safeParse(openBeside(files, KIND, sealed));
+  if (!parsed.success || parsed.data.lock !== lock) return undefined;
+  return parsed.data.devices.map((device) => ({
+    device: device.device,
+    label: device.label,
+    generation: device.generation,
+    publicKey: device.publicKey,
+    ...(device.paired ? { paired: device.paired } : {}),
+  }));
 }
 
 /**

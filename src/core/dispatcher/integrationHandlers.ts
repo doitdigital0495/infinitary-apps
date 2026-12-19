@@ -10,7 +10,7 @@ type IntegrationHandlers = {
 
 /** The core dispatcher validates requests and authority before these calls. */
 export function integrationHandlers(
-  services: Pick<CoreServices, "integrations" | "integrationInbox">,
+  services: Pick<CoreServices, "integrations" | "integrationInbox" | "onepassword">,
   signInReturns: SignInReturns | undefined,
   say: (text: string) => void,
 ): IntegrationHandlers {
@@ -62,5 +62,34 @@ export function integrationHandlers(
     "inf:integrations:bank:link-start": (input) => services.integrations.bank.linkStart(input),
     "inf:integrations:bank:link-finish": (input) => services.integrations.bank.linkFinish(input),
     "inf:integrations:bank:link-cancel": (input) => services.integrations.bank.linkCancel(input),
+    "inf:integrations:clickup:connect": async ({ token }) => {
+      const secret = Buffer.from(token, "utf8");
+      try {
+        return await services.integrations.clickup.connect(secret);
+      } finally {
+        secret.fill(0);
+      }
+    },
+    "inf:integrations:onepassword:connect": async (input) => {
+      if ("desktopAccount" in input) {
+        await services.onepassword.connectDesktop(input.desktopAccount);
+        return services.integrations.changed();
+      }
+      const token = Buffer.from(input.token, "utf8");
+      try {
+        if (input.replace) await services.onepassword.replaceToken(token);
+        else await services.onepassword.connect(token);
+      } finally {
+        token.fill(0);
+      }
+      return services.integrations.changed();
+    },
+    "inf:integrations:onepassword:desktop": async () => services.onepassword.desktopSupport(),
+    "inf:integrations:onepassword:vaults": () => services.onepassword.listVaults(),
+    "inf:integrations:onepassword:items": ({ vaultId }) => services.onepassword.listItems(vaultId),
+    "inf:integrations:onepassword:fields": ({ vaultId, itemId }) =>
+      services.onepassword.getItemFields(vaultId, itemId),
+    "inf:integrations:onepassword:resolve": ({ reference }) =>
+      services.onepassword.resolveReference(reference),
   };
 }

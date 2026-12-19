@@ -203,12 +203,19 @@ class SentRowsJourney : TalkJourney() {
         viewerDone()
 
         // The first picture's read is tried again once the computer is back.
+        val rested = requireVisible(tile(north), "the north picture").visibleBounds.top
         val failed = gate("steer", 1, "hold")
         home("offline")
         home("online")
         readsSoon(read("steer", 1, atLeast = failed + 1))
         gate("steer", 1, "release")
         tileLit(north, "The first picture loads once the computer is back in reach", AWAY_AND_BACK_MS)
+        // The picture can light while the phone still catches up, with the reach line and the record's out-of-reach words
+        // pushing the transcript down; when they leave between reading the picture's place and the press landing, the
+        // press misses, so it waits until the picture stands where it stood before the computer went away.
+        requireSoon("The record settles where it stood before the computer went away, the north picture's top at $rested", AWAY_AND_BACK_MS) {
+            device.findObject(tile(north))?.visibleBounds?.top == rested
+        }
         reveal(tile(north), "the north picture", scroller).click()
         viewerShows(north)
         requireWords(By.res("picture-position"), "1 of 2", "The first picture comes before the second")

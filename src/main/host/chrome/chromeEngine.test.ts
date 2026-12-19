@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chromeArguments, chromeMajor, chromeTooOld } from "./chromeEngine";
+import { chromeArguments, chromeMajor, chromeTooOld, usesPictureStream } from "./chromeEngine";
 
 describe("installed browser compatibility", () => {
   it("reads the version from either Chromium product response", () => {
@@ -41,5 +41,14 @@ describe("installed browser compatibility", () => {
         "--proxy-bypass-list=<-loopback>",
       ]),
     );
+  });
+
+  // Upstream #540: Chrome on Windows stalls Page.captureScreenshot on the
+  // minimized task window just as Linux does, so both take pictures from the
+  // page's picture stream while macOS keeps Page.captureScreenshot.
+  it("uses the picture stream on Linux and Windows, and Chrome's screenshot on macOS", () => {
+    expect(usesPictureStream("linux")).toBe(true);
+    expect(usesPictureStream("win32")).toBe(true);
+    expect(usesPictureStream("darwin")).toBe(false);
   });
 });

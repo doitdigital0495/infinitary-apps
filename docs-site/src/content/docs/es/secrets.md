@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -32,6 +34,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "2f8042583ba627da"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -165,6 +169,22 @@ Cada decisión que guardaste con **Permitir siempre** aparece como una frase.
 Solo guardas una decisión en la tarjeta de una petición.
 Aquí puedes **Quitar** una: tu computadora te pide confirmar, y la tripulación vuelve a preguntarte antes de su próximo uso.
 
+## Siempre permitido {#always-allowed}
+
+Cada secreto que la tripulación puede ver tiene un interruptor en su fila: **Te pregunta** o **Siempre permitido**.
+Los secretos nuevos empiezan en **Te pregunta**, que muestra una tarjeta salvo que una decisión guardada o un permiso de tarea cubra el uso.
+
+Elige **Siempre permitido** y marca los proyectos y las computadoras que cubre.
+Elige al menos un proyecto y al menos una computadora; la computadora del primer oficial ya viene marcada.
+La tripulación usa entonces el secreto sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido, en una computadora elegida.
+Todo secreto que nombra una ejecución debe permitirlo, y una decisión guardada de **Nunca** o **Preguntar** sigue ganando.
+
+Tu computadora te pide confirmar cada vez que lo activas, lo cambias o vuelves a **Te pregunta**.
+Si tu equipo no puede confirmarte, o lo cambias desde otro equipo, un equipo emparejado que ya aprueba usos firma en su lugar el cambio exacto.
+Volver a **Te pregunta** quita solo esta regla; una decisión guardada o un permiso de tarea aún puede cubrir una ejecución.
+El **historial de uso** marca una ejecución así como siempre permitida en ese proyecto.
+«Siempre permitido» cubre cualquier programa que la tripulación ejecute allí, no una ejecución exacta; elige solo proyectos de confianza.
+
 ## Aprobar desde tu teléfono {#approve-from-your-phone}
 
 Puedes permitir un uso desde tu iPhone o iPad mientras estás lejos de tu computadora.
@@ -288,3 +308,18 @@ Si esa computadora ya guarda secretos propios, una tarjeta ahí pregunta qué co
 No se lleva decisiones guardadas ni dispositivos que aprueban, así que cada uso vuelve a preguntarte y cada teléfono se vuelve a configurar.
 
 Consulta también [Tus otras computadoras](/es/your-other-computers/#move-your-first-mate) y [Lo que sale de tu computadora](/es/what-leaves-your-computer/#secrets).
+
+## Vincular desde 1Password {#link-from-1password}
+
+Una vez que conectes 1Password en **Ajustes**, luego **Integraciones**, con una cuenta de servicio, puedes vincular elementos directamente desde 1Password sin copiar sus valores en Infinitary.
+
+1. Elige **Vincular desde 1Password** en **Ajustes** → **Secretos**, o **Elegir de 1Password** en la tarjeta de solicitud de un compañero de equipo.
+2. Elige una bóveda, un elemento y un campo por nombre, o pega una referencia secreta de 1Password (`op://Vault/Item/field`).
+3. Dale un **Nombre** y un **Lugar** opcional, y elige **Vincular credencial**.
+
+Los enlaces nuevos empiezan en **Te pregunta**.
+Cada vez que apruebas una ejecución, Infinitary lee el valor actual en vivo desde 1Password, lo entrega solo al programa aprobado y lo limpia de memoria sin almacenarlo en caché.
+El **Historial de uso** registra los nombres de la bóveda y del elemento, sus ID y la fecha de última edición del elemento.
+Abre una fila vinculada y elige **Dejar de compartir** para quitar el enlace; el elemento permanece en 1Password.
+Tus enlaces forman parte de la copia de seguridad cifrada y se van con tu primer oficial cuando se muda o empieza desde una copia que guarda tus secretos; los valores vinculados se quedan en 1Password.
+Después de restaurar una copia de seguridad en otra computadora, conecta 1Password ahí y los enlaces vuelven a funcionar.

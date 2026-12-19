@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -32,6 +34,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "2f8042583ba627da"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -165,6 +169,22 @@ Jede Entscheidung, die du mit **Immer erlauben** gespeichert hast, steht dort al
 Du speicherst eine Entscheidung nur auf der Karte einer Anfrage.
 Hier kannst du eine **entfernen**: Dein Computer bittet dich um eine Bestätigung, und die Crew fragt dich vor der nächsten Nutzung erneut.
 
+## Immer erlaubt {#always-allowed}
+
+Jedes Geheimnis, das die Crew sehen kann, hat in seiner Zeile einen Schalter: **Fragt dich** oder **Immer erlaubt**.
+Neue Geheimnisse starten bei **Fragt dich**: Eine Karte erscheint, sofern keine gespeicherte Entscheidung oder Aufgabenfreigabe die Nutzung abdeckt.
+
+Wähle **Immer erlaubt** und hake die Projekte und die Computer an, die es abdeckt.
+Du wählst mindestens ein Projekt und mindestens einen Computer; der Computer deines ersten Offiziers ist vorab angehakt.
+Die Crew nutzt das Geheimnis dann ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts auf einem gewählten Computer läuft.
+Jedes Geheimnis, das ein Lauf nennt, muss es erlauben, und eine gespeicherte Entscheidung **Nie** oder **Fragen** gilt weiter.
+
+Dein Computer bittet dich um Bestätigung, wenn du es einschaltest, änderst oder zu **Fragt dich** zurückkehrst.
+Kann dein Computer dich nicht bestätigen oder änderst du es von einem anderen Computer aus, signiert stattdessen ein gekoppelter Computer, der Nutzungen bereits freigibt, genau diese Änderung.
+Die Rückkehr zu **Fragt dich** entfernt nur diese Regel; eine gespeicherte Entscheidung oder Aufgabenfreigabe kann einen Lauf weiterhin abdecken.
+Der **Nutzungsverlauf** kennzeichnet einen solchen Lauf als immer erlaubt in diesem Projekt.
+„Immer erlaubt“ gilt für jedes Programm, das die Crew dort ausführt, nicht für einen genauen Lauf; wähle also nur Projekte, denen du vertraust.
+
 ## Vom Telefon aus freigeben {#approve-from-your-phone}
 
 Du kannst eine Nutzung von deinem iPhone oder iPad aus erlauben, während du nicht an deinem Computer bist.
@@ -288,3 +308,18 @@ Wenn dieser Computer schon eigene Geheimnisse aufbewahrt, fragt dort eine Karte,
 Gespeicherte Entscheidungen und freigebende Geräte bringt er nicht mit, daher fragt jede Nutzung erneut bei dir nach, und jedes Telefon wird neu eingerichtet.
 
 Siehe auch [Deine anderen Computer](/de/your-other-computers/#move-your-first-mate) und [Was deinen Computer verlässt](/de/what-leaves-your-computer/#secrets).
+
+## Aus 1Password verknüpfen {#link-from-1password}
+
+Sobald du 1Password unter **Einstellungen**, dann **Integrationen**, mit einem Service-Konto verbunden hast, kannst du Einträge direkt aus 1Password verknüpfen, ohne ihre Werte in Infinitary zu kopieren.
+
+1. Wähle **Aus 1Password verknüpfen** unter **Einstellungen** → **Secrets** oder **Aus 1Password wählen** auf der Anfragekarte eines Crewmitglieds.
+2. Wähle Tresor, Eintrag und Feld nach Namen aus oder füge eine 1Password-Secret-Referenz (`op://Vault/Item/field`) ein.
+3. Gib einen **Namen** und optional einen **Ort** an und wähle **Zugangsdaten verknüpfen**.
+
+Neue Verknüpfungen starten mit **Fragt dich**.
+Bei jeder erlaubten Ausführung liest Infinitary den aktuellen Wert live aus 1Password, übergibt ihn nur dem genehmigten Programm und löscht ihn ohne Zwischenspeicherung wieder aus dem Speicher.
+Der **Nutzungsverlauf** protokolliert Tresor- und Eintragsnamen, deren IDs sowie den letzten Änderungszeitpunkt des Eintrags.
+Öffne eine verknüpfte Zeile und wähle **Freigabe beenden**, um die Verknüpfung zu entfernen; der Eintrag bleibt in 1Password.
+Deine Verknüpfungen gehören zur verschlüsselten Sicherung und kommen mit, wenn dein erster Offizier umzieht oder von einer Kopie startet, die deine Geheimnisse aufbewahrt; die verknüpften Werte bleiben in 1Password.
+Nachdem du eine Sicherung auf einem anderen Computer wiederhergestellt hast, verbinde dort 1Password, und die Verknüpfungen funktionieren wieder.

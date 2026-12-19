@@ -279,6 +279,8 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         val row: PhoneIntegrations.Row? = null,
         /** Linked read-only bank rows on the computer. */
         val bankRows: List<PhoneIntegrations.Row> = emptyList(),
+        /** ClickUp's workspace rows on the computer. */
+        val clickupRows: List<PhoneIntegrations.Row> = emptyList(),
         /** The computer's facts on the person's own Google client, from its row or, with none, its addable entry. */
         val client: PhoneIntegrations.Client? = null,
         /** Why the computer refused the client file, under the setup's field. */
@@ -614,6 +616,7 @@ class PhoneGoogle(private val session: PhoneSession, private val scope: Coroutin
         current = current.copy(
             row = row,
             bankRows = view.integrations.filter { it.kind == "bank" },
+            clickupRows = view.integrations.filter { it.kind == "clickup" },
             client = row?.client ?: view.addable.firstOrNull { it.kind == PhoneGoogleWords.kind }?.client,
             read = true,
         )

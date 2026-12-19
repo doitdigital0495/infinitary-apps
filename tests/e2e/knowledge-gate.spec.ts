@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { BANK_DATA_FENCE, BANK_DATA_KEPT } from "@shared/bank";
+import { CLICKUP_DATA_FENCE, CLICKUP_DATA_KEPT } from "@shared/clickup";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { GOOGLE_DATA_FENCE } from "../../src/core/integrations";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
@@ -41,6 +42,7 @@ const PURGE_SCOPE = {
   kept: [
     { label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT },
     { label: BANK_DATA_FENCE, ...BANK_DATA_KEPT },
+    { label: CLICKUP_DATA_FENCE, ...CLICKUP_DATA_KEPT },
   ],
 };
 

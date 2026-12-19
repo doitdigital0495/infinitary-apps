@@ -9,7 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -20,6 +22,10 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -34,6 +40,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "f8b40f091bfc5b65"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -108,7 +116,7 @@ Google ne l’examine pas, n’affiche aucun avertissement et ne met pas fin à 
    - Appuyez sur Continue, puis sur Download JSON.
 
    Laissez tout le reste tel quel.
-3. Déposez ce fichier sur **Déposez le fichier de client ici**, choisissez-le avec **Choisir un fichier**, ou collez son contenu dans **Fichier de client**.
+3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles, recommande un jeton en lecture seule et avertit s’il atteint plus d’un coffre.
 4. Appuyez sur **Garder et se connecter**.
 5. Lisez **Avant de connecter Google** : ce qu’Infinitary utilise de votre compte, où cela va et combien de temps cela reste.
 6. Appuyez sur **Accepter et continuer vers Google**, ou sur **Annuler** pour ne rien demander à Google.
@@ -183,12 +191,29 @@ Les comptes bancaires se connectent en lecture seule via votre propre applicatio
 3. Ouvrez le Control Panel Enable Banking, créez une application Production avec **Account Information** uniquement (mode restreint gratuit), renseignez l'adresse e-mail de contact, l'URL de politique de confidentialité et l'URL des conditions requises, collez l'adresse de redirection (`https://enablebanking-callback.invalid/callback`), puis enregistrez et importez le certificat public (`.pem`).
 4. Activez l'application dans le Control Panel Enable Banking (mode restreint gratuit) et liez chaque compte bancaire à lire à votre application.
 5. Collez votre **ID d'application** et cliquez sur **Enregistrer et continuer**.
-6. Choisissez votre banque (par exemple Rabobank ou Knab) et le type de compte (**Personnel** ou **Professionnel**), puis cliquez sur **Continuer vers la banque**.
-7. Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque. Lorsque le navigateur arrive sur une page inaccessible, copiez l'adresse complète dans la barre d'adresse, collez-la dans **Adresse renvoyée** et cliquez sur **Terminer la liaison**.
+6. Choisissez votre banque (la liste inclut Rabobank, Knab, Revolut et PayPal) et le type de compte (**Personnel** ou **Professionnel**), puis cliquez sur **Continuer vers la banque**.
+7. Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque. Lorsque le navigateur arrive sur une page inaccessible, copiez l'adresse complète dans la barre d'adresse, collez-la dans **Adresse renvoyée** et cliquez sur **Terminer la liaison**. Lier un second compte auprès de la même banque lui donne un nom numéroté clair (par exemple `PayPal 2`) ; un second compte PayPal se lie mieux depuis une fenêtre de navigation privée, car la connexion PayPal réutilise sinon le premier compte.
 
 Chaque ligne bancaire propose trois actions de lecture — **accounts**, **balances** et **transactions** — toutes réglées par défaut sur **Asks you**. Aucune route de paiement n'existe dans Infinitary. Les lectures utilisent un court cache local (indiquant son âge) et restent dans la limite de 4 lectures en direct par compte et par 24 heures. Les réponses sont marquées comme données externes (`bank-data`) et remplacées après 30 jours ou immédiatement depuis **Data**. Le consentement dure au plus 180 jours avec un avis une semaine avant expiration ; la suppression termine la session Enable Banking et oublie les clés dans Secrets.
 
 Les soldes et opérations en cache expirent après 30 jours et sont également effacés par **Supprimer** sous **Données** en bas de l'onglet (les horodatages de la limite sur 24 heures restent distincts).
+
+## ClickUp {#clickup}
+
+ClickUp se connecte avec votre jeton d'API personnel, avec une ligne pour chaque espace de travail que le jeton atteint.
+
+1. Dans ClickUp, ouvrez votre avatar, puis **Paramètres** et **Apps**, et copiez votre jeton d'API personnel.
+2. Cliquez sur **ClickUp** sous **Connexions** dans **Réglages → Intégrations**.
+3. Collez le jeton dans le champ et cliquez sur **Connecter ClickUp**.
+
+Infinitary vérifie le jeton auprès de ClickUp, le garde dans [Secrets](/fr/secrets/), caché de votre équipage, et ne l'envoie qu'à `api.clickup.com`.
+Chaque ligne propose trois actions, **read**, **change** et **comment**, toutes réglées par défaut sur **Vous demande**.
+**change** et **comment** sont demandées pour un seul endroit à la fois : une liste ClickUp, un Doc, un canal ou un message de discussion, ou les entrées de temps d'un espace de travail.
+Rien ne peut supprimer une tâche, une liste, un commentaire ni un document.
+Quand la limite de requêtes de ClickUp arrête une lecture, Infinitary attend et réessaie ; une modification ou un commentaire est envoyé une seule fois et jamais répété à votre place.
+Les réponses de ClickUp sont marquées comme données externes (`clickup-data`) et remplacées par une note dans les conversations enregistrées après 30 jours, ou aussitôt depuis **Données** en bas de l'onglet.
+Quand ClickUp n'accepte plus le jeton, la ligne affiche **Se reconnecter**, qui ouvre le champ du jeton.
+Retirer la dernière ligne fait oublier le jeton dans Secrets.
 
 ## Serveurs MCP {#mcp-servers}
 
@@ -281,6 +306,34 @@ Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votr
 Le connecteur expose uniquement `list_mail` (Boîte de réception, Brouillons et Éléments envoyés), `read_mail` (texte brut sans pièces jointes) et `create_draft` sans destinataire, et refuse l'envoi, la réponse, le transfert, la modification, la suppression, les destinataires, les pièces jointes et les boîtes partagées.
 Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et la carte d'approbation pour enregistrer un brouillon propose uniquement **Seulement cette fois** (sans **Toujours autoriser** ni **Autoriser pour cette tâche**).
 Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement.
+
+#### Mollie {#mollie}
+
+**Mollie**, à côté de **Serveur MCP**, connecte votre compte Mollie en lecture seule via le serveur MCP de Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Cliquez sur **Mollie**, connectez-vous à Mollie dans votre navigateur et approuvez l’accès en lecture seule.
+2. Infinitary ne demande à Mollie que des autorisations de lecture et refuse la connexion sans rien enregistrer si Mollie accorde une autorisation d’écriture.
+
+Les outils connus de liste et de consultation lisent et démarrent sur **Vous demande**.
+Tous les autres outils Mollie, y compris les nouveaux outils ajoutés par Mollie par la suite, démarrent désactivés.
+Infinitary conserve votre connexion Mollie dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
+
+#### Rentman {#rentman}
+
+**Rentman**, à côté de **Serveur MCP**, connecte votre compte Rentman via le serveur MCP de Rentman (`https://mcp.rentman.net/mcp`).
+
+1. Cliquez sur **Rentman** et connectez-vous à Rentman dans votre navigateur.
+2. Un serveur MCP déjà ajouté à cette adresse devient cette connexion lors de la mise à jour, sans nouvelle connexion.
+
+Chaque outil Rentman mêle lecture et modification dans un seul appel ; Infinitary affiche donc quatre actions à leur place :
+
+- **Lire dans Rentman** liste, consulte et décrit des enregistrements, et démarre sur **Vous demande**.
+- **Modifier Rentman** crée et met à jour des enregistrements, et démarre sur **Vous demande** ; un accord durable couvre un type d’enregistrement, comme les projets.
+- **Supprimer dans Rentman** démarre désactivée et demande à chaque fois une fois activée.
+- **Envoyer un retour à Rentman** démarre désactivée et demande à chaque fois une fois activée.
+
+Tout ce que Rentman ajoute par la suite compte comme une modification, sauf une suppression ou un retrait ultérieur, qui reste avec l’action de suppression.
+Infinitary conserve votre connexion Rentman dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 
@@ -413,3 +466,17 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
 
 - [Secrets](/fr/secrets/)
 - [Automatisation](/fr/automation/)
+
+## 1Password {#1password}
+
+1Password connecte un compte de service 1Password comme source en direct pour [Secrets](/fr/secrets/#link-from-1password).
+Il n'expose aucune action aux agents : votre second et votre équipage ne parcourent jamais vos coffres et n'appellent jamais 1Password directement.
+
+Votre propre compte n'est pas encore proposé : les réglages laissent ce choix désactivé tant que 1Password ne peut pas désigner un champ par un identifiant stable sans lire sa valeur, y compris sur un Mac. Utilisez un compte de service pour l'instant.
+
+1. Sous **Connexions**, choisissez **1Password**.
+2. Choisissez **Un compte de service**, collez son jeton dans le champ de jeton masqué et choisissez **Connecter 1Password**.
+3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles et vous avertit s'il peut écrire dans un coffre ou accéder à plusieurs coffres.
+
+Utilisez un compte de service en lecture seule limité à un seul coffre dédié.
+Choisissez **Remplacer le jeton** pour le faire tourner, ou **Déconnecter** pour oublier le jeton et supprimer tous les éléments liés de Secrets.

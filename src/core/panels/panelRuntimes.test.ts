@@ -334,4 +334,167 @@ describe("PanelRuntimes' watch", () => {
       ["refresh", 3_600_000, null],
     ]);
   });
+
+  // Goal: on a clean app quit or VM reboot (SIGTERM), keep panel worker exits
+  // from being saved as panel_stops rows, including in-flight starts.
+  it("disposes running and starting runtimes on beginShutdown, records no panel_stops, and refuses new starts", async () => {
+    const { children, runtimes, stops, stopped } = setup();
+    const runningStart = runtimes.start(identity, "/tmp/running.mjs", services);
+    const runningChild = children[0] as StandIn;
+    runningChild.say({ type: "loaded", actions: [], background: [] });
+    const runtime = await runningStart;
+
+    const loadingIdentity: PanelRuntimeIdentity = { ...identity, id: "loading" };
+    const loadingStart = runtimes.start(loadingIdentity, "/tmp/loading.mjs", services);
+    const loadingChild = children[1] as StandIn;
+    // Simulate a child that exits asynchronously after SIGTERM rather than synchronously in kill().
+    runningChild.kill = () => {
+      runningChild.killed += 1;
+    };
+    loadingChild.kill = () => {
+      loadingChild.killed += 1;
+    };
+
+    runtimes.beginShutdown();
+
+    expect(runtime.state).toBe("disposed");
+    expect(runtimes.running).toBe(0);
+    expect(runningChild.sent).toContainEqual({ type: "stop" });
+    expect(loadingChild.sent).toContainEqual({ type: "stop" });
+    expect(runningChild.killed).toBe(1);
+    expect(loadingChild.killed).toBe(1);
+    await expect(loadingStart).rejects.toThrow(/stopped by the app/);
+
+    // Subsequent worker exits (e.g. from SIGTERM during reboot) must not record panel_stops.
+    runningChild.exit(null);
+    loadingChild.exit(null);
+    expect(stopped).toEqual([]);
+    expect(stops.holding(identity)).toBeNull();
+    expect(stops.holding(loadingIdentity)).toBeNull();
+
+    // New starts racing with shutdown are rejected without spawning or writing stops.
+    const lateIdentity: PanelRuntimeIdentity = { ...identity, id: "late" };
+    await expect(runtimes.start(lateIdentity, "/tmp/late.mjs", services)).rejects.toThrow(
+      /app is quitting/,
+    );
+    expect(children).toHaveLength(2);
+    expect(stops.holding(lateIdentity)).toBeNull();
+  });
+
+  // Goal: a quit during startup (before home mode is published) must reach PanelRuntimes
+  // via shutdownSignal before personal-panel activation and while workers are already running.
+  it("honors shutdownSignal when aborted before construction or while workers are running", async () => {
+    const preAborted = new AbortController();
+    preAborted.abort();
+    const preChildren: StandIn[] = [];
+    const preStops = new PanelStops(openInMemoryDatabase());
+    const preRuntimes = new PanelRuntimes({
+      spawner: {
+        spawn: () => {
+          const child = new StandIn();
+          preChildren.push(child);
+          return child;
+        },
+      },
+      stops: preStops,
+      clock: new ManualClock(),
+      shutdownSignal: preAborted.signal,
+    });
+    await expect(preRuntimes.start(identity, "/tmp/pre.mjs", services)).rejects.toThrow(
+      /app is quitting/,
+    );
+    expect(preChildren).toHaveLength(0);
+    expect(preStops.holding(identity)).toBeNull();
+
+    const controller = new AbortController();
+    const children: StandIn[] = [];
+    const stops = new PanelStops(openInMemoryDatabase());
+    const stopped: PanelStop[] = [];
+    const runtimes = new PanelRuntimes({
+      spawner: {
+        spawn: () => {
+          const child = new StandIn();
+          children.push(child);
+          return child;
+        },
+      },
+      stops,
+      clock: new ManualClock(),
+      shutdownSignal: controller.signal,
+      onStop: (_runtime, stop) => stopped.push(stop),
+    });
+    const starting = runtimes.start(identity, "/tmp/during-boot.mjs", services);
+    const child = children[0] as StandIn;
+    child.say({ type: "loaded", actions: [], background: [] });
+    const runtime = await starting;
+    child.kill = () => {
+      child.killed += 1;
+    };
+
+    controller.abort();
+
+    expect(runtime.state).toBe("disposed");
+    expect(runtimes.running).toBe(0);
+    expect(child.sent).toContainEqual({ type: "stop" });
+    child.exit(null);
+    expect(stopped).toEqual([]);
+    expect(stops.holding(identity)).toBeNull();
+  });
+
+  // Goal: a worker killed by SIGTERM between spawn and installing its JS signal handler
+  // (before its first message) must not write panel_stops if parent shutdown follows
+  // promptly, while definite startup crashes are persisted immediately even if quit follows,
+  // and isolated ambiguous startup exits still record panel_stops once grace elapses.
+  it("reconciles ambiguous pre-ready exits with imminent shutdown while recording definite startup crashes immediately", async () => {
+    // Case 1: ambiguous signal exit (null, as normalized by Electron/Node adapters) before first message,
+    // then parent shutdown arrives within grace.
+    const shutting = setup();
+    const shuttingStart = shutting.runtimes.start(identity, "/tmp/pre-ready-quit.mjs", services);
+    const shuttingChild = shutting.children[0] as StandIn;
+    shuttingChild.exit(null);
+    expect(shutting.stopped).toEqual([]);
+    expect(shutting.stops.holding(identity)).toBeNull();
+
+    shutting.runtimes.beginShutdown();
+    await expect(shuttingStart).rejects.toThrow(/stopped by the app/);
+    shutting.clock.advance(500);
+    expect(shutting.stopped).toEqual([]);
+    expect(shutting.stops.holding(identity)).toBeNull();
+
+    // Case 2: ambiguous exit before first message outside shutdown -> records panel_stops once grace elapses.
+    const isolated = setup();
+    const isolatedStart = isolated.runtimes.start(identity, "/tmp/pre-ready-signal.mjs", services);
+    const isolatedChild = isolated.children[0] as StandIn;
+    isolatedChild.exit(null);
+    expect(isolated.stops.holding(identity)).toBeNull();
+
+    isolated.clock.advance(250);
+    await expect(isolatedStart).rejects.toBeInstanceOf(PanelStoppedError);
+    expect(isolated.stopped).toMatchObject([
+      { reason: "exited", silentMs: null, termination: "confirmed" },
+    ]);
+    expect(isolated.stops.holding(identity)).toMatchObject({
+      reason: "exited",
+      termination: "confirmed",
+    });
+
+    // Case 3: definite startup crash (exit code 1) before quit -> persisted immediately even if quit follows right away.
+    const crashed = setup();
+    const crashedStart = crashed.runtimes.start(identity, "/tmp/pre-ready-crash.mjs", services);
+    const crashedChild = crashed.children[0] as StandIn;
+    crashedChild.exit(1);
+    expect(crashed.stopped).toMatchObject([
+      { reason: "exited", silentMs: null, termination: "confirmed" },
+    ]);
+    expect(crashed.stops.holding(identity)).toMatchObject({
+      reason: "exited",
+      termination: "confirmed",
+    });
+    crashed.runtimes.beginShutdown();
+    await expect(crashedStart).rejects.toBeInstanceOf(PanelStoppedError);
+    expect(crashed.stops.holding(identity)).toMatchObject({
+      reason: "exited",
+      termination: "confirmed",
+    });
+  });
 });

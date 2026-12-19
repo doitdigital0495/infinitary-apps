@@ -5,10 +5,19 @@ import {
   assertSafeTargetRepo,
   DEFAULT_ALLOWLIST_PATH,
   evaluateForkSnapshot,
+  planVariableChanges,
   planWorkflowChanges,
 } from "../scripts/fork-actions-apply.ts";
+import { phoneJobMinutes, phoneMacPace } from "../scripts/phone-deadlines.ts";
+import { phoneSimulatorSkip } from "../scripts/phone-test-plan.ts";
 
 const allowlist = JSON.parse(readFileSync(DEFAULT_ALLOWLIST_PATH, "utf8"));
+const trackedVariables = Object.entries(allowlist.variables as Record<string, string>).map(
+  ([name, value]) => ({
+    name,
+    value,
+  }),
+);
 
 describe("fork-actions allowlist and apply planner", () => {
   it("lists only existing workflow files and excludes upstream-only workflows", () => {
@@ -69,6 +78,7 @@ describe("fork-actions allowlist and apply planner", () => {
           path: wfPath,
           state: "active",
         })),
+        variables: trackedVariables,
       },
       allowlist,
     );
@@ -81,10 +91,78 @@ describe("fork-actions allowlist and apply planner", () => {
         permissions: { enabled: false, allowed_actions: "all" },
         approval: { approval_policy: "first_time_contributors" },
         workflows: [{ id: 99, path: ".github/workflows/release.yml", state: "active" }],
+        variables: trackedVariables,
       },
       allowlist,
     );
     expect(drifted.inSync).toBe(false);
     expect(drifted.writes).toHaveLength(3);
+  });
+
+  // GitHub stops a job on its hosted runners at 360 minutes whatever its
+  // timeout-minutes say, so the fork's pace keeps its longest phone job inside.
+  it("keeps the fork's phone Macs on GitHub's hosted queue at a pace whose longest job fits GitHub's limit, skipping the simulators they cannot hold", () => {
+    const queues = JSON.parse(allowlist.variables.MAC_QUEUES);
+    expect([queues.phone, queues.phone_small]).toEqual(["xcode-27", "xcode-27"]);
+    const pace = phoneMacPace(allowlist.variables.PHONE_MAC_PACE);
+    expect(pace).toBeGreaterThan(1);
+    expect(phoneJobMinutes({ builds: true, pace }).job).toBeLessThanOrEqual(360);
+    // Their 3 processors cannot hold one simulated device, so the fork's phone jobs skip their simulator passes there.
+    expect(
+      phoneSimulatorSkip(allowlist.variables.PHONE_SMALL_MAC, {
+        processors: 3,
+        memoryBytes: 7 * 1024 ** 3,
+      }),
+    ).toBeDefined();
+  });
+
+  // The fork's phone check runs on GitHub's hosted Macs only with MAC_QUEUES
+  // naming them and PHONE_MAC_PACE stretching its limits for their speed.
+  it("creates a missing tracked variable, rewrites a differing one and leaves the owner's others alone", () => {
+    const tracked = {
+      MAC_QUEUES: '{"phone":"xcode-27","phone_small":"xcode-27"}',
+      PHONE_MAC_PACE: "5",
+    };
+    const fork = [
+      { name: "MAC_QUEUES", value: '{"phone":"xcode-27","phone_small":"xcode-27"}' },
+      { name: "OWN_SETTING", value: "kept" },
+    ];
+    expect(planVariableChanges(fork, { ...allowlist, variables: tracked })).toEqual({
+      create: [{ name: "PHONE_MAC_PACE", value: "5" }],
+      update: [],
+    });
+    expect(
+      planVariableChanges([...fork, { name: "PHONE_MAC_PACE", value: "3" }], {
+        ...allowlist,
+        variables: tracked,
+      }),
+    ).toEqual({ create: [], update: [{ name: "PHONE_MAC_PACE", value: "5", actual: "3" }] });
+
+    const repo = { full_name: "example-user/infinitary-apps", private: false };
+    const snapshot = {
+      repo,
+      permissions: { enabled: true, allowed_actions: "all" },
+      approval: { approval_policy: "all_external_contributors" },
+      workflows: [],
+      variables: [{ name: "PHONE_MAC_PACE", value: "3" }],
+    };
+    const planned = evaluateForkSnapshot(snapshot, {
+      ...allowlist,
+      activeWorkflows: [],
+      variables: tracked,
+    });
+    expect(planned.inSync).toBe(false);
+    expect(planned.writes).toEqual([
+      {
+        method: "POST",
+        path: "/repos/example-user/infinitary-apps/actions/variables",
+        body: { name: "MAC_QUEUES", value: '{"phone":"xcode-27","phone_small":"xcode-27"}' },
+      },
+      {
+        method: "PATCH",
+        path: "/repos/example-user/infinitary-apps/actions/variables/PHONE_MAC_PACE",
+        body: { name: "PHONE_MAC_PACE", value: "5" },
+      },
+    ]);
   });
 });

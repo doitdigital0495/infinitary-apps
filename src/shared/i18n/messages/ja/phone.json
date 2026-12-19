@@ -135,6 +135,7 @@
   "phoneChecksRunning": "実行中",
   "phoneChecksSkipped": "スキップ",
   "phoneChecksWaitingToStart": "開始待ち",
+  "phoneClickUpSignInAgainNeeded": "ClickUp には新しいトークンが必要です。",
   "phoneCommonCancel": "キャンセル",
   "phoneCommonClose": "閉じる",
   "phoneCommonContinue": "続行",

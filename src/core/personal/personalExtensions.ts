@@ -875,13 +875,24 @@ export class PersonalExtensions {
     await this.refresh();
   }
 
+  /**
+   * Stops every panel background worker synchronously as soon as app shutdown
+   * begins, without touching SQLite, so a SIGTERM race during async teardown
+   * cannot persist `panel_stops` rows.
+   */
+  beginShutdown(): void {
+    this.disposed = true;
+    this.generation += 1;
+    this.options.runtimes?.beginShutdown();
+  }
+
   dispose(): void {
     this.disposed = true;
     this.generation += 1;
     this.stopWatching();
     this.events?.dispose();
     for (const off of this.unsubscribe) off();
-    for (const entry of [...this.loaded.values(), ...this.drafts.values()]) entry.server?.dispose();
+    this.options.runtimes?.disposeAll();
     this.loaded.clear();
     this.drafts.clear();
   }

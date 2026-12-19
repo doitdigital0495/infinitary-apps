@@ -153,6 +153,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
   "inf:secrets:shown",
   "inf:secrets:view",
   "inf:secrets:entry",
+  "inf:secrets:link",
   "inf:secrets:action",
   "inf:secrets:history",
 ]);

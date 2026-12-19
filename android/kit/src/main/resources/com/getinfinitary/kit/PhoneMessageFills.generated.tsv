@@ -2245,6 +2245,22 @@ integrationsBankStartAgain
 integrationsBankTypeBusiness		
 integrationsBankTypeLabel		
 integrationsBankTypePersonal		
+integrationsClickUpAccount	user,workspace	
+integrationsClickUpActionChange		
+integrationsClickUpActionComment		
+integrationsClickUpActionRead		
+integrationsClickUpConnect		
+integrationsClickUpErrorBadToken		
+integrationsClickUpErrorNoSecrets		
+integrationsClickUpErrorNoWorkspaces		
+integrationsClickUpErrorRejected		
+integrationsClickUpErrorRequestFailed	status	
+integrationsClickUpErrorSecretsLocked		
+integrationsClickUpErrorUnreachable		
+integrationsClickUpReplace		
+integrationsClickUpSetupLead		
+integrationsClickUpToken		
+integrationsClickUpTokenPlaceholder		
 integrationsClientFileNotTaken	name	
 integrationsConfirmKeeps	asker	
 integrationsConfirmNotNow		
@@ -2365,6 +2381,35 @@ integrationsMcpSignInOperation	name
 integrationsMcpSignInReason	name	
 integrationsMcpSignInResult	name	
 integrationsMcpWindowsOpensWithApp	file	
+integrationsMollieUnverifiedSignIn		
+integrationsMollieWriteScopeRefused	scopes	
+integrationsNoAlwaysAllowed	action	
+integrationsOnePasswordAccountAdvice		
+integrationsOnePasswordAccountHint	computer	
+integrationsOnePasswordAccountLinked	account	
+integrationsOnePasswordAccountName		
+integrationsOnePasswordAccountNamePlaceholder		
+integrationsOnePasswordCancel		
+integrationsOnePasswordConnect		
+integrationsOnePasswordConnectAccount		
+integrationsOnePasswordConnecting		
+integrationsOnePasswordDeferred		
+integrationsOnePasswordDisconnect		
+integrationsOnePasswordMode		
+integrationsOnePasswordModeAccount		
+integrationsOnePasswordModeService		
+integrationsOnePasswordNoActions		
+integrationsOnePasswordNoApp	computer	
+integrationsOnePasswordNoScreen	computer	
+integrationsOnePasswordNoVaults		
+integrationsOnePasswordReadOnlyAdvice		
+integrationsOnePasswordReplace		
+integrationsOnePasswordSaveToken		
+integrationsOnePasswordToken		
+integrationsOnePasswordTokenHint		
+integrationsOnePasswordTokenPlaceholder		
+integrationsOnePasswordVaults	vaults	
+integrationsOnePasswordWarnMultiVault	count	
 integrationsOutlookOfferBody	name	
 integrationsOutlookOfferOpen		
 integrationsOutlookRemovedNotice	name	
@@ -2391,6 +2436,10 @@ integrationsOutlookSetupTitle
 integrationsOutlookSetupWork		
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
+integrationsRentmanActionChange		
+integrationsRentmanActionRead		
+integrationsRentmanActionRemove		
+integrationsRentmanActionReport		
 integrationsSignInAgain		
 integrationsSignInCancel		
 integrationsSignInCancelled		
@@ -2398,6 +2447,7 @@ integrationsSignInNoneAgain	name
 integrationsSignInNoneWaiting		
 integrationsSignInPageAt	host	
 integrationsSignInPageNotSignedIn	name	
+integrationsSignInPageReturn	name	
 integrationsSignInPageSignedIn	name	
 integrationsSignInTimedOut	name	
 integrationsSignInWaiting	name	
@@ -3282,6 +3332,7 @@ phoneChecksPassed
 phoneChecksRunning		
 phoneChecksSkipped		
 phoneChecksWaitingToStart		
+phoneClickUpSignInAgainNeeded		
 phoneCommonCancel		
 phoneCommonClose		
 phoneCommonContinue		
@@ -4445,6 +4496,7 @@ secretsAskAskedTask	task
 secretsAskByCrewmate		
 secretsAskByFirstMate		
 secretsAskCheckAgain		
+secretsAskChooseOnePassword		
 secretsAskClosed		
 secretsAskDontSave		
 secretsAskElsewhere		
@@ -4454,6 +4506,7 @@ secretsAskFields
 secretsAskGone		
 secretsAskHowMany		
 secretsAskHowOne		
+secretsAskLinkedReady	field,item,vault	
 secretsAskLockedHow		
 secretsAskLockedHowMac		
 secretsAskLockedTitle		
@@ -4485,6 +4538,7 @@ secretsAskStillNoStoreTitle
 secretsAskTitleMany	count	count
 secretsAskTitleOne	name	
 secretsAskTitleTwo	first,second	
+secretsAskTypeValue		
 secretsAskUnavailable		
 secretsAskUnlock		
 secretsBringApproveHere		
@@ -4500,10 +4554,56 @@ secretsEnrollConfirmHere
 secretsEnrollConfirmOn	computer,home	
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
+secretsGrantAlways		
+secretsGrantAskedHere		
+secretsGrantAsks		
+secretsGrantComputers		
+secretsGrantConfirmSave	name	
+secretsGrantConfirmStop	name	
+secretsGrantDraft		
+secretsGrantDraftEdit	computers,projects	
+secretsGrantExplain		
+secretsGrantGone	names	
+secretsGrantHomeComputer		
+secretsGrantMacBusy	mac	
+secretsGrantNeedChoices		
+secretsGrantNoProjects		
+secretsGrantOnMac	mac	
+secretsGrantProjects		
+secretsGrantReadOnlyHome		
+secretsGrantReadOnlyWindow		
+secretsGrantRemoved	name	
+secretsGrantSave		
+secretsGrantSaved	name	
+secretsGrantSignedBody		
+secretsGrantSignedConfirm		
+secretsGrantSignedKeep		
+secretsGrantSwitch		
+secretsGrantUnchanged		
+secretsHistoryAlwaysAllowed	project	
 secretsHistoryExportTitle		
+secretsHistoryLinked	item,itemId,vault,vaultId	
+secretsHistoryLinkedEdited	when	
 secretsKeyOpenTitle		
 secretsKeySaveMessage		
 secretsKeySaveTitle		
+secretsLinkChooseField		
+secretsLinkChooseItem		
+secretsLinkChooseVault		
+secretsLinkEmpty		
+secretsLinkField		
+secretsLinkFromOnePassword		
+secretsLinkItem		
+secretsLinkLoading		
+secretsLinkPickerTab		
+secretsLinkReference		
+secretsLinkReferencePlaceholder		
+secretsLinkReferenceTab		
+secretsLinkResolve		
+secretsLinkResolved	field,item,vault	
+secretsLinkSave		
+secretsLinkSourceLine	field,item,vault	
+secretsLinkVault		
 secretsMacConfirmBring	home	
 secretsMacConfirmRows	count,home	count
 secretsMacConfirmTask	count,home	count
@@ -4538,6 +4638,10 @@ secretsRowsOn	computer
 secretsRowsOnce		
 secretsRowsTicked		
 secretsRowsTitle	count	count
+secretsStopSharing		
+secretsStopSharingBody		
+secretsStopSharingTitle	name	
+secretsStoppedSharing		
 secretsWindowAdded	computer,secret	
 secretsWindowApprover	computer,device	
 secretsWindowCancelled	computer,secret	
@@ -5191,6 +5295,7 @@ settingsDevicesPanelPhoneAppScanStores
 settingsDevicesPanelPhoneAppStore		
 settingsDevicesPanelPhoneGooglePlay		
 settingsDevicesPanelPhoneHaveApp		
+settingsDevicesPanelPhoneHaveAppSay		
 settingsDevicesPanelPhoneLabel		
 settingsDevicesPanelPhoneStepApp		
 settingsDevicesPanelPhoneStepJoin		
@@ -5784,6 +5889,7 @@ settingsModelsSummaryDecisionsUnanswered
 settingsModelsSummaryNew	count	
 settingsModelsSummaryNotInUse	count	
 settingsOutsideDataBankData		
+settingsOutsideDataClickUpData		
 settingsOutsideDataDelete	what	
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	

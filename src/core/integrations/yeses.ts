@@ -23,9 +23,11 @@ import type { IntegrationSettingsStore } from "./store";
  * of either ends it.
  */
 
-/** Bind a yes to what the tool says it does, including MCP's read-only mark. */
+/** Bind a yes to what the tool says it does, including MCP's read-only mark and any explicit consentId fingerprint. */
 export function actionSignature(spec: IntegrationActionSpec): string {
-  return JSON.stringify([spec.description, spec.effect]);
+  return spec.consentId !== undefined
+    ? JSON.stringify([spec.description, spec.effect, spec.consentId])
+    : JSON.stringify([spec.description, spec.effect]);
 }
 
 /**

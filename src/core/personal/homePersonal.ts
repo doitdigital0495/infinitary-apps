@@ -89,6 +89,8 @@ export async function startHomePersonal(options: {
   runbooks: Pick<Runbooks, "panels" | "subscribe">;
   /** The app's clock and tick period, which sets how long a panel's reads fail before they show. */
   clock: Pick<Ticker, "now" | "periodMs">;
+  /** Aborted synchronously when app shutdown begins, before personal panels activate. */
+  shutdownSignal?: AbortSignal;
   emit: CoreEventSink;
 }): Promise<HomePersonal> {
   const { host, paths, repos, tasks, preferences, panelAsks, pluginRecords, runbooks } = options;
@@ -156,6 +158,7 @@ export async function startHomePersonal(options: {
     runtimes: new PanelRuntimes({
       ...(host.panelProcess ? { spawner: host.panelProcess } : {}),
       stops: new PanelStops(options.db),
+      ...(options.shutdownSignal ? { shutdownSignal: options.shutdownSignal } : {}),
     }),
     askUpdate: (ask) => {
       const repoId = repos.personal()?.id;

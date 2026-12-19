@@ -12,6 +12,7 @@ import type { FirstmateContext } from "./firstmateContext";
 import type { FirstmatePictures } from "./firstmatePictures";
 import type { FirstmateSeat } from "./firstmateSeat";
 import type { FirstmateTurn } from "./firstmateTurn";
+import { isOutageRow } from "./outageRuns";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
@@ -129,7 +130,9 @@ export class FirstmateLane {
   private async drainInWords(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
-    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
+    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, {
+      limit: 20,
+    });
     const oldest = rows[0];
     if (!oldest) return;
     const waited = now - oldest.createdAt;
@@ -172,8 +175,11 @@ export class FirstmateLane {
     this.host.announceLimitCut();
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.
+    const after = this.host.now();
     const served = this.host.pictures.serve(
-      this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
+      this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, after, {
+        limit: 20,
+      }),
       admitted,
     );
     const pending = served.rows;
@@ -194,16 +200,29 @@ export class FirstmateLane {
       choice || retry || words
         ? undefined
         : pending.find((row) => this.host.delivery.waitingOn(row).length > 0);
+    // A run that waited out an outage gets a turn of its own, the oldest first,
+    // so no other message's answer settles it (docs/automation.md, "Deliveries").
+    const outage =
+      choice || retry || words || answer
+        ? undefined
+        : pending.find((row) => isOutageRow(row, after));
     const batch = choice
       ? [choice]
       : retry
         ? [retry]
         : answer
           ? [answer]
-          : pending.filter((row) => this.host.delivery.waitingOn(row).length === 0);
+          : outage
+            ? [outage]
+            : pending.filter(
+                (row) => this.host.delivery.waitingOn(row).length === 0 && !isOutageRow(row, after),
+              );
     if (batch.length === 0) return;
-    // A choice's turn carries only that choice's own pictures (`choice-attachments.md`).
-    const batchImages = choice ? this.host.pictures.serve([choice]).images : served.images;
+    // A choice's turn carries only that choice's own pictures (`choice-attachments.md`),
+    // and so does any turn that serves fewer rows than were pending, such as an
+    // outage run's: another row's pictures never ride on it.
+    const batchImages =
+      batch.length === pending.length ? served.images : this.host.pictures.serve(batch).images;
     // WI-13: a parked captain turn keeps its judgment budget; operational
     // wakes run at the low default. Only the budget reads the batch as one:
     // each action's authority is its own source's (`./turnSources`).

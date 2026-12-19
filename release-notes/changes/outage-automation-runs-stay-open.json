@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "outage-automation-runs-stay-open",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Automation runs that waited out an outage are no longer marked done unread",
+      "body": "When Infinitary or the first mate was down and several automation runs came due, the first mate's first turn back could mark all of them handled without doing their work. Each such run now gets a turn of its own and stays open, offered again, until the first mate acts on it.",
+      "noPicture": "No screen changes: runs show as waiting until the first mate acts on them.",
+      "noDocsSite": "The docs site does not describe how a delivery settles; the project's automation page now does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

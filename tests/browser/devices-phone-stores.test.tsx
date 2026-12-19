@@ -13,7 +13,17 @@ import "../../src/renderer/src/settings/devices.css";
  * offers Google Play beside the App Store, and the captain chose to show it
  * only once the listing is live, so this draws the panel with a listing
  * address passed in.
+ *
+ * A phone app reads a store's code scanned inside it as a damaged link, so each
+ * layout names the phone its code is for and sends a phone with the app on to
+ * I have the app.
  */
+
+const HAVE_APP = "If Infinitary is already on your phone, press I have the app.";
+
+function sayLines(mount: HTMLElement) {
+  return [...mount.querySelectorAll(".fm-devices-panel-say")].map((say) => say.textContent);
+}
 
 const PLAY = "https://play.google.com/store/apps/details?id=com.example.app";
 
@@ -35,9 +45,10 @@ function draw(stores: ReturnType<typeof phoneAppStores>) {
 test("with a Google Play listing, Get the app shows both stores' codes side by side, App Store first", () => {
   const { mount, close } = draw(phoneAppStores(PLAY));
   try {
-    expect(mount.textContent).toContain(
+    expect(sayLines(mount)).toEqual([
       "Scan a code with your phone’s camera to get Infinitary: the App Store for an iPhone or iPad, Google Play for an Android phone.",
-    );
+      HAVE_APP,
+    ]);
     const stores = [...mount.querySelectorAll<HTMLElement>("[data-phone-store]")];
     expect(
       stores.map((store) => ({
@@ -64,10 +75,13 @@ test("with a Google Play listing, Get the app shows both stores' codes side by s
   }
 });
 
-test("with no Google Play listing, Get the app shows the App Store's code alone, as before", () => {
+test("with no Google Play listing, Get the app shows the App Store's code alone, for an iPhone or iPad", () => {
   const { mount, close } = draw(phoneAppStores(null));
   try {
-    expect(mount.textContent).toContain(m.settingsDevicesPanelPhoneAppScan());
+    expect(sayLines(mount)).toEqual([
+      "Scan this code with an iPhone’s or iPad’s camera to get Infinitary from the App Store.",
+      HAVE_APP,
+    ]);
     expect(mount.querySelector("[data-phone-store]")).toBeNull();
     expect(
       [...mount.querySelectorAll("[data-phone-code]")].map((code) =>
