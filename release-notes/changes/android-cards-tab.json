@@ -4,11 +4,17 @@
       "id": "android-cards-tab",
       "kind": "feature",
       "title": "See your waiting and put-aside cards in a tab on Android",
-      "body": "The Android app has a Cards tab that lists, as the computer's card list does with Ctrl+Shift+U, the cards waiting on you, newest first. Under them, a folded section counts the cards you put aside and opens on a press. A press on a row opens that card on Home, and a put-aside card is brought back first, on the phone and on your computers.",
+      "body": "The Android app has a Cards tab that lists, as the computer's card list does with Ctrl+Shift+U, the cards waiting on you, in the order the computer's list shows them. Under them, a folded section counts the cards you put aside and opens on a press. A press on a row opens that card on Home, and a put-aside card is brought back first, on the phone and on your computers.",
       "area": "cards",
-      "noPicture": "The change is in the Android app, which this site draws no pictures of.",
+      "picture": {
+        "dark": "android-cards-tab-dark.png",
+        "light": "android-cards-tab-light.png",
+        "alt": "The Cards tab on an Android phone: two cards waiting on you, a decision and a note, each with its arrival time, then 3 put aside opened to three more cards"
+      },
       "noDocsSite": "The docs site has no page for the Android app's tabs; the Android page in the repository's docs names the new tab.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ]
 }
