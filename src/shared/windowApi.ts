@@ -114,6 +114,7 @@ import type {
   IntegrationSignInConsent,
   IntegrationsView,
   OnePasswordConnectInput,
+  OnePasswordDesktopSupportView,
   OnePasswordItemFieldsView,
   OnePasswordItemSummaryView,
   OnePasswordResolvedTargetView,
@@ -1499,6 +1500,7 @@ export type FirstmateApi = {
     };
     onepassword: {
       connect: (input: OnePasswordConnectInput) => Promise<IntegrationsView>;
+      desktop: () => Promise<OnePasswordDesktopSupportView>;
       vaults: () => Promise<OnePasswordVaultView[]>;
       items: (vaultId: string) => Promise<OnePasswordItemSummaryView[]>;
       fields: (vaultId: string, itemId: string) => Promise<OnePasswordItemFieldsView>;

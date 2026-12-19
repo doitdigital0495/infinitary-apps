@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "f8b40f091bfc5b65"
 title: 整合
 description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓你的大副和船員能使用它們，並選擇每一個可以不經詢問就做哪些事。
 ---
@@ -425,11 +425,13 @@ Gmail 自動化會在郵件抵達後約六分鐘內得知哪個對話收到了�
 
 ## 1Password {#1password}
 
-1Password 透過服務帳號作為 [密鑰](/zh-hant/secrets/#link-from-1password) 的即時來源。
+1Password 會連接 1Password 服務帳戶，作為 [Secrets](/zh-hant/secrets/#link-from-1password) 的即時來源。
 它不向代理開放任何動作：大副與船員不會瀏覽你的保險庫，也不會直接呼叫 1Password。
 
+暫不提供你自己的帳戶：在 1Password 能夠不讀取值而以穩定 ID 指明欄位之前，設定會關閉這個選項，Mac 上也一樣。目前請使用服務帳戶。
+
 1. 在 **連線** 下選擇 **1Password**。
-2. 將 1Password 服務帳號權杖貼到遮罩欄位中，然後選擇 **連線 1Password**。
+2. 選擇 **服務帳戶**，將其權杖貼到隱藏的權杖欄位中，然後選擇 **連接 1Password**。
 3. Infinitary 會將權杖隱藏保存在密鑰中，列出可存取的保險庫，並在權杖具備寫入權限或可存取多個保險庫時發出警告。
 
 建議使用僅限單一專用保險庫的唯讀服務帳號。

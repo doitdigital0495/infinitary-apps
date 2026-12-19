@@ -695,6 +695,7 @@ describe("ipc contract", () => {
       "inf:integrations:inbox-link",
       "inf:integrations:list",
       "inf:integrations:onepassword:connect",
+      "inf:integrations:onepassword:desktop",
       "inf:integrations:onepassword:fields",
       "inf:integrations:onepassword:items",
       "inf:integrations:onepassword:resolve",

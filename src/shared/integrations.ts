@@ -375,20 +375,39 @@ export const onePasswordVaultSchema = z.strictObject({
 });
 export type OnePasswordVaultView = z.infer<typeof onePasswordVaultSchema>;
 
+export const onePasswordModeSchema = z.enum(["service-account", "desktop"]);
+export type OnePasswordModeView = z.infer<typeof onePasswordModeSchema>;
+
 export const onePasswordViewSchema = z.strictObject({
   vaults: z.array(onePasswordVaultSchema),
   multiVault: z.boolean(),
+  /** Absent for a service account, and to a view that predates `secrets-onepassword-desktop`. */
+  mode: onePasswordModeSchema.optional(),
+  /** The account name given for the desktop sign-in. */
+  account: z.string().min(1).optional(),
 });
 export type OnePasswordRowView = z.infer<typeof onePasswordViewSchema>;
 
-export const onePasswordConnectInputSchema = z.strictObject({
-  token: z
-    .string()
-    .min(1)
-    .max(16 * 1024),
-  replace: z.boolean().optional(),
-});
+export const onePasswordConnectInputSchema = z.union([
+  z.strictObject({
+    token: z
+      .string()
+      .min(1)
+      .max(16 * 1024),
+    replace: z.boolean().optional(),
+  }),
+  /** The account name as 1Password's app shows it, for the desktop sign-in; it has no token to replace. */
+  z.strictObject({ desktopAccount: z.string().trim().min(1).max(256) }),
+]);
 export type OnePasswordConnectInput = z.infer<typeof onePasswordConnectInputSchema>;
+
+/** Whether 1Password's own prompt can appear on the computer that keeps Secrets. */
+export const onePasswordDesktopSupportSchema = z.strictObject({
+  state: z.enum(["available", "no-app", "no-screen", "deferred"]),
+  /** The computer where 1Password waits, by its name. */
+  computer: z.string().min(1),
+});
+export type OnePasswordDesktopSupportView = z.infer<typeof onePasswordDesktopSupportSchema>;
 
 export const onePasswordItemSummarySchema = z.strictObject({
   id: z.string().min(1),

@@ -69,6 +69,13 @@ export const SECRETS_CHECK_WORDS = {
   /** Beside an inject that answered unavailable because no allow can be carried out here. */
   // i18n-exempt: served to the asking agent, which reads English
   cannotConfirm: `Nothing was asked: ${CANNOT_CONFIRM}, so this run cannot be allowed. ${REPORT_IT}`,
+  /**
+   * Beside an inject that answered unavailable because 1Password's own prompt got no answer
+   * within the request lifetime (`reason: "onepassword-prompt"`).
+   */
+  // i18n-exempt: served to the asking agent, which reads English
+  onePasswordPrompt: (where: string) =>
+    `Nothing ran: 1Password's approval prompt waited on ${where} and got no answer in time, so no credential was read. Say in your report that the captain must approve Infinitary in the 1Password app on ${where}, then inject again with a new --id.`,
   /** Beside an inject that answered unavailable: no card was raised. */
   refused: `Nothing was asked: this request did not pass its checks. Run \`${SECRETS_COMMAND} check\` with the same --env and program to see which one, then inject again with a new --id.`,
 } as const;

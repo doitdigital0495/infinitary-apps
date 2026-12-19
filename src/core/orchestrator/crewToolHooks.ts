@@ -34,7 +34,7 @@ import {
 } from "../paths";
 import type { PanelPlaceResult } from "../personal/personalExtensions";
 import { renderPlaceText } from "../pi/panelTools";
-import { forOlderComputer } from "../secrets/elsewhere";
+import { forOlderComputer, withoutPromptReason } from "../secrets/elsewhere";
 import { followCompletions } from "../session/followCompletions";
 import {
   type LimitedRequest,
@@ -66,6 +66,8 @@ import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./
 import { deliverableOf } from "./workShape";
 
 const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
+/** The typed 1Password prompt reason on a receipt (`secrets-onepassword-desktop.md`). */
+const SECRETS_ONEPASSWORD_DESKTOP = contractChange("secrets-onepassword-desktop");
 /** Allow for this task on a computer that runs work (`secret-task-yes-elsewhere.md`). */
 const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
 
@@ -82,12 +84,14 @@ export function usesForComputer<T extends Pick<SecretUsesElsewhere, "use">>(
 ): T {
   const inPlace = machines?.listsChange?.(machine, SECRET_TASK_YES_ELSEWHERE) === true;
   const confirmation = machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION) === true;
-  if (!inPlace && confirmation) return uses;
+  const promptReason = machines?.listsChange?.(machine, SECRETS_ONEPASSWORD_DESKTOP) === true;
+  if (!inPlace && confirmation && promptReason) return uses;
   return {
     ...uses,
     use: async (computer, input) => {
       const answer = await uses.use(inPlace ? { ...computer, inPlace: true } : computer, input);
-      return confirmation ? answer : forOlderComputer(answer);
+      if (!confirmation) return forOlderComputer(answer);
+      return promptReason ? answer : withoutPromptReason(answer);
     },
   };
 }

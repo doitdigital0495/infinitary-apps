@@ -8,8 +8,19 @@ const vaultSchema = z.strictObject({
   name: z.string().min(1),
 });
 
+/**
+ * `service-account` keeps a token as the hidden entry; `desktop` keeps only the
+ * account name 1Password's own app signs in, never a password or Secret Key.
+ */
+export const onePasswordModeSchema = z.enum(["service-account", "desktop"]);
+export type OnePasswordMode = z.infer<typeof onePasswordModeSchema>;
+
 const recordSchema = z.strictObject({
   version: z.literal(1),
+  /** A record an earlier build saved names no mode and is a service account. */
+  mode: onePasswordModeSchema.default("service-account"),
+  /** The account name typed for a desktop sign-in, shown in Settings. */
+  account: z.string().min(1).optional(),
   keyRef: z.string().min(1),
   connectedAt: z.number(),
   vaults: z.array(vaultSchema),
@@ -19,9 +30,9 @@ const recordSchema = z.strictObject({
 export type OnePasswordRecord = z.infer<typeof recordSchema>;
 
 /**
- * Non-secret metadata for the 1Password service account connection.
- * The service account token itself lives exclusively as a hidden Secrets entry
- * referenced by `keyRef` (docs/integrations.md, "Keys").
+ * Non-secret metadata for the 1Password connection, a service account or the
+ * person's own account. The token or account name itself lives exclusively as a
+ * hidden Secrets entry referenced by `keyRef` (docs/integrations.md, "Keys").
  */
 export class OnePasswordStore {
   private readonly file: string;
@@ -41,7 +52,11 @@ export class OnePasswordStore {
   }
 
   write(record: Omit<OnePasswordRecord, "version"> & { vaults: OnePasswordVault[] }): void {
-    const full: OnePasswordRecord = { version: 1, ...record };
+    // A service account keeps the shape the first build wrote, which its strict parser
+    // reads on a shared profile; only an own account adds `mode`, and an older build then
+    // reads no connection rather than a wrong one.
+    const { mode, ...rest } = record;
+    const full = { version: 1, ...(mode === "desktop" ? { mode } : {}), ...rest };
     mkdirSync(dirname(this.file), { recursive: true, mode: 0o700 });
     const tmp = `${this.file}.tmp`;
     writeFileSync(tmp, `${JSON.stringify(full, null, 2)}\n`, { mode: 0o600 });

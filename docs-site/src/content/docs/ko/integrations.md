@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "f8b40f091bfc5b65"
 title: 연동
 description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등항해사와 선원들이 닿을 수 있게 하고, 각각이 묻지 않고 할 수 있는 일을 정하세요.
 ---
@@ -425,11 +425,13 @@ Gmail 자동화는 새 메일이 온 대화가 어느 것인지 메일이 도착
 
 ## 1Password {#1password}
 
-1Password는 1Password 서비스 계정을 [시크릿](/ko/secrets/#link-from-1password)의 실시간 소스로 연결합니다.
+1Password는 1Password 서비스 계정을 [Secrets](/ko/secrets/#link-from-1password)의 실시간 소스로 연결합니다.
 에이전트 작업은 제공하지 않으므로 일등항해사나 크루가 보관함을 탐색하거나 1Password를 직접 호출할 수 없습니다.
 
+본인 계정은 아직 제공되지 않습니다. 1Password가 값을 읽지 않고 안정적인 ID로 필드를 지정할 수 있게 될 때까지 Mac을 포함해 설정에서 이 선택지를 끕니다. 당분간 서비스 계정을 사용하세요.
+
 1. **연결** 아래에서 **1Password**를 선택합니다.
-2. 가려진 입력란에 1Password 서비스 계정 토큰을 붙여넣고 **1Password 연결**을 선택합니다.
+2. **서비스 계정**을(를) 선택하고 토큰을 가려진 토큰 입력란에 붙여 넣은 뒤 **1Password 연결**을(를) 선택합니다.
 3. Infinitary는 토큰을 시크릿에 숨겨 보관하고 접근 가능한 보관함 목록을 표시하며, 쓰기 권한이 있거나 여러 보관함에 접근할 수 있으면 경고합니다.
 
 전용 보관함 하나로 제한된 읽기 전용 서비스 계정을 사용하세요.

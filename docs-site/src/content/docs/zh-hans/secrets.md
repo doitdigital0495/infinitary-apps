@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: 机密
 description: 保存船员需要的密码和密钥，在卡片上逐次允许每一次使用，并查看是什么用了它们。
 ---
@@ -293,7 +293,7 @@ Infinitary 使用它们时不会询问，因为登录或添加带密钥的服务
 
 ## 从 1Password 关联 {#link-from-1password}
 
-在 **设置** → **集成** 中连接 1Password 服务账号后，你可以直接关联 1Password 中的项目，无需把值复制到 Infinitary。
+在 **设置**、**集成** 中用服务账户连接 1Password 后，你可以直接从 1Password 关联项目，而无需把它们的值复制到 Infinitary。
 
 1. 在 **设置** → **密钥** 中选择 **从 1Password 关联**，或在船员的请求卡片上选择 **从 1Password 选择**。
 2. 按名称选择保险库、项目和字段，或粘贴 1Password 密钥引用（`op://Vault/Item/field`）。

@@ -777,40 +777,57 @@ export function IntegrationsTab(
               color: "var(--fg-2)",
             }}
           >
-            <p style={{ margin: 0 }} data-onepassword-vaults="">
-              {integration.onepassword.vaults.length > 0
-                ? m.integrationsOnePasswordVaults({
-                    vaults: formatList(integration.onepassword.vaults.map((v) => v.name)),
-                  })
-                : m.integrationsOnePasswordNoVaults()}
-            </p>
-            <p style={{ margin: 0, color: "var(--fg-2)" }} data-onepassword-readonly-advice="">
-              {m.integrationsOnePasswordReadOnlyAdvice()}
-            </p>
-            {integration.onepassword.multiVault && (
-              <p
-                style={{ margin: 0, color: "var(--warn)" }}
-                role="status"
-                data-onepassword-warn-multi=""
-              >
-                {m.integrationsOnePasswordWarnMultiVault({
-                  count: String(integration.onepassword.vaults.length),
-                })}
-              </p>
+            {integration.onepassword.mode === "desktop" ? (
+              <>
+                <p style={{ margin: 0 }} data-onepassword-account-linked="">
+                  {m.integrationsOnePasswordAccountLinked({
+                    account: integration.onepassword.account ?? "",
+                  })}
+                </p>
+                <p style={{ margin: 0, color: "var(--fg-2)" }} data-onepassword-account-advice="">
+                  {m.integrationsOnePasswordAccountAdvice()}
+                </p>
+              </>
+            ) : (
+              <>
+                <p style={{ margin: 0 }} data-onepassword-vaults="">
+                  {integration.onepassword.vaults.length > 0
+                    ? m.integrationsOnePasswordVaults({
+                        vaults: formatList(integration.onepassword.vaults.map((v) => v.name)),
+                      })
+                    : m.integrationsOnePasswordNoVaults()}
+                </p>
+                <p style={{ margin: 0, color: "var(--fg-2)" }} data-onepassword-readonly-advice="">
+                  {m.integrationsOnePasswordReadOnlyAdvice()}
+                </p>
+                {integration.onepassword.multiVault && (
+                  <p
+                    style={{ margin: 0, color: "var(--warn)" }}
+                    role="status"
+                    data-onepassword-warn-multi=""
+                  >
+                    {m.integrationsOnePasswordWarnMultiVault({
+                      count: String(integration.onepassword.vaults.length),
+                    })}
+                  </p>
+                )}
+              </>
             )}
             <p style={{ margin: 0, color: "var(--fg-3)" }} data-onepassword-no-actions="">
               {m.integrationsOnePasswordNoActions()}
             </p>
             <div style={{ display: "flex", gap: "var(--space-2)" }}>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                data-onepassword-replace=""
-                onClick={() => setOnePasswordSetup("replace")}
-              >
-                {m.integrationsOnePasswordReplace()}
-              </Button>
+              {integration.onepassword.mode !== "desktop" && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  data-onepassword-replace=""
+                  onClick={() => setOnePasswordSetup("replace")}
+                >
+                  {m.integrationsOnePasswordReplace()}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="ghost"

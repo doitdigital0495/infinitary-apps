@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "f8b40f091bfc5b65"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -428,8 +428,10 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
 1Password connecte un compte de service 1Password comme source en direct pour [Secrets](/fr/secrets/#link-from-1password).
 Il n'expose aucune action aux agents : votre second et votre équipage ne parcourent jamais vos coffres et n'appellent jamais 1Password directement.
 
+Votre propre compte n'est pas encore proposé : les réglages laissent ce choix désactivé tant que 1Password ne peut pas désigner un champ par un identifiant stable sans lire sa valeur, y compris sur un Mac. Utilisez un compte de service pour l'instant.
+
 1. Sous **Connexions**, choisissez **1Password**.
-2. Collez votre jeton de compte de service 1Password dans le champ masqué et choisissez **Connecter 1Password**.
+2. Choisissez **Un compte de service**, collez son jeton dans le champ de jeton masqué et choisissez **Connecter 1Password**.
 3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles et vous avertit s'il peut écrire dans un coffre ou accéder à plusieurs coffres.
 
 Utilisez un compte de service en lecture seule limité à un seul coffre dédié.

@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: シークレット
 description: 乗組員に必要なパスワードやキーを保管し、使うたびにカードで許可し、何がそれを使ったかを確認できます。
 ---
@@ -293,7 +293,7 @@ Linux でシークレットの保管場所にまだキーリングがない場�
 
 ## 1Password からリンクする {#link-from-1password}
 
-**設定** → **インテグレーション**で 1Password のサービスアカウントを接続すると、値を Infinitary にコピーせずに 1Password の項目を直接リンクできます。
+**設定**、**インテグレーション** で 1Password をサービスアカウントで接続すると、値を Infinitary にコピーせずに、1Password から直接項目をリンクできます。
 
 1. **設定** → **シークレット**で **1Password からリンク** を選ぶか、クルーの依頼カードで **1Password から選択** を選びます。
 2. 保管庫・項目・フィールドを名前で選ぶか、1Password のシークレット参照（`op://Vault/Item/field`）を貼り付けます。

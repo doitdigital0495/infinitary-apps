@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: 비밀 정보
 description: 선원들에게 필요한 암호와 키를 보관하고, 카드에서 사용을 하나씩 허용하고, 무엇이 사용했는지 확인하세요.
 ---
@@ -293,7 +293,7 @@ Infinitary가 보관한 것을 더 이상 읽을 수 없으면 비밀 정보에 
 
 ## 1Password에서 연결 {#link-from-1password}
 
-**설정** → **연동**에서 1Password 서비스 계정을 연결하면 값을 Infinitary에 복사하지 않고 1Password 항목을 바로 연결할 수 있습니다.
+**설정**, **연동**에서 1Password를 서비스 계정으로 연결하면 값을 Infinitary에 복사하지 않고 1Password에서 바로 항목을 연결할 수 있습니다.
 
 1. **설정** → **시크릿**에서 **1Password에서 연결**을 선택하거나 크루 요청 카드에서 **1Password에서 선택**을 선택합니다.
 2. 보관함, 항목, 필드를 이름으로 선택하거나 1Password 시크릿 참조(`op://Vault/Item/field`)를 붙여넣습니다.

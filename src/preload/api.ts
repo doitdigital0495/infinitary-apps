@@ -1059,6 +1059,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       },
       onepassword: {
         connect: (input) => invoke("inf:integrations:onepassword:connect", input),
+        desktop: () => invoke("inf:integrations:onepassword:desktop"),
         vaults: () => invoke("inf:integrations:onepassword:vaults"),
         items: (vaultId) => invoke("inf:integrations:onepassword:items", { vaultId }),
         fields: (vaultId, itemId) =>

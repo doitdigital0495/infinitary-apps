@@ -2353,11 +2353,23 @@ public enum PhoneMessages {
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
     public static func `integrationsMollieUnverifiedSignIn`() -> String { PhoneWords.format("integrationsMollieUnverifiedSignIn", []) }
     public static func `integrationsMollieWriteScopeRefused`(`scopes`: String) -> String { PhoneWords.format("integrationsMollieWriteScopeRefused", [`scopes`]) }
+    public static func `integrationsOnePasswordAccountAdvice`() -> String { PhoneWords.format("integrationsOnePasswordAccountAdvice", []) }
+    public static func `integrationsOnePasswordAccountHint`(`computer`: String) -> String { PhoneWords.format("integrationsOnePasswordAccountHint", [`computer`]) }
+    public static func `integrationsOnePasswordAccountLinked`(`account`: String) -> String { PhoneWords.format("integrationsOnePasswordAccountLinked", [`account`]) }
+    public static func `integrationsOnePasswordAccountName`() -> String { PhoneWords.format("integrationsOnePasswordAccountName", []) }
+    public static func `integrationsOnePasswordAccountNamePlaceholder`() -> String { PhoneWords.format("integrationsOnePasswordAccountNamePlaceholder", []) }
     public static func `integrationsOnePasswordCancel`() -> String { PhoneWords.format("integrationsOnePasswordCancel", []) }
     public static func `integrationsOnePasswordConnect`() -> String { PhoneWords.format("integrationsOnePasswordConnect", []) }
+    public static func `integrationsOnePasswordConnectAccount`() -> String { PhoneWords.format("integrationsOnePasswordConnectAccount", []) }
     public static func `integrationsOnePasswordConnecting`() -> String { PhoneWords.format("integrationsOnePasswordConnecting", []) }
+    public static func `integrationsOnePasswordDeferred`() -> String { PhoneWords.format("integrationsOnePasswordDeferred", []) }
     public static func `integrationsOnePasswordDisconnect`() -> String { PhoneWords.format("integrationsOnePasswordDisconnect", []) }
+    public static func `integrationsOnePasswordMode`() -> String { PhoneWords.format("integrationsOnePasswordMode", []) }
+    public static func `integrationsOnePasswordModeAccount`() -> String { PhoneWords.format("integrationsOnePasswordModeAccount", []) }
+    public static func `integrationsOnePasswordModeService`() -> String { PhoneWords.format("integrationsOnePasswordModeService", []) }
     public static func `integrationsOnePasswordNoActions`() -> String { PhoneWords.format("integrationsOnePasswordNoActions", []) }
+    public static func `integrationsOnePasswordNoApp`(`computer`: String) -> String { PhoneWords.format("integrationsOnePasswordNoApp", [`computer`]) }
+    public static func `integrationsOnePasswordNoScreen`(`computer`: String) -> String { PhoneWords.format("integrationsOnePasswordNoScreen", [`computer`]) }
     public static func `integrationsOnePasswordNoVaults`() -> String { PhoneWords.format("integrationsOnePasswordNoVaults", []) }
     public static func `integrationsOnePasswordReadOnlyAdvice`() -> String { PhoneWords.format("integrationsOnePasswordReadOnlyAdvice", []) }
     public static func `integrationsOnePasswordReplace`() -> String { PhoneWords.format("integrationsOnePasswordReplace", []) }
@@ -9991,11 +10003,23 @@ extension PhoneWords {
         "integrationsMcpWindowsOpensWithApp": ["file"],
         "integrationsMollieUnverifiedSignIn": [],
         "integrationsMollieWriteScopeRefused": ["scopes"],
+        "integrationsOnePasswordAccountAdvice": [],
+        "integrationsOnePasswordAccountHint": ["computer"],
+        "integrationsOnePasswordAccountLinked": ["account"],
+        "integrationsOnePasswordAccountName": [],
+        "integrationsOnePasswordAccountNamePlaceholder": [],
         "integrationsOnePasswordCancel": [],
         "integrationsOnePasswordConnect": [],
+        "integrationsOnePasswordConnectAccount": [],
         "integrationsOnePasswordConnecting": [],
+        "integrationsOnePasswordDeferred": [],
         "integrationsOnePasswordDisconnect": [],
+        "integrationsOnePasswordMode": [],
+        "integrationsOnePasswordModeAccount": [],
+        "integrationsOnePasswordModeService": [],
         "integrationsOnePasswordNoActions": [],
+        "integrationsOnePasswordNoApp": ["computer"],
+        "integrationsOnePasswordNoScreen": ["computer"],
         "integrationsOnePasswordNoVaults": [],
         "integrationsOnePasswordReadOnlyAdvice": [],
         "integrationsOnePasswordReplace": [],

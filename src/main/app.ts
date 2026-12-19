@@ -1124,6 +1124,7 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            humanScreen: desktopScreen,
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             ...(hooks?.shutdownSignal ? { shutdownSignal: hooks.shutdownSignal } : {}),
           });

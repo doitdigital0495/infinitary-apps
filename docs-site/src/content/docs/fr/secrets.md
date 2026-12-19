@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -293,7 +293,7 @@ Voir aussi [Vos autres ordinateurs](/fr/your-other-computers/#move-your-first-ma
 
 ## Lier depuis 1Password {#link-from-1password}
 
-Une fois un compte de service 1Password connecté dans **Réglages** → **Intégrations**, vous pouvez lier des éléments directement depuis 1Password sans copier leurs valeurs dans Infinitary.
+Une fois 1Password connecté dans **Réglages**, puis **Intégrations**, avec un compte de service, vous pouvez lier des éléments directement depuis 1Password sans copier leurs valeurs dans Infinitary.
 
 1. Choisissez **Lier depuis 1Password** dans **Réglages** → **Secrets**, ou **Choisir depuis 1Password** sur la carte de demande d'un équipier.
 2. Sélectionnez un coffre, un élément et un champ par leur nom, ou collez une référence secrète 1Password (`op://Vault/Item/field`).

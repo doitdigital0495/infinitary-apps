@@ -95,6 +95,8 @@ export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 export const INTEGRATION_RUNS_AT = contractChange("integration-runs-at");
 /** 1Password integration kind and linked Secrets entries (`secrets-onepassword.md`). */
 export const SECRETS_ONEPASSWORD = contractChange("secrets-onepassword");
+/** 1Password's own-account connection, its `mode` and `account` on the row (`secrets-onepassword-desktop.md`). */
+export const SECRETS_ONEPASSWORD_DESKTOP = contractChange("secrets-onepassword-desktop");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
@@ -452,17 +454,22 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
           (dropOnePassword && field === "onepassword"),
       );
       const dropActionTool = unread.includes("actionTool");
+      const dropDesktop = unread.includes("onepasswordDesktop") && !dropOnePassword;
       const rows =
-        rowFields.length > 0 || dropActionTool
+        rowFields.length > 0 || dropActionTool || dropDesktop
           ? {
               ...(unread.includes("runsRevision")
                 ? (without(filtered, ["refreshPending"]) as object)
                 : filtered),
               integrations: filtered.integrations.map((row) => {
-                const stripped = (rowFields.length > 0 ? without(row, rowFields) : row) as Record<
+                const base = (rowFields.length > 0 ? without(row, rowFields) : row) as Record<
                   string,
                   unknown
                 >;
+                const stripped =
+                  dropDesktop && base.onepassword && typeof base.onepassword === "object"
+                    ? { ...base, onepassword: without(base.onepassword, ["mode", "account"]) }
+                    : base;
                 if (!dropActionTool || !Array.isArray(stripped.actions)) return stripped;
                 return {
                   ...stripped,
@@ -551,7 +558,8 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("signInAttempt") ||
       unread.includes("actionTool") ||
       unread.includes("bankIntegration") ||
-      unread.includes("onepassword"))
+      unread.includes("onepassword") ||
+      unread.includes("onepasswordDesktop"))
   );
 }
 

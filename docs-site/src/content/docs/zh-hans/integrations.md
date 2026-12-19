@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "f8b40f091bfc5b65"
 title: 集成
 description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让你的大副和船员能够访问它们，并选择每一项可以不经询问就做什么。
 ---
@@ -425,11 +425,13 @@ Gmail 自动化会在邮件到达后约六分钟内得知哪个会话收到了�
 
 ## 1Password {#1password}
 
-1Password 通过服务账号作为 [密钥](/zh-hans/secrets/#link-from-1password) 的实时来源。
+1Password 会连接 1Password 服务账户，作为 [Secrets](/zh-hans/secrets/#link-from-1password) 的实时来源。
 它不向代理开放任何操作：大副和船员不会浏览你的保险库，也不会直接调用 1Password。
 
+暂不提供你自己的账户：在 1Password 能够不读取值而用稳定 ID 指明字段之前，设置会关闭这个选项，Mac 上也一样。目前请使用服务账户。
+
 1. 在 **连接** 下选择 **1Password**。
-2. 将 1Password 服务账号令牌粘贴到掩码输入框中，然后选择 **连接 1Password**。
+2. 选择 **服务账户**，将其令牌粘贴到隐藏的令牌框中，然后选择 **连接 1Password**。
 3. Infinitary 会将令牌隐藏保存在密钥中，列出可访问的保险库，并在令牌具备写入权限或可访问多个保险库时发出警告。
 
 建议使用仅限单个专用保险库的只读服务账号。

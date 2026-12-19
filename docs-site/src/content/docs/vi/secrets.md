@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -293,7 +293,7 @@ Xem thêm [Các máy tính khác của bạn](/vi/your-other-computers/#move-you
 
 ## Liên kết từ 1Password {#link-from-1password}
 
-Sau khi kết nối tài khoản dịch vụ 1Password trong **Cài đặt** → **Tích hợp**, bạn có thể liên kết mục trực tiếp từ 1Password mà không sao chép giá trị vào Infinitary.
+Sau khi bạn kết nối 1Password trong **Cài đặt**, rồi **Tích hợp**, bằng tài khoản dịch vụ, bạn có thể liên kết các mục trực tiếp từ 1Password mà không sao chép giá trị của chúng vào Infinitary.
 
 1. Chọn **Liên kết từ 1Password** trong **Cài đặt** → **Bí mật**, hoặc chọn **Chọn từ 1Password** trên thẻ yêu cầu của thành viên đội.
 2. Chọn kho, mục và trường theo tên, hoặc dán tham chiếu bí mật 1Password (`op://Vault/Item/field`).

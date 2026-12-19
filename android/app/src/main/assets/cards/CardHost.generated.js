@@ -80877,6 +80877,163 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Mollie granted write permission (${scopes}). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.`;
   }
+  function integrationsOnePasswordAccountAdvice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب 1Password موافقتك على Infinitary مجددًا بعد 10 دقائق من الخمول أو عند القفل. يقرأ Infinitary العناصر التي تربطها فقط، رغم أن 1Password يمنحه الوصول إلى حسابك بالكامل.`;
+      case "de":
+        return `1Password bittet dich nach 10 Minuten Inaktivität oder einer Sperre erneut, Infinitary freizugeben. Infinitary liest nur die Einträge, die du verknüpfst, obwohl 1Password ihm dein ganzes Konto freigibt.`;
+      case "es":
+        return `1Password te pide aprobar Infinitary de nuevo tras 10 minutos de inactividad o un bloqueo. Infinitary solo lee los elementos que vinculas, aunque 1Password le da acceso a toda tu cuenta.`;
+      case "fr":
+        return `1Password vous demande d'approuver de nouveau Infinitary après 10 minutes d'inactivité ou un verrouillage. Infinitary ne lit que les éléments que vous liez, bien que 1Password lui donne accès à tout votre compte.`;
+      case "ja":
+        return `10分間操作がない場合やロック後は、1Password が Infinitary の承認を再度求めます。1Password はアカウント全体へのアクセスを許可しますが、Infinitary はリンクした項目だけを読み取ります。`;
+      case "ko":
+        return `10분간 사용하지 않거나 잠기면 1Password가 Infinitary 승인을 다시 요청합니다. 1Password가 계정 전체에 대한 접근을 허용하더라도 Infinitary는 연결한 항목만 읽습니다.`;
+      case "pt-BR":
+        return `O 1Password pede que você aprove o Infinitary de novo após 10 minutos de inatividade ou um bloqueio. O Infinitary lê apenas os itens que você vincula, embora o 1Password dê acesso a toda a sua conta.`;
+      case "ru":
+        return `1Password снова попросит подтвердить Infinitary после 10 минут бездействия или блокировки. Infinitary читает только связанные вами элементы, хотя 1Password даёт ему доступ ко всей учётной записи.`;
+      case "vi":
+        return `1Password yêu cầu bạn phê duyệt lại Infinitary sau 10 phút không hoạt động hoặc khi khóa. Infinitary chỉ đọc các mục bạn liên kết, dù 1Password cấp cho nó toàn bộ tài khoản của bạn.`;
+      case "zh-Hans":
+        return `闲置 10 分钟或锁定后，1Password 会请你再次批准 Infinitary。尽管 1Password 授予它整个账户的访问权，Infinitary 只会读取你链接的项目。`;
+      case "zh-Hant":
+        return `閒置 10 分鐘或鎖定後，1Password 會請你再次核准 Infinitary。儘管 1Password 授予它整個帳戶的存取權，Infinitary 只會讀取你連結的項目。`;
+      case "en-XA":
+        return `[1Þáššŵöŕð ášķš ýöû ţö áþþŕöṽé Îñƒîñîţáŕý áĝáîñ áƒţéŕ 10 îðļé ɱîñûţéš öŕ á ļöçķ. Îñƒîñîţáŕý ŕéáðš öñļý ţĥé îţéɱš ýöû ļîñķ, áļţĥöûĝĥ 1Þáššŵöŕð ĝŕáñţš îţ ýöûŕ ŵĥöļé áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮1Password asks you to approve Infinitary again after 10 idle minutes or a lock. Infinitary reads only the items you link, although 1Password grants it your whole account.‬`;
+    }
+    return `1Password asks you to approve Infinitary again after 10 idle minutes or a lock. Infinitary reads only the items you link, although 1Password grants it your whole account.`;
+  }
+  function integrationsOnePasswordAccountHint(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في تطبيق 1Password على ${computer}، افتح Settings → Developer وفعّل Integrate with other apps. سيطلب 1Password بعدها موافقتك على Infinitary، ويطلبها مجددًا بعد 10 دقائق من الخمول أو عند القفل. لا يحتفظ Infinitary أبدًا بكلمة مرورك أو Secret Key.`;
+      case "de":
+        return `Öffne in der 1Password-App auf ${computer} Einstellungen → Developer und schalte Integrate with other apps ein. 1Password bittet dich dann, Infinitary freizugeben, und fragt nach 10 Minuten Inaktivität oder einer Sperre erneut. Infinitary speichert nie dein Passwort oder deinen Secret Key.`;
+      case "es":
+        return `En la app de 1Password de ${computer}, abre Settings → Developer y activa Integrate with other apps. 1Password te pedirá que apruebes Infinitary y volverá a pedirlo tras 10 minutos de inactividad o un bloqueo. Infinitary nunca guarda tu contraseña ni tu Secret Key.`;
+      case "fr":
+        return `Dans l'app 1Password sur ${computer}, ouvrez Settings → Developer et activez Integrate with other apps. 1Password vous demande alors d'approuver Infinitary, puis le redemande après 10 minutes d'inactivité ou un verrouillage. Infinitary ne conserve jamais votre mot de passe ni votre Secret Key.`;
+      case "ja":
+        return `${computer} の 1Password アプリで、Settings → Developer を開き、Integrate with other apps をオンにします。1Password が Infinitary の承認を求め、10分間操作がない場合やロック後に再度求めます。Infinitary はパスワードや Secret Key を保存しません。`;
+      case "ko":
+        return `${computer}의 1Password 앱에서 Settings → Developer를 열고 Integrate with other apps를 켜세요. 그러면 1Password가 Infinitary 승인을 요청하고, 10분간 사용하지 않거나 잠기면 다시 요청합니다. Infinitary는 비밀번호나 Secret Key를 저장하지 않습니다.`;
+      case "pt-BR":
+        return `No app do 1Password em ${computer}, abra Settings → Developer e ative Integrate with other apps. O 1Password então pede que você aprove o Infinitary e pede de novo após 10 minutos de inatividade ou um bloqueio. O Infinitary nunca guarda sua senha nem sua Secret Key.`;
+      case "ru":
+        return `В приложении 1Password на ${computer} откройте Settings → Developer и включите Integrate with other apps. Затем 1Password попросит подтвердить Infinitary и спросит снова после 10 минут бездействия или блокировки. Infinitary никогда не хранит ваш пароль или Secret Key.`;
+      case "vi":
+        return `Trong ứng dụng 1Password trên ${computer}, mở Settings → Developer và bật Integrate with other apps. 1Password sẽ yêu cầu bạn phê duyệt Infinitary và hỏi lại sau 10 phút không hoạt động hoặc khi khóa. Infinitary không bao giờ lưu mật khẩu hay Secret Key của bạn.`;
+      case "zh-Hans":
+        return `在 ${computer} 上的 1Password 应用中，打开 Settings → Developer 并开启 Integrate with other apps。随后 1Password 会请你批准 Infinitary，闲置 10 分钟或锁定后会再次询问。Infinitary 从不保存你的密码或 Secret Key。`;
+      case "zh-Hant":
+        return `在 ${computer} 上的 1Password 應用程式中，開啟 Settings → Developer 並開啟 Integrate with other apps。接著 1Password 會請你核准 Infinitary，閒置 10 分鐘或鎖定後會再次詢問。Infinitary 絕不保存你的密碼或 Secret Key。`;
+      case "en-XA":
+        return `[Îñ ţĥé 1Þáššŵöŕð áþþ öñ ${computer}, öþéñ Šéţţîñĝš → Ðéṽéļöþéŕ áñð ţûŕñ öñ Îñţéĝŕáţé ŵîţĥ öţĥéŕ áþþš. 1Þáššŵöŕð ţĥéñ ášķš ýöû ţö áþþŕöṽé Îñƒîñîţáŕý, áñð ášķš áĝáîñ áƒţéŕ 10 îðļé ɱîñûţéš öŕ á ļöçķ. Îñƒîñîţáŕý ñéṽéŕ ķééþš ýöûŕ þáššŵöŕð öŕ Šéçŕéţ Ķéý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮In the 1Password app on ‬${computer}‮, open Settings → Developer and turn on Integrate with other apps. 1Password then asks you to approve Infinitary, and asks again after 10 idle minutes or a lock. Infinitary never keeps your password or Secret Key.‬`;
+    }
+    return `In the 1Password app on ${computer}, open Settings → Developer and turn on Integrate with other apps. 1Password then asks you to approve Infinitary, and asks again after 10 idle minutes or a lock. Infinitary never keeps your password or Secret Key.`;
+  }
+  function integrationsOnePasswordAccountLinked(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسابك الشخصي: ${account}`;
+      case "de":
+        return `Dein eigenes Konto: ${account}`;
+      case "es":
+        return `Tu propia cuenta: ${account}`;
+      case "fr":
+        return `Votre propre compte : ${account}`;
+      case "ja":
+        return `自分のアカウント: ${account}`;
+      case "ko":
+        return `내 계정: ${account}`;
+      case "pt-BR":
+        return `Sua própria conta: ${account}`;
+      case "ru":
+        return `Ваша собственная учётная запись: ${account}`;
+      case "vi":
+        return `Tài khoản của chính bạn: ${account}`;
+      case "zh-Hans":
+        return `你自己的账户：${account}`;
+      case "zh-Hant":
+        return `你自己的帳戶：${account}`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ áççöûñţ: ${account} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Your own account: ‬${account}`;
+    }
+    return `Your own account: ${account}`;
+  }
+  function integrationsOnePasswordAccountName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم الحساب`;
+      case "de":
+        return `Kontoname`;
+      case "es":
+        return `Nombre de la cuenta`;
+      case "fr":
+        return `Nom du compte`;
+      case "ja":
+        return `アカウント名`;
+      case "ko":
+        return `계정 이름`;
+      case "pt-BR":
+        return `Nome da conta`;
+      case "ru":
+        return `Имя учётной записи`;
+      case "vi":
+        return `Tên tài khoản`;
+      case "zh-Hans":
+        return `账户名称`;
+      case "zh-Hant":
+        return `帳戶名稱`;
+      case "en-XA":
+        return `[Åççöûñţ ñáɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Account name‬`;
+    }
+    return `Account name`;
+  }
+  function integrationsOnePasswordAccountNamePlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم حسابك كما يعرضه تطبيق 1Password`;
+      case "de":
+        return `Dein Kontoname, wie ihn die 1Password-App anzeigt`;
+      case "es":
+        return `El nombre de tu cuenta, como lo muestra la app de 1Password`;
+      case "fr":
+        return `Le nom de votre compte, tel que l'app 1Password l'affiche`;
+      case "ja":
+        return `1Password アプリに表示されるアカウント名`;
+      case "ko":
+        return `1Password 앱에 표시되는 계정 이름`;
+      case "pt-BR":
+        return `O nome da sua conta, como o app do 1Password mostra`;
+      case "ru":
+        return `Имя вашей учётной записи, как его показывает приложение 1Password`;
+      case "vi":
+        return `Tên tài khoản của bạn, như ứng dụng 1Password hiển thị`;
+      case "zh-Hans":
+        return `你的账户名称，与 1Password 应用中显示的一致`;
+      case "zh-Hant":
+        return `你的帳戶名稱，與 1Password 應用程式中顯示的一致`;
+      case "en-XA":
+        return `[Ýöûŕ áççöûñţ ñáɱé, áš ţĥé 1Þáššŵöŕð áþþ šĥöŵš îţ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your account name, as the 1Password app shows it‬`;
+    }
+    return `Your account name, as the 1Password app shows it`;
+  }
   function integrationsOnePasswordCancel() {
     switch (currentLanguage()) {
       case "ar":
@@ -80939,6 +81096,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connect 1Password`;
   }
+  function integrationsOnePasswordConnectAccount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط حسابي`;
+      case "de":
+        return `Mein Konto verknüpfen`;
+      case "es":
+        return `Vincular mi cuenta`;
+      case "fr":
+        return `Lier mon compte`;
+      case "ja":
+        return `自分のアカウントをリンク`;
+      case "ko":
+        return `내 계정 연결`;
+      case "pt-BR":
+        return `Vincular minha conta`;
+      case "ru":
+        return `Связать мою учётную запись`;
+      case "vi":
+        return `Liên kết tài khoản của tôi`;
+      case "zh-Hans":
+        return `链接我的账户`;
+      case "zh-Hant":
+        return `連結我的帳戶`;
+      case "en-XA":
+        return `[Ļîñķ ɱý áççöûñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Link my account‬`;
+    }
+    return `Link my account`;
+  }
   function integrationsOnePasswordConnecting() {
     switch (currentLanguage()) {
       case "ar":
@@ -80969,6 +81157,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Connecting…‬`;
     }
     return `Connecting…`;
+  }
+  function integrationsOnePasswordDeferred() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر ربط حسابك الخاص حتى يتمكن 1Password من تسمية حقل بمعرّف ثابت دون قراءة قيمته. استخدم حساب خدمة في الوقت الحالي.`;
+      case "de":
+        return `Das Verknüpfen deines eigenen Kontos wartet darauf, dass 1Password ein Feld über eine stabile ID benennen kann, ohne seinen Wert zu lesen. Verwende vorerst ein Service-Konto.`;
+      case "es":
+        return `Vincular tu propia cuenta espera a que 1Password pueda nombrar un campo con un ID estable sin leer su valor. Usa una cuenta de servicio por ahora.`;
+      case "fr":
+        return `La liaison de votre propre compte attend que 1Password puisse désigner un champ par un identifiant stable sans lire sa valeur. Utilisez un compte de service pour l'instant.`;
+      case "ja":
+        return `自分のアカウントのリンクは、1Password が値を読み取らずに安定した ID でフィールドを指定できるようになるまで利用できません。当面はサービスアカウントを使用してください。`;
+      case "ko":
+        return `본인 계정 연결은 1Password가 값을 읽지 않고 안정적인 ID로 필드를 지정할 수 있게 될 때까지 제공되지 않습니다. 당분간 서비스 계정을 사용하세요.`;
+      case "pt-BR":
+        return `A vinculação da sua própria conta aguarda o 1Password poder nomear um campo por um ID estável sem ler o valor. Use uma conta de serviço por enquanto.`;
+      case "ru":
+        return `Привязка собственной учётной записи станет доступна, когда 1Password сможет указывать поле по стабильному ID, не читая его значение. Пока используйте сервисную учётную запись.`;
+      case "vi":
+        return `Việc liên kết tài khoản của riêng bạn chờ đến khi 1Password có thể gọi tên một trường bằng ID ổn định mà không đọc giá trị của nó. Hiện hãy dùng tài khoản dịch vụ.`;
+      case "zh-Hans":
+        return `在 1Password 能够不读取值而用稳定 ID 指明字段之前，暂不提供关联你自己的账户。目前请使用服务账户。`;
+      case "zh-Hant":
+        return `在 1Password 能夠不讀取值而以穩定 ID 指明欄位之前，暫不提供連結你自己的帳戶。目前請使用服務帳戶。`;
+      case "en-XA":
+        return `[Ļîñķîñĝ ýöûŕ öŵñ áççöûñţ ŵáîţš ûñţîļ 1Þáššŵöŕð çáñ ñáɱé á ƒîéļð ƀý á šţáƀļé ÎÐ ŵîţĥöûţ ŕéáðîñĝ îţš ṽáļûé. Ûšé á šéŕṽîçé áççöûñţ ƒöŕ ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Linking your own account waits until 1Password can name a field by a stable ID without reading its value. Use a service account for now.‬`;
+    }
+    return `Linking your own account waits until 1Password can name a field by a stable ID without reading its value. Use a service account for now.`;
   }
   function integrationsOnePasswordDisconnect() {
     switch (currentLanguage()) {
@@ -81001,6 +81220,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Disconnect`;
   }
+  function integrationsOnePasswordMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط 1Password باستخدام`;
+      case "de":
+        return `1Password verknüpfen mit`;
+      case "es":
+        return `Vincular 1Password con`;
+      case "fr":
+        return `Lier 1Password avec`;
+      case "ja":
+        return `1Password のリンク方法`;
+      case "ko":
+        return `1Password 연결 방식`;
+      case "pt-BR":
+        return `Vincular o 1Password com`;
+      case "ru":
+        return `Связать 1Password через`;
+      case "vi":
+        return `Liên kết 1Password bằng`;
+      case "zh-Hans":
+        return `链接 1Password 的方式`;
+      case "zh-Hant":
+        return `連結 1Password 的方式`;
+      case "en-XA":
+        return `[Ļîñķ 1Þáššŵöŕð ŵîţĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Link 1Password with‬`;
+    }
+    return `Link 1Password with`;
+  }
+  function integrationsOnePasswordModeAccount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حسابك الشخصي في 1Password`;
+      case "de":
+        return `Deinem eigenen 1Password-Konto`;
+      case "es":
+        return `Tu propia cuenta de 1Password`;
+      case "fr":
+        return `Votre propre compte 1Password`;
+      case "ja":
+        return `自分の 1Password アカウント`;
+      case "ko":
+        return `내 1Password 계정`;
+      case "pt-BR":
+        return `Sua própria conta do 1Password`;
+      case "ru":
+        return `Ваша собственная учётная запись 1Password`;
+      case "vi":
+        return `Tài khoản 1Password của chính bạn`;
+      case "zh-Hans":
+        return `你自己的 1Password 账户`;
+      case "zh-Hant":
+        return `你自己的 1Password 帳戶`;
+      case "en-XA":
+        return `[Ýöûŕ öŵñ 1Þáššŵöŕð áççöûñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your own 1Password account‬`;
+    }
+    return `Your own 1Password account`;
+  }
+  function integrationsOnePasswordModeService() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب خدمة`;
+      case "de":
+        return `Einem Service-Konto`;
+      case "es":
+        return `Una cuenta de servicio`;
+      case "fr":
+        return `Un compte de service`;
+      case "ja":
+        return `サービスアカウント`;
+      case "ko":
+        return `서비스 계정`;
+      case "pt-BR":
+        return `Uma conta de serviço`;
+      case "ru":
+        return `Сервисная учётная запись`;
+      case "vi":
+        return `Tài khoản dịch vụ`;
+      case "zh-Hans":
+        return `服务账户`;
+      case "zh-Hant":
+        return `服務帳戶`;
+      case "en-XA":
+        return `[Å šéŕṽîçé áççöûñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮A service account‬`;
+    }
+    return `A service account`;
+  }
   function integrationsOnePasswordNoActions() {
     switch (currentLanguage()) {
       case "ar":
@@ -81031,6 +81343,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No agent actions. Link items in Settings → Secrets.‬`;
     }
     return `No agent actions. Link items in Settings → Secrets.`;
+  }
+  function integrationsOnePasswordNoApp(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطبيق 1Password غير مثبّت على ${computer}، لذا لا يمكن ربط حسابك الشخصي هناك. استخدم حساب خدمة بدلًا من ذلك.`;
+      case "de":
+        return `Die 1Password-App ist auf ${computer} nicht installiert, daher lässt sich dein eigenes Konto dort nicht verknüpfen. Verwende stattdessen ein Service-Konto.`;
+      case "es":
+        return `La app de 1Password no está instalada en ${computer}, así que tu propia cuenta no se puede vincular allí. Usa una cuenta de servicio.`;
+      case "fr":
+        return `L'app 1Password n'est pas installée sur ${computer} : votre propre compte ne peut pas y être lié. Utilisez un compte de service.`;
+      case "ja":
+        return `${computer} に 1Password アプリがインストールされていないため、そこでは自分のアカウントをリンクできません。サービスアカウントを使用してください。`;
+      case "ko":
+        return `${computer}에 1Password 앱이 설치되어 있지 않아 그곳에서는 내 계정을 연결할 수 없습니다. 서비스 계정을 사용하세요.`;
+      case "pt-BR":
+        return `O app do 1Password não está instalado em ${computer}, então sua própria conta não pode ser vinculada lá. Use uma conta de serviço.`;
+      case "ru":
+        return `Приложение 1Password не установлено на ${computer}, поэтому свою учётную запись там связать нельзя. Используйте сервисную учётную запись.`;
+      case "vi":
+        return `Ứng dụng 1Password chưa được cài trên ${computer}, nên không thể liên kết tài khoản của bạn ở đó. Hãy dùng tài khoản dịch vụ.`;
+      case "zh-Hans":
+        return `${computer} 上未安装 1Password 应用，因此无法在那里链接你自己的账户。请改用服务账户。`;
+      case "zh-Hant":
+        return `${computer} 上未安裝 1Password 應用程式，因此無法在那裡連結你自己的帳戶。請改用服務帳戶。`;
+      case "en-XA":
+        return `[Ţĥé 1Þáššŵöŕð áþþ îš ñöţ îñšţáļļéð öñ ${computer}, šö ýöûŕ öŵñ áççöûñţ çáññöţ ƀé ļîñķéð ţĥéŕé. Ûšé á šéŕṽîçé áççöûñţ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The 1Password app is not installed on ‬${computer}‮, so your own account cannot be linked there. Use a service account instead.‬`;
+    }
+    return `The 1Password app is not installed on ${computer}, so your own account cannot be linked there. Use a service account instead.`;
+  }
+  function integrationsOnePasswordNoScreen(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد شاشة على ${computer} لعرض طلب الموافقة من 1Password، لذا لا يمكن ربط حسابك الشخصي هناك. استخدم حساب خدمة بدلًا من ذلك.`;
+      case "de":
+        return `${computer} hat keinen Bildschirm für die Freigabeabfrage von 1Password, daher lässt sich dein eigenes Konto dort nicht verknüpfen. Verwende stattdessen ein Service-Konto.`;
+      case "es":
+        return `${computer} no tiene pantalla para el aviso de aprobación de 1Password, así que tu propia cuenta no se puede vincular allí. Usa una cuenta de servicio.`;
+      case "fr":
+        return `${computer} n'a pas d'écran pour la demande d'approbation de 1Password : votre propre compte ne peut pas y être lié. Utilisez un compte de service.`;
+      case "ja":
+        return `${computer} には 1Password の承認プロンプトを表示する画面がないため、そこでは自分のアカウントをリンクできません。サービスアカウントを使用してください。`;
+      case "ko":
+        return `${computer}에는 1Password 승인 요청을 표시할 화면이 없어 그곳에서는 내 계정을 연결할 수 없습니다. 서비스 계정을 사용하세요.`;
+      case "pt-BR":
+        return `${computer} não tem tela para o pedido de aprovação do 1Password, então sua própria conta não pode ser vinculada lá. Use uma conta de serviço.`;
+      case "ru":
+        return `У ${computer} нет экрана для запроса подтверждения 1Password, поэтому свою учётную запись там связать нельзя. Используйте сервисную учётную запись.`;
+      case "vi":
+        return `${computer} không có màn hình cho lời nhắc phê duyệt của 1Password, nên không thể liên kết tài khoản của bạn ở đó. Hãy dùng tài khoản dịch vụ.`;
+      case "zh-Hans":
+        return `${computer} 没有可显示 1Password 批准提示的屏幕，因此无法在那里链接你自己的账户。请改用服务账户。`;
+      case "zh-Hant":
+        return `${computer} 沒有可顯示 1Password 核准提示的螢幕，因此無法在那裡連結你自己的帳戶。請改用服務帳戶。`;
+      case "en-XA":
+        return `[${computer} ĥáš ñö šçŕééñ ƒöŕ 1Þáššŵöŕð'š áþþŕöṽáļ þŕöɱþţ, šö ýöûŕ öŵñ áççöûñţ çáññöţ ƀé ļîñķéð ţĥéŕé. Ûšé á šéŕṽîçé áççöûñţ îñšţéáð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${computer}‮ has no screen for 1Password's approval prompt, so your own account cannot be linked there. Use a service account instead.‬`;
+    }
+    return `${computer} has no screen for 1Password's approval prompt, so your own account cannot be linked there. Use a service account instead.`;
   }
   function integrationsOnePasswordNoVaults() {
     switch (currentLanguage()) {
@@ -221381,11 +221757,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpWindowsOpensWithApp,
     integrationsMollieUnverifiedSignIn,
     integrationsMollieWriteScopeRefused,
+    integrationsOnePasswordAccountAdvice,
+    integrationsOnePasswordAccountHint,
+    integrationsOnePasswordAccountLinked,
+    integrationsOnePasswordAccountName,
+    integrationsOnePasswordAccountNamePlaceholder,
     integrationsOnePasswordCancel,
     integrationsOnePasswordConnect,
+    integrationsOnePasswordConnectAccount,
     integrationsOnePasswordConnecting,
+    integrationsOnePasswordDeferred,
     integrationsOnePasswordDisconnect,
+    integrationsOnePasswordMode,
+    integrationsOnePasswordModeAccount,
+    integrationsOnePasswordModeService,
     integrationsOnePasswordNoActions,
+    integrationsOnePasswordNoApp,
+    integrationsOnePasswordNoScreen,
     integrationsOnePasswordNoVaults,
     integrationsOnePasswordReadOnlyAdvice,
     integrationsOnePasswordReplace,
@@ -227699,11 +228087,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpWindowsOpensWithApp": ["file"],
     "integrationsMollieUnverifiedSignIn": [],
     "integrationsMollieWriteScopeRefused": ["scopes"],
+    "integrationsOnePasswordAccountAdvice": [],
+    "integrationsOnePasswordAccountHint": ["computer"],
+    "integrationsOnePasswordAccountLinked": ["account"],
+    "integrationsOnePasswordAccountName": [],
+    "integrationsOnePasswordAccountNamePlaceholder": [],
     "integrationsOnePasswordCancel": [],
     "integrationsOnePasswordConnect": [],
+    "integrationsOnePasswordConnectAccount": [],
     "integrationsOnePasswordConnecting": [],
+    "integrationsOnePasswordDeferred": [],
     "integrationsOnePasswordDisconnect": [],
+    "integrationsOnePasswordMode": [],
+    "integrationsOnePasswordModeAccount": [],
+    "integrationsOnePasswordModeService": [],
     "integrationsOnePasswordNoActions": [],
+    "integrationsOnePasswordNoApp": ["computer"],
+    "integrationsOnePasswordNoScreen": ["computer"],
     "integrationsOnePasswordNoVaults": [],
     "integrationsOnePasswordReadOnlyAdvice": [],
     "integrationsOnePasswordReplace": [],

@@ -33,8 +33,12 @@ export type UseReceipt = {
   request: string;
   state: UseState;
   exitCode?: number;
-  reason?: UseRefused["refused"];
+  reason?: UseRefused["refused"] | UsePromptReason;
+  /** The computer a `onepassword-prompt` reason waits on; never part of the Settings view. */
+  where?: string;
 };
+/** A use that ended unavailable because 1Password's own prompt got no answer in the request lifetime. */
+export type UsePromptReason = "onepassword-prompt";
 
 /** What the crew's pre-check reads: an injection's run, before it is asked with a reason. */
 export type UseCheckInput = Pick<Injection, "argv" | "env" | "cwd">;
@@ -137,6 +141,7 @@ export type PreparedUse = {
     | { exitCode: number }
     | { completed: true }
     | { state: "invalidated" | "unavailable" | "unknown" }
+    | { state: "unavailable"; reason: UsePromptReason; where: string }
   >;
   /** Dispose snapshots and private output, recording how the use ended; failure makes the outcome unknown. */
   dispose: (ended: UseState) => Promise<void>;
@@ -632,8 +637,13 @@ export class SecretRequests {
             /* Observers cannot alter the effect's outcome. */
           }
         });
-        if ("state" in result) kept.receipt.state = result.state;
-        else if ("completed" in result)
+        if ("state" in result) {
+          kept.receipt.state = result.state;
+          if ("reason" in result) {
+            kept.receipt.reason = result.reason;
+            kept.receipt.where = result.where;
+          }
+        } else if ("completed" in result)
           kept.receipt = { request: kept.receipt.request, state: "completed" };
         else if (!Number.isInteger(result.exitCode)) throw new Error("Invalid exit status.");
         else

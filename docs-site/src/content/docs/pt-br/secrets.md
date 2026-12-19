@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -293,7 +293,7 @@ Veja também [Seus outros computadores](/pt-br/your-other-computers/#move-your-f
 
 ## Vincular do 1Password {#link-from-1password}
 
-Depois de conectar uma conta de serviço do 1Password em **Configurações** → **Integrações**, você pode vincular itens diretamente do 1Password sem copiar os valores para o Infinitary.
+Depois de conectar o 1Password em **Configurações**, depois **Integrações**, com uma conta de serviço, você pode vincular itens direto do 1Password sem copiar os valores para o Infinitary.
 
 1. Escolha **Vincular do 1Password** em **Configurações** → **Segredos**, ou **Escolher do 1Password** no cartão de solicitação de um membro da equipe.
 2. Escolha o cofre, o item e o campo pelo nome, ou cole uma referência secreta do 1Password (`op://Vault/Item/field`).

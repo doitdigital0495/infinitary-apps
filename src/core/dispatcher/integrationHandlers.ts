@@ -63,6 +63,10 @@ export function integrationHandlers(
     "inf:integrations:bank:link-finish": (input) => services.integrations.bank.linkFinish(input),
     "inf:integrations:bank:link-cancel": (input) => services.integrations.bank.linkCancel(input),
     "inf:integrations:onepassword:connect": async (input) => {
+      if ("desktopAccount" in input) {
+        await services.onepassword.connectDesktop(input.desktopAccount);
+        return services.integrations.changed();
+      }
       const token = Buffer.from(input.token, "utf8");
       try {
         if (input.replace) await services.onepassword.replaceToken(token);
@@ -72,6 +76,7 @@ export function integrationHandlers(
       }
       return services.integrations.changed();
     },
+    "inf:integrations:onepassword:desktop": async () => services.onepassword.desktopSupport(),
     "inf:integrations:onepassword:vaults": () => services.onepassword.listVaults(),
     "inf:integrations:onepassword:items": ({ vaultId }) => services.onepassword.listItems(vaultId),
     "inf:integrations:onepassword:fields": ({ vaultId, itemId }) =>

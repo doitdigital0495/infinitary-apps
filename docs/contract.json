@@ -54841,6 +54841,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -55669,6 +55680,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -56443,6 +56465,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -57552,6 +57585,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -58314,6 +58358,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -59092,6 +59147,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -59870,6 +59936,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -60521,21 +60598,39 @@
         "type": "array",
         "prefixItems": [
           {
-            "type": "object",
-            "properties": {
-              "token": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 16384
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16384
+                  },
+                  "replace": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
               },
-              "replace": {
-                "type": "boolean"
+              {
+                "type": "object",
+                "properties": {
+                  "desktopAccount": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "desktopAccount"
+                ],
+                "additionalProperties": false
               }
-            },
-            "required": [
-              "token"
-            ],
-            "additionalProperties": false
+            ]
           }
         ],
         "items": false,
@@ -60645,6 +60740,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -61289,6 +61395,37 @@
         ]
       }
     },
+    "inf:integrations:onepassword:desktop": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "no-app",
+              "no-screen",
+              "deferred"
+            ]
+          },
+          "computer": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "state",
+          "computer"
+        ]
+      }
+    },
     "inf:integrations:onepassword:vaults": {
       "effect": "read",
       "reach": "views",
@@ -61711,6 +61848,17 @@
                         },
                         "multiVault": {
                           "type": "boolean"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "service-account",
+                            "desktop"
+                          ]
+                        },
+                        "account": {
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -62479,6 +62627,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -63250,6 +63409,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -64043,6 +64213,17 @@
                         },
                         "multiVault": {
                           "type": "boolean"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "service-account",
+                            "desktop"
+                          ]
+                        },
+                        "account": {
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -64870,6 +65051,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -65625,6 +65817,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -66435,6 +66638,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -67356,6 +67570,17 @@
                         },
                         "multiVault": {
                           "type": "boolean"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "service-account",
+                            "desktop"
+                          ]
+                        },
+                        "account": {
+                          "type": "string",
+                          "minLength": 1
                         }
                       },
                       "required": [
@@ -68130,6 +68355,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [
@@ -152788,7 +153024,14 @@
                       },
                       "reason": {
                         "type": "string",
-                        "const": "confirmation"
+                        "enum": [
+                          "confirmation",
+                          "onepassword-prompt"
+                        ]
+                      },
+                      "where": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "required": [
@@ -177386,6 +177629,17 @@
                     },
                     "multiVault": {
                       "type": "boolean"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "service-account",
+                        "desktop"
+                      ]
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1
                     }
                   },
                   "required": [

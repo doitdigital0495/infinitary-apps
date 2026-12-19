@@ -77,7 +77,7 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   ],
   "inf:integrations:onepassword:connect": [
     "credential",
-    "Connects 1Password with a service-account token pasted by the captain in Settings; never a first mate operation, since no token may pass through an agent",
+    "Connects 1Password with a service-account token pasted by the captain in Settings, or with the account name of their own 1Password app; never a first mate operation, since no token may pass through an agent and 1Password's own prompt is the captain's to answer",
   ],
   "inf:accounts:allowance-reader": [
     "consent",

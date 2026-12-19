@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -293,7 +293,7 @@ Siehe auch [Deine anderen Computer](/de/your-other-computers/#move-your-first-ma
 
 ## Aus 1Password verknüpfen {#link-from-1password}
 
-Sobald du einen 1Password-Service-Account unter **Einstellungen** → **Integrationen** verbunden hast, kannst du Einträge direkt aus 1Password verknüpfen, ohne Werte nach Infinitary zu kopieren.
+Sobald du 1Password unter **Einstellungen**, dann **Integrationen**, mit einem Service-Konto verbunden hast, kannst du Einträge direkt aus 1Password verknüpfen, ohne ihre Werte in Infinitary zu kopieren.
 
 1. Wähle **Aus 1Password verknüpfen** unter **Einstellungen** → **Secrets** oder **Aus 1Password wählen** auf der Anfragekarte eines Crewmitglieds.
 2. Wähle Tresor, Eintrag und Feld nach Namen aus oder füge eine 1Password-Secret-Referenz (`op://Vault/Item/field`) ein.
