@@ -286,7 +286,8 @@ describe("linked credentials in ProtectedSecrets", () => {
   });
 
   // A link picked just before a disconnect or a reconnect must not be kept for
-  // a connection that is gone, where nothing would ever remove it.
+  // a connection that is gone: that disconnect already removed its links, and
+  // the next 1Password connected here would take this one over.
   it("refuses a link through a connection other than the one set up now", async () => {
     let connection: string | undefined = TARGET.connection;
     const owner = await ProtectedSecrets.open({
