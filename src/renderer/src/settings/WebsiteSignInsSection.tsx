@@ -135,6 +135,14 @@ function SignInList({
               {savedWhen(signIn.savedAt, now)}
             </span>
           );
+          // One flexing span holds the date and the tag, so the tag sits beside the date, not mid-row.
+          const savedWithTag = signIn.login ? (
+            <span className="fm-site-saved" data-website-sign-in-saved="">
+              {`${savedWhen(signIn.savedAt, now)} · ${m.settingsWebLoginRowTag()}`}
+            </span>
+          ) : (
+            saved
+          );
           const rule = signIn.automatic ? USE_WITHOUT_ASKING_LABEL : ASK_EACH_TIME_LABEL;
           const controls = (
             <>
@@ -195,10 +203,7 @@ function SignInList({
               ) : (
                 <>
                   {name}
-                  {saved}
-                  {signIn.login && (
-                    <span className="fm-site-saved">{m.settingsWebLoginRowTag()}</span>
-                  )}
+                  {savedWithTag}
                   {controls}
                 </>
               )}
