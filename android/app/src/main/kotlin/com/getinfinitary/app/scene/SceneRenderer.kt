@@ -69,6 +69,7 @@ class SceneRenderer(
     private var choreographer: Choreographer? = null
     private var egl: Egl? = null
     private var gles: ScenePenGles? = null
+    private var unavailable = false
     private val batch = PenBatch()
     private var width = 0
     private var height = 0
@@ -105,6 +106,12 @@ class SceneRenderer(
 
     /** Hears every change of the kept level, on the render thread. */
     @Volatile var onKept: (SceneLevel) -> Unit = {}
+
+    /**
+     * Hears, once and on the render thread, that the phone's graphics could not start the scene: the renderer then draws
+     * nothing more for as long as it lives.
+     */
+    @Volatile var onUnavailable: () -> Unit = {}
 
     init {
         handler.post {
@@ -162,7 +169,9 @@ class SceneRenderer(
     fun release() {
         handler.post {
             detach()
-            gles?.release(); gles = null
+            // Destroying the context frees the pen's programs, buffers and textures: nothing shares it, and with no
+            // window no thread holds it current to delete them one by one.
+            gles = null
             egl?.release(); egl = null
             (hint as? AutoCloseable)?.close(); hint = null
             thread.quitSafely()
@@ -172,9 +181,20 @@ class SceneRenderer(
     // render thread
 
     private fun attach(surface: Surface) {
-        val e = egl ?: Egl().also { egl = it }
-        e.attach(surface)
-        if (gles == null) gles = ScenePenGles().also { it.init() }
+        if (unavailable) return
+        try {
+            val e = egl ?: Egl().also { egl = it }
+            e.attach(surface)
+            check(e.current()) { "EGL made no window current for the scene: error 0x${Integer.toHexString(EGL14.eglGetError())}" }
+            // The pen builds its programs with the window current, never before: a context current with no surface
+            // needs EGL_KHR_surfaceless_context, which some drivers refuse (an Android 14 emulator answers EGL_BAD_MATCH),
+            // and with no context current the shaders do not compile.
+            if (gles == null) gles = ScenePenGles().also { it.init() }
+        } catch (failure: RuntimeException) {
+            // An exception on this thread would end the app.
+            giveUp(failure)
+            return
+        }
         votedRate = -1f
         attachedNanos = System.nanoTime()
         this.surface = surface
@@ -183,6 +203,15 @@ class SceneRenderer(
 
     private var surface: Surface? = null
     private var attachedNanos = 0L
+
+    /** Stops the scene for as long as this renderer lives, letting go of what it made, and tells the host once. */
+    private fun giveUp(failure: RuntimeException) {
+        Log.w(TAG, "The crew scene cannot start on this phone's graphics", failure)
+        unavailable = true
+        gles = null
+        egl?.release(); egl = null
+        onUnavailable()
+    }
 
     private fun detach() {
         egl?.detach()
@@ -349,8 +378,6 @@ class SceneRenderer(
             config = configs[0]!!
             context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
             check(context != EGL14.EGL_NO_CONTEXT)
-            // A context with no surface is current with none, so the pen's programs build before the first window.
-            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
         }
 
         fun attach(surface: Surface) {
@@ -364,7 +391,10 @@ class SceneRenderer(
 
         fun detach() {
             if (window == EGL14.EGL_NO_SURFACE) return
-            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            // The context leaves the thread with its window: staying current with no surface needs
+            // EGL_KHR_surfaceless_context, which some drivers refuse. It keeps the pen's programs meanwhile, and the
+            // next window makes it current again.
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
             EGL14.eglDestroySurface(display, window)
             window = EGL14.EGL_NO_SURFACE
         }

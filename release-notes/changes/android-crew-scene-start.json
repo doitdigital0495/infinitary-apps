@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-crew-scene-start",
+      "reason": "On a phone whose graphics driver refuses an EGL context with no surface, such as the Android 14 emulator, Home now draws the crew scene instead of closing the app, and a phone whose graphics cannot start the scene at all shows Home without it; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}
