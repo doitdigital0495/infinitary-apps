@@ -226,6 +226,7 @@ export class CardBrowserClicks {
         ...(returned.after ? { after: returned.after } : {}),
         ...(returned.saved ? { saved: true as const } : {}),
         ...(returned.kept ? { kept: returned.kept } : {}),
+        ...(returned.login ? { login: true as const } : {}),
         ...(words ? { words } : {}),
       },
       once: returned.once,

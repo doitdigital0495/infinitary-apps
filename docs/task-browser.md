@@ -820,7 +820,7 @@ The list, the rule (`inf:browser:sign-ins:automatic`), Remove and Remove all are
 
 **What it cannot promise.**
 Sites end sessions on their own schedule.
-Then the page asks for a sign-in again; the crewmate's wake tells it to ask the captain again on a card with `browser_handoff` carrying `saved_failed` true, and since its browser already uses the site the card offers only `Sign in myself`.
+Then the page asks for a sign-in again; the crewmate's wake tells it to ask the captain again on a card (for a site with a kept login, in both the wake and the notice, to type it with `signin` instead) with `browser_handoff` carrying `saved_failed` true, and since its browser already uses the site the card offers only `Sign in myself`.
 A use by the rule tells it the same.
 
 **A sign-in that did not work.**

@@ -17,7 +17,7 @@ import {
   siteNamed,
   siteOf,
 } from "./browserRecord";
-import { browserCommand } from "./commandWords";
+import { browserCommand, keptLoginEndedWords } from "./commandWords";
 import {
   cookiesOfSite,
   namesPage,
@@ -86,11 +86,7 @@ export function failedSignInNote(kept: string, page: string): string {
  * for a sign-in card (docs/task-browser.md, "A kept login").
  */
 function endedWords(record: SignedInSite): string {
-  if (record.login) {
-    // i18n-exempt: the notice is served to the crewmate's model, never shown to a person
-    return `If the page shows its sign-in form, run ${browserCommand("signin")} to type the login the captain kept for ${record.site}; ask them on a card only if that fails.`;
-  }
-  return SAVED_SIGN_IN_FAILED_WORDS;
+  return record.login ? keptLoginEndedWords(record.site) : SAVED_SIGN_IN_FAILED_WORDS;
 }
 
 /**
@@ -458,6 +454,7 @@ export class SavedSignInGrants {
           ...(record.site === signInSite(site) ? {} : { kept: record.site }),
           ...(after ? { after } : {}),
           saved: true,
+          ...(record.login ? { login: true as const } : {}),
           once: `browser-saved-sign-in:${this.core.session}:${browser.generation}:${signInSite(site)}`,
         },
       });

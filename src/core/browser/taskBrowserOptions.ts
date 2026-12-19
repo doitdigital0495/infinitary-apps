@@ -178,6 +178,8 @@ export type BrowserReturned = {
    * page's own site, such as one offered on a shared sign-in page.
    */
   kept?: string;
+  /** With `saved`, the kept sign-in holds a login the crewmate can type with `signin`. */
+  login?: true;
   /** This return's own name: the run, the browser and how many returns it has had. */
   once: string;
 };
