@@ -198,6 +198,39 @@ describe("QuotaService", () => {
       providers: [{ status: "ok", windows: [{ percentRemaining: 80 }] }],
     });
   });
+
+  it("saves and broadcasts nothing for a refresh still running when the clock stops, and keeps ticking again after a restart", async () => {
+    // docs/devices.md, "The stop": nothing the service started writes after it stops.
+    const db = openInMemoryDatabase();
+    const broadcast = vi.fn();
+    let release: () => void = () => {};
+    const refresh = vi.fn(
+      () =>
+        new Promise<{ snapshot: QuotaSnapshotView; catalog: typeof CATALOG }>((resolve) => {
+          release = () => resolve({ snapshot: SNAPSHOT, catalog: CATALOG });
+        }),
+    );
+    const onInterval = vi.fn();
+    const service = new QuotaService({ refresh, db, broadcast, onInterval, now: () => 5000 });
+    const running = service.refresh("pushed");
+    service.stop();
+    release();
+    await running;
+    expect(broadcast).not.toHaveBeenCalled();
+    expect(service.latest()).toBeUndefined();
+
+    vi.useFakeTimers();
+    try {
+      service.start();
+      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+      expect(onInterval).toHaveBeenCalledTimes(1);
+      service.stop();
+      await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+      expect(onInterval).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("mergeStaleProviders", () => {

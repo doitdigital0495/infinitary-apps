@@ -6,11 +6,9 @@ import {
   AntigravityAllowance,
   type AntigravityAllowanceDeps,
   antigravityAccounts,
-  KEEP_CURRENT_FIRST_MS,
-  KEEP_CURRENT_MS,
-  KEEP_CURRENT_RETRIES,
-  KEEP_CURRENT_RETRY_MS,
+  KEEP_CURRENT_AFTER_MS,
   type UsageRead,
+  WORKING_READ_MS,
 } from "./antigravityUsage";
 
 /**
@@ -220,8 +218,9 @@ describe("the Antigravity allowance", () => {
 
 /**
  * Intent: a weekly reading older than READING_STALE_AFTER_MS drops its seat
- * out of the weighted pace, so every enabled signed-in account is read on a timer under that
- * limit, one failed poll cannot age it past the limit, and a stopped or
+ * out of the weighted pace, so on each quota tick every enabled signed-in
+ * account whose reading is getting old is read, through the press path's
+ * queue; a missed read is tried again on the next tick, and a stopped or
  * ineligible account is never read or kept.
  */
 describe("the standing Antigravity read", () => {
@@ -231,50 +230,17 @@ describe("the standing Antigravity read", () => {
     { id: "acct_off", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: false },
     { id: "acct_out", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
   ];
+  const OK: UsageRead = { status: "ok", windows: [WEEKLY] };
 
-  /** A manual clock: timers fire only when `advance` passes them. */
-  function clock() {
+  function standing(reads: (accountId: string) => UsageRead | Promise<UsageRead>) {
     let now = 0;
-    const timers = new Map<number, { at: number; every?: number; run: () => void }>();
-    let nextId = 0;
-    const add = (run: () => void, ms: number, every?: number) => {
-      const id = nextId++;
-      timers.set(id, { at: now + ms, ...(every ? { every } : {}), run });
-      return () => void timers.delete(id);
-    };
-    return {
-      every: (run: () => void, ms: number) => add(run, ms, ms),
-      after: (run: () => void, ms: number) => add(run, ms),
-      pending: () => timers.size,
-      async advance(ms: number) {
-        const end = now + ms;
-        for (;;) {
-          const due = [...timers.entries()]
-            .filter(([, timer]) => timer.at <= end)
-            .sort((x, y) => x[1].at - y[1].at)[0];
-          if (!due) break;
-          const [id, timer] = due;
-          now = timer.at;
-          if (timer.every) timer.at += timer.every;
-          else timers.delete(id);
-          timer.run();
-          for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
-        }
-        now = end;
-      },
-    };
-  }
-
-  function standing(
-    reads: (accountId: string) => UsageRead | Promise<UsageRead>,
-    extra: Partial<AntigravityAllowanceDeps> = {},
-  ) {
-    const time = clock();
     const started: string[] = [];
     let running = 0;
     let overlapped = false;
     const onWorkingRead = vi.fn();
     const world = allowance(ACCOUNTS, {
+      now: () => now,
+      onWorkingRead,
       read: async (account) => {
         running += 1;
         if (running > 1) overlapped = true;
@@ -285,80 +251,104 @@ describe("the standing Antigravity read", () => {
           running -= 1;
         }
       },
-      onWorkingRead,
-      every: time.every,
-      after: time.after,
-      ...extra,
     });
     world.signedOut.add("acct_out");
-    return { ...world, time, started, onWorkingRead, overlapped: () => overlapped };
+    return {
+      ...world,
+      started,
+      onWorkingRead,
+      overlapped: () => overlapped,
+      at: (ms: number) => {
+        now = ms;
+      },
+    };
   }
 
-  const OK: UsageRead = { status: "ok", windows: [WEEKLY] };
+  it("leaves one slow read of room between the due age and the stale limit", () => {
+    expect(KEEP_CURRENT_AFTER_MS + WORKING_READ_MS).toBeLessThan(READING_STALE_AFTER_MS);
+  });
 
-  it("reads each enabled signed-in account a minute after starting and every twenty minutes, one at a time, inside the stale limit", async () => {
+  it("reads each enabled signed-in account on its first tick and again once its reading is old enough, one at a time", async () => {
     const world = standing(() => OK);
-    world.subject.keepCurrent();
-    expect(KEEP_CURRENT_MS + KEEP_CURRENT_RETRIES * KEEP_CURRENT_RETRY_MS).toBeLessThan(
-      READING_STALE_AFTER_MS,
-    );
-    expect(world.started).toEqual([]);
-
-    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    expect(await world.subject.readDue()).toBe(true);
     expect(world.started).toEqual(["acct_a", "acct_b"]);
-    expect(world.onWorkingRead).toHaveBeenCalledTimes(1);
 
-    await world.time.advance(KEEP_CURRENT_MS);
+    world.at(KEEP_CURRENT_AFTER_MS - 1);
+    expect(await world.subject.readDue()).toBe(false);
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+
+    world.at(KEEP_CURRENT_AFTER_MS);
+    expect(await world.subject.readDue()).toBe(true);
     expect(world.started).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
-    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
+    expect(world.onWorkingRead).toHaveBeenCalledTimes(2);
     expect(world.overlapped()).toBe(false);
   });
 
-  it("reads a failed account again within the grace and then stops trying", async () => {
-    let failing = true;
+  it("tries a failed account again on the next tick while its reading is not stale", async () => {
+    let failing = false;
     const world = standing((id) =>
       id === "acct_a" && failing ? { status: "unreadable", detail: "timed out" } : OK,
     );
-    world.subject.keepCurrent();
-    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    await world.subject.readDue();
+    world.started.length = 0;
+
+    failing = true;
+    world.at(KEEP_CURRENT_AFTER_MS);
+    await world.subject.readDue();
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+
     failing = false;
     world.started.length = 0;
-    world.recorded.length = 0;
-
-    // The poll at the first minute failed for acct_a; its retry reads only acct_a.
-    await world.time.advance(KEEP_CURRENT_RETRY_MS);
-    expect(world.started).toEqual(["acct_a"]);
-    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a"]);
-
-    // Nothing further is scheduled for it once it reads.
-    await world.time.advance(KEEP_CURRENT_RETRY_MS * 3);
+    world.at(KEEP_CURRENT_AFTER_MS + WORKING_READ_MS);
+    await world.subject.readDue();
     expect(world.started).toEqual(["acct_a"]);
   });
 
-  it("gives up on an account after the retries so the healthy cadence is unchanged", async () => {
-    const world = standing((id) => (id === "acct_a" ? { status: "missing" } : OK));
-    world.subject.keepCurrent();
-    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+  it("tries an account whose reading is already stale once per due age, not every tick", async () => {
+    let failing = false;
+    const world = standing((id) => (id === "acct_a" && failing ? { status: "missing" } : OK));
+    await world.subject.readDue();
+    failing = true;
     world.started.length = 0;
-    await world.time.advance(KEEP_CURRENT_RETRY_MS * 3);
-    expect(world.started).toEqual(Array(KEEP_CURRENT_RETRIES).fill("acct_a"));
+    for (
+      let at = KEEP_CURRENT_AFTER_MS;
+      at <= READING_STALE_AFTER_MS + KEEP_CURRENT_AFTER_MS;
+      at += WORKING_READ_MS
+    ) {
+      world.at(at);
+      await world.subject.readDue();
+    }
+    const triesOfA = world.started.filter((id) => id === "acct_a").length;
+    // Ticks at 20 and 25 minutes (reading not yet stale), then one at 45, twenty minutes on.
+    expect(triesOfA).toBe(3);
   });
 
-  it("keeps nothing and starts nothing once stopped, even for a read already running", async () => {
+  it("shares the press path's read in flight instead of queuing it again", async () => {
+    let open: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    const world = standing(async () => {
+      await gate;
+      return OK;
+    });
+    const pressed = world.subject.onPress();
+    const due = world.subject.readDue();
+    open();
+    await Promise.all([pressed, due]);
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+  });
+
+  it("reads and keeps nothing while halted, even for a read already running", async () => {
     let release: (read: UsageRead) => void = () => {};
     const world = standing(() => new Promise<UsageRead>((resolve) => (release = resolve)));
-    const stop = world.subject.keepCurrent();
-    await world.time.advance(KEEP_CURRENT_FIRST_MS);
-    expect(world.started).toEqual(["acct_a"]);
-
-    stop();
+    const due = world.subject.readDue();
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a"]));
+    world.subject.halt(true);
     release(OK);
-    for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
-    await world.time.advance(KEEP_CURRENT_MS * 2);
+    expect(await due).toBe(false);
     expect(world.recorded).toEqual([]);
     expect(world.onWorkingRead).not.toHaveBeenCalled();
+    expect(await world.subject.readDue()).toBe(false);
     expect(world.started).toEqual(["acct_a"]);
-    expect(world.time.pending()).toBe(0);
   });
 
   it("does not read an account that became ineligible while its read waited in the queue", async () => {
@@ -366,12 +356,11 @@ describe("the standing Antigravity read", () => {
     const world = standing((id) =>
       id === "acct_a" ? new Promise<UsageRead>((resolve) => (release = resolve)) : OK,
     );
-    world.subject.keepCurrent();
-    await world.time.advance(KEEP_CURRENT_FIRST_MS);
-    // acct_b waits behind acct_a's read; the person signs it out meanwhile.
+    const due = world.subject.readDue();
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a"]));
     world.signedOut.add("acct_b");
     release(OK);
-    for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+    await due;
     expect(world.started).toEqual(["acct_a"]);
     expect(world.recorded.map(([id]) => id)).toEqual(["acct_a"]);
   });

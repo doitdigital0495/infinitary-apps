@@ -55,6 +55,8 @@ export type QuotaServiceOptions = {
   /** Times what a reading sets off on landing, for the freeze recorder. */
   step?: StepRunner;
   now?: () => number;
+  /** Called on each tick of the clock (`start`), before its refresh; the standing Antigravity read rides it. */
+  onInterval?: () => void;
 };
 
 export class QuotaService {
@@ -65,6 +67,8 @@ export class QuotaService {
   /** The forced refresh waiting on the one in flight, by reason. */
   private readonly followUps = new Map<string, Promise<QuotaSnapshotView | undefined>>();
   private interval: ReturnType<typeof setInterval> | undefined;
+  /** Set by `stop`: a refresh still running then saves and broadcasts nothing (docs/devices.md, "The stop"). */
+  private stopped = false;
   private readonly now: () => number;
   private readonly snapshots: QuotaSnapshotStore;
 
@@ -119,13 +123,16 @@ export class QuotaService {
   }
 
   start(): void {
+    this.stopped = false;
     this.interval = setInterval(() => {
+      this.options.onInterval?.();
       void this.refresh("interval");
     }, REFRESH_INTERVAL_MS);
     void this.refresh("startup");
   }
 
   stop(): void {
+    this.stopped = true;
     if (this.interval) clearInterval(this.interval);
   }
 
@@ -184,6 +191,7 @@ export class QuotaService {
     this.refreshing = (async () => {
       try {
         const result = await this.options.refresh(reason);
+        if (this.stopped) return this.latestSnapshot;
         return (this.options.step ?? unstepped)("quota-reading", () => this.keep(result));
       } catch {
         return this.latestSnapshot;

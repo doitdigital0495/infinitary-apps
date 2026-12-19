@@ -34,7 +34,7 @@ export const OFFERS_FRESH_MS = 10 * 60_000;
  * (docs/antigravity-client.md): the program signs in and holds the sign-in
  * (`backend`), its sessions name the models it offers (`offers`, kept for
  * the served list), and its allowance is read every five minutes while
- * work runs, every twenty minutes regardless, and on the person's press (`sessions`, `press`, `opened`; "The
+ * work runs, on the quota clock's tick for a reading that is getting old, and on the person's press (`sessions`, `press`, `opened`; "The
  * allowance"). `connect` wires the allowance once the quota service exists.
  * The background offer check (`checkOffers`) asks the program what it
  * offers the active account with no conversation ("The model list").
@@ -58,7 +58,8 @@ export class AntigravityHome {
       >
     | undefined;
   private stopCutOffWatch: (() => void) | undefined;
-  private stopKeepCurrent: (() => void) | undefined;
+  /** Whether the quota clock runs: the standing read ticks only then. */
+  private keeping = false;
   private served: Pick<ServedModels, "refresh"> | undefined;
   /** The vault's folder of account folders, each account's at `<provider>/<account id>`. */
   private accountsDir: string | undefined;
@@ -160,9 +161,6 @@ export class AntigravityHome {
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
     });
-    // A reconnect replaces the allowance: the old one stops reading for good.
-    this.stopKeepCurrent?.();
-    this.stopKeepCurrent = undefined;
     this.stopCutOffWatch?.();
     this.stopCutOffWatch = vault.onCutOffChange((accountId) => {
       if (vault.get(accountId)?.providerId !== ANTIGRAVITY_PROVIDER_ID) return;
@@ -177,23 +175,28 @@ export class AntigravityHome {
   }
 
   /**
-   * Starts the standing allowance read (`AntigravityAllowance.keepCurrent`)
-   * once the one-account move has settled. The owner calls it where it starts
-   * its quota clock, so a paused home never reads.
+   * The quota clock started: its ticks (`tick`) may read the allowance. The
+   * owner calls it where it starts the clock, so a paused home never reads.
    */
   startKeepingCurrent(): void {
-    const allowance = this.allowance;
-    if (!allowance) return;
-    void this.settling?.then(() => {
-      if (this.allowance !== allowance || this.stopKeepCurrent) return;
-      this.stopKeepCurrent = allowance.keepCurrent();
-    });
+    this.keeping = true;
+    this.allowance?.halt(false);
   }
 
-  /** Stops the standing read where the owner stops its quota clock; a read in flight keeps nothing. */
+  /** The quota clock stopped: no tick reads, and a read already running keeps nothing. */
   stopKeepingCurrent(): void {
-    this.stopKeepCurrent?.();
-    this.stopKeepCurrent = undefined;
+    this.keeping = false;
+    this.allowance?.halt(true);
+  }
+
+  /**
+   * One tick of the quota clock: reads each account whose last good reading
+   * is getting old (`AntigravityAllowance.readDue`), after the one-account
+   * move has settled.
+   */
+  async tick(): Promise<void> {
+    await this.settling;
+    if (this.keeping) await this.allowance?.readDue();
   }
 
   /**

@@ -323,6 +323,7 @@ export async function startComputerAccounts(
     if (settled) options.onModels?.();
   });
   const readAntigravity = async (reason: string) => {
+    if (reason === "interval") void antigravity.tick();
     if (reason !== "pushed") {
       void antigravity.checkOffers({ staleOnly: true });
       if (reason === "sign-in" || reason === "demand") await antigravity.press();

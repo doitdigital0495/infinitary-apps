@@ -483,6 +483,7 @@ export async function createServices(
     step,
     copies: () => budgetCopies(),
     computers: () => workComputers(),
+    onInterval: () => void antigravity.tick(),
   });
   const quota = homeQuota.quota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
@@ -1468,7 +1469,7 @@ export async function createServices(
   });
   if (!options.paused) {
     quota.start();
-    // The standing allowance read starts and stops with the quota clock.
+    // The standing allowance read rides the quota clock's ticks.
     antigravity.startKeepingCurrent();
     // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
     notifier.start();
