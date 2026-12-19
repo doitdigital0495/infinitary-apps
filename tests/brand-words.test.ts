@@ -274,17 +274,23 @@ describe("packing text outside the bundles", () => {
 });
 
 describe("the Linux workflow's two builds", () => {
-  // A run on 2026-12-19 branded only the x64 build: the ARM64 package kept
+  // Once only the x64 build was branded: the ARM64 package kept
   // "Infinitary" while the check expected the fork's name.
-  const workflow = readFileSync(join(process.cwd(), ".github/workflows/linux-packages.yml"), "utf8");
+  const workflow = readFileSync(
+    join(process.cwd(), ".github/workflows/linux-packages.yml"),
+    "utf8",
+  );
   const jobs = workflow.split(/^ {2}(?=[a-z0-9-]+:\n {4}name:)/m);
 
-  it.each(["build", "build-arm64"])("%s swaps the pack text, builds under the name and checks the result", (job) => {
-    const body = jobs.find((text) => text.startsWith(`${job}:\n`)) ?? "";
-    expect(body).not.toBe("");
-    expect(body).toContain("INFINITARY_BRAND: ${{ inputs.brand && 'apply' || '' }}");
-    expect(body).toContain("node scripts/brand.ts pack");
-    expect(body).toContain('node scripts/brand.ts builder-args linux');
-    expect(body).toContain("node scripts/brand.ts check --app dist/");
-  });
+  it.each(["build", "build-arm64"])(
+    "%s swaps the pack text, builds under the name and checks the result",
+    (job) => {
+      const body = jobs.find((text) => text.startsWith(`${job}:\n`)) ?? "";
+      expect(body).not.toBe("");
+      expect(body).toContain("INFINITARY_BRAND: ${{ inputs.brand && 'apply' || '' }}");
+      expect(body).toContain("node scripts/brand.ts pack");
+      expect(body).toContain("node scripts/brand.ts builder-args linux");
+      expect(body).toContain("node scripts/brand.ts check --app dist/");
+    },
+  );
 });
