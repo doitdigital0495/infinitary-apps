@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ ClickUp 通过你的个人 API 令牌连接，令牌能访问的每个工作区�
 3. 将令牌粘贴到输入框，点击**连接 ClickUp**。
 
 Infinitary 会向 ClickUp 检查令牌，把它保存在[密钥](/zh-hans/secrets/)中，对你的船员隐藏，并且只发送到 `api.clickup.com`。
-每一行提供三个操作：**read**、**change** 和 **comment**，全部从 **Asks you** 开始。
-**change** 和 **comment** 每次针对一个 ClickUp 列表询问。
+每一行提供三个操作：**read**、**change** 和 **comment**，全部从 **询问你** 开始。
+**change** 和 **comment** 每次针对一个位置询问：一个 ClickUp 列表、一个 Doc、一个聊天频道或消息，或一个工作区的时间条目。
 没有任何操作能删除任务、列表、评论或文档。
 ClickUp 的速率限制拦下读取时，Infinitary 会等待并重试；更改或评论只发送一次，不会替你重复。
 ClickUp 的回答会标记为来自外部的数据（`clickup-data`），在已保存的对话中 30 天后，或立即通过标签页底部的**数据**，替换为一条说明。

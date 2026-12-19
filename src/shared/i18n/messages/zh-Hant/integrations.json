@@ -102,6 +102,7 @@
   "integrationsClickUpErrorRejected": "ClickUp 不接受此權杖。請在「設定 -> 整合」中更換。",
   "integrationsClickUpErrorRequestFailed": "ClickUp 無法檢查此權杖（狀態 {status}）。",
   "integrationsClickUpErrorSecretsLocked": "ClickUp 正在等待「密鑰」，目前可能已鎖定、未設定或無法開啟。請在「設定 -> 密鑰」中解鎖或設定。",
+  "integrationsClickUpErrorUnreachable": "無法連線到 ClickUp。",
   "integrationsClickUpReplace": "更換權杖",
   "integrationsClickUpSetupLead": "貼上 ClickUp 的個人 API 權杖（大頭貼、設定、應用程式）。Infinitary 會將其儲存在「密鑰」中，對你的團隊隱藏，且只傳送到 api.clickup.com。連接後，權杖可存取的每個工作區各新增一列。",
   "integrationsClickUpToken": "ClickUp API 權杖",

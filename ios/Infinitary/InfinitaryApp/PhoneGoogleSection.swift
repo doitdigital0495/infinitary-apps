@@ -50,7 +50,7 @@ struct PhoneGoogleSection: View {
                         Text(summary).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
                     }
                     if clickupRow.health == "needs_reauth" {
-                        Text(PhoneMessages.phoneGoogleSignInAgainNeeded())
+                        Text(PhoneMessages.phoneClickUpSignInAgainNeeded())
                             .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
                     }
                 }

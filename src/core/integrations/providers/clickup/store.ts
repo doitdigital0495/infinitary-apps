@@ -11,6 +11,8 @@ const rowSchema = z.strictObject({
   workspaceId: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
   workspace: z.string().min(1).max(200),
   health: forgeSignInStateSchema,
+  /** The token now kept does not reach this workspace; only a token that does clears it. */
+  unreached: z.boolean().optional(),
 });
 export type ClickUpRowRecord = z.infer<typeof rowSchema>;
 

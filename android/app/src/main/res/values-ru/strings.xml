@@ -2657,6 +2657,7 @@
     <string name="integrationsClickUpErrorRejected">ClickUp не принял этот токен. Замените его в Настройки -&gt; Интеграции.</string>
     <string name="integrationsClickUpErrorRequestFailed">ClickUp не смог проверить токен (статус %1$s).</string>
     <string name="integrationsClickUpErrorSecretsLocked">ClickUp ждёт Секреты, которые заблокированы, не настроены или сейчас недоступны. Разблокируйте или настройте их в Настройки -&gt; Секреты.</string>
+    <string name="integrationsClickUpErrorUnreachable">Не удалось связаться с ClickUp.</string>
     <string name="integrationsClickUpReplace">Заменить токен</string>
     <string name="integrationsClickUpSetupLead">Вставьте личный токен API из ClickUp (ваш аватар, Настройки, Приложения). Infinitary хранит его в Секретах, скрытым от вашей команды, и отправляет только на api.clickup.com. При подключении добавляется строка для каждого рабочего пространства, до которого дотягивается токен.</string>
     <string name="integrationsClickUpToken">Токен API ClickUp</string>
@@ -3914,6 +3915,7 @@
     <string name="phoneChecksRunning">выполняется</string>
     <string name="phoneChecksSkipped">пропущено</string>
     <string name="phoneChecksWaitingToStart">ждёт запуска</string>
+    <string name="phoneClickUpSignInAgainNeeded">ClickUp нужен новый токен.</string>
     <string name="phoneCommonCancel">Отменить</string>
     <string name="phoneCommonClose">Закрыть</string>
     <string name="phoneCommonContinue">Продолжить</string>

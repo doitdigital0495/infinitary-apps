@@ -97,6 +97,15 @@ describe("clickup-api Secrets broker", () => {
     expect(seen).toHaveLength(0);
   });
 
+  it("refuses a tag segment the URL parser would collapse into the delete-task route", async () => {
+    seen.length = 0;
+    for (const tag of [".%2e", "%2e.", ".%2E", "..", "%2e%2e"])
+      expect(
+        await run({ keyRef: "k", method: "DELETE", path: `/v2/task/abc/tag/${tag}` }),
+      ).toBeUndefined();
+    expect(seen).toHaveLength(0);
+  });
+
   it("refuses a redirect, so the token goes nowhere else", async () => {
     seen.length = 0;
     await expect(run({ keyRef: "k", method: "GET", path: "/v2/team/1/space" })).rejects.toThrow();

@@ -13,7 +13,7 @@ describe("clickup-integration compatibility projection", () => {
         id: "clickup-9001",
         kind: "clickup",
         name: "ClickUp",
-        account: "Daan · Acme",
+        account: "Sam · Acme",
         health: "ok",
         clickup: { workspaceId: "9001", workspace: "Acme" },
         actions: [],

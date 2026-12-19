@@ -102,6 +102,7 @@
   "integrationsClickUpErrorRejected": "لم يقبل ClickUp هذا الرمز. استبدله في الإعدادات -> التكاملات.",
   "integrationsClickUpErrorRequestFailed": "تعذر على ClickUp فحص الرمز (الحالة {status}).",
   "integrationsClickUpErrorSecretsLocked": "ClickUp بانتظار الأسرار، وهي مقفلة أو غير مهيأة أو تعذر فتحها الآن. افتحها أو هيّئها في الإعدادات -> الأسرار.",
+  "integrationsClickUpErrorUnreachable": "تعذّر الوصول إلى ClickUp.",
   "integrationsClickUpReplace": "استبدال الرمز",
   "integrationsClickUpSetupLead": "الصق رمز API شخصياً من ClickUp (صورتك، الإعدادات، التطبيقات). يحفظه Infinitary في الأسرار مخفياً عن طاقمك ولا يرسله إلا إلى api.clickup.com. يضيف الربط صفاً لكل مساحة عمل يصل إليها الرمز.",
   "integrationsClickUpToken": "رمز API لـ ClickUp",

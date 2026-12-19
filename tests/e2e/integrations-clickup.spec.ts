@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { pressKey, runFromSearch } from "./windowKeys";
@@ -73,7 +74,9 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
     // A token ClickUp refuses shows its error and creates no row.
     await tab.locator("[data-clickup-token]").fill(WRONG);
     await pressKey(tab.locator("[data-clickup-token]"), "Enter");
-    await expect(tab.locator("[data-clickup-setup]")).toContainText(/ClickUp/);
+    await expect(tab.locator("[data-clickup-setup]").getByRole("alert")).toContainText(
+      m.integrationsClickUpErrorRejected(),
+    );
     await expect(tab.locator('[data-integration-row^="clickup-"]')).toHaveCount(0);
 
     // The right token adds one row for each workspace.
@@ -95,8 +98,9 @@ test("ClickUp connects from the keyboard with one token, one row per workspace, 
         ["comment", "ask"],
       ]);
 
-    // Only the token check reached ClickUp, and the token is in no saved file.
-    expect(seen.filter((line) => !line.startsWith("GET /api/v2/"))).toEqual([]);
+    // Only the token checks reached ClickUp: the refused token stopped at the user check, the
+    // good one read the user and then its workspaces. The token is in no saved file.
+    expect(seen).toEqual(["GET /api/v2/user", "GET /api/v2/user", "GET /api/v2/team"]);
     for (const file of filesUnder(userDataDir)) {
       expect(readFileSync(file).includes(TOKEN), file).toBe(false);
     }

@@ -2493,6 +2493,7 @@
     <string name="integrationsClickUpErrorRejected">ClickUp did not accept this token. Replace it in Settings -&gt; Integrations.</string>
     <string name="integrationsClickUpErrorRequestFailed">ClickUp could not check the token (status %1$s).</string>
     <string name="integrationsClickUpErrorSecretsLocked">ClickUp waits for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -&gt; Secrets.</string>
+    <string name="integrationsClickUpErrorUnreachable">ClickUp could not be reached.</string>
     <string name="integrationsClickUpReplace">Replace token</string>
     <string name="integrationsClickUpSetupLead">Paste a personal API token from ClickUp (your avatar, Settings, Apps). Infinitary keeps it in Secrets, hidden from your crew, and sends it only to api.clickup.com. Connecting adds one row for each workspace the token reaches.</string>
     <string name="integrationsClickUpToken">ClickUp API token</string>
@@ -3672,6 +3673,7 @@
     <string name="phoneChecksRunning">running</string>
     <string name="phoneChecksSkipped">skipped</string>
     <string name="phoneChecksWaitingToStart">waiting to be started</string>
+    <string name="phoneClickUpSignInAgainNeeded">ClickUp needs a new token.</string>
     <string name="phoneCommonCancel">Cancel</string>
     <string name="phoneCommonClose">Close</string>
     <string name="phoneCommonContinue">Continue</string>

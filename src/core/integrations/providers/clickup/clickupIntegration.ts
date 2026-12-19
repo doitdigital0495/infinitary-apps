@@ -35,6 +35,8 @@ export type ClickUpIntegrationOptions = {
   now: () => number;
   changed: () => void;
   fetch?: typeof fetch;
+  /** The names every connection of the service holds now, so a new row never takes one of them. */
+  namesHeld?: () => string[];
   /** How a read waits out a rate limit; a test passes one that does not wait. */
   sleep?: (ms: number) => Promise<void>;
 };
@@ -68,6 +70,12 @@ function refuse(text: string): IntegrationAnswer {
   return { text, refused: "refused" };
 }
 
+/** Thrown before anything left, so a write that meets it was not sent. */
+class NotSent extends Error {}
+
+/** The codes ClickUp gives a 401 when it no longer accepts the token itself. */
+const TOKEN_CODES = new Set(["OAUTH_019", "OAUTH_021", "OAUTH_025", "OAUTH_077"]);
+
 /** ClickUp's own short error code, such as `OAUTH_025`; the words it adds are not passed on. */
 function errorCode(body: unknown): string | undefined {
   const code = (body as { ECODE?: unknown } | null)?.ECODE;
@@ -95,7 +103,7 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
     request: Request,
     reason: string,
   ): Promise<{ response?: ClickUpBrokerResponse; notSent: boolean }> {
-    if (!options.keys.shown()) throw new Error(m.integrationsClickUpErrorNoSecrets());
+    if (!options.keys.shown()) throw new NotSent(m.integrationsClickUpErrorNoSecrets());
     const used = await options.keys.use({
       id: randomUUID(),
       broker: CLICKUP_BROKER,
@@ -134,13 +142,36 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
 
   function setHealth(health: ForgeSignInState): void {
     const record = store.read();
-    if (!record || record.rows.every((row) => row.health === health)) return;
-    store.write({ ...record, rows: record.rows.map((row) => ({ ...row, health })) });
+    const moves = (row: ClickUpRowRecord) => !row.unreached && row.health !== health;
+    if (!record || !record.rows.some(moves)) return;
+    // A row the kept token does not reach stays signed out whatever another row's answer was.
+    store.write({
+      ...record,
+      rows: record.rows.map((row) => (moves(row) ? { ...row, health } : row)),
+    });
     options.changed();
   }
 
+  /** Whether a 401 means ClickUp refuses the token, not only an item this token cannot see. */
+  async function tokenRefused(keyRef: string, response: ClickUpBrokerResponse): Promise<boolean> {
+    if (response.status !== 401) return false;
+    const code = errorCode(response.body);
+    if (code && TOKEN_CODES.has(code)) return true;
+    const probe = await send(
+      keyRef,
+      { method: "GET", path: "/v2/user" },
+      // i18n-exempt: internal broker audit reason
+      "Check the ClickUp API token",
+    );
+    return probe.response?.status === 401;
+  }
+
   function numberedName(rows: readonly ClickUpRowRecord[]): string {
-    const taken = new Set(rows.map((row) => row.name.trim().toLowerCase()));
+    const taken = new Set(
+      [...rows.map((row) => row.name), ...(options.namesHeld?.() ?? [])].map((name) =>
+        name.trim().toLowerCase(),
+      ),
+    );
     const base = "ClickUp";
     if (!taken.has(base.toLowerCase())) return base;
     for (let n = 2; n < 1000; n++) {
@@ -152,6 +183,12 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
 
   async function connectNow(token: Buffer): Promise<void> {
     if (!options.keys.shown()) throw new Error(m.integrationsClickUpErrorNoSecrets());
+    const noAnswer = (sent: { notSent: boolean }) =>
+      new Error(
+        sent.notSent
+          ? m.integrationsClickUpErrorSecretsLocked()
+          : m.integrationsClickUpErrorUnreachable(),
+      );
     const text = token.toString("utf8").trim();
     if (!text || /\s/.test(text) || text.length > 512)
       throw new Error(m.integrationsClickUpErrorBadToken());
@@ -168,22 +205,27 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
     let teams: ClickUpBrokerResponse | undefined;
     try {
       // i18n-exempt: internal broker audit reason
-      who = (await send(keyRef, { method: "GET", path: "/v2/user" }, "Check the ClickUp API token"))
-        .response;
+      const asked = await send(
+        keyRef,
+        { method: "GET", path: "/v2/user" },
+        "Check the ClickUp API token",
+      );
+      who = asked.response;
+      if (!who) throw noAnswer(asked);
       if (who?.status === 401 || who?.status === 403)
         throw new Error(m.integrationsClickUpErrorRejected());
-      if (!who?.ok)
-        throw new Error(
-          m.integrationsClickUpErrorRequestFailed({ status: String(who?.status ?? "") }),
-        );
+      if (!who.ok)
+        throw new Error(m.integrationsClickUpErrorRequestFailed({ status: String(who.status) }));
       // i18n-exempt: internal broker audit reason
-      teams = (
-        await send(keyRef, { method: "GET", path: "/v2/team" }, "List the ClickUp workspaces")
-      ).response;
-      if (!teams?.ok)
-        throw new Error(
-          m.integrationsClickUpErrorRequestFailed({ status: String(teams?.status ?? "") }),
-        );
+      const listed = await send(
+        keyRef,
+        { method: "GET", path: "/v2/team" },
+        "List the ClickUp workspaces",
+      );
+      teams = listed.response;
+      if (!teams) throw noAnswer(listed);
+      if (!teams.ok)
+        throw new Error(m.integrationsClickUpErrorRequestFailed({ status: String(teams.status) }));
     } catch (error) {
       await forget();
       throw error;
@@ -213,6 +255,7 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
       const kept = rows.find((row) => row.workspaceId === team.id);
       if (kept) {
         kept.health = "ok";
+        delete kept.unreached;
         kept.workspace = (team.name || kept.workspace).slice(0, 200);
         continue;
       }
@@ -229,7 +272,12 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
       connectedAt: existing?.connectedAt ?? options.now(),
       user: (userName || userId).slice(0, 200),
       userId,
-      rows: rows.map((row) => ({ ...row, health: "ok" as const })),
+      // A workspace the new token cannot reach keeps its row, signed out, until a token that reaches it.
+      rows: rows.map((row) =>
+        found.some((team) => team.id === row.workspaceId)
+          ? { ...row, health: "ok" as const }
+          : { ...row, health: "needs_reauth" as const, unreached: true },
+      ),
     });
     if (existing && existing.keyRef !== keyRef)
       await options.keys.forgetHidden(existing.keyRef).catch(() => false);
@@ -347,6 +395,7 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
           `This row reads workspace ${row.workspaceId}; the path names ${mentioned}. Use the row for that workspace, or its own id.`,
         );
       const write = method !== "GET";
+      let attempted = false;
       try {
         if (match.route.place === "task" || match.route.place === "move") {
           const where = await send(
@@ -356,6 +405,10 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
             "Check which List a task is in before changing it",
           );
           const home = (where.response?.body as { list?: { id?: unknown } } | null)?.list?.id;
+          if (where.response && (await tokenRefused(record.keyRef, where.response))) {
+            setHealth("needs_reauth");
+            return refuse(m.integrationsClickUpErrorRejected());
+          }
           if (!where.response?.ok)
             return refuse(
               // i18n-exempt: refusal served to model
@@ -375,24 +428,28 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
         };
         // i18n-exempt: internal broker audit reason
         const reason = `ClickUp ${action}: ${method} ${checked.path}`;
+        attempted = write;
         const sent = await send(record.keyRef, request, reason);
         const response = sent.response;
         if (!response) {
-          if (write && !sent.notSent)
+          if (sent.notSent) return refuse(m.integrationsClickUpErrorSecretsLocked());
+          if (write)
             throw new IntegrationOutcomeUnknown(
               // i18n-exempt: error text served to model
               "ClickUp did not answer, so it is not known whether the change was made.",
             );
-          return refuse(
-            sent.notSent && !options.keys.shown()
-              ? m.integrationsClickUpErrorNoSecrets()
-              : m.integrationsClickUpErrorSecretsLocked(),
-          );
+          // i18n-exempt: refusal served to model
+          return refuse("ClickUp could not be reached. Call again in a moment.");
         }
-        if (response.status === 401) {
+        if (await tokenRefused(record.keyRef, response)) {
           setHealth("needs_reauth");
           return refuse(m.integrationsClickUpErrorRejected());
         }
+        if (write && response.status >= 500)
+          throw new IntegrationOutcomeUnknown(
+            // i18n-exempt: error text served to model
+            `ClickUp answered ${response.status}, so it is not known whether the change was made. Read it to find out before changing it again.`,
+          );
         if (response.status === 429)
           return refuse(
             write
@@ -419,7 +476,8 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
         };
       } catch (error) {
         if (error instanceof IntegrationOutcomeUnknown) throw error;
-        if (write)
+        if (error instanceof NotSent) return refuse(error.message);
+        if (attempted)
           throw new IntegrationOutcomeUnknown(
             // i18n-exempt: error text served to model
             "ClickUp did not answer, so it is not known whether the change was made.",

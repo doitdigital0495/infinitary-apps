@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { clickupScope } from "./actions";
 import { CLICKUP_ROUTES, matchClickUpRoute } from "./routes";
 
 /**
@@ -42,7 +43,33 @@ describe("ClickUp route allow-list", () => {
       "/v2/list/901/task#a",
       "/v2/list/90 1/task",
       "/v2/team/1/webhook",
+      "/v2/task/abc/tag/.%2e",
+      "/v2/task/abc/tag/%2e.",
+      "/v2/task/abc/tag/.%2E",
+      "/v2/task/abc/tag/..",
+      "/v2/task/abc/tag/%2e",
     ])
-      expect(matchClickUpRoute("GET", path)).toBeUndefined();
+      expect(matchClickUpRoute(path.includes("/tag/") ? "DELETE" : "GET", path)).toBeUndefined();
+  });
+
+  it("still matches a tag with a dot inside its name", () => {
+    expect(matchClickUpRoute("DELETE", "/v2/task/abc/tag/v1.2")?.params.tag).toBe("v1.2");
+  });
+
+  it("keys a lasting yes to one place: a message, a Doc, a channel or a workspace's time entries", () => {
+    const reply = (message: string) =>
+      clickupScope({
+        method: "POST",
+        path: `/v3/workspaces/42/chat/messages/${message}/replies`,
+        body: { content: "hi" },
+      });
+    expect(reply("m1").key).not.toBe(reply("m2").key);
+    expect(reply("m1").words).toContain("m1");
+    expect(reply("m1").words).not.toContain("undefined");
+    const page = clickupScope({ method: "POST", path: "/v3/workspaces/42/docs/d1/pages" });
+    const other = clickupScope({ method: "POST", path: "/v3/workspaces/42/docs/d2/pages" });
+    const time = clickupScope({ method: "POST", path: "/v2/team/42/time_entries" });
+    expect(new Set([page.key, other.key, time.key]).size).toBe(3);
+    expect(page.words).toContain("d1");
   });
 });

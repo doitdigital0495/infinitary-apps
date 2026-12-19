@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ O ClickUp se conecta com o seu token de API pessoal, com uma linha para cada wor
 3. Cole o token no campo e clique em **Conectar ClickUp**.
 
 O Infinitary verifica o token no ClickUp, guarda-o em [Secrets](/pt-br/secrets/), escondido da sua tripulação, e o envia somente para `api.clickup.com`.
-Cada linha oferece três ações, **read**, **change** e **comment**, todas começando em **Asks you**.
-**change** e **comment** são pedidas para uma lista do ClickUp por vez.
+Cada linha oferece três ações, **read**, **change** e **comment**, todas começando em **Pergunta a você**.
+**change** e **comment** são pedidas para um lugar por vez: uma lista do ClickUp, um Doc, um canal ou uma mensagem de chat, ou os registros de tempo de um workspace.
 Nada pode excluir uma tarefa, lista, comentário ou documento.
 Quando o limite de requisições do ClickUp interrompe uma leitura, o Infinitary espera e tenta de novo; uma alteração ou um comentário é enviado uma única vez e nunca repetido por você.
 As respostas do ClickUp são marcadas como dados externos (`clickup-data`) e substituídas por uma nota nas conversas salvas após 30 dias, ou na hora em **Dados**, no fim da aba.

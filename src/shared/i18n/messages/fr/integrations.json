@@ -102,6 +102,7 @@
   "integrationsClickUpErrorRejected": "ClickUp n'a pas accepté ce jeton. Remplacez-le dans Réglages -> Intégrations.",
   "integrationsClickUpErrorRequestFailed": "ClickUp n'a pas pu vérifier le jeton (statut {status}).",
   "integrationsClickUpErrorSecretsLocked": "ClickUp attend Secrets, qui est verrouillé, non configuré ou indisponible. Déverrouillez-le ou configurez-le dans Réglages -> Secrets.",
+  "integrationsClickUpErrorUnreachable": "ClickUp est injoignable.",
   "integrationsClickUpReplace": "Remplacer le jeton",
   "integrationsClickUpSetupLead": "Collez un jeton d'API personnel de ClickUp (votre avatar, Réglages, Apps). Infinitary le conserve dans Secrets, caché de votre équipage, et ne l'envoie qu'à api.clickup.com. La connexion ajoute une ligne pour chaque espace de travail que le jeton atteint.",
   "integrationsClickUpToken": "Jeton d'API ClickUp",

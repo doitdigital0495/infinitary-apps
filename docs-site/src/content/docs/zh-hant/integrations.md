@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ ClickUp 透過你的個人 API 權杖連線，權杖能存取的每個工作區�
 3. 將權杖貼到欄位，點選**連線 ClickUp**。
 
 Infinitary 會向 ClickUp 檢查權杖，把它保存在[密鑰](/zh-hant/secrets/)中，對你的船員隱藏，並且只傳送到 `api.clickup.com`。
-每一列提供三個動作：**read**、**change** 和 **comment**，全部從 **Asks you** 開始。
-**change** 和 **comment** 每次針對一個 ClickUp 清單詢問。
+每一列提供三個動作：**read**、**change** 和 **comment**，全部從 **詢問你** 開始。
+**change** 和 **comment** 每次針對一個位置詢問：一個 ClickUp 清單、一個 Doc、一個聊天頻道或訊息，或一個工作區的時間條目。
 沒有任何動作能刪除任務、清單、留言或文件。
 ClickUp 的速率限制擋下讀取時，Infinitary 會等待並重試；更改或留言只傳送一次，不會替你重複。
 ClickUp 的回答會標示為來自外部的資料（`clickup-data`），在已儲存的對話中 30 天後，或立即透過分頁底部的**資料**，替換為一則說明。

@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ ClickUp kết nối bằng mã API cá nhân của bạn, với một hàng cho 
 3. Dán mã vào ô và nhấn **Kết nối ClickUp**.
 
 Infinitary kiểm tra mã với ClickUp, giữ trong [Bí mật](/vi/secrets/), ẩn với thủy thủ đoàn, và chỉ gửi tới `api.clickup.com`.
-Mỗi hàng có ba hành động, **read**, **change** và **comment**, đều bắt đầu ở **Asks you**.
-**change** và **comment** được hỏi cho một danh sách ClickUp mỗi lần.
+Mỗi hàng có ba hành động, **read**, **change** và **comment**, đều bắt đầu ở **Hỏi bạn**.
+**change** và **comment** được hỏi cho một nơi mỗi lần: một danh sách ClickUp, một Doc, một kênh hoặc tin nhắn trò chuyện, hoặc các mục thời gian của một workspace.
 Không gì có thể xóa một tác vụ, danh sách, bình luận hay tài liệu.
 Khi giới hạn tốc độ của ClickUp chặn một lần đọc, Infinitary chờ rồi thử lại; một thay đổi hoặc bình luận chỉ gửi một lần và không bao giờ được lặp lại thay bạn.
 Câu trả lời của ClickUp được đánh dấu là dữ liệu từ bên ngoài (`clickup-data`) và được thay bằng ghi chú trong các cuộc trò chuyện đã lưu sau 30 ngày, hoặc ngay từ **Dữ liệu** ở cuối tab.

@@ -2249,6 +2249,7 @@ public enum PhoneMessages {
     public static func `integrationsClickUpErrorRejected`() -> String { PhoneWords.format("integrationsClickUpErrorRejected", []) }
     public static func `integrationsClickUpErrorRequestFailed`(`status`: String) -> String { PhoneWords.format("integrationsClickUpErrorRequestFailed", [`status`]) }
     public static func `integrationsClickUpErrorSecretsLocked`() -> String { PhoneWords.format("integrationsClickUpErrorSecretsLocked", []) }
+    public static func `integrationsClickUpErrorUnreachable`() -> String { PhoneWords.format("integrationsClickUpErrorUnreachable", []) }
     public static func `integrationsClickUpReplace`() -> String { PhoneWords.format("integrationsClickUpReplace", []) }
     public static func `integrationsClickUpSetupLead`() -> String { PhoneWords.format("integrationsClickUpSetupLead", []) }
     public static func `integrationsClickUpToken`() -> String { PhoneWords.format("integrationsClickUpToken", []) }
@@ -3311,6 +3312,7 @@ public enum PhoneMessages {
     public static func `phoneChecksRunning`() -> String { PhoneWords.format("phoneChecksRunning", []) }
     public static func `phoneChecksSkipped`() -> String { PhoneWords.format("phoneChecksSkipped", []) }
     public static func `phoneChecksWaitingToStart`() -> String { PhoneWords.format("phoneChecksWaitingToStart", []) }
+    public static func `phoneClickUpSignInAgainNeeded`() -> String { PhoneWords.format("phoneClickUpSignInAgainNeeded", []) }
     public static func `phoneCommonCancel`() -> String { PhoneWords.format("phoneCommonCancel", []) }
     public static func `phoneCommonClose`() -> String { PhoneWords.format("phoneCommonClose", []) }
     public static func `phoneCommonContinue`() -> String { PhoneWords.format("phoneCommonContinue", []) }
@@ -9915,6 +9917,7 @@ extension PhoneWords {
         "integrationsClickUpErrorRejected": [],
         "integrationsClickUpErrorRequestFailed": ["status"],
         "integrationsClickUpErrorSecretsLocked": [],
+        "integrationsClickUpErrorUnreachable": [],
         "integrationsClickUpReplace": [],
         "integrationsClickUpSetupLead": [],
         "integrationsClickUpToken": [],
@@ -10977,6 +10980,7 @@ extension PhoneWords {
         "phoneChecksRunning": [],
         "phoneChecksSkipped": [],
         "phoneChecksWaitingToStart": [],
+        "phoneClickUpSignInAgainNeeded": [],
         "phoneCommonCancel": [],
         "phoneCommonClose": [],
         "phoneCommonContinue": [],

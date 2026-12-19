@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ ClickUp は個人用 API トークンで接続し、トークンが届くワー�
 3. トークンを欄に貼り付け、**ClickUp を接続**を押します。
 
 Infinitary はトークンを ClickUp で確認し、[シークレット](/ja/secrets/)に保管して乗組員には見せず、`api.clickup.com` にだけ送ります。
-各行には **read**、**change**、**comment** の3つのアクションがあり、すべて **Asks you** から始まります。
-**change** と **comment** は ClickUp のリスト1つごとに確認されます。
+各行には **read**、**change**、**comment** の3つのアクションがあり、すべて **確認する** から始まります。
+**change** と **comment** は1か所ごとに確認されます。ClickUp のリスト、Doc、チャットのチャンネルまたはメッセージ、または1つのワークスペースの時間エントリです。
 タスク、リスト、コメント、ドキュメントを削除できるものはありません。
 ClickUp のレート制限で読み取りが止まると、Infinitary は待って再試行します。変更とコメントは1回だけ送られ、あなたに代わって繰り返されることはありません。
 ClickUp の応答は外部データ（`clickup-data`）として印が付き、保存された会話では30日後に、またはタブ下部の**データ**から今すぐ、メモに置き換えられます。

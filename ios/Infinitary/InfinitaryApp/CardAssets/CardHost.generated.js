@@ -77294,6 +77294,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `ClickUp waits for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.`;
   }
+  function integrationsClickUpErrorUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ClickUp.`;
+      case "de":
+        return `ClickUp war nicht erreichbar.`;
+      case "es":
+        return `No se pudo contactar con ClickUp.`;
+      case "fr":
+        return `ClickUp est injoignable.`;
+      case "ja":
+        return `ClickUp に接続できませんでした。`;
+      case "ko":
+        return `ClickUp에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível acessar o ClickUp.`;
+      case "ru":
+        return `Не удалось связаться с ClickUp.`;
+      case "vi":
+        return `Không thể kết nối tới ClickUp.`;
+      case "zh-Hans":
+        return `无法连接到 ClickUp。`;
+      case "zh-Hant":
+        return `無法連線到 ClickUp。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ çöûļð ñöţ ƀé ŕéáçĥéð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp could not be reached.‬`;
+    }
+    return `ClickUp could not be reached.`;
+  }
   function integrationsClickUpReplace() {
     switch (currentLanguage()) {
       case "ar":
@@ -222152,6 +222183,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsClickUpErrorRejected,
     integrationsClickUpErrorRequestFailed,
     integrationsClickUpErrorSecretsLocked,
+    integrationsClickUpErrorUnreachable,
     integrationsClickUpReplace,
     integrationsClickUpSetupLead,
     integrationsClickUpToken,
@@ -228498,6 +228530,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsClickUpErrorRejected": [],
     "integrationsClickUpErrorRequestFailed": ["status"],
     "integrationsClickUpErrorSecretsLocked": [],
+    "integrationsClickUpErrorUnreachable": [],
     "integrationsClickUpReplace": [],
     "integrationsClickUpSetupLead": [],
     "integrationsClickUpToken": [],

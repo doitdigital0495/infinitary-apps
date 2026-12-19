@@ -11,9 +11,18 @@ export type ClickUpMethod = "GET" | "POST" | "PUT" | "DELETE";
 /**
  * Where a change or a send lands, so one Allow covers one place: the
  * ClickUp List (`list`, or `task` with the List the task is in, checked at
- * the call), a task's move between two Lists, a workspace, or a chat channel.
+ * the call), a task's move between two Lists, a workspace's time entries, one
+ * Doc, a chat channel, or the chat message a reply answers.
  */
-export type ClickUpPlace = "none" | "list" | "task" | "move" | "workspace" | "channel";
+export type ClickUpPlace =
+  | "none"
+  | "list"
+  | "task"
+  | "move"
+  | "time"
+  | "doc"
+  | "channel"
+  | "message";
 
 export type ClickUpRoute = {
   effect: ClickUpEffect;
@@ -106,18 +115,18 @@ export const CLICKUP_ROUTES: readonly ClickUpRoute[] = [
   change("DELETE", "/v2/task/{task}/tag/{tag}", "task"),
   change("PUT", "/v3/workspaces/{workspace}/tasks/{task}/home_list/{target}", "move"),
   change("PUT", "/v2/list/{list}", "list"),
-  change("POST", "/v2/team/{team}/time_entries", "workspace"),
-  change("PUT", "/v2/team/{team}/time_entries/{entry}", "workspace"),
-  change("POST", "/v2/team/{team}/time_entries/start", "workspace"),
-  change("POST", "/v2/team/{team}/time_entries/stop", "workspace"),
-  change("POST", "/v3/workspaces/{workspace}/docs/{doc}/pages", "workspace"),
-  change("PUT", "/v3/workspaces/{workspace}/docs/{doc}/pages/{page}", "workspace"),
+  change("POST", "/v2/team/{team}/time_entries", "time"),
+  change("PUT", "/v2/team/{team}/time_entries/{entry}", "time"),
+  change("POST", "/v2/team/{team}/time_entries/start", "time"),
+  change("POST", "/v2/team/{team}/time_entries/stop", "time"),
+  change("POST", "/v3/workspaces/{workspace}/docs/{doc}/pages", "doc"),
+  change("PUT", "/v3/workspaces/{workspace}/docs/{doc}/pages/{page}", "doc"),
 
   // Sends: they post as the person and can notify people.
   send("/v2/task/{task}/comment", "task"),
   send("/v2/list/{list}/comment", "list"),
   send("/v3/workspaces/{workspace}/chat/channels/{channel}/messages", "channel"),
-  send("/v3/workspaces/{workspace}/chat/messages/{message}/replies", "channel"),
+  send("/v3/workspaces/{workspace}/chat/messages/{message}/replies", "message"),
 ];
 
 const ID = "[A-Za-z0-9_-]{1,64}";
@@ -142,7 +151,7 @@ const COMPILED = CLICKUP_ROUTES.map((route) => {
 function escapes(path: string): boolean {
   return (
     path.includes("//") ||
-    path.split("/").some((part) => part === "." || part === "..") ||
+    path.split("/").some((part) => /^(\.|%2e){1,2}$/i.test(part)) ||
     /%2f|%5c|%2e%2e|%00|\\|[?#\s]/i.test(path)
   );
 }

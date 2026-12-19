@@ -2162,6 +2162,7 @@
 "integrationsClickUpErrorRejected" = "ClickUp hat dieses Token nicht akzeptiert. Ersetze es unter Einstellungen -> Integrationen.";
 "integrationsClickUpErrorRequestFailed" = "ClickUp konnte das Token nicht prüfen (Status %1$@).";
 "integrationsClickUpErrorSecretsLocked" = "ClickUp wartet auf Secrets, das gesperrt, nicht eingerichtet oder gerade nicht erreichbar ist. Entsperre oder richte es unter Einstellungen -> Secrets ein.";
+"integrationsClickUpErrorUnreachable" = "ClickUp war nicht erreichbar.";
 "integrationsClickUpReplace" = "Token ersetzen";
 "integrationsClickUpSetupLead" = "Füge ein persönliches API-Token aus ClickUp ein (dein Avatar, Einstellungen, Apps). Infinitary speichert es in Secrets, vor deiner Crew verborgen, und sendet es nur an api.clickup.com. Beim Verbinden entsteht eine Zeile für jeden Workspace, den das Token erreicht.";
 "integrationsClickUpToken" = "ClickUp-API-Token";
@@ -3185,6 +3186,7 @@
 "phoneChecksRunning" = "laufend";
 "phoneChecksSkipped" = "übersprungen";
 "phoneChecksWaitingToStart" = "wartet auf Start";
+"phoneClickUpSignInAgainNeeded" = "ClickUp braucht ein neues Token.";
 "phoneCommonCancel" = "Abbrechen";
 "phoneCommonClose" = "Schließen";
 "phoneCommonContinue" = "Fortsetzen";

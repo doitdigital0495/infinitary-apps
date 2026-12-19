@@ -2411,6 +2411,7 @@
     <string name="integrationsClickUpErrorRejected">ClickUp 不接受此令牌。请在“设置 -&gt; 集成”中更换。</string>
     <string name="integrationsClickUpErrorRequestFailed">ClickUp 无法检查此令牌（状态 %1$s）。</string>
     <string name="integrationsClickUpErrorSecretsLocked">ClickUp 正在等待“密钥”，当前已锁定、未设置或无法打开。请在“设置 -&gt; 密钥”中解锁或设置。</string>
+    <string name="integrationsClickUpErrorUnreachable">无法连接到 ClickUp。</string>
     <string name="integrationsClickUpReplace">更换令牌</string>
     <string name="integrationsClickUpSetupLead">粘贴 ClickUp 的个人 API 令牌（头像、设置、应用）。Infinitary 将其保存在“密钥”中，对你的团队隐藏，并且只发送到 api.clickup.com。连接后，令牌能访问的每个工作区各添加一行。</string>
     <string name="integrationsClickUpToken">ClickUp API 令牌</string>
@@ -3551,6 +3552,7 @@
     <string name="phoneChecksRunning">运行中</string>
     <string name="phoneChecksSkipped">已跳过</string>
     <string name="phoneChecksWaitingToStart">等待启动</string>
+    <string name="phoneClickUpSignInAgainNeeded">ClickUp 需要新的令牌。</string>
     <string name="phoneCommonCancel">取消</string>
     <string name="phoneCommonClose">关闭</string>
     <string name="phoneCommonContinue">继续</string>

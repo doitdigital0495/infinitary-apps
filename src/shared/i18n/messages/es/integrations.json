@@ -102,6 +102,7 @@
   "integrationsClickUpErrorRejected": "ClickUp no aceptó este token. Reemplázalo en Ajustes -> Integraciones.",
   "integrationsClickUpErrorRequestFailed": "ClickUp no pudo comprobar el token (estado {status}).",
   "integrationsClickUpErrorSecretsLocked": "ClickUp espera a Secretos, que está bloqueado, sin configurar o no se puede abrir ahora. Desbloquéalo o configúralo en Ajustes -> Secretos.",
+  "integrationsClickUpErrorUnreachable": "No se pudo contactar con ClickUp.",
   "integrationsClickUpReplace": "Reemplazar token",
   "integrationsClickUpSetupLead": "Pega un token de API personal de ClickUp (tu avatar, Ajustes, Aplicaciones). Infinitary lo guarda en Secretos, oculto para tu tripulación, y solo lo envía a api.clickup.com. Al conectar se añade una fila por cada espacio de trabajo al que llega el token.",
   "integrationsClickUpToken": "Token de API de ClickUp",

@@ -106,6 +106,8 @@ export function clickUpSecretBroker(
       if (!req) return undefined;
       const url = new URL(`${base}/api${req.path}`);
       if (url.origin !== origin || url.username || url.password || url.hash) return undefined;
+      // The URL parser collapses dot segments, which would turn a tag route into another route.
+      if (url.pathname !== `/api${req.path}`) return undefined;
       for (const [key, value] of req.query ?? []) url.searchParams.append(key, value);
       return {
         facts: {

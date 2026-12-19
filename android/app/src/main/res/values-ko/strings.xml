@@ -2411,6 +2411,7 @@
     <string name="integrationsClickUpErrorRejected">ClickUp이 이 토큰을 받아들이지 않았습니다. 설정 -&gt; 연동에서 교체하세요.</string>
     <string name="integrationsClickUpErrorRequestFailed">ClickUp이 토큰을 확인하지 못했습니다(상태 %1$s).</string>
     <string name="integrationsClickUpErrorSecretsLocked">ClickUp이 보안 저장소를 기다리고 있습니다. 잠겨 있거나 설정되지 않았으니 설정 -&gt; 보안 저장소에서 확인하세요.</string>
+    <string name="integrationsClickUpErrorUnreachable">ClickUp에 연결할 수 없습니다.</string>
     <string name="integrationsClickUpReplace">토큰 교체</string>
     <string name="integrationsClickUpSetupLead">ClickUp의 개인 API 토큰(아바타, 설정, 앱)을 붙여넣으세요. Infinitary는 크루에게 보이지 않게 보안 저장소에 보관하고 api.clickup.com으로만 보냅니다. 연결하면 토큰이 닿는 워크스페이스마다 행이 하나씩 추가됩니다.</string>
     <string name="integrationsClickUpToken">ClickUp API 토큰</string>
@@ -3551,6 +3552,7 @@
     <string name="phoneChecksRunning">실행 중</string>
     <string name="phoneChecksSkipped">건너뜀</string>
     <string name="phoneChecksWaitingToStart">시작 대기 중</string>
+    <string name="phoneClickUpSignInAgainNeeded">ClickUp에 새 토큰이 필요합니다.</string>
     <string name="phoneCommonCancel">취소</string>
     <string name="phoneCommonClose">닫기</string>
     <string name="phoneCommonContinue">계속</string>

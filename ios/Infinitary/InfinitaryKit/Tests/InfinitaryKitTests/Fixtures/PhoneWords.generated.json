@@ -2277,6 +2277,7 @@
   {"said":{"m":"integrationsClickUpErrorRejected"},"words":"ClickUp did not accept this token. Replace it in Settings -> Integrations."},
   {"said":{"m":"integrationsClickUpErrorRequestFailed","a":{"status":"‹status›"}},"words":"ClickUp could not check the token (status ‹status›)."},
   {"said":{"m":"integrationsClickUpErrorSecretsLocked"},"words":"ClickUp waits for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets."},
+  {"said":{"m":"integrationsClickUpErrorUnreachable"},"words":"ClickUp could not be reached."},
   {"said":{"m":"integrationsClickUpReplace"},"words":"Replace token"},
   {"said":{"m":"integrationsClickUpSetupLead"},"words":"Paste a personal API token from ClickUp (your avatar, Settings, Apps). Infinitary keeps it in Secrets, hidden from your crew, and sends it only to api.clickup.com. Connecting adds one row for each workspace the token reaches."},
   {"said":{"m":"integrationsClickUpToken"},"words":"ClickUp API token"},

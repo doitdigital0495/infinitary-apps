@@ -30,6 +30,14 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
   let acceptToken: string;
   let taskList: string;
   let teams: { id: string; name: string }[];
+  /** What the stand-in does to the task route: a status for a write, a 401 for a read, or a dropped connection. */
+  let taskFault: {
+    put?: number;
+    getDenied?: boolean;
+    readDenied?: boolean;
+    dropPut?: boolean;
+    dropRead?: boolean;
+  };
 
   beforeEach(async () => {
     root = mkdtempSync(join(tmpdir(), "inf-clickup-"));
@@ -39,6 +47,7 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
     acceptToken = "pk_secret_token_1";
     taskList = "901";
     teams = [{ id: "42", name: "Acme" }];
+    taskFault = {};
     server = createServer(async (req: IncomingMessage, res: ServerResponse) => {
       const chunks: Buffer[] = [];
       for await (const chunk of req) chunks.push(Buffer.from(chunk));
@@ -65,6 +74,14 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
             },
           );
       }
+      if (taskFault.dropRead && url.startsWith("/api/v2/list/901/task"))
+        return req.socket.destroy();
+      if (taskFault.dropPut && req.method === "PUT") return req.socket.destroy();
+      if (taskFault.put && req.method === "PUT") return reply(taskFault.put, { err: "Boom" });
+      if (taskFault.readDenied && url.startsWith("/api/v2/list/901/task"))
+        return reply(401, { err: "Team not authorized", ECODE: "OAUTH_027" });
+      if (taskFault.getDenied && url === "/api/v2/task/abc")
+        return reply(401, { err: "Team not authorized", ECODE: "OAUTH_027" });
       if (url === "/api/v2/user") return reply(200, { user: { id: 7, username: "Sam" } });
       if (url === "/api/v2/team") return reply(200, { teams });
       if (url === "/api/v2/task/abc") return reply(200, { id: "abc", list: { id: taskList } });
@@ -86,12 +103,21 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
     rmSync(root, { recursive: true, force: true });
   });
 
-  function setup() {
+  function setup(held: string[] = []) {
     const secrets = integrationKeys();
+    let offered = true;
+    const keys = new Proxy(secrets.keys, {
+      get(target, prop) {
+        if (prop === "shown") return () => offered && target.shown();
+        const value = Reflect.get(target, prop, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
     const slept: number[] = [];
     const binding = clickupIntegration({
       root,
-      keys: secrets.keys,
+      keys,
+      namesHeld: () => held,
       baseUrl,
       allowLoopbackBaseUrl: true,
       now: () => clock,
@@ -105,7 +131,7 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
       store: new IntegrationSettingsStore(root),
       now: () => clock,
     });
-    return { secrets, service, slept };
+    return { secrets, service, slept, hideSecrets: () => (offered = false) };
   }
   const firstmate = { kind: "firstmate" } as const;
   /** Every action starts at Asks you; these tests press Always allow on each. */
@@ -238,6 +264,111 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
     expect(service.view().integrations.find((row) => row.kind === "clickup")?.health).toBe(
       "needs_reauth",
     );
+  });
+
+  const change = {
+    method: "PUT",
+    path: "/v2/task/abc",
+    body: { archived: true },
+    list_id: "901",
+  } as const;
+  const connected = async (held?: string[]) => {
+    const made = setup(held);
+    await made.service.clickup.connect(Buffer.from(acceptToken));
+    allowAll(made.service);
+    return made;
+  };
+  const clickupRows = (service: IntegrationsService) =>
+    service.view().integrations.filter((row) => row.kind === "clickup");
+
+  it("calls a write that ClickUp answered with a server error an unknown outcome", async () => {
+    const { service } = await connected();
+    taskFault = { put: 502 };
+    const answer = await service.call(firstmate, "ClickUp", "change", change);
+    expect(answer.text).toContain("unknown outcome");
+    expect(answer.text).not.toContain("nothing was changed");
+  });
+
+  it("still refuses a write that ClickUp answered with a client error, as nothing changed", async () => {
+    const { service } = await connected();
+    taskFault = { put: 400 };
+    const answer = await service.call(firstmate, "ClickUp", "change", change);
+    expect(answer.text).toContain("nothing was changed");
+    expect(answer.text).not.toContain("unknown outcome");
+  });
+
+  it("calls a write whose connection dropped an unknown outcome", async () => {
+    const { service } = await connected();
+    taskFault = { dropPut: true };
+    expect((await service.call(firstmate, "ClickUp", "change", change)).text).toContain(
+      "unknown outcome",
+    );
+  });
+
+  it("says ClickUp could not be reached for a read that got no answer, not that Secrets is locked", async () => {
+    const { service } = await connected();
+    taskFault = { dropRead: true };
+    const answer = await service.call(firstmate, "ClickUp", "read", { path: "/v2/list/901/task" });
+    expect(answer.text).toContain("could not be reached");
+    expect(answer.text).not.toContain("Secrets");
+  });
+
+  it("reports a write as refused, not unknown, when Secrets is not offered and nothing left", async () => {
+    const { service, hideSecrets } = await connected();
+    hideSecrets();
+    seen.length = 0;
+    const answer = await service.call(firstmate, "ClickUp", "change", change);
+    expect(answer.refused).toBeTruthy();
+    expect(answer.text).not.toContain("unknown outcome");
+    expect(seen).toHaveLength(0);
+  });
+
+  it("keeps rows signed in when a 401 only means this token cannot see an item", async () => {
+    const { service } = await connected();
+    taskFault = { getDenied: true };
+    const answer = await service.call(firstmate, "ClickUp", "change", change);
+    expect(answer.refused).toBeTruthy();
+    expect(answer.text).not.toContain("did not accept this token");
+    expect(clickupRows(service)[0]?.health).toBe("ok");
+  });
+
+  it("keeps rows signed in when a read's 401 only means this token cannot see the item", async () => {
+    const { service } = await connected();
+    taskFault = { readDenied: true };
+    const answer = await service.call(firstmate, "ClickUp", "read", { path: "/v2/list/901/task" });
+    expect(answer.refused).toBeTruthy();
+    expect(clickupRows(service)[0]?.health).toBe("ok");
+  });
+
+  it("shows Sign in again for a workspace the replacement token cannot reach, and keeps it so", async () => {
+    teams = [
+      { id: "42", name: "Acme" },
+      { id: "43", name: "Beta" },
+    ];
+    const { service } = await connected();
+    acceptToken = "pk_second_token";
+    teams = [{ id: "42", name: "Acme" }];
+    await service.clickup.connect(Buffer.from(acceptToken));
+    expect(clickupRows(service).map((row) => row.health)).toEqual(["ok", "needs_reauth"]);
+    allowAll(service);
+    await service.call(firstmate, "ClickUp", "read", { path: "/v2/list/901/task" });
+    await service.check(clickupRows(service)[0]?.id ?? "");
+    expect(clickupRows(service).map((row) => row.health)).toEqual(["ok", "needs_reauth"]);
+  });
+
+  it("gives a new row the number when another connection already holds the name ClickUp", async () => {
+    const { service } = setup(["ClickUp"]);
+    await service.clickup.connect(Buffer.from(acceptToken));
+    expect(clickupRows(service).map((row) => row.name)).toEqual(["ClickUp 2"]);
+  });
+
+  it("forgets the old token when another is connected, and the last one when the last row is removed", async () => {
+    const { secrets, service } = await connected();
+    acceptToken = "pk_second_token";
+    await service.clickup.connect(Buffer.from(acceptToken));
+    expect(await secrets.entries()).toHaveLength(1);
+    for (const row of clickupRows(service)) await service.remove(row.id);
+    expect(await secrets.entries()).toHaveLength(0);
   });
 
   it("forgets the token when the last row is removed", async () => {

@@ -104,7 +104,7 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
                 }
                 if (clickupRow.health == "needs_reauth") {
                     Text(
-                        PhoneMessages.`phoneGoogleSignInAgainNeeded`(),
+                        PhoneMessages.`phoneClickUpSignInAgainNeeded`(),
                         style = PhoneFonts.callout,
                         color = palette.warning,
                     )

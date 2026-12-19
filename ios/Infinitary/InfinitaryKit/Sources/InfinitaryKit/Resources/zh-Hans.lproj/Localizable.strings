@@ -2162,6 +2162,7 @@
 "integrationsClickUpErrorRejected" = "ClickUp 不接受此令牌。请在“设置 -> 集成”中更换。";
 "integrationsClickUpErrorRequestFailed" = "ClickUp 无法检查此令牌（状态 %1$@）。";
 "integrationsClickUpErrorSecretsLocked" = "ClickUp 正在等待“密钥”，当前已锁定、未设置或无法打开。请在“设置 -> 密钥”中解锁或设置。";
+"integrationsClickUpErrorUnreachable" = "无法连接到 ClickUp。";
 "integrationsClickUpReplace" = "更换令牌";
 "integrationsClickUpSetupLead" = "粘贴 ClickUp 的个人 API 令牌（头像、设置、应用）。Infinitary 将其保存在“密钥”中，对你的团队隐藏，并且只发送到 api.clickup.com。连接后，令牌能访问的每个工作区各添加一行。";
 "integrationsClickUpToken" = "ClickUp API 令牌";
@@ -3185,6 +3186,7 @@
 "phoneChecksRunning" = "运行中";
 "phoneChecksSkipped" = "已跳过";
 "phoneChecksWaitingToStart" = "等待启动";
+"phoneClickUpSignInAgainNeeded" = "ClickUp 需要新的令牌。";
 "phoneCommonCancel" = "取消";
 "phoneCommonClose" = "关闭";
 "phoneCommonContinue" = "继续";

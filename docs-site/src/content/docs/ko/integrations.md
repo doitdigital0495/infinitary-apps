@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ ClickUp은 개인 API 토큰으로 연결하며, 토큰이 닿는 워크스페�
 3. 토큰을 입력란에 붙여 넣고 **ClickUp 연결**을 누릅니다.
 
 Infinitary는 ClickUp에서 토큰을 확인하고, [시크릿](/ko/secrets/)에 보관해 승무원에게 보이지 않게 하며, `api.clickup.com`으로만 보냅니다.
-각 행에는 **read**, **change**, **comment** 세 가지 동작이 있고 모두 **Asks you**로 시작합니다.
-**change**와 **comment**는 ClickUp 목록 하나씩 묻습니다.
+각 행에는 **read**, **change**, **comment** 세 가지 동작이 있고 모두 **매번 물어봄**로 시작합니다.
+**change**와 **comment**는 한 곳씩 묻습니다. ClickUp 목록, Doc, 채팅 채널이나 메시지, 또는 워크스페이스 하나의 시간 기록입니다.
 작업, 목록, 댓글, 문서를 삭제할 수 있는 것은 없습니다.
 ClickUp의 요청 제한으로 읽기가 멈추면 Infinitary가 기다렸다가 다시 시도합니다. 변경과 댓글은 한 번만 전송되며 대신 반복되지 않습니다.
 ClickUp 응답은 외부 데이터(`clickup-data`)로 표시되고, 저장된 대화에서 30일 뒤 또는 탭 아래의 **데이터**에서 즉시 메모로 바뀝니다.

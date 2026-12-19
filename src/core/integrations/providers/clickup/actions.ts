@@ -97,7 +97,7 @@ function routeLines(effect: ClickUpEffect): string {
     .join("; ");
 }
 
-/** What Allow for this task covers: the List a change or comment lands in, or its workspace or channel. */
+/** What Allow for this task covers: the List a change or comment lands in, or its Doc, time entries, chat channel or chat message. */
 export function clickupScope(input: unknown): { key: string; words: string } {
   const {
     method = "GET",
@@ -122,12 +122,18 @@ export function clickupScope(input: unknown): { key: string; words: string } {
       key: `move ${list_id} to ${params.target}`,
       words: `moving tasks from List ${list_id} to List ${params.target}`,
     };
-  if (place === "workspace")
+  if (place === "time")
     // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
     return {
-      key: `workspace ${params.team ?? params.workspace}`,
-      words: `workspace ${params.team ?? params.workspace}`,
+      key: `time ${params.team}`,
+      words: `time entries in workspace ${params.team}`,
     };
+  if (place === "doc")
+    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
+    return { key: `doc ${params.doc}`, words: `Doc ${params.doc}` };
+  if (place === "message")
+    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
+    return { key: `message ${params.message}`, words: `replies to chat message ${params.message}` };
   // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
   return { key: `channel ${params.channel}`, words: `chat channel ${params.channel}` };
 }
@@ -139,7 +145,7 @@ export function clickupActions(): IntegrationActionSpec[] {
       label: m.integrationsClickUpActionRead(),
       effect: "reads",
       // i18n-exempt: model-facing action description stays English
-      description: `Read ClickUp with a GET: tasks, views and their tasks, Lists, folders, Spaces, custom fields, comments, time entries, Docs, chat, members. Give path (after /api) and optional query. ClickUp ids are in the path; this row's workspace id is in its about line. Routes: ${routeLines("reads")}. A rate limit (429) is waited out once.`,
+      description: `Read ClickUp with a GET: tasks, views and their tasks, Lists, folders, Spaces, custom fields, comments, time entries, Docs, chat, members. Give path (after /api) and optional query. ClickUp ids are in the path; this row's workspace id is in its about line. Routes: ${routeLines("reads")}. A rate limit (429) is waited out up to twice.`,
       input: clickupReadInputSchema,
     },
     {

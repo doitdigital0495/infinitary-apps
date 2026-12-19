@@ -2411,6 +2411,7 @@
     <string name="integrationsClickUpErrorRejected">ClickUp không chấp nhận mã thông báo này. Hãy thay trong Cài đặt -&gt; Tích hợp.</string>
     <string name="integrationsClickUpErrorRequestFailed">ClickUp không kiểm tra được mã thông báo (trạng thái %1$s).</string>
     <string name="integrationsClickUpErrorSecretsLocked">ClickUp đang chờ Bí mật, hiện đang bị khóa, chưa thiết lập hoặc không mở được. Hãy mở khóa hoặc thiết lập trong Cài đặt -&gt; Bí mật.</string>
+    <string name="integrationsClickUpErrorUnreachable">Không thể kết nối tới ClickUp.</string>
     <string name="integrationsClickUpReplace">Thay mã thông báo</string>
     <string name="integrationsClickUpSetupLead">Dán mã thông báo API cá nhân từ ClickUp (ảnh đại diện, Cài đặt, Ứng dụng). Infinitary lưu nó trong Bí mật, ẩn với phi hành đoàn của bạn, và chỉ gửi đến api.clickup.com. Khi kết nối, mỗi không gian làm việc mà mã tiếp cận được sẽ có một hàng.</string>
     <string name="integrationsClickUpToken">Mã thông báo API ClickUp</string>
@@ -3551,6 +3552,7 @@
     <string name="phoneChecksRunning">đang chạy</string>
     <string name="phoneChecksSkipped">đã bỏ qua</string>
     <string name="phoneChecksWaitingToStart">đang chờ khởi chạy</string>
+    <string name="phoneClickUpSignInAgainNeeded">ClickUp cần mã thông báo mới.</string>
     <string name="phoneCommonCancel">Hủy</string>
     <string name="phoneCommonClose">Đóng</string>
     <string name="phoneCommonContinue">Tiếp tục</string>

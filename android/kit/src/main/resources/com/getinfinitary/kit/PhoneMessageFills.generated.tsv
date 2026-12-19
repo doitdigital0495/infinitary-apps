@@ -2243,6 +2243,7 @@ integrationsClickUpErrorNoWorkspaces
 integrationsClickUpErrorRejected		
 integrationsClickUpErrorRequestFailed	status	
 integrationsClickUpErrorSecretsLocked		
+integrationsClickUpErrorUnreachable		
 integrationsClickUpReplace		
 integrationsClickUpSetupLead		
 integrationsClickUpToken		
@@ -3305,6 +3306,7 @@ phoneChecksPassed
 phoneChecksRunning		
 phoneChecksSkipped		
 phoneChecksWaitingToStart		
+phoneClickUpSignInAgainNeeded		
 phoneCommonCancel		
 phoneCommonClose		
 phoneCommonContinue		

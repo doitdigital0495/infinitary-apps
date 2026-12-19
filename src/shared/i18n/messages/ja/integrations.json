@@ -102,6 +102,7 @@
   "integrationsClickUpErrorRejected": "ClickUp はこのトークンを受け付けませんでした。設定 -> 連携で置き換えてください。",
   "integrationsClickUpErrorRequestFailed": "ClickUp がトークンを確認できませんでした (ステータス {status})。",
   "integrationsClickUpErrorSecretsLocked": "ClickUp はシークレットのロック解除または設定を待っています。設定 -> シークレットで確認してください。",
+  "integrationsClickUpErrorUnreachable": "ClickUp に接続できませんでした。",
   "integrationsClickUpReplace": "トークンを置換",
   "integrationsClickUpSetupLead": "ClickUp の個人用 API トークン（アバター、設定、アプリ）を貼り付けてください。Infinitary はクルーに見せずシークレットに保存し、api.clickup.com にだけ送ります。接続すると、トークンが届く各ワークスペースの行が追加されます。",
   "integrationsClickUpToken": "ClickUp API トークン",

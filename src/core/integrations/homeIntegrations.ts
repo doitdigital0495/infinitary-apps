@@ -131,6 +131,7 @@ export function startHomeIntegrations(options: {
     : settingFrom(process.env, "CLICKUP_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
+  let namesHeld: () => string[] = () => [];
   const outsideReads = new OutsideReads(paths.integrationsDir);
   // The inbox (docs/integrations.md, "The inbox"): infinitary-axi's switch
   // and the notes the person's own programs drop with it. The command's
@@ -177,6 +178,7 @@ export function startHomeIntegrations(options: {
     root: paths.integrationsDir,
     keys: options.keys,
     ...(clickupStandInUrl ? { baseUrl: clickupStandInUrl, allowLoopbackBaseUrl: true } : {}),
+    namesHeld: () => namesHeld(),
     now,
     changed: () => integrationsChanged(),
   });
@@ -348,6 +350,7 @@ export function startHomeIntegrations(options: {
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
   });
   integrationsChanged = () => integrations.changed();
+  namesHeld = () => integrations.view().integrations.map((row) => row.name);
   return {
     integrations,
     inbox: integrationInbox,

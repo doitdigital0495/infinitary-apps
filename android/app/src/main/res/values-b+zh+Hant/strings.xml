@@ -2411,6 +2411,7 @@
     <string name="integrationsClickUpErrorRejected">ClickUp 不接受此權杖。請在「設定 -&gt; 整合」中更換。</string>
     <string name="integrationsClickUpErrorRequestFailed">ClickUp 無法檢查此權杖（狀態 %1$s）。</string>
     <string name="integrationsClickUpErrorSecretsLocked">ClickUp 正在等待「密鑰」，目前可能已鎖定、未設定或無法開啟。請在「設定 -&gt; 密鑰」中解鎖或設定。</string>
+    <string name="integrationsClickUpErrorUnreachable">無法連線到 ClickUp。</string>
     <string name="integrationsClickUpReplace">更換權杖</string>
     <string name="integrationsClickUpSetupLead">貼上 ClickUp 的個人 API 權杖（大頭貼、設定、應用程式）。Infinitary 會將其儲存在「密鑰」中，對你的團隊隱藏，且只傳送到 api.clickup.com。連接後，權杖可存取的每個工作區各新增一列。</string>
     <string name="integrationsClickUpToken">ClickUp API 權杖</string>
@@ -3551,6 +3552,7 @@
     <string name="phoneChecksRunning">執行中</string>
     <string name="phoneChecksSkipped">已略過</string>
     <string name="phoneChecksWaitingToStart">等待啟動</string>
+    <string name="phoneClickUpSignInAgainNeeded">ClickUp 需要新的權杖。</string>
     <string name="phoneCommonCancel">取消</string>
     <string name="phoneCommonClose">關閉</string>
     <string name="phoneCommonContinue">繼續</string>

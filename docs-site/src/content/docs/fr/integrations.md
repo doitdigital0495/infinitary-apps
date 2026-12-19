@@ -11,7 +11,7 @@ source:
   "#banks":
     "2ba05253601f7d79"
   "#clickup":
-    "4e3501c97cc76be0"
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -205,8 +205,8 @@ ClickUp se connecte avec votre jeton d'API personnel, avec une ligne pour chaque
 3. Collez le jeton dans le champ et cliquez sur **Connecter ClickUp**.
 
 Infinitary vérifie le jeton auprès de ClickUp, le garde dans [Secrets](/fr/secrets/), caché de votre équipage, et ne l'envoie qu'à `api.clickup.com`.
-Chaque ligne propose trois actions, **read**, **change** et **comment**, toutes réglées par défaut sur **Asks you**.
-**change** et **comment** sont demandées pour une liste ClickUp à la fois.
+Chaque ligne propose trois actions, **read**, **change** et **comment**, toutes réglées par défaut sur **Vous demande**.
+**change** et **comment** sont demandées pour un seul endroit à la fois : une liste ClickUp, un Doc, un canal ou un message de discussion, ou les entrées de temps d'un espace de travail.
 Rien ne peut supprimer une tâche, une liste, un commentaire ni un document.
 Quand la limite de requêtes de ClickUp arrête une lecture, Infinitary attend et réessaie ; une modification ou un commentaire est envoyé une seule fois et jamais répété à votre place.
 Les réponses de ClickUp sont marquées comme données externes (`clickup-data`) et remplacées par une note dans les conversations enregistrées après 30 jours, ou aussitôt depuis **Données** en bas de l'onglet.
