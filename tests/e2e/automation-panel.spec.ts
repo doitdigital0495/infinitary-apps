@@ -1,10 +1,11 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { openDatabase } from "../../src/core/storage/db";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore";
 import automationManifest from "../../src/panels/automation/manifest.json" with { type: "json" };
 import { scratchDir } from "../helpers/scratchDirs";
+import { panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { panelHeaderButton } from "./panelCards";
 import { settingsSection } from "./settings";
@@ -129,10 +130,20 @@ test("a label heading folded in the panel stays folded after the app restarts", 
   const unlabelled = make("Miko: not labelled yet", []);
   db.close();
 
-  const group = (page: Page, key: string) =>
-    automationPanel(page).locator(`[data-automation-group="${key}"]`);
+  // The panel draws in a frame of its own.
+  const body = (page: Page) => panelBody(page, PANEL);
+  const group = (page: Page, key: string) => body(page).locator(`[data-automation-group="${key}"]`);
   const rows = (page: Page, key: string) =>
-    automationPanel(page).locator(`[data-automation-label-group="${key}"] [data-automation-rule]`);
+    body(page).locator(`[data-automation-label-group="${key}"] [data-automation-rule]`);
+
+  // The header's summary shows only while the panel is folded, and counts each rule once.
+  const expectActive = async (panel: Locator) => {
+    await panel
+      .getByRole("button", { name: m.panelCollapse({ title: automationManifest.title }) })
+      .click();
+    await expect(panel).toContainText("4 active");
+    await panel.getByRole("button", { name: `Expand ${automationManifest.title}` }).click();
+  };
 
   const first = await launchApp({ userDataDir });
   try {
@@ -141,7 +152,7 @@ test("a label heading folded in the panel stays folded after the app restarts", 
     await panel.getByRole("button", { name: `Expand ${automationManifest.title}` }).click();
 
     await test.step("a heading per label, then No label, a rule under both of its labels", async () => {
-      await expect(panel.locator("[data-automation-group]")).toHaveCount(4);
+      await expect(body(first.page).locator("[data-automation-group]")).toHaveCount(4);
       await expect(group(first.page, "ci")).toContainText("1");
       await expect(group(first.page, "fleet")).toContainText("1");
       await expect(group(first.page, "miko")).toContainText("2");
@@ -149,7 +160,7 @@ test("a label heading folded in the panel stays folded after the app restarts", 
       await expect(rows(first.page, "ci")).toHaveCount(1);
       await expect(rows(first.page, "miko")).toHaveCount(2);
       await expect(rows(first.page, "")).toHaveCount(1);
-      await expect(panel).toContainText("4 active");
+      await expectActive(panel);
     });
 
     await test.step("a label added in Settings' Labels row regroups the panel and the list", async () => {
@@ -162,8 +173,8 @@ test("a label heading folded in the panel stays folded after the app restarts", 
       await expect(field).toBeFocused();
       await field.fill("fleet");
       await field.press("Enter");
-      // The spelling already in use is kept, and focus stays in the row.
-      await expect(labels.locator('[data-automation-label="Fleet"]')).toBeVisible();
+      // Saved as typed; the panel's heading joins it with "Fleet" whatever the case.
+      await expect(labels.locator('[data-automation-label="fleet"]')).toBeVisible();
       await expect(labels.locator("[data-automation-add-label]")).toBeFocused();
       const search = tab.getByLabel(m.settingsAutomationSearch());
       await search.fill("fleet");
@@ -173,7 +184,7 @@ test("a label heading folded in the panel stays folded after the app restarts", 
       await expect(group(first.page, "")).toHaveCount(0);
       await expect(group(first.page, "fleet")).toContainText("2");
       await expect(rows(first.page, "fleet")).toHaveCount(2);
-      await expect(panel).toContainText("4 active");
+      await expectActive(panel);
     });
 
     await test.step("a click folds one heading and leaves the others open", async () => {
