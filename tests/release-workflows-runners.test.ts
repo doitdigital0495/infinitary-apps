@@ -612,6 +612,9 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
   const gate = ["journeys.yml:choose-journeys", "phone.yml:request"];
   const hostedAlways = [
     "release.yml:resolve",
+    // The fork release builds the Android app and updates it on an emulator on GitHub-hosted machines.
+    "fork-release.yml:android",
+    "fork-release.yml:android-update",
     "release.yml:notes",
     "release.yml:phone",
     "release.yml:zip",

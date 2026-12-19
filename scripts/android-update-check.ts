@@ -104,18 +104,17 @@ async function main() {
     for (const port of new Set([...portsOf(link, control), Number(new URL(relay).port)])) {
       adb("reverse", `tcp:${port}`, `tcp:${port}`);
     }
-    adb("uninstall", PACKAGE);
+    // A fresh emulator has no app, and adb then exits non-zero.
+    spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
 
     // 1. The first file joins the test home.
     adb("install", "-r", resolve(values.first));
     adb("install", "-r", "-t", resolve(values.tests));
     const first = installedVersion();
     if (first.code !== 1) throw new Error(`The first file has version code ${first.code}, not 1.`);
-    const joined = spawnSync(
-      "adb",
-      ["shell", "am", "instrument", "-w", "-e", "class", JOIN_JOURNEY, "-e", "joinLink", link, "-e", "control", control, `${PACKAGE}.test/androidx.test.runner.AndroidJUnitRunner`],
-      { encoding: "utf8" },
-    );
+    // adb joins its arguments with spaces and the device shell splits them again, so the link's & signs need quotes.
+    const instrument = `am instrument -w -e class ${JOIN_JOURNEY} -e joinLink '${link}' -e control '${control}' ${PACKAGE}.test/androidx.test.runner.AndroidJUnitRunner`;
+    const joined = spawnSync("adb", ["shell", instrument], { encoding: "utf8" });
     if (joined.status !== 0 || !/^OK \(1 test\)/m.test(joined.stdout)) {
       throw new Error(`The first file did not join the test home:\n${joined.stdout}${joined.stderr}`);
     }

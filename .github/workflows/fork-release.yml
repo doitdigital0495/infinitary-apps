@@ -9,7 +9,7 @@ name: fork-release
 #   without the fresh Windows 11 desktop checks, unless the repository
 #   variable WINDOWS_CLEAN_RUNNER is set) to build and check the Linux
 #   .deb and Windows x64 NSIS installer and zip, builds the Android release
-#   app and calls android.yml to check it (journeys included), assembles feeds/ and releases/v<version>/ into
+#   app, updates it from the first file on an emulator, and calls android.yml to check it (journeys included), assembles feeds/ and releases/v<version>/ into
 #   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
 #   workflow artifact without creating a GitHub release.
 # - build: does everything dry-run does, then creates a draft prerelease on
