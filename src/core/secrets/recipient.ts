@@ -651,7 +651,7 @@ export async function digestFile(path: string): Promise<string> {
 /** A path a Windows computer bound or named: a drive letter then a separator, or a share's `\\server\`. */
 const WINDOWS_ROOT = /^(?:[A-Za-z]:[\\/]|\\\\)/;
 
-/** Whether the run names only paths inside the working copy the home recorded for its task, read with that computer's path rules. */
+/** Whether the run's working folder is the working copy the home recorded for its task or lies inside it, read with that computer's path rules. */
 export function elsewhereInCopy(facts: RecipientFacts, place?: WorkingCopy): boolean {
   return !!place && cwdInCopy(facts, [place.root], WINDOWS_ROOT.test(place.root) ? win32 : posix);
 }
