@@ -1,8 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { STANDBY_LOCK_ORDER, type StandbyLock } from "@shared/standby";
 import type { StandbyFiles } from "../secrets/carriedApprovers";
+import type { SealedForCopies } from "../secrets/carriedLinks";
 import type { SecretCustody } from "../secrets/custody";
-import type { RecoveryFiles } from "../secrets/recoveryArchive";
 import { readStandbyHalf, readStandbyLock } from "./lock";
 import {
   isHalfKey,
@@ -35,7 +35,7 @@ export type StandbySecretsOwner = {
   /** What the values are now; undefined while Secrets are not open on this home. */
   sealedState: () => Promise<{ home: string; revisions: string[] } | undefined>;
   sealForStandbys: <T>(
-    seal: (files: RecoveryFiles, home: string) => T,
+    seal: (files: SealedForCopies, home: string) => T,
   ) => Promise<T | "unavailable">;
   /** Takes the copy's values; `replaceOwn` only on the captain's word over values of this computer's own. */
   adoptStandby: (files: StandbyFiles, replaceOwn?: boolean) => Promise<string>;
@@ -339,6 +339,7 @@ export class StandbySecrets {
         made,
         at,
         archive: files.archive.toString("base64"),
+        ...(files.links ? { links: files.links } : {}),
         keys: locks.map((lock) => sealKeyTo(lock, files.archive, files.key)),
       }),
     );
@@ -398,7 +399,12 @@ export class StandbySecrets {
       // A move's approving devices, which only the lock it was sealed for takes.
       const carried = sealed.approvers && { approvers: sealed.approvers, lock: held.publicKey };
       result = await secrets.adoptStandby(
-        { archive, key, ...(carried ? { carried } : {}) },
+        {
+          archive,
+          key,
+          ...(sealed.links ? { links: sealed.links } : {}),
+          ...(carried ? { carried } : {}),
+        },
         replaceOwn,
       );
       this.options.log(`taking the copy's secrets: ${result}`);

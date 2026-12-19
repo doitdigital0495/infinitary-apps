@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "69b7d1a8f974e5a5"
+    "73d6512416ea9251"
 title: Geheimnisse
 description: Bewahre die Passwörter und Schlüssel auf, die deine Crew braucht, erlaube jede Nutzung auf einer Karte und sieh, was sie genutzt hat.
 ---
@@ -303,4 +303,5 @@ Neue Verknüpfungen starten mit **Fragt dich**.
 Bei jeder erlaubten Ausführung liest Infinitary den aktuellen Wert live aus 1Password, übergibt ihn nur dem genehmigten Programm und löscht ihn ohne Zwischenspeicherung wieder aus dem Speicher.
 Der **Nutzungsverlauf** protokolliert Tresor- und Eintragsnamen, deren IDs sowie den letzten Änderungszeitpunkt des Eintrags.
 Öffne eine verknüpfte Zeile und wähle **Freigabe beenden**, um die Verknüpfung zu entfernen; der Eintrag bleibt in 1Password.
-Wiederherstellungs-Backups, Standby-Kopien und Heimwechsel übertragen nur gespeicherte Geheimnisse; verknüpfe 1Password-Einträge nach einer Wiederherstellung oder einem Umzug erneut.
+Deine Verknüpfungen gehören zur verschlüsselten Sicherung und kommen mit, wenn dein erster Offizier umzieht oder von einer Kopie startet, die deine Geheimnisse aufbewahrt; die verknüpften Werte bleiben in 1Password.
+Nachdem du eine Sicherung auf einem anderen Computer wiederhergestellt hast, verbinde dort 1Password, und die Verknüpfungen funktionieren wieder.

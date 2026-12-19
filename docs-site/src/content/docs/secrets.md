@@ -268,4 +268,5 @@ New links start at **Asks you**.
 Each time you allow a run, Infinitary reads the current value live from 1Password, hands it only to the approved program, and clears it from memory with no caching.
 **Use history** records the vault and item names, their IDs and the item's last-edited time.
 Open a linked row and choose **Stop sharing** to remove the link; the item stays in 1Password.
-Recovery backups, standby copies and home moves carry only stored secrets, so re-link 1Password items after a restore or move.
+Your links are part of an encrypted backup, and they go along when your first mate moves or starts from a copy that keeps your secrets; the linked values stay in 1Password.
+After you restore a backup on another computer, connect 1Password there and the links work again.

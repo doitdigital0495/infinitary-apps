@@ -274,6 +274,18 @@ An older build refuses a recovery archive holding a server key, because its arch
 Each start of such a server is journaled with `given` on its request line and no approval line, and its history item carries `given: true` with no `approval`; an older build ignores the field and shows the use with no approval words, and its recovery archive takes that history as it is.
 The format revision therefore stays at 1.
 
+## Linked credentials in a recovery archive
+
+A recovery archive made while Secrets holds linked credentials lists them under `links`: each one's reference, name, place and 1Password target, never a value (`docs/secrets.md`, "Links in a backup, a copy and a move").
+An archive made while there are none leaves the field out, so every older build opens it, and an archive written before links existed reads the same.
+An older build refuses an archive holding links, because its archive schema is strict: Restore from backup says the archive and key do not match, or the archive is damaged, and changes nothing.
+The archive and its key stay as they are, and a build that knows the field restores them.
+The sealed file for a copy or a move, `devices/standby-secrets.json`, keeps its archive free of links and holds them in an optional `links` field of its own.
+An older build ignores that field, so a takeover or a move to it brings the values and no links, and the file it seals next carries none.
+A sealed file written before has no such field and reads the same.
+`links/` itself, and what each record holds, is unchanged.
+The format revision therefore stays at 1.
+
 ## A Google sign-in with the person's own client
 
 The person's own Google client is a file of its own, `integrations/google-client.json`, so a build that knows no own client never reads it (`docs/integrations.md`, "Google").

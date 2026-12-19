@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "69b7d1a8f974e5a5"
+    "73d6512416ea9251"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -303,4 +303,5 @@ Liên kết mới luôn bắt đầu ở mức **Hỏi bạn**.
 Mỗi lần bạn cho phép chạy, Infinitary đọc trực tiếp giá trị hiện tại từ 1Password, chỉ đưa cho chương trình được duyệt và xóa sạch khỏi bộ nhớ mà không lưu đệm.
 **Lịch sử sử dụng** ghi lại tên và ID của kho và mục cùng thời điểm chỉnh sửa gần nhất của mục.
 Mở hàng đã liên kết và chọn **Ngừng chia sẻ** để gỡ liên kết; mục gốc vẫn ở nguyên trong 1Password.
-Bản sao lưu khôi phục, bản dự phòng và chuyển máy chủ chỉ mang theo bí mật đã lưu, vì vậy hãy liên kết lại các mục 1Password sau khi khôi phục hoặc chuyển.
+Các liên kết của bạn nằm trong bản sao lưu đã mã hóa, và đi cùng khi thuyền phó của bạn chuyển đi hoặc khởi động từ một bản sao có giữ bí mật của bạn; các giá trị được liên kết vẫn ở trong 1Password.
+Sau khi khôi phục bản sao lưu trên một máy tính khác, hãy kết nối 1Password ở đó và các liên kết sẽ hoạt động trở lại.

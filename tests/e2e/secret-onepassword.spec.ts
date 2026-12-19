@@ -1,5 +1,12 @@
 import { execFile } from "node:child_process";
-import { chmodSync, existsSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
@@ -7,13 +14,16 @@ import { decode } from "@toon-format/toon";
 import { hostEnv } from "../../src/core/hostEnv";
 import type { StandInOnePasswordData } from "../../src/core/integrations/providers/onepassword/client";
 import { SECRETS_COMMAND } from "../../src/core/secrets/requests";
-import { SECRET_APPROVAL_CARD_WORDS } from "../../src/shared/secrets";
+import { SECRET_APPROVAL_CARD_WORDS, SECRETS_RECOVERY_WORDS } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
+import type { LaunchedApp } from "./launch";
+import { LINKED, linkCredential, linkedAccount, runWithLinked } from "./linkedCredential";
+import { regionShot } from "./pictures";
 import { savedText } from "./savedText";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { shownCard } from "./stack";
-import { runFromSearch } from "./windowKeys";
+import { pressKey, runFromSearch } from "./windowKeys";
 
 const TASK = { id: "secret-op-proof-task", title: "Use linked 1Password credential" };
 const SA_TOKEN = "ops_invented_e2e_service_account_token_9482";
@@ -329,5 +339,112 @@ esac
     }
   } finally {
     await launched.close();
+  }
+});
+
+// Intent: an encrypted backup carries linked credentials with the stored ones,
+// so a computer that starts over from the backup needs no item linked again.
+// The first home connects 1Password, links one item, stores one secret and
+// saves a backup in Settings. The second home never knew the first: it restores
+// the backup, shows both rows, and answers unavailable for the linked one until
+// the captain connects 1Password there, after which the same row reads the live
+// value. Data: an invented account read by both homes, as one 1Password account
+// is. Completion: the rows, the two uses' end states, and no invented value or
+// token in either home's files or the archive. Native custody, file choices,
+// confirmation and 1Password stand in; no account or network is reached.
+test("a linked credential comes back from an encrypted backup on a new home and works once 1Password is connected there", async () => {
+  test.setTimeout(180_000);
+  const env = { INFINITARY_STAND_IN_ONEPASSWORD: linkedAccount() };
+  const stored = { label: "Deploy key", value: "invented-stored-deploy-key-3f70" };
+  const homes: LaunchedApp[] = [];
+  const recovery = (home: LaunchedApp) =>
+    settingsSection(home.page, "secrets").getByRole("region", {
+      name: SECRETS_RECOVERY_WORDS.region,
+      exact: true,
+    });
+  const row = (home: LaunchedApp, label: string) =>
+    settingsSection(home.page, "secrets").locator("summary", { hasText: label });
+  try {
+    const first = await launchSecrets({ env });
+    homes.push(first);
+    const ref = await linkCredential(first);
+    await first.app.evaluate(async (_electron, { label, value }) => {
+      await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
+        label,
+        environment: "",
+        value,
+        expectedVersion: 0,
+        expectedRevision: null,
+      });
+    }, stored);
+    await runFromSearch(first.app, first.page, "settings.secrets");
+    await expect(row(first, LINKED.label)).toBeVisible();
+    await expect(row(first, stored.label)).toBeVisible();
+    await secretsArea(first.page, "copy");
+    await pressKey(
+      recovery(first).getByRole("button", { name: SECRETS_RECOVERY_WORDS.saveButton, exact: true }),
+      "Enter",
+    );
+    await expect(settingsSection(first.page, "secrets").getByRole("status")).toHaveText(
+      SECRETS_RECOVERY_WORDS.save.saved,
+    );
+    const files = await first.app.evaluate(
+      () => (globalThis as SecretsJourneyGlobal).secretsJourney.recovery,
+    );
+    await first.close();
+
+    const second = await launchSecrets({ env });
+    homes.push(second);
+    const section = settingsSection(second.page, "secrets");
+    await second.app.evaluate((_electron, { archive, key }) => {
+      Object.assign((globalThis as SecretsJourneyGlobal).secretsJourney.recovery, { archive, key });
+    }, files);
+    await runFromSearch(second.app, second.page, "settings.secrets");
+    await secretsArea(second.page, "copy");
+    await pressKey(
+      recovery(second).getByRole("button", {
+        name: SECRETS_RECOVERY_WORDS.restoreButton,
+        exact: true,
+      }),
+      "Enter",
+    );
+    await expect(section.getByRole("status")).toHaveText(SECRETS_RECOVERY_WORDS.restore.restored);
+    await pressKey(section.locator("[data-secrets-management-back]"), "Enter");
+    await expect(row(second, stored.label)).toBeVisible();
+    await regionShot(section, test.info().outputPath("restored-secrets.png"));
+    await expect(row(second, LINKED.label)).toBeVisible();
+    await row(second, LINKED.label).click();
+    await expect(section.locator(`[data-secret-linked-source="${ref}"]`)).toContainText(
+      LINKED.target.itemName,
+    );
+    await second.page.keyboard.press("Escape");
+
+    expect(await runWithLinked(second, ref, "before-connecting")).toEqual({
+      state: "unavailable",
+      exitCode: undefined,
+    });
+
+    await runFromSearch(second.app, second.page, "settings.integrations");
+    const integrations = settingsSection(second.page, "integrations");
+    await integrations.locator('[data-integration-connect="onepassword"]').click();
+    await integrations.locator("[data-onepassword-token]").fill(LINKED.token);
+    await integrations.locator("[data-onepassword-submit]").click();
+    await expect(integrations.locator('[data-integration-row="onepassword"]')).toBeVisible();
+    await second.page.keyboard.press("Escape");
+
+    expect(await runWithLinked(second, ref, "after-connecting")).toEqual({
+      state: "completed",
+      exitCode: 11,
+    });
+    await runFromSearch(second.app, second.page, "settings.secrets");
+    await expect(row(second, LINKED.label)).toHaveCount(1);
+
+    const saved = [...homes.flatMap((home) => savedText(home.userDataDir))];
+    saved.push({ file: files.archive, text: readFileSync(files.archive, "latin1") });
+    for (const { file, text } of saved)
+      for (const secret of [LINKED.token, LINKED.value, stored.value])
+        expect(text, file).not.toContain(secret);
+  } finally {
+    for (const home of homes.reverse()) await home.close().catch(() => {});
   }
 });

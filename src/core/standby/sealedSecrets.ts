@@ -89,6 +89,12 @@ export const sealedSecretsSchema = z.object({
   archive: base64,
   keys: z.array(sealedKeySchema).max(64),
   /**
+   * The home's linked credentials, sealed beside the archive (`sealLinks`)
+   * when it has any; a version from before ignores them, and its first mate
+   * starts with the values alone.
+   */
+  links: base64.optional(),
+  /**
    * A move's approving devices, sealed beside the archive for the move's
    * lock alone (`sealApprovers`, docs/devices.md, "Approving devices in a
    * move"); a version from before ignores it, and its first mate starts with

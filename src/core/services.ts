@@ -746,6 +746,7 @@ export async function createServices(
     audit: (owner, call) => org.telemetry.audit(owner, call),
     forgetLinks: (connection) =>
       integrationSecrets?.forgetLinksForConnection(connection) ?? Promise.resolve([]),
+    rejoinLinks: () => integrationSecrets?.rejoinLinks() ?? Promise.resolve(),
     onOnePasswordChanged: () => emit("inf:secrets:changed", {}),
   });
   forges.attachIntegrations(() => integrations.changed());

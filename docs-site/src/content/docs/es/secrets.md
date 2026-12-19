@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "69b7d1a8f974e5a5"
+    "73d6512416ea9251"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---
@@ -303,4 +303,5 @@ Los enlaces nuevos empiezan en **Te pregunta**.
 Cada vez que apruebas una ejecución, Infinitary lee el valor actual en vivo desde 1Password, lo entrega solo al programa aprobado y lo limpia de memoria sin almacenarlo en caché.
 El **Historial de uso** registra los nombres de la bóveda y del elemento, sus ID y la fecha de última edición del elemento.
 Abre una fila vinculada y elige **Dejar de compartir** para quitar el enlace; el elemento permanece en 1Password.
-Las copias de recuperación, copias en espera y traslados del hogar solo incluyen secretos guardados, así que vuelve a vincular los elementos de 1Password tras restaurar o mover.
+Tus enlaces forman parte de la copia de seguridad cifrada y se van con tu primer oficial cuando se muda o empieza desde una copia que guarda tus secretos; los valores vinculados se quedan en 1Password.
+Después de restaurar una copia de seguridad en otra computadora, conecta 1Password ahí y los enlaces vuelven a funcionar.

@@ -74,6 +74,22 @@ describe("encrypted recovery archive", () => {
     if (!value) throw new Error("No fixture value.");
     duplicate.values.push({ ...value });
     expect(() => sealRecovery(duplicate)).toThrow("Repeated recovery reference.");
+    const target = {
+      source: "onepassword" as const,
+      connection: "c-fixture",
+      vaultId: "vault",
+      vaultName: "Planning",
+      itemId: "item",
+      itemName: "Calendar",
+      fieldId: "field",
+      fieldName: "credential",
+    };
+    expect(() =>
+      sealRecovery({
+        ...contents(),
+        links: [{ ref: "calendar", label: "Linked calendar", discoverable: true, target }],
+      }),
+    ).toThrow("Repeated recovery reference.");
     const withAuthority = { ...contents(), rules: [{ effect: "allow" }], devices: ["phone"] };
     expect(() => sealRecovery(withAuthority)).toThrow("Invalid recovery contents.");
     expect(() =>

@@ -107,6 +107,23 @@ export class SecretLinks {
     return entries.sort((a, b) => a.ref.localeCompare(b.ref));
   }
 
+  /** Recovery cannot silently omit a damaged or unreadable link record. */
+  async recoveryEntries(): Promise<LinkEntry[] | undefined> {
+    let files: string[];
+    try {
+      files = await readdir(join(this.dir, "links"));
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
+    }
+    const entries: LinkEntry[] = [];
+    for (const file of files.filter((name) => name.endsWith(".json"))) {
+      const stored = await this.read(join(this.dir, "links", file));
+      if (!stored) return undefined;
+      entries.push(metadata(stored));
+    }
+    return entries.sort((a, b) => a.ref.localeCompare(b.ref));
+  }
+
   async entry(ref: string): Promise<LinkEntry | undefined> {
     if (!validRef(ref)) return undefined;
     const stored = await this.read(this.path(ref));

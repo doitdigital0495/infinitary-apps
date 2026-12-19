@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "69b7d1a8f974e5a5"
+    "73d6512416ea9251"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -303,4 +303,5 @@ Les nouveaux liens commencent à **Vous demande**.
 À chaque exécution autorisée, Infinitary lit la valeur en direct depuis 1Password, la transmet uniquement au programme approuvé et l'efface de la mémoire sans mise en cache.
 L'**Historique d'utilisation** enregistre les noms du coffre et de l'élément, leurs identifiants et la dernière date de modification de l'élément.
 Ouvrez une ligne liée et choisissez **Arrêter le partage** pour retirer le lien ; l'élément reste dans 1Password.
-Les sauvegardes de récupération, copies de secours et déplacements du poste ne transfèrent que les secrets enregistrés ; reliez de nouveau les éléments 1Password après une restauration ou un déplacement.
+Vos liens font partie de la sauvegarde chiffrée, et ils suivent votre second quand il déménage ou démarre depuis une copie qui garde vos secrets ; les valeurs liées restent dans 1Password.
+Après avoir restauré une sauvegarde sur un autre ordinateur, connectez-y 1Password et les liens fonctionnent de nouveau.

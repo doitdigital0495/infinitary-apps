@@ -25,6 +25,7 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { MACBOOK } from "./homeMoveFixtures";
 import type { LaunchedApp } from "./launch";
+import { LINKED, linkCredential, linkedAccount, runWithLinked } from "./linkedCredential";
 import { heroShot, regionShot } from "./pictures";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
@@ -51,7 +52,9 @@ test.afterEach(async () => {
  * starts on Mac mini's folder with the lock Mac mini made, and runs an
  * approved use with the secret's value. Part 2 of the same plan: a phone
  * the old home enrolled, and the old home's own approval key, cross with
- * them (docs/devices.md, "Approving devices in a move").
+ * them (docs/devices.md, "Approving devices in a move"). A credential linked
+ * from 1Password crosses as a link, with its row and its connection, and a run
+ * on the new home reads its live value with nothing linked again.
  *
  * Promised result: the Ready list says the Secrets and approving devices go
  * once the captain confirms here; a refusal starts no move and leaves Mac
@@ -60,7 +63,8 @@ test.afterEach(async () => {
  * Allow once with no restore by hand, and a signed Allow from the phone or
  * the old computer passes there while one from a key never enrolled does not.
  * Data: an invented calendar credential; a broker whose transport records
- * what it would send instead of reaching the network.
+ * what it would send instead of reaching the network; and one item in an
+ * invented 1Password account both homes reach.
  * Completion signal: the Ready list's secrets line, Mac mini's lock custody,
  * the new home's sealed file, and the use's completed state there.
  * Platform prerequisites: none beyond git; it runs on Linux and the Mac.
@@ -78,6 +82,7 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
   };
   const phone = { device: randomUUID(), label: "Pocket phone", ...approvalKey() };
   const own = { device: randomUUID(), ...approvalKey() };
+  const account = { INFINITARY_STAND_IN_ONEPASSWORD: linkedAccount() };
   const pro = await launchSecrets({
     userDataDir: proDir,
     approver: Buffer.from(
@@ -87,7 +92,11 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
         publicKey: own.key,
       }),
     ),
-    env: { ...MACBOOK, INFINITARY_CONNECTION_LOOPBACK_PORT: String(await claimedPort()) },
+    env: {
+      ...MACBOOK,
+      ...account,
+      INFINITARY_CONNECTION_LOOPBACK_PORT: String(await claimedPort()),
+    },
   });
   apps.push(pro);
   await pro.app.evaluate(
@@ -110,6 +119,19 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
     });
   });
   if (!signIn) throw new Error("Secrets kept no sign-in.");
+  const linked = await linkCredential(pro);
+  const entriesOf = (app: LaunchedApp["app"]) =>
+    app.evaluate(async () =>
+      (
+        await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.view()
+      ).entries
+        .map((entry) => entry.ref)
+        .sort(),
+    );
+  const keptHere = await entriesOf(pro.app);
+  // The fourth is 1Password's own service account token, a hidden entry like the sign-in's.
+  expect(keptHere).toHaveLength(4);
+  expect(keptHere).toEqual(expect.arrayContaining([SECRET.ref, signIn, linked]));
   /**
    * A calendar broker that adds a meeting: not a read, so its card offers
    * Always allow. Both homes register the same one, so a decision saved
@@ -242,6 +264,7 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
         userDataDir: dirname(dataDir),
         standbyLock: lock.slots,
         env: {
+          ...account,
           INFINITARY_DEVICE_NAME: "Mac mini",
           INFINITARY_CONNECTION_LOOPBACK_PORT: String(miniPort),
         },
@@ -351,18 +374,9 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
       );
     }, SECRET.ref);
     await expect
-      .poll(
-        () =>
-          app.evaluate(async () => {
-            const view = await (
-              globalThis as SecretsJourneyGlobal
-            ).secretsJourney.core.services.secrets.view();
-            return view.entries.map((entry) => entry.ref).sort();
-          }),
-        { timeout: 60_000 },
-      )
-      // The sign-in's key crossed with the rest, under the reference the integration's record names.
-      .toEqual([SECRET.ref, signIn].sort());
+      .poll(() => entriesOf(app), { timeout: 60_000 })
+      // The sign-in's key, the 1Password token and the link crossed with the rest, each under its own reference.
+      .toEqual(keptHere);
     const receipt = await app.evaluate(async () =>
       (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.broker(
         {
@@ -401,6 +415,19 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
     expect(
       await app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.readProbe),
     ).toEqual({ deliveries: 1, credentialMatched: true });
+  });
+
+  await test.step("the linked credential is in its list there, and a run reads its live value", async () => {
+    if (!mini) throw new Error("The work mode never started the first mate.");
+    const { app, page } = await mini;
+    await runFromSearch(app, page, "settings.secrets");
+    const section = settingsSection(page, "secrets");
+    await expect(section.locator("summary", { hasText: LINKED.label })).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(await runWithLinked(await mini, linked, "linked-after-move")).toEqual({
+      state: "completed",
+      exitCode: 11,
+    });
   });
 
   await test.step("the phone and the old computer approve there, and a key never enrolled does not", async () => {

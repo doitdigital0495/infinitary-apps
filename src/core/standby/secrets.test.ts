@@ -77,6 +77,18 @@ function computer(id: string): Computer {
   return one;
 }
 
+/** An item in a stand-in 1Password both homes are connected to, as a record carried whole keeps them. */
+const LINKED = {
+  source: "onepassword" as const,
+  vaultId: "vault-staging",
+  vaultName: "Infinitary Staging",
+  itemId: "item-grafana",
+  itemName: "Grafana Read-Only",
+  fieldId: "field-token",
+  fieldName: "credential",
+};
+const CONNECTION = "c-standby-onepassword";
+
 /** A first mate's Secrets on one computer, as Settings drives them, with a calendar broker that records what it sends. */
 function home(custody: DisposableCustody) {
   const dir = scratchDir("standby-secrets-home-");
@@ -108,6 +120,13 @@ function home(custody: DisposableCustody) {
     changed: () => hooks.changed(),
     taskTitle: () => "Plan the week",
   });
+  settings.registerLinkedSource({
+    id: "onepassword",
+    hasConnection: (connection) => connection === CONNECTION,
+    connection: () => CONNECTION,
+    read: async () => undefined,
+  });
+  settings.setLinkedTargetResolver(async (target) => ({ ...target, connection: CONNECTION }));
   settings.registerBroker(
     httpSecretBroker({
       id: "calendar",
@@ -265,6 +284,45 @@ describe("Secrets on a computer that keeps a copy", () => {
     taken.dispose();
   });
 
+  it("seals a linked credential beside the values when it is added, and a takeover there lists it with nothing linked again", async () => {
+    const mini = computer("mini");
+    const oldHome = home(disposableCustody());
+    const userData = scratchDir("standby-secrets-record-");
+    await oldHome.put(TOKEN);
+    const standbys = standbySecrets(userData, oldHome.settings, [mini]);
+    await standbys.keep("mini");
+    await kept(standbys, "mini");
+    expect(readSealedSecrets(userData)).not.toHaveProperty("links");
+
+    const { saved } = await oldHome.settings.putLink({
+      label: "Grafana token",
+      environment: "Staging",
+      target: LINKED,
+    });
+    await standbys.seal();
+    const sealed = readSealedSecrets(userData);
+    expect(sealed?.links).toBeDefined();
+    expect(readFileSync(join(userData, SEALED_SECRETS_FILE), "utf8")).not.toContain(LINKED.itemId);
+    await standbys.seal();
+    expect(readSealedSecrets(userData)).toEqual(sealed);
+    standbys.dispose();
+
+    const newRecord = copyRecord(userData);
+    const newHome = home(mini.secretsCustody);
+    const taken = standbySecrets(newRecord, newHome.settings, [], mini.lockCustody);
+    await taken.adopt();
+    expect((await newHome.settings.view()).entries).toMatchObject([
+      { ref: "calendar" },
+      {
+        ref: saved?.ref,
+        label: "Grafana token",
+        environment: "Staging",
+        linked: { connection: CONNECTION, itemName: LINKED.itemName },
+      },
+    ]);
+    taken.dispose();
+  });
+
   it("a computer whose confirmation is refused keeps nothing", async () => {
     const mini = computer("mini");
     mini.confirmation = false;
@@ -281,7 +339,9 @@ describe("Secrets on a computer that keeps a copy", () => {
   });
 
   /** A home with Secrets of its own that starts from the copy the old home sealed to it and to the laptop. */
-  async function startedWithOwn() {
+  async function startedWithOwn(
+    keepOwn: (there: ReturnType<typeof home>) => Promise<unknown> = (there) => there.put(CHANGED),
+  ) {
     const mini = computer("mini");
     const laptop = computer("laptop");
     const oldHome = home(disposableCustody());
@@ -295,7 +355,7 @@ describe("Secrets on a computer that keeps a copy", () => {
     standbys.dispose();
 
     const newHome = home(mini.secretsCustody);
-    await newHome.put(CHANGED);
+    await keepOwn(newHome);
     const record = copyRecord(userData);
     const sealed = readSealedSecrets(record);
     const taken = standbySecrets(record, newHome.settings, [laptop], mini.lockCustody);
@@ -316,6 +376,18 @@ describe("Secrets on a computer that keeps a copy", () => {
     await taken.seal();
     await taken.sweep();
     expect(readSealedSecrets(record)).toEqual(sealed);
+    taken.dispose();
+  });
+
+  it("a first mate whose only Secrets are linked ones keeps them and asks, as with stored ones", async () => {
+    const { newHome, record, sealed, taken } = await startedWithOwn((there) =>
+      there.settings.putLink({ label: "Own token", environment: "", target: LINKED }),
+    );
+    expect((await newHome.settings.view()).entries.map(({ label }) => label)).toEqual([
+      "Own token",
+    ]);
+    expect(readSealedSecrets(record)).toEqual(sealed);
+    expect(newHome.cards).toHaveLength(1);
     taken.dispose();
   });
 
