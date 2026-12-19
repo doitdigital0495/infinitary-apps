@@ -153869,6 +153869,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `MCP server`;
   }
+  function settingsIntegrationsMenuRename() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التسمية`;
+      case "de":
+        return `Umbenennen`;
+      case "es":
+        return `Cambiar nombre`;
+      case "fr":
+        return `Renommer`;
+      case "ja":
+        return `名前を変更`;
+      case "ko":
+        return `이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear`;
+      case "ru":
+        return `Переименовать`;
+      case "vi":
+        return `Đổi tên`;
+      case "zh-Hans":
+        return `重命名`;
+      case "zh-Hant":
+        return `重新命名`;
+      case "en-XA":
+        return `[Ŕéñáɱé ~~]`;
+      case "ar-XB":
+        return `‮Rename‬`;
+    }
+    return `Rename`;
+  }
   function settingsIntegrationsPauseDetail() {
     switch (currentLanguage()) {
       case "ar":
@@ -154252,6 +154283,162 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing connected yet.‬`;
     }
     return `Nothing connected yet.`;
+  }
+  function settingsIntegrationsRenameCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsIntegrationsRenameForm(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية ${name}`;
+      case "de":
+        return `${name} umbenennen`;
+      case "es":
+        return `Cambiar el nombre de ${name}`;
+      case "fr":
+        return `Renommer ${name}`;
+      case "ja":
+        return `${name} の名前を変更`;
+      case "ko":
+        return `${name} 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear ${name}`;
+      case "ru":
+        return `Переименовать ${name}`;
+      case "vi":
+        return `Đổi tên ${name}`;
+      case "zh-Hans":
+        return `重命名 ${name}`;
+      case "zh-Hant":
+        return `重新命名 ${name}`;
+      case "en-XA":
+        return `[Ŕéñáɱé ${name} ~~~]`;
+      case "ar-XB":
+        return `‮Rename ‬${name}`;
+    }
+    return `Rename ${name}`;
+  }
+  function settingsIntegrationsRenameHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم نائب القبطان والطاقم وكل قائمة في Infinitary هذا الاسم. اتركه فارغًا للعودة إلى الاسم الذي أعطاه له Infinitary.`;
+      case "de":
+        return `Dein erster Offizier, deine Crew und jede Liste in Infinitary verwenden diesen Namen. Lass das Feld leer, um zu dem Namen zurückzukehren, den Infinitary vergeben hat.`;
+      case "es":
+        return `Tu primer oficial, tu tripulación y cada lista de Infinitary usan este nombre. Déjalo vacío para volver al nombre que le dio Infinitary.`;
+      case "fr":
+        return `Votre second, votre équipage et chaque liste d’Infinitary utilisent ce nom. Laissez le champ vide pour revenir au nom donné par Infinitary.`;
+      case "ja":
+        return `一等航海士、乗組員、Infinitary のすべての一覧がこの名前を使います。空欄にすると Infinitary が付けた名前に戻ります。`;
+      case "ko":
+        return `일등항해사와 선원들, Infinitary의 모든 목록이 이 이름을 써요. 비워 두면 Infinitary가 붙인 이름으로 돌아가요.`;
+      case "pt-BR":
+        return `Seu imediato, sua tripulação e todas as listas do Infinitary usam este nome. Deixe vazio para voltar ao nome que o Infinitary deu.`;
+      case "ru":
+        return `Ваш старпом, экипаж и все списки в Infinitary используют это название. Оставьте поле пустым, чтобы вернуть название, которое дал Infinitary.`;
+      case "vi":
+        return `Thuyền phó, thủy thủ đoàn và mọi danh sách trong Infinitary đều dùng tên này. Để trống để quay lại tên Infinitary đã đặt.`;
+      case "zh-Hans":
+        return `大副、船员们和 Infinitary 中的每个列表都使用这个名称。留空即可改回 Infinitary 给它的名称。`;
+      case "zh-Hant":
+        return `大副、船員和 Infinitary 中的每個清單都使用這個名稱。留空即可改回 Infinitary 給它的名稱。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé, ýöûŕ çŕéŵ áñð éṽéŕý ļîšţ îñ Îñƒîñîţáŕý ûšé ţĥîš ñáɱé. Ļéáṽé îţ éɱþţý ţö ĝö ƀáçķ ţö ţĥé ñáɱé Îñƒîñîţáŕý ĝáṽé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate, your crew and every list in Infinitary use this name. Leave it empty to go back to the name Infinitary gave it.‬`;
+    }
+    return `Your first mate, your crew and every list in Infinitary use this name. Leave it empty to go back to the name Infinitary gave it.`;
+  }
+  function settingsIntegrationsRenameLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاسم`;
+      case "de":
+        return `Name`;
+      case "es":
+        return `Nombre`;
+      case "fr":
+        return `Nom`;
+      case "ja":
+        return `名前`;
+      case "ko":
+        return `이름`;
+      case "pt-BR":
+        return `Nome`;
+      case "ru":
+        return `Название`;
+      case "vi":
+        return `Tên`;
+      case "zh-Hans":
+        return `名称`;
+      case "zh-Hant":
+        return `名稱`;
+      case "en-XA":
+        return `[Ñáɱé ~~]`;
+      case "ar-XB":
+        return `‮Name‬`;
+    }
+    return `Name`;
+  }
+  function settingsIntegrationsRenameSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ`;
+      case "de":
+        return `Speichern`;
+      case "es":
+        return `Guardar`;
+      case "fr":
+        return `Enregistrer`;
+      case "ja":
+        return `保存`;
+      case "ko":
+        return `저장`;
+      case "pt-BR":
+        return `Salvar`;
+      case "ru":
+        return `Сохранить`;
+      case "vi":
+        return `Lưu`;
+      case "zh-Hans":
+        return `保存`;
+      case "zh-Hant":
+        return `儲存`;
+      case "en-XA":
+        return `[Šáṽé ~~]`;
+      case "ar-XB":
+        return `‮Save‬`;
+    }
+    return `Save`;
   }
   function settingsIntegrationsRowCollapsed(input2) {
     const name = input2.name;
@@ -226158,6 +226345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsHomeLineNone,
     settingsIntegrationsIntro,
     settingsIntegrationsMcpAdd,
+    settingsIntegrationsMenuRename,
     settingsIntegrationsPauseDetail,
     settingsIntegrationsPaused,
     settingsIntegrationsPlace,
@@ -226170,6 +226358,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsPlacesLead,
     settingsIntegrationsPlacesTitle,
     settingsIntegrationsQuiet,
+    settingsIntegrationsRenameCancel,
+    settingsIntegrationsRenameForm,
+    settingsIntegrationsRenameHint,
+    settingsIntegrationsRenameLabel,
+    settingsIntegrationsRenameSave,
     settingsIntegrationsRowCollapsed,
     settingsIntegrationsRowExpanded,
     settingsIntegrationsRuleAsker,
@@ -232560,6 +232753,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsHomeLineNone": [],
     "settingsIntegrationsIntro": [],
     "settingsIntegrationsMcpAdd": [],
+    "settingsIntegrationsMenuRename": [],
     "settingsIntegrationsPauseDetail": [],
     "settingsIntegrationsPaused": [],
     "settingsIntegrationsPlace": [],
@@ -232572,6 +232766,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsPlacesLead": [],
     "settingsIntegrationsPlacesTitle": [],
     "settingsIntegrationsQuiet": [],
+    "settingsIntegrationsRenameCancel": [],
+    "settingsIntegrationsRenameForm": ["name"],
+    "settingsIntegrationsRenameHint": [],
+    "settingsIntegrationsRenameLabel": [],
+    "settingsIntegrationsRenameSave": [],
     "settingsIntegrationsRowCollapsed": ["name"],
     "settingsIntegrationsRowExpanded": ["name"],
     "settingsIntegrationsRuleAsker": ["asker"],
