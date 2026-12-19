@@ -54,13 +54,16 @@ function dumpScreen(): string {
   return adb("exec-out", "cat", "/sdcard/screen.xml");
 }
 
-async function waitForScreen(accept: (dump: string) => boolean, seconds: number): Promise<string> {
+async function waitForScreen(accept: (dump: string) => boolean, seconds: number, pictures: string, name: string): Promise<string> {
   let last = "";
   for (let waited = 0; waited < seconds; waited += 3) {
     last = dumpScreen();
     if (accept(last)) return last;
     await sleep(3_000);
   }
+  // The error text is clipped in the log, so the whole dump and a picture stay with the run's pictures.
+  picture(pictures, `${name}-failed`);
+  writeFileSync(join(pictures, `${name}-failed.xml`), last);
   throw new Error(`The screen never showed what was expected within ${seconds} s. It showed:\n${last.slice(0, 4000)}`);
 }
 
@@ -137,16 +140,16 @@ async function main() {
 
     // 3. The updated app opens joined, reads the home's cards and lists its tasks.
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1");
-    const home = await waitForScreen((dump) => centreOf(dump, "tab-home") !== null || showsText(dump, "Welcome aboard Infinitary"), 90);
+    const home = await waitForScreen((dump) => centreOf(dump, "tab-home") !== null || showsText(dump, "Welcome aboard Infinitary"), 90, pictures, "release-home");
     picture(pictures, "release-home");
     const problems = joinedScreenProblems(home);
     if (problems.length > 0) throw new Error(`The updated app lost its join: ${problems.join(" ")}`);
-    await waitForScreen((dump) => showsText(dump, "Your phone is reading your Mac"), 90);
+    await waitForScreen((dump) => showsText(dump, "Your phone is reading your Mac"), 90, pictures, "release-card");
     console.log("The updated app opened joined and shows the home's first card.");
     const tasks = centreOf(home, "tab-tasks");
     if (!tasks) throw new Error("The updated app shows no Tasks tab.");
     tap(tasks);
-    await waitForScreen((dump) => centreOf(dump, "tasks-list") !== null, 30);
+    await waitForScreen((dump) => centreOf(dump, "tasks-list") !== null, 30, pictures, "release-tasks");
     picture(pictures, "release-tasks");
     console.log("The updated app lists the home's tasks.");
     const after = (await (await fetch(`${control}/state`)).json()) as { devices: unknown[] };
