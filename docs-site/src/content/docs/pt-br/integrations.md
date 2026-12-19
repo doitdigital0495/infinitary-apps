@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "52568c93cd8a6e22"
+    "f8b40f091bfc5b65"
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -425,22 +425,14 @@ Veja [O navegador da tripulação](/pt-br/the-crews-browser/#private-sites).
 
 ## 1Password {#1password}
 
-O 1Password conecta sua própria conta do 1Password, ou uma conta de serviço do 1Password, como fonte ao vivo para [Secrets](/pt-br/secrets/#link-from-1password).
+O 1Password conecta uma conta de serviço do 1Password como fonte ao vivo para [Secrets](/pt-br/secrets/#link-from-1password).
 Ele não expõe ações para agentes: seu imediato e sua equipe nunca navegam nos seus cofres nem chamam o 1Password diretamente.
 
 Sua própria conta ainda não é oferecida: os Ajustes mantêm essa opção desativada até o 1Password poder nomear um campo por um ID estável sem ler o valor, inclusive em um Mac. Use uma conta de serviço por enquanto.
 
 1. Em **Conexões**, escolha **1Password**.
-2. Escolha **Sua própria conta do 1Password** e digite o nome da conta que o app do 1Password mostra, ou escolha **Uma conta de serviço**, cole o token no campo oculto e escolha **Conectar 1Password**.
+2. Escolha **Uma conta de serviço**, cole o token no campo de token oculto e escolha **Conectar 1Password**.
 3. O Infinitary guarda o token oculto em Segredos, lista os cofres acessíveis e avisa se ele pode gravar em um cofre ou alcançar mais de um cofre.
-
-Com sua própria conta, o Infinitary guarda apenas o nome da conta e não lista cofres; **Desconectar** esquece o nome e todos os itens vinculados.
 
 Use uma conta de serviço somente leitura limitada a um cofre dedicado.
 Escolha **Substituir token** para rotacionar o token, ou **Desconectar** para esquecer o token e remover todos os itens vinculados de Segredos.
-
-Para sua própria conta, abra o app do 1Password no computador que guarda os Secrets, escolha **Settings**, depois **Developer**, e ative **Integrate with other apps**.
-O pedido do próprio 1Password nomeia o Infinitary e pede sua aprovação, e pede de novo após 10 minutos de inatividade ou um bloqueio.
-O Infinitary nunca guarda a senha da sua conta nem sua Secret Key, e lê apenas os itens que você vincula, embora o 1Password dê acesso a toda a sua conta.
-Uma execução que espera o pedido por 5 minutos termina como indisponível, e sua tripulação é informada em qual computador aprová-lo.
-Se esse computador não tiver o app do 1Password ou uma tela, as Configurações dizem isso e oferecem a conta de serviço.

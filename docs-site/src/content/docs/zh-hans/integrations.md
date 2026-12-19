@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "52568c93cd8a6e22"
+    "f8b40f091bfc5b65"
 title: 集成
 description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让你的大副和船员能够访问它们，并选择每一项可以不经询问就做什么。
 ---
@@ -425,22 +425,14 @@ Gmail 自动化会在邮件到达后约六分钟内得知哪个会话收到了�
 
 ## 1Password {#1password}
 
-1Password 将你自己的 1Password 账户或 1Password 服务账户连接为 [Secrets](/zh-hans/secrets/#link-from-1password) 的实时来源。
+1Password 会连接 1Password 服务账户，作为 [Secrets](/zh-hans/secrets/#link-from-1password) 的实时来源。
 它不向代理开放任何操作：大副和船员不会浏览你的保险库，也不会直接调用 1Password。
 
 暂不提供你自己的账户：在 1Password 能够不读取值而用稳定 ID 指明字段之前，设置会关闭这个选项，Mac 上也一样。目前请使用服务账户。
 
 1. 在 **连接** 下选择 **1Password**。
-2. 选择 **你自己的 1Password 账户** 并输入 1Password 应用显示的账户名称，或选择 **服务账户**，把令牌粘贴到遮盖的令牌栏并选择 **连接 1Password**。
+2. 选择 **服务账户**，将其令牌粘贴到隐藏的令牌框中，然后选择 **连接 1Password**。
 3. Infinitary 会将令牌隐藏保存在密钥中，列出可访问的保险库，并在令牌具备写入权限或可访问多个保险库时发出警告。
-
-使用自己的账号时，Infinitary 只保存账号名称，不列出保险库；**断开连接**会忘记它以及所有已关联的项目。
 
 建议使用仅限单个专用保险库的只读服务账号。
 选择 **更换令牌** 进行轮换，或选择 **断开连接** 遗忘令牌并移除所有已关联的 1Password 项目。
-
-使用你自己的账户时，请在保管 Secrets 的电脑上打开 1Password 应用，依次选择 **Settings**、**Developer**，并开启 **Integrate with other apps**。
-1Password 自己的提示会写明 Infinitary 并请你批准，闲置 10 分钟或锁定后会再次询问。
-Infinitary 从不保存你的账户密码或 Secret Key，尽管 1Password 授予它整个账户的访问权，它只读取你链接的项目。
-等待该提示 5 分钟的运行会以不可用结束，并告诉你的船员应在哪台电脑上批准。
-如果那台电脑没有 1Password 应用或没有屏幕，设置会说明并提供服务账户。

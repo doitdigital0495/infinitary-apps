@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "52568c93cd8a6e22"
+    "f8b40f091bfc5b65"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -425,22 +425,14 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#private-sites).
 
 ## 1Password {#1password}
 
-1Password verbindet dein eigenes 1Password-Konto oder einen 1Password-Service-Account als Live-Quelle für [Secrets](/de/secrets/#link-from-1password).
+1Password verbindet einen 1Password-Service-Account als Live-Quelle für [Secrets](/de/secrets/#link-from-1password).
 Es stellt keine Agenten-Aktionen bereit: Weder der Erste Offizier noch die Crew durchsuchen deine Tresore oder sprechen 1Password direkt an.
 
 Dein eigenes Konto wird noch nicht angeboten: Die Einstellungen lassen diese Wahl aus, bis 1Password ein Feld über eine stabile ID benennen kann, ohne seinen Wert zu lesen, auch auf einem Mac. Verwende vorerst ein Service-Konto.
 
 1. Wähle unter **Verbindungen** den Eintrag **1Password**.
-2. Wähle **Deinem eigenen 1Password-Konto** und gib den Kontonamen ein, den deine 1Password-App zeigt, oder wähle **Einem Service-Konto**, füge das Token in das verdeckte Feld ein und wähle **1Password verbinden**.
+2. Wähle **Einem Service-Konto**, füge das Token in das verdeckte Feld ein und wähle **1Password verbinden**.
 3. Infinitary speichert das Token verborgen in Secrets, listet die erreichbaren Tresore auf und warnt dich, wenn das Token schreiben kann oder mehr als einen Tresor erreicht.
-
-Bei deinem eigenen Konto speichert Infinitary nur den Kontonamen und listet keine Tresore auf; **Trennen** vergisst ihn samt allen verknüpften Einträgen.
 
 Verwende einen schreibgeschützten Service-Account für einen einzelnen dedizierten Tresor.
 Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergessen und alle verknüpften 1Password-Einträge aus Secrets zu entfernen.
-
-Öffne für dein eigenes Konto die 1Password-App auf dem Computer, der Secrets verwahrt, wähle **Einstellungen**, dann **Developer**, und schalte **Integrate with other apps** ein.
-Die eigene Abfrage von 1Password nennt Infinitary und bittet dich um Freigabe, und fragt nach 10 Minuten Inaktivität oder einer Sperre erneut.
-Infinitary speichert nie dein Kontopasswort oder deinen Secret Key und liest nur die Einträge, die du verknüpfst, obwohl 1Password ihm dein ganzes Konto freigibt.
-Ein Lauf, der 5 Minuten auf die Abfrage wartet, endet als nicht verfügbar, und deine Crew erfährt, auf welchem Computer sie freizugeben ist.
-Hat dieser Computer keine 1Password-App oder keinen Bildschirm, sagt dir das Einstellungen und bietet das Service-Konto an.

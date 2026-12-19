@@ -11,6 +11,7 @@ describe("onePasswordDesktopState", () => {
       await onePasswordDesktopState({
         platform: "linux",
         env: { DISPLAY: ":0" },
+        fieldIds: true,
         exists: () => false,
       }),
     ).toBe("no-app");
@@ -21,6 +22,7 @@ describe("onePasswordDesktopState", () => {
       await onePasswordDesktopState({
         platform: "linux",
         env: {},
+        fieldIds: true,
         exists: (path) => path === LINUX_LIBRARY,
       }),
     ).toBe("no-screen");
@@ -31,6 +33,7 @@ describe("onePasswordDesktopState", () => {
       await onePasswordDesktopState({
         platform: "linux",
         env: { DISPLAY: ":99" },
+        fieldIds: true,
         exists: (path) => path === LINUX_LIBRARY,
         screen: async () => false,
       }),
@@ -46,6 +49,12 @@ describe("onePasswordDesktopState", () => {
     expect(await onePasswordDesktopState({ ...linux, fieldIds: true })).toBe("available");
     // Intent (captain, INA-10): no own-account link until a value-free way to name field ids exists.
     expect(await onePasswordDesktopState(linux)).toBe("deferred");
+  });
+
+  it("names the deferral, not a missing app or screen, while field ids cannot be named", async () => {
+    expect(await onePasswordDesktopState({ platform: "linux", env: {}, exists: () => false })).toBe(
+      "deferred",
+    );
   });
 
   it("keeps a Mac on the service account even where field ids can be named", async () => {

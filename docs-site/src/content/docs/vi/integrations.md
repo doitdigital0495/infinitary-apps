@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "52568c93cd8a6e22"
+    "f8b40f091bfc5b65"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---
@@ -425,20 +425,12 @@ Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#private-si
 
 ## 1Password {#1password}
 
-1Password kết nối tài khoản 1Password của chính bạn, hoặc một tài khoản dịch vụ 1Password, làm nguồn trực tiếp cho [Secrets](/vi/secrets/#link-from-1password).
+1Password kết nối một tài khoản dịch vụ 1Password làm nguồn trực tiếp cho [Secrets](/vi/secrets/#link-from-1password).
 Tích hợp này không cung cấp hành động nào cho tác nhân: thuyền phó và đội của bạn không bao giờ duyệt kho hay gọi trực tiếp 1Password.
 
 1. Trong mục **Kết nối**, chọn **1Password**.
-2. Chọn **Tài khoản 1Password của chính bạn** và nhập tên tài khoản mà ứng dụng 1Password hiển thị, hoặc chọn **Tài khoản dịch vụ**, dán token vào ô ẩn và chọn **Kết nối 1Password**.
+2. Chọn **Tài khoản dịch vụ**, dán token của nó vào ô token được che và chọn **Kết nối 1Password**.
 3. Infinitary giữ mã thông báo ẩn trong Bí mật, liệt kê các kho có thể truy cập và cảnh báo nếu mã có quyền ghi hoặc truy cập nhiều hơn một kho.
-
-Với tài khoản của bạn, Infinitary chỉ giữ tên tài khoản và không liệt kê kho; **Ngắt kết nối** sẽ xóa tên đó cùng mọi mục đã liên kết.
 
 Hãy dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho riêng.
 Chọn **Thay mã thông báo** để xoay vòng mã, hoặc **Ngắt kết nối** để xóa mã và gỡ mọi mục 1Password đã liên kết khỏi Bí mật.
-
-Với tài khoản của chính bạn, mở ứng dụng 1Password trên máy tính giữ Secrets, chọn **Settings**, rồi **Developer**, và bật **Integrate with other apps**.
-Lời nhắc riêng của 1Password nêu tên Infinitary và yêu cầu bạn phê duyệt, rồi hỏi lại sau 10 phút không hoạt động hoặc khi khóa.
-Infinitary không bao giờ lưu mật khẩu tài khoản hay Secret Key của bạn, và chỉ đọc các mục bạn liên kết, dù 1Password cấp cho nó toàn bộ tài khoản.
-Một lần chạy chờ lời nhắc trong 5 phút sẽ kết thúc ở trạng thái không khả dụng, và thủy thủ đoàn của bạn được cho biết cần phê duyệt trên máy tính nào.
-Nếu máy tính đó không có ứng dụng 1Password hoặc không có màn hình, Cài đặt sẽ nói rõ và đề xuất tài khoản dịch vụ.
