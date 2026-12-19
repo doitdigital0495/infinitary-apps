@@ -20,6 +20,7 @@ const TASK = { id: "secret-op-desktop-task", title: "Use linked own-account 1Pas
 const ACCOUNT = "invented-e2e-family.1password.com";
 const HOME_NAME = "Journey Home Mac";
 const VALUE = "op_invented_e2e_desktop_value_3f9a1c";
+const OTHER_VALUE = "op_invented_e2e_other_section_77b2d0";
 
 // Intent (captain, INA-7): link the own 1Password account so agents can use the
 // credentials in it. Connect by account name alone (no password or Secret Key is
@@ -40,7 +41,12 @@ test("1Password own account: link by account name, then an unanswered prompt end
             id: "item-own",
             title: "Staging API",
             updatedAt: 1_760_000_000_000,
-            fields: [{ id: "field-own", label: "credential", value: VALUE }],
+            // Two fields of one name in separate sections: only the sectioned reference
+            // below reaches the second, so the delivered value shows the section survived Save.
+            fields: [
+              { id: "field-own", label: "credential", sectionId: "s-prod", value: OTHER_VALUE },
+              { id: "field-own-test", label: "credential", sectionId: "s-test", value: VALUE },
+            ],
           },
         ],
       },
@@ -78,7 +84,9 @@ test("1Password own account: link by account name, then an unanswered prompt end
     // An own account links by pasted reference: its fields are never listed, since the SDK
     // lists them together with their values.
     await expect(secTab.locator('[data-onepassword-mode="pick"]')).toHaveCount(0);
-    await secTab.locator("[data-onepassword-ref]").fill(`op://Personal/Staging API/credential`);
+    await secTab
+      .locator("[data-onepassword-ref]")
+      .fill("op://Personal/Staging API/s-test/credential");
     await secTab.locator("[data-onepassword-resolve]").click();
     await expect(secTab.locator("[data-secret-link-resolved]")).toContainText("Staging API");
     await secTab.locator("[data-secret-link-label]").fill("Staging API key");

@@ -162,10 +162,12 @@ describe("1Password own-account connection", () => {
       }),
     });
     await binding.connectDesktop(ACCOUNT);
-    void binding.linkedSource.read(TARGET).catch(() => undefined);
+    const reading = binding.linkedSource.read(TARGET);
     await vi.waitFor(() => expect(signal).toBeDefined());
     await binding.remove("onepassword", "c-op-test-1");
     expect(signal?.aborted).toBe(true);
+    // The wait ends with the disconnect, not after the prompt lifetime, and without prompt help.
+    await expect(reading).resolves.toBeUndefined();
   });
 
   it("links by pasted reference without reading any value, keeping the section, and delivers the chosen field", async () => {
@@ -210,11 +212,13 @@ describe("1Password own-account connection", () => {
 
     // At an approved use, the section picks the field among two of the same name.
     const { connection: _connection, ...target } = saved;
-    await secrets.putLink({
+    const view = await secrets.putLink({
       label: "Grafana",
       environment: "Dev",
       target: { source: "onepassword", ...target },
     });
+    expect(view.saved).toBeDefined();
+    expect(view.entries.some((entry) => entry.ref === view.saved?.ref && entry.linked)).toBe(true);
     const read = await binding.linkedSource.read({ source: "onepassword", ...saved });
     expect(read?.value.toString("utf8")).toBe("test-value");
     read?.value.fill(0);

@@ -207,27 +207,35 @@ export function onePasswordIntegration(options: {
    * `waitId` names the use, since a failed broker run carries no reason of its own.
    */
   const timedOut = new Set<string>();
-  /** Calls waiting on the prompt: Disconnect aborts them so none starts SDK work afterwards. */
-  const inflight = new Set<AbortController>();
+  /** Calls waiting on the prompt: Disconnect ends each at once, since a native wait never settles on abort. */
+  const inflight = new Set<() => void>();
   function withPromptLimit<T>(
     waitId: string | undefined,
     call: (signal: AbortSignal) => Promise<T>,
   ): Promise<T> {
     const abort = new AbortController();
-    inflight.add(abort);
     return new Promise((resolve, reject) => {
       let settled = false;
+      const end = () => {
+        if (settled) return;
+        settled = true;
+        abort.abort();
+        clearTimeout(timer);
+        inflight.delete(end);
+        reject(notConnectedError());
+      };
+      inflight.add(end);
       const timer = setTimeout(() => {
         settled = true;
         abort.abort();
-        inflight.delete(abort);
+        inflight.delete(end);
         if (waitId) timedOut.add(waitId);
         reject(new PromptTimedOut());
       }, promptMs);
       call(abort.signal).then(
         (value) => {
           clearTimeout(timer);
-          inflight.delete(abort);
+          inflight.delete(end);
           if (settled) {
             const late = value as { value?: unknown } | undefined;
             if (late && Buffer.isBuffer(late.value)) late.value.fill(0);
@@ -238,7 +246,7 @@ export function onePasswordIntegration(options: {
         },
         (error: unknown) => {
           clearTimeout(timer);
-          inflight.delete(abort);
+          inflight.delete(end);
           if (!settled) {
             settled = true;
             reject(error);
@@ -722,8 +730,7 @@ export function onePasswordIntegration(options: {
       const connection = ref ?? options.connectionRef();
       disconnecting = true;
       epoch += 1;
-      for (const abort of inflight) abort.abort();
-      inflight.clear();
+      for (const end of [...inflight]) end();
       try {
         if (connection) {
           await options.forgetLinks(connection).catch(() => {});
