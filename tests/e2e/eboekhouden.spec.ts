@@ -37,7 +37,7 @@ test("e-Boekhouden: a wrong token is refused, a right one adds a row, and the to
     await tab.locator("[data-eboekhouden-submit]").click();
     const row = tab.locator('[data-integration-row="eboekhouden"]');
     await expect(row).toBeVisible();
-    await expect(row).toContainText("Invented Boekhouding BV");
+    await expect(row).toContainText(standIn.administration.company);
     await expect(tab.locator("[data-eboekhouden-setup]")).toHaveCount(0);
 
     expect(standIn.sessions).toContain(API_TOKEN);

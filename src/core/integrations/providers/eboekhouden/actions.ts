@@ -205,6 +205,8 @@ export function eboekhoudenActions(): readonly IntegrationActionSpec[] {
       label: m.integrationsEboekhoudenActionRemove(),
       effect: "changes",
       startsOff: true,
+      // Even once switched on, each deletion asks and offers no lasting yes.
+      noLasting: true,
       // i18n-exempt: model-facing action description stays English
       description:
         "Delete one cost_center or one product by id from e-Boekhouden. It starts switched off, since a deletion cannot be undone. A removal whose outcome is unclear is never sent again: read the record before trying again.",

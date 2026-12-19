@@ -701,8 +701,11 @@ Unpackaged runs may point `INFINITARY_EBOEKHOUDEN_URL` at a loopback stand-in (`
 A row has three actions:
 
 - `read` (reads, Asks you): the 23 GET routes by `resource`, `id`, `filters` (`name[op]` keys the resource lists) and paging (`limit` up to 2000, `offset`).
-- `change` (changes, Asks you; place is the record type): POST or PATCH on a relation, product, ledger, cost center, member, mutation or invoice. The body is checked against the schema before anything is sent, so an unknown or wrongly typed field is refused. A mutation or invoice is created, never updated.
-- `remove` (changes, starts Off): DELETE of a cost center or a product.
+- `change` (changes, Asks you; place is the record type): POST or PATCH on a relation, product, ledger, cost center, member, mutation or invoice.
+  The body is checked against the schema before anything is sent, so an unknown or wrongly typed field is refused.
+  A mutation or invoice is created, never updated.
+- `remove` (changes, starts Off, `noLasting`): DELETE of a cost center or a product.
+  Even once switched on, each call asks, and its card offers no Always allow or task-wide yes.
 
 A change or removal that may have left without a clear answer (no answer, a 5xx) raises `IntegrationOutcomeUnknown` and is never sent again on its own; the answer says to read the record first.
 Answers are fenced `eboekhouden-data` and kept 30 days (`what: "e-Boekhouden data"`), deleted with the row or by Settings -> Integrations -> Data, and the API token and session token are redacted from every answer.

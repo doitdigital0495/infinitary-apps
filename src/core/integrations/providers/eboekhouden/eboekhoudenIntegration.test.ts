@@ -99,6 +99,7 @@ describe("eboekhoudenIntegration", () => {
     expect(actions.find((action) => action.name === "remove")).toMatchObject({
       effect: "changes",
       startsOff: true,
+      noLasting: true,
     });
     expect(actions.find((action) => action.name === "change")?.effect).toBe("changes");
     expect(actions.find((action) => action.name === "read")?.effect).toBe("reads");
