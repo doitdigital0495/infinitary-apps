@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: Secretos
 description: Guarda las contraseñas y claves que necesita tu tripulación, permite cada uso en una tarjeta y mira qué las usó.
 ---

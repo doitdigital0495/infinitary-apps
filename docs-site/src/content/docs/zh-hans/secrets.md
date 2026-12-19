@@ -33,7 +33,7 @@ source:
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
   "#link-from-1password":
-    "73d6512416ea9251"
+    "2f8042583ba627da"
 title: 机密
 description: 保存船员需要的密码和密钥，在卡片上逐次允许每一次使用，并查看是什么用了它们。
 ---
