@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.app.UiAutomation
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.View
@@ -67,8 +68,7 @@ abstract class SecretsJourney : Journey() {
      * field outside the app.
      */
     private fun systemFieldTakesKeys(): Boolean {
-        // UiDevice's own flags: asking for the automation with others connects it again, and UiDevice then reads one window.
-        val focused = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags).findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+        val focused = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
         return focused.className?.toString() == FIELD_CLASS && focused.packageName?.toString() != PACKAGE
     }
 
@@ -226,10 +226,15 @@ abstract class SecretsJourney : Journey() {
         }
     }
 
+    /**
+     * The accessibility service UiDevice reads through, asked for with UiDevice's own flags: asking for it with others
+     * connects it again, and UiDevice then reads one window.
+     */
+    private val automation: UiAutomation get() = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags)
+
     /** The node of the card page the stage shows, through the accessibility service, where a scroll action can reach it. */
     private fun stagePage(): AccessibilityNodeInfo? {
-        // UiDevice's own flags: asking for the automation with others connects it again, and UiDevice then reads one window.
-        val root = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags).rootInActiveWindow ?: return null
+        val root = automation.rootInActiveWindow ?: return null
         val pages = ArrayDeque(listOf(root))
         val bounds = Rect()
         while (pages.isNotEmpty()) {
