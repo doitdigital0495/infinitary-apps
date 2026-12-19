@@ -302,8 +302,25 @@ fun PhoneWorkspace(
         findAsked = true
     }
 
+    /** What closes the record on top, for Escape and Back; null while none shows or a sheet covers it. */
+    fun recordOnTop(): (() -> Unit)? = when {
+        sheet != PhoneSheet.None -> null
+        sceneRecord != null && !wideWindow && tab == PhoneTab.Home -> ({ sceneRecord = null })
+        record != null && (wideWindow || tab != PhoneTab.Home) -> ({ record = null })
+        else -> null
+    }
+
     BoxWithConstraints(
         Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
+            // Back on a record is taken here because Compose would spend the down on moving focus out of the record, so
+            // the first press would close nothing. The record closes on the up, never the down: Android 16 gives the up to
+            // whichever Back callback is on top by then, so a record gone sooner would leave that press to close the app.
+            // There the record's own callback has closed it, and the up arrives here canceled.
+            val closeRecord = if (event.key == Key.Back) recordOnTop() else null
+            if (closeRecord != null) {
+                if (event.type == KeyEventType.KeyUp && !event.nativeKeyEvent.isCanceled) closeRecord()
+                return@onPreviewKeyEvent true
+            }
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val command = event.isCtrlPressed || event.isMetaPressed
             when {
@@ -332,12 +349,7 @@ fun PhoneWorkspace(
                     CardQuestionKeys.step(back = event.isShiftPressed)
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
-                event.key == Key.Escape && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
-                event.key == Key.Escape && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
-                // A Back key reaching Compose while the record holds focus would only move focus out of it (Compose
-                // reads Back as leaving the focused node), so the first Back would close nothing.
-                event.key == Key.Back && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
-                event.key == Key.Back && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
+                event.key == Key.Escape -> recordOnTop()?.let { close -> close(); true } ?: false
                 else -> false
             }
         }.onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),
