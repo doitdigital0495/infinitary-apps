@@ -39,10 +39,14 @@ export function AutomationLabels({
   const [landing, setLanding] = useState<string | "add" | null>(null);
   useEffect(() => {
     if (landing === null || adding) return;
-    const target = (landing === "add" ? null : removes.current.get(landing)) ?? addButton.current;
+    // At the cap Add a label is gone, so the last chip's remove takes the focus.
+    const target =
+      (landing === "add" ? null : removes.current.get(landing)) ??
+      addButton.current ??
+      removes.current.get(labels.at(-1) ?? "");
     if (target) focusWithRing(target);
     setLanding(null);
-  }, [landing, adding]);
+  }, [landing, adding, labels]);
   const shownKey = (rule.labels ?? []).join("\u0000");
   // The list read after a change, or a change from elsewhere, replaces what shows.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `shownKey` stands for rule.labels

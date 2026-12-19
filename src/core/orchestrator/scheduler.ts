@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   type AutomationEventItem,
   type AutomationStandingStarts,
+  automationLabelsKept,
   eventsWords,
   fillScheduleDetails,
   standingStartsKept,
@@ -1261,7 +1262,7 @@ export class Scheduler {
       ...(name ? { name } : {}),
       ...(projectId ? { projectId } : {}),
       ...standingStartsKept(changes.standingStarts ?? record.standingStarts),
-      ...keptLabels(record.labels),
+      ...automationLabelsKept(record.labels),
       state,
       revision: edited ? record.revision + 1 : record.revision,
       // An event rule keeps its place while it runs on as it was; turned
