@@ -1,10 +1,9 @@
 import type { AutomationList, AutomationRule } from "@shared/automation";
 import { isServerIntegration } from "@shared/forgeKinds";
 import type { ForgesView } from "@shared/forges";
-import { formatDateTime, formatList } from "@shared/i18n/format";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
-  INBOX_WORDS,
   INTEGRATION_EFFECT_WORDS,
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
@@ -12,7 +11,6 @@ import {
   INTEGRATIONS_MCP_WORDS,
   INTEGRATIONS_SIGN_IN_HOST,
   INTEGRATIONS_WORDS,
-  type IntegrationDoorView,
   type IntegrationKind,
   type IntegrationMcpAdd,
   type IntegrationNotice,
@@ -32,7 +30,6 @@ import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import type { ThisMac } from "@shared/thisMac";
 import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
-import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
@@ -58,6 +55,7 @@ import { EboekhoudenChip, EboekhoudenForm } from "./EboekhoudenSetup";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
 import { IntegrationKeys } from "./IntegrationKeys";
+import { InboxDeleteRow, InboxSection } from "./InboxSection";
 import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { IntegrationRename } from "./IntegrationRename";
 import { ActionRule, AskerLine } from "./IntegrationRule";
@@ -68,14 +66,7 @@ import { OutlookSetup } from "./OutlookSetup";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
 import { SlackSetup } from "./SlackSetup";
-import {
-  LABEL_GAP,
-  ROW_GAP,
-  SECTION_GAP,
-  SectionLabel,
-  SettingError,
-  SettingRow,
-} from "./settingRows";
+import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
 import { useEboekhoudenForm } from "./useEboekhoudenForm";
 import "../accounts/connectChips.css";
 import "./forges.css";
@@ -483,10 +474,12 @@ export function IntegrationsTab(
   }, []);
   const eboekhouden = useEboekhoudenForm({
     loaded,
-    othersOpen: adding || setup || bankOpen !== null || onePasswordSetup !== null,
+    othersOpen:
+      adding || setup || bankOpen !== null || onePasswordSetup !== null || clickup.open !== null,
     closeOthers: () => {
       closeSetups();
       setBankOpen(null);
+      clickup.setOpen(null);
     },
     setView,
   });
@@ -714,9 +707,9 @@ export function IntegrationsTab(
                     ? () => clickup.setOpen(integration.id)
                     : integration.kind === "eboekhouden"
                       ? () => eboekhouden.replace(integration.id)
-                    : integration.host
-                      ? () => hostSignIn.connect(integration.host ?? "")
-                      : () => beginSignIn(integration.kind)
+                      : integration.host
+                        ? () => hostSignIn.connect(integration.host ?? "")
+                        : () => beginSignIn(integration.kind)
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
@@ -1580,6 +1573,7 @@ function IntegrationActions({
 }
 
 /**
+<<<<<<< HEAD
  * The box of the captain's own command, `infinitary-axi`, in the inbox's
  * place (docs/axi-commands.md, "Infinitary from your terminal"; INF-1894),
  * kept as the inbox's box was (docs/integrations.md, "The inbox"; the
@@ -1785,3 +1779,72 @@ function InboxDeleteRow({ onDelete }: { onDelete: () => Promise<void> }) {
     />
   );
 }
+=======
+ * An open row's keys (docs/integrations.md, "Keys"): each slot its kind
+ * declares, whether a value is kept, and a write-only field. The field
+ * starts empty every time, and no call this component makes ever returns
+ * a kept value.
+ */
+function IntegrationKeys({
+  integration,
+  onSave,
+}: {
+  integration: IntegrationView;
+  onSave: (slot: string, value: string | null) => void;
+}) {
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const words = INTEGRATION_SECRET_WORDS;
+  const here = useHereAs();
+  return (
+    <div className="fm-integrations-keys" data-integration-keys={integration.id}>
+      <div className="fm-integrations-keys-head">{words.heading}</div>
+      <ul aria-label={`${integration.name} ${words.heading.toLowerCase()}`}>
+        {(integration.secrets ?? []).map((slot) => {
+          const draft = drafts[slot.name] ?? "";
+          const save = () => {
+            if (!draft.trim()) return;
+            onSave(slot.name, draft);
+            setDrafts((all) => ({ ...all, [slot.name]: "" }));
+          };
+          return (
+            <li key={slot.name} data-integration-key={slot.name} data-kept={slot.kept}>
+              <span className="fm-integrations-action-label">{slot.label}</span>
+              <span className="fm-forges-state" data-tone={slot.kept ? undefined : "danger"}>
+                {slot.kept ? here(words.kept) : words.missing}
+              </span>
+              <form
+                className="fm-integrations-key-entry"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  save();
+                }}
+              >
+                <Input
+                  type="password"
+                  mono
+                  autoComplete="off"
+                  aria-label={slot.label}
+                  placeholder={words.placeholder}
+                  value={draft}
+                  onChange={(event) =>
+                    setDrafts((all) => ({ ...all, [slot.name]: event.target.value }))
+                  }
+                />
+                <Button variant="primary" size="sm" disabled={!draft.trim()} onClick={save}>
+                  {slot.kept ? words.replace : words.save}
+                </Button>
+                {slot.kept && (
+                  <Button variant="ghost" size="sm" onClick={() => onSave(slot.name, null)}>
+                    {words.remove}
+                  </Button>
+                )}
+              </form>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="fm-integrations-keys-note">{here(words.stays)}</p>
+    </div>
+  );
+}
+>>>>>>> cbf8ed04cb (refactor(settings): move the Inbox section out of IntegrationsTab and close ClickUp when the e-Boekhouden form opens)
