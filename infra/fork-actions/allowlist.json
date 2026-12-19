@@ -5,6 +5,11 @@
     "allowed_actions": "all"
   },
   "forkPrContributorApproval": "all_external_contributors",
+  "repoSettings": {
+    "allow_merge_commit": true,
+    "allow_squash_merge": false,
+    "allow_rebase_merge": false
+  },
   "activeWorkflows": [
     ".github/workflows/agent-memory.yml",
     ".github/workflows/android-cache.yml",

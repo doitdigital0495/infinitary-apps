@@ -37,6 +37,37 @@ describe("fork-actions allowlist and apply planner", () => {
     expect(allowlist.activeWorkflows).not.toContain(".github/workflows/contributor-agreement.yml");
   });
 
+  // The captain chose merge commits only so an upstream sync keeps its history (INA-26 review).
+  it("lets the fork merge a change only by a merge commit and plans the fix when squash is allowed", () => {
+    const squashing = evaluateForkSnapshot(
+      {
+        repo: {
+          full_name: "example-user/infinitary-apps",
+          private: false,
+          allow_merge_commit: true,
+          allow_squash_merge: true,
+          allow_rebase_merge: false,
+        },
+        permissions: { enabled: true, allowed_actions: "all" },
+        approval: { approval_policy: "all_external_contributors" },
+        workflows: allowlist.activeWorkflows.map((wfPath: string, idx: number) => ({
+          id: idx + 1,
+          path: wfPath,
+          state: "active",
+        })),
+        variables: trackedVariables,
+      },
+      allowlist,
+    );
+    expect(squashing.writes).toEqual([
+      {
+        method: "PATCH",
+        path: "/repos/example-user/infinitary-apps",
+        body: { allow_merge_commit: true, allow_squash_merge: false, allow_rebase_merge: false },
+      },
+    ]);
+  });
+
   it("refuses upstream and non-public repositories", () => {
     expect(() =>
       assertSafeTargetRepo({ full_name: "infinitary-labs/infinitary-apps", private: false }),
@@ -70,7 +101,11 @@ describe("fork-actions allowlist and apply planner", () => {
   it("evaluates a fork snapshot into github_write calls and detects zero drift", () => {
     const inSync = evaluateForkSnapshot(
       {
-        repo: { full_name: "example-user/infinitary-apps", private: false },
+        repo: {
+          full_name: "example-user/infinitary-apps",
+          private: false,
+          ...allowlist.repoSettings,
+        },
         permissions: { enabled: true, allowed_actions: "all" },
         approval: { approval_policy: "all_external_contributors" },
         workflows: allowlist.activeWorkflows.map((wfPath: string, idx: number) => ({
@@ -96,7 +131,12 @@ describe("fork-actions allowlist and apply planner", () => {
       allowlist,
     );
     expect(drifted.inSync).toBe(false);
-    expect(drifted.writes).toHaveLength(3);
+    expect(drifted.writes).toHaveLength(4);
+    expect(drifted.writes).toContainEqual({
+      method: "PATCH",
+      path: "/repos/example-user/infinitary-apps",
+      body: { allow_merge_commit: true, allow_squash_merge: false, allow_rebase_merge: false },
+    });
   });
 
   // GitHub stops a job on its hosted runners at 360 minutes whatever its
@@ -138,7 +178,11 @@ describe("fork-actions allowlist and apply planner", () => {
       }),
     ).toEqual({ create: [], update: [{ name: "PHONE_MAC_PACE", value: "5", actual: "3" }] });
 
-    const repo = { full_name: "example-user/infinitary-apps", private: false };
+    const repo = {
+      full_name: "example-user/infinitary-apps",
+      private: false,
+      ...allowlist.repoSettings,
+    };
     const snapshot = {
       repo,
       permissions: { enabled: true, allowed_actions: "all" },
