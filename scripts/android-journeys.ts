@@ -15,9 +15,9 @@
  * lists. The last lines name each class's milliseconds, the recorded times `scripts/android-part-times.json` keeps.
  */
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ANDROID_PARTS, type AndroidPartRow } from "./android-test-plan.ts";
 
@@ -35,6 +35,35 @@ export function portsOf(link: string, control: string): number[] {
   if (named.length === 0 || ports.some((port) => !Number.isInteger(port) || port <= 0))
     throw new Error(`The link ${link} or control ${control} names no port`);
   return [...new Set(ports)];
+}
+
+/**
+ * Whether a journey's result files say its test ran and none failed, and why not when they do not. Gradle exits 0 with
+ * `tests="0"` when its test runner loses the emulator mid-run, so its exit code alone cannot tell a pass from a run that
+ * tested nothing.
+ */
+export function judgeResults(files: readonly string[]): { passed: boolean; reason: string } {
+  if (files.length === 0) return { passed: false, reason: "Gradle wrote no result file, so no test ran" };
+  let ran = 0;
+  for (const xml of files) {
+    const root = /<testsuites\b[^>]*>/.exec(xml)?.[0];
+    const count = (name: string) => Number(new RegExp(`\\b${name}="(\\d+)"`).exec(root ?? "")?.[1]);
+    const [tests, failures, errors, skipped] = [count("tests"), count("failures"), count("errors"), count("skipped")] as [number, number, number, number];
+    if ([tests, failures, errors, skipped].some(Number.isNaN))
+      return { passed: false, reason: "A result file does not give its test counts" };
+    if (failures + errors > 0) return { passed: false, reason: `${failures + errors} test(s) failed in the result file` };
+    ran += tests - skipped;
+  }
+  return ran > 0 ? { passed: true, reason: "" } : { passed: false, reason: "The result files show no test ran" };
+}
+
+const RESULTS = join(REPO, "android/app/build/outputs/androidTest-results");
+
+function resultFiles(): string[] {
+  if (!existsSync(RESULTS)) return [];
+  return readdirSync(RESULTS, { recursive: true, encoding: "utf8" })
+    .filter((path) => /^TEST-.*\.xml$/.test(basename(path)))
+    .map((path) => readFileSync(join(RESULTS, path), "utf8"));
 }
 
 function adb(...args: string[]) {
@@ -141,9 +170,17 @@ async function main() {
       for (const port of new Set(ports)) adb("reverse", `tcp:${port}`, `tcp:${port}`);
       // An app still joined to an earlier home opens that home out of reach and never asks to join.
       spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
+      // A file left by an earlier class would otherwise vouch for this one.
+      rmSync(RESULTS, { recursive: true, force: true });
       const running = gradle(testClass, link, control);
       if (row?.standby) await forwardStandby(control, running);
-      if ((await running) !== 0) failed.push(testClass);
+      const code = await running;
+      const judged = judgeResults(resultFiles());
+      if (code !== 0) failed.push(testClass);
+      else if (!judged.passed) {
+        console.error(`${testClass} did not pass although Gradle exited 0: ${judged.reason}`);
+        failed.push(testClass);
+      }
       keepResults(testClass);
     } finally {
       await stopHome(child);
