@@ -409,10 +409,17 @@ export function clickupIntegration(options: ClickUpIntegrationOptions): ClickUpI
             setHealth("needs_reauth");
             return refuse(m.integrationsClickUpErrorRejected());
           }
-          if (!where.response?.ok)
+          if (!where.response)
+            return refuse(
+              where.notSent
+                ? m.integrationsClickUpErrorSecretsLocked()
+                : // i18n-exempt: refusal served to model
+                  "ClickUp could not be reached, so nothing was sent. Call again in a moment.",
+            );
+          if (!where.response.ok)
             return refuse(
               // i18n-exempt: refusal served to model
-              `ClickUp could not show task ${match.params.task} (status ${where.response?.status ?? "none"}), so nothing was sent.`,
+              `ClickUp could not show task ${match.params.task} (status ${where.response.status}), so nothing was sent.`,
             );
           if (String(home) !== checked.list_id)
             return refuse(

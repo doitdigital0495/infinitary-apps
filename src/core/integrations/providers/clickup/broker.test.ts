@@ -106,6 +106,16 @@ describe("clickup-api Secrets broker", () => {
     expect(seen).toHaveLength(0);
   });
 
+  it("sends a tag with an accent or a symbol encoded, to the same route", async () => {
+    seen.length = 0;
+    for (const tag of ["café", "a<b"])
+      await run({ keyRef: "k", method: "DELETE", path: `/v2/task/abc/tag/${tag}` });
+    expect(seen.map((request) => request.url)).toEqual([
+      "/api/v2/task/abc/tag/caf%C3%A9",
+      "/api/v2/task/abc/tag/a%3Cb",
+    ]);
+  });
+
   it("refuses a redirect, so the token goes nowhere else", async () => {
     seen.length = 0;
     await expect(run({ keyRef: "k", method: "GET", path: "/v2/team/1/space" })).rejects.toThrow();

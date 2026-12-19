@@ -56,7 +56,7 @@ describe("ClickUp route allow-list", () => {
     expect(matchClickUpRoute("DELETE", "/v2/task/abc/tag/v1.2")?.params.tag).toBe("v1.2");
   });
 
-  it("keys a lasting yes to one place: a message, a Doc, a channel or a workspace's time entries", () => {
+  it("keys a lasting yes to one place: a List, a task's List, a message, a Doc, a channel or a workspace's time entries", () => {
     const reply = (message: string) =>
       clickupScope({
         method: "POST",
@@ -71,5 +71,17 @@ describe("ClickUp route allow-list", () => {
     const time = clickupScope({ method: "POST", path: "/v2/team/42/time_entries" });
     expect(new Set([page.key, other.key, time.key]).size).toBe(3);
     expect(page.words).toContain("d1");
+    const channel = (id: string) =>
+      clickupScope({
+        method: "POST",
+        path: `/v3/workspaces/42/chat/channels/${id}/messages`,
+        body: { content: "hi" },
+      });
+    expect(channel("c1").key).not.toBe(channel("c2").key);
+    expect(channel("c1").words).toContain("c1");
+    const list = (id: string) => clickupScope({ method: "POST", path: `/v2/list/${id}/task` });
+    expect(list("901").key).not.toBe(list("902").key);
+    const onTask = clickupScope({ method: "PUT", path: "/v2/task/abc", list_id: "901" });
+    expect(onTask).toEqual(list("901"));
   });
 });

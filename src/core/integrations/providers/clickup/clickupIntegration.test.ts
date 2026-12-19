@@ -36,6 +36,7 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
     getDenied?: boolean;
     readDenied?: boolean;
     dropPut?: boolean;
+    dropTaskGet?: boolean;
     dropRead?: boolean;
   };
 
@@ -76,6 +77,8 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
       }
       if (taskFault.dropRead && url.startsWith("/api/v2/list/901/task"))
         return req.socket.destroy();
+      if (taskFault.dropTaskGet && req.method === "GET" && url === "/api/v2/task/abc")
+        return req.socket.destroy();
       if (taskFault.dropPut && req.method === "PUT") return req.socket.destroy();
       if (taskFault.put && req.method === "PUT") return reply(taskFault.put, { err: "Boom" });
       if (taskFault.readDenied && url.startsWith("/api/v2/list/901/task"))
@@ -106,9 +109,13 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
   function setup(held: string[] = []) {
     const secrets = integrationKeys();
     let offered = true;
+    let forgetFails = false;
+    let locked = false;
     const keys = new Proxy(secrets.keys, {
       get(target, prop) {
         if (prop === "shown") return () => offered && target.shown();
+        if (prop === "use" && locked) return async () => ({ state: "unavailable" });
+        if (prop === "forgetHidden" && forgetFails) return async () => false;
         const value = Reflect.get(target, prop, target);
         return typeof value === "function" ? value.bind(target) : value;
       },
@@ -131,7 +138,15 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
       store: new IntegrationSettingsStore(root),
       now: () => clock,
     });
-    return { secrets, service, slept, hideSecrets: () => (offered = false) };
+    return {
+      secrets,
+      service,
+      slept,
+      hideSecrets: () => (offered = false),
+      lockSecrets: () => (locked = true),
+      failForgetting: () => (forgetFails = true),
+      forgetWorks: () => (forgetFails = false),
+    };
   }
   const firstmate = { kind: "firstmate" } as const;
   /** Every action starts at Asks you; these tests press Always allow on each. */
@@ -320,6 +335,29 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
     const answer = await service.call(firstmate, "ClickUp", "change", change);
     expect(answer.refused).toBeTruthy();
     expect(answer.text).not.toContain("unknown outcome");
+    expect(answer.text).not.toContain("status");
+    expect(seen).toHaveLength(0);
+  });
+
+  it("says ClickUp could not be reached when the List check before a task change gets no answer", async () => {
+    const { service } = await connected();
+    taskFault = { dropTaskGet: true };
+    seen.length = 0;
+    const answer = await service.call(firstmate, "ClickUp", "change", change);
+    expect(answer.refused).toBeTruthy();
+    expect(answer.text).toContain("could not be reached");
+    expect(answer.text).not.toContain("status none");
+    expect(seen.some((request) => request.method === "PUT")).toBe(false);
+  });
+
+  it("names Secrets, and sends nothing, when Secrets cannot be used before a task change's List check", async () => {
+    const { service, lockSecrets } = await connected();
+    lockSecrets();
+    seen.length = 0;
+    const answer = await service.call(firstmate, "ClickUp", "change", change);
+    expect(answer.refused).toBeTruthy();
+    expect(answer.text).toContain("Secrets");
+    expect(answer.text).not.toContain("unknown outcome");
     expect(seen).toHaveLength(0);
   });
 
@@ -364,6 +402,20 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
 
   it("forgets the old token when another is connected, and the last one when the last row is removed", async () => {
     const { secrets, service } = await connected();
+    acceptToken = "pk_second_token";
+    await service.clickup.connect(Buffer.from(acceptToken));
+    expect(await secrets.entries()).toHaveLength(1);
+    for (const row of clickupRows(service)) await service.remove(row.id);
+    expect(await secrets.entries()).toHaveLength(0);
+  });
+
+  it("keeps a token that would not forget recorded with no rows, and forgets it at the next connection", async () => {
+    const { secrets, service, failForgetting, forgetWorks } = await connected();
+    failForgetting();
+    for (const row of clickupRows(service)) await service.remove(row.id);
+    expect(clickupRows(service)).toHaveLength(0);
+    expect(await secrets.entries()).toHaveLength(1);
+    forgetWorks();
     acceptToken = "pk_second_token";
     await service.clickup.connect(Buffer.from(acceptToken));
     expect(await secrets.entries()).toHaveLength(1);
