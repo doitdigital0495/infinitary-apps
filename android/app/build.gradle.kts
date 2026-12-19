@@ -13,6 +13,10 @@ val releaseVersionCode = providers.gradleProperty("infinitary.versionCode").map(
 val releaseVersionName = providers.gradleProperty("infinitary.versionName")
 val uploadKeystore = providers.environmentVariable("INFINITARY_UPLOAD_KEYSTORE")
 val uploadKeyPassword = providers.environmentVariable("INFINITARY_UPLOAD_KEY_PASSWORD")
+// fork-release.yml builds the release app for the fork's own home with -Pinfinitary.signWith=debug: the same public key
+// every debug build carries, so a phone that joined with the first file keeps its join and its card alerts when it
+// updates (docs/android.md, "Fork releases"). No other build sets it.
+val signReleaseWithDebugKey = providers.gradleProperty("infinitary.signWith").map { it == "debug" }.orElse(false)
 
 android {
     namespace = "com.getinfinitary.app"
@@ -69,7 +73,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("upload")
+            signingConfig = if (signReleaseWithDebugKey.get()) signingConfigs.getByName("debug") else signingConfigs.findByName("upload")
         }
     }
 

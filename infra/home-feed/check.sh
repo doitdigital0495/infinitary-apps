@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Checks the home feed: the timer runs, the last sync succeeded recently, and
-# the served folder holds a consistent feeds/ and releases/v<version>/ tree.
-# With --url <base>, also reads the feed back from the served address.
+# the served folder holds a consistent feeds/ and releases/v<version>/ tree, and
+# android/infinitary.apk is the file its release's SHA256SUMS vouches for.
+# With --url <base>, also reads the feed and the Android file back from the served address.
 # Exits 0 when every check passes and 1 otherwise; prints one line per check.
 set -uo pipefail
 
@@ -9,6 +10,8 @@ BASE=${HOME_FEED_BASE:-$HOME/infinitary-fork}
 UNIT=${HOME_FEED_UNIT:-infinitary-fork-home-feed}
 MAX_AGE=${HOME_FEED_MAX_AGE:-2700}
 ROOT=$BASE/downloads
+STATE=$BASE/state
+apk=$ROOT/android/infinitary.apk
 bad=0
 url=""
 while (( $# )); do
@@ -70,6 +73,27 @@ else
   [[ -z $leftovers ]] && ok "no hidden leftovers in the served folder" || no "hidden file in the served folder: $leftovers"
 fi
 
+# The Android file: its sidecar and the SHA256SUMS line of the release it came from must name its bytes. A file no sync
+# placed, such as the hand-placed first file, has no such line and is checked against its sidecar alone.
+if [[ ! -f $apk ]]; then
+  no "no Android file at $apk"
+else
+  digest=$(sha256sum < "$apk" | cut -d' ' -f1)
+  if [[ -f $apk.sha256 && $(cut -d' ' -f1 "$apk.sha256") == "$digest" ]]; then
+    ok "the Android file matches its sidecar"
+  else
+    no "the Android file does not match its sidecar"
+  fi
+  if [[ -f $STATE/android-version && -f $STATE/android-sums ]]; then
+    placed=$(cat "$STATE/android-version")
+    listed=$(awk -v n="infinitary-$placed-android.apk" '$2 == n {print $1}' "$STATE/android-sums")
+    [[ -n $listed && $listed == "$digest" ]] && ok "the Android file is v$placed's, as its SHA256SUMS lists it" \
+      || no "the Android file is not the one v$placed's SHA256SUMS lists"
+  else
+    ok "the Android file was placed by hand, not by a sync"
+  fi
+fi
+
 if [[ -n $url ]]; then
   served=$(mktemp)
   if [[ -f $feed ]] && curl --fail --silent --show-error --max-time 30 -o "$served" "${url%/}/feeds/infinitary-builds.json" \
@@ -77,6 +101,12 @@ if [[ -n $url ]]; then
     ok "served feed equals the folder's"
   else
     no "the feed at $url differs, is empty or cannot be read"
+  fi
+  if [[ -f $apk ]] && curl --fail --silent --show-error --max-time 600 -o "$served" "${url%/}/android/infinitary.apk" \
+    && [[ -s $served ]] && cmp -s "$served" "$apk"; then
+    ok "served Android file equals the folder's"
+  else
+    no "the Android file at $url differs, is empty or cannot be read"
   fi
   rm -f "$served"
 fi

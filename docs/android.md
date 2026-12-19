@@ -477,6 +477,25 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 A move refuses a listing with fewer than two phone screenshots; they join the listing with the Phase 1 screens.
 Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` gets the listing's address, so the desktop's Get the app step and `infinitary link --phone` name Google Play beside the App Store.
 
+## Fork releases
+
+This fork carries the app in every release (`docs/alpha.md`, "Fork releases"; repo rule, fork only: no other Infinitary user's app or release changes).
+Each build's `android` job runs the release type, not debuggable and shrunk by R8, from the release's source commit on `ubuntu-24.04`.
+Its version name is the release's version, such as `0.8.19-alpha.9001`.
+Its version code is `androidVersionCode` in `scripts/fork-release.ts`: major, minor, patch and the fork alpha's place in its range worked into one number, so it rises with every release, 0.8.19-alpha.9001 being 8019001, and stays above the 1 of the first file, which `android.yml` builds.
+Android installs an update only over a lower version code, and the number stays below Google Play's ceiling of 2,100,000,000 up to version 20.99.999.
+The build passes `-Pinfinitary.signWith=debug`, which signs the release type with `android/app/debug.keystore`, the public key every debug build carries, so a phone that joined with the first file updates over it without removing the app, keeps its join and keeps its card alerts, whose API key accepts that one certificate ("Card alerts").
+The cost is that the key is public: anyone could sign an app that installs over this one, so an update comes only from the home's own address.
+A private key of our own would need the phone to remove the app and join again once, and would stop card alerts until the API key lists it.
+Play's upload key signs nothing here, and the file is never uploaded to Play.
+
+Before the file joins the release, the workflow's own copy of `scripts/fork-release.ts check-android` reads it with the SDK's `aapt2` and `apksigner` and the JDK's `keytool`: the package, the version code and name, no `application-debuggable`, one signer whose certificate is the keystore's, and the R8 mapping the build kept.
+`scripts/android-alignment.ts` then checks every native library loads on 16 KB pages.
+`android-checks` calls `android.yml` at the same commit with every journey, so a release that fails the Android check never assembles.
+`assemble` adds `infinitary-<version>-android.apk` to `SHA256SUMS`, the manifest and the draft, outside the downloads archive; `infra/home-feed/` serves it at `/android/infinitary.apk`.
+
+The kit check `:kit:releaseBuildCheck` reads recorded saved facts through the kit as the release build's R8 renames it (`docs/android-build.md`, "The release build check"): without it a shrunk build dropped its connection when a task waited with a saved reason.
+
 ## The parity ledger
 
 Every part of the iPhone's check (`PHONE_PARTS` in `scripts/phone-test-plan.ts`) has a row here.
