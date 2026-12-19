@@ -177,6 +177,30 @@ test("a label heading folded in the panel stays folded after the app restarts", 
       // Saved as typed; the panel's heading joins it with "Fleet" whatever the case.
       await expect(labels.locator('[data-automation-label="fleet"]')).toBeVisible();
       await expect(labels.locator("[data-automation-add-label]")).toBeFocused();
+      // Remove by its button: the chip goes and focus lands on Add a label.
+      await labels
+        .getByRole("button", { name: m.settingsAutomationRemoveLabel({ label: "fleet" }) })
+        .click();
+      await expect(labels.locator("[data-automation-label]")).toHaveCount(0);
+      await expect(labels.locator("[data-automation-add-label]")).toBeFocused();
+      // Backspace in the empty field removes the last label, and the field stays open.
+      await pressKey(labels.locator("[data-automation-add-label]"), "Enter");
+      await field.fill("fleet");
+      await field.press("Enter");
+      await expect(labels.locator('[data-automation-label="fleet"]')).toBeVisible();
+      await pressKey(labels.locator("[data-automation-add-label]"), "Enter");
+      await field.press("Backspace");
+      await expect(labels.locator("[data-automation-label]")).toHaveCount(0);
+      await expect(field).toBeFocused();
+      // The field keeps a name to 32 characters, and the same name in another case joins the first.
+      await field.fill("x".repeat(40));
+      await expect(field).toHaveValue("x".repeat(32));
+      await field.fill("fleet");
+      await field.press("Enter");
+      await pressKey(labels.locator("[data-automation-add-label]"), "Enter");
+      await field.fill("FLEET");
+      await field.press("Enter");
+      await expect(labels.locator("[data-automation-label]")).toHaveCount(1);
       const search = tab.getByLabel(m.settingsAutomationSearch());
       await search.fill("fleet");
       await expect(tab.locator("[data-automation-row]")).toHaveCount(2);
