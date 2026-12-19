@@ -523,6 +523,7 @@ jobs:
           NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
           RELEASE_SOURCE_UNREACHABLE: ${{ inputs.release_source_unreachable }}
           VERSION: ${{ needs.build.outputs.version }}
+          BRAND: ${{ inputs.brand }}
       - name: Keep the pictures and results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -750,6 +751,7 @@ jobs:
           NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
           RELEASE_SOURCE_UNREACHABLE: ${{ inputs.release_source_unreachable }}
           VERSION: ${{ needs.build-arm64.outputs.version }}
+          BRAND: ${{ inputs.brand }}
       - name: Keep the pictures and results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

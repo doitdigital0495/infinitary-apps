@@ -250,15 +250,19 @@ start_box() {
 # GPU process cannot start again, and Chromium aborts with "GPU process
 # isn't usable", sometimes before the app writes its stop line, where it
 # reads as an abort at start.
-SANDBOX_OFF_WORDS="Infinitary cannot turn its sandbox on here."
-RUNNING_WORDS="Infinitary is running here with no window, started by a command."
+# A fork release shows the name in packaging/brand.json (docs/fork-brand.md);
+# the words the app prints and its window's title follow it.
+SHOWN_NAME=Infinitary
+if [[ "${BRAND:-}" == "true" ]]; then SHOWN_NAME="$(node -p 'require("./packaging/brand.json").name')"; fi
+SANDBOX_OFF_WORDS="$SHOWN_NAME cannot turn its sandbox on here."
+RUNNING_WORDS="$SHOWN_NAME is running here with no window, started by a command."
 judge_container_without_sandbox() {
   local out="$1" before_stop
   grep -qx "unshare: none" "$out" || fail "the container with Docker's defaults made a user namespace, so it checks nothing"
   ! grep -qx "version exit: 133" "$out" || fail "infinitary --version aborted in a container with Docker's defaults: $(grep -m1 FATAL "$out")"
   grep -qx "version exit: 0" "$out" || fail "infinitary --version did not exit 0"
-  grep -qxF "Infinitary $VERSION" "$out" || fail "infinitary --version did not answer Infinitary $VERSION"
-  before_stop="$(sed '/^Infinitary stopped\.$/q' "$out")"
+  grep -qxF "$SHOWN_NAME $VERSION" "$out" || fail "infinitary --version did not answer $SHOWN_NAME $VERSION"
+  before_stop="$(sed "/^$SHOWN_NAME stopped\\.\$/q" "$out")"
   ! grep -q "FATAL" <<< "$before_stop" || fail "Chromium aborted in a container with Docker's defaults: $(grep -m1 FATAL <<< "$before_stop")"
   grep -qxF "$SANDBOX_OFF_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not say its sandbox is off"
   grep -qxF "$RUNNING_WORDS" <<< "$before_stop" || fail "the run in a container with Docker's defaults did not start"
@@ -602,11 +606,11 @@ case "$SYSTEM" in
     # Only a window on the screen: xdotool matches names without case, and
     # GTK's hidden leader window carries the app's name, "infinitary".
     for _ in $(seq 1 60); do
-      on_screen xdotool search --onlyvisible --name '^Infinitary$' >/dev/null 2>&1 && break
+      on_screen xdotool search --onlyvisible --name "^$SHOWN_NAME\$" >/dev/null 2>&1 && break
       in_box "test -f /tmp/person/no-git.exit" && break
       sleep 1
     done
-    WINDOW="$(on_screen xdotool search --onlyvisible --name '^Infinitary$' | head -n 1 || true)"
+    WINDOW="$(on_screen xdotool search --onlyvisible --name "^$SHOWN_NAME\$" | head -n 1 || true)"
     if [[ -z "$WINDOW" ]]; then
       in_box "cat /tmp/person/no-git.log" > "$EVIDENCE/no-git.log" 2>/dev/null || true
       cat "$EVIDENCE/no-git.log" >&2 || true
