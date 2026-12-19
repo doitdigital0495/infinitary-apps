@@ -320,6 +320,7 @@
   "integrationsOutlookSetupMailboxes": "عناوين صناديق البريد المشتركة",
   "integrationsOutlookSetupMailboxesHint": "افصل العناوين بفواصل، مثل team@contoso.com. لا تصل الإجراءات إلا إلى هذه.",
   "integrationsOutlookSetupMailboxesInvalid": "أدخل حتى {max} عنوان بريد إلكتروني مثل team@contoso.com.",
+  "integrationsOutlookSetupMailboxesMissing": "أضف عنوانًا واحدًا على الأقل، أو أزل تحديد صناديق البريد المشتركة.",
   "integrationsOutlookSetupName": "الاسم في Infinitary",
   "integrationsOutlookSetupOpenEntra": "فتح Microsoft Entra",
   "integrationsOutlookSetupPersonal": "شخصي (Outlook.com)",

@@ -2777,6 +2777,7 @@
     <string name="integrationsOutlookSetupMailboxes">Endereços de caixas de correio compartilhadas</string>
     <string name="integrationsOutlookSetupMailboxesHint">Separe os endereços com vírgulas, por exemplo team@contoso.com. As ações alcançam apenas estas.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Informe até %1$s endereços de e-mail, por exemplo team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Adicione pelo menos um endereço ou desmarque as caixas de correio compartilhadas.</string>
     <string name="integrationsOutlookSetupName">Nome no Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Abrir Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Pessoal (Outlook.com)</string>

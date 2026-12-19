@@ -2344,6 +2344,7 @@
 "integrationsOutlookSetupMailboxes" = "Endereços de caixas de correio compartilhadas";
 "integrationsOutlookSetupMailboxesHint" = "Separe os endereços com vírgulas, por exemplo team@contoso.com. As ações alcançam apenas estas.";
 "integrationsOutlookSetupMailboxesInvalid" = "Informe até %1$@ endereços de e-mail, por exemplo team@contoso.com.";
+"integrationsOutlookSetupMailboxesMissing" = "Adicione pelo menos um endereço ou desmarque as caixas de correio compartilhadas.";
 "integrationsOutlookSetupName" = "Nome no Infinitary";
 "integrationsOutlookSetupOpenEntra" = "Abrir Microsoft Entra";
 "integrationsOutlookSetupPersonal" = "Pessoal (Outlook.com)";

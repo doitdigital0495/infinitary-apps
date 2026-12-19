@@ -300,6 +300,7 @@
   "integrationsOutlookSetupMailboxes": "共有メールボックスのアドレス",
   "integrationsOutlookSetupMailboxesHint": "アドレスはカンマで区切ります（例: team@contoso.com）。操作はこれらにのみ届きます。",
   "integrationsOutlookSetupMailboxesInvalid": "team@contoso.com のようなメールアドレスを最大 {max} 件まで入力してください。",
+  "integrationsOutlookSetupMailboxesMissing": "アドレスを1件以上追加するか、共有メールボックスのチェックを外してください。",
   "integrationsOutlookSetupName": "Infinitary での名前",
   "integrationsOutlookSetupOpenEntra": "Microsoft Entra を開く",
   "integrationsOutlookSetupPersonal": "個人用 (Outlook.com)",

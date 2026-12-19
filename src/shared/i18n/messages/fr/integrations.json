@@ -308,6 +308,7 @@
   "integrationsOutlookSetupMailboxes": "Adresses des boîtes aux lettres partagées",
   "integrationsOutlookSetupMailboxesHint": "Séparez les adresses par des virgules, par exemple team@contoso.com. Les actions n'atteignent que celles-ci.",
   "integrationsOutlookSetupMailboxesInvalid": "Saisissez jusqu'à {max} adresses e-mail, par exemple team@contoso.com.",
+  "integrationsOutlookSetupMailboxesMissing": "Ajoutez au moins une adresse ou décochez les boîtes aux lettres partagées.",
   "integrationsOutlookSetupName": "Nom dans Infinitary",
   "integrationsOutlookSetupOpenEntra": "Ouvrir Microsoft Entra",
   "integrationsOutlookSetupPersonal": "Personnel (Outlook.com)",

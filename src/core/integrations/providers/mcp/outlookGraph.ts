@@ -262,7 +262,7 @@ const LIST_SELECT =
   "id,subject,from,toRecipients,receivedDateTime,sentDateTime,isRead,isDraft,bodyPreview,hasAttachments,parentFolderId,flag,categories";
 const FOLDER_SELECT =
   "id,displayName,parentFolderId,childFolderCount,unreadItemCount,totalItemCount";
-const MAX_FOLDER_DEPTH = 20;
+const MAX_FOLDER_DEPTH = 300;
 
 /** Names refused before any request: Deleted Items and Recoverable Items cannot hold a move or a new folder. */
 function isForbiddenFolderName(ref: string): boolean {

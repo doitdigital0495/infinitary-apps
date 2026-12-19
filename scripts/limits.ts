@@ -600,8 +600,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // Built-in local Outlook connector (docs/integrations.md, "Outlook"):
   // bounded Microsoft Graph responses, paging, and plain-text message/draft sizes.
   "src/core/integrations/providers/mcp/outlookGraph.ts": {
-    MAX_FOLDER_DEPTH: physical(
-      "a move, a rule or a new folder checks the folder's parents up to 20 levels, Outlook's own nesting limit, and refuses one it cannot trace to the top of the mailbox; the caller names a folder nearer the top",
+    MAX_FOLDER_DEPTH: outside(
+      "a move, a rule or a new folder checks the folder's parents up to 300 levels, Exchange Online's maximum folder hierarchy depth, and refuses one it cannot trace to the top of the mailbox",
     ),
     GRAPH_MAX_RESPONSE_BYTES: physical(
       "a Microsoft Graph response over 512 KiB is cancelled before buffering whole so one oversized message cannot exhaust memory; request fewer items with limit or read one message",

@@ -2691,6 +2691,7 @@
     <string name="integrationsOutlookSetupMailboxes">Shared mailbox addresses</string>
     <string name="integrationsOutlookSetupMailboxesHint">Separate addresses with commas, for example team@contoso.com. Actions can reach only these.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Enter up to %1$s email addresses such as team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Add at least one address, or untick Shared mailboxes.</string>
     <string name="integrationsOutlookSetupName">Name in Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Open Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Personal (Outlook.com)</string>

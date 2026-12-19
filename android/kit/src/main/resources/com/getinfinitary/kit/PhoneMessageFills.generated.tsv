@@ -2429,6 +2429,7 @@ integrationsOutlookSetupLead
 integrationsOutlookSetupMailboxes		
 integrationsOutlookSetupMailboxesHint		
 integrationsOutlookSetupMailboxesInvalid	max	
+integrationsOutlookSetupMailboxesMissing		
 integrationsOutlookSetupName		
 integrationsOutlookSetupOpenEntra		
 integrationsOutlookSetupPersonal		

@@ -2691,6 +2691,7 @@
     <string name="integrationsOutlookSetupMailboxes">Adressen gemeinsamer Postfächer</string>
     <string name="integrationsOutlookSetupMailboxesHint">Trenne Adressen mit Kommas, zum Beispiel team@contoso.com. Aktionen erreichen nur diese.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Gib bis zu %1$s E-Mail-Adressen ein, zum Beispiel team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Füge mindestens eine Adresse hinzu oder entferne das Häkchen bei „Gemeinsame Postfächer“.</string>
     <string name="integrationsOutlookSetupName">Name in Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Microsoft Entra öffnen</string>
     <string name="integrationsOutlookSetupPersonal">Privat (Outlook.com)</string>

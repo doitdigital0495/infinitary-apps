@@ -2777,6 +2777,7 @@
     <string name="integrationsOutlookSetupMailboxes">Adresses des boîtes aux lettres partagées</string>
     <string name="integrationsOutlookSetupMailboxesHint">Séparez les adresses par des virgules, par exemple team@contoso.com. Les actions n\'atteignent que celles-ci.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Saisissez jusqu\'à %1$s adresses e-mail, par exemple team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Ajoutez au moins une adresse ou décochez les boîtes aux lettres partagées.</string>
     <string name="integrationsOutlookSetupName">Nom dans Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Ouvrir Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Personnel (Outlook.com)</string>

@@ -2344,6 +2344,7 @@
 "integrationsOutlookSetupMailboxes" = "Shared mailbox addresses";
 "integrationsOutlookSetupMailboxesHint" = "Separate addresses with commas, for example team@contoso.com. Actions can reach only these.";
 "integrationsOutlookSetupMailboxesInvalid" = "Enter up to %1$@ email addresses such as team@contoso.com.";
+"integrationsOutlookSetupMailboxesMissing" = "Add at least one address, or untick Shared mailboxes.";
 "integrationsOutlookSetupName" = "Name in Infinitary";
 "integrationsOutlookSetupOpenEntra" = "Open Microsoft Entra";
 "integrationsOutlookSetupPersonal" = "Personal (Outlook.com)";

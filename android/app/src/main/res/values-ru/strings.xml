@@ -2863,6 +2863,7 @@
     <string name="integrationsOutlookSetupMailboxes">Адреса общих почтовых ящиков</string>
     <string name="integrationsOutlookSetupMailboxesHint">Разделяйте адреса запятыми, например team@contoso.com. Действия достают только до них.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Введите до %1$s адресов электронной почты, например team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Добавьте хотя бы один адрес или снимите отметку с общих почтовых ящиков.</string>
     <string name="integrationsOutlookSetupName">Название в Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Открыть Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Личная (Outlook.com)</string>

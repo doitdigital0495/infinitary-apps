@@ -194,6 +194,21 @@ describe("Outlook delete and move: Deleted Items is the end of the road", () => 
     expect(standIn.mailbox.messages.find((m) => m.id === INBOX_MESSAGE)?.folder).toBe("inbox");
   });
 
+  it("move_mail refuses a folder whose parents never reach the top of the mailbox, whether they end or loop", async () => {
+    const { standIn, run } = await world();
+    standIn.mailbox.folders.push(
+      { key: "orphan", id: folderId("orphan"), name: "Orphan", parentKey: "nowhere" },
+      { key: "loopa", id: folderId("loopa"), name: "Loop A", parentKey: "loopb" },
+      { key: "loopb", id: folderId("loopb"), name: "Loop B", parentKey: "loopa" },
+    );
+    for (const destination of [folderId("orphan"), folderId("loopa")]) {
+      await expect(
+        run("move_mail", { message_id: INBOX_MESSAGE, destination }),
+      ).rejects.toBeInstanceOf(OutlookGraphError);
+    }
+    expect(standIn.mailbox.messages.find((m) => m.id === INBOX_MESSAGE)?.folder).toBe("inbox");
+  });
+
   it("create_folder refuses Deleted Items or a folder under it as the parent, by name or by id", async () => {
     const { standIn, run } = await world();
     const before = standIn.mailbox.folders.length;

@@ -2605,6 +2605,7 @@
     <string name="integrationsOutlookSetupMailboxes">Địa chỉ hộp thư dùng chung</string>
     <string name="integrationsOutlookSetupMailboxesHint">Phân tách các địa chỉ bằng dấu phẩy, ví dụ team@contoso.com. Các hành động chỉ truy cập được những hộp thư này.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Nhập tối đa %1$s địa chỉ email, ví dụ team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Thêm ít nhất một địa chỉ hoặc bỏ chọn hộp thư dùng chung.</string>
     <string name="integrationsOutlookSetupName">Tên trong Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Mở Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Cá nhân (Outlook.com)</string>

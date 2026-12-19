@@ -83667,6 +83667,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Enter up to ${max} email addresses such as team@contoso.com.`;
   }
+  function integrationsOutlookSetupMailboxesMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضف عنوانًا واحدًا على الأقل، أو أزل تحديد صناديق البريد المشتركة.`;
+      case "de":
+        return `Füge mindestens eine Adresse hinzu oder entferne das Häkchen bei „Gemeinsame Postfächer“.`;
+      case "es":
+        return `Añade al menos una dirección o desmarca los buzones compartidos.`;
+      case "fr":
+        return `Ajoutez au moins une adresse ou décochez les boîtes aux lettres partagées.`;
+      case "ja":
+        return `アドレスを1件以上追加するか、共有メールボックスのチェックを外してください。`;
+      case "ko":
+        return `주소를 하나 이상 추가하거나 공유 사서함 선택을 해제하세요.`;
+      case "pt-BR":
+        return `Adicione pelo menos um endereço ou desmarque as caixas de correio compartilhadas.`;
+      case "ru":
+        return `Добавьте хотя бы один адрес или снимите отметку с общих почтовых ящиков.`;
+      case "vi":
+        return `Thêm ít nhất một địa chỉ hoặc bỏ chọn hộp thư dùng chung.`;
+      case "zh-Hans":
+        return `请至少添加一个地址，或取消勾选共享邮箱。`;
+      case "zh-Hant":
+        return `請至少新增一個地址，或取消勾選共用信箱。`;
+      case "en-XA":
+        return `[Åðð áţ ļéášţ öñé áððŕéšš, öŕ ûñţîçķ Šĥáŕéð ɱáîļƀöẋéš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add at least one address, or untick Shared mailboxes.‬`;
+    }
+    return `Add at least one address, or untick Shared mailboxes.`;
+  }
   function integrationsOutlookSetupName() {
     switch (currentLanguage()) {
       case "ar":
@@ -225444,6 +225475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOutlookSetupMailboxes,
     integrationsOutlookSetupMailboxesHint,
     integrationsOutlookSetupMailboxesInvalid,
+    integrationsOutlookSetupMailboxesMissing,
     integrationsOutlookSetupName,
     integrationsOutlookSetupOpenEntra,
     integrationsOutlookSetupPersonal,
@@ -231882,6 +231914,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOutlookSetupMailboxes": [],
     "integrationsOutlookSetupMailboxesHint": [],
     "integrationsOutlookSetupMailboxesInvalid": ["max"],
+    "integrationsOutlookSetupMailboxesMissing": [],
     "integrationsOutlookSetupName": [],
     "integrationsOutlookSetupOpenEntra": [],
     "integrationsOutlookSetupPersonal": [],

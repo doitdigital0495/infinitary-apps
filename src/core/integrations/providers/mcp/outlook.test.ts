@@ -20,6 +20,7 @@ import {
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { localMcpServers } from "../../../homeMove/wiring";
 import { IntegrationOutcomeUnknown } from "../../binding";
+import { OutlookBridge } from "./outlookBridge";
 import {
   executeOutlookGraph,
   OutlookGraphError,
@@ -542,5 +543,66 @@ describe("OutlookSignInStore persistence and file mode", () => {
     chmodSync(file, 0o600);
     writeFileSync(file, "{bad json", { mode: 0o600 });
     expect(store.read()).toBeUndefined();
+  });
+});
+
+describe("OutlookBridge reads a row's ticked areas from its runs line", () => {
+  it("refuses an unticked area's actions and shared mailboxes, with no Graph request, though Microsoft granted every permission", async () => {
+    const standIn = await startOutlookStandIn({ workTenantId: WORK_TENANT, clientId: CLIENT_ID });
+    standIns.push(standIn);
+    // Earlier or tenant-wide consent: Microsoft returns every permission whatever setup asked for.
+    standIn.faults.grantScopes = outlookScopesFor(OUTLOOK_AREAS, "work")
+      .filter((scope) => scope !== "offline_access")
+      .join(" ");
+    const runs = outlookRunsFor({ mailboxType: "work", tenantId: WORK_TENANT, ...NO_AREAS });
+    const bridge = new OutlookBridge({
+      root: scratchDir("outlook-bridge-areas"),
+      keys: {
+        shown: () => true,
+        keepHidden: async () => "ref-1",
+        forgetHidden: async () => true,
+      } as never,
+      open: async (url) => {
+        await standIn.completeAuthorize(url);
+      },
+      now: Date.now,
+      authBaseUrl: standIn.origin,
+      graphBaseUrl: standIn.origin,
+      nameOf: () => "Outlook",
+      runsOf: () => runs,
+      setHealth: () => {},
+      onSignedOut: (id) => new Error(`signed out ${id}`),
+      isSignedOutError: () => false,
+      onConnectError: (message) => new Error(message),
+    });
+    await bridge.signInFor(
+      "row-1",
+      "Outlook",
+      { mailboxType: "work", tenantId: WORK_TENANT, ...NO_AREAS },
+      CLIENT_ID,
+      { signal: AbortSignal.timeout(10_000), opened: () => {} },
+    );
+    expect(bridge.rowFacts("row-1").areas).toEqual([]);
+    const call = (op: string, input: unknown) =>
+      (
+        bridge as unknown as {
+          executeForChild: (
+            id: string,
+            op: string,
+            input: unknown,
+          ) => Promise<{ ok: boolean; message?: string }>;
+        }
+      ).executeForChild("row-1", op, input);
+    const mark = standIn.graphRequests.length;
+    const range = { start: "2026-12-21", end: "2026-12-22" };
+    const results = [
+      await call("list_events", range),
+      await call("search_people", { query: "sam" }),
+      await call("read_mailbox_settings", {}),
+      await call("list_mail", { mailbox: "team@contoso.example" }),
+    ];
+    expect(results.map((result) => result.ok)).toEqual([false, false, false, false]);
+    expect(results[0]?.message).toMatch(/calendar area/);
+    expect(standIn.graphRequests.length).toBe(mark);
   });
 });

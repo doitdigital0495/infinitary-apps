@@ -300,6 +300,7 @@
   "integrationsOutlookSetupMailboxes": "共用信箱地址",
   "integrationsOutlookSetupMailboxesHint": "以逗號分隔地址，例如 team@contoso.com。動作只能存取這些信箱。",
   "integrationsOutlookSetupMailboxesInvalid": "最多輸入 {max} 個電子郵件地址，例如 team@contoso.com。",
+  "integrationsOutlookSetupMailboxesMissing": "請至少新增一個地址，或取消勾選共用信箱。",
   "integrationsOutlookSetupName": "在 Infinitary 中的名稱",
   "integrationsOutlookSetupOpenEntra": "開啟 Microsoft Entra",
   "integrationsOutlookSetupPersonal": "個人（Outlook.com）",

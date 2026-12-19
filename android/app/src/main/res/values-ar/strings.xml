@@ -3035,6 +3035,7 @@
     <string name="integrationsOutlookSetupMailboxes">عناوين صناديق البريد المشتركة</string>
     <string name="integrationsOutlookSetupMailboxesHint">افصل العناوين بفواصل، مثل team@contoso.com. لا تصل الإجراءات إلا إلى هذه.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">أدخل حتى %1$s عنوان بريد إلكتروني مثل team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">أضف عنوانًا واحدًا على الأقل، أو أزل تحديد صناديق البريد المشتركة.</string>
     <string name="integrationsOutlookSetupName">الاسم في Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">فتح Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">شخصي (Outlook.com)</string>

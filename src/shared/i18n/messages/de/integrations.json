@@ -304,6 +304,7 @@
   "integrationsOutlookSetupMailboxes": "Adressen gemeinsamer Postfächer",
   "integrationsOutlookSetupMailboxesHint": "Trenne Adressen mit Kommas, zum Beispiel team@contoso.com. Aktionen erreichen nur diese.",
   "integrationsOutlookSetupMailboxesInvalid": "Gib bis zu {max} E-Mail-Adressen ein, zum Beispiel team@contoso.com.",
+  "integrationsOutlookSetupMailboxesMissing": "Füge mindestens eine Adresse hinzu oder entferne das Häkchen bei „Gemeinsame Postfächer“.",
   "integrationsOutlookSetupName": "Name in Infinitary",
   "integrationsOutlookSetupOpenEntra": "Microsoft Entra öffnen",
   "integrationsOutlookSetupPersonal": "Privat (Outlook.com)",

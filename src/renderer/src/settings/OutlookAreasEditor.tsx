@@ -38,9 +38,7 @@ export function OutlookAreasEditor({
     mailboxText,
   );
   const complete = !mailboxesInvalid && !mailboxesMissing;
-  const next = complete
-    ? outlookRunsFor({ ...config, areas: chosen, mailboxes })
-    : opening.revision;
+  const next = complete ? outlookRunsFor({ ...config, areas: chosen, mailboxes }) : undefined;
   const ready = next !== undefined && next !== outlookRunsFor(config);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -83,6 +81,7 @@ export function OutlookAreasEditor({
             setProblem("");
           }}
           disabled={saving}
+          autoFocusFirst
         />
         <p>{m.integrationsOutlookAreasHint()}</p>
         <p role="status">{problem}</p>

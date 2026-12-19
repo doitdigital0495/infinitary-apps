@@ -55,10 +55,19 @@ test("an Outlook row changes its ticked areas and shared mailboxes in place of a
     ["calendar", true],
     ["settings", false],
   ]);
+  // A keyboard user who opened the editor from the row menu lands on its first tick.
+  expect(document.activeElement).toBe(
+    form.element().querySelector("[data-integration-outlook-area]"),
+  );
   const save = form.getByRole("button", { name: "Save", exact: true });
   await expect.element(save).toBeDisabled();
 
   await userEvent.click(form.getByLabelText(/^Shared mailboxes:/));
+  // Shared ticked with no address: Save waits and the field says why.
+  await expect.element(save).toBeDisabled();
+  await expect
+    .element(form.getByText("Add at least one address, or untick Shared mailboxes."))
+    .toBeVisible();
   await userEvent.type(form.getByLabelText("Shared mailbox addresses"), "Team@Contoso.com");
   await expect.element(save).toBeEnabled();
   await userEvent.click(save);

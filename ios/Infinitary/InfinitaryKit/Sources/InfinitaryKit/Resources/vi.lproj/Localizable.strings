@@ -2344,6 +2344,7 @@
 "integrationsOutlookSetupMailboxes" = "Địa chỉ hộp thư dùng chung";
 "integrationsOutlookSetupMailboxesHint" = "Phân tách các địa chỉ bằng dấu phẩy, ví dụ team@contoso.com. Các hành động chỉ truy cập được những hộp thư này.";
 "integrationsOutlookSetupMailboxesInvalid" = "Nhập tối đa %1$@ địa chỉ email, ví dụ team@contoso.com.";
+"integrationsOutlookSetupMailboxesMissing" = "Thêm ít nhất một địa chỉ hoặc bỏ chọn hộp thư dùng chung.";
 "integrationsOutlookSetupName" = "Tên trong Infinitary";
 "integrationsOutlookSetupOpenEntra" = "Mở Microsoft Entra";
 "integrationsOutlookSetupPersonal" = "Cá nhân (Outlook.com)";

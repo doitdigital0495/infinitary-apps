@@ -300,6 +300,7 @@
   "integrationsOutlookSetupMailboxes": "共享邮箱地址",
   "integrationsOutlookSetupMailboxesHint": "用逗号分隔地址，例如 team@contoso.com。操作只能访问这些邮箱。",
   "integrationsOutlookSetupMailboxesInvalid": "最多输入 {max} 个电子邮件地址，例如 team@contoso.com。",
+  "integrationsOutlookSetupMailboxesMissing": "请至少添加一个地址，或取消勾选共享邮箱。",
   "integrationsOutlookSetupName": "在 Infinitary 中的名称",
   "integrationsOutlookSetupOpenEntra": "打开 Microsoft Entra",
   "integrationsOutlookSetupPersonal": "个人（Outlook.com）",

@@ -2605,6 +2605,7 @@
     <string name="integrationsOutlookSetupMailboxes">공유 사서함 주소</string>
     <string name="integrationsOutlookSetupMailboxesHint">주소는 쉼표로 구분하세요(예: team@contoso.com). 동작은 이 사서함에만 닿습니다.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">team@contoso.com 같은 이메일 주소를 최대 %1$s개까지 입력하세요.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">주소를 하나 이상 추가하거나 공유 사서함 선택을 해제하세요.</string>
     <string name="integrationsOutlookSetupName">Infinitary에서 쓸 이름</string>
     <string name="integrationsOutlookSetupOpenEntra">Microsoft Entra 열기</string>
     <string name="integrationsOutlookSetupPersonal">개인(Outlook.com)</string>

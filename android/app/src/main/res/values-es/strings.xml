@@ -2777,6 +2777,7 @@
     <string name="integrationsOutlookSetupMailboxes">Direcciones de buzones compartidos</string>
     <string name="integrationsOutlookSetupMailboxesHint">Separa las direcciones con comas, por ejemplo team@contoso.com. Las acciones solo llegan a estos.</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">Introduce hasta %1$s direcciones de correo, por ejemplo team@contoso.com.</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">Añade al menos una dirección o desmarca los buzones compartidos.</string>
     <string name="integrationsOutlookSetupName">Nombre en Infinitary</string>
     <string name="integrationsOutlookSetupOpenEntra">Abrir Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">Personal (Outlook.com)</string>

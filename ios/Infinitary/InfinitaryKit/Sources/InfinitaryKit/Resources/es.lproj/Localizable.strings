@@ -2344,6 +2344,7 @@
 "integrationsOutlookSetupMailboxes" = "Direcciones de buzones compartidos";
 "integrationsOutlookSetupMailboxesHint" = "Separa las direcciones con comas, por ejemplo team@contoso.com. Las acciones solo llegan a estos.";
 "integrationsOutlookSetupMailboxesInvalid" = "Introduce hasta %1$@ direcciones de correo, por ejemplo team@contoso.com.";
+"integrationsOutlookSetupMailboxesMissing" = "Añade al menos una dirección o desmarca los buzones compartidos.";
 "integrationsOutlookSetupName" = "Nombre en Infinitary";
 "integrationsOutlookSetupOpenEntra" = "Abrir Microsoft Entra";
 "integrationsOutlookSetupPersonal" = "Personal (Outlook.com)";

@@ -2344,6 +2344,7 @@
 "integrationsOutlookSetupMailboxes" = "Адреса общих почтовых ящиков";
 "integrationsOutlookSetupMailboxesHint" = "Разделяйте адреса запятыми, например team@contoso.com. Действия достают только до них.";
 "integrationsOutlookSetupMailboxesInvalid" = "Введите до %1$@ адресов электронной почты, например team@contoso.com.";
+"integrationsOutlookSetupMailboxesMissing" = "Добавьте хотя бы один адрес или снимите отметку с общих почтовых ящиков.";
 "integrationsOutlookSetupName" = "Название в Infinitary";
 "integrationsOutlookSetupOpenEntra" = "Открыть Microsoft Entra";
 "integrationsOutlookSetupPersonal" = "Личная (Outlook.com)";

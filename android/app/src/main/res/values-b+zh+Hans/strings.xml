@@ -2605,6 +2605,7 @@
     <string name="integrationsOutlookSetupMailboxes">共享邮箱地址</string>
     <string name="integrationsOutlookSetupMailboxesHint">用逗号分隔地址，例如 team@contoso.com。操作只能访问这些邮箱。</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">最多输入 %1$s 个电子邮件地址，例如 team@contoso.com。</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">请至少添加一个地址，或取消勾选共享邮箱。</string>
     <string name="integrationsOutlookSetupName">在 Infinitary 中的名称</string>
     <string name="integrationsOutlookSetupOpenEntra">打开 Microsoft Entra</string>
     <string name="integrationsOutlookSetupPersonal">个人（Outlook.com）</string>

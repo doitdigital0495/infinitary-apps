@@ -2435,6 +2435,7 @@ public enum PhoneMessages {
     public static func `integrationsOutlookSetupMailboxes`() -> String { PhoneWords.format("integrationsOutlookSetupMailboxes", []) }
     public static func `integrationsOutlookSetupMailboxesHint`() -> String { PhoneWords.format("integrationsOutlookSetupMailboxesHint", []) }
     public static func `integrationsOutlookSetupMailboxesInvalid`(`max`: String) -> String { PhoneWords.format("integrationsOutlookSetupMailboxesInvalid", [`max`]) }
+    public static func `integrationsOutlookSetupMailboxesMissing`() -> String { PhoneWords.format("integrationsOutlookSetupMailboxesMissing", []) }
     public static func `integrationsOutlookSetupName`() -> String { PhoneWords.format("integrationsOutlookSetupName", []) }
     public static func `integrationsOutlookSetupOpenEntra`() -> String { PhoneWords.format("integrationsOutlookSetupOpenEntra", []) }
     public static func `integrationsOutlookSetupPersonal`() -> String { PhoneWords.format("integrationsOutlookSetupPersonal", []) }
@@ -10194,6 +10195,7 @@ extension PhoneWords {
         "integrationsOutlookSetupMailboxes": [],
         "integrationsOutlookSetupMailboxesHint": [],
         "integrationsOutlookSetupMailboxesInvalid": ["max"],
+        "integrationsOutlookSetupMailboxesMissing": [],
         "integrationsOutlookSetupName": [],
         "integrationsOutlookSetupOpenEntra": [],
         "integrationsOutlookSetupPersonal": [],

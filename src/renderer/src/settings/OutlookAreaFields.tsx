@@ -7,7 +7,7 @@ import {
   type OutlookArea,
   type OutlookMailboxType,
 } from "@shared/outlook";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Input } from "../design";
 
 const AREA_LABELS: Record<OutlookArea, () => string> = {
@@ -38,7 +38,7 @@ export function outlookAreaChoice(
     : [];
   const mailboxesInvalid =
     mailboxes.length > OUTLOOK_MAILBOXES_MAX || !mailboxes.every(isValidOutlookMailbox);
-  // A ticked shared area with no address would make a command line Outlook refuses.
+  // Shared permissions with no listed mailbox would serve nothing, so setup and the editor wait for an address.
   const mailboxesMissing = chosen.includes("shared") && mailboxes.length === 0;
   return { offered, chosen, mailboxes, mailboxesInvalid, mailboxesMissing };
 }
@@ -51,6 +51,7 @@ export function OutlookAreaFields({
   mailboxText,
   onMailboxText,
   disabled,
+  autoFocusFirst,
 }: {
   mailboxType: OutlookMailboxType;
   areas: readonly OutlookArea[];
@@ -58,9 +59,19 @@ export function OutlookAreaFields({
   mailboxText: string;
   onMailboxText: (next: string) => void;
   disabled: boolean;
+  /** Focus the first tick on mount, for an editor opened from the keyboard. */
+  autoFocusFirst?: boolean;
 }) {
   const ids = useId();
-  const { offered, chosen, mailboxesInvalid } = outlookAreaChoice(mailboxType, areas, mailboxText);
+  const first = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (autoFocusFirst) first.current?.focus();
+  }, [autoFocusFirst]);
+  const { offered, chosen, mailboxesInvalid, mailboxesMissing } = outlookAreaChoice(
+    mailboxType,
+    areas,
+    mailboxText,
+  );
   return (
     <fieldset
       className="fm-forges-field"
@@ -71,13 +82,14 @@ export function OutlookAreaFields({
       <legend style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}>
         {m.integrationsOutlookSetupAreas()}
       </legend>
-      {offered.map((area) => (
+      {offered.map((area, index) => (
         <label
           key={area}
           style={{ display: "flex", gap: "var(--space-2)", alignItems: "baseline" }}
         >
           <input
             type="checkbox"
+            ref={index === 0 ? first : undefined}
             data-integration-outlook-area={area}
             checked={areas.includes(area)}
             onChange={(event) =>
@@ -114,7 +126,9 @@ export function OutlookAreaFields({
               ? m.integrationsOutlookSetupMailboxesInvalid({
                   max: formatNumber(OUTLOOK_MAILBOXES_MAX),
                 })
-              : m.integrationsOutlookSetupMailboxesHint()}
+              : mailboxesMissing
+                ? m.integrationsOutlookSetupMailboxesMissing()
+                : m.integrationsOutlookSetupMailboxesHint()}
           </span>
         </div>
       )}

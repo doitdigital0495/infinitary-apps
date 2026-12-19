@@ -2435,6 +2435,7 @@ object PhoneMessages {
     fun `integrationsOutlookSetupMailboxes`(): String = PhoneWords.format("integrationsOutlookSetupMailboxes", listOf())
     fun `integrationsOutlookSetupMailboxesHint`(): String = PhoneWords.format("integrationsOutlookSetupMailboxesHint", listOf())
     fun `integrationsOutlookSetupMailboxesInvalid`(`max`: String): String = PhoneWords.format("integrationsOutlookSetupMailboxesInvalid", listOf(`max`))
+    fun `integrationsOutlookSetupMailboxesMissing`(): String = PhoneWords.format("integrationsOutlookSetupMailboxesMissing", listOf())
     fun `integrationsOutlookSetupName`(): String = PhoneWords.format("integrationsOutlookSetupName", listOf())
     fun `integrationsOutlookSetupOpenEntra`(): String = PhoneWords.format("integrationsOutlookSetupOpenEntra", listOf())
     fun `integrationsOutlookSetupPersonal`(): String = PhoneWords.format("integrationsOutlookSetupPersonal", listOf())

@@ -2475,6 +2475,7 @@
   {"said":{"m":"integrationsOutlookSetupMailboxes"},"words":"Shared mailbox addresses"},
   {"said":{"m":"integrationsOutlookSetupMailboxesHint"},"words":"Separate addresses with commas, for example team@contoso.com. Actions can reach only these."},
   {"said":{"m":"integrationsOutlookSetupMailboxesInvalid","a":{"max":"‹max›"}},"words":"Enter up to ‹max› email addresses such as team@contoso.com."},
+  {"said":{"m":"integrationsOutlookSetupMailboxesMissing"},"words":"Add at least one address, or untick Shared mailboxes."},
   {"said":{"m":"integrationsOutlookSetupName"},"words":"Name in Infinitary"},
   {"said":{"m":"integrationsOutlookSetupOpenEntra"},"words":"Open Microsoft Entra"},
   {"said":{"m":"integrationsOutlookSetupPersonal"},"words":"Personal (Outlook.com)"},

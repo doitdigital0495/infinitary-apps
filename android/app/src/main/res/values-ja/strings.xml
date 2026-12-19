@@ -2605,6 +2605,7 @@
     <string name="integrationsOutlookSetupMailboxes">共有メールボックスのアドレス</string>
     <string name="integrationsOutlookSetupMailboxesHint">アドレスはカンマで区切ります（例: team@contoso.com）。操作はこれらにのみ届きます。</string>
     <string name="integrationsOutlookSetupMailboxesInvalid">team@contoso.com のようなメールアドレスを最大 %1$s 件まで入力してください。</string>
+    <string name="integrationsOutlookSetupMailboxesMissing">アドレスを1件以上追加するか、共有メールボックスのチェックを外してください。</string>
     <string name="integrationsOutlookSetupName">Infinitary での名前</string>
     <string name="integrationsOutlookSetupOpenEntra">Microsoft Entra を開く</string>
     <string name="integrationsOutlookSetupPersonal">個人用 (Outlook.com)</string>
