@@ -14,9 +14,9 @@ import "../../src/renderer/src/settings/devices.css";
  * only once the listing is live, so this draws the panel with a listing
  * address passed in.
  *
- * A phone that already holds the app scanned the App Store code inside it and
- * read that the link is damaged, so each layout names the phone its code is
- * for and sends a phone with the app on to I have the app.
+ * A phone app reads a store's code scanned inside it as a damaged link, so each
+ * layout names the phone its code is for and sends a phone with the app on to
+ * I have the app.
  */
 
 const HAVE_APP = "If Infinitary is already on your phone, press I have the app.";
