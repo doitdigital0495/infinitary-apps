@@ -341,6 +341,21 @@ describe("a link brought to a home with a connection of its own", () => {
     expect(await connectionOf(second.owner)).toEqual([TARGET.connection]);
   });
 
+  it("stays where it was when an Always allowed rule names it", async () => {
+    const second = await restoredOn("c-second-home");
+    const next = second.owner.proposeAuthority({
+      rules: [],
+      devices: [],
+      grants: [{ id: "g1", secret: "grafana", projects: ["WEB"], computers: ["home"] }],
+    });
+    if (!next) throw new Error("No proposal.");
+    const proof = await second.owner.confirmAuthority(next.digest, Date.now() + 60_000, "Allow");
+    if (!proof) throw new Error("No proof.");
+    expect(await second.owner.saveAuthority(next.authority, proof)).toBe("stored");
+    expect(await second.owner.rejoinLinks()).toEqual([]);
+    expect(await connectionOf(second.owner)).toEqual([TARGET.connection]);
+  });
+
   it("leaves a link alone whose own connection is the one set up here", async () => {
     const first = await linkedHome();
     const before = await first.owner.metadata();
