@@ -1,4 +1,5 @@
 import type { AutomationRule } from "@shared/automation";
+import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { INBOX_WORDS, type IntegrationDoorView, type IntegrationView } from "@shared/integrations";
 import { useEffect, useRef, useState } from "react";
