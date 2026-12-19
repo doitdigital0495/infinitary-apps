@@ -128,17 +128,25 @@ jobs:
       - name: Check every native library loads on 16 KB pages
         run: node scripts/android-alignment.ts android/app/build/outputs/apk/debug/app-debug.apk
       # The installable app, kept so a person can put it on a phone: only a build that passed its JVM tests and the
-      # alignment check reaches this step. The hash is written beside it so a copy can be checked after download.
-      # android/app/debug.keystore signs it, the certificate the app's card alerts depend on.
+      # alignment check reaches this step, and the emulator journeys are a separate gate the handoff reads in the same
+      # run. Only a request started on this fork's own android workflow keeps it: github.workflow is the caller's name
+      # in a called run, so the cache fill, batch checks, contributor checks and Play release checks keep nothing.
+      # The hash is written beside it so a copy can be checked after download. android/app/debug.keystore signs it,
+      # the certificate the app's card alerts depend on.
       - name: Keep the installable app and its SHA-256
+        if: ${{ github.workflow == 'android' && github.event_name == 'workflow_dispatch' && github.repository == 'doitdigital0495/infinitary-apps' }}
         run: |
           mkdir -p "$RUNNER_TEMP/android-apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-apk/app-debug.apk"
           (cd "$RUNNER_TEMP/android-apk" && sha256sum app-debug.apk > app-debug.apk.sha256)
+      # A rerun of this job keeps its run id, and the action refuses a name the run already holds; replacing keeps one
+      # android-apk to find by name.
       - name: Upload the installable app
+        if: ${{ github.workflow == 'android' && github.event_name == 'workflow_dispatch' && github.repository == 'doitdigital0495/infinitary-apps' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: android-apk
+          overwrite: true
           path: ${{ runner.temp }}/android-apk/
           retention-days: 14
           if-no-files-found: error
