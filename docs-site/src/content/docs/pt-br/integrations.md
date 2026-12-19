@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#banks":
     "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -195,6 +197,23 @@ As contas bancárias se conectam somente para leitura por meio do seu próprio a
 Cada linha bancária oferece três ações de leitura — **accounts**, **balances** e **transactions** — todas começando em **Asks you**. Não existe nenhum caminho de pagamento no Infinitary. As leituras usam um cache local curto (informando sua idade) e respeitam o limite de 4 leituras ao vivo por conta a cada 24 horas. As respostas são marcadas como dados externos (`bank-data`) e substituídas após 30 dias ou imediatamente em **Data**. O consentimento dura no máximo 180 dias com aviso uma semana antes; remover encerra a sessão no Enable Banking e esquece as chaves em Secrets.
 
 Saldos e transações em cache expiram após 30 dias e também são limpos por **Excluir** em **Dados** no rodapé da aba (mantendo separados os registros do limite de 24 horas).
+
+## ClickUp {#clickup}
+
+O ClickUp se conecta com o seu token de API pessoal, com uma linha para cada workspace que o token alcança.
+
+1. No ClickUp, abra o seu avatar, depois **Configurações** e **Apps**, e copie o seu token de API pessoal.
+2. Clique em **ClickUp** em **Conexões** em **Configurações → Integrações**.
+3. Cole o token no campo e clique em **Conectar ClickUp**.
+
+O Infinitary verifica o token no ClickUp, guarda-o em [Secrets](/pt-br/secrets/), escondido da sua tripulação, e o envia somente para `api.clickup.com`.
+Cada linha oferece três ações, **read**, **change** e **comment**, todas começando em **Pergunta a você**.
+**change** e **comment** são pedidas para um lugar por vez: uma lista do ClickUp, um Doc, um canal ou uma mensagem de chat, ou os registros de tempo de um workspace.
+Nada pode excluir uma tarefa, lista, comentário ou documento.
+Quando o limite de requisições do ClickUp interrompe uma leitura, o Infinitary espera e tenta de novo; uma alteração ou um comentário é enviado uma única vez e nunca repetido por você.
+As respostas do ClickUp são marcadas como dados externos (`clickup-data`) e substituídas por uma nota nas conversas salvas após 30 dias, ou na hora em **Dados**, no fim da aba.
+Quando o ClickUp deixa de aceitar o token, a linha mostra **Fazer login de novo**, que abre o campo do token.
+Remover a última linha faz o token ser esquecido em Secrets.
 
 ## Servidores MCP {#mcp-servers}
 

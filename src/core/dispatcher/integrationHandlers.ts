@@ -62,6 +62,14 @@ export function integrationHandlers(
     "inf:integrations:bank:link-start": (input) => services.integrations.bank.linkStart(input),
     "inf:integrations:bank:link-finish": (input) => services.integrations.bank.linkFinish(input),
     "inf:integrations:bank:link-cancel": (input) => services.integrations.bank.linkCancel(input),
+    "inf:integrations:clickup:connect": async ({ token }) => {
+      const secret = Buffer.from(token, "utf8");
+      try {
+        return await services.integrations.clickup.connect(secret);
+      } finally {
+        secret.fill(0);
+      }
+    },
     "inf:integrations:onepassword:connect": async (input) => {
       if ("desktopAccount" in input) {
         await services.onepassword.connectDesktop(input.desktopAccount);

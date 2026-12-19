@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { bankRowViewSchema } from "./bank";
+import { clickupRowViewSchema } from "./clickup";
 import {
   hostOfServerIntegration,
   isServerIntegration,
@@ -44,6 +45,7 @@ export const integrationKindSchema = z.enum([
   "bitbucket",
   "google",
   "bank",
+  "clickup",
   "mcp",
   "inbox",
   "onepassword",
@@ -59,6 +61,8 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   google: "Google",
   // i18n-exempt: integration kind name, beside Google and GitHub
   bank: "Bank",
+  // i18n-exempt: integration kind name, beside Google and GitHub
+  clickup: "ClickUp",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
   onepassword: "1Password",
@@ -509,6 +513,8 @@ export const integrationViewSchema = z
     client: integrationClientViewSchema.optional(),
     /** Read-only bank connection facts (bank name, country, consent expiry); absent on other kinds. */
     bank: bankRowViewSchema.optional(),
+    /** The ClickUp workspace one row reads; absent on other kinds. */
+    clickup: clickupRowViewSchema.optional(),
     /**
      * The place that asks the person itself before what it judges needs a
      * question (Google): Settings draws Always allowed as that place asking.

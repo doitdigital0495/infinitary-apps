@@ -51,6 +51,7 @@ import type {
   WindowState,
 } from "./channels/shell";
 import type { ClaudeCrewMode } from "./claudeCrewMode";
+import type { ClickUpConnectInput } from "./clickup";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
@@ -1497,6 +1498,9 @@ export type FirstmateApi = {
       linkStart: (input: BankLinkStartInput) => Promise<BankLinkStartResponse>;
       linkFinish: (input: BankLinkFinishInput) => Promise<{ id: string; view: IntegrationsView }>;
       linkCancel: (input?: BankLinkCancelInput) => Promise<IntegrationsView>;
+    };
+    clickup: {
+      connect: (input: ClickUpConnectInput) => Promise<IntegrationsView>;
     };
     onepassword: {
       connect: (input: OnePasswordConnectInput) => Promise<IntegrationsView>;

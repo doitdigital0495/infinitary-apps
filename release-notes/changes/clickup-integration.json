@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "clickup-integration",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Connect ClickUp in Settings → Integrations",
+      "body": "You can now connect ClickUp with your personal API token, with one row for each workspace the token reaches. Infinitary keeps the token in Secrets, hidden from your crew, and sends it only to ClickUp. Each row can read, change and comment, all asking first, and changes and comments are asked for one place at a time, such as one List, one Doc or one chat channel. Nothing can delete a task, List, comment or Doc. What ClickUp returns is marked as outside information and kept for 30 days.",
+      "picture": {
+        "dark": "clickup-integration-dark.webp",
+        "light": "clickup-integration-light.webp",
+        "alt": "The Connections card in Settings Integrations showing two ClickUp rows, one for each workspace, signed in with three actions each, above the row of Add chips that includes ClickUp"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#banks":
     "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -195,6 +197,23 @@ Les comptes bancaires se connectent en lecture seule via votre propre applicatio
 Chaque ligne bancaire propose trois actions de lecture — **accounts**, **balances** et **transactions** — toutes réglées par défaut sur **Asks you**. Aucune route de paiement n'existe dans Infinitary. Les lectures utilisent un court cache local (indiquant son âge) et restent dans la limite de 4 lectures en direct par compte et par 24 heures. Les réponses sont marquées comme données externes (`bank-data`) et remplacées après 30 jours ou immédiatement depuis **Data**. Le consentement dure au plus 180 jours avec un avis une semaine avant expiration ; la suppression termine la session Enable Banking et oublie les clés dans Secrets.
 
 Les soldes et opérations en cache expirent après 30 jours et sont également effacés par **Supprimer** sous **Données** en bas de l'onglet (les horodatages de la limite sur 24 heures restent distincts).
+
+## ClickUp {#clickup}
+
+ClickUp se connecte avec votre jeton d'API personnel, avec une ligne pour chaque espace de travail que le jeton atteint.
+
+1. Dans ClickUp, ouvrez votre avatar, puis **Paramètres** et **Apps**, et copiez votre jeton d'API personnel.
+2. Cliquez sur **ClickUp** sous **Connexions** dans **Réglages → Intégrations**.
+3. Collez le jeton dans le champ et cliquez sur **Connecter ClickUp**.
+
+Infinitary vérifie le jeton auprès de ClickUp, le garde dans [Secrets](/fr/secrets/), caché de votre équipage, et ne l'envoie qu'à `api.clickup.com`.
+Chaque ligne propose trois actions, **read**, **change** et **comment**, toutes réglées par défaut sur **Vous demande**.
+**change** et **comment** sont demandées pour un seul endroit à la fois : une liste ClickUp, un Doc, un canal ou un message de discussion, ou les entrées de temps d'un espace de travail.
+Rien ne peut supprimer une tâche, une liste, un commentaire ni un document.
+Quand la limite de requêtes de ClickUp arrête une lecture, Infinitary attend et réessaie ; une modification ou un commentaire est envoyé une seule fois et jamais répété à votre place.
+Les réponses de ClickUp sont marquées comme données externes (`clickup-data`) et remplacées par une note dans les conversations enregistrées après 30 jours, ou aussitôt depuis **Données** en bas de l'onglet.
+Quand ClickUp n'accepte plus le jeton, la ligne affiche **Se reconnecter**, qui ouvre le champ du jeton.
+Retirer la dernière ligne fait oublier le jeton dans Secrets.
 
 ## Serveurs MCP {#mcp-servers}
 

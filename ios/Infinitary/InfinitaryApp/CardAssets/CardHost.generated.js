@@ -76950,6 +76950,505 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Personal`;
   }
+  function integrationsClickUpAccount(input2) {
+    const user = input2.user;
+    const workspace = input2.workspace;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${user} · ${workspace}`;
+      case "de":
+        return `${user} · ${workspace}`;
+      case "es":
+        return `${user} · ${workspace}`;
+      case "fr":
+        return `${user} · ${workspace}`;
+      case "ja":
+        return `${user} · ${workspace}`;
+      case "ko":
+        return `${user} · ${workspace}`;
+      case "pt-BR":
+        return `${user} · ${workspace}`;
+      case "ru":
+        return `${user} · ${workspace}`;
+      case "vi":
+        return `${user} · ${workspace}`;
+      case "zh-Hans":
+        return `${user} · ${workspace}`;
+      case "zh-Hant":
+        return `${user} · ${workspace}`;
+      case "en-XA":
+        return `[${user} · ${workspace} ~]`;
+      case "ar-XB":
+        return `${user}‮ · ‬${workspace}`;
+    }
+    return `${user} · ${workspace}`;
+  }
+  function integrationsClickUpActionChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير ClickUp`;
+      case "de":
+        return `ClickUp ändern`;
+      case "es":
+        return `Cambiar ClickUp`;
+      case "fr":
+        return `Modifier ClickUp`;
+      case "ja":
+        return `ClickUp を変更`;
+      case "ko":
+        return `ClickUp 변경`;
+      case "pt-BR":
+        return `Alterar o ClickUp`;
+      case "ru":
+        return `Изменить ClickUp`;
+      case "vi":
+        return `Thay đổi ClickUp`;
+      case "zh-Hans":
+        return `更改 ClickUp`;
+      case "zh-Hant":
+        return `變更 ClickUp`;
+      case "en-XA":
+        return `[Çĥáñĝé ÇļîçķÛþ ~~~~~]`;
+      case "ar-XB":
+        return `‮Change ClickUp‬`;
+    }
+    return `Change ClickUp`;
+  }
+  function integrationsClickUpActionComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق في ClickUp`;
+      case "de":
+        return `In ClickUp kommentieren`;
+      case "es":
+        return `Comentar en ClickUp`;
+      case "fr":
+        return `Commenter dans ClickUp`;
+      case "ja":
+        return `ClickUp にコメント`;
+      case "ko":
+        return `ClickUp에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar no ClickUp`;
+      case "ru":
+        return `Комментировать в ClickUp`;
+      case "vi":
+        return `Bình luận trong ClickUp`;
+      case "zh-Hans":
+        return `在 ClickUp 中评论`;
+      case "zh-Hant":
+        return `在 ClickUp 中留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ îñ ÇļîçķÛþ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment in ClickUp‬`;
+    }
+    return `Comment in ClickUp`;
+  }
+  function integrationsClickUpActionRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة ClickUp`;
+      case "de":
+        return `ClickUp lesen`;
+      case "es":
+        return `Leer ClickUp`;
+      case "fr":
+        return `Lire ClickUp`;
+      case "ja":
+        return `ClickUp を読み取る`;
+      case "ko":
+        return `ClickUp 읽기`;
+      case "pt-BR":
+        return `Ler o ClickUp`;
+      case "ru":
+        return `Прочитать ClickUp`;
+      case "vi":
+        return `Đọc ClickUp`;
+      case "zh-Hans":
+        return `读取 ClickUp`;
+      case "zh-Hant":
+        return `讀取 ClickUp`;
+      case "en-XA":
+        return `[Ŕéáð ÇļîçķÛþ ~~~~]`;
+      case "ar-XB":
+        return `‮Read ClickUp‬`;
+    }
+    return `Read ClickUp`;
+  }
+  function integrationsClickUpConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط ClickUp`;
+      case "de":
+        return `ClickUp verbinden`;
+      case "es":
+        return `Conectar ClickUp`;
+      case "fr":
+        return `Connecter ClickUp`;
+      case "ja":
+        return `ClickUp を接続`;
+      case "ko":
+        return `ClickUp 연결`;
+      case "pt-BR":
+        return `Conectar o ClickUp`;
+      case "ru":
+        return `Подключить ClickUp`;
+      case "vi":
+        return `Kết nối ClickUp`;
+      case "zh-Hans":
+        return `连接 ClickUp`;
+      case "zh-Hant":
+        return `連接 ClickUp`;
+      case "en-XA":
+        return `[Çöññéçţ ÇļîçķÛþ ~~~~~]`;
+      case "ar-XB":
+        return `‮Connect ClickUp‬`;
+    }
+    return `Connect ClickUp`;
+  }
+  function integrationsClickUpErrorBadToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس رمز API لـ ClickUp. الصق الرمز كاملاً بلا مسافات.`;
+      case "de":
+        return `Das ist kein ClickUp-API-Token. Füge das ganze Token ohne Leerzeichen ein.`;
+      case "es":
+        return `Eso no es un token de API de ClickUp. Pega el token completo, sin espacios.`;
+      case "fr":
+        return `Ce n'est pas un jeton d'API ClickUp. Collez le jeton entier, sans espaces.`;
+      case "ja":
+        return `ClickUp の API トークンではありません。空白を含めず、トークン全体を貼り付けてください。`;
+      case "ko":
+        return `ClickUp API 토큰이 아닙니다. 공백 없이 토큰 전체를 붙여넣으세요.`;
+      case "pt-BR":
+        return `Isso não é um token de API do ClickUp. Cole o token inteiro, sem espaços.`;
+      case "ru":
+        return `Это не токен API ClickUp. Вставьте токен целиком, без пробелов.`;
+      case "vi":
+        return `Đây không phải mã thông báo API của ClickUp. Hãy dán toàn bộ mã, không có khoảng trắng.`;
+      case "zh-Hans":
+        return `这不是 ClickUp API 令牌。请粘贴完整令牌，不含空格。`;
+      case "zh-Hant":
+        return `這不是 ClickUp API 權杖。請貼上完整權杖，不含空格。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ á ÇļîçķÛþ ÅÞÎ ţöķéñ. Þášţé ţĥé ŵĥöļé ţöķéñ, ŵîţĥ ñö šþáçéš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not a ClickUp API token. Paste the whole token, with no spaces.‬`;
+    }
+    return `That is not a ClickUp API token. Paste the whole token, with no spaces.`;
+  }
+  function integrationsClickUpErrorNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ ClickUp رمز API في الأسرار، وهو غير متاح على هذا الكمبيوتر.`;
+      case "de":
+        return `ClickUp speichert sein API-Token in Secrets, was auf diesem Computer nicht verfügbar ist.`;
+      case "es":
+        return `ClickUp guarda su token de API en Secretos, que no está disponible en este equipo.`;
+      case "fr":
+        return `ClickUp conserve son jeton d'API dans Secrets, indisponible sur cet ordinateur.`;
+      case "ja":
+        return `ClickUp は API トークンをシークレットに保存しますが、このコンピュータでは利用できません。`;
+      case "ko":
+        return `ClickUp은 API 토큰을 보안 저장소에 보관하지만 이 컴퓨터에서는 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O ClickUp mantém seu token de API em Segredos, indisponível neste computador.`;
+      case "ru":
+        return `ClickUp хранит токен API в Секретах, которые недоступны на этом компьютере.`;
+      case "vi":
+        return `ClickUp lưu mã thông báo API trong Bí mật, nhưng máy tính này không hỗ trợ.`;
+      case "zh-Hans":
+        return `ClickUp 将 API 令牌保存在“密钥”中，此电脑不提供该功能。`;
+      case "zh-Hant":
+        return `ClickUp 會將 API 權杖儲存在「密鑰」中，此電腦未提供該功能。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ ķééþš îţš ÅÞÎ ţöķéñ îñ Šéçŕéţš, ŵĥîçĥ ţĥîš çöɱþûţéŕ ðöéš ñöţ öƒƒéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp keeps its API token in Secrets, which this computer does not offer.‬`;
+    }
+    return `ClickUp keeps its API token in Secrets, which this computer does not offer.`;
+  }
+  function integrationsClickUpErrorNoWorkspaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُظهر ClickUp أي مساحة عمل لهذا الرمز.`;
+      case "de":
+        return `ClickUp hat für dieses Token keinen Workspace gezeigt.`;
+      case "es":
+        return `ClickUp no mostró ningún espacio de trabajo para este token.`;
+      case "fr":
+        return `ClickUp n'a montré aucun espace de travail pour ce jeton.`;
+      case "ja":
+        return `このトークンでは ClickUp のワークスペースが表示されませんでした。`;
+      case "ko":
+        return `이 토큰으로는 ClickUp 워크스페이스가 표시되지 않았습니다.`;
+      case "pt-BR":
+        return `O ClickUp não mostrou nenhum espaço de trabalho para este token.`;
+      case "ru":
+        return `ClickUp не показал ни одного рабочего пространства для этого токена.`;
+      case "vi":
+        return `ClickUp không hiển thị không gian làm việc nào cho mã thông báo này.`;
+      case "zh-Hans":
+        return `ClickUp 没有为此令牌显示任何工作区。`;
+      case "zh-Hant":
+        return `ClickUp 沒有為此權杖顯示任何工作區。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ šĥöŵéð ñö ŵöŕķšþáçé ƒöŕ ţĥîš ţöķéñ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp showed no workspace for this token.‬`;
+    }
+    return `ClickUp showed no workspace for this token.`;
+  }
+  function integrationsClickUpErrorRejected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل ClickUp هذا الرمز. استبدله في الإعدادات -> التكاملات.`;
+      case "de":
+        return `ClickUp hat dieses Token nicht akzeptiert. Ersetze es unter Einstellungen -> Integrationen.`;
+      case "es":
+        return `ClickUp no aceptó este token. Reemplázalo en Ajustes -> Integraciones.`;
+      case "fr":
+        return `ClickUp n'a pas accepté ce jeton. Remplacez-le dans Réglages -> Intégrations.`;
+      case "ja":
+        return `ClickUp はこのトークンを受け付けませんでした。設定 -> 連携で置き換えてください。`;
+      case "ko":
+        return `ClickUp이 이 토큰을 받아들이지 않았습니다. 설정 -> 연동에서 교체하세요.`;
+      case "pt-BR":
+        return `O ClickUp não aceitou este token. Substitua em Configurações -> Integrações.`;
+      case "ru":
+        return `ClickUp не принял этот токен. Замените его в Настройки -> Интеграции.`;
+      case "vi":
+        return `ClickUp không chấp nhận mã thông báo này. Hãy thay trong Cài đặt -> Tích hợp.`;
+      case "zh-Hans":
+        return `ClickUp 不接受此令牌。请在“设置 -> 集成”中更换。`;
+      case "zh-Hant":
+        return `ClickUp 不接受此權杖。請在「設定 -> 整合」中更換。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ ðîð ñöţ áççéþţ ţĥîš ţöķéñ. Ŕéþļáçé îţ îñ Šéţţîñĝš -> Îñţéĝŕáţîöñš. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp did not accept this token. Replace it in Settings -> Integrations.‬`;
+    }
+    return `ClickUp did not accept this token. Replace it in Settings -> Integrations.`;
+  }
+  function integrationsClickUpErrorRequestFailed(input2) {
+    const status = input2.status;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر على ClickUp فحص الرمز (الحالة ${status}).`;
+      case "de":
+        return `ClickUp konnte das Token nicht prüfen (Status ${status}).`;
+      case "es":
+        return `ClickUp no pudo comprobar el token (estado ${status}).`;
+      case "fr":
+        return `ClickUp n'a pas pu vérifier le jeton (statut ${status}).`;
+      case "ja":
+        return `ClickUp がトークンを確認できませんでした (ステータス ${status})。`;
+      case "ko":
+        return `ClickUp이 토큰을 확인하지 못했습니다(상태 ${status}).`;
+      case "pt-BR":
+        return `O ClickUp não conseguiu verificar o token (status ${status}).`;
+      case "ru":
+        return `ClickUp не смог проверить токен (статус ${status}).`;
+      case "vi":
+        return `ClickUp không kiểm tra được mã thông báo (trạng thái ${status}).`;
+      case "zh-Hans":
+        return `ClickUp 无法检查此令牌（状态 ${status}）。`;
+      case "zh-Hant":
+        return `ClickUp 無法檢查此權杖（狀態 ${status}）。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ çöûļð ñöţ çĥéçķ ţĥé ţöķéñ (šţáţûš ${status}). ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp could not check the token (status ‬${status}‮).‬`;
+    }
+    return `ClickUp could not check the token (status ${status}).`;
+  }
+  function integrationsClickUpErrorSecretsLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ClickUp بانتظار الأسرار، وهي مقفلة أو غير مهيأة أو تعذر فتحها الآن. افتحها أو هيّئها في الإعدادات -> الأسرار.`;
+      case "de":
+        return `ClickUp wartet auf Secrets, das gesperrt, nicht eingerichtet oder gerade nicht erreichbar ist. Entsperre oder richte es unter Einstellungen -> Secrets ein.`;
+      case "es":
+        return `ClickUp espera a Secretos, que está bloqueado, sin configurar o no se puede abrir ahora. Desbloquéalo o configúralo en Ajustes -> Secretos.`;
+      case "fr":
+        return `ClickUp attend Secrets, qui est verrouillé, non configuré ou indisponible. Déverrouillez-le ou configurez-le dans Réglages -> Secrets.`;
+      case "ja":
+        return `ClickUp はシークレットのロック解除または設定を待っています。設定 -> シークレットで確認してください。`;
+      case "ko":
+        return `ClickUp이 보안 저장소를 기다리고 있습니다. 잠겨 있거나 설정되지 않았으니 설정 -> 보안 저장소에서 확인하세요.`;
+      case "pt-BR":
+        return `O ClickUp aguarda Segredos, que está bloqueado, não configurado ou indisponível agora. Desbloqueie ou configure em Configurações -> Segredos.`;
+      case "ru":
+        return `ClickUp ждёт Секреты, которые заблокированы, не настроены или сейчас недоступны. Разблокируйте или настройте их в Настройки -> Секреты.`;
+      case "vi":
+        return `ClickUp đang chờ Bí mật, hiện đang bị khóa, chưa thiết lập hoặc không mở được. Hãy mở khóa hoặc thiết lập trong Cài đặt -> Bí mật.`;
+      case "zh-Hans":
+        return `ClickUp 正在等待“密钥”，当前已锁定、未设置或无法打开。请在“设置 -> 密钥”中解锁或设置。`;
+      case "zh-Hant":
+        return `ClickUp 正在等待「密鑰」，目前可能已鎖定、未設定或無法開啟。請在「設定 -> 密鑰」中解鎖或設定。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ ŵáîţš ƒöŕ Šéçŕéţš, ŵĥîçĥ îš ļöçķéð, ñöţ šéţ ûþ, öŕ çáññöţ öþéñ ñöŵ. Ûñļöçķ öŕ šéţ îţ ûþ îñ Šéţţîñĝš -> Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp waits for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.‬`;
+    }
+    return `ClickUp waits for Secrets, which is locked, not set up, or cannot open now. Unlock or set it up in Settings -> Secrets.`;
+  }
+  function integrationsClickUpErrorUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى ClickUp.`;
+      case "de":
+        return `ClickUp war nicht erreichbar.`;
+      case "es":
+        return `No se pudo contactar con ClickUp.`;
+      case "fr":
+        return `ClickUp est injoignable.`;
+      case "ja":
+        return `ClickUp に接続できませんでした。`;
+      case "ko":
+        return `ClickUp에 연결할 수 없습니다.`;
+      case "pt-BR":
+        return `Não foi possível acessar o ClickUp.`;
+      case "ru":
+        return `Не удалось связаться с ClickUp.`;
+      case "vi":
+        return `Không thể kết nối tới ClickUp.`;
+      case "zh-Hans":
+        return `无法连接到 ClickUp。`;
+      case "zh-Hant":
+        return `無法連線到 ClickUp。`;
+      case "en-XA":
+        return `[ÇļîçķÛþ çöûļð ñöţ ƀé ŕéáçĥéð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp could not be reached.‬`;
+    }
+    return `ClickUp could not be reached.`;
+  }
+  function integrationsClickUpReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال الرمز`;
+      case "de":
+        return `Token ersetzen`;
+      case "es":
+        return `Reemplazar token`;
+      case "fr":
+        return `Remplacer le jeton`;
+      case "ja":
+        return `トークンを置換`;
+      case "ko":
+        return `토큰 교체`;
+      case "pt-BR":
+        return `Substituir token`;
+      case "ru":
+        return `Заменить токен`;
+      case "vi":
+        return `Thay mã thông báo`;
+      case "zh-Hans":
+        return `更换令牌`;
+      case "zh-Hant":
+        return `更換權杖`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţöķéñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Replace token‬`;
+    }
+    return `Replace token`;
+  }
+  function integrationsClickUpSetupLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز API شخصياً من ClickUp (صورتك، الإعدادات، التطبيقات). يحفظه Infinitary في الأسرار مخفياً عن طاقمك ولا يرسله إلا إلى api.clickup.com. يضيف الربط صفاً لكل مساحة عمل يصل إليها الرمز.`;
+      case "de":
+        return `Füge ein persönliches API-Token aus ClickUp ein (dein Avatar, Einstellungen, Apps). Infinitary speichert es in Secrets, vor deiner Crew verborgen, und sendet es nur an api.clickup.com. Beim Verbinden entsteht eine Zeile für jeden Workspace, den das Token erreicht.`;
+      case "es":
+        return `Pega un token de API personal de ClickUp (tu avatar, Ajustes, Aplicaciones). Infinitary lo guarda en Secretos, oculto para tu tripulación, y solo lo envía a api.clickup.com. Al conectar se añade una fila por cada espacio de trabajo al que llega el token.`;
+      case "fr":
+        return `Collez un jeton d'API personnel de ClickUp (votre avatar, Réglages, Apps). Infinitary le conserve dans Secrets, caché de votre équipage, et ne l'envoie qu'à api.clickup.com. La connexion ajoute une ligne pour chaque espace de travail que le jeton atteint.`;
+      case "ja":
+        return `ClickUp の個人用 API トークン（アバター、設定、アプリ）を貼り付けてください。Infinitary はクルーに見せずシークレットに保存し、api.clickup.com にだけ送ります。接続すると、トークンが届く各ワークスペースの行が追加されます。`;
+      case "ko":
+        return `ClickUp의 개인 API 토큰(아바타, 설정, 앱)을 붙여넣으세요. Infinitary는 크루에게 보이지 않게 보안 저장소에 보관하고 api.clickup.com으로만 보냅니다. 연결하면 토큰이 닿는 워크스페이스마다 행이 하나씩 추가됩니다.`;
+      case "pt-BR":
+        return `Cole um token de API pessoal do ClickUp (seu avatar, Configurações, Apps). O Infinitary o guarda em Segredos, oculto da sua tripulação, e só o envia para api.clickup.com. Ao conectar, cada espaço de trabalho que o token alcança ganha uma linha.`;
+      case "ru":
+        return `Вставьте личный токен API из ClickUp (ваш аватар, Настройки, Приложения). Infinitary хранит его в Секретах, скрытым от вашей команды, и отправляет только на api.clickup.com. При подключении добавляется строка для каждого рабочего пространства, до которого дотягивается токен.`;
+      case "vi":
+        return `Dán mã thông báo API cá nhân từ ClickUp (ảnh đại diện, Cài đặt, Ứng dụng). Infinitary lưu nó trong Bí mật, ẩn với phi hành đoàn của bạn, và chỉ gửi đến api.clickup.com. Khi kết nối, mỗi không gian làm việc mà mã tiếp cận được sẽ có một hàng.`;
+      case "zh-Hans":
+        return `粘贴 ClickUp 的个人 API 令牌（头像、设置、应用）。Infinitary 将其保存在“密钥”中，对你的团队隐藏，并且只发送到 api.clickup.com。连接后，令牌能访问的每个工作区各添加一行。`;
+      case "zh-Hant":
+        return `貼上 ClickUp 的個人 API 權杖（大頭貼、設定、應用程式）。Infinitary 會將其儲存在「密鑰」中，對你的團隊隱藏，且只傳送到 api.clickup.com。連接後，權杖可存取的每個工作區各新增一列。`;
+      case "en-XA":
+        return `[Þášţé á þéŕšöñáļ ÅÞÎ ţöķéñ ƒŕöɱ ÇļîçķÛþ (ýöûŕ áṽáţáŕ, Šéţţîñĝš, Åþþš). Îñƒîñîţáŕý ķééþš îţ îñ Šéçŕéţš, ĥîððéñ ƒŕöɱ ýöûŕ çŕéŵ, áñð šéñðš îţ öñļý ţö áþî.çļîçķûþ.çöɱ. Çöññéçţîñĝ áððš öñé ŕöŵ ƒöŕ éáçĥ ŵöŕķšþáçé ţĥé ţöķéñ ŕéáçĥéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste a personal API token from ClickUp (your avatar, Settings, Apps). Infinitary keeps it in Secrets, hidden from your crew, and sends it only to api.clickup.com. Connecting adds one row for each workspace the token reaches.‬`;
+    }
+    return `Paste a personal API token from ClickUp (your avatar, Settings, Apps). Infinitary keeps it in Secrets, hidden from your crew, and sends it only to api.clickup.com. Connecting adds one row for each workspace the token reaches.`;
+  }
+  function integrationsClickUpToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رمز API لـ ClickUp`;
+      case "de":
+        return `ClickUp-API-Token`;
+      case "es":
+        return `Token de API de ClickUp`;
+      case "fr":
+        return `Jeton d'API ClickUp`;
+      case "ja":
+        return `ClickUp API トークン`;
+      case "ko":
+        return `ClickUp API 토큰`;
+      case "pt-BR":
+        return `Token de API do ClickUp`;
+      case "ru":
+        return `Токен API ClickUp`;
+      case "vi":
+        return `Mã thông báo API ClickUp`;
+      case "zh-Hans":
+        return `ClickUp API 令牌`;
+      case "zh-Hant":
+        return `ClickUp API 權杖`;
+      case "en-XA":
+        return `[ÇļîçķÛþ ÅÞÎ ţöķéñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp API token‬`;
+    }
+    return `ClickUp API token`;
+  }
+  function integrationsClickUpTokenPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز API لـ ClickUp`;
+      case "de":
+        return `ClickUp-API-Token einfügen`;
+      case "es":
+        return `Pega tu token de API de ClickUp`;
+      case "fr":
+        return `Collez votre jeton d'API ClickUp`;
+      case "ja":
+        return `ClickUp の API トークンを貼り付け`;
+      case "ko":
+        return `ClickUp API 토큰 붙여넣기`;
+      case "pt-BR":
+        return `Cole seu token de API do ClickUp`;
+      case "ru":
+        return `Вставьте токен API ClickUp`;
+      case "vi":
+        return `Dán mã thông báo API ClickUp`;
+      case "zh-Hans":
+        return `粘贴你的 ClickUp API 令牌`;
+      case "zh-Hant":
+        return `貼上你的 ClickUp API 權杖`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ ÇļîçķÛþ ÅÞÎ ţöķéñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your ClickUp API token‬`;
+    }
+    return `Paste your ClickUp API token`;
+  }
   function integrationsClientFileNotTaken(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -159378,6 +159877,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `bank data`;
   }
+  function settingsOutsideDataClickUpData() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بيانات ClickUp`;
+      case "de":
+        return `ClickUp-Daten`;
+      case "es":
+        return `datos de ClickUp`;
+      case "fr":
+        return `données ClickUp`;
+      case "ja":
+        return `ClickUp のデータ`;
+      case "ko":
+        return `ClickUp 데이터`;
+      case "pt-BR":
+        return `dados do ClickUp`;
+      case "ru":
+        return `данные ClickUp`;
+      case "vi":
+        return `dữ liệu ClickUp`;
+      case "zh-Hans":
+        return `ClickUp 数据`;
+      case "zh-Hant":
+        return `ClickUp 資料`;
+      case "en-XA":
+        return `[ÇļîçķÛþ ðáţá ~~~~]`;
+      case "ar-XB":
+        return `‮ClickUp data‬`;
+    }
+    return `ClickUp data`;
+  }
   function settingsOutsideDataDelete(input2) {
     const what = input2.what;
     switch (currentLanguage()) {
@@ -222676,6 +223206,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsBankTypeBusiness,
     integrationsBankTypeLabel,
     integrationsBankTypePersonal,
+    integrationsClickUpAccount,
+    integrationsClickUpActionChange,
+    integrationsClickUpActionComment,
+    integrationsClickUpActionRead,
+    integrationsClickUpConnect,
+    integrationsClickUpErrorBadToken,
+    integrationsClickUpErrorNoSecrets,
+    integrationsClickUpErrorNoWorkspaces,
+    integrationsClickUpErrorRejected,
+    integrationsClickUpErrorRequestFailed,
+    integrationsClickUpErrorSecretsLocked,
+    integrationsClickUpErrorUnreachable,
+    integrationsClickUpReplace,
+    integrationsClickUpSetupLead,
+    integrationsClickUpToken,
+    integrationsClickUpTokenPlaceholder,
     integrationsClientFileNotTaken,
     integrationsConfirmKeeps,
     integrationsConfirmNotNow,
@@ -225116,6 +225662,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
     settingsOutsideDataBankData,
+    settingsOutsideDataClickUpData,
     settingsOutsideDataDelete,
     settingsOutsideDataDeleteButton,
     settingsOutsideDataDescription,
@@ -229039,6 +229586,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsBankTypeBusiness": [],
     "integrationsBankTypeLabel": [],
     "integrationsBankTypePersonal": [],
+    "integrationsClickUpAccount": ["user", "workspace"],
+    "integrationsClickUpActionChange": [],
+    "integrationsClickUpActionComment": [],
+    "integrationsClickUpActionRead": [],
+    "integrationsClickUpConnect": [],
+    "integrationsClickUpErrorBadToken": [],
+    "integrationsClickUpErrorNoSecrets": [],
+    "integrationsClickUpErrorNoWorkspaces": [],
+    "integrationsClickUpErrorRejected": [],
+    "integrationsClickUpErrorRequestFailed": ["status"],
+    "integrationsClickUpErrorSecretsLocked": [],
+    "integrationsClickUpErrorUnreachable": [],
+    "integrationsClickUpReplace": [],
+    "integrationsClickUpSetupLead": [],
+    "integrationsClickUpToken": [],
+    "integrationsClickUpTokenPlaceholder": [],
     "integrationsClientFileNotTaken": ["name"],
     "integrationsConfirmKeeps": ["asker"],
     "integrationsConfirmNotNow": [],
@@ -231479,6 +232042,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsModelsSummaryNew": ["count"],
     "settingsModelsSummaryNotInUse": ["count"],
     "settingsOutsideDataBankData": [],
+    "settingsOutsideDataClickUpData": [],
     "settingsOutsideDataDelete": ["what"],
     "settingsOutsideDataDeleteButton": [],
     "settingsOutsideDataDescription": ["computer", "days", "what"],

@@ -438,13 +438,15 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const strip = (listed: Listed): object => {
       const dropBank = unread.includes("bankIntegration");
       const dropOnePassword = unread.includes("onepassword");
+      const dropClickUp = unread.includes("clickupIntegration");
       const filtered =
-        dropBank || dropOnePassword
+        dropBank || dropOnePassword || dropClickUp
           ? {
               ...listed,
               integrations: listed.integrations.filter(
                 (row) =>
                   (!dropBank || row.kind !== "bank") &&
+                  (!dropClickUp || row.kind !== "clickup") &&
                   (!dropOnePassword || row.kind !== "onepassword"),
               ),
               ...(Array.isArray(listed.addable)
@@ -452,6 +454,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
                     addable: listed.addable.filter(
                       (entry) =>
                         (!dropBank || entry.kind !== "bank") &&
+                        (!dropClickUp || entry.kind !== "clickup") &&
                         (!dropOnePassword || entry.kind !== "onepassword"),
                     ),
                   }
@@ -462,11 +465,13 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         "runsRevision",
         "runsAt",
         ...(dropBank ? ["bank"] : []),
+        ...(dropClickUp ? ["clickup"] : []),
         ...(dropOnePassword ? ["onepassword"] : []),
       ].filter(
         (field) =>
           unread.includes(field) ||
           (dropBank && field === "bank") ||
+          (dropClickUp && field === "clickup") ||
           (dropOnePassword && field === "onepassword"),
       );
       const dropActionTool = unread.includes("actionTool");
@@ -574,6 +579,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("signInAttempt") ||
       unread.includes("actionTool") ||
       unread.includes("bankIntegration") ||
+      unread.includes("clickupIntegration") ||
       unread.includes("onepassword") ||
       unread.includes("onepasswordDesktop"))
   );
@@ -597,6 +603,7 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
 export const BANK_INTEGRATION = contractChange("bank-integration");
+export const CLICKUP_INTEGRATION = contractChange("clickup-integration");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;

@@ -55,6 +55,16 @@ export {
   isAllowedEnableBankingBaseUrl,
   isAllowedEnableBankingRoute,
 } from "./providers/bank/broker";
+export {
+  CLICKUP_BROKER,
+  clickUpSecretBroker,
+  isAllowedClickUpBaseUrl,
+} from "./providers/clickup/broker";
+export {
+  type ClickUpIntegrationBinding,
+  type ClickUpIntegrationOptions,
+  clickupIntegration,
+} from "./providers/clickup/clickupIntegration";
 export { forgeHostIntegration, forgeIntegrationId } from "./providers/forgeHosts";
 export {
   type GithubIntegrationGateway,

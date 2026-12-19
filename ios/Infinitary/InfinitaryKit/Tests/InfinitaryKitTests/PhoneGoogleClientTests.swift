@@ -130,4 +130,12 @@ import PhoneTestIdentity
         #expect(read.integrations[1].bank?.maxValidUntil == 1792771200000)
         #expect(read.integrations[1].bank?.renewingSoon == true)
     }
+
+    @Test func clickupRowsDecodeNameAccountAndHealth() throws {
+        let read = try view(#"{"integrations":[{"id":"clickup-42","kind":"clickup","name":"ClickUp","account":"Sam · Acme","health":"ok"},{"id":"clickup-43","kind":"clickup","name":"ClickUp 2","account":"Sam · Beta","health":"needs_reauth"}],"addable":[{"kind":"clickup","name":"ClickUp"}]}"#)
+        let rows = read.integrations.filter { $0.kind == "clickup" }
+        #expect(rows.map(\.name) == ["ClickUp", "ClickUp 2"])
+        #expect(rows[0].account == "Sam · Acme")
+        #expect(rows[1].health == "needs_reauth")
+    }
 }

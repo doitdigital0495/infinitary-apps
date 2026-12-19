@@ -1296,6 +1296,7 @@
   "settingsModelsSummaryNew": "{count}個が新規",
   "settingsModelsSummaryNotInUse": "{count}個が未使用",
   "settingsOutsideDataBankData": "銀行データ",
+  "settingsOutsideDataClickUpData": "ClickUp のデータ",
   "settingsOutsideDataDelete": "{what}を削除",
   "settingsOutsideDataDeleteButton": "削除",
   "settingsOutsideDataDescription": "{computer}と作業を実行するコンピューター上の保存されたすべての会話で、一等航海士と乗組員が読んだ{what}をメモに置き換えます。読まれてから {days} 日たつと自動的にも消えます。",

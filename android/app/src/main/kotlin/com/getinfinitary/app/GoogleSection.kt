@@ -88,6 +88,29 @@ fun GoogleSection(session: PhoneSession, google: PhoneGoogle) {
         state.problem?.let {
             Text(it, style = PhoneFonts.callout, color = palette.warning, modifier = Modifier.testTag("google-problem"))
         }
+        state.clickupRows.forEach { clickupRow ->
+            Column(
+                Modifier.fillMaxWidth().testTag("clickup-row-${clickupRow.id}"),
+                verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
+            ) {
+                Text(
+                    clickupRow.name ?: clickupRow.kind,
+                    style = PhoneFonts.headline,
+                    color = palette.text,
+                    modifier = Modifier.semantics { heading() },
+                )
+                clickupRow.account?.let { summary ->
+                    Text(summary, style = PhoneFonts.callout, color = palette.secondary)
+                }
+                if (clickupRow.health == "needs_reauth") {
+                    Text(
+                        PhoneMessages.`phoneClickUpSignInAgainNeeded`(),
+                        style = PhoneFonts.callout,
+                        color = palette.warning,
+                    )
+                }
+            }
+        }
         state.bankRows.forEach { bankRow ->
             val bank = bankRow.bank
             val validUntil = bank?.validUntil

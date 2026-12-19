@@ -135,6 +135,7 @@
   "phoneChecksRunning": "실행 중",
   "phoneChecksSkipped": "건너뜀",
   "phoneChecksWaitingToStart": "시작 대기 중",
+  "phoneClickUpSignInAgainNeeded": "ClickUp에 새 토큰이 필요합니다.",
   "phoneCommonCancel": "취소",
   "phoneCommonClose": "닫기",
   "phoneCommonContinue": "계속",

@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#banks":
     "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -195,6 +197,23 @@ Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable
 Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
 
 Zwischengespeicherte Salden und Umsätze verfallen nach 30 Tagen und werden auch über **Löschen** unter **Daten** am Ende des Tabs geleert (während die 24-Stunden-Zeitstempel des Abruflimits getrennt bleiben).
+
+## ClickUp {#clickup}
+
+ClickUp verbindet sich über dein persönliches API-Token, mit einer Zeile für jeden Workspace, den das Token erreicht.
+
+1. Öffne in ClickUp deinen Avatar, dann **Einstellungen** und **Apps**, und kopiere dein persönliches API-Token.
+2. Tippe unter **Verbindungen** in **Einstellungen → Integrationen** auf **ClickUp**.
+3. Füge das Token in das Feld ein und tippe auf **ClickUp verbinden**.
+
+Infinitary prüft das Token bei ClickUp, bewahrt es in [Secrets](/de/secrets/) auf, vor deiner Crew verborgen, und sendet es nur an `api.clickup.com`.
+Jede Zeile bietet drei Aktionen, **read**, **change** und **comment**, die alle mit **Fragt dich** starten.
+**change** und **comment** werden für jeweils einen Ort erfragt: eine ClickUp-Liste, ein Doc, einen Chat-Kanal oder eine Nachricht oder die Zeiteinträge eines Workspace.
+Nichts kann eine Aufgabe, Liste, einen Kommentar oder ein Dokument löschen.
+Stoppt das Ratenlimit von ClickUp eine Leseaktion, wartet Infinitary und versucht es erneut; eine Änderung oder ein Kommentar wird einmal gesendet und nie für dich wiederholt.
+ClickUp-Antworten werden als externe Daten (`clickup-data`) markiert und nach 30 Tagen oder sofort im Bereich **Daten** am Ende des Tabs durch einen Hinweis ersetzt.
+Akzeptiert ClickUp das Token nicht mehr, zeigt die Zeile **Erneut anmelden** und öffnet das Tokenfeld.
+Beim Entfernen der letzten Zeile wird das Token in Secrets vergessen.
 
 ## MCP-Server {#mcp-servers}
 

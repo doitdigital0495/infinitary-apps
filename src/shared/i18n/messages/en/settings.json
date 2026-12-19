@@ -1318,6 +1318,7 @@
   "settingsModelsSummaryNew": "{count} new",
   "settingsModelsSummaryNotInUse": "{count} not in use",
   "settingsOutsideDataBankData": "bank data",
+  "settingsOutsideDataClickUpData": "ClickUp data",
   "settingsOutsideDataDelete": "Delete {what}",
   "settingsOutsideDataDeleteButton": "Delete",
   "settingsOutsideDataDescription": "Replaces the {what} your first mate and crew read with a note, in every saved conversation, on {computer} and on the computers that run your work. It also goes on its own {days} days after it was read.",

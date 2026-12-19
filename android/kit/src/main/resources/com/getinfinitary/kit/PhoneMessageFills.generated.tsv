@@ -2232,6 +2232,22 @@ integrationsBankStartAgain
 integrationsBankTypeBusiness		
 integrationsBankTypeLabel		
 integrationsBankTypePersonal		
+integrationsClickUpAccount	user,workspace	
+integrationsClickUpActionChange		
+integrationsClickUpActionComment		
+integrationsClickUpActionRead		
+integrationsClickUpConnect		
+integrationsClickUpErrorBadToken		
+integrationsClickUpErrorNoSecrets		
+integrationsClickUpErrorNoWorkspaces		
+integrationsClickUpErrorRejected		
+integrationsClickUpErrorRequestFailed	status	
+integrationsClickUpErrorSecretsLocked		
+integrationsClickUpErrorUnreachable		
+integrationsClickUpReplace		
+integrationsClickUpSetupLead		
+integrationsClickUpToken		
+integrationsClickUpTokenPlaceholder		
 integrationsClientFileNotTaken	name	
 integrationsConfirmKeeps	asker	
 integrationsConfirmNotNow		
@@ -3295,6 +3311,7 @@ phoneChecksPassed
 phoneChecksRunning		
 phoneChecksSkipped		
 phoneChecksWaitingToStart		
+phoneClickUpSignInAgainNeeded		
 phoneCommonCancel		
 phoneCommonClose		
 phoneCommonContinue		
@@ -5833,6 +5850,7 @@ settingsModelsSummaryDecisionsUnanswered
 settingsModelsSummaryNew	count	
 settingsModelsSummaryNotInUse	count	
 settingsOutsideDataBankData		
+settingsOutsideDataClickUpData		
 settingsOutsideDataDelete	what	
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	

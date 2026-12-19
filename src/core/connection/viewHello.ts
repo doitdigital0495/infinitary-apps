@@ -10,6 +10,7 @@ import {
   ANDROID_SYSTEM,
   BANK_INTEGRATION,
   CARD_VIEW,
+  CLICKUP_INTEGRATION,
   COLOR_THEME,
   COMPUTER_RESTARTING,
   COMPUTER_TAILNET,
@@ -172,6 +173,10 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(isPhoneSystem(hello.system) || listsChange(hello.changes, BANK_INTEGRATION)
       ? []
       : ["bankIntegration"]),
+    // The ClickUp integration kind, which an older desktop view's closed kind list cannot read; phones decode `kind` as an open string.
+    ...(isPhoneSystem(hello.system) || listsChange(hello.changes, CLICKUP_INTEGRATION)
+      ? []
+      : ["clickupIntegration"]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.
