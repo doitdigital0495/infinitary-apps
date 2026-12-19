@@ -2,6 +2,13 @@ import type { IntegrationKind, IntegrationNotice } from "@shared/integrations";
 import { useEffect, useId, useRef } from "react";
 import { Button } from "../design";
 
+/**
+ * A kind's notice before its sign-in (INF-949; design skill
+ * `components/integrations/IntegrationRow`): what it uses and where it
+ * goes, then Accept, which starts the sign-in, beside Cancel, which asks
+ * nothing. It takes the focus when it opens, so it is read from the top
+ * and Tab reaches Accept; it never closes by itself.
+ */
 export function IntegrationNoticeAside({
   kind,
   notice,
