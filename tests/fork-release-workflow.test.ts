@@ -1,11 +1,19 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   assembleForkBundle,
   expectedAssetNames,
+  FORK_RELEASE_FRESH_WINDOWS_JOBS,
   FORK_RELEASE_REQUIRED_JOBS,
   type ForkDraft,
   findForkDraft,
@@ -15,6 +23,7 @@ import {
   type JobAnswer,
   type ReleaseAnswer,
   type RunAnswer,
+  readForkDraftProvenance,
   resolveForkRelease,
   validateForkReleaseSource,
   validateForkVersion,
@@ -476,6 +485,7 @@ describe("fork release bundle assembly and update-checker integration", () => {
 describe("fork-release.yml publish mode, read as GitHub does", () => {
   type Step = { name?: string; if?: string; "continue-on-error"?: unknown };
   type Job = {
+    concurrency?: Record<string, unknown>;
     if?: string;
     name?: string;
     "runs-on"?: string;
@@ -539,21 +549,32 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
     expect(jobs.publish?.steps?.[0]?.name).toBe("Refuse upstream repository");
   });
 
-  it("reaches its publishing step only after every verifying step passed", () => {
+  it("reaches its publishing step only after every verifying step passed, the small files before the large ones", () => {
     const steps = jobs.publish?.steps ?? [];
     const at = (name: string) => steps.findIndex((step) => step.name === name);
-    const publishing = at("Publish the draft and read it back");
-    expect(publishing).toBeGreaterThan(at("Find the draft and verify its files"));
-    expect(publishing).toBeGreaterThan(at("Check the build run passed every required check"));
-    expect(at("Find the draft and verify its files")).toBeGreaterThan(0);
+    const order = [
+      "Require the default branch",
+      "Require the single release writer",
+      "Find the draft and read its build provenance",
+      "Check the build run passed every required check",
+      "Download the draft's files and verify them",
+      "Publish the draft and read it back",
+    ].map(at);
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[0]).toBe(1);
+    expect(jobs.publish?.concurrency).toEqual({
+      group: "fork-release-writer",
+      "cancel-in-progress": false,
+    });
     // A step with no condition runs only when every step before it passed.
-    for (const step of steps.slice(0, publishing + 1)) {
+    for (const step of steps.slice(0, order[4] + 1)) {
       expect(step.if, step.name).toBeUndefined();
       expect(step["continue-on-error"], step.name).toBeUndefined();
     }
   });
 
-  it("asks the build run for each fresh Windows 11 check by the name GitHub lists it under", () => {
+  it("asks the build run for each job by the name GitHub lists it under", () => {
     const windows = loadYamlFile(".github/workflows/windows.yml") as {
       jobs: Record<string, { name: string; strategy: { matrix: { channel?: string[] } } }>;
     };
@@ -579,8 +600,11 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
     );
     expect(installChecks).toHaveLength(2);
     expect(updateChecks).toHaveLength(2);
-    expect(FORK_RELEASE_REQUIRED_JOBS.map((required) => required.job).sort()).toEqual(
-      [String(jobs.assemble?.name), ...installChecks, ...updateChecks].sort(),
+    expect(FORK_RELEASE_FRESH_WINDOWS_JOBS.map((required) => required.job).sort()).toEqual(
+      [...installChecks, ...updateChecks].sort(),
+    );
+    expect(FORK_RELEASE_REQUIRED_JOBS.map((required) => required.job)).toContain(
+      String(jobs.assemble?.name),
     );
   });
 });
@@ -608,91 +632,120 @@ describe("the publish gate on a build run's checks", () => {
   const forkRelease = loadYamlFile(".github/workflows/fork-release.yml") as {
     jobs: Record<string, { name?: string }>;
   };
+  const ran = (name: string): JobAnswer => ({ name, status: "completed", conclusion: "success" });
   // The same build as GitHub lists it once WINDOWS_CLEAN_RUNNER names a
   // registered runner: the windows call's update job and the update call's
   // install jobs skip (still unexpanded), and the fresh Windows 11 jobs run
   // under the names windows.yml gives them.
-  const passingJobs = (): JobAnswer[] => {
+  const cleanRunnerJobs = (): JobAnswer[] => {
     const windowsCall = String(forkRelease.jobs.windows?.name);
     const updateCall = String(forkRelease.jobs["windows-update"]?.name);
     const assembly = String(forkRelease.jobs.assemble?.name);
-    const ran = (name: string): JobAnswer => ({ name, status: "completed", conclusion: "success" });
     const isSkippedInstall = (job: JobAnswer) =>
       job.conclusion === "skipped" && job.name.includes("matrix.journey");
     const skippedInstall = realBuild.jobs.find(isSkippedInstall);
     if (!skippedInstall) throw new Error("the real reading lists the skipped install job");
     return [
       ...realBuild.jobs.filter((job) => !isSkippedInstall(job) && job.name !== assembly),
-      ran(`${windowsCall} / Manual request · Install and run the Windows app (fresh Windows 11)`),
-      ran(`${windowsCall} / Manual request · Show the card overlay over a game (fresh Windows 11)`),
+      ...FORK_RELEASE_FRESH_WINDOWS_JOBS.map((fresh) => ran(fresh.job)),
       ran(`${updateCall} / Manual request · Build the Windows installer`),
       { ...skippedInstall, name: skippedInstall.name.replace(windowsCall, updateCall) },
-      ran(`${updateCall} / Manual request · Update the Windows app on alpha (fresh Windows 11)`),
-      ran(`${updateCall} / Manual request · Update the Windows app on stable (fresh Windows 11)`),
       ran(assembly),
     ];
   };
-  const check = (overrides: Partial<Parameters<typeof forkBuildChecksProblems>[0]> = {}) =>
+  const check = (
+    jobs: JobAnswer[],
+    overrides: Partial<Parameters<typeof forkBuildChecksProblems>[0]> = {},
+  ) =>
     forkBuildChecksProblems({
       run: realBuild.run,
-      jobs: passingJobs(),
+      jobs,
       repository: FORK_REPOSITORY,
       buildRun: BUILD_RUN,
+      defaultBranch: "main",
       draftSums: realSums,
       keptSums: realSums,
       ...overrides,
     });
+  const withoutJob = (jobs: JobAnswer[], name: string) => jobs.filter((job) => job.name !== name);
+  const skipped = (jobs: JobAnswer[], name: string) =>
+    jobs.map((job) => (job.name === name ? { ...job, conclusion: "skipped" } : job));
 
-  it("refuses the real build of 0.8.19-alpha.9001, whose fresh Windows 11 checks never ran", () => {
-    expect(
-      forkBuildChecksProblems({
-        run: realBuild.run,
-        jobs: realBuild.jobs,
-        repository: FORK_REPOSITORY,
-        buildRun: BUILD_RUN,
-        draftSums: realSums,
-        keptSums: null,
-      }),
-    ).toEqual([
-      'Build run 50304474747 attempt 1 never ran the fresh Windows 11 install check ("Manual request · Windows installer / Manual request · Install and run the Windows app (fresh Windows 11)").',
-      'Build run 50304474747 attempt 1 never ran the fresh Windows 11 card overlay check ("Manual request · Windows installer / Manual request · Show the card overlay over a game (fresh Windows 11)").',
-      'Build run 50304474747 attempt 1 never ran the fresh Windows 11 update check on Alpha ("Manual request · Windows update check / Manual request · Update the Windows app on alpha (fresh Windows 11)").',
-      'Build run 50304474747 attempt 1 never ran the fresh Windows 11 update check on Stable ("Manual request · Windows update check / Manual request · Update the Windows app on stable (fresh Windows 11)").',
-      "Build run 50304474747 attempt 1 kept no SHA256SUMS (its fork-release-sums artifact is missing or expired), so the draft cannot be matched to it.",
+  it("passes the real hosted-only build of 0.8.19-alpha.9001, whose fresh Windows 11 checks the fork's choice left skipped", () => {
+    expect(check(realBuild.jobs)).toEqual([]);
+  });
+
+  it("passes a clean-runner build once all four fresh Windows 11 checks ran and passed", () => {
+    expect(check(cleanRunnerJobs())).toEqual([]);
+  });
+
+  it("refuses a clean-runner build that ran only some fresh Windows 11 checks", () => {
+    const install = FORK_RELEASE_FRESH_WINDOWS_JOBS[0];
+    const stable = FORK_RELEASE_FRESH_WINDOWS_JOBS[3];
+    if (!install || !stable) throw new Error("the fresh Windows 11 list has four checks");
+    const jobs = withoutJob(withoutJob(cleanRunnerJobs(), stable.job), install.job);
+    expect(check(jobs)).toEqual([
+      `Build run 50304474747 attempt 1 never ran ${install.check} ("${install.job}").`,
+      `Build run 50304474747 attempt 1 never ran ${stable.check} ("${stable.job}").`,
     ]);
-  });
-
-  it("passes that build once every required check ran and passed and its kept SHA256SUMS is the draft's", () => {
-    expect(check()).toEqual([]);
-  });
-
-  it("refuses a failed or unfinished required check, a run that did not pass, another run or repository, and other files", () => {
-    const failedStable = passingJobs().map((job) =>
-      job.name.endsWith("Update the Windows app on stable (fresh Windows 11)")
-        ? { ...job, conclusion: "failure" }
-        : job,
+    const failedStable = cleanRunnerJobs().map((job) =>
+      job.name === stable.job ? { ...job, conclusion: "failure" } : job,
     );
-    expect(check({ jobs: failedStable })).toEqual([
-      "Manual request · Windows update check / Manual request · Update the Windows app on stable (fresh Windows 11) ended failure.",
-      'Build run 50304474747 attempt 1 did not pass the fresh Windows 11 update check on Stable ("Manual request · Windows update check / Manual request · Update the Windows app on stable (fresh Windows 11)").',
+    expect(check(failedStable)).toEqual([
+      `${stable.job} ended failure.`,
+      `Build run 50304474747 attempt 1 did not pass ${stable.check} ("${stable.job}").`,
     ]);
-    expect(check({ run: { ...realBuild.run, conclusion: "failure" } })).toEqual([
+  });
+
+  it("refuses a build that skipped or never ran a package lane or the installer build", () => {
+    for (const required of FORK_RELEASE_REQUIRED_JOBS) {
+      expect(check(skipped(realBuild.jobs, required.job)), required.job).toEqual([
+        `${required.job} was skipped, so its check never ran.`,
+        `Build run 50304474747 attempt 1 did not pass ${required.check} ("${required.job}").`,
+      ]);
+      expect(check(withoutJob(realBuild.jobs, required.job)), required.job).toEqual([
+        `Build run 50304474747 attempt 1 never ran ${required.check} ("${required.job}").`,
+      ]);
+    }
+    const legs = realBuild.jobs.filter((job) =>
+      job.name.includes("Install and run package (ARM64; Arch"),
+    );
+    expect(legs).toHaveLength(1);
+    expect(check(skipped(realBuild.jobs, legs[0]?.name ?? ""))).toEqual([
+      `${legs[0]?.name} was skipped, so its check never ran.`,
+    ]);
+  });
+
+  it("refuses a build that lists no fresh Windows 11 jobs, a run that did not pass, another run, repository, branch or workflow, and other files", () => {
+    const freshless = realBuild.jobs.filter((job) => !job.name.includes("(fresh Windows 11"));
+    expect(check(freshless)).toEqual([
+      "Build run 50304474747 attempt 1 lists no fresh Windows 11 jobs, so neither the hosted-only nor the clean-runner path can be told.",
+    ]);
+    expect(check(realBuild.jobs, { run: { ...realBuild.run, conclusion: "failure" } })).toEqual([
       "Build run 50304474747 attempt 1 ended failure.",
     ]);
-    expect(check({ run: { ...realBuild.run, status: "in_progress", conclusion: null } })).toEqual([
-      "Build run 50304474747 attempt 1 is still in_progress.",
-    ]);
-    expect(check({ run: { ...realBuild.run, run_attempt: 2 } })).toEqual([
+    expect(
+      check(realBuild.jobs, { run: { ...realBuild.run, status: "in_progress", conclusion: null } }),
+    ).toEqual(["Build run 50304474747 attempt 1 is still in_progress."]);
+    expect(check(realBuild.jobs, { run: { ...realBuild.run, run_attempt: 2 } })).toEqual([
       "GitHub answered run 50304474747 attempt 2, not run 50304474747 attempt 1.",
     ]);
-    expect(check({ repository: "infinitary-labs/infinitary-apps" })).toEqual([
+    expect(check(realBuild.jobs, { repository: "infinitary-labs/infinitary-apps" })).toEqual([
       "Build run 50304474747 attempt 1 belongs to doitdigital0495/infinitary-apps, not infinitary-labs/infinitary-apps.",
     ]);
-    expect(check({ run: { ...realBuild.run, path: ".github/workflows/release.yml" } })).toEqual([
+    expect(
+      check(realBuild.jobs, { run: { ...realBuild.run, path: ".github/workflows/release.yml" } }),
+    ).toEqual([
       "Build run 50304474747 attempt 1 is a workflow_dispatch run of .github/workflows/release.yml, not a dispatched run of .github/workflows/fork-release.yml.",
     ]);
+    expect(check(realBuild.jobs, { run: { ...realBuild.run, head_branch: "inf/other" } })).toEqual([
+      "Build run 50304474747 attempt 1 ran the workflow from inf/other, not the default branch main.",
+    ]);
+    expect(check(realBuild.jobs, { keptSums: null })).toEqual([
+      "Build run 50304474747 attempt 1 kept no SHA256SUMS (its fork-release-sums artifact is missing or expired), so the draft cannot be matched to it.",
+    ]);
     const otherSums = realSums.replace(/^ed43d7b8/, "00000000");
-    expect(check({ keptSums: otherSums })).toEqual([
+    expect(check(realBuild.jobs, { keptSums: otherSums })).toEqual([
       "The draft's SHA256SUMS differs from the one build run 50304474747 attempt 1 kept, so its files are not the ones that run checked.",
     ]);
   });
@@ -844,7 +897,7 @@ describe("the publish gate on a draft's files", () => {
     expect(
       verify(retargeted.out, { ...retargeted.release, target_commitish: otherCommit }),
     ).toThrow(
-      `infinitary-builds.json names 0.8.19-alpha.9001@${FORK_SOURCE}, expected 0.8.19-alpha.9001@${otherCommit}.`,
+      `The draft's manifest names source commit ${FORK_SOURCE}, but the draft targets ${otherCommit}.`,
     );
     expect(verify(retargeted.out, retargeted.release, otherCommit)).toThrow(
       `The draft for v0.8.19-alpha.9001 targets ${FORK_SOURCE}, not the requested ${otherCommit}.`,
@@ -866,6 +919,247 @@ describe("the publish gate on a draft's files", () => {
     expect(verify(otherSource.out, relabelled)).toThrow(
       `The draft's manifest names source commit ${otherCommit}, but the draft targets ${FORK_SOURCE}.`,
     );
+  });
+
+  it("reads the build run from only SHA256SUMS and the manifest, and refuses either when it is not what GitHub lists or the build checksummed", () => {
+    const { out, names, release } = assembled();
+    const draft = findForkDraft({ releases: [release], version: FORK_VERSION });
+    const small = scratchDir("fork-draft-small-");
+    for (const name of [names.sums, names.manifest])
+      copyFileSync(join(out, name), join(small, name));
+    const read =
+      (dir: string, draftAnswer = draft) =>
+      () =>
+        readForkDraftProvenance({
+          dir,
+          draft: draftAnswer,
+          repository: FORK_REPOSITORY,
+          version: FORK_VERSION,
+        });
+    expect(read(small)()).toEqual({ sourceCommit: FORK_SOURCE, buildRun: BUILD_RUN });
+
+    const sums = readFileSync(join(small, names.sums), "utf8");
+    const extra = scratchDir("fork-draft-extra-");
+    copyFileSync(join(small, names.manifest), join(extra, names.manifest));
+    const extraSums = `${sums}${"0".repeat(64)}  notes.txt\n`;
+    writeFileSync(join(extra, names.sums), extraSums);
+    const extraDraft = {
+      ...draft,
+      assets: draft.assets.map((asset) =>
+        asset.name === names.sums ? { ...asset, digest: `sha256:${sha256(extraSums)}` } : asset,
+      ),
+    };
+    expect(read(extra, extraDraft)).toThrow(
+      "SHA256SUMS must list exactly the files a build checksums; extra notes.txt.",
+    );
+
+    const swapped = scratchDir("fork-draft-swapped-");
+    copyFileSync(join(small, names.sums), join(swapped, names.sums));
+    writeFileSync(join(swapped, names.manifest), '{"buildRun":{"id":1,"attempt":1}}\n');
+    expect(read(swapped)).toThrow(
+      "fork-release-manifest.json does not match its SHA256SUMS line or the digest GitHub lists for it.",
+    );
+    writeFileSync(join(swapped, names.sums), `${sums}\n`);
+    expect(read(swapped)).toThrow(
+      /^GitHub lists SHA256SUMS as sha256:[0-9a-f]{64}, but its bytes are/,
+    );
+  });
+
+  it("reads the build run before it opens the downloads archive", () => {
+    const { out, names, release } = assembled();
+    const forged = rewriteManifest(out, release, (manifest) => {
+      delete manifest.buildRun;
+    });
+    writeFileSync(join(out, names.downloadsArchive), "not an archive");
+    expect(() =>
+      verifyForkDraft({
+        dir: out,
+        draft: findForkDraft({ releases: [forged], version: FORK_VERSION }),
+        repository: FORK_REPOSITORY,
+        version: FORK_VERSION,
+      }),
+    ).toThrow(/^The draft for v0\.8\.19-alpha\.9001 names no build run/);
+  });
+
+  // The publish job's own steps, run in bash exactly as the workflow writes
+  // them, with a stand-in for `gh` that serves recorded answers from a folder
+  // and logs each call, so a refusal is read from the calls it never made.
+  describe("the publish job's own steps against a stand-in for GitHub", () => {
+    type Step = { name?: string; run?: string };
+    const publishSteps = (
+      loadYamlFile(".github/workflows/fork-release.yml") as { jobs: { publish: { steps: Step[] } } }
+    ).jobs.publish.steps
+      .filter((step): step is Required<Step> => Boolean(step.run))
+      // The summary step writes to a file only GitHub's runner provides.
+      .filter((step) => step.name !== "Write run summary");
+
+    const publishRun = (options: {
+      branch?: string;
+      singleWriter?: string;
+      jobs?: JobAnswer[];
+      tamper?: (out: string, names: ReturnType<typeof expectedAssetNames>) => void;
+    }) => {
+      const { out, names, release } = assembled();
+      options.tamper?.(out, names);
+      const stand = scratchDir("fork-stand-in-");
+      const temp = scratchDir("fork-runner-temp-");
+      mkdirSync(join(stand, "assets"), { recursive: true });
+      mkdirSync(join(stand, "bin"), { recursive: true });
+      for (const asset of release.assets)
+        copyFileSync(join(out, asset.name), join(stand, "assets", String(asset.id)));
+      copyFileSync(join(out, names.sums), join(stand, "kept-sums"));
+      const published = { ...release, draft: false };
+      const tagRef = [
+        { ref: `refs/tags/v${FORK_VERSION}`, object: { sha: FORK_SOURCE, type: "commit" } },
+      ];
+      const files: Record<string, string> = {
+        "releases.ndjson": `${JSON.stringify(release)}\n`,
+        "release-before.json": JSON.stringify(release),
+        "release-after.json": JSON.stringify(published),
+        "refs-before.json": "[]",
+        "refs-after.json": JSON.stringify(tagRef),
+        "run.json": JSON.stringify(realBuild.run),
+        "jobs.ndjson": (options.jobs ?? realBuild.jobs)
+          .map((job) => JSON.stringify(job))
+          .join("\n"),
+      };
+      for (const [name, text] of Object.entries(files)) writeFileSync(join(stand, name), text);
+      writeFileSync(
+        join(stand, "bin", "gh"),
+        `#!/usr/bin/env bash
+set -euo pipefail
+args="$*"
+echo "$args" >> "$STAND_IN/calls.log"
+state=before; [[ -e "$STAND_IN/published" ]] && state=after
+case "$args" in
+  *"-X PATCH"*) touch "$STAND_IN/published"; echo '{}' ;;
+  *"releases?per_page=100"*) cat "$STAND_IN/releases.ndjson" ;;
+  *"releases/assets/"*) cat "$STAND_IN/assets/\${args##*/}" ;;
+  *"/jobs?per_page=100"*) cat "$STAND_IN/jobs.ndjson" ;;
+  *"/actions/runs/"*) cat "$STAND_IN/run.json" ;;
+  "run download"*) mkdir -p "\${args##* }"; cp "$STAND_IN/kept-sums" "\${args##* }/SHA256SUMS" ;;
+  *"git/matching-refs"*) cat "$STAND_IN/refs-$state.json" ;;
+  *"/releases/"[0-9]*) cat "$STAND_IN/release-$state.json" ;;
+  *) echo "unexpected gh call: $args" >&2; exit 2 ;;
+esac
+`,
+      );
+      chmodSync(join(stand, "bin", "gh"), 0o755);
+      const outputs = join(temp, "github-output");
+      writeFileSync(outputs, "");
+      const env: Record<string, string> = {
+        PATH: `${join(stand, "bin")}:${process.env.PATH ?? ""}`,
+        STAND_IN: stand,
+        RUNNER_TEMP: temp,
+        GITHUB_OUTPUT: outputs,
+        GITHUB_REF: `refs/heads/${options.branch ?? "main"}`,
+        DEFAULT_BRANCH: "main",
+        SINGLE_WRITER: options.singleWriter ?? "enforced",
+        REPOSITORY: FORK_REPOSITORY,
+        VERSION: FORK_VERSION,
+        TAG: `v${FORK_VERSION}`,
+        INPUT_COMMIT: "",
+        TOOL: join(process.cwd(), "scripts/fork-release.ts"),
+        GH_TOKEN: "stand-in",
+        HOME: temp,
+      };
+      let failedAt: string | null = null;
+      let stderr = "";
+      for (const step of publishSteps) {
+        const outputText = readFileSync(outputs, "utf8");
+        const fromOutputs = Object.fromEntries(
+          outputText
+            .split("\n")
+            .filter(Boolean)
+            .map((line) => line.split("=") as [string, string]),
+        );
+        try {
+          execFileSync("bash", ["-c", step.run], {
+            env: {
+              ...env,
+              BUILD_RUN_ID: fromOutputs.build_run_id ?? "",
+              BUILD_RUN_ATTEMPT: fromOutputs.build_run_attempt ?? "",
+              RELEASE_ID: fromOutputs.release_id ?? "",
+            },
+            stdio: "pipe",
+            encoding: "utf8",
+          });
+        } catch (error) {
+          failedAt = step.name;
+          stderr = String((error as { stderr?: string }).stderr ?? error);
+          break;
+        }
+      }
+      const logPath = join(stand, "calls.log");
+      const calls = existsSync(logPath)
+        ? readFileSync(logPath, "utf8").split("\n").filter(Boolean)
+        : [];
+      return {
+        failedAt,
+        stderr,
+        calls,
+        patches: calls.filter((call) => call.includes("-X PATCH")),
+      };
+    };
+
+    it("publishes once when every gate passes", () => {
+      const run = publishRun({});
+      expect(run.failedAt).toBeNull();
+      expect(run.patches).toEqual([
+        `api -X PATCH repos/${FORK_REPOSITORY}/releases/487969788 -F draft=false`,
+      ]);
+    });
+
+    it("refuses a run of the workflow from a branch before it calls GitHub", () => {
+      const run = publishRun({ branch: "inf/publish-from-branch" });
+      expect(run.failedAt).toBe("Require the default branch");
+      expect(run.calls).toEqual([]);
+    });
+
+    it("holds publication, calling nothing, until only the workflow can edit releases", () => {
+      const run = publishRun({ singleWriter: "" });
+      expect(run.failedAt).toBe("Require the single release writer");
+      expect(run.calls).toEqual([]);
+    });
+
+    it("refuses a draft whose manifest is not the build's before it reads the build run or downloads a large file", () => {
+      const run = publishRun({
+        tamper: (out, names) =>
+          writeFileSync(join(out, names.manifest), '{"buildRun":{"id":1,"attempt":1}}\n'),
+      });
+      expect(run.failedAt).toBe("Find the draft and read its build provenance");
+      expect(run.stderr).toContain(
+        "does not match its SHA256SUMS line or the digest GitHub lists for it",
+      );
+      expect(run.calls.filter((call) => call.includes("/actions/runs/"))).toEqual([]);
+      expect(run.calls.filter((call) => call.includes("releases/assets/"))).toHaveLength(2);
+      expect(run.patches).toEqual([]);
+    });
+
+    it("refuses incomplete build evidence before it downloads a large file or publishes", () => {
+      const leg = realBuild.jobs.find((job) =>
+        job.name.includes("Install and run package (ARM64; Arch"),
+      );
+      const jobs = realBuild.jobs.map((job) =>
+        job === leg ? { ...job, conclusion: "skipped" } : job,
+      );
+      const run = publishRun({ jobs });
+      expect(run.failedAt).toBe("Check the build run passed every required check");
+      expect(run.stderr).toContain("was skipped, so its check never ran");
+      expect(run.calls.filter((call) => call.includes("releases/assets/"))).toHaveLength(2);
+      expect(run.patches).toEqual([]);
+    });
+
+    it("refuses a changed file after downloading it and issues no release write", () => {
+      const run = publishRun({
+        tamper: (out, names) => writeFileSync(join(out, names.deb), "tampered-bytes"),
+      });
+      expect(run.failedAt).toBe("Download the draft's files and verify them");
+      expect(run.stderr).toMatch(
+        /SHA-256 mismatch for infinitary-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
+      );
+      expect(run.patches).toEqual([]);
+    });
   });
 });
 

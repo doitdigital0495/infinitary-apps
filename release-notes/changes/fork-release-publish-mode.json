@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "fork-release-publish-mode",
-      "reason": "A fork's release workflow gains a publish mode that publishes a build's draft only once that build passed every required check, the fresh Windows 11 desktop checks included; it changes only how a fork's releases are published, nothing a person of the app sees."
+      "reason": "A fork's release workflow gains a publish mode that publishes a build's draft only once that build passed every required check, the fresh Windows 11 desktop checks included whenever it ran them, and only while only the workflow can edit the fork's releases; it changes only how a fork's releases are published, nothing a person of the app sees."
     }
   ]
 }

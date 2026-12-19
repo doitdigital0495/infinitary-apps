@@ -1,9 +1,10 @@
 {
-  "source": "GET /repos/doitdigital0495/infinitary-apps/actions/runs/50304474747 and its jobs?filter=latest, read 2026-12-19, trimmed to the fields the publish gate reads",
+  "source": "GET /repos/doitdigital0495/infinitary-apps/actions/runs/50304474747 and its jobs?filter=latest, read 2026-12-19, trimmed to the fields the publish gate reads, head_branch included",
   "run": {
     "id": 50304474747,
     "path": ".github/workflows/fork-release.yml",
     "event": "workflow_dispatch",
+    "head_branch": "main",
     "status": "completed",
     "conclusion": "success",
     "run_attempt": 1,

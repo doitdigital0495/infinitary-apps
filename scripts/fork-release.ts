@@ -16,10 +16,12 @@
  *
  * The publish mode's gate, each reading GitHub's own answers the job saved:
  *   node scripts/fork-release.ts find-draft --releases <ndjson> --version <v>
+ *   node scripts/fork-release.ts read-provenance --draft <json> --dir <dir> --repository <owner/name>
+ *       --version <v> [--commit <sha>]    (only SHA256SUMS and the manifest need be in <dir>)
  *   node scripts/fork-release.ts verify-draft --draft <json> --dir <dir> --repository <owner/name>
  *       --version <v> [--commit <sha>]
  *   node scripts/fork-release.ts verify-checks --run <json> --jobs <ndjson> --repository <owner/name>
- *       --build-run-id <n> --build-run-attempt <n> --draft-sums <path> --kept-sums <path>
+ *       --build-run-id <n> --build-run-attempt <n> --default-branch <name> --draft-sums <path> --kept-sums <path>
  *   node scripts/fork-release.ts check-release --draft <json> --release <json> --refs <json>
  *       --state draft|published
  */
@@ -658,15 +660,36 @@ export function verifyForkBundle(options: {
 export const FORK_RELEASE_WORKFLOW_PATH = ".github/workflows/fork-release.yml";
 
 /**
- * The jobs a build run must have passed before its draft publishes, by the
- * names GitHub lists them under. A build lets the fresh Windows 11 desktop
- * checks through skipped while the fork registers no runner for them
- * (`WINDOWS_CLEAN_RUNNER`), and GitHub then lists them under an unexpanded
- * name or not at all, so each is asked for by its expanded name. Every other
- * check is one `assemble` needed to pass before it saved the draft.
+ * The jobs every build run must have passed before its draft publishes, by the
+ * names GitHub lists them under: the checks `assemble` needed, and the
+ * assembly itself. A job outside the fresh Windows 11 checks that GitHub lists
+ * as skipped never covers a publish either.
  */
 export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: string }> = [
+  { check: "the release inputs", job: "Manual request · Resolve fork release inputs" },
+  { check: "the release notes catalog", job: "Manual request · Build fork release notes catalog" },
+  {
+    check: "the Windows installer build",
+    job: "Manual request · Windows installer / Manual request · Build the Windows installer",
+  },
+  {
+    check: "the Linux x64 package build",
+    job: "Manual request · Linux packages / Manual request · Build Linux packages",
+  },
+  {
+    check: "the Linux ARM64 package build",
+    job: "Manual request · Linux packages / Manual request · Build Linux packages (ARM64)",
+  },
   { check: "the bundle's assembly", job: "Manual request · Assemble fork release bundle" },
+];
+
+/**
+ * The fresh Windows 11 desktop checks. A build runs them only while the fork
+ * registers a runner for them (`WINDOWS_CLEAN_RUNNER`); otherwise it lists every
+ * one as skipped, which is the hosted-only path the fork chose. Once any of
+ * them ran, the build took the clean-runner path and each one must have passed.
+ */
+export const FORK_RELEASE_FRESH_WINDOWS_JOBS: ReadonlyArray<{ check: string; job: string }> = [
   {
     check: "the fresh Windows 11 install check",
     job: "Manual request · Windows installer / Manual request · Install and run the Windows app (fresh Windows 11)",
@@ -685,6 +708,8 @@ export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: str
   },
 ];
 
+const FRESH_WINDOWS_MARK = "(fresh Windows 11";
+
 /** The fields of GitHub's release answer the gate reads. */
 export type ReleaseAnswer = {
   id: number;
@@ -700,6 +725,7 @@ export type RunAnswer = {
   id: number;
   path: string;
   event: string;
+  head_branch: string;
   status: string;
   conclusion: string | null;
   run_attempt: number;
@@ -764,18 +790,25 @@ export function findForkDraft(options: { releases: ReleaseAnswer[]; version: str
   return { id: release.id, tag, sourceCommit: release.target_commitish, assets };
 }
 
-/**
- * Checks the draft's downloaded files as the build checked its bundle, binds
- * GitHub's digest of each file to them, and returns the build run the
- * verified manifest names.
- */
-export function verifyForkDraft(options: {
+type DraftCheck = {
   dir: string;
   draft: ForkDraft;
   repository: string;
   version: string;
   commit?: string;
-}): { sourceCommit: string; buildRun: BuildRun } {
+};
+
+/**
+ * Reads the build run a draft's manifest names, from only its small files:
+ * SHA256SUMS and the manifest. GitHub's digest of each must match the bytes,
+ * SHA256SUMS must list exactly the files a build checksums, and its line for
+ * the manifest must match, so the build run is named by authenticated bytes
+ * before the large files are read or unpacked.
+ */
+export function readForkDraftProvenance(options: DraftCheck): {
+  sourceCommit: string;
+  buildRun: BuildRun;
+} {
   const { draft, version } = options;
   const dir = resolve(options.dir);
   const names = expectedAssetNames(version);
@@ -787,22 +820,39 @@ export function verifyForkDraft(options: {
       `The draft for ${draft.tag} targets ${draft.sourceCommit}, not the requested ${options.commit}.`,
     );
   }
-  verifyForkBundle({ dir, version, sourceCommit: draft.sourceCommit });
-
-  // The digests compared again just before publishing are then the digests
-  // of exactly these verified bytes.
-  const sums = readSums(join(dir, names.sums));
-  for (const asset of draft.assets) {
-    const verified =
-      asset.name === names.sums ? sha256File(join(dir, names.sums)) : sums.get(asset.name);
-    if (asset.digest !== `sha256:${verified}`) {
-      throw new Error(
-        `GitHub lists ${asset.name} as ${asset.digest}, but its verified bytes are sha256:${verified}.`,
-      );
-    }
+  const listed = (name: string) => draft.assets.find((asset) => asset.name === name)?.digest;
+  const sumsPath = join(dir, names.sums);
+  const manifestPath = join(dir, names.manifest);
+  if (!existsSync(sumsPath) || !existsSync(manifestPath)) {
+    throw new Error(`Missing ${names.sums} or ${names.manifest} in ${dir}`);
   }
-
-  const manifest = JSON.parse(readFileSync(join(dir, names.manifest), "utf8")) as Partial<
+  const sumsDigest = `sha256:${sha256File(sumsPath)}`;
+  if (listed(names.sums) !== sumsDigest) {
+    throw new Error(`GitHub lists ${names.sums} as ${listed(names.sums)}, but its bytes are ${sumsDigest}.`);
+  }
+  const sums = readSums(sumsPath);
+  const expected = [
+    names.deb,
+    names.windowsExe,
+    names.windowsZip,
+    names.buildsFeed,
+    names.downloadsArchive,
+    names.manifest,
+  ];
+  const unexpected = [...sums.keys()].filter((name) => !expected.includes(name));
+  const absent = expected.filter((name) => !sums.has(name));
+  if (unexpected.length > 0 || absent.length > 0) {
+    throw new Error(
+      `${names.sums} must list exactly the files a build checksums${absent.length ? `; missing ${absent.join(", ")}` : ""}${unexpected.length ? `; extra ${unexpected.join(", ")}` : ""}.`,
+    );
+  }
+  const manifestDigest = sha256File(manifestPath);
+  if (sums.get(names.manifest) !== manifestDigest || listed(names.manifest) !== `sha256:${manifestDigest}`) {
+    throw new Error(
+      `${names.manifest} does not match its ${names.sums} line or the digest GitHub lists for it.`,
+    );
+  }
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Partial<
     Record<keyof ForkReleaseManifest, unknown>
   >;
   if (manifest.version !== version || manifest.tag !== draft.tag) {
@@ -829,6 +879,33 @@ export function verifyForkDraft(options: {
 }
 
 /**
+ * Checks the draft's downloaded files as the build checked its bundle, binds
+ * GitHub's digest of each file to them, and returns the build run the
+ * verified manifest names. The small files are authenticated first.
+ */
+export function verifyForkDraft(options: DraftCheck): { sourceCommit: string; buildRun: BuildRun } {
+  const { draft, version } = options;
+  const dir = resolve(options.dir);
+  const names = expectedAssetNames(version);
+  const provenance = readForkDraftProvenance(options);
+  verifyForkBundle({ dir, version, sourceCommit: draft.sourceCommit });
+
+  // The digests compared again just before publishing are then the digests
+  // of exactly these verified bytes.
+  const sums = readSums(join(dir, names.sums));
+  for (const asset of draft.assets) {
+    const verified =
+      asset.name === names.sums ? sha256File(join(dir, names.sums)) : sums.get(asset.name);
+    if (asset.digest !== `sha256:${verified}`) {
+      throw new Error(
+        `GitHub lists ${asset.name} as ${asset.digest}, but its verified bytes are sha256:${verified}.`,
+      );
+    }
+  }
+  return provenance;
+}
+
+/**
  * What keeps a build run from covering a publish of its draft: that attempt
  * must be a dispatched fork-release.yml run in this repository that passed,
  * with no job failed, every required job passed, and the SHA256SUMS it kept
@@ -839,6 +916,7 @@ export function forkBuildChecksProblems(options: {
   jobs: JobAnswer[];
   repository: string;
   buildRun: BuildRun;
+  defaultBranch: string;
   draftSums: string;
   keptSums: string | null;
 }): string[] {
@@ -858,19 +936,36 @@ export function forkBuildChecksProblems(options: {
       `${label} is a ${run.event} run of ${run.path}, not a dispatched run of ${FORK_RELEASE_WORKFLOW_PATH}.`,
     );
   }
+  // Only a merged workflow revision's build is reviewed code; a branch's is not.
+  if (run.head_branch !== options.defaultBranch) {
+    problems.push(
+      `${label} ran the workflow from ${run.head_branch}, not the default branch ${options.defaultBranch}.`,
+    );
+  }
   if (run.status !== "completed") {
     problems.push(`${label} is still ${run.status}.`);
   } else if (run.conclusion !== "success") {
     problems.push(`${label} ended ${run.conclusion}.`);
   }
+  const fresh = jobs.filter((job) => job.name.includes(FRESH_WINDOWS_MARK));
   for (const job of jobs) {
     if (job.status !== "completed") {
       problems.push(`${job.name} is still ${job.status}.`);
+    } else if (job.conclusion === "skipped" && !fresh.includes(job)) {
+      problems.push(`${job.name} was skipped, so its check never ran.`);
     } else if (job.conclusion !== "success" && job.conclusion !== "skipped") {
       problems.push(`${job.name} ended ${job.conclusion}.`);
     }
   }
-  for (const required of FORK_RELEASE_REQUIRED_JOBS) {
+  const needed = [...FORK_RELEASE_REQUIRED_JOBS];
+  if (fresh.length === 0) {
+    problems.push(
+      `${label} lists no fresh Windows 11 jobs, so neither the hosted-only nor the clean-runner path can be told.`,
+    );
+  } else if (fresh.some((job) => job.conclusion !== "skipped")) {
+    needed.push(...FORK_RELEASE_FRESH_WINDOWS_JOBS);
+  }
+  for (const required of needed) {
     const ran = jobs.filter((job) => job.name === required.job);
     if (ran.length === 0) {
       problems.push(`${label} never ran ${required.check} ("${required.job}").`);
@@ -1081,7 +1176,7 @@ function main() {
     return;
   }
 
-  if (command === "verify-draft") {
+  if (command === "read-provenance" || command === "verify-draft") {
     const { values } = parseArgs({
       args: rest,
       options: {
@@ -1093,9 +1188,9 @@ function main() {
       },
     });
     if (!values.draft || !values.dir || !values.repository || !values.version) {
-      throw new Error("verify-draft requires --draft, --dir, --repository, and --version");
+      throw new Error(`${command} requires --draft, --dir, --repository, and --version`);
     }
-    const verified = verifyForkDraft({
+    const verified = (command === "verify-draft" ? verifyForkDraft : readForkDraftProvenance)({
       draft: readJson<ForkDraft>(values.draft),
       dir: values.dir,
       repository: values.repository,
@@ -1115,6 +1210,7 @@ function main() {
         repository: { type: "string" },
         "build-run-id": { type: "string" },
         "build-run-attempt": { type: "string" },
+        "default-branch": { type: "string" },
         "draft-sums": { type: "string" },
         "kept-sums": { type: "string" },
       },
@@ -1125,6 +1221,7 @@ function main() {
       "repository",
       "build-run-id",
       "build-run-attempt",
+      "default-branch",
       "draft-sums",
       "kept-sums",
     ] as const) {
@@ -1139,16 +1236,17 @@ function main() {
         id: Number(values["build-run-id"]),
         attempt: Number(values["build-run-attempt"]),
       }),
+      defaultBranch: values["default-branch"]!,
       draftSums: readFileSync(values["draft-sums"]!, "utf8"),
       keptSums: existsSync(keptSums) ? readFileSync(keptSums, "utf8") : null,
     });
     if (problems.length > 0) {
       throw new Error(
-        `The draft cannot publish until its build passed every required check:\n- ${problems.join("\n- ")}\nWhile WINDOWS_CLEAN_RUNNER is unset a build skips the fresh Windows 11 checks: set it to the registered runner's label, delete the draft, cut the version again with build, then publish.`,
+        `The draft cannot publish until its build passed every required check:\n- ${problems.join("\n- ")}\nDelete the draft and cut the version again with build from the default branch, then publish.`,
       );
     }
     process.stdout.write(
-      `Build run ${values["build-run-id"]} attempt ${values["build-run-attempt"]} passed every required check: ${FORK_RELEASE_REQUIRED_JOBS.map((job) => job.check).join(", ")}.\n`,
+      `Build run ${values["build-run-id"]} attempt ${values["build-run-attempt"]} passed every required check: ${FORK_RELEASE_REQUIRED_JOBS.map((job) => job.check).join(", ")}, and the fresh Windows 11 checks whenever it ran them.\n`,
     );
     return;
   }
@@ -1185,7 +1283,7 @@ function main() {
   }
 
   throw new Error(
-    `Unknown command "${command ?? ""}". Expected resolve, assemble, verify-bundle, find-draft, verify-draft, verify-checks, or check-release.`,
+    `Unknown command "${command ?? ""}". Expected resolve, assemble, verify-bundle, find-draft, read-provenance, verify-draft, verify-checks, or check-release.`,
   );
 }
 
