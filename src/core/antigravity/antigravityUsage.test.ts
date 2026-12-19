@@ -220,8 +220,7 @@ describe("the Antigravity allowance", () => {
 
 /**
  * Intent: a weekly reading older than READING_STALE_AFTER_MS drops its seat
- * out of the weighted pace; the captain asked that it be fixed and "stays
- * read", so every enabled signed-in account is read on a timer under that
+ * out of the weighted pace, so every enabled signed-in account is read on a timer under that
  * limit, one failed poll cannot age it past the limit, and a stopped or
  * ineligible account is never read or kept.
  */

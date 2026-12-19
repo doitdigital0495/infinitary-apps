@@ -9,7 +9,7 @@ import { AntigravityHome } from "./antigravityHome";
 import { KEEP_CURRENT_FIRST_MS, KEEP_CURRENT_MS } from "./antigravityUsage";
 
 /**
- * Intent: the captain's "make sure it stays read" - the home's standing
+ * Intent: a weekly reading must not age past the stale limit unattended - the home's standing
  * allowance read publishes a fresh weekly reading with no turn and no press,
  * and stops with the quota clock that starts it (a stopped home writes
  * nothing, docs/devices.md, "The stop").
