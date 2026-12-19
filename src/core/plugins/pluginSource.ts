@@ -159,6 +159,7 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
   const packed = join(workDir, "packed");
   await mkdir(packed, { recursive: true });
   let stdout: string;
+  const scriptShell = await noScriptShell(workDir);
   try {
     // A throwaway cache of its own: nothing this install fetches is read
     // back by any other, and nothing another left behind is trusted here.
@@ -168,7 +169,7 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
         "pack",
         spec,
         "--ignore-scripts",
-        ...noScriptShell(),
+        ...scriptShell,
         "--json",
         "--pack-destination",
         packed,
@@ -212,12 +213,25 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
 /**
  * npm 10 runs a folder's `prepare` on `npm pack` even under
  * `--ignore-scripts` (pacote's folder fetcher ignores the flag; npm 11
- * honours it). Pointing the script shell at `true` makes that one script a
- * no-op on every npm, without changing the packed bytes or how npm reads
- * the spec. Windows has no such shell to name, so there the flag alone holds.
+ * honours it). Off Windows, the script shell is a do-nothing script this
+ * install writes itself and names by absolute path: a bare name would be
+ * looked up on a path the package can put its own folders on. Windows has
+ * no such shell to name, so npm older than 11 is refused there before it
+ * packs anything.
  */
-function noScriptShell(): string[] {
-  return hostPlatform() === "win32" ? [] : ["--script-shell", "true"];
+async function noScriptShell(workDir: string): Promise<string[]> {
+  if (hostPlatform() === "win32") {
+    const version = (await run("npm", ["--version"], workDir)).trim();
+    if (Number.parseInt(version, 10) < 11) {
+      throw new PluginSourceError(
+        `Could not add it from npm: npm ${version} would run its scripts; npm 11 or newer is needed here.`,
+      );
+    }
+    return [];
+  }
+  const shell = join(workDir, "no-script-shell");
+  await writeFile(shell, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+  return ["--script-shell", shell];
 }
 
 async function run(file: string, args: string[], cwd: string): Promise<string> {
