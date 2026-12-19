@@ -37,7 +37,7 @@ describe("fork-actions allowlist and apply planner", () => {
     expect(allowlist.activeWorkflows).not.toContain(".github/workflows/contributor-agreement.yml");
   });
 
-  // The captain chose merge commits only so an upstream sync keeps its history (INA-26 review).
+  // Only merge commits, so an upstream sync keeps upstream's tags in fork main's history.
   it("lets the fork merge a change only by a merge commit and plans the fix when squash is allowed", () => {
     const squashing = evaluateForkSnapshot(
       {
