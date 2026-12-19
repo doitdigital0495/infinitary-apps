@@ -159,6 +159,23 @@ Bank answers are marked as data from outside (`bank-data`) and replaced with a n
 Bank consent lasts at most 180 days: Infinitary shows a notice a week before it ends and shows **Sign in again** when it expires.
 Removing a bank row ends its session at Enable Banking and forgets its keys in Secrets once no bank rows remain.
 
+## ClickUp
+
+ClickUp connects through your personal API token, with one row for each workspace the token reaches.
+
+1. In ClickUp, open your avatar, then **Settings** and **Apps**, and copy your personal API token.
+2. Press **ClickUp** under **Connections** in **Settings → Integrations**.
+3. Paste the token into the field and press **Connect ClickUp**.
+
+Infinitary checks the token with ClickUp and keeps it in [Secrets](/secrets/), hidden from your crew, and sends it only to `api.clickup.com`.
+Each row offers three actions, **read**, **change** and **comment**, all starting at **Asks you**.
+**change** and **comment** are asked for one ClickUp List at a time.
+Nothing can delete a task, List, comment or Doc.
+When ClickUp's rate limit stops a read, Infinitary waits and tries again; a change or comment is sent once and never repeated for you.
+ClickUp answers are marked as data from outside (`clickup-data`) and replaced with a note in saved conversations after 30 days, or at once from **Data** at the foot of the tab.
+When ClickUp stops accepting the token, the row shows **Sign in again**, which opens the token field.
+Removing the last row forgets the token in Secrets.
+
 ## MCP servers
 
 An MCP server is a program or a web address that offers actions to AI apps.

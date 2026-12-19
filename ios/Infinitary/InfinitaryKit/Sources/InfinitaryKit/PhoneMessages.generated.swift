@@ -2238,6 +2238,21 @@ public enum PhoneMessages {
     public static func `integrationsBankTypeBusiness`() -> String { PhoneWords.format("integrationsBankTypeBusiness", []) }
     public static func `integrationsBankTypeLabel`() -> String { PhoneWords.format("integrationsBankTypeLabel", []) }
     public static func `integrationsBankTypePersonal`() -> String { PhoneWords.format("integrationsBankTypePersonal", []) }
+    public static func `integrationsClickUpAccount`(`user`: String, `workspace`: String) -> String { PhoneWords.format("integrationsClickUpAccount", [`user`, `workspace`]) }
+    public static func `integrationsClickUpActionChange`() -> String { PhoneWords.format("integrationsClickUpActionChange", []) }
+    public static func `integrationsClickUpActionComment`() -> String { PhoneWords.format("integrationsClickUpActionComment", []) }
+    public static func `integrationsClickUpActionRead`() -> String { PhoneWords.format("integrationsClickUpActionRead", []) }
+    public static func `integrationsClickUpConnect`() -> String { PhoneWords.format("integrationsClickUpConnect", []) }
+    public static func `integrationsClickUpErrorBadToken`() -> String { PhoneWords.format("integrationsClickUpErrorBadToken", []) }
+    public static func `integrationsClickUpErrorNoSecrets`() -> String { PhoneWords.format("integrationsClickUpErrorNoSecrets", []) }
+    public static func `integrationsClickUpErrorNoWorkspaces`() -> String { PhoneWords.format("integrationsClickUpErrorNoWorkspaces", []) }
+    public static func `integrationsClickUpErrorRejected`() -> String { PhoneWords.format("integrationsClickUpErrorRejected", []) }
+    public static func `integrationsClickUpErrorRequestFailed`(`status`: String) -> String { PhoneWords.format("integrationsClickUpErrorRequestFailed", [`status`]) }
+    public static func `integrationsClickUpErrorSecretsLocked`() -> String { PhoneWords.format("integrationsClickUpErrorSecretsLocked", []) }
+    public static func `integrationsClickUpReplace`() -> String { PhoneWords.format("integrationsClickUpReplace", []) }
+    public static func `integrationsClickUpSetupLead`() -> String { PhoneWords.format("integrationsClickUpSetupLead", []) }
+    public static func `integrationsClickUpToken`() -> String { PhoneWords.format("integrationsClickUpToken", []) }
+    public static func `integrationsClickUpTokenPlaceholder`() -> String { PhoneWords.format("integrationsClickUpTokenPlaceholder", []) }
     public static func `integrationsClientFileNotTaken`(`name`: String) -> String { PhoneWords.format("integrationsClientFileNotTaken", [`name`]) }
     public static func `integrationsConfirmKeeps`(`asker`: String) -> String { PhoneWords.format("integrationsConfirmKeeps", [`asker`]) }
     public static func `integrationsConfirmNotNow`() -> String { PhoneWords.format("integrationsConfirmNotNow", []) }
@@ -5806,6 +5821,7 @@ public enum PhoneMessages {
     public static func `settingsModelsSummaryNew`(`count`: String) -> String { PhoneWords.format("settingsModelsSummaryNew", [`count`]) }
     public static func `settingsModelsSummaryNotInUse`(`count`: String) -> String { PhoneWords.format("settingsModelsSummaryNotInUse", [`count`]) }
     public static func `settingsOutsideDataBankData`() -> String { PhoneWords.format("settingsOutsideDataBankData", []) }
+    public static func `settingsOutsideDataClickUpData`() -> String { PhoneWords.format("settingsOutsideDataClickUpData", []) }
     public static func `settingsOutsideDataDelete`(`what`: String) -> String { PhoneWords.format("settingsOutsideDataDelete", [`what`]) }
     public static func `settingsOutsideDataDeleteButton`() -> String { PhoneWords.format("settingsOutsideDataDeleteButton", []) }
     public static func `settingsOutsideDataDescription`(`computer`: String, `days`: String, `what`: String) -> String { PhoneWords.format("settingsOutsideDataDescription", [`computer`, `days`, `what`]) }
@@ -9888,6 +9904,21 @@ extension PhoneWords {
         "integrationsBankTypeBusiness": [],
         "integrationsBankTypeLabel": [],
         "integrationsBankTypePersonal": [],
+        "integrationsClickUpAccount": ["user", "workspace"],
+        "integrationsClickUpActionChange": [],
+        "integrationsClickUpActionComment": [],
+        "integrationsClickUpActionRead": [],
+        "integrationsClickUpConnect": [],
+        "integrationsClickUpErrorBadToken": [],
+        "integrationsClickUpErrorNoSecrets": [],
+        "integrationsClickUpErrorNoWorkspaces": [],
+        "integrationsClickUpErrorRejected": [],
+        "integrationsClickUpErrorRequestFailed": ["status"],
+        "integrationsClickUpErrorSecretsLocked": [],
+        "integrationsClickUpReplace": [],
+        "integrationsClickUpSetupLead": [],
+        "integrationsClickUpToken": [],
+        "integrationsClickUpTokenPlaceholder": [],
         "integrationsClientFileNotTaken": ["name"],
         "integrationsConfirmKeeps": ["asker"],
         "integrationsConfirmNotNow": [],
@@ -13456,6 +13487,7 @@ extension PhoneWords {
         "settingsModelsSummaryNew": ["count"],
         "settingsModelsSummaryNotInUse": ["count"],
         "settingsOutsideDataBankData": [],
+        "settingsOutsideDataClickUpData": [],
         "settingsOutsideDataDelete": ["what"],
         "settingsOutsideDataDeleteButton": [],
         "settingsOutsideDataDescription": ["computer", "days", "what"],

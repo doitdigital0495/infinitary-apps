@@ -43,6 +43,20 @@ struct PhoneGoogleSection: View {
                 Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
                     .accessibilityIdentifier("google-problem")
             }
+            ForEach(google.clickupRows, id: \.id) { clickupRow in
+                VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                    Text(clickupRow.name ?? clickupRow.kind).font(PhoneFont.headline)
+                    if let summary = clickupRow.account {
+                        Text(summary).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
+                    }
+                    if clickupRow.health == "needs_reauth" {
+                        Text(PhoneMessages.phoneGoogleSignInAgainNeeded())
+                            .font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("clickup-row-\(clickupRow.id)")
+            }
             ForEach(google.bankRows, id: \.id) { bankRow in
                 VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                     Text(bankRow.name ?? bankRow.bank?.bank ?? PhoneMessages.integrationsBankChip())

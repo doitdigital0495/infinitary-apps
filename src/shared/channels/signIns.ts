@@ -17,6 +17,7 @@ import {
   bankLinkStartResponseSchema,
 } from "../bank";
 import { accountBudgetSchema } from "../budget";
+import { clickupConnectInputSchema } from "../clickup";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -580,6 +581,14 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([integrationKindSchema, integrationClientFileSchema]),
+    response: integrationsViewSchema,
+  },
+  // ClickUp: the pasted personal API token is checked, kept in Secrets and adds a row per workspace.
+  "inf:integrations:clickup:connect": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([clickupConnectInputSchema]),
     response: integrationsViewSchema,
   },
   // 1Password service account setup and captain-window item picker.

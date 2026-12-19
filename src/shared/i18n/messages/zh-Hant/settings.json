@@ -1295,6 +1295,7 @@
   "settingsModelsSummaryNew": "{count} 個新模型",
   "settingsModelsSummaryNotInUse": "{count} 個未使用",
   "settingsOutsideDataBankData": "銀行資料",
+  "settingsOutsideDataClickUpData": "ClickUp 資料",
   "settingsOutsideDataDelete": "刪除 {what}",
   "settingsOutsideDataDeleteButton": "刪除",
   "settingsOutsideDataDescription": "在 {computer} 以及執行你工作的電腦上的每一段已儲存的對話中，把你的大副和船員讀過的 {what}替換成一則說明。它在被讀取 {days} 天後也會自行刪除。",

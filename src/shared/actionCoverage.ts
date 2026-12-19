@@ -75,6 +75,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The captain's ticks on a bring card the app drew, sent with its one-time pass; it carries no value and is never a first mate operation",
   ],
+  "inf:integrations:clickup:connect": [
+    "credential",
+    "Connects ClickUp with a personal API token pasted by the captain in Settings; never a first mate operation, since no token may pass through an agent",
+  ],
   "inf:integrations:onepassword:connect": [
     "credential",
     "Connects 1Password with a service-account token pasted by the captain in Settings, or with the account name of their own 1Password app; never a first mate operation, since no token may pass through an agent and 1Password's own prompt is the captain's to answer",

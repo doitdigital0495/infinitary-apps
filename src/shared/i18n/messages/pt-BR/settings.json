@@ -1339,6 +1339,7 @@
   "settingsModelsSummaryNew": "novos: {count}",
   "settingsModelsSummaryNotInUse": "sem uso: {count}",
   "settingsOutsideDataBankData": "dados bancários",
+  "settingsOutsideDataClickUpData": "dados do ClickUp",
   "settingsOutsideDataDelete": "Excluir {what}",
   "settingsOutsideDataDeleteButton": "Excluir",
   "settingsOutsideDataDescription": "Substitui por uma nota o {what} que seu imediato e sua tripulação leram, em cada conversa salva, em {computer} e nos computadores que executam seu trabalho. Ele também some sozinho {days} dias depois de ser lido.",

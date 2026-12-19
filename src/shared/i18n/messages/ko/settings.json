@@ -1295,6 +1295,7 @@
   "settingsModelsSummaryNew": "{count}개 새로 추가됨",
   "settingsModelsSummaryNotInUse": "{count}개 사용 안 함",
   "settingsOutsideDataBankData": "은행 데이터",
+  "settingsOutsideDataClickUpData": "ClickUp 데이터",
   "settingsOutsideDataDelete": "{what} 삭제",
   "settingsOutsideDataDeleteButton": "삭제",
   "settingsOutsideDataDescription": "{computer}와 작업을 실행하는 컴퓨터의 저장된 모든 대화에서 일등항해사와 선원들이 읽은 {what}를 메모로 바꿔요. 읽은 지 {days}일이 지나면 저절로 지워지기도 해요.",

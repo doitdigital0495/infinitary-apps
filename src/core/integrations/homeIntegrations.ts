@@ -24,6 +24,7 @@ import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
 import { bankIntegration } from "./providers/bank/bankIntegration";
 import { ENABLE_BANKING_API_URL } from "./providers/bank/broker";
+import { clickupIntegration } from "./providers/clickup/clickupIntegration";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
@@ -125,6 +126,9 @@ export function startHomeIntegrations(options: {
   const bankStandInUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "ENABLE_BANKING_URL")?.trim();
+  const clickupStandInUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "CLICKUP_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   const outsideReads = new OutsideReads(paths.integrationsDir);
@@ -166,6 +170,13 @@ export function startHomeIntegrations(options: {
     keys: options.keys,
     baseUrl: bankStandInUrl || ENABLE_BANKING_API_URL,
     ...(bankStandInUrl ? { allowLoopbackBaseUrl: true } : {}),
+    now,
+    changed: () => integrationsChanged(),
+  });
+  const clickupBinding = clickupIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    ...(clickupStandInUrl ? { baseUrl: clickupStandInUrl, allowLoopbackBaseUrl: true } : {}),
     now,
     changed: () => integrationsChanged(),
   });
@@ -254,6 +265,7 @@ export function startHomeIntegrations(options: {
       ),
       ...(googleBinding ? [googleBinding] : []),
       bankBinding,
+      clickupBinding,
       mcpBinding,
       onePasswordBinding,
       integrationInbox.binding(),

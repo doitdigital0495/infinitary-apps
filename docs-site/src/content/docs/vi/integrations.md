@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#banks":
     "2ba05253601f7d79"
+  "#clickup":
+    "4e3501c97cc76be0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -193,6 +195,23 @@ Tài khoản ngân hàng kết nối chỉ đọc thông qua ứng dụng Enable
 Mỗi hàng ngân hàng cung cấp ba thao tác đọc — **accounts**, **balances** và **transactions** — tất cả bắt đầu ở mức **Asks you**. Infinitary không có đường dẫn thanh toán nào. Các lượt đọc dùng bộ nhớ đệm cục bộ ngắn (nêu rõ độ tuổi) và giữ trong giới hạn 4 lượt đọc trực tiếp mỗi tài khoản trong 24 giờ. Dữ liệu trả về được đánh dấu là dữ liệu bên ngoài (`bank-data`) và được thay thế sau 30 ngày hoặc ngay lập tức trong mục **Data**. Quyền đồng ý kéo dài tối đa 180 ngày kèm thông báo trước một tuần; xóa hàng sẽ kết thúc phiên tại Enable Banking và xóa khóa trong Secrets.
 
 Số dư và giao dịch trong bộ nhớ đệm hết hạn sau 30 ngày và cũng được xóa bằng nút **Xóa** trong mục **Dữ liệu** ở cuối thẻ (dấu thời gian giới hạn đọc 24 giờ vẫn được giữ riêng).
+
+## ClickUp {#clickup}
+
+ClickUp kết nối bằng mã API cá nhân của bạn, với một hàng cho mỗi không gian làm việc mà mã truy cập được.
+
+1. Trong ClickUp, mở ảnh đại diện, rồi chọn **Cài đặt** và **Ứng dụng**, và sao chép mã API cá nhân của bạn.
+2. Nhấn **ClickUp** trong mục **Kết nối** ở **Cài đặt → Tích hợp**.
+3. Dán mã vào ô và nhấn **Kết nối ClickUp**.
+
+Infinitary kiểm tra mã với ClickUp, giữ trong [Bí mật](/vi/secrets/), ẩn với thủy thủ đoàn, và chỉ gửi tới `api.clickup.com`.
+Mỗi hàng có ba hành động, **read**, **change** và **comment**, đều bắt đầu ở **Asks you**.
+**change** và **comment** được hỏi cho một danh sách ClickUp mỗi lần.
+Không gì có thể xóa một tác vụ, danh sách, bình luận hay tài liệu.
+Khi giới hạn tốc độ của ClickUp chặn một lần đọc, Infinitary chờ rồi thử lại; một thay đổi hoặc bình luận chỉ gửi một lần và không bao giờ được lặp lại thay bạn.
+Câu trả lời của ClickUp được đánh dấu là dữ liệu từ bên ngoài (`clickup-data`) và được thay bằng ghi chú trong các cuộc trò chuyện đã lưu sau 30 ngày, hoặc ngay từ **Dữ liệu** ở cuối tab.
+Khi ClickUp không còn chấp nhận mã, hàng hiện **Đăng nhập lại**, mở ô nhập mã.
+Xóa hàng cuối cùng sẽ quên mã trong Bí mật.
 
 ## Máy chủ MCP {#mcp-servers}
 

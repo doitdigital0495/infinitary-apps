@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#banks":
     "2ba05253601f7d79"
+  "#clickup":
+    "4e3501c97cc76be0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -193,6 +195,23 @@ Infinitary 把你的郵件、活動和檔案交給大副和船員時，會標示
 每家銀行列提供三個唯讀動作——**accounts**、**balances** 與 **transactions**——預設皆為 **Asks you**。Infinitary 中不存在任何付款路徑。讀取使用短期本機快取（標明快取時間），並將每個帳戶每 24 小時的即時讀取限制在 4 次以內。銀行回應會標記為外部資料（`bank-data`），30 天後或在 **Data** 中立即替換為提示。授權最長 180 天，到期前一週顯示提醒；移除時會在 Enable Banking 結束工作階段並忘記 Secrets 中的金鑰。
 
 快取的餘額與交易紀錄會在 30 天後過期，也可透過分頁底部**資料**中的**刪除**立即清除（24 小時讀取上限的時間戳會分開保留）。
+
+## ClickUp {#clickup}
+
+ClickUp 透過你的個人 API 權杖連線，權杖能存取的每個工作區各占一列。
+
+1. 在 ClickUp 中開啟你的頭像，選擇**設定**和**應用程式**，複製你的個人 API 權杖。
+2. 在**設定 → 整合**的**連線**中點選 **ClickUp**。
+3. 將權杖貼到欄位，點選**連線 ClickUp**。
+
+Infinitary 會向 ClickUp 檢查權杖，把它保存在[密鑰](/zh-hant/secrets/)中，對你的船員隱藏，並且只傳送到 `api.clickup.com`。
+每一列提供三個動作：**read**、**change** 和 **comment**，全部從 **Asks you** 開始。
+**change** 和 **comment** 每次針對一個 ClickUp 清單詢問。
+沒有任何動作能刪除任務、清單、留言或文件。
+ClickUp 的速率限制擋下讀取時，Infinitary 會等待並重試；更改或留言只傳送一次，不會替你重複。
+ClickUp 的回答會標示為來自外部的資料（`clickup-data`），在已儲存的對話中 30 天後，或立即透過分頁底部的**資料**，替換為一則說明。
+當 ClickUp 不再接受權杖時，該列顯示**重新登入**，會開啟權杖欄位。
+移除最後一列會讓密鑰中的權杖被遺忘。
 
 ## MCP 伺服器 {#mcp-servers}
 

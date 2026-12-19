@@ -1339,6 +1339,7 @@
   "settingsModelsSummaryNew": "nuevos: {count}",
   "settingsModelsSummaryNotInUse": "sin usar: {count}",
   "settingsOutsideDataBankData": "datos bancarios",
+  "settingsOutsideDataClickUpData": "datos de ClickUp",
   "settingsOutsideDataDelete": "Eliminar {what}",
   "settingsOutsideDataDeleteButton": "Eliminar",
   "settingsOutsideDataDescription": "Reemplaza por una nota el {what} que leyeron tu primer oficial y tu tripulación, en cada conversación guardada, en {computer} y en las computadoras que ejecutan tu trabajo. También se borra solo {days} días después de leerse.",

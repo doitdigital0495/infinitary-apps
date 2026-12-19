@@ -648,6 +648,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "PSD2 caps unattended AISP reads at 4 per account per 24 hours; additional calls serve the short cache and state its age, or wait for the 24-hour window to roll",
     ),
   },
+  // ClickUp over its REST API (docs/integrations.md, "ClickUp").
+  "src/core/integrations/providers/clickup/actions.ts": {
+    BODY_MAX: physical(
+      "a body over 100,000 characters is refused before sending; split the change into smaller calls",
+    ),
+  },
+  "src/core/integrations/providers/clickup/clickupIntegration.ts": {
+    RATE_WAIT_MAX_MS: outside(
+      "ClickUp's rate limit resets each minute, so a read waits at most 65 seconds; past that it answers that the limit still applied and the caller tries again later",
+    ),
+    ANSWER_MAX: physical(
+      "an answer over 150,000 characters is cut with words saying to ask for less; a narrower query or the next page returns the rest",
+    ),
+  },
   "src/core/integrations/providers/bank/bankIntegration.ts": {
     MAX_CONSENT_SECONDS: outside(
       "PSD2 and Enable Banking cap read-only bank consent at 180 days; the person renews via Sign in again in Settings -> Integrations",

@@ -1317,6 +1317,7 @@
   "settingsModelsSummaryNew": "{count} neu",
   "settingsModelsSummaryNotInUse": "{count} nicht in Gebrauch",
   "settingsOutsideDataBankData": "Bankdaten",
+  "settingsOutsideDataClickUpData": "ClickUp-Daten",
   "settingsOutsideDataDelete": "{what} löschen",
   "settingsOutsideDataDeleteButton": "Löschen",
   "settingsOutsideDataDescription": "Ersetzt die {what}, die dein erster Offizier und deine Crew gelesen haben, in jeder gespeicherten Unterhaltung durch eine Notiz, auf {computer} und auf den Computern, die deine Arbeit ausführen. Sie verschwinden außerdem von selbst {days} Tage, nachdem sie gelesen wurden.",

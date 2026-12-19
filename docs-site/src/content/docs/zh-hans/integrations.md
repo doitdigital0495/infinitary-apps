@@ -10,6 +10,8 @@ source:
     "c18e5e1e9d926033"
   "#banks":
     "2ba05253601f7d79"
+  "#clickup":
+    "4e3501c97cc76be0"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -193,6 +195,23 @@ Infinitary 把你的邮件、日程和文件交给大副和船员时，会标记
 每家银行行提供三个只读操作——**accounts**、**balances** 和 **transactions**——默认均为 **Asks you**。Infinitary 中不存在任何支付路径。读取使用短期本地缓存（标明缓存时长），并将每个账户每 24 小时的实时读取限制在 4 次以内。银行响应标记为外部数据（`bank-data`），30 天后或在 **Data** 中立即替换为提示。授权最长 180 天，到期前一周显示提醒；移除时会在 Enable Banking 结束会话并忘记 Secrets 中的密钥。
 
 缓存的余额和交易记录会在 30 天后过期，也可通过标签页底部**数据**中的**删除**立即清除（24 小时读取次数上限的时间戳单独保留）。
+
+## ClickUp {#clickup}
+
+ClickUp 通过你的个人 API 令牌连接，令牌能访问的每个工作区各占一行。
+
+1. 在 ClickUp 中打开你的头像，选择**设置**和**应用**，复制你的个人 API 令牌。
+2. 在**设置 → 集成**的**连接**中点击 **ClickUp**。
+3. 将令牌粘贴到输入框，点击**连接 ClickUp**。
+
+Infinitary 会向 ClickUp 检查令牌，把它保存在[密钥](/zh-hans/secrets/)中，对你的船员隐藏，并且只发送到 `api.clickup.com`。
+每一行提供三个操作：**read**、**change** 和 **comment**，全部从 **Asks you** 开始。
+**change** 和 **comment** 每次针对一个 ClickUp 列表询问。
+没有任何操作能删除任务、列表、评论或文档。
+ClickUp 的速率限制拦下读取时，Infinitary 会等待并重试；更改或评论只发送一次，不会替你重复。
+ClickUp 的回答会标记为来自外部的数据（`clickup-data`），在已保存的对话中 30 天后，或立即通过标签页底部的**数据**，替换为一条说明。
+当 ClickUp 不再接受令牌时，该行显示**重新登录**，会打开令牌输入框。
+移除最后一行会让密钥中的令牌被忘记。
 
 ## MCP 服务器 {#mcp-servers}
 

@@ -56,6 +56,7 @@ import {
   reconcileRows,
   replaceCommand,
 } from "./connectionRows";
+import { connectionViewFields } from "./connectionViewFields";
 import { saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { HELD_ROSTER_WORDS } from "./heldWords";
@@ -64,6 +65,7 @@ import { FIRSTMATE_READER } from "./outsideReads";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import { type BankServiceOps, createBankServiceOps } from "./providers/bank/serviceOps";
+import { type ClickUpServiceOps, createClickUpServiceOps } from "./providers/clickup/serviceOps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -1439,6 +1441,10 @@ Do not repeat this call; read ${name} to check what happened first.`
     return createBankServiceOps(this.options.bindings, () => this.changed());
   }
 
+  get clickup(): ClickUpServiceOps {
+    return createClickUpServiceOps(this.options.bindings, () => this.changed());
+  }
+
   /**
    * End the waiting sign-in. With `attempt`, only that attempt ends: a form
    * replacing its own server's attempt never ends one another window or a
@@ -1702,14 +1708,9 @@ Do not repeat this call; read ${name} to check what happened first.`
       health: row.connection.health,
       paused: row.settings.paused === true,
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
-      ...(row.connection.runsAt ? { runsAt: row.connection.runsAt } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
-      ...(row.connection.door ? { door: row.connection.door } : {}),
-      ...(row.connection.onepassword ? { onepassword: row.connection.onepassword } : {}),
-      ...(row.connection.signIn ? { signIn: true as const } : {}),
-      ...(row.connection.held ? { held: row.connection.held } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
-      ...(row.connection.bank ? { bank: row.connection.bank } : {}),
+      ...connectionViewFields(row.connection),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
       actions: row.connection.actions.map((spec) => {
         const enabled = this.isEnabled(row, spec);

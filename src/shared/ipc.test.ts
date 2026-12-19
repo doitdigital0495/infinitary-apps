@@ -689,6 +689,7 @@ describe("ipc contract", () => {
       "inf:integrations:bank:link-start",
       "inf:integrations:bank:prepare",
       "inf:integrations:check",
+      "inf:integrations:clickup:connect",
       "inf:integrations:client",
       "inf:integrations:configure",
       "inf:integrations:forget-place",

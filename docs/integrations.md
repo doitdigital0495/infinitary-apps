@@ -602,6 +602,23 @@ Renewing a bank row retires the superseded session and keeps existing approvals 
 Removing a bank row ends its session at Enable Banking (`DELETE /sessions/{id}`), deletes its cached data, and forgets the hidden RSA key in Secrets once no bank rows or pending revocations remain (retaining recoverable cleanup if revocation or key deletion fails).
 Older desktop views that do not list `bank-integration` receive `inf:integrations:list` and `inf:integrations` without `bank` rows or addable entries (`cardCompatibility.ts`); both the Android and iOS companion apps render linked bank rows under Settings -> Integrations with their status and consent notices.
 
+## ClickUp
+
+ClickUp (`clickup`, `src/core/integrations/providers/clickup/`) connects the person's ClickUp workspaces through ClickUp's REST API with a personal API token, one row per workspace the token reaches.
+Settings -> Integrations' `+ ClickUp` chip opens a form with one `SecretField`: the token is checked with `GET /api/v2/user` and `GET /api/v2/team`, kept as a hidden Secrets entry (`ClickUp API token`, never listed to the crew), and cleared from the field at once; a token ClickUp refuses is forgotten and creates no row.
+A pasted token that reaches more than one workspace adds one row each (`clickup-<workspace id>`), named `ClickUp`, then `ClickUp 2` and so on on a clash, with no reserved identity; connecting again with a new token keeps existing rows and adds new workspaces, and a 401 turns the rows to `needs_reauth` with Sign in again opening the token form.
+The token's owner and workspace form `accountIdentity`, so a token for a different person resets Always allow.
+Every call runs through the `clickup-api` Secrets broker (`broker.ts`), which declares `signIn: true`, sends the token as the whole `Authorization` header to `https://api.clickup.com` only (unpackaged runs may point `INFINITARY_CLICKUP_URL` at a local loopback stand-in; packaged builds ignore it), refuses redirects, and refuses any route not in the allow-list (`routes.ts`), a table of ClickUp v2 and v3 routes by method, each with what it does to the world and the place it touches.
+Three actions, all starting at Asks you: `read` (`GET` routes: tasks, views, Lists, folders, Spaces, custom fields, comments, time entries, Docs, chat, members), `change` (create and update a task, archive it, set or clear a custom field, add or remove a tag, move a task, update a List, add or edit time entries and Doc pages) and `comment` (a comment on a task or List, or a chat message, which can notify people).
+No route deletes a task, List, comment or Doc.
+`change` and `comment` are scoped to a place, the ClickUp List: a route on a task needs `list_id`, and the host reads the task's List from ClickUp before sending, refusing when it differs, so an Always allow for one List reaches only that List.
+A workspace id in a path must be the row's own, but ClickUp's other ids name no workspace, so one row does not fence a token that reaches several workspaces from a List in another; the row's name and about line say which workspace it is.
+A read that meets a rate limit (429) waits for ClickUp's reset (at most about a minute) and tries again, up to three attempts; a write is sent once and never retried, and one that failed after it was sent is an unknown outcome the caller checks by reading.
+Refusals carry ClickUp's status and `ECODE` only, never its own words.
+Every answer is fenced as `clickup-data` with `kept: { days: 30, what: "ClickUp data" }`, since task names, descriptions and comments are words anyone can write.
+Removing a row deletes only ClickUp's saved data (`IntegrationsServiceOptions.deleteOutside(label)`), and removing the last row forgets the token in Secrets.
+Older desktop views that do not list `clickup-integration` receive the views without `clickup` rows or addable entries (`cardCompatibility.ts`); both phone apps list the rows with their account and a sign-in-again notice.
+
 ## GitLab and GitHub Enterprise
 
 Each signed-in GitLab host (`gitlab`) and GitHub Enterprise host (`github-enterprise`) is its own integration (`providers/forgeHosts.ts`), over `ForgeSignIns` and its existing locked per-host files, health and renewal.

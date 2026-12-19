@@ -227,6 +227,8 @@ export type IntegrationConnection = {
   signIn?: true;
   /** Read-only bank connection facts (`IntegrationView.bank`). */
   bank?: IntegrationView["bank"];
+  /** The ClickUp workspace this row reads (`IntegrationView.clickup`). */
+  clickup?: IntegrationView["clickup"];
   /** What holds it unstarted, for Settings (`IntegrationView.held`). */
   held?: IntegrationView["held"];
   /**

@@ -52,6 +52,7 @@ import { splitIntegrations } from "./integrationSplit";
 import "./integrations.css";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { BankSetup } from "./BankSetup";
+import { ClickUpChip, ClickUpSetup, useClickUpSetup } from "./ClickUpSetup";
 import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
@@ -171,6 +172,7 @@ export function IntegrationsTab(
   const [bankOpen, setBankOpen] = useState<string | true | null>(null);
   const bankChip = useRef<HTMLButtonElement>(null);
   const hostSignIn = useForgeHostSignIn();
+  const clickup = useClickUpSetup(loaded, setView);
   const pending = useShellStore((s) => s.pendingForgeSignIn);
   // The words from outside this build keeps for a while, deleted in the Data section below.
   const [kept, setKept] = useState<readonly KeptOutsideData[]>([]);
@@ -683,9 +685,11 @@ export function IntegrationsTab(
                       setError(null);
                       setBankOpen(integration.id);
                     }
-                  : integration.host
-                    ? () => hostSignIn.connect(integration.host ?? "")
-                    : () => beginSignIn(integration.kind)
+                  : integration.kind === "clickup"
+                    ? () => clickup.setOpen(integration.id)
+                    : integration.host
+                      ? () => hostSignIn.connect(integration.host ?? "")
+                      : () => beginSignIn(integration.kind)
           }
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
@@ -729,6 +733,14 @@ export function IntegrationsTab(
           >
             {googleReturn.cleared}
           </p>
+        )}
+        {integration.kind === "clickup" && clickup.open === integration.id && (
+          <ClickUpSetup
+            key={`replace-${integration.id}`}
+            replace
+            onConnected={clickup.connected}
+            onCancel={() => clickup.setOpen(null)}
+          />
         )}
         {integration.kind === "bank" && bankOpen === integration.id && (
           <BankSetup
@@ -949,6 +961,7 @@ export function IntegrationsTab(
     onePasswordSetup === "connect" ||
     adding ||
     bankOpen === true ||
+    clickup.open === true ||
     (setup && !googleRow) ||
     (notice !== null && !view.integrations.some((row) => row.kind === notice)) ||
     (browser !== null && !view.integrations.some((row) => row.kind === browser));
@@ -1056,6 +1069,18 @@ export function IntegrationsTab(
                         {plusIcon}
                         <span>{m.integrationsBankChip()}</span>
                       </button>
+                    ) : kind.kind === "clickup" ? (
+                      <ClickUpChip
+                        name={kind.name}
+                        setup={clickup}
+                        onPress={() => {
+                          setError(null);
+                          setAdding(false);
+                          setSetup(false);
+                          setOnePasswordSetup(null);
+                          setBankOpen(null);
+                        }}
+                      />
                     ) : kind.kind === "google" && googleNeedsSetup ? (
                       <button
                         type="button"
@@ -1247,6 +1272,16 @@ export function IntegrationsTab(
                 onCancel={() => {
                   setBankOpen(null);
                   bankChip.current?.focus();
+                }}
+              />
+            )}
+            {clickup.open === true && (
+              <ClickUpSetup
+                key="new-clickup"
+                onConnected={clickup.connected}
+                onCancel={() => {
+                  clickup.setOpen(null);
+                  clickup.chip.current?.focus();
                 }}
               />
             )}

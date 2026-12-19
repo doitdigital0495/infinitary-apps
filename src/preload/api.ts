@@ -1057,6 +1057,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             ? invoke("inf:integrations:bank:link-cancel")
             : invoke("inf:integrations:bank:link-cancel", input),
       },
+      clickup: {
+        connect: (input) => invoke("inf:integrations:clickup:connect", input),
+      },
       onepassword: {
         connect: (input) => invoke("inf:integrations:onepassword:connect", input),
         desktop: () => invoke("inf:integrations:onepassword:desktop"),
