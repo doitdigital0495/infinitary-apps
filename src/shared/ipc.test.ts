@@ -693,6 +693,7 @@ describe("ipc contract", () => {
       "inf:integrations:clickup:connect",
       "inf:integrations:client",
       "inf:integrations:configure",
+      "inf:integrations:eboekhouden:connect",
       "inf:integrations:forget-place",
       "inf:integrations:inbox-link",
       "inf:integrations:list",

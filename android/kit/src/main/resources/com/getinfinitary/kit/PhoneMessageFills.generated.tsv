@@ -2265,6 +2265,25 @@ integrationsConnectOfferButton
 integrationsConnectOfferNotNow		
 integrationsConnectOfferOpen	name	
 integrationsConnectOfferTitle	name	
+integrationsEboekhoudenActionChange		
+integrationsEboekhoudenActionRead		
+integrationsEboekhoudenActionRemove		
+integrationsEboekhoudenActionSendInvoice		
+integrationsEboekhoudenCancel		
+integrationsEboekhoudenChip		
+integrationsEboekhoudenConnect		
+integrationsEboekhoudenConnecting		
+integrationsEboekhoudenErrorNoSecrets		
+integrationsEboekhoudenErrorNotConnected		
+integrationsEboekhoudenErrorRejected		
+integrationsEboekhoudenErrorSecretsLocked		
+integrationsEboekhoudenErrorTokenEmpty		
+integrationsEboekhoudenErrorUnreachable		
+integrationsEboekhoudenReplace		
+integrationsEboekhoudenSaveToken		
+integrationsEboekhoudenToken		
+integrationsEboekhoudenTokenHint		
+integrationsEboekhoudenTokenPlaceholder		
 integrationsForgeSignedIn	name	
 integrationsGoogleAgentOn		
 integrationsGoogleAgentRefused		
@@ -5860,6 +5879,7 @@ settingsOutsideDataClickUpData
 settingsOutsideDataDelete	what	
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	
+settingsOutsideDataEboekhoudenData		
 settingsOutsideDataGoogleContent		
 settingsPanelsAppOnlyHides		
 settingsPanelsBottom		

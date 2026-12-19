@@ -2271,6 +2271,25 @@ public enum PhoneMessages {
     public static func `integrationsConnectOfferNotNow`() -> String { PhoneWords.format("integrationsConnectOfferNotNow", []) }
     public static func `integrationsConnectOfferOpen`(`name`: String) -> String { PhoneWords.format("integrationsConnectOfferOpen", [`name`]) }
     public static func `integrationsConnectOfferTitle`(`name`: String) -> String { PhoneWords.format("integrationsConnectOfferTitle", [`name`]) }
+    public static func `integrationsEboekhoudenActionChange`() -> String { PhoneWords.format("integrationsEboekhoudenActionChange", []) }
+    public static func `integrationsEboekhoudenActionRead`() -> String { PhoneWords.format("integrationsEboekhoudenActionRead", []) }
+    public static func `integrationsEboekhoudenActionRemove`() -> String { PhoneWords.format("integrationsEboekhoudenActionRemove", []) }
+    public static func `integrationsEboekhoudenActionSendInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionSendInvoice", []) }
+    public static func `integrationsEboekhoudenCancel`() -> String { PhoneWords.format("integrationsEboekhoudenCancel", []) }
+    public static func `integrationsEboekhoudenChip`() -> String { PhoneWords.format("integrationsEboekhoudenChip", []) }
+    public static func `integrationsEboekhoudenConnect`() -> String { PhoneWords.format("integrationsEboekhoudenConnect", []) }
+    public static func `integrationsEboekhoudenConnecting`() -> String { PhoneWords.format("integrationsEboekhoudenConnecting", []) }
+    public static func `integrationsEboekhoudenErrorNoSecrets`() -> String { PhoneWords.format("integrationsEboekhoudenErrorNoSecrets", []) }
+    public static func `integrationsEboekhoudenErrorNotConnected`() -> String { PhoneWords.format("integrationsEboekhoudenErrorNotConnected", []) }
+    public static func `integrationsEboekhoudenErrorRejected`() -> String { PhoneWords.format("integrationsEboekhoudenErrorRejected", []) }
+    public static func `integrationsEboekhoudenErrorSecretsLocked`() -> String { PhoneWords.format("integrationsEboekhoudenErrorSecretsLocked", []) }
+    public static func `integrationsEboekhoudenErrorTokenEmpty`() -> String { PhoneWords.format("integrationsEboekhoudenErrorTokenEmpty", []) }
+    public static func `integrationsEboekhoudenErrorUnreachable`() -> String { PhoneWords.format("integrationsEboekhoudenErrorUnreachable", []) }
+    public static func `integrationsEboekhoudenReplace`() -> String { PhoneWords.format("integrationsEboekhoudenReplace", []) }
+    public static func `integrationsEboekhoudenSaveToken`() -> String { PhoneWords.format("integrationsEboekhoudenSaveToken", []) }
+    public static func `integrationsEboekhoudenToken`() -> String { PhoneWords.format("integrationsEboekhoudenToken", []) }
+    public static func `integrationsEboekhoudenTokenHint`() -> String { PhoneWords.format("integrationsEboekhoudenTokenHint", []) }
+    public static func `integrationsEboekhoudenTokenPlaceholder`() -> String { PhoneWords.format("integrationsEboekhoudenTokenPlaceholder", []) }
     public static func `integrationsForgeSignedIn`(`name`: String) -> String { PhoneWords.format("integrationsForgeSignedIn", [`name`]) }
     public static func `integrationsGoogleAgentOn`() -> String { PhoneWords.format("integrationsGoogleAgentOn", []) }
     public static func `integrationsGoogleAgentRefused`() -> String { PhoneWords.format("integrationsGoogleAgentRefused", []) }
@@ -5866,6 +5885,7 @@ public enum PhoneMessages {
     public static func `settingsOutsideDataDelete`(`what`: String) -> String { PhoneWords.format("settingsOutsideDataDelete", [`what`]) }
     public static func `settingsOutsideDataDeleteButton`() -> String { PhoneWords.format("settingsOutsideDataDeleteButton", []) }
     public static func `settingsOutsideDataDescription`(`computer`: String, `days`: String, `what`: String) -> String { PhoneWords.format("settingsOutsideDataDescription", [`computer`, `days`, `what`]) }
+    public static func `settingsOutsideDataEboekhoudenData`() -> String { PhoneWords.format("settingsOutsideDataEboekhoudenData", []) }
     public static func `settingsOutsideDataGoogleContent`() -> String { PhoneWords.format("settingsOutsideDataGoogleContent", []) }
     public static func `settingsPanelsAppOnlyHides`() -> String { PhoneWords.format("settingsPanelsAppOnlyHides", []) }
     public static func `settingsPanelsBottom`() -> String { PhoneWords.format("settingsPanelsBottom", []) }
@@ -10000,6 +10020,25 @@ extension PhoneWords {
         "integrationsConnectOfferNotNow": [],
         "integrationsConnectOfferOpen": ["name"],
         "integrationsConnectOfferTitle": ["name"],
+        "integrationsEboekhoudenActionChange": [],
+        "integrationsEboekhoudenActionRead": [],
+        "integrationsEboekhoudenActionRemove": [],
+        "integrationsEboekhoudenActionSendInvoice": [],
+        "integrationsEboekhoudenCancel": [],
+        "integrationsEboekhoudenChip": [],
+        "integrationsEboekhoudenConnect": [],
+        "integrationsEboekhoudenConnecting": [],
+        "integrationsEboekhoudenErrorNoSecrets": [],
+        "integrationsEboekhoudenErrorNotConnected": [],
+        "integrationsEboekhoudenErrorRejected": [],
+        "integrationsEboekhoudenErrorSecretsLocked": [],
+        "integrationsEboekhoudenErrorTokenEmpty": [],
+        "integrationsEboekhoudenErrorUnreachable": [],
+        "integrationsEboekhoudenReplace": [],
+        "integrationsEboekhoudenSaveToken": [],
+        "integrationsEboekhoudenToken": [],
+        "integrationsEboekhoudenTokenHint": [],
+        "integrationsEboekhoudenTokenPlaceholder": [],
         "integrationsForgeSignedIn": ["name"],
         "integrationsGoogleAgentOn": [],
         "integrationsGoogleAgentRefused": [],
@@ -13595,6 +13634,7 @@ extension PhoneWords {
         "settingsOutsideDataDelete": ["what"],
         "settingsOutsideDataDeleteButton": [],
         "settingsOutsideDataDescription": ["computer", "days", "what"],
+        "settingsOutsideDataEboekhoudenData": [],
         "settingsOutsideDataGoogleContent": [],
         "settingsPanelsAppOnlyHides": [],
         "settingsPanelsBottom": [],

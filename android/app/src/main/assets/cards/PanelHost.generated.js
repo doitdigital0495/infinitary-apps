@@ -78228,6 +78228,595 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connect ${name}`;
   }
+  function integrationsEboekhoudenActionChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء أو تغيير سجلات e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-Datensätze anlegen oder ändern`;
+      case "es":
+        return `Crear o cambiar registros de e-Boekhouden`;
+      case "fr":
+        return `Créer ou modifier des enregistrements e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden のレコードを作成または変更`;
+      case "ko":
+        return `e-Boekhouden 레코드 만들기 또는 변경`;
+      case "pt-BR":
+        return `Criar ou alterar registros do e-Boekhouden`;
+      case "ru":
+        return `Создавать или менять записи e-Boekhouden`;
+      case "vi":
+        return `Tạo hoặc thay đổi bản ghi e-Boekhouden`;
+      case "zh-Hans":
+        return `创建或更改 e-Boekhouden 记录`;
+      case "zh-Hant":
+        return `建立或變更 e-Boekhouden 記錄`;
+      case "en-XA":
+        return `[Çŕéáţé öŕ çĥáñĝé é-Ɓöéķĥöûðéñ ŕéçöŕðš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create or change e-Boekhouden records‬`;
+    }
+    return `Create or change e-Boekhouden records`;
+  }
+  function integrationsEboekhoudenActionRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة محاسبة e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-Buchhaltung lesen`;
+      case "es":
+        return `Leer la contabilidad de e-Boekhouden`;
+      case "fr":
+        return `Lire la comptabilité e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden の帳簿を読み取る`;
+      case "ko":
+        return `e-Boekhouden 장부 읽기`;
+      case "pt-BR":
+        return `Ler a contabilidade do e-Boekhouden`;
+      case "ru":
+        return `Читать бухгалтерию e-Boekhouden`;
+      case "vi":
+        return `Đọc sổ sách e-Boekhouden`;
+      case "zh-Hans":
+        return `读取 e-Boekhouden 账簿`;
+      case "zh-Hant":
+        return `讀取 e-Boekhouden 帳簿`;
+      case "en-XA":
+        return `[Ŕéáð é-Ɓöéķĥöûðéñ ƀööķķééþîñĝ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read e-Boekhouden bookkeeping‬`;
+    }
+    return `Read e-Boekhouden bookkeeping`;
+  }
+  function integrationsEboekhoudenActionRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف مراكز التكلفة والمنتجات`;
+      case "de":
+        return `Kostenstellen und Produkte löschen`;
+      case "es":
+        return `Eliminar centros de coste y productos`;
+      case "fr":
+        return `Supprimer des centres de coûts et des produits`;
+      case "ja":
+        return `コストセンターと製品を削除`;
+      case "ko":
+        return `원가 센터와 제품 삭제`;
+      case "pt-BR":
+        return `Excluir centros de custo e produtos`;
+      case "ru":
+        return `Удалять центры затрат и товары`;
+      case "vi":
+        return `Xóa trung tâm chi phí và sản phẩm`;
+      case "zh-Hans":
+        return `删除成本中心和产品`;
+      case "zh-Hant":
+        return `刪除成本中心與產品`;
+      case "en-XA":
+        return `[Ðéļéţé çöšţ çéñţéŕš áñð þŕöðûçţš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete cost centers and products‬`;
+    }
+    return `Delete cost centers and products`;
+  }
+  function integrationsEboekhoudenActionSendInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء فاتورة وإرسالها بالبريد إلى العميل`;
+      case "de":
+        return `Rechnung per E-Mail an einen Kunden senden`;
+      case "es":
+        return `Enviar una factura por correo a un cliente`;
+      case "fr":
+        return `Envoyer une facture par e-mail à un client`;
+      case "ja":
+        return `請求書を顧客にメール送信`;
+      case "ko":
+        return `청구서를 고객에게 이메일로 보내기`;
+      case "pt-BR":
+        return `Enviar uma fatura por e-mail a um cliente`;
+      case "ru":
+        return `Отправить счёт клиенту по почте`;
+      case "vi":
+        return `Gửi hóa đơn qua email cho khách hàng`;
+      case "zh-Hans":
+        return `通过电子邮件向客户发送发票`;
+      case "zh-Hant":
+        return `透過電子郵件向客戶寄送發票`;
+      case "en-XA":
+        return `[Éɱáîļ áñ îñṽöîçé ţö á çûšţöɱéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Email an invoice to a customer‬`;
+    }
+    return `Email an invoice to a customer`;
+  }
+  function integrationsEboekhoudenCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function integrationsEboekhoudenChip() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden`;
+      case "es":
+        return `e-Boekhouden`;
+      case "fr":
+        return `e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden`;
+      case "ko":
+        return `e-Boekhouden`;
+      case "pt-BR":
+        return `e-Boekhouden`;
+      case "ru":
+        return `e-Boekhouden`;
+      case "vi":
+        return `e-Boekhouden`;
+      case "zh-Hans":
+        return `e-Boekhouden`;
+      case "zh-Hant":
+        return `e-Boekhouden`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden‬`;
+    }
+    return `e-Boekhouden`;
+  }
+  function integrationsEboekhoudenConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden verbinden`;
+      case "es":
+        return `Conectar e-Boekhouden`;
+      case "fr":
+        return `Connecter e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden を接続`;
+      case "ko":
+        return `e-Boekhouden 연결`;
+      case "pt-BR":
+        return `Conectar e-Boekhouden`;
+      case "ru":
+        return `Подключить e-Boekhouden`;
+      case "vi":
+        return `Kết nối e-Boekhouden`;
+      case "zh-Hans":
+        return `连接 e-Boekhouden`;
+      case "zh-Hant":
+        return `連線 e-Boekhouden`;
+      case "en-XA":
+        return `[Çöññéçţ é-Ɓöéķĥöûðéñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect e-Boekhouden‬`;
+    }
+    return `Connect e-Boekhouden`;
+  }
+  function integrationsEboekhoudenConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال…`;
+      case "de":
+        return `Verbinde…`;
+      case "es":
+        return `Conectando…`;
+      case "fr":
+        return `Connexion…`;
+      case "ja":
+        return `接続中…`;
+      case "ko":
+        return `연결 중…`;
+      case "pt-BR":
+        return `Conectando…`;
+      case "ru":
+        return `Подключение…`;
+      case "vi":
+        return `Đang kết nối…`;
+      case "zh-Hans":
+        return `正在连接…`;
+      case "zh-Hant":
+        return `正在連線…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Connecting…‬`;
+    }
+    return `Connecting…`;
+  }
+  function integrationsEboekhoudenErrorNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ e-Boekhouden رمز API في الأسرار، وهو غير متاح على هذا الكمبيوتر.`;
+      case "de":
+        return `e-Boekhouden speichert seinen API-Token in Secrets, was auf diesem Computer nicht verfügbar ist.`;
+      case "es":
+        return `e-Boekhouden guarda su token de API en Secretos, que no está disponible en este equipo.`;
+      case "fr":
+        return `e-Boekhouden conserve son jeton d'API dans Secrets, indisponible sur cet ordinateur.`;
+      case "ja":
+        return `e-Boekhouden は API トークンをシークレットに保存しますが、このコンピュータでは利用できません。`;
+      case "ko":
+        return `e-Boekhouden은 API 토큰을 보안 저장소에 보관하지만 이 컴퓨터에서는 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O e-Boekhouden guarda seu token de API em Segredos, indisponível neste computador.`;
+      case "ru":
+        return `e-Boekhouden хранит API-токен в Секретах, которые недоступны на этом компьютере.`;
+      case "vi":
+        return `e-Boekhouden lưu mã thông báo API trong Bí mật, nhưng máy tính này không hỗ trợ.`;
+      case "zh-Hans":
+        return `e-Boekhouden 将 API 令牌保存在“密钥”中，此电脑不提供该功能。`;
+      case "zh-Hant":
+        return `e-Boekhouden 會將 API 權杖儲存在「密鑰」中，此電腦未提供該功能。`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ķééþš îţš ÅÞÎ ţöķéñ îñ Šéçŕéţš, ŵĥîçĥ ţĥîš çöɱþûţéŕ ðöéš ñöţ öƒƒéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden keeps its API token in Secrets, which this computer does not offer.‬`;
+    }
+    return `e-Boekhouden keeps its API token in Secrets, which this computer does not offer.`;
+  }
+  function integrationsEboekhoudenErrorNotConnected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال e-Boekhouden هذا لم يعد موجودًا.`;
+      case "de":
+        return `Diese e-Boekhouden-Verbindung gibt es nicht mehr.`;
+      case "es":
+        return `Esa conexión de e-Boekhouden ya no existe.`;
+      case "fr":
+        return `Cette connexion e-Boekhouden n'existe plus.`;
+      case "ja":
+        return `その e-Boekhouden の接続はもうありません。`;
+      case "ko":
+        return `그 e-Boekhouden 연결은 더 이상 없습니다.`;
+      case "pt-BR":
+        return `Essa conexão do e-Boekhouden não existe mais.`;
+      case "ru":
+        return `Этого подключения e-Boekhouden больше нет.`;
+      case "vi":
+        return `Kết nối e-Boekhouden đó không còn nữa.`;
+      case "zh-Hans":
+        return `该 e-Boekhouden 连接已不存在。`;
+      case "zh-Hant":
+        return `該 e-Boekhouden 連線已不存在。`;
+      case "en-XA":
+        return `[Ţĥáţ é-Ɓöéķĥöûðéñ çöññéçţîöñ ñö ļöñĝéŕ éẋîšţš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That e-Boekhouden connection no longer exists.‬`;
+    }
+    return `That e-Boekhouden connection no longer exists.`;
+  }
+  function integrationsEboekhoudenErrorRejected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل e-Boekhouden هذا الرمز. تحقق منه في e-Boekhouden ضمن الإعدادات، رموز API.`;
+      case "de":
+        return `e-Boekhouden hat diesen Token nicht akzeptiert. Prüfe ihn in e-Boekhouden unter Einstellungen, API-Token.`;
+      case "es":
+        return `e-Boekhouden no aceptó este token. Compruébalo en e-Boekhouden, en Configuración, tokens de API.`;
+      case "fr":
+        return `e-Boekhouden n'a pas accepté ce jeton. Vérifiez-le dans e-Boekhouden, sous Réglages, jetons d'API.`;
+      case "ja":
+        return `e-Boekhouden はこのトークンを受け付けませんでした。e-Boekhouden の設定、API トークンで確認してください。`;
+      case "ko":
+        return `e-Boekhouden이 이 토큰을 받지 않았습니다. e-Boekhouden 설정의 API 토큰에서 확인하세요.`;
+      case "pt-BR":
+        return `O e-Boekhouden não aceitou este token. Confira no e-Boekhouden, em Configurações, tokens de API.`;
+      case "ru":
+        return `e-Boekhouden не принял этот токен. Проверьте его в e-Boekhouden: Настройки, API-токены.`;
+      case "vi":
+        return `e-Boekhouden không nhận mã thông báo này. Hãy kiểm tra trong e-Boekhouden, mục Cài đặt, mã thông báo API.`;
+      case "zh-Hans":
+        return `e-Boekhouden 不接受此令牌。请在 e-Boekhouden 的设置、API 令牌中检查。`;
+      case "zh-Hant":
+        return `e-Boekhouden 不接受此權杖。請在 e-Boekhouden 的設定、API 權杖中檢查。`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ðîð ñöţ áççéþţ ţĥîš ţöķéñ. Çĥéçķ îţ îñ é-Ɓöéķĥöûðéñ ûñðéŕ Šéţţîñĝš, ÅÞÎ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden did not accept this token. Check it in e-Boekhouden under Settings, API tokens.‬`;
+    }
+    return `e-Boekhouden did not accept this token. Check it in e-Boekhouden under Settings, API tokens.`;
+  }
+  function integrationsEboekhoudenErrorSecretsLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسرار مقفلة أو غير متاحة. افتحها أو هيّئها أولًا في الإعدادات -> الأسرار.`;
+      case "de":
+        return `Secrets ist gesperrt oder nicht verfügbar. Entsperre oder richte es zuerst unter Einstellungen -> Secrets ein.`;
+      case "es":
+        return `Secretos está bloqueado o no disponible. Desbloquéalo o configúralo primero en Ajustes -> Secretos.`;
+      case "fr":
+        return `Secrets est verrouillé ou indisponible. Déverrouillez-le ou configurez-le d'abord dans Réglages -> Secrets.`;
+      case "ja":
+        return `シークレットがロックされているか利用できません。先に設定 -> シークレットでロック解除または設定してください。`;
+      case "ko":
+        return `보안 저장소가 잠겨 있거나 사용할 수 없습니다. 먼저 설정 -> 보안 저장소에서 잠금을 해제하거나 설정하세요.`;
+      case "pt-BR":
+        return `Segredos está bloqueado ou indisponível. Desbloqueie ou configure primeiro em Configurações -> Segredos.`;
+      case "ru":
+        return `Секреты заблокированы или недоступны. Сначала разблокируйте или настройте их в Настройки -> Секреты.`;
+      case "vi":
+        return `Bí mật đang bị khóa hoặc không khả dụng. Hãy mở khóa hoặc thiết lập trong Cài đặt -> Bí mật trước.`;
+      case "zh-Hans":
+        return `“密钥”已锁定或不可用。请先在“设置 -> 密钥”中解锁或设置。`;
+      case "zh-Hant":
+        return `「密鑰」已鎖定或無法使用。請先在「設定 -> 密鑰」中解鎖或設定。`;
+      case "en-XA":
+        return `[Šéçŕéţš îš ļöçķéð öŕ ûñáṽáîļáƀļé. Ûñļöçķ öŕ šéţ îţ ûþ îñ Šéţţîñĝš -> Šéçŕéţš ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets is locked or unavailable. Unlock or set it up in Settings -> Secrets first.‬`;
+    }
+    return `Secrets is locked or unavailable. Unlock or set it up in Settings -> Secrets first.`;
+  }
+  function integrationsEboekhoudenErrorTokenEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز API الخاص بـ e-Boekhouden.`;
+      case "de":
+        return `Füge einen e-Boekhouden-API-Token ein.`;
+      case "es":
+        return `Pega un token de API de e-Boekhouden.`;
+      case "fr":
+        return `Collez un jeton d'API e-Boekhouden.`;
+      case "ja":
+        return `e-Boekhouden の API トークンを貼り付けてください。`;
+      case "ko":
+        return `e-Boekhouden API 토큰을 붙여넣으세요.`;
+      case "pt-BR":
+        return `Cole um token de API do e-Boekhouden.`;
+      case "ru":
+        return `Вставьте API-токен e-Boekhouden.`;
+      case "vi":
+        return `Hãy dán mã thông báo API của e-Boekhouden.`;
+      case "zh-Hans":
+        return `请粘贴 e-Boekhouden 的 API 令牌。`;
+      case "zh-Hant":
+        return `請貼上 e-Boekhouden 的 API 權杖。`;
+      case "en-XA":
+        return `[Þášţé áñ é-Ɓöéķĥöûðéñ ÅÞÎ ţöķéñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste an e-Boekhouden API token.‬`;
+    }
+    return `Paste an e-Boekhouden API token.`;
+  }
+  function integrationsEboekhoudenErrorUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر الوصول إلى e-Boekhouden. حاول مرة أخرى بعد قليل.`;
+      case "de":
+        return `e-Boekhouden war nicht erreichbar. Versuche es gleich noch einmal.`;
+      case "es":
+        return `No se pudo contactar con e-Boekhouden. Inténtalo de nuevo en un momento.`;
+      case "fr":
+        return `Impossible de joindre e-Boekhouden. Réessayez dans un instant.`;
+      case "ja":
+        return `e-Boekhouden に接続できませんでした。しばらくしてからもう一度お試しください。`;
+      case "ko":
+        return `e-Boekhouden에 연결할 수 없습니다. 잠시 후 다시 시도하세요.`;
+      case "pt-BR":
+        return `Não foi possível alcançar o e-Boekhouden. Tente de novo em instantes.`;
+      case "ru":
+        return `Не удалось связаться с e-Boekhouden. Попробуйте ещё раз чуть позже.`;
+      case "vi":
+        return `Không kết nối được với e-Boekhouden. Hãy thử lại sau giây lát.`;
+      case "zh-Hans":
+        return `无法连接到 e-Boekhouden，请稍后再试。`;
+      case "zh-Hant":
+        return `無法連線到 e-Boekhouden，請稍後再試。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ é-Ɓöéķĥöûðéñ. Ţŕý áĝáîñ îñ á ɱöɱéñţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach e-Boekhouden. Try again in a moment.‬`;
+    }
+    return `Could not reach e-Boekhouden. Try again in a moment.`;
+  }
+  function integrationsEboekhoudenReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال الرمز`;
+      case "de":
+        return `Token ersetzen`;
+      case "es":
+        return `Reemplazar token`;
+      case "fr":
+        return `Remplacer le jeton`;
+      case "ja":
+        return `トークンを置換`;
+      case "ko":
+        return `토큰 교체`;
+      case "pt-BR":
+        return `Substituir token`;
+      case "ru":
+        return `Заменить токен`;
+      case "vi":
+        return `Thay mã thông báo`;
+      case "zh-Hans":
+        return `更换令牌`;
+      case "zh-Hant":
+        return `更換權杖`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţöķéñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Replace token‬`;
+    }
+    return `Replace token`;
+  }
+  function integrationsEboekhoudenSaveToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الرمز`;
+      case "de":
+        return `Token speichern`;
+      case "es":
+        return `Guardar token`;
+      case "fr":
+        return `Enregistrer le jeton`;
+      case "ja":
+        return `トークンを保存`;
+      case "ko":
+        return `토큰 저장`;
+      case "pt-BR":
+        return `Salvar token`;
+      case "ru":
+        return `Сохранить токен`;
+      case "vi":
+        return `Lưu mã thông báo`;
+      case "zh-Hans":
+        return `保存令牌`;
+      case "zh-Hant":
+        return `儲存權杖`;
+      case "en-XA":
+        return `[Šáṽé ţöķéñ ~~~~]`;
+      case "ar-XB":
+        return `‮Save token‬`;
+    }
+    return `Save token`;
+  }
+  function integrationsEboekhoudenToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رمز API`;
+      case "de":
+        return `API-Token`;
+      case "es":
+        return `Token de API`;
+      case "fr":
+        return `Jeton d'API`;
+      case "ja":
+        return `API トークン`;
+      case "ko":
+        return `API 토큰`;
+      case "pt-BR":
+        return `Token de API`;
+      case "ru":
+        return `API-токен`;
+      case "vi":
+        return `Mã thông báo API`;
+      case "zh-Hans":
+        return `API 令牌`;
+      case "zh-Hant":
+        return `API 權杖`;
+      case "en-XA":
+        return `[ÅÞÎ ţöķéñ ~~~]`;
+      case "ar-XB":
+        return `‮API token‬`;
+    }
+    return `API token`;
+  }
+  function integrationsEboekhoudenTokenHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنشئه في e-Boekhouden. يحفظه Infinitary في الأسرار ويستخدمه فقط للوصول إلى إدارتك.`;
+      case "de":
+        return `Erstelle ihn in e-Boekhouden. Infinitary speichert ihn in Secrets und nutzt ihn nur, um deine Administration zu erreichen.`;
+      case "es":
+        return `Créalo en e-Boekhouden. Infinitary lo guarda en Secretos y solo lo usa para acceder a tu administración.`;
+      case "fr":
+        return `Créez-le dans e-Boekhouden. Infinitary le conserve dans Secrets et ne l'utilise que pour joindre votre administration.`;
+      case "ja":
+        return `e-Boekhouden で作成してください。Infinitary はシークレットに保存し、あなたの管理に接続するためだけに使います。`;
+      case "ko":
+        return `e-Boekhouden에서 만드세요. Infinitary는 이를 보안 저장소에 보관하고 관리 항목에 접속할 때만 사용합니다.`;
+      case "pt-BR":
+        return `Crie-o no e-Boekhouden. O Infinitary o guarda em Segredos e o usa só para acessar sua administração.`;
+      case "ru":
+        return `Создайте его в e-Boekhouden. Infinitary хранит его в Секретах и использует только для доступа к вашей администрации.`;
+      case "vi":
+        return `Hãy tạo trong e-Boekhouden. Infinitary lưu nó trong Bí mật và chỉ dùng để truy cập đơn vị của bạn.`;
+      case "zh-Hans":
+        return `在 e-Boekhouden 中创建。Infinitary 将其保存在“密钥”中，仅用于访问你的管理账套。`;
+      case "zh-Hant":
+        return `在 e-Boekhouden 中建立。Infinitary 會將其儲存在「密鑰」中，僅用於存取你的管理帳套。`;
+      case "en-XA":
+        return `[Çŕéáţé îţ îñ é-Ɓöéķĥöûðéñ. Îñƒîñîţáŕý ķééþš îţ îñ Šéçŕéţš áñð ûšéš îţ öñļý ţö ŕéáçĥ ýöûŕ áðɱîñîšţŕáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create it in e-Boekhouden. Infinitary keeps it in Secrets and uses it only to reach your administration.‬`;
+    }
+    return `Create it in e-Boekhouden. Infinitary keeps it in Secrets and uses it only to reach your administration.`;
+  }
+  function integrationsEboekhoudenTokenPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز API الخاص بـ e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-API-Token einfügen`;
+      case "es":
+        return `Pega tu token de API de e-Boekhouden`;
+      case "fr":
+        return `Collez votre jeton d'API e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden の API トークンを貼り付け`;
+      case "ko":
+        return `e-Boekhouden API 토큰 붙여넣기`;
+      case "pt-BR":
+        return `Cole seu token de API do e-Boekhouden`;
+      case "ru":
+        return `Вставьте API-токен e-Boekhouden`;
+      case "vi":
+        return `Dán mã thông báo API của e-Boekhouden`;
+      case "zh-Hans":
+        return `粘贴你的 e-Boekhouden API 令牌`;
+      case "zh-Hant":
+        return `貼上你的 e-Boekhouden API 權杖`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ é-Ɓöéķĥöûðéñ ÅÞÎ ţöķéñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your e-Boekhouden API token‬`;
+    }
+    return `Paste your e-Boekhouden API token`;
+  }
   function integrationsForgeSignedIn(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -160427,6 +161016,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Replaces the ${what} your first mate and crew read with a note, in every saved conversation, on ${computer} and on the computers that run your work. It also goes on its own ${days} days after it was read.`;
   }
+  function settingsOutsideDataEboekhoudenData() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بيانات e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-Daten`;
+      case "es":
+        return `datos de e-Boekhouden`;
+      case "fr":
+        return `données e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden のデータ`;
+      case "ko":
+        return `e-Boekhouden 데이터`;
+      case "pt-BR":
+        return `dados do e-Boekhouden`;
+      case "ru":
+        return `данные e-Boekhouden`;
+      case "vi":
+        return `dữ liệu e-Boekhouden`;
+      case "zh-Hans":
+        return `e-Boekhouden 数据`;
+      case "zh-Hant":
+        return `e-Boekhouden 資料`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ðáţá ~~~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden data‬`;
+    }
+    return `e-Boekhouden data`;
+  }
   function settingsOutsideDataGoogleContent() {
     switch (currentLanguage()) {
       case "ar":
@@ -224348,6 +224968,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
     integrationsConnectOfferTitle,
+    integrationsEboekhoudenActionChange,
+    integrationsEboekhoudenActionRead,
+    integrationsEboekhoudenActionRemove,
+    integrationsEboekhoudenActionSendInvoice,
+    integrationsEboekhoudenCancel,
+    integrationsEboekhoudenChip,
+    integrationsEboekhoudenConnect,
+    integrationsEboekhoudenConnecting,
+    integrationsEboekhoudenErrorNoSecrets,
+    integrationsEboekhoudenErrorNotConnected,
+    integrationsEboekhoudenErrorRejected,
+    integrationsEboekhoudenErrorSecretsLocked,
+    integrationsEboekhoudenErrorTokenEmpty,
+    integrationsEboekhoudenErrorUnreachable,
+    integrationsEboekhoudenReplace,
+    integrationsEboekhoudenSaveToken,
+    integrationsEboekhoudenToken,
+    integrationsEboekhoudenTokenHint,
+    integrationsEboekhoudenTokenPlaceholder,
     integrationsForgeSignedIn,
     integrationsGoogleAgentOn,
     integrationsGoogleAgentRefused,
@@ -226781,6 +227420,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsOutsideDataDelete,
     settingsOutsideDataDeleteButton,
     settingsOutsideDataDescription,
+    settingsOutsideDataEboekhoudenData,
     settingsOutsideDataGoogleContent,
     settingsPanelsAppOnlyHides,
     settingsPanelsBottom,
@@ -230756,6 +231396,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
     "integrationsConnectOfferTitle": ["name"],
+    "integrationsEboekhoudenActionChange": [],
+    "integrationsEboekhoudenActionRead": [],
+    "integrationsEboekhoudenActionRemove": [],
+    "integrationsEboekhoudenActionSendInvoice": [],
+    "integrationsEboekhoudenCancel": [],
+    "integrationsEboekhoudenChip": [],
+    "integrationsEboekhoudenConnect": [],
+    "integrationsEboekhoudenConnecting": [],
+    "integrationsEboekhoudenErrorNoSecrets": [],
+    "integrationsEboekhoudenErrorNotConnected": [],
+    "integrationsEboekhoudenErrorRejected": [],
+    "integrationsEboekhoudenErrorSecretsLocked": [],
+    "integrationsEboekhoudenErrorTokenEmpty": [],
+    "integrationsEboekhoudenErrorUnreachable": [],
+    "integrationsEboekhoudenReplace": [],
+    "integrationsEboekhoudenSaveToken": [],
+    "integrationsEboekhoudenToken": [],
+    "integrationsEboekhoudenTokenHint": [],
+    "integrationsEboekhoudenTokenPlaceholder": [],
     "integrationsForgeSignedIn": ["name"],
     "integrationsGoogleAgentOn": [],
     "integrationsGoogleAgentRefused": [],
@@ -233189,6 +233848,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsOutsideDataDelete": ["what"],
     "settingsOutsideDataDeleteButton": [],
     "settingsOutsideDataDescription": ["computer", "days", "what"],
+    "settingsOutsideDataEboekhoudenData": [],
     "settingsOutsideDataGoogleContent": [],
     "settingsPanelsAppOnlyHides": [],
     "settingsPanelsBottom": [],

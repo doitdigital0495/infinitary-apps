@@ -30,6 +30,7 @@ import {
   customNetworkModeSchema,
 } from "../customApi";
 import { customApiFileViewSchema } from "../customApiFile";
+import { eboekhoudenConnectInputSchema } from "../eboekhouden";
 import {
   commitIdentitySchema,
   forgeBrowserSignInSchema,
@@ -747,6 +748,15 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([bankLinkCancelInputSchema.optional()]),
+    response: integrationsViewSchema,
+  },
+  // e-Boekhouden's API token, pasted once into Settings (docs/integrations.md, "e-Boekhouden"):
+  // checked, kept as a hidden Secrets entry and answered only as the integrations view.
+  "inf:integrations:eboekhouden:connect": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([eboekhoudenConnectInputSchema]),
     response: integrationsViewSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

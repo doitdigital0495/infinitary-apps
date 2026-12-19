@@ -685,6 +685,38 @@ A typed `bitbucket:bitbucket.org` arrival opens its form like GitLab's.
 A Bitbucket Data Center server is a `bitbucket` row named by its host, signed in with an HTTP access token through the same form's address field (`docs/forge.md`, "Bitbucket Data Center").
 Its `read` and `write` take the server's own REST paths, starting with `/rest/`, its page size is `limit`, and Allow for this task covers adds and changes in one repository, with removals and the repository itself asking apart (`projects/{KEY}/repos/{slug}`, or a person's own `~slug`, keyed by their user slug, without case), whichever of the server's APIs a path names (`docs/forge.md`, "On Bitbucket Data Center").
 
+## e-Boekhouden
+
+e-Boekhouden (`eboekhouden`, `src/core/integrations/providers/eboekhouden/`) connects the person's own e-Boekhouden administration through its REST API v1, one row per API token.
+Settings -> Integrations' `+ e-Boekhouden` chip opens a keyboard-reachable form with one `SecretField` for the API token, which is typed nowhere else and never returned to a window.
+Connect keeps the token as a hidden Secrets entry (`e-Boekhouden API token`) and checks it by starting a session and reading one ledger (`GET /v1/ledger?limit=1`) through the broker; `GET /v1/administration` is not used, since e-Boekhouden gives that list only to accountants.
+A token e-Boekhouden refuses, an unreachable API or locked Secrets refuses with words and keeps nothing; a rate limit, an administration not activated (`SECURITY_004` to `006`) or another answer that is not about the token shows e-Boekhouden's own code and words, and neither marks the row as needing a new token.
+Once a session has started, only a 401 on a request marks the row as needing a new token; a 403 there (no permission for the resource, a period the accountant closed) leaves the row alone.
+The row is named after no reserved identity: its default name is `e-Boekhouden`, numbered (`e-Boekhouden 2`) when another connection of any kind holds it, and its `accountIdentity` is the kept token's own hidden entry, so a replaced token is a new identity with no standing yes.
+Two tokens for the same administration are two rows.
+A quick MCP row the person added by hand keeps working beside it until the person switches over.
+
+Every call runs through the `eboekhouden-api` Secrets broker (`broker.ts`), which declares `signIn: true`.
+The broker does the session exchange inside the protected owner (`POST /v1/session` with the API token), keeps the session token in memory only, renews it five minutes before its hour ends, starts a new one once when e-Boekhouden answers 401 to a kept session, and sends only to `https://api.e-boekhouden.nl` on the 37 routes of OpenAPI v1 (`isAllowedEboekhoudenRoute`), refusing redirects.
+Unpackaged runs may point `INFINITARY_EBOEKHOUDEN_URL` at a loopback stand-in (`homeIntegrations.ts`); packaged builds ignore it.
+`openapi.ts` holds the route table and the request-body schemas read from the API's OpenAPI document, and `jsonSchema.ts` checks a body against them.
+
+A row has four actions:
+
+- `read` (reads, Asks you): the 23 GET routes by `resource`, `id`, `filters` (`name[op]` keys the resource lists) and paging (`limit` up to 2000, `offset`).
+- `change` (changes, Asks you; place is the record type): POST or PATCH on a relation, product, ledger, cost center, member, mutation or invoice.
+  The body is checked against the schema before anything is sent, so an unknown or wrongly typed field is refused.
+  A mutation or invoice is created, never updated.
+  An invoice body with `email` is refused here, since e-Boekhouden mails that invoice to the customer at once.
+- `send_invoice` (sends, Asks you; its own rule in Settings and its own yes, place `invoice-email`): creates an invoice with its `email` part, which e-Boekhouden mails to the customer at once.
+- `remove` (changes, starts Off, `noLasting`): DELETE of a cost center or a product.
+  Even once switched on, each call asks, and its card offers no Always allow or task-wide yes.
+
+A change or removal that may have left without a clear answer (no answer, a 5xx) raises `IntegrationOutcomeUnknown` and is never sent again on its own; the answer says to read the record first.
+Answers are fenced `eboekhouden-data` and kept 30 days (`what: "e-Boekhouden data"`), deleted with the row or by Settings -> Integrations -> Data, and the API token and session token are redacted from every answer.
+Replace token validates the new token the same way before swapping the hidden entry; Remove deletes the row, ends the session and forgets the hidden entry.
+Older views that do not list `eboekhouden-integration` get no e-Boekhouden rows or chip (`cardCompatibility.ts`); the phone apps draw its rows like Bank rows.
+
 ## 1Password
 
 1Password (`onepassword`, `src/core/integrations/providers/onepassword/`) connects a 1Password service account as a live source for [Secrets](secrets.md#linked-credentials), with no agent actions (`actions: []`) and no events.
@@ -853,6 +885,8 @@ A panel's manifest naming the retired `net` or `secrets` is refused, saying to n
 
 ## Tests
 
+`src/core/integrations/providers/eboekhouden/eboekhoudenIntegration.test.ts` runs the kind against a loopback stand-in of the API (`tests/helpers/eboekhoudenStandIn.ts`) with real Secrets custody: connecting, a wrong token, a clashing name, reads through a session, a checked change, a delete, a write never sent twice after no answer or a 5xx, session renewal, token replacement and removal.
+`tests/e2e/eboekhouden.spec.ts` connects it through Settings against the stand-in, which answers 400 `EP_001` on the administration list as it does for a token that is not an accountant's, refuses a wrong token, sees one session and one ledger read reach the API, and finds the token in no saved file.
 `src/core/integrations/service.test.ts` holds the view drawn from the github.com sign-in, settings that hold across a restart, a paused integration refusing, removal signing out, reserved names while signed out, automatic repairs and their explanations, custom names, case-insensitive conflicts and name-size boundaries, and a sign-in whose page never comes back ending at its limit with words saying it timed out.
 Its INF-950 cases exercise missing reasons, all three choices, grants across restart, existing-connection defaults, Off, account and tool changes, and honest unknown outcomes without a card.
 Transport tests explicitly choose Always allowed for their read fixtures; they do not assume reads bypass approval, and Google's tests that follow a change's card set its changes to Asks you first (`askChanges`, `tests/helpers/integrationApprovals.ts`).

@@ -437,16 +437,18 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const view = value as Partial<Listed> & { view?: Listed };
     const strip = (listed: Listed): object => {
       const dropBank = unread.includes("bankIntegration");
+      const dropEboekhouden = unread.includes("eboekhoudenIntegration");
       const dropOnePassword = unread.includes("onepassword");
       const dropClickUp = unread.includes("clickupIntegration");
       const filtered =
-        dropBank || dropOnePassword || dropClickUp
+        dropBank || dropEboekhouden || dropOnePassword || dropClickUp
           ? {
               ...listed,
               integrations: listed.integrations.filter(
                 (row) =>
                   (!dropBank || row.kind !== "bank") &&
                   (!dropClickUp || row.kind !== "clickup") &&
+                  (!dropEboekhouden || row.kind !== "eboekhouden") &&
                   (!dropOnePassword || row.kind !== "onepassword"),
               ),
               ...(Array.isArray(listed.addable)
@@ -455,6 +457,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
                       (entry) =>
                         (!dropBank || entry.kind !== "bank") &&
                         (!dropClickUp || entry.kind !== "clickup") &&
+                        (!dropEboekhouden || entry.kind !== "eboekhouden") &&
                         (!dropOnePassword || entry.kind !== "onepassword"),
                     ),
                   }
@@ -580,6 +583,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("actionTool") ||
       unread.includes("bankIntegration") ||
       unread.includes("clickupIntegration") ||
+      unread.includes("eboekhoudenIntegration") ||
       unread.includes("onepassword") ||
       unread.includes("onepasswordDesktop"))
   );
@@ -604,6 +608,8 @@ export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-rea
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
 export const BANK_INTEGRATION = contractChange("bank-integration");
 export const CLICKUP_INTEGRATION = contractChange("clickup-integration");
+/** The e-Boekhouden integration kind (`eboekhouden-integration.md`). */
+export const EBOEKHOUDEN_INTEGRATION = contractChange("eboekhouden-integration");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;

@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "4d577df58d2aa7ab"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---
@@ -477,3 +479,14 @@ Tích hợp này không cung cấp hành động nào cho tác nhân: thuyền p
 
 Hãy dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho riêng.
 Chọn **Thay mã thông báo** để xoay vòng mã, hoặc **Ngắt kết nối** để xóa mã và gỡ mọi mục 1Password đã liên kết khỏi Bí mật.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden kết nối hệ thống kế toán e-Boekhouden của riêng bạn qua API, mỗi mã thông báo API một kết nối.
+
+1. Trong **Kết nối**, chọn **e-Boekhouden**.
+2. Dán mã thông báo API vào ô ẩn và chọn **Kết nối e-Boekhouden**. Infinitary kiểm tra bằng một lần đọc nhỏ rồi lưu ẩn trong Secrets.
+
+Thuyền phó và đội của bạn có thể đọc bản ghi (hỏi trước), tạo hoặc sửa quan hệ, sản phẩm, tài khoản sổ cái, trung tâm chi phí, thành viên, bút toán và hóa đơn (hỏi trước, dữ liệu được kiểm tra trước khi gửi), gửi hóa đơn qua email cho khách hàng (quy tắc riêng, hỏi trước) và xóa trung tâm chi phí và sản phẩm (tắt cho đến khi bạn bật, rồi mỗi lệnh gọi đều hỏi). Một thay đổi không có phản hồi rõ ràng sẽ không bao giờ được gửi hai lần.
+
+Chọn **Thay mã thông báo** trong menu của dòng để đổi mã thông báo, hoặc **Đăng xuất và gỡ bỏ** để quên nó.

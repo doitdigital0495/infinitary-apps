@@ -56,6 +56,7 @@ const KEPT_WHAT_WORDS: readonly (() => string)[] = [
   m.settingsOutsideDataGoogleContent,
   m.settingsOutsideDataBankData,
   m.settingsOutsideDataClickUpData,
+  m.settingsOutsideDataEboekhoudenData,
 ];
 
 function wordedWhat(what: string): string {

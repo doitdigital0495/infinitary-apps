@@ -572,6 +572,17 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/hostEnv.ts": {
     SHELL_CAP_ENV: record("the operation goes on; the command prints running: and how to read it"),
   },
+  // e-Boekhouden's API takes at most 2000 rows a page and 32-bit whole numbers, and an answer
+  // past the cut is read again in pages (docs/integrations.md, "e-Boekhouden").
+  "src/core/integrations/providers/eboekhouden/actions.ts": {
+    MAX_PAGE: outside("a larger list is read in pages with limit and offset"),
+  },
+  "src/core/integrations/providers/eboekhouden/eboekhoudenIntegration.ts": {
+    ANSWER_LIMIT: physical("the answer says where it was cut; read again with limit and offset or filters"),
+  },
+  "src/core/integrations/providers/eboekhouden/jsonSchema.ts": {
+    INT32_MAX: outside("a body number past 32 bits is refused in words; send a smaller one"),
+  },
   // The approved enterprise controls plan's part "mcp-loopback-ports", applied only under an administrator's
   // restrictLoopbackMcp: an MCP address on this computer names a port from 1024 to 65535.
   "src/core/integrations/providers/mcp/guardedFetch.ts": {

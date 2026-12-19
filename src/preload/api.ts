@@ -1048,6 +1048,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
       keepClient: (kind, file) => invoke("inf:integrations:client", kind, file),
+      eboekhouden: {
+        connect: (input) =>
+          readableRequest("inf:integrations:eboekhouden:connect", () =>
+            invoke("inf:integrations:eboekhouden:connect", input),
+          ),
+      },
       bank: {
         prepare: () => invoke("inf:integrations:bank:prepare"),
         saveApp: (input) => invoke("inf:integrations:bank:app", input),
