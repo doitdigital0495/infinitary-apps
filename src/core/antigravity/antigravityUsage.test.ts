@@ -264,8 +264,8 @@ describe("the standing Antigravity read", () => {
     };
   }
 
-  it("leaves one slow read of room between the due age and the stale limit", () => {
-    expect(KEEP_CURRENT_AFTER_MS + WORKING_READ_MS).toBeLessThan(READING_STALE_AFTER_MS);
+  it("leaves two retry ticks between the due age and the stale limit", () => {
+    expect(KEEP_CURRENT_AFTER_MS + 2 * WORKING_READ_MS).toBeLessThan(READING_STALE_AFTER_MS);
   });
 
   it("reads each enabled signed-in account on its first tick and again once its reading is old enough, one at a time", async () => {
@@ -304,7 +304,7 @@ describe("the standing Antigravity read", () => {
     expect(world.started).toEqual(["acct_a"]);
   });
 
-  it("tries an account whose reading is already stale once per due age, not every tick", async () => {
+  it("tries an account past its stale limit once per due age, not every tick", async () => {
     let failing = false;
     const world = standing((id) => (id === "acct_a" && failing ? { status: "missing" } : OK));
     await world.subject.readDue();
@@ -319,8 +319,18 @@ describe("the standing Antigravity read", () => {
       await world.subject.readDue();
     }
     const triesOfA = world.started.filter((id) => id === "acct_a").length;
-    // Ticks at 20 and 25 minutes (reading not yet stale), then one at 45, twenty minutes on.
-    expect(triesOfA).toBe(3);
+    // Every tick from 15 to 30 minutes (until the reading is a tick past stale), then one at 45 and none at 50.
+    expect(triesOfA).toBe(5);
+  });
+
+  it("backs off an account that never produced a reading after its first try", async () => {
+    const world = standing((id) => (id === "acct_a" ? { status: "missing" } : OK));
+    for (let at = 0; at <= 60 * 60_000; at += WORKING_READ_MS) {
+      world.at(at);
+      await world.subject.readDue();
+    }
+    const triesOfA = world.started.filter((id) => id === "acct_a").length;
+    expect(triesOfA).toBe(5);
   });
 
   it("shares the press path's read in flight instead of queuing it again", async () => {
@@ -337,6 +347,46 @@ describe("the standing Antigravity read", () => {
     expect(world.started).toEqual(["acct_a", "acct_b"]);
   });
 
+  it("lets a press during a due-only read cover the accounts that read leaves out, and a turn start join it", async () => {
+    let open: () => void = () => {};
+    let gate = Promise.resolve();
+    const world = standing(async () => {
+      await gate;
+      return OK;
+    });
+    world.signedOut.add("acct_b");
+    await world.subject.readDue();
+    world.signedOut.delete("acct_b");
+    world.at(KEEP_CURRENT_AFTER_MS - WORKING_READ_MS);
+    await world.subject.readDue();
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+
+    gate = new Promise<void>((resolve) => (open = resolve));
+    world.at(KEEP_CURRENT_AFTER_MS);
+    const due = world.subject.readDue();
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a", "acct_b", "acct_a"]));
+    const pressed = world.subject.onPress();
+    world.subject.onTurn(true);
+    open();
+    await Promise.all([due, pressed]);
+    world.subject.onTurn(false);
+    // The press read acct_b, which the due read left out; nobody read acct_a twice.
+    expect(world.started).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
+  });
+
+  it("keeps nothing for an account paused or signed out while its read was running", async () => {
+    let release: (read: UsageRead) => void = () => {};
+    const world = standing(() => new Promise<UsageRead>((resolve) => (release = resolve)));
+    const due = world.subject.readDue();
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a"]));
+    world.signedOut.add("acct_a");
+    release(OK);
+    world.signedOut.add("acct_b");
+    await due;
+    expect(world.recorded).toEqual([]);
+    expect(world.onWorkingRead).not.toHaveBeenCalled();
+  });
+
   it("reads and keeps nothing while halted, even for a read already running", async () => {
     let release: (read: UsageRead) => void = () => {};
     const world = standing(() => new Promise<UsageRead>((resolve) => (release = resolve)));
@@ -348,6 +398,8 @@ describe("the standing Antigravity read", () => {
     expect(world.recorded).toEqual([]);
     expect(world.onWorkingRead).not.toHaveBeenCalled();
     expect(await world.subject.readDue()).toBe(false);
+    expect(await world.subject.onActiveRunOut("acct_a")).toBe(false);
+    expect(await world.subject.onPress()).toBe(false);
     expect(world.started).toEqual(["acct_a"]);
   });
 

@@ -1,0 +1,79 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { afterEach, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { startComputerAccounts } from "../helper/accounts";
+
+/**
+ * Intent: a work computer's account service keeps its Antigravity reading
+ * current on its own five-minute allowance clock, and a closed service reads
+ * and publishes nothing more (a weekly reading that ages past the stale limit
+ * drops its seat out of the weighted pace).
+ */
+afterEach(async () => {
+  vi.useRealTimers();
+  // The service's own background writes into the folder finish before it is removed.
+  await new Promise((resolve) => setTimeout(resolve, 500));
+});
+
+it("reads an Antigravity account on its allowance tick and stops reading once closed", async () => {
+  const root = scratchDir("infinitary-helper-clock-");
+  const accountsDir = join(root, "accounts");
+  mkdirSync(accountsDir, { recursive: true });
+  writeFileSync(
+    join(accountsDir, "registry.json"),
+    JSON.stringify({
+      version: 1,
+      accounts: [
+        {
+          id: "acct_1",
+          providerId: ANTIGRAVITY_PROVIDER_ID,
+          kind: "subscription_oauth",
+          label: "Account 1",
+          enabled: true,
+          createdAt: 1,
+        },
+      ],
+      pins: { [ANTIGRAVITY_PROVIDER_ID]: "acct_1" },
+      oneActiveMigrated: [ANTIGRAVITY_PROVIDER_ID],
+    }),
+  );
+  let reads = 0;
+  const readUsage = async () => {
+    reads += 1;
+    return {
+      status: "ok" as const,
+      windows: [
+        {
+          windowId: "seven_day",
+          status: "allowed" as const,
+          utilization: 0.2,
+          resetsAt: 4_000_000_000_000,
+          at: Date.now(),
+        },
+      ],
+    };
+  };
+  vi.useFakeTimers({
+    toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "Date"],
+  });
+  const published = vi.fn();
+  const accounts = await startComputerAccounts({
+    dataDir: root,
+    onAllowance: published,
+    antigravity: { readUsage },
+  });
+  const startReads = reads;
+
+  await vi.advanceTimersByTimeAsync(5 * 60_000 + 1_000);
+  expect(reads).toBeGreaterThan(startReads);
+  const afterTick = reads;
+  const publishedBefore = published.mock.calls.length;
+
+  accounts.close();
+  await vi.advanceTimersByTimeAsync(60 * 60_000);
+  await accounts.readAllowance("demand");
+  expect(reads).toBe(afterTick);
+  expect(published.mock.calls.length).toBe(publishedBefore);
+});

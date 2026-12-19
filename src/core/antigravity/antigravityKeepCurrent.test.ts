@@ -1,11 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { type QuotaSnapshotView, READING_STALE_AFTER_MS } from "@shared/quota";
+import type { QuotaSnapshotView } from "@shared/quota";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createAccountStore } from "../models/accountStore";
-import { PushedQuotaStore } from "../quota/pushedQuota";
+import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { QuotaService } from "../quota/quotaService";
 import { openInMemoryDatabase } from "../storage/db";
 import { AntigravityHome } from "./antigravityHome";
@@ -19,6 +19,7 @@ import type { UsageRead } from "./antigravityUsage";
  */
 
 const TICK_MS = 5 * 60_000;
+const READ_MS = 2_000;
 const RESET_MS = 4_000_000_000_000;
 
 function world() {
@@ -57,8 +58,9 @@ function world() {
   const home = new AntigravityHome({
     readUsage: async () => {
       state.reads += 1;
-      const answer = state.next();
-      return answer;
+      // A read takes a moment: the reading is stamped when it lands.
+      await new Promise((resolve) => setTimeout(resolve, READ_MS));
+      return state.next();
     },
   });
   const { vault, served } = createAccountStore(
@@ -72,30 +74,23 @@ function world() {
     },
   );
   const published: QuotaSnapshotView[] = [];
-  // The row as the panel reads it: the pushed reading with its age.
-  const snapshot = (): QuotaSnapshotView => {
-    const weekly = pushed.windowsFor("acct_1").find((w) => w.windowId === "seven_day");
-    return {
-      generatedAt: new Date().toISOString(),
-      fetchedAt: Date.now(),
-      providers: weekly
-        ? [
-            {
-              provider: "antigravity",
-              accountId: "acct_1",
-              accountLabel: "acct_1",
-              label: "Antigravity",
-              status: "ok",
-              stale: Date.now() - weekly.at > READING_STALE_AFTER_MS,
-              measuredAt: weekly.at,
-              windows: [
-                { id: "seven_day", label: "Weekly", percentRemaining: 80, resetsAtMs: RESET_MS },
-              ],
-            },
-          ]
-        : [],
-    };
-  };
+  // The row as the panel reads it: the app's own projection of the pushed reading.
+  const snapshot = (): QuotaSnapshotView => ({
+    generatedAt: new Date().toISOString(),
+    fetchedAt: Date.now(),
+    providers: pushedProviderViews(
+      [
+        {
+          accountId: "acct_1",
+          accountLabel: "acct_1",
+          quotaId: "antigravity",
+          providerLabel: "Antigravity",
+        },
+      ],
+      (id) => pushed.windowsFor(id),
+      Date.now(),
+    ),
+  });
   const quota = new QuotaService({
     db: openInMemoryDatabase(),
     refresh: async () => ({ snapshot: snapshot(), catalog: { generatedAt: "", models: [] } }),
@@ -103,18 +98,19 @@ function world() {
     onInterval: () => void home.tick(),
   });
   home.connect(vault, pushed, quota, () => {}, { served, accountsDir });
-  return { home, quota, state, published };
+  return { home, quota, state, published, pushed };
 }
 
 describe("the home's standing Antigravity read on the quota clock", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("keeps the published weekly row inside the stale limit for hours, through one missed read", async () => {
+  it("keeps the published weekly row current for hours through a missed read and a late tick", async () => {
     vi.useFakeTimers();
-    const { home, quota, state, published } = world();
+    const { home, quota, state, published, pushed } = world();
     quota.start();
     home.startKeepingCurrent();
 
+    // The first read due (minute 25) fails, and the tick after it runs a few seconds late.
     let failNext = false;
     const answer = state.next;
     state.next = () => {
@@ -124,24 +120,27 @@ describe("the home's standing Antigravity read on the quota clock", () => {
       }
       return answer();
     };
-
-    // Ticks 1-4 (to minute 20): the first read lands at minute 5.
-    await vi.advanceTimersByTimeAsync(TICK_MS * 4);
-    // The read due at minute 25 fails; the tick at minute 30 recovers it.
+    await vi.advanceTimersByTimeAsync(TICK_MS * 4 + 1);
     failNext = true;
-    for (let tick = 5; tick <= 36; tick++) await vi.advanceTimersByTimeAsync(TICK_MS);
+    await vi.advanceTimersByTimeAsync(TICK_MS);
+    vi.setSystemTime(Date.now() + 3_000);
+    for (let tick = 0; tick < 30; tick++) await vi.advanceTimersByTimeAsync(TICK_MS);
 
-    const rows = published.flatMap((view) => view.providers).filter((row) => row.measuredAt);
+    const rows = published
+      .flatMap((view) => view.providers)
+      .filter((row) => row.windows.length > 0);
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((row) => row.stale === false)).toBe(true);
+    // The weekly window kept being replaced, not left at its first reading.
+    expect(Date.now() - (pushed.windowsFor("acct_1")[0]?.at ?? 0)).toBeLessThan(TICK_MS * 4);
     expect(state.reads).toBeGreaterThanOrEqual(8);
     quota.stop();
     home.stopKeepingCurrent();
   });
 
-  it("reads nothing before the clock starts and nothing after it stops, and keeps a read still running", async () => {
+  it("reads nothing before the clock starts and discards a read still running when it stops", async () => {
     vi.useFakeTimers();
-    const { home, quota, state, published } = world();
+    const { home, quota, state, published, pushed } = world();
     await vi.advanceTimersByTimeAsync(TICK_MS * 6);
     expect(state.reads).toBe(0);
 
@@ -149,7 +148,7 @@ describe("the home's standing Antigravity read on the quota clock", () => {
     state.next = () => new Promise<UsageRead>((resolve) => (release = resolve));
     quota.start();
     home.startKeepingCurrent();
-    await vi.advanceTimersByTimeAsync(TICK_MS);
+    await vi.advanceTimersByTimeAsync(TICK_MS + READ_MS);
     expect(state.reads).toBe(1);
     const before = published.length;
 
@@ -170,5 +169,6 @@ describe("the home's standing Antigravity read on the quota clock", () => {
     await vi.advanceTimersByTimeAsync(TICK_MS * 10);
     expect(state.reads).toBe(1);
     expect(published.length).toBe(before);
+    expect(pushed.windowsFor("acct_1")).toEqual([]);
   });
 });

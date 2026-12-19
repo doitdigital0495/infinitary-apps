@@ -173,6 +173,9 @@ export class QuotaService {
    * taken after a request the old login started.
    */
   refresh(reason: string): Promise<QuotaSnapshotView | undefined> {
+    // A stopped service starts no reading, so nothing queued or asked late
+    // reaches the sensor and its writes; one already running cannot be recalled.
+    if (this.stopped) return Promise.resolve(this.latestSnapshot);
     if (this.refreshing) {
       if (FORCED_REASONS.has(reason) && this.refreshingReason !== reason) {
         let followUp = this.followUps.get(reason);

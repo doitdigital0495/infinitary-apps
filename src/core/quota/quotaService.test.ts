@@ -219,6 +219,11 @@ describe("QuotaService", () => {
     expect(broadcast).not.toHaveBeenCalled();
     expect(service.latest()).toBeUndefined();
 
+    // A refresh asked after the stop never reaches the sensor.
+    refresh.mockClear();
+    await service.refresh("pushed");
+    expect(refresh).not.toHaveBeenCalled();
+
     vi.useFakeTimers();
     try {
       service.start();

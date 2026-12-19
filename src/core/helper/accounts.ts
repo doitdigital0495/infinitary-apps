@@ -258,7 +258,10 @@ export async function startComputerAccounts(
   const stamped = (): QuotaSnapshotView | null =>
     latest && stampSnapshot(latest, (accountId) => vault.servesOnCredits(accountId));
   let reading: Promise<QuotaSnapshotView | null> | undefined;
+  // Set by `close`: no reading starts after it, and one running publishes nothing.
+  let closed = false;
   const readAllowance = (reason: string): Promise<QuotaSnapshotView | null> => {
+    if (closed) return Promise.resolve(stamped());
     // Each account's own model list is read here when it is first seen and
     // once a day after its last try, whether that try succeeded or failed;
     // the home reads its own on its catalog pass (docs/model-lists.md,
@@ -266,6 +269,7 @@ export async function startComputerAccounts(
     void readStale(MODEL_LISTS_EVERY_MS);
     reading ??= fetch(reason)
       .then(({ snapshot }) => {
+        if (closed) return stamped();
         latest = mergeStaleProviders(snapshot, latest ?? undefined, now());
         // Credits that answer again (a top-up) end a refusal held here; the
         // home says the feed's lines from the rows it hears.
@@ -371,6 +375,7 @@ export async function startComputerAccounts(
     allowance: stamped,
     readAllowance: readAntigravity,
     close: () => {
+      closed = true;
       for (const timer of timers) clearInterval(timer);
       timers = [];
       antigravity.stopKeepingCurrent();
