@@ -81,6 +81,8 @@ export class RefBook {
   private readonly typed = new Map<number, string>();
   /** Elements a kept login's value was typed into, in this book's time. */
   private readonly kept = new Set<number>();
+  /** A kept login's typed values, held here only to take them out of what a crewmate reads. */
+  private keptValues: string[] = [];
   private next = 1;
   private book: number | undefined;
 
@@ -129,6 +131,32 @@ export class RefBook {
    */
   noteKept(target: number): void {
     this.kept.add(target);
+  }
+
+  /**
+   * The values a kept login typed into this page. A page may echo one outside
+   * the two fields, so every answer about this page is scrubbed of them
+   * (`scrubKept`) until its book changes. A value of under three characters
+   * is left, since taking it out would garble the words around it.
+   */
+  noteKeptValues(values: readonly string[]): void {
+    this.keptValues = [...this.keptValues, ...values.filter((value) => value.length >= 3)];
+  }
+
+  /** An answer with this page's kept login values taken out. */
+  scrubKept<T extends { text: string; body?: string }>(answer: T): T {
+    if (this.keptValues.length === 0) return answer;
+    const clean = (text: string): string =>
+      this.keptValues.reduce(
+        // i18n-exempt: a stand-in for a value in a crewmate's answer, not shown to a person
+        (words, value) => words.split(value).join("[kept login]"),
+        text,
+      );
+    return {
+      ...answer,
+      text: clean(answer.text),
+      ...(answer.body ? { body: clean(answer.body) } : {}),
+    };
   }
 
   holdsKept(target: number | undefined): boolean {

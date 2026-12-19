@@ -990,7 +990,7 @@ function Kept({ forProgram, copy }: { forProgram: boolean; copy: React.ReactNode
   );
 }
 
-/** What each app service's kept entry says, and where in Settings → Intelligence it is managed. */
+/** What each app service's kept entry says, and where in Settings it is managed. */
 const KEPT_FOR: Record<
   SecretConsumer,
   { note: () => string; open: () => void; manage?: () => string }
@@ -1006,10 +1006,10 @@ const KEPT_FOR: Record<
 };
 
 /**
- * A reporting connection's header, a search service's key or a decision
- * model's key (docs/secrets.md, "App sign-ins"): saving the connection,
- * adding the service or turning the model on with its key in Settings →
- * Intelligence was the consent, and it is changed or removed there.
+ * A reporting connection's header, a search service's key, a decision
+ * model's key or a website login (docs/secrets.md, "App sign-ins"): saving
+ * the connection, adding the service or login or turning the model on with
+ * its key was the consent, and it is changed or removed where it was added.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
   const kept = KEPT_FOR[consumer];

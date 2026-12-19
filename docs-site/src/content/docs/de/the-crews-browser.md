@@ -17,7 +17,7 @@ source:
   "#signed-in-sites":
     "9238972fb5a402e0"
   "#a-login-you-keep":
-    "a108985a4dee6527"
+    "139205acdb913027"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -187,6 +187,7 @@ Hat eine gespeicherte Anmeldung die Seite nicht angemeldet, steht auf der nächs
 Manche Websites brauchen eine Anmeldung, die die Crew selbst nutzen kann, etwa ein eigenes Konto, das du für eine Buchhaltungs-Website angelegt hast.
 Drücke in den Einstellungen → **Geheimnisse** unter **Angemeldete Websites** auf **Anmeldung hinzufügen**, gib die Website, einen Benutzernamen und ein Passwort ein und wähle die Regel, **Ohne Nachfrage nutzen** oder **Jedes Mal fragen**.
 Infinitary bewahrt beide Werte in den Geheimnissen auf, wo nur du sehen kannst, dass sie existieren.
+Auf einem Computer, der deinen ersten Offizier von woanders aus steuert, steht dasselbe Formular in den Einstellungen → **Allgemein** unter **Website-Anmeldungen**.
 
 Ist der Browser einer Aufgabe auf einer Seite dieser Website, bittet das Crewmitglied Infinitary, sich anzumelden, und Infinitary tippt Benutzernamen und Passwort in das eigene Anmeldeformular der Seite, auch wenn es in einem Frame derselben Website sitzt.
 Das Crewmitglied liest keinen der Werte: Die Felder zeigen „(value hidden)“, solange ein Feld einen hält, wird kein Bild aufgenommen, und die Aktivität der Aufgabe nennt jede Nutzung deiner Anmeldung ohne die Werte.
@@ -195,6 +196,7 @@ Ein Passwort tippt es nur in ein Passwortfeld, nur auf einer Seite der Website, 
 Ein Code, der an dein Telefon geschickt wird, ist nicht abgedeckt: Melde dich dafür selbst an.
 Bei **Jedes Mal fragen** fragt die Aufgabe zuerst auf ihrer Karte, und **Meine Anmeldung bei example.com nutzen** erlaubt das Tippen.
 Entfernst du die Website, vergisst Infinitary die Anmeldung mit ihr.
+Eine Aufgabe tippt eine aufbewahrte Anmeldung nur, wenn ihr Browser auf dem Computer läuft, auf dem dein erster Offizier lebt.
 
 ## Private Websites {#private-sites}
 

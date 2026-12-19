@@ -60,12 +60,12 @@ const KEYS: Record<BrowserKey, KeyDef> = {
   End: { key: "End", code: "End", keyCode: 35 },
 };
 
-/** Select what a field holds, so the text typed next replaces it. */
 /** An input's type as the page reports it, which an accessibility tree does not tell a password field by. */
 const FIELD_TYPE = `function () {
   return this instanceof HTMLInputElement ? String(this.type || "text").toLowerCase() : "";
 }`;
 
+/** Select what a field holds, so the text typed next replaces it. */
 const SELECT_ALL = `function () {
   if (typeof this.select === "function") { this.select(); return; }
   const range = document.createRange();

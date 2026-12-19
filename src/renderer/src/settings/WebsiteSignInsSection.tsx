@@ -10,7 +10,7 @@ import {
   SIGN_IN_RULE_LABEL,
   USE_WITHOUT_ASKING_LABEL,
 } from "@shared/taskBrowser";
-import { useCallback, useEffect, useId, useState } from "react";
+import { type CSSProperties, useCallback, useEffect, useId, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Input, SecretField } from "../design";
 import { useFirstMateName, useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
@@ -65,6 +65,16 @@ export const WEBSITE_SIGN_INS_WORDS = {
     return m.settingsWebsiteSignInsEmpty();
   },
 } as const;
+
+/** A site's rule select, drawn from the design tokens wherever the rule is chosen. */
+const RULE_SELECT_STYLE: CSSProperties = {
+  font: "inherit",
+  color: "var(--fg-1)",
+  background: "var(--bg-2)",
+  border: "1px solid var(--line-2)",
+  borderRadius: "var(--radius-s)",
+  padding: "var(--space-1) var(--space-2)",
+};
 
 /** Where a signed-in site is kept: this Mac, or a computer that runs work by its id. */
 export type SignInPlace = { deviceId?: string };
@@ -145,14 +155,7 @@ function SignInList({
                     value={signIn.automatic ? "automatic" : "ask"}
                     disabled={!signIn.id || busy(signIn.site)}
                     onChange={(event) => onAutomatic(signIn, event.target.value === "automatic")}
-                    style={{
-                      font: "inherit",
-                      color: "var(--fg-1)",
-                      background: "var(--bg-2)",
-                      border: "1px solid var(--line-2)",
-                      borderRadius: "var(--radius-s)",
-                      padding: "var(--space-1) var(--space-2)",
-                    }}
+                    style={RULE_SELECT_STYLE}
                   >
                     <option value="ask">{ASK_EACH_TIME_LABEL}</option>
                     <option value="automatic">{USE_WITHOUT_ASKING_LABEL}</option>
@@ -244,7 +247,6 @@ function AddLogin({
   return (
     <form
       data-add-login-form=""
-      className="fm-add-login"
       style={{ display: "grid", gap: "var(--space-2)", marginTop: "var(--space-2)" }}
       onSubmit={(event) => {
         event.preventDefault();
@@ -284,6 +286,7 @@ function AddLogin({
         id={`${id}-rule`}
         value={automatic ? "automatic" : "ask"}
         onChange={(event) => setAutomatic(event.target.value === "automatic")}
+        style={RULE_SELECT_STYLE}
       >
         <option value="automatic">{USE_WITHOUT_ASKING_LABEL}</option>
         <option value="ask">{ASK_EACH_TIME_LABEL}</option>
@@ -421,7 +424,7 @@ export function WebsiteSignInsSectionView({
           ? { onAutomatic: (signIn, automatic) => onAutomatic(signIn, automatic, {}) }
           : {})}
       />
-      {inSecrets && onAddLogin && <AddLogin busy={busy()(ADDING_LOGIN)} onAdd={onAddLogin} />}
+      {onAddLogin && <AddLogin busy={busy()(ADDING_LOGIN)} onAdd={onAddLogin} />}
       {onRemoveAll && (
         <RemoveAll
           computer={thisComputer}

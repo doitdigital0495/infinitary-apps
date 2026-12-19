@@ -24,7 +24,7 @@ const PASSWORD = "Tr0ub4dor&3-horse";
 // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
 const SHELL = `<!doctype html><title>Sign in</title>
 <style>body{font:18px sans-serif;padding:20px}iframe{width:520px;height:260px;border:2px solid #888}</style>
-<h1>Sign in</h1><iframe title="Sign-in form" src="/login"></iframe>`;
+<h1>Sign in</h1><h2 id="echo">Nobody yet</h2><iframe title="Sign-in form" src="/login"></iframe>`;
 
 /** The form in the frame: it tells the server what each field holds and whether a person's input put it there. */
 const LOGIN = `<!doctype html><title>Form</title>
@@ -33,8 +33,10 @@ const LOGIN = `<!doctype html><title>Form</title>
 <label>Password <input id="p" name="p" type="password" autocomplete="off"></label>
 <button>Log in</button></form>
 <script>
-const tell = (id, e) => fetch('/seen', { method: 'POST', body: JSON.stringify({
-  id, value: document.getElementById(id).value, trusted: e.isTrusted, type: e.inputType }) });
+const tell = (id, e) => { console.log('typed ' + document.getElementById(id).value);
+  parent.document.getElementById('echo').textContent = 'Hello ' + document.getElementById(id).value;
+  return fetch('/seen', { method: 'POST', body: JSON.stringify({
+  id, value: document.getElementById(id).value, trusted: e.isTrusted, type: e.inputType }) }); };
 for (const id of ['u', 'p']) document.getElementById(id).addEventListener('input', (e) => tell(id, e));
 document.getElementById('f').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -155,6 +157,11 @@ export { integrationKeys } from './tests/helpers/integrationKeys';`,
     const after = (await call("inspect")).text;
     expect(after).toMatch(/textbox "Username" \[g\d+:e\d+\] \(value hidden\)/);
     expect(after).toMatch(/textbox "Password" \[g\d+:e\d+\] \(value hidden\)/);
+    // The page echoed both values in its own heading and its console, and neither reaches the crewmate.
+    expect(after).toContain("[kept login]");
+    const logged = await call("inspect", { show: "console" });
+    expect(logged.text).not.toContain(USERNAME);
+    expect(logged.text).not.toContain(PASSWORD);
     const picture = await call("capture", {});
     expect(picture.image).toBeUndefined();
     // Another site gets nothing: the same server under another name holds no kept login.

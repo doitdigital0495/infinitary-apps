@@ -17,7 +17,7 @@ source:
   "#signed-in-sites":
     "9238972fb5a402e0"
   "#a-login-you-keep":
-    "a108985a4dee6527"
+    "139205acdb913027"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -187,6 +187,7 @@ Nếu một đăng nhập đã giữ không đăng nhập được trang, thẻ 
 Một số trang cần một đăng nhập mà thủy thủ đoàn tự dùng được, chẳng hạn một tài khoản riêng bạn lập cho trang kế toán.
 Trong Cài đặt → **Bí mật**, ở mục **Trang đã đăng nhập**, bấm **Thêm thông tin đăng nhập**, nhập trang, tên người dùng và mật khẩu, rồi chọn quy tắc, **Dùng mà không cần hỏi** hoặc **Hỏi tôi mỗi lần**.
 Infinitary giữ cả hai giá trị trong Bí mật, nơi chỉ bạn thấy chúng tồn tại.
+Trên máy điều khiển thuyền phó của bạn từ nơi khác, biểu mẫu này nằm ở Cài đặt → **Chung**, mục **Đăng nhập trang web**.
 
 Khi trình duyệt của một tác vụ ở trang của trang web đó, thành viên yêu cầu Infinitary đăng nhập, và Infinitary gõ tên người dùng cùng mật khẩu vào chính biểu mẫu đăng nhập của trang, kể cả khi biểu mẫu nằm trong một khung của cùng trang web.
 Thành viên không bao giờ đọc giá trị nào: các trường hiện "(value hidden)", không chụp ảnh khi một trường đang chứa giá trị, và Hoạt động của tác vụ ghi mỗi lần đăng nhập của bạn được dùng, không kèm giá trị.
@@ -195,6 +196,7 @@ Mật khẩu chỉ được gõ vào trường mật khẩu, chỉ trên trang c
 Mã gửi về điện thoại không được hỗ trợ: hãy tự đăng nhập.
 Với **Hỏi tôi mỗi lần**, tác vụ hỏi trước trên thẻ của nó, và **Dùng đăng nhập example.com của tôi** cho phép nó gõ.
 Gỡ trang web sẽ quên luôn đăng nhập.
+Một tác vụ chỉ gõ đăng nhập đã lưu khi trình duyệt của nó chạy trên máy nơi thuyền phó của bạn sống.
 
 ## Trang riêng tư {#private-sites}
 

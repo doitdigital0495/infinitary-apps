@@ -842,9 +842,9 @@ The values never reach a crewmate: it asks for the typing and reads only that it
 This is for a site whose sign-in the captain does not do by hand, such as a separate account made for the crew; a code sent to a phone is not covered, and the captain signs in for that ("Signed-in sites").
 
 **Keeping it.**
-Settings → Secrets, under Signed-in sites, offers Add a login (`WebsiteSignInsSection`, `inf:browser:sign-ins:add-login`): the site, then the username and the password typed only in `SecretField`, and the site's rule, `Use it without asking` or `Ask me each time`.
+Settings → Secrets, under Signed-in sites, and on a window on another computer Settings → General, under Website sign-ins, offers Add a login (`WebsiteSignInsSection`, `inf:browser:sign-ins:add-login`): the site, then the username and the password typed only in `SecretField`, and the site's rule, `Use it without asking` or `Ask me each time`.
 `WebLogins.add` (`src/core/browser/webLogins.ts`) keeps two hidden Secrets entries of the `web-login` consumer and lists them as the `login` of the site's entry in `WebSignIns`, with the rule on that entry (`automatic`); the entry holds only the two entries' references, never a value.
-The site is reduced to its registrable name (`loginSiteOf`); only for a page on this computer, `localhost` or `127.0.0.1` with its port is a site too, which the end-to-end journey uses.
+The site is the host the captain typed, without `www.` or a path, subdomains kept (`loginSiteOf`), and a field of that host or any name under it takes the login; only for a page on this computer, `localhost` or `127.0.0.1` with its port is a site too, which the end-to-end journey uses.
 A site that already has a login replaces it and forgets the old two entries.
 Only the home computer keeps Secrets, so only its browsers offer `signin`; a browser on a computer that runs work answers that it keeps no logins ("On another computer").
 Remove on the site, and Remove all, forget the two entries (`SavedSignInGrants`).
@@ -862,8 +862,8 @@ It types with real input, a focus, select all and an insert of the text, as `fil
 
 **What a crewmate never reads.**
 Before typing, the two fields' targets are marked kept in the page's refs (`RefBook.noteKept`), so every outline and passage reads them as `(value hidden)`, and `screenshot` is refused while any field holds a kept value.
-The answer to `signin` and the notes scrub the two values from every word.
-The task's timeline notes each use, `used your login at <site>`, with ", as your rule for it allows" when the rule is Use it without asking, and carries no value.
+The two values stay with the page's refs, and every answer a crewmate reads about that page, the outline, a passage, a list and `signin`'s own, is scrubbed of them (`RefBook.scrubKept`, applied in `TaskBrowsers.forTask`) until the page's address changes and a new book begins, so a page that echoes one outside the two fields shows `[kept login]` there; a value under three characters is left, since taking it out would garble the words around it.
+The task's timeline notes each use, `used your login at <site>`, with ", as your rule for it allows" when the rule is Use it without asking, and holds no value.
 The consent is the captain's adding the login, as with a search service's key ("Secrets", `docs/secrets.md`): the `web-login` broker declares `signIn`, so the use asks nothing on a card.
 
 The unit tests are `src/core/browser/taskBrowsers.logins.test.ts`, which runs the real Secrets controller beside the stand-in page, and the journey `tests/e2e/task-browser-login.spec.ts`, which proves on a page whose form sits in a frame that the values land as a person's input and reach no answer, outline, capture or note.

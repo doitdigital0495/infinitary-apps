@@ -25,14 +25,14 @@ export type WebLoginResult = { ok: true } | { ok: false; text: string };
 /** A kept login's two values, for the one caller that types them and never returns them. */
 export type WebLoginValues = { username: string; password: string };
 
-type LoginStore = Pick<WebSignIns, "records" | "setLogin" | "get">;
+type LoginStore = Pick<WebSignIns, "records" | "recordsIfWhole" | "setLogin" | "get">;
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1"]);
 
 /**
  * The site a login is kept under, from what the captain typed: a name such
- * as `example.com` or a page's address, reduced to its registrable name (no
- * `www.`, no path) - or, only for a page on this computer, `localhost` or
+ * as `example.com` or a page's address, reduced to its host as typed (no
+ * `www.`, no path, subdomains kept) - or, only for a page on this computer, `localhost` or
  * `127.0.0.1` with its port. Undefined when it names no such site.
  */
 export function loginSiteOf(typed: string): string | undefined {
@@ -140,8 +140,8 @@ export class WebLogins {
         consumer: WEB_LOGIN_CONSUMER,
         named: () =>
           this.store
-            .records()
-            .flatMap((one) => (one.login ? [one.login.username, one.login.password] : [])),
+            .recordsIfWhole()
+            ?.flatMap((one) => (one.login ? [one.login.username, one.login.password] : [])),
       },
       prepare: async (input) => {
         const asked =

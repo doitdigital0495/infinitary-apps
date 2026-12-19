@@ -595,6 +595,11 @@ export class TaskBrowsers {
   forTask(taskId: string): CrewmateBrowser {
     const commands = this.commands;
     const policy = () => (this.disabled() ? browserPolicyRefusal() : undefined);
+    // A page may echo a kept login's value, so what a crewmate reads of it is scrubbed (`RefBook.scrubKept`).
+    const clean = async <T extends { text: string; body?: string }>(read: Promise<T>) => {
+      const got = await read;
+      return this.browsers.get(taskId)?.current.refs.scrubKept(got) ?? got;
+    };
     return {
       navigate: async ({ start: asked, ...input }) => {
         if (this.disabled()) return browserPolicyRefusal();
@@ -607,26 +612,32 @@ export class TaskBrowsers {
             : undefined;
         if (cancelled()) return browserPolicyRefusal();
         if (before && "refused" in before) return refused(before.refused);
-        return this.queues
-          .run(taskId, async () => {
-            if (cancelled()) return browserPolicyRefusal();
-            const answer =
-              this.control.held(taskId) ?? (await commands.navigate(taskId, input, cancelled));
-            if (cancelled()) return browserPolicyRefusal();
-            const open = this.browsers.has(taskId);
-            return startAfterOpen(taskId, answer, before, open, this.options.starts);
-          })
-          .finally(() => this.outages.answeredAgain(taskId));
+        return clean(
+          this.queues
+            .run(taskId, async () => {
+              if (cancelled()) return browserPolicyRefusal();
+              const answer =
+                this.control.held(taskId) ?? (await commands.navigate(taskId, input, cancelled));
+              if (cancelled()) return browserPolicyRefusal();
+              const open = this.browsers.has(taskId);
+              return startAfterOpen(taskId, answer, before, open, this.options.starts);
+            })
+            .finally(() => this.outages.answeredAgain(taskId)),
+        );
       },
       inspect: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.inspect(taskId, input),
+        clean(
+          this.queues.run(
+            taskId,
+            async () => policy() ?? this.control.held(taskId) ?? commands.inspect(taskId, input),
+          ),
         ),
       act: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? this.actions.act(taskId, input),
+        clean(
+          this.queues.run(
+            taskId,
+            async () => policy() ?? this.control.held(taskId) ?? this.actions.act(taskId, input),
+          ),
         ),
       capture: (input) =>
         this.queues.run(
@@ -643,9 +654,11 @@ export class TaskBrowsers {
             (input?.withdraw ? this.control.withdraw(taskId) : commands.close(taskId, input?.page)),
         ),
       pages: () =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.pages(taskId),
+        clean(
+          this.queues.run(
+            taskId,
+            async () => policy() ?? this.control.held(taskId) ?? commands.pages(taskId),
+          ),
         ),
     };
   }

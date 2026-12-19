@@ -17,7 +17,7 @@ source:
   "#signed-in-sites":
     "9238972fb5a402e0"
   "#a-login-you-keep":
-    "a108985a4dee6527"
+    "139205acdb913027"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -187,6 +187,7 @@ Si une connexion gardée n’a pas connecté la page, la carte suivante propose 
 Certains sites demandent un identifiant que l'équipage peut utiliser seul, comme un compte à part créé pour un site de comptabilité.
 Dans Réglages → **Secrets**, sous **Sites connectés**, appuyez sur **Ajouter une connexion**, saisissez le site, un nom d'utilisateur et un mot de passe, puis choisissez la règle, **L’utiliser sans demander** ou **Me demander à chaque fois**.
 Infinitary garde les deux valeurs dans Secrets, où vous seul voyez qu'elles existent.
+Sur un ordinateur qui pilote votre premier officier depuis un autre, le même formulaire se trouve dans Réglages → **Général**, sous **Connexions aux sites web**.
 
 Quand le navigateur d'une tâche est sur une page de ce site, le équipier demande à Infinitary de se connecter, et Infinitary saisit le nom d'utilisateur et le mot de passe dans le formulaire de connexion de la page, aussi quand il se trouve dans un cadre du même site.
 L'équipier ne lit jamais ces valeurs : les champs affichent « (value hidden) », aucune image n'est prise tant qu'un champ en contient une, et l'Activité de la tâche indique chaque usage de votre identifiant, sans les valeurs.
@@ -195,6 +196,7 @@ Il ne saisit un mot de passe que dans un champ de mot de passe, que sur une page
 Un code envoyé sur votre téléphone n'est pas couvert : connectez-vous vous-même.
 Avec **Me demander à chaque fois**, la tâche demande d'abord sur sa carte, et **Utiliser ma connexion à example.com** l'autorise à saisir.
 Retirer le site oublie l'identifiant avec lui.
+Une tâche ne saisit un identifiant gardé que si son navigateur tourne sur l'ordinateur où vit votre premier officier.
 
 ## Sites privés {#private-sites}
 

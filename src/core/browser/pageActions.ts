@@ -65,21 +65,6 @@ function fieldOfSite(host: string, entry: SignedInSite): boolean {
   return atOrUnder(host, entry.site);
 }
 
-/** An answer with a kept login's values taken out, whatever the page showed of them. */
-function scrubbed(result: BrowserAnswer, values: readonly string[]): BrowserAnswer {
-  const clean = (text: string): string =>
-    values.reduce(
-      // i18n-exempt: a stand-in for a value in a crewmate's answer, not shown to a person
-      (words, value) => (value.length >= 3 ? words.split(value).join("[kept login]") : words),
-      text,
-    );
-  return {
-    ...result,
-    text: clean(result.text),
-    ...(result.body ? { body: clean(result.body) } : {}),
-  };
-}
-
 /** Every text field of the page in reading order, each with the host of the frame holding it. */
 function loginFields(nodes: readonly BrowserNode[], pageUrl: string): LoginField[] {
   const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -520,6 +505,7 @@ export class PageActions {
         );
       }
       // Marked before anything is typed, so no read in between ever holds a value.
+      refs.noteKeptValues([values.username, values.password]);
       refs.noteKept(fieldUser.target);
       refs.noteKept(fieldPass.target);
       for (const [field, value] of [
@@ -555,7 +541,7 @@ export class PageActions {
         TOP,
         { entry: actedPage, refs },
       );
-      return scrubbed(result, [values.username, values.password]);
+      return refs.scrubKept(result);
     });
     return typed;
   }

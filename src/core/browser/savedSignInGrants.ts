@@ -81,6 +81,19 @@ export function failedSignInNote(kept: string, page: string): string {
 }
 
 /**
+ * What a crewmate is told if the site still asks for a sign-in: for a site
+ * with a kept login, to type it with `signin` rather than ask the captain
+ * for a sign-in card (docs/task-browser.md, "A kept login").
+ */
+function endedWords(record: SignedInSite): string {
+  if (record.login) {
+    // i18n-exempt: the notice is served to the crewmate's model, never shown to a person
+    return `If the page shows its sign-in form, run ${browserCommand("signin")} to type the login the captain kept for ${record.site}; ask them on a card only if that fails.`;
+  }
+  return SAVED_SIGN_IN_FAILED_WORDS;
+}
+
+/**
  * The signed-in sites a computer keeps, as its task browsers use them
  * (docs/task-browser.md, "Signed-in sites"). The sign-ins themselves stay
  * in the computer's kept profile, one per engine, and nothing of them is
@@ -311,7 +324,7 @@ export class SavedSignInGrants {
       browser.passed = undefined;
       return undefined;
     }
-    browser.notices.notice = `The captain lets tasks use the sign-in kept for ${record.site} on ${HERE.this} without asking, so this browser opened it in the kept profile. Take a fresh look; this never authorizes a payment or final submission. ${SAVED_SIGN_IN_FAILED_WORDS}`;
+    browser.notices.notice = `The captain lets tasks use the sign-in kept for ${record.site} on ${HERE.this} without asking, so this browser opened it in the kept profile. Take a fresh look; this never authorizes a payment or final submission. ${endedWords(record)}`;
     this.core.options.note?.(
       taskId,
       `used your sign-in at ${record.site}, as your rule for it allows`,
@@ -438,7 +451,7 @@ export class SavedSignInGrants {
         // i18n-exempt: the notice is served to the crewmate's model, never shown to a person
         notice: resent
           ? `The captain let this task use the sign-in kept for ${record.site} on ${HERE.this}${pageAt(record.site, site, " for its page at ")}. The page answers a form that was sent, so it was not reloaded and may not show the sign-in yet: open the site's address with ${browserCommand("open <url>")} to see it signed in. Refs from before are gone.`
-          : `The captain let this task use the sign-in kept for ${record.site} on ${HERE.this}, and the page${pageAt(record.site, site, " at ")} opened with it: this is a fresh look at the page as it is now, and refs from before are gone. ${SAVED_SIGN_IN_FAILED_WORDS}`,
+          : `The captain let this task use the sign-in kept for ${record.site} on ${HERE.this}, and the page${pageAt(record.site, site, " at ")} opened with it: this is a fresh look at the page as it is now, and refs from before are gone. ${endedWords(record)}`,
         note: `you let it use your sign-in at ${record.site}${pageAt(record.site, site, " on its page at ")}`,
         returned: {
           site,

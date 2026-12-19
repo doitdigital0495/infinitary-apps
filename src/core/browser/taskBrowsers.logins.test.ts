@@ -1,3 +1,5 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -162,7 +164,7 @@ describe("signin types a kept login without the crewmate reading it", () => {
     expect(h.signIns.records()).toEqual([]);
   });
 
-  it("reads a pasted address as its registrable name", () => {
+  it("reads a pasted address as its host without www or a path", () => {
     expect(loginSiteOf("https://www.ebh.example/bh/login?x=1")).toBe("ebh.example");
     expect(loginSiteOf("Secure.EBH.example")).toBe("secure.ebh.example");
     expect(loginSiteOf("http://127.0.0.1:41000/login")).toBe("127.0.0.1:41000");
@@ -185,7 +187,7 @@ describe("signin refuses what it must not type into", () => {
   }
   type TaskBrowsersHarness = () => ReturnType<ReturnType<typeof setup>["browsers"]["forTask"]>;
 
-  it("another site, including one that only ends in the kept name", async () => {
+  it("another site", async () => {
     const h = setup();
     await h.keep();
     expect(await refusedWith(h, "https://other.example/login")).toContain("kept no login");
@@ -271,8 +273,74 @@ describe("signin under the rule Ask me each time", () => {
     const answer = await browser.act({ action: "signin" });
     expect(answer.refused).toBeUndefined();
     expect(kept.effects).toContain(`insert ${PASSWORD}`);
-    expect(page.effects).toBeDefined();
+    expect(page.effects.some((effect) => effect.startsWith("insert"))).toBe(false);
     expect(h.notes.at(-1)).toBe("t1: used your login at ebh.example");
     expect(h.notes.join("\n")).not.toContain(PASSWORD);
+  });
+});
+
+describe("a page that echoes a kept login", () => {
+  it("shows the values to no later answer about the page, and keeps the rest of the words", async () => {
+    const h = setup();
+    await h.keep();
+    const { browser, page } = await h.open();
+    await browser.act({ action: "signin" });
+    // The page repeats both values outside the two fields, as a greeting or an error line would.
+    const [root, ...rest] = page.nodeList as [BrowserNode, ...BrowserNode[]];
+    page.nodeList = [
+      { ...root, childIds: [...root.childIds, "20"] },
+      ...rest,
+      node({
+        id: "20",
+        role: "heading",
+        properties: { level: 2 },
+        name: `Welcome back ${USERNAME}, try ${PASSWORD} again`,
+      }),
+    ];
+    const later = await browser.inspect({});
+    expect(later.text).toContain('heading "Welcome back [kept login], try [kept login] again"');
+    expect(later.text).not.toContain(USERNAME);
+    expect(later.text).not.toContain(PASSWORD);
+  });
+});
+
+describe("the sweep that forgets what no saved site names", () => {
+  it("names the kept entries while every saved file reads, and names nothing when one does not", async () => {
+    const dir = scratchDir("infinitary-web-sign-ins-");
+    const secrets = integrationKeys();
+    const signIns = new WebSignIns(dir, () => 1_000);
+    const logins = new WebLogins(secrets.keys, signIns);
+    await logins.add({
+      site: "ebh.example",
+      username: USERNAME,
+      password: PASSWORD,
+      automatic: true,
+    });
+    expect(signIns.recordsIfWhole()?.map((one) => one.site)).toEqual(["ebh.example"]);
+    writeFileSync(join(dir, "future.json"), '{"version":9,"site":"later.example"}');
+    expect(signIns.recordsIfWhole()).toBeUndefined();
+  });
+});
+
+describe("adding a login when Secrets refuses the second value", () => {
+  it("forgets the first value and lists no site", async () => {
+    const secrets = integrationKeys();
+    const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+    let kept = 0;
+    const keys = Object.create(secrets.keys) as typeof secrets.keys;
+    keys.keepHidden = async (input) => {
+      kept += 1;
+      return kept === 2 ? undefined : secrets.keys.keepHidden(input);
+    };
+    const logins = new WebLogins(keys, signIns);
+    const result = await logins.add({
+      site: "ebh.example",
+      username: USERNAME,
+      password: PASSWORD,
+      automatic: true,
+    });
+    expect(result.ok).toBe(false);
+    expect(await secrets.entries()).toEqual([]);
+    expect(signIns.records()).toEqual([]);
   });
 });

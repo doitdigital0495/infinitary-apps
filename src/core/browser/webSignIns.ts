@@ -194,6 +194,24 @@ export class WebSignIns {
       .filter((record): record is SignedInSite => record !== undefined);
   }
 
+  /**
+   * Every signed-in site, but only when every saved file reads whole: nothing
+   * (not an empty list) when one is unreadable or written by a newer build,
+   * so a caller that forgets what no entry names forgets nothing then.
+   */
+  recordsIfWhole(): SignedInSite[] | undefined {
+    if (!existsSync(this.root)) return [];
+    const found: SignedInSite[] = [];
+    for (const name of readdirSync(this.root).filter((one) => one.endsWith(".json"))) {
+      const file = join(this.root, name);
+      const record = this.read(file);
+      if (record) found.push(record);
+      // A copy from before retires unread and is gone by now; any other file that reads as nothing is not whole.
+      else if (existsSync(file)) return undefined;
+    }
+    return found;
+  }
+
   /** The entry keyed by exactly this site, or nothing (an unreadable or retired file is nothing). */
   get(site: string): SignedInSite | undefined {
     return this.read(this.fileFor(signInSite(site)));
