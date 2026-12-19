@@ -402,8 +402,7 @@ export const outlookCategorizeMailInputSchema = z.strictObject({
         .min(1)
         .max(64)
         // biome-ignore lint/suspicious/noControlCharactersInRegex: rejects control characters in a category name
-        // i18n-exempt: words served to the agent, never shown to a person
-        .regex(/^[^\u0000-\u001f]*$/, "a category name with no control characters"),
+        .regex(/^[^\u0000-\u001f]*$/, "a category name with no control characters"), // i18n-exempt: words served to the agent
     )
     .max(OUTLOOK_CATEGORIES_MAX),
   mailbox: mailboxSchema,
@@ -416,8 +415,7 @@ export const outlookCreateFolderInputSchema = z.strictObject({
     .min(1)
     .max(255)
     // biome-ignore lint/suspicious/noControlCharactersInRegex: rejects control characters in a folder name
-    // i18n-exempt: words served to the agent, never shown to a person
-    .regex(/^[^\u0000-\u001f]*$/, "a folder name with no control characters"),
+    .regex(/^[^\u0000-\u001f]*$/, "a folder name with no control characters"), // i18n-exempt: words served to the agent
   parent_folder: folderRefSchema.optional(),
   mailbox: mailboxSchema,
 });
