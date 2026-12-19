@@ -1,0 +1,246 @@
+{
+  "seq": 3,
+  "at": 864000002,
+  "projects": [
+    {
+      "id": "scratch",
+      "key": "SCR",
+      "name": "Scratch",
+      "repo": null,
+      "archived": false,
+      "counts": {
+        "needsYou": 0,
+        "waitingOnYou": 0,
+        "open": 0,
+        "active": 0,
+        "doneRecent": 0
+      }
+    },
+    {
+      "id": "proj-r1",
+      "key": "NIA",
+      "name": "nimbus-api",
+      "repo": {
+        "id": "r1",
+        "name": "nimbus-api",
+        "delivery": "direct-pr",
+        "autonomy": true
+      },
+      "repos": [
+        {
+          "id": "r1",
+          "name": "nimbus-api",
+          "delivery": "direct-pr",
+          "autonomy": true
+        }
+      ],
+      "archived": false,
+      "counts": {
+        "needsYou": 0,
+        "waitingOnYou": 0,
+        "open": 2,
+        "active": 0,
+        "doneRecent": 0
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t-1",
+      "key": "NIA-1",
+      "projectId": "proj-r1",
+      "parentId": null,
+      "reviewOf": null,
+      "executionDeviceId": null,
+      "kind": "work",
+      "title": "Trace the phone's drops",
+      "goal": null,
+      "priority": 2,
+      "status": "open",
+      "activity": null,
+      "waits": [],
+      "closedReason": null,
+      "startPolicy": "when-ready",
+      "queueWait": {
+        "line": "Waiting for a computer to start it · since Jan 10, 4:00 PM",
+        "since": 864000000
+      },
+      "flags": {
+        "blocked": false,
+        "held": false,
+        "needsYou": false,
+        "ready": true
+      },
+      "blockedBy": [],
+      "blocks": [],
+      "children": {
+        "total": 0,
+        "closed": 0
+      },
+      "assignee": null,
+      "model": null,
+      "tier": null,
+      "repo": {
+        "name": "nimbus-api",
+        "branch": ""
+      },
+      "delivery": null,
+      "outcomeSummary": null,
+      "waitingCardId": null,
+      "createdAt": 864000000,
+      "updatedAt": 864000000,
+      "startedAt": null,
+      "closedAt": null,
+      "moves": {
+        "answer-done": {
+          "ok": false,
+          "text": "It has no answer ready."
+        },
+        "dismiss-question": {
+          "ok": false,
+          "text": "This is not a question."
+        },
+        "start-task": {
+          "ok": false,
+          "text": "It is queued. It starts by itself once nothing holds it."
+        },
+        "start-again": {
+          "ok": false,
+          "text": "Only dropped work without a replacement or parts starts again."
+        },
+        "stop-task": {
+          "ok": false,
+          "text": "It has not started. Drop task drops it."
+        },
+        "continue-task": {
+          "ok": false,
+          "text": "Only interrupted work continues."
+        },
+        "drop-task": {
+          "ok": true
+        },
+        "queue-task": {
+          "ok": false,
+          "text": "It is already queued."
+        },
+        "unqueue-task": {
+          "ok": true
+        },
+        "show-card": {
+          "ok": false,
+          "text": "It has no card to show."
+        }
+      }
+    },
+    {
+      "id": "t-2",
+      "key": "NIA-2",
+      "projectId": "proj-r1",
+      "parentId": null,
+      "reviewOf": null,
+      "executionDeviceId": null,
+      "kind": "work",
+      "title": "Count the catch-ups",
+      "goal": null,
+      "priority": 2,
+      "status": "open",
+      "activity": null,
+      "waits": [
+        {
+          "id": "backlog",
+          "kind": "backlog",
+          "label": "Your first mate has not looked at it yet"
+        }
+      ],
+      "closedReason": null,
+      "startPolicy": "on-request",
+      "queueWait": {
+        "line": "Your first mate has not looked at it yet · since Jan 10, 4:00 PM",
+        "said": {
+          "m": "taskQueueWaitFilingUnread"
+        },
+        "since": 864000001
+      },
+      "flags": {
+        "blocked": false,
+        "held": false,
+        "needsYou": false,
+        "ready": true
+      },
+      "blockedBy": [],
+      "blocks": [],
+      "children": {
+        "total": 0,
+        "closed": 0
+      },
+      "assignee": null,
+      "model": null,
+      "tier": null,
+      "repo": {
+        "name": "nimbus-api",
+        "branch": ""
+      },
+      "delivery": null,
+      "outcomeSummary": null,
+      "waitingCardId": null,
+      "createdAt": 864000001,
+      "updatedAt": 864000001,
+      "startedAt": null,
+      "closedAt": null,
+      "foundOn": "NIA-1",
+      "filingNew": true,
+      "crewFiling": {
+        "state": "unread"
+      },
+      "moves": {
+        "answer-done": {
+          "ok": false,
+          "text": "It has no answer ready."
+        },
+        "dismiss-question": {
+          "ok": false,
+          "text": "This is not a question."
+        },
+        "start-task": {
+          "ok": true
+        },
+        "start-again": {
+          "ok": false,
+          "text": "Only dropped work without a replacement or parts starts again."
+        },
+        "stop-task": {
+          "ok": false,
+          "text": "It has not started. Drop task drops it."
+        },
+        "continue-task": {
+          "ok": false,
+          "text": "Only interrupted work continues."
+        },
+        "drop-task": {
+          "ok": true
+        },
+        "queue-task": {
+          "ok": true
+        },
+        "unqueue-task": {
+          "ok": false,
+          "text": "It already waits for your word."
+        },
+        "show-card": {
+          "ok": false,
+          "text": "It has no card to show."
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "fromId": "t-2",
+      "toId": "t-1",
+      "type": "discovered-from"
+    }
+  ],
+  "closedLeftOut": {
+    "done": {}
+  }
+}

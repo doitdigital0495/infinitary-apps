@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.zip.ZipFile
 
 // The phone's logic without Android: the JVM tests build and run it on any computer.
 plugins {
@@ -37,3 +38,80 @@ tasks.test {
     systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages/en").absolutePath)
     systemProperty("infinitary.iosFixtures", rootDir.resolve("../ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures").absolutePath)
 }
+
+// The release build check (docs/android-build.md, "The release build check"): R8 shrinks and renames the kit with the
+// release build's rules, and the shrunk kit then reads what a Play build reads. Every other check runs the kit with its
+// names kept, so none of them saw a renamed build lose its saved facts' table (#1955).
+val releaseCheck: SourceSet = sourceSets.create("releaseCheck")
+val releaseShrinker: Configuration = configurations.create("releaseShrinker") { isTransitive = false }
+val releaseDefaultRules: Configuration = configurations.create("releaseDefaultRules") { isTransitive = false }
+
+dependencies {
+    "releaseCheckImplementation"(project)
+    "releaseCheckImplementation"(testFixtures(project))
+    releaseShrinker(libs.android.builder)
+    releaseDefaultRules(libs.android.gradle)
+}
+
+val releaseCheckFolder = layout.buildDirectory.dir("releaseCheck")
+
+// AGP writes proguard-android-optimize.txt, which the app's release build names, from these three files in its jar.
+val releaseCheckRules = tasks.register("releaseCheckRules") {
+    val agp = releaseDefaultRules
+    val written = releaseCheckFolder.map { it.file("proguard-android-optimize.txt") }
+    inputs.files(agp)
+    outputs.file(written)
+    doLast {
+        ZipFile(agp.singleFile).use { jar ->
+            val parts = listOf("proguard-header.txt", "proguard-optimizations.txt", "proguard-common.txt").map { name ->
+                jar.getInputStream(jar.getEntry("com/android/build/gradle/$name")).bufferedReader().readText()
+            }
+            written.get().asFile.writeText(parts.joinToString("\n"))
+        }
+    }
+}
+
+val releaseCheckJar = tasks.register<Jar>("releaseCheckJar") {
+    archiveFileName.set("release-check.jar")
+    destinationDirectory.set(releaseCheckFolder)
+    from(releaseCheck.output)
+}
+
+val releaseCheckShrink = tasks.register<JavaExec>("releaseCheckShrink") {
+    val program = files(releaseCheckJar, configurations[releaseCheck.runtimeClasspathConfigurationName])
+    val rules = files(releaseCheckRules, rootDir.resolve("app/proguard-rules.pro"), file("src/releaseCheck/keep.pro"))
+    val shrunk = releaseCheckFolder.map { it.file("shrunk.jar") }
+    inputs.files(program, rules)
+    outputs.file(shrunk)
+    classpath = releaseShrinker
+    mainClass.set("com.android.tools.r8.R8")
+    // The app's R8 runs in full mode, its default; --lib takes the JDK in place of android.jar.
+    argumentProviders += CommandLineArgumentProvider {
+        listOf("--release", "--classfile", "--output", shrunk.get().asFile.path, "--lib", System.getProperty("java.home")) +
+            rules.files.flatMap { listOf("--pg-conf", it.path) } + program.files.map { it.path }
+    }
+}
+
+// The shrunk jar keeps Bouncy Castle's signature files, which no longer match its shrunk classes; Android's packaging
+// leaves them out, and a JVM refuses to load the jar with them.
+val releaseCheckUnsigned = tasks.register<Jar>("releaseCheckUnsigned") {
+    archiveFileName.set("shrunk-unsigned.jar")
+    destinationDirectory.set(releaseCheckFolder)
+    from(zipTree(releaseCheckShrink.map { it.outputs.files.singleFile })) {
+        exclude("META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "META-INF/*.EC")
+    }
+}
+
+val releaseBuildCheck = tasks.register<JavaExec>("releaseBuildCheck") {
+    group = "verification"
+    description = "Reads recorded saved facts and a board through the kit as R8 shrinks and renames it for release."
+    val board = file("src/releaseCheck/fixtures/board-with-saved-wait.json")
+    val words = rootDir.resolve("../ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneWords.generated.json")
+    inputs.files(board, words)
+    classpath = files(releaseCheckUnsigned)
+    mainClass.set("com.getinfinitary.releasecheck.ReleaseBuildCheck")
+    systemProperty("infinitary.catalog", rootDir.resolve("../src/shared/i18n/messages/en").absolutePath)
+    args(board.path, words.path)
+}
+
+tasks.check { dependsOn(releaseBuildCheck) }
