@@ -34,7 +34,7 @@ export const OFFERS_FRESH_MS = 10 * 60_000;
  * (docs/antigravity-client.md): the program signs in and holds the sign-in
  * (`backend`), its sessions name the models it offers (`offers`, kept for
  * the served list), and its allowance is read every five minutes while
- * work runs and on the person's press (`sessions`, `press`, `opened`; "The
+ * work runs, every twenty minutes regardless, and on the person's press (`sessions`, `press`, `opened`; "The
  * allowance"). `connect` wires the allowance once the quota service exists.
  * The background offer check (`checkOffers`) asks the program what it
  * offers the active account with no conversation ("The model list").
@@ -58,6 +58,7 @@ export class AntigravityHome {
       >
     | undefined;
   private stopCutOffWatch: (() => void) | undefined;
+  private stopKeepCurrent: (() => void) | undefined;
   private served: Pick<ServedModels, "refresh"> | undefined;
   /** The vault's folder of account folders, each account's at `<provider>/<account id>`. */
   private accountsDir: string | undefined;
@@ -158,6 +159,14 @@ export class AntigravityHome {
       onWorkingRead: () => void quota.refresh("pushed"),
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
+    });
+    // The old allowance's timer stops with it; the new one starts once the
+    // one-account move has settled, so no read runs in a folder mid-move.
+    this.stopKeepCurrent?.();
+    this.stopKeepCurrent = undefined;
+    const allowance = this.allowance;
+    void this.settling.then(() => {
+      if (this.allowance === allowance) this.stopKeepCurrent = allowance.keepCurrent();
     });
     this.stopCutOffWatch?.();
     this.stopCutOffWatch = vault.onCutOffChange((accountId) => {

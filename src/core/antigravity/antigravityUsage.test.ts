@@ -1,10 +1,13 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { READING_STALE_AFTER_MS } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
 import type { PushedWindow } from "../quota/pushedQuota";
 import {
   AntigravityAllowance,
   type AntigravityAllowanceDeps,
   antigravityAccounts,
+  KEEP_CURRENT_FIRST_MS,
+  KEEP_CURRENT_MS,
   type UsageRead,
 } from "./antigravityUsage";
 
@@ -210,5 +213,77 @@ describe("the Antigravity allowance", () => {
     expect(await subject.onPress()).toBe(true);
     expect(called).toEqual(["acct_b", "acct_a"]);
     expect(recorded.filter(([id]) => id === "acct_c")).toEqual([]);
+  });
+});
+
+/**
+ * Intent: the captain's "fix it and make sure it stays read" - a GAI Ultra
+ * reading older than READING_STALE_AFTER_MS drops that seat from the weighted
+ * pace, so every enabled signed-in account is read on a timer under that limit.
+ */
+describe("the standing Antigravity read", () => {
+  it("reads every enabled signed-in account a minute after starting and on each tick, one at a time, under the stale limit", async () => {
+    let tick: (() => void) | undefined;
+    let interval: number | undefined;
+    const read = vi.fn(async (): Promise<UsageRead> => ({ status: "ok", windows: [WEEKLY] }));
+    const onWorkingRead = vi.fn();
+    let running = 0;
+    let overlapped = false;
+    const world = allowance(
+      [
+        { id: "acct_a", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
+        { id: "acct_b", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
+        { id: "acct_off", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: false },
+        { id: "acct_out", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
+      ],
+      {
+        read: async () => {
+          running += 1;
+          if (running > 1) overlapped = true;
+          const result = await read();
+          running -= 1;
+          return result;
+        },
+        onWorkingRead,
+        every: (run, ms) => {
+          tick = run;
+          interval = ms;
+          return () => {};
+        },
+      },
+    );
+    world.signedOut.add("acct_out");
+
+    vi.useFakeTimers();
+    world.subject.keepCurrent();
+    expect(read).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(KEEP_CURRENT_FIRST_MS);
+    vi.useRealTimers();
+    expect(interval).toBe(KEEP_CURRENT_MS);
+    expect(KEEP_CURRENT_MS).toBeLessThan(READING_STALE_AFTER_MS);
+    await vi.waitFor(() => expect(onWorkingRead).toHaveBeenCalledTimes(1));
+    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a", "acct_b"]);
+
+    tick?.();
+    await vi.waitFor(() => expect(onWorkingRead).toHaveBeenCalledTimes(2));
+    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
+    expect(overlapped).toBe(false);
+  });
+
+  it("stops its timer when stopped or replaced", () => {
+    const stops: ReturnType<typeof vi.fn>[] = [];
+    const world = allowance([], {
+      every: () => {
+        const stop = vi.fn();
+        stops.push(stop);
+        return stop;
+      },
+    });
+    const stopFirst = world.subject.keepCurrent();
+    world.subject.keepCurrent();
+    expect(stops[0]).toHaveBeenCalledTimes(1);
+    expect(stops[1]).not.toHaveBeenCalled();
+    stopFirst();
+    expect(stops[1]).not.toHaveBeenCalled();
   });
 });

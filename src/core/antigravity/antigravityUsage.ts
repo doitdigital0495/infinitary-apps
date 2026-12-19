@@ -29,7 +29,8 @@ export { usageEnv };
  * without starting a turn, spending any of the plan or leaving a
  * conversation behind, so it is the one read: it runs every five minutes
  * while a crewmate's turn runs on the program and whenever the person opens
- * Subscriptions or presses Recheck allowance, never while the account is
+ * Subscriptions or presses Recheck allowance, and every twenty minutes for
+ * every enabled account (`keepCurrent`), never while the account is
  * signed out and with the program's own automatic update switched off for
  * the run. Nothing here reads the program's saved sign-in or calls Google.
  *
@@ -291,6 +292,16 @@ function endLeftovers(group: RunGroup): void {
 /** How often the allowance is read while work runs on the program. */
 export const WORKING_READ_MS = 5 * 60_000;
 
+/**
+ * How often every enabled signed-in account is read with no turn and no press.
+ * Under `READING_STALE_AFTER_MS` with room for one slow read, so a pushed
+ * reading never ages into stale between reads and drops out of the weighted pace.
+ */
+export const KEEP_CURRENT_MS = 20 * 60_000;
+
+/** The first standing read after the app starts, so readings the last run left behind are refreshed without waiting a full interval. */
+export const KEEP_CURRENT_FIRST_MS = 60_000;
+
 export type AntigravityAccount = {
   id: string;
   enabled: boolean;
@@ -343,6 +354,8 @@ const defaultEvery = (run: () => void, ms: number) => {
  * - When the active account runs out (`no_headroom`), reads the other enabled
  *   signed-in accounts once for that run-out episode so the switch card can
  *   name one with room.
+ * - Every `KEEP_CURRENT_MS` reads every enabled signed-in account the same way,
+ *   so no reading goes stale while nobody looks.
  * Only one `agy -p /usage` process runs at a time.
  */
 export class AntigravityAllowance {
@@ -352,6 +365,7 @@ export class AntigravityAllowance {
   private lastReadAt: number | undefined;
   private running = 0;
   private stopTimer: (() => void) | undefined;
+  private stopKeepCurrent: (() => void) | undefined;
   /** Active account ids whose current run-out episode already read other accounts. */
   private readonly runOutRead = new Set<string>();
 
@@ -384,6 +398,33 @@ export class AntigravityAllowance {
     });
     this.pressInFlight = run;
     return run;
+  }
+
+  /**
+   * Starts the standing read: once after `KEEP_CURRENT_FIRST_MS` and every `KEEP_CURRENT_MS`, every enabled
+   * signed-in account once, active first, through the press path's queue (one
+   * `agy` process at a time, a signed-out account never read). A second call
+   * replaces the first timer. Returns how to stop it.
+   */
+  keepCurrent(): () => void {
+    this.stopKeepCurrent?.();
+    const read = () => {
+      void this.onPress().then((kept) => {
+        if (kept) this.deps.onWorkingRead?.();
+      });
+    };
+    const first = setTimeout(read, KEEP_CURRENT_FIRST_MS);
+    first.unref?.();
+    const stopTimer = (this.deps.every ?? defaultEvery)(read, KEEP_CURRENT_MS);
+    const stop = () => {
+      clearTimeout(first);
+      stopTimer();
+    };
+    this.stopKeepCurrent = stop;
+    return () => {
+      stop();
+      if (this.stopKeepCurrent === stop) this.stopKeepCurrent = undefined;
+    };
   }
 
   /**
