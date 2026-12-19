@@ -2353,6 +2353,7 @@ public enum PhoneMessages {
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
     public static func `integrationsMollieUnverifiedSignIn`() -> String { PhoneWords.format("integrationsMollieUnverifiedSignIn", []) }
     public static func `integrationsMollieWriteScopeRefused`(`scopes`: String) -> String { PhoneWords.format("integrationsMollieWriteScopeRefused", [`scopes`]) }
+    public static func `integrationsNoAlwaysAllowed`(`action`: String) -> String { PhoneWords.format("integrationsNoAlwaysAllowed", [`action`]) }
     public static func `integrationsOnePasswordAccountAdvice`() -> String { PhoneWords.format("integrationsOnePasswordAccountAdvice", []) }
     public static func `integrationsOnePasswordAccountHint`(`computer`: String) -> String { PhoneWords.format("integrationsOnePasswordAccountHint", [`computer`]) }
     public static func `integrationsOnePasswordAccountLinked`(`account`: String) -> String { PhoneWords.format("integrationsOnePasswordAccountLinked", [`account`]) }
@@ -10007,6 +10008,7 @@ extension PhoneWords {
         "integrationsMcpWindowsOpensWithApp": ["file"],
         "integrationsMollieUnverifiedSignIn": [],
         "integrationsMollieWriteScopeRefused": ["scopes"],
+        "integrationsNoAlwaysAllowed": ["action"],
         "integrationsOnePasswordAccountAdvice": [],
         "integrationsOnePasswordAccountHint": ["computer"],
         "integrationsOnePasswordAccountLinked": ["account"],

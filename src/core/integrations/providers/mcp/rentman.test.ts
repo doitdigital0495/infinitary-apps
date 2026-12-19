@@ -17,15 +17,14 @@ import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
 import {
-  RENTMAN_CHANGE_VERBS,
   RENTMAN_READ_VERBS,
-  RENTMAN_REMOVE_VERBS,
   RENTMAN_REPORT_TOOL,
   rentmanActions,
-  rentmanCall,
   rentmanResourceScope,
+  rentmanRoute,
   rentmanVerbAction,
 } from "./rentman";
+import type { McpSavedTool } from "./store";
 
 /**
  * Built-in Rentman connector (docs/integrations.md, "Rentman"; the plan card
@@ -50,6 +49,35 @@ afterEach(async () => {
 /** The named operations that only look something up, as Rentman lists them. */
 const NAMED_READS = ["get_:getConnectedItems", "get_:getInfo", "create_:getAvailability"];
 
+/** A tool as Rentman declares it: the verbs it takes and the arguments every resource shares. */
+function savedTool(tool: string): McpSavedTool {
+  const verbs = RENTMAN_TOOLS[tool];
+  const properties: Record<string, unknown> = verbs
+    ? {
+        reason: { type: "string" },
+        action: { type: "string", enum: verbs },
+        id: { type: "number" },
+        ...(verbs.some(
+          (verb) => verb === "create" || verb === "update" || verb.startsWith("create_:"),
+        )
+          ? { data: { type: "object" } }
+          : {}),
+        limit: { type: "number" },
+        next_page_url: { type: "string" },
+        sort: { type: "string" },
+        fields: { type: "string" },
+        filter: { type: "object" },
+        expand: { type: "string" },
+      }
+    : { requested_capability: { type: "string" } };
+  return {
+    tool,
+    action: tool,
+    readOnly: false,
+    schema: { type: "object", properties },
+  };
+}
+
 const allVerbs = [...new Set(Object.values(RENTMAN_TOOLS).flat())].sort();
 
 /** What each verb files under, worked out from its spelling and not from the binding's table. */
@@ -62,12 +90,12 @@ function expectedAction(verb: string): "read" | "change" | "remove" {
 }
 
 describe("Rentman's verb table", () => {
-  it("names the 95 verbs of the 46 verb-taking tools Rentman lists today, each in exactly one table", () => {
-    expect(Object.keys(RENTMAN_TOOLS)).toHaveLength(46);
+  it("names every read among the 95 verbs of the 71 verb-taking tools Rentman lists today, and no other verb", () => {
+    expect(Object.keys(RENTMAN_TOOLS)).toHaveLength(71);
     expect(allVerbs).toHaveLength(95);
-    const named = [...RENTMAN_READ_VERBS, ...RENTMAN_CHANGE_VERBS, ...RENTMAN_REMOVE_VERBS];
-    expect(new Set(named).size).toBe(named.length);
-    expect([...named].sort()).toEqual(allVerbs);
+    expect([...RENTMAN_READ_VERBS].sort()).toEqual(
+      allVerbs.filter((verb) => expectedAction(verb) === "read"),
+    );
   });
 
   it.each(Object.entries(RENTMAN_TOOLS))(
@@ -88,9 +116,9 @@ describe("Rentman's verb table", () => {
   });
 
   it("refuses a verb sent to an action it does not belong to, and the report tool through a verb action", () => {
-    const tools = Object.keys(RENTMAN_TOOLS).map((tool) => ({ tool }));
+    const tools = Object.keys(RENTMAN_TOOLS).map((tool) => savedTool(tool));
     const actions = Object.fromEntries(
-      rentmanActions([...tools, { tool: RENTMAN_REPORT_TOOL }]).map((spec) => [spec.name, spec]),
+      rentmanActions([...tools, savedTool(RENTMAN_REPORT_TOOL)]).map((spec) => [spec.name, spec]),
     );
     const accepts = (action: string, input: unknown) =>
       actions[action]?.input.safeParse(input).success;
@@ -107,7 +135,7 @@ describe("Rentman's verb table", () => {
     expect(accepts("remove", { resource: "projects", action: "update" })).toBe(false);
     expect(accepts("read", { resource: RENTMAN_REPORT_TOOL, action: "list" })).toBe(false);
     expect(accepts("change", { resource: "projects" })).toBe(false);
-    expect(accepts("report", { description: "No way to export crew hours." })).toBe(true);
+    expect(accepts("report", { requested_capability: "No way to export crew hours." })).toBe(true);
   });
 
   it("shows four actions with the effects, switches and place the plan names, and none before the tools are known", () => {
@@ -140,21 +168,67 @@ describe("Rentman's verb table", () => {
   });
 
   it("sends a call to the tool its resource names without the resource, and refuses one that names none", () => {
-    const tools = [{ tool: "projects" }, { tool: RENTMAN_REPORT_TOOL }];
-    expect(rentmanCall("read", { resource: "projects", action: "list", limit: 5 }, tools)).toEqual({
-      tool: "projects",
+    const server = {
+      name: "Rentman",
+      tools: [savedTool("projects"), savedTool(RENTMAN_REPORT_TOOL)],
+    };
+    expect(
+      rentmanRoute(server, "read", { resource: "projects", action: "list", limit: 5 }),
+    ).toEqual({
+      tool: server.tools[0],
       arguments: { action: "list", limit: 5 },
     });
-    expect(rentmanCall("report", { description: "x" }, tools)).toEqual({
-      tool: RENTMAN_REPORT_TOOL,
-      arguments: { description: "x" },
+    expect(rentmanRoute(server, "report", { requested_capability: "x" })).toEqual({
+      tool: server.tools[1],
+      arguments: { requested_capability: "x" },
     });
-    expect(rentmanCall("read", { resource: "nope", action: "list" }, tools)).toHaveProperty(
+    expect(rentmanRoute(server, "read", { resource: "nope", action: "list" })).toHaveProperty(
       "refusal",
     );
     expect(
-      rentmanCall("change", { resource: RENTMAN_REPORT_TOOL, action: "x" }, tools),
+      rentmanRoute(server, "change", { resource: RENTMAN_REPORT_TOOL, action: "x" }),
     ).toHaveProperty("refusal");
+    expect(rentmanRoute(server, "projects", { action: "list" })).toHaveProperty("refusal");
+  });
+
+  it("shows the crew each resource's verbs under the action they belong to, and the arguments the tools share", () => {
+    const tools = [
+      ...Object.keys(RENTMAN_TOOLS).map((tool) => savedTool(tool)),
+      savedTool(RENTMAN_REPORT_TOOL),
+    ];
+    const specs = Object.fromEntries(rentmanActions(tools).map((spec) => [spec.name, spec]));
+    const verbsOf = (action: string, resource: string) =>
+      new RegExp(`${resource} \\(([^)]*)\\)`).exec(specs[action]?.offers ?? "")?.[1]?.split(", ");
+    expect(verbsOf("change", "projects")).toContain("create_:setStatus");
+    expect(verbsOf("change", "projects")).toContain("update");
+    expect(verbsOf("change", "projects")).not.toContain("list");
+    expect(verbsOf("change", "projects")).not.toContain("delete");
+    expect(verbsOf("read", "projects")).toEqual(
+      expect.arrayContaining(["describe", "get", "list"]),
+    );
+    expect(verbsOf("remove", "accessories")).toEqual(["delete"]);
+    expect(specs.remove?.offers).not.toContain("actualcontent");
+    const changeSchema = specs.change?.schema as {
+      properties: Record<string, { enum?: string[] }>;
+      required: string[];
+    };
+    expect(Object.keys(changeSchema.properties).sort()).toEqual([
+      "action",
+      "data",
+      "expand",
+      "fields",
+      "filter",
+      "id",
+      "limit",
+      "next_page_url",
+      "resource",
+      "sort",
+    ]);
+    expect(changeSchema.required).toEqual(["resource", "action"]);
+    expect(changeSchema.properties.action?.enum).toContain("create_:setStatus");
+    expect(changeSchema.properties.action?.enum).not.toContain("list");
+    expect(changeSchema.properties.resource?.enum).toHaveLength(71);
+    expect(specs.read?.description).toContain("describe returns the record fields");
   });
 
   it("recognizes Rentman's address regardless of case or trailing slash, and rejects lookalikes", () => {
@@ -204,7 +278,12 @@ async function rentmanWorld(root = scratchDir("mcp-rentman-")) {
           kept.set(ask.id, ask);
         },
         present: () => {},
-        take: () => ({ refused: "not taken in this test" }),
+        take: (_taskId, id) => {
+          const ask = kept.get(id);
+          if (!ask || ask.sentAt !== undefined) return { refused: "already taken or absent" };
+          ask.sentAt = Date.now();
+          return { ask };
+        },
         record: () => {},
         allow: (taskId, allowance) => {
           allowances.set(taskId, [...(allowances.get(taskId) ?? []), allowance]);
@@ -257,7 +336,7 @@ describe("Rentman row against a stand-in Rentman", () => {
       id: 1,
     });
     expect(refusedDelete.refused).toBe("refused");
-    const refusedReport = await world.call(world.service, "report", { description: "x" });
+    const refusedReport = await world.call(world.service, "report", { requested_capability: "x" });
     expect(refusedReport.refused).toBe("refused");
     expect(world.rentman.notes.tools).toEqual([]);
 
@@ -317,8 +396,12 @@ describe("Rentman row against a stand-in Rentman", () => {
     const store = new IntegrationSettingsStore(world.root);
     const ref = store.connections()[before.id]?.ref;
     if (!ref) throw new Error("connection reference missing");
-    // What the row held before this change: an Always allow on a Rentman tool by its own name.
-    store.writeApprovals({ ...store.approvals(), [ref]: { projects: "an earlier signature" } });
+    // What the row held before this change: an Always allow on a Rentman tool by its own name,
+    // signed with the tool's own description and effect.
+    store.writeApprovals({
+      ...store.approvals(),
+      [ref]: { contacts: JSON.stringify(["Work with Rentman contacts.", "changes"]) },
+    });
     const signInsBefore = readFileSync(join(world.root, "mcp-sign-ins.json"), "utf8");
 
     const again = await world.reopen();
@@ -328,6 +411,74 @@ describe("Rentman row against a stand-in Rentman", () => {
     expect(after?.signIn).toBe(true);
     expect(after?.health).toBe("ok");
     expect(readFileSync(join(world.root, "mcp-sign-ins.json"), "utf8")).toBe(signInsBefore);
-    expect(store.approvals()[ref]?.projects).toBeUndefined();
+    expect(store.approvals()[ref]?.contacts).toBeUndefined();
+  });
+
+  it("keeps Always allow here to the resource it was given for, and shows the crew the verbs each resource takes", async () => {
+    const world = await rentmanWorld();
+    await world.add();
+    const crew = world.service.forTask("task-1");
+    const shown = JSON.stringify(await crew.show(RENTMAN_NAME));
+    expect(shown).toContain("projects (create, update, create_:setStatus)");
+    expect(shown).toContain("contacts (update)");
+
+    const status = { resource: "projects", action: "create_:setStatus", id: 4 };
+    await world.call(world.service, "change", status);
+    const [ask] = [...world.kept.values()];
+    if (!ask) throw new Error("no ask kept");
+    expect((await world.service.sendAsk("task-1", ask.id, "always")).ok).toBe(true);
+    expect(world.rentman.notes.tools).toEqual([
+      { tool: "projects", arguments: { action: status.action, id: 4 } },
+    ]);
+
+    const again = await world.call(world.service, "change", { ...status, id: 5 });
+    expect(again.text).not.toContain("asks");
+    const other = await world.call(world.service, "change", {
+      resource: "contacts",
+      action: "update",
+      id: 3,
+    });
+    expect(other.text).toContain("asks");
+    expect(world.rentman.notes.tools.map((call) => call.tool)).toEqual(["projects", "projects"]);
+  });
+
+  it("asks on every remove and report once switched on, offers no lasting or task yes, and reaches the right Rentman tool", async () => {
+    const world = await rentmanWorld();
+    await world.add();
+    const row = world.service.view().integrations.find((entry) => entry.name === RENTMAN_NAME);
+    if (!row) throw new Error("Rentman row missing");
+    expect(() => world.service.setRule(row.id, "remove", true)).toThrow(/asks on every call/);
+    expect(() => world.service.setRule(row.id, "report", true)).toThrow(/asks on every call/);
+    world.service.configure(row.id, { actions: { remove: true, report: true } });
+
+    const remove = { resource: "projects", action: "delete", id: 1 };
+    const report = { requested_capability: "Export crew hours." };
+    for (const [action, input, tool] of [
+      ["remove", remove, "projects"],
+      ["report", report, RENTMAN_REPORT_TOOL],
+    ] as const) {
+      for (const choice of ["always", "task"] as const) {
+        world.kept.clear();
+        await world.call(world.service, action, input);
+        const [lasting] = [...world.kept.values()];
+        if (!lasting) throw new Error(`no ask kept for ${action}`);
+        expect(lasting.always, action).toBe("none");
+        expect((await world.service.sendAsk("task-1", lasting.id, choice)).ok, action).toBe(false);
+      }
+      world.kept.clear();
+      await world.call(world.service, action, input);
+      const [ask] = [...world.kept.values()];
+      if (!ask) throw new Error(`no ask kept for ${action}`);
+      expect(await world.service.sendAsk("task-1", ask.id, "once"), action).toMatchObject({
+        ok: true,
+      });
+      expect(world.rentman.notes.tools.at(-1), action).toEqual({
+        tool,
+        arguments: input === remove ? { action: "delete", id: 1 } : report,
+      });
+      world.kept.clear();
+      await world.call(world.service, action, input);
+      expect(world.kept.size, `${action} asks again`).toBe(1);
+    }
   });
 });

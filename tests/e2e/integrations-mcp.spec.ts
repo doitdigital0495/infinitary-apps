@@ -1097,10 +1097,15 @@ test("Rentman connects from its chip with four effect actions, and a read arrive
       await runFromSearch(app, page, "settings.integrations");
       const chip = tab.locator(`[data-integration-mcp-pick="${RENTMAN_NAME}"]`);
       await expect(chip).toBeVisible({ timeout: 30_000 });
+      const evidenceDir = process.env.INFINITARY_TASK_EVIDENCE_DIR;
+      if (evidenceDir) {
+        await resizeWindow(app, page, { width: 1280, height: 800 });
+        await regionShot(chip.locator("xpath=.."), join(evidenceDir, "rentman-chip-after.png"));
+      }
       await pressKey(chip, "Enter");
       await expect.poll(async () => (await opened()).length, { timeout: 30_000 }).toBe(1);
       expect(await rentman.browse((await opened())[0] ?? "")).toContain(
-        m.integrationsSignInPageReturn({ name: RENTMAN_NAME }),
+        m.integrationsSignInPageSignedIn({ name: RENTMAN_NAME }),
       );
     });
 
@@ -1122,6 +1127,12 @@ test("Rentman connects from its chip with four effect actions, and a read arrive
         .join("\n");
       for (const secret of [...rentman.lasting, ...rentman.access])
         expect(written).not.toContain(secret);
+      const evidenceDir = process.env.INFINITARY_TASK_EVIDENCE_DIR;
+      if (evidenceDir) {
+        await row.scrollIntoViewIfNeeded();
+        await heroShot(app, page, { region: row, name: "rentman-connector" });
+        await regionShot(row.locator("xpath=.."), join(evidenceDir, "rentman-row-after.png"));
+      }
     });
 
     await test.step("a read through the first mate returns Rentman data fenced as mcp-data", async () => {

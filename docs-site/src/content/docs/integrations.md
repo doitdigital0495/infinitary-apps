@@ -270,7 +270,7 @@ Each Rentman tool mixes reading and changing in one call, so Infinitary shows fo
 - **Delete in Rentman** starts switched off and asks every time once you turn it on.
 - **Send feedback to Rentman** starts switched off and asks every time once you turn it on.
 
-Anything Rentman adds later counts as a change.
+Anything Rentman adds later counts as a change, except a later delete or removal, which stays with the delete action.
 Infinitary keeps your Rentman sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
 
 #### A server that needs an app of your own

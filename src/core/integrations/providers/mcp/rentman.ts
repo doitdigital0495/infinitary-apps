@@ -78,71 +78,14 @@ export const RENTMAN_READ_VERBS: ReadonlySet<string> = new Set([
   "list_vehicles",
 ]);
 
-/** Every verb Rentman lists today that deletes. */
-export const RENTMAN_REMOVE_VERBS: ReadonlySet<string> = new Set(["delete"]);
-
 /**
- * The verbs Rentman lists today that change something, named so a test can
- * hold each to `change`; any other verb files there too, so this table adds
- * nothing to a call's rule.
- */
-export const RENTMAN_CHANGE_VERBS: ReadonlySet<string> = new Set([
-  "create",
-  "update",
-  "create_:addCustomRate",
-  "create_:addEquipment",
-  "create_:addFunctionFromDefault",
-  "create_:addToCombination",
-  "create_:archive",
-  "create_:cancel",
-  "create_:changeTimes",
-  "create_:create",
-  "create_:createFromTemplate",
-  "create_:putInPlanning",
-  "create_:reserveEquipment",
-  "create_:setClient",
-  "create_:setDefaultRate",
-  "create_:setInFinancial",
-  "create_:setLocation",
-  "create_:setStatus",
-  "create_:setType",
-  "create_:takeOutOfPlanning",
-  "create_:unarchive",
-  "create_:update",
-  "create_accessories",
-  "create_alternatives",
-  "create_appointmentcrew",
-  "create_contactpersons",
-  "create_costs",
-  "create_crewavailability",
-  "create_crewrates",
-  "create_equipmentsetscontent",
-  "create_payments",
-  "create_projectequipmentgroup",
-  "create_projectfunctiongroups",
-  "create_projectfunctions",
-  "create_projectrequestequipment",
-  "create_projecttimes",
-  "create_serialnumbers",
-  "create_stockmovements",
-  "create_subprojects",
-  "create_subtasks",
-  "create_suppliers",
-  "create_taskassignments",
-  "create_tasks",
-  "create_timeregistration",
-  "create_vehicles",
-]);
-
-/**
- * Which of the three verb actions a verb belongs to. A verb the tables do not
- * name is a change, so one Rentman adds later asks as a change; one that
+ * Which of the three verb actions a verb belongs to. A verb the read table does
+ * not name is a change, so one Rentman adds later asks as a change; one that
  * names a delete or a removal, plain or as a named operation, is held with
  * the deletes instead, so a lasting yes to change never covers it.
  */
 export function rentmanVerbAction(verb: string): "read" | "change" | "remove" {
   if (RENTMAN_READ_VERBS.has(verb)) return "read";
-  if (RENTMAN_REMOVE_VERBS.has(verb)) return "remove";
   if (/^(?:[a-z]+_:)?(?:delete|remove)/i.test(verb)) return "remove";
   return "change";
 }
@@ -173,9 +116,9 @@ export function rentmanResourceScope(input: unknown): IntegrationScope {
 // i18n-exempt: words served to the crew, which stay English
 export const RENTMAN_ABOUT =
   "Rentman, through Rentman's own MCP server. Rentman's tools are named for what they hold (projects, contacts, equipment) and each takes an action argument, its verb. " +
-  "Call read, change or remove with resource (the tool's name) and action (the verb); every other field is that resource's own, and the describe verb lists them. " +
+  "Call read, change or remove with resource (the tool's name) and action (the verb); the other fields (id, data, fields, filter, expand, limit, sort, next_page_url) are in the action's schema, and the verbs each resource takes are in its offers; describe returns the record fields create and update take. " +
   "read takes list, get, describe, list_<part> and named lookups such as get_:getInfo and create_:getAvailability; change takes create, update and named operations such as create_:setStatus; remove takes delete and starts switched off. " +
-  "A verb sent to the wrong action is refused before anything runs. A verb Rentman adds later counts as a change. " +
+  "A verb sent to the wrong action is refused before anything runs. A verb Rentman adds later counts as a change, unless it names a delete or a removal, which stays with remove. " +
   "report sends feedback about a missing capability to Rentman, and starts switched off. " +
   "Every answer arrives fenced as outside data (mcp-data).";
 
@@ -209,40 +152,74 @@ function verbInput(action: "read" | "change" | "remove") {
     });
 }
 
+/** The verbs a saved tool declares for its `action` argument. */
+function declaredVerbs(schema: Record<string, unknown> | undefined): string[] {
+  const properties = schema?.properties as Record<string, { enum?: unknown }> | undefined;
+  const verbs = properties?.action?.enum;
+  return Array.isArray(verbs)
+    ? verbs.filter((verb): verb is string => typeof verb === "string")
+    : [];
+}
+
 /**
  * The four actions of a Rentman row, shown once its tools are known. `tools`
- * names what the server lists now: what it offers is read by the crew after
- * each description and binds no yes, so a tool Rentman adds keeps every one.
+ * names what the server lists now: the resources and the verbs each takes are
+ * read from them after each description and bind no yes, so a tool or verb
+ * Rentman adds keeps every one.
  */
 export function rentmanActions(
   tools: readonly { tool: string; schema?: Record<string, unknown> }[],
 ): IntegrationActionSpec[] {
   if (tools.length === 0) return [];
-  const resources = tools
-    .map((tool) => tool.tool)
-    .filter((name) => name !== RENTMAN_REPORT_TOOL)
-    .sort();
-  const hasReport = tools.some((tool) => tool.tool === RENTMAN_REPORT_TOOL);
-  // i18n-exempt: words served to the crew, which stay English
-  const offers = `Its resources now: ${resources.join(", ") || "none"}.`;
-  const verbSchema = (verbs: readonly string[] | undefined, described: string) => ({
-    type: "object",
-    required: ["resource", "action"],
-    properties: {
-      resource: {
-        type: "string",
-        // i18n-exempt: words served to the crew, which stay English
-        description: "The Rentman tool to call, such as projects or contacts.",
-        ...(resources.length > 0 ? { enum: resources } : {}),
+  const resourceTools = tools
+    .filter((tool) => tool.tool !== RENTMAN_REPORT_TOOL)
+    .sort((a, b) => a.tool.localeCompare(b.tool));
+  const resources = resourceTools.map((tool) => tool.tool);
+  const report = tools.find((tool) => tool.tool === RENTMAN_REPORT_TOOL);
+  const verbsFor = (action: "read" | "change" | "remove") =>
+    resourceTools.map((tool) => ({
+      resource: tool.tool,
+      verbs: declaredVerbs(tool.schema).filter((verb) => rentmanVerbAction(verb) === action),
+    }));
+  const offersFor = (action: "read" | "change" | "remove") => {
+    const named = verbsFor(action).filter((entry) => entry.verbs.length > 0);
+    const list = (named.length > 0 ? named : resources.map((resource) => ({ resource, verbs: [] })))
+      .map((entry) =>
+        entry.verbs.length > 0 ? `${entry.resource} (${entry.verbs.join(", ")})` : entry.resource,
+      )
+      .join("; ");
+    // i18n-exempt: words served to the crew, which stay English
+    return `Its resources now, with the verbs each takes here: ${list || "none"}.`;
+  };
+  // What every resource takes besides its verb, from the first tool that declares it.
+  const shared: Record<string, unknown> = {};
+  for (const tool of resourceTools) {
+    const properties = (tool.schema?.properties ?? {}) as Record<string, unknown>;
+    for (const [name, property] of Object.entries(properties))
+      if (name !== "action" && name !== "reason" && !(name in shared)) shared[name] = property;
+  }
+  const verbSchema = (action: "read" | "change" | "remove", described: string) => {
+    const verbs = [...new Set(verbsFor(action).flatMap((entry) => entry.verbs))];
+    return {
+      type: "object",
+      required: ["resource", "action"],
+      properties: {
+        ...shared,
+        resource: {
+          type: "string",
+          // i18n-exempt: words served to the crew, which stay English
+          description: "The Rentman tool to call, such as projects or contacts.",
+          ...(resources.length > 0 ? { enum: resources } : {}),
+        },
+        action: {
+          type: "string",
+          description: described,
+          ...(verbs.length > 0 ? { enum: verbs } : {}),
+        },
       },
-      action: {
-        type: "string",
-        description: described,
-        ...(verbs ? { examples: verbs.slice(0, 6) } : {}),
-      },
-    },
-    additionalProperties: true,
-  });
+      additionalProperties: true,
+    };
+  };
   const specs: IntegrationActionSpec[] = [
     {
       name: "read",
@@ -250,11 +227,11 @@ export function rentmanActions(
       effect: EFFECTS.read,
       // i18n-exempt: words served to the crew, which stay English
       description:
-        "Read from Rentman: call one of its resources with a read verb as action (list, get, describe, list_<part> such as list_files, or a lookup such as get_:getInfo or create_:getAvailability). Other fields are that resource's own; describe lists them.",
-      offers,
+        "Read from Rentman: call one of its resources with a read verb as action (list, get, describe, list_<part> such as list_files, or a lookup such as get_:getInfo or create_:getAvailability). The schema lists the other arguments (id, fields, filter, expand, limit, sort, next_page_url); list needs fields. describe returns the record fields create and update take, and the fields expand accepts.",
+      offers: offersFor("read"),
       input: verbInput("read"),
       schema: verbSchema(
-        [...RENTMAN_READ_VERBS],
+        "read",
         // i18n-exempt: words served to the crew, which stay English
         "A read verb: list, get, describe, list_<part> or a named lookup.",
       ),
@@ -265,11 +242,11 @@ export function rentmanActions(
       effect: EFFECTS.change,
       // i18n-exempt: words served to the crew, which stay English
       description:
-        "Change something in Rentman: call one of its resources with create, update or a named operation as action (create_:setStatus, create_:cancel, create_:reserveEquipment, create_:createFromTemplate). Other fields are that resource's own. One yes covers one resource.",
-      offers,
+        "Change something in Rentman: call one of its resources with create, update or a named operation as action (create_:setStatus, create_:cancel, create_:reserveEquipment, create_:createFromTemplate). The schema lists the other arguments; data holds the record's fields, which describe lists. One yes covers one resource.",
+      offers: offersFor("change"),
       input: verbInput("change"),
       schema: verbSchema(
-        [...RENTMAN_CHANGE_VERBS],
+        "change",
         // i18n-exempt: words served to the crew, which stay English
         "create, update or a named operation; a verb Rentman adds later also files here.",
       ),
@@ -282,14 +259,14 @@ export function rentmanActions(
       // i18n-exempt: words served to the crew, which stay English
       description:
         "Delete a record in Rentman: call one of its resources with delete as action and the record's id. It starts switched off and asks every time.",
-      offers,
+      offers: offersFor("remove"),
       input: verbInput("remove"),
-      schema: verbSchema(["delete"], "delete"),
+      schema: verbSchema("remove", "delete"),
       noLasting: true,
       startsOff: true,
     },
   ];
-  if (hasReport)
+  if (report)
     specs.push({
       name: "report",
       label: m.integrationsRentmanActionReport(),
@@ -298,10 +275,7 @@ export function rentmanActions(
       description:
         "Send Rentman feedback about a capability its MCP server lacks (its report_missing_capability tool). The words reach Rentman. It starts switched off and asks every time.",
       input: z.looseObject({}),
-      schema: tools.find((tool) => tool.tool === RENTMAN_REPORT_TOOL)?.schema ?? {
-        type: "object",
-        additionalProperties: true,
-      },
+      schema: report.schema ?? { type: "object", additionalProperties: true },
       noLasting: true,
       startsOff: true,
     });
@@ -309,52 +283,34 @@ export function rentmanActions(
 }
 
 /**
- * Where a Rentman action's call goes: the saved tool its `resource` names and
- * the arguments that tool takes (the input without its `resource`), or why it
- * goes nowhere.
+ * Where a Rentman action's call goes: the saved tool its `resource` names (the
+ * report tool for report) and the arguments that tool takes, which are the
+ * input without its `resource`, or why it goes nowhere.
  */
 export function rentmanRoute(
   server: { name: string; tools: readonly McpSavedTool[] },
   action: string,
   input: unknown,
 ): { tool: McpSavedTool; arguments: Record<string, unknown> } | { refusal: string } {
-  const routed = (RENTMAN_ACTIONS as readonly string[]).includes(action)
-    ? rentmanCall(action, input, server.tools)
-    : // i18n-exempt: words served to the crew, which stay English
-      { refusal: `${server.name} has no action ${action}.` };
-  if ("refusal" in routed) return routed;
-  const tool = server.tools.find((entry) => entry.tool === routed.tool);
-  return tool
-    ? { tool, arguments: routed.arguments }
-    : // i18n-exempt: words served to the crew, which stay English
-      { refusal: `${server.name} has no resource ${routed.tool}.` };
-}
-
-/**
- * Where a Rentman action's call goes: the tool it names and the arguments
- * the tool takes (the input without its `resource`), or why it goes nowhere.
- */
-export function rentmanCall(
-  action: string,
-  input: unknown,
-  tools: readonly { tool: string }[],
-): { tool: string; arguments: Record<string, unknown> } | { refusal: string } {
-  const fields = (input ?? {}) as Record<string, unknown>;
+  if (!(RENTMAN_ACTIONS as readonly string[]).includes(action))
+    // i18n-exempt: words served to the crew, which stay English
+    return { refusal: `${server.name} has no action ${action}.` };
+  const { resource, ...rest } = (input ?? {}) as Record<string, unknown>;
   if (action === "report") {
-    return tools.some((tool) => tool.tool === RENTMAN_REPORT_TOOL)
-      ? { tool: RENTMAN_REPORT_TOOL, arguments: fields }
+    const tool = server.tools.find((entry) => entry.tool === RENTMAN_REPORT_TOOL);
+    return tool
+      ? { tool, arguments: (input ?? {}) as Record<string, unknown> }
       : // i18n-exempt: words served to the crew, which stay English
         { refusal: `Rentman no longer lists ${RENTMAN_REPORT_TOOL}. Nothing ran.` };
   }
-  const { resource, ...rest } = fields;
-  const found = tools.find((tool) => tool.tool === resource);
-  if (!found || found.tool === RENTMAN_REPORT_TOOL)
+  const tool = server.tools.find((entry) => entry.tool === resource);
+  if (!tool || tool.tool === RENTMAN_REPORT_TOOL)
     return {
       // i18n-exempt: words served to the crew, which stay English
-      refusal: `Rentman has no resource ${String(resource)}. Its resources: ${tools
-        .map((tool) => tool.tool)
+      refusal: `Rentman has no resource ${String(resource)}. Its resources: ${server.tools
+        .map((entry) => entry.tool)
         .filter((name) => name !== RENTMAN_REPORT_TOOL)
         .join(", ")}. Nothing ran.`,
     };
-  return { tool: found.tool, arguments: rest };
+  return { tool, arguments: rest };
 }

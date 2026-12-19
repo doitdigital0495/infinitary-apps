@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Rentman의 각 도구는 한 번의 호출에 읽기와 변경이 섞여 있으�
 - **Rentman에서 삭제하기**는 꺼진 상태로 시작하며, 켜면 매번 확인합니다.
 - **Rentman에 의견 보내기**는 꺼진 상태로 시작하며, 켜면 매번 확인합니다.
 
-Rentman이 나중에 추가하는 것은 모두 변경으로 취급됩니다.
+Rentman이 나중에 추가하는 것은 모두 변경으로 취급됩니다. 다만 나중에 추가되는 삭제나 제거는 삭제 동작에 속합니다.
 Infinitary는 Rentman 로그인을 [시크릿](/ko/secrets/)에 보관하며, 모든 응답은 신뢰할 수 없는 외부 데이터로 격리되어 일등항해사와 크루에게 전달됩니다.
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}

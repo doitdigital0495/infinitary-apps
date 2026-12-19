@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Google تسجيل دخول واحد لكل من Gmail وCalendar وDrive وDocs 
 - **الحذف في Rentman** تبدأ متوقفة وتسأل في كل مرة بعد تشغيلها.
 - **إرسال ملاحظات إلى Rentman** تبدأ متوقفة وتسأل في كل مرة بعد تشغيلها.
 
-كل ما تضيفه Rentman لاحقاً يُعدّ تغييراً.
+كل ما تضيفه Rentman لاحقاً يُعدّ تغييراً، باستثناء أي حذف أو إزالة لاحقة، فتبقى مع إجراء الحذف.
 يحفظ Infinitary تسجيل دخولك إلى Rentman في [الأسرار](/ar/secrets/)، وتصل كل إجابة إلى مساعدك الأول وطاقمك معزولة كبيانات غير موثوقة من الخارج.
 
 #### خادم يحتاج إلى تطبيق خاص بك {#a-server-that-needs-an-app-of-your-own}

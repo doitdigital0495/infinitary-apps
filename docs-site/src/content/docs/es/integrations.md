@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Cada herramienta de Rentman mezcla lectura y cambios en una sola llamada, así q
 - **Eliminar en Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
 - **Enviar comentarios a Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
 
-Todo lo que Rentman añada más adelante cuenta como un cambio.
+Todo lo que Rentman añada más adelante cuenta como un cambio, salvo un borrado o una eliminación posteriores, que se quedan con la acción de borrar.
 Infinitary guarda tu inicio de sesión de Rentman en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}

@@ -2353,6 +2353,7 @@ object PhoneMessages {
     fun `integrationsMcpWindowsOpensWithApp`(`file`: String): String = PhoneWords.format("integrationsMcpWindowsOpensWithApp", listOf(`file`))
     fun `integrationsMollieUnverifiedSignIn`(): String = PhoneWords.format("integrationsMollieUnverifiedSignIn", listOf())
     fun `integrationsMollieWriteScopeRefused`(`scopes`: String): String = PhoneWords.format("integrationsMollieWriteScopeRefused", listOf(`scopes`))
+    fun `integrationsNoAlwaysAllowed`(`action`: String): String = PhoneWords.format("integrationsNoAlwaysAllowed", listOf(`action`))
     fun `integrationsOnePasswordAccountAdvice`(): String = PhoneWords.format("integrationsOnePasswordAccountAdvice", listOf())
     fun `integrationsOnePasswordAccountHint`(`computer`: String): String = PhoneWords.format("integrationsOnePasswordAccountHint", listOf(`computer`))
     fun `integrationsOnePasswordAccountLinked`(`account`: String): String = PhoneWords.format("integrationsOnePasswordAccountLinked", listOf(`account`))

@@ -127,6 +127,13 @@ describe("IntegrationsTab Rentman paired-view gate", () => {
     expect(existingRowHtml).toContain('data-integration-row="mcp-rentman"');
   });
 
+  it("renders the Rentman chip on the home computer, whatever its contract list says", () => {
+    const html = renderToStaticMarkup(
+      <IntegrationsTab initialView={BASE_VIEW} thisMac={{ role: "home", left: null }} />,
+    );
+    expect(html).toMatch(/<button[^>]*type="button"[^>]*data-integration-mcp-pick="Rentman"/);
+  });
+
   it("renders the Rentman chip as a button beside the other picks on a view whose home lists the change, and hides it once connected", () => {
     const html = renderToStaticMarkup(
       <IntegrationsTab initialView={BASE_VIEW} thisMac={pairedThisMac(undefined, true)} />,

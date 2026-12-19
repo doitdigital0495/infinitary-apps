@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Mỗi công cụ của Rentman trộn việc đọc và thay đổi trong một 
 - **Xóa trong Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
 - **Gửi phản hồi cho Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
 
-Mọi thứ Rentman thêm sau này đều được tính là thay đổi.
+Mọi thứ Rentman thêm sau này đều được tính là thay đổi, trừ thao tác xóa hoặc gỡ bỏ thêm sau này, vốn thuộc về hành động xóa.
 Infinitary lưu thông tin đăng nhập Rentman trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}

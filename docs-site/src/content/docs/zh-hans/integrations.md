@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Rentman 的每个工具在一次调用中同时包含读取和更改，因此 In
 - **在 Rentman 中删除**默认关闭，开启后每次都会询问。
 - **向 Rentman 发送反馈**默认关闭，开启后每次都会询问。
 
-Rentman 日后新增的任何内容都按更改处理。
+Rentman 日后新增的任何内容都按更改处理，但日后新增的删除或移除除外，它们归入删除操作。
 Infinitary 会将你的 Rentman 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}

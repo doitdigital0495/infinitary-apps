@@ -2347,6 +2347,7 @@ integrationsMcpSignInResult	name
 integrationsMcpWindowsOpensWithApp	file	
 integrationsMollieUnverifiedSignIn		
 integrationsMollieWriteScopeRefused	scopes	
+integrationsNoAlwaysAllowed	action	
 integrationsOnePasswordAccountAdvice		
 integrationsOnePasswordAccountHint	computer	
 integrationsOnePasswordAccountLinked	account	

@@ -218,6 +218,7 @@
   "integrationsMcpWindowsOpensWithApp": "Windows không tự khởi động {file}: hãy viết chương trình chạy tệp đó ở phía trước, chẳng hạn node.exe cho tệp JavaScript hoặc python.exe cho tệp Python.",
   "integrationsMollieUnverifiedSignIn": "Thông tin đăng nhập Mollie đã lưu không có danh sách quyền chỉ đọc đã xác minh. Hãy đăng nhập lại để kết nối Mollie ở chế độ chỉ đọc.",
   "integrationsMollieWriteScopeRefused": "Mollie đã cấp quyền ghi ({scopes}). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.",
+  "integrationsNoAlwaysAllowed": "“{action}” hỏi ở mỗi lần gọi nên không thể đặt thành “Luôn cho phép”.",
   "integrationsOnePasswordAccountAdvice": "1Password yêu cầu bạn phê duyệt lại Infinitary sau 10 phút không hoạt động hoặc khi khóa. Infinitary chỉ đọc các mục bạn liên kết, dù 1Password cấp cho nó toàn bộ tài khoản của bạn.",
   "integrationsOnePasswordAccountHint": "Trong ứng dụng 1Password trên {computer}, mở Settings → Developer và bật Integrate with other apps. 1Password sẽ yêu cầu bạn phê duyệt Infinitary và hỏi lại sau 10 phút không hoạt động hoặc khi khóa. Infinitary không bao giờ lưu mật khẩu hay Secret Key của bạn.",
   "integrationsOnePasswordAccountLinked": "Tài khoản của chính bạn: {account}",

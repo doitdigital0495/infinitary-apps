@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Chaque outil Rentman mêle lecture et modification dans un seul appel ; Infinita
 - **Supprimer dans Rentman** démarre désactivée et demande à chaque fois une fois activée.
 - **Envoyer un retour à Rentman** démarre désactivée et demande à chaque fois une fois activée.
 
-Tout ce que Rentman ajoute par la suite compte comme une modification.
+Tout ce que Rentman ajoute par la suite compte comme une modification, sauf une suppression ou un retrait ultérieur, qui reste avec l’action de suppression.
 Infinitary conserve votre connexion Rentman dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}

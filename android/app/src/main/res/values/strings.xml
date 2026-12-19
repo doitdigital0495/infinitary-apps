@@ -2609,6 +2609,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows does not start %1$s by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.</string>
     <string name="integrationsMollieUnverifiedSignIn">Mollie\'s saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie granted write permission (%1$s). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.</string>
+    <string name="integrationsNoAlwaysAllowed">“%1$s” asks on every call, so it cannot be set to Always allowed.</string>
     <string name="integrationsOnePasswordAccountAdvice">1Password asks you to approve Infinitary again after 10 idle minutes or a lock. Infinitary reads only the items you link, although 1Password grants it your whole account.</string>
     <string name="integrationsOnePasswordAccountHint">In the 1Password app on %1$s, open Settings → Developer and turn on Integrate with other apps. 1Password then asks you to approve Infinitary, and asks again after 10 idle minutes or a lock. Infinitary never keeps your password or Secret Key.</string>
     <string name="integrationsOnePasswordAccountLinked">Your own account: %1$s</string>

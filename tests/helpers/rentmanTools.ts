@@ -1,7 +1,7 @@
 /**
  * What Rentman's MCP server lists today (see `RENTMAN_TOOLS` below), kept as a
  * fixture for the binding's verb table: every tool that takes verbs and the
- * verbs its `action` argument offers.
+ * verbs its `action` argument offers (71 of its 72 tools; the other is the feedback tool).
  */
 export const RENTMAN_TOOLS: Readonly<Record<string, readonly string[]>> = {
   accessories: ["delete", "describe", "get", "list", "update"],
@@ -334,4 +334,29 @@ export const RENTMAN_TOOLS: Readonly<Record<string, readonly string[]>> = {
     "update",
   ],
   workspace: ["get_:getInfo", "describe"],
+  actualcontent: ["describe", "get", "list"],
+  defaultfunctions: ["describe", "get", "list"],
+  equipmentassignedserials: ["describe", "get", "list"],
+  extrainputfields: ["describe", "get", "list"],
+  factors: ["describe", "get", "list"],
+  file_folders: ["describe", "get", "list"],
+  files: ["describe", "get", "list"],
+  invitations: ["describe", "get", "list"],
+  invoicelines: ["describe", "get", "list"],
+  leavetypes: ["describe", "get", "list"],
+  ledgercodes: ["describe", "get", "list"],
+  projectcrew: ["describe", "get", "list"],
+  projectstatuses: ["describe", "get", "list"],
+  projecttemplates: ["describe", "get", "list"],
+  projecttypes: ["describe", "get", "list"],
+  projectvehicles: ["describe", "get", "list"],
+  purchaseordercosts: ["describe", "get", "list"],
+  purchaseorderglobalcosts: ["describe", "get", "list"],
+  ratefactors: ["describe", "get", "list"],
+  statuses: ["describe", "get", "list"],
+  subrentalequipment: ["describe", "get", "list"],
+  taxclasses: ["describe", "get", "list"],
+  taxschemas: ["describe", "get", "list"],
+  timeregistrationactivities: ["describe", "get", "list"],
+  warehousestatuses: ["describe", "get", "list"],
 };

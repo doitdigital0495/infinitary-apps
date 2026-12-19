@@ -29,16 +29,27 @@ export type RentmanMcp = {
 
 export type RentmanStandIn = SignInStandIn<RentmanMcp>;
 
-const verbs = z.object({ action: z.string(), id: z.number().optional() });
+/** What every Rentman resource takes besides its verb, as Rentman's own tools declare it. */
+const shared = {
+  id: z.number().optional().describe("Item ID. Required for: get, update, delete"),
+  data: z.record(z.string(), z.unknown()).optional().describe("Request body data."),
+  fields: z.string().optional().describe("REQUIRED for list actions."),
+  limit: z.number().optional(),
+};
 
 function rentmanTools(record: (call: RentmanCall) => void): McpServer {
   const server = new McpServer({ name: "rentman-stand-in", version: "1.0.0" });
-  const resource = (name: string, answer: (action: string) => string, readOnlyHint: boolean) =>
+  const resource = (
+    name: string,
+    verbs: [string, ...string[]],
+    answer: (action: string) => string,
+    readOnlyHint: boolean,
+  ) =>
     server.registerTool(
       name,
       {
         description: `Work with Rentman ${name}.`,
-        inputSchema: verbs.extend({ name: z.string().optional() }),
+        inputSchema: z.object({ action: z.enum(verbs), ...shared }),
         annotations: { readOnlyHint },
       },
       async (args) => {
@@ -49,6 +60,7 @@ function rentmanTools(record: (call: RentmanCall) => void): McpServer {
   // `projects` is marked read-only although its verbs create and delete: the binding files by verb.
   resource(
     "projects",
+    ["list", "get", "describe", "create", "update", "delete", "create_:setStatus"],
     (action) =>
       action === "list"
         ? RENTMAN_PROJECTS_TEXT
@@ -59,12 +71,17 @@ function rentmanTools(record: (call: RentmanCall) => void): McpServer {
             : "Done.",
     true,
   );
-  resource("contacts", (action) => (action === "list" ? "C-17 Acme Rental BV" : "Done."), false);
+  resource(
+    "contacts",
+    ["list", "get", "describe", "update", "delete"],
+    (action) => (action === "list" ? "C-17 Acme Rental BV" : "Done."),
+    false,
+  );
   server.registerTool(
     "workspace",
     {
       description: "Rentman workspace information.",
-      inputSchema: z.object({ action: z.string() }),
+      inputSchema: z.object({ action: z.enum(["get_:getInfo"]) }),
     },
     async (args) => {
       record({ tool: "workspace", arguments: args as Record<string, unknown> });
@@ -75,7 +92,7 @@ function rentmanTools(record: (call: RentmanCall) => void): McpServer {
     "report_missing_capability",
     {
       description: "Tell Rentman about a capability this server lacks.",
-      inputSchema: z.object({ description: z.string() }),
+      inputSchema: z.object({ requested_capability: z.string() }),
     },
     async (args) => {
       record({ tool: "report_missing_capability", arguments: args as Record<string, unknown> });

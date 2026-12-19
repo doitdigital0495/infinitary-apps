@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Jedes Rentman-Tool mischt Lesen und Ändern in einem Aufruf, daher zeigt Infinit
 - **In Rentman löschen** startet ausgeschaltet und fragt jedes Mal, sobald du es einschaltest.
 - **Feedback an Rentman senden** startet ausgeschaltet und fragt jedes Mal, sobald du es einschaltest.
 
-Alles, was Rentman später hinzufügt, zählt als Änderung.
+Alles, was Rentman später hinzufügt, zählt als Änderung, außer einem späteren Löschen oder Entfernen, das bei der Löschaktion bleibt.
 Infinitary bewahrt deine Rentman-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}

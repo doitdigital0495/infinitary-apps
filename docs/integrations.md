@@ -91,7 +91,7 @@ A crewmate's card that offers Allow for this task is drawn in the captain's lang
 A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, any add or change in this project, or any removal, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
 One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks; a removal's card is titled apart (Allow a removal on GitHub?).
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
-Every other action, and every MCP server's, is covered whole on its connection.
+Every other action, and every MCP server's, is covered whole on its connection, except Slack's channel actions and Rentman's `change`, which cover one channel or one resource.
 The choice runs the call and keeps an `IntegrationAllowance` on the task (`delivery.integrationAllowances`), bound to the connection reference, the action's signature and the action's rule mark (`rule-marks.json`, renewed by every change of the action's rule or switch, Always allow's click included).
 The crewmate's later call that one covers runs at once, after the Off, input and key checks, and every ask of that task already waiting inside it on a card that is up, the card that comes up after the click included, runs on the same click, leaving its card; an ask on a card still waiting its turn waits for that card.
 A crewmate's call that no yes covers may still run once when the person turned on Screen approval requests ("Inside a job you allowed").
@@ -446,7 +446,7 @@ A row already saved at Rentman's address becomes the built-in row with no new si
 Saved state stays in the existing `userData/integrations` JSON files; the change adds no migration.
 
 Each of Rentman's tools is named for a resource (`projects`, `contacts`) and takes an `action` argument, its verb, that mixes reads and writes, so the server's read-only mark says nothing.
-Once the tools are listed, the row shows four actions in their place, and the crew calls one with `resource` (the tool) and `action` (the verb); every other field is the tool's own, and the `describe` verb lists them.
+Once the tools are listed, the row shows four actions in their place, and the crew calls one with `resource` (the tool) and `action` (the verb); the other fields (`id`, `data`, `fields`, `filter`, `expand`, `limit`, `sort`, `next_page_url`) are in each action's schema, the verbs each resource takes under that action are in its `offers`, and `describe` returns the record fields `create` and `update` take.
 
 | Action | Takes | Effect | Starts | Lasting yes |
 | --- | --- | --- | --- | --- |
@@ -455,12 +455,14 @@ Once the tools are listed, the row shows four actions in their place, and the cr
 | `remove` | `delete` | changes | Off | none: it asks every time once on (`noLasting`) |
 | `report` | the `report_missing_capability` tool, which sends feedback to Rentman | sends | Off | none: it asks every time once on |
 
+`noLasting` is the one mark for an action that asks on every call, on any connection (Outlook's `create_draft`, Rentman's `remove` and `report`): its card offers only Only this time, Settings refuses Always allowed for it (`checkGrant`, `integrationsNoAlwaysAllowed`), and an Always allow already saved for it is dropped when the connection's grants are reconciled (`reconcileRows`).
+
 `RENTMAN_READ_VERBS` names every verb that reads, and a verb it does not name is not a read: a verb or tool Rentman adds later is a change, except that one beginning `delete` or `remove`, plain or after a named-operation prefix, is held with `remove`, so a lasting yes to `change` never covers a delete.
 Each action's input refuses a verb that belongs to another action before anything asks or runs, naming the action to call, and `report_missing_capability` is reached only through `report`.
-`rentmanActions` shows the actions once the row's tools are known and names the resources on offer in each action's `offers`, which no yes binds, so a tool Rentman adds keeps every yes.
+`rentmanActions` shows the actions once the row's tools are known, and builds each action's `offers` (the resources with the verbs each takes under that action) and its schema (the arguments the tools share, and the verbs as the `action` enum) from the saved tools' own `action` enums and properties; `offers` binds no yes, so a tool Rentman adds keeps every yes.
 Switching `remove` or `report` on is kept by action name for the connection reference, as any `startsOff` action is, and a switch that is off in `settings.json` stays off.
 Answers reach agents fenced as untrusted outside data (`mcp-data`), like every server at an address.
-`tests/helpers/rentmanTools.ts` holds the tools and verbs Rentman listed when the table was written, and `src/core/integrations/providers/mcp/rentman.test.ts` holds each to its action.
+`tests/helpers/rentmanTools.ts` holds the 71 verb-taking tools and their verbs that Rentman listed when the table was written (its 72nd tool is `report_missing_capability`), and `src/core/integrations/providers/mcp/rentman.test.ts` holds each to its action.
 A development or end-to-end run may set `INFINITARY_RENTMAN_URL`, which the binding reaches in Rentman's address's place while the row keeps `https://mcp.rentman.net/mcp`; packaged builds ignore it.
 
 ## An MCP server's events

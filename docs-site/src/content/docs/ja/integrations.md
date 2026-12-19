@@ -23,7 +23,7 @@ source:
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
-    "bb69960a49c61379"
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -307,7 +307,7 @@ Rentman の各ツールは 1 回の呼び出しで読み取りと変更が混ざ
 - **Rentman で削除する**はオフの状態で始まり、オンにすると毎回確認します。
 - **Rentman にフィードバックを送る**はオフの状態で始まり、オンにすると毎回確認します。
 
-Rentman が後から追加するものはすべて変更として扱われます。
+Rentman が後から追加するものはすべて変更として扱われます。ただし、後から追加される削除や除去は削除のアクションに含まれます。
 Infinitary は Rentman のサインインを[シークレット](/ja/secrets/)に保管し、すべての応答は信頼できない外部データとして区切られて一等航海士とクルーに届きます。
 
 #### 自分のアプリが必要なサーバー {#a-server-that-needs-an-app-of-your-own}

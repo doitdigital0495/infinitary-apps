@@ -2262,6 +2262,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows は %1$@ を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。";
 "integrationsMollieUnverifiedSignIn" = "保存済みの Mollie サインインには検証済みの読み取り専用権限リストがありません。Mollie を読み取り専用で接続するには、もう一度サインインしてください。";
 "integrationsMollieWriteScopeRefused" = "Mollie が書き込み権限（%1$@）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。";
+"integrationsNoAlwaysAllowed" = "「%1$@」は呼び出しのたびに確認するため、「常に許可」には設定できません。";
 "integrationsOnePasswordAccountAdvice" = "10分間操作がない場合やロック後は、1Password が Infinitary の承認を再度求めます。1Password はアカウント全体へのアクセスを許可しますが、Infinitary はリンクした項目だけを読み取ります。";
 "integrationsOnePasswordAccountHint" = "%1$@ の 1Password アプリで、Settings → Developer を開き、Integrate with other apps をオンにします。1Password が Infinitary の承認を求め、10分間操作がない場合やロック後に再度求めます。Infinitary はパスワードや Secret Key を保存しません。";
 "integrationsOnePasswordAccountLinked" = "自分のアカウント: %1$@";

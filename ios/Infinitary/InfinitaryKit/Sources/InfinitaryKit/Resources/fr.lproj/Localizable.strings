@@ -2262,6 +2262,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows ne lance pas %1$@ tout seul : placez devant le programme qui l’exécute, par exemple node.exe pour un fichier JavaScript ou python.exe pour un fichier Python.";
 "integrationsMollieUnverifiedSignIn" = "La connexion Mollie enregistrée ne dispose pas d’une liste vérifiée d’autorisations en lecture seule. Reconnectez-vous pour connecter Mollie en lecture seule.";
 "integrationsMollieWriteScopeRefused" = "Mollie a accordé une autorisation d’écriture (%1$@). Infinitary connecte Mollie en lecture seule ; cette connexion a donc été refusée et rien n’a été enregistré.";
+"integrationsNoAlwaysAllowed" = "« %1$@ » demande à chaque appel et ne peut donc pas être réglé sur « Toujours autoriser ».";
 "integrationsOnePasswordAccountAdvice" = "1Password vous demande d'approuver de nouveau Infinitary après 10 minutes d'inactivité ou un verrouillage. Infinitary ne lit que les éléments que vous liez, bien que 1Password lui donne accès à tout votre compte.";
 "integrationsOnePasswordAccountHint" = "Dans l'app 1Password sur %1$@, ouvrez Settings → Developer et activez Integrate with other apps. 1Password vous demande alors d'approuver Infinitary, puis le redemande après 10 minutes d'inactivité ou un verrouillage. Infinitary ne conserve jamais votre mot de passe ni votre Secret Key.";
 "integrationsOnePasswordAccountLinked" = "Votre propre compte : %1$@";

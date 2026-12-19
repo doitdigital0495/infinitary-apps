@@ -81112,6 +81112,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Mollie granted write permission (${scopes}). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.`;
   }
+  function integrationsNoAlwaysAllowed(input2) {
+    const action = input2.action;
+    switch (currentLanguage()) {
+      case "ar":
+        return `«${action}» يسأل في كل مرة، لذا لا يمكن ضبطه على «السماح دائمًا».`;
+      case "de":
+        return `„${action}“ fragt bei jedem Aufruf nach und lässt sich daher nicht auf „Immer erlauben“ stellen.`;
+      case "es":
+        return `«${action}» pregunta en cada llamada, así que no se puede fijar en «Permitir siempre».`;
+      case "fr":
+        return `« ${action} » demande à chaque appel et ne peut donc pas être réglé sur « Toujours autoriser ».`;
+      case "ja":
+        return `「${action}」は呼び出しのたびに確認するため、「常に許可」には設定できません。`;
+      case "ko":
+        return `“${action}”은(는) 호출할 때마다 묻기 때문에 ‘항상 허용’으로 설정할 수 없습니다.`;
+      case "pt-BR":
+        return `“${action}” pergunta a cada chamada, então não pode ser definido como “Sempre permitir”.`;
+      case "ru":
+        return `«${action}» спрашивает при каждом вызове, поэтому его нельзя перевести в режим «Всегда разрешать».`;
+      case "vi":
+        return `“${action}” hỏi ở mỗi lần gọi nên không thể đặt thành “Luôn cho phép”.`;
+      case "zh-Hans":
+        return `“${action}”每次调用都会询问，因此不能设为“始终允许”。`;
+      case "zh-Hant":
+        return `「${action}」每次呼叫都會詢問，因此無法設為「一律允許」。`;
+      case "en-XA":
+        return `[“${action}” ášķš öñ éṽéŕý çáļļ, šö îţ çáññöţ ƀé šéţ ţö Åļŵáýš áļļöŵéð. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮“‬${action}‮” asks on every call, so it cannot be set to Always allowed.‬`;
+    }
+    return `“${action}” asks on every call, so it cannot be set to Always allowed.`;
+  }
   function integrationsOnePasswordAccountAdvice() {
     switch (currentLanguage()) {
       case "ar":
@@ -222116,6 +222148,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpWindowsOpensWithApp,
     integrationsMollieUnverifiedSignIn,
     integrationsMollieWriteScopeRefused,
+    integrationsNoAlwaysAllowed,
     integrationsOnePasswordAccountAdvice,
     integrationsOnePasswordAccountHint,
     integrationsOnePasswordAccountLinked,
@@ -228450,6 +228483,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpWindowsOpensWithApp": ["file"],
     "integrationsMollieUnverifiedSignIn": [],
     "integrationsMollieWriteScopeRefused": ["scopes"],
+    "integrationsNoAlwaysAllowed": ["action"],
     "integrationsOnePasswordAccountAdvice": [],
     "integrationsOnePasswordAccountHint": ["computer"],
     "integrationsOnePasswordAccountLinked": ["account"],

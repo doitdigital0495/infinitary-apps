@@ -756,6 +756,31 @@ describe("per-action approval (INF-950)", () => {
     expect((await crew.call("Notes", "add_note", { text: "Not allowed" })).refused).toBe("refused");
   });
 
+  // The captain's ruling for e-Boekhouden's and Rentman's remove actions: an action marked
+  // noLasting asks on every call, so Settings refuses Always allowed for it.
+  it("refuses Always allowed for an action that asks on every call, and ignores one already saved", async () => {
+    const f = fixture();
+    f.actions.push({
+      name: "delete_note",
+      label: "Delete a note",
+      effect: "changes" as const,
+      description: "Deletes a note by its number.",
+      input: z.strictObject({ text: z.string() }),
+      noLasting: true,
+    } as (typeof f.actions)[number]);
+    const service = f.open();
+    service.view();
+    expect(() => service.setRule("mcp-notes", "delete_note", true)).toThrow(/asks on every call/);
+    const ref = f.store.connections()["mcp-notes"]?.ref;
+    if (!ref) throw new Error("connection reference missing");
+    f.store.writeApprovals({
+      [ref]: { delete_note: JSON.stringify(["Deletes a note by its number.", "changes"]) },
+    });
+    expect(
+      service.view().integrations[0]?.actions.find((a) => a.name === "delete_note")?.rule,
+    ).toBe("ask");
+  });
+
   // INF-9048: a place's question up on a card is drawn again when the
   // action's rule changes, so its default follows the setting; the redraw
   // reads the rule, so it must find the change already saved.
