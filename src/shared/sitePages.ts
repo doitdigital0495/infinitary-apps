@@ -16,7 +16,8 @@ export const APP_STORE_PAGE = "https://apps.apple.com/app/infinitary/id683848438
 /**
  * Infinitary for Android phones on Google Play: the listing's address, `https://play.google.com/store/apps/details?id=`
  * and the Android app's package name. Both phone apps read a code of it, like one of `APP_STORE_PAGE`, as the code for
- * getting the app rather than a damaged join link, so a code printed before the listing went live reads the same.
+ * getting the app rather than a damaged join link. They know it before the listing is live so that apps released
+ * earlier already read the Google Play code the desktop draws once it is.
  */
 export const GOOGLE_PLAY_LISTING =
   "https://play.google.com/store/apps/details?id=com.getinfinitary.app";
