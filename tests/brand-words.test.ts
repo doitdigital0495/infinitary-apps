@@ -199,10 +199,20 @@ describe("packing text outside the bundles", () => {
       join(root, "packaging/alpha-notice.txt"),
       readFileSync(join(process.cwd(), "packaging/alpha-notice.txt"), "utf8"),
     );
+    mkdirSync(join(root, "packaging/linux/launcher"), { recursive: true });
+    writeFileSync(
+      join(root, "packaging/linux/launcher/infinitary"),
+      readFileSync(join(process.cwd(), "packaging/linux/launcher/infinitary"), "utf8"),
+    );
     expect(pack(root, NAME).sort()).toEqual([
       "packaging/alpha-notice.txt",
+      "packaging/linux/launcher/infinitary",
       "resources/axi-bin/infinitary-axi",
     ]);
+    // The Linux launcher answers --version itself, and the package check reads that line.
+    const launcher = readFileSync(join(root, "packaging/linux/launcher/infinitary"), "utf8");
+    expect(launcher).toContain('echo "Miko Crew $VERSION"');
+    expect(launcher).toContain('APP="$DIR/infinitary"');
     const command = readFileSync(join(root, "resources/axi-bin/infinitary-axi"), "utf8");
     expect(command).toContain("error: Miko Crew is not open, so %s cannot reach it");
     expect(command).toContain("# Infinitary's task commands on a crewmate's search path");

@@ -47,10 +47,12 @@ export function packTargets(root: string): { path: string; shell: boolean }[] {
   for (const path of [
     join(root, "resources/git-askpass"),
     join(root, "packaging/alpha-notice.txt"),
+    join(root, "packaging/linux/launcher/infinitary"),
+    join(root, "packaging/linux/polkit/app.infinitary.secrets.approve.policy"),
     join(root, "packaging/generated/release-notes.json"),
     join(root, "android/app/src/main/AndroidManifest.xml"),
   ]) {
-    if (existsSync(path)) targets.push({ path, shell: path.endsWith("git-askpass") });
+    if (existsSync(path)) targets.push({ path, shell: path.endsWith("git-askpass") || path.endsWith("launcher/infinitary") });
   }
   for (const path of walk(join(root, "android/app/src/main/res"), (p) => p.endsWith("strings.xml"))) {
     targets.push({ path, shell: false });
