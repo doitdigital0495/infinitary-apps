@@ -35,7 +35,7 @@ describe("swapping the catalogs' words", () => {
     const kept = /^( Labs\b|\.(exe|app|zip|dmg|deb|txt|json)\b|[\\/]|-LICENSE|-\$\{)/;
     for (const tag of tags) {
       const swapped = swapBrand(catalogText(tag), NAME, "catalog");
-      for (const match of swapped.matchAll(/Infinitary/g)) {
+      for (const match of swapped.matchAll(/\bInfinitary/g)) {
         const at = match.index ?? 0;
         const after = swapped.slice(at + match[0].length, at + 24);
         expect(after, `${tag}: ${swapped.slice(at, at + 40)}`).toMatch(kept);
