@@ -1,0 +1,61 @@
+{
+  "source": "GET /repos/doitdigital0495/infinitary-apps/releases/487969788, read 2026-12-19, trimmed to the fields the publish gate reads",
+  "release": {
+    "id": 487969788,
+    "tag_name": "v0.8.19-alpha.9001",
+    "target_commitish": "45f8f37c243582e04279f32afe76087cef34ecd7",
+    "draft": true,
+    "prerelease": true,
+    "assets": [
+      {
+        "id": 901334205,
+        "name": "fork-release-manifest.json",
+        "size": 4320,
+        "state": "uploaded",
+        "digest": "sha256:f66fc7626785b29cda62f5aab2c6724d647e2a866a5535e02d7b9b9b2907d846"
+      },
+      {
+        "id": 901334147,
+        "name": "infinitary-0.8.19-alpha.9001-downloads.tar.gz",
+        "size": 929354263,
+        "state": "uploaded",
+        "digest": "sha256:404e913d47f8213c1e91793810f329b2da022ecd50d2a0b257a323dd94cd685c"
+      },
+      {
+        "id": 901334151,
+        "name": "infinitary-0.8.19-alpha.9001-linux-amd64.deb",
+        "size": 271529824,
+        "state": "uploaded",
+        "digest": "sha256:845cd55f3924e7c57ea64025523aabb341e8d5cf8430321ef8121f41e2a81978"
+      },
+      {
+        "id": 901334160,
+        "name": "Infinitary-0.8.19-alpha.9001-windows-x64-setup.exe",
+        "size": 293020026,
+        "state": "uploaded",
+        "digest": "sha256:ed43d7b85db002ea0d76184e345f210e667f41628b3ab4bc65451980e0ed7427"
+      },
+      {
+        "id": 901334161,
+        "name": "Infinitary-0.8.19-alpha.9001-windows-x64.zip",
+        "size": 369897665,
+        "state": "uploaded",
+        "digest": "sha256:3eeefc01674ba34ebd6edc9f10f7bb9a572f7ca246ec52c0539228b1b6173490"
+      },
+      {
+        "id": 901334165,
+        "name": "infinitary-builds.json",
+        "size": 1200,
+        "state": "uploaded",
+        "digest": "sha256:6e3efbcf0edf197e3a88805b0a10ec5c829666e3a6d005a2263bc7b140cda37d"
+      },
+      {
+        "id": 901334270,
+        "name": "SHA256SUMS",
+        "size": 633,
+        "state": "uploaded",
+        "digest": "sha256:2a08a3cf4e43273a7ece471297295dc0aca1fa6b89bbc0ef2c305d0e34fcdb22"
+      }
+    ]
+  }
+}

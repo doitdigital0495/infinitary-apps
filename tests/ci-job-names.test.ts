@@ -422,6 +422,15 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
       },
     },
   },
+  // Its publish mode, which builds nothing and only publishes a checked draft.
+  {
+    file: "fork-release.yml",
+    trigger: "Manual request",
+    scenario: {
+      github: { event_name: "workflow_dispatch" },
+      inputs: { version: "0.8.19-alpha.9001", mode: "publish" },
+    },
+  },
   {
     file: "wsl.yml",
     trigger: "Manual request",

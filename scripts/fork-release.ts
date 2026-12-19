@@ -10,8 +10,18 @@
  *   node scripts/fork-release.ts assemble --version <v> --source-commit <sha>
  *       --rollback-version <v> --rollback-tag <tag> --rollback-commit <sha>
  *       --deb <path> --windows-exe <path> --windows-zip <path> --out <dir>
+ *       --build-run-id <n> --build-run-attempt <n>
  *       [--release-source <path>] [--fork-commits-file <path>]
  *   node scripts/fork-release.ts verify-bundle --dir <dir> --version <v> --source-commit <sha>
+ *
+ * The publish mode's gate, each reading GitHub's own answers the job saved:
+ *   node scripts/fork-release.ts find-draft --releases <ndjson> --version <v>
+ *   node scripts/fork-release.ts verify-draft --draft <json> --dir <dir> --repository <owner/name>
+ *       --version <v> [--commit <sha>]
+ *   node scripts/fork-release.ts verify-checks --run <json> --jobs <ndjson> --repository <owner/name>
+ *       --build-run-id <n> --build-run-attempt <n> --draft-sums <path> --kept-sums <path>
+ *   node scripts/fork-release.ts check-release --draft <json> --release <json> --refs <json>
+ *       --state draft|published
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -73,8 +83,16 @@ export type ForkReleaseManifest = {
     commit: string;
   };
   forkCommits: string[];
+  /**
+   * The fork-release.yml run and attempt that built, checked and assembled
+   * these files. A publish reads that attempt's checks, so a draft whose
+   * manifest names no run can never publish.
+   */
+  buildRun: BuildRun;
   files: Array<{ name: string; size: number; sha256: string }>;
 };
+
+export type BuildRun = { id: number; attempt: number };
 
 export function validateForkVersion(version: string): void {
   if (!isAlphaVersion(version)) {
@@ -361,8 +379,10 @@ export function assembleForkBundle(options: {
   outDir: string;
   releaseSourcePath?: string;
   forkCommits?: string[];
+  buildRun: BuildRun;
 }): ForkReleaseManifest {
   validateForkVersion(options.version);
+  const buildRun = checkBuildRun(options.buildRun);
   if (!SHA40_RE.test(options.sourceCommit)) {
     throw new Error(`Invalid sourceCommit "${options.sourceCommit}".`);
   }
@@ -459,6 +479,7 @@ export function assembleForkBundle(options: {
       commit: options.rollbackCommit,
     },
     forkCommits: options.forkCommits ?? [],
+    buildRun,
     files: manifestFiles,
   };
   writeFileSync(join(outDir, names.manifest), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -468,6 +489,43 @@ export function assembleForkBundle(options: {
   writeFileSync(join(outDir, names.sums), sumsText);
 
   return manifest;
+}
+
+/** SHA256SUMS as a map from file name to its hex digest. */
+function readSums(sumsPath: string): Map<string, string> {
+  const lines = readFileSync(sumsPath, "utf8")
+    .trim()
+    .split(/\r?\n/)
+    .filter(Boolean);
+  const byName = new Map<string, string>();
+  for (const line of lines) {
+    const m = /^([0-9a-f]{64})  (.+)$/.exec(line);
+    const digest = m?.[1];
+    const name = m?.[2];
+    if (!digest || !name) throw new Error(`Invalid SHA256SUMS line: ${line}`);
+    if (byName.has(name)) throw new Error(`Duplicate SHA256SUMS entry: ${name}`);
+    byName.set(name, digest);
+  }
+  return byName;
+}
+
+function checkBuildRun(value: unknown): BuildRun {
+  const run = value as { id?: unknown; attempt?: unknown } | null | undefined;
+  const id = run?.id;
+  const attempt = run?.attempt;
+  if (
+    typeof id !== "number" ||
+    !Number.isSafeInteger(id) ||
+    id < 1 ||
+    typeof attempt !== "number" ||
+    !Number.isSafeInteger(attempt) ||
+    attempt < 1
+  ) {
+    throw new Error(
+      `Invalid build run ${JSON.stringify(value)}: expected a positive run id and attempt.`,
+    );
+  }
+  return { id, attempt };
 }
 
 export function verifyForkBundle(options: {
@@ -482,19 +540,7 @@ export function verifyForkBundle(options: {
   if (!existsSync(sumsPath)) {
     throw new Error(`Missing ${names.sums} in ${dir}`);
   }
-  const lines = readFileSync(sumsPath, "utf8")
-    .trim()
-    .split(/\r?\n/)
-    .filter(Boolean);
-  const byName = new Map<string, string>();
-  for (const line of lines) {
-    const m = /^([0-9a-f]{64})  (.+)$/.exec(line);
-    const digest = m?.[1];
-    const name = m?.[2];
-    if (!digest || !name) throw new Error(`Invalid SHA256SUMS line: ${line}`);
-    if (byName.has(name)) throw new Error(`Duplicate SHA256SUMS entry: ${name}`);
-    byName.set(name, digest);
-  }
+  const byName = readSums(sumsPath);
   const required = [
     names.deb,
     names.windowsExe,
@@ -605,6 +651,308 @@ export function verifyForkBundle(options: {
   return { verifiedFiles: byName.size, version: options.version };
 }
 
+// The publish mode (`docs/alpha.md`, "Fork releases"). It reads only GitHub's
+// own answers, which the publish job saves to files: the release list, the
+// draft's files, and the build run with its jobs.
+
+export const FORK_RELEASE_WORKFLOW_PATH = ".github/workflows/fork-release.yml";
+
+/**
+ * The jobs a build run must have passed before its draft publishes, by the
+ * names GitHub lists them under. A build lets the fresh Windows 11 desktop
+ * checks through skipped while the fork registers no runner for them
+ * (`WINDOWS_CLEAN_RUNNER`), and GitHub then lists them under an unexpanded
+ * name or not at all, so each is asked for by its expanded name. Every other
+ * check is one `assemble` needed to pass before it saved the draft.
+ */
+export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: string }> = [
+  { check: "the bundle's assembly", job: "Manual request · Assemble fork release bundle" },
+  {
+    check: "the fresh Windows 11 install check",
+    job: "Manual request · Windows installer / Manual request · Install and run the Windows app (fresh Windows 11)",
+  },
+  {
+    check: "the fresh Windows 11 card overlay check",
+    job: "Manual request · Windows installer / Manual request · Show the card overlay over a game (fresh Windows 11)",
+  },
+  {
+    check: "the fresh Windows 11 update check on Alpha",
+    job: "Manual request · Windows update check / Manual request · Update the Windows app on alpha (fresh Windows 11)",
+  },
+  {
+    check: "the fresh Windows 11 update check on Stable",
+    job: "Manual request · Windows update check / Manual request · Update the Windows app on stable (fresh Windows 11)",
+  },
+];
+
+/** The fields of GitHub's release answer the gate reads. */
+export type ReleaseAnswer = {
+  id: number;
+  tag_name: string;
+  target_commitish: string;
+  draft: boolean;
+  prerelease: boolean;
+  assets: Array<{ id: number; name: string; size: number; state: string; digest: string | null }>;
+};
+
+/** The fields of GitHub's workflow run attempt answer the gate reads. */
+export type RunAnswer = {
+  id: number;
+  path: string;
+  event: string;
+  status: string;
+  conclusion: string | null;
+  run_attempt: number;
+  repository: { full_name: string };
+};
+
+export type JobAnswer = { name: string; status: string; conclusion: string | null };
+
+/** One entry of GitHub's matching-refs answer. */
+export type RefAnswer = { ref: string; object: { sha: string; type: string } };
+
+/** The draft a publish verified: what it must still be when it publishes. */
+export type ForkDraft = {
+  id: number;
+  tag: string;
+  sourceCommit: string;
+  assets: Array<{ id: number; name: string; size: number; digest: string }>;
+};
+
+const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+
+/** The one draft prerelease saved for `version`, holding exactly the files a build attaches. */
+export function findForkDraft(options: { releases: ReleaseAnswer[]; version: string }): ForkDraft {
+  validateForkVersion(options.version);
+  const tag = `v${options.version}`;
+  const matches = options.releases.filter((release) => release.tag_name === tag);
+  const release = matches[0];
+  if (!release) {
+    throw new Error(`The fork has no release for ${tag}; cut ${options.version} with build first.`);
+  }
+  if (matches.length > 1) {
+    throw new Error(`The fork has ${matches.length} releases for ${tag}; keep only the build's draft.`);
+  }
+  if (!release.draft) {
+    throw new Error(`The release for ${tag} is already published.`);
+  }
+  if (!release.prerelease) {
+    throw new Error(`The draft for ${tag} is not a prerelease, as a build saves it.`);
+  }
+  if (!SHA40_RE.test(release.target_commitish)) {
+    throw new Error(
+      `The draft for ${tag} targets "${release.target_commitish}", not the full commit a build names.`,
+    );
+  }
+  const expected = Object.values(expectedAssetNames(options.version));
+  const held = release.assets.map((asset) => asset.name);
+  const missing = expected.filter((name) => !held.includes(name));
+  const extra = held.filter((name) => !expected.includes(name));
+  if (missing.length > 0 || extra.length > 0 || held.length !== expected.length) {
+    throw new Error(
+      `The draft for ${tag} does not hold exactly the files a build attaches${missing.length ? `; missing ${missing.join(", ")}` : ""}${extra.length ? `; extra ${extra.join(", ")}` : ""}.`,
+    );
+  }
+  const assets = release.assets.map((asset) => {
+    if (asset.state !== "uploaded" || !asset.digest || !DIGEST_RE.test(asset.digest)) {
+      throw new Error(
+        `The draft's ${asset.name} is ${asset.state} with digest ${asset.digest}; every file must be uploaded with a SHA-256 digest.`,
+      );
+    }
+    return { id: asset.id, name: asset.name, size: asset.size, digest: asset.digest };
+  });
+  return { id: release.id, tag, sourceCommit: release.target_commitish, assets };
+}
+
+/**
+ * Checks the draft's downloaded files as the build checked its bundle, binds
+ * GitHub's digest of each file to them, and returns the build run the
+ * verified manifest names.
+ */
+export function verifyForkDraft(options: {
+  dir: string;
+  draft: ForkDraft;
+  repository: string;
+  version: string;
+  commit?: string;
+}): { sourceCommit: string; buildRun: BuildRun } {
+  const { draft, version } = options;
+  const dir = resolve(options.dir);
+  const names = expectedAssetNames(version);
+  if (draft.tag !== `v${version}`) {
+    throw new Error(`The draft is for ${draft.tag}, not v${version}.`);
+  }
+  if (options.commit && options.commit !== draft.sourceCommit) {
+    throw new Error(
+      `The draft for ${draft.tag} targets ${draft.sourceCommit}, not the requested ${options.commit}.`,
+    );
+  }
+  verifyForkBundle({ dir, version, sourceCommit: draft.sourceCommit });
+
+  // The digests compared again just before publishing are then the digests
+  // of exactly these verified bytes.
+  const sums = readSums(join(dir, names.sums));
+  for (const asset of draft.assets) {
+    const verified =
+      asset.name === names.sums ? sha256File(join(dir, names.sums)) : sums.get(asset.name);
+    if (asset.digest !== `sha256:${verified}`) {
+      throw new Error(
+        `GitHub lists ${asset.name} as ${asset.digest}, but its verified bytes are sha256:${verified}.`,
+      );
+    }
+  }
+
+  const manifest = JSON.parse(readFileSync(join(dir, names.manifest), "utf8")) as Partial<
+    Record<keyof ForkReleaseManifest, unknown>
+  >;
+  if (manifest.version !== version || manifest.tag !== draft.tag) {
+    throw new Error(
+      `The draft's manifest names ${String(manifest.tag)} (${String(manifest.version)}), not ${draft.tag}.`,
+    );
+  }
+  if (manifest.repository !== options.repository) {
+    throw new Error(
+      `The draft's manifest names ${String(manifest.repository)}, not ${options.repository}.`,
+    );
+  }
+  if (manifest.sourceCommit !== draft.sourceCommit) {
+    throw new Error(
+      `The draft's manifest names source commit ${String(manifest.sourceCommit)}, but the draft targets ${draft.sourceCommit}.`,
+    );
+  }
+  if (manifest.buildRun === undefined) {
+    throw new Error(
+      `The draft for ${draft.tag} names no build run, so the checks its files passed cannot be read: a build saved it before the publish mode existed. Delete the draft and cut ${version} again with build.`,
+    );
+  }
+  return { sourceCommit: draft.sourceCommit, buildRun: checkBuildRun(manifest.buildRun) };
+}
+
+/**
+ * What keeps a build run from covering a publish of its draft: that attempt
+ * must be a dispatched fork-release.yml run in this repository that passed,
+ * with no job failed, every required job passed, and the SHA256SUMS it kept
+ * byte for byte the draft's. Empty when it covers it.
+ */
+export function forkBuildChecksProblems(options: {
+  run: RunAnswer;
+  jobs: JobAnswer[];
+  repository: string;
+  buildRun: BuildRun;
+  draftSums: string;
+  keptSums: string | null;
+}): string[] {
+  const { run, jobs, buildRun } = options;
+  const label = `Build run ${buildRun.id} attempt ${buildRun.attempt}`;
+  const problems: string[] = [];
+  if (run.id !== buildRun.id || run.run_attempt !== buildRun.attempt) {
+    problems.push(
+      `GitHub answered run ${run.id} attempt ${run.run_attempt}, not run ${buildRun.id} attempt ${buildRun.attempt}.`,
+    );
+  }
+  if (run.repository?.full_name !== options.repository) {
+    problems.push(`${label} belongs to ${run.repository?.full_name}, not ${options.repository}.`);
+  }
+  if (run.path !== FORK_RELEASE_WORKFLOW_PATH || run.event !== "workflow_dispatch") {
+    problems.push(
+      `${label} is a ${run.event} run of ${run.path}, not a dispatched run of ${FORK_RELEASE_WORKFLOW_PATH}.`,
+    );
+  }
+  if (run.status !== "completed") {
+    problems.push(`${label} is still ${run.status}.`);
+  } else if (run.conclusion !== "success") {
+    problems.push(`${label} ended ${run.conclusion}.`);
+  }
+  for (const job of jobs) {
+    if (job.status !== "completed") {
+      problems.push(`${job.name} is still ${job.status}.`);
+    } else if (job.conclusion !== "success" && job.conclusion !== "skipped") {
+      problems.push(`${job.name} ended ${job.conclusion}.`);
+    }
+  }
+  for (const required of FORK_RELEASE_REQUIRED_JOBS) {
+    const ran = jobs.filter((job) => job.name === required.job);
+    if (ran.length === 0) {
+      problems.push(`${label} never ran ${required.check} ("${required.job}").`);
+    } else if (!ran.every((job) => job.status === "completed" && job.conclusion === "success")) {
+      problems.push(`${label} did not pass ${required.check} ("${required.job}").`);
+    }
+  }
+  if (options.keptSums === null) {
+    problems.push(
+      `${label} kept no SHA256SUMS (its fork-release-sums artifact is missing or expired), so the draft cannot be matched to it.`,
+    );
+  } else if (options.keptSums !== options.draftSums) {
+    problems.push(
+      `The draft's SHA256SUMS differs from the one ${label.toLowerCase()} kept, so its files are not the ones that run checked.`,
+    );
+  }
+  return problems;
+}
+
+/**
+ * What keeps `release` from being the verified draft in the state a publish
+ * expects: before publishing, still a draft with the same files and no tag
+ * yet (GitHub attaches a published release to a tag that already exists,
+ * wherever it points); after, published with the same files and GitHub's new
+ * tag at the source commit.
+ */
+export function forkReleaseStateProblems(options: {
+  draft: ForkDraft;
+  release: ReleaseAnswer;
+  refs: RefAnswer[];
+  published: boolean;
+}): string[] {
+  const { draft, release, published } = options;
+  const problems: string[] = [];
+  if (release.id !== draft.id || release.tag_name !== draft.tag) {
+    problems.push(
+      `GitHub answered release ${release.id} (${release.tag_name}), not ${draft.id} (${draft.tag}).`,
+    );
+  }
+  // Once published, the tag GitHub made is what holds the commit.
+  if (!published && release.target_commitish !== draft.sourceCommit) {
+    problems.push(`The release now targets ${release.target_commitish}, not ${draft.sourceCommit}.`);
+  }
+  if (release.draft === published) {
+    problems.push(`The release for ${draft.tag} is ${release.draft ? "still a draft" : "already published"}.`);
+  }
+  if (!release.prerelease) {
+    problems.push(`The release for ${draft.tag} is no longer a prerelease.`);
+  }
+  const key = (asset: { id: number; name: string; size: number; digest: string | null }) =>
+    `${asset.id} ${asset.name} ${asset.size} ${asset.digest}`;
+  const verified = draft.assets.map(key).sort();
+  const now = release.assets.map(key).sort();
+  if (JSON.stringify(verified) !== JSON.stringify(now)) {
+    problems.push(`The release's files changed since they were verified: ${now.join(", ")}.`);
+  }
+  const tag = options.refs.find((ref) => ref.ref === `refs/tags/${draft.tag}`);
+  if (!published && tag) {
+    problems.push(
+      `Tag ${draft.tag} already exists at ${tag.object.sha}; publishing would attach the release to it.`,
+    );
+  }
+  if (published && (tag?.object.type !== "commit" || tag.object.sha !== draft.sourceCommit)) {
+    problems.push(
+      `Tag ${draft.tag} is ${tag ? `a ${tag.object.type} at ${tag.object.sha}` : "missing"}, not the source commit ${draft.sourceCommit}.`,
+    );
+  }
+  return problems;
+}
+
+function readJson<T>(path: string): T {
+  return JSON.parse(readFileSync(path, "utf8")) as T;
+}
+
+/** The objects `gh api --paginate --jq '.[]'` writes, one per line. */
+function readJsonLines<T>(path: string): T[] {
+  return readFileSync(path, "utf8")
+    .split(/\r?\n/)
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line) as T);
+}
+
 function main() {
   const [command, ...rest] = process.argv.slice(2);
   if (command === "resolve") {
@@ -649,6 +997,8 @@ function main() {
         out: { type: "string" },
         "release-source": { type: "string" },
         "fork-commits-file": { type: "string" },
+        "build-run-id": { type: "string" },
+        "build-run-attempt": { type: "string" },
       },
     });
     const required = [
@@ -661,6 +1011,8 @@ function main() {
       "windows-exe",
       "windows-zip",
       "out",
+      "build-run-id",
+      "build-run-attempt",
     ] as const;
     for (const key of required) {
       if (!values[key]) throw new Error(`assemble requires --${key}`);
@@ -683,6 +1035,10 @@ function main() {
       outDir: values.out!,
       releaseSourcePath: values["release-source"],
       forkCommits,
+      buildRun: {
+        id: Number(values["build-run-id"]),
+        attempt: Number(values["build-run-attempt"]),
+      },
     });
     process.stdout.write(`${JSON.stringify(manifest, null, 2)}\n`);
     return;
@@ -709,8 +1065,127 @@ function main() {
     return;
   }
 
+  if (command === "find-draft") {
+    const { values } = parseArgs({
+      args: rest,
+      options: { releases: { type: "string" }, version: { type: "string" } },
+    });
+    if (!values.releases || !values.version) {
+      throw new Error("find-draft requires --releases and --version");
+    }
+    const draft = findForkDraft({
+      releases: readJsonLines<ReleaseAnswer>(values.releases),
+      version: values.version,
+    });
+    process.stdout.write(`${JSON.stringify(draft, null, 2)}\n`);
+    return;
+  }
+
+  if (command === "verify-draft") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        draft: { type: "string" },
+        dir: { type: "string" },
+        repository: { type: "string" },
+        version: { type: "string" },
+        commit: { type: "string" },
+      },
+    });
+    if (!values.draft || !values.dir || !values.repository || !values.version) {
+      throw new Error("verify-draft requires --draft, --dir, --repository, and --version");
+    }
+    const verified = verifyForkDraft({
+      draft: readJson<ForkDraft>(values.draft),
+      dir: values.dir,
+      repository: values.repository,
+      version: values.version,
+      commit: values.commit || undefined,
+    });
+    process.stdout.write(`${JSON.stringify(verified, null, 2)}\n`);
+    return;
+  }
+
+  if (command === "verify-checks") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        run: { type: "string" },
+        jobs: { type: "string" },
+        repository: { type: "string" },
+        "build-run-id": { type: "string" },
+        "build-run-attempt": { type: "string" },
+        "draft-sums": { type: "string" },
+        "kept-sums": { type: "string" },
+      },
+    });
+    for (const key of [
+      "run",
+      "jobs",
+      "repository",
+      "build-run-id",
+      "build-run-attempt",
+      "draft-sums",
+      "kept-sums",
+    ] as const) {
+      if (!values[key]) throw new Error(`verify-checks requires --${key}`);
+    }
+    const keptSums = values["kept-sums"]!;
+    const problems = forkBuildChecksProblems({
+      run: readJson<RunAnswer>(values.run!),
+      jobs: readJsonLines<JobAnswer>(values.jobs!),
+      repository: values.repository!,
+      buildRun: checkBuildRun({
+        id: Number(values["build-run-id"]),
+        attempt: Number(values["build-run-attempt"]),
+      }),
+      draftSums: readFileSync(values["draft-sums"]!, "utf8"),
+      keptSums: existsSync(keptSums) ? readFileSync(keptSums, "utf8") : null,
+    });
+    if (problems.length > 0) {
+      throw new Error(
+        `The draft cannot publish until its build passed every required check:\n- ${problems.join("\n- ")}\nWhile WINDOWS_CLEAN_RUNNER is unset a build skips the fresh Windows 11 checks: set it to the registered runner's label, delete the draft, cut the version again with build, then publish.`,
+      );
+    }
+    process.stdout.write(
+      `Build run ${values["build-run-id"]} attempt ${values["build-run-attempt"]} passed every required check: ${FORK_RELEASE_REQUIRED_JOBS.map((job) => job.check).join(", ")}.\n`,
+    );
+    return;
+  }
+
+  if (command === "check-release") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        draft: { type: "string" },
+        release: { type: "string" },
+        refs: { type: "string" },
+        state: { type: "string" },
+      },
+    });
+    if (
+      !values.draft ||
+      !values.release ||
+      !values.refs ||
+      (values.state !== "draft" && values.state !== "published")
+    ) {
+      throw new Error("check-release requires --draft, --release, --refs, and --state draft|published");
+    }
+    const problems = forkReleaseStateProblems({
+      draft: readJson<ForkDraft>(values.draft),
+      release: readJson<ReleaseAnswer>(values.release),
+      refs: readJson<RefAnswer[]>(values.refs),
+      published: values.state === "published",
+    });
+    if (problems.length > 0) {
+      throw new Error(`The release is not as verified:\n- ${problems.join("\n- ")}`);
+    }
+    process.stdout.write(`The release is ${values.state} with the verified files.\n`);
+    return;
+  }
+
   throw new Error(
-    `Unknown command "${command ?? ""}". Expected resolve, assemble, or verify-bundle.`,
+    `Unknown command "${command ?? ""}". Expected resolve, assemble, verify-bundle, find-draft, verify-draft, verify-checks, or check-release.`,
   );
 }
 

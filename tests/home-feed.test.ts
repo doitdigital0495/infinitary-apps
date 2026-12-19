@@ -48,6 +48,7 @@ function buildBundle(version: string): Bundle {
     windowsExePath: join(inputs, names.windowsExe),
     windowsZipPath: join(inputs, names.windowsZip),
     outDir: out,
+    buildRun: { id: 50304474747, attempt: 1 },
   });
   return new Map(readdirSync(out).map((name) => [name, readFileSync(join(out, name))]));
 }
