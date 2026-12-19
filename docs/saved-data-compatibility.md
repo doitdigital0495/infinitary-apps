@@ -278,6 +278,7 @@ The format revision therefore stays at 1.
 
 A recovery archive made while Secrets holds linked credentials lists them under `links`: each one's reference, name, place and 1Password target, never a value (`docs/secrets.md`, "Links in a backup, a copy and a move").
 An archive made while there are none leaves the field out, so every older build opens it, and an archive written before links existed reads the same.
+Its history never names the 1Password item a use read, which an older build would refuse too, so a home that stopped sharing its last link still writes such an archive.
 An older build refuses an archive holding links, because its archive schema is strict: Restore from backup says the archive and key do not match, or the archive is damaged, and changes nothing.
 The archive and its key stay as they are, and a build that knows the field restores them.
 The sealed file for a copy or a move, `devices/standby-secrets.json`, keeps its archive free of links and holds them in an optional `links` field of its own.

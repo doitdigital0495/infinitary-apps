@@ -279,9 +279,6 @@ export function onePasswordIntegration(options: {
 
   const linkedSource: LinkedSecretSource = {
     id: "onepassword",
-    hasConnection(connection) {
-      return !disconnecting && Boolean(activeRecord()) && options.connectionRef() === connection;
-    },
     connection: () => (!disconnecting && activeRecord() ? options.connectionRef() : undefined),
     async read(target) {
       if (options.isPaused?.()) return undefined;

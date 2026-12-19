@@ -122,7 +122,6 @@ function home(custody: DisposableCustody) {
   });
   settings.registerLinkedSource({
     id: "onepassword",
-    hasConnection: (connection) => connection === CONNECTION,
     connection: () => CONNECTION,
     read: async () => undefined,
   });

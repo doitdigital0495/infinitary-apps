@@ -1386,7 +1386,7 @@ A computer that stops keeping a copy, or leaves the list, takes its lock off it,
 A computer's line says it keeps the Secrets only while the sealed file holds a key for it, never on its lock alone, the same check a move's list makes (`sealedFor`), so a lock the home could not seal to yet still reads as keeping none.
 
 A first mate that starts from a copy - a takeover, or a move to a computer that keeps the Secrets - opens the sealed file with that computer's own lock, read from the same keychain item, and takes the values and links as a restore would: a new home of Secrets with no saved decisions and no approving devices, and nothing else of the old home's authority (`adoptStandby`, `src/core/secrets/protected.ts`); only a move's own destination starts with the devices it carried (above, "Approving devices in a move").
-It takes them on its own only where Secrets on that computer hold no value of their own, and only once: the file it seals next names it as the source.
+It takes them on its own only where Secrets on that computer hold no value or link of their own, and only once: the file it seals next names it as the source.
 Its own lock leaves the list, since it is the home now, and the values are sealed again for the other copies.
 When it does not take them, it leaves the sealed file as it was and seals nothing over it, so the other copies keep the values.
 A locked store, its own lock's included, a use under way or a failed step is tried again at the next change of Secrets there that the taking did not announce itself, and the values are taken in that same run once it can.

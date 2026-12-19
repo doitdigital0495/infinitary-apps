@@ -1403,7 +1403,7 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return undefined;
       const source = this.linkedSources.get(target.source);
-      if (source?.hasConnection && !source.hasConnection(target.connection)) return undefined;
+      if (source?.connection && source.connection() !== target.connection) return undefined;
       if (await this.ready?.vault.entry(ref)) return undefined;
       const previous = await this.ready?.links.entry(ref);
       if (
@@ -1477,9 +1477,8 @@ export class ProtectedSecrets implements SecretsBackend {
       for (const { ref } of await links.list()) {
         const opened = await links.open(ref);
         if (!opened) continue;
-        const source = this.linkedSources.get(opened.target.source);
-        const connection = source?.connection?.();
-        if (!connection || source?.hasConnection?.(opened.target.connection) !== false) continue;
+        const connection = this.linkedSources.get(opened.target.source)?.connection?.();
+        if (!connection || connection === opened.target.connection) continue;
         if (
           authority.authority.rules.some((rule) => rule.effect === "allow" && rule.secret === ref)
         )

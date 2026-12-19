@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -11,6 +11,7 @@ import type { LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
 import { ProtectedSecrets } from "./protected";
 import { openRecovery, type RecoveryFiles, type RecoveryLink } from "./recoveryArchive";
 import { openSecretHome } from "./recoveryHome";
+import { SecretRequests } from "./requests";
 
 // Intent: linked credentials go wherever the stored ones go - a recovery
 // backup, a kept copy, a move - as the item they name, never as a value. What
@@ -18,6 +19,7 @@ import { openSecretHome } from "./recoveryHome";
 // the restore, and a link brought to a home that connects 1Password afresh
 // follows that connection unless a saved Allow names it.
 const TOKEN = "ya29.invented-linked-recovery-token";
+const LIVE = "op_invented_live_recovery_value_4c19";
 
 const TARGET: LinkedSecretTarget = {
   source: "onepassword",
@@ -40,9 +42,13 @@ async function home(connection: string | undefined = undefined) {
   const confirmations: string[] = [];
   const source: LinkedSecretSource = {
     id: "onepassword",
-    hasConnection: (asked) => asked === op.connection,
     connection: () => op.connection,
-    read: async () => undefined,
+    read: async ({ vaultName, itemName }) => ({
+      value: Buffer.from(LIVE),
+      vaultName,
+      itemName,
+      itemUpdatedAt: 1_760_000_000_000,
+    }),
   };
   const open = () =>
     ProtectedSecrets.open({
@@ -81,6 +87,23 @@ async function linkedHome() {
     environment: "Staging",
   });
   return one;
+}
+
+/** Runs a program with the linked credential, allowed once; gives the request. */
+async function useLinked(owner: ProtectedSecrets): Promise<string> {
+  const requests = new SecretRequests(owner);
+  const asked = await requests.inject({
+    id: "linked-use",
+    reason: "Read the dashboard",
+    env: { GRAFANA_TOKEN: "grafana" },
+    argv: ["/bin/sh", "-c", "exit 0"],
+    cwd: realpathSync(scratchDir("secret-recovery-links-use-")),
+  });
+  const pending = requests.pending(asked.request);
+  if (!pending) throw new Error("The use asked nothing.");
+  const proof = await owner.confirmUse(asked.request, pending.digest, pending.expires, "Allow");
+  expect((await requests.approve(asked.request, proof))?.state).toBe("completed");
+  return asked.request;
 }
 
 /** The files a backup writes, copied before the owner clears its own. */
@@ -160,6 +183,24 @@ describe("linked credentials in a recovery backup", () => {
       "sourceHome",
       "values",
     ]);
+  });
+
+  // A version from before linked credentials reads history strictly and would
+  // refuse the values with it, whether or not a link is carried.
+  it("leaves the item a use read out of every archive's history, and keeps it in this home's own", async () => {
+    const first = await linkedHome();
+    const request = await useLinked(first.owner);
+    const ownLine = () => first.owner.history().find((item) => item.request === request);
+    expect(ownLine()?.linked?.[0]?.itemName).toBe(TARGET.itemName);
+    const carried = ({ archive, key }: RecoveryFiles) => openRecovery(archive, key)?.history;
+
+    const copy = carried(await sealedForCopies(first.owner));
+    await first.owner.forgetLink("grafana");
+    for (const history of [copy, carried(await backup(first.owner))]) {
+      expect(history).toMatchObject([{ request, state: "completed", secrets: ["grafana"] }]);
+      expect(history?.[0]).not.toHaveProperty("linked");
+    }
+    expect(ownLine()?.linked?.[0]?.itemName).toBe(TARGET.itemName);
   });
 
   it("refuses a backup, a copy and a move while a link record cannot be read whole", async () => {
