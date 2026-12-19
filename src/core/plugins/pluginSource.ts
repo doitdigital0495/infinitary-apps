@@ -154,49 +154,9 @@ async function fetchGit(spec: string, workDir: string, dest: string): Promise<Fe
   };
 }
 
-/**
- * A spec npm reads as a folder (`./x`, `/x`, `~/x`, `file:x`, a Windows path),
- * not a registry name or a git address.
- */
-function isFolderSpec(spec: string): boolean {
-  return /^(\.{1,2}[\\/]|[\\/]|~[\\/]|file:|[A-Za-z]:[\\/])/.test(spec);
-}
-
-/**
- * npm 10 runs a folder's `prepare` script on `npm pack` even under
- * `--ignore-scripts` (pacote's folder fetcher only runs `prepare`, and
- * ignores that flag; npm 11 honours it). Packing a copy whose `prepare` is
- * gone keeps every npm version from running plugin code before consent.
- */
-async function foldersWithoutPrepare(spec: string, workDir: string): Promise<string> {
-  const from = resolve(
-    spec.startsWith("file:")
-      ? spec.slice(5)
-      : spec.startsWith("~/")
-        ? join(homedir(), spec.slice(1))
-        : spec,
-  );
-  const copy = join(workDir, "npm-folder");
-  await copyPlainTree(from, copy);
-  const file = join(copy, "package.json");
-  try {
-    const manifest = JSON.parse(await readFile(file, "utf8")) as {
-      scripts?: Record<string, unknown>;
-    };
-    if (manifest.scripts && "prepare" in manifest.scripts) {
-      delete manifest.scripts.prepare;
-      await writeFile(file, JSON.stringify(manifest, null, 2));
-    }
-  } catch {
-    // No readable package.json: npm reports it from the copy in its own words.
-  }
-  return copy;
-}
-
-async function fetchNpm(request: string, workDir: string, dest: string): Promise<FetchedPlugin> {
+async function fetchNpm(spec: string, workDir: string, dest: string): Promise<FetchedPlugin> {
   const packed = join(workDir, "packed");
   await mkdir(packed, { recursive: true });
-  const spec = isFolderSpec(request) ? await foldersWithoutPrepare(request, workDir) : request;
   let stdout: string;
   try {
     // A throwaway cache of its own: nothing this install fetches is read
@@ -207,6 +167,7 @@ async function fetchNpm(request: string, workDir: string, dest: string): Promise
         "pack",
         spec,
         "--ignore-scripts",
+        ...noScriptShell(),
         "--json",
         "--pack-destination",
         packed,
@@ -216,7 +177,7 @@ async function fetchNpm(request: string, workDir: string, dest: string): Promise
       workDir,
     );
   } catch (error) {
-    throw new PluginSourceError(`Could not fetch ${request}: ${firstLine(error)}`);
+    throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
   }
   const json = stdout.slice(stdout.indexOf("["));
   let entry:
@@ -225,11 +186,11 @@ async function fetchNpm(request: string, workDir: string, dest: string): Promise
   try {
     [entry] = JSON.parse(json) as NonNullable<typeof entry>[];
   } catch {
-    throw new PluginSourceError(`Could not read what npm fetched for ${request}.`);
+    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
   }
   const { name, version, filename, integrity } = entry ?? {};
   if (typeof name !== "string" || typeof version !== "string" || typeof filename !== "string") {
-    throw new PluginSourceError(`Could not read what npm fetched for ${request}.`);
+    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
   }
   const unpacked = join(workDir, "unpacked");
   await mkdir(unpacked, { recursive: true });
@@ -245,6 +206,17 @@ async function fetchNpm(request: string, workDir: string, dest: string): Promise
     suggestedId: name.replace(/^@[^/]+\//, ""),
     identity: name,
   };
+}
+
+/**
+ * npm 10 runs a folder's `prepare` on `npm pack` even under
+ * `--ignore-scripts` (pacote's folder fetcher ignores the flag; npm 11
+ * honours it). Pointing the script shell at `true` makes that one script a
+ * no-op on every npm, without changing the packed bytes or how npm reads
+ * the spec. Windows has no such shell to name, so there the flag alone holds.
+ */
+function noScriptShell(): string[] {
+  return process.platform === "win32" ? [] : ["--script-shell", "true"];
 }
 
 async function run(file: string, args: string[], cwd: string): Promise<string> {
