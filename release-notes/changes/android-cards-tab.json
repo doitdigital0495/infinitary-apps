@@ -9,7 +9,7 @@
       "picture": {
         "dark": "android-cards-tab-dark.png",
         "light": "android-cards-tab-light.png",
-        "alt": "The Cards tab on an Android phone: two cards waiting on you, a decision and a note, each with its arrival time, then 3 put aside opened to three more cards"
+        "alt": "The Cards tab on an Android phone: two cards waiting on you, a decision and a note, each with its arrival time, then 3 put aside opened to its first two cards"
       },
       "noDocsSite": "The docs site has no page for the Android app's tabs; the Android page in the repository's docs names the new tab.",
       "provenance": {
