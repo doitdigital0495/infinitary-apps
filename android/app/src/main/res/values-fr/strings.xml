@@ -6511,6 +6511,7 @@
     <string name="settingsIntegrationsHomeLineNone">L’ordinateur du second.</string>
     <string name="settingsIntegrationsIntro">Ce que votre second et votre équipage atteignent en dehors de vos projets, et comment chaque ordinateur atteint là où vos projets sont hébergés.</string>
     <string name="settingsIntegrationsMcpAdd">Serveur MCP</string>
+    <string name="settingsIntegrationsMenuRename">Renommer</string>
     <string name="settingsIntegrationsPauseDetail">Personne n’y accède tant que vous ne la reprenez pas</string>
     <string name="settingsIntegrationsPaused">en pause</string>
     <string name="settingsIntegrationsPlace">Toujours autorisée ici</string>
@@ -6523,6 +6524,11 @@
     <string name="settingsIntegrationsPlacesLead">Chaque ordinateur clone et pousse avec sa propre connexion. Ses nouveaux commits portent le nom et l’e-mail définis ici.</string>
     <string name="settingsIntegrationsPlacesTitle">Là où vos projets sont hébergés</string>
     <string name="settingsIntegrationsQuiet">Rien n’est encore connecté.</string>
+    <string name="settingsIntegrationsRenameCancel">Annuler</string>
+    <string name="settingsIntegrationsRenameForm">Renommer %1$s</string>
+    <string name="settingsIntegrationsRenameHint">Votre second, votre équipage et chaque liste d’Infinitary utilisent ce nom. Laissez le champ vide pour revenir au nom donné par Infinitary.</string>
+    <string name="settingsIntegrationsRenameLabel">Nom</string>
+    <string name="settingsIntegrationsRenameSave">Enregistrer</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, replié</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, développé</string>
     <string name="settingsIntegrationsRuleAsker">%1$s demande</string>

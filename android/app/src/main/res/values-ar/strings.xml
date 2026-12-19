@@ -7147,6 +7147,7 @@
     <string name="settingsIntegrationsHomeLineNone">حاسوب نائب القبطان.</string>
     <string name="settingsIntegrationsIntro">ما يصل إليه نائب القبطان وطاقمك خارج مشاريعك، وكيف يصل كل حاسوب إلى حيث تُستضاف مشاريعك.</string>
     <string name="settingsIntegrationsMcpAdd">خادم MCP</string>
+    <string name="settingsIntegrationsMenuRename">إعادة التسمية</string>
     <string name="settingsIntegrationsPauseDetail">لا يصل إليه أحد حتى تستأنفه</string>
     <string name="settingsIntegrationsPaused">متوقف مؤقتًا</string>
     <string name="settingsIntegrationsPlace">مسموح دائمًا هنا</string>
@@ -7159,6 +7160,11 @@
     <string name="settingsIntegrationsPlacesLead">يستنسخ كل حاسوب ويدفع بتسجيل دخوله الخاص. تحمل إيداعاته الجديدة الاسم والبريد المحددين هنا.</string>
     <string name="settingsIntegrationsPlacesTitle">حيث تُستضاف مشاريعك</string>
     <string name="settingsIntegrationsQuiet">لا شيء متصل بعد.</string>
+    <string name="settingsIntegrationsRenameCancel">إلغاء</string>
+    <string name="settingsIntegrationsRenameForm">إعادة تسمية %1$s</string>
+    <string name="settingsIntegrationsRenameHint">يستخدم نائب القبطان والطاقم وكل قائمة في Infinitary هذا الاسم. اتركه فارغًا للعودة إلى الاسم الذي أعطاه له Infinitary.</string>
+    <string name="settingsIntegrationsRenameLabel">الاسم</string>
+    <string name="settingsIntegrationsRenameSave">حفظ</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s، مطوي</string>
     <string name="settingsIntegrationsRowExpanded">%1$s، موسَّع</string>
     <string name="settingsIntegrationsRuleAsker">يسأل %1$s</string>

@@ -6087,6 +6087,7 @@
     <string name="settingsIntegrationsHomeLineNone">大副所在的電腦。</string>
     <string name="settingsIntegrationsIntro">你的大副和船員能在你的專案之外存取的內容，以及每台電腦如何存取專案所在處。</string>
     <string name="settingsIntegrationsMcpAdd">MCP 伺服器</string>
+    <string name="settingsIntegrationsMenuRename">重新命名</string>
     <string name="settingsIntegrationsPauseDetail">在你繼續之前，誰都無法使用它</string>
     <string name="settingsIntegrationsPaused">已暫停</string>
     <string name="settingsIntegrationsPlace">在這裡一律允許</string>
@@ -6099,6 +6100,11 @@
     <string name="settingsIntegrationsPlacesLead">每台電腦用自己的登入複製和推送。它的新提交會使用這裡設定的姓名和電子郵件。</string>
     <string name="settingsIntegrationsPlacesTitle">專案所在處</string>
     <string name="settingsIntegrationsQuiet">還沒有連線任何內容。</string>
+    <string name="settingsIntegrationsRenameCancel">取消</string>
+    <string name="settingsIntegrationsRenameForm">重新命名 %1$s</string>
+    <string name="settingsIntegrationsRenameHint">大副、船員和 Infinitary 中的每個清單都使用這個名稱。留空即可改回 Infinitary 給它的名稱。</string>
+    <string name="settingsIntegrationsRenameLabel">名稱</string>
+    <string name="settingsIntegrationsRenameSave">儲存</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s，已收合</string>
     <string name="settingsIntegrationsRowExpanded">%1$s，已展開</string>
     <string name="settingsIntegrationsRuleAsker">%1$s 詢問</string>

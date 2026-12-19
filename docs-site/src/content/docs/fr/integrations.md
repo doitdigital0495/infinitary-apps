@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -70,6 +70,7 @@ Ouvrez une ligne pour voir ses actions, et ce qu’elle peut signaler à vos aut
 Le menu au bout d’une ligne propose :
 
 - **En pause** : tant que son interrupteur est activé, personne n’y accède.
+- **Renommer**, pour une connexion bancaire.
 - **Vérifier maintenant**, qui vérifie que la connexion fonctionne toujours.
 - **Modifier la commande**, pour un serveur MCP local.
 - **Se déconnecter et retirer**, ou **Retirer** pour un serveur MCP.
@@ -193,6 +194,10 @@ Les comptes bancaires se connectent en lecture seule via votre propre applicatio
 5. Collez votre **ID d'application** et cliquez sur **Enregistrer et continuer**.
 6. Choisissez votre banque (la liste inclut Rabobank, Knab, Revolut et PayPal) et le type de compte (**Personnel** ou **Professionnel**), puis cliquez sur **Continuer vers la banque**.
 7. Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque. Lorsque le navigateur arrive sur une page inaccessible, copiez l'adresse complète dans la barre d'adresse, collez-la dans **Adresse renvoyée** et cliquez sur **Terminer la liaison**. Lier un second compte auprès de la même banque lui donne un nom numéroté clair (par exemple `PayPal 2`) ; un second compte PayPal se lie mieux depuis une fenêtre de navigation privée, car la connexion PayPal réutilise sinon le premier compte.
+
+Pour distinguer deux comptes auprès de la même banque, ouvrez le menu au bout de la ligne, choisissez **Renommer**, saisissez un nom comme `PayPal business`, puis cliquez sur **Enregistrer**.
+Votre second et votre équipage utilisent aussi ce nouveau nom, et il reste quand vous vous reconnectez.
+Laissez le nom vide pour revenir au nom donné par Infinitary.
 
 Chaque ligne bancaire propose trois actions de lecture — **accounts**, **balances** et **transactions** — toutes réglées par défaut sur **Asks you**. Aucune route de paiement n'existe dans Infinitary. Les lectures utilisent un court cache local (indiquant son âge) et restent dans la limite de 4 lectures en direct par compte et par 24 heures. Les réponses sont marquées comme données externes (`bank-data`) et remplacées après 30 jours ou immédiatement depuis **Data**. Le consentement dure au plus 180 jours avec un avis une semaine avant expiration ; la suppression termine la session Enable Banking et oublie les clés dans Secrets.
 

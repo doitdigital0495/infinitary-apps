@@ -6087,6 +6087,7 @@
     <string name="settingsIntegrationsHomeLineNone">Máy tính của thuyền phó.</string>
     <string name="settingsIntegrationsIntro">Những nơi thuyền phó và thủy thủ đoàn truy cập bên ngoài các dự án của bạn, và cách mỗi máy tính truy cập nơi lưu trữ dự án.</string>
     <string name="settingsIntegrationsMcpAdd">Máy chủ MCP</string>
+    <string name="settingsIntegrationsMenuRename">Đổi tên</string>
     <string name="settingsIntegrationsPauseDetail">Không ai truy cập được cho đến khi bạn tiếp tục</string>
     <string name="settingsIntegrationsPaused">đang tạm dừng</string>
     <string name="settingsIntegrationsPlace">Luôn cho phép tại đây</string>
@@ -6099,6 +6100,11 @@
     <string name="settingsIntegrationsPlacesLead">Mỗi máy tính clone và đẩy lên bằng đăng nhập riêng của nó. Commit mới của máy đó mang tên và email đặt ở đây.</string>
     <string name="settingsIntegrationsPlacesTitle">Nơi lưu trữ dự án</string>
     <string name="settingsIntegrationsQuiet">Chưa có kết nối nào.</string>
+    <string name="settingsIntegrationsRenameCancel">Hủy</string>
+    <string name="settingsIntegrationsRenameForm">Đổi tên %1$s</string>
+    <string name="settingsIntegrationsRenameHint">Thuyền phó, thủy thủ đoàn và mọi danh sách trong Infinitary đều dùng tên này. Để trống để quay lại tên Infinitary đã đặt.</string>
+    <string name="settingsIntegrationsRenameLabel">Tên</string>
+    <string name="settingsIntegrationsRenameSave">Lưu</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, đang thu gọn</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, đang mở rộng</string>
     <string name="settingsIntegrationsRuleAsker">%1$s hỏi</string>

@@ -6087,6 +6087,7 @@
     <string name="settingsIntegrationsHomeLineNone">一等航海士のコンピュータです。</string>
     <string name="settingsIntegrationsIntro">一等航海士と乗組員がプロジェクトの外で届く先と、各コンピュータがプロジェクトの保管先に届く方法です。</string>
     <string name="settingsIntegrationsMcpAdd">MCP サーバー</string>
+    <string name="settingsIntegrationsMenuRename">名前を変更</string>
     <string name="settingsIntegrationsPauseDetail">再開するまで誰もアクセスできません</string>
     <string name="settingsIntegrationsPaused">一時停止中</string>
     <string name="settingsIntegrationsPlace">ここでは常に許可</string>
@@ -6099,6 +6100,11 @@
     <string name="settingsIntegrationsPlacesLead">各コンピュータは自分のサインインでクローンとプッシュをします。新しいコミットには、ここで設定した名前とメールアドレスが入ります。</string>
     <string name="settingsIntegrationsPlacesTitle">プロジェクトの保管先</string>
     <string name="settingsIntegrationsQuiet">まだ何も接続されていません。</string>
+    <string name="settingsIntegrationsRenameCancel">キャンセル</string>
+    <string name="settingsIntegrationsRenameForm">%1$s の名前を変更</string>
+    <string name="settingsIntegrationsRenameHint">一等航海士、乗組員、Infinitary のすべての一覧がこの名前を使います。空欄にすると Infinitary が付けた名前に戻ります。</string>
+    <string name="settingsIntegrationsRenameLabel">名前</string>
+    <string name="settingsIntegrationsRenameSave">保存</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s、折りたたみ</string>
     <string name="settingsIntegrationsRowExpanded">%1$s、展開</string>
     <string name="settingsIntegrationsRuleAsker">%1$s が確認</string>

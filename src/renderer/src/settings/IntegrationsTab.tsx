@@ -58,6 +58,7 @@ import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
 import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
+import { IntegrationRename } from "./IntegrationRename";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
@@ -132,6 +133,7 @@ export function IntegrationsTab(
   const [loaded, setLoaded] = useState(props.initialView !== undefined);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
@@ -676,6 +678,12 @@ export function IntegrationsTab(
                 }
               : undefined
           }
+          // Several sign-ins at one bank, such as two PayPal accounts, need names of the person's own.
+          onRename={
+            integration.kind === "bank" && renaming?.id !== integration.id
+              ? (trigger) => setRenaming({ id: integration.id, trigger })
+              : undefined
+          }
           onSignIn={
             integration.kind === "github"
               ? signIn
@@ -695,6 +703,7 @@ export function IntegrationsTab(
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
           onRemove={() => {
+            if (renaming?.id === integration.id) setRenaming(null);
             const outlookConfig =
               integration.kind === "mcp" ? parseOutlookRuns(integration.runs) : undefined;
             change(() =>
@@ -741,6 +750,18 @@ export function IntegrationsTab(
             replace
             onConnected={clickup.connected}
             onCancel={() => clickup.setOpen(null)}
+          />
+        )}
+        {renaming?.id === integration.id && (
+          <IntegrationRename
+            name={integration.name}
+            onSave={async (name) => {
+              setView(await window.infinitary.integrations.configure(integration.id, { name }));
+            }}
+            onClose={() => {
+              setRenaming(null);
+              focusWithRing(renaming.trigger);
+            }}
           />
         )}
         {integration.kind === "bank" && bankOpen === integration.id && (

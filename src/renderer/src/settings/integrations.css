@@ -433,27 +433,33 @@
   color: var(--danger);
 }
 
-.fm-integrations-command {
+/* Edit command and Rename open in place under their row, indented to its name. */
+.fm-integrations-command,
+.fm-integrations-rename {
   padding: var(--space-2) var(--space-4);
   padding-inline-start: calc(var(--space-4) + 20px);
 }
 
+/* A command runs long; a name keeps the fields' measure. */
 .fm-integrations-command .fm-forges-field {
   max-width: none;
 }
 
-.fm-integrations-command p {
+.fm-integrations-command p,
+.fm-integrations-rename p {
   font-size: var(--text-sm);
   color: var(--fg-3);
   margin-block: var(--space-2) 0;
 }
 
-.fm-integrations-command [role="status"] {
+.fm-integrations-command [role="status"],
+.fm-integrations-rename [role="status"] {
   color: var(--danger);
   margin-block: 0;
 }
 
-.fm-integrations-command .fm-forges-aside-actions {
+.fm-integrations-command .fm-forges-aside-actions,
+.fm-integrations-rename .fm-forges-aside-actions {
   margin-block-start: var(--space-2);
 }
 

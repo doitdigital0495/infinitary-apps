@@ -6511,6 +6511,7 @@
     <string name="settingsIntegrationsHomeLineNone">La computadora del primer oficial.</string>
     <string name="settingsIntegrationsIntro">Lo que tu primer oficial y tu tripulación alcanzan fuera de tus proyectos, y cómo cada computadora llega a donde se alojan tus proyectos.</string>
     <string name="settingsIntegrationsMcpAdd">Servidor MCP</string>
+    <string name="settingsIntegrationsMenuRename">Cambiar nombre</string>
     <string name="settingsIntegrationsPauseDetail">Nadie accede hasta que la reanudes</string>
     <string name="settingsIntegrationsPaused">en pausa</string>
     <string name="settingsIntegrationsPlace">Siempre permitida aquí</string>
@@ -6523,6 +6524,11 @@
     <string name="settingsIntegrationsPlacesLead">Cada computadora clona e inserta con su propio inicio de sesión. Sus nuevas confirmaciones llevan el nombre y el correo definidos aquí.</string>
     <string name="settingsIntegrationsPlacesTitle">Donde se alojan tus proyectos</string>
     <string name="settingsIntegrationsQuiet">Todavía no hay nada conectado.</string>
+    <string name="settingsIntegrationsRenameCancel">Cancelar</string>
+    <string name="settingsIntegrationsRenameForm">Cambiar el nombre de %1$s</string>
+    <string name="settingsIntegrationsRenameHint">Tu primer oficial, tu tripulación y cada lista de Infinitary usan este nombre. Déjalo vacío para volver al nombre que le dio Infinitary.</string>
+    <string name="settingsIntegrationsRenameLabel">Nombre</string>
+    <string name="settingsIntegrationsRenameSave">Guardar</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, contraído</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expandido</string>
     <string name="settingsIntegrationsRuleAsker">Pregunta %1$s</string>

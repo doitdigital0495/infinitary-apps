@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -70,6 +70,7 @@ Abre una fila para ver sus acciones, y lo que puede avisar a tus automatizacione
 El menú al final de una fila tiene:
 
 - **En pausa**: mientras su interruptor está activado, nadie la alcanza.
+- **Cambiar nombre**, disponible para una conexión bancaria.
 - **Comprobar ahora**, que comprueba que la conexión sigue funcionando.
 - **Editar comando**, disponible para un servidor MCP local.
 - **Cerrar sesión y quitar**, o **Quitar** para un servidor MCP.
@@ -193,6 +194,10 @@ Las cuentas bancarias se conectan en modo de solo lectura mediante tu propia apl
 5. Pega tu **ID de aplicación** y pulsa **Guardar y continuar**.
 6. Elige tu banco (la lista incluye Rabobank, Knab, Revolut y PayPal) y el tipo de cuenta (**Personal** o **Empresa**), luego pulsa **Continuar al banco**.
 7. Aprueba el acceso de solo lectura en la app o el navegador de tu banco. Cuando el navegador llegue a una página inaccesible, copia la dirección completa de la barra de direcciones, pégala en **Dirección devuelta** y pulsa **Finalizar vinculación**. Vincular una segunda cuenta en el mismo banco le da un nombre numerado limpio (como `PayPal 2`); una segunda cuenta de PayPal se vincula mejor desde una ventana privada del navegador, ya que de lo contrario el inicio de sesión de PayPal reutiliza la primera cuenta.
+
+Para distinguir dos cuentas del mismo banco, abre el menú al final de la fila, elige **Cambiar nombre**, escribe un nombre como `PayPal business` y luego pulsa **Guardar**.
+Tu primer oficial y tu tripulación también usan el nuevo nombre, y se mantiene cuando vuelves a iniciar sesión.
+Deja el nombre vacío para volver al nombre que le dio Infinitary.
 
 Cada fila bancaria ofrece tres acciones de lectura — **accounts**, **balances** y **transactions** — todas configuradas inicialmente en **Asks you**. No existe ninguna ruta de pagos en Infinitary. Las lecturas usan una caché local breve (indicando su antigüedad) y respetan un máximo de 4 lecturas en vivo por cuenta cada 24 horas. Las respuestas se marcan como datos externos (`bank-data`) y se reemplazan tras 30 días o al instante desde **Data**. El consentimiento dura como máximo 180 días con aviso una semana antes; al eliminar la fila se cierra la sesión en Enable Banking y se olvidan las claves en Secrets.
 
