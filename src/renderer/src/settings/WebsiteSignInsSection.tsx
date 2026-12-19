@@ -10,9 +10,9 @@ import {
   SIGN_IN_RULE_LABEL,
   USE_WITHOUT_ASKING_LABEL,
 } from "@shared/taskBrowser";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Button } from "../design";
+import { Button, Input, SecretField } from "../design";
 import { useFirstMateName, useFirstMatePlace, useHereAs } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import "./secrets.css";
@@ -183,7 +183,9 @@ function SignInList({
                       {name}
                       {saved}
                     </span>
-                    <span className="fm-site-rule">{rule}</span>
+                    <span className="fm-site-rule">
+                      {signIn.login ? `${m.settingsWebLoginRowTag()} · ${rule}` : rule}
+                    </span>
                   </summary>
                   <div className="fm-site-controls fm-settings-list-body">{controls}</div>
                 </details>
@@ -202,8 +204,116 @@ function SignInList({
   );
 }
 
+/** What Add a login sends: the site as typed, both values, and the rule for it. */
+export type NewLogin = { site: string; username: string; password: string; automatic: boolean };
+
+/**
+ * Add a login (docs/task-browser.md, "A kept login"): the site's username and
+ * password, each typed in a SecretField, go to Secrets as hidden entries the
+ * task browser types without any crewmate reading them, under the site's rule.
+ */
+function AddLogin({
+  busy,
+  onAdd,
+}: {
+  busy: boolean;
+  onAdd: (login: NewLogin) => Promise<boolean>;
+}) {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [site, setSite] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [automatic, setAutomatic] = useState(true);
+  if (!open) {
+    return (
+      <div style={{ marginTop: "var(--space-2)" }}>
+        <Button variant="secondary" size="sm" data-add-login="" onClick={() => setOpen(true)}>
+          {m.settingsWebLoginAdd()}
+        </Button>
+      </div>
+    );
+  }
+  const done = () => {
+    setOpen(false);
+    setSite("");
+    setUsername("");
+    setPassword("");
+    setAutomatic(true);
+  };
+  return (
+    <form
+      data-add-login-form=""
+      className="fm-add-login"
+      style={{ display: "grid", gap: "var(--space-2)", marginTop: "var(--space-2)" }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void onAdd({ site, username, password, automatic }).then((added) => {
+          if (added) done();
+        });
+      }}
+    >
+      <label htmlFor={`${id}-site`}>{m.settingsWebLoginSite()}</label>
+      <Input
+        id={`${id}-site`}
+        value={site}
+        onChange={(event) => setSite(event.target.value)}
+        placeholder={m.settingsWebLoginSitePlaceholder()}
+        autoFocus
+        spellCheck={false}
+        autoComplete="off"
+      />
+      <label htmlFor={`${id}-user`}>{m.settingsWebLoginUsername()}</label>
+      <SecretField
+        id={`${id}-user`}
+        value={username}
+        onValue={setUsername}
+        spellCheck={false}
+        autoComplete="off"
+      />
+      <label htmlFor={`${id}-pass`}>{m.settingsWebLoginPassword()}</label>
+      <SecretField
+        id={`${id}-pass`}
+        value={password}
+        onValue={setPassword}
+        spellCheck={false}
+        autoComplete="off"
+      />
+      <label htmlFor={`${id}-rule`}>{SIGN_IN_RULE_LABEL}</label>
+      <select
+        id={`${id}-rule`}
+        value={automatic ? "automatic" : "ask"}
+        onChange={(event) => setAutomatic(event.target.value === "automatic")}
+      >
+        <option value="automatic">{USE_WITHOUT_ASKING_LABEL}</option>
+        <option value="ask">{ASK_EACH_TIME_LABEL}</option>
+      </select>
+      <span style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
+        {m.settingsWebLoginHint()}
+      </span>
+      <div style={{ display: "flex", gap: "var(--space-2)" }}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="sm"
+          pending={busy}
+          disabled={!site.trim() || !username || !password}
+        >
+          {m.settingsWebLoginKeep()}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={done}>
+          {m.settingsWebLoginCancel()}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 /** The busy mark of a computer's Remove all, beside the sites a Remove or rule marks. */
 const EVERY_SITE = "*";
+
+/** The busy mark of Add a login, which names no site yet. */
+const ADDING_LOGIN = "+";
 
 /**
  * A computer's Remove all, under its list: it signs that computer out of
@@ -246,6 +356,7 @@ export function WebsiteSignInsSectionView({
   onRemove,
   onAutomatic,
   onRemoveAll,
+  onAddLogin,
   inSecrets = false,
 }: {
   view: SavedSignInsView | null;
@@ -257,6 +368,8 @@ export function WebsiteSignInsSectionView({
   onAutomatic?: (signIn: SavedSignIn, automatic: boolean, place: SignInPlace) => void;
   /** Remove all on one computer: it signs out of every site, listed or not. */
   onRemoveAll?: (place: SignInPlace) => void;
+  /** Add a login on this computer; offered only in Secrets, where the entries are kept. */
+  onAddLogin?: (login: NewLogin) => Promise<boolean>;
   /** Shown in Secrets, where the lead also names the sign-ins' own storage. */
   inSecrets?: boolean;
 }) {
@@ -308,6 +421,7 @@ export function WebsiteSignInsSectionView({
           ? { onAutomatic: (signIn, automatic) => onAutomatic(signIn, automatic, {}) }
           : {})}
       />
+      {inSecrets && onAddLogin && <AddLogin busy={busy()(ADDING_LOGIN)} onAdd={onAddLogin} />}
       {onRemoveAll && (
         <RemoveAll
           computer={thisComputer}
@@ -396,6 +510,26 @@ export function WebsiteSignInsSection({ inSecrets = false }: { inSecrets?: boole
       await load();
     }
   };
+  const addLogin = async (login: NewLogin): Promise<boolean> => {
+    setRemoving({ site: ADDING_LOGIN });
+    setError(null);
+    try {
+      const result = await window.infinitary.browser.addLogin(
+        login.site,
+        login.username,
+        login.password,
+        login.automatic,
+      );
+      if (!result.ok) setError(result.text);
+      return result.ok;
+    } catch {
+      setError(m.settingsWebLoginFailed({ place: place.This }));
+      return false;
+    } finally {
+      setRemoving(null);
+      await load();
+    }
+  };
   const automatic = async (signIn: SavedSignIn, allowed: boolean, where: SignInPlace) => {
     if (!signIn.id) return;
     setRemoving({ site: signIn.site, ...where });
@@ -426,6 +560,7 @@ export function WebsiteSignInsSection({ inSecrets = false }: { inSecrets?: boole
         ? { onAutomatic: (signIn, allowed, where) => void automatic(signIn, allowed, where) }
         : {})}
       onRemoveAll={(where) => void removeAll(where)}
+      {...(!disabled ? { onAddLogin: addLogin } : {})}
       inSecrets={inSecrets}
     />
   );

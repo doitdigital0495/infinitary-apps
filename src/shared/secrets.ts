@@ -57,7 +57,8 @@ export const SECRET_STATE_WORDS: Record<z.infer<typeof secretStateSchema>, strin
   unknown: "Outcome unknown",
 };
 /** An app service that keeps hidden entries of its own outside Integrations (docs/secrets.md, "App sign-ins"). */
-export const secretConsumerSchema = z.enum(["usage-report", "web-search", "decision-models"]);
+const CONSUMERS = ["usage-report", "web-search", "decision-models", "web-login"] as const;
+export const secretConsumerSchema = z.enum(CONSUMERS);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
 export const secretLinkedMetaSchema = z.strictObject({

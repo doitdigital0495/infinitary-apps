@@ -513,6 +513,7 @@ export class SavedSignInGrants {
     const key = signInSite(site);
     const store = this.core.options.signIns;
     const removed = store?.remove(key);
+    await this.core.options.logins?.forget(removed?.login);
     // By id too: a browser may hold an entry by a narrower name it had before it folded into this one.
     // Also any browser whose passed-through pages name the site.
     const using = [...this.core.browsers].filter(
@@ -601,7 +602,10 @@ export class SavedSignInGrants {
    */
   async removeAll(): Promise<TaskBrowserCommandResult> {
     const store = this.core.options.signIns;
-    for (const record of store?.records() ?? []) store?.remove(record.site);
+    for (const record of store?.records() ?? []) {
+      store?.remove(record.site);
+      await this.core.options.logins?.forget(record.login);
+    }
     // Every grant goes before anything waits, so no open while the kept
     // profile empties - and none after a failed try - finds its way back in.
     const touched = [...this.core.browsers].filter(

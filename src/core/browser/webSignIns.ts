@@ -47,7 +47,15 @@ export type SignedInSite = {
   opened?: string[];
   /** When a crewmate last said this sign-in did not sign its page in; absent while none has. */
   failedAt?: number;
+  /**
+   * The references of the two hidden Secrets entries holding the site's
+   * username and password, typed by the task browser's `signin`; never the
+   * values (docs/task-browser.md, "A kept login").
+   */
+  login?: KeptLoginRefs;
 };
+
+export type KeptLoginRefs = { username: string; password: string };
 
 const recordSchema = z.object({
   version: z.literal(2),
@@ -58,6 +66,7 @@ const recordSchema = z.object({
   via: z.array(z.string().min(1)).optional(),
   opened: z.array(z.string().min(1)).optional(),
   failedAt: z.number().optional(),
+  login: z.object({ username: z.string().min(1), password: z.string().min(1) }).optional(),
 });
 
 /** A site as the store keys it: the page's host and port, lower case. */
@@ -151,7 +160,7 @@ export function namesPage(shown: string, page: string): boolean {
 }
 
 /** Whether a page at `site` lies at an entry's site or under it (`idmsa.apple.com` under `apple.com`). */
-function atOrUnder(site: string, entry: string): boolean {
+export function atOrUnder(site: string, entry: string): boolean {
   const name = siteHostname(site);
   const above = siteHostname(entry);
   return name === above || name.endsWith(`.${above}`);
@@ -166,11 +175,12 @@ export class WebSignIns {
   /** Every signed-in site, by site, as Settings lists them. */
   list(): SavedSignIn[] {
     return this.records()
-      .map(({ site, savedAt, id, automatic }) => ({
+      .map(({ site, savedAt, id, automatic, login }) => ({
         site,
         savedAt,
         id,
         ...(automatic ? { automatic } : {}),
+        ...(login ? { login: true as const } : {}),
       }))
       .sort((a, b) => a.site.localeCompare(b.site));
   }
@@ -232,6 +242,7 @@ export class WebSignIns {
     const opened = [
       ...new Set([...(before?.opened ?? []), ...under.flatMap((one) => one.opened ?? [])]),
     ].filter((one) => one !== key && !via.includes(one));
+    const login = before?.login ?? under.find((one) => one.login)?.login;
     const record: SignedInSite = {
       site: key,
       savedAt: this.now(),
@@ -239,10 +250,37 @@ export class WebSignIns {
       ...(rule.automatic ? { automatic: true } : {}),
       ...(via.length > 0 ? { via } : {}),
       ...(opened.length > 0 ? { opened } : {}),
+      ...(login ? { login } : {}),
     };
     this.write(record);
     for (const one of under) rmSync(this.fileFor(one.site), { force: true });
     return record;
+  }
+
+  /**
+   * The captain added a website login for `site` (a registrable domain): its
+   * entry takes the two references and the rule, keeping its id, pages and
+   * opened names when one is there already. Answers the references it
+   * replaced, which the caller forgets.
+   */
+  setLogin(
+    site: string,
+    login: KeptLoginRefs,
+    automatic: boolean,
+  ): { record: SignedInSite; replaced?: KeptLoginRefs } {
+    const key = signInSite(site);
+    const before = this.get(key);
+    const { automatic: _was, failedAt: _failed, ...rest } = before ?? ({} as SignedInSite);
+    const record: SignedInSite = {
+      ...rest,
+      site: key,
+      savedAt: this.now(),
+      id: before?.id ?? randomUUID(),
+      ...(automatic ? { automatic: true } : {}),
+      login,
+    };
+    this.write(record);
+    return { record, ...(before?.login ? { replaced: before.login } : {}) };
   }
 
   /**

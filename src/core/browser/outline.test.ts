@@ -582,3 +582,24 @@ describe("the page outline", () => {
     expect(hidden).toEqual({ hidden: true });
   });
 });
+
+describe("a field a kept login was typed into", () => {
+  it("reads as hidden in the outline and a passage, whatever the page shows in it, and marks the book", () => {
+    const nodes = tree({
+      role: "RootWebArea",
+      name: "Sign in",
+      children: [
+        { role: "textbox", name: "Username", value: "crew-user@bookkeeper.example", target: 7 },
+        { role: "textbox", name: "Note", value: "visible words", target: 8 },
+      ],
+    });
+    const refs = book();
+    expect(refs.holdsAnyKept()).toBe(false);
+    refs.noteKept(7);
+    expect(refs.holdsAnyKept()).toBe(true);
+    const page = outlinePage(nodes, refs, {});
+    expect(page.text).toMatch(/textbox "Username" \[g1:e\d+\] \(value hidden\)/);
+    expect(page.text).not.toContain("crew-user@bookkeeper.example");
+    expect(page.text).toContain('"visible words"');
+  });
+});

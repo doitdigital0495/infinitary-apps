@@ -155,6 +155,20 @@ Each site shows when you signed in, its **Later tasks** rule and **Remove**, whi
 Sites end their own sign-ins from time to time, and the crewmate then asks you again.
 If a kept sign-in did not sign the page in, the next card leads with **Sign in myself** and keeps **Use my sign-in (did not work last time)** as a second choice.
 
+## A login you keep
+
+Some sites need a login the crew can use on its own, such as a separate account you made for a bookkeeping site.
+In Settings → **Secrets**, under **Signed-in sites**, press **Add a login**, type the site, a username and a password, and pick the rule, **Use it without asking** or **Ask me each time**.
+Infinitary keeps both values in Secrets, where only you can see that they exist.
+
+When a task's browser is on a page of that site, the crewmate asks Infinitary to sign in, and Infinitary types the username and password into the page's own sign-in form, also when the form sits in a frame of the same site.
+The crewmate never reads either value: the fields read "(value hidden)", no picture is taken while a field holds one, and the task's Activity says each time Infinitary used your login, without the values.
+Infinitary never presses the form's button, so the crewmate or you do that.
+It types a password only into a password field, only on a page of the site you kept it for, and never over plain http.
+A code sent to your phone is not covered: sign in yourself for that.
+With **Ask me each time**, the task asks on its card first, and **Use my example.com sign-in** lets it type.
+Removing the site forgets the login with it.
+
 ## Private sites
 
 A site on your office, home or VPN network is reached only once you list it.

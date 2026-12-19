@@ -23,6 +23,7 @@ One command in its shell, `infinitary-browser-axi`, on Pi and the Claude client 
 - `open`, `back`, `forward` and `reload` open the task's browser at an address or move it, and `selectpage` switches to its other page ("A second page").
 - `snapshot` reads the page again: from its top, from a line with `--from`, around some words with `--find`, or every line with `--full`; with a ref it reads a cut passage in full, and `wait` waits up to ten seconds for some words to appear first ("Reading a long page").
 - `click`, `hover`, `drag`, `fill` (typing into a field, replacing what it holds, or choosing a list's option), `fillform`, `press` and `scroll` use the page with real input.
+- `signin` types the login the captain kept for the page's site into its sign-in form, never reading it and never sending the form ("A kept login").
 - `upload` gives a page that asked for a file one from the task's working copy ("A page that asks for a file").
 - `screenshot` photographs the visible page, the whole page, or with `--uid` one element's visible part, into the task's evidence folder, where the crewmate opens it with its read tool; once the captain has handed the browser back it needs `--reason` ("A signed-in page").
 - A file a page downloads is saved in the task's evidence folder, and the next answer says where ("A download").
@@ -833,6 +834,39 @@ The next request card on that site that offers it leads with `Sign in myself` as
 The captain's next sign-in on the site clears the mark; a rule change keeps it.
 
 A signed-in site is as safe as that computer's own login and its disk: in the built-in engine's kept profile, also the key its system keeps for the app; in Chrome's, only Chrome's own fixed stand-in key, which never reaches the system's keychain ("Installed browser engines").
+
+## A kept login
+
+The captain may keep a website login, a username and a password, for a site, and a task's browser types it into that site's sign-in form with `signin`.
+The values never reach a crewmate: it asks for the typing and reads only that it happened.
+This is for a site whose sign-in the captain does not do by hand, such as a separate account made for the crew; a code sent to a phone is not covered, and the captain signs in for that ("Signed-in sites").
+
+**Keeping it.**
+Settings → Secrets, under Signed-in sites, offers Add a login (`WebsiteSignInsSection`, `inf:browser:sign-ins:add-login`): the site, then the username and the password typed only in `SecretField`, and the site's rule, `Use it without asking` or `Ask me each time`.
+`WebLogins.add` (`src/core/browser/webLogins.ts`) keeps two hidden Secrets entries of the `web-login` consumer and lists them as the `login` of the site's entry in `WebSignIns`, with the rule on that entry (`automatic`); the entry holds only the two entries' references, never a value.
+The site is reduced to its registrable name (`loginSiteOf`); only for a page on this computer, `localhost` or `127.0.0.1` with its port is a site too, which the end-to-end journey uses.
+A site that already has a login replaces it and forgets the old two entries.
+Only the home computer keeps Secrets, so only its browsers offer `signin`; a browser on a computer that runs work answers that it keeps no logins ("On another computer").
+Remove on the site, and Remove all, forget the two entries (`SavedSignInGrants`).
+
+**Using it.**
+`signin`, or `signin @username @password` to name the fields, runs on the browser's current page and refuses, in words with what to do instead, when:
+
+- the captain holds the browser (`TaskBrowsers.act`), the page is not https (a page on this computer excepted), or the page's site has no kept login, and a login is never typed for another site;
+- the rule is `Ask me each time` and the captain has not said yes for this task: the crewmate asks on a card with `browser_handoff`, whose Use my sign-in puts the entry in the task's allowance (`browser.saved`), which is also what lets `signin` run.
+
+A field takes the value only when it sits in the page or a frame whose host is at or under the kept site, over https.
+Without refs, `signin` needs exactly one visible password field and types the username into the nearest username-like field before it (text, email, search, tel or url).
+The page's own answer decides what is a password field: `fieldType` reads the input's `type` (`pageProtocol.ts`), because the accessibility tree does not say, and a password is typed only into `type=password`.
+It types with real input, a focus, select all and an insert of the text, as `fill` does, and never presses a key or a button, so the crewmate or the captain sends the form.
+
+**What a crewmate never reads.**
+Before typing, the two fields' targets are marked kept in the page's refs (`RefBook.noteKept`), so every outline and passage reads them as `(value hidden)`, and `screenshot` is refused while any field holds a kept value.
+The answer to `signin` and the notes scrub the two values from every word.
+The task's timeline notes each use, `used your login at <site>`, with ", as your rule for it allows" when the rule is Use it without asking, and carries no value.
+The consent is the captain's adding the login, as with a search service's key ("Secrets", `docs/secrets.md`): the `web-login` broker declares `signIn`, so the use asks nothing on a card.
+
+The unit tests are `src/core/browser/taskBrowsers.logins.test.ts`, which runs the real Secrets controller beside the stand-in page, and the journey `tests/e2e/task-browser-login.spec.ts`, which proves on a page whose form sits in a frame that the values land as a person's input and reach no answer, outline, capture or note.
 
 ## A final submission
 

@@ -39,6 +39,7 @@ import {
 import {
   openDecisionModels,
   openIntegrations,
+  openSavedSignIns,
   openUsageConnection,
   openWebSearchServices,
 } from "../app/shellCommands";
@@ -990,10 +991,18 @@ function Kept({ forProgram, copy }: { forProgram: boolean; copy: React.ReactNode
 }
 
 /** What each app service's kept entry says, and where in Settings → Intelligence it is managed. */
-const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }> = {
+const KEPT_FOR: Record<
+  SecretConsumer,
+  { note: () => string; open: () => void; manage?: () => string }
+> = {
   "usage-report": { note: m.settingsSecretsKeptUsageReport, open: openUsageConnection },
   "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
   "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
+  "web-login": {
+    note: m.settingsSecretsKeptWebLogin,
+    open: openSavedSignIns,
+    manage: m.settingsSecretsManageInSignedInSites,
+  },
 };
 
 /**
@@ -1009,7 +1018,7 @@ function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
       <p className="fm-secrets-kept-note">{kept.note()}</p>
       <div className="fm-secrets-actions">
         <Button variant="secondary" onClick={kept.open}>
-          {m.settingsSecretsManageInIntelligence()}
+          {(kept.manage ?? m.settingsSecretsManageInIntelligence)()}
         </Button>
       </div>
     </div>

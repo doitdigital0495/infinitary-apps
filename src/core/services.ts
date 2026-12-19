@@ -807,6 +807,7 @@ export async function createServices(
     placed,
     emit,
     audit: org.telemetry,
+    keys: integrationKeys,
   });
   browsersThere = browserData?.there;
   const taskCommands = await openTaskChannel({

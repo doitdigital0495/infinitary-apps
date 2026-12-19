@@ -72,6 +72,7 @@ import type {
   ProjectPage,
   TaskBrowsersOptions,
 } from "./taskBrowserOptions";
+import type { WebLoginInput } from "./webLogins";
 import type { SignedInSite } from "./webSignIns";
 
 export type {
@@ -849,6 +850,13 @@ export class TaskBrowsers {
   /** The captain's rule for a signed-in site: later tasks use it without asking, or ask him. */
   allowAutomaticSignIn(site: string, id: string, automatic: boolean): TaskBrowserCommandResult {
     return this.grants.allowAutomatic(site, id, automatic);
+  }
+
+  /** The captain's Add a login in Settings: a username and password kept in Secrets for a site. */
+  async addWebLogin(input: WebLoginInput): Promise<TaskBrowserCommandResult> {
+    const logins = this.options.logins;
+    if (!logins) return { ok: false, text: m.settingsWebLoginProblemNoSecrets() };
+    return logins.add(input);
   }
 
   /** The captain's click on a request card's signed-in site. */

@@ -79,6 +79,8 @@ export class RefBook {
   private readonly byRef = new Map<string, RefEntry>();
   /** What the crewmate typed into each element, in this book's time. */
   private readonly typed = new Map<number, string>();
+  /** Elements a kept login's value was typed into, in this book's time. */
+  private readonly kept = new Set<number>();
   private next = 1;
   private book: number | undefined;
 
@@ -118,6 +120,24 @@ export class RefBook {
   /** The crewmate typed this into the element, replacing what it held. */
   noteTyped(target: number, text: string): void {
     this.typed.set(target, text);
+  }
+
+  /**
+   * A kept login was typed into the element (`PageActions`, signin): its
+   * value is never read out, whatever it holds, until the page's address
+   * changes and a new book begins.
+   */
+  noteKept(target: number): void {
+    this.kept.add(target);
+  }
+
+  holdsKept(target: number | undefined): boolean {
+    return target !== undefined && this.kept.has(target);
+  }
+
+  /** Whether any element holds a kept login's value, so no picture of the page is taken. */
+  holdsAnyKept(): boolean {
+    return this.kept.size > 0;
   }
 
   /** Whether the element holds just what the crewmate typed into it: then it is the crewmate's to read. */
@@ -359,7 +379,11 @@ export function passageOf(
   const node = options.hideKeys ? (keysHidden([page]).nodes[0] as BrowserNode) : page;
   const value = node.value === undefined ? "" : String(node.value);
   const own = node.target !== undefined && refs.holdsTyped(node.target, value || node.name);
-  if (HIDDEN_VALUE.test(value) || (options.typedOnly && typedInto(node) && !own)) {
+  if (
+    HIDDEN_VALUE.test(value) ||
+    refs.holdsKept(node.target) ||
+    (options.typedOnly && typedInto(node) && !own)
+  ) {
     return { hidden: true };
   }
   const raw = FIELDS.has(node.role) && value ? value : node.name;
@@ -620,7 +644,9 @@ export function outlinePage(
     let line = parts.join(" ");
     if (FIELDS.has(node.role) && value) {
       const own = node.target !== undefined && refs.holdsTyped(node.target, value);
-      if (options.typedOnly && typedInto(node) && !own) {
+      if (refs.holdsKept(node.target)) {
+        line += ` ${HIDDEN_VALUE_WORDS}`;
+      } else if (options.typedOnly && typedInto(node) && !own) {
         withheld.push(line);
         line += ` ${HIDDEN_VALUE_WORDS}`;
       } else {

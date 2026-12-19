@@ -16,6 +16,8 @@ source:
     "00899ce5117f2c30"
   "#signed-in-sites":
     "9238972fb5a402e0"
+  "#a-login-you-keep":
+    "a108985a4dee6527"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -179,6 +181,20 @@ Cada site mostra quando você fez login, a regra **Próximas tarefas** dele e **
 
 De tempos em tempos, os sites encerram os próprios logins, e aí o tripulante pede a você de novo.
 Se um login guardado não fez o login na página, o próximo cartão traz primeiro **Fazer login eu mesmo** e mantém **Usar meu login (não funcionou da última vez)** como segunda opção.
+
+## Um login que você guarda {#a-login-you-keep}
+
+Alguns sites precisam de um login que a tripulação possa usar sozinha, como uma conta separada que você criou para um site de contabilidade.
+Em Ajustes → **Segredos**, em **Sites com login**, toque em **Adicionar um login**, digite o site, um nome de usuário e uma senha e escolha a regra, **Usar sem perguntar** ou **Perguntar toda vez**.
+O Infinitary guarda os dois valores em Segredos, onde só você vê que existem.
+
+Quando o navegador de uma tarefa está em uma página desse site, o tripulante pede ao Infinitary que entre, e o Infinitary digita o usuário e a senha no formulário de login da própria página, também quando o formulário está em um quadro do mesmo site.
+O tripulante nunca lê nenhum dos valores: os campos mostram "(value hidden)", nenhuma imagem é tirada enquanto um campo guarda um deles, e a Atividade da tarefa diz cada vez que seu login foi usado, sem os valores.
+O Infinitary nunca aperta o botão do formulário; quem o faz é o tripulante ou você.
+Ele digita uma senha só em um campo de senha, só em uma página do site para o qual você a guardou e nunca por http simples.
+Um código enviado ao seu telefone não é coberto: entre você mesmo nesse caso.
+Com **Perguntar toda vez**, a tarefa pergunta antes no cartão, e **Usar meu login em example.com** a deixa digitar.
+Remover o site esquece o login junto.
 
 ## Sites privados {#private-sites}
 

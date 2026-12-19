@@ -16,6 +16,8 @@ source:
     "00899ce5117f2c30"
   "#signed-in-sites":
     "9238972fb5a402e0"
+  "#a-login-you-keep":
+    "a108985a4dee6527"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -179,6 +181,20 @@ Jede Website zeigt, wann du dich angemeldet hast, ihre Regel **Spätere Aufgaben
 
 Websites beenden ihre Anmeldungen von Zeit zu Zeit selbst, und das Crewmitglied fragt dich dann erneut.
 Hat eine gespeicherte Anmeldung die Seite nicht angemeldet, steht auf der nächsten Karte **Selbst anmelden** vorn, und **Meine Anmeldung nutzen (hat letztes Mal nicht funktioniert)** bleibt als zweite Wahl.
+
+## Eine Anmeldung, die du aufbewahrst {#a-login-you-keep}
+
+Manche Websites brauchen eine Anmeldung, die die Crew selbst nutzen kann, etwa ein eigenes Konto, das du für eine Buchhaltungs-Website angelegt hast.
+Drücke in den Einstellungen → **Geheimnisse** unter **Angemeldete Websites** auf **Anmeldung hinzufügen**, gib die Website, einen Benutzernamen und ein Passwort ein und wähle die Regel, **Ohne Nachfrage nutzen** oder **Jedes Mal fragen**.
+Infinitary bewahrt beide Werte in den Geheimnissen auf, wo nur du sehen kannst, dass sie existieren.
+
+Ist der Browser einer Aufgabe auf einer Seite dieser Website, bittet das Crewmitglied Infinitary, sich anzumelden, und Infinitary tippt Benutzernamen und Passwort in das eigene Anmeldeformular der Seite, auch wenn es in einem Frame derselben Website sitzt.
+Das Crewmitglied liest keinen der Werte: Die Felder zeigen „(value hidden)“, solange ein Feld einen hält, wird kein Bild aufgenommen, und die Aktivität der Aufgabe nennt jede Nutzung deiner Anmeldung ohne die Werte.
+Infinitary drückt nie die Schaltfläche des Formulars; das tun das Crewmitglied oder du.
+Ein Passwort tippt es nur in ein Passwortfeld, nur auf einer Seite der Website, für die du es aufbewahrt hast, und nie über einfaches http.
+Ein Code, der an dein Telefon geschickt wird, ist nicht abgedeckt: Melde dich dafür selbst an.
+Bei **Jedes Mal fragen** fragt die Aufgabe zuerst auf ihrer Karte, und **Meine Anmeldung bei example.com nutzen** erlaubt das Tippen.
+Entfernst du die Website, vergisst Infinitary die Anmeldung mit ihr.
 
 ## Private Websites {#private-sites}
 
