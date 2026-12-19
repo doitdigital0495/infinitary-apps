@@ -77,6 +77,15 @@ describe("1Password live SDK probe (opt-in)", () => {
         const live = await client.readFieldValue(token, vaultId!, itemId!, fieldId!, sectionId);
         expect(live?.value.toString("utf8")).toBe(SECTION_VALUE);
         live?.value.fill(0);
+        // A field id that is not in that item and section returns nothing.
+        const missing = await client.readFieldValue(
+          token,
+          vaultId!,
+          itemId!,
+          `${fieldId}-absent`,
+          sectionId,
+        );
+        expect(missing).toBeUndefined();
       } finally {
         token.fill(0);
       }
