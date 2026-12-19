@@ -29,6 +29,13 @@ export function brandApplies(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 /**
+ * Modules whose text is pinned by a typed SHA-256 that the CSP checks
+ * (`FRAME_BRIDGE_SHA256`): a swap, even inside a comment, changes the bytes
+ * and the frame realm's bridge script then refuses to run. They show no word.
+ */
+export const HASH_PINNED: readonly string[] = ["src/shared/plugins/frameScript.ts"];
+
+/**
  * Swaps the shown word in the app's own source as each module is built:
  * the catalogs' compiled modules as whole words, any other module only where
  * the word sits in a sentence (scripts/brand-words.ts). It runs after the
@@ -46,7 +53,7 @@ export function brandPlugin(root: string, options: { chunks?: boolean } = {}): P
       if (inside.startsWith("..") || inside.includes("node_modules") || /\.test\.[jt]sx?$/.test(inside)) {
         return null;
       }
-      if (!inside.startsWith("src/")) return null;
+      if (!inside.startsWith("src/") || HASH_PINNED.includes(inside)) return null;
       const mode: Mode = /\.generated\.[jt]s$/.test(inside) ? "catalog" : "code";
       const swapped = swapBrand(code, name, mode, { bare: BARE_SHOWN.includes(inside) });
       return swapped === code ? null : { code: swapped, map: null };

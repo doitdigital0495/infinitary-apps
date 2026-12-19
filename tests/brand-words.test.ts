@@ -167,6 +167,25 @@ describe("the build's plugin", () => {
   });
 });
 
+describe("the build's plugin and the pinned frame script", () => {
+  it("leaves the frame bridge script's bytes alone, since the CSP pins their hash", () => {
+    const file = "src/shared/plugins/frameScript.ts";
+    const source = readFileSync(join(process.cwd(), file), "utf8");
+    // The script's own comments say "Infinitary", so a swap would change the pinned bytes.
+    expect(swapBrand(source, NAME, "code")).not.toBe(source);
+    const plugin = brandPlugin(process.cwd());
+    const transform = plugin.transform as (code: string, id: string) => { code: string } | null;
+    const before = process.env.INFINITARY_BRAND;
+    try {
+      process.env.INFINITARY_BRAND = "apply";
+      expect(transform.call({}, source, join(process.cwd(), file))).toBeNull();
+    } finally {
+      if (before === undefined) delete process.env.INFINITARY_BRAND;
+      else process.env.INFINITARY_BRAND = before;
+    }
+  });
+});
+
 describe("packing text outside the bundles", () => {
   it("swaps a command's messages but not its comments, and keeps command names", () => {
     const root = scratchDir("inf-brand-pack-");
