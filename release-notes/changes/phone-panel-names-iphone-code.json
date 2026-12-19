@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "phone-panel-names-iphone-code",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Adding a phone says the App Store code is for an iPhone or iPad",
+      "body": "In Settings → Devices → A phone, the first code now says it gets Infinitary from the App Store on an iPhone or iPad, and that a phone already holding Infinitary goes on with I have the app. Before, it said only to scan the code with your phone, so someone with Infinitary already on an Android phone could scan that code inside the app and read that the link is damaged. The first mate's Connect your phone card says the same.",
+      "picture": {
+        "dark": "phone-panel-names-iphone-code-dark.webp",
+        "light": "phone-panel-names-iphone-code-light.webp",
+        "alt": "Settings, Devices, a new link for a phone at its Get the app step: the line under the steps says to scan the code with an iPhone's or iPad's camera to get Infinitary from the App Store, the next says to press I have the app if Infinitary is already on your phone, above the App Store code and the I have the app button"
+      },
+      "noDocsSite": "The iPhone and iPad page already says to scan the App Store code and then press I have the app, and no page covers adding an Android phone.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

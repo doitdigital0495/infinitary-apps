@@ -5630,11 +5630,12 @@
     <string name="settingsDevicesPanelCopyCommand">复制命令</string>
     <string name="settingsDevicesPanelCopyLink">复制链接</string>
     <string name="settingsDevicesPanelLinkLabel">新链接</string>
-    <string name="settingsDevicesPanelPhoneAppScan">用手机相机扫描此二维码，从 App Store 获取 Infinitary。</string>
+    <string name="settingsDevicesPanelPhoneAppScan">用 iPhone 或 iPad 的相机扫描此二维码，从 App Store 获取 Infinitary。</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">用手机相机扫描二维码获取 Infinitary：iPhone 或 iPad 用 App Store，Android 手机用 Google Play。</string>
     <string name="settingsDevicesPanelPhoneAppStore">在 App Store 获取 iPhone 和 iPad 版 Infinitary。</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">在 Google Play 获取 Android 手机版 Infinitary。</string>
     <string name="settingsDevicesPanelPhoneHaveApp">我已有 App</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">如果手机上已经有 Infinitary，请按“我已有 App”。</string>
     <string name="settingsDevicesPanelPhoneLabel">新链接 · 手机</string>
     <string name="settingsDevicesPanelPhoneStepApp">获取 App</string>
     <string name="settingsDevicesPanelPhoneStepJoin">连接</string>

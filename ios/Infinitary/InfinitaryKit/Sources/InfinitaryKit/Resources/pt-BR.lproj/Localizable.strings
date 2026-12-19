@@ -5033,11 +5033,12 @@
 "settingsDevicesPanelCopyCommand" = "Copiar comando";
 "settingsDevicesPanelCopyLink" = "Copiar link";
 "settingsDevicesPanelLinkLabel" = "Novo link";
-"settingsDevicesPanelPhoneAppScan" = "Escaneie este código com a câmera do celular para baixar o Infinitary na App Store.";
+"settingsDevicesPanelPhoneAppScan" = "Escaneie este código com a câmera de um iPhone ou iPad para baixar o Infinitary na App Store.";
 "settingsDevicesPanelPhoneAppScanStores" = "Escaneie um código com a câmera do celular para baixar o Infinitary: na App Store para iPhone ou iPad, no Google Play para celular Android.";
 "settingsDevicesPanelPhoneAppStore" = "Baixe o Infinitary para iPhone e iPad na App Store.";
 "settingsDevicesPanelPhoneGooglePlay" = "Baixe o Infinitary para celulares Android no Google Play.";
 "settingsDevicesPanelPhoneHaveApp" = "Já tenho o app";
+"settingsDevicesPanelPhoneHaveAppSay" = "Se o Infinitary já está no seu celular, pressione Já tenho o app.";
 "settingsDevicesPanelPhoneLabel" = "Novo link · um celular";
 "settingsDevicesPanelPhoneStepApp" = "Baixe o app";
 "settingsDevicesPanelPhoneStepJoin" = "Conectar";

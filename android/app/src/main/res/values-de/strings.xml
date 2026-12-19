@@ -5828,11 +5828,12 @@
     <string name="settingsDevicesPanelCopyCommand">Befehl kopieren</string>
     <string name="settingsDevicesPanelCopyLink">Link kopieren</string>
     <string name="settingsDevicesPanelLinkLabel">Neuer Link</string>
-    <string name="settingsDevicesPanelPhoneAppScan">Scanne diesen Code mit der Kamera deines Telefons, um Infinitary aus dem App Store zu holen.</string>
+    <string name="settingsDevicesPanelPhoneAppScan">Scanne diesen Code mit der Kamera eines iPhone oder iPad, um Infinitary aus dem App Store zu holen.</string>
     <string name="settingsDevicesPanelPhoneAppScanStores">Scanne einen Code mit der Kamera deines Telefons, um Infinitary zu holen: aus dem App Store für ein iPhone oder iPad, von Google Play für ein Android-Telefon.</string>
     <string name="settingsDevicesPanelPhoneAppStore">Hol dir Infinitary für iPhone und iPad im App Store.</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">Hol dir Infinitary für Android-Telefone bei Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Ich habe die App</string>
+    <string name="settingsDevicesPanelPhoneHaveAppSay">Ist Infinitary schon auf deinem Telefon, wähle „Ich habe die App“.</string>
     <string name="settingsDevicesPanelPhoneLabel">Neuer Link · ein Telefon</string>
     <string name="settingsDevicesPanelPhoneStepApp">App holen</string>
     <string name="settingsDevicesPanelPhoneStepJoin">Verbinden</string>
