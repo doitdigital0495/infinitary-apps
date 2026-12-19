@@ -170,7 +170,7 @@ describe("1Password own-account connection", () => {
     await expect(reading).resolves.toBeUndefined();
   });
 
-  it("links by pasted reference without reading any value, keeping the section, and delivers the chosen field", async () => {
+  it("links by pasted reference without reading any value and saves the section", async () => {
     const reads: string[] = [];
     let listedFields = 0;
     const withSections = data();
@@ -210,7 +210,6 @@ describe("1Password own-account connection", () => {
     expect(reads).toEqual([]);
     expect(listedFields).toBe(0);
 
-    // At an approved use, the section picks the field among two of the same name.
     const { connection: _connection, ...target } = saved;
     const view = await secrets.putLink({
       label: "Grafana",
@@ -219,10 +218,9 @@ describe("1Password own-account connection", () => {
     });
     expect(view.saved).toBeDefined();
     expect(view.entries.some((entry) => entry.ref === view.saved?.ref && entry.linked)).toBe(true);
-    const read = await binding.linkedSource.read({ source: "onepassword", ...saved });
-    expect(read?.value.toString("utf8")).toBe("test-value");
-    read?.value.fill(0);
-    expect(reads).toEqual(["v-personal/i-grafana/credential"]);
+    // Neither Save nor the verifier read a value. Delivery from the stored link, where the
+    // section picks between two fields of one name, is the Settings journey's.
+    expect(reads).toEqual([]);
   });
 
   it("a picker call waiting on a prompt nobody answers fails with words naming the computer", async () => {
