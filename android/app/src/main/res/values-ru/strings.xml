@@ -6723,6 +6723,7 @@
     <string name="settingsIntegrationsHomeLineNone">Компьютер старпома.</string>
     <string name="settingsIntegrationsIntro">Что ваш старпом и экипаж используют за пределами ваших проектов и как каждый компьютер попадает туда, где размещены ваши проекты.</string>
     <string name="settingsIntegrationsMcpAdd">Сервер MCP</string>
+    <string name="settingsIntegrationsMenuRename">Переименовать</string>
     <string name="settingsIntegrationsPauseDetail">Никто не обращается к ней, пока вы её не возобновите</string>
     <string name="settingsIntegrationsPaused">на паузе</string>
     <string name="settingsIntegrationsPlace">Всегда разрешено здесь</string>
@@ -6735,6 +6736,11 @@
     <string name="settingsIntegrationsPlacesLead">Каждый компьютер клонирует и отправляет со своим входом. Его новые коммиты несут имя и почту, заданные здесь.</string>
     <string name="settingsIntegrationsPlacesTitle">Где размещены ваши проекты</string>
     <string name="settingsIntegrationsQuiet">Пока ничего не подключено.</string>
+    <string name="settingsIntegrationsRenameCancel">Отмена</string>
+    <string name="settingsIntegrationsRenameForm">Переименовать %1$s</string>
+    <string name="settingsIntegrationsRenameHint">Ваш старпом, экипаж и все списки в Infinitary используют это название. Оставьте поле пустым, чтобы вернуть название, которое дал Infinitary.</string>
+    <string name="settingsIntegrationsRenameLabel">Название</string>
+    <string name="settingsIntegrationsRenameSave">Сохранить</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, свёрнуто</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, развёрнуто</string>
     <string name="settingsIntegrationsRuleAsker">Спрашивает %1$s</string>

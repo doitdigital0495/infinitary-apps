@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -70,6 +70,7 @@ description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让
 行末的菜单包含：
 
 - “**已暂停**”：开关打开时，谁都无法访问它。
+- “**重命名**”，仅适用于银行连接。
 - “**立即检查**”，用于检查连接是否仍然可用。
 - “**编辑命令**”，仅适用于本地 MCP 服务器。
 - “**退出登录并移除**”，MCP 服务器则为“**移除**”。
@@ -193,6 +194,10 @@ Infinitary 把你的邮件、日程和文件交给大副和船员时，会标记
 5. 粘贴**应用 ID** 并点击**保存并继续**。
 6. 选择银行（列表包含 Rabobank、Knab、Revolut 和 PayPal）与账户类型（**个人**或**企业**），然后点击**前往银行**。
 7. 在银行应用或浏览器中批准只读访问。当浏览器停在无法访问的页面时，从地址栏复制完整地址，粘贴到**返回地址**中，并点击**完成关联**。关联同一家银行的第二个账户会获得清晰的编号名称（例如 `PayPal 2`）；第二个 PayPal 账户最好在浏览器的隐私窗口中关联，否则 PayPal 登录会复用第一个账户。
+
+要区分同一家银行的两个账户，打开行末的菜单，选择**重命名**，输入一个名称，例如 `PayPal business`，然后点击**保存**。
+大副和船员们也会使用新名称，重新登录后名称保持不变。
+名称留空即可改回 Infinitary 给它的名称。
 
 每家银行行提供三个只读操作——**accounts**、**balances** 和 **transactions**——默认均为 **Asks you**。Infinitary 中不存在任何支付路径。读取使用短期本地缓存（标明缓存时长），并将每个账户每 24 小时的实时读取限制在 4 次以内。银行响应标记为外部数据（`bank-data`），30 天后或在 **Data** 中立即替换为提示。授权最长 180 天，到期前一周显示提醒；移除时会在 Enable Banking 结束会话并忘记 Secrets 中的密钥。
 

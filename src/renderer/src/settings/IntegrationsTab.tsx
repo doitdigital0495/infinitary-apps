@@ -8,7 +8,6 @@ import {
   INTEGRATION_EFFECT_WORDS,
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
-  INTEGRATION_SECRET_WORDS,
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
   INTEGRATIONS_MCP_WORDS,
   INTEGRATIONS_SIGN_IN_HOST,
@@ -37,7 +36,7 @@ import { useCopyCode } from "../accounts/CopyCode";
 import { useShellStore } from "../app/store";
 import { Badge, Button, Input, Switch } from "../design";
 import { focusWithRing } from "../design/focus";
-import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
+import { useFirstMateName } from "../devices/useFirstMatePlace";
 import {
   googleUpdateThereWords,
   isView,
@@ -57,7 +56,9 @@ import { ClickUpChip, ClickUpSetup, useClickUpSetup } from "./ClickUpSetup";
 import { DeviceForgeRows } from "./DeviceForgeRows";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
+import { IntegrationKeys } from "./IntegrationKeys";
 import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
+import { IntegrationRename } from "./IntegrationRename";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
@@ -132,6 +133,7 @@ export function IntegrationsTab(
   const [loaded, setLoaded] = useState(props.initialView !== undefined);
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; trigger: HTMLButtonElement } | null>(null);
   const [starting, setStarting] = useState(false);
   const [adding, setAdding] = useState(false);
   const addChip = useRef<HTMLButtonElement>(null);
@@ -676,6 +678,12 @@ export function IntegrationsTab(
                 }
               : undefined
           }
+          // Several sign-ins at one bank, such as two PayPal accounts, need names of the person's own.
+          onRename={
+            integration.kind === "bank" && renaming?.id !== integration.id
+              ? (trigger) => setRenaming({ id: integration.id, trigger })
+              : undefined
+          }
           onSignIn={
             integration.kind === "github"
               ? signIn
@@ -695,6 +703,7 @@ export function IntegrationsTab(
           onCheck={() => change(() => window.infinitary.integrations.check(integration.id))}
           onPause={(paused) => configure(integration.id, { paused })}
           onRemove={() => {
+            if (renaming?.id === integration.id) setRenaming(null);
             const outlookConfig =
               integration.kind === "mcp" ? parseOutlookRuns(integration.runs) : undefined;
             change(() =>
@@ -741,6 +750,18 @@ export function IntegrationsTab(
             replace
             onConnected={clickup.connected}
             onCancel={() => clickup.setOpen(null)}
+          />
+        )}
+        {renaming?.id === integration.id && (
+          <IntegrationRename
+            name={integration.name}
+            onSave={async (name) => {
+              setView(await window.infinitary.integrations.configure(integration.id, { name }));
+            }}
+            onClose={() => {
+              setRenaming(null);
+              focusWithRing(renaming.trigger);
+            }}
           />
         )}
         {integration.kind === "bank" && bankOpen === integration.id && (
@@ -1742,74 +1763,5 @@ function InboxDeleteRow({ onDelete }: { onDelete: () => Promise<void> }) {
         </Button>
       }
     />
-  );
-}
-
-/**
- * An open row's keys (docs/integrations.md, "Keys"): each slot its kind
- * declares, whether a value is kept, and a write-only field. The field
- * starts empty every time, and no call this component makes ever returns
- * a kept value.
- */
-function IntegrationKeys({
-  integration,
-  onSave,
-}: {
-  integration: IntegrationView;
-  onSave: (slot: string, value: string | null) => void;
-}) {
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const words = INTEGRATION_SECRET_WORDS;
-  const here = useHereAs();
-  return (
-    <div className="fm-integrations-keys" data-integration-keys={integration.id}>
-      <div className="fm-integrations-keys-head">{words.heading}</div>
-      <ul aria-label={`${integration.name} ${words.heading.toLowerCase()}`}>
-        {(integration.secrets ?? []).map((slot) => {
-          const draft = drafts[slot.name] ?? "";
-          const save = () => {
-            if (!draft.trim()) return;
-            onSave(slot.name, draft);
-            setDrafts((all) => ({ ...all, [slot.name]: "" }));
-          };
-          return (
-            <li key={slot.name} data-integration-key={slot.name} data-kept={slot.kept}>
-              <span className="fm-integrations-action-label">{slot.label}</span>
-              <span className="fm-forges-state" data-tone={slot.kept ? undefined : "danger"}>
-                {slot.kept ? here(words.kept) : words.missing}
-              </span>
-              <form
-                className="fm-integrations-key-entry"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  save();
-                }}
-              >
-                <Input
-                  type="password"
-                  mono
-                  autoComplete="off"
-                  aria-label={slot.label}
-                  placeholder={words.placeholder}
-                  value={draft}
-                  onChange={(event) =>
-                    setDrafts((all) => ({ ...all, [slot.name]: event.target.value }))
-                  }
-                />
-                <Button variant="primary" size="sm" disabled={!draft.trim()} onClick={save}>
-                  {slot.kept ? words.replace : words.save}
-                </Button>
-                {slot.kept && (
-                  <Button variant="ghost" size="sm" onClick={() => onSave(slot.name, null)}>
-                    {words.remove}
-                  </Button>
-                )}
-              </form>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="fm-integrations-keys-note">{here(words.stays)}</p>
-    </div>
   );
 }

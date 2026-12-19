@@ -5659,6 +5659,7 @@ settingsIntegrationsHomeLine	count,hosts	count
 settingsIntegrationsHomeLineNone		
 settingsIntegrationsIntro		
 settingsIntegrationsMcpAdd		
+settingsIntegrationsMenuRename		
 settingsIntegrationsPauseDetail		
 settingsIntegrationsPaused		
 settingsIntegrationsPlace		
@@ -5671,6 +5672,11 @@ settingsIntegrationsPlaceRemoveLabel	place
 settingsIntegrationsPlacesLead		
 settingsIntegrationsPlacesTitle		
 settingsIntegrationsQuiet		
+settingsIntegrationsRenameCancel		
+settingsIntegrationsRenameForm	name	
+settingsIntegrationsRenameHint		
+settingsIntegrationsRenameLabel		
+settingsIntegrationsRenameSave		
 settingsIntegrationsRowCollapsed	name	
 settingsIntegrationsRowExpanded	name	
 settingsIntegrationsRuleAsker	asker	

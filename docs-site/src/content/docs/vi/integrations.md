@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -70,6 +70,7 @@ Mở một hàng để xem các thao tác của nó và những gì nó có th�
 Menu ở cuối mỗi hàng có:
 
 - **Đang tạm dừng**: khi công tắc này bật, không ai truy cập được kết nối.
+- **Đổi tên**, có cho kết nối ngân hàng.
 - **Kiểm tra ngay**, để kiểm tra kết nối vẫn hoạt động.
 - **Sửa lệnh**, có cho máy chủ MCP cục bộ.
 - **Đăng xuất và gỡ bỏ**, hoặc **Gỡ bỏ** với máy chủ MCP.
@@ -193,6 +194,10 @@ Tài khoản ngân hàng kết nối chỉ đọc thông qua ứng dụng Enable
 5. Dán **ID ứng dụng** và nhấn **Lưu và tiếp tục**.
 6. Chọn ngân hàng (danh sách gồm Rabobank, Knab, Revolut và PayPal) và loại tài khoản (**Cá nhân** hoặc **Doanh nghiệp**), rồi nhấn **Tiếp tục tới ngân hàng**.
 7. Chấp thuận quyền chỉ đọc trong ứng dụng ngân hàng hoặc trình duyệt. Khi trình duyệt mở tới trang không thể truy cập, sao chép toàn bộ địa chỉ từ thanh địa chỉ, dán vào **Địa chỉ trả về** và nhấn **Hoàn tất liên kết**. Liên kết tài khoản thứ hai cùng một ngân hàng sẽ nhận tên đánh số gọn gàng (chẳng hạn `PayPal 2`); tài khoản PayPal thứ hai nên được liên kết từ cửa sổ trình duyệt riêng tư vì đăng nhập PayPal sẽ dùng lại tài khoản đầu tiên.
+
+Để phân biệt hai tài khoản ở cùng một ngân hàng, mở menu ở cuối hàng, chọn **Đổi tên**, nhập một tên như `PayPal business`, rồi nhấn **Lưu**.
+Thuyền phó và thủy thủ đoàn cũng dùng tên mới, và tên vẫn giữ nguyên khi bạn đăng nhập lại.
+Để trống tên để quay lại tên Infinitary đã đặt.
 
 Mỗi hàng ngân hàng cung cấp ba thao tác đọc — **accounts**, **balances** và **transactions** — tất cả bắt đầu ở mức **Asks you**. Infinitary không có đường dẫn thanh toán nào. Các lượt đọc dùng bộ nhớ đệm cục bộ ngắn (nêu rõ độ tuổi) và giữ trong giới hạn 4 lượt đọc trực tiếp mỗi tài khoản trong 24 giờ. Dữ liệu trả về được đánh dấu là dữ liệu bên ngoài (`bank-data`) và được thay thế sau 30 ngày hoặc ngay lập tức trong mục **Data**. Quyền đồng ý kéo dài tối đa 180 ngày kèm thông báo trước một tuần; xóa hàng sẽ kết thúc phiên tại Enable Banking và xóa khóa trong Secrets.
 

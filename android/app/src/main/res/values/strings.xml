@@ -6299,6 +6299,7 @@
     <string name="settingsIntegrationsHomeLineNone">The first mate’s computer.</string>
     <string name="settingsIntegrationsIntro">What your first mate and your crew reach outside your projects, and how each computer reaches where your projects live.</string>
     <string name="settingsIntegrationsMcpAdd">MCP server</string>
+    <string name="settingsIntegrationsMenuRename">Rename</string>
     <string name="settingsIntegrationsPauseDetail">Nobody reaches it until you resume it</string>
     <string name="settingsIntegrationsPaused">paused</string>
     <string name="settingsIntegrationsPlace">Always allowed here</string>
@@ -6311,6 +6312,11 @@
     <string name="settingsIntegrationsPlacesLead">Each computer clones and pushes with its own sign-in. Its new commits carry the name and email set here.</string>
     <string name="settingsIntegrationsPlacesTitle">Where your projects live</string>
     <string name="settingsIntegrationsQuiet">Nothing connected yet.</string>
+    <string name="settingsIntegrationsRenameCancel">Cancel</string>
+    <string name="settingsIntegrationsRenameForm">Rename %1$s</string>
+    <string name="settingsIntegrationsRenameHint">Your first mate, your crew and every list in Infinitary use this name. Leave it empty to go back to the name Infinitary gave it.</string>
+    <string name="settingsIntegrationsRenameLabel">Name</string>
+    <string name="settingsIntegrationsRenameSave">Save</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, collapsed</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expanded</string>
     <string name="settingsIntegrationsRuleAsker">%1$s asks</string>

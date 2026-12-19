@@ -5448,6 +5448,7 @@
 "settingsIntegrationsHomeLineNone" = "حاسوب نائب القبطان.";
 "settingsIntegrationsIntro" = "ما يصل إليه نائب القبطان وطاقمك خارج مشاريعك، وكيف يصل كل حاسوب إلى حيث تُستضاف مشاريعك.";
 "settingsIntegrationsMcpAdd" = "خادم MCP";
+"settingsIntegrationsMenuRename" = "إعادة التسمية";
 "settingsIntegrationsPauseDetail" = "لا يصل إليه أحد حتى تستأنفه";
 "settingsIntegrationsPaused" = "متوقف مؤقتًا";
 "settingsIntegrationsPlace" = "مسموح دائمًا هنا";
@@ -5460,6 +5461,11 @@
 "settingsIntegrationsPlacesLead" = "يستنسخ كل حاسوب ويدفع بتسجيل دخوله الخاص. تحمل إيداعاته الجديدة الاسم والبريد المحددين هنا.";
 "settingsIntegrationsPlacesTitle" = "حيث تُستضاف مشاريعك";
 "settingsIntegrationsQuiet" = "لا شيء متصل بعد.";
+"settingsIntegrationsRenameCancel" = "إلغاء";
+"settingsIntegrationsRenameForm" = "إعادة تسمية %1$@";
+"settingsIntegrationsRenameHint" = "يستخدم نائب القبطان والطاقم وكل قائمة في Infinitary هذا الاسم. اتركه فارغًا للعودة إلى الاسم الذي أعطاه له Infinitary.";
+"settingsIntegrationsRenameLabel" = "الاسم";
+"settingsIntegrationsRenameSave" = "حفظ";
 "settingsIntegrationsRowCollapsed" = "%1$@، مطوي";
 "settingsIntegrationsRowExpanded" = "%1$@، موسَّع";
 "settingsIntegrationsRuleAsker" = "يسأل %1$@";

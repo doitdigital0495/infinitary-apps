@@ -5448,6 +5448,7 @@
 "settingsIntegrationsHomeLineNone" = "L’ordinateur du second.";
 "settingsIntegrationsIntro" = "Ce que votre second et votre équipage atteignent en dehors de vos projets, et comment chaque ordinateur atteint là où vos projets sont hébergés.";
 "settingsIntegrationsMcpAdd" = "Serveur MCP";
+"settingsIntegrationsMenuRename" = "Renommer";
 "settingsIntegrationsPauseDetail" = "Personne n’y accède tant que vous ne la reprenez pas";
 "settingsIntegrationsPaused" = "en pause";
 "settingsIntegrationsPlace" = "Toujours autorisée ici";
@@ -5460,6 +5461,11 @@
 "settingsIntegrationsPlacesLead" = "Chaque ordinateur clone et pousse avec sa propre connexion. Ses nouveaux commits portent le nom et l’e-mail définis ici.";
 "settingsIntegrationsPlacesTitle" = "Là où vos projets sont hébergés";
 "settingsIntegrationsQuiet" = "Rien n’est encore connecté.";
+"settingsIntegrationsRenameCancel" = "Annuler";
+"settingsIntegrationsRenameForm" = "Renommer %1$@";
+"settingsIntegrationsRenameHint" = "Votre second, votre équipage et chaque liste d’Infinitary utilisent ce nom. Laissez le champ vide pour revenir au nom donné par Infinitary.";
+"settingsIntegrationsRenameLabel" = "Nom";
+"settingsIntegrationsRenameSave" = "Enregistrer";
 "settingsIntegrationsRowCollapsed" = "%1$@, replié";
 "settingsIntegrationsRowExpanded" = "%1$@, développé";
 "settingsIntegrationsRuleAsker" = "%1$@ demande";

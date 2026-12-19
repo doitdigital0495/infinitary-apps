@@ -5665,6 +5665,7 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsHomeLineNone`() -> String { PhoneWords.format("settingsIntegrationsHomeLineNone", []) }
     public static func `settingsIntegrationsIntro`() -> String { PhoneWords.format("settingsIntegrationsIntro", []) }
     public static func `settingsIntegrationsMcpAdd`() -> String { PhoneWords.format("settingsIntegrationsMcpAdd", []) }
+    public static func `settingsIntegrationsMenuRename`() -> String { PhoneWords.format("settingsIntegrationsMenuRename", []) }
     public static func `settingsIntegrationsPauseDetail`() -> String { PhoneWords.format("settingsIntegrationsPauseDetail", []) }
     public static func `settingsIntegrationsPaused`() -> String { PhoneWords.format("settingsIntegrationsPaused", []) }
     public static func `settingsIntegrationsPlace`() -> String { PhoneWords.format("settingsIntegrationsPlace", []) }
@@ -5677,6 +5678,11 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsPlacesLead`() -> String { PhoneWords.format("settingsIntegrationsPlacesLead", []) }
     public static func `settingsIntegrationsPlacesTitle`() -> String { PhoneWords.format("settingsIntegrationsPlacesTitle", []) }
     public static func `settingsIntegrationsQuiet`() -> String { PhoneWords.format("settingsIntegrationsQuiet", []) }
+    public static func `settingsIntegrationsRenameCancel`() -> String { PhoneWords.format("settingsIntegrationsRenameCancel", []) }
+    public static func `settingsIntegrationsRenameForm`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRenameForm", [`name`]) }
+    public static func `settingsIntegrationsRenameHint`() -> String { PhoneWords.format("settingsIntegrationsRenameHint", []) }
+    public static func `settingsIntegrationsRenameLabel`() -> String { PhoneWords.format("settingsIntegrationsRenameLabel", []) }
+    public static func `settingsIntegrationsRenameSave`() -> String { PhoneWords.format("settingsIntegrationsRenameSave", []) }
     public static func `settingsIntegrationsRowCollapsed`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRowCollapsed", [`name`]) }
     public static func `settingsIntegrationsRowExpanded`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRowExpanded", [`name`]) }
     public static func `settingsIntegrationsRuleAsker`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsRuleAsker", [`asker`]) }
@@ -13388,6 +13394,7 @@ extension PhoneWords {
         "settingsIntegrationsHomeLineNone": [],
         "settingsIntegrationsIntro": [],
         "settingsIntegrationsMcpAdd": [],
+        "settingsIntegrationsMenuRename": [],
         "settingsIntegrationsPauseDetail": [],
         "settingsIntegrationsPaused": [],
         "settingsIntegrationsPlace": [],
@@ -13400,6 +13407,11 @@ extension PhoneWords {
         "settingsIntegrationsPlacesLead": [],
         "settingsIntegrationsPlacesTitle": [],
         "settingsIntegrationsQuiet": [],
+        "settingsIntegrationsRenameCancel": [],
+        "settingsIntegrationsRenameForm": ["name"],
+        "settingsIntegrationsRenameHint": [],
+        "settingsIntegrationsRenameLabel": [],
+        "settingsIntegrationsRenameSave": [],
         "settingsIntegrationsRowCollapsed": ["name"],
         "settingsIntegrationsRowExpanded": ["name"],
         "settingsIntegrationsRuleAsker": ["asker"],

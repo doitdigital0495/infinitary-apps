@@ -5448,6 +5448,7 @@
 "settingsIntegrationsHomeLineNone" = "The first mate’s computer.";
 "settingsIntegrationsIntro" = "What your first mate and your crew reach outside your projects, and how each computer reaches where your projects live.";
 "settingsIntegrationsMcpAdd" = "MCP server";
+"settingsIntegrationsMenuRename" = "Rename";
 "settingsIntegrationsPauseDetail" = "Nobody reaches it until you resume it";
 "settingsIntegrationsPaused" = "paused";
 "settingsIntegrationsPlace" = "Always allowed here";
@@ -5460,6 +5461,11 @@
 "settingsIntegrationsPlacesLead" = "Each computer clones and pushes with its own sign-in. Its new commits carry the name and email set here.";
 "settingsIntegrationsPlacesTitle" = "Where your projects live";
 "settingsIntegrationsQuiet" = "Nothing connected yet.";
+"settingsIntegrationsRenameCancel" = "Cancel";
+"settingsIntegrationsRenameForm" = "Rename %1$@";
+"settingsIntegrationsRenameHint" = "Your first mate, your crew and every list in Infinitary use this name. Leave it empty to go back to the name Infinitary gave it.";
+"settingsIntegrationsRenameLabel" = "Name";
+"settingsIntegrationsRenameSave" = "Save";
 "settingsIntegrationsRowCollapsed" = "%1$@, collapsed";
 "settingsIntegrationsRowExpanded" = "%1$@, expanded";
 "settingsIntegrationsRuleAsker" = "%1$@ asks";

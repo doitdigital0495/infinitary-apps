@@ -5448,6 +5448,7 @@
 "settingsIntegrationsHomeLineNone" = "일등항해사의 컴퓨터예요.";
 "settingsIntegrationsIntro" = "일등항해사와 선원들이 프로젝트 밖에서 닿을 수 있는 곳, 그리고 각 컴퓨터가 프로젝트가 있는 곳에 닿는 방법이에요.";
 "settingsIntegrationsMcpAdd" = "MCP 서버";
+"settingsIntegrationsMenuRename" = "이름 바꾸기";
 "settingsIntegrationsPauseDetail" = "다시 시작할 때까지 아무도 쓸 수 없어요";
 "settingsIntegrationsPaused" = "일시 정지됨";
 "settingsIntegrationsPlace" = "여기서 항상 허용";
@@ -5460,6 +5461,11 @@
 "settingsIntegrationsPlacesLead" = "각 컴퓨터는 자기 로그인으로 복제하고 푸시해요. 새 커밋에는 여기서 정한 이름과 이메일이 들어가요.";
 "settingsIntegrationsPlacesTitle" = "프로젝트가 있는 곳";
 "settingsIntegrationsQuiet" = "아직 연결된 것이 없어요.";
+"settingsIntegrationsRenameCancel" = "취소";
+"settingsIntegrationsRenameForm" = "%1$@ 이름 바꾸기";
+"settingsIntegrationsRenameHint" = "일등항해사와 선원들, Infinitary의 모든 목록이 이 이름을 써요. 비워 두면 Infinitary가 붙인 이름으로 돌아가요.";
+"settingsIntegrationsRenameLabel" = "이름";
+"settingsIntegrationsRenameSave" = "저장";
 "settingsIntegrationsRowCollapsed" = "%1$@, 접힘";
 "settingsIntegrationsRowExpanded" = "%1$@, 펼쳐짐";
 "settingsIntegrationsRuleAsker" = "%1$@에서 물어봄";

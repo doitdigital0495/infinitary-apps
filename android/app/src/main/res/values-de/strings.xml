@@ -6299,6 +6299,7 @@
     <string name="settingsIntegrationsHomeLineNone">Der Computer des ersten Offiziers.</string>
     <string name="settingsIntegrationsIntro">Was dein erster Offizier und deine Crew außerhalb deiner Projekte erreichen, und wie jeder Computer erreicht, wo deine Projekte liegen.</string>
     <string name="settingsIntegrationsMcpAdd">MCP-Server</string>
+    <string name="settingsIntegrationsMenuRename">Umbenennen</string>
     <string name="settingsIntegrationsPauseDetail">Niemand erreicht es, bis du es fortsetzt</string>
     <string name="settingsIntegrationsPaused">pausiert</string>
     <string name="settingsIntegrationsPlace">Hier immer erlaubt</string>
@@ -6311,6 +6312,11 @@
     <string name="settingsIntegrationsPlacesLead">Jeder Computer klont und pusht mit seiner eigenen Anmeldung. Seine neuen Commits tragen den Namen und die E-Mail, die hier stehen.</string>
     <string name="settingsIntegrationsPlacesTitle">Wo deine Projekte liegen</string>
     <string name="settingsIntegrationsQuiet">Noch nichts verbunden.</string>
+    <string name="settingsIntegrationsRenameCancel">Abbrechen</string>
+    <string name="settingsIntegrationsRenameForm">%1$s umbenennen</string>
+    <string name="settingsIntegrationsRenameHint">Dein erster Offizier, deine Crew und jede Liste in Infinitary verwenden diesen Namen. Lass das Feld leer, um zu dem Namen zurückzukehren, den Infinitary vergeben hat.</string>
+    <string name="settingsIntegrationsRenameLabel">Name</string>
+    <string name="settingsIntegrationsRenameSave">Speichern</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, eingeklappt</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, ausgeklappt</string>
     <string name="settingsIntegrationsRuleAsker">%1$s fragt</string>

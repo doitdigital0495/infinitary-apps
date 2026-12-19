@@ -137,6 +137,7 @@ export function IntegrationRow({
   onPause,
   onRemove,
   onEditCommand,
+  onRename,
   place,
 }: {
   integration: IntegrationView;
@@ -157,10 +158,16 @@ export function IntegrationRow({
   onPause: (paused: boolean) => void;
   onRemove: () => void;
   onEditCommand?: ((trigger: HTMLButtonElement) => void) | undefined;
+  /** Offers Rename, whose form hands focus back to the menu's button. */
+  onRename?: ((trigger: HTMLButtonElement) => void) | undefined;
 }) {
   const row = integrationRowView(integration, way);
   const bankEnding = bankConsentNotice(integration);
   const menu = useRef<HTMLSpanElement>(null);
+  const fromMenu = (open: (trigger: HTMLButtonElement) => void) => () => {
+    const trigger = menu.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
+    if (trigger) open(trigger);
+  };
   return (
     <div
       className="fm-forges-row"
@@ -289,6 +296,15 @@ export function IntegrationRow({
               onSelect: () => onPause(!integration.paused),
             },
             { separator: true },
+            ...(onRename
+              ? [
+                  {
+                    id: "rename",
+                    label: m.settingsIntegrationsMenuRename(),
+                    onSelect: fromMenu(onRename),
+                  },
+                ]
+              : []),
             ...((integration.kind === "mcp" || integration.kind === "bank") && integration.signIn
               ? [{ id: "sign-in", label: m.settingsIntegrationsSignInAgain(), onSelect: onSignIn }]
               : []),
@@ -298,12 +314,7 @@ export function IntegrationRow({
                   {
                     id: "edit-command",
                     label: m.integrationsMcpEditCommand(),
-                    onSelect: () => {
-                      const trigger = menu.current?.querySelector<HTMLButtonElement>(
-                        'button[aria-haspopup="menu"]',
-                      );
-                      if (trigger) onEditCommand(trigger);
-                    },
+                    onSelect: fromMenu(onEditCommand),
                   },
                 ]
               : []),

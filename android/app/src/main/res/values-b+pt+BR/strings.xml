@@ -6511,6 +6511,7 @@
     <string name="settingsIntegrationsHomeLineNone">O computador do imediato.</string>
     <string name="settingsIntegrationsIntro">O que seu imediato e sua tripulação alcançam fora dos seus projetos, e como cada computador chega aonde seus projetos ficam.</string>
     <string name="settingsIntegrationsMcpAdd">Servidor MCP</string>
+    <string name="settingsIntegrationsMenuRename">Renomear</string>
     <string name="settingsIntegrationsPauseDetail">Ninguém acessa até você retomar</string>
     <string name="settingsIntegrationsPaused">pausada</string>
     <string name="settingsIntegrationsPlace">Sempre permitida aqui</string>
@@ -6523,6 +6524,11 @@
     <string name="settingsIntegrationsPlacesLead">Cada computador clona e faz push com o próprio login. Os novos commits dele levam o nome e o e-mail definidos aqui.</string>
     <string name="settingsIntegrationsPlacesTitle">Onde seus projetos ficam</string>
     <string name="settingsIntegrationsQuiet">Nada conectado ainda.</string>
+    <string name="settingsIntegrationsRenameCancel">Cancelar</string>
+    <string name="settingsIntegrationsRenameForm">Renomear %1$s</string>
+    <string name="settingsIntegrationsRenameHint">Seu imediato, sua tripulação e todas as listas do Infinitary usam este nome. Deixe vazio para voltar ao nome que o Infinitary deu.</string>
+    <string name="settingsIntegrationsRenameLabel">Nome</string>
+    <string name="settingsIntegrationsRenameSave">Salvar</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, recolhido</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expandido</string>
     <string name="settingsIntegrationsRuleAsker">%1$s pergunta</string>
