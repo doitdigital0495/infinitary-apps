@@ -241,7 +241,6 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     home.releases.unshift({ tag_name: `v${version}`, draft: false });
     const bundle = buildBundle(version);
     const renamed: [string, string][] = [
-      [now.deb, before.deb],
       [now.windowsExe, before.windowsExe],
       [now.windowsZip, before.windowsZip],
     ];

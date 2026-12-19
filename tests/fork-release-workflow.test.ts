@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -925,12 +926,64 @@ describe("the publish gate on a draft's files", () => {
     const mixed = {
       ...recorded.release,
       assets: recorded.release.assets.map((asset) =>
-        asset.name.startsWith("Infinitary-") ? { ...asset, name: asset.name.replace("Infinitary-", "Miko-Crew-") } : asset,
+        asset.name.endsWith("-setup.exe") ? { ...asset, name: asset.name.replace("Infinitary-", "Miko-Crew-") } : asset,
       ),
     };
     expect(() => findForkDraft({ releases: [mixed], version: FORK_VERSION })).toThrow(
       "does not hold exactly the files a build attaches",
     );
+  });
+
+  it("verifies a bundle and its draft under the previous download names", () => {
+    const { out } = assembled();
+    const now = expectedAssetNames(FORK_VERSION);
+    const before = expectedAssetNames(FORK_VERSION, "previous");
+    const unpack = scratchDir("fork-previous-");
+    execFileSync("tar", ["-xzf", join(out, now.downloadsArchive), "-C", unpack]);
+    const releaseDir = join(unpack, "releases", `v${FORK_VERSION}`);
+    const rewrite = (text: string) =>
+      text.replaceAll(now.windowsExe, before.windowsExe).replaceAll(now.windowsZip, before.windowsZip);
+    for (const [from, to] of [
+      [now.windowsExe, before.windowsExe],
+      [now.windowsZip, before.windowsZip],
+    ] as const) {
+      renameSync(join(out, from), join(out, to));
+      renameSync(join(releaseDir, from), join(releaseDir, to));
+      renameSync(join(releaseDir, `${from}.sha256`), join(releaseDir, `${to}.sha256`));
+      writeFileSync(
+        join(releaseDir, `${to}.sha256`),
+        rewrite(readFileSync(join(releaseDir, `${to}.sha256`), "utf8")),
+      );
+    }
+    for (const feed of [join(out, now.buildsFeed), join(unpack, "feeds", now.buildsFeed)]) {
+      writeFileSync(feed, rewrite(readFileSync(feed, "utf8")));
+    }
+    writeFileSync(join(out, now.manifest), rewrite(readFileSync(join(out, now.manifest), "utf8")));
+    execFileSync("tar", ["-czf", join(out, now.downloadsArchive), "-C", unpack, "."]);
+    const sums = Object.values(before)
+      .filter((name) => name !== before.sums)
+      .map((name) => `${sha256(readFileSync(join(out, name)))}  ${name}\n`)
+      .join("");
+    writeFileSync(join(out, before.sums), sums);
+
+    expect(verifyForkBundle({ dir: out, version: FORK_VERSION, sourceCommit: FORK_SOURCE }).version).toBe(
+      FORK_VERSION,
+    );
+    const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
+      release: ReleaseAnswer;
+    };
+    const release: ReleaseAnswer = {
+      ...recorded.release,
+      assets: recorded.release.assets.map((asset) => {
+        const bytes = readFileSync(join(out, asset.name));
+        return { ...asset, size: bytes.length, digest: `sha256:${sha256(bytes)}` };
+      }),
+    };
+    const draft = findForkDraft({ releases: [release], version: FORK_VERSION });
+    expect(
+      verifyForkDraft({ dir: out, draft, repository: FORK_REPOSITORY, version: FORK_VERSION })
+        .sourceCommit,
+    ).toBe(FORK_SOURCE);
   });
 
   it("refuses no draft, two releases for the tag, a published release, and files a build does not attach", () => {
