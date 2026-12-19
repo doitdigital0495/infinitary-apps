@@ -570,7 +570,7 @@ The card's Always allow line says how far a project key reaches (`SECRET_APPROVA
 ## Always allowed
 
 Always allowed is a switch on every crew-visible Secrets row, linked or kept, between Asks you (the default) and Always allowed (INA-7's plan, part 3, the captain's answer "Any program the crew runs inside the projects you pick").
-It widens the recorded rule that a lasting Allow names one exact run: an Always allowed secret goes to any program the crew runs inside the working copy of a task of a picked project, on a picked computer, with no card and no confirmation per run.
+It widens the recorded rule that a lasting Allow names one exact run: an Always allowed secret goes to any program the crew runs inside the working copy of a task of a picked project, on a picked computer, with no Infinitary card and no confirmation per run; 1Password's own prompt for an own-account connection still applies, since it is 1Password's, not Infinitary's.
 Only a project the person picks counts: a grant names at least one project, by its key, and no grant covers every project, so a run from a task of no picked project asks as before.
 A run is covered by the host's own records, never by the request: the project is the key of the project the asking task belongs to (`projectOf` in `ProtectedSecretsOptions`, from the task record), and the computer is the first mate's own (`home`) or the id of the computer that runs work the program runs on (`UseComputer.id`).
 The person ticks each computer apart, and the first mate's computer starts ticked; a grant names at least one.
@@ -604,7 +604,7 @@ A home that sets no `grantChoices`, or a view that does not list `secrets-always
 A secret forgotten, or a hidden one, keeps no grant in view, and a new entry never takes a reference a saved rule or grant still names (`savedRefs`).
 
 The crew's pre-check answers `allow` for a covered run, here and on a computer that runs work alike (`check`, `checkElsewhere`), and its use starts with no card.
-History marks such a use `grant`, the key of the project, drawn as Always allowed in that project beside its saved-decision approval; recovery archives, standby copies and home moves keep the format-1 history shape and leave the mark out, so a previous build reads them (`recoveryContents`).
+History marks such a use `grant`, the key of the project, drawn as Always allowed in that project beside its saved-decision approval; recovery archives, standby copies and home moves keep the format-1 history shape and leave the mark out (`recoveryContents`), so a previous build reads the history; a manual backup that carries linked credentials still adds a top-level field a build before linked credentials rejects, as the recovery section says.
 History keeps it whole: counting and folding ("History") apply to an app sign-in's uses alone, so an Always allowed use is never counted or folded however many run.
 
 ## Brokered uses and bounded reads
@@ -1084,7 +1084,7 @@ A copy and a move carry the 1Password connection too, so their links work at onc
 A backup holds no connection, so after a restore on another computer its links answer unavailable until 1Password is connected there.
 That connection has a reference of its own, so `ProtectedSecrets.rejoinLinks` points each link whose connection this home does not have at the one it does, when Secrets open and when 1Password is newly connected.
 The link still names the same vault, item and field by their IDs, so a service account that does not reach them reads nothing.
-Rejoining ends the link's waiting approvals and task allowances, and leaves a link a saved Allow names as it was, so a kept yes never reaches another connection.
+Rejoining ends the link's waiting approvals and task allowances, and leaves a link a saved Allow or an Always allowed rule names as it was, so a kept yes never reaches another connection.
 
 ### Starting over
 
