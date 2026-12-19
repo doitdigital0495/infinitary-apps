@@ -31,23 +31,16 @@ export function namedRefs(
 export function keptWords(state: UseState, name: string, keys: IntegrationKeys): string {
   switch (state) {
     case "denied":
-      // i18n-exempt: words served to the crew, which stay English
       return `You did not allow ${name} its keys, so it did not start.`;
     case "cancelled":
-      // i18n-exempt: words served to the crew, which stay English
       return `${name} did not start: its start was cancelled before it had its keys.`;
     case "expired":
-      // i18n-exempt: words served to the crew, which stay English
       return `${name} did not start: nobody answered whether it may have its keys.`;
     case "unavailable":
-      // i18n-exempt: words served to the crew, which stay English
       return keys.shown()
-        ? // i18n-exempt: words served to the crew, which stay English
-          `${name} could not get its keys: Secrets is locked, or a key is no longer there. Unlock Secrets in Settings → Secrets, or remove ${name} and add it again.`
-        : // i18n-exempt: words served to the crew, which stay English
-          `${name} keeps its keys in Secrets, which this computer does not offer, so it cannot start here.`;
+        ? `${name} could not get its keys: Secrets is locked, or a key is no longer there. Unlock Secrets in Settings → Secrets, or remove ${name} and add it again.`
+        : `${name} keeps its keys in Secrets, which this computer does not offer, so it cannot start here.`;
     default:
-      // i18n-exempt: words served to the crew, which stay English
       return `${name} did not start: a key or your decisions changed while it waited. Try again.`;
   }
 }
