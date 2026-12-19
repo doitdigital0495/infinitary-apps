@@ -88,9 +88,9 @@ test("Always allowed on a linked credential covers one project's working copy, k
   const run = (task: string, id: string, cwd = copies[task] ?? "") =>
     app.evaluate(
       async (_electron, use) =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets
-          .commandFor({ task: use.task })
-          .inject(use.input),
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+          services.secrets.commandFor({ task: use.task }).inject(use.input),
+        ),
       {
         task,
         input: {
@@ -106,7 +106,7 @@ test("Always allowed on a linked credential covers one project's working copy, k
   const view = () =>
     app.evaluate(async () => {
       const f = (globalThis as SecretsJourneyGlobal).secretsJourney;
-      const v = await f.core.services.secrets.view();
+      const v = await f.onTurn(({ services }) => services.secrets.view());
       return {
         grants: v.grants ?? [],
         history: v.history.map((item) => ({
@@ -123,6 +123,9 @@ test("Always allowed on a linked credential covers one project's working copy, k
       (globalThis as SecretsJourneyGlobal).secretsJourney.confirmation = allowed;
     }, value);
   try {
+    // The computer shows under the name its owner chose, as a person can in Settings, Computers.
+    await page.evaluate(() => window.infinitary.devices.rename("this", "Studio"));
+
     // Connect the stand-in 1Password and link one credential, as a person does.
     await runFromSearch(app, page, "settings.integrations");
     const intTab = settingsSection(page, "integrations");
@@ -141,9 +144,9 @@ test("Always allowed on a linked credential covers one project's working copy, k
     await secTab.locator("[data-secret-link-save]").click();
     await expect(secTab.locator("[data-secret-link-form]")).toHaveCount(0);
     use_ref = await app.evaluate(async () => {
-      const v = await (
-        globalThis as SecretsJourneyGlobal
-      ).secretsJourney.core.services.secrets.view();
+      const v = await (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+        services.secrets.view(),
+      );
       const linked = v.entries.find((entry) => entry.linked !== undefined);
       if (!linked) throw new Error("No linked entry.");
       return linked.ref;
@@ -171,11 +174,13 @@ test("Always allowed on a linked credential covers one project's working copy, k
     await grant.getByRole("checkbox", { name: /Docs/ }).uncheck();
     await expect(grant.getByText("Edits not saved yet.")).toHaveCount(0);
     await grant.scrollIntoViewIfNeeded();
-    await heroShot(app, page, {
-      region: grant,
-      anchors: [secTab.locator(`[data-secret-stop-sharing="${use_ref}"]`)],
-      name: "secrets-always-allowed",
-    });
+    // The checked-in release pictures change only when asked for.
+    if (process.env.INFINITARY_SECRETS_HERO === "1")
+      await heroShot(app, page, {
+        region: grant,
+        anchors: [secTab.locator(`[data-secret-stop-sharing="${use_ref}"]`)],
+        name: "secrets-always-allowed",
+      });
 
     // The picked project's working copy runs with no card, every time, and history keeps each run.
     for (const [task, id] of [
@@ -216,6 +221,38 @@ test("Always allowed on a linked credential covers one project's working copy, k
     await grant.getByRole("radio", { name: "Asks you" }).click();
     await expect.poll(async () => (await view()).grants).toEqual([]);
     expect((await run("web-tuesday", "after-removal")).state).toBe("waiting");
+
+    // A kept credential's open draft is dropped when a Settings refresh brings a new revision.
+    const put = (ref: string, value: string) =>
+      app.evaluate(
+        async (_electron, input) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+            const row = (await services.secrets.view()).entries.find(
+              (one) => one.ref === input.ref,
+            );
+            await services.secrets.put({
+              ref: input.ref,
+              label: "Deploy key",
+              value: input.value,
+              expectedVersion: row?.version ?? 0,
+              expectedRevision: row?.revision ?? null,
+              environment: "",
+            });
+            return (await services.secrets.view()).entries.find((one) => one.ref === input.ref)
+              ?.revision;
+          }),
+        { ref, value },
+      );
+    const first = await put("deploy-key", "invented-first-token");
+    await secTab.locator("summary", { hasText: "Deploy key" }).click();
+    const kept = secTab.locator('[data-secret-grant="deploy-key"]');
+    await kept.getByRole("radio", { name: "Always allowed" }).click();
+    await kept.getByRole("checkbox", { name: /Docs/ }).check();
+    await expect(kept.getByText("Not saved yet.")).toBeVisible();
+    const second = await put("deploy-key", "invented-rotated-token");
+    expect(second).not.toBe(first);
+    await expect(kept.getByText("Not saved yet.")).toHaveCount(0);
+    await expect(kept.getByRole("radio", { name: "Asks you" })).toBeChecked();
   } finally {
     await launched.close();
   }
