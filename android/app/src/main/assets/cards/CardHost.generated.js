@@ -115764,64 +115764,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsGrantReadOnlyHome() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الكمبيوتر تأكيد التغيير ولا يوجد كمبيوتر مقترن يوافق على الاستخدام. اقرن واحدًا ثم غيّر هذا هنا.`;
+        return `لا يستطيع هذا الحاسوب تأكيد التغيير، وليس على أي حاسوب مقترن يوافق على الاستخدام تطبيق Infinitary مفتوحًا. افتح Infinitary على أحدها أو اقرن واحدًا ثم غيّر هذا هنا.`;
       case "de":
-        return `Dieser Computer kann eine Änderung nicht bestätigen, und es ist kein gekoppelter Computer eingerichtet, der Nutzungen freigibt. Koppele einen und ändere es dann hier.`;
+        return `Dieser Computer kann eine Änderung nicht bestätigen, und auf keinem gekoppelten Computer, der Nutzungen freigibt, ist Infinitary geöffnet. Öffne Infinitary auf einem oder koppele einen und ändere es dann hier.`;
       case "es":
-        return `Este equipo no puede confirmar un cambio y no hay ningún equipo vinculado que apruebe usos. Vincula uno y cambia esto aquí.`;
+        return `Esta computadora no puede confirmar un cambio y ninguna computadora vinculada que apruebe usos tiene Infinitary abierto. Abre Infinitary en una o vincula una y cambia esto aquí.`;
       case "fr":
-        return `Cet ordinateur ne peut pas confirmer une modification et aucun ordinateur associé qui approuve les usages n'est configuré. Associez-en un, puis modifiez ceci ici.`;
+        return `Cet ordinateur ne peut pas confirmer une modification et aucun ordinateur associé qui approuve les usages n’a Infinitary ouvert. Ouvrez Infinitary sur l’un d’eux ou associez-en un, puis modifiez ceci ici.`;
       case "ja":
-        return `このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターもありません。1台ペアリングしてから、ここで変更してください。`;
+        return `このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターでも Infinitary が開かれていません。どれかで Infinitary を開くかペアリングしてから、ここで変更してください。`;
       case "ko":
-        return `이 컴퓨터는 변경을 확인할 수 없고, 사용을 승인하는 페어링된 컴퓨터도 없습니다. 하나를 페어링한 뒤 여기서 바꾸세요.`;
+        return `이 컴퓨터는 변경을 확인할 수 없고, 사용을 승인하는 페어링된 컴퓨터 중 Infinitary가 열려 있는 것이 없습니다. 하나에서 Infinitary를 열거나 페어링한 뒤 여기서 바꾸세요.`;
       case "pt-BR":
-        return `Este computador não pode confirmar uma alteração e nenhum computador pareado que aprove usos está configurado. Pareie um e altere isto aqui.`;
+        return `Este computador não pode confirmar uma alteração e nenhum computador pareado que aprove usos está com o Infinitary aberto. Abra o Infinitary em um ou pareie um e altere isto aqui.`;
       case "ru":
-        return `Этот компьютер не может подтвердить изменение, а парного компьютера, который одобряет использование, нет. Подключите такой компьютер и измените это здесь.`;
+        return `Этот компьютер не может подтвердить изменение, а ни на одном парном компьютере, который одобряет использование, не открыт Infinitary. Откройте Infinitary на одном из них или подключите такой компьютер и измените это здесь.`;
       case "vi":
-        return `Máy này không thể xác nhận thay đổi và chưa có máy đã ghép đôi nào phê duyệt việc sử dụng. Hãy ghép đôi một máy rồi thay đổi mục này tại đây.`;
+        return `Máy tính này không thể xác nhận thay đổi và không máy tính đã ghép đôi nào phê duyệt việc sử dụng đang mở Infinitary. Hãy mở Infinitary trên một máy hoặc ghép đôi một máy rồi thay đổi mục này tại đây.`;
       case "zh-Hans":
-        return `这台电脑无法确认更改，也没有已配对且可批准使用的电脑。请先配对一台，再在此处更改。`;
+        return `这台电脑无法确认更改，且没有已配对并可批准使用的电脑打开了 Infinitary。请在其中一台上打开 Infinitary 或先配对一台，再在此处更改。`;
       case "zh-Hant":
-        return `這台電腦無法確認變更，也沒有已配對且可核准使用的電腦。請先配對一台，再在此處變更。`;
+        return `這台電腦無法確認變更，且沒有已配對並可核准使用的電腦開啟了 Infinitary。請在其中一台上開啟 Infinitary 或先配對一台，再在此處變更。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ á çĥáñĝé áñð ñö þáîŕéð çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš îš šéţ ûþ. Þáîŕ öñé, ţĥéñ çĥáñĝé ţĥîš ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ á çĥáñĝé, áñð ñö þáîŕéð çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš ĥáš Îñƒîñîţáŕý öþéñ. Öþéñ Îñƒîñîţáŕý öñ öñé, öŕ þáîŕ öñé, ţĥéñ çĥáñĝé ţĥîš ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer cannot confirm a change and no paired computer that approves uses is set up. Pair one, then change this here.‬`;
+        return `‮This computer cannot confirm a change, and no paired computer that approves uses has Infinitary open. Open Infinitary on one, or pair one, then change this here.‬`;
     }
-    return `This computer cannot confirm a change and no paired computer that approves uses is set up. Pair one, then change this here.`;
+    return `This computer cannot confirm a change, and no paired computer that approves uses has Infinitary open. Open Infinitary on one, or pair one, then change this here.`;
   }
   function secretsGrantReadOnlyWindow() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع تغيير هذا إلا كمبيوتر يوافق على الاستخدام. افتح الإعدادات ← Secrets على الكمبيوتر الذي يشغّل Infinitary أو على كمبيوتر وافقت عليه.`;
+        return `لا يستطيع تغيير هذا إلا حاسوب يوافق على الاستخدام. افتح الإعدادات ← Secrets على الحاسوب الذي يقيم عليه نائب القبطان أو على حاسوب وافقت عليه.`;
       case "de":
-        return `Das kann nur ein Computer ändern, der Nutzungen freigibt. Öffne Einstellungen → Secrets auf dem Computer, auf dem Infinitary läuft, oder auf einem, den du freigegeben hast.`;
+        return `Das kann nur ein Computer ändern, der Nutzungen freigibt. Öffne Einstellungen → Secrets auf dem Computer, auf dem dein erster Offizier lebt, oder auf einem, den du freigegeben hast.`;
       case "es":
-        return `Solo un equipo que aprueba usos puede cambiar esto. Abre Ajustes → Secrets en el equipo donde se ejecuta Infinitary o en uno que hayas aprobado.`;
+        return `Solo una computadora que aprueba usos puede cambiar esto. Abre Ajustes → Secrets en la computadora donde vive tu primer oficial o en una que hayas aprobado.`;
       case "fr":
-        return `Seul un ordinateur qui approuve les usages peut modifier ceci. Ouvrez Réglages → Secrets sur l'ordinateur où Infinitary tourne ou sur un ordinateur que vous avez approuvé.`;
+        return `Seul un ordinateur qui approuve les usages peut modifier ceci. Ouvrez Réglages → Secrets sur l’ordinateur où vit votre second ou sur un ordinateur que vous avez approuvé.`;
       case "ja":
-        return `これを変更できるのは、利用を承認するコンピューターだけです。Infinitary が動いているコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。`;
+        return `これを変更できるのは、利用を承認するコンピューターだけです。一等航海士がいるコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。`;
       case "ko":
-        return `사용을 승인하는 컴퓨터만 이것을 바꿀 수 있습니다. Infinitary가 실행되는 컴퓨터나 승인한 컴퓨터에서 설정 → Secrets를 여세요.`;
+        return `사용을 승인하는 컴퓨터만 이것을 바꿀 수 있습니다. 일등항해사가 있는 컴퓨터나 승인한 컴퓨터에서 설정 → Secrets를 여세요.`;
       case "pt-BR":
-        return `Somente um computador que aprova usos pode alterar isto. Abra Ajustes → Secrets no computador em que o Infinitary roda ou em um que você aprovou.`;
+        return `Somente um computador que aprova usos pode alterar isto. Abra Ajustes → Secrets no computador onde seu imediato mora ou em um que você aprovou.`;
       case "ru":
-        return `Изменить это может только компьютер, который одобряет использование. Откройте Настройки → Secrets на компьютере, где работает Infinitary, или на одобренном вами.`;
+        return `Изменить это может только компьютер, который одобряет использование. Откройте Настройки → Secrets на компьютере, где живёт ваш старпом, или на одобренном вами.`;
       case "vi":
-        return `Chỉ máy phê duyệt việc sử dụng mới thay đổi được mục này. Mở Cài đặt → Secrets trên máy đang chạy Infinitary hoặc trên một máy bạn đã phê duyệt.`;
+        return `Chỉ máy tính phê duyệt việc sử dụng mới thay đổi được mục này. Mở Cài đặt → Secrets trên máy tính nơi thuyền phó của bạn đang chạy hoặc trên một máy bạn đã phê duyệt.`;
       case "zh-Hans":
-        return `只有批准使用的电脑才能更改此项。请在运行 Infinitary 的电脑或你已批准的电脑上打开“设置 → Secrets”。`;
+        return `只有批准使用的电脑才能更改此项。请在你的大副所在的电脑或你已批准的电脑上打开“设置 → Secrets”。`;
       case "zh-Hant":
-        return `只有核准使用的電腦才能變更此項。請在執行 Infinitary 的電腦或你已核准的電腦上開啟「設定 → Secrets」。`;
+        return `只有核准使用的電腦才能變更此項。請在你的大副所在的電腦或你已核准的電腦上開啟「設定 → Secrets」。`;
       case "en-XA":
-        return `[Öñļý á çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš çáñ çĥáñĝé ţĥîš. Öþéñ Šéţţîñĝš → Šéçŕéţš öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš Îñƒîñîţáŕý, öŕ öñ öñé ýöû áþþŕöṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Öñļý á çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš çáñ çĥáñĝé ţĥîš. Öþéñ Šéţţîñĝš → Šéçŕéţš öñ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš, öŕ öñ öñé ýöû áþþŕöṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Only a computer that approves uses can change this. Open Settings → Secrets on the computer that runs Infinitary, or on one you approved.‬`;
+        return `‮Only a computer that approves uses can change this. Open Settings → Secrets on the computer where your first mate lives, or on one you approved.‬`;
     }
-    return `Only a computer that approves uses can change this. Open Settings → Secrets on the computer that runs Infinitary, or on one you approved.`;
+    return `Only a computer that approves uses can change this. Open Settings → Secrets on the computer where your first mate lives, or on one you approved.`;
   }
   function secretsGrantRemoved(input2) {
     const name = input2.name;

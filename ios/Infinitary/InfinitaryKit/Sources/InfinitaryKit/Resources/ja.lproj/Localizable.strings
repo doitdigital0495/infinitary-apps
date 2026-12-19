@@ -4331,8 +4331,8 @@
 "secretsGrantNoProjects" = "先にプロジェクトを追加してください。「常に許可」は選んだプロジェクトだけが対象です。";
 "secretsGrantOnMac" = "この変更を確認するには、%1$@で設定 → Secrets を開いてください。";
 "secretsGrantProjects" = "これらのプロジェクトで";
-"secretsGrantReadOnlyHome" = "このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターもありません。1台ペアリングしてから、ここで変更してください。";
-"secretsGrantReadOnlyWindow" = "これを変更できるのは、利用を承認するコンピューターだけです。Infinitary が動いているコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。";
+"secretsGrantReadOnlyHome" = "このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターでも Infinitary が開かれていません。どれかで Infinitary を開くかペアリングしてから、ここで変更してください。";
+"secretsGrantReadOnlyWindow" = "これを変更できるのは、利用を承認するコンピューターだけです。一等航海士がいるコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。";
 "secretsGrantRemoved" = "%1$@の「常に許可」ルールはなくなりました。保存済みの判断とタスクの許可は引き続き有効です。";
 "secretsGrantSave" = "「常に許可」を保存";
 "secretsGrantSaved" = "%1$@は選んだ範囲でいつでも許可されています。";

@@ -4331,8 +4331,8 @@
 "secretsGrantNoProjects" = "Hãy thêm một dự án trước; Luôn cho phép chỉ áp dụng cho các dự án bạn chọn.";
 "secretsGrantOnMac" = "Mở Cài đặt → Secrets trên %1$@ để xác nhận thay đổi này.";
 "secretsGrantProjects" = "Trong các dự án này";
-"secretsGrantReadOnlyHome" = "Máy này không thể xác nhận thay đổi và chưa có máy đã ghép đôi nào phê duyệt việc sử dụng. Hãy ghép đôi một máy rồi thay đổi mục này tại đây.";
-"secretsGrantReadOnlyWindow" = "Chỉ máy phê duyệt việc sử dụng mới thay đổi được mục này. Mở Cài đặt → Secrets trên máy đang chạy Infinitary hoặc trên một máy bạn đã phê duyệt.";
+"secretsGrantReadOnlyHome" = "Máy tính này không thể xác nhận thay đổi và không máy tính đã ghép đôi nào phê duyệt việc sử dụng đang mở Infinitary. Hãy mở Infinitary trên một máy hoặc ghép đôi một máy rồi thay đổi mục này tại đây.";
+"secretsGrantReadOnlyWindow" = "Chỉ máy tính phê duyệt việc sử dụng mới thay đổi được mục này. Mở Cài đặt → Secrets trên máy tính nơi thuyền phó của bạn đang chạy hoặc trên một máy bạn đã phê duyệt.";
 "secretsGrantRemoved" = "%1$@ không còn quy tắc Luôn cho phép. Quyết định đã lưu và quyền cho tác vụ vẫn áp dụng.";
 "secretsGrantSave" = "Lưu Luôn cho phép";
 "secretsGrantSaved" = "%1$@ luôn được cho phép ở nơi bạn đã chọn.";

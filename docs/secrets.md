@@ -577,7 +577,7 @@ The person ticks each computer apart, and the first mate's computer starts ticke
 A grant covers only the crew's own runs: brokered uses, brings and an app's own sign-in never meet one, and a request that names no task, or a task of no known project, meets none.
 
 A grant is a new rule kind, `Grant`, in its own `grants` list of the authority record, beside `rules` and `devices` ("Protected rules").
-The list is left out until the first grant is saved and again once the last is removed, so a record with none reads as it always did.
+The list is left out until the first grant is saved and stays, empty after the last is removed, so a record that never held a grant reads as it always did and one that did is told from an older build's save below.
 A build before grants checks the record's check, its head and the shape of its rules and devices, and never reads another field: it reads a record holding grants unchanged, never as tampered, and meets no grant, so every run asks as it did before.
 Such a build meets no grant, so no run is ever allowed that it would not allow.
 Its own next save rewrites the record without the list and writes the head in the shape it parses (revision and digest only, which this build never widens), so a restored, moved or started-over home stays readable to it.

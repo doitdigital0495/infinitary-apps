@@ -4331,8 +4331,8 @@
 "secretsGrantNoProjects" = "請先新增專案；「一律允許」只涵蓋你選擇的專案。";
 "secretsGrantOnMac" = "請在 %1$@ 上開啟「設定 → Secrets」以確認此變更。";
 "secretsGrantProjects" = "在這些專案中";
-"secretsGrantReadOnlyHome" = "這台電腦無法確認變更，也沒有已配對且可核准使用的電腦。請先配對一台，再在此處變更。";
-"secretsGrantReadOnlyWindow" = "只有核准使用的電腦才能變更此項。請在執行 Infinitary 的電腦或你已核准的電腦上開啟「設定 → Secrets」。";
+"secretsGrantReadOnlyHome" = "這台電腦無法確認變更，且沒有已配對並可核准使用的電腦開啟了 Infinitary。請在其中一台上開啟 Infinitary 或先配對一台，再在此處變更。";
+"secretsGrantReadOnlyWindow" = "只有核准使用的電腦才能變更此項。請在你的大副所在的電腦或你已核准的電腦上開啟「設定 → Secrets」。";
 "secretsGrantRemoved" = "%1$@不再有「一律允許」規則。已儲存的決定和任務允許仍然有效。";
 "secretsGrantSave" = "儲存「一律允許」";
 "secretsGrantSaved" = "%1$@在你選定的範圍內一律允許。";

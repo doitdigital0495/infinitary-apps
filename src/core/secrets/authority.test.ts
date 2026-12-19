@@ -388,6 +388,36 @@ describe("a record holding grants", () => {
     expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
   });
 
+  it("keeps only the grants both records hold in the copy written before the head moves, so a failed later write still leaves a removed grant out", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    const other = { ...STAGING_GRANT, id: "g2", secret: "other-key" };
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT, other] }).authority,
+    );
+    const write = custody.write.bind(custody);
+    let beforeHead = "";
+    custody.write = async (slot, bytes) => {
+      if (slot === "authority-head") beforeHead = readFileSync(join(dir, "grants.json"), "utf8");
+      const stored = await write(slot, bytes);
+      if (slot === "authority-head") {
+        // The write after the rename then fails, as a full disk would.
+        rmSync(join(dir, "grants.json"));
+        mkdirSync(join(dir, "grants.json"));
+      }
+      return stored;
+    };
+    const removal = authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] });
+    expect(await authority.save(removal.authority)).toBe("stored");
+    // The failed write left the copy as it was before the head moved.
+    rmSync(join(dir, "grants.json"), { recursive: true });
+    writeFileSync(join(dir, "grants.json"), beforeHead);
+    custody.write = write;
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
   it("brings a stale kept copy in step with the record when it opens, so a removed grant stays removed after an older build saves", async () => {
     const dir = scratchDir("secrets-authority-");
     const { keys, custody, load } = await owner(dir);

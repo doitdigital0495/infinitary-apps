@@ -11,7 +11,7 @@ import { heroShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
-import { runFromSearch } from "./windowKeys";
+import { pressKey, runFromSearch } from "./windowKeys";
 
 // Intent: the captain's slice 3 of the 1Password plan (INA-7, "Any program the
 // crew runs inside the projects you pick") - a linked credential's row has an
@@ -221,6 +221,34 @@ test("Always allowed on a linked credential covers one project's working copy, k
     await grant.getByRole("radio", { name: "Asks you" }).click();
     await expect.poll(async () => (await view()).grants).toEqual([]);
     expect((await run("web-tuesday", "after-removal")).state).toBe("waiting");
+
+    // The same switch works from the keyboard: arrows choose the mode, Tab and Space tick a project,
+    // Enter saves, and an arrow back returns to Asks you (docs/keyboard.md, "A new feature").
+    await pressKey(grant.getByRole("radio", { name: "Asks you" }), "ArrowDown");
+    await expect(grant.getByRole("radio", { name: "Always allowed" })).toBeChecked();
+    const website = grant.getByRole("checkbox", { name: /Website/ });
+    const save = grant.getByRole("button", { name: "Save Always allowed" });
+    for (
+      let tabs = 0;
+      tabs < 12 && !(await website.evaluate((el) => el === document.activeElement));
+      tabs++
+    )
+      await page.keyboard.press("Tab");
+    await expect(website).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(website).toBeChecked();
+    for (
+      let tabs = 0;
+      tabs < 12 && !(await save.evaluate((el) => el === document.activeElement));
+      tabs++
+    )
+      await page.keyboard.press("Tab");
+    await expect(save).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect.poll(async () => (await view()).grants.length).toBe(1);
+    await pressKey(grant.getByRole("radio", { name: "Always allowed" }), "ArrowUp");
+    await expect.poll(async () => (await view()).grants).toEqual([]);
+    await expect(grant.getByRole("radio", { name: "Asks you" })).toBeChecked();
 
     // A kept credential's open draft is dropped when a Settings refresh brings a new revision.
     const put = (ref: string, value: string) =>

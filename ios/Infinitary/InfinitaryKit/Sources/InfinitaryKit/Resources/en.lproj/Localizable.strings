@@ -4331,8 +4331,8 @@
 "secretsGrantNoProjects" = "Add a project first; Always allowed covers only the projects you pick.";
 "secretsGrantOnMac" = "Open Settings → Secrets on %1$@ to confirm this change.";
 "secretsGrantProjects" = "In these projects";
-"secretsGrantReadOnlyHome" = "This computer cannot confirm a change and no paired computer that approves uses is set up. Pair one, then change this here.";
-"secretsGrantReadOnlyWindow" = "Only a computer that approves uses can change this. Open Settings → Secrets on the computer that runs Infinitary, or on one you approved.";
+"secretsGrantReadOnlyHome" = "This computer cannot confirm a change, and no paired computer that approves uses has Infinitary open. Open Infinitary on one, or pair one, then change this here.";
+"secretsGrantReadOnlyWindow" = "Only a computer that approves uses can change this. Open Settings → Secrets on the computer where your first mate lives, or on one you approved.";
 "secretsGrantRemoved" = "%1$@ has no Always allowed rule now. Saved decisions and task allowances still apply.";
 "secretsGrantSave" = "Save Always allowed";
 "secretsGrantSaved" = "%1$@ is always allowed where you picked.";

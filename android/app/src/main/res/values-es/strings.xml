@@ -5254,8 +5254,8 @@
     <string name="secretsGrantNoProjects">Primero agrega un proyecto; «Siempre permitido» solo cubre los proyectos que elijas.</string>
     <string name="secretsGrantOnMac">Abre Ajustes → Secrets en %1$s para confirmar este cambio.</string>
     <string name="secretsGrantProjects">En estos proyectos</string>
-    <string name="secretsGrantReadOnlyHome">Este equipo no puede confirmar un cambio y no hay ningún equipo vinculado que apruebe usos. Vincula uno y cambia esto aquí.</string>
-    <string name="secretsGrantReadOnlyWindow">Solo un equipo que aprueba usos puede cambiar esto. Abre Ajustes → Secrets en el equipo donde se ejecuta Infinitary o en uno que hayas aprobado.</string>
+    <string name="secretsGrantReadOnlyHome">Esta computadora no puede confirmar un cambio y ninguna computadora vinculada que apruebe usos tiene Infinitary abierto. Abre Infinitary en una o vincula una y cambia esto aquí.</string>
+    <string name="secretsGrantReadOnlyWindow">Solo una computadora que aprueba usos puede cambiar esto. Abre Ajustes → Secrets en la computadora donde vive tu primer oficial o en una que hayas aprobado.</string>
     <string name="secretsGrantRemoved">%1$s ya no tiene una regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.</string>
     <string name="secretsGrantSave">Guardar «Siempre permitido»</string>
     <string name="secretsGrantSaved">%1$s está siempre permitido donde elegiste.</string>

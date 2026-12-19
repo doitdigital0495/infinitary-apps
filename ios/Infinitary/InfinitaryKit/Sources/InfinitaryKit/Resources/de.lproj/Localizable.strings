@@ -4331,8 +4331,8 @@
 "secretsGrantNoProjects" = "Füge zuerst ein Projekt hinzu; „Immer erlaubt“ gilt nur für die Projekte, die du wählst.";
 "secretsGrantOnMac" = "Öffne auf %1$@ Einstellungen → Secrets, um diese Änderung zu bestätigen.";
 "secretsGrantProjects" = "In diesen Projekten";
-"secretsGrantReadOnlyHome" = "Dieser Computer kann eine Änderung nicht bestätigen, und es ist kein gekoppelter Computer eingerichtet, der Nutzungen freigibt. Koppele einen und ändere es dann hier.";
-"secretsGrantReadOnlyWindow" = "Das kann nur ein Computer ändern, der Nutzungen freigibt. Öffne Einstellungen → Secrets auf dem Computer, auf dem Infinitary läuft, oder auf einem, den du freigegeben hast.";
+"secretsGrantReadOnlyHome" = "Dieser Computer kann eine Änderung nicht bestätigen, und auf keinem gekoppelten Computer, der Nutzungen freigibt, ist Infinitary geöffnet. Öffne Infinitary auf einem oder koppele einen und ändere es dann hier.";
+"secretsGrantReadOnlyWindow" = "Das kann nur ein Computer ändern, der Nutzungen freigibt. Öffne Einstellungen → Secrets auf dem Computer, auf dem dein erster Offizier lebt, oder auf einem, den du freigegeben hast.";
 "secretsGrantRemoved" = "%1$@ hat jetzt keine Regel „Immer erlaubt“. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.";
 "secretsGrantSave" = "„Immer erlaubt“ speichern";
 "secretsGrantSaved" = "%1$@ ist dort immer erlaubt, wo du es gewählt hast.";

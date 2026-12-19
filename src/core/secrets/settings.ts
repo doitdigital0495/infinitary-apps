@@ -50,7 +50,6 @@ import { answersForRows } from "./answersForRows";
 import { answersForUse, withoutKept } from "./answersForUse";
 import {
   checkedFacts,
-  type SecretAllowsWhere,
   type SecretAsk,
   secretAllowsWhere,
   secretApprovalBody,

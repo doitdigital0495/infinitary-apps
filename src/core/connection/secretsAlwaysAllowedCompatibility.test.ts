@@ -1,4 +1,4 @@
-import { secretHistorySchema, secretsViewSchema } from "@shared/secrets";
+import { secretHistorySchema, secretQuestionSchema, secretsViewSchema } from "@shared/secrets";
 import { expect, it } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { home } from "../../../tests/helpers/connectionHome";
@@ -7,10 +7,12 @@ import type { CoreDispatch } from "../dispatcher";
 
 // Always allowed on a Secrets row (`secrets-always-allowed.md`): an older view
 // reads the Secrets view strictly and knows neither `grants`, `grantChoices`
-// nor the `grant` mark on a history line, so it is sent none of them.
+// nor the `grant` mark on a history line or on an open question, so it is
+// sent none of them.
 const olderSecrets = secretsViewSchema
-  .omit({ grants: true, grantChoices: true })
+  .omit({ grants: true, grantChoices: true, question: true })
   .extend({
+    question: secretQuestionSchema.omit({ grant: true }).strict().nullable().optional(),
     history: secretsViewSchema.shape.history.element.omit({ grant: true }).strict().array(),
   })
   .strict();
@@ -28,6 +30,15 @@ async function setup() {
         { id: "home", label: "Studio" },
         { id: "work-1", label: "Workstation" },
       ],
+    },
+    // A handed-off Always allowed change, placed on the row as a Forget question.
+    question: {
+      grant: true as const,
+      about: { kind: "forget" as const, ref: "staging" },
+      title: "Confirm that the crew may always use Staging where you picked.",
+      lines: ["Confirm the change below."],
+      confirm: { label: "Confirm", pass: "pass-1" },
+      keep: { label: "Keep", pass: "pass-2" },
     },
     history: [
       {
@@ -62,6 +73,8 @@ it("sends an older view the Secrets view without Always allowed, and a current v
   expect(olderSecrets.safeParse(read).success).toBe(true);
   expect(read.grants).toBeUndefined();
   expect(read.grantChoices).toBeUndefined();
+  expect(read.question).not.toHaveProperty("grant");
+  expect(read.question?.about).toEqual({ kind: "forget", ref: "staging" });
   expect(read.history[0]).not.toHaveProperty("grant");
   expect(read.history[0]?.approval).toBe("rule");
   expect(secretsViewSchema.parse(await current.invoke("inf:secrets:view", []))).toEqual(

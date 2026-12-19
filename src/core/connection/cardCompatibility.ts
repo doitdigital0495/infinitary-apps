@@ -401,12 +401,17 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     "entries" in value &&
     Array.isArray((value as { entries?: unknown }).entries)
   ) {
-    const view = value as { entries: object[]; history?: object[] };
+    const view = value as { entries: object[]; history?: object[]; question?: unknown };
     const onepassword = unread.includes("onepassword");
     const dropped = [
       ...(onepassword ? ["onepasswordConnected"] : []),
       ...(unread.includes("alwaysAllowed") ? ["grants", "grantChoices"] : []),
     ];
+    // A grant question reads as the Forget question it is placed as.
+    const question =
+      unread.includes("alwaysAllowed") && view.question && typeof view.question === "object"
+        ? { question: without(view.question, ["grant"]) }
+        : {};
     const entryFields = onepassword ? ["linked"] : [];
     const historyFields = [
       ...(onepassword ? ["linked"] : []),
@@ -414,6 +419,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     ];
     return {
       ...(without(view, dropped) as object),
+      ...question,
       entries: view.entries.map((entry) => without(entry, entryFields)),
       ...(Array.isArray(view.history)
         ? { history: view.history.map((item) => without(item, historyFields)) }

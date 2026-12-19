@@ -4886,8 +4886,8 @@
     <string name="secretsGrantNoProjects">先にプロジェクトを追加してください。「常に許可」は選んだプロジェクトだけが対象です。</string>
     <string name="secretsGrantOnMac">この変更を確認するには、%1$sで設定 → Secrets を開いてください。</string>
     <string name="secretsGrantProjects">これらのプロジェクトで</string>
-    <string name="secretsGrantReadOnlyHome">このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターもありません。1台ペアリングしてから、ここで変更してください。</string>
-    <string name="secretsGrantReadOnlyWindow">これを変更できるのは、利用を承認するコンピューターだけです。Infinitary が動いているコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。</string>
+    <string name="secretsGrantReadOnlyHome">このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターでも Infinitary が開かれていません。どれかで Infinitary を開くかペアリングしてから、ここで変更してください。</string>
+    <string name="secretsGrantReadOnlyWindow">これを変更できるのは、利用を承認するコンピューターだけです。一等航海士がいるコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。</string>
     <string name="secretsGrantRemoved">%1$sの「常に許可」ルールはなくなりました。保存済みの判断とタスクの許可は引き続き有効です。</string>
     <string name="secretsGrantSave">「常に許可」を保存</string>
     <string name="secretsGrantSaved">%1$sは選んだ範囲でいつでも許可されています。</string>

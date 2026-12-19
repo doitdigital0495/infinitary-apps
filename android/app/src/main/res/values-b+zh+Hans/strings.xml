@@ -4886,8 +4886,8 @@
     <string name="secretsGrantNoProjects">请先添加项目；“始终允许”只涵盖你选择的项目。</string>
     <string name="secretsGrantOnMac">请在 %1$s 上打开“设置 → Secrets”以确认此更改。</string>
     <string name="secretsGrantProjects">在这些项目中</string>
-    <string name="secretsGrantReadOnlyHome">这台电脑无法确认更改，也没有已配对且可批准使用的电脑。请先配对一台，再在此处更改。</string>
-    <string name="secretsGrantReadOnlyWindow">只有批准使用的电脑才能更改此项。请在运行 Infinitary 的电脑或你已批准的电脑上打开“设置 → Secrets”。</string>
+    <string name="secretsGrantReadOnlyHome">这台电脑无法确认更改，且没有已配对并可批准使用的电脑打开了 Infinitary。请在其中一台上打开 Infinitary 或先配对一台，再在此处更改。</string>
+    <string name="secretsGrantReadOnlyWindow">只有批准使用的电脑才能更改此项。请在你的大副所在的电脑或你已批准的电脑上打开“设置 → Secrets”。</string>
     <string name="secretsGrantRemoved">%1$s不再有“始终允许”规则。已保存的决定和任务允许仍然有效。</string>
     <string name="secretsGrantSave">保存“始终允许”</string>
     <string name="secretsGrantSaved">%1$s在你选定的范围内始终被允许。</string>

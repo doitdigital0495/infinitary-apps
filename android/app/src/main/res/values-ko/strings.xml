@@ -4886,8 +4886,8 @@
     <string name="secretsGrantNoProjects">먼저 프로젝트를 추가하세요. 항상 허용은 선택한 프로젝트에만 적용됩니다.</string>
     <string name="secretsGrantOnMac">이 변경을 확인하려면 %1$s에서 설정 → Secrets를 여세요.</string>
     <string name="secretsGrantProjects">이 프로젝트에서</string>
-    <string name="secretsGrantReadOnlyHome">이 컴퓨터는 변경을 확인할 수 없고, 사용을 승인하는 페어링된 컴퓨터도 없습니다. 하나를 페어링한 뒤 여기서 바꾸세요.</string>
-    <string name="secretsGrantReadOnlyWindow">사용을 승인하는 컴퓨터만 이것을 바꿀 수 있습니다. Infinitary가 실행되는 컴퓨터나 승인한 컴퓨터에서 설정 → Secrets를 여세요.</string>
+    <string name="secretsGrantReadOnlyHome">이 컴퓨터는 변경을 확인할 수 없고, 사용을 승인하는 페어링된 컴퓨터 중 Infinitary가 열려 있는 것이 없습니다. 하나에서 Infinitary를 열거나 페어링한 뒤 여기서 바꾸세요.</string>
+    <string name="secretsGrantReadOnlyWindow">사용을 승인하는 컴퓨터만 이것을 바꿀 수 있습니다. 일등항해사가 있는 컴퓨터나 승인한 컴퓨터에서 설정 → Secrets를 여세요.</string>
     <string name="secretsGrantRemoved">%1$s의 항상 허용 규칙이 없어졌습니다. 저장된 결정과 작업 허용은 계속 적용됩니다.</string>
     <string name="secretsGrantSave">항상 허용 저장</string>
     <string name="secretsGrantSaved">%1$s은(는) 선택한 범위에서 항상 허용됩니다.</string>

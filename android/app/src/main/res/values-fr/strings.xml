@@ -5254,8 +5254,8 @@
     <string name="secretsGrantNoProjects">Ajoutez d’abord un projet ; « Toujours autorisé » ne couvre que les projets que vous choisissez.</string>
     <string name="secretsGrantOnMac">Ouvrez Réglages → Secrets sur %1$s pour confirmer cette modification.</string>
     <string name="secretsGrantProjects">Dans ces projets</string>
-    <string name="secretsGrantReadOnlyHome">Cet ordinateur ne peut pas confirmer une modification et aucun ordinateur associé qui approuve les usages n\'est configuré. Associez-en un, puis modifiez ceci ici.</string>
-    <string name="secretsGrantReadOnlyWindow">Seul un ordinateur qui approuve les usages peut modifier ceci. Ouvrez Réglages → Secrets sur l\'ordinateur où Infinitary tourne ou sur un ordinateur que vous avez approuvé.</string>
+    <string name="secretsGrantReadOnlyHome">Cet ordinateur ne peut pas confirmer une modification et aucun ordinateur associé qui approuve les usages n’a Infinitary ouvert. Ouvrez Infinitary sur l’un d’eux ou associez-en un, puis modifiez ceci ici.</string>
+    <string name="secretsGrantReadOnlyWindow">Seul un ordinateur qui approuve les usages peut modifier ceci. Ouvrez Réglages → Secrets sur l’ordinateur où vit votre second ou sur un ordinateur que vous avez approuvé.</string>
     <string name="secretsGrantRemoved">%1$s n’a plus de règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.</string>
     <string name="secretsGrantSave">Enregistrer « Toujours autorisé »</string>
     <string name="secretsGrantSaved">%1$s est toujours autorisé là où vous l’avez choisi.</string>
