@@ -60598,23 +60598,39 @@
         "type": "array",
         "prefixItems": [
           {
-            "type": "object",
-            "properties": {
-              "token": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 16384
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 16384
+                  },
+                  "replace": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "additionalProperties": false
               },
-              "desktopAccount": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 256
-              },
-              "replace": {
-                "type": "boolean"
+              {
+                "type": "object",
+                "properties": {
+                  "desktopAccount": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "desktopAccount"
+                ],
+                "additionalProperties": false
               }
-            },
-            "additionalProperties": false
+            ]
           }
         ],
         "items": false,

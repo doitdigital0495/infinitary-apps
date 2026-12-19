@@ -63,11 +63,11 @@ export function integrationHandlers(
     "inf:integrations:bank:link-finish": (input) => services.integrations.bank.linkFinish(input),
     "inf:integrations:bank:link-cancel": (input) => services.integrations.bank.linkCancel(input),
     "inf:integrations:onepassword:connect": async (input) => {
-      if (input.desktopAccount !== undefined) {
+      if ("desktopAccount" in input) {
         await services.onepassword.connectDesktop(input.desktopAccount);
         return services.integrations.changed();
       }
-      const token = Buffer.from(input.token ?? "", "utf8");
+      const token = Buffer.from(input.token, "utf8");
       try {
         if (input.replace) await services.onepassword.replaceToken(token);
         else await services.onepassword.connect(token);

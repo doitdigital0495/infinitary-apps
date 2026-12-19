@@ -37,15 +37,34 @@ export type OnePasswordFieldValue = {
   itemUpdatedAt?: number;
 };
 
+/**
+ * `signal` aborts when the caller stopped waiting: a call that was held up (1Password's
+ * own prompt) starts no further SDK call once it is aborted and drops what it read.
+ */
 export type OnePasswordClient = {
-  listVaults(token: Buffer): Promise<OnePasswordVault[]>;
-  listItems(token: Buffer, vaultId: string): Promise<OnePasswordItemSummary[]>;
-  getItemFields(token: Buffer, vaultId: string, itemId: string): Promise<OnePasswordItemFields>;
+  listVaults(token: Buffer, signal?: AbortSignal): Promise<OnePasswordVault[]>;
+  listItems(
+    token: Buffer,
+    vaultId: string,
+    signal?: AbortSignal,
+  ): Promise<OnePasswordItemSummary[]>;
+  getItemFields(
+    token: Buffer,
+    vaultId: string,
+    itemId: string,
+    signal?: AbortSignal,
+  ): Promise<OnePasswordItemFields>;
+  /**
+   * Reads exactly one field, by its id or, for a linked field pasted as a reference,
+   * its name, inside `sectionId` when given. No sibling field is read.
+   */
   readFieldValue(
     token: Buffer,
     vaultId: string,
     itemId: string,
     fieldId: string,
+    sectionId?: string,
+    signal?: AbortSignal,
   ): Promise<OnePasswordFieldValue | undefined>;
 };
 
@@ -176,11 +195,14 @@ export function standInOnePasswordClient(
         })),
       };
     },
-    async readFieldValue(token, vaultId, itemId, fieldId) {
+    async readFieldValue(token, vaultId, itemId, fieldId, sectionId) {
       const data = await prompt(token);
       const vault = data.vaults.find((v) => v.id === vaultId);
       const item = vault?.items.find((i) => i.id === itemId);
-      const field = item?.fields.find((f) => f.id === fieldId);
+      const field = item?.fields.find(
+        (f) =>
+          (f.id === fieldId || f.label === fieldId) && (!sectionId || f.sectionId === sectionId),
+      );
       if (!vault || !item || !field) return undefined;
       return {
         value: Buffer.from(field.value, "utf8"),

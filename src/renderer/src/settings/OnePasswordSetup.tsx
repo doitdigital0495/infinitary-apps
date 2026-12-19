@@ -24,6 +24,7 @@ export function OnePasswordSetup({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [support, setSupport] = useState<OnePasswordDesktopSupportView | null>(null);
+  const [supportRead, setSupportRead] = useState(false);
   const [choice, setChoice] = useState<"account" | "service" | null>(null);
   const [accountName, setAccountName] = useState("");
   const fieldId = useId();
@@ -34,15 +35,23 @@ export function OnePasswordSetup({
     let live = true;
     void window.infinitary.integrations.onepassword.desktop().then(
       (next) => {
-        if (live) setSupport(next);
+        if (live) {
+          setSupport(next);
+          setSupportRead(true);
+        }
       },
-      () => {},
+      () => {
+        if (live) setSupportRead(true);
+      },
     );
     return () => {
       live = false;
     };
   }, [replace]);
 
+  // The form shows nothing to type into until this computer says whether an own account is
+  // offered, so the default route never switches under someone who started typing.
+  const ready = replace || supportRead;
   const accountOffered = !replace && support?.state === "available";
   const mode = replace ? "service" : (choice ?? (accountOffered ? "account" : "service"));
 
@@ -150,7 +159,7 @@ export function OnePasswordSetup({
           )}
         </div>
       )}
-      {mode === "account" ? (
+      {!ready ? null : mode === "account" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
           <label
             htmlFor={accountId}
@@ -204,7 +213,7 @@ export function OnePasswordSetup({
           type="submit"
           variant="primary"
           size="sm"
-          disabled={busy}
+          disabled={busy || !ready}
           data-onepassword-submit=""
         >
           {busy

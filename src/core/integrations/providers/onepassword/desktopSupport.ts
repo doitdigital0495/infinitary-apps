@@ -44,20 +44,29 @@ function libraryPaths(platform: NodeJS.Platform, home: string): string[] {
  * `DISPLAY` nor `WAYLAND_DISPLAY` has no screen to show it on; macOS and
  * Windows always have one when a person is signed in.
  */
-export function onePasswordDesktopState(
+export async function onePasswordDesktopState(
   options: {
     platform?: NodeJS.Platform;
     env?: Readonly<Record<string, string | undefined>>;
     exists?: (path: string) => boolean;
     home?: string;
+    /** Whether a person's own session has a screen, asked only on Linux (src/main/host/sessionScreen.ts). */
+    screen?: () => Promise<boolean>;
   } = {},
-): OnePasswordDesktopState {
+): Promise<OnePasswordDesktopState> {
   const platform = options.platform ?? hostPlatform();
   const exists = options.exists ?? existsSync;
   const env = options.env ?? process.env;
   if (!libraryPaths(platform, options.home ?? homedir()).some((path) => exists(path))) {
     return "no-app";
   }
-  if (platform === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY) return "no-screen";
+  if (platform === "linux") {
+    // A headless run points DISPLAY at a private display nobody sees, so its own
+    // environment says nothing; the session's screen, read before that, does.
+    const seen = options.screen
+      ? await options.screen()
+      : Boolean(env.DISPLAY || env.WAYLAND_DISPLAY);
+    if (!seen) return "no-screen";
+  }
   return "available";
 }

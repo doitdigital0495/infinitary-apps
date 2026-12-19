@@ -16,31 +16,40 @@ export function sdkOnePasswordClient(
   version: string,
   mode: "service-account" | "desktop" = "service-account",
 ): OnePasswordClient {
-  async function connect(credential: Buffer) {
+  /** Stops a call a caller no longer waits for before it starts another SDK call. */
+  function live(signal: AbortSignal | undefined): void {
+    if (signal?.aborted) throw new Error("1Password call abandoned");
+  }
+
+  async function connect(credential: Buffer, signal?: AbortSignal) {
     const text = credential.toString("utf8");
-    return createClient({
+    const client = await createClient({
       auth: mode === "desktop" ? new DesktopAuth(text) : text,
       integrationName: "Infinitary",
       integrationVersion: version,
     });
+    live(signal);
+    return client;
   }
 
   return {
-    async listVaults(token) {
-      const client = await connect(token);
+    async listVaults(token, signal) {
+      const client = await connect(token, signal);
       // `@1password/sdk` exposes no API to identify the service account's own
       // accessor UUID, so we list accessible vaults only and show static
       // read-only guidance in Settings instead of inspecting other accessors.
       const overviews = await client.vaults.list({ decryptDetails: true });
+      live(signal);
       return overviews.map((overview) => ({
         id: overview.id,
         name: overview.title || overview.id,
       }));
     },
 
-    async listItems(token, vaultId) {
-      const client = await connect(token);
+    async listItems(token, vaultId, signal) {
+      const client = await connect(token, signal);
       const items = await client.items.list(vaultId);
+      live(signal);
       return items.map((item) => ({
         id: item.id,
         title: item.title || item.id,
@@ -49,12 +58,16 @@ export function sdkOnePasswordClient(
       }));
     },
 
-    async getItemFields(token, vaultId, itemId) {
-      const client = await connect(token);
+    async getItemFields(token, vaultId, itemId, signal) {
+      // `items.get` is the SDK's only way to name an item's fields, and it loads their
+      // values with it, so an own account never browses fields: it links by reference.
+      if (mode === "desktop") throw new Error("Link an own-account item by its reference.");
+      const client = await connect(token, signal);
       const [vault, item] = await Promise.all([
         client.vaults.getOverview(vaultId).catch(() => undefined),
         client.items.get(vaultId, itemId),
       ]);
+      live(signal);
       const sections = new Map(item.sections.map((section) => [section.id, section.title]));
       return {
         vaultId,
@@ -75,19 +88,27 @@ export function sdkOnePasswordClient(
       };
     },
 
-    async readFieldValue(token, vaultId, itemId, fieldId) {
-      const client = await connect(token);
-      const [vault, item] = await Promise.all([
+    async readFieldValue(token, vaultId, itemId, fieldId, sectionId, signal) {
+      const client = await connect(token, signal);
+      // Resolves the one field's reference, so no sibling field of the item is read here.
+      const reference = ["op:/", vaultId, itemId, ...(sectionId ? [sectionId] : []), fieldId]
+        .map((part, index) => (index === 0 ? part : encodeURIComponent(part)))
+        .join("/");
+      const value = await client.secrets.resolve(reference).catch(() => undefined);
+      live(signal);
+      if (typeof value !== "string" || value.length === 0) return undefined;
+      const [vault, overviews] = await Promise.all([
         client.vaults.getOverview(vaultId).catch(() => undefined),
-        client.items.get(vaultId, itemId),
+        client.items.list(vaultId).catch(() => []),
       ]);
-      const field = item.fields.find((one) => one.id === fieldId);
-      if (!field || typeof field.value !== "string" || field.value.length === 0) return undefined;
+      const overview = overviews.find((one) => one.id === itemId);
       return {
-        value: Buffer.from(field.value, "utf8"),
+        value: Buffer.from(value, "utf8"),
         vaultName: vault?.title || vaultId,
-        itemName: item.title || item.id,
-        ...(item.updatedAt instanceof Date ? { itemUpdatedAt: item.updatedAt.getTime() } : {}),
+        itemName: overview?.title || itemId,
+        ...(overview?.updatedAt instanceof Date
+          ? { itemUpdatedAt: overview.updatedAt.getTime() }
+          : {}),
       };
     },
   };

@@ -293,11 +293,13 @@ Voir aussi [Vos autres ordinateurs](/fr/your-other-computers/#move-your-first-ma
 
 ## Lier depuis 1Password {#link-from-1password}
 
-Une fois un compte de service 1Password connecté dans **Réglages** → **Intégrations**, vous pouvez lier des éléments directement depuis 1Password sans copier leurs valeurs dans Infinitary.
+Une fois un compte de service 1Password connecté dans **Réglages** → **Intégrations**, vous pouvez lier des éléments directement depuis 1Password sans copier leurs valeurs dans Infinitary. Cela fonctionne avec votre propre compte comme avec un compte de service.
 
 1. Choisissez **Lier depuis 1Password** dans **Réglages** → **Secrets**, ou **Choisir depuis 1Password** sur la carte de demande d'un équipier.
 2. Sélectionnez un coffre, un élément et un champ par leur nom, ou collez une référence secrète 1Password (`op://Vault/Item/field`).
 3. Donnez un **Nom** et un **Lieu** facultatif, puis choisissez **Lier l'identifiant**.
+
+Avec votre propre compte, collez la référence à l'étape 2 : Infinitary ne liste jamais les champs d'un élément avant que vous ne l'ayez lié.
 
 Les nouveaux liens commencent à **Vous demande**.
 À chaque exécution autorisée, Infinitary lit la valeur en direct depuis 1Password, la transmet uniquement au programme approuvé et l'efface de la mémoire sans mise en cache.

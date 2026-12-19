@@ -152,6 +152,7 @@ export async function createServices(
   // `accepted`: told once the saved data is accepted, before anything starts; it may throw to start nothing.
   options: {
     computerLanguage?: string;
+    humanScreen?: () => Promise<boolean>;
     paused?: boolean;
     accepted?: () => void;
     policy?: ManagedPolicyOwner;
@@ -749,6 +750,7 @@ export async function createServices(
     rejoinLinks: () => integrationSecrets?.rejoinLinks() ?? Promise.resolve(),
     onOnePasswordChanged: () => emit("inf:secrets:changed", {}),
     computerName: () => devices.names.own() ?? sourceComputer,
+    ...(options.humanScreen ? { screen: options.humanScreen } : {}),
   });
   forges.attachIntegrations(() => integrations.changed());
   // Personal extensions: seed the workspace, compile what is there, watch it

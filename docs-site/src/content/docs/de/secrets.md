@@ -293,11 +293,13 @@ Siehe auch [Deine anderen Computer](/de/your-other-computers/#move-your-first-ma
 
 ## Aus 1Password verknüpfen {#link-from-1password}
 
-Sobald du einen 1Password-Service-Account unter **Einstellungen** → **Integrationen** verbunden hast, kannst du Einträge direkt aus 1Password verknüpfen, ohne Werte nach Infinitary zu kopieren.
+Sobald du einen 1Password-Service-Account unter **Einstellungen** → **Integrationen** verbunden hast, kannst du Einträge direkt aus 1Password verknüpfen, ohne Werte nach Infinitary zu kopieren. Das gilt für dein eigenes Konto und für einen Service-Account.
 
 1. Wähle **Aus 1Password verknüpfen** unter **Einstellungen** → **Secrets** oder **Aus 1Password wählen** auf der Anfragekarte eines Crewmitglieds.
 2. Wähle Tresor, Eintrag und Feld nach Namen aus oder füge eine 1Password-Secret-Referenz (`op://Vault/Item/field`) ein.
 3. Gib einen **Namen** und optional einen **Ort** an und wähle **Zugangsdaten verknüpfen**.
+
+Füge bei deinem eigenen Konto in Schritt 2 die Referenz ein: Infinitary listet die Felder eines Eintrags nie auf, bevor du ihn verknüpfst.
 
 Neue Verknüpfungen starten mit **Fragt dich**.
 Bei jeder erlaubten Ausführung liest Infinitary den aktuellen Wert live aus 1Password, übergibt ihn nur dem genehmigten Programm und löscht ihn ohne Zwischenspeicherung wieder aus dem Speicher.

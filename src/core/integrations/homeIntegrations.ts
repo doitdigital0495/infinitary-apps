@@ -74,7 +74,7 @@ export function startHomeIntegrations(options: {
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
   standIns: Pick<
     StandIns,
-    "integrationDir" | "inboxLinkDir" | "onepassword" | "onepasswordPromptMs"
+    "integrationDir" | "inboxLinkDir" | "onepassword" | "onepasswordPromptMs" | "onepasswordDesktop"
   >;
   /** The folder of the app's own task commands, the inbox's among them. */
   axiBinDir: string;
@@ -103,6 +103,8 @@ export function startHomeIntegrations(options: {
   rejoinLinks: () => Promise<void>;
   /** This computer's name, for words about where 1Password's prompt waits. */
   computerName?: () => string;
+  /** Whether a person's own session has a screen (src/main/host/sessionScreen.ts). */
+  screen?: () => Promise<boolean>;
   /** Called when 1Password connection state changes so Settings -> Secrets refreshes. */
   onOnePasswordChanged?: () => void;
 }): HomeIntegrations {
@@ -201,7 +203,10 @@ export function startHomeIntegrations(options: {
       ? standInOnePasswordClient(standIns.onepassword, "desktop")
       : sdkOnePasswordClient(host.app.version, "desktop"),
     ...(options.computerName ? { computerName: options.computerName } : {}),
-    ...(standIns.onepassword ? { desktopState: () => "available" as const } : {}),
+    ...(options.screen ? { screen: options.screen } : {}),
+    ...(standIns.onepassword
+      ? { desktopState: () => standIns.onepasswordDesktop ?? ("available" as const) }
+      : {}),
     ...(standIns.onepassword && standIns.onepasswordPromptMs
       ? { promptMs: standIns.onepasswordPromptMs }
       : {}),

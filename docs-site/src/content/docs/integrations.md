@@ -395,7 +395,9 @@ It exposes no agent actions: your first mate and crew never browse your vaults o
 
 1. Under **Connections**, choose **1Password**.
 2. Choose **Your own 1Password account** and type the account name your 1Password app shows, or choose **A service account**, paste its token into the masked token field and choose **Connect 1Password**.
-3. Infinitary keeps the token hidden in Secrets, lists the vaults the token can reach, recommends a read-only token, and warns you if it reaches more than one vault.
+3. With a service account, Infinitary keeps the token hidden in Secrets, lists the vaults the token can reach, recommends a read-only token, and warns you if it reaches more than one vault.
+
+With your own account, Infinitary keeps only the account name and lists no vaults; **Disconnect** forgets it and every linked item.
 
 Use a read-only service account limited to one dedicated vault.
 Choose **Replace token** to rotate the service account token, or **Disconnect** to forget the token and remove every linked 1Password item from Secrets.

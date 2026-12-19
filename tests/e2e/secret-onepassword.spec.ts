@@ -89,6 +89,8 @@ test("1Password live linked credentials: connect, link, inject with rotation, as
     await expect(intTab.locator('[data-integration-connect="onepassword"]')).toBeVisible();
     await intTab.locator('[data-integration-connect="onepassword"]').click();
     await expect(intTab.locator("[data-onepassword-setup]")).toBeVisible();
+    // The stand-in offers an own account too, so this journey picks the service account.
+    await intTab.locator('[data-onepassword-mode="service"]').click();
     await intTab.locator("[data-onepassword-token]").fill(SA_TOKEN);
     await intTab.locator("[data-onepassword-submit]").click();
 

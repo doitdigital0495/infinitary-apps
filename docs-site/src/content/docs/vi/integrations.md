@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "e90aab52cce4ce9f"
+    "7be4dff3598f41e7"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---
@@ -431,6 +431,8 @@ Tích hợp này không cung cấp hành động nào cho tác nhân: thuyền p
 1. Trong mục **Kết nối**, chọn **1Password**.
 2. Chọn **Tài khoản 1Password của chính bạn** và nhập tên tài khoản mà ứng dụng 1Password hiển thị, hoặc chọn **Tài khoản dịch vụ**, dán token vào ô ẩn và chọn **Kết nối 1Password**.
 3. Infinitary giữ mã thông báo ẩn trong Bí mật, liệt kê các kho có thể truy cập và cảnh báo nếu mã có quyền ghi hoặc truy cập nhiều hơn một kho.
+
+Với tài khoản của bạn, Infinitary chỉ giữ tên tài khoản và không liệt kê kho; **Ngắt kết nối** sẽ xóa tên đó cùng mọi mục đã liên kết.
 
 Hãy dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho riêng.
 Chọn **Thay mã thông báo** để xoay vòng mã, hoặc **Ngắt kết nối** để xóa mã và gỡ mọi mục 1Password đã liên kết khỏi Bí mật.

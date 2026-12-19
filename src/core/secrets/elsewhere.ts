@@ -83,6 +83,7 @@ export class SecretUsesElsewhere {
             state: found.state,
             ...exitOf(found),
             ...(found.reason ? { reason: found.reason } : {}),
+            ...(found.where ? { where: found.where } : {}),
           }
         : null;
     switch (input.op) {

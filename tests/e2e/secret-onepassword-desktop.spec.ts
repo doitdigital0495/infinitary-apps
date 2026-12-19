@@ -1,11 +1,12 @@
 import { execFile } from "node:child_process";
-import { chmodSync, existsSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, test } from "@playwright/test";
 import { decode } from "@toon-format/toon";
 import { hostEnv } from "../../src/core/hostEnv";
 import type { StandInOnePasswordData } from "../../src/core/integrations/providers/onepassword/client";
+import { SECRETS_CHECK_WORDS } from "../../src/core/secrets/commandWords";
 import { SECRETS_COMMAND } from "../../src/core/secrets/requests";
 import { SECRET_APPROVAL_CARD_WORDS } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -72,9 +73,11 @@ test("1Password own account: link by account name, then an unanswered prompt end
     await runFromSearch(app, page, "settings.secrets");
     const secTab = settingsSection(page, "secrets");
     await secTab.locator("[data-secret-link-op]").click();
-    await secTab.locator("[data-onepassword-vault]").selectOption("vault-own");
-    await secTab.locator("[data-onepassword-item]").selectOption("item-own");
-    await secTab.locator("[data-onepassword-field]").selectOption("field-own");
+    // An own account links by pasted reference: its fields are never listed, since the SDK
+    // lists them together with their values.
+    await expect(secTab.locator('[data-onepassword-mode="pick"]')).toHaveCount(0);
+    await secTab.locator("[data-onepassword-ref]").fill(`op://Personal/Staging API/credential`);
+    await secTab.locator("[data-onepassword-resolve]").click();
     await expect(secTab.locator("[data-secret-link-resolved]")).toContainText("Staging API");
     await secTab.locator("[data-secret-link-label]").fill("Staging API key");
     await secTab.locator("[data-secret-link-env]").fill("Staging");
@@ -82,15 +85,19 @@ test("1Password own account: link by account name, then an unanswered prompt end
     await expect(secTab.locator("[data-secret-link-form]")).toHaveCount(0);
     await page.keyboard.press("Escape");
 
-    // Nobody answers 1Password's prompt from here on.
-    writeFileSync(
-      fixturePath,
-      JSON.stringify({ ...opData, desktop: { account: ACCOUNT, prompt: "hang" } }),
-    );
-
     const project = realpathSync(scratchDir("secret-op-desktop-project-"));
+    const ran = join(project, "ran-without-value");
     const script = join(project, "check-op.sh");
-    writeFileSync(script, "#!/bin/sh\nexit 0\n");
+    writeFileSync(
+      script,
+      `#!/bin/sh
+touch "${ran}"
+case "$STAGING_KEY" in
+  "${VALUE}") exit 33 ;;
+  *) exit 99 ;;
+esac
+`,
+    );
     chmodSync(script, 0o755);
 
     const { shell, ref } = await app.evaluate(async (_electron, task) => {
@@ -109,40 +116,63 @@ test("1Password own account: link by account name, then an unanswered prompt end
     if (!bin) throw new Error("No command bin folder.");
     const cmdEnv = { ...hostEnv(), ...shell.env, PATH: [...shell.path, hostEnv().PATH].join(":") };
 
-    const req = await promisify(execFile)(
-      join(bin, SECRETS_COMMAND),
-      [
-        "inject",
-        "--env",
-        JSON.stringify({ STAGING_KEY: ref }),
-        "--reason",
-        "Read staging API",
-        "--id",
-        "op-desktop-use-1",
-        "--",
-        script,
-      ],
-      { cwd: project, env: cmdEnv, encoding: "utf8" },
-    );
-    const parsed = decode(req.stdout) as { receipt: { request: string } };
-    const card = shownCard(
-      page,
-      SECRET_APPROVAL_CARD_WORDS.titleProgram(["Staging API key"], "check-op.sh"),
-    );
-    await expect(card).toBeVisible();
-    await card.getByRole("button", { name: "Only this time" }).click();
-    await expect(card).toHaveCount(0);
-
-    await expect
-      .poll(async () => {
+    const inject = async (id: string) => {
+      const req = await promisify(execFile)(
+        join(bin, SECRETS_COMMAND),
+        [
+          "inject",
+          "--env",
+          JSON.stringify({ STAGING_KEY: ref }),
+          "--reason",
+          "Read staging API",
+          "--id",
+          id,
+          "--",
+          script,
+        ],
+        { cwd: project, env: cmdEnv, encoding: "utf8" },
+      );
+      const { receipt } = decode(req.stdout) as { receipt: { request: string } };
+      const card = shownCard(
+        page,
+        SECRET_APPROVAL_CARD_WORDS.titleProgram(["Staging API key"], "check-op.sh"),
+      );
+      await expect(card).toBeVisible();
+      await card.getByRole("button", { name: "Only this time" }).click();
+      await expect(card).toHaveCount(0);
+      return async () => {
         const res = await promisify(execFile)(
           join(bin, SECRETS_COMMAND),
-          ["status", parsed.receipt.request],
+          ["status", receipt.request],
           { cwd: project, env: cmdEnv, encoding: "utf8" },
         );
-        return (decode(res.stdout) as { receipt: { state: string; reason?: string } }).receipt;
-      })
+        return decode(res.stdout) as {
+          receipt: { state: string; reason?: string; exitCode?: number };
+          help?: string;
+        };
+      };
+    };
+
+    // An approved use delivers the value the prompt let through: exit 33 only for it.
+    const delivered = await inject("op-desktop-use-1");
+    await expect.poll(async () => (await delivered()).receipt.exitCode).toBe(33);
+    expect(existsSync(ran)).toBe(true);
+    rmSync(ran);
+
+    // Nobody answers 1Password's prompt from here on.
+    writeFileSync(
+      fixturePath,
+      JSON.stringify({ ...opData, desktop: { account: ACCOUNT, prompt: "hang" } }),
+    );
+    const stalled = await inject("op-desktop-use-2");
+    await expect
+      .poll(async () => (await stalled()).receipt)
       .toMatchObject({ state: "unavailable", reason: "onepassword-prompt" });
+    const help = (await stalled()).help ?? "";
+    const where = /waited on (.+?) and got no answer/.exec(help)?.[1];
+    expect(where).toBeTruthy();
+    expect(help).toBe(SECRETS_CHECK_WORDS.onePasswordPrompt(where ?? ""));
+    expect(existsSync(ran)).toBe(false);
 
     // Disconnect forgets the account name and every link.
     await runFromSearch(app, page, "settings.integrations");
@@ -160,3 +190,30 @@ test("1Password own account: link by account name, then an unanswered prompt end
     await launched.close();
   }
 });
+
+// Intent (INA-7): where no 1Password app or no screen exists, Settings says so and
+// offers the service account instead of the own-account link.
+for (const missing of ["no-app", "no-screen"] as const) {
+  test(`1Password own account: with ${missing} Settings says so and offers the service account`, async () => {
+    const fixturePath = join(scratchDir("secret-op-missing-"), "onepassword.json");
+    writeFileSync(fixturePath, JSON.stringify({ token: "ops_invented_unused", vaults: [] }));
+    const launched = await launchSecrets({
+      env: {
+        INFINITARY_STAND_IN_ONEPASSWORD: fixturePath,
+        INFINITARY_STAND_IN_ONEPASSWORD_DESKTOP: missing,
+      },
+    });
+    try {
+      const { app, page } = launched;
+      await runFromSearch(app, page, "settings.integrations");
+      const intTab = settingsSection(page, "integrations");
+      await intTab.locator('[data-integration-connect="onepassword"]').click();
+      await expect(intTab.locator(`[data-onepassword-${missing}]`)).toBeVisible();
+      await expect(intTab.locator('[data-onepassword-mode="account"]')).toBeDisabled();
+      await expect(intTab.locator('[data-onepassword-mode="service"]')).toBeChecked();
+      await expect(intTab.locator("[data-onepassword-token]")).toBeVisible();
+    } finally {
+      await launched.close();
+    }
+  });
+}

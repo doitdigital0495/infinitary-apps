@@ -388,18 +388,17 @@ export const onePasswordViewSchema = z.strictObject({
 });
 export type OnePasswordRowView = z.infer<typeof onePasswordViewSchema>;
 
-export const onePasswordConnectInputSchema = z
-  .strictObject({
+export const onePasswordConnectInputSchema = z.union([
+  z.strictObject({
     token: z
       .string()
       .min(1)
-      .max(16 * 1024)
-      .optional(),
-    /** The account name as 1Password's app shows it, for the desktop sign-in. */
-    desktopAccount: z.string().trim().min(1).max(256).optional(),
+      .max(16 * 1024),
     replace: z.boolean().optional(),
-  })
-  .refine((input) => (input.token === undefined) !== (input.desktopAccount === undefined));
+  }),
+  /** The account name as 1Password's app shows it, for the desktop sign-in; it has no token to replace. */
+  z.strictObject({ desktopAccount: z.string().trim().min(1).max(256) }),
+]);
 export type OnePasswordConnectInput = z.infer<typeof onePasswordConnectInputSchema>;
 
 /** Whether 1Password's own prompt can appear on the computer that keeps Secrets. */

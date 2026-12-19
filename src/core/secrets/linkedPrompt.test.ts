@@ -5,6 +5,7 @@ import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { placedSecretUseAnswerSchema } from "../../shared/workSecrets";
 import { hostEnv } from "../hostEnv";
+import { DELIVERY_WORDS } from "../orchestrator/deliveryWakes";
 import type { FreshAuthentication } from "./approvals";
 import { SECRETS_CHECK_WORDS } from "./commandWords";
 import { forOlderComputer, withoutPromptReason } from "./elsewhere";
@@ -101,5 +102,21 @@ describe("a linked use that waits on 1Password's prompt", () => {
       receipt: { request: "r2", state: "unavailable" as const, reason: "confirmation" as const },
     };
     expect(withoutPromptReason(confirmation)).toEqual(confirmation);
+  });
+
+  it("says where 1Password waits in the completion notice a crew member hears", () => {
+    const words = DELIVERY_WORDS["secrets-use-ended"](
+      {
+        kind: "secrets-use-ended",
+        receipt: {
+          request: "r1",
+          state: "unavailable",
+          reason: "onepassword-prompt",
+          where: "Test Workstation",
+        },
+      },
+      { ways: [], text: "" },
+    );
+    expect(words).toContain(SECRETS_CHECK_WORDS.onePasswordPrompt("Test Workstation"));
   });
 });

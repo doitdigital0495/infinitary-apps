@@ -6,15 +6,19 @@ import { onePasswordDesktopState } from "./desktopSupport";
 const LINUX_LIBRARY = "/opt/1Password/libop_sdk_ipc_client.so";
 
 describe("onePasswordDesktopState", () => {
-  it("is no-app when the app's library is in none of the places the SDK searches", () => {
+  it("is no-app when the app's library is in none of the places the SDK searches", async () => {
     expect(
-      onePasswordDesktopState({ platform: "linux", env: { DISPLAY: ":0" }, exists: () => false }),
+      await onePasswordDesktopState({
+        platform: "linux",
+        env: { DISPLAY: ":0" },
+        exists: () => false,
+      }),
     ).toBe("no-app");
   });
 
-  it("is no-screen on Linux with the app but neither a display nor a Wayland session", () => {
+  it("is no-screen on Linux with the app but neither a display nor a Wayland session", async () => {
     expect(
-      onePasswordDesktopState({
+      await onePasswordDesktopState({
         platform: "linux",
         env: {},
         exists: (path) => path === LINUX_LIBRARY,
@@ -22,16 +26,27 @@ describe("onePasswordDesktopState", () => {
     ).toBe("no-screen");
   });
 
-  it("is available with the app and a screen, and on a Mac with the app alone", () => {
+  it("is no-screen when only a headless run's private display is set and no session has a screen", async () => {
     expect(
-      onePasswordDesktopState({
+      await onePasswordDesktopState({
+        platform: "linux",
+        env: { DISPLAY: ":99" },
+        exists: (path) => path === LINUX_LIBRARY,
+        screen: async () => false,
+      }),
+    ).toBe("no-screen");
+  });
+
+  it("is available with the app and a screen, and on a Mac with the app alone", async () => {
+    expect(
+      await onePasswordDesktopState({
         platform: "linux",
         env: { WAYLAND_DISPLAY: "wayland-0" },
         exists: (path) => path === LINUX_LIBRARY,
       }),
     ).toBe("available");
     expect(
-      onePasswordDesktopState({
+      await onePasswordDesktopState({
         platform: "darwin",
         env: {},
         exists: (path) =>
@@ -40,9 +55,9 @@ describe("onePasswordDesktopState", () => {
     ).toBe("available");
   });
 
-  it("finds the Windows library under the person's own folder", () => {
+  it("finds the Windows library under the person's own folder", async () => {
     expect(
-      onePasswordDesktopState({
+      await onePasswordDesktopState({
         platform: "win32",
         env: {},
         home: "C:/Users/test",

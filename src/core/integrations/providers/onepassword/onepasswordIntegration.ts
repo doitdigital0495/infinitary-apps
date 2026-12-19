@@ -40,15 +40,29 @@ function notConnectedError(): Error {
   );
 }
 
-type BrokerOp =
+type BrokerOp = BrokerOpKind & { waitId?: string };
+type BrokerOpKind =
   | { op: "list-vaults"; keyRef: string }
   | { op: "list-items"; keyRef: string; vaultId: string }
   | { op: "get-item-fields"; keyRef: string; vaultId: string; itemId: string }
-  | { op: "read-field"; keyRef: string; vaultId: string; itemId: string; fieldId: string };
+  | {
+      op: "read-field";
+      keyRef: string;
+      vaultId: string;
+      itemId: string;
+      fieldId: string;
+      sectionId?: string;
+    };
 
 function parseBrokerOp(input: BrokerInput): BrokerOp | undefined {
+  const op = parseBrokerOpKind(input);
+  const { waitId } = (input ?? {}) as Record<string, unknown>;
+  return op && typeof waitId === "string" && waitId.length > 0 ? { ...op, waitId } : op;
+}
+
+function parseBrokerOpKind(input: BrokerInput): BrokerOpKind | undefined {
   if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
-  const { op, keyRef, vaultId, itemId, fieldId } = input as Record<string, unknown>;
+  const { op, keyRef, vaultId, itemId, fieldId, sectionId } = input as Record<string, unknown>;
   if (typeof keyRef !== "string" || keyRef.length === 0) return undefined;
   if (op === "list-vaults") return { op, keyRef };
   if (op === "list-items" && typeof vaultId === "string" && vaultId.length > 0)
@@ -70,12 +84,16 @@ function parseBrokerOp(input: BrokerInput): BrokerOp | undefined {
     typeof fieldId === "string" &&
     fieldId.length > 0
   )
-    return { op, keyRef, vaultId, itemId, fieldId };
+    return {
+      op,
+      keyRef,
+      vaultId,
+      itemId,
+      fieldId,
+      ...(typeof sectionId === "string" && sectionId.length > 0 ? { sectionId } : {}),
+    };
   return undefined;
 }
-
-/** What a desktop call returns when 1Password's prompt got no answer in time; never leaves this file. */
-const PROMPT_TIMED_OUT = Symbol("onepassword-prompt-timed-out");
 
 /** Words a person reads in Settings when a picker call waited on 1Password's prompt for good. */
 function promptWaitedWords(where: string, minutes: number): string {
@@ -120,7 +138,7 @@ export type OnePasswordBinding = IntegrationBinding & {
   /** Link the person's own account through 1Password's app; 1Password's prompt is the sign-in. */
   connectDesktop(accountName: string): Promise<OnePasswordStatus>;
   /** Whether 1Password's app and a screen for its prompt are on this computer. */
-  desktopSupport(): { state: OnePasswordDesktopState; computer: string };
+  desktopSupport(): Promise<{ state: OnePasswordDesktopState; computer: string }>;
   replaceToken(token: Buffer): Promise<OnePasswordStatus>;
   status(): OnePasswordStatus;
   listVaults(): Promise<OnePasswordVault[]>;
@@ -153,7 +171,9 @@ export function onePasswordIntegration(options: {
   desktopClient?: OnePasswordClient;
   /** The computer that keeps Secrets, by its name, for words about where 1Password waits. */
   computerName?: () => string;
-  desktopState?: () => OnePasswordDesktopState;
+  desktopState?: () => OnePasswordDesktopState | Promise<OnePasswordDesktopState>;
+  /** Whether a person's own session has a screen for 1Password's prompt (Linux only). */
+  screen?: () => Promise<boolean>;
   /** How long a desktop call waits on 1Password's prompt; the request lifetime by default. */
   promptMs?: number;
   connectionRef: () => string | undefined;
@@ -168,7 +188,9 @@ export function onePasswordIntegration(options: {
   const promptMs = options.promptMs ?? SECRET_REQUEST_LIFETIME_MS;
   // i18n-exempt: stands in for a computer name inside error text
   const computer = () => options.computerName?.() ?? "the computer that keeps Secrets";
-  const desktopState = options.desktopState ?? (() => onePasswordDesktopState());
+  const desktopState =
+    options.desktopState ??
+    (() => onePasswordDesktopState({ ...(options.screen ? { screen: options.screen } : {}) }));
   const clientFor = (mode: OnePasswordMode): OnePasswordClient => {
     if (mode === "service-account") return options.client;
     if (!options.desktopClient) throw new Error("1Password's own-account sign-in is not offered.");
@@ -177,17 +199,25 @@ export function onePasswordIntegration(options: {
 
   /**
    * A desktop call waits on 1Password's own prompt, which a person may never
-   * answer: after `promptMs` it answers the sentinel and zero-fills whatever
-   * 1Password gives later, so a late value never lingers.
+   * answer: after `promptMs` the call is aborted, so it starts no further SDK
+   * call and drops what 1Password gives later, and the use fails as timed out.
+   * `waitId` names the use, since a failed broker run carries no reason of its own.
    */
-  function withPromptLimit<T>(call: Promise<T>): Promise<T | typeof PROMPT_TIMED_OUT> {
+  const timedOut = new Set<string>();
+  function withPromptLimit<T>(
+    waitId: string | undefined,
+    call: (signal: AbortSignal) => Promise<T>,
+  ): Promise<T> {
+    const abort = new AbortController();
     return new Promise((resolve, reject) => {
       let settled = false;
       const timer = setTimeout(() => {
         settled = true;
-        resolve(PROMPT_TIMED_OUT);
+        abort.abort();
+        if (waitId) timedOut.add(waitId);
+        reject(new PromptTimedOut());
       }, promptMs);
-      call.then(
+      call(abort.signal).then(
         (value) => {
           clearTimeout(timer);
           if (settled) {
@@ -241,14 +271,22 @@ export function onePasswordIntegration(options: {
             const token = values.token;
             if (!token || token.length === 0) throw new Error("Missing 1Password credential.");
             const client = clientFor(mode);
-            const call = (): Promise<unknown> => {
-              if (parsed.op === "list-vaults") return client.listVaults(token);
-              if (parsed.op === "list-items") return client.listItems(token, parsed.vaultId);
+            const call = (signal?: AbortSignal): Promise<unknown> => {
+              if (parsed.op === "list-vaults") return client.listVaults(token, signal);
+              if (parsed.op === "list-items")
+                return client.listItems(token, parsed.vaultId, signal);
               if (parsed.op === "get-item-fields")
-                return client.getItemFields(token, parsed.vaultId, parsed.itemId);
-              return client.readFieldValue(token, parsed.vaultId, parsed.itemId, parsed.fieldId);
+                return client.getItemFields(token, parsed.vaultId, parsed.itemId, signal);
+              return client.readFieldValue(
+                token,
+                parsed.vaultId,
+                parsed.itemId,
+                parsed.fieldId,
+                parsed.sectionId,
+                signal,
+              );
             };
-            return desktop ? withPromptLimit(call()) : call();
+            return desktop ? withPromptLimit(parsed.waitId, call) : call();
           },
         };
       },
@@ -262,12 +300,14 @@ export function onePasswordIntegration(options: {
     reason: string,
     mode: OnePasswordMode = store.read()?.mode ?? "service-account",
   ): Promise<T> {
+    const waitId = randomUUID();
     const used = await options.keys.use({
-      id: `op-${op.op}-${randomUUID()}`,
+      id: `op-${op.op}-${waitId}`,
       broker: mode === "desktop" ? ONEPASSWORD_DESKTOP_BROKER : ONEPASSWORD_BROKER,
       reason,
-      input: op,
+      input: { ...op, waitId },
     });
+    if (timedOut.delete(waitId)) throw new PromptTimedOut();
     if (used.state !== "completed") {
       throw new Error(
         mode === "desktop"
@@ -275,7 +315,6 @@ export function onePasswordIntegration(options: {
           : "Could not reach 1Password with the service account token.",
       );
     }
-    if (used.result === PROMPT_TIMED_OUT) throw new PromptTimedOut();
     return used.result as T;
   }
 
@@ -338,7 +377,7 @@ export function onePasswordIntegration(options: {
     if (mode === "desktop") {
       if (!options.desktopClient)
         throw new Error("1Password's own-account sign-in is not offered.");
-      const state = desktopState();
+      const state = await desktopState();
       if (state !== "available") throw new Error(unavailableDesktopWords(state));
     }
     const startEpoch = epoch;
@@ -392,6 +431,13 @@ export function onePasswordIntegration(options: {
       await options.keys.forgetHidden(keyRef).catch(() => {});
       throw notConnectedError();
     }
+    // A desktop call can wait minutes on a prompt, long enough for another Settings window to
+    // finish connecting, so the one-connection rule is checked again just before the save.
+    const latest = activeRecord();
+    if (replaceExisting ? latest?.keyRef !== existing?.keyRef : latest) {
+      await options.keys.forgetHidden(keyRef).catch(() => {});
+      throw new Error("1Password was connected from another window while this one waited.");
+    }
     // An own account reaches every vault in it; Infinitary narrows that to linked items, so no
     // vault list or multi-vault warning is kept for it.
     const multiVault = mode === "service-account" && vaults.length > 1;
@@ -430,6 +476,7 @@ export function onePasswordIntegration(options: {
             vaultId: target.vaultId,
             itemId: target.itemId,
             fieldId: target.fieldId,
+            ...(target.sectionId ? { sectionId: target.sectionId } : {}),
           },
           // i18n-exempt: internal broker audit reason
           "Read linked 1Password credential for an approved run",
@@ -477,11 +524,42 @@ export function onePasswordIntegration(options: {
   async function getItemFields(vaultId: string, itemId: string): Promise<OnePasswordItemFields> {
     assertNotPaused();
     const record = currentRecord();
+    if (record.mode === "desktop") {
+      throw new Error(
+        // i18n-exempt: error text, in English like the other errors thrown here
+        "Link an item from your own account by pasting its reference, like op://Vault/Item/field.",
+      );
+    }
     return picker<OnePasswordItemFields>(
       { op: "get-item-fields", keyRef: record.keyRef, vaultId, itemId },
       // i18n-exempt: internal broker audit reason
       "List 1Password item fields for linking",
     );
+  }
+
+  /** Reads the one field a link names, to prove it exists, and drops its value at once. */
+  async function readOneField(
+    vaultId: string,
+    itemId: string,
+    fieldId: string,
+    sectionId?: string,
+  ): Promise<{ vaultName: string; itemName: string }> {
+    const record = currentRecord();
+    const read = await picker<OnePasswordFieldValue | undefined>(
+      {
+        op: "read-field",
+        keyRef: record.keyRef,
+        vaultId,
+        itemId,
+        fieldId,
+        ...(sectionId ? { sectionId } : {}),
+      },
+      // i18n-exempt: internal broker audit reason
+      "Check the 1Password field a link names",
+    );
+    if (!read) throw new Error(`No field matched "${fieldId}" on that item.`);
+    read.value.fill(0);
+    return { vaultName: read.vaultName ?? vaultId, itemName: read.itemName ?? itemId };
   }
 
   async function verifyTarget(target: {
@@ -493,6 +571,18 @@ export function onePasswordIntegration(options: {
     if (disconnecting) throw notConnectedError();
     const connection = options.connectionRef();
     if (!connection) throw notConnectedError();
+    if (currentRecord().mode === "desktop") {
+      const details = await readOneField(target.vaultId, target.itemId, target.fieldId);
+      return {
+        connection,
+        vaultId: target.vaultId,
+        vaultName: details.vaultName,
+        itemId: target.itemId,
+        itemName: details.itemName,
+        fieldId: target.fieldId,
+        fieldName: target.fieldId,
+      };
+    }
     const details = await getItemFields(target.vaultId, target.itemId);
     const field = details.fields.find((f) => f.id === target.fieldId);
     if (!field)
@@ -525,6 +615,22 @@ export function onePasswordIntegration(options: {
     const items = await listItems(vault.id);
     const item = items.find((i) => i.id === parsed.item || sameName(i.title, parsed.item));
     if (!item) throw new Error(`No item matched "${parsed.item}" in vault "${vault.name}".`);
+    if (currentRecord().mode === "desktop") {
+      // The SDK names an item's fields only together with their values, which Infinitary
+      // never loads before a link exists: the pasted reference names the field, and the one
+      // field it names is read once, here, to prove the link works.
+      await readOneField(vault.id, item.id, parsed.field, parsed.section);
+      return {
+        connection,
+        vaultId: vault.id,
+        vaultName: vault.name,
+        itemId: item.id,
+        itemName: item.title,
+        fieldId: parsed.field,
+        fieldName: parsed.field,
+        ...(parsed.section ? { sectionId: parsed.section, sectionName: parsed.section } : {}),
+      };
+    }
     const details = await getItemFields(vault.id, item.id);
     const field = details.fields.find((f) => {
       if (parsed.section) {
@@ -587,7 +693,7 @@ export function onePasswordIntegration(options: {
       }
       if (record.mode === "desktop") {
         // A check never calls 1Password: that would raise its approval prompt unasked.
-        health = desktopState() === "available" ? "ok" : "needs_reauth";
+        health = (await desktopState()) === "available" ? "ok" : "needs_reauth";
         options.changed();
         return;
       }
@@ -642,8 +748,8 @@ export function onePasswordIntegration(options: {
         name.fill(0),
       );
     },
-    desktopSupport: () => ({
-      state: options.desktopClient ? desktopState() : "no-app",
+    desktopSupport: async () => ({
+      state: options.desktopClient ? await desktopState() : "no-app",
       computer: computer(),
     }),
     replaceToken: (token) => validateAndSave(token, true),

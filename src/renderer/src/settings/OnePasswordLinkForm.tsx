@@ -23,6 +23,9 @@ export function OnePasswordPicker({
   disabled?: boolean;
 }) {
   const [mode, setMode] = useState<"pick" | "ref">("pick");
+  // An own account links by pasted reference only: the SDK names an item's fields together
+  // with their values, which Infinitary loads only for what is linked. Undefined until read.
+  const [ownAccount, setOwnAccount] = useState<boolean | undefined>(undefined);
   const [vaults, setVaults] = useState<OnePasswordVaultView[]>([]);
   const [vaultsLoaded, setVaultsLoaded] = useState(false);
   const [items, setItems] = useState<OnePasswordItemSummaryView[]>([]);
@@ -41,6 +44,27 @@ export function OnePasswordPicker({
   const refInputId = useId();
 
   useEffect(() => {
+    let live = true;
+    void window.infinitary.integrations.list().then(
+      (view) => {
+        if (!live) return;
+        const own =
+          view.integrations.find((row) => row.kind === "onepassword")?.onepassword?.mode ===
+          "desktop";
+        setOwnAccount(own);
+        if (own) setMode("ref");
+      },
+      () => {
+        if (live) setOwnAccount(false);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (ownAccount !== false) return;
     let live = true;
     setPickLoading(true);
     setError(null);
@@ -62,7 +86,7 @@ export function OnePasswordPicker({
     return () => {
       live = false;
     };
-  }, []);
+  }, [ownAccount]);
 
   useEffect(() => {
     if (!vaultId) {
@@ -193,28 +217,30 @@ export function OnePasswordPicker({
       data-onepassword-picker=""
       style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}
     >
-      <div style={{ display: "flex", gap: "var(--space-2)" }}>
-        <Button
-          type="button"
-          size="sm"
-          variant={mode === "pick" ? "primary" : "ghost"}
-          onClick={() => switchMode("pick")}
-          disabled={disabled}
-          data-onepassword-mode="pick"
-        >
-          {m.secretsLinkPickerTab()}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant={mode === "ref" ? "primary" : "ghost"}
-          onClick={() => switchMode("ref")}
-          disabled={disabled}
-          data-onepassword-mode="ref"
-        >
-          {m.secretsLinkReferenceTab()}
-        </Button>
-      </div>
+      {ownAccount === true ? null : (
+        <div style={{ display: "flex", gap: "var(--space-2)" }}>
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === "pick" ? "primary" : "ghost"}
+            onClick={() => switchMode("pick")}
+            disabled={disabled}
+            data-onepassword-mode="pick"
+          >
+            {m.secretsLinkPickerTab()}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === "ref" ? "primary" : "ghost"}
+            onClick={() => switchMode("ref")}
+            disabled={disabled}
+            data-onepassword-mode="ref"
+          >
+            {m.secretsLinkReferenceTab()}
+          </Button>
+        </div>
+      )}
 
       {mode === "pick" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>

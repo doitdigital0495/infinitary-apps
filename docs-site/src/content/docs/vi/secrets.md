@@ -293,11 +293,13 @@ Xem thêm [Các máy tính khác của bạn](/vi/your-other-computers/#move-you
 
 ## Liên kết từ 1Password {#link-from-1password}
 
-Sau khi kết nối tài khoản dịch vụ 1Password trong **Cài đặt** → **Tích hợp**, bạn có thể liên kết mục trực tiếp từ 1Password mà không sao chép giá trị vào Infinitary.
+Sau khi kết nối tài khoản dịch vụ 1Password trong **Cài đặt** → **Tích hợp**, bạn có thể liên kết mục trực tiếp từ 1Password mà không sao chép giá trị vào Infinitary. Cách này dùng được với tài khoản của bạn hoặc tài khoản dịch vụ.
 
 1. Chọn **Liên kết từ 1Password** trong **Cài đặt** → **Bí mật**, hoặc chọn **Chọn từ 1Password** trên thẻ yêu cầu của thành viên đội.
 2. Chọn kho, mục và trường theo tên, hoặc dán tham chiếu bí mật 1Password (`op://Vault/Item/field`).
 3. Đặt **Tên** và **Nơi dùng** (tùy chọn), rồi chọn **Liên kết thông tin xác thực**.
+
+Với tài khoản của bạn, hãy dán tham chiếu ở bước 2: Infinitary không bao giờ liệt kê các trường của một mục trước khi bạn liên kết nó.
 
 Liên kết mới luôn bắt đầu ở mức **Hỏi bạn**.
 Mỗi lần bạn cho phép chạy, Infinitary đọc trực tiếp giá trị hiện tại từ 1Password, chỉ đưa cho chương trình được duyệt và xóa sạch khỏi bộ nhớ mà không lưu đệm.

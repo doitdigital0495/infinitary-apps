@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "e90aab52cce4ce9f"
+    "7be4dff3598f41e7"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -431,6 +431,8 @@ Il n'expose aucune action aux agents : votre second et votre équipage ne parcou
 1. Sous **Connexions**, choisissez **1Password**.
 2. Choisissez **Votre propre compte 1Password** et saisissez le nom de compte que montre votre app 1Password, ou choisissez **Un compte de service**, collez son jeton dans le champ masqué et choisissez **Connecter 1Password**.
 3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles et vous avertit s'il peut écrire dans un coffre ou accéder à plusieurs coffres.
+
+Avec votre propre compte, Infinitary ne garde que le nom du compte et ne liste aucun coffre ; **Déconnecter** l'oublie avec chaque élément lié.
 
 Utilisez un compte de service en lecture seule limité à un seul coffre dédié.
 Choisissez **Remplacer le jeton** pour le faire tourner, ou **Déconnecter** pour oublier le jeton et supprimer tous les éléments liés de Secrets.

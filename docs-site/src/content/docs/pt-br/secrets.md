@@ -293,11 +293,13 @@ Veja também [Seus outros computadores](/pt-br/your-other-computers/#move-your-f
 
 ## Vincular do 1Password {#link-from-1password}
 
-Depois de conectar uma conta de serviço do 1Password em **Configurações** → **Integrações**, você pode vincular itens diretamente do 1Password sem copiar os valores para o Infinitary.
+Depois de conectar uma conta de serviço do 1Password em **Configurações** → **Integrações**, você pode vincular itens diretamente do 1Password sem copiar os valores para o Infinitary. Isso vale para sua própria conta e para uma conta de serviço.
 
 1. Escolha **Vincular do 1Password** em **Configurações** → **Segredos**, ou **Escolher do 1Password** no cartão de solicitação de um membro da equipe.
 2. Escolha o cofre, o item e o campo pelo nome, ou cole uma referência secreta do 1Password (`op://Vault/Item/field`).
 3. Dê um **Nome** e um **Local** opcional, depois escolha **Vincular credencial**.
+
+Com sua própria conta, cole a referência na etapa 2: o Infinitary nunca lista os campos de um item antes de você vinculá-lo.
 
 Novos vínculos começam em **Pergunta a você**.
 Sempre que você aprovar uma execução, o Infinitary lê o valor atual ao vivo no 1Password, entrega-o apenas ao programa aprovado e limpa a memória sem cache.

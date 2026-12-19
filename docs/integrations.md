@@ -643,9 +643,12 @@ Settings names the switch to turn on in the 1Password app (Settings, Developer, 
 Only the account name is kept, as a hidden entry spent through the `onepassword-desktop` `signIn` broker; Infinitary never keeps an account password or Secret Key.
 `inf:integrations:onepassword:desktop` reports whether the app and a screen for the prompt are on the computer that keeps Secrets (`desktopSupport.ts`); where either is missing Settings says so and offers the service account.
 A check never calls 1Password in this mode, since that would raise the prompt unasked, and the connection shows no vault list or multi-vault warning.
+The own-account picker lists no fields, since the SDK names an item's fields only together with their values: the link form takes a pasted reference (`resolveReference` reads that one field once to prove it, then drops it), and delivery resolves only the linked field's reference in either mode.
+A call that outlives the prompt wait is aborted so it starts no further SDK call, and `connectDesktop` checks the one-connection rule again before saving, since another Settings window can finish connecting while the prompt waits.
+A service account's `onepassword.json` keeps the shape the first build wrote; only an own account adds `mode`.
 A use that waits on the prompt for the request lifetime (`SECRET_REQUEST_LIFETIME_MS`) ends `unavailable` with `reason: "onepassword-prompt"` and `where`, the computer the prompt waits on; the crew's inject help names it, and a computer that runs work hears the reason only when it lists `secrets-onepassword-desktop`.
 Replace token validates the replacement through the broker before swapping the hidden entry, so a bad token never breaks an active connection.
-Disconnect (`inf:integrations:remove`) forgets the hidden token and removes every linked credential bound to that connection in `links/`.
+Disconnect (`inf:integrations:remove`) forgets the hidden token or account name and removes every linked credential bound to that connection in `links/`.
 An unpackaged run may set `INFINITARY_STAND_IN_ONEPASSWORD` to a JSON fixture path for isolated end-to-end verification; packaged builds never enable the stand-in.
 
 ## The inbox

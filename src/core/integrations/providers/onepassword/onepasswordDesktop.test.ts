@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { onePasswordHarness } from "../../../../../tests/helpers/onePasswordHarness";
+import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { LinkedSecretUnavailable } from "../../../secrets/linkedSource";
 import type { StandInOnePasswordData } from "./client";
+import { OnePasswordStore } from "./store";
 
 // Intent: the captain's own 1Password account links through the SDK's desktop
 // sign-in (INA-7 part second-connection): only the account name is kept, as a
@@ -129,6 +133,51 @@ describe("1Password own-account connection", () => {
     expect(late[0]?.every((byte) => byte === 0)).toBe(true);
   });
 
+  it("a read that timed out is told to stop, so it starts no further SDK call", async () => {
+    let signal: AbortSignal | undefined;
+    const { binding } = onePasswordHarness(data(), {
+      promptMs: 40,
+      desktopClient: (stand) => ({
+        ...stand,
+        readFieldValue: (token, vaultId, itemId, fieldId, sectionId, aborter) => {
+          signal = aborter;
+          return new Promise<never>(() => {});
+        },
+      }),
+    });
+    await binding.connectDesktop(ACCOUNT);
+    await binding.linkedSource.read(TARGET).catch(() => undefined);
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it("links by pasted reference after reading only that one field, and never lists fields", async () => {
+    const reads: string[] = [];
+    let listedFields = 0;
+    const { binding } = onePasswordHarness(data(), {
+      desktopClient: (stand) => ({
+        ...stand,
+        getItemFields: (...args) => {
+          listedFields += 1;
+          return stand.getItemFields(...args);
+        },
+        readFieldValue: async (token, vaultId, itemId, fieldId, ...rest) => {
+          reads.push(`${vaultId}/${itemId}/${fieldId}`);
+          return stand.readFieldValue(token, vaultId, itemId, fieldId, ...rest);
+        },
+      }),
+    });
+    await binding.connectDesktop(ACCOUNT);
+    await expect(binding.getItemFields("v-personal", "i-grafana")).rejects.toThrow(/reference/);
+    const target = await binding.resolveReference("op://Personal/Grafana/credential");
+    expect(target).toMatchObject({
+      vaultId: "v-personal",
+      itemId: "i-grafana",
+      fieldId: "credential",
+    });
+    expect(reads).toEqual(["v-personal/i-grafana/credential"]);
+    expect(listedFields).toBe(0);
+  });
+
   it("a picker call waiting on a prompt nobody answers fails with words naming the computer", async () => {
     const stalled = onePasswordHarness(data("hang"), { promptMs: 40 });
     await expect(stalled.binding.connectDesktop(ACCOUNT)).rejects.toThrow(
@@ -141,7 +190,7 @@ describe("1Password own-account connection", () => {
   it("where 1Password's app or a screen is missing it refuses and says which", async () => {
     const noApp = onePasswordHarness(data(), { desktopState: "no-app" });
     await expect(noApp.binding.connectDesktop(ACCOUNT)).rejects.toThrow(/not installed/);
-    expect(noApp.binding.desktopSupport()).toEqual({
+    expect(await noApp.binding.desktopSupport()).toEqual({
       state: "no-app",
       computer: "Test Workstation",
     });
@@ -159,5 +208,49 @@ describe("1Password own-account connection", () => {
     await binding.remove("onepassword", "c-op-test-1");
     expect(binding.connections()).toEqual([]);
     expect((await secrets.view()).entries).toEqual([]);
+  });
+
+  it("keeps a service account's saved record in the shape an earlier build reads", () => {
+    const dir = scratchDir("op-store-");
+    const store = new OnePasswordStore(dir);
+    store.write({
+      mode: "service-account",
+      keyRef: "k1",
+      connectedAt: 1,
+      vaults: [{ id: "v1", name: "Personal" }],
+      multiVault: false,
+    });
+    const saved = JSON.parse(readFileSync(join(dir, "onepassword.json"), "utf8")) as object;
+    expect(Object.keys(saved).sort()).toEqual([
+      "connectedAt",
+      "keyRef",
+      "multiVault",
+      "vaults",
+      "version",
+    ]);
+    expect(store.read()?.mode).toBe("service-account");
+  });
+
+  it("a service account saved by another window while the prompt waited is not overwritten", async () => {
+    let otherWindow: () => void = () => {};
+    const { binding, dir } = onePasswordHarness(data(), {
+      desktopClient: (stand) => ({
+        ...stand,
+        listVaults: async (...args) => {
+          otherWindow();
+          return stand.listVaults(...args);
+        },
+      }),
+    });
+    otherWindow = () =>
+      new OnePasswordStore(join(dir, "integrations")).write({
+        mode: "service-account",
+        keyRef: "k-other",
+        connectedAt: 1,
+        vaults: [],
+        multiVault: false,
+      });
+    await expect(binding.connectDesktop(ACCOUNT)).rejects.toThrow(/another window/);
+    expect(binding.status().mode).toBe("service-account");
   });
 });

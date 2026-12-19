@@ -73,6 +73,8 @@ export type CoreOptions = {
    * moment its settings open, before any boot work words a turn.
    */
   computerLanguage?: string;
+  /** Whether a person's own session has a screen, read before a run points DISPLAY at its own. */
+  humanScreen?: () => Promise<boolean>;
   /**
    * Called once the saved data is accepted, before any service starts
    * (`createServices`): a command reads the stops asked of it from here, and
@@ -142,6 +144,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   const services = await createServices(host, events.emit, {
     ...(options.policy ? { policy: options.policy } : {}),
     ...(options.computerLanguage ? { computerLanguage: options.computerLanguage } : {}),
+    ...(options.humanScreen ? { humanScreen: options.humanScreen } : {}),
     ...(paused ? { paused } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
     ...(options.shutdownSignal ? { shutdownSignal: options.shutdownSignal } : {}),

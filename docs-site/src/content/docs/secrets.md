@@ -258,11 +258,13 @@ See also [Your other computers](/your-other-computers/#move-your-first-mate) and
 
 ## Link from 1Password
 
-Once you connect a 1Password service account in **Settings**, then **Integrations**, you can link items straight from 1Password without copying their values into Infinitary.
+Once you connect 1Password in **Settings**, then **Integrations**, with your own account or a service account, you can link items straight from 1Password without copying their values into Infinitary.
 
 1. Choose **Link from 1Password** in **Settings**, then **Secrets**, or choose **Choose from 1Password** on a crewmate's ask card.
 2. Pick a vault, item and field by name, or paste a 1Password secret reference (`op://Vault/Item/field`).
 3. Give the link a **Name** and an optional **Place**, then choose **Link credential**.
+
+With your own account, paste the reference in step 2: Infinitary never lists an item's fields before you link it.
 
 New links start at **Asks you**.
 Each time you allow a run, Infinitary reads the current value live from 1Password, hands it only to the approved program, and clears it from memory with no caching.
