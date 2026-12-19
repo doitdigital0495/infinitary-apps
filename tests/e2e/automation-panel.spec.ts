@@ -9,6 +9,7 @@ import { panelBody } from "./frames";
 import { launchApp } from "./launch";
 import { panelHeaderButton } from "./panelCards";
 import { settingsSection } from "./settings";
+import { clickInBody } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -188,7 +189,7 @@ test("a label heading folded in the panel stays folded after the app restarts", 
     });
 
     await test.step("a click folds one heading and leaves the others open", async () => {
-      await group(first.page, "miko").click();
+      await clickInBody(group(first.page, "miko"));
       await expect(group(first.page, "miko")).toHaveAttribute("aria-expanded", "false");
       await expect(rows(first.page, "miko")).toHaveCount(0);
       await expect(group(first.page, "fleet")).toHaveAttribute("aria-expanded", "true");
