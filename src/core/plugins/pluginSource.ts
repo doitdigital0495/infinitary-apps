@@ -231,6 +231,7 @@ async function noScriptShell(workDir: string): Promise<string[]> {
     return [];
   }
   const shell = join(workDir, "no-script-shell");
+  // i18n-exempt: a script for the shell to run, not words for a person
   await writeFile(shell, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
   return ["--script-shell", shell];
 }
