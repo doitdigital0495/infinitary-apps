@@ -1470,7 +1470,7 @@ export class ProtectedSecrets implements SecretsBackend {
    * A link whose connection this home does not have follows the one it does:
    * a restored backup's 1Password is connected again here, under a reference
    * of its own, and the link still names its exact vault, item and field
-   * there. A link a saved Allow names stays where it was, since a kept yes
+   * there. A link a saved Allow or an Always allowed rule names stays where it was, since a kept yes
    * never reaches another connection.
    */
   async rejoinLinks(): Promise<string[]> {

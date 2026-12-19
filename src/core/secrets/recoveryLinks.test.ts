@@ -17,7 +17,7 @@ import { SecretRequests } from "./requests";
 // backup, a kept copy, a move - as the item they name, never as a value. What
 // cannot be carried or read whole refuses, so nobody learns of a lost link at
 // the restore, and a link brought to a home that connects 1Password afresh
-// follows that connection unless a saved Allow names it.
+// follows that connection unless a saved Allow or an Always allowed rule names it.
 const TOKEN = "ya29.invented-linked-recovery-token";
 const LIVE = "op_invented_live_recovery_value_4c19";
 
