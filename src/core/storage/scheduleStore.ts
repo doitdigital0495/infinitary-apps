@@ -497,7 +497,8 @@ export class ScheduleStore {
    */
   saveLabels(id: string, labels: readonly string[] | undefined): void {
     this.db
-      .prepare("UPDATE schedules SET labels = ? WHERE id = ?")
+      // i18n-exempt: SQL, never shown to a person
+      .prepare(`UPDATE schedules SET labels = ? WHERE id = ?`)
       .run(labels && labels.length > 0 ? JSON.stringify(labels) : null, id);
   }
 
