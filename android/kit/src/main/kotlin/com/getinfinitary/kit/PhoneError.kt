@@ -5,6 +5,10 @@ sealed class PhoneError(private val words: () -> String) : Exception() {
     override val message: String get() = words()
 
     data object DamagedLink : PhoneError({ PhoneMessages.`phoneJoinLinkDamaged`() })
+
+    /** The store listing the computer's Get the app code holds, read instead of the computer's join link. */
+    data object StoreCode : PhoneError({ PhoneMessages.`phoneJoinStoreCode`() })
+
     data object UnsupportedLink : PhoneError({ PhoneMessages.`phoneJoinLinkUnsupported`() })
     data object WrongMac : PhoneError({ PhoneMessages.`phoneJoinWrongComputer`() })
     data object Unavailable : PhoneError({ PhoneMessages.`phoneJoinUnavailable`() })

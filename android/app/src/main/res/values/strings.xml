@@ -3763,6 +3763,7 @@
     <string name="phoneJoinRemovedTitle">Removed from your computer</string>
     <string name="phoneJoinScanLine">Point your camera at the code under A phone in Devices.</string>
     <string name="phoneJoinScanTitle">Scan the code</string>
+    <string name="phoneJoinStoreCode">This code is for getting the app. To join, press I have the app on your computer, then scan the code it shows.</string>
     <string name="phoneJoinUnavailable">Your computer is out of reach. Check that Infinitary is open and both devices share a network.</string>
     <string name="phoneJoinUnconfirmed">Could not confirm the change. Check your computer before sending it again.</string>
     <string name="phoneJoinWelcomeLine">Your first mate lives on your Mac. Join it to read your cards and Activity here.</string>

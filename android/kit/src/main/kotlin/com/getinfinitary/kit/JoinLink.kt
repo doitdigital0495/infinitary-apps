@@ -41,6 +41,7 @@ data class JoinLink(
 
         fun parse(input: String): JoinLink {
             val text = input.trim()
+            if (text == PhoneContract.appStorePage || text == PhoneContract.googlePlayListing) throw PhoneError.StoreCode
             if (text.toByteArray(Charsets.UTF_8).size > 4096) throw PhoneError.DamagedLink
             val uri = try { URI(text) } catch (_: URISyntaxException) { throw PhoneError.DamagedLink }
             if (uri.scheme != "infinitary" || uri.rawAuthority != "join" || !uri.rawPath.isNullOrEmpty() ||

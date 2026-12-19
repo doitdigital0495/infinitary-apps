@@ -35,6 +35,18 @@ struct TrustTests {
         }
     }
 
+    /// Intent: the computer's Get the app code, scanned or pasted in the phone app, says it is for getting the app, not a damaged link.
+    @Test func readsAStoreListingAsTheCodeForGettingTheApp() {
+        for text in [PhoneContract.appStorePage, PhoneContract.googlePlayListing, PhoneContract.appStorePage + "\n"] {
+            do { _ = try JoinLink(text); Issue.record("\(text) read as a join link") }
+            catch PhoneError.storeCode {}
+            catch { Issue.record("\(text) read as \(error)") }
+        }
+        do { _ = try JoinLink("https://apps.apple.com/app/another-app/id1"); Issue.record("Another app's listing read as a join link") }
+        catch PhoneError.damagedLink {}
+        catch { Issue.record("Another app's listing read as \(error)") }
+    }
+
     @Test func certificateKeepsPhonePublicKeyAndDoesNotPinTheEnvelope() throws {
         let key = P256.Signing.PrivateKey()
         let first = try PhoneIdentity.certificate(key: key)

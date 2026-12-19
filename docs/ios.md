@@ -18,6 +18,7 @@ Both devices need a permitted private-network route, and the computer must stay 
 MagicDNS discovery and broader VPN or IPv6-only private-address discovery are not included.
 `infinitary link --phone` says where the phone gets Infinitary, the App Store, and Google Play once listed there, with each listing's address.
 A phone can scan that code, paste its link or open an `infinitary://join` link, then confirms the address of the Mac it is joining.
+Scanning or pasting the Get the app code instead, the App Store or Google Play listing (`APP_STORE_PAGE` or `GOOGLE_PLAY_LISTING`), joins nothing: the phone says it is the code for getting the app and to press I have the app on the computer, while any other text that is no join link reads as damaged.
 On a computer with no screen at hand, `infinitary link --phone` prints the same code and link in its terminal, from the Infinitary running there (`docs/run.md`, "A link by command").
 Its first screen welcomes the person in the Mac's first-launch words, “Welcome aboard Infinitary”, with the three ways in, Scan the code, Paste its link and Join by its address, as rows in one list and Nearby as one plain line under it.
 Above the three ways in it says the app works with Infinitary on a computer and links the downloads page (`DOWNLOADS_PAGE` in `src/shared/sitePages.ts`); below them it offers **Look around a sample** ("The sample", below).

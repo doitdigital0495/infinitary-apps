@@ -35,6 +35,7 @@ object PhoneContract {
     const val privacyPolicyPage = "https://getinfinitary.com/privacy/"
     const val downloadsPage = "https://getinfinitary.com/downloads/"
     const val appStorePage = "https://apps.apple.com/app/infinitary/id6838484382"
+    const val googlePlayListing = "https://play.google.com/store/apps/details?id=com.getinfinitary.app"
     const val messagesWhileReading = "messages-while-reading"
     const val homeUpdate = "home-update"
     const val homeUpdateFolded = 17

@@ -3641,6 +3641,7 @@
     <string name="phoneJoinRemovedTitle">コンピューターから削除されました</string>
     <string name="phoneJoinScanLine">「デバイス」の「スマートフォン」の下にあるコードにカメラを向けてください。</string>
     <string name="phoneJoinScanTitle">コードをスキャン</string>
+    <string name="phoneJoinStoreCode">このコードはアプリを入手するためのものです。接続するには、コンピューターで「アプリを入手済み」を押してから、表示されるコードをスキャンしてください。</string>
     <string name="phoneJoinUnavailable">コンピューターと連絡がつきません。Infinitary が開いていて、両方のデバイスが同じネットワークにあることを確認してください。</string>
     <string name="phoneJoinUnconfirmed">変更を確認できませんでした。もう一度送信する前に、コンピューターを確認してください。</string>
     <string name="phoneJoinWelcomeLine">一等航海士は Mac にいます。接続すると、カードとアクティビティをここで確認できます。</string>

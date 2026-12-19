@@ -3399,6 +3399,7 @@ public enum PhoneMessages {
     public static func `phoneJoinRemovedTitle`() -> String { PhoneWords.format("phoneJoinRemovedTitle", []) }
     public static func `phoneJoinScanLine`() -> String { PhoneWords.format("phoneJoinScanLine", []) }
     public static func `phoneJoinScanTitle`() -> String { PhoneWords.format("phoneJoinScanTitle", []) }
+    public static func `phoneJoinStoreCode`() -> String { PhoneWords.format("phoneJoinStoreCode", []) }
     public static func `phoneJoinUnavailable`() -> String { PhoneWords.format("phoneJoinUnavailable", []) }
     public static func `phoneJoinUnconfirmed`() -> String { PhoneWords.format("phoneJoinUnconfirmed", []) }
     public static func `phoneJoinWelcomeLine`() -> String { PhoneWords.format("phoneJoinWelcomeLine", []) }
@@ -11081,6 +11082,7 @@ extension PhoneWords {
         "phoneJoinRemovedTitle": [],
         "phoneJoinScanLine": [],
         "phoneJoinScanTitle": [],
+        "phoneJoinStoreCode": [],
         "phoneJoinUnavailable": [],
         "phoneJoinUnconfirmed": [],
         "phoneJoinWelcomeLine": [],

@@ -246,6 +246,7 @@
   "phoneJoinRemovedTitle": "Retiré de votre ordinateur",
   "phoneJoinScanLine": "Pointez votre appareil photo vers le code sous « Un téléphone » dans Appareils.",
   "phoneJoinScanTitle": "Scanner le code",
+  "phoneJoinStoreCode": "Ce code sert à obtenir l’app. Pour rejoindre votre ordinateur, appuyez sur « J’ai l’app » sur celui-ci, puis scannez le code qu’il affiche.",
   "phoneJoinUnavailable": "Votre ordinateur est hors de portée. Vérifiez qu’Infinitary est ouvert et que les deux appareils partagent un réseau.",
   "phoneJoinUnconfirmed": "Impossible de confirmer la modification. Vérifiez votre ordinateur avant de l’envoyer de nouveau.",
   "phoneJoinWelcomeLine": "Votre second vit sur votre Mac. Rejoignez-le pour lire ici vos cartes et votre Activité.",

@@ -3272,6 +3272,7 @@
 "phoneJoinRemovedTitle" = "Von deinem Computer entfernt";
 "phoneJoinScanLine" = "Richte deine Kamera auf den Code unter „Ein Telefon“ in „Geräte“.";
 "phoneJoinScanTitle" = "Code scannen";
+"phoneJoinStoreCode" = "Mit diesem Code lädst du die App. Zum Verbinden drück auf deinem Computer „Ich habe die App“ und scanne dann den Code, den er zeigt.";
 "phoneJoinUnavailable" = "Dein Computer ist außer Reichweite. Prüfe, ob Infinitary geöffnet ist und beide Geräte im selben Netzwerk sind.";
 "phoneJoinUnconfirmed" = "Die Änderung konnte nicht bestätigt werden. Sieh auf deinem Computer nach, bevor du sie erneut sendest.";
 "phoneJoinWelcomeLine" = "Dein erster Offizier lebt auf deinem Mac. Verbinde dich mit ihm, um deine Karten und Aktivität hier zu lesen.";

@@ -3763,6 +3763,7 @@
     <string name="phoneJoinRemovedTitle">Von deinem Computer entfernt</string>
     <string name="phoneJoinScanLine">Richte deine Kamera auf den Code unter „Ein Telefon“ in „Geräte“.</string>
     <string name="phoneJoinScanTitle">Code scannen</string>
+    <string name="phoneJoinStoreCode">Mit diesem Code lädst du die App. Zum Verbinden drück auf deinem Computer „Ich habe die App“ und scanne dann den Code, den er zeigt.</string>
     <string name="phoneJoinUnavailable">Dein Computer ist außer Reichweite. Prüfe, ob Infinitary geöffnet ist und beide Geräte im selben Netzwerk sind.</string>
     <string name="phoneJoinUnconfirmed">Die Änderung konnte nicht bestätigt werden. Sieh auf deinem Computer nach, bevor du sie erneut sendest.</string>
     <string name="phoneJoinWelcomeLine">Dein erster Offizier lebt auf deinem Mac. Verbinde dich mit ihm, um deine Karten und Aktivität hier zu lesen.</string>

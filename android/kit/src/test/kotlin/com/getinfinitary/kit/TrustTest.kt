@@ -42,6 +42,14 @@ class TrustTest {
         }
     }
 
+    /** Intent: the computer's Get the app code, scanned or pasted in the phone app, says it is for getting the app, not a damaged link. */
+    @Test fun readsAStoreListingAsTheCodeForGettingTheApp() {
+        for (text in listOf(PhoneContract.appStorePage, PhoneContract.googlePlayListing, "${PhoneContract.appStorePage}\n")) {
+            assertThrows(text, PhoneError.StoreCode::class.java) { JoinLink.parse(text) }
+        }
+        assertThrows(PhoneError.DamagedLink::class.java) { JoinLink.parse("https://apps.apple.com/app/another-app/id1") }
+    }
+
     @Test fun thePinFollowsThePublicKeyNotTheCertificate() {
         val keys = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair()
         val first = HeldCertificate.Builder().keyPair(keys).commonName("first").build().certificate

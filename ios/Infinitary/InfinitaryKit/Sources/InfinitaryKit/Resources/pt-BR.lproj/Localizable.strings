@@ -3272,6 +3272,7 @@
 "phoneJoinRemovedTitle" = "Removido do seu computador";
 "phoneJoinScanLine" = "Aponte a câmera para o código em Um celular, em Dispositivos.";
 "phoneJoinScanTitle" = "Ler o código";
+"phoneJoinStoreCode" = "Este código é para baixar o app. Para se conectar, toque em Já tenho o app no seu computador e depois leia o código que ele mostrar.";
 "phoneJoinUnavailable" = "Seu computador está fora de alcance. Verifique se o Infinitary está aberto e se os dois dispositivos estão na mesma rede.";
 "phoneJoinUnconfirmed" = "Não foi possível confirmar a alteração. Verifique seu computador antes de enviá-la de novo.";
 "phoneJoinWelcomeLine" = "Seu imediato mora no seu Mac. Conecte-se a ele para ler aqui seus cartões e a Atividade.";

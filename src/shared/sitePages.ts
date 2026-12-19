@@ -14,10 +14,15 @@ export const DOWNLOADS_PAGE = "https://getinfinitary.com/downloads/";
  */
 export const APP_STORE_PAGE = "https://apps.apple.com/app/infinitary/id6838484382";
 /**
- * Infinitary for Android phones on Google Play, which the desktop's phone panel draws beside the App Store's code and
- * `infinitary link --phone` prints. It stays null until the listing is live, since a code for an app Google Play does
- * not list opens its "not found" page; the listing's address is `https://play.google.com/store/apps/details?id=` and
- * the Android app's package name.
+ * Infinitary for Android phones on Google Play: the listing's address, `https://play.google.com/store/apps/details?id=`
+ * and the Android app's package name. Both phone apps read a code of it, like one of `APP_STORE_PAGE`, as the code for
+ * getting the app rather than a damaged join link, so a code printed before the listing went live reads the same.
+ */
+export const GOOGLE_PLAY_LISTING = "https://play.google.com/store/apps/details?id=com.getinfinitary.app";
+/**
+ * The Google Play listing the desktop's phone panel draws beside the App Store's code and `infinitary link --phone`
+ * prints. It stays null until the listing is live, since a code for an app Google Play does not list opens its "not
+ * found" page, and then becomes `GOOGLE_PLAY_LISTING`.
  */
 export const GOOGLE_PLAY_PAGE: string | null = null;
 

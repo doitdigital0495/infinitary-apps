@@ -81,6 +81,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -188,6 +189,16 @@ class PhoneScreensTest {
         compose.setContent { PhoneLook(dark = false) { JoinScreen(PhoneHome(context, scope, "1.0.0")) } }
         compose.onNodeWithText(PhoneMessages.`phoneJoinScanTitle`()).assertIsDisplayed()
         picture("join-text-200")
+    }
+
+    /** Intent: the computer's Get the app code scanned in the app says it is for getting the app, not a damaged link. */
+    @Test fun aStoreCodeSaysItIsForGettingTheApp() {
+        val home = PhoneHome(context, scope, "1.0.0")
+        compose.setContent { PhoneLook(dark = false) { JoinScreen(home) } }
+        compose.runOnIdle { home.offer(PhoneContract.appStorePage) }
+        compose.onNodeWithTag("join-problem").assertTextEquals(PhoneMessages.`phoneJoinStoreCode`())
+        assertNull(home.offer.value)
+        picture("join-store-code")
     }
 
     @Test fun reachingSaysSoUnderTheBar() {

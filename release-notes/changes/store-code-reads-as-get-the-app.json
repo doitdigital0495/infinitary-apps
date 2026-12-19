@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "store-code-reads-as-get-the-app",
+      "kind": "fix",
+      "title": "The phone app recognizes the code for getting the app",
+      "body": "Scanning or pasting the App Store or Google Play code from Settings → Devices inside the iPhone or Android app no longer says the link is damaged. The app says the code is for getting the app, and to press I have the app on your computer, then scan the code it shows.",
+      "area": "devices",
+      "picture": {
+        "dark": "store-code-reads-as-get-the-app-dark.webp",
+        "light": "store-code-reads-as-get-the-app-light.webp",
+        "alt": "The Android app's first screen after scanning the App Store code: under Look around a sample, an orange line says the code is for getting the app and to press I have the app on your computer"
+      },
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -2,6 +2,8 @@ import Foundation
 
 public enum PhoneError: LocalizedError, Sendable {
     case damagedLink, unsupportedLink, wrongMac, unavailable, invalidReply, refused(String)
+    /// The store listing the computer's Get the app code holds, read instead of the computer's join link.
+    case storeCode
     /// A change was sent and its result never came back: its outcome is unknown (INF-2553 keeps it shown until the
     /// next snapshot after reconnecting says otherwise).
     case unconfirmed
@@ -14,6 +16,7 @@ public enum PhoneError: LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .damagedLink: PhoneMessages.phoneJoinLinkDamaged()
+        case .storeCode: PhoneMessages.phoneJoinStoreCode()
         case .unsupportedLink: PhoneMessages.phoneJoinLinkUnsupported()
         case .wrongMac: PhoneMessages.phoneJoinWrongComputer()
         case .unavailable: PhoneMessages.phoneJoinUnavailable()
@@ -56,6 +59,7 @@ public struct JoinLink: Equatable, Sendable {
 
     public init(_ text: String) throws {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard ![PhoneContract.appStorePage, PhoneContract.googlePlayListing].contains(text) else { throw PhoneError.storeCode }
         guard text.utf8.count <= 4096,
               let url = URLComponents(string: text), url.scheme == "infinitary", url.host == "join",
               url.path.isEmpty, url.fragment == nil, url.user == nil, url.password == nil, url.port == nil

@@ -3641,6 +3641,7 @@
     <string name="phoneJoinRemovedTitle">已从你的电脑中移除</string>
     <string name="phoneJoinScanLine">将相机对准“设备”中“一部手机”下方的二维码。</string>
     <string name="phoneJoinScanTitle">扫描二维码</string>
+    <string name="phoneJoinStoreCode">这个二维码用于获取 App。要连接你的电脑，请在电脑上点击“我已有 App”，然后扫描它显示的二维码。</string>
     <string name="phoneJoinUnavailable">你的电脑无法联系。请检查 Infinitary 是否已打开，以及两台设备是否在同一网络上。</string>
     <string name="phoneJoinUnconfirmed">无法确认这项更改。再次发送之前，请先检查你的电脑。</string>
     <string name="phoneJoinWelcomeLine">你的大副住在你的 Mac 上。加入它，就能在这里查看你的卡片和动态。</string>

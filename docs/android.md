@@ -61,6 +61,7 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
 ### Joining
 
 A phone joins a computer five ways, each ending in the same join link: scanning the code under A phone in the computer's Devices with the camera (CameraX frames read by ZXing), pasting that link, opening an `infinitary://join` link, picking a computer that announces `_infinitary._tcp` on the network (Android's network service discovery), which then asks for its link, or joining by its address (below).
+Scanning or pasting the Get the app code instead, the App Store or Google Play listing, joins nothing and says it is the code for getting the app, as the iPhone does (`docs/ios.md`, "Joining and trust").
 The join keeps the iPhone's order: a pinned `GET /connection` that must answer 426, then one `POST /pair` that is never retried, so a pairing the computer may already have taken is never sent twice.
 Every request rides TLS 1.3 through OkHttp with the app's own trust manager, which accepts only the computer key pinned in the link, and its own key manager, which presents the phone's certificate.
 The phone's P-256 key is made once in Android Keystore, in StrongBox where the phone has it and its trusted environment otherwise, and the phone names its system `android` when it joins.
@@ -474,7 +475,7 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 `packaging/play-store/` keeps the store listing in the layout Gradle Play Publisher reads: each catalog language's title, short description and full description, and the icon and feature graphic.
 `packaging/play-store/README.md` says where each part comes from.
 A move refuses a listing with fewer than two phone screenshots; they join the listing with the Phase 1 screens.
-Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` gets the listing's address, so the desktop's Get the app step and `infinitary link --phone` name Google Play beside the App Store.
+Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` becomes the listing's address, `GOOGLE_PLAY_LISTING`, so the desktop's Get the app step and `infinitary link --phone` name Google Play beside the App Store.
 
 ## The parity ledger
 

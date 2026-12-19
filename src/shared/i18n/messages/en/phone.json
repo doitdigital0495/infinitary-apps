@@ -241,6 +241,7 @@
   "phoneJoinRemovedTitle": "Removed from your computer",
   "phoneJoinScanLine": "Point your camera at the code under A phone in Devices.",
   "phoneJoinScanTitle": "Scan the code",
+  "phoneJoinStoreCode": "This code is for getting the app. To join, press I have the app on your computer, then scan the code it shows.",
   "phoneJoinUnavailable": "Your computer is out of reach. Check that Infinitary is open and both devices share a network.",
   "phoneJoinUnconfirmed": "Could not confirm the change. Check your computer before sending it again.",
   "phoneJoinWelcomeLine": "Your first mate lives on your Mac. Join it to read your cards and Activity here.",

@@ -3272,6 +3272,7 @@
 "phoneJoinRemovedTitle" = "컴퓨터에서 제거됨";
 "phoneJoinScanLine" = "기기의 휴대폰 항목 아래에 있는 코드에 카메라를 맞추세요.";
 "phoneJoinScanTitle" = "코드 스캔";
+"phoneJoinStoreCode" = "이 코드는 앱을 받기 위한 코드예요. 연결하려면 컴퓨터에서 앱이 있어요 버튼을 누른 다음 표시되는 코드를 스캔하세요.";
 "phoneJoinUnavailable" = "컴퓨터에 연락이 닿지 않아요. Infinitary가 열려 있고 두 기기가 같은 네트워크에 있는지 확인하세요.";
 "phoneJoinUnconfirmed" = "변경을 확인할 수 없었어요. 다시 보내기 전에 컴퓨터를 확인하세요.";
 "phoneJoinWelcomeLine" = "일등항해사는 Mac에 있어요. 연결하면 여기에서 카드와 활동을 볼 수 있어요.";

@@ -3399,6 +3399,7 @@ object PhoneMessages {
     fun `phoneJoinRemovedTitle`(): String = PhoneWords.format("phoneJoinRemovedTitle", listOf())
     fun `phoneJoinScanLine`(): String = PhoneWords.format("phoneJoinScanLine", listOf())
     fun `phoneJoinScanTitle`(): String = PhoneWords.format("phoneJoinScanTitle", listOf())
+    fun `phoneJoinStoreCode`(): String = PhoneWords.format("phoneJoinStoreCode", listOf())
     fun `phoneJoinUnavailable`(): String = PhoneWords.format("phoneJoinUnavailable", listOf())
     fun `phoneJoinUnconfirmed`(): String = PhoneWords.format("phoneJoinUnconfirmed", listOf())
     fun `phoneJoinWelcomeLine`(): String = PhoneWords.format("phoneJoinWelcomeLine", listOf())

@@ -8,6 +8,7 @@ extension PhoneJourney {
     func testJoinAndRead() async throws {
         try await launchFresh()
         try await appearances("join", showing: app.staticTexts["Welcome aboard Infinitary"])
+        readsTheStoreCode()
         try await submitLink("wrong-link", typed: true)
         XCTAssertTrue(app.staticTexts["This is not the computer your link names. Nothing was sent."].waitForPresence(timeout: 15))
         let refused = try await home("state", method: "GET")
@@ -226,6 +227,20 @@ extension PhoneJourney {
         let afterInactive = try await home("state", method: "GET")
         XCTAssertEqual((afterInactive["readings"] as? [String: Int])?["connections"],
             (beforeInactive["readings"] as? [String: Int])?["connections"], "An inactive scene keeps its connection")
+    }
+
+    /// Intent: the computer's Get the app code read in the app says it is for getting the app, not a damaged link,
+    /// and offers no join. The UI tests do not link the kit, so the App Store address is typed as `APP_STORE_PAGE`
+    /// in src/shared/sitePages.ts holds it.
+    private func readsTheStoreCode() {
+        tapOnPhone(app.buttons["paste-link"])
+        let field = app.textFields["join-link"]
+        focusForPhoneTyping(field, in: app)
+        field.typeText("https://apps.apple.com/app/infinitary/id6838484382")
+        tapOnPhone(app.buttons["read-link"])
+        XCTAssertTrue(app.staticTexts["This code is for getting the app. To join, press I have the app on your computer, then scan the code it shows."].waitForPresence(timeout: 10))
+        XCTAssertFalse(app.buttons["confirm-join"].exists)
+        picture("store-code")
     }
 
     /// Back uses the system's Command-[ chord, witnessed through the existing key owner before one press.

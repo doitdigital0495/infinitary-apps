@@ -4251,6 +4251,7 @@
     <string name="phoneJoinRemovedTitle">أُزيل من حاسوبك</string>
     <string name="phoneJoinScanLine">وجّه الكاميرا نحو الرمز الظاهر تحت «هاتف» في «الأجهزة».</string>
     <string name="phoneJoinScanTitle">مسح الرمز</string>
+    <string name="phoneJoinStoreCode">هذا الرمز للحصول على التطبيق. للانضمام، اضغط «لدي التطبيق» على حاسوبك، ثم امسح الرمز الذي يعرضه.</string>
     <string name="phoneJoinUnavailable">حاسوبك خارج المتناول. تحقق من أن Infinitary مفتوح وأن الجهازين على الشبكة نفسها.</string>
     <string name="phoneJoinUnconfirmed">تعذّر تأكيد التغيير. تحقق من حاسوبك قبل إرساله مجددًا.</string>
     <string name="phoneJoinWelcomeLine">يقيم نائب القبطان على حاسوب Mac الخاص بك. انضم إليه لتقرأ بطاقاتك ونشاطك هنا.</string>

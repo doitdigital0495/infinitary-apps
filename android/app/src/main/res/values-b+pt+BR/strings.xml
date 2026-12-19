@@ -3885,6 +3885,7 @@
     <string name="phoneJoinRemovedTitle">Removido do seu computador</string>
     <string name="phoneJoinScanLine">Aponte a câmera para o código em Um celular, em Dispositivos.</string>
     <string name="phoneJoinScanTitle">Ler o código</string>
+    <string name="phoneJoinStoreCode">Este código é para baixar o app. Para se conectar, toque em Já tenho o app no seu computador e depois leia o código que ele mostrar.</string>
     <string name="phoneJoinUnavailable">Seu computador está fora de alcance. Verifique se o Infinitary está aberto e se os dois dispositivos estão na mesma rede.</string>
     <string name="phoneJoinUnconfirmed">Não foi possível confirmar a alteração. Verifique seu computador antes de enviá-la de novo.</string>
     <string name="phoneJoinWelcomeLine">Seu imediato mora no seu Mac. Conecte-se a ele para ler aqui seus cartões e a Atividade.</string>
