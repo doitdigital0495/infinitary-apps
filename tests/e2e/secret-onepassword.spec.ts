@@ -436,6 +436,7 @@ test("a linked credential comes back from an encrypted backup on a new home and 
     await runFromSearch(second.app, second.page, "settings.integrations");
     const integrations = settingsSection(second.page, "integrations");
     await integrations.locator('[data-integration-connect="onepassword"]').click();
+    await integrations.locator('[data-onepassword-mode="service"]').click();
     await integrations.locator("[data-onepassword-token]").fill(LINKED.token);
     await integrations.locator("[data-onepassword-submit]").click();
     await expect(integrations.locator('[data-integration-row="onepassword"]')).toBeVisible();
