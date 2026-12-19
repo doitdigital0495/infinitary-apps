@@ -294,15 +294,15 @@ export const WORKING_READ_MS = 5 * 60_000;
 
 /**
  * How often every enabled signed-in account is read with no turn and no press.
- * Under `READING_STALE_AFTER_MS` with room for one slow read, so a pushed
- * reading never ages into stale between reads and drops out of the weighted pace.
+ * Nominally under `READING_STALE_AFTER_MS`, leaving room for one slow read;
+ * a read slower than that room can still let a reading go stale.
  */
 export const KEEP_CURRENT_MS = 20 * 60_000;
 
 /** The first standing read after the app starts, so readings the last run left behind are refreshed without waiting a full interval. */
 export const KEEP_CURRENT_FIRST_MS = 60_000;
 
-/** A failed standing read of an account is tried again this much later, inside the grace left under the stale limit. */
+/** A failed standing read of an account is tried again this much later, counted from when its batch finishes. */
 export const KEEP_CURRENT_RETRY_MS = 4 * 60_000;
 
 /** Two retries after a poll that starts on time end at 28 minutes; slow reads delay them, so the stale limit is not guaranteed. */
@@ -369,7 +369,7 @@ const defaultEvery = (run: () => void, ms: number) => {
  *   signed-in accounts once for that run-out episode so the switch card can
  *   name one with room.
  * - Every `KEEP_CURRENT_MS` reads every enabled signed-in account the same way,
- *   so no reading goes stale while nobody looks.
+ *   so a reading is normally kept current while nobody looks.
  * Only one `agy -p /usage` process runs at a time.
  */
 export class AntigravityAllowance {
