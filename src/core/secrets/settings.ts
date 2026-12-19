@@ -50,6 +50,7 @@ import { answersForRows } from "./answersForRows";
 import { answersForUse, withoutKept } from "./answersForUse";
 import {
   checkedFacts,
+  type SecretAllowsWhere,
   type SecretAsk,
   secretAllowsWhere,
   secretApprovalBody,
@@ -102,7 +103,7 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
-import { changeAlwaysAllowed, grantsView } from "./settingsGrants";
+import { changeAlwaysAllowed, grantsReadOnly, grantsView } from "./settingsGrants";
 import { SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities, withUse } from "./settingsUseView";
 import { cardGroupOf, UseCards } from "./useCards";
@@ -628,7 +629,12 @@ export class SecretsSettings {
         .receipts()
         .map((receipt) => receiptView(owner, receipt, historyByRequest)),
       rules: withoutKept(authority?.rules ?? [], metadata),
-      ...grantsView(this.options.grantChoices?.(), authority, metadata),
+      ...grantsView(
+        this.options.grantChoices?.(),
+        authority,
+        metadata,
+        grantsReadOnly(authority, allows, removalMac),
+      ),
       history,
       historyBytes: await owner.protected.storageUse(),
       reads: owner.protected.readPermissions(),
@@ -1513,6 +1519,7 @@ export class SecretsSettings {
       keep: string;
       removal?: Question["removal"];
       handedOff?: true;
+      grant?: true;
       onKeep?: Offer["run"];
     },
     window = askingWindow(),
@@ -1543,6 +1550,7 @@ export class SecretsSettings {
       keep: { label: answers.keep, pass: keep },
       ...(answers.removal ? { removal: answers.removal } : {}),
       ...(answers.handedOff ? { handedOff: true } : {}),
+      ...(answers.grant ? { grant: true } : {}),
     });
   }
 

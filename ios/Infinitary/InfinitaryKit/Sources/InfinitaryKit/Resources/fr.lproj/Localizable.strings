@@ -4316,7 +4316,7 @@
 "secretsEnrollConfirmReason" = "laisser %1$@ approuver les utilisations de Secrets sur %2$@";
 "secretsEnrollHomeReason" = "Autoriser %1$@ à approuver l’utilisation des secrets.";
 "secretsGrantAlways" = "Toujours autorisé";
-"secretsGrantAskedHere" = "Confirmez la modification ci-dessous avec la clé d'approbation de cet ordinateur. Rien n'est enregistré avant.";
+"secretsGrantAskedHere" = "Confirmez la modification ci-dessous. Rien n'est enregistré avant.";
 "secretsGrantAsks" = "Vous demande";
 "secretsGrantComputers" = "Sur ces ordinateurs";
 "secretsGrantConfirmSave" = "Confirmez que l’équipage peut toujours utiliser %1$@ là où vous l’avez choisi.";
@@ -4331,6 +4331,8 @@
 "secretsGrantNoProjects" = "Ajoutez d’abord un projet ; « Toujours autorisé » ne couvre que les projets que vous choisissez.";
 "secretsGrantOnMac" = "Ouvrez Réglages → Secrets sur %1$@ pour confirmer cette modification.";
 "secretsGrantProjects" = "Dans ces projets";
+"secretsGrantReadOnlyHome" = "Cet ordinateur ne peut pas confirmer une modification et aucun ordinateur associé qui approuve les usages n'est configuré. Associez-en un, puis modifiez ceci ici.";
+"secretsGrantReadOnlyWindow" = "Seul un ordinateur qui approuve les usages peut modifier ceci. Ouvrez Réglages → Secrets sur l'ordinateur où Infinitary tourne ou sur un ordinateur que vous avez approuvé.";
 "secretsGrantRemoved" = "%1$@ n’a plus de règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.";
 "secretsGrantSave" = "Enregistrer « Toujours autorisé »";
 "secretsGrantSaved" = "%1$@ est toujours autorisé là où vous l’avez choisi.";

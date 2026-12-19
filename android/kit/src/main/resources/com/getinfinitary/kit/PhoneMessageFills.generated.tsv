@@ -4514,6 +4514,8 @@ secretsGrantNeedChoices
 secretsGrantNoProjects		
 secretsGrantOnMac	mac	
 secretsGrantProjects		
+secretsGrantReadOnlyHome		
+secretsGrantReadOnlyWindow		
 secretsGrantRemoved	name	
 secretsGrantSave		
 secretsGrantSaved	name	

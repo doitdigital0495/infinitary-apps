@@ -253,7 +253,9 @@ function SecretsPage() {
   };
   const answer: Answer = (pass, confirmed) => {
     const asks = questionTrigger.current;
-    const forgetting = confirmed && question?.about.kind === "forget";
+    const forgetting = confirmed && question?.about.kind === "forget" && !question.grant;
+    const grantRef =
+      question?.grant && question.about.kind === "forget" ? question.about.ref : null;
     // After Forget the row is gone: focus the next secret, or Add secret when none is left.
     const row = forgetting
       ? root.current?.querySelector("[data-secret-question]")?.closest("li")
@@ -263,12 +265,17 @@ function SecretsPage() {
       ? () =>
           (next?.isConnected ? next.querySelector<HTMLElement>("summary") : null) ??
           root.current?.querySelector<HTMLElement>("[data-secret-add]")
-      : () =>
-          (asks
-            ? root.current?.querySelector<HTMLElement>(
-                `[data-secret-asks="${CSS.escape(asks)}"] button`,
-              )
-            : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
+      : grantRef
+        ? () =>
+            root.current?.querySelector<HTMLElement>(
+              `[data-secret-grant="${CSS.escape(grantRef)}"] input:checked`,
+            )
+        : () =>
+            (asks
+              ? root.current?.querySelector<HTMLElement>(
+                  `[data-secret-asks="${CSS.escape(asks)}"] button`,
+                )
+              : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
     void act({ kind: "answer", pass });
   };
   /** Closing the row or area a question sits in drops it, and changes nothing. */

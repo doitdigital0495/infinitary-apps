@@ -93,19 +93,21 @@ export type Evaluation = { effect: RuleEffect; matched: string[]; grant?: string
 /** What a proposed record carries beyond the rules and devices it always names. */
 type Next = Pick<Authority, "rules" | "devices" | "grants">;
 
-/**
- * `grants` is the digest of the grant list the record carries, added by the
- * build that keeps Always allowed. A build that predates it reads only
- * `revision` and `digest`, and the head it writes in turn omits `grants`.
- */
-type Head = { revision: number; digest: string; grants?: string };
+/** The head keeps this exact shape: a build before grants parses it strictly. */
+type Head = { revision: number; digest: string };
 type Stored = { authority: Authority; mac: string };
 /**
  * A copy of the grant list kept beside the record, so Always allowed survives
  * a save by a build that predates it, which rewrites the record without the
- * list (docs/secrets.md, "Always allowed").
+ * list (docs/secrets.md, "Always allowed"). It never holds a grant the record
+ * lacks: a save writes the grants both records keep before the head moves.
  */
-type KeptGrants = { home: string; through: number; grants: AlwaysAllowedRule[]; mac: string };
+type KeptGrants = {
+  home: string;
+  through: number;
+  grants: AlwaysAllowedRule[];
+  mac: string;
+};
 
 // Only this process can still finish its native writes. Reopening an owner
 // is not restarting that writer; keep its candidate until the head confirms it.
@@ -180,22 +182,12 @@ export class ProtectedAuthority {
         // this record. Drop its unconfirmed successor, never retry its save.
         await rm(next);
       }
-      const record = (stored as Stored).authority;
-      return new ProtectedAuthority(
-        dir,
-        keys,
-        custody,
-        await withKeptGrants(dir, keys, record, expected),
-      );
+      return ProtectedAuthority.keptOnOpen(dir, keys, custody, (stored as Stored).authority);
     }
     if (matches(pending)) {
       await rename(next, file);
       pendingWrites.delete(await realpath(dir));
-      const record = (pending as Stored).authority;
-      const loaded = new ProtectedAuthority(dir, keys, custody, record);
-      // The head moved before the rename, so the kept copy may not have followed.
-      await loaded.keepGrants(record).catch(() => {});
-      return loaded;
+      return ProtectedAuthority.keptOnOpen(dir, keys, custody, (pending as Stored).authority);
     }
     return "tampered";
   }
@@ -213,9 +205,41 @@ export class ProtectedAuthority {
       revision: this.current.revision + 1,
       rules: next.rules,
       devices: next.devices,
-      ...(grants?.length ? { grants } : {}),
+      ...(grants !== undefined ? { grants } : {}),
     };
     return { authority, digest: sha256(canonical(authority)) };
+  }
+
+  /**
+   * The record with the grants an older build's save dropped put back, and the
+   * kept copy brought in step with a record that carries its own list, which
+   * covers a stop between the head moving and the copy following.
+   */
+  private static async keptOnOpen(
+    dir: string,
+    keys: RootKeys,
+    custody: SecretCustody,
+    record: Authority,
+  ): Promise<ProtectedAuthority> {
+    const kept = await readKept(dir, keys, record);
+    if (record.grants !== undefined) {
+      const loaded = new ProtectedAuthority(dir, keys, custody, record);
+      if (
+        !kept ||
+        kept.through !== record.revision ||
+        canonical(kept.grants) !== canonical(record.grants)
+      )
+        await loaded.keepGrants(record.grants, record.revision).catch(() => {});
+      return loaded;
+    }
+    return new ProtectedAuthority(
+      dir,
+      keys,
+      custody,
+      kept && kept.grants.length > 0 && kept.through < record.revision
+        ? { ...record, grants: kept.grants }
+        : record,
+    );
   }
 
   /** The challenge is held by its Settings question, separately from use approvals. */
@@ -317,12 +341,8 @@ export class ProtectedAuthority {
     return evaluateRules(this.current.rules, secrets, operation, this.current.grants, place);
   }
 
-  private async keepGrants(authority: Authority): Promise<void> {
-    const body = {
-      home: authority.home,
-      through: authority.revision,
-      grants: authority.grants ?? [],
-    };
+  private async keepGrants(grants: AlwaysAllowedRule[], through: number): Promise<void> {
+    const body = { home: this.current.home, through, grants };
     const kept: KeptGrants = { ...body, mac: this.keys.mac("authority", keptText(body)) };
     await writePrivateFile(join(this.dir, "grants.json"), JSON.stringify(kept));
   }
@@ -339,13 +359,22 @@ export class ProtectedAuthority {
     pendingWrites.add(home);
     let attempted = false;
     try {
+      // A stop after the head moves must not leave a removed grant in the kept copy.
+      const before = this.current.grants ?? [];
+      if (before.length > 0) {
+        const keep = before.filter((grant) =>
+          (authority.grants ?? []).some((next) => canonical(next) === canonical(grant)),
+        );
+        try {
+          await this.keepGrants(keep, this.current.revision);
+        } catch {
+          pendingWrites.delete(home);
+          return "unavailable";
+        }
+      }
       await writePrivateFile(next, JSON.stringify(stored));
       attempted = true;
-      const head: Head = {
-        revision: authority.revision,
-        digest: sha256(text),
-        grants: grantsDigest(authority.grants),
-      };
+      const head: Head = { revision: authority.revision, digest: sha256(text) };
       const moved = await this.custody.write("authority-head", Buffer.from(JSON.stringify(head)));
       if (moved !== "stored") {
         await rm(next, { force: true });
@@ -354,8 +383,8 @@ export class ProtectedAuthority {
       }
       await rename(next, join(this.dir, "authority.json"));
       pendingWrites.delete(home);
-      // Best effort: without the kept copy a later older-build save only loses the grants.
-      await this.keepGrants(authority).catch(() => {});
+      // Best effort: the copy written before the head moved is already safe, only smaller.
+      await this.keepGrants(authority.grants ?? [], authority.revision).catch(() => {});
       return "stored";
     } catch (error) {
       this.uncertain = attempted;
@@ -436,52 +465,35 @@ export function evaluateRules(
   };
 }
 
-function grantsDigest(grants: readonly AlwaysAllowedRule[] | undefined): string {
-  return sha256(canonical(grants ?? []));
-}
-
 /** Domain-separated from the record's own check, which signs the bare record. */
-function keptText(body: { home: string; through: number; grants: readonly AlwaysAllowedRule[] }) {
+function keptText(body: { home: string; through: number; grants: AlwaysAllowedRule[] }) {
   return `grants:${canonical(body)}`;
 }
 
-/**
- * The record with the grants an older build's save dropped put back. Only a
- * head that carries no grant digest (written by a build that predates grants,
- * or never by this one) lets the kept copy in, and only when its own check
- * holds, it belongs to this home and it was kept before this revision. A head
- * with a digest is exact: the record's own list is the one the person
- * confirmed, so a removal in this build is never undone by an older copy.
- */
-async function withKeptGrants(
+/** The kept copy when it is this home's own, passes its check and holds a valid list. */
+async function readKept(
   dir: string,
   keys: RootKeys,
   record: Authority,
-  head: Head,
-): Promise<Authority> {
-  if (head.grants !== undefined || record.grants?.length) return record;
+): Promise<KeptGrants | undefined> {
   let kept: KeptGrants;
   try {
     kept = JSON.parse(await readFile(join(dir, "grants.json"), "utf8")) as KeptGrants;
   } catch {
-    return record;
+    return undefined;
   }
-  if (
-    !kept ||
-    kept.home !== record.home ||
-    !Number.isInteger(kept.through) ||
-    kept.through >= record.revision ||
-    !Array.isArray(kept.grants) ||
-    kept.grants.length === 0 ||
-    !keys.verify(
+  const valid =
+    !!kept &&
+    kept.home === record.home &&
+    Number.isInteger(kept.through) &&
+    Array.isArray(kept.grants) &&
+    keys.verify(
       "authority",
       keptText({ home: kept.home, through: kept.through, grants: kept.grants }),
       kept.mac,
-    ) ||
-    !validGrants(kept.grants)
-  )
-    return record;
-  return { ...record, grants: kept.grants };
+    ) &&
+    validGrants(kept.grants);
+  return valid ? kept : undefined;
 }
 
 function validAuthority(authority: Authority): boolean {

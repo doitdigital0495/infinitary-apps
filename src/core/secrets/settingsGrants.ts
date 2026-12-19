@@ -1,7 +1,10 @@
 import * as m from "@shared/i18n/messages.generated";
 import { secretName as nameOf } from "@shared/secretNames";
 import type { SecretsView } from "@shared/secrets";
+import { askingView, askingViewLists } from "../askedFromAView";
+import type { SecretAllowsWhere } from "./approvalCard";
 import type { SecretAuthorityChanges } from "./authorityChanges";
+import { fromAnotherWindow, SIGNED_SECRET_REMOVALS } from "./fromAWindow";
 import type { ProtectedSecrets } from "./protected";
 import type { SecretRequests } from "./requests";
 import { identitiesOf } from "./settingsUseView";
@@ -17,13 +20,34 @@ export function grantsView(
   choices: SecretsView["grantChoices"],
   authority: ReturnType<ProtectedSecrets["authority"]>,
   metadata: readonly { ref: string; discoverable?: boolean }[],
+  readOnly: string | undefined,
 ): Pick<SecretsView, "grants" | "grantChoices"> {
   if (!choices) return {};
   const visible = new Set(metadata.filter((entry) => entry.discoverable).map((one) => one.ref));
   return {
     grants: (authority?.grants ?? []).filter((grant) => visible.has(grant.secret)),
-    grantChoices: choices,
+    grantChoices: readOnly === undefined ? choices : { ...choices, readOnly },
   };
+}
+
+/**
+ * Why this window may not change an Always allowed grant, so its switch is
+ * read-only: a window of another computer must be an enrolled approving
+ * device, and the home's own window needs a computer that can confirm or an
+ * approving Mac to sign (`SecretAuthorityChanges.setGrant`).
+ */
+export function grantsReadOnly(
+  authority: ReturnType<ProtectedSecrets["authority"]>,
+  allows: SecretAllowsWhere,
+  removalMac: string | undefined,
+): string | undefined {
+  if (fromAnotherWindow()) {
+    const device = authority?.devices.some((one) => one.paired === askingView());
+    return device && askingViewLists(SIGNED_SECRET_REMOVALS)
+      ? undefined
+      : m.secretsGrantReadOnlyWindow();
+  }
+  return allows === "here" || removalMac ? undefined : m.secretsGrantReadOnlyHome();
 }
 
 /** A window's `allow-always` or `stop-allow-always`, saved under fresh confirmation; the sentence says what happened. */

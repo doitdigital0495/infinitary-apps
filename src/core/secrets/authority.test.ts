@@ -1,4 +1,12 @@
-import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
@@ -351,6 +359,51 @@ describe("a record holding grants", () => {
     expect((await loaded(load)).authority.grants).toBeUndefined();
   });
 
+  it("writes a head a build before grants parses strictly, with no key beyond revision and digest", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const head = await custody.read("authority-head");
+    if (head.kind !== "value") throw new Error(head.kind);
+    expect(Object.keys(JSON.parse(head.bytes.toString("utf8"))).sort()).toEqual([
+      "digest",
+      "revision",
+    ]);
+  });
+
+  it("refuses a removal it cannot first make safe in the kept copy, so no removed grant can come back", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    rmSync(join(dir, "grants.json"));
+    mkdirSync(join(dir, "grants.json"));
+    const removal = authority.proposal({ rules: [], devices: [], grants: [] });
+    expect(await authority.save(removal.authority)).toBe("unavailable");
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("brings a stale kept copy in step with the record when it opens, so a removed grant stays removed after an older build saves", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const path = join(dir, "grants.json");
+    const full = readFileSync(path, "utf8");
+    await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
+    writeFileSync(path, full);
+    await loaded(load);
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
   it("ignores an older kept copy put back after the person removed the grant", async () => {
     const dir = scratchDir("secrets-authority-");
     const { load } = await owner(dir);
@@ -362,7 +415,7 @@ describe("a record holding grants", () => {
     const before = readFileSync(path, "utf8");
     await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
     writeFileSync(path, before);
-    expect((await loaded(load)).authority.grants).toBeUndefined();
+    expect((await loaded(load)).authority.grants).toEqual([]);
   });
 
   it("ignores a kept copy whose check fails", async () => {
@@ -420,6 +473,6 @@ describe("a record holding grants", () => {
     const rule = authority.proposal({ rules: [allowDeploy], devices: [] });
     expect(rule.authority.grants).toEqual([STAGING_GRANT]);
     const cleared = authority.proposal({ rules: [], devices: [], grants: [] });
-    expect(cleared.authority.grants).toBeUndefined();
+    expect(cleared.authority.grants).toEqual([]);
   });
 });

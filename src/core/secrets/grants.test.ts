@@ -162,7 +162,7 @@ describe("Always allowed on the protected owner", () => {
     const { backend, requests } = await owner(cwd);
     await setGrants(backend, [grant()]);
     await setGrants(backend, []);
-    expect(backend.authority()?.grants).toBeUndefined();
+    expect(backend.authority()?.grants).toEqual([]);
     expect(await requests.check(run(cwd, "gone"), { task: "task-in-alpha" })).toMatchObject({
       decision: "ask",
     });
@@ -173,7 +173,7 @@ describe("Always allowed on the protected owner", () => {
     });
     if (!unconfirmed) throw new Error("no authority");
     expect(await backend.saveAuthority(unconfirmed.authority, { kind: "local" })).toBe("refused");
-    expect(backend.authority()?.grants).toBeUndefined();
+    expect(backend.authority()?.grants).toEqual([]);
   });
 
   it("asks for a run that starts outside the working copy the host recorded for its task", async () => {

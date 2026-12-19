@@ -5055,7 +5055,7 @@
     <string name="secretsEnrollConfirmReason">let %1$s approve Secrets uses on %2$s</string>
     <string name="secretsEnrollHomeReason">Let %1$s approve Secrets uses.</string>
     <string name="secretsGrantAlways">Always allowed</string>
-    <string name="secretsGrantAskedHere">Confirm the change below with this computer\'s approval key. Nothing is saved until you do.</string>
+    <string name="secretsGrantAskedHere">Confirm the change below. Nothing is saved until you do.</string>
     <string name="secretsGrantAsks">Asks you</string>
     <string name="secretsGrantComputers">On these computers</string>
     <string name="secretsGrantConfirmSave">Confirm that the crew may always use %1$s where you picked.</string>
@@ -5070,6 +5070,8 @@
     <string name="secretsGrantNoProjects">Add a project first; Always allowed covers only the projects you pick.</string>
     <string name="secretsGrantOnMac">Open Settings → Secrets on %1$s to confirm this change.</string>
     <string name="secretsGrantProjects">In these projects</string>
+    <string name="secretsGrantReadOnlyHome">This computer cannot confirm a change and no paired computer that approves uses is set up. Pair one, then change this here.</string>
+    <string name="secretsGrantReadOnlyWindow">Only a computer that approves uses can change this. Open Settings → Secrets on the computer that runs Infinitary, or on one you approved.</string>
     <string name="secretsGrantRemoved">%1$s has no Always allowed rule now. Saved decisions and task allowances still apply.</string>
     <string name="secretsGrantSave">Save Always allowed</string>
     <string name="secretsGrantSaved">%1$s is always allowed where you picked.</string>

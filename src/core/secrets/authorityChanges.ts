@@ -34,6 +34,7 @@ export type AuthorityChangesHost = {
       keep: string;
       removal?: Question["removal"];
       handedOff?: true;
+      grant?: true;
       onKeep?: (proof?: RemoteDecision) => Promise<void>;
     },
     window?: string,
@@ -173,8 +174,8 @@ export class SecretAuthorityChanges {
       { grants: true, bound },
     );
     if (!signed) return false;
-    const saved = after?.saved ?? m.secretsGrantUnchanged();
-    const unchanged = after?.unchanged ?? m.secretsGrantUnchanged();
+    if (!after) return false;
+    const { saved, unchanged } = after;
     const status = (message: string) => {
       if (target) this.host.said.set("", message);
       this.host.say(message);
@@ -193,6 +194,7 @@ export class SecretAuthorityChanges {
         keep: m.secretsGrantSignedKeep(),
         ...(target ? { onKeep: async () => status(unchanged), handedOff: true as const } : {}),
         removal: signed.challenge,
+        grant: true,
       },
       ...(target ? [target.paired] : []),
     );

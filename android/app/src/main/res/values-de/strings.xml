@@ -5055,7 +5055,7 @@
     <string name="secretsEnrollConfirmReason">%1$s Nutzungen von Geheimnisse auf %2$s freigeben lassen</string>
     <string name="secretsEnrollHomeReason">%1$s Geheimnisse freigeben lassen.</string>
     <string name="secretsGrantAlways">Immer erlaubt</string>
-    <string name="secretsGrantAskedHere">Bestätige die Änderung unten mit dem Freigabeschlüssel dieses Computers. Bis dahin wird nichts gespeichert.</string>
+    <string name="secretsGrantAskedHere">Bestätige die Änderung unten. Bis dahin wird nichts gespeichert.</string>
     <string name="secretsGrantAsks">Fragt dich</string>
     <string name="secretsGrantComputers">Auf diesen Computern</string>
     <string name="secretsGrantConfirmSave">Bestätige, dass die Crew %1$s dort immer nutzen darf, wo du es gewählt hast.</string>
@@ -5070,6 +5070,8 @@
     <string name="secretsGrantNoProjects">Füge zuerst ein Projekt hinzu; „Immer erlaubt“ gilt nur für die Projekte, die du wählst.</string>
     <string name="secretsGrantOnMac">Öffne auf %1$s Einstellungen → Secrets, um diese Änderung zu bestätigen.</string>
     <string name="secretsGrantProjects">In diesen Projekten</string>
+    <string name="secretsGrantReadOnlyHome">Dieser Computer kann eine Änderung nicht bestätigen, und es ist kein gekoppelter Computer eingerichtet, der Nutzungen freigibt. Koppele einen und ändere es dann hier.</string>
+    <string name="secretsGrantReadOnlyWindow">Das kann nur ein Computer ändern, der Nutzungen freigibt. Öffne Einstellungen → Secrets auf dem Computer, auf dem Infinitary läuft, oder auf einem, den du freigegeben hast.</string>
     <string name="secretsGrantRemoved">%1$s hat jetzt keine Regel „Immer erlaubt“. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.</string>
     <string name="secretsGrantSave">„Immer erlaubt“ speichern</string>
     <string name="secretsGrantSaved">%1$s ist dort immer erlaubt, wo du es gewählt hast.</string>

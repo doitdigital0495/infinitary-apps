@@ -4520,6 +4520,8 @@ public enum PhoneMessages {
     public static func `secretsGrantNoProjects`() -> String { PhoneWords.format("secretsGrantNoProjects", []) }
     public static func `secretsGrantOnMac`(`mac`: String) -> String { PhoneWords.format("secretsGrantOnMac", [`mac`]) }
     public static func `secretsGrantProjects`() -> String { PhoneWords.format("secretsGrantProjects", []) }
+    public static func `secretsGrantReadOnlyHome`() -> String { PhoneWords.format("secretsGrantReadOnlyHome", []) }
+    public static func `secretsGrantReadOnlyWindow`() -> String { PhoneWords.format("secretsGrantReadOnlyWindow", []) }
     public static func `secretsGrantRemoved`(`name`: String) -> String { PhoneWords.format("secretsGrantRemoved", [`name`]) }
     public static func `secretsGrantSave`() -> String { PhoneWords.format("secretsGrantSave", []) }
     public static func `secretsGrantSaved`(`name`: String) -> String { PhoneWords.format("secretsGrantSaved", [`name`]) }
@@ -12195,6 +12197,8 @@ extension PhoneWords {
         "secretsGrantNoProjects": [],
         "secretsGrantOnMac": ["mac"],
         "secretsGrantProjects": [],
+        "secretsGrantReadOnlyHome": [],
+        "secretsGrantReadOnlyWindow": [],
         "secretsGrantRemoved": ["name"],
         "secretsGrantSave": [],
         "secretsGrantSaved": ["name"],

@@ -4520,6 +4520,8 @@ object PhoneMessages {
     fun `secretsGrantNoProjects`(): String = PhoneWords.format("secretsGrantNoProjects", listOf())
     fun `secretsGrantOnMac`(`mac`: String): String = PhoneWords.format("secretsGrantOnMac", listOf(`mac`))
     fun `secretsGrantProjects`(): String = PhoneWords.format("secretsGrantProjects", listOf())
+    fun `secretsGrantReadOnlyHome`(): String = PhoneWords.format("secretsGrantReadOnlyHome", listOf())
+    fun `secretsGrantReadOnlyWindow`(): String = PhoneWords.format("secretsGrantReadOnlyWindow", listOf())
     fun `secretsGrantRemoved`(`name`: String): String = PhoneWords.format("secretsGrantRemoved", listOf(`name`))
     fun `secretsGrantSave`(): String = PhoneWords.format("secretsGrantSave", listOf())
     fun `secretsGrantSaved`(`name`: String): String = PhoneWords.format("secretsGrantSaved", listOf(`name`))

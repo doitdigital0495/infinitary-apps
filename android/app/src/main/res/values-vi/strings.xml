@@ -4871,7 +4871,7 @@
     <string name="secretsEnrollConfirmReason">cho %1$s duyệt các lần dùng Bí mật trên %2$s</string>
     <string name="secretsEnrollHomeReason">Cho phép %1$s duyệt việc dùng bí mật.</string>
     <string name="secretsGrantAlways">Luôn cho phép</string>
-    <string name="secretsGrantAskedHere">Xác nhận thay đổi bên dưới bằng khóa phê duyệt của máy này. Chưa có gì được lưu cho đến khi bạn xác nhận.</string>
+    <string name="secretsGrantAskedHere">Xác nhận thay đổi bên dưới. Chưa có gì được lưu cho đến khi bạn xác nhận.</string>
     <string name="secretsGrantAsks">Hỏi bạn</string>
     <string name="secretsGrantComputers">Trên các máy tính này</string>
     <string name="secretsGrantConfirmSave">Xác nhận rằng thủy thủ đoàn luôn được dùng %1$s ở nơi bạn đã chọn.</string>
@@ -4886,6 +4886,8 @@
     <string name="secretsGrantNoProjects">Hãy thêm một dự án trước; Luôn cho phép chỉ áp dụng cho các dự án bạn chọn.</string>
     <string name="secretsGrantOnMac">Mở Cài đặt → Secrets trên %1$s để xác nhận thay đổi này.</string>
     <string name="secretsGrantProjects">Trong các dự án này</string>
+    <string name="secretsGrantReadOnlyHome">Máy này không thể xác nhận thay đổi và chưa có máy đã ghép đôi nào phê duyệt việc sử dụng. Hãy ghép đôi một máy rồi thay đổi mục này tại đây.</string>
+    <string name="secretsGrantReadOnlyWindow">Chỉ máy phê duyệt việc sử dụng mới thay đổi được mục này. Mở Cài đặt → Secrets trên máy đang chạy Infinitary hoặc trên một máy bạn đã phê duyệt.</string>
     <string name="secretsGrantRemoved">%1$s không còn quy tắc Luôn cho phép. Quyết định đã lưu và quyền cho tác vụ vẫn áp dụng.</string>
     <string name="secretsGrantSave">Lưu Luôn cho phép</string>
     <string name="secretsGrantSaved">%1$s luôn được cho phép ở nơi bạn đã chọn.</string>

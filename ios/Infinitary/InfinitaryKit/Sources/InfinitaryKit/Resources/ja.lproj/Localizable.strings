@@ -4316,7 +4316,7 @@
 "secretsEnrollConfirmReason" = "%2$@ のシークレットの使用を %1$@ で承認できるようにする";
 "secretsEnrollHomeReason" = "%1$@ がシークレットの使用を承認できるようにします。";
 "secretsGrantAlways" = "常に許可";
-"secretsGrantAskedHere" = "このコンピューターの承認キーで、下の変更を確認してください。確認するまで何も保存されません。";
+"secretsGrantAskedHere" = "下の変更を確認してください。確認するまで何も保存されません。";
 "secretsGrantAsks" = "毎回確認";
 "secretsGrantComputers" = "これらのコンピューターで";
 "secretsGrantConfirmSave" = "%1$@を選んだ範囲で乗組員がいつでも使えることを確認してください。";
@@ -4331,6 +4331,8 @@
 "secretsGrantNoProjects" = "先にプロジェクトを追加してください。「常に許可」は選んだプロジェクトだけが対象です。";
 "secretsGrantOnMac" = "この変更を確認するには、%1$@で設定 → Secrets を開いてください。";
 "secretsGrantProjects" = "これらのプロジェクトで";
+"secretsGrantReadOnlyHome" = "このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターもありません。1台ペアリングしてから、ここで変更してください。";
+"secretsGrantReadOnlyWindow" = "これを変更できるのは、利用を承認するコンピューターだけです。Infinitary が動いているコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。";
 "secretsGrantRemoved" = "%1$@の「常に許可」ルールはなくなりました。保存済みの判断とタスクの許可は引き続き有効です。";
 "secretsGrantSave" = "「常に許可」を保存";
 "secretsGrantSaved" = "%1$@は選んだ範囲でいつでも許可されています。";

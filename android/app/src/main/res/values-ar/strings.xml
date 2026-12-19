@@ -5791,7 +5791,7 @@
     <string name="secretsEnrollConfirmReason">السماح لـ %1$s بالموافقة على استخدامات الأسرار على %2$s</string>
     <string name="secretsEnrollHomeReason">السماح لـ %1$s بالموافقة على استخدام الأسرار.</string>
     <string name="secretsGrantAlways">مسموح دائمًا</string>
-    <string name="secretsGrantAskedHere">أكّد التغيير أدناه بمفتاح الموافقة في هذا الكمبيوتر. لن يُحفظ شيء قبل ذلك.</string>
+    <string name="secretsGrantAskedHere">أكّد التغيير أدناه. لن يُحفظ شيء قبل ذلك.</string>
     <string name="secretsGrantAsks">يسألك</string>
     <string name="secretsGrantComputers">على هذه الحواسيب</string>
     <string name="secretsGrantConfirmSave">أكّد أن الطاقم يستطيع استخدام %1$s دائمًا حيث اخترت.</string>
@@ -5806,6 +5806,8 @@
     <string name="secretsGrantNoProjects">أضف مشروعًا أولًا؛ «مسموح دائمًا» يشمل المشاريع التي تختارها فقط.</string>
     <string name="secretsGrantOnMac">افتح الإعدادات ← Secrets على %1$s لتأكيد هذا التغيير.</string>
     <string name="secretsGrantProjects">في هذه المشاريع</string>
+    <string name="secretsGrantReadOnlyHome">لا يستطيع هذا الكمبيوتر تأكيد التغيير ولا يوجد كمبيوتر مقترن يوافق على الاستخدام. اقرن واحدًا ثم غيّر هذا هنا.</string>
+    <string name="secretsGrantReadOnlyWindow">لا يستطيع تغيير هذا إلا كمبيوتر يوافق على الاستخدام. افتح الإعدادات ← Secrets على الكمبيوتر الذي يشغّل Infinitary أو على كمبيوتر وافقت عليه.</string>
     <string name="secretsGrantRemoved">لم تعد لدى %1$s قاعدة «مسموح دائمًا». تظل القرارات المحفوظة وأذونات المهام سارية.</string>
     <string name="secretsGrantSave">حفظ «مسموح دائمًا»</string>
     <string name="secretsGrantSaved">%1$s مسموح دائمًا حيث اخترت.</string>

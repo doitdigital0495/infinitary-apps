@@ -31,6 +31,8 @@ export const secretGrantSchema = z.strictObject({
 export const secretGrantChoicesSchema = z.strictObject({
   projects: z.array(z.strictObject({ key: projectKeySchema, name: z.string() })),
   computers: z.array(z.strictObject({ id: z.string().min(1).max(128), label: z.string() })),
+  /** Why this window can only show the grants, said in the home's words; absent where it can change them. */
+  readOnly: z.string().optional(),
 });
 export const secretStateSchema = z.enum([
   "waiting",
@@ -290,6 +292,8 @@ export const secretPhoneSetupSchema = z.strictObject({
  */
 export const secretQuestionSchema = z.strictObject({
   handedOff: z.literal(true).optional(),
+  /** An Always allowed change: it stays on the row's switch, and answering it never removes the row. */
+  grant: z.literal(true).optional(),
   about: z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
     z.strictObject({ kind: z.literal("rule"), rule: z.string() }),

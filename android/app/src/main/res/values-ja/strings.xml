@@ -4871,7 +4871,7 @@
     <string name="secretsEnrollConfirmReason">%2$s のシークレットの使用を %1$s で承認できるようにする</string>
     <string name="secretsEnrollHomeReason">%1$s がシークレットの使用を承認できるようにします。</string>
     <string name="secretsGrantAlways">常に許可</string>
-    <string name="secretsGrantAskedHere">このコンピューターの承認キーで、下の変更を確認してください。確認するまで何も保存されません。</string>
+    <string name="secretsGrantAskedHere">下の変更を確認してください。確認するまで何も保存されません。</string>
     <string name="secretsGrantAsks">毎回確認</string>
     <string name="secretsGrantComputers">これらのコンピューターで</string>
     <string name="secretsGrantConfirmSave">%1$sを選んだ範囲で乗組員がいつでも使えることを確認してください。</string>
@@ -4886,6 +4886,8 @@
     <string name="secretsGrantNoProjects">先にプロジェクトを追加してください。「常に許可」は選んだプロジェクトだけが対象です。</string>
     <string name="secretsGrantOnMac">この変更を確認するには、%1$sで設定 → Secrets を開いてください。</string>
     <string name="secretsGrantProjects">これらのプロジェクトで</string>
+    <string name="secretsGrantReadOnlyHome">このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターもありません。1台ペアリングしてから、ここで変更してください。</string>
+    <string name="secretsGrantReadOnlyWindow">これを変更できるのは、利用を承認するコンピューターだけです。Infinitary が動いているコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。</string>
     <string name="secretsGrantRemoved">%1$sの「常に許可」ルールはなくなりました。保存済みの判断とタスクの許可は引き続き有効です。</string>
     <string name="secretsGrantSave">「常に許可」を保存</string>
     <string name="secretsGrantSaved">%1$sは選んだ範囲でいつでも許可されています。</string>

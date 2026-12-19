@@ -67,8 +67,13 @@ export function AlwaysAllowed({
   const computerLabel = (id: string, label: string) =>
     id === GRANT_HOME_COMPUTER && label === "" ? m.secretsGrantHomeComputer() : label;
   return (
-    <fieldset className="fm-secrets-grant" data-secret-grant={secret} disabled={busy || !canWrite}>
+    <fieldset
+      className="fm-secrets-grant"
+      data-secret-grant={secret}
+      disabled={busy || !canWrite || choices.readOnly !== undefined}
+    >
       <legend className="fm-secrets-muted">{m.secretsGrantSwitch()}</legend>
+      {choices.readOnly !== undefined && <p className="fm-secrets-muted">{choices.readOnly}</p>}
       <div className="fm-secrets-actions">
         <label className="fm-secrets-choice">
           <input

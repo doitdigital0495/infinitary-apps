@@ -19,6 +19,7 @@ import { SecretsSettings } from "./settings";
 async function setup() {
   const now = Date.now();
   let canConfirm = true;
+  let macApproves = true;
   const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
   const device: ApprovalDevice = {
     device: "planning-mac-key",
@@ -37,7 +38,7 @@ async function setup() {
   });
   const settings = new SecretsSettings({
     open: async () => backend,
-    approvingMac: (paired) => paired === device.paired,
+    approvingMac: (paired) => macApproves && paired === device.paired,
     now: () => now,
     raise: () => {},
     withdraw: () => {},
@@ -107,6 +108,9 @@ async function setup() {
     withoutLocalConfirmation: () => {
       canConfirm = false;
     },
+    withoutApprovingMac: () => {
+      macApproves = false;
+    },
     grants: () => backend.authority()?.grants ?? [],
   };
 }
@@ -140,13 +144,56 @@ describe("an Always allowed change signed by an approving computer", () => {
     expect(grants()).toMatchObject([
       { secret: "deploy-key", projects: ["WEB"], computers: [GRANT_HOME_COMPUTER] },
     ]);
-    // The same signature spends no second change.
+    // A signature made for the first change does not confirm a later, different one.
     const stop = (
       await fromMac(() => settings.action({ kind: "stop-allow-always", ref: "deploy-key" }))
     ).question;
     if (!stop?.removal) throw new Error("Expected a signed question for the removal");
     await fromMac(() => settings.action({ kind: "answer", pass: stop.confirm.pass, proof }));
     expect(grants()).toHaveLength(1);
+  });
+
+  it("spends one signature on one change", async () => {
+    const { backend, device, signed } = await setup();
+    const grant = {
+      id: "g1",
+      secret: "deploy-key",
+      projects: ["WEB"],
+      computers: [GRANT_HOME_COMPUTER],
+    };
+    const change = backend.proposeAuthorityRemoval(
+      { rules: [], devices: [device], grants: [grant] },
+      device.paired ?? "",
+      Date.now() + 300_000,
+      { grants: true },
+    );
+    if (!change) throw new Error("No challenge");
+    const before = backend.authority()?.revision ?? 0;
+    const proof = signed(change.challenge);
+    expect(await change.save(proof)).toBe(true);
+    expect(await change.save(proof)).toBe(false);
+    expect(backend.authority()?.revision).toBe(before + 1);
+  });
+
+  it("marks the question as a grant change, so answering it never reads as forgetting the secret", async () => {
+    const { settings, fromMac, allow } = await setup();
+    const asked = (await fromMac(async () => settings.action(await allow()))).question;
+    expect(asked).toMatchObject({ grant: true, about: { kind: "forget", ref: "deploy-key" } });
+  });
+
+  it("shows the switch read-only, with its reason, where nothing can sign", async () => {
+    const { settings, fromMac, withoutLocalConfirmation, withoutApprovingMac } = await setup();
+    const readOnly = async (work: () => Promise<{ grantChoices?: { readOnly?: string } }>) =>
+      (await work()).grantChoices?.readOnly;
+    expect(await readOnly(() => settings.view())).toBeUndefined();
+    expect(await readOnly(() => fromMac(() => settings.view()))).toBeUndefined();
+    expect(await readOnly(() => fromMac(() => settings.view(), "other-window"))).toMatch(
+      /approves uses/,
+    );
+    withoutLocalConfirmation();
+    expect(await readOnly(() => settings.view())).toBeUndefined();
+    withoutApprovingMac();
+    expect(await readOnly(() => settings.view())).toMatch(/cannot confirm/);
   });
 
   it("removes the rule when the paired computer signs the removal", async () => {

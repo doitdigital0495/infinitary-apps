@@ -5239,7 +5239,7 @@
     <string name="secretsEnrollConfirmReason">permitir que %1$s apruebe usos de Secretos en %2$s</string>
     <string name="secretsEnrollHomeReason">Permitir que %1$s apruebe usos de secretos.</string>
     <string name="secretsGrantAlways">Siempre permitido</string>
-    <string name="secretsGrantAskedHere">Confirma el cambio de abajo con la clave de aprobación de este equipo. No se guarda nada hasta entonces.</string>
+    <string name="secretsGrantAskedHere">Confirma el cambio de abajo. No se guarda nada hasta entonces.</string>
     <string name="secretsGrantAsks">Te pregunta</string>
     <string name="secretsGrantComputers">En estas computadoras</string>
     <string name="secretsGrantConfirmSave">Confirma que la tripulación puede usar siempre %1$s donde elegiste.</string>
@@ -5254,6 +5254,8 @@
     <string name="secretsGrantNoProjects">Primero agrega un proyecto; «Siempre permitido» solo cubre los proyectos que elijas.</string>
     <string name="secretsGrantOnMac">Abre Ajustes → Secrets en %1$s para confirmar este cambio.</string>
     <string name="secretsGrantProjects">En estos proyectos</string>
+    <string name="secretsGrantReadOnlyHome">Este equipo no puede confirmar un cambio y no hay ningún equipo vinculado que apruebe usos. Vincula uno y cambia esto aquí.</string>
+    <string name="secretsGrantReadOnlyWindow">Solo un equipo que aprueba usos puede cambiar esto. Abre Ajustes → Secrets en el equipo donde se ejecuta Infinitary o en uno que hayas aprobado.</string>
     <string name="secretsGrantRemoved">%1$s ya no tiene una regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.</string>
     <string name="secretsGrantSave">Guardar «Siempre permitido»</string>
     <string name="secretsGrantSaved">%1$s está siempre permitido donde elegiste.</string>

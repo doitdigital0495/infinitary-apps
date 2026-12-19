@@ -115527,33 +115527,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsGrantAskedHere() {
     switch (currentLanguage()) {
       case "ar":
-        return `أكّد التغيير أدناه بمفتاح الموافقة في هذا الكمبيوتر. لن يُحفظ شيء قبل ذلك.`;
+        return `أكّد التغيير أدناه. لن يُحفظ شيء قبل ذلك.`;
       case "de":
-        return `Bestätige die Änderung unten mit dem Freigabeschlüssel dieses Computers. Bis dahin wird nichts gespeichert.`;
+        return `Bestätige die Änderung unten. Bis dahin wird nichts gespeichert.`;
       case "es":
-        return `Confirma el cambio de abajo con la clave de aprobación de este equipo. No se guarda nada hasta entonces.`;
+        return `Confirma el cambio de abajo. No se guarda nada hasta entonces.`;
       case "fr":
-        return `Confirmez la modification ci-dessous avec la clé d'approbation de cet ordinateur. Rien n'est enregistré avant.`;
+        return `Confirmez la modification ci-dessous. Rien n'est enregistré avant.`;
       case "ja":
-        return `このコンピューターの承認キーで、下の変更を確認してください。確認するまで何も保存されません。`;
+        return `下の変更を確認してください。確認するまで何も保存されません。`;
       case "ko":
-        return `아래 변경을 이 컴퓨터의 승인 키로 확인하세요. 확인하기 전에는 아무것도 저장되지 않습니다.`;
+        return `아래 변경을 확인하세요. 확인하기 전에는 아무것도 저장되지 않습니다.`;
       case "pt-BR":
-        return `Confirme a alteração abaixo com a chave de aprovação deste computador. Nada é salvo até lá.`;
+        return `Confirme a alteração abaixo. Nada é salvo até lá.`;
       case "ru":
-        return `Подтвердите изменение ниже ключом одобрения этого компьютера. До этого ничего не сохраняется.`;
+        return `Подтвердите изменение ниже. До этого ничего не сохраняется.`;
       case "vi":
-        return `Xác nhận thay đổi bên dưới bằng khóa phê duyệt của máy này. Chưa có gì được lưu cho đến khi bạn xác nhận.`;
+        return `Xác nhận thay đổi bên dưới. Chưa có gì được lưu cho đến khi bạn xác nhận.`;
       case "zh-Hans":
-        return `请用这台电脑的批准密钥确认下面的更改。确认前不会保存任何内容。`;
+        return `请确认下面的更改。确认前不会保存任何内容。`;
       case "zh-Hant":
-        return `請用這台電腦的核准金鑰確認下方的變更。確認前不會儲存任何內容。`;
+        return `請確認下方的變更。確認前不會儲存任何內容。`;
       case "en-XA":
-        return `[Çöñƒîŕɱ ţĥé çĥáñĝé ƀéļöŵ ŵîţĥ ţĥîš çöɱþûţéŕ'š áþþŕöṽáļ ķéý. Ñöţĥîñĝ îš šáṽéð ûñţîļ ýöû ðö. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Çöñƒîŕɱ ţĥé çĥáñĝé ƀéļöŵ. Ñöţĥîñĝ îš šáṽéð ûñţîļ ýöû ðö. ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Confirm the change below with this computer's approval key. Nothing is saved until you do.‬`;
+        return `‮Confirm the change below. Nothing is saved until you do.‬`;
     }
-    return `Confirm the change below with this computer's approval key. Nothing is saved until you do.`;
+    return `Confirm the change below. Nothing is saved until you do.`;
   }
   function secretsGrantAsks() {
     switch (currentLanguage()) {
@@ -115995,6 +115995,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮In these projects‬`;
     }
     return `In these projects`;
+  }
+  function secretsGrantReadOnlyHome() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الكمبيوتر تأكيد التغيير ولا يوجد كمبيوتر مقترن يوافق على الاستخدام. اقرن واحدًا ثم غيّر هذا هنا.`;
+      case "de":
+        return `Dieser Computer kann eine Änderung nicht bestätigen, und es ist kein gekoppelter Computer eingerichtet, der Nutzungen freigibt. Koppele einen und ändere es dann hier.`;
+      case "es":
+        return `Este equipo no puede confirmar un cambio y no hay ningún equipo vinculado que apruebe usos. Vincula uno y cambia esto aquí.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas confirmer une modification et aucun ordinateur associé qui approuve les usages n'est configuré. Associez-en un, puis modifiez ceci ici.`;
+      case "ja":
+        return `このコンピューターでは変更を確認できず、利用を承認するペアリング済みのコンピューターもありません。1台ペアリングしてから、ここで変更してください。`;
+      case "ko":
+        return `이 컴퓨터는 변경을 확인할 수 없고, 사용을 승인하는 페어링된 컴퓨터도 없습니다. 하나를 페어링한 뒤 여기서 바꾸세요.`;
+      case "pt-BR":
+        return `Este computador não pode confirmar uma alteração e nenhum computador pareado que aprove usos está configurado. Pareie um e altere isto aqui.`;
+      case "ru":
+        return `Этот компьютер не может подтвердить изменение, а парного компьютера, который одобряет использование, нет. Подключите такой компьютер и измените это здесь.`;
+      case "vi":
+        return `Máy này không thể xác nhận thay đổi và chưa có máy đã ghép đôi nào phê duyệt việc sử dụng. Hãy ghép đôi một máy rồi thay đổi mục này tại đây.`;
+      case "zh-Hans":
+        return `这台电脑无法确认更改，也没有已配对且可批准使用的电脑。请先配对一台，再在此处更改。`;
+      case "zh-Hant":
+        return `這台電腦無法確認變更，也沒有已配對且可核准使用的電腦。請先配對一台，再在此處變更。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñƒîŕɱ á çĥáñĝé áñð ñö þáîŕéð çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš îš šéţ ûþ. Þáîŕ öñé, ţĥéñ çĥáñĝé ţĥîš ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot confirm a change and no paired computer that approves uses is set up. Pair one, then change this here.‬`;
+    }
+    return `This computer cannot confirm a change and no paired computer that approves uses is set up. Pair one, then change this here.`;
+  }
+  function secretsGrantReadOnlyWindow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع تغيير هذا إلا كمبيوتر يوافق على الاستخدام. افتح الإعدادات ← Secrets على الكمبيوتر الذي يشغّل Infinitary أو على كمبيوتر وافقت عليه.`;
+      case "de":
+        return `Das kann nur ein Computer ändern, der Nutzungen freigibt. Öffne Einstellungen → Secrets auf dem Computer, auf dem Infinitary läuft, oder auf einem, den du freigegeben hast.`;
+      case "es":
+        return `Solo un equipo que aprueba usos puede cambiar esto. Abre Ajustes → Secrets en el equipo donde se ejecuta Infinitary o en uno que hayas aprobado.`;
+      case "fr":
+        return `Seul un ordinateur qui approuve les usages peut modifier ceci. Ouvrez Réglages → Secrets sur l'ordinateur où Infinitary tourne ou sur un ordinateur que vous avez approuvé.`;
+      case "ja":
+        return `これを変更できるのは、利用を承認するコンピューターだけです。Infinitary が動いているコンピューター、または承認済みのコンピューターで設定 → Secrets を開いてください。`;
+      case "ko":
+        return `사용을 승인하는 컴퓨터만 이것을 바꿀 수 있습니다. Infinitary가 실행되는 컴퓨터나 승인한 컴퓨터에서 설정 → Secrets를 여세요.`;
+      case "pt-BR":
+        return `Somente um computador que aprova usos pode alterar isto. Abra Ajustes → Secrets no computador em que o Infinitary roda ou em um que você aprovou.`;
+      case "ru":
+        return `Изменить это может только компьютер, который одобряет использование. Откройте Настройки → Secrets на компьютере, где работает Infinitary, или на одобренном вами.`;
+      case "vi":
+        return `Chỉ máy phê duyệt việc sử dụng mới thay đổi được mục này. Mở Cài đặt → Secrets trên máy đang chạy Infinitary hoặc trên một máy bạn đã phê duyệt.`;
+      case "zh-Hans":
+        return `只有批准使用的电脑才能更改此项。请在运行 Infinitary 的电脑或你已批准的电脑上打开“设置 → Secrets”。`;
+      case "zh-Hant":
+        return `只有核准使用的電腦才能變更此項。請在執行 Infinitary 的電腦或你已核准的電腦上開啟「設定 → Secrets」。`;
+      case "en-XA":
+        return `[Öñļý á çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš çáñ çĥáñĝé ţĥîš. Öþéñ Šéţţîñĝš → Šéçŕéţš öñ ţĥé çöɱþûţéŕ ţĥáţ ŕûñš Îñƒîñîţáŕý, öŕ öñ öñé ýöû áþþŕöṽéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only a computer that approves uses can change this. Open Settings → Secrets on the computer that runs Infinitary, or on one you approved.‬`;
+    }
+    return `Only a computer that approves uses can change this. Open Settings → Secrets on the computer that runs Infinitary, or on one you approved.`;
   }
   function secretsGrantRemoved(input2) {
     const name = input2.name;
@@ -223783,6 +223845,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGrantNoProjects,
     secretsGrantOnMac,
     secretsGrantProjects,
+    secretsGrantReadOnlyHome,
+    secretsGrantReadOnlyWindow,
     secretsGrantRemoved,
     secretsGrantSave,
     secretsGrantSaved,
@@ -230138,6 +230202,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGrantNoProjects": [],
     "secretsGrantOnMac": ["mac"],
     "secretsGrantProjects": [],
+    "secretsGrantReadOnlyHome": [],
+    "secretsGrantReadOnlyWindow": [],
     "secretsGrantRemoved": ["name"],
     "secretsGrantSave": [],
     "secretsGrantSaved": ["name"],

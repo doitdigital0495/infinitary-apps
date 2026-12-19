@@ -4316,7 +4316,7 @@
 "secretsEnrollConfirmReason" = "允許 %1$@ 核准 %2$@ 上機密的使用";
 "secretsEnrollHomeReason" = "允許 %1$@ 核准使用機密。";
 "secretsGrantAlways" = "一律允許";
-"secretsGrantAskedHere" = "請用這台電腦的核准金鑰確認下方的變更。確認前不會儲存任何內容。";
+"secretsGrantAskedHere" = "請確認下方的變更。確認前不會儲存任何內容。";
 "secretsGrantAsks" = "每次詢問";
 "secretsGrantComputers" = "在這些電腦上";
 "secretsGrantConfirmSave" = "確認船員可在你選定的範圍內一律使用%1$@。";
@@ -4331,6 +4331,8 @@
 "secretsGrantNoProjects" = "請先新增專案；「一律允許」只涵蓋你選擇的專案。";
 "secretsGrantOnMac" = "請在 %1$@ 上開啟「設定 → Secrets」以確認此變更。";
 "secretsGrantProjects" = "在這些專案中";
+"secretsGrantReadOnlyHome" = "這台電腦無法確認變更，也沒有已配對且可核准使用的電腦。請先配對一台，再在此處變更。";
+"secretsGrantReadOnlyWindow" = "只有核准使用的電腦才能變更此項。請在執行 Infinitary 的電腦或你已核准的電腦上開啟「設定 → Secrets」。";
 "secretsGrantRemoved" = "%1$@不再有「一律允許」規則。已儲存的決定和任務允許仍然有效。";
 "secretsGrantSave" = "儲存「一律允許」";
 "secretsGrantSaved" = "%1$@在你選定的範圍內一律允許。";
