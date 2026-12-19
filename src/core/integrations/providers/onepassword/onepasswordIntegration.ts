@@ -574,7 +574,7 @@ export function onePasswordIntegration(options: {
         fieldId: target.fieldId,
         fieldName: target.fieldName ?? target.fieldId,
         ...(target.sectionId ? { sectionId: target.sectionId } : {}),
-        ...(target.sectionName ?? target.sectionId
+        ...((target.sectionName ?? target.sectionId)
           ? { sectionName: target.sectionName ?? target.sectionId }
           : {}),
       };

@@ -12,8 +12,8 @@ import { SECRETS_CHECK_WORDS } from "./commandWords";
 import { forOlderComputer, SecretUsesElsewhere, withoutPromptReason } from "./elsewhere";
 import { type LinkedSecretSource, LinkedSecretUnavailable } from "./linkedSource";
 import { ProtectedSecrets } from "./protected";
-import { SecretRequests, type UseComputer } from "./requests";
 import { UseRequesters } from "./requesters";
+import { SecretRequests, type UseComputer } from "./requests";
 
 // Intent: a use waiting on 1Password's prompt ends unavailable after the request
 // lifetime with words naming the computer where 1Password waits (INA-7 part
