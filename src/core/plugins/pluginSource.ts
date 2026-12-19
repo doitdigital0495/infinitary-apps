@@ -223,6 +223,7 @@ async function noScriptShell(workDir: string): Promise<string[]> {
   if (hostPlatform() === "win32") {
     const version = (await run("npm", ["--version"], workDir)).trim();
     if (Number.parseInt(version, 10) < 11) {
+      // i18n-exempt: the install's answer goes to the first mate, a model
       throw new PluginSourceError(
         `Could not add it from npm: npm ${version} would run its scripts; npm 11 or newer is needed here.`,
       );
