@@ -8,7 +8,7 @@
  *   node scripts/brand.ts check --text <file>...           the same for loose text files
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { posix, win32, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { leftovers, swapBrand } from "./brand-words.ts";
@@ -143,6 +143,18 @@ export function builderArgs(system: "win" | "linux", name: string): string[] {
   return [`-c.linux.desktop.entry.Name=${name}`];
 }
 
+/**
+ * Whether the script was started as the program. A Windows path (`D:\\a\\x.ts`)
+ * and the module's URL path (`/D:/a/x.ts`) only agree once the URL is read as a file path.
+ */
+export function isMainModule(
+  argv1: string,
+  moduleUrl: string,
+  windows = process.platform === "win32",
+): boolean {
+  return (windows ? win32 : posix).resolve(argv1) === fileURLToPath(moduleUrl, { windows });
+}
+
 function main() {
   const [command, ...rest] = process.argv.slice(2);
   const { values, positionals } = parseArgs({
@@ -193,7 +205,7 @@ function main() {
   throw new Error(`Unknown command "${command ?? ""}". Expected pack, builder-args or check.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && isMainModule(process.argv[1], import.meta.url)) {
   try {
     main();
   } catch (error) {

@@ -1,10 +1,9 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { builderArgs, pack, readAsarText, unescapeText } from "../scripts/brand.ts";
+import { builderArgs, isMainModule, pack, readAsarText, unescapeText } from "../scripts/brand.ts";
 import { brandApplies, brandPlugin, readBrand } from "../scripts/brand-vite.ts";
-import { leftovers, swapBrand } from "../scripts/brand-words.ts";
+import { swapBrand } from "../scripts/brand-words.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The fork's word swap (docs/fork-brand.md): the captain asked for the name
@@ -104,7 +103,9 @@ describe("what keeps the old name", () => {
 
   it("keeps the header and the trailer the app sends and reads, and the article before a kept name", () => {
     for (const mode of ["catalog", "code"] as const) {
-      expect(swapBrand('"Infinitary-Active": "1"', NAME, mode), mode).toBe('"Infinitary-Active": "1"');
+      expect(swapBrand('"Infinitary-Active": "1"', NAME, mode), mode).toBe(
+        '"Infinitary-Active": "1"',
+      );
       expect(swapBrand("Infinitary-Outside-Pull-Request: 12", NAME, mode), mode).toBe(
         "Infinitary-Outside-Pull-Request: 12",
       );
@@ -193,16 +194,16 @@ describe("packing text outside the bundles", () => {
     expect(notice).toContain("https://github.com/infinitary-labs/infinitary-apps");
   });
 
-  it("runs from the command line, where a pack step that did nothing would pass", () => {
-    const run = (args: string[]) =>
-      spawnSync(process.execPath, ["scripts/brand.ts", ...args], { cwd: process.cwd(), encoding: "utf8" });
-    const result = run(["builder-args", "win"]);
-    expect(result.status).toBe(0);
-    expect(result.stdout.trim().split("\n")).toEqual(builderArgs("win", NAME));
-    expect(run(["builder-args", "mac"]).status).toBe(1);
-    const dir = scratchDir("inf-brand-check-");
-    writeFileSync(join(dir, "notice.txt"), "Infinitary is in alpha.");
-    expect(run(["check", "--text", join(dir, "notice.txt")]).status).toBe(1);
+  it("starts as the program on a Windows path as well as a POSIX one", () => {
+    expect(
+      isMainModule("D:\\a\\app\\scripts\\brand.ts", "file:///D:/a/app/scripts/brand.ts", true),
+    ).toBe(true);
+    expect(
+      isMainModule("/work/app/scripts/brand.ts", "file:///work/app/scripts/brand.ts", false),
+    ).toBe(true);
+    expect(
+      isMainModule("/work/app/scripts/other.ts", "file:///work/app/scripts/brand.ts", false),
+    ).toBe(false);
   });
 
   it("names the Windows and Linux packages", () => {

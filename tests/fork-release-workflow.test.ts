@@ -916,7 +916,9 @@ describe("the publish gate on a draft's files", () => {
   });
 
   it("finds a draft cut under the previous download names, as it was recorded", () => {
-    const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
+    const recorded = JSON.parse(
+      read("tests/fixtures/fork-release/draft-release-487969788.json"),
+    ) as {
       release: ReleaseAnswer;
     };
     const draft = findForkDraft({ releases: [recorded.release], version: FORK_VERSION });
@@ -926,7 +928,9 @@ describe("the publish gate on a draft's files", () => {
     const mixed = {
       ...recorded.release,
       assets: recorded.release.assets.map((asset) =>
-        asset.name.endsWith("-setup.exe") ? { ...asset, name: asset.name.replace("Infinitary-", "Miko-Crew-") } : asset,
+        asset.name.endsWith("-setup.exe")
+          ? { ...asset, name: asset.name.replace("Infinitary-", "Miko-Crew-") }
+          : asset,
       ),
     };
     expect(() => findForkDraft({ releases: [mixed], version: FORK_VERSION })).toThrow(
@@ -942,7 +946,9 @@ describe("the publish gate on a draft's files", () => {
     execFileSync("tar", ["-xzf", join(out, now.downloadsArchive), "-C", unpack]);
     const releaseDir = join(unpack, "releases", `v${FORK_VERSION}`);
     const rewrite = (text: string) =>
-      text.replaceAll(now.windowsExe, before.windowsExe).replaceAll(now.windowsZip, before.windowsZip);
+      text
+        .replaceAll(now.windowsExe, before.windowsExe)
+        .replaceAll(now.windowsZip, before.windowsZip);
     for (const [from, to] of [
       [now.windowsExe, before.windowsExe],
       [now.windowsZip, before.windowsZip],
@@ -966,10 +972,12 @@ describe("the publish gate on a draft's files", () => {
       .join("");
     writeFileSync(join(out, before.sums), sums);
 
-    expect(verifyForkBundle({ dir: out, version: FORK_VERSION, sourceCommit: FORK_SOURCE }).version).toBe(
-      FORK_VERSION,
-    );
-    const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
+    expect(
+      verifyForkBundle({ dir: out, version: FORK_VERSION, sourceCommit: FORK_SOURCE }).version,
+    ).toBe(FORK_VERSION);
+    const recorded = JSON.parse(
+      read("tests/fixtures/fork-release/draft-release-487969788.json"),
+    ) as {
       release: ReleaseAnswer;
     };
     const release: ReleaseAnswer = {

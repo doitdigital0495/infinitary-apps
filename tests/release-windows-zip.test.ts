@@ -4,12 +4,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { brandAssetNames } from "../src/shared/brand";
 import { publishedAssetName } from "../src/core/devices/publishedBuilds";
 import { parseBuilds } from "../src/core/update/releaseBuilds";
 import { releaseFeedFiles } from "../src/core/update/releaseFeeds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { buildDownloadUrl } from "../src/core/update/updateChannels";
+import { brandAssetNames } from "../src/shared/brand";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const root = join(__dirname, "..");
