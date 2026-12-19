@@ -1347,13 +1347,6 @@ export function IntegrationsTab(
 }
 
 /**
- * A kind's notice before its sign-in (INF-949; design skill
- * `components/integrations/IntegrationRow`): what it uses and where it
- * goes, then Accept, which starts the sign-in, beside Cancel, which asks
- * nothing. It takes the focus when it opens, so it is read from the top
- * and Tab reaches Accept; it never closes by itself.
- */
-/**
  * The address the browser ended on, pasted, for a sign-in whose return this
  * computer could not catch: sent to the first mate's computer, which hands
  * it to the waiting sign-in; its refusal shows under the field.
