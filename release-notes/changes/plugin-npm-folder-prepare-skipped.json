@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "plugin-npm-folder-prepare-skipped",
+      "reason": "Adding a panel from a folder through npm no longer runs the folder's prepare script on npm 10, which ran it despite the ignore-scripts flag; the panel installs as before, so nothing a person sees changes."
+    }
+  ]
+}
