@@ -256,9 +256,8 @@ export function eboekhoudenActions(): readonly IntegrationActionSpec[] {
       label: m.integrationsEboekhoudenActionRemove(),
       effect: "changes",
       startsOff: true,
-      // Each deletion asks even once switched on: the card offers no lasting yes. Settings does not
-      // yet refuse Always allowed for this action; that refusal for actions that are both noLasting
-      // and startsOff lands with the Rentman connection, which this change merges after.
+      // Each deletion asks even once switched on: the card offers no lasting yes, and Settings
+      // refuses Always allowed for an action that starts off and asks on every call (`checkGrant`).
       noLasting: true,
       // i18n-exempt: model-facing action description stays English
       description:

@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { IntegrationAsk } from "@shared/writeAsk";
 import { afterEach, describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../../../tests/helpers/disposableCustody";
 import {
@@ -10,6 +11,7 @@ import { hostEnv } from "../../../hostEnv";
 import { ProtectedSecrets } from "../../../secrets/protected";
 import { SecretsSettings } from "../../../secrets/settings";
 import { IntegrationOutcomeUnknown } from "../../binding";
+import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import type { IntegrationKeys } from "../../secrets";
 import { REDACTED } from "../../secrets";
 import { eboekhoudenActions } from "./actions";
@@ -126,6 +128,46 @@ describe("eboekhoudenIntegration", () => {
     expect(byName.change?.effect).toBe("changes");
     expect(byName.send_invoice?.effect).toBe("sends");
     expect(byName.read?.effect).toBe("reads");
+  });
+
+  it("refuses Always allowed for remove through the service, and a switched-on delete still asks", async () => {
+    const { binding, connect } = await harness();
+    await connect();
+    const kept = new Map<string, IntegrationAsk>();
+    const service = new IntegrationsService({
+      bindings: [binding],
+      store: new IntegrationSettingsStore(join(scratchDir("eboekhouden-service-"), "settings")),
+      asks: {
+        keep: (_taskId, ask) => void kept.set(ask.id, ask),
+        present: () => {},
+        take: (_taskId, id) => {
+          const ask = kept.get(id);
+          return ask ? { ask } : { refused: "absent" };
+        },
+        record: () => {},
+        allow: () => {},
+        allowances: () => [],
+      },
+    });
+    const row = service.view().integrations.find((entry) => entry.kind === "eboekhouden");
+    if (!row) throw new Error("e-Boekhouden row missing");
+    expect(() => service.setRule(row.id, "remove", true)).toThrow(/asks on every call/);
+    service.configure(row.id, { actions: { remove: true } });
+    const call = () =>
+      service.call(
+        { kind: "task", taskId: "task-1" },
+        row.name,
+        "remove",
+        { record: "product", id: 7 },
+        "Delete a product",
+      );
+    await call();
+    expect(kept.size).toBe(1);
+    expect([...kept.values()][0]?.always).toBe("none");
+    kept.clear();
+    await call();
+    expect(kept.size).toBe(1);
+    service.dispose();
   });
 
   it("reads through a session and sends the API token only to start it", async () => {
