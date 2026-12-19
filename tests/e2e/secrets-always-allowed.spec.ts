@@ -130,6 +130,7 @@ test("Always allowed on a linked credential covers one project's working copy, k
     await runFromSearch(app, page, "settings.integrations");
     const intTab = settingsSection(page, "integrations");
     await intTab.locator('[data-integration-connect="onepassword"]').click();
+    await intTab.locator('[data-onepassword-mode="service"]').click();
     await intTab.locator("[data-onepassword-token]").fill(SA_TOKEN);
     await intTab.locator("[data-onepassword-submit]").click();
     await expect(intTab.locator('[data-integration-row="onepassword"]')).toBeVisible();
