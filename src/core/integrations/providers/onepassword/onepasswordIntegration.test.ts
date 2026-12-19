@@ -261,50 +261,71 @@ describe("onePasswordIntegration", () => {
   // Intent: a backup restored on another computer brings its links, while
   // 1Password is connected there afresh and so under another reference.
   it("reads a link a restored backup brought once 1Password is connected here, and not before", async () => {
-    const data: StandInOnePasswordData = {
-      token: TOKEN_1,
-      vaults: [
-        {
-          id: "v-staging",
-          name: "Infinitary Staging",
-          items: [
-            {
-              id: "i-grafana",
-              title: "Grafana Read-Only",
-              fields: [{ id: "f-token", label: "credential", value: SECRET_V1 }],
-            },
-          ],
-        },
-      ],
-    };
-    const fixture = makeFixture(scratchDir("op-fixture-"), data);
-    const target = {
-      source: "onepassword" as const,
-      vaultId: "v-staging",
-      vaultName: "Infinitary Staging",
-      itemId: "i-grafana",
-      itemName: "Grafana Read-Only",
-      fieldId: "f-token",
-      fieldName: "credential",
-    };
-    const first = makeHarness(fixture, "c-op-first");
-    await first.binding.connect(Buffer.from(TOKEN_1, "utf8"));
-    await first.secrets.putLink({ label: "Grafana", environment: "Staging", target });
-    await first.secrets.action({ kind: "backup-recovery" });
-
-    const second = makeHarness(fixture, "c-op-second", first.backup());
+    const { fixture, target, backup } = await backupWithLink();
+    const second = makeHarness(fixture, "c-op-second", backup);
     await second.secrets.view();
     await second.secrets.action({ kind: "restore-recovery" });
-    const connectionHere = async () =>
-      (await second.secrets.view()).entries.flatMap((entry) => entry.linked?.connection ?? []);
-    expect(await connectionHere()).toEqual(["c-op-first"]);
+    expect(await linkedThrough(second)).toEqual(["c-op-first"]);
     const carried = { ...target, connection: "c-op-first" };
     expect(await second.binding.linkedSource.read(carried)).toBeUndefined();
 
     await second.binding.connect(Buffer.from(TOKEN_1, "utf8"));
-    expect(await connectionHere()).toEqual(["c-op-second"]);
+    expect(await linkedThrough(second)).toEqual(["c-op-second"]);
+    const live = await second.binding.linkedSource.read({ ...target, connection: "c-op-second" });
+    expect(live?.value.toString("utf8")).toBe(SECRET_V1);
+    live?.value.fill(0);
+  });
+
+  // Intent: no connect follows here, so opening the restored Secrets is what
+  // points the link at this home's connection. The backup's service account
+  // token sits under the reference that connection names, since both homes made
+  // it from the same entry name, so the link reads with nothing connected again.
+  it("points a restored link at the 1Password already connected here, which reads it at once", async () => {
+    const { fixture, target, backup } = await backupWithLink();
+    const second = makeHarness(fixture, "c-op-second", backup);
+    await second.binding.connect(Buffer.from(TOKEN_1, "utf8"));
+    await second.secrets.action({ kind: "restore-recovery" });
+    expect(await linkedThrough(second)).toEqual(["c-op-second"]);
     const live = await second.binding.linkedSource.read({ ...target, connection: "c-op-second" });
     expect(live?.value.toString("utf8")).toBe(SECRET_V1);
     live?.value.fill(0);
   });
 });
+
+/** A backup of a home that linked one credential through its own connection, `c-op-first`. */
+async function backupWithLink() {
+  const target = {
+    source: "onepassword" as const,
+    vaultId: "v-staging",
+    vaultName: "Infinitary Staging",
+    itemId: "i-grafana",
+    itemName: "Grafana Read-Only",
+    fieldId: "f-token",
+    fieldName: "credential",
+  };
+  const fixture = makeFixture(scratchDir("op-fixture-"), {
+    token: TOKEN_1,
+    vaults: [
+      {
+        id: target.vaultId,
+        name: target.vaultName,
+        items: [
+          {
+            id: target.itemId,
+            title: target.itemName,
+            fields: [{ id: target.fieldId, label: target.fieldName, value: SECRET_V1 }],
+          },
+        ],
+      },
+    ],
+  });
+  const first = makeHarness(fixture, "c-op-first");
+  await first.binding.connect(Buffer.from(TOKEN_1, "utf8"));
+  await first.secrets.putLink({ label: "Grafana", environment: "Staging", target });
+  await first.secrets.action({ kind: "backup-recovery" });
+  return { fixture, target, backup: first.backup() };
+}
+
+async function linkedThrough({ secrets }: ReturnType<typeof makeHarness>) {
+  return (await secrets.view()).entries.flatMap((entry) => entry.linked?.connection ?? []);
+}
