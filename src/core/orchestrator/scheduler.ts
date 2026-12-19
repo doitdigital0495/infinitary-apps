@@ -1295,7 +1295,7 @@ export class Scheduler {
     const record = this.require(id);
     const change = relabelled(record, given, label(record));
     if (!change) return record;
-    this.options.store.save(change.next);
+    this.options.store.saveLabels(id, change.next.labels);
     this.announce(change.line, options);
     return change.next;
   }

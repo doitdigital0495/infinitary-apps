@@ -415,8 +415,15 @@ function labelsOf(column: string | null): { labels?: string[] } {
   }
 }
 
-function labelsColumn(record: ScheduleRecord): string | null {
-  return record.labels && record.labels.length > 0 ? JSON.stringify(record.labels) : null;
+/**
+ * The labels column is written only for a rule that has labels, so a store
+ * over a database migrated to an earlier version still inserts the rest,
+ * as the source columns do.
+ */
+function labelsColumns(record: ScheduleRecord): { names: string; marks: string; values: string[] } {
+  return record.labels && record.labels.length > 0
+    ? { names: ", labels", marks: ", ?", values: [JSON.stringify(record.labels)] }
+    : { names: "", marks: "", values: [] };
 }
 
 function standingStartsColumn(record: ScheduleRecord): string | null {
@@ -429,10 +436,11 @@ export class ScheduleStore {
 
   insert(record: ScheduleRecord): void {
     const source = sourceColumns(record);
+    const labels = labelsColumns(record);
     this.db
       .prepare(
-        `INSERT INTO schedules (id, spec_kind, interval_minutes, hour, minute, at, days, time_zone, event_integration, event_name, event_filter, event_waits_for, also_at, prompt, next_fire, created_at, captain_requested, name, state, revision, project_id, event_cursor, event_connection, card_id, task_id, standing_starts, labels${source.names})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${source.marks})`,
+        `INSERT INTO schedules (id, spec_kind, interval_minutes, hour, minute, at, days, time_zone, event_integration, event_name, event_filter, event_waits_for, also_at, prompt, next_fire, created_at, captain_requested, name, state, revision, project_id, event_cursor, event_connection, card_id, task_id, standing_starts${labels.names}${source.names})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${labels.marks}${source.marks})`,
       )
       .run(
         record.id,
@@ -450,7 +458,7 @@ export class ScheduleStore {
         record.card ?? null,
         record.task ?? null,
         standingStartsColumn(record),
-        labelsColumn(record),
+        ...labels.values,
         ...source.values,
       );
   }
@@ -461,7 +469,7 @@ export class ScheduleStore {
       .prepare(
         `UPDATE schedules SET spec_kind = ?, interval_minutes = ?, hour = ?, minute = ?, at = ?, days = ?, time_zone = ?,
            event_integration = ?, event_name = ?, event_filter = ?, event_waits_for = ?, also_at = ?, prompt = ?, next_fire = ?, captain_requested = ?, name = ?, state = ?,
-           revision = ?, project_id = ?, event_cursor = ?, event_connection = ?, card_id = ?, task_id = ?, standing_starts = ?, labels = ?${source.set}
+           revision = ?, project_id = ?, event_cursor = ?, event_connection = ?, card_id = ?, task_id = ?, standing_starts = ?${source.set}
            WHERE id = ?`,
       )
       .run(
@@ -478,10 +486,19 @@ export class ScheduleStore {
         record.card ?? null,
         record.task ?? null,
         standingStartsColumn(record),
-        labelsColumn(record),
         ...source.values,
         record.id,
       );
+  }
+
+  /**
+   * A rule's labels, replaced. `save` never writes them: they change through
+   * this alone, so a save of a record read before a label change cannot undo it.
+   */
+  saveLabels(id: string, labels: readonly string[] | undefined): void {
+    this.db
+      .prepare("UPDATE schedules SET labels = ? WHERE id = ?")
+      .run(labels && labels.length > 0 ? JSON.stringify(labels) : null, id);
   }
 
   /**
