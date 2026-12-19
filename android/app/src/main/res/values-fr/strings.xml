@@ -5244,7 +5244,7 @@
     <string name="secretsGrantConfirmSave">Confirmez que l’équipage peut toujours utiliser %1$s là où vous l’avez choisi.</string>
     <string name="secretsGrantConfirmStop">Confirmez que %1$s perd sa règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.</string>
     <string name="secretsGrantDraft">Pas encore enregistré. Rien n’est toujours autorisé tant que vous ne confirmez pas.</string>
-    <string name="secretsGrantDraftEdit">Modifications non enregistrées. La règle enregistrée continue de s’appliquer tant que vous ne confirmez pas.</string>
+    <string name="secretsGrantDraftEdit">Modifications non enregistrées. Tant que vous ne confirmez pas, c’est toujours autorisé dans %2$s sur %1$s.</string>
     <string name="secretsGrantExplain">L’équipage l’utilise sans carte quand un programme s’exécute dans la copie de travail d’une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.</string>
     <string name="secretsGrantGone">N’existe plus, donc non conservé : %1$s</string>
     <string name="secretsGrantHomeComputer">L’ordinateur du second</string>

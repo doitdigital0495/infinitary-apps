@@ -5060,7 +5060,7 @@
     <string name="secretsGrantConfirmSave">Bestätige, dass die Crew %1$s dort immer nutzen darf, wo du es gewählt hast.</string>
     <string name="secretsGrantConfirmStop">Bestätige, dass %1$s seine Regel „Immer erlaubt“ verliert. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.</string>
     <string name="secretsGrantDraft">Noch nicht gespeichert. Nichts ist immer erlaubt, bis du bestätigst.</string>
-    <string name="secretsGrantDraftEdit">Änderungen noch nicht gespeichert. Die gespeicherte Regel gilt weiter, bis du bestätigst.</string>
+    <string name="secretsGrantDraftEdit">Änderungen noch nicht gespeichert. Bis du bestätigst, bleibt es erlaubt in %2$s auf %1$s.</string>
     <string name="secretsGrantExplain">Die Crew nutzt es ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.</string>
     <string name="secretsGrantGone">Nicht mehr verfügbar, daher nicht beibehalten: %1$s</string>
     <string name="secretsGrantHomeComputer">Der Computer des ersten Offiziers</string>

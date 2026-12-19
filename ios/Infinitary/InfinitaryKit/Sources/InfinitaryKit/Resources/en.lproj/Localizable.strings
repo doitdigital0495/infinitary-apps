@@ -4321,7 +4321,7 @@
 "secretsGrantConfirmSave" = "Confirm that the crew may always use %1$@ where you picked.";
 "secretsGrantConfirmStop" = "Confirm that %1$@ loses its Always allowed rule. Saved decisions and task allowances still apply.";
 "secretsGrantDraft" = "Not saved yet. Nothing is always allowed until you confirm.";
-"secretsGrantDraftEdit" = "Edits not saved yet. The saved rule keeps applying until you confirm.";
+"secretsGrantDraftEdit" = "Edits not saved yet. Until you confirm, it stays allowed in %2$@ on %1$@.";
 "secretsGrantExplain" = "The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins.";
 "secretsGrantGone" = "No longer available, so it is not kept: %1$@";
 "secretsGrantHomeComputer" = "The first mate's computer";

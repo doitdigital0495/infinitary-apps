@@ -4321,7 +4321,7 @@
 "secretsGrantConfirmSave" = "Confirmez que l’équipage peut toujours utiliser %1$@ là où vous l’avez choisi.";
 "secretsGrantConfirmStop" = "Confirmez que %1$@ perd sa règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.";
 "secretsGrantDraft" = "Pas encore enregistré. Rien n’est toujours autorisé tant que vous ne confirmez pas.";
-"secretsGrantDraftEdit" = "Modifications non enregistrées. La règle enregistrée continue de s’appliquer tant que vous ne confirmez pas.";
+"secretsGrantDraftEdit" = "Modifications non enregistrées. Tant que vous ne confirmez pas, c’est toujours autorisé dans %2$@ sur %1$@.";
 "secretsGrantExplain" = "L’équipage l’utilise sans carte quand un programme s’exécute dans la copie de travail d’une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.";
 "secretsGrantGone" = "N’existe plus, donc non conservé : %1$@";
 "secretsGrantHomeComputer" = "L’ordinateur du second";

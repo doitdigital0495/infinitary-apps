@@ -4510,7 +4510,7 @@ object PhoneMessages {
     fun `secretsGrantConfirmSave`(`name`: String): String = PhoneWords.format("secretsGrantConfirmSave", listOf(`name`))
     fun `secretsGrantConfirmStop`(`name`: String): String = PhoneWords.format("secretsGrantConfirmStop", listOf(`name`))
     fun `secretsGrantDraft`(): String = PhoneWords.format("secretsGrantDraft", listOf())
-    fun `secretsGrantDraftEdit`(): String = PhoneWords.format("secretsGrantDraftEdit", listOf())
+    fun `secretsGrantDraftEdit`(`computers`: String, `projects`: String): String = PhoneWords.format("secretsGrantDraftEdit", listOf(`computers`, `projects`))
     fun `secretsGrantExplain`(): String = PhoneWords.format("secretsGrantExplain", listOf())
     fun `secretsGrantGone`(`names`: String): String = PhoneWords.format("secretsGrantGone", listOf(`names`))
     fun `secretsGrantHomeComputer`(): String = PhoneWords.format("secretsGrantHomeComputer", listOf())

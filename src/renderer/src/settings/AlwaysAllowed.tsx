@@ -70,7 +70,7 @@ export function AlwaysAllowed({
     <fieldset className="fm-secrets-grant" data-secret-grant={secret} disabled={busy || !canWrite}>
       <legend className="fm-secrets-muted">{m.secretsGrantSwitch()}</legend>
       <div className="fm-secrets-actions">
-        <label>
+        <label className="fm-secrets-choice">
           <input
             type="radio"
             name={group}
@@ -82,7 +82,7 @@ export function AlwaysAllowed({
           />
           {m.secretsGrantAsks()}
         </label>
-        <label>
+        <label className="fm-secrets-choice">
           <input
             type="radio"
             name={group}
@@ -97,7 +97,19 @@ export function AlwaysAllowed({
           <p className="fm-secrets-muted">{m.secretsGrantExplain()}</p>
           {grant === undefined && <p className="fm-secrets-muted">{m.secretsGrantDraft()}</p>}
           {grant !== undefined && !saved && (
-            <p className="fm-secrets-muted">{m.secretsGrantDraftEdit()}</p>
+            <p className="fm-secrets-muted">
+              {m.secretsGrantDraftEdit({
+                projects: (grant?.projects ?? [])
+                  .map((key) => choices.projects.find((one) => one.key === key)?.name ?? key)
+                  .join(", "),
+                computers: (grant?.computers ?? [])
+                  .map((id) => {
+                    const label = choices.computers.find((one) => one.id === id)?.label ?? id;
+                    return computerLabel(id, label);
+                  })
+                  .join(", "),
+              })}
+            </p>
           )}
           {gone.length > 0 && (
             <p className="fm-secrets-muted">{m.secretsGrantGone({ names: gone.join(", ") })}</p>
@@ -108,7 +120,7 @@ export function AlwaysAllowed({
               <p className="fm-secrets-muted">{m.secretsGrantNoProjects()}</p>
             )}
             {choices.projects.map((project) => (
-              <label key={project.key}>
+              <label className="fm-secrets-choice" key={project.key}>
                 <span>
                   <input
                     type="checkbox"
@@ -123,7 +135,7 @@ export function AlwaysAllowed({
           <fieldset>
             <legend>{m.secretsGrantComputers()}</legend>
             {choices.computers.map((computer) => (
-              <label key={computer.id}>
+              <label className="fm-secrets-choice" key={computer.id}>
                 <span>
                   <input
                     type="checkbox"

@@ -4876,7 +4876,7 @@
     <string name="secretsGrantConfirmSave">確認船員可在你選定的範圍內一律使用%1$s。</string>
     <string name="secretsGrantConfirmStop">確認%1$s不再有「一律允許」規則。已儲存的決定和任務允許仍然有效。</string>
     <string name="secretsGrantDraft">尚未儲存。在你確認之前，沒有任何內容被一律允許。</string>
-    <string name="secretsGrantDraftEdit">變更尚未儲存。在你確認之前，已儲存的規則繼續生效。</string>
+    <string name="secretsGrantDraftEdit">變更尚未儲存。在你確認之前，仍在%1$s上於%2$s中允許。</string>
     <string name="secretsGrantExplain">當程式在所選專案任務的工作副本內執行時，船員不需卡片即可使用。已儲存的「永不」或「詢問」決定仍然優先。</string>
     <string name="secretsGrantGone">已無法使用，因此不再保留：%1$s</string>
     <string name="secretsGrantHomeComputer">大副的電腦</string>

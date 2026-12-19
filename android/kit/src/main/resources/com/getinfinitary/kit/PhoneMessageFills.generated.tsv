@@ -4504,7 +4504,7 @@ secretsGrantComputers
 secretsGrantConfirmSave	name	
 secretsGrantConfirmStop	name	
 secretsGrantDraft		
-secretsGrantDraftEdit		
+secretsGrantDraftEdit	computers,projects	
 secretsGrantExplain		
 secretsGrantGone	names	
 secretsGrantHomeComputer		

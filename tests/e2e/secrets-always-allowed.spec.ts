@@ -1,0 +1,222 @@
+import { execFileSync } from "node:child_process";
+import { chmodSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import type { StandInOnePasswordData } from "../../src/core/integrations/providers/onepassword/client";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { scratchDir } from "../helpers/scratchDirs";
+import { heroShot } from "./pictures";
+import { seedProject } from "./projectSeed";
+import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
+import { settingsSection } from "./settings";
+import { runFromSearch } from "./windowKeys";
+
+// Intent: the captain's slice 3 of the 1Password plan (INA-7, "Any program the
+// crew runs inside the projects you pick") - a linked credential's row has an
+// Asks you / Always allowed switch; Always allowed covers a program run inside
+// the working copy of a task of a picked project on the first mate's computer
+// with no card, and nothing else (another project, a folder outside the copy);
+// Use history keeps every such run whole with its project; the switch is saved
+// and removed only under this computer's confirmation, so a refused
+// confirmation changes nothing.
+// Data: a stand-in 1Password file with an invented token, two seeded projects
+// with a task and working copy each, real /bin/sh runs; the app, renderer,
+// protected owner and sealed files are real over disposable custody and a
+// confirmation stand-in. No live vault, account or keychain is touched.
+const SA_TOKEN = "ops_invented_e2e_always_allowed_token_3317";
+const VALUE = "op_invented_e2e_always_allowed_value_8c1d";
+const SCRIPT = 'test -n "$GRAFANA_TOKEN" && echo ran >> "$PWD/ran"\n';
+
+test("Always allowed on a linked credential covers one project's working copy, keeps history whole and changes only under confirmation", async () => {
+  const fixturePath = join(scratchDir("secret-always-op-"), "onepassword.json");
+  const opData: StandInOnePasswordData = {
+    token: SA_TOKEN,
+    vaults: [
+      {
+        id: "vault-staging",
+        name: "Infinitary Staging",
+        items: [
+          {
+            id: "item-grafana",
+            title: "Grafana Read-Only",
+            updatedAt: 1_760_000_000_000,
+            fields: [{ id: "field-token", label: "credential", value: VALUE }],
+          },
+        ],
+      },
+    ],
+  };
+  writeFileSync(fixturePath, JSON.stringify(opData));
+
+  const userDataDir = scratchDir("infinitary-secret-always-");
+  const worktrees = join(userDataDir, "worktrees");
+  const db = openDatabase(userDataDir);
+  const now = Date.now();
+  for (const [id, name, key] of [
+    ["repo-website", "Website", "WEB"],
+    ["repo-docs", "Docs", "DOC"],
+  ] as const) {
+    const path = join(userDataDir, id);
+    execFileSync("git", ["init", "--initial-branch=main", path], { stdio: "pipe" });
+    seedProject(db, { id, path, name, setupKind: "adopt", addedAt: now, key });
+  }
+  const tasks = new TaskService({ db, strict: true, now: () => now });
+  const copies: Record<string, string> = {};
+  for (const [id, repoId, title] of [
+    ["web-monday", "repo-website", "Deploy Monday's fixes"],
+    ["web-tuesday", "repo-website", "Deploy Tuesday's fixes"],
+    ["docs-deploy", "repo-docs", "Deploy the docs"],
+  ] as const) {
+    const worktreeDir = join(worktrees, id);
+    mkdirSync(worktreeDir, { recursive: true });
+    writeFileSync(join(worktreeDir, "deploy.sh"), SCRIPT);
+    seedTask(tasks, { id, repoId, title, status: "completed", worktreeDir });
+    copies[id] = realpathSync(worktreeDir);
+  }
+  db.close();
+  const outside = realpathSync(scratchDir("secret-always-outside-"));
+  writeFileSync(join(outside, "deploy.sh"), SCRIPT);
+  chmodSync(join(outside, "deploy.sh"), 0o755);
+
+  const launched = await launchSecrets({
+    userDataDir,
+    env: { INFINITARY_STAND_IN_ONEPASSWORD: fixturePath },
+  });
+  const { app, page } = launched;
+  const run = (task: string, id: string, cwd = copies[task] ?? "") =>
+    app.evaluate(
+      async (_electron, use) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets
+          .commandFor({ task: use.task })
+          .inject(use.input),
+      {
+        task,
+        input: {
+          id,
+          reason: "Read the staging dashboard",
+          env: { GRAFANA_TOKEN: use_ref },
+          argv: ["/bin/sh", join(cwd, "deploy.sh")],
+          cwd,
+        },
+      },
+    );
+  let use_ref = "";
+  const view = () =>
+    app.evaluate(async () => {
+      const f = (globalThis as SecretsJourneyGlobal).secretsJourney;
+      const v = await f.core.services.secrets.view();
+      return {
+        grants: v.grants ?? [],
+        history: v.history.map((item) => ({
+          request: item.request,
+          state: item.state,
+          grant: item.grant,
+          counted: item.counted,
+        })),
+        confirmations: f.confirmations,
+      };
+    });
+  const confirm = (value: boolean) =>
+    app.evaluate(async (_electron, allowed) => {
+      (globalThis as SecretsJourneyGlobal).secretsJourney.confirmation = allowed;
+    }, value);
+  try {
+    // Connect the stand-in 1Password and link one credential, as a person does.
+    await runFromSearch(app, page, "settings.integrations");
+    const intTab = settingsSection(page, "integrations");
+    await intTab.locator('[data-integration-connect="onepassword"]').click();
+    await intTab.locator("[data-onepassword-token]").fill(SA_TOKEN);
+    await intTab.locator("[data-onepassword-submit]").click();
+    await expect(intTab.locator('[data-integration-row="onepassword"]')).toBeVisible();
+    await runFromSearch(app, page, "settings.secrets");
+    const secTab = settingsSection(page, "secrets");
+    await secTab.locator("[data-secret-link-op]").click();
+    await secTab.locator("[data-onepassword-vault]").selectOption("vault-staging");
+    await secTab.locator("[data-onepassword-item]").selectOption("item-grafana");
+    await secTab.locator("[data-onepassword-field]").selectOption("field-token");
+    await secTab.locator("[data-secret-link-label]").fill("Grafana token");
+    await secTab.locator("[data-secret-link-env]").fill("Staging");
+    await secTab.locator("[data-secret-link-save]").click();
+    await expect(secTab.locator("[data-secret-link-form]")).toHaveCount(0);
+    use_ref = await app.evaluate(async () => {
+      const v = await (
+        globalThis as SecretsJourneyGlobal
+      ).secretsJourney.core.services.secrets.view();
+      const linked = v.entries.find((entry) => entry.linked !== undefined);
+      if (!linked) throw new Error("No linked entry.");
+      return linked.ref;
+    });
+
+    // The row starts at Asks you: a run from a picked project's task waits for a card.
+    await secTab.locator("summary", { hasText: "Grafana token" }).click();
+    const grant = secTab.locator(`[data-secret-grant="${use_ref}"]`);
+    await expect(grant.getByRole("radio", { name: "Asks you" })).toBeChecked();
+    expect((await run("web-monday", "before")).state).toBe("waiting");
+
+    // Drafting changes nothing until the person confirms; Save asks this computer once.
+    await grant.getByRole("radio", { name: "Always allowed" }).check();
+    await expect(grant.getByText("Not saved yet.")).toBeVisible();
+    expect((await view()).grants).toEqual([]);
+    await grant.getByRole("checkbox", { name: /Website/ }).check();
+    const before = (await view()).confirmations;
+    await grant.getByRole("button", { name: "Save Always allowed" }).click();
+    await expect.poll(async () => (await view()).grants.length).toBe(1);
+    expect((await view()).confirmations - before).toBe(1);
+    await expect(grant.getByText("Not saved yet.")).toHaveCount(0);
+    // Editing a saved scope is a draft: the notice names the scope that still applies.
+    await grant.getByRole("checkbox", { name: /Docs/ }).check();
+    await expect(grant.getByText("Edits not saved yet.")).toContainText("Website");
+    await grant.getByRole("checkbox", { name: /Docs/ }).uncheck();
+    await expect(grant.getByText("Edits not saved yet.")).toHaveCount(0);
+    await grant.scrollIntoViewIfNeeded();
+    await heroShot(app, page, {
+      region: grant,
+      anchors: [secTab.locator(`[data-secret-stop-sharing="${use_ref}"]`)],
+      name: "secrets-always-allowed",
+    });
+
+    // The picked project's working copy runs with no card, every time, and history keeps each run.
+    for (const [task, id] of [
+      ["web-monday", "web-1"],
+      ["web-tuesday", "web-2"],
+      ["web-monday", "web-3"],
+    ] as const) {
+      const started = await run(task, id);
+      await expect
+        .poll(
+          async () => (await view()).history.find((one) => one.request === started.request)?.state,
+        )
+        .toBe("completed");
+    }
+    const whole = (await view()).history.filter((one) => one.grant === "WEB");
+    expect(whole).toHaveLength(3);
+    expect(whole.every((one) => one.counted === undefined)).toBe(true);
+    expect(readFileSync(join(copies["web-monday"] ?? "", "ran"), "utf8")).toBe("ran\nran\n");
+
+    // Another project's task, and a folder outside the task's working copy, still ask.
+    expect((await run("docs-deploy", "docs-1")).state).toBe("waiting");
+    expect((await run("web-monday", "outside-1", outside)).state).toBe("waiting");
+
+    // Settings lists each run with its project.
+    await secretsArea(page, "history");
+    await expect(secTab.getByText("Always allowed in WEB")).toHaveCount(3);
+    await secTab.locator("[data-secrets-management-back]").click();
+
+    // A refused confirmation removes nothing; a confirmed one returns the row to Asks you.
+    if (!(await grant.isVisible()))
+      await secTab.locator("summary", { hasText: "Grafana token" }).click();
+    await confirm(false);
+    await grant.getByRole("radio", { name: "Asks you" }).click();
+    await expect.poll(async () => (await view()).confirmations).toBeGreaterThan(before + 1);
+    expect((await view()).grants).toHaveLength(1);
+    expect((await run("web-tuesday", "still-covered")).state).not.toBe("waiting");
+    await confirm(true);
+    await grant.getByRole("radio", { name: "Asks you" }).click();
+    await expect.poll(async () => (await view()).grants).toEqual([]);
+    expect((await run("web-tuesday", "after-removal")).state).toBe("waiting");
+  } finally {
+    await launched.close();
+  }
+});

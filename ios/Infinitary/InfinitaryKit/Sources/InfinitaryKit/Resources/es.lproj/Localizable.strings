@@ -4321,7 +4321,7 @@
 "secretsGrantConfirmSave" = "Confirma que la tripulación puede usar siempre %1$@ donde elegiste.";
 "secretsGrantConfirmStop" = "Confirma que %1$@ pierde su regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.";
 "secretsGrantDraft" = "Aún sin guardar. Nada está siempre permitido hasta que confirmes.";
-"secretsGrantDraftEdit" = "Cambios sin guardar. La regla guardada sigue aplicándose hasta que confirmes.";
+"secretsGrantDraftEdit" = "Cambios sin guardar. Hasta que confirmes, sigue permitido en %2$@ en %1$@.";
 "secretsGrantExplain" = "La tripulación lo usa sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.";
 "secretsGrantGone" = "Ya no está disponible, por lo que no se conserva: %1$@";
 "secretsGrantHomeComputer" = "La computadora del primer oficial";

@@ -115681,36 +115681,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not saved yet. Nothing is always allowed until you confirm.`;
   }
-  function secretsGrantDraftEdit() {
+  function secretsGrantDraftEdit(input2) {
+    const computers = input2.computers;
+    const projects = input2.projects;
     switch (currentLanguage()) {
       case "ar":
-        return `لم تُحفظ التغييرات بعد. تظل القاعدة المحفوظة سارية حتى تؤكد.`;
+        return `لم تُحفظ التغييرات بعد. حتى تؤكد، يبقى مسموحًا في ${projects} على ${computers}.`;
       case "de":
-        return `Änderungen noch nicht gespeichert. Die gespeicherte Regel gilt weiter, bis du bestätigst.`;
+        return `Änderungen noch nicht gespeichert. Bis du bestätigst, bleibt es erlaubt in ${projects} auf ${computers}.`;
       case "es":
-        return `Cambios sin guardar. La regla guardada sigue aplicándose hasta que confirmes.`;
+        return `Cambios sin guardar. Hasta que confirmes, sigue permitido en ${projects} en ${computers}.`;
       case "fr":
-        return `Modifications non enregistrées. La règle enregistrée continue de s’appliquer tant que vous ne confirmez pas.`;
+        return `Modifications non enregistrées. Tant que vous ne confirmez pas, c’est toujours autorisé dans ${projects} sur ${computers}.`;
       case "ja":
-        return `変更はまだ保存されていません。確認するまで、保存済みのルールが引き続き適用されます。`;
+        return `変更はまだ保存されていません。確認するまで、${projects}の${computers}で引き続き許可されます。`;
       case "ko":
-        return `변경 사항이 아직 저장되지 않았습니다. 확인하기 전까지 저장된 규칙이 계속 적용됩니다.`;
+        return `변경 사항이 아직 저장되지 않았습니다. 확인하기 전까지 ${projects}의 ${computers}에서 계속 허용됩니다.`;
       case "pt-BR":
-        return `Alterações não salvas. A regra salva continua valendo até você confirmar.`;
+        return `Alterações não salvas. Até você confirmar, continua permitido em ${projects} em ${computers}.`;
       case "ru":
-        return `Изменения не сохранены. Сохранённое правило действует, пока вы не подтвердите.`;
+        return `Изменения не сохранены. Пока вы не подтвердите, разрешено в проектах ${projects} на компьютерах ${computers}.`;
       case "vi":
-        return `Chưa lưu thay đổi. Quy tắc đã lưu vẫn áp dụng cho đến khi bạn xác nhận.`;
+        return `Chưa lưu thay đổi. Cho đến khi bạn xác nhận, vẫn được cho phép trong ${projects} trên ${computers}.`;
       case "zh-Hans":
-        return `更改尚未保存。在你确认之前，已保存的规则继续生效。`;
+        return `更改尚未保存。在你确认之前，仍在${computers}上于${projects}中允许。`;
       case "zh-Hant":
-        return `變更尚未儲存。在你確認之前，已儲存的規則繼續生效。`;
+        return `變更尚未儲存。在你確認之前，仍在${computers}上於${projects}中允許。`;
       case "en-XA":
-        return `[Éðîţš ñöţ šáṽéð ýéţ. Ţĥé šáṽéð ŕûļé ķééþš áþþļýîñĝ ûñţîļ ýöû çöñƒîŕɱ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éðîţš ñöţ šáṽéð ýéţ. Ûñţîļ ýöû çöñƒîŕɱ, îţ šţáýš áļļöŵéð îñ ${projects} öñ ${computers}. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Edits not saved yet. The saved rule keeps applying until you confirm.‬`;
+        return `‮Edits not saved yet. Until you confirm, it stays allowed in ‬${projects}‮ on ‬${computers}‮.‬`;
     }
-    return `Edits not saved yet. The saved rule keeps applying until you confirm.`;
+    return `Edits not saved yet. Until you confirm, it stays allowed in ${projects} on ${computers}.`;
   }
   function secretsGrantExplain() {
     switch (currentLanguage()) {
@@ -229932,7 +229934,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGrantConfirmSave": ["name"],
     "secretsGrantConfirmStop": ["name"],
     "secretsGrantDraft": [],
-    "secretsGrantDraftEdit": [],
+    "secretsGrantDraftEdit": ["computers", "projects"],
     "secretsGrantExplain": [],
     "secretsGrantGone": ["names"],
     "secretsGrantHomeComputer": [],

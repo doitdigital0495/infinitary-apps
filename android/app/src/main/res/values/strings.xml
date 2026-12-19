@@ -5060,7 +5060,7 @@
     <string name="secretsGrantConfirmSave">Confirm that the crew may always use %1$s where you picked.</string>
     <string name="secretsGrantConfirmStop">Confirm that %1$s loses its Always allowed rule. Saved decisions and task allowances still apply.</string>
     <string name="secretsGrantDraft">Not saved yet. Nothing is always allowed until you confirm.</string>
-    <string name="secretsGrantDraftEdit">Edits not saved yet. The saved rule keeps applying until you confirm.</string>
+    <string name="secretsGrantDraftEdit">Edits not saved yet. Until you confirm, it stays allowed in %2$s on %1$s.</string>
     <string name="secretsGrantExplain">The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins.</string>
     <string name="secretsGrantGone">No longer available, so it is not kept: %1$s</string>
     <string name="secretsGrantHomeComputer">The first mate\'s computer</string>

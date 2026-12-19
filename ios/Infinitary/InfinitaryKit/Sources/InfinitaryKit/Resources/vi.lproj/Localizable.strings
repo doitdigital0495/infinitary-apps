@@ -4321,7 +4321,7 @@
 "secretsGrantConfirmSave" = "Xác nhận rằng thủy thủ đoàn luôn được dùng %1$@ ở nơi bạn đã chọn.";
 "secretsGrantConfirmStop" = "Xác nhận rằng %1$@ mất quy tắc Luôn cho phép. Quyết định đã lưu và quyền cho tác vụ vẫn áp dụng.";
 "secretsGrantDraft" = "Chưa được lưu. Chưa có gì được luôn cho phép cho đến khi bạn xác nhận.";
-"secretsGrantDraftEdit" = "Chưa lưu thay đổi. Quy tắc đã lưu vẫn áp dụng cho đến khi bạn xác nhận.";
+"secretsGrantDraftEdit" = "Chưa lưu thay đổi. Cho đến khi bạn xác nhận, vẫn được cho phép trong %2$@ trên %1$@.";
 "secretsGrantExplain" = "Thủy thủ đoàn dùng mà không cần thẻ khi một chương trình chạy trong bản sao làm việc của tác vụ thuộc dự án đã chọn. Quyết định đã lưu là Không bao giờ hoặc Hỏi vẫn được ưu tiên.";
 "secretsGrantGone" = "Không còn khả dụng nên không được giữ lại: %1$@";
 "secretsGrantHomeComputer" = "Máy tính của thuyền phó";

@@ -3515,7 +3515,7 @@
   {"said":{"m":"secretsGrantConfirmSave","a":{"name":"‹name›"}},"words":"Confirm that the crew may always use ‹name› where you picked."},
   {"said":{"m":"secretsGrantConfirmStop","a":{"name":"‹name›"}},"words":"Confirm that ‹name› loses its Always allowed rule. Saved decisions and task allowances still apply."},
   {"said":{"m":"secretsGrantDraft"},"words":"Not saved yet. Nothing is always allowed until you confirm."},
-  {"said":{"m":"secretsGrantDraftEdit"},"words":"Edits not saved yet. The saved rule keeps applying until you confirm."},
+  {"said":{"m":"secretsGrantDraftEdit","a":{"computers":"‹computers›","projects":"‹projects›"}},"words":"Edits not saved yet. Until you confirm, it stays allowed in ‹projects› on ‹computers›."},
   {"said":{"m":"secretsGrantExplain"},"words":"The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins."},
   {"said":{"m":"secretsGrantGone","a":{"names":"‹names›"}},"words":"No longer available, so it is not kept: ‹names›"},
   {"said":{"m":"secretsGrantHomeComputer"},"words":"The first mate's computer"},
