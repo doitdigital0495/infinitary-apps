@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-windows-11-checks",
+      "reason": "A fork's release workflow builds and checks the Windows installer on hosted Windows, and runs the fresh Windows 11 desktop checks when the fork registers a runner for them; it changes only how a fork's releases are checked, nothing a person of the app sees."
+    }
+  ]
+}
