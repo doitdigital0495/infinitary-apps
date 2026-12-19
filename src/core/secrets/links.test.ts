@@ -285,6 +285,29 @@ describe("linked credentials in ProtectedSecrets", () => {
     expect(done?.state).toBe("unavailable");
   });
 
+  // A link picked just before a disconnect or a reconnect must not be kept for
+  // a connection that is gone: that disconnect already removed its links, and
+  // the next 1Password connected here would take this one over.
+  it("refuses a link through a connection other than the one set up now", async () => {
+    let connection: string | undefined = TARGET.connection;
+    const owner = await ProtectedSecrets.open({
+      dir: scratchDir("secrets-links-connection-"),
+      custody: disposableCustody(),
+      authentication: auth,
+      environment: hostEnv,
+      initialize: true,
+      linkedSources: [
+        { id: "onepassword", connection: () => connection, read: async () => undefined },
+      ],
+    });
+    expect(await owner.putLink("grafana", "Grafana token", TARGET)).toBeDefined();
+    for (const now of ["c-op-conn-2", undefined]) {
+      connection = now;
+      expect(await owner.putLink("late", "Late token", TARGET), String(now)).toBeUndefined();
+    }
+    expect((await owner.metadata()).map(({ ref }) => ref)).toEqual(["grafana"]);
+  });
+
   it("recognizes linked credentials in checkElsewhere pre-checks", async () => {
     const dir = scratchDir("secrets-links-elsewhere-");
     const custody = disposableCustody();

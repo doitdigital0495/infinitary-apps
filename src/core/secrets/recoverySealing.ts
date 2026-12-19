@@ -1,11 +1,14 @@
 import type { FreshAuthentication, LocalApprovals } from "./approvals";
 import type { ProtectedAuthority } from "./authority";
 import type { MoveSeal } from "./carriedApprovers";
+import { type SealedForCopies, sealLinks } from "./carriedLinks";
 import type { UseJournal } from "./journal";
+import type { SecretLinks } from "./links";
 import {
   clearRecovery,
   type RecoveryContents,
   type RecoveryFiles,
+  type RecoveryLink,
   sealRecovery,
 } from "./recoveryArchive";
 import type { SecretVault } from "./vault";
@@ -15,13 +18,14 @@ export type RecoveryBackup = RecoverySave | "refused" | "unknown";
 
 type Ready = {
   vault: SecretVault;
+  links: SecretLinks;
   authority: ProtectedAuthority;
   journal: UseJournal;
   local: LocalApprovals;
 };
 
 /**
- * The values this home seals into a recovery archive (docs/secrets.md,
+ * The values and links this home seals for recovery (docs/secrets.md,
  * "Recovery boundary"): the captain's backup, the copy each computer that
  * keeps one holds, and a move's, with the one pass a confirmation at Move now
  * gives. The protected owner (`protected.ts`) keeps custody and runs each seal
@@ -95,9 +99,9 @@ export class RecoverySealing {
   }
 
   /**
-   * Every value with its metadata and this home's history, as a recovery
-   * archive holds them; undefined when a value cannot be read whole now. The
-   * caller clears it (`clearRecovery`).
+   * Every value and link with its metadata and this home's history, as a
+   * recovery archive holds them; undefined when one cannot be read whole now.
+   * The caller clears it (`clearRecovery`).
    */
   private async recoveryContents(ready: Ready): Promise<RecoveryContents | undefined> {
     const contents: RecoveryContents = {
@@ -105,13 +109,13 @@ export class RecoverySealing {
       createdAt: this.host.now(),
       sourceHome: ready.authority.authority.home,
       values: [],
-      // A build that predates runs elsewhere, brings, copies or counted lines
-      // reads an archive strictly, so the computer a use ran on, the tool a
-      // bring read, the mark of a copy and each counted line stay with this
-      // home's own history.
+      // A build that predates runs elsewhere, brings, copies, linked
+      // credentials or counted lines reads an archive strictly, so the computer
+      // a use ran on, the tool a bring read, the mark of a copy, the item a link
+      // read and each counted line stay with this home's own history.
       history: structuredClone(ready.journal.history())
         .filter((item) => !item.counted)
-        .map(({ computer: _, brought: __, copied: ___, ...item }) => item),
+        .map(({ computer: _, brought: __, copied: ___, linked: ____, ...item }) => item),
     };
     try {
       const entries = await ready.vault.recoveryEntries();
@@ -134,6 +138,22 @@ export class RecoverySealing {
           opened?.value.fill(0);
         }
       }
+      const linked = await ready.links.recoveryEntries();
+      if (!linked) throw new Error("Linked credentials could not be listed.");
+      const links: RecoveryLink[] = [];
+      for (const entry of linked) {
+        const opened = await ready.links.open(entry.ref);
+        if (!opened || opened.entry.revision !== entry.revision)
+          throw new Error("A linked credential changed while it was read.");
+        links.push({
+          ref: entry.ref,
+          label: entry.label,
+          discoverable: entry.discoverable,
+          ...(entry.environment !== undefined ? { environment: entry.environment } : {}),
+          target: opened.target,
+        });
+      }
+      if (links.length > 0) contents.links = links;
       return contents;
     } catch {
       clearRecovery(contents);
@@ -142,18 +162,19 @@ export class RecoverySealing {
   }
 
   /**
-   * What the values are now, without opening one (docs/devices.md, "Secrets
-   * on a computer that keeps a copy"): this home and each record's opaque
-   * revision, so the sealed copy is made again only when one changed.
+   * What the values and links are now, without opening one (docs/devices.md,
+   * "Secrets on a computer that keeps a copy"): this home and each record's
+   * opaque revision, so the sealed copy is made again only when one changed.
    */
   async sealedState(): Promise<{ home: string; revisions: string[] } | undefined> {
     const ready = this.ready;
     if (!ready || this.host.stopped()) return undefined;
     const entries = await ready.vault.recoveryEntries().catch(() => undefined);
-    if (!entries) return undefined;
+    const linked = await ready.links.recoveryEntries().catch(() => undefined);
+    if (!entries || !linked) return undefined;
     return {
       home: ready.authority.authority.home,
-      revisions: entries.map((entry) => `${entry.ref}:${entry.revision}`).sort(),
+      revisions: [...entries, ...linked].map((entry) => `${entry.ref}:${entry.revision}`).sort(),
     };
   }
 
@@ -161,11 +182,16 @@ export class RecoverySealing {
    * The values sealed for the computers that keep a copy (docs/devices.md,
    * "Secrets on a computer that keeps a copy"): a recovery archive under a
    * fresh key, handed with this home's id to `seal`, which seals that key to
-   * each computer's own lock and keeps only what it returns. The captain
+   * each computer's own lock and keeps only what it returns. The links go
+   * beside the archive, not in it as a backup's do: a copy's computer on a
+   * version from before links would refuse the archive and lose the values
+   * too, while it ignores a section it does not know. The captain
    * confirmed each lock on its own computer; no confirmation is asked here,
    * and the archive and key are cleared once `seal` returns.
    */
-  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T): Promise<T | "unavailable"> {
+  sealForStandbys<T>(
+    seal: (files: SealedForCopies, home: string) => T,
+  ): Promise<T | "unavailable"> {
     return this.host.change(async () => {
       const ready = this.ready;
       if (!ready || !(await this.host.current())) return "unavailable";
@@ -174,8 +200,12 @@ export class RecoverySealing {
       let files: RecoveryFiles | undefined;
       try {
         if (!(await this.host.current())) return "unavailable";
-        files = sealRecovery(contents);
-        return seal(files, ready.authority.authority.home);
+        const { links, ...values } = contents;
+        files = sealRecovery(values);
+        return seal(
+          { ...files, ...(links ? { links: sealLinks(files, links) } : {}) },
+          ready.authority.authority.home,
+        );
       } catch {
         return "unavailable";
       } finally {

@@ -122,6 +122,8 @@ export function onePasswordIntegration(options: {
   connectionRef: () => string | undefined;
   isPaused?: () => boolean;
   forgetLinks: (connection: string) => Promise<string[]>;
+  /** A new connection is ready: links a restore brought here read through it from now on. */
+  rejoinLinks?: () => Promise<void>;
   changed: () => void;
   now?: () => number;
 }): OnePasswordBinding {
@@ -269,15 +271,15 @@ export function onePasswordIntegration(options: {
       await options.keys.forgetHidden(existing.keyRef).catch(() => {});
     }
     health = "ok";
+    // The connection's reference exists only once the service has seen this change.
     options.changed();
+    if (!existing) await options.rejoinLinks?.();
     return status();
   }
 
   const linkedSource: LinkedSecretSource = {
     id: "onepassword",
-    hasConnection(connection) {
-      return !disconnecting && Boolean(activeRecord()) && options.connectionRef() === connection;
-    },
+    connection: () => (!disconnecting && activeRecord() ? options.connectionRef() : undefined),
     async read(target) {
       if (options.isPaused?.()) return undefined;
       const startEpoch = epoch;

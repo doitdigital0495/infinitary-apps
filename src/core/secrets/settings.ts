@@ -63,6 +63,7 @@ import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
 import { SecretAsks } from "./askToKeep";
 import { SecretAuthorityChanges } from "./authorityChanges";
 import type { BrokeredUse, SecretBroker } from "./brokers";
+import type { SealedForCopies } from "./carriedLinks";
 import { copyView, type SecretClipboard } from "./clipboard";
 import type { KeyringPassword } from "./custody";
 import { SecretUsesElsewhere } from "./elsewhere";
@@ -84,7 +85,6 @@ import {
 import type { LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
-import type { RecoveryFiles } from "./recoveryArchive";
 import { newReference } from "./references";
 import { SecretRemoteDecisions } from "./remoteDecisions";
 import { stopDevice } from "./removalQuestion";
@@ -435,6 +435,7 @@ export class SecretsSettings {
       for (const { task, receipt } of cutOffTasks(opened.protected.cutOff(), open))
         this.options.settled?.(task, receipt, true);
       await this.appServices.sweepUnnamed(opened);
+      await this.rejoinLinksOf(opened);
       return this.owner;
     } finally {
       if (this.opening === opening) this.opening = undefined;
@@ -1125,7 +1126,7 @@ export class SecretsSettings {
     return this.recovery.sealedState();
   }
 
-  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T) {
+  sealForStandbys<T>(seal: (files: SealedForCopies, home: string) => T) {
     return this.recovery.sealForStandbys(seal);
   }
 
@@ -1714,6 +1715,20 @@ export class SecretsSettings {
     const removed = await owner.protected.forgetLinksForConnection(connection);
     if (removed.length > 0) this.options.changed();
     return removed;
+  }
+
+  /** 1Password was connected here: links this home holds from elsewhere now read through it. */
+  async rejoinLinks(): Promise<void> {
+    const owner = await this.ready().catch(() => undefined);
+    if (owner) await this.rejoinLinksOf(owner);
+  }
+
+  private async rejoinLinksOf(owner: Owner): Promise<void> {
+    try {
+      if ((await owner.protected.rejoinLinks()).length > 0) this.options.changed();
+    } catch {
+      // A link that could not be written again answers unavailable until the next start.
+    }
   }
 
   broker(input: BrokeredUse, task?: string): Promise<UseReceipt> {

@@ -26,12 +26,38 @@ const recoveryValueSchema = z.strictObject({
   consumer: secretConsumerSchema.optional(),
   value: base64,
 });
+/**
+ * A linked credential (docs/secrets.md, "Linked credentials"): which item it
+ * names, never a value, since the live one is only ever read at use.
+ */
+export const recoveryLinkSchema = z.strictObject({
+  ref: secretRefSchema,
+  label: z.string().trim().min(1),
+  discoverable: z.boolean(),
+  environment: z.string().optional(),
+  target: z.strictObject({
+    source: z.literal("onepassword"),
+    connection: z.string().trim().min(1),
+    vaultId: z.string().trim().min(1),
+    vaultName: z.string().trim().min(1),
+    itemId: z.string().trim().min(1),
+    itemName: z.string().trim().min(1),
+    fieldId: z.string().trim().min(1),
+    fieldName: z.string().trim().min(1),
+    sectionId: z.string().trim().min(1).optional(),
+    sectionName: z.string().trim().min(1).optional(),
+  }),
+});
+export type RecoveryLink = z.infer<typeof recoveryLinkSchema>;
 /** Private archive contents. No permission, enrollment, native root or live approval is exported. */
 const recoveryContentsSchema = z.strictObject({
   format: z.literal(1),
   createdAt: z.number().finite(),
   sourceHome: z.string().min(1),
   values: z.array(recoveryValueSchema),
+  // Absent when there are none: a version from before links reads archives
+  // strictly, so one without links must keep the shape it opens.
+  links: z.array(recoveryLinkSchema).min(1).optional(),
   // Recovered history is evidence from the archive, never a live receipt or authority.
   history: z.array(secretHistorySchema),
 });
@@ -53,8 +79,8 @@ export type RecoveryContents = z.infer<typeof recoveryContentsSchema>;
 export type RecoveryFiles = { archive: Buffer; key: Buffer };
 
 function unique(contents: RecoveryContents): RecoveryContents {
-  const refs = new Set(contents.values.map(({ ref }) => ref));
-  if (refs.size !== contents.values.length) throw new Error("Repeated recovery reference.");
+  const named = [...contents.values, ...(contents.links ?? [])].map(({ ref }) => ref);
+  if (new Set(named).size !== named.length) throw new Error("Repeated recovery reference.");
   return contents;
 }
 
@@ -119,9 +145,22 @@ export function openRecovery(archive: Buffer, key: Buffer): RecoveryContents | u
   }
 }
 
+/** The contents with the links carried beside their archive; undefined when a reference repeats. */
+export function withLinks(
+  contents: RecoveryContents,
+  links: RecoveryLink[],
+): RecoveryContents | undefined {
+  try {
+    return links.length > 0 ? unique({ ...contents, links }) : contents;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Clear the private objects as far as JS permits; immutable strings remain subject to GC. */
 export function clearRecovery(contents: RecoveryContents): void {
   for (const value of contents.values) value.value = "";
   contents.values.length = 0;
+  delete contents.links;
   contents.history.length = 0;
 }

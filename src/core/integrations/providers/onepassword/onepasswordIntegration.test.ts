@@ -5,6 +5,7 @@ import { disposableCustody } from "../../../../../tests/helpers/disposableCustod
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../../../hostEnv";
 import { ProtectedSecrets } from "../../../secrets/protected";
+import type { RecoveryFiles } from "../../../secrets/recoveryArchive";
 import { SecretsSettings } from "../../../secrets/settings";
 import type { IntegrationKeys } from "../../secrets";
 import {
@@ -31,10 +32,22 @@ function makeFixture(dir: string, data: StandInOnePasswordData): string {
   return path;
 }
 
-function makeHarness(fixturePath: string) {
+function makeHarness(fixturePath: string, reference = "c-op-test-1", kept?: RecoveryFiles) {
   const dir = scratchDir("op-integration-");
   const custody = disposableCustody();
+  const copy = (files: RecoveryFiles): RecoveryFiles => ({
+    archive: Buffer.from(files.archive),
+    key: Buffer.from(files.key),
+  });
+  let saved = kept;
   const secrets = new SecretsSettings({
+    recovery: {
+      chooseSave: async () => async (files) => {
+        saved = copy(files);
+        return "saved";
+      },
+      chooseRestore: async () => saved && copy(saved),
+    },
     open: (initialize) =>
       ProtectedSecrets.open({
         dir: join(dir, "secrets"),
@@ -56,7 +69,7 @@ function makeHarness(fixturePath: string) {
     registerBroker: (broker) => secrets.registerBroker(broker),
     use: (input) => secrets.use(input),
   };
-  let connRef: string | undefined = "c-op-test-1";
+  let connRef: string | undefined = reference;
   let paused = false;
   const forgottenConnections: string[] = [];
   const binding = onePasswordIntegration({
@@ -69,6 +82,7 @@ function makeHarness(fixturePath: string) {
       forgottenConnections.push(connection);
       return secrets.forgetLinksForConnection(connection);
     },
+    rejoinLinks: () => secrets.rejoinLinks(),
     changed: () => {},
   });
   secrets.registerLinkedSource(binding.linkedSource);
@@ -80,6 +94,7 @@ function makeHarness(fixturePath: string) {
     binding,
     secrets,
     forgottenConnections,
+    backup: () => saved,
     setPaused: (value: boolean) => {
       paused = value;
     },
@@ -242,4 +257,75 @@ describe("onePasswordIntegration", () => {
     expect(afterDisconnect.entries).toEqual([]);
     expect(await binding.linkedSource.read({ source: "onepassword", ...resolved })).toBeUndefined();
   });
+
+  // Intent: a backup restored on another computer brings its links, while
+  // 1Password is connected there afresh and so under another reference.
+  it("reads a link a restored backup brought once 1Password is connected here, and not before", async () => {
+    const { fixture, target, backup } = await backupWithLink();
+    const second = makeHarness(fixture, "c-op-second", backup);
+    await second.secrets.view();
+    await second.secrets.action({ kind: "restore-recovery" });
+    expect(await linkedThrough(second)).toEqual(["c-op-first"]);
+    const carried = { ...target, connection: "c-op-first" };
+    expect(await second.binding.linkedSource.read(carried)).toBeUndefined();
+
+    await second.binding.connect(Buffer.from(TOKEN_1, "utf8"));
+    expect(await linkedThrough(second)).toEqual(["c-op-second"]);
+    const live = await second.binding.linkedSource.read({ ...target, connection: "c-op-second" });
+    expect(live?.value.toString("utf8")).toBe(SECRET_V1);
+    live?.value.fill(0);
+  });
+
+  // Intent: no connect follows here, so opening the restored Secrets is what
+  // points the link at this home's connection. The backup's service account
+  // token sits under the reference that connection names, since both homes made
+  // it from the same entry name, so the link reads with nothing connected again.
+  it("points a restored link at the 1Password already connected here, which reads it at once", async () => {
+    const { fixture, target, backup } = await backupWithLink();
+    const second = makeHarness(fixture, "c-op-second", backup);
+    await second.binding.connect(Buffer.from(TOKEN_1, "utf8"));
+    await second.secrets.action({ kind: "restore-recovery" });
+    expect(await linkedThrough(second)).toEqual(["c-op-second"]);
+    const live = await second.binding.linkedSource.read({ ...target, connection: "c-op-second" });
+    expect(live?.value.toString("utf8")).toBe(SECRET_V1);
+    live?.value.fill(0);
+  });
 });
+
+/** A backup of a home that linked one credential through its own connection, `c-op-first`. */
+async function backupWithLink() {
+  const target = {
+    source: "onepassword" as const,
+    vaultId: "v-staging",
+    vaultName: "Infinitary Staging",
+    itemId: "i-grafana",
+    itemName: "Grafana Read-Only",
+    fieldId: "f-token",
+    fieldName: "credential",
+  };
+  const fixture = makeFixture(scratchDir("op-fixture-"), {
+    token: TOKEN_1,
+    vaults: [
+      {
+        id: target.vaultId,
+        name: target.vaultName,
+        items: [
+          {
+            id: target.itemId,
+            title: target.itemName,
+            fields: [{ id: target.fieldId, label: target.fieldName, value: SECRET_V1 }],
+          },
+        ],
+      },
+    ],
+  });
+  const first = makeHarness(fixture, "c-op-first");
+  await first.binding.connect(Buffer.from(TOKEN_1, "utf8"));
+  await first.secrets.putLink({ label: "Grafana", environment: "Staging", target });
+  await first.secrets.action({ kind: "backup-recovery" });
+  return { fixture, target, backup: first.backup() };
+}
+
+async function linkedThrough({ secrets }: ReturnType<typeof makeHarness>) {
+  return (await secrets.view()).entries.flatMap((entry) => entry.linked?.connection ?? []);
+}

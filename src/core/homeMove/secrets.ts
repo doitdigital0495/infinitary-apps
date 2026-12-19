@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { makeApproverKey, readApproverKey } from "../secrets/approverKey";
 import type { ApprovalDevice } from "../secrets/authority";
 import { sealApprovers } from "../secrets/carriedApprovers";
+import type { SealedForCopies } from "../secrets/carriedLinks";
 import type { SecretCustody } from "../secrets/custody";
 import type { RecoveryFiles } from "../secrets/recoveryArchive";
 import type { SecretsSettings } from "../secrets/settings";
@@ -21,7 +22,7 @@ export type MoveSealer = {
   sealForMove: <T>(
     move: string,
     seal: (
-      files: RecoveryFiles,
+      files: SealedForCopies,
       home: string,
       lock: { device: string; key: string; pq?: string },
       devices: ApprovalDevice[],
@@ -111,6 +112,7 @@ export async function sealSecretsForMove(
       made: moveMade(move),
       at: now,
       archive: files.archive.toString("base64"),
+      ...(files.links ? { links: files.links } : {}),
       keys: [
         ...locks
           .filter((each) => each.device !== lock.device)

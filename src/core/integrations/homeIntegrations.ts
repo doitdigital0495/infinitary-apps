@@ -96,6 +96,8 @@ export function startHomeIntegrations(options: {
   audit?: (owner: string, call: IntegrationCallAudit) => void;
   /** Removes every linked Secrets entry owned by a 1Password connection when it disconnects. */
   forgetLinks: (connection: string) => Promise<string[]>;
+  /** Points the links a restore brought here at the 1Password connection just made. */
+  rejoinLinks: () => Promise<void>;
   /** Called when 1Password connection state changes so Settings -> Secrets refreshes. */
   onOnePasswordChanged?: () => void;
 }): HomeIntegrations {
@@ -193,6 +195,7 @@ export function startHomeIntegrations(options: {
     connectionRef: () => integrationSettings.connections()[ONEPASSWORD_ID]?.ref,
     isPaused: () => integrationSettings.read()[ONEPASSWORD_ID]?.paused === true,
     forgetLinks: options.forgetLinks,
+    rejoinLinks: options.rejoinLinks,
     changed: () => {
       integrationsChanged();
       options.onOnePasswordChanged?.();

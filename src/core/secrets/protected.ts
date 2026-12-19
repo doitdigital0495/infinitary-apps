@@ -16,6 +16,7 @@ import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import { type MoveSeal, type StandbyFiles, takeoverStart } from "./carriedApprovers";
+import { openLinks, type SealedForCopies } from "./carriedLinks";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import type { LinkedSecretHistory, LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
@@ -33,6 +34,7 @@ import {
   openRecovery,
   type RecoveryContents,
   type RecoveryFiles,
+  withLinks,
 } from "./recoveryArchive";
 import {
   hasSecretHomeRecords,
@@ -1401,7 +1403,7 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.change(async () => {
       if (!(await this.custodyCurrent())) return undefined;
       const source = this.linkedSources.get(target.source);
-      if (source?.hasConnection && !source.hasConnection(target.connection)) return undefined;
+      if (source?.connection && source.connection() !== target.connection) return undefined;
       if (await this.ready?.vault.entry(ref)) return undefined;
       const previous = await this.ready?.links.entry(ref);
       if (
@@ -1460,6 +1462,38 @@ export class ProtectedSecrets implements SecretsBackend {
     });
   }
 
+  /**
+   * A link whose connection this home does not have follows the one it does:
+   * a restored backup's 1Password is connected again here, under a reference
+   * of its own, and the link still names its exact vault, item and field
+   * there. A link a saved Allow names stays where it was, since a kept yes
+   * never reaches another connection.
+   */
+  async rejoinLinks(): Promise<string[]> {
+    return this.change(async () => {
+      if (!(await this.custodyCurrent()) || !this.ready) return [];
+      const { links, authority } = this.ready;
+      const rejoined: string[] = [];
+      for (const { ref } of await links.list()) {
+        const opened = await links.open(ref);
+        if (!opened) continue;
+        const connection = this.linkedSources.get(opened.target.source)?.connection?.();
+        if (!connection || connection === opened.target.connection) continue;
+        if (
+          authority.authority.rules.some((rule) => rule.effect === "allow" && rule.secret === ref)
+        )
+          continue;
+        this.materialEpoch += 1;
+        this.secretWrites.set(ref, (this.secretWrites.get(ref) ?? 0) + 1);
+        this.endReadAccess();
+        this.taskUses.end({ ref });
+        await links.put(ref, opened.entry.label, { ...opened.target, connection });
+        rejoined.push(ref);
+      }
+      return rejoined;
+    });
+  }
+
   async forgetSecret(
     ref: string,
     expectedVersion?: number,
@@ -1512,7 +1546,9 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.sealing.sealedState();
   }
 
-  sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T): Promise<T | "unavailable"> {
+  sealForStandbys<T>(
+    seal: (files: SealedForCopies, home: string) => T,
+  ): Promise<T | "unavailable"> {
     return this.sealing.sealForStandbys(seal);
   }
 
@@ -1537,7 +1573,9 @@ export class ProtectedSecrets implements SecretsBackend {
    * lock (docs/devices.md, "Secrets on a computer that keeps a copy"): the
    * archive opens only with the key that lock opened, and becomes a new home
    * of Secrets exactly as a restore does - a fresh root, no saved decisions
-   * and no approving devices. Where Secrets here hold none of their own it
+   * and no approving devices. The links sealed beside the archive come with
+   * it; links that do not open with it refuse the whole file, as a damaged
+   * archive does. Where Secrets here hold none of their own it
    * asks no confirmation, since the captain confirmed this computer's lock on
    * it when it was named; replacing values this computer keeps (`replaceOwn`)
    * asks a fresh confirmation, as a restore does. The one exception to the
@@ -1551,7 +1589,7 @@ export class ProtectedSecrets implements SecretsBackend {
     pause: () => Promise<(() => void) | undefined>,
     replaceOwn = false,
   ): Promise<RecoveryRestore> {
-    const carried = files.carried;
+    const { carried, links } = files;
     const archive = Buffer.from(files.archive);
     const key = Buffer.from(files.key);
     return this.change(async () => {
@@ -1560,9 +1598,11 @@ export class ProtectedSecrets implements SecretsBackend {
         if (this.retired) return "unavailable";
         if (this.brokered.holdsResults()) return "busy";
         contents = openRecovery(archive, key);
-        if (!contents) return "invalid";
+        const carriedLinks = links === undefined ? [] : openLinks({ archive, key }, links);
+        const whole = contents && carriedLinks && withLinks(contents, carriedLinks);
+        if (!whole) return "invalid";
         const start = takeoverStart({ archive, key, carried }, replaceOwn, STANDBY_REPLACE_REASON);
-        return await this.replaceHome(start.reason, contents, pause, start.devices);
+        return await this.replaceHome(start.reason, whole, pause, start.devices);
       } catch {
         return "unavailable";
       } finally {
