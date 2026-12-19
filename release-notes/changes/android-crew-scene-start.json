@@ -6,7 +6,11 @@
       "area": "devices",
       "title": "The Android app stays open when Home starts the crew scene",
       "body": "The Android app could close as soon as Home began to draw the crew scene, on a phone whose graphics would not start drawing before the scene had its place on screen. Home now starts the scene once it has that place, so the scene draws there. If a phone's graphics cannot start the scene at all, Home shows without it and the rest of the app works as before.",
-      "noPicture": "The fix keeps the app open where it closed, and Home then looks as it always does, so a still picture shows nothing new.",
+      "picture": {
+        "dark": "android-crew-scene-start-dark.webp",
+        "light": "android-crew-scene-start-light.webp",
+        "alt": "Home open on an Android phone, its tab bar above a plain background where the crew scene would draw, since the phone's graphics could not start the scene"
+      },
       "provenance": { "origin": "change" }
     }
   ],
