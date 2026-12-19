@@ -266,7 +266,7 @@ private fun Section(title: String, id: String, rows: @Composable () -> Unit) {
 }
 
 /** Day and time words for the Conversation, in the phone's own formats. */
-private object ConversationTime {
+internal object ConversationTime {
     private fun date(at: Double): LocalDate = Instant.ofEpochMilli(at.toLong()).atZone(ZoneId.systemDefault()).toLocalDate()
 
     fun day(at: Double): String {
@@ -365,7 +365,7 @@ private val BUBBLE = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp, bottom
 
 /** A card the captain acted on, drawn small: its kind's chip, its title and its task's key; a press opens it on Home. */
 @Composable
-private fun Tile(id: String, title: String, presentation: String, taskKey: String?, open: (String) -> Unit) {
+internal fun Tile(id: String, title: String, presentation: String, taskKey: String?, open: (String) -> Unit) {
     val palette = LocalPalette.current
     val shape = RoundedCornerShape(PhoneTheme.controlRadius)
     Row(

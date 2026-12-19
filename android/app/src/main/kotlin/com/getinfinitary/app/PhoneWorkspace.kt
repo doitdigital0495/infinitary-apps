@@ -115,11 +115,11 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The workspace's tabs, in the strip's order; Ctrl or Meta with 1 to 4 reaches each from a keyboard. Panels shows only
+ * The workspace's tabs, in the strip's order; Ctrl or Meta with 1 to 5 reaches each from a keyboard. Panels shows only
  * while the computer has panels to draw (`PanelsModel.available`).
  */
 enum class PhoneTab(val tag: String, val key: Key) {
-    Home("tab-home", Key.One), Tasks("tab-tasks", Key.Two), Activity("tab-activity", Key.Three), Panels("tab-panels", Key.Four);
+    Home("tab-home", Key.One), Tasks("tab-tasks", Key.Two), Activity("tab-activity", Key.Three), Panels("tab-panels", Key.Four), Cards("tab-cards", Key.Five);
 
     val title: String
         get() = when (this) {
@@ -127,6 +127,7 @@ enum class PhoneTab(val tag: String, val key: Key) {
             Tasks -> PhoneMessages.`phoneTabTasks`()
             Activity -> PhoneMessages.`phoneTabActivity`()
             Panels -> PhoneMessages.`phoneTabPanels`()
+            Cards -> PhoneMessages.`shellConversationCards`()
         }
 
     val icon: ImageVector
@@ -135,6 +136,7 @@ enum class PhoneTab(val tag: String, val key: Key) {
             Tasks -> PhoneIcons.tasks
             Activity -> PhoneIcons.activity
             Panels -> PhoneIcons.panels
+            Cards -> PhoneIcons.cards
         }
 }
 
@@ -389,6 +391,7 @@ fun PhoneWorkspace(
                 }
                 PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
                 PhoneTab.Panels -> PanelsColumn(panels, modifier)
+                PhoneTab.Cards -> CardsPane(session, focus, modifier)
                 PhoneTab.Home -> {}
             }
         }
@@ -589,7 +592,7 @@ private fun HomeColumn(
 }
 
 /**
- * The bar's strip: Home, Tasks and Activity as Material 3's connected button group, each an icon with its name read
+ * The bar's strip: Home, Tasks, Activity, Cards and, when the computer has panels, Panels as Material 3's connected button group, each an icon with its name read
  * aloud, the lit one filled with the accent. The icons keep the bar's own size at every text size.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -614,7 +617,7 @@ private fun TabStrip(tabs: List<PhoneTab>, selected: PhoneTab, haze: HazeState, 
                     containerColor = palette.raised.copy(alpha = 0f), contentColor = palette.secondary,
                     checkedContainerColor = palette.accent, checkedContentColor = palette.onAccent,
                 ),
-                modifier = Modifier.width(56.dp).height(40.dp).testTag(tab.tag).semantics { contentDescription = tab.title },
+                modifier = Modifier.width(if (tabs.size > 4) 44.dp else 56.dp).height(40.dp).testTag(tab.tag).semantics { contentDescription = tab.title },
             ) {
                 Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp))
             }

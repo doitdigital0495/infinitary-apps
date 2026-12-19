@@ -137,4 +137,20 @@ class PhoneConversationTest {
         assertEquals(listOf("Usage this week", "A panel that charts your backlog"), answered.map { it.card.title })
         assertEquals(listOf("Got it", "Approve and build"), answered.map { it.round.you })
     }
+
+    /** The captain's ask: the waiting cards, then an expandable section of only the put-aside ones, as on the desktop. */
+    @Test fun cardListSplitsWaitingFromPutAside() {
+        fun card(id: String, createdAt: Long, extra: Map<String, Any?> = emptyMap()) = PhoneCard.read(json(mapOf(
+            "id" to id, "title" to "Card $id", "author" to "firstmate", "body" to "<p>$id</p>", "actions" to emptyList<Any>(),
+            "createdAt" to createdAt,
+        ) + extra))
+        val cards = listOf(
+            card("old", 1_000), card("new", 3_000), card("aside-old", 500, mapOf("minimized" to true)),
+            card("aside-new", 2_000, mapOf("minimized" to true)), card("ended", 4_000, mapOf("ended" to 4_100)),
+            card("author-busy", 5_000, mapOf("awaiting" to "author")), card("past", 6_000, mapOf("ending" to mapOf("kind" to "answered"))),
+        )
+        val list = PhoneConversation.cardList(cards)
+        assertEquals(listOf("new", "old"), list.waiting.map { it.id })
+        assertEquals(listOf("aside-new", "aside-old"), list.aside.map { it.id })
+    }
 }

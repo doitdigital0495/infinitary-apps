@@ -190,9 +190,13 @@ The app counts its windows' starts and stops (`PhoneOnScreen`), since Android ca
 
 ### Tasks, Activity and the record
 
-The bar's strip is Material 3's connected button group: Home, Tasks and Activity, each an icon with its name read aloud.
+The bar's strip is Material 3's connected button group: Home, Tasks, Activity, Panels while the computer has one, and Cards, each an icon with its name read aloud.
 On a compact window the strip switches the screen; on a wide one (`PhoneLayout.wide`) Home stays on the right and a sidebar on the left holds Tasks or Activity.
 Tasks draws the kit's `PhoneTaskList` sections with their marks, words and wait lines, a search that also reads older closed work from the computer, and the tag row; Backlog and Done fold.
+Cards is the phone's form of the desktop's card list (Ctrl+Shift+U): Waiting on you lists the cards waiting on the captain, newest first, each as the Conversation's Cards tile with its kind, and under them a fold, N put aside, closed until pressed, lists the cards put aside (`CardsPane`; the kit's `PhoneConversation.cardList`).
+A past card is in neither part, and the project focus narrows both.
+A waiting row opens its card on Home; a put-aside row brings the card back first, on the phone at once and on every computer, and says why when the computer is out of reach, as a Tasks row's put-aside line does.
+On a wide window the sidebar's picker gains Cards beside Tasks and Activity.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`TaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
 The board follows the computer's deltas (`PhoneBoard.applying`) and reads it whole again past a gap; closed rows are read only when Done is opened, a search runs or a closed task's key is pressed.
 Pressing a row follows `PhoneBoard.opening`: a card waiting on the captain comes forward on Home, otherwise the task's record opens.
@@ -341,6 +345,7 @@ The `take-over` part (`TakeOverJourney`) starts a standby with `tests/helpers/ph
 | --- | --- |
 | Ctrl+1, Ctrl+2, Ctrl+3 | Home, Tasks, Activity |
 | Ctrl+4 | Panels, while the computer has one to show |
+| Ctrl+5 | Cards |
 | Ctrl+Shift+F | Search Tasks |
 | Ctrl+Shift+C on Home's crew scene | Browse the crew: Tab selects each crewmate in turn, Space opens its summary, Escape stops |
 | Ctrl+Shift+P | The project filter, on its checked row: the arrows move and Enter picks |
