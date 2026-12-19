@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { atUtilityQos } from "../utilityQos";
 import { git } from "../workspace/git";
 import type { PluginInstallSource } from "./pluginRecords";
@@ -216,7 +217,7 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
  * the spec. Windows has no such shell to name, so there the flag alone holds.
  */
 function noScriptShell(): string[] {
-  return process.platform === "win32" ? [] : ["--script-shell", "true"];
+  return hostPlatform() === "win32" ? [] : ["--script-shell", "true"];
 }
 
 async function run(file: string, args: string[], cwd: string): Promise<string> {
