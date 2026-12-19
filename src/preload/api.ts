@@ -549,6 +549,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         deviceId
           ? invoke("inf:browser:sign-ins:automatic", site, id, automatic, deviceId)
           : invoke("inf:browser:sign-ins:automatic", site, id, automatic),
+      addLogin: (site, username, password, automatic) =>
+        invoke("inf:browser:sign-ins:add-login", site, username, password, automatic),
       removeSignIn: (site, deviceId) =>
         deviceId
           ? invoke("inf:browser:sign-ins:remove", site, deviceId)

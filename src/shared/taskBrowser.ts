@@ -529,6 +529,8 @@ export const savedSignInSchema = z.object({
   savedAt: z.number(),
   id: z.string().optional(),
   automatic: z.boolean().optional(),
+  /** A username and password are kept for the site in Secrets; Settings says so, never what they are. */
+  login: z.literal(true).optional(),
 });
 export type SavedSignIn = z.infer<typeof savedSignInSchema>;
 

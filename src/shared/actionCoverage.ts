@@ -404,6 +404,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "The captain's separate grant or revocation of saved website account access; the first mate never changes it",
   ],
+  "inf:browser:sign-ins:add-login": [
+    "credential",
+    "The captain's own Add a login of a website's username and password; the first mate never adds one",
+  ],
   "inf:browser:sign-ins:remove": [
     "credential",
     "The captain's own Remove of a saved website sign-in; the first mate never removes one",

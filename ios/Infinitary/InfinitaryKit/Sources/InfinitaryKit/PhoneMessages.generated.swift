@@ -5704,6 +5704,7 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsHomeLineNone`() -> String { PhoneWords.format("settingsIntegrationsHomeLineNone", []) }
     public static func `settingsIntegrationsIntro`() -> String { PhoneWords.format("settingsIntegrationsIntro", []) }
     public static func `settingsIntegrationsMcpAdd`() -> String { PhoneWords.format("settingsIntegrationsMcpAdd", []) }
+    public static func `settingsIntegrationsMenuRename`() -> String { PhoneWords.format("settingsIntegrationsMenuRename", []) }
     public static func `settingsIntegrationsPauseDetail`() -> String { PhoneWords.format("settingsIntegrationsPauseDetail", []) }
     public static func `settingsIntegrationsPaused`() -> String { PhoneWords.format("settingsIntegrationsPaused", []) }
     public static func `settingsIntegrationsPlace`() -> String { PhoneWords.format("settingsIntegrationsPlace", []) }
@@ -5716,6 +5717,11 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsPlacesLead`() -> String { PhoneWords.format("settingsIntegrationsPlacesLead", []) }
     public static func `settingsIntegrationsPlacesTitle`() -> String { PhoneWords.format("settingsIntegrationsPlacesTitle", []) }
     public static func `settingsIntegrationsQuiet`() -> String { PhoneWords.format("settingsIntegrationsQuiet", []) }
+    public static func `settingsIntegrationsRenameCancel`() -> String { PhoneWords.format("settingsIntegrationsRenameCancel", []) }
+    public static func `settingsIntegrationsRenameForm`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRenameForm", [`name`]) }
+    public static func `settingsIntegrationsRenameHint`() -> String { PhoneWords.format("settingsIntegrationsRenameHint", []) }
+    public static func `settingsIntegrationsRenameLabel`() -> String { PhoneWords.format("settingsIntegrationsRenameLabel", []) }
+    public static func `settingsIntegrationsRenameSave`() -> String { PhoneWords.format("settingsIntegrationsRenameSave", []) }
     public static func `settingsIntegrationsRowCollapsed`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRowCollapsed", [`name`]) }
     public static func `settingsIntegrationsRowExpanded`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRowExpanded", [`name`]) }
     public static func `settingsIntegrationsRuleAsker`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsRuleAsker", [`asker`]) }
@@ -6457,6 +6463,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsKeptLeftOver`() -> String { PhoneWords.format("settingsSecretsKeptLeftOver", []) }
     public static func `settingsSecretsKeptSignIn`() -> String { PhoneWords.format("settingsSecretsKeptSignIn", []) }
     public static func `settingsSecretsKeptUsageReport`() -> String { PhoneWords.format("settingsSecretsKeptUsageReport", []) }
+    public static func `settingsSecretsKeptWebLogin`() -> String { PhoneWords.format("settingsSecretsKeptWebLogin", []) }
     public static func `settingsSecretsKeptWebSearch`() -> String { PhoneWords.format("settingsSecretsKeptWebSearch", []) }
     public static func `settingsSecretsKeyringChanged`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringChanged", [`mac`]) }
     public static func `settingsSecretsKeyringDiffer`() -> String { PhoneWords.format("settingsSecretsKeyringDiffer", []) }
@@ -6468,6 +6475,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsKeyringWrong`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringWrong", [`mac`]) }
     public static func `settingsSecretsManageInIntegrations`() -> String { PhoneWords.format("settingsSecretsManageInIntegrations", []) }
     public static func `settingsSecretsManageInIntelligence`() -> String { PhoneWords.format("settingsSecretsManageInIntelligence", []) }
+    public static func `settingsSecretsManageInSignedInSites`() -> String { PhoneWords.format("settingsSecretsManageInSignedInSites", []) }
     public static func `settingsSecretsManagement`() -> String { PhoneWords.format("settingsSecretsManagement", []) }
     public static func `settingsSecretsMove`() -> String { PhoneWords.format("settingsSecretsMove", []) }
     public static func `settingsSecretsMoveDraft`() -> String { PhoneWords.format("settingsSecretsMoveDraft", []) }
@@ -7034,6 +7042,26 @@ public enum PhoneMessages {
     public static func `settingsVersionRunning`(`name`: String) -> String { PhoneWords.format("settingsVersionRunning", [`name`]) }
     public static func `settingsVersionShowMore`() -> String { PhoneWords.format("settingsVersionShowMore", []) }
     public static func `settingsVersionTitle`() -> String { PhoneWords.format("settingsVersionTitle", []) }
+    public static func `settingsWebLoginAdd`() -> String { PhoneWords.format("settingsWebLoginAdd", []) }
+    public static func `settingsWebLoginCancel`() -> String { PhoneWords.format("settingsWebLoginCancel", []) }
+    public static func `settingsWebLoginFailed`(`place`: String) -> String { PhoneWords.format("settingsWebLoginFailed", [`place`]) }
+    public static func `settingsWebLoginHeading`() -> String { PhoneWords.format("settingsWebLoginHeading", []) }
+    public static func `settingsWebLoginHint`() -> String { PhoneWords.format("settingsWebLoginHint", []) }
+    public static func `settingsWebLoginKeep`() -> String { PhoneWords.format("settingsWebLoginKeep", []) }
+    public static func `settingsWebLoginPassword`() -> String { PhoneWords.format("settingsWebLoginPassword", []) }
+    public static func `settingsWebLoginPasswordLabel`(`site`: String) -> String { PhoneWords.format("settingsWebLoginPasswordLabel", [`site`]) }
+    public static func `settingsWebLoginProblemEmpty`() -> String { PhoneWords.format("settingsWebLoginProblemEmpty", []) }
+    public static func `settingsWebLoginProblemLocked`() -> String { PhoneWords.format("settingsWebLoginProblemLocked", []) }
+    public static func `settingsWebLoginProblemNoSecrets`() -> String { PhoneWords.format("settingsWebLoginProblemNoSecrets", []) }
+    public static func `settingsWebLoginProblemSite`() -> String { PhoneWords.format("settingsWebLoginProblemSite", []) }
+    public static func `settingsWebLoginRowTag`() -> String { PhoneWords.format("settingsWebLoginRowTag", []) }
+    public static func `settingsWebLoginSite`() -> String { PhoneWords.format("settingsWebLoginSite", []) }
+    public static func `settingsWebLoginSitePlaceholder`() -> String { PhoneWords.format("settingsWebLoginSitePlaceholder", []) }
+    public static func `settingsWebLoginUseOperation`(`site`: String) -> String { PhoneWords.format("settingsWebLoginUseOperation", [`site`]) }
+    public static func `settingsWebLoginUseReason`(`site`: String) -> String { PhoneWords.format("settingsWebLoginUseReason", [`site`]) }
+    public static func `settingsWebLoginUseResult`() -> String { PhoneWords.format("settingsWebLoginUseResult", []) }
+    public static func `settingsWebLoginUsername`() -> String { PhoneWords.format("settingsWebLoginUsername", []) }
+    public static func `settingsWebLoginUsernameLabel`(`site`: String) -> String { PhoneWords.format("settingsWebLoginUsernameLabel", [`site`]) }
     public static func `settingsWebSearchAdd`() -> String { PhoneWords.format("settingsWebSearchAdd", []) }
     public static func `settingsWebSearchAddExaKey`() -> String { PhoneWords.format("settingsWebSearchAddExaKey", []) }
     public static func `settingsWebSearchAddFailed`() -> String { PhoneWords.format("settingsWebSearchAddFailed", []) }
@@ -13467,6 +13495,7 @@ extension PhoneWords {
         "settingsIntegrationsHomeLineNone": [],
         "settingsIntegrationsIntro": [],
         "settingsIntegrationsMcpAdd": [],
+        "settingsIntegrationsMenuRename": [],
         "settingsIntegrationsPauseDetail": [],
         "settingsIntegrationsPaused": [],
         "settingsIntegrationsPlace": [],
@@ -13479,6 +13508,11 @@ extension PhoneWords {
         "settingsIntegrationsPlacesLead": [],
         "settingsIntegrationsPlacesTitle": [],
         "settingsIntegrationsQuiet": [],
+        "settingsIntegrationsRenameCancel": [],
+        "settingsIntegrationsRenameForm": ["name"],
+        "settingsIntegrationsRenameHint": [],
+        "settingsIntegrationsRenameLabel": [],
+        "settingsIntegrationsRenameSave": [],
         "settingsIntegrationsRowCollapsed": ["name"],
         "settingsIntegrationsRowExpanded": ["name"],
         "settingsIntegrationsRuleAsker": ["asker"],
@@ -14220,6 +14254,7 @@ extension PhoneWords {
         "settingsSecretsKeptLeftOver": [],
         "settingsSecretsKeptSignIn": [],
         "settingsSecretsKeptUsageReport": [],
+        "settingsSecretsKeptWebLogin": [],
         "settingsSecretsKeptWebSearch": [],
         "settingsSecretsKeyringChanged": ["mac"],
         "settingsSecretsKeyringDiffer": [],
@@ -14231,6 +14266,7 @@ extension PhoneWords {
         "settingsSecretsKeyringWrong": ["mac"],
         "settingsSecretsManageInIntegrations": [],
         "settingsSecretsManageInIntelligence": [],
+        "settingsSecretsManageInSignedInSites": [],
         "settingsSecretsManagement": [],
         "settingsSecretsMove": [],
         "settingsSecretsMoveDraft": [],
@@ -14797,6 +14833,26 @@ extension PhoneWords {
         "settingsVersionRunning": ["name"],
         "settingsVersionShowMore": [],
         "settingsVersionTitle": [],
+        "settingsWebLoginAdd": [],
+        "settingsWebLoginCancel": [],
+        "settingsWebLoginFailed": ["place"],
+        "settingsWebLoginHeading": [],
+        "settingsWebLoginHint": [],
+        "settingsWebLoginKeep": [],
+        "settingsWebLoginPassword": [],
+        "settingsWebLoginPasswordLabel": ["site"],
+        "settingsWebLoginProblemEmpty": [],
+        "settingsWebLoginProblemLocked": [],
+        "settingsWebLoginProblemNoSecrets": [],
+        "settingsWebLoginProblemSite": [],
+        "settingsWebLoginRowTag": [],
+        "settingsWebLoginSite": [],
+        "settingsWebLoginSitePlaceholder": [],
+        "settingsWebLoginUseOperation": ["site"],
+        "settingsWebLoginUseReason": ["site"],
+        "settingsWebLoginUseResult": [],
+        "settingsWebLoginUsername": [],
+        "settingsWebLoginUsernameLabel": ["site"],
         "settingsWebSearchAdd": [],
         "settingsWebSearchAddExaKey": [],
         "settingsWebSearchAddFailed": [],

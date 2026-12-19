@@ -194,6 +194,7 @@ describe("infinitary-browser-axi's commands", () => {
         "screenshot",
         "scroll",
         "selectpage",
+        "signin",
         "snapshot",
         "stop",
         "upload",

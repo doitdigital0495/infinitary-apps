@@ -77,6 +77,12 @@ export function browserHandlers(
         ? services.browsers.allowAutomaticSignIn(site, id, automatic, deviceId)
         : { ok: false, text: NO_TASK_BROWSERS },
 
+    "inf:browser:sign-ins:add-login": async (site, username, password, automatic) =>
+      readBrowserData()?.addWebLogin({ site, username, password, automatic }) ?? {
+        ok: false,
+        text: NO_TASK_BROWSERS,
+      },
+
     "inf:browser:sign-ins:remove": async (site, deviceId) =>
       readBrowserData()?.removeSavedSignIn(site, deviceId) ?? { ok: false, text: NO_TASK_BROWSERS },
 

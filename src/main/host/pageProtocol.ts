@@ -61,6 +61,11 @@ const KEYS: Record<BrowserKey, KeyDef> = {
   End: { key: "End", code: "End", keyCode: 35 },
 };
 
+/** An input's type as the page reports it, which an accessibility tree does not tell a password field by. */
+const FIELD_TYPE = `function () {
+  return this instanceof HTMLInputElement ? String(this.type || "text").toLowerCase() : "";
+}`;
+
 /** Select what a field holds, so the text typed next replaces it. */
 const SELECT_ALL = `function () {
   if (typeof this.select === "function") { this.select(); return; }
@@ -1143,6 +1148,7 @@ export type ProtocolCommands = Pick<
   | "hover"
   | "drag"
   | "focus"
+  | "fieldType"
   | "insertText"
   | "press"
   | "scroll"
@@ -1301,6 +1307,16 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           sessionId,
         );
       }
+    },
+    fieldType: async (target) => {
+      const objectId = await objectOf(target);
+      if (!objectId) return "";
+      const result = await sendTo<{ result?: { value?: unknown } }>(
+        "Runtime.callFunctionOn",
+        { objectId, functionDeclaration: FIELD_TYPE, returnByValue: true },
+        placed(target).sessionId,
+      );
+      return typeof result.result?.value === "string" ? result.result.value : "";
     },
     insertText: async (text) => {
       await send("Input.insertText", { text });

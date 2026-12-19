@@ -226,3 +226,31 @@ describe("the site a sign-in covers (INF-6279's plan: key each entry by the site
     expect(store.find("apple.example.attacker.example")).toBeUndefined();
   });
 });
+
+describe("a kept login on a signed-in site", () => {
+  const refs = { username: "entry-user", password: "entry-pass" };
+
+  it("lists the site with its rule, keeps the entries across a later sign-in, and returns the replaced ones", () => {
+    const store = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+    const first = store.setLogin("ebh.example", refs, true);
+    expect(first.replaced).toBeUndefined();
+    expect(store.list().find((one) => one.site === "ebh.example")).toMatchObject({
+      automatic: true,
+      login: true,
+    });
+    // The captain signs in by hand to the same site and chooses to be asked each time.
+    const signedIn = store.record("ebh.example", { automatic: false });
+    expect(signedIn.id).toBe(first.record.id);
+    expect(signedIn.login).toEqual(refs);
+    expect(signedIn.automatic).toBeUndefined();
+    const next = { username: "entry-user-2", password: "entry-pass-2" };
+    expect(store.setLogin("ebh.example", next, false).replaced).toEqual(refs);
+    expect(store.get("ebh.example")?.login).toEqual(next);
+  });
+
+  it("never lists the entries' references to a window", () => {
+    const store = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+    store.setLogin("ebh.example", refs, true);
+    expect(JSON.stringify(store.list())).not.toContain("entry-user");
+  });
+});

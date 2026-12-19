@@ -182,6 +182,7 @@ export type BrowserActInput = {
     | "hover"
     | "fill"
     | "drag"
+    | "signin"
     | "upload";
   ref?: string;
   text?: string;
@@ -662,6 +663,15 @@ export class CrewmateCommands {
       if (input.fullPage) return invalid("Give an element's ref or the whole page, not both.");
       entry = browser.current.refs.resolve(input.ref);
       if (!entry) return refused(this.refusedRef(taskId, browser, input.ref));
+    }
+    // A field holding a kept login's value would be drawn as typed (docs/task-browser.md, "A kept login").
+    if (browser.current.refs.holdsAnyKept()) {
+      // i18n-exempt: a fact line read by the crewmate's model, as the picture refusals beside it
+      browser.did = "did not photograph the page";
+      return refused(
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        `Did not photograph the page: a field on it holds a login the captain kept, and a picture would show it. Read the page with ${browserCommand("snapshot")} instead, which says what is filled without its text.`,
+      );
     }
     // A page that may show the captain's account is photographed only for a
     // reason the task has, and his record says so (docs/task-browser.md,

@@ -470,6 +470,11 @@ export type HostBrowserPage = {
   drag: (source: number, destination: number) => Promise<boolean>;
   /** Focus an element; `selectAll` selects what it holds, so typing replaces it. */
   focus: (target: number, options?: { selectAll?: boolean }) => Promise<void>;
+  /**
+   * The `type` of an input element ("password", "text"...), as the page
+   * reports it; empty for an element that is not an input or is gone.
+   */
+  fieldType: (target: number) => Promise<string>;
   /** Text typed into whatever has focus, as a person's typing would arrive. */
   insertText: (text: string) => Promise<void>;
   press: (key: BrowserKey) => Promise<void>;

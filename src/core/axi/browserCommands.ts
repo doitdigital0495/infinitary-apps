@@ -412,6 +412,26 @@ export function browserCommands(
         return ask(browser, "fillform", "act", { action: "fill", fields }, NO_RULES);
       },
     ),
+    signin: command(
+      // i18n-exempt: a command's usage and its refusal, read in the crewmate's shell
+      "signin [@username @password]",
+      "Type the login the captain kept for this page's site into its username and password fields, in the page or a frame of the same site, with real input. It never sends the form: press its button yourself. You never read the values; the fields read (value hidden). With no refs it finds the fields itself; refs name them when the page has several.",
+      async (args, browser) => {
+        // i18n-exempt: a command's usage and its refusal, read in the crewmate's shell
+        const spec = "signin [@username @password]";
+        if (args.positional.length !== 0 && args.positional.length !== 2)
+          invalid(
+            // i18n-exempt: a command's usage and its refusal, read in the crewmate's shell
+            "signin takes no refs, or the username ref and then the password ref",
+            usage("signin", spec),
+          );
+        if (args.positional.length === 0)
+          return ask(browser, "signin", "act", { action: "signin" }, NO_RULES);
+        const ref = refArg(args.positional[0], "signin", spec);
+        const to = refArg(args.positional[1], "signin", spec);
+        return ask(browser, "signin", "act", { action: "signin", ref, to }, NO_RULES);
+      },
+    ),
     upload: command(
       "upload <path>...",
       "Give the page the files it asked for, after a click on its file button or field: each a file in your working copy, by its path there. Nothing outside your working copy is ever attached.",

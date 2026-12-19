@@ -6,6 +6,7 @@ import { canOpenAgain } from "@shared/taskBrowser";
 import { AxiChannel } from "../axi/channel";
 import type { DevicePairing } from "../devices/pairing";
 import type { HostCapabilities } from "../host";
+import type { IntegrationKeys } from "../integrations/secrets";
 import type { JobManager } from "../jobs/jobManager";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { type AppPaths, crewmateEvidenceDir } from "../paths";
@@ -24,6 +25,7 @@ import { keptPagesIn } from "./keptPages";
 import { PageStarts } from "./pageStarts";
 import { PrivateSites } from "./privateSites";
 import { TaskBrowsers } from "./taskBrowsers";
+import { WebLogins } from "./webLogins";
 import { WebSignIns } from "./webSignIns";
 
 export type HomeBrowserAudit = Pick<OrgTelemetry, "audit" | "auditFrom" | "auditAddress">;
@@ -58,6 +60,8 @@ type HomeBrowserOptions = {
    */
   audit?: HomeBrowserAudit;
   stores?: HomeBrowsers;
+  /** Where the home keeps website logins' usernames and passwords: Secrets' hidden entries. */
+  keys?: IntegrationKeys;
 };
 
 export function startTaskBrowsers(options: HomeBrowserOptions): HomeBrowsers | undefined {
@@ -115,6 +119,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
     starts: new PageStarts({ folderOf: (taskId) => join(paths.crewmatesDir, taskId) }),
     // The signed-in sites this Mac keeps (docs/task-browser.md, "Signed-in sites").
     signIns: webSignIns,
+    ...(options.keys ? { logins: new WebLogins(options.keys, webSignIns) } : {}),
     privateSites: () => privateSites.list(),
   });
   const placedBrowsers = new PlacedBrowsers({
