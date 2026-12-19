@@ -238,6 +238,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:automation:notes-save", () =>
           invoke("inf:automation:notes-save", id, text),
         ),
+      setLabels: (id, labels) =>
+        readableRequest("inf:automation:labels", () => invoke("inf:automation:labels", id, labels)),
       pauseAll: () => invoke("inf:automation:pause-all"),
       delete: (id) => invoke("inf:automation:delete", id),
       kept: () => invoke("inf:automation:kept"),

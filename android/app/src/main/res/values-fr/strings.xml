@@ -451,6 +451,7 @@
     <string name="automationPanelKeptHeading">Toujours en marche</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · Ouvrir dans les Réglages</string>
     <string name="automationPanelListLabel">Automatisations</string>
+    <string name="automationPanelNoLabel">Sans étiquette</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="one">%1$s en pause</item>
         <item quantity="many">%1$s en pause</item>
@@ -5469,6 +5470,7 @@
     <string name="settingsAppearanceWash">Voile de la fenêtre</string>
     <string name="settingsAppearanceWashDescription">La part de la couleur du thème qui couvre l’arrière-plan flou. 40 %% est la valeur par défaut.</string>
     <string name="settingsAppearanceWashValue">%1$s %% d’opacité</string>
+    <string name="settingsAutomationAddLabel">Ajouter une étiquette</string>
     <string name="settingsAutomationAddTime">Ajouter une heure</string>
     <string name="settingsAutomationBack">Retour</string>
     <string name="settingsAutomationBroughtNote">Fournie par la procédure Heartbeat. Pour la modifier ou la retirer, désactivez la procédure dans Réglages, Procédures.</string>
@@ -5536,6 +5538,9 @@
     <string name="settingsAutomationKindEvery">Se répète</string>
     <string name="settingsAutomationKindOnce">Une fois</string>
     <string name="settingsAutomationKindWeekly">Les jours choisis</string>
+    <string name="settingsAutomationLabelName">Nom de l’étiquette</string>
+    <string name="settingsAutomationLabels">Étiquettes</string>
+    <string name="settingsAutomationLabelsSaveFailed">Impossible d’enregistrer ces étiquettes. Réessayez.</string>
     <string name="settingsAutomationLedTo">A mené à</string>
     <string name="settingsAutomationList">Automatisations</string>
     <string name="settingsAutomationLocalTimeNote">Cette automatisation suit l’horloge de cet ordinateur : elle se décale quand vous voyagez. Choisissez un fuseau horaire pour la garder fixe.</string>
@@ -5557,6 +5562,7 @@
     <string name="settingsAutomationNextRun">Prochaine exécution</string>
     <string name="settingsAutomationNextRuns">Prochaines exécutions</string>
     <string name="settingsAutomationNoEvents">Aucune intégration connectée ne signale d’événements</string>
+    <string name="settingsAutomationNoLabel">Sans étiquette</string>
     <string name="settingsAutomationNoMatch">Aucun résultat.</string>
     <string name="settingsAutomationNoProject">Aucun projet</string>
     <string name="settingsAutomationNotSpecified">Non précisé</string>
@@ -5591,6 +5597,7 @@
     <string name="settingsAutomationPrompt">Dites à votre second</string>
     <string name="settingsAutomationPromptAsSent">Consigne telle qu’envoyée</string>
     <string name="settingsAutomationPromptPlaceholder">Passez en revue mes tâches ouvertes et proposez les priorités de cette semaine.</string>
+    <string name="settingsAutomationRemoveLabel">Retirer l’étiquette %1$s</string>
     <string name="settingsAutomationRemoveTime">Retirer %1$s</string>
     <string name="settingsAutomationRemovedProject">Un projet retiré</string>
     <string name="settingsAutomationRepeatsAtMost">Les répétitions s’exécutent au plus toutes les %1$s minutes.</string>

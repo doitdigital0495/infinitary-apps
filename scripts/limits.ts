@@ -961,6 +961,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       rests: "consent",
       way: "a longer page is refused in words naming both sizes; the crewmate or the captain removes lines and saves again",
     },
+    // The approved plan for rule labels: a label is 1 to 32 characters.
+    AUTOMATION_LABEL_MAX_CHARS: {
+      rests: "consent",
+      way: "a longer label is refused in words naming the length; the person or the first mate shortens it and saves again",
+    },
+    // The approved plan for rule labels: several labels per rule, at most 8.
+    AUTOMATION_LABELS_MAX: {
+      rests: "consent",
+      way: "a ninth label is refused in words naming the limit; the person or the first mate removes one and saves again",
+    },
   },
   "src/core/tasks/crewActions.ts": {
     ACTION_TEXT_MAX: physical("clipped with an ellipsis; the session file keeps the whole call"),

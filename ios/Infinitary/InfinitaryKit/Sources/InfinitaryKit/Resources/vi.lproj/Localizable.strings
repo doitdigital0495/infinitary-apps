@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "Đang giữ chạy";
 "automationPanelKeptRow" = "%2$@ · %1$@ · Mở trong Cài đặt";
 "automationPanelListLabel" = "Tự động hóa";
+"automationPanelNoLabel" = "Không có nhãn";
 "automationPanelUnreadableSummary" = "không thể đọc";
 "automationRunAlsoSkipped" = "đã bỏ qua %1$@";
 "automationRunFound" = "Tìm thấy: %1$@";
@@ -4506,6 +4507,7 @@
 "settingsAppearanceWash" = "Lớp phủ cửa sổ";
 "settingsAppearanceWashDescription" = "Mức độ màu chủ đề phủ lên nền mờ. Mặc định là 40%%.";
 "settingsAppearanceWashValue" = "Độ mờ %1$@%%";
+"settingsAutomationAddLabel" = "Thêm nhãn";
 "settingsAutomationAddTime" = "Thêm giờ";
 "settingsAutomationBack" = "Quay lại";
 "settingsAutomationBroughtNote" = "Đi kèm với quy trình Heartbeat. Để thay đổi hoặc gỡ bỏ, hãy tắt quy trình này trong Cài đặt, Quy trình.";
@@ -4573,6 +4575,9 @@
 "settingsAutomationKindEvery" = "Lặp lại";
 "settingsAutomationKindOnce" = "Một lần";
 "settingsAutomationKindWeekly" = "Vào các ngày đã chọn";
+"settingsAutomationLabelName" = "Tên nhãn";
+"settingsAutomationLabels" = "Nhãn";
+"settingsAutomationLabelsSaveFailed" = "Không thể lưu các nhãn này. Vui lòng thử lại.";
 "settingsAutomationLedTo" = "Dẫn đến";
 "settingsAutomationList" = "Tự động hóa";
 "settingsAutomationLocalTimeNote" = "Tự động hóa này theo đồng hồ của máy tính này, nên giờ chạy sẽ thay đổi khi bạn di chuyển sang múi giờ khác. Chọn một múi giờ cụ thể để giữ cố định.";
@@ -4594,6 +4599,7 @@
 "settingsAutomationNextRun" = "Lần chạy tiếp theo";
 "settingsAutomationNextRuns" = "Các lần chạy tiếp theo";
 "settingsAutomationNoEvents" = "Chưa có kết nối nào báo sự kiện";
+"settingsAutomationNoLabel" = "Không có nhãn";
 "settingsAutomationNoMatch" = "Không có mục nào khớp.";
 "settingsAutomationNoProject" = "Không thuộc dự án nào";
 "settingsAutomationNotSpecified" = "Chưa chỉ định";
@@ -4628,6 +4634,7 @@
 "settingsAutomationPrompt" = "Yêu cầu gửi thuyền phó";
 "settingsAutomationPromptAsSent" = "Yêu cầu đã gửi";
 "settingsAutomationPromptPlaceholder" = "Xem lại các tác vụ đang mở của tôi và gợi ý ưu tiên cho tuần này.";
+"settingsAutomationRemoveLabel" = "Gỡ nhãn %1$@";
 "settingsAutomationRemoveTime" = "Xóa %1$@";
 "settingsAutomationRemovedProject" = "Dự án đã bị gỡ bỏ";
 "settingsAutomationRepeatsAtMost" = "Lặp lại tối đa mỗi %1$@ phút một lần.";

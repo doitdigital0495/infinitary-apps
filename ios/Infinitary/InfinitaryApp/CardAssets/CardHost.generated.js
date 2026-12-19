@@ -122114,6 +122114,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${percent}% opacity`;
   }
+  function settingsAutomationAddLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة تسمية`;
+      case "de":
+        return `Label hinzufügen`;
+      case "es":
+        return `Añadir una etiqueta`;
+      case "fr":
+        return `Ajouter une étiquette`;
+      case "ja":
+        return `ラベルを追加`;
+      case "ko":
+        return `레이블 추가`;
+      case "pt-BR":
+        return `Adicionar um rótulo`;
+      case "ru":
+        return `Добавить метку`;
+      case "vi":
+        return `Thêm nhãn`;
+      case "zh-Hans":
+        return `添加标签`;
+      case "zh-Hant":
+        return `新增標籤`;
+      case "en-XA":
+        return `[Åðð á ļáƀéļ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a label‬`;
+    }
+    return `Add a label`;
+  }
   function settingsAutomationAddTime() {
     switch (currentLanguage()) {
       case "ar":
@@ -124206,6 +124237,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `On chosen days`;
   }
+  function settingsAutomationLabelName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم التسمية`;
+      case "de":
+        return `Name des Labels`;
+      case "es":
+        return `Nombre de la etiqueta`;
+      case "fr":
+        return `Nom de l’étiquette`;
+      case "ja":
+        return `ラベル名`;
+      case "ko":
+        return `레이블 이름`;
+      case "pt-BR":
+        return `Nome do rótulo`;
+      case "ru":
+        return `Название метки`;
+      case "vi":
+        return `Tên nhãn`;
+      case "zh-Hans":
+        return `标签名称`;
+      case "zh-Hant":
+        return `標籤名稱`;
+      case "en-XA":
+        return `[Ļáƀéļ ñáɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Label name‬`;
+    }
+    return `Label name`;
+  }
+  function settingsAutomationLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التسميات`;
+      case "de":
+        return `Labels`;
+      case "es":
+        return `Etiquetas`;
+      case "fr":
+        return `Étiquettes`;
+      case "ja":
+        return `ラベル`;
+      case "ko":
+        return `레이블`;
+      case "pt-BR":
+        return `Rótulos`;
+      case "ru":
+        return `Метки`;
+      case "vi":
+        return `Nhãn`;
+      case "zh-Hans":
+        return `标签`;
+      case "zh-Hant":
+        return `標籤`;
+      case "en-XA":
+        return `[Ļáƀéļš ~~]`;
+      case "ar-XB":
+        return `‮Labels‬`;
+    }
+    return `Labels`;
+  }
+  function settingsAutomationLabelsSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ هذه التسميات. حاول مرة أخرى.`;
+      case "de":
+        return `Diese Labels konnten nicht gespeichert werden. Bitte versuche es erneut.`;
+      case "es":
+        return `No se pudieron guardar estas etiquetas. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’enregistrer ces étiquettes. Réessayez.`;
+      case "ja":
+        return `このラベルを保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 라벨을 저장하지 못했습니다. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar estes rótulos. Tente novamente.`;
+      case "ru":
+        return `Не удалось сохранить эти метки. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể lưu các nhãn này. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法保存这些标签。请重试。`;
+      case "zh-Hant":
+        return `無法儲存這些標籤。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šáṽé ţĥéšé ļáƀéļš. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not save these labels. Please try again.‬`;
+    }
+    return `Could not save these labels. Please try again.`;
+  }
   function settingsAutomationLedTo() {
     switch (currentLanguage()) {
       case "ar":
@@ -124860,6 +124984,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing connected tells events‬`;
     }
     return `Nothing connected tells events`;
+  }
+  function settingsAutomationNoLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا تسمية`;
+      case "de":
+        return `Ohne Label`;
+      case "es":
+        return `Sin etiqueta`;
+      case "fr":
+        return `Sans étiquette`;
+      case "ja":
+        return `ラベルなし`;
+      case "ko":
+        return `레이블 없음`;
+      case "pt-BR":
+        return `Sem rótulo`;
+      case "ru":
+        return `Без метки`;
+      case "vi":
+        return `Không có nhãn`;
+      case "zh-Hans":
+        return `无标签`;
+      case "zh-Hant":
+        return `無標籤`;
+      case "en-XA":
+        return `[Ñö ļáƀéļ ~~~]`;
+      case "ar-XB":
+        return `‮No label‬`;
+    }
+    return `No label`;
   }
   function settingsAutomationNoMatch() {
     switch (currentLanguage()) {
@@ -125924,6 +126079,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Review my open tasks and suggest this week's priorities.‬`;
     }
     return `Review my open tasks and suggest this week's priorities.`;
+  }
+  function settingsAutomationRemoveLabel(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة التسمية ${label}`;
+      case "de":
+        return `Label ${label} entfernen`;
+      case "es":
+        return `Quitar la etiqueta ${label}`;
+      case "fr":
+        return `Retirer l’étiquette ${label}`;
+      case "ja":
+        return `ラベル「${label}」を削除`;
+      case "ko":
+        return `레이블 ${label} 제거`;
+      case "pt-BR":
+        return `Remover o rótulo ${label}`;
+      case "ru":
+        return `Удалить метку ${label}`;
+      case "vi":
+        return `Gỡ nhãn ${label}`;
+      case "zh-Hans":
+        return `移除标签 ${label}`;
+      case "zh-Hant":
+        return `移除標籤 ${label}`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ţĥé ļáƀéļ ${label} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove the label ‬${label}`;
+    }
+    return `Remove the label ${label}`;
   }
   function settingsAutomationRemoveTime(input2) {
     const time2 = input2.time;
@@ -225196,6 +225383,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceWash,
     settingsAppearanceWashDescription,
     settingsAppearanceWashValue,
+    settingsAutomationAddLabel,
     settingsAutomationAddTime,
     settingsAutomationBack,
     settingsAutomationBroughtNote,
@@ -225263,6 +225451,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationKindEvery,
     settingsAutomationKindOnce,
     settingsAutomationKindWeekly,
+    settingsAutomationLabelName,
+    settingsAutomationLabels,
+    settingsAutomationLabelsSaveFailed,
     settingsAutomationLedTo,
     settingsAutomationList,
     settingsAutomationLocalTimeNote,
@@ -225284,6 +225475,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationNextRun,
     settingsAutomationNextRuns,
     settingsAutomationNoEvents,
+    settingsAutomationNoLabel,
     settingsAutomationNoMatch,
     settingsAutomationNoProject,
     settingsAutomationNotSpecified,
@@ -225318,6 +225510,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationPrompt,
     settingsAutomationPromptAsSent,
     settingsAutomationPromptPlaceholder,
+    settingsAutomationRemoveLabel,
     settingsAutomationRemoveTime,
     settingsAutomationRemovedProject,
     settingsAutomationRepeatsAtMost,
@@ -231598,6 +231791,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceWash": [],
     "settingsAppearanceWashDescription": [],
     "settingsAppearanceWashValue": ["percent"],
+    "settingsAutomationAddLabel": [],
     "settingsAutomationAddTime": [],
     "settingsAutomationBack": [],
     "settingsAutomationBroughtNote": [],
@@ -231665,6 +231859,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationKindEvery": [],
     "settingsAutomationKindOnce": [],
     "settingsAutomationKindWeekly": [],
+    "settingsAutomationLabelName": [],
+    "settingsAutomationLabels": [],
+    "settingsAutomationLabelsSaveFailed": [],
     "settingsAutomationLedTo": [],
     "settingsAutomationList": [],
     "settingsAutomationLocalTimeNote": [],
@@ -231686,6 +231883,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationNextRun": [],
     "settingsAutomationNextRuns": [],
     "settingsAutomationNoEvents": [],
+    "settingsAutomationNoLabel": [],
     "settingsAutomationNoMatch": [],
     "settingsAutomationNoProject": [],
     "settingsAutomationNotSpecified": [],
@@ -231720,6 +231918,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationPrompt": [],
     "settingsAutomationPromptAsSent": [],
     "settingsAutomationPromptPlaceholder": [],
+    "settingsAutomationRemoveLabel": ["label"],
     "settingsAutomationRemoveTime": ["time"],
     "settingsAutomationRemovedProject": [],
     "settingsAutomationRepeatsAtMost": ["minutes"],
@@ -243328,6 +243527,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "panel-collapse": true,
     "automation-edit": true,
     "automation-state": true,
+    "automation-labels": true,
     "automation-pause-all": true,
     "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
     "automation-delete": ["destructive", "Deletes an automation and its run history"],

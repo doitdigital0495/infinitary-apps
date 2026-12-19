@@ -23,7 +23,7 @@ export type ScheduleDelegate = {
   create(
     spec: ScheduleSpec,
     prompt: string,
-    extra: { name?: string; project?: string; draft?: boolean },
+    extra: { name?: string; project?: string; draft?: boolean; labels?: readonly string[] },
   ): ScheduleRecord;
   /** Settings → Automation's Delete, by the catalog's automation-delete. */
   cancel(id: string): Promise<boolean>;
@@ -57,6 +57,12 @@ export function createScheduleTools(delegate: ScheduleDelegate) {
       name: Type.Optional(Type.String()),
       project: Type.Optional(Type.String({ description: "Project key" })),
       draft: Type.Optional(Type.Boolean()),
+      labels: Type.Optional(
+        Type.Array(Type.String(), {
+          description:
+            "Up to 8 labels, 1 to 32 characters each, that group this rule in Automation.",
+        }),
+      ),
     }),
     run: async (params) => {
       const spec = specFrom(params);
@@ -64,6 +70,7 @@ export function createScheduleTools(delegate: ScheduleDelegate) {
         ...(params.name ? { name: params.name } : {}),
         ...(params.project ? { project: params.project } : {}),
         ...(params.draft ? { draft: true } : {}),
+        ...(params.labels?.length ? { labels: params.labels } : {}),
       });
       return {
         text:

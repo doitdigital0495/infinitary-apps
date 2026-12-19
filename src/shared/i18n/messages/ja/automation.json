@@ -16,6 +16,7 @@
   "automationPanelKeptHeading": "継続中のジョブ",
   "automationPanelKeptRow": "{label} · {computer} · 設定で開く",
   "automationPanelListLabel": "自動化",
+  "automationPanelNoLabel": "ラベルなし",
   "automationPanelPausedCount": {
     "plural": "count",
     "other": "{count}件が一時停止中"

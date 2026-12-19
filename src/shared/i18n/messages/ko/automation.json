@@ -16,6 +16,7 @@
   "automationPanelKeptHeading": "계속 실행 중",
   "automationPanelKeptRow": "{label} · {computer} · 설정에서 열기",
   "automationPanelListLabel": "자동화",
+  "automationPanelNoLabel": "레이블 없음",
   "automationPanelPausedCount": {
     "plural": "count",
     "other": "{count}개 일시 정지됨"

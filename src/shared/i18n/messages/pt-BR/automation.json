@@ -20,6 +20,7 @@
   "automationPanelKeptHeading": "Continua rodando",
   "automationPanelKeptRow": "{label} · {computer} · Abrir nos Ajustes",
   "automationPanelListLabel": "Automações",
+  "automationPanelNoLabel": "Sem rótulo",
   "automationPanelPausedCount": {
     "plural": "count",
     "one": "{count} pausada",

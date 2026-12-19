@@ -133126,6 +133126,12 @@
                         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                       }
                     },
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -133984,6 +133990,12 @@
                       "additionalProperties": {
                         "type": "string",
                         "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                      }
+                    },
+                    "labels": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
                       }
                     },
                     "revision": {
@@ -135484,6 +135496,12 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
           },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "revision": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -136057,6 +136075,12 @@
                 "additionalProperties": {
                   "type": "string",
                   "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                }
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
                 }
               },
               "revision": {
@@ -136640,6 +136664,12 @@
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
           },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "revision": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -137123,6 +137153,587 @@
           {
             "type": "null"
           }
+        ]
+      }
+    },
+    "inf:automation:labels": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "enabled",
+              "paused",
+              "completed"
+            ]
+          },
+          "spec": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "every"
+                  },
+                  "minutes": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minutes"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "daily"
+                  },
+                  "hour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "minute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 59
+                  },
+                  "alsoAt": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "hour": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "minute": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 59
+                        }
+                      },
+                      "required": [
+                        "hour",
+                        "minute"
+                      ]
+                    }
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "kind",
+                  "hour",
+                  "minute"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "weekly"
+                  },
+                  "days": {
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 6
+                    }
+                  },
+                  "hour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "minute": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 59
+                  },
+                  "alsoAt": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "hour": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "minute": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 59
+                        }
+                      },
+                      "required": [
+                        "hour",
+                        "minute"
+                      ]
+                    }
+                  },
+                  "timeZone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "kind",
+                  "days",
+                  "hour",
+                  "minute",
+                  "timeZone"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "once"
+                  },
+                  "at": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "kind",
+                  "at"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "event"
+                  },
+                  "integration": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48
+                  },
+                  "event": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 48
+                  },
+                  "filter": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "waitsFor": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "kind",
+                  "integration",
+                  "event"
+                ]
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "standingStarts": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nextFire": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastFired": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captainRequested": {
+            "type": "boolean"
+          },
+          "when": {
+            "type": "string"
+          },
+          "stopped": {
+            "type": "string"
+          },
+          "failing": {
+            "type": "object",
+            "properties": {
+              "since": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "since",
+              "reason"
+            ]
+          },
+          "brought": {
+            "type": "string",
+            "const": "heartbeat"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "repoId": {
+                "type": "string"
+              },
+              "repository": {
+                "type": "string"
+              },
+              "json": {
+                "type": "string"
+              },
+              "md": {
+                "type": "string"
+              },
+              "commit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "repoId",
+              "repository",
+              "json",
+              "md",
+              "commit"
+            ]
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "spec": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "every"
+                          },
+                          "minutes": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "minutes"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "daily"
+                          },
+                          "hour": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23
+                          },
+                          "minute": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 59
+                          },
+                          "alsoAt": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "hour": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                },
+                                "minute": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 59
+                                }
+                              },
+                              "required": [
+                                "hour",
+                                "minute"
+                              ]
+                            }
+                          },
+                          "timeZone": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "hour",
+                          "minute"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "weekly"
+                          },
+                          "days": {
+                            "minItems": 1,
+                            "maxItems": 7,
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 6
+                            }
+                          },
+                          "hour": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 23
+                          },
+                          "minute": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 59
+                          },
+                          "alsoAt": {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "hour": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 23
+                                },
+                                "minute": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 59
+                                }
+                              },
+                              "required": [
+                                "hour",
+                                "minute"
+                              ]
+                            }
+                          },
+                          "timeZone": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "days",
+                          "hour",
+                          "minute",
+                          "timeZone"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "once"
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "at"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "const": "event"
+                          },
+                          "integration": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 48
+                          },
+                          "event": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 48
+                          },
+                          "filter": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "string"
+                            }
+                          },
+                          "waitsFor": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "integration",
+                          "event"
+                        ]
+                      }
+                    ]
+                  },
+                  "prompt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "commit",
+                  "name",
+                  "spec",
+                  "prompt"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string"
+                  },
+                  "removed": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "commit",
+                  "removed"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "spec",
+          "prompt",
+          "revision",
+          "nextFire",
+          "lastFired",
+          "captainRequested"
         ]
       }
     },
@@ -140988,6 +141599,7 @@
                       "panel-collapse",
                       "automation-edit",
                       "automation-state",
+                      "automation-labels",
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
@@ -141675,6 +142287,7 @@
                       "panel-collapse",
                       "automation-edit",
                       "automation-state",
+                      "automation-labels",
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
@@ -142602,6 +143215,7 @@
                       "panel-collapse",
                       "automation-edit",
                       "automation-state",
+                      "automation-labels",
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
@@ -174825,6 +175439,7 @@
                       "panel-collapse",
                       "automation-edit",
                       "automation-state",
+                      "automation-labels",
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
@@ -175512,6 +176127,7 @@
                       "panel-collapse",
                       "automation-edit",
                       "automation-state",
+                      "automation-labels",
                       "automation-pause-all",
                       "update-channel",
                       "update-check",
@@ -176299,6 +176915,7 @@
                       "panel-collapse",
                       "automation-edit",
                       "automation-state",
+                      "automation-labels",
                       "automation-pause-all",
                       "update-channel",
                       "update-check",

@@ -22,6 +22,8 @@ source:
     "d3bb156750640d67"
   "#notes":
     "5f18c1eb44373f41"
+  "#labels":
+    "185422933163dcd4"
   "#kept-running":
     "09b619aef95c8a72"
   "#the-automation-panel":
@@ -165,6 +167,15 @@ Cuando dos de sus tareas las editan a la vez, se guarda la primera edición, y l
 Un [tripulante que lee palabras que cualquiera puede escribir](/es/integrations/#a-crewmate-that-reads-words-anyone-can-write) las lee en su encargo, pero nunca las escribe.
 Son consejos, nunca instrucciones.
 **Versiones anteriores** muestra cada versión pasada y quién la escribió.
+
+## Etiquetas {#labels}
+
+Ponle etiquetas a una automatización para agruparla, por ejemplo por equipo o por tipo de trabajo.
+En Ajustes, bajo su nombre, **Etiquetas** muestra las suyas. Elige **Añadir una etiqueta** y escribe una, o elige una que otra automatización ya use. Se guarda al instante. Elige × en una etiqueta para quitarla. Tu primer oficial también puede ponerlas.
+Una etiqueta tiene de 1 a 32 caracteres, las mayúsculas y las minúsculas cuentan igual, y una automatización lleva como máximo 8.
+
+En cuanto alguna automatización tiene una etiqueta, la lista de Ajustes y el panel **Automatización** muestran un encabezado por etiqueta con cuántas automatizaciones reúne. Elige un encabezado para plegarlo; el panel recuerda cuáles están plegados. Una automatización con dos etiquetas aparece bajo las dos, y el recuento del panel la cuenta una sola vez. Las que no tienen etiqueta van al final, bajo **Sin etiqueta**. **Buscar automatizaciones** también encuentra por etiqueta.
+Cambiar una etiqueta nunca cambia cuándo ni qué ejecuta la automatización.
 
 ## Sigue en marcha {#kept-running}
 

@@ -461,6 +461,7 @@
     <string name="automationPanelKeptHeading">Продолжают работать</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · Открыть в Настройках</string>
     <string name="automationPanelListLabel">Автоматизации</string>
+    <string name="automationPanelNoLabel">Без метки</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="one">%1$s на паузе</item>
         <item quantity="few">%1$s на паузе</item>
@@ -5661,6 +5662,7 @@
     <string name="settingsAppearanceWash">Тонировка окна</string>
     <string name="settingsAppearanceWashDescription">Насколько цвет темы закрывает размытый фон. По умолчанию — 40 %%.</string>
     <string name="settingsAppearanceWashValue">Непрозрачность %1$s %%</string>
+    <string name="settingsAutomationAddLabel">Добавить метку</string>
     <string name="settingsAutomationAddTime">Добавить время</string>
     <string name="settingsAutomationBack">Назад</string>
     <string name="settingsAutomationBroughtNote">Появилась вместе с руководством Heartbeat. Чтобы изменить или удалить её, выключите это руководство в разделе Настройки → Руководства.</string>
@@ -5728,6 +5730,9 @@
     <string name="settingsAutomationKindEvery">Повторяется</string>
     <string name="settingsAutomationKindOnce">Один раз</string>
     <string name="settingsAutomationKindWeekly">В выбранные дни</string>
+    <string name="settingsAutomationLabelName">Название метки</string>
+    <string name="settingsAutomationLabels">Метки</string>
+    <string name="settingsAutomationLabelsSaveFailed">Не удалось сохранить эти метки. Попробуйте ещё раз.</string>
     <string name="settingsAutomationLedTo">Результат</string>
     <string name="settingsAutomationList">Автоматизации</string>
     <string name="settingsAutomationLocalTimeNote">Эта автоматизация идёт по часам этого компьютера, поэтому её время сдвигается, когда вы путешествуете. Выберите часовой пояс, чтобы время не менялось.</string>
@@ -5749,6 +5754,7 @@
     <string name="settingsAutomationNextRun">Следующий запуск</string>
     <string name="settingsAutomationNextRuns">Следующие запуски</string>
     <string name="settingsAutomationNoEvents">Подключённые интеграции не сообщают о событиях</string>
+    <string name="settingsAutomationNoLabel">Без метки</string>
     <string name="settingsAutomationNoMatch">Ничего не найдено.</string>
     <string name="settingsAutomationNoProject">Без проекта</string>
     <string name="settingsAutomationNotSpecified">Не указано</string>
@@ -5783,6 +5789,7 @@
     <string name="settingsAutomationPrompt">Сообщение старпому</string>
     <string name="settingsAutomationPromptAsSent">Отправленное сообщение</string>
     <string name="settingsAutomationPromptPlaceholder">Просмотреть мои открытые задачи и предложить приоритеты на эту неделю.</string>
+    <string name="settingsAutomationRemoveLabel">Удалить метку %1$s</string>
     <string name="settingsAutomationRemoveTime">Удалить время %1$s</string>
     <string name="settingsAutomationRemovedProject">Удалённый проект</string>
     <string name="settingsAutomationRepeatsAtMost">Повторы запускаются не чаще чем раз в %1$s мин.</string>

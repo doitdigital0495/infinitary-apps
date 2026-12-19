@@ -99,7 +99,7 @@ The captain's click alone is no ground: a control with none of these is a catalo
 - Settings → Projects and `app_change project-settings`, through one dispatcher.
 - The window Size picker, the size keys, the View menu and command search, all making the `window-size` change.
 - Theme, wash and panel arrangement from Settings → Appearance or the first mate (`theme`, `panel`).
-- Settings → Automation's edit, pause and delete (`automation-edit`, `automation-state`, `automation-pause-all`, `automation-delete`).
+- Settings → Automation's edit, pause and delete (`automation-edit`, `automation-labels`, `automation-state`, `automation-pause-all`, `automation-delete`).
 - Settings → Automation's Remove for good and Check on a job kept running (`kept-job-remove`, `kept-job-check`).
 - Settings' undo and repair buttons, run by the first mate when asked: Keep it, Cancel a move, Stop keeping a copy, Fix it, Try again, Retry and Ask again on a panel, End now on a read of secrets, Remove on a private site, and turning a decision model use off.
 - The first mate's `project-setup` proposal card and its hand-over cards.

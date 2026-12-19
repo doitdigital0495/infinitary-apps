@@ -481,6 +481,7 @@
     <string name="automationPanelKeptHeading">يستمر في العمل</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · فتح في الإعدادات</string>
     <string name="automationPanelListLabel">عمليات الأتمتة</string>
+    <string name="automationPanelNoLabel">بلا تسمية</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="zero">موقوفة مؤقتًا: %1$s</item>
         <item quantity="one">موقوفة مؤقتًا: %1$s</item>
@@ -6045,6 +6046,7 @@
     <string name="settingsAppearanceWash">تلوين النافذة</string>
     <string name="settingsAppearanceWashDescription">مقدار ما يغطيه لون السمة من الخلفية المموّهة. القيمة الافتراضية 40%%.</string>
     <string name="settingsAppearanceWashValue">عتامة %1$s%%</string>
+    <string name="settingsAutomationAddLabel">إضافة تسمية</string>
     <string name="settingsAutomationAddTime">إضافة وقت</string>
     <string name="settingsAutomationBack">رجوع</string>
     <string name="settingsAutomationBroughtNote">يأتي مع دليل التشغيل Heartbeat. لتغييره أو إزالته، أوقف دليل التشغيل من الإعدادات، أدلة التشغيل.</string>
@@ -6112,6 +6114,9 @@
     <string name="settingsAutomationKindEvery">تكرار</string>
     <string name="settingsAutomationKindOnce">مرة واحدة</string>
     <string name="settingsAutomationKindWeekly">في أيام مختارة</string>
+    <string name="settingsAutomationLabelName">اسم التسمية</string>
+    <string name="settingsAutomationLabels">التسميات</string>
+    <string name="settingsAutomationLabelsSaveFailed">تعذّر حفظ هذه التسميات. حاول مرة أخرى.</string>
     <string name="settingsAutomationLedTo">أدّت إلى</string>
     <string name="settingsAutomationList">عمليات الأتمتة</string>
     <string name="settingsAutomationLocalTimeNote">تتبع هذه الأتمتة ساعة هذا الحاسوب، لذا يتغير وقتها حين تسافر. اختر منطقة زمنية لتثبيته.</string>
@@ -6133,6 +6138,7 @@
     <string name="settingsAutomationNextRun">التشغيل التالي</string>
     <string name="settingsAutomationNextRuns">عمليات التشغيل التالية</string>
     <string name="settingsAutomationNoEvents">لا يوجد تكامل متصل يُبلغ عن أحداث</string>
+    <string name="settingsAutomationNoLabel">بلا تسمية</string>
     <string name="settingsAutomationNoMatch">لا شيء يطابق.</string>
     <string name="settingsAutomationNoProject">بلا مشروع</string>
     <string name="settingsAutomationNotSpecified">غير محدد</string>
@@ -6167,6 +6173,7 @@
     <string name="settingsAutomationPrompt">ما تقوله لنائب القبطان</string>
     <string name="settingsAutomationPromptAsSent">الرسالة كما أُرسلت</string>
     <string name="settingsAutomationPromptPlaceholder">راجع مهامي المفتوحة واقترح أولويات هذا الأسبوع.</string>
+    <string name="settingsAutomationRemoveLabel">إزالة التسمية %1$s</string>
     <string name="settingsAutomationRemoveTime">إزالة %1$s</string>
     <string name="settingsAutomationRemovedProject">مشروع أُزيل</string>
     <string name="settingsAutomationRepeatsAtMost">تتكرر عمليات التشغيل مرة كل %1$s دقيقة على الأكثر.</string>

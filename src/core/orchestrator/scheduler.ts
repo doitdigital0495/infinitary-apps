@@ -28,6 +28,7 @@ import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
 import { checkNotesPage } from "./notesChecks";
 import { OUTAGE_RUN_TURNS, waitedOutOutage } from "./outageRuns";
+import { keptLabels, relabelled } from "./scheduleLabels";
 import { type RunView, runView } from "./scheduleRunView";
 import {
   checkTimes,
@@ -1152,6 +1153,7 @@ export class Scheduler {
       card?: string;
       task?: string;
       standingStarts?: AutomationStandingStarts;
+      labels?: readonly string[];
     } & SaysChange = {},
   ): ScheduleRecord {
     const { spec, connection } = this.checkEvent(normalized(given));
@@ -1175,6 +1177,7 @@ export class Scheduler {
       ...(name?.trim() ? { name: name.trim() } : {}),
       ...(projectId ? { projectId } : {}),
       ...standingStartsKept(options.standingStarts),
+      ...keptLabels(options.labels),
       state: draft ? "draft" : "enabled",
       revision: 1,
       ...(connection ? { connection } : {}),
@@ -1258,6 +1261,7 @@ export class Scheduler {
       ...(name ? { name } : {}),
       ...(projectId ? { projectId } : {}),
       ...standingStartsKept(changes.standingStarts ?? record.standingStarts),
+      ...keptLabels(record.labels),
       state,
       revision: edited ? record.revision + 1 : record.revision,
       // An event rule keeps its place while it runs on as it was; turned
@@ -1284,6 +1288,15 @@ export class Scheduler {
     if (next.cursor === undefined) this.placeAtOnce(next);
     if (next.state === "enabled") this.options.enabled?.(next);
     return next;
+  }
+
+  setLabels(id: string, given: readonly string[], options: SaysChange = {}): ScheduleRecord {
+    const record = this.require(id);
+    const change = relabelled(record, given, label(record));
+    if (!change) return record;
+    this.options.store.save(change.next);
+    this.announce(change.line, options);
+    return change.next;
   }
 
   /** Stop new runs, and take back the deliveries no turn was handed yet. */

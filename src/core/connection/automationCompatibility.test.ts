@@ -74,6 +74,27 @@ it("lists every other rule to a view without the change, and every rule to one w
   await current.close();
 });
 
+// A rule's labels (`automation-labels`): a view from before them reads a rule
+// strictly, so the list it reads carries none; one that lists the change reads them.
+it("leaves labels out of the list for a view without the change, and keeps them for one with it", async () => {
+  const labelled = { ...morning, labels: ["CI", "Miko"] };
+  const grant = await (await setup({ state: "ready", rules: [labelled, intake] })).join();
+  const older = await connectClient(grant, {
+    changes: ["automation-several-times", "project-file-rules"],
+  });
+  const current = await connectClient(grant, {
+    changes: ["automation-several-times", "project-file-rules", "automation-labels"],
+  });
+  const read = await older.invoke("inf:automation:list", []);
+  expect(read.rules.map((each) => "labels" in each)).toEqual([false, false]);
+  expect(automationListSchema.parse(read).rules[0]).toEqual(morning);
+  expect(
+    automationListSchema.parse(await current.invoke("inf:automation:list", [])).rules[0]?.labels,
+  ).toEqual(["CI", "Miko"]);
+  await older.close();
+  await current.close();
+});
+
 it("leaves a rule with several times out of the rules last read, when the list cannot be read", async () => {
   const unavailable = {
     state: "unavailable",

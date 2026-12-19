@@ -431,6 +431,7 @@
     <string name="automationPanelKeptHeading">持續執行</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · 在設定中開啟</string>
     <string name="automationPanelListLabel">自動化</string>
+    <string name="automationPanelNoLabel">無標籤</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s 個已暫停</item>
     </plurals>
@@ -5085,6 +5086,7 @@
     <string name="settingsAppearanceWash">視窗底色</string>
     <string name="settingsAppearanceWashDescription">主題顏色覆蓋模糊背景的程度。預設為 40%%。</string>
     <string name="settingsAppearanceWashValue">%1$s%% 不透明度</string>
+    <string name="settingsAutomationAddLabel">新增標籤</string>
     <string name="settingsAutomationAddTime">新增時間</string>
     <string name="settingsAutomationBack">返回</string>
     <string name="settingsAutomationBroughtNote">隨 Heartbeat 作業手冊提供。若要變更或移除，請在設定的作業手冊中關閉該手冊。</string>
@@ -5152,6 +5154,9 @@
     <string name="settingsAutomationKindEvery">重複</string>
     <string name="settingsAutomationKindOnce">一次</string>
     <string name="settingsAutomationKindWeekly">在選定的日子</string>
+    <string name="settingsAutomationLabelName">標籤名稱</string>
+    <string name="settingsAutomationLabels">標籤</string>
+    <string name="settingsAutomationLabelsSaveFailed">無法儲存這些標籤。請再試一次。</string>
     <string name="settingsAutomationLedTo">帶來了</string>
     <string name="settingsAutomationList">自動化</string>
     <string name="settingsAutomationLocalTimeNote">這項自動化跟隨這台電腦的時鐘，所以你旅行時它也會跟著變。選擇一個時區就能讓它固定。</string>
@@ -5173,6 +5178,7 @@
     <string name="settingsAutomationNextRun">下一次執行</string>
     <string name="settingsAutomationNextRuns">接下來的執行</string>
     <string name="settingsAutomationNoEvents">沒有已連結的整合會通知事件</string>
+    <string name="settingsAutomationNoLabel">無標籤</string>
     <string name="settingsAutomationNoMatch">沒有符合的項目。</string>
     <string name="settingsAutomationNoProject">沒有專案</string>
     <string name="settingsAutomationNotSpecified">未指定</string>
@@ -5207,6 +5213,7 @@
     <string name="settingsAutomationPrompt">告訴你的大副</string>
     <string name="settingsAutomationPromptAsSent">送出時的提示</string>
     <string name="settingsAutomationPromptPlaceholder">看看我未完成的任務，並建議這週的優先事項。</string>
+    <string name="settingsAutomationRemoveLabel">移除標籤 %1$s</string>
     <string name="settingsAutomationRemoveTime">移除 %1$s</string>
     <string name="settingsAutomationRemovedProject">已移除的專案</string>
     <string name="settingsAutomationRepeatsAtMost">重複執行的間隔至少為 %1$s 分鐘。</string>

@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "Continua rodando";
 "automationPanelKeptRow" = "%2$@ · %1$@ · Abrir nos Ajustes";
 "automationPanelListLabel" = "Automações";
+"automationPanelNoLabel" = "Sem rótulo";
 "automationPanelUnreadableSummary" = "não pode ser lida";
 "automationRunAlsoSkipped" = "%1$@ ignorados";
 "automationRunFound" = "Encontrado: %1$@";
@@ -4506,6 +4507,7 @@
 "settingsAppearanceWash" = "Véu da janela";
 "settingsAppearanceWashDescription" = "Quanto da cor do tema cobre o fundo desfocado. 40%% é o padrão.";
 "settingsAppearanceWashValue" = "%1$@%% de opacidade";
+"settingsAutomationAddLabel" = "Adicionar um rótulo";
 "settingsAutomationAddTime" = "Adicionar horário";
 "settingsAutomationBack" = "Voltar";
 "settingsAutomationBroughtNote" = "Vem com o manual Heartbeat. Para alterá-la ou removê-la, desative o manual em Ajustes, Manuais.";
@@ -4573,6 +4575,9 @@
 "settingsAutomationKindEvery" = "Repete";
 "settingsAutomationKindOnce" = "Uma vez";
 "settingsAutomationKindWeekly" = "Nos dias escolhidos";
+"settingsAutomationLabelName" = "Nome do rótulo";
+"settingsAutomationLabels" = "Rótulos";
+"settingsAutomationLabelsSaveFailed" = "Não foi possível salvar estes rótulos. Tente novamente.";
 "settingsAutomationLedTo" = "Resultou em";
 "settingsAutomationList" = "Automações";
 "settingsAutomationLocalTimeNote" = "Esta automação segue o relógio deste computador, então muda quando você viaja. Escolha um fuso horário para mantê-la fixa.";
@@ -4594,6 +4599,7 @@
 "settingsAutomationNextRun" = "Próxima execução";
 "settingsAutomationNextRuns" = "Próximas execuções";
 "settingsAutomationNoEvents" = "Nada conectado avisa sobre eventos";
+"settingsAutomationNoLabel" = "Sem rótulo";
 "settingsAutomationNoMatch" = "Nada corresponde.";
 "settingsAutomationNoProject" = "Sem projeto";
 "settingsAutomationNotSpecified" = "Não especificado";
@@ -4628,6 +4634,7 @@
 "settingsAutomationPrompt" = "Diga ao seu imediato";
 "settingsAutomationPromptAsSent" = "Pedido como foi enviado";
 "settingsAutomationPromptPlaceholder" = "Revise minhas tarefas abertas e sugira as prioridades desta semana.";
+"settingsAutomationRemoveLabel" = "Remover o rótulo %1$@";
 "settingsAutomationRemoveTime" = "Remover %1$@";
 "settingsAutomationRemovedProject" = "Um projeto removido";
 "settingsAutomationRepeatsAtMost" = "As repetições rodam no máximo a cada %1$@ minutos.";

@@ -225,3 +225,42 @@ export function automationSummary(
     ...(unreadable ? [AUTOMATION_UNREADABLE_SUMMARY] : []),
   ];
 }
+
+/** One heading of a labelled Automation list: a label's rules, or those with none (`label` null). */
+export type AutomationGroup<T> = { key: string; label: string | null; rules: T[] };
+
+/** The key of the heading for rules with no label; no label's lowercased name is empty. */
+export const NO_LABEL_KEY = "";
+
+/**
+ * The Automation panel's and Settings' list under one heading per label,
+ * alphabetical, then the rules with none (docs/automation.md, "Labels").
+ * A rule with two labels lists under both. Labels compare ignoring case and
+ * show the spelling met first. Nothing here reads a name's words: only the
+ * saved labels group. With no label on any rule the list stays flat, which
+ * is `null`.
+ */
+export function automationGroups<T extends { labels?: readonly string[] }>(
+  rules: readonly T[],
+): AutomationGroup<T>[] | null {
+  if (!rules.some((rule) => (rule.labels?.length ?? 0) > 0)) return null;
+  const byKey = new Map<string, AutomationGroup<T>>();
+  const unlabelled: T[] = [];
+  for (const rule of rules) {
+    if (!rule.labels?.length) unlabelled.push(rule);
+    for (const name of rule.labels ?? []) {
+      const key = name.toLowerCase();
+      const group = byKey.get(key) ?? { key, label: name, rules: [] };
+      group.rules.push(rule);
+      byKey.set(key, group);
+    }
+  }
+  const groups = [...byKey.values()].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  if (unlabelled.length > 0) groups.push({ key: NO_LABEL_KEY, label: null, rules: unlabelled });
+  return groups;
+}
+
+/** Every label in use, each once in the spelling met first, alphabetical: what Add a label suggests. */
+export function automationLabelsInUse(rules: readonly { labels?: readonly string[] }[]): string[] {
+  return (automationGroups(rules) ?? []).flatMap((group) => (group.label ? [group.label] : []));
+}

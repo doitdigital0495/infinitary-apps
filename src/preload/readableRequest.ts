@@ -45,6 +45,7 @@ export const REQUEST_COPY = {
     fallback: "Could not save these notes. Please try again.",
     prefix: "",
   },
+  "inf:automation:labels": { fallback: m.settingsAutomationLabelsSaveFailed(), prefix: "" },
   "inf:automation:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
   "inf:automation:state": {
     fallback: "Could not change this automation. Please try again.",

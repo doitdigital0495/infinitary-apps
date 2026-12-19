@@ -20,6 +20,7 @@
   "automationPanelKeptHeading": "Toujours en marche",
   "automationPanelKeptRow": "{label} · {computer} · Ouvrir dans les Réglages",
   "automationPanelListLabel": "Automatisations",
+  "automationPanelNoLabel": "Sans étiquette",
   "automationPanelPausedCount": {
     "plural": "count",
     "one": "{count} en pause",

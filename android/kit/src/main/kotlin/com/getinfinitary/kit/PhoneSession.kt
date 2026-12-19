@@ -1672,6 +1672,8 @@ class PhoneSession(
             PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
+            // The shared Automation panel groups by a rule's labels, which a home sends only to a phone that lists them.
+            PhoneContract.automationLabels,
             PhoneContract.secretsAsk, PhoneContract.secretsBring,
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,

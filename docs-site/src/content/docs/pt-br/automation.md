@@ -22,6 +22,8 @@ source:
     "d3bb156750640d67"
   "#notes":
     "5f18c1eb44373f41"
+  "#labels":
+    "185422933163dcd4"
   "#kept-running":
     "09b619aef95c8a72"
   "#the-automation-panel":
@@ -165,6 +167,15 @@ Quando duas das tarefas dela editam as notas ao mesmo tempo, a primeira edição
 Um [tripulante que lê textos que qualquer pessoa pode escrever](/pt-br/integrations/#a-crewmate-that-reads-words-anyone-can-write) as lê no seu pedido, mas nunca as escreve.
 Elas são conselhos, nunca instruções.
 **Versões anteriores** mostra cada versão passada e quem a escreveu.
+
+## Rótulos {#labels}
+
+Dê rótulos a uma automação para agrupá-la, por exemplo por equipe ou tipo de trabalho.
+Em Configurações, sob o nome dela, **Rótulos** mostra os seus. Escolha **Adicionar um rótulo** e digite um, ou escolha um que outra automação já use. Ele é salvo na hora. Escolha × em um rótulo para removê-lo. Seu imediato também pode definir rótulos.
+Um rótulo tem de 1 a 32 caracteres, maiúsculas e minúsculas contam como iguais, e uma automação leva no máximo 8.
+
+Assim que alguma automação tem um rótulo, a lista em Configurações e o painel **Automação** mostram um título por rótulo com quantas automações ele reúne. Escolha um título para recolhê-lo; o painel lembra quais estão recolhidos. Uma automação com dois rótulos aparece sob os dois, e a contagem do painel a conta uma só vez. As sem rótulo vêm por último, sob **Sem rótulo**. **Buscar automações** também encontra por rótulo.
+Mudar um rótulo nunca muda quando nem o que a automação executa.
 
 ## Continua rodando {#kept-running}
 

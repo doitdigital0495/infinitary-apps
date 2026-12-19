@@ -16,6 +16,7 @@
   "automationPanelKeptHeading": "Đang giữ chạy",
   "automationPanelKeptRow": "{label} · {computer} · Mở trong Cài đặt",
   "automationPanelListLabel": "Tự động hóa",
+  "automationPanelNoLabel": "Không có nhãn",
   "automationPanelPausedCount": {
     "plural": "count",
     "other": "{count} đang tạm dừng"
