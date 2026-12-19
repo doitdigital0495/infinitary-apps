@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import * as m from "@shared/i18n/messages.generated";
 import { Scheduler } from "../../src/core/orchestrator/scheduler";
 import { openDatabase } from "../../src/core/storage/db";
 import { ScheduleStore } from "../../src/core/storage/scheduleStore";
@@ -103,7 +104,9 @@ test("Open Automation in the panel's header opens Settings at every automation, 
  *   each rule once; a heading folded by a click is still folded after the
  *   app restarts, while the others stay open.
  * - Data: four rules saved through the core's own `Scheduler` before the
- *   launch, one with two labels and one with none.
+ *   launch, one with two labels and one with none; the journey then labels
+ *   the unlabelled one in Settings' Labels row, by keys, and finds it
+ *   under that heading in the panel and in Settings' list and search.
  * - Completion signal: the headings' counts and `aria-expanded`, and the
  *   rows each open heading lists, before and after the restart.
  * - Platform prerequisites: none beyond the hermetic launcher.
@@ -123,7 +126,7 @@ test("a label heading folded in the panel stays folded after the app restarts", 
   make("Balance crew work across computers", ["Fleet"]);
   make("CI failure on main", ["CI", "Miko"]);
   make("Portal deploy result", ["Miko"]);
-  make("Miko: not labelled yet", []);
+  const unlabelled = make("Miko: not labelled yet", []);
   db.close();
 
   const group = (page: Page, key: string) =>
@@ -149,6 +152,30 @@ test("a label heading folded in the panel stays folded after the app restarts", 
       await expect(panel).toContainText("4 active");
     });
 
+    await test.step("a label added in Settings' Labels row regroups the panel and the list", async () => {
+      await openAutomation(first.page).click();
+      const tab = settingsSection(first.page, PANEL);
+      await tab.locator(`[data-automation-row="${unlabelled}"]`).click();
+      const labels = tab.locator("[data-automation-labels]");
+      await pressKey(labels.locator("[data-automation-add-label]"), "Enter");
+      const field = labels.locator("[data-automation-label-field]");
+      await expect(field).toBeFocused();
+      await field.fill("fleet");
+      await field.press("Enter");
+      // The spelling already in use is kept, and focus stays in the row.
+      await expect(labels.locator('[data-automation-label="Fleet"]')).toBeVisible();
+      await expect(labels.locator("[data-automation-add-label]")).toBeFocused();
+      const search = tab.getByLabel(m.settingsAutomationSearch());
+      await search.fill("fleet");
+      await expect(tab.locator("[data-automation-row]")).toHaveCount(2);
+      await search.fill("");
+      await first.page.keyboard.press("Escape");
+      await expect(group(first.page, "")).toHaveCount(0);
+      await expect(group(first.page, "fleet")).toContainText("2");
+      await expect(rows(first.page, "fleet")).toHaveCount(2);
+      await expect(panel).toContainText("4 active");
+    });
+
     await test.step("a click folds one heading and leaves the others open", async () => {
       await group(first.page, "miko").click();
       await expect(group(first.page, "miko")).toHaveAttribute("aria-expanded", "false");
@@ -168,7 +195,7 @@ test("a label heading folded in the panel stays folded after the app restarts", 
     await expect(group(second.page, "miko")).toHaveAttribute("aria-expanded", "false");
     await expect(rows(second.page, "miko")).toHaveCount(0);
     await expect(group(second.page, "fleet")).toHaveAttribute("aria-expanded", "true");
-    await expect(rows(second.page, "fleet")).toHaveCount(1);
+    await expect(rows(second.page, "fleet")).toHaveCount(2);
   } finally {
     await second.close();
   }

@@ -21,9 +21,10 @@ export const AUTOMATION_PROJECT_FILES = contractChange("project-file-rules");
 
 /**
  * A rule's labels (`automation-labels.md`). An older view reads a rule
- * strictly and would refuse one carrying them, so it reads the list with
- * them left out; its saves never carry labels, so the Scheduler keeps the
- * ones the rule has.
+ * strictly and would refuse one carrying them, so it reads the list, and the
+ * rule that a save, a Pause or Resume or an Apply answers, with them left
+ * out; its saves never carry labels, so the Scheduler keeps the ones the
+ * rule has.
  */
 export const AUTOMATION_LABELS = contractChange("automation-labels");
 
@@ -37,12 +38,24 @@ function withoutLabels<T extends object>(rule: T): T {
   return rest as T;
 }
 
+/** The requests that answer with the one rule they changed (null when an Apply retires it). */
+const RULE_ANSWERS = new Set([
+  "inf:automation:save",
+  "inf:automation:state",
+  "inf:automation:apply",
+]);
+
 /** The automation list without the rules a view from before the change cannot read. */
 export function automationFor(
   channel: string,
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
+  if (RULE_ANSWERS.has(channel)) {
+    if (listsChange(changes, AUTOMATION_LABELS) || typeof value !== "object" || value === null)
+      return value;
+    return withoutLabels(value);
+  }
   if (channel !== "inf:automation:list") return value;
   const times = listsChange(changes, AUTOMATION_SEVERAL_TIMES);
   const files = listsChange(changes, AUTOMATION_PROJECT_FILES);

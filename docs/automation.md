@@ -67,7 +67,7 @@ The one door is `inf:automation:labels` (rule id, the labels it should carry), t
 A label change is no edit: it never raises the rule's `revision`, takes back no waiting run, and works on a rule from a project file and on the Heartbeat rule, whose text and schedule stay fixed.
 A project file cannot declare labels; like tags, they stay in the app (`docs/project-files.md`).
 `schedule_prompt` takes optional `labels` for the rule it makes.
-`inf:automation:save` never carries labels, so a view from before `automation-labels.md`, which reads the list without them (`automationFor`), saves without them and keeps the rule's.
+`inf:automation:save` never carries labels, so a view from before `automation-labels.md`, which reads the list and the rule each change answers without them (`automationFor`), saves without them and keeps the rule's.
 The Heartbeat rule goes with its runbook's switch and returns without the labels it had.
 
 The panel and the list read the labels through one grouping (`automationGroups`, `src/shared/automationWords.ts`): a heading per label, alphabetical, with its name in mono, its count and a caret, then No label, then, in the panel, Kept running.

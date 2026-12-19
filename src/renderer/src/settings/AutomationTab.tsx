@@ -22,7 +22,7 @@ import type React from "react";
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
-import { Button, Input, Row, StatusDot } from "../design";
+import { Button, Input, PanelExpandChevron, Row, StatusDot } from "../design";
 import { focusWithRing } from "../design/focus";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { AutomationHistory } from "./AutomationHistory";
@@ -336,15 +336,8 @@ function GroupHeading({
       >
         {group.rules.length}
       </span>
-      <span
-        aria-hidden="true"
-        style={{
-          marginInlineStart: "auto",
-          color: "var(--fg-3)",
-          transform: open ? undefined : "rotate(-90deg)",
-        }}
-      >
-        ▾
+      <span style={{ marginInlineStart: "auto", display: "inline-flex" }}>
+        <PanelExpandChevron collapsed={!open} />
       </span>
     </button>
   );

@@ -7,7 +7,8 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Button, Input } from "../design";
+import { Button, IconButton, Input } from "../design";
+import { focusWithRing } from "../design/focus";
 import { messageOf } from "./automationParts";
 import { SettingError } from "./settingRows";
 
@@ -32,6 +33,16 @@ export function AutomationLabels({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const removes = useRef(new Map<string, HTMLButtonElement>());
+  // Where the keyboard lands when the control it was on goes: the chip before, else Add a label.
+  const [landing, setLanding] = useState<string | "add" | null>(null);
+  useEffect(() => {
+    if (landing === null || adding) return;
+    const target = (landing === "add" ? null : removes.current.get(landing)) ?? addButton.current;
+    if (target) focusWithRing(target);
+    setLanding(null);
+  }, [landing, adding]);
   const shownKey = (rule.labels ?? []).join("\u0000");
   // The list read after a change, or a change from elsewhere, replaces what shows.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `shownKey` stands for rule.labels
@@ -67,6 +78,7 @@ export function AutomationLabels({
     if (await save(next)) {
       setDraft("");
       setAdding(false);
+      setLanding("add");
     }
   };
   const taken = new Set(labels.map((label) => label.toLowerCase()));
@@ -87,19 +99,28 @@ export function AutomationLabels({
         {labels.map((label) => (
           <span key={label} data-automation-label={label} style={CHIP}>
             {label}
-            <button
-              type="button"
-              aria-label={m.settingsAutomationRemoveLabel({ label })}
+            <IconButton
+              ref={(button: HTMLButtonElement | null) => {
+                if (button) removes.current.set(label, button);
+                else removes.current.delete(label);
+              }}
+              label={m.settingsAutomationRemoveLabel({ label })}
+              size={20}
               disabled={busy}
-              onClick={() => void save(labels.filter((one) => one !== label))}
-              style={CHIP_REMOVE}
+              onClick={() => {
+                const before = labels[labels.indexOf(label) - 1];
+                void save(labels.filter((one) => one !== label)).then((saved) => {
+                  if (saved) setLanding(before ?? "add");
+                });
+              }}
             >
               ×
-            </button>
+            </IconButton>
           </span>
         ))}
         {!adding && labels.length < AUTOMATION_LABELS_MAX && (
           <Button
+            ref={addButton}
             type="button"
             variant="secondary"
             disabled={busy}
@@ -127,6 +148,10 @@ export function AutomationLabels({
                 setDraft("");
                 setAdding(false);
                 setError(null);
+                setLanding(labels.at(-1) ?? "add");
+              } else if (event.key === "Backspace" && draft === "" && labels.length > 0) {
+                event.preventDefault();
+                void save(labels.slice(0, -1));
               }
             }}
             style={{ width: 160 }}
@@ -163,15 +188,6 @@ const CHIP: React.CSSProperties = {
   fontFamily: "var(--font-mono)",
   fontSize: "var(--text-xs)",
   color: "var(--fg-1)",
-};
-
-const CHIP_REMOVE: React.CSSProperties = {
-  border: 0,
-  background: "transparent",
-  color: "var(--fg-3)",
-  cursor: "pointer",
-  padding: "0 3px",
-  font: "inherit",
 };
 
 const SUGGEST: React.CSSProperties = {

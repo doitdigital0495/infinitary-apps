@@ -232,7 +232,7 @@ Inside the browser the graph is one Tab stop: the arrows choose concepts, Enter 
 ### The Automation panel's label headings
 
 Once any rule carries a label, the Automation panel's label headings join its one Tab stop with the rules and kept jobs: ↑ ↓ move between headings and rows, ← folds the heading in focus, → opens it and Enter toggles it (`docs/automation.md`, "Labels").
-Settings → Automation's list headings are buttons in Tab order, and a rule's Labels row is reached by Tab: a chip's remove, Add a label, then its field, where Enter adds the label and Escape closes the field.
+Settings → Automation's list headings are buttons in Tab order, and a rule's Labels row is reached by Tab: a chip's remove, Add a label, then its field, where Enter adds the label, Backspace in the empty field removes the last one and Escape closes the field; removing a chip or closing the field puts focus on the chip before or on Add a label.
 
 ## Chords
 

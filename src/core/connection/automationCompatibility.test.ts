@@ -50,10 +50,16 @@ const olderList = z.strictObject({
   rules: z.array(z.looseObject({ spec: olderSpec })),
 });
 
-function setup(list: unknown) {
+function setup(list: unknown, changed: unknown = list) {
   return home({
     dispatch: (async (channel) => {
       if (channel === "inf:automation:list") return list;
+      if (
+        channel === "inf:automation:save" ||
+        channel === "inf:automation:state" ||
+        channel === "inf:automation:apply"
+      )
+        return changed;
       throw new Error("Unexpected request");
     }) as CoreDispatch,
   });
@@ -91,6 +97,30 @@ it("leaves labels out of the list for a view without the change, and keeps them 
   expect(
     automationListSchema.parse(await current.invoke("inf:automation:list", [])).rules[0]?.labels,
   ).toEqual(["CI", "Miko"]);
+  await older.close();
+  await current.close();
+});
+
+// An older view's preload reads the rule a change answers with the same strict
+// schema, so Pause, Resume, Save and Apply must not answer with labels either.
+it("leaves labels out of the rule a save, a pause or an apply answers to a view without the change", async () => {
+  const labelled = { ...morning, labels: ["CI", "Miko"] };
+  const grant = await (await setup({ state: "ready", rules: [] }, labelled)).join();
+  const older = await connectClient(grant, { changes: ["automation-several-times"] });
+  const current = await connectClient(grant, { changes: ["automation-labels"] });
+  for (const channel of [
+    "inf:automation:save",
+    "inf:automation:state",
+    "inf:automation:apply",
+  ] as const) {
+    const read = (await older.invoke(channel, [])) as Record<string, unknown>;
+    expect("labels" in read).toBe(false);
+    expect(read.id).toBe("morning");
+    expect(((await current.invoke(channel, [])) as { labels?: string[] }).labels).toEqual([
+      "CI",
+      "Miko",
+    ]);
+  }
   await older.close();
   await current.close();
 });
