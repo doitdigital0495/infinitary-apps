@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "083bc07492b7c838"
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -180,6 +180,7 @@ Khi đó thủy thủ đoàn dùng bí mật mà không cần thẻ nếu một 
 Mọi bí mật mà một lần chạy nêu tên đều phải cho phép, và quyết định đã lưu là **Không bao giờ** hoặc **Hỏi** vẫn được ưu tiên.
 
 Máy tính của bạn yêu cầu xác nhận mỗi khi bạn bật, thay đổi hoặc quay lại **Hỏi bạn**.
+Nếu máy của bạn không thể xác nhận bạn, hoặc bạn đổi từ một máy khác, một máy đã ghép đôi vốn phê duyệt việc dùng sẽ ký đúng thay đổi đó thay cho máy của bạn.
 Quay lại **Hỏi bạn** chỉ xóa quy tắc này; một quyết định đã lưu hoặc quyền cho tác vụ vẫn có thể bao phủ một lần chạy.
 **Lịch sử dùng** đánh dấu một lần chạy như vậy là luôn được cho phép trong dự án đó.
 **Luôn cho phép** áp dụng cho mọi chương trình thủy thủ đoàn chạy ở đó, không chỉ một lần chạy chính xác, nên chỉ chọn những dự án bạn tin cậy.

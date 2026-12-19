@@ -4316,6 +4316,7 @@
 "secretsEnrollConfirmReason" = "let %1$@ approve Secrets uses on %2$@";
 "secretsEnrollHomeReason" = "Let %1$@ approve Secrets uses.";
 "secretsGrantAlways" = "Always allowed";
+"secretsGrantAskedHere" = "Confirm the change below with this computer's approval key. Nothing is saved until you do.";
 "secretsGrantAsks" = "Asks you";
 "secretsGrantComputers" = "On these computers";
 "secretsGrantConfirmSave" = "Confirm that the crew may always use %1$@ where you picked.";
@@ -4325,12 +4326,17 @@
 "secretsGrantExplain" = "The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins.";
 "secretsGrantGone" = "No longer available, so it is not kept: %1$@";
 "secretsGrantHomeComputer" = "The first mate's computer";
+"secretsGrantMacBusy" = "This change did not start. Finish the open Secrets question on %1$@, then try again.";
 "secretsGrantNeedChoices" = "Pick at least one project and one computer. Nothing changed.";
 "secretsGrantNoProjects" = "Add a project first; Always allowed covers only the projects you pick.";
+"secretsGrantOnMac" = "Open Settings → Secrets on %1$@ to confirm this change.";
 "secretsGrantProjects" = "In these projects";
 "secretsGrantRemoved" = "%1$@ has no Always allowed rule now. Saved decisions and task allowances still apply.";
 "secretsGrantSave" = "Save Always allowed";
 "secretsGrantSaved" = "%1$@ is always allowed where you picked.";
+"secretsGrantSignedBody" = "A computer that approves uses signs this exact change. Nothing is saved until it does.";
+"secretsGrantSignedConfirm" = "Confirm and sign";
+"secretsGrantSignedKeep" = "Keep as it is";
 "secretsGrantSwitch" = "When the crew uses it";
 "secretsGrantUnchanged" = "Nothing changed. Confirmation failed, or the setting changed while you were deciding.";
 "secretsHistoryAlwaysAllowed" = "Always allowed in %1$@";

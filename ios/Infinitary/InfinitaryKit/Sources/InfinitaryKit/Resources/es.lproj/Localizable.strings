@@ -4316,6 +4316,7 @@
 "secretsEnrollConfirmReason" = "permitir que %1$@ apruebe usos de Secretos en %2$@";
 "secretsEnrollHomeReason" = "Permitir que %1$@ apruebe usos de secretos.";
 "secretsGrantAlways" = "Siempre permitido";
+"secretsGrantAskedHere" = "Confirma el cambio de abajo con la clave de aprobación de este equipo. No se guarda nada hasta entonces.";
 "secretsGrantAsks" = "Te pregunta";
 "secretsGrantComputers" = "En estas computadoras";
 "secretsGrantConfirmSave" = "Confirma que la tripulación puede usar siempre %1$@ donde elegiste.";
@@ -4325,12 +4326,17 @@
 "secretsGrantExplain" = "La tripulación lo usa sin tarjeta cuando un programa se ejecuta dentro de la copia de trabajo de una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.";
 "secretsGrantGone" = "Ya no está disponible, por lo que no se conserva: %1$@";
 "secretsGrantHomeComputer" = "La computadora del primer oficial";
+"secretsGrantMacBusy" = "Este cambio no empezó. Termina la pregunta de Secrets abierta en %1$@ y vuelve a intentarlo.";
 "secretsGrantNeedChoices" = "Elige al menos un proyecto y una computadora. No cambió nada.";
 "secretsGrantNoProjects" = "Primero agrega un proyecto; «Siempre permitido» solo cubre los proyectos que elijas.";
+"secretsGrantOnMac" = "Abre Ajustes → Secrets en %1$@ para confirmar este cambio.";
 "secretsGrantProjects" = "En estos proyectos";
 "secretsGrantRemoved" = "%1$@ ya no tiene una regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.";
 "secretsGrantSave" = "Guardar «Siempre permitido»";
 "secretsGrantSaved" = "%1$@ está siempre permitido donde elegiste.";
+"secretsGrantSignedBody" = "Un equipo que aprueba usos firma exactamente este cambio. No se guarda nada hasta entonces.";
+"secretsGrantSignedConfirm" = "Confirmar y firmar";
+"secretsGrantSignedKeep" = "Dejarlo como está";
 "secretsGrantSwitch" = "Cuando la tripulación lo usa";
 "secretsGrantUnchanged" = "No cambió nada. Falló la confirmación o el ajuste cambió mientras decidías.";
 "secretsHistoryAlwaysAllowed" = "Siempre permitido en %1$@";

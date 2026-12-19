@@ -5055,6 +5055,7 @@
     <string name="secretsEnrollConfirmReason">let %1$s approve Secrets uses on %2$s</string>
     <string name="secretsEnrollHomeReason">Let %1$s approve Secrets uses.</string>
     <string name="secretsGrantAlways">Always allowed</string>
+    <string name="secretsGrantAskedHere">Confirm the change below with this computer\'s approval key. Nothing is saved until you do.</string>
     <string name="secretsGrantAsks">Asks you</string>
     <string name="secretsGrantComputers">On these computers</string>
     <string name="secretsGrantConfirmSave">Confirm that the crew may always use %1$s where you picked.</string>
@@ -5064,12 +5065,17 @@
     <string name="secretsGrantExplain">The crew uses it with no card when a program runs inside the working copy of a task in a picked project. A saved Never or Ask decision still wins.</string>
     <string name="secretsGrantGone">No longer available, so it is not kept: %1$s</string>
     <string name="secretsGrantHomeComputer">The first mate\'s computer</string>
+    <string name="secretsGrantMacBusy">This change did not start. Finish the open Secrets question on %1$s, then try again.</string>
     <string name="secretsGrantNeedChoices">Pick at least one project and one computer. Nothing changed.</string>
     <string name="secretsGrantNoProjects">Add a project first; Always allowed covers only the projects you pick.</string>
+    <string name="secretsGrantOnMac">Open Settings → Secrets on %1$s to confirm this change.</string>
     <string name="secretsGrantProjects">In these projects</string>
     <string name="secretsGrantRemoved">%1$s has no Always allowed rule now. Saved decisions and task allowances still apply.</string>
     <string name="secretsGrantSave">Save Always allowed</string>
     <string name="secretsGrantSaved">%1$s is always allowed where you picked.</string>
+    <string name="secretsGrantSignedBody">A computer that approves uses signs this exact change. Nothing is saved until it does.</string>
+    <string name="secretsGrantSignedConfirm">Confirm and sign</string>
+    <string name="secretsGrantSignedKeep">Keep as it is</string>
     <string name="secretsGrantSwitch">When the crew uses it</string>
     <string name="secretsGrantUnchanged">Nothing changed. Confirmation failed, or the setting changed while you were deciding.</string>
     <string name="secretsHistoryAlwaysAllowed">Always allowed in %1$s</string>

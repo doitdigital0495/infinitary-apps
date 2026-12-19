@@ -5791,6 +5791,7 @@
     <string name="secretsEnrollConfirmReason">السماح لـ %1$s بالموافقة على استخدامات الأسرار على %2$s</string>
     <string name="secretsEnrollHomeReason">السماح لـ %1$s بالموافقة على استخدام الأسرار.</string>
     <string name="secretsGrantAlways">مسموح دائمًا</string>
+    <string name="secretsGrantAskedHere">أكّد التغيير أدناه بمفتاح الموافقة في هذا الكمبيوتر. لن يُحفظ شيء قبل ذلك.</string>
     <string name="secretsGrantAsks">يسألك</string>
     <string name="secretsGrantComputers">على هذه الحواسيب</string>
     <string name="secretsGrantConfirmSave">أكّد أن الطاقم يستطيع استخدام %1$s دائمًا حيث اخترت.</string>
@@ -5800,12 +5801,17 @@
     <string name="secretsGrantExplain">يستخدمه الطاقم دون بطاقة عندما يعمل برنامج داخل النسخة العاملة لمهمة في مشروع مختار. يبقى قرار «أبدًا» أو «اسأل» المحفوظ هو الأقوى.</string>
     <string name="secretsGrantGone">لم يعد متاحًا، لذلك لا يُحتفظ به: %1$s</string>
     <string name="secretsGrantHomeComputer">حاسوب نائب القبطان</string>
+    <string name="secretsGrantMacBusy">لم يبدأ هذا التغيير. أنهِ سؤال Secrets المفتوح على %1$s ثم أعد المحاولة.</string>
     <string name="secretsGrantNeedChoices">اختر مشروعًا واحدًا وحاسوبًا واحدًا على الأقل. لم يتغير شيء.</string>
     <string name="secretsGrantNoProjects">أضف مشروعًا أولًا؛ «مسموح دائمًا» يشمل المشاريع التي تختارها فقط.</string>
+    <string name="secretsGrantOnMac">افتح الإعدادات ← Secrets على %1$s لتأكيد هذا التغيير.</string>
     <string name="secretsGrantProjects">في هذه المشاريع</string>
     <string name="secretsGrantRemoved">لم تعد لدى %1$s قاعدة «مسموح دائمًا». تظل القرارات المحفوظة وأذونات المهام سارية.</string>
     <string name="secretsGrantSave">حفظ «مسموح دائمًا»</string>
     <string name="secretsGrantSaved">%1$s مسموح دائمًا حيث اخترت.</string>
+    <string name="secretsGrantSignedBody">يوقّع كمبيوتر يوافق على الاستخدامات هذا التغيير نفسه. لن يُحفظ شيء قبل أن يوقّع.</string>
+    <string name="secretsGrantSignedConfirm">تأكيد وتوقيع</string>
+    <string name="secretsGrantSignedKeep">إبقاء كما هو</string>
     <string name="secretsGrantSwitch">عندما يستخدمه الطاقم</string>
     <string name="secretsGrantUnchanged">لم يتغير شيء. فشل التأكيد أو تغيّر الإعداد أثناء اتخاذك القرار.</string>
     <string name="secretsHistoryAlwaysAllowed">مسموح دائمًا في %1$s</string>

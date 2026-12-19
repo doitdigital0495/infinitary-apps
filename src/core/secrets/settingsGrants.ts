@@ -52,7 +52,10 @@ export async function changeAlwaysAllowed(
       entry.ref,
       undefined,
       m.secretsGrantConfirmStop({ name }),
+      undefined,
+      { saved: m.secretsGrantRemoved({ name }), unchanged: m.secretsGrantUnchanged() },
     );
+    if (typeof saved === "object") return saved.asked;
     return saved ? m.secretsGrantRemoved({ name }) : m.secretsGrantUnchanged();
   }
   // Only projects and computers the home names count, so a window cannot grant to one it invented.
@@ -81,6 +84,8 @@ export async function changeAlwaysAllowed(
     { projects, computers },
     m.secretsGrantConfirmSave({ name }),
     { ref: entry.ref, version: action.version, revision: action.revision },
+    { saved: m.secretsGrantSaved({ name }), unchanged: m.secretsGrantUnchanged() },
   );
+  if (typeof saved === "object") return saved.asked;
   return saved ? m.secretsGrantSaved({ name }) : m.secretsGrantUnchanged();
 }

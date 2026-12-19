@@ -115289,6 +115289,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Always allowed`;
   }
+  function secretsGrantAskedHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أكّد التغيير أدناه بمفتاح الموافقة في هذا الكمبيوتر. لن يُحفظ شيء قبل ذلك.`;
+      case "de":
+        return `Bestätige die Änderung unten mit dem Freigabeschlüssel dieses Computers. Bis dahin wird nichts gespeichert.`;
+      case "es":
+        return `Confirma el cambio de abajo con la clave de aprobación de este equipo. No se guarda nada hasta entonces.`;
+      case "fr":
+        return `Confirmez la modification ci-dessous avec la clé d'approbation de cet ordinateur. Rien n'est enregistré avant.`;
+      case "ja":
+        return `このコンピューターの承認キーで、下の変更を確認してください。確認するまで何も保存されません。`;
+      case "ko":
+        return `아래 변경을 이 컴퓨터의 승인 키로 확인하세요. 확인하기 전에는 아무것도 저장되지 않습니다.`;
+      case "pt-BR":
+        return `Confirme a alteração abaixo com a chave de aprovação deste computador. Nada é salvo até lá.`;
+      case "ru":
+        return `Подтвердите изменение ниже ключом одобрения этого компьютера. До этого ничего не сохраняется.`;
+      case "vi":
+        return `Xác nhận thay đổi bên dưới bằng khóa phê duyệt của máy này. Chưa có gì được lưu cho đến khi bạn xác nhận.`;
+      case "zh-Hans":
+        return `请用这台电脑的批准密钥确认下面的更改。确认前不会保存任何内容。`;
+      case "zh-Hant":
+        return `請用這台電腦的核准金鑰確認下方的變更。確認前不會儲存任何內容。`;
+      case "en-XA":
+        return `[Çöñƒîŕɱ ţĥé çĥáñĝé ƀéļöŵ ŵîţĥ ţĥîš çöɱþûţéŕ'š áþþŕöṽáļ ķéý. Ñöţĥîñĝ îš šáṽéð ûñţîļ ýöû ðö. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Confirm the change below with this computer's approval key. Nothing is saved until you do.‬`;
+    }
+    return `Confirm the change below with this computer's approval key. Nothing is saved until you do.`;
+  }
   function secretsGrantAsks() {
     switch (currentLanguage()) {
       case "ar":
@@ -115573,6 +115604,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The first mate's computer`;
   }
+  function secretsGrantMacBusy(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبدأ هذا التغيير. أنهِ سؤال Secrets المفتوح على ${mac} ثم أعد المحاولة.`;
+      case "de":
+        return `Diese Änderung wurde nicht gestartet. Beende die offene Secrets-Frage auf ${mac} und versuche es erneut.`;
+      case "es":
+        return `Este cambio no empezó. Termina la pregunta de Secrets abierta en ${mac} y vuelve a intentarlo.`;
+      case "fr":
+        return `Cette modification n'a pas démarré. Terminez la question Secrets ouverte sur ${mac}, puis réessayez.`;
+      case "ja":
+        return `この変更は始まりませんでした。${mac}で開いているSecretsの質問を終えてから、もう一度お試しください。`;
+      case "ko":
+        return `이 변경이 시작되지 않았습니다. ${mac}에서 열려 있는 Secrets 질문을 마친 뒤 다시 시도하세요.`;
+      case "pt-BR":
+        return `Esta alteração não começou. Termine a pergunta de Secrets aberta em ${mac} e tente de novo.`;
+      case "ru":
+        return `Это изменение не началось. Завершите открытый вопрос Secrets на ${mac} и повторите.`;
+      case "vi":
+        return `Thay đổi này chưa bắt đầu. Hãy xong câu hỏi Secrets đang mở trên ${mac} rồi thử lại.`;
+      case "zh-Hans":
+        return `此更改没有开始。请先完成 ${mac} 上打开的 Secrets 提问，然后重试。`;
+      case "zh-Hant":
+        return `此變更尚未開始。請先完成 ${mac} 上開啟的 Secrets 提問，然後再試一次。`;
+      case "en-XA":
+        return `[Ţĥîš çĥáñĝé ðîð ñöţ šţáŕţ. Ƒîñîšĥ ţĥé öþéñ Šéçŕéţš ǫûéšţîöñ öñ ${mac}, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This change did not start. Finish the open Secrets question on ‬${mac}‮, then try again.‬`;
+    }
+    return `This change did not start. Finish the open Secrets question on ${mac}, then try again.`;
+  }
   function secretsGrantNeedChoices() {
     switch (currentLanguage()) {
       case "ar":
@@ -115634,6 +115697,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Add a project first; Always allowed covers only the projects you pick.‬`;
     }
     return `Add a project first; Always allowed covers only the projects you pick.`;
+  }
+  function secretsGrantOnMac(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح الإعدادات ← Secrets على ${mac} لتأكيد هذا التغيير.`;
+      case "de":
+        return `Öffne auf ${mac} Einstellungen → Secrets, um diese Änderung zu bestätigen.`;
+      case "es":
+        return `Abre Ajustes → Secrets en ${mac} para confirmar este cambio.`;
+      case "fr":
+        return `Ouvrez Réglages → Secrets sur ${mac} pour confirmer cette modification.`;
+      case "ja":
+        return `この変更を確認するには、${mac}で設定 → Secrets を開いてください。`;
+      case "ko":
+        return `이 변경을 확인하려면 ${mac}에서 설정 → Secrets를 여세요.`;
+      case "pt-BR":
+        return `Abra Ajustes → Secrets em ${mac} para confirmar esta alteração.`;
+      case "ru":
+        return `Откройте Настройки → Secrets на ${mac}, чтобы подтвердить это изменение.`;
+      case "vi":
+        return `Mở Cài đặt → Secrets trên ${mac} để xác nhận thay đổi này.`;
+      case "zh-Hans":
+        return `请在 ${mac} 上打开“设置 → Secrets”以确认此更改。`;
+      case "zh-Hant":
+        return `請在 ${mac} 上開啟「設定 → Secrets」以確認此變更。`;
+      case "en-XA":
+        return `[Öþéñ Šéţţîñĝš → Šéçŕéţš öñ ${mac} ţö çöñƒîŕɱ ţĥîš çĥáñĝé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Settings → Secrets on ‬${mac}‮ to confirm this change.‬`;
+    }
+    return `Open Settings → Secrets on ${mac} to confirm this change.`;
   }
   function secretsGrantProjects() {
     switch (currentLanguage()) {
@@ -115760,6 +115855,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ is always allowed where you picked.‬`;
     }
     return `${name} is always allowed where you picked.`;
+  }
+  function secretsGrantSignedBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوقّع كمبيوتر يوافق على الاستخدامات هذا التغيير نفسه. لن يُحفظ شيء قبل أن يوقّع.`;
+      case "de":
+        return `Ein Computer, der Nutzungen freigibt, signiert genau diese Änderung. Bis dahin wird nichts gespeichert.`;
+      case "es":
+        return `Un equipo que aprueba usos firma exactamente este cambio. No se guarda nada hasta entonces.`;
+      case "fr":
+        return `Un ordinateur qui approuve les usages signe exactement cette modification. Rien n'est enregistré avant.`;
+      case "ja":
+        return `使用を承認するコンピューターが、この変更そのものに署名します。署名されるまで何も保存されません。`;
+      case "ko":
+        return `사용을 승인하는 컴퓨터가 이 변경 자체에 서명합니다. 서명하기 전에는 아무것도 저장되지 않습니다.`;
+      case "pt-BR":
+        return `Um computador que aprova usos assina exatamente esta alteração. Nada é salvo até lá.`;
+      case "ru":
+        return `Компьютер, который одобряет использования, подписывает именно это изменение. До этого ничего не сохраняется.`;
+      case "vi":
+        return `Một máy phê duyệt việc dùng sẽ ký đúng thay đổi này. Chưa có gì được lưu cho đến khi nó ký.`;
+      case "zh-Hans":
+        return `批准使用的电脑会对这项更改本身签名。签名前不会保存任何内容。`;
+      case "zh-Hant":
+        return `核准使用的電腦會對這項變更本身簽署。簽署前不會儲存任何內容。`;
+      case "en-XA":
+        return `[Å çöɱþûţéŕ ţĥáţ áþþŕöṽéš ûšéš šîĝñš ţĥîš éẋáçţ çĥáñĝé. Ñöţĥîñĝ îš šáṽéð ûñţîļ îţ ðöéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A computer that approves uses signs this exact change. Nothing is saved until it does.‬`;
+    }
+    return `A computer that approves uses signs this exact change. Nothing is saved until it does.`;
+  }
+  function secretsGrantSignedConfirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تأكيد وتوقيع`;
+      case "de":
+        return `Bestätigen und signieren`;
+      case "es":
+        return `Confirmar y firmar`;
+      case "fr":
+        return `Confirmer et signer`;
+      case "ja":
+        return `確認して署名`;
+      case "ko":
+        return `확인하고 서명`;
+      case "pt-BR":
+        return `Confirmar e assinar`;
+      case "ru":
+        return `Подтвердить и подписать`;
+      case "vi":
+        return `Xác nhận và ký`;
+      case "zh-Hans":
+        return `确认并签名`;
+      case "zh-Hant":
+        return `確認並簽署`;
+      case "en-XA":
+        return `[Çöñƒîŕɱ áñð šîĝñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Confirm and sign‬`;
+    }
+    return `Confirm and sign`;
+  }
+  function secretsGrantSignedKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبقاء كما هو`;
+      case "de":
+        return `Unverändert lassen`;
+      case "es":
+        return `Dejarlo como está`;
+      case "fr":
+        return `Laisser tel quel`;
+      case "ja":
+        return `そのままにする`;
+      case "ko":
+        return `그대로 두기`;
+      case "pt-BR":
+        return `Manter como está`;
+      case "ru":
+        return `Оставить как есть`;
+      case "vi":
+        return `Giữ nguyên`;
+      case "zh-Hans":
+        return `保持不变`;
+      case "zh-Hant":
+        return `維持原樣`;
+      case "en-XA":
+        return `[Ķééþ áš îţ îš ~~~~~]`;
+      case "ar-XB":
+        return `‮Keep as it is‬`;
+    }
+    return `Keep as it is`;
   }
   function secretsGrantSwitch() {
     switch (currentLanguage()) {
@@ -223345,6 +223533,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollConfirmReason,
     secretsEnrollHomeReason,
     secretsGrantAlways,
+    secretsGrantAskedHere,
     secretsGrantAsks,
     secretsGrantComputers,
     secretsGrantConfirmSave,
@@ -223354,12 +223543,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGrantExplain,
     secretsGrantGone,
     secretsGrantHomeComputer,
+    secretsGrantMacBusy,
     secretsGrantNeedChoices,
     secretsGrantNoProjects,
+    secretsGrantOnMac,
     secretsGrantProjects,
     secretsGrantRemoved,
     secretsGrantSave,
     secretsGrantSaved,
+    secretsGrantSignedBody,
+    secretsGrantSignedConfirm,
+    secretsGrantSignedKeep,
     secretsGrantSwitch,
     secretsGrantUnchanged,
     secretsHistoryAlwaysAllowed,
@@ -229694,6 +229888,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollConfirmReason": ["device", "home"],
     "secretsEnrollHomeReason": ["device"],
     "secretsGrantAlways": [],
+    "secretsGrantAskedHere": [],
     "secretsGrantAsks": [],
     "secretsGrantComputers": [],
     "secretsGrantConfirmSave": ["name"],
@@ -229703,12 +229898,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGrantExplain": [],
     "secretsGrantGone": ["names"],
     "secretsGrantHomeComputer": [],
+    "secretsGrantMacBusy": ["mac"],
     "secretsGrantNeedChoices": [],
     "secretsGrantNoProjects": [],
+    "secretsGrantOnMac": ["mac"],
     "secretsGrantProjects": [],
     "secretsGrantRemoved": ["name"],
     "secretsGrantSave": [],
     "secretsGrantSaved": ["name"],
+    "secretsGrantSignedBody": [],
+    "secretsGrantSignedConfirm": [],
+    "secretsGrantSignedKeep": [],
     "secretsGrantSwitch": [],
     "secretsGrantUnchanged": [],
     "secretsHistoryAlwaysAllowed": ["project"],

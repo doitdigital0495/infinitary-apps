@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "083bc07492b7c838"
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -180,6 +180,7 @@ L’équipage utilise alors le secret sans carte quand un programme s’exécute
 Chaque secret qu’une exécution nomme doit l’autoriser, et une décision enregistrée **Jamais** ou **Demander** l’emporte toujours.
 
 Votre ordinateur vous demande de confirmer chaque fois que vous l’activez, le modifiez ou revenez à **Vous demande**.
+Si votre ordinateur ne peut pas vous confirmer, ou si vous modifiez le réglage depuis un autre ordinateur, un ordinateur associé qui approuve déjà les usages signe à la place la modification exacte.
 Revenir à **Vous demande** retire seulement cette règle ; une décision enregistrée ou une autorisation de tâche peut encore couvrir une exécution.
 L’**historique d’utilisation** marque une telle exécution comme toujours autorisée dans ce projet.
 « Toujours autorisé » couvre tout programme que l’équipage lance là, et pas une exécution précise : ne choisissez que des projets de confiance.

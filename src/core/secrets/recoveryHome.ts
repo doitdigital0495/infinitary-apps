@@ -9,6 +9,10 @@ import { SecretVault } from "./vault";
 const headSchema = z.strictObject({
   revision: z.number().int().nonnegative(),
   digest: z.string().regex(/^[0-9a-f]{64}$/),
+  grants: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .optional(),
 });
 const envelopeSchema = z.strictObject({
   format: z.literal("infinitary-secrets-home/1"),

@@ -4316,6 +4316,7 @@
 "secretsEnrollConfirmReason" = "%1$@ Nutzungen von Geheimnisse auf %2$@ freigeben lassen";
 "secretsEnrollHomeReason" = "%1$@ Geheimnisse freigeben lassen.";
 "secretsGrantAlways" = "Immer erlaubt";
+"secretsGrantAskedHere" = "Bestätige die Änderung unten mit dem Freigabeschlüssel dieses Computers. Bis dahin wird nichts gespeichert.";
 "secretsGrantAsks" = "Fragt dich";
 "secretsGrantComputers" = "Auf diesen Computern";
 "secretsGrantConfirmSave" = "Bestätige, dass die Crew %1$@ dort immer nutzen darf, wo du es gewählt hast.";
@@ -4325,12 +4326,17 @@
 "secretsGrantExplain" = "Die Crew nutzt es ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.";
 "secretsGrantGone" = "Nicht mehr verfügbar, daher nicht beibehalten: %1$@";
 "secretsGrantHomeComputer" = "Der Computer des ersten Offiziers";
+"secretsGrantMacBusy" = "Diese Änderung wurde nicht gestartet. Beende die offene Secrets-Frage auf %1$@ und versuche es erneut.";
 "secretsGrantNeedChoices" = "Wähle mindestens ein Projekt und einen Computer. Nichts wurde geändert.";
 "secretsGrantNoProjects" = "Füge zuerst ein Projekt hinzu; „Immer erlaubt“ gilt nur für die Projekte, die du wählst.";
+"secretsGrantOnMac" = "Öffne auf %1$@ Einstellungen → Secrets, um diese Änderung zu bestätigen.";
 "secretsGrantProjects" = "In diesen Projekten";
 "secretsGrantRemoved" = "%1$@ hat jetzt keine Regel „Immer erlaubt“. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.";
 "secretsGrantSave" = "„Immer erlaubt“ speichern";
 "secretsGrantSaved" = "%1$@ ist dort immer erlaubt, wo du es gewählt hast.";
+"secretsGrantSignedBody" = "Ein Computer, der Nutzungen freigibt, signiert genau diese Änderung. Bis dahin wird nichts gespeichert.";
+"secretsGrantSignedConfirm" = "Bestätigen und signieren";
+"secretsGrantSignedKeep" = "Unverändert lassen";
 "secretsGrantSwitch" = "Wenn die Crew es nutzt";
 "secretsGrantUnchanged" = "Nichts wurde geändert. Die Bestätigung ist fehlgeschlagen, oder die Einstellung hat sich geändert, während du entschieden hast.";
 "secretsHistoryAlwaysAllowed" = "Immer erlaubt in %1$@";

@@ -5239,6 +5239,7 @@
     <string name="secretsEnrollConfirmReason">deixar %1$s aprovar usos de Segredos em %2$s</string>
     <string name="secretsEnrollHomeReason">Permitir que %1$s aprove usos de segredos.</string>
     <string name="secretsGrantAlways">Sempre permitido</string>
+    <string name="secretsGrantAskedHere">Confirme a alteração abaixo com a chave de aprovação deste computador. Nada é salvo até lá.</string>
     <string name="secretsGrantAsks">Pergunta a você</string>
     <string name="secretsGrantComputers">Nestes computadores</string>
     <string name="secretsGrantConfirmSave">Confirme que a tripulação pode sempre usar %1$s onde você escolheu.</string>
@@ -5248,12 +5249,17 @@
     <string name="secretsGrantExplain">A tripulação usa sem cartão quando um programa roda dentro da cópia de trabalho de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.</string>
     <string name="secretsGrantGone">Não está mais disponível, por isso não é mantido: %1$s</string>
     <string name="secretsGrantHomeComputer">O computador do imediato</string>
+    <string name="secretsGrantMacBusy">Esta alteração não começou. Termine a pergunta de Secrets aberta em %1$s e tente de novo.</string>
     <string name="secretsGrantNeedChoices">Escolha pelo menos um projeto e um computador. Nada mudou.</string>
     <string name="secretsGrantNoProjects">Adicione um projeto primeiro; «Sempre permitido» cobre só os projetos que você escolher.</string>
+    <string name="secretsGrantOnMac">Abra Ajustes → Secrets em %1$s para confirmar esta alteração.</string>
     <string name="secretsGrantProjects">Nestes projetos</string>
     <string name="secretsGrantRemoved">%1$s não tem mais uma regra «Sempre permitido». Decisões salvas e permissões de tarefa continuam valendo.</string>
     <string name="secretsGrantSave">Salvar «Sempre permitido»</string>
     <string name="secretsGrantSaved">%1$s está sempre permitido onde você escolheu.</string>
+    <string name="secretsGrantSignedBody">Um computador que aprova usos assina exatamente esta alteração. Nada é salvo até lá.</string>
+    <string name="secretsGrantSignedConfirm">Confirmar e assinar</string>
+    <string name="secretsGrantSignedKeep">Manter como está</string>
     <string name="secretsGrantSwitch">Quando a tripulação usa</string>
     <string name="secretsGrantUnchanged">Nada mudou. A confirmação falhou ou a configuração mudou enquanto você decidia.</string>
     <string name="secretsHistoryAlwaysAllowed">Sempre permitido em %1$s</string>

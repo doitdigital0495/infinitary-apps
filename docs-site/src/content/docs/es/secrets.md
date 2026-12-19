@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "083bc07492b7c838"
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -180,6 +180,7 @@ La tripulación usa entonces el secreto sin tarjeta cuando un programa se ejecut
 Todo secreto que nombra una ejecución debe permitirlo, y una decisión guardada de **Nunca** o **Preguntar** sigue ganando.
 
 Tu computadora te pide confirmar cada vez que lo activas, lo cambias o vuelves a **Te pregunta**.
+Si tu equipo no puede confirmarte, o lo cambias desde otro equipo, un equipo emparejado que ya aprueba usos firma en su lugar el cambio exacto.
 Volver a **Te pregunta** quita solo esta regla; una decisión guardada o un permiso de tarea aún puede cubrir una ejecución.
 El **historial de uso** marca una ejecución así como siempre permitida en ese proyecto.
 «Siempre permitido» cubre cualquier programa que la tripulación ejecute allí, no una ejecución exacta; elige solo proyectos de confianza.

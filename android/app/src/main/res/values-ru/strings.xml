@@ -5423,6 +5423,7 @@
     <string name="secretsEnrollConfirmReason">разрешить %1$s одобрять использование Секретов на компьютере %2$s</string>
     <string name="secretsEnrollHomeReason">Разрешить %1$s одобрять использование Секретов.</string>
     <string name="secretsGrantAlways">Разрешено всегда</string>
+    <string name="secretsGrantAskedHere">Подтвердите изменение ниже ключом одобрения этого компьютера. До этого ничего не сохраняется.</string>
     <string name="secretsGrantAsks">Спрашивает вас</string>
     <string name="secretsGrantComputers">На этих компьютерах</string>
     <string name="secretsGrantConfirmSave">Подтвердите, что экипаж всегда может использовать %1$s там, где вы выбрали.</string>
@@ -5432,12 +5433,17 @@
     <string name="secretsGrantExplain">Экипаж использует его без карточки, когда программа запускается внутри рабочей копии задачи выбранного проекта. Сохранённое решение «Никогда» или «Спрашивать» по-прежнему главнее.</string>
     <string name="secretsGrantGone">Больше недоступно, поэтому не сохраняется: %1$s</string>
     <string name="secretsGrantHomeComputer">Компьютер старпома</string>
+    <string name="secretsGrantMacBusy">Это изменение не началось. Завершите открытый вопрос Secrets на %1$s и повторите.</string>
     <string name="secretsGrantNeedChoices">Выберите хотя бы один проект и один компьютер. Ничего не изменилось.</string>
     <string name="secretsGrantNoProjects">Сначала добавьте проект: «Разрешено всегда» действует только в выбранных проектах.</string>
+    <string name="secretsGrantOnMac">Откройте Настройки → Secrets на %1$s, чтобы подтвердить это изменение.</string>
     <string name="secretsGrantProjects">В этих проектах</string>
     <string name="secretsGrantRemoved">У %1$s больше нет правила «Разрешено всегда». Сохранённые решения и разрешения для задач продолжают действовать.</string>
     <string name="secretsGrantSave">Сохранить «Разрешено всегда»</string>
     <string name="secretsGrantSaved">%1$s всегда разрешён там, где вы выбрали.</string>
+    <string name="secretsGrantSignedBody">Компьютер, который одобряет использования, подписывает именно это изменение. До этого ничего не сохраняется.</string>
+    <string name="secretsGrantSignedConfirm">Подтвердить и подписать</string>
+    <string name="secretsGrantSignedKeep">Оставить как есть</string>
     <string name="secretsGrantSwitch">Когда экипаж использует</string>
     <string name="secretsGrantUnchanged">Ничего не изменилось. Подтверждение не удалось, или настройка изменилась, пока вы решали.</string>
     <string name="secretsHistoryAlwaysAllowed">Разрешено всегда в проекте %1$s</string>

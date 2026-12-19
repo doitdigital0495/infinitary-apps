@@ -5055,6 +5055,7 @@
     <string name="secretsEnrollConfirmReason">%1$s Nutzungen von Geheimnisse auf %2$s freigeben lassen</string>
     <string name="secretsEnrollHomeReason">%1$s Geheimnisse freigeben lassen.</string>
     <string name="secretsGrantAlways">Immer erlaubt</string>
+    <string name="secretsGrantAskedHere">Bestätige die Änderung unten mit dem Freigabeschlüssel dieses Computers. Bis dahin wird nichts gespeichert.</string>
     <string name="secretsGrantAsks">Fragt dich</string>
     <string name="secretsGrantComputers">Auf diesen Computern</string>
     <string name="secretsGrantConfirmSave">Bestätige, dass die Crew %1$s dort immer nutzen darf, wo du es gewählt hast.</string>
@@ -5064,12 +5065,17 @@
     <string name="secretsGrantExplain">Die Crew nutzt es ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.</string>
     <string name="secretsGrantGone">Nicht mehr verfügbar, daher nicht beibehalten: %1$s</string>
     <string name="secretsGrantHomeComputer">Der Computer des ersten Offiziers</string>
+    <string name="secretsGrantMacBusy">Diese Änderung wurde nicht gestartet. Beende die offene Secrets-Frage auf %1$s und versuche es erneut.</string>
     <string name="secretsGrantNeedChoices">Wähle mindestens ein Projekt und einen Computer. Nichts wurde geändert.</string>
     <string name="secretsGrantNoProjects">Füge zuerst ein Projekt hinzu; „Immer erlaubt“ gilt nur für die Projekte, die du wählst.</string>
+    <string name="secretsGrantOnMac">Öffne auf %1$s Einstellungen → Secrets, um diese Änderung zu bestätigen.</string>
     <string name="secretsGrantProjects">In diesen Projekten</string>
     <string name="secretsGrantRemoved">%1$s hat jetzt keine Regel „Immer erlaubt“. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.</string>
     <string name="secretsGrantSave">„Immer erlaubt“ speichern</string>
     <string name="secretsGrantSaved">%1$s ist dort immer erlaubt, wo du es gewählt hast.</string>
+    <string name="secretsGrantSignedBody">Ein Computer, der Nutzungen freigibt, signiert genau diese Änderung. Bis dahin wird nichts gespeichert.</string>
+    <string name="secretsGrantSignedConfirm">Bestätigen und signieren</string>
+    <string name="secretsGrantSignedKeep">Unverändert lassen</string>
     <string name="secretsGrantSwitch">Wenn die Crew es nutzt</string>
     <string name="secretsGrantUnchanged">Nichts wurde geändert. Die Bestätigung ist fehlgeschlagen, oder die Einstellung hat sich geändert, während du entschieden hast.</string>
     <string name="secretsHistoryAlwaysAllowed">Immer erlaubt in %1$s</string>

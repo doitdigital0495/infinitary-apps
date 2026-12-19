@@ -4499,6 +4499,7 @@ secretsEnrollConfirmOn	computer,home
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
 secretsGrantAlways		
+secretsGrantAskedHere		
 secretsGrantAsks		
 secretsGrantComputers		
 secretsGrantConfirmSave	name	
@@ -4508,12 +4509,17 @@ secretsGrantDraftEdit	computers,projects
 secretsGrantExplain		
 secretsGrantGone	names	
 secretsGrantHomeComputer		
+secretsGrantMacBusy	mac	
 secretsGrantNeedChoices		
 secretsGrantNoProjects		
+secretsGrantOnMac	mac	
 secretsGrantProjects		
 secretsGrantRemoved	name	
 secretsGrantSave		
 secretsGrantSaved	name	
+secretsGrantSignedBody		
+secretsGrantSignedConfirm		
+secretsGrantSignedKeep		
 secretsGrantSwitch		
 secretsGrantUnchanged		
 secretsHistoryAlwaysAllowed	project	

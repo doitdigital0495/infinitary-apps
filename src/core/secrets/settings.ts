@@ -898,7 +898,11 @@ export class SecretsSettings {
       return this.view();
     }
     const remote = askingView();
-    const removal = action.kind === "save-rules" || action.kind === "forget-device";
+    const removal =
+      action.kind === "save-rules" ||
+      action.kind === "forget-device" ||
+      action.kind === "allow-always" ||
+      action.kind === "stop-allow-always";
     // A computer that controls this one turns a device's switch while this one cannot confirm you.
     const setUp =
       (action.kind === "ask-phone" || action.kind === "cancel-phone") &&

@@ -4316,6 +4316,7 @@
 "secretsEnrollConfirmReason" = "%2$@ のシークレットの使用を %1$@ で承認できるようにする";
 "secretsEnrollHomeReason" = "%1$@ がシークレットの使用を承認できるようにします。";
 "secretsGrantAlways" = "常に許可";
+"secretsGrantAskedHere" = "このコンピューターの承認キーで、下の変更を確認してください。確認するまで何も保存されません。";
 "secretsGrantAsks" = "毎回確認";
 "secretsGrantComputers" = "これらのコンピューターで";
 "secretsGrantConfirmSave" = "%1$@を選んだ範囲で乗組員がいつでも使えることを確認してください。";
@@ -4325,12 +4326,17 @@
 "secretsGrantExplain" = "選んだプロジェクトのタスクの作業コピー内でプログラムが実行されると、乗組員はカードなしで使います。保存済みの「許可しない」または「確認する」の判断が引き続き優先されます。";
 "secretsGrantGone" = "利用できなくなったため保持されません:%1$@";
 "secretsGrantHomeComputer" = "一等航海士のコンピューター";
+"secretsGrantMacBusy" = "この変更は始まりませんでした。%1$@で開いているSecretsの質問を終えてから、もう一度お試しください。";
 "secretsGrantNeedChoices" = "プロジェクトとコンピューターをそれぞれ1つ以上選んでください。何も変更していません。";
 "secretsGrantNoProjects" = "先にプロジェクトを追加してください。「常に許可」は選んだプロジェクトだけが対象です。";
+"secretsGrantOnMac" = "この変更を確認するには、%1$@で設定 → Secrets を開いてください。";
 "secretsGrantProjects" = "これらのプロジェクトで";
 "secretsGrantRemoved" = "%1$@の「常に許可」ルールはなくなりました。保存済みの判断とタスクの許可は引き続き有効です。";
 "secretsGrantSave" = "「常に許可」を保存";
 "secretsGrantSaved" = "%1$@は選んだ範囲でいつでも許可されています。";
+"secretsGrantSignedBody" = "使用を承認するコンピューターが、この変更そのものに署名します。署名されるまで何も保存されません。";
+"secretsGrantSignedConfirm" = "確認して署名";
+"secretsGrantSignedKeep" = "そのままにする";
 "secretsGrantSwitch" = "乗組員が使うとき";
 "secretsGrantUnchanged" = "何も変更していません。確認に失敗したか、決めている間に設定が変わりました。";
 "secretsHistoryAlwaysAllowed" = "%1$@で常に許可";

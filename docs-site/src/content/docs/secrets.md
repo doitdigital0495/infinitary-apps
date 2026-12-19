@@ -143,6 +143,7 @@ The crew then uses the secret with no card when a program runs inside the workin
 Every secret a run names must allow it, and a saved **Never** or **Ask** decision still wins.
 
 Your computer asks you to confirm each time you turn it on, change it or go back to **Asks you**.
+If your computer cannot confirm you, or you change it from another computer, a paired computer that already approves uses signs the exact change instead.
 Going back to **Asks you** removes only this rule; a saved decision or a task allowance can still cover a run.
 **Use history** marks such a run as always allowed in that project.
 Always allowed covers any program the crew runs there, not one exact run, so pick only projects you trust.

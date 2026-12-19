@@ -4316,6 +4316,7 @@
 "secretsEnrollConfirmReason" = "deixar %1$@ aprovar usos de Segredos em %2$@";
 "secretsEnrollHomeReason" = "Permitir que %1$@ aprove usos de segredos.";
 "secretsGrantAlways" = "Sempre permitido";
+"secretsGrantAskedHere" = "Confirme a alteração abaixo com a chave de aprovação deste computador. Nada é salvo até lá.";
 "secretsGrantAsks" = "Pergunta a você";
 "secretsGrantComputers" = "Nestes computadores";
 "secretsGrantConfirmSave" = "Confirme que a tripulação pode sempre usar %1$@ onde você escolheu.";
@@ -4325,12 +4326,17 @@
 "secretsGrantExplain" = "A tripulação usa sem cartão quando um programa roda dentro da cópia de trabalho de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.";
 "secretsGrantGone" = "Não está mais disponível, por isso não é mantido: %1$@";
 "secretsGrantHomeComputer" = "O computador do imediato";
+"secretsGrantMacBusy" = "Esta alteração não começou. Termine a pergunta de Secrets aberta em %1$@ e tente de novo.";
 "secretsGrantNeedChoices" = "Escolha pelo menos um projeto e um computador. Nada mudou.";
 "secretsGrantNoProjects" = "Adicione um projeto primeiro; «Sempre permitido» cobre só os projetos que você escolher.";
+"secretsGrantOnMac" = "Abra Ajustes → Secrets em %1$@ para confirmar esta alteração.";
 "secretsGrantProjects" = "Nestes projetos";
 "secretsGrantRemoved" = "%1$@ não tem mais uma regra «Sempre permitido». Decisões salvas e permissões de tarefa continuam valendo.";
 "secretsGrantSave" = "Salvar «Sempre permitido»";
 "secretsGrantSaved" = "%1$@ está sempre permitido onde você escolheu.";
+"secretsGrantSignedBody" = "Um computador que aprova usos assina exatamente esta alteração. Nada é salvo até lá.";
+"secretsGrantSignedConfirm" = "Confirmar e assinar";
+"secretsGrantSignedKeep" = "Manter como está";
 "secretsGrantSwitch" = "Quando a tripulação usa";
 "secretsGrantUnchanged" = "Nada mudou. A confirmação falhou ou a configuração mudou enquanto você decidia.";
 "secretsHistoryAlwaysAllowed" = "Sempre permitido em %1$@";

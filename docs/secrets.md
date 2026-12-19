@@ -579,7 +579,10 @@ A grant covers only the crew's own runs: brokered uses, brings and an app's own 
 A grant is a new rule kind, `Grant`, in its own `grants` list of the authority record, beside `rules` and `devices` ("Protected rules").
 The list is left out until the first grant is saved and again once the last is removed, so a record with none reads as it always did.
 A build before grants checks the record's check, its head and the shape of its rules and devices, and never reads another field: it reads a record holding grants unchanged, never as tampered, and meets no grant, so every run asks as it did before.
-Such a build's own next save drops the list, which returns every secret to Asks you; no run is ever allowed that an older build would not.
+Such a build meets no grant, so no run is ever allowed that it would not allow.
+Its own next save rewrites the record without the list and the head without the list's digest; this build then puts the grants back from a copy kept beside the record (`grants.json`, checked by the same custody key and naming the home and the revision it was kept at), so the person's choices survive a return to the older version and back (`withKeptGrants`).
+The copy is read only when the head carries no digest of the list, which only a build before grants writes, and only when its check holds, it names this home and it was kept before the record's revision.
+A head that carries a digest is exact, so a grant the person removed in this build stays removed after an older build saved.
 Every change to rules or devices keeps the saved grants as they are (`ProtectedAuthority.proposal`), and the removal of one device or rule and a setting up that another computer confirmed refuse a proposal that changes them.
 
 The order is Never, Ask, an exact-run Allow, then Always allowed, and every secret a run names must allow it: a saved Never or Ask on any of the run's secrets and keys outranks a grant, an exact-run Allow is not a grant, and one secret with no covering rule or grant makes the whole run ask (`evaluateRules`).
@@ -589,7 +592,9 @@ Allow for this task is offered only where no saved decision covers the run, so i
 A run is covered only when its working folder lies inside the working copy the host recorded for its task, on the computer the program runs on (`PreparedRecipient.inCopy`, `elsewhereInCopy`); a task with no recorded copy, or a run elsewhere, asks.
 
 The switch saves and removes a grant only under this computer's fresh confirmation of that exact revision, as a saved decision is removed ("Saved decisions"): `allow-always` names the secret, its projects and its computers, and `stop-allow-always` removes the secret's grant (`SecretAuthorityChanges.setGrant`).
-Both are only this computer's own window's, since only it can confirm.
+Where this computer confirms the person, it does so itself.
+Where it cannot, or the change comes from a window on another computer, a paired computer that already approves uses signs the exact change instead (`ProtectedAuthority.grantChange`, `SecretAuthorityChanges.signGrant`): a window on another computer that is such a computer, or a paired Mac that approves from this home's own window, answers the question on the secret's row with a signature over the digest of the whole next record, which changes the grants and nothing else; the credential the row showed is rechecked before the signature is spent, and an unsigned, expired, old-generation or already spent signature changes nothing ("Signed removals").
+A window that is not an enrolled approving computer is refused.
 A save names the credential the row showed (its version and revision) and the writer refuses it, before the confirmation is spent, when that entry was replaced or rewritten meanwhile; the authority revision is read after the secrets list, so a newer record is never overwritten by stale rules.
 A grant already saved survives a rotation, since it names only the reference.
 Settings refuses a project or computer its home does not list (`SecretsSettingsOptions.grantChoices`, which the view carries as `grantChoices`), and a request that names none of either, before it asks the system anything.

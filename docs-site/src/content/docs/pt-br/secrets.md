@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "083bc07492b7c838"
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -180,6 +180,7 @@ A tripulação então usa o segredo sem cartão quando um programa roda dentro d
 Todo segredo que uma execução nomeia precisa permiti-lo, e uma decisão salva de **Nunca** ou **Perguntar** continua valendo.
 
 Seu computador pede confirmação sempre que você o ativa, o altera ou volta para **Pergunta a você**.
+Se o seu computador não puder confirmar você, ou se você mudar a configuração de outro computador, um computador pareado que já aprova usos assina a alteração exata no lugar.
 Voltar para **Pergunta a você** remove só esta regra; uma decisão salva ou uma permissão de tarefa ainda pode cobrir uma execução.
 O **histórico de uso** marca uma execução assim como sempre permitida naquele projeto.
 «Sempre permitido» cobre qualquer programa que a tripulação rode ali, não uma execução exata; escolha só projetos em que você confia.

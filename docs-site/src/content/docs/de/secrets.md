@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "083bc07492b7c838"
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -180,6 +180,7 @@ Die Crew nutzt das Geheimnis dann ohne Karte, wenn ein Programm in der Arbeitsko
 Jedes Geheimnis, das ein Lauf nennt, muss es erlauben, und eine gespeicherte Entscheidung **Nie** oder **Fragen** gilt weiter.
 
 Dein Computer bittet dich um Bestätigung, wenn du es einschaltest, änderst oder zu **Fragt dich** zurückkehrst.
+Kann dein Computer dich nicht bestätigen oder änderst du es von einem anderen Computer aus, signiert stattdessen ein gekoppelter Computer, der Nutzungen bereits freigibt, genau diese Änderung.
 Die Rückkehr zu **Fragt dich** entfernt nur diese Regel; eine gespeicherte Entscheidung oder Aufgabenfreigabe kann einen Lauf weiterhin abdecken.
 Der **Nutzungsverlauf** kennzeichnet einen solchen Lauf als immer erlaubt in diesem Projekt.
 „Immer erlaubt“ gilt für jedes Programm, das die Crew dort ausführt, nicht für einen genauen Lauf; wähle also nur Projekte, denen du vertraust.

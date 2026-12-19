@@ -118,7 +118,9 @@ export class SecretAuthorityChanges {
     reason: string,
     /** The credential the person saw; a grant is saved only while it is still that exact one. */
     bound?: { ref: string; version: number; revision?: string },
-  ): Promise<boolean> {
+    /** The lines said once an approving computer's signature settles the change. */
+    after?: { saved: string; unchanged: string },
+  ): Promise<boolean | { asked: string }> {
     const authority = owner.protected.authority();
     if (!authority) return false;
     const others = (authority.grants ?? []).filter((one) => one.secret !== secret);
@@ -126,6 +128,11 @@ export class SecretAuthorityChanges {
     const next = grant
       ? [...others, { id: kept?.id ?? randomUUID(), secret, ...structuredClone(grant) }]
       : others;
+    const credential = grant ? bound : undefined;
+    // Where this computer cannot confirm the person, or the change came from a
+    // window on another computer, an enrolled approving computer signs it.
+    if (askingView() !== undefined || !(await owner.protected.canConfirm()))
+      return this.signGrant(owner, authority, secret, next, credential, reason, after);
     return this.saveAuthority(
       owner,
       authority.rules,
@@ -133,8 +140,65 @@ export class SecretAuthorityChanges {
       reason,
       authority.revision,
       next,
-      grant ? bound : undefined,
+      credential,
     );
+  }
+
+  /**
+   * Asks the approving computer to sign one secret's Always allowed change: the
+   * window that asked when it is an enrolled approving device, else a paired
+   * Mac that approves (`removalMac`). The exact digest is what it signs, so
+   * the saved rules and devices cannot change under it.
+   */
+  private signGrant(
+    owner: Owner,
+    authority: Authority,
+    secret: string,
+    grants: AlwaysAllowedRule[],
+    bound: { ref: string; version: number; revision?: string } | undefined,
+    title: string,
+    after: { saved: string; unchanged: string } | undefined,
+  ): false | { asked: string } {
+    const remote = askingView();
+    const target = remote ? undefined : this.removalMac(authority.devices);
+    const paired = remote ?? target?.paired;
+    if (!paired) return false;
+    if (target && this.host.liveQuestion(target.paired)) {
+      return { asked: m.secretsGrantMacBusy({ mac: target.label }) };
+    }
+    const signed = owner.protected.proposeAuthorityRemoval(
+      { rules: authority.rules, devices: authority.devices, grants },
+      paired,
+      this.host.now() + SECRET_REQUEST_LIFETIME_MS,
+      { grants: true, bound },
+    );
+    if (!signed) return false;
+    const saved = after?.saved ?? m.secretsGrantUnchanged();
+    const unchanged = after?.unchanged ?? m.secretsGrantUnchanged();
+    const status = (message: string) => {
+      if (target) this.host.said.set("", message);
+      this.host.say(message);
+    };
+    this.host.askInPlace(
+      `grant-${secret}`,
+      // The question sits on the secret's row, where the switch is.
+      { kind: "forget", ref: secret },
+      title,
+      [m.secretsGrantSignedBody()],
+      {
+        confirm: {
+          label: m.secretsGrantSignedConfirm(),
+          run: async (proof) => status((await signed.save(proof)) ? saved : unchanged),
+        },
+        keep: m.secretsGrantSignedKeep(),
+        ...(target ? { onKeep: async () => status(unchanged), handedOff: true as const } : {}),
+        removal: signed.challenge,
+      },
+      ...(target ? [target.paired] : []),
+    );
+    return {
+      asked: target ? m.secretsGrantOnMac({ mac: target.label }) : m.secretsGrantAskedHere(),
+    };
   }
 
   async offerDecisions(

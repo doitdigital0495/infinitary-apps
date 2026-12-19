@@ -1203,17 +1203,30 @@ export class ProtectedSecrets implements SecretsBackend {
     return this.ready?.local.confirm("authority", digest, expires, reason);
   }
 
+  /**
+   * A removal, or with `only.grants` one secret's Always allowed change, signed
+   * by an enrolled approving device. A `bound` credential is rechecked before
+   * the signature is spent.
+   */
   proposeAuthorityRemoval(
     next: Pick<Authority, "rules" | "devices" | "grants">,
     paired: string,
     expires: number,
+    only?: { grants: true; bound?: { ref: string; version: number; revision?: string } },
   ) {
-    const removal = this.ready?.authority.removal(next, paired, expires, this.now);
+    const authority = this.ready?.authority;
+    const removal = only
+      ? authority?.grantChange(next, paired, expires, this.now)
+      : authority?.removal(next, paired, expires, this.now);
     if (!removal) return undefined;
     return {
       challenge: removal.challenge,
       save: async (proof: RemoteDecision | undefined) =>
-        (await this.writeAuthority(removal.authority, () => removal.consume(proof))) === "stored",
+        (await this.writeAuthority(
+          removal.authority,
+          () => removal.consume(proof),
+          only?.bound,
+        )) === "stored",
     };
   }
 

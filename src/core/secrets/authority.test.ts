@@ -295,6 +295,91 @@ describe("a record holding grants", () => {
     );
   }
 
+  /**
+   * A save by a build that predates grants: the next revision of the rules and
+   * devices it knows, its own check, and a head of revision and digest only.
+   */
+  async function olderBuildSaves(
+    dir: string,
+    keys: RootKeys,
+    custody: ReturnType<typeof disposableCustody>,
+    rules: Rule[],
+  ) {
+    const stored = JSON.parse(readFileSync(join(dir, "authority.json"), "utf8"));
+    const next = {
+      home: stored.authority.home,
+      revision: stored.authority.revision + 1,
+      rules,
+      devices: stored.authority.devices,
+    };
+    const text = canonical(next);
+    writeFileSync(
+      join(dir, "authority.json"),
+      JSON.stringify({ authority: next, mac: keys.mac("authority", text) }),
+    );
+    await custody.write(
+      "authority-head",
+      Buffer.from(JSON.stringify({ revision: next.revision, digest: sha256(text) })),
+    );
+  }
+
+  it("keeps the grants when a build that predates them saves the record, and writes them back at the next save", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    const after = await loaded(load);
+    expect(after.authority.rules).toEqual([allowDeploy]);
+    expect(after.authority.grants).toEqual([STAGING_GRANT]);
+    expect(after.evaluate(["staging-deploy"], DEPLOY, IN_WEB).effect).toBe("allow");
+    await after.save(after.proposal({ rules: [allowDeploy], devices: [] }).authority);
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("never brings back grants the person removed, even after an older build saved", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
+  it("ignores an older kept copy put back after the person removed the grant", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const path = join(dir, "grants.json");
+    const before = readFileSync(path, "utf8");
+    await authority.save(authority.proposal({ rules: [], devices: [], grants: [] }).authority);
+    writeFileSync(path, before);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
+  it("ignores a kept copy whose check fails", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const path = join(dir, "grants.json");
+    const kept = JSON.parse(readFileSync(path, "utf8"));
+    kept.grants = [{ ...STAGING_GRANT, projects: ["WEB", "DOC"] }];
+    writeFileSync(path, JSON.stringify(kept));
+    await olderBuildSaves(dir, keys, custody, [allowDeploy]);
+    expect((await loaded(load)).authority.grants).toBeUndefined();
+  });
+
   it("matches nothing for a run another secret still asks, so a task allowance stays available", () => {
     const evaluation = evaluateRules(
       [],
