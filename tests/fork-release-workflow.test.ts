@@ -427,6 +427,7 @@ describe("fork release bundle assembly and update-checker integration", () => {
       outDir: out,
       forkCommits: [`${sourceCommit} fix(updates): keep fork builds on their release source`],
       buildRun: { id: 50304474747, attempt: 1 },
+      windowsChecks: "hosted",
     });
     expect(manifest.version).toBe(version);
     expect(manifest.rollbackTarget.version).toBe("0.8.19-alpha.190");
@@ -662,6 +663,7 @@ describe("the publish gate on a build run's checks", () => {
       jobs,
       repository: FORK_REPOSITORY,
       buildRun: BUILD_RUN,
+      windowsChecks: "hosted",
       defaultBranch: "main",
       draftSums: realSums,
       keptSums: realSums,
@@ -671,12 +673,20 @@ describe("the publish gate on a build run's checks", () => {
   const skipped = (jobs: JobAnswer[], name: string) =>
     jobs.map((job) => (job.name === name ? { ...job, conclusion: "skipped" } : job));
 
+  it("asks for exactly the jobs the real build ran, bar the fresh Windows 11 checks and their skipped twins", () => {
+    const real = realBuild.jobs
+      .filter((job) => !job.name.includes("(fresh Windows 11"))
+      .map((job) => job.name)
+      .sort();
+    expect(FORK_RELEASE_REQUIRED_JOBS.map((required) => required.job).sort()).toEqual(real);
+  });
+
   it("passes the real hosted-only build of 0.8.19-alpha.9001, whose fresh Windows 11 checks the fork's choice left skipped", () => {
     expect(check(realBuild.jobs)).toEqual([]);
   });
 
   it("passes a clean-runner build once all four fresh Windows 11 checks ran and passed", () => {
-    expect(check(cleanRunnerJobs())).toEqual([]);
+    expect(check(cleanRunnerJobs(), { windowsChecks: "fresh" })).toEqual([]);
   });
 
   it("refuses a clean-runner build that ran only some fresh Windows 11 checks", () => {
@@ -684,14 +694,14 @@ describe("the publish gate on a build run's checks", () => {
     const stable = FORK_RELEASE_FRESH_WINDOWS_JOBS[3];
     if (!install || !stable) throw new Error("the fresh Windows 11 list has four checks");
     const jobs = withoutJob(withoutJob(cleanRunnerJobs(), stable.job), install.job);
-    expect(check(jobs)).toEqual([
+    expect(check(jobs, { windowsChecks: "fresh" })).toEqual([
       `Build run 50304474747 attempt 1 never ran ${install.check} ("${install.job}").`,
       `Build run 50304474747 attempt 1 never ran ${stable.check} ("${stable.job}").`,
     ]);
     const failedStable = cleanRunnerJobs().map((job) =>
       job.name === stable.job ? { ...job, conclusion: "failure" } : job,
     );
-    expect(check(failedStable)).toEqual([
+    expect(check(failedStable, { windowsChecks: "fresh" })).toEqual([
       `${stable.job} ended failure.`,
       `Build run 50304474747 attempt 1 did not pass ${stable.check} ("${stable.job}").`,
     ]);
@@ -711,16 +721,29 @@ describe("the publish gate on a build run's checks", () => {
       job.name.includes("Install and run package (ARM64; Arch"),
     );
     expect(legs).toHaveLength(1);
-    expect(check(skipped(realBuild.jobs, legs[0]?.name ?? ""))).toEqual([
-      `${legs[0]?.name} was skipped, so its check never ran.`,
+    const leg = legs[0]?.name ?? "";
+    expect(check(skipped(realBuild.jobs, leg))).toEqual([
+      `${leg} was skipped, so its check never ran.`,
+      `Build run 50304474747 attempt 1 did not pass the Linux test ${leg.replace("Manual request · Linux packages / Manual request · ", "")} ("${leg}").`,
+    ]);
+    expect(check(withoutJob(realBuild.jobs, leg))).toEqual([
+      `Build run 50304474747 attempt 1 never ran the Linux test ${leg.replace("Manual request · Linux packages / Manual request · ", "")} ("${leg}").`,
     ]);
   });
 
-  it("refuses a build that lists no fresh Windows 11 jobs, a run that did not pass, another run, repository, branch or workflow, and other files", () => {
-    const freshless = realBuild.jobs.filter((job) => !job.name.includes("(fresh Windows 11"));
-    expect(check(freshless)).toEqual([
-      "Build run 50304474747 attempt 1 lists no fresh Windows 11 jobs, so neither the hosted-only nor the clean-runner path can be told.",
-    ]);
+  it("refuses a build whose manifest names another Windows path than its jobs show, a run that did not pass, another run, repository, branch or workflow, and other files", () => {
+    // The manifest, not which jobs skipped, says which path the build took.
+    expect(check(realBuild.jobs, { windowsChecks: "fresh" })).toEqual(
+      FORK_RELEASE_FRESH_WINDOWS_JOBS.map(
+        (fresh) => `Build run 50304474747 attempt 1 never ran ${fresh.check} ("${fresh.job}").`,
+      ),
+    );
+    const ranUnderHosted = cleanRunnerJobs();
+    expect(check(ranUnderHosted, { windowsChecks: "hosted" })).toEqual(
+      FORK_RELEASE_FRESH_WINDOWS_JOBS.map(
+        (fresh) => `${fresh.job} ran, but the build's manifest says it took the hosted-only path.`,
+      ),
+    );
     expect(check(realBuild.jobs, { run: { ...realBuild.run, conclusion: "failure" } })).toEqual([
       "Build run 50304474747 attempt 1 ended failure.",
     ]);
@@ -775,6 +798,7 @@ describe("the publish gate on a draft's files", () => {
       windowsZipPath: join(inputs, names.windowsZip),
       outDir: out,
       buildRun: BUILD_RUN,
+      windowsChecks: "hosted",
     });
     const release: ReleaseAnswer = {
       ...realDraft.release,
@@ -828,7 +852,11 @@ describe("the publish gate on a draft's files", () => {
     expect(draft.sourceCommit).toBe(FORK_SOURCE);
     expect(
       verifyForkDraft({ dir: out, draft, repository: FORK_REPOSITORY, version: FORK_VERSION }),
-    ).toEqual({ sourceCommit: FORK_SOURCE, buildRun: BUILD_RUN });
+    ).toEqual({
+      sourceCommit: FORK_SOURCE,
+      buildRun: BUILD_RUN,
+      windowsChecks: "hosted",
+    });
   });
 
   it("refuses no draft, two releases for the tag, a published release, and files a build does not attach", () => {
@@ -936,7 +964,11 @@ describe("the publish gate on a draft's files", () => {
           repository: FORK_REPOSITORY,
           version: FORK_VERSION,
         });
-    expect(read(small)()).toEqual({ sourceCommit: FORK_SOURCE, buildRun: BUILD_RUN });
+    expect(read(small)()).toEqual({
+      sourceCommit: FORK_SOURCE,
+      buildRun: BUILD_RUN,
+      windowsChecks: "hosted",
+    });
 
     const sums = readFileSync(join(small, names.sums), "utf8");
     const extra = scratchDir("fork-draft-extra-");
@@ -1079,6 +1111,7 @@ esac
               ...env,
               BUILD_RUN_ID: fromOutputs.build_run_id ?? "",
               BUILD_RUN_ATTEMPT: fromOutputs.build_run_attempt ?? "",
+              WINDOWS_CHECKS: fromOutputs.windows_checks ?? "",
               RELEASE_ID: fromOutputs.release_id ?? "",
             },
             stdio: "pipe",

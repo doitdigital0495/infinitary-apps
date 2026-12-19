@@ -10,7 +10,7 @@
  *   node scripts/fork-release.ts assemble --version <v> --source-commit <sha>
  *       --rollback-version <v> --rollback-tag <tag> --rollback-commit <sha>
  *       --deb <path> --windows-exe <path> --windows-zip <path> --out <dir>
- *       --build-run-id <n> --build-run-attempt <n>
+ *       --build-run-id <n> --build-run-attempt <n> --windows-checks fresh|hosted
  *       [--release-source <path>] [--fork-commits-file <path>]
  *   node scripts/fork-release.ts verify-bundle --dir <dir> --version <v> --source-commit <sha>
  *
@@ -21,7 +21,7 @@
  *   node scripts/fork-release.ts verify-draft --draft <json> --dir <dir> --repository <owner/name>
  *       --version <v> [--commit <sha>]
  *   node scripts/fork-release.ts verify-checks --run <json> --jobs <ndjson> --repository <owner/name>
- *       --build-run-id <n> --build-run-attempt <n> --default-branch <name> --draft-sums <path> --kept-sums <path>
+ *       --build-run-id <n> --build-run-attempt <n> --default-branch <name> --windows-checks fresh|hosted --draft-sums <path> --kept-sums <path>
  *   node scripts/fork-release.ts check-release --draft <json> --release <json> --refs <json>
  *       --state draft|published
  */
@@ -91,10 +91,25 @@ export type ForkReleaseManifest = {
    * manifest names no run can never publish.
    */
   buildRun: BuildRun;
+  /**
+   * Which Windows checks the build ran, as the run's own update-check job
+   * result says: "fresh" when the fresh Windows 11 desktop checks ran, "hosted"
+   * when the fork has no runner for them and the release publishes without
+   * them. A publish reads the path from here, never from which jobs skipped.
+   */
+  windowsChecks: WindowsChecks;
   files: Array<{ name: string; size: number; sha256: string }>;
 };
 
 export type BuildRun = { id: number; attempt: number };
+export type WindowsChecks = "fresh" | "hosted";
+
+function checkWindowsChecks(value: unknown): WindowsChecks {
+  if (value !== "fresh" && value !== "hosted") {
+    throw new Error(`Invalid windowsChecks ${JSON.stringify(value)}: expected fresh or hosted.`);
+  }
+  return value;
+}
 
 export function validateForkVersion(version: string): void {
   if (!isAlphaVersion(version)) {
@@ -382,6 +397,7 @@ export function assembleForkBundle(options: {
   releaseSourcePath?: string;
   forkCommits?: string[];
   buildRun: BuildRun;
+  windowsChecks: WindowsChecks;
 }): ForkReleaseManifest {
   validateForkVersion(options.version);
   const buildRun = checkBuildRun(options.buildRun);
@@ -482,6 +498,7 @@ export function assembleForkBundle(options: {
     },
     forkCommits: options.forkCommits ?? [],
     buildRun,
+    windowsChecks: checkWindowsChecks(options.windowsChecks),
     files: manifestFiles,
   };
   writeFileSync(join(outDir, names.manifest), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -680,6 +697,26 @@ export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: str
     check: "the Linux ARM64 package build",
     job: "Manual request · Linux packages / Manual request · Build Linux packages (ARM64)",
   },
+  // Each install test the Linux packages workflow runs; a test missing from the build's
+  // jobs is as much a refusal as a failed one.
+  { check: "the Linux test Install and run package (ARM64; Fedora; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; Fedora; latest image)" },
+  { check: "the Linux test Install and run AppImage (ARM64; Fedora; latest image)", job: "Manual request · Linux packages / Manual request · Install and run AppImage (ARM64; Fedora; latest image)" },
+  { check: "the Linux test Install and run package (ARM64; Nix on Ubuntu 24.04)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; Nix on Ubuntu 24.04)" },
+  { check: "the Linux test Install and run package (ARM64; Ubuntu 24.04 host)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; Ubuntu 24.04 host)" },
+  { check: "the Linux test Install and run package (ARM64; Arch; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; Arch; latest image)" },
+  { check: "the Linux test Install and run package (ARM64; Ubuntu 26.04 container)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; Ubuntu 26.04 container)" },
+  { check: "the Linux test Install and run package (ARM64; openSUSE Tumbleweed; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; openSUSE Tumbleweed; latest image)" },
+  { check: "the Linux test Install and run package (ARM64; Ubuntu 24.04 container)", job: "Manual request · Linux packages / Manual request · Install and run package (ARM64; Ubuntu 24.04 container)" },
+  { check: "the Linux test Install and run package (Ubuntu 24.04 container)", job: "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 24.04 container)" },
+  { check: "the Linux test Install and run package (openSUSE Tumbleweed; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (openSUSE Tumbleweed; latest image)" },
+  { check: "the Linux test Install and run package (Ubuntu 24.04 host)", job: "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 24.04 host)" },
+  { check: "the Linux test Install and run package (Arch; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (Arch; latest image)" },
+  { check: "the Linux test Install and run package (Ubuntu 26.04 host)", job: "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 26.04 host)" },
+  { check: "the Linux test Install and run package (Ubuntu 26.04 container)", job: "Manual request · Linux packages / Manual request · Install and run package (Ubuntu 26.04 container)" },
+  { check: "the Linux test Install and run AppImage (Fedora; latest image)", job: "Manual request · Linux packages / Manual request · Install and run AppImage (Fedora; latest image)" },
+  { check: "the Linux test Install and run package (Nix on Ubuntu 24.04)", job: "Manual request · Linux packages / Manual request · Install and run package (Nix on Ubuntu 24.04)" },
+  { check: "the Linux test Install and run package (openSUSE Leap 16.0 container)", job: "Manual request · Linux packages / Manual request · Install and run package (openSUSE Leap 16.0 container)" },
+  { check: "the Linux test Install and run package (Fedora; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (Fedora; latest image)" },
   { check: "the bundle's assembly", job: "Manual request · Assemble fork release bundle" },
 ];
 
@@ -808,6 +845,7 @@ type DraftCheck = {
 export function readForkDraftProvenance(options: DraftCheck): {
   sourceCommit: string;
   buildRun: BuildRun;
+  windowsChecks: WindowsChecks;
 } {
   const { draft, version } = options;
   const dir = resolve(options.dir);
@@ -875,7 +913,16 @@ export function readForkDraftProvenance(options: DraftCheck): {
       `The draft for ${draft.tag} names no build run, so the checks its files passed cannot be read: a build saved it before the publish mode existed. Delete the draft and cut ${version} again with build.`,
     );
   }
-  return { sourceCommit: draft.sourceCommit, buildRun: checkBuildRun(manifest.buildRun) };
+  if (manifest.windowsChecks === undefined) {
+    throw new Error(
+      `The draft for ${draft.tag} does not say which Windows checks its build ran. Delete the draft and cut ${version} again with build.`,
+    );
+  }
+  return {
+    sourceCommit: draft.sourceCommit,
+    buildRun: checkBuildRun(manifest.buildRun),
+    windowsChecks: checkWindowsChecks(manifest.windowsChecks),
+  };
 }
 
 /**
@@ -883,7 +930,7 @@ export function readForkDraftProvenance(options: DraftCheck): {
  * GitHub's digest of each file to them, and returns the build run the
  * verified manifest names. The small files are authenticated first.
  */
-export function verifyForkDraft(options: DraftCheck): { sourceCommit: string; buildRun: BuildRun } {
+export function verifyForkDraft(options: DraftCheck): ReturnType<typeof readForkDraftProvenance> {
   const { draft, version } = options;
   const dir = resolve(options.dir);
   const names = expectedAssetNames(version);
@@ -916,6 +963,7 @@ export function forkBuildChecksProblems(options: {
   jobs: JobAnswer[];
   repository: string;
   buildRun: BuildRun;
+  windowsChecks: WindowsChecks;
   defaultBranch: string;
   draftSums: string;
   keptSums: string | null;
@@ -958,12 +1006,12 @@ export function forkBuildChecksProblems(options: {
     }
   }
   const needed = [...FORK_RELEASE_REQUIRED_JOBS];
-  if (fresh.length === 0) {
-    problems.push(
-      `${label} lists no fresh Windows 11 jobs, so neither the hosted-only nor the clean-runner path can be told.`,
-    );
-  } else if (fresh.some((job) => job.conclusion !== "skipped")) {
+  if (options.windowsChecks === "fresh") {
     needed.push(...FORK_RELEASE_FRESH_WINDOWS_JOBS);
+  } else {
+    for (const job of fresh.filter((job) => job.conclusion !== "skipped")) {
+      problems.push(`${job.name} ran, but the build's manifest says it took the hosted-only path.`);
+    }
   }
   for (const required of needed) {
     const ran = jobs.filter((job) => job.name === required.job);
@@ -1094,6 +1142,7 @@ function main() {
         "fork-commits-file": { type: "string" },
         "build-run-id": { type: "string" },
         "build-run-attempt": { type: "string" },
+        "windows-checks": { type: "string" },
       },
     });
     const required = [
@@ -1108,6 +1157,7 @@ function main() {
       "out",
       "build-run-id",
       "build-run-attempt",
+      "windows-checks",
     ] as const;
     for (const key of required) {
       if (!values[key]) throw new Error(`assemble requires --${key}`);
@@ -1134,6 +1184,7 @@ function main() {
         id: Number(values["build-run-id"]),
         attempt: Number(values["build-run-attempt"]),
       },
+      windowsChecks: checkWindowsChecks(values["windows-checks"]),
     });
     process.stdout.write(`${JSON.stringify(manifest, null, 2)}\n`);
     return;
@@ -1211,6 +1262,7 @@ function main() {
         "build-run-id": { type: "string" },
         "build-run-attempt": { type: "string" },
         "default-branch": { type: "string" },
+        "windows-checks": { type: "string" },
         "draft-sums": { type: "string" },
         "kept-sums": { type: "string" },
       },
@@ -1222,6 +1274,7 @@ function main() {
       "build-run-id",
       "build-run-attempt",
       "default-branch",
+      "windows-checks",
       "draft-sums",
       "kept-sums",
     ] as const) {
@@ -1237,6 +1290,7 @@ function main() {
         attempt: Number(values["build-run-attempt"]),
       }),
       defaultBranch: values["default-branch"]!,
+      windowsChecks: checkWindowsChecks(values["windows-checks"]),
       draftSums: readFileSync(values["draft-sums"]!, "utf8"),
       keptSums: existsSync(keptSums) ? readFileSync(keptSums, "utf8") : null,
     });
@@ -1246,7 +1300,7 @@ function main() {
       );
     }
     process.stdout.write(
-      `Build run ${values["build-run-id"]} attempt ${values["build-run-attempt"]} passed every required check: ${FORK_RELEASE_REQUIRED_JOBS.map((job) => job.check).join(", ")}, and the fresh Windows 11 checks whenever it ran them.\n`,
+      `Build run ${values["build-run-id"]} attempt ${values["build-run-attempt"]} passed every required check: ${FORK_RELEASE_REQUIRED_JOBS.map((job) => job.check).join(", ")}, and the fresh Windows 11 checks when its manifest says it ran them.\n`,
     );
     return;
   }

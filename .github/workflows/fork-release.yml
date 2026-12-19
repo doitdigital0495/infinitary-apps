@@ -314,8 +314,15 @@ jobs:
           ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
           BUILD_RUN_ID: ${{ github.run_id }}
           BUILD_RUN_ATTEMPT: ${{ github.run_attempt }}
+          UPDATE_CHECK_RESULT: ${{ needs.windows-update.result }}
         run: |
           set -euo pipefail
+          # The update call runs exactly when the fork registers a runner for the fresh Windows 11 checks.
+          case "$UPDATE_CHECK_RESULT" in
+            success) WINDOWS_CHECKS=fresh ;;
+            skipped) WINDOWS_CHECKS=hosted ;;
+            *) echo "::error::The Windows update check ended ${UPDATE_CHECK_RESULT}."; exit 1 ;;
+          esac
           OUT="$RUNNER_TEMP/fork-release-bundle"
           rm -rf "$OUT"
           node .release-tooling/scripts/fork-release.ts assemble \
@@ -330,6 +337,7 @@ jobs:
             --fork-commits-file "$RUNNER_TEMP/fork-release-commits/fork-commits.txt" \
             --build-run-id "$BUILD_RUN_ID" \
             --build-run-attempt "$BUILD_RUN_ATTEMPT" \
+            --windows-checks "$WINDOWS_CHECKS" \
             --out "$OUT"
           node .release-tooling/scripts/fork-release.ts verify-bundle \
             --dir "$OUT" \
@@ -539,6 +547,7 @@ jobs:
               `source_commit=${verified.sourceCommit}`,
               `build_run_id=${verified.buildRun.id}`,
               `build_run_attempt=${verified.buildRun.attempt}`,
+              `windows_checks=${verified.windowsChecks}`,
             ].join("\n") + "\n");
           ' "$WORK/draft.json" "$WORK/provenance.json"
 
@@ -546,6 +555,7 @@ jobs:
         env:
           BUILD_RUN_ID: ${{ steps.draft.outputs.build_run_id }}
           BUILD_RUN_ATTEMPT: ${{ steps.draft.outputs.build_run_attempt }}
+          WINDOWS_CHECKS: ${{ steps.draft.outputs.windows_checks }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
@@ -564,6 +574,7 @@ jobs:
             --build-run-id "$BUILD_RUN_ID" \
             --build-run-attempt "$BUILD_RUN_ATTEMPT" \
             --default-branch "$DEFAULT_BRANCH" \
+            --windows-checks "$WINDOWS_CHECKS" \
             --draft-sums "$WORK/files/SHA256SUMS" \
             --kept-sums "$WORK/build-sums/SHA256SUMS"
 
