@@ -475,13 +475,17 @@ export function IntegrationsTab(
       go: false,
     });
   }, [mcpArrival, loaded, openMcpForm]);
+  const closeSetups = useCallback(() => {
+    setError(null);
+    setAdding(false);
+    setSetup(false);
+    setOnePasswordSetup(null);
+  }, []);
   const eboekhouden = useEboekhoudenForm({
     loaded,
     othersOpen: adding || setup || bankOpen !== null || onePasswordSetup !== null,
     closeOthers: () => {
-      setAdding(false);
-      setSetup(false);
-      setOnePasswordSetup(null);
+      closeSetups();
       setBankOpen(null);
     },
     setView,
@@ -493,10 +497,9 @@ export function IntegrationsTab(
   useEffect(() => {
     if (!bankArrival || !loaded) return;
     useShellStore.getState().clearSettingsItem();
-    setAdding(false);
-    setSetup(false);
+    closeSetups();
     setBankOpen(true);
-  }, [bankArrival, loaded]);
+  }, [bankArrival, loaded, closeSetups]);
   // A card's Slack (`settingsItem` "slack?name=…") opens Slack's setup; nothing starts before Connect.
   const slackArrival = useShellStore((s) =>
     s.settingsItem?.section === "integrations" && /^slack(\?|$)/.test(s.settingsItem.item)
@@ -1098,10 +1101,7 @@ export function IntegrationsTab(
                         data-forge-chip="bank"
                         aria-expanded={bankOpen === true}
                         onClick={() => {
-                          setError(null);
-                          setAdding(false);
-                          setSetup(false);
-                          setOnePasswordSetup(null);
+                          closeSetups();
                           setBankOpen((cur) => (cur === true ? null : true));
                         }}
                       >
