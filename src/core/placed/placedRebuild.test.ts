@@ -1121,7 +1121,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
         { task: "t-guard" },
       ]);
       expect(ordinaryStatus).toMatchObject({ present: true });
-      expect(ordinaryStatus.markedBranches).toBeUndefined();
+      expect(ordinaryStatus).not.toHaveProperty("markedBranches");
 
       // With branch_rebuild armed, opt-in markedBranches verification still fails closed rather
       // than ignoring the long marked branch.
