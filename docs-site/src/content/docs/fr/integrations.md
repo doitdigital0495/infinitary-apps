@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "bb69960a49c61379"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée
 Les outils connus de liste et de consultation lisent et démarrent sur **Vous demande**.
 Tous les autres outils Mollie, y compris les nouveaux outils ajoutés par Mollie par la suite, démarrent désactivés.
 Infinitary conserve votre connexion Mollie dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
+
+#### Rentman {#rentman}
+
+**Rentman**, à côté de **Serveur MCP**, connecte votre compte Rentman via le serveur MCP de Rentman (`https://mcp.rentman.net/mcp`).
+
+1. Cliquez sur **Rentman** et connectez-vous à Rentman dans votre navigateur.
+2. Un serveur MCP déjà ajouté à cette adresse devient cette connexion lors de la mise à jour, sans nouvelle connexion.
+
+Chaque outil Rentman mêle lecture et modification dans un seul appel ; Infinitary affiche donc quatre actions à leur place :
+
+- **Lire dans Rentman** liste, consulte et décrit des enregistrements, et démarre sur **Vous demande**.
+- **Modifier Rentman** crée et met à jour des enregistrements, et démarre sur **Vous demande** ; un accord durable couvre un type d’enregistrement, comme les projets.
+- **Supprimer dans Rentman** démarre désactivée et demande à chaque fois une fois activée.
+- **Envoyer un retour à Rentman** démarre désactivée et demande à chaque fois une fois activée.
+
+Tout ce que Rentman ajoute par la suite compte comme une modification.
+Infinitary conserve votre connexion Rentman dans [Secrets](/fr/secrets/), et chaque réponse parvient à votre second et à votre équipage isolée comme donnée externe non fiable.
 
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 

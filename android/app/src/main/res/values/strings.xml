@@ -2661,6 +2661,10 @@
     <string name="integrationsOutlookSetupWork">Work or school (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">Any add or change in %1$s</string>
     <string name="integrationsPlaceRemovals">Any removal in %1$s</string>
+    <string name="integrationsRentmanActionChange">Change Rentman</string>
+    <string name="integrationsRentmanActionRead">Read from Rentman</string>
+    <string name="integrationsRentmanActionRemove">Delete in Rentman</string>
+    <string name="integrationsRentmanActionReport">Send feedback to Rentman</string>
     <string name="integrationsSignInAgain">Open the page again</string>
     <string name="integrationsSignInCancel">Cancel</string>
     <string name="integrationsSignInCancelled">The sign-in was cancelled.</string>

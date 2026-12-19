@@ -2575,6 +2575,10 @@
     <string name="integrationsOutlookSetupWork">회사 또는 학교(Microsoft 365)</string>
     <string name="integrationsPlaceChanges">%1$s의 모든 추가 또는 변경</string>
     <string name="integrationsPlaceRemovals">%1$s의 모든 삭제</string>
+    <string name="integrationsRentmanActionChange">Rentman 변경하기</string>
+    <string name="integrationsRentmanActionRead">Rentman에서 읽기</string>
+    <string name="integrationsRentmanActionRemove">Rentman에서 삭제하기</string>
+    <string name="integrationsRentmanActionReport">Rentman에 의견 보내기</string>
     <string name="integrationsSignInAgain">페이지 다시 열기</string>
     <string name="integrationsSignInCancel">취소</string>
     <string name="integrationsSignInCancelled">로그인이 취소됐어요.</string>

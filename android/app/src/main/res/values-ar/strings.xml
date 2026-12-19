@@ -3005,6 +3005,10 @@
     <string name="integrationsOutlookSetupWork">العمل أو المدرسة (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">أي إضافة أو تغيير في %1$s</string>
     <string name="integrationsPlaceRemovals">أي حذف في %1$s</string>
+    <string name="integrationsRentmanActionChange">تغيير Rentman</string>
+    <string name="integrationsRentmanActionRead">القراءة من Rentman</string>
+    <string name="integrationsRentmanActionRemove">الحذف في Rentman</string>
+    <string name="integrationsRentmanActionReport">إرسال ملاحظات إلى Rentman</string>
     <string name="integrationsSignInAgain">فتح الصفحة مرة أخرى</string>
     <string name="integrationsSignInCancel">إلغاء</string>
     <string name="integrationsSignInCancelled">أُلغي تسجيل الدخول.</string>

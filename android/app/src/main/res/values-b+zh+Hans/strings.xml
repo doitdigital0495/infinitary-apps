@@ -2575,6 +2575,10 @@
     <string name="integrationsOutlookSetupWork">工作或学校（Microsoft 365）</string>
     <string name="integrationsPlaceChanges">%1$s 中的任何添加或更改</string>
     <string name="integrationsPlaceRemovals">%1$s 中的任何删除</string>
+    <string name="integrationsRentmanActionChange">更改 Rentman</string>
+    <string name="integrationsRentmanActionRead">从 Rentman 读取</string>
+    <string name="integrationsRentmanActionRemove">在 Rentman 中删除</string>
+    <string name="integrationsRentmanActionReport">向 Rentman 发送反馈</string>
     <string name="integrationsSignInAgain">重新打开页面</string>
     <string name="integrationsSignInCancel">取消</string>
     <string name="integrationsSignInCancelled">登录已取消。</string>

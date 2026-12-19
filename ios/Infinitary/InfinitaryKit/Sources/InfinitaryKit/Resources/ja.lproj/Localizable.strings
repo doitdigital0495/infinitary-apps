@@ -2314,6 +2314,10 @@
 "integrationsOutlookSetupWork" = "職場または学校 (Microsoft 365)";
 "integrationsPlaceChanges" = "%1$@ 内の追加や変更すべて";
 "integrationsPlaceRemovals" = "%1$@ 内の削除すべて";
+"integrationsRentmanActionChange" = "Rentman を変更する";
+"integrationsRentmanActionRead" = "Rentman から読み取る";
+"integrationsRentmanActionRemove" = "Rentman で削除する";
+"integrationsRentmanActionReport" = "Rentman にフィードバックを送る";
 "integrationsSignInAgain" = "ページをもう一度開く";
 "integrationsSignInCancel" = "キャンセル";
 "integrationsSignInCancelled" = "サインインはキャンセルされました。";

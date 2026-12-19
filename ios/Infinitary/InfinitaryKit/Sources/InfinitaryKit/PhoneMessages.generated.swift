@@ -2405,6 +2405,10 @@ public enum PhoneMessages {
     public static func `integrationsOutlookSetupWork`() -> String { PhoneWords.format("integrationsOutlookSetupWork", []) }
     public static func `integrationsPlaceChanges`(`project`: String) -> String { PhoneWords.format("integrationsPlaceChanges", [`project`]) }
     public static func `integrationsPlaceRemovals`(`project`: String) -> String { PhoneWords.format("integrationsPlaceRemovals", [`project`]) }
+    public static func `integrationsRentmanActionChange`() -> String { PhoneWords.format("integrationsRentmanActionChange", []) }
+    public static func `integrationsRentmanActionRead`() -> String { PhoneWords.format("integrationsRentmanActionRead", []) }
+    public static func `integrationsRentmanActionRemove`() -> String { PhoneWords.format("integrationsRentmanActionRemove", []) }
+    public static func `integrationsRentmanActionReport`() -> String { PhoneWords.format("integrationsRentmanActionReport", []) }
     public static func `integrationsSignInAgain`() -> String { PhoneWords.format("integrationsSignInAgain", []) }
     public static func `integrationsSignInCancel`() -> String { PhoneWords.format("integrationsSignInCancel", []) }
     public static func `integrationsSignInCancelled`() -> String { PhoneWords.format("integrationsSignInCancelled", []) }
@@ -10055,6 +10059,10 @@ extension PhoneWords {
         "integrationsOutlookSetupWork": [],
         "integrationsPlaceChanges": ["project"],
         "integrationsPlaceRemovals": ["project"],
+        "integrationsRentmanActionChange": [],
+        "integrationsRentmanActionRead": [],
+        "integrationsRentmanActionRemove": [],
+        "integrationsRentmanActionReport": [],
         "integrationsSignInAgain": [],
         "integrationsSignInCancel": [],
         "integrationsSignInCancelled": [],

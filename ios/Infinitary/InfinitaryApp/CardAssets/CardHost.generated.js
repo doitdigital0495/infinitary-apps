@@ -82499,6 +82499,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Any removal in ${project}`;
   }
+  function integrationsRentmanActionChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير Rentman`;
+      case "de":
+        return `Rentman ändern`;
+      case "es":
+        return `Cambiar Rentman`;
+      case "fr":
+        return `Modifier Rentman`;
+      case "ja":
+        return `Rentman を変更する`;
+      case "ko":
+        return `Rentman 변경하기`;
+      case "pt-BR":
+        return `Alterar o Rentman`;
+      case "ru":
+        return `Изменить данные в Rentman`;
+      case "vi":
+        return `Thay đổi trong Rentman`;
+      case "zh-Hans":
+        return `更改 Rentman`;
+      case "zh-Hant":
+        return `變更 Rentman`;
+      case "en-XA":
+        return `[Çĥáñĝé Ŕéñţɱáñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Change Rentman‬`;
+    }
+    return `Change Rentman`;
+  }
+  function integrationsRentmanActionRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `القراءة من Rentman`;
+      case "de":
+        return `Aus Rentman lesen`;
+      case "es":
+        return `Leer de Rentman`;
+      case "fr":
+        return `Lire dans Rentman`;
+      case "ja":
+        return `Rentman から読み取る`;
+      case "ko":
+        return `Rentman에서 읽기`;
+      case "pt-BR":
+        return `Ler do Rentman`;
+      case "ru":
+        return `Читать из Rentman`;
+      case "vi":
+        return `Đọc từ Rentman`;
+      case "zh-Hans":
+        return `从 Rentman 读取`;
+      case "zh-Hant":
+        return `從 Rentman 讀取`;
+      case "en-XA":
+        return `[Ŕéáð ƒŕöɱ Ŕéñţɱáñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read from Rentman‬`;
+    }
+    return `Read from Rentman`;
+  }
+  function integrationsRentmanActionRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحذف في Rentman`;
+      case "de":
+        return `In Rentman löschen`;
+      case "es":
+        return `Eliminar en Rentman`;
+      case "fr":
+        return `Supprimer dans Rentman`;
+      case "ja":
+        return `Rentman で削除する`;
+      case "ko":
+        return `Rentman에서 삭제하기`;
+      case "pt-BR":
+        return `Excluir no Rentman`;
+      case "ru":
+        return `Удалить в Rentman`;
+      case "vi":
+        return `Xóa trong Rentman`;
+      case "zh-Hans":
+        return `在 Rentman 中删除`;
+      case "zh-Hant":
+        return `在 Rentman 中刪除`;
+      case "en-XA":
+        return `[Ðéļéţé îñ Ŕéñţɱáñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete in Rentman‬`;
+    }
+    return `Delete in Rentman`;
+  }
+  function integrationsRentmanActionReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال ملاحظات إلى Rentman`;
+      case "de":
+        return `Feedback an Rentman senden`;
+      case "es":
+        return `Enviar comentarios a Rentman`;
+      case "fr":
+        return `Envoyer un retour à Rentman`;
+      case "ja":
+        return `Rentman にフィードバックを送る`;
+      case "ko":
+        return `Rentman에 의견 보내기`;
+      case "pt-BR":
+        return `Enviar feedback ao Rentman`;
+      case "ru":
+        return `Отправить отзыв в Rentman`;
+      case "vi":
+        return `Gửi phản hồi cho Rentman`;
+      case "zh-Hans":
+        return `向 Rentman 发送反馈`;
+      case "zh-Hant":
+        return `向 Rentman 傳送意見`;
+      case "en-XA":
+        return `[Šéñð ƒééðƀáçķ ţö Ŕéñţɱáñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send feedback to Rentman‬`;
+    }
+    return `Send feedback to Rentman`;
+  }
   function integrationsSignInAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -221809,6 +221933,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOutlookSetupWork,
     integrationsPlaceChanges,
     integrationsPlaceRemovals,
+    integrationsRentmanActionChange,
+    integrationsRentmanActionRead,
+    integrationsRentmanActionRemove,
+    integrationsRentmanActionReport,
     integrationsSignInAgain,
     integrationsSignInCancel,
     integrationsSignInCancelled,
@@ -228139,6 +228267,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOutlookSetupWork": [],
     "integrationsPlaceChanges": ["project"],
     "integrationsPlaceRemovals": ["project"],
+    "integrationsRentmanActionChange": [],
+    "integrationsRentmanActionRead": [],
+    "integrationsRentmanActionRemove": [],
+    "integrationsRentmanActionReport": [],
     "integrationsSignInAgain": [],
     "integrationsSignInCancel": [],
     "integrationsSignInCancelled": [],
@@ -247006,6 +247138,12 @@ ${startersHtml()}`;
        * (docs/integrations.md, "Mollie").
        */
       mollieConnector: literal(true).optional(),
+      /**
+       * The first mate's computer shows a Rentman row's four effect actions
+       * (the `rentman-connector` contract change), so Settings → Integrations
+       * offers the Rentman chip (docs/integrations.md, "Rentman").
+       */
+      rentmanConnector: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

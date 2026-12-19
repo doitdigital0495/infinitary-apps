@@ -2314,6 +2314,10 @@
 "integrationsOutlookSetupWork" = "工作或學校（Microsoft 365）";
 "integrationsPlaceChanges" = "%1$@ 中的任何新增或變更";
 "integrationsPlaceRemovals" = "%1$@ 中的任何刪除";
+"integrationsRentmanActionChange" = "變更 Rentman";
+"integrationsRentmanActionRead" = "從 Rentman 讀取";
+"integrationsRentmanActionRemove" = "在 Rentman 中刪除";
+"integrationsRentmanActionReport" = "向 Rentman 傳送意見";
 "integrationsSignInAgain" = "重新開啟頁面";
 "integrationsSignInCancel" = "取消";
 "integrationsSignInCancelled" = "登入已取消。";

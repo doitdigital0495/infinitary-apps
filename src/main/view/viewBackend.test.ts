@@ -20,6 +20,7 @@ import {
   DEFAULT_SHELL_PREFERENCES,
   type ShellPreferences,
 } from "@shared/preferences";
+import { showsRentmanChip } from "@shared/rentman";
 import { afterEach, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { home } from "../../../tests/helpers/connectionHome";
@@ -1750,6 +1751,22 @@ it("gates thisMac.mollieConnector and the Mollie chip on homeChanges listing mol
   changes = ["outlook-connector"];
   expect(view.thisMac()).not.toHaveProperty("mollieConnector");
   expect(showsMollieChip(view.thisMac(), [])).toBe(false);
+});
+
+it("gates thisMac.rentmanConnector and the Rentman chip on homeChanges listing rentman-connector", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-rentman-connector-", () => changes, vi.fn());
+
+  expect(view.thisMac()).not.toHaveProperty("rentmanConnector");
+  expect(showsRentmanChip(view.thisMac(), [])).toBe(false);
+
+  changes = ["outlook-connector", "mollie-connector"];
+  expect(view.thisMac()).not.toHaveProperty("rentmanConnector");
+  expect(showsRentmanChip(view.thisMac(), [])).toBe(false);
+
+  changes = ["mollie-connector", "rentman-connector"];
+  expect(view.thisMac()).toMatchObject({ rentmanConnector: true });
+  expect(showsRentmanChip(view.thisMac(), [])).toBe(true);
 });
 
 // INF-12012: a Linux package app viewing a home elsewhere installs its own update, and the tick

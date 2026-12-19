@@ -2399,6 +2399,10 @@ integrationsOutlookSetupTitle
 integrationsOutlookSetupWork		
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
+integrationsRentmanActionChange		
+integrationsRentmanActionRead		
+integrationsRentmanActionRemove		
+integrationsRentmanActionReport		
 integrationsSignInAgain		
 integrationsSignInCancel		
 integrationsSignInCancelled		

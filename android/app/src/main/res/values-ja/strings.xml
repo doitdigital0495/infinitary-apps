@@ -2575,6 +2575,10 @@
     <string name="integrationsOutlookSetupWork">職場または学校 (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">%1$s 内の追加や変更すべて</string>
     <string name="integrationsPlaceRemovals">%1$s 内の削除すべて</string>
+    <string name="integrationsRentmanActionChange">Rentman を変更する</string>
+    <string name="integrationsRentmanActionRead">Rentman から読み取る</string>
+    <string name="integrationsRentmanActionRemove">Rentman で削除する</string>
+    <string name="integrationsRentmanActionReport">Rentman にフィードバックを送る</string>
     <string name="integrationsSignInAgain">ページをもう一度開く</string>
     <string name="integrationsSignInCancel">キャンセル</string>
     <string name="integrationsSignInCancelled">サインインはキャンセルされました。</string>

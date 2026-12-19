@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "bb69960a49c61379"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Infinitary 把你的 Microsoft 登入保存在[機密](/zh-hant/secrets/)中，�
 已知的列表與查詢工具屬於讀取操作，預設為**詢問你**。
 其他所有 Mollie 工具（包含 Mollie 日後新增的工具）預設皆為關閉。
 Infinitary 會將你的 Mollie 登入憑證保存在[密鑰](/zh-hant/secrets/)中，所有回應內容都會以不可信的外部資料隔離後再交給大副與船員。
+
+#### Rentman {#rentman}
+
+**MCP 伺服器**旁的 **Rentman** 透過 Rentman 官方 MCP 伺服器（`https://mcp.rentman.net/mcp`）連線你的 Rentman 帳戶。
+
+1. 點按 **Rentman**，在瀏覽器中登入 Rentman。
+2. 你已在該位址新增的 MCP 伺服器會在更新時成為此連線，無需重新登入。
+
+Rentman 的每個工具在一次呼叫中同時包含讀取與變更，因此 Infinitary 以四個動作取代它們：
+
+- **從 Rentman 讀取**用於列出、查詢與描述記錄，預設為**詢問你**。
+- **變更 Rentman**用於建立與更新記錄，預設為**詢問你**；長期許可只適用於一類記錄，例如專案。
+- **在 Rentman 中刪除**預設為關閉，開啟後每次都會詢問。
+- **向 Rentman 傳送意見**預設為關閉，開啟後每次都會詢問。
+
+Rentman 日後新增的任何項目都視為變更。
+Infinitary 會將你的 Rentman 登入憑證保存在[密鑰](/zh-hant/secrets/)中，所有回應內容都會以不可信的外部資料隔離後再交給大副與船員。
 
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 

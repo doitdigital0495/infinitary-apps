@@ -2833,6 +2833,10 @@
     <string name="integrationsOutlookSetupWork">Рабочая или учебная (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">Любое добавление или изменение в проекте %1$s</string>
     <string name="integrationsPlaceRemovals">Любое удаление в проекте %1$s</string>
+    <string name="integrationsRentmanActionChange">Изменить данные в Rentman</string>
+    <string name="integrationsRentmanActionRead">Читать из Rentman</string>
+    <string name="integrationsRentmanActionRemove">Удалить в Rentman</string>
+    <string name="integrationsRentmanActionReport">Отправить отзыв в Rentman</string>
     <string name="integrationsSignInAgain">Открыть страницу снова</string>
     <string name="integrationsSignInCancel">Отменить</string>
     <string name="integrationsSignInCancelled">Вход отменён.</string>

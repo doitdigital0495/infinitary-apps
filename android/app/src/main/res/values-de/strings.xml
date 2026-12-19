@@ -2661,6 +2661,10 @@
     <string name="integrationsOutlookSetupWork">Geschäftlich oder Schule (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">Jedes Hinzufügen oder Ändern in %1$s</string>
     <string name="integrationsPlaceRemovals">Jedes Entfernen in %1$s</string>
+    <string name="integrationsRentmanActionChange">Rentman ändern</string>
+    <string name="integrationsRentmanActionRead">Aus Rentman lesen</string>
+    <string name="integrationsRentmanActionRemove">In Rentman löschen</string>
+    <string name="integrationsRentmanActionReport">Feedback an Rentman senden</string>
     <string name="integrationsSignInAgain">Seite erneut öffnen</string>
     <string name="integrationsSignInCancel">Abbrechen</string>
     <string name="integrationsSignInCancelled">Die Anmeldung wurde abgebrochen.</string>

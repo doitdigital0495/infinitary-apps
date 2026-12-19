@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "rentman-connector",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Connect Rentman from Settings → Integrations, with reads, changes and deletes kept apart",
+      "body": "A Rentman button beside MCP server in Settings → Integrations connects your Rentman account through Rentman's own MCP server. Rentman's tools each mix reading and changing in one call, so Infinitary shows four actions instead: read, change, delete and send feedback. Reading and changing start at Asks you, a lasting yes to change covers one kind of record such as projects, and delete and feedback start switched off and ask every time. A Rentman server you already added is converted when you update, keeps its sign-in, and starts again at Asks you. Every answer reaches your first mate and your crew fenced as untrusted data from outside.",
+      "noPicture": "The change adds one button that looks like the other one-press connection buttons beside it, and a row whose four actions use the existing action list.",
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

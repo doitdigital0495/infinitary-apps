@@ -2575,6 +2575,10 @@
     <string name="integrationsOutlookSetupWork">Công việc hoặc trường học (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">Mọi thao tác thêm hoặc thay đổi trong %1$s</string>
     <string name="integrationsPlaceRemovals">Mọi thao tác xóa trong %1$s</string>
+    <string name="integrationsRentmanActionChange">Thay đổi trong Rentman</string>
+    <string name="integrationsRentmanActionRead">Đọc từ Rentman</string>
+    <string name="integrationsRentmanActionRemove">Xóa trong Rentman</string>
+    <string name="integrationsRentmanActionReport">Gửi phản hồi cho Rentman</string>
     <string name="integrationsSignInAgain">Mở lại trang</string>
     <string name="integrationsSignInCancel">Hủy</string>
     <string name="integrationsSignInCancelled">Đã hủy đăng nhập.</string>

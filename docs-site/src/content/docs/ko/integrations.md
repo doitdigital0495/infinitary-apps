@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "bb69960a49c61379"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Infinitary는 Microsoft 로그인을 [비밀 정보](/ko/secrets/)에 보관하�
 알려진 목록 및 조회 도구는 읽기 도구로 분류되며 **확인 후 실행**으로 시작합니다.
 Mollie가 나중에 추가하는 새 도구를 포함해 그 밖의 모든 Mollie 도구는 꺼진 상태로 시작합니다.
 Infinitary는 Mollie 로그인을 [시크릿](/ko/secrets/)에 보관하며, 모든 응답은 신뢰할 수 없는 외부 데이터로 격리되어 일등항해사와 크루에게 전달됩니다.
+
+#### Rentman {#rentman}
+
+**MCP 서버** 옆의 **Rentman**은 Rentman 자체 MCP 서버(`https://mcp.rentman.net/mcp`)를 통해 Rentman 계정에 연결합니다.
+
+1. **Rentman**을 누르고 브라우저에서 Rentman에 로그인하세요.
+2. 해당 주소로 이미 추가한 MCP 서버는 업데이트할 때 새 로그인 없이 이 연결이 됩니다.
+
+Rentman의 각 도구는 한 번의 호출에 읽기와 변경이 섞여 있으므로, Infinitary는 그 대신 네 가지 동작을 보여 줍니다.
+
+- **Rentman에서 읽기**는 레코드를 나열하고 조회하고 설명하며 **확인 후 실행**으로 시작합니다.
+- **Rentman 변경하기**는 레코드를 만들고 수정하며 **확인 후 실행**으로 시작합니다. 지속 허용은 프로젝트 같은 한 종류의 레코드에 적용됩니다.
+- **Rentman에서 삭제하기**는 꺼진 상태로 시작하며, 켜면 매번 확인합니다.
+- **Rentman에 의견 보내기**는 꺼진 상태로 시작하며, 켜면 매번 확인합니다.
+
+Rentman이 나중에 추가하는 것은 모두 변경으로 취급됩니다.
+Infinitary는 Rentman 로그인을 [시크릿](/ko/secrets/)에 보관하며, 모든 응답은 신뢰할 수 없는 외부 데이터로 격리되어 일등항해사와 크루에게 전달됩니다.
 
 #### 직접 만든 앱이 필요한 서버 {#a-server-that-needs-an-app-of-your-own}
 

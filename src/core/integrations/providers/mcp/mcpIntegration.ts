@@ -27,6 +27,7 @@ import {
   OUTLOOK_ABOUT,
   OUTLOOK_DATA_FENCE,
 } from "@shared/outlook";
+import { isRentmanAddress } from "@shared/rentman";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
@@ -79,6 +80,7 @@ import { OutlookGraphError } from "./outlookGraph";
 import { OutlookSignInError } from "./outlookSignIn";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
+import { RENTMAN_ABOUT, rentmanRoute } from "./rentman";
 import { type McpRuns, McpRunsError, parseRuns, runsWithKeys, STAYS_ON_LINE } from "./runs";
 import {
   expiryOf,
@@ -89,7 +91,13 @@ import {
 } from "./signIn";
 import { SLACK_ABOUT, slackRateWaits } from "./slack";
 import { isSlackEvent, slackApiReach, slackEventLooks } from "./slackEvents";
-import { type McpSavedServer, type McpSavedSignIn, McpServerStore, McpSignInStore } from "./store";
+import {
+  freeId,
+  type McpSavedServer,
+  type McpSavedSignIn,
+  McpServerStore,
+  McpSignInStore,
+} from "./store";
 
 /**
  * MCP servers as integrations (docs/integrations.md, "MCP servers"; INF-775
@@ -246,13 +254,12 @@ export function mcpIntegration(
   /** The network class each sign-in address the broker sends to was reached under. */
   const brokerNetworks = new Map<string, NonNullable<McpSavedServer["network"]>>();
   const slackWaits = slackRateWaits(now);
-  /** The address a saved line's address is reached at: Slack's or Mollie's stand-in in a run that names one. */
+  /** The address a saved line's address is reached at: Slack's, Mollie's or Rentman's stand-in in a run that names one. */
   const reachOf = (address: string): string =>
-    options.slackReach && isSlackAddress(address)
-      ? options.slackReach
-      : options.mollieReach && isMollieAddress(address)
-        ? options.mollieReach
-        : address;
+    (options.slackReach && isSlackAddress(address) && options.slackReach) ||
+    (options.mollieReach && isMollieAddress(address) && options.mollieReach) ||
+    (options.rentmanReach && isRentmanAddress(address) && options.rentmanReach) ||
+    address;
 
   const save = (next: McpSavedServer[]) => {
     store.write(next);
@@ -1212,7 +1219,14 @@ export function mcpIntegration(
     const isSlack = isSlackAddress(server.runs.trim());
     const isMollie = isMollieRuns(server.runs);
     const meta = mollieRowMeta(server.runs, committedSignInOf(server.id), server.health);
-    const about = isOutlook ? OUTLOOK_ABOUT : isSlack ? SLACK_ABOUT : meta.about;
+    const isRentman = isRentmanAddress(server.runs.trim());
+    const about = isOutlook
+      ? OUTLOOK_ABOUT
+      : isSlack
+        ? SLACK_ABOUT
+        : isRentman
+          ? RENTMAN_ABOUT
+          : meta.about;
     return {
       id: server.id,
       account: isOutlook ? outlook.accountOf(server.id) : null,
@@ -1223,7 +1237,7 @@ export function mcpIntegration(
       runs: server.runs,
       ...runsAtOf(server.runs),
       ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
-      actions: actionsOf(server, isSlack, isOutlook, isMollie),
+      actions: actionsOf(server, isSlack, isOutlook, isMollie, isRentman),
       ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
@@ -1584,7 +1598,13 @@ export function mcpIntegration(
           ),
         };
       }
-      const tool = server.tools.find((entry) => entry.action === action);
+      // Rentman's four actions pick the tool by `resource`; its tools' own action names are not offered.
+      const routed = isRentmanAddress(server.runs.trim())
+        ? rentmanRoute(server, action, input)
+        : undefined;
+      if (routed && "refusal" in routed) return { text: routed.refusal, refused: "invalid" };
+      const tool = routed?.tool ?? server.tools.find((entry) => entry.action === action);
+      const toolInput = routed?.arguments ?? (input as Record<string, unknown>);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
       const slack = isSlackAddress(server.runs.trim());
       const waiting = slack ? slackWaits.refusal(id, tool.tool) : undefined;
@@ -1598,7 +1618,7 @@ export function mcpIntegration(
         // The library cancels an aborted request the way the server's era
         // hears it: notifications/cancelled, or the request's own stream
         // closed on a modern HTTP server.
-        const params = { name: tool.tool, arguments: input as Record<string, unknown> };
+        const params = { name: tool.tool, arguments: toolInput };
         result = (await (signal
           ? link.client.callTool(params, { signal })
           : link.client.callTool(params))) as CallToolResult;
@@ -1733,29 +1753,6 @@ function keptWords(state: UseState, name: string, keys: IntegrationKeys): string
     default:
       return `${name} did not start: a key or your decisions changed while it waited. Try again.`;
   }
-}
-
-/**
- * An id for a new server from its name: `mcp-` and the name's words, never
- * one in use or one `claim` refuses.
- */
-function freeId(
-  name: string,
-  servers: readonly McpSavedServer[],
-  claim: (id: string) => boolean = () => true,
-): string {
-  const words =
-    name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 36)
-      .replace(/-+$/, "") || "server";
-  const base = `mcp-${words}`;
-  const taken = new Set(servers.map((server) => server.id));
-  let id = base;
-  for (let count = 2; taken.has(id) || !claim(id); count++) id = `${base}-${count}`;
-  return id;
 }
 
 function wordsOf(error: unknown, link?: Link): string {

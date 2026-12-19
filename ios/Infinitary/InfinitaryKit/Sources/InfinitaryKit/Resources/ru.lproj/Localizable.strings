@@ -2314,6 +2314,10 @@
 "integrationsOutlookSetupWork" = "Рабочая или учебная (Microsoft 365)";
 "integrationsPlaceChanges" = "Любое добавление или изменение в проекте %1$@";
 "integrationsPlaceRemovals" = "Любое удаление в проекте %1$@";
+"integrationsRentmanActionChange" = "Изменить данные в Rentman";
+"integrationsRentmanActionRead" = "Читать из Rentman";
+"integrationsRentmanActionRemove" = "Удалить в Rentman";
+"integrationsRentmanActionReport" = "Отправить отзыв в Rentman";
 "integrationsSignInAgain" = "Открыть страницу снова";
 "integrationsSignInCancel" = "Отменить";
 "integrationsSignInCancelled" = "Вход отменён.";

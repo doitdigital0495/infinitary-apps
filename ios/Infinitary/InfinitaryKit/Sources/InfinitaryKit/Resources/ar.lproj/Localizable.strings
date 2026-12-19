@@ -2314,6 +2314,10 @@
 "integrationsOutlookSetupWork" = "العمل أو المدرسة (Microsoft 365)";
 "integrationsPlaceChanges" = "أي إضافة أو تغيير في %1$@";
 "integrationsPlaceRemovals" = "أي حذف في %1$@";
+"integrationsRentmanActionChange" = "تغيير Rentman";
+"integrationsRentmanActionRead" = "القراءة من Rentman";
+"integrationsRentmanActionRemove" = "الحذف في Rentman";
+"integrationsRentmanActionReport" = "إرسال ملاحظات إلى Rentman";
 "integrationsSignInAgain" = "فتح الصفحة مرة أخرى";
 "integrationsSignInCancel" = "إلغاء";
 "integrationsSignInCancelled" = "أُلغي تسجيل الدخول.";

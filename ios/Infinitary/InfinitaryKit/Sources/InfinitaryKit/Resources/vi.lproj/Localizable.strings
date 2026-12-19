@@ -2314,6 +2314,10 @@
 "integrationsOutlookSetupWork" = "Công việc hoặc trường học (Microsoft 365)";
 "integrationsPlaceChanges" = "Mọi thao tác thêm hoặc thay đổi trong %1$@";
 "integrationsPlaceRemovals" = "Mọi thao tác xóa trong %1$@";
+"integrationsRentmanActionChange" = "Thay đổi trong Rentman";
+"integrationsRentmanActionRead" = "Đọc từ Rentman";
+"integrationsRentmanActionRemove" = "Xóa trong Rentman";
+"integrationsRentmanActionReport" = "Gửi phản hồi cho Rentman";
 "integrationsSignInAgain" = "Mở lại trang";
 "integrationsSignInCancel" = "Hủy";
 "integrationsSignInCancelled" = "Đã hủy đăng nhập.";

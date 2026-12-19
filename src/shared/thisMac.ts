@@ -211,6 +211,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * (docs/integrations.md, "Mollie").
      */
     mollieConnector: z.literal(true).optional(),
+    /**
+     * The first mate's computer shows a Rentman row's four effect actions
+     * (the `rentman-connector` contract change), so Settings → Integrations
+     * offers the Rentman chip (docs/integrations.md, "Rentman").
+     */
+    rentmanConnector: z.literal(true).optional(),
     homeUsageTaskSort: z.literal(true).optional(),
     /**
      * What this Mac's cards ask of the first mate there, read from its latest

@@ -256,6 +256,23 @@ Known list and look-up tools read and start at **Asks you**.
 Every other Mollie tool, including new tools Mollie adds later, starts switched off.
 Infinitary keeps your Mollie sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
 
+#### Rentman
+
+**Rentman**, beside **MCP server**, connects your Rentman account through Rentman's own MCP server (`https://mcp.rentman.net/mcp`).
+
+1. Press **Rentman** and sign in to Rentman in your browser.
+2. A Rentman server you already added at that address becomes this connection when you update, with no new sign-in.
+
+Each Rentman tool mixes reading and changing in one call, so Infinitary shows four actions in their place:
+
+- **Read from Rentman** lists, looks up and describes records, and starts at **Asks you**.
+- **Change Rentman** creates and updates records, and starts at **Asks you**; a lasting yes covers one kind of record, such as projects.
+- **Delete in Rentman** starts switched off and asks every time once you turn it on.
+- **Send feedback to Rentman** starts switched off and asks every time once you turn it on.
+
+Anything Rentman adds later counts as a change.
+Infinitary keeps your Rentman sign-in in [Secrets](/secrets/), and every answer reaches your first mate and your crew fenced as untrusted data from outside.
+
 #### A server that needs an app of your own
 
 Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.

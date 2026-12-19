@@ -2314,6 +2314,10 @@
 "integrationsOutlookSetupWork" = "Trabajo o escuela (Microsoft 365)";
 "integrationsPlaceChanges" = "Cualquier adición o cambio en %1$@";
 "integrationsPlaceRemovals" = "Cualquier eliminación en %1$@";
+"integrationsRentmanActionChange" = "Cambiar Rentman";
+"integrationsRentmanActionRead" = "Leer de Rentman";
+"integrationsRentmanActionRemove" = "Eliminar en Rentman";
+"integrationsRentmanActionReport" = "Enviar comentarios a Rentman";
 "integrationsSignInAgain" = "Abrir la página otra vez";
 "integrationsSignInCancel" = "Cancelar";
 "integrationsSignInCancelled" = "Se canceló el inicio de sesión.";

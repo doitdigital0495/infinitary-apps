@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "bb69960a49c61379"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Infinitary 把你的 Microsoft 登录保存在[机密](/zh-hans/secrets/)中，�
 已知的列表和查询工具属于读取操作，默认处于**询问你**状态。
 其他所有 Mollie 工具（包括 Mollie 日后新增的工具）默认均处于关闭状态。
 Infinitary 会将你的 Mollie 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
+
+#### Rentman {#rentman}
+
+**MCP 服务器**旁的 **Rentman** 通过 Rentman 官方 MCP 服务器（`https://mcp.rentman.net/mcp`）连接你的 Rentman 账户。
+
+1. 点击 **Rentman**，在浏览器中登录 Rentman。
+2. 你已在该地址添加的 MCP 服务器会在更新时变为此连接，无需重新登录。
+
+Rentman 的每个工具在一次调用中同时包含读取和更改，因此 Infinitary 用四个操作取代它们：
+
+- **从 Rentman 读取**用于列出、查询和描述记录，默认处于**询问你**状态。
+- **更改 Rentman**用于创建和更新记录，默认处于**询问你**状态；长期许可只适用于一类记录，例如项目。
+- **在 Rentman 中删除**默认关闭，开启后每次都会询问。
+- **向 Rentman 发送反馈**默认关闭，开启后每次都会询问。
+
+Rentman 日后新增的任何内容都按更改处理。
+Infinitary 会将你的 Rentman 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}
 

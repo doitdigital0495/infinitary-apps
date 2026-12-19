@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "bb69960a49c61379"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Infinitary は Microsoft のサインインを[シークレット](/ja/secrets/)
 既知の一覧取得・照会ツールは読み取り扱いで**毎回確認**から始まります。
 Mollie が後から追加する新しいツールを含め、その他のすべての Mollie ツールはオフの状態で始まります。
 Infinitary は Mollie のサインインを[シークレット](/ja/secrets/)に保管し、すべての応答は信頼できない外部データとして区切られて一等航海士とクルーに届きます。
+
+#### Rentman {#rentman}
+
+**MCP サーバー**の隣にある **Rentman** は、Rentman 自身の MCP サーバー（`https://mcp.rentman.net/mcp`）経由で Rentman アカウントに接続します。
+
+1. **Rentman** を押し、ブラウザで Rentman にサインインします。
+2. そのアドレスですでに追加済みの MCP サーバーは、アップデート時に新たなサインインなしでこの接続になります。
+
+Rentman の各ツールは 1 回の呼び出しで読み取りと変更が混ざるため、Infinitary はその代わりに 4 つのアクションを表示します。
+
+- **Rentman から読み取る**は、レコードの一覧表示・照会・説明を行い、**毎回確認**から始まります。
+- **Rentman を変更する**は、レコードの作成と更新を行い、**毎回確認**から始まります。常時許可はプロジェクトなど 1 種類のレコードに適用されます。
+- **Rentman で削除する**はオフの状態で始まり、オンにすると毎回確認します。
+- **Rentman にフィードバックを送る**はオフの状態で始まり、オンにすると毎回確認します。
+
+Rentman が後から追加するものはすべて変更として扱われます。
+Infinitary は Rentman のサインインを[シークレット](/ja/secrets/)に保管し、すべての応答は信頼できない外部データとして区切られて一等航海士とクルーに届きます。
 
 #### 自分のアプリが必要なサーバー {#a-server-that-needs-an-app-of-your-own}
 

@@ -7,6 +7,7 @@ import {
   MCP_OWN_APPS,
   MOLLIE_CONNECTOR,
   OUTLOOK_CONNECTOR,
+  RENTMAN_CONNECTOR,
   SIGN_IN_ATTEMPTS,
 } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
@@ -860,6 +861,9 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, MOLLIE_CONNECTOR)
         ? { mollieConnector: true as const }
+        : {}),
+      ...(listsChange(state.homeChanges, RENTMAN_CONNECTOR)
+        ? { rentmanConnector: true as const }
         : {}),
       ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
         ? { homeUsageTaskSort: true as const }
