@@ -842,7 +842,7 @@ The values never reach a crewmate: it asks for the typing and reads only that it
 This is for a site whose sign-in the captain does not do by hand, such as a separate account made for the crew; a code sent to a phone is not covered, and the captain signs in for that ("Signed-in sites").
 
 **Keeping it.**
-Settings → Secrets, under Signed-in sites, and on a window on another computer Settings → General, under Website sign-ins, offers Add a login (`WebsiteSignInsSection`, `inf:browser:sign-ins:add-login`): the site, then the username and the password typed only in `SecretField`, and the site's rule, `Use it without asking` or `Ask me each time`.
+Settings → Secrets, under Signed-in sites, and on a window on another computer Settings → General, under Website sign-ins, offers Add a login (only where Secrets is offered) (`WebsiteSignInsSection`, `inf:browser:sign-ins:add-login`): the site, then the username and the password typed only in `SecretField`, and the site's rule, `Use it without asking` or `Ask me each time`.
 `WebLogins.add` (`src/core/browser/webLogins.ts`) keeps two hidden Secrets entries of the `web-login` consumer and lists them as the `login` of the site's entry in `WebSignIns`, with the rule on that entry (`automatic`); the entry holds only the two entries' references, never a value.
 The site is the host the captain typed, without `www.` or a path, subdomains kept (`loginSiteOf`), and a field of that host or any name under it takes the login; only for a page on this computer, `localhost` or `127.0.0.1` with its port is a site too, which the end-to-end journey uses.
 A site that already has a login replaces it and forgets the old two entries.

@@ -603,3 +603,28 @@ describe("a field a kept login was typed into", () => {
     expect(page.text).toContain('"visible words"');
   });
 });
+
+describe("scrubbing a kept login's values from an answer", () => {
+  const SECRET = "Tr0ub4dor&3-horse";
+  const answer = {
+    text: `Welcome ${SECRET}`,
+    page: { title: `Hi ${SECRET}`, url: `https://x.example/?p=${SECRET}`, did: `saw ${SECRET}` },
+    diagnostics: {
+      show: "console" as const,
+      total: 1,
+      counts: { log: 1 },
+      rows: [{ level: "log", text: `typed ${SECRET}` }],
+    },
+  };
+
+  it("takes the values out of the words, the page facts and the console rows", () => {
+    const refs = book();
+    refs.noteKeptValues([SECRET]);
+    expect(JSON.stringify(refs.scrubKept(answer))).not.toContain(SECRET);
+    expect(refs.scrubKept(answer).diagnostics.rows[0]?.text).toBe("typed [kept login]");
+  });
+
+  it("changes nothing on a page no login was typed into", () => {
+    expect(book().scrubKept(answer)).toBe(answer);
+  });
+});

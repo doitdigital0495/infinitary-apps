@@ -160,8 +160,10 @@ export { integrationKeys } from './tests/helpers/integrationKeys';`,
     // The page echoed both values in its own heading and its console, and neither reaches the crewmate.
     expect(after).toContain("[kept login]");
     const logged = await call("inspect", { show: "console" });
-    expect(logged.text).not.toContain(USERNAME);
-    expect(logged.text).not.toContain(PASSWORD);
+    // The whole answer, not only its words: the shell also prints the console rows, the title and the page facts.
+    expect(JSON.stringify(logged)).not.toContain(USERNAME);
+    expect(JSON.stringify(logged)).not.toContain(PASSWORD);
+    expect(JSON.stringify(logged)).toContain("typed [kept login]");
     const picture = await call("capture", {});
     expect(picture.image).toBeUndefined();
     // Another site gets nothing: the same server under another name holds no kept login.

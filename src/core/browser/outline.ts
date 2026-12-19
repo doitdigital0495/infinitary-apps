@@ -26,6 +26,7 @@
 import { cutText } from "@shared/textCut";
 import { hideKeys } from "../keyFormats";
 import { browserCommand } from "./commandWords";
+import type { DiagnosticsList } from "./diagnostics";
 
 /** One accessibility node, as the host reads it off the page. */
 export type BrowserNode = {
@@ -66,6 +67,15 @@ export function parseRef(ref: string): { book: number; control: number } | undef
   const match = /^g(\d+):e(\d+)$/.exec(ref.trim().toLowerCase());
   return match ? { book: Number(match[1]), control: Number(match[2]) } : undefined;
 }
+
+/** The parts of a crewmate's answer that can carry a page's words (`BrowserAnswer`). */
+type KeptScrubbable = {
+  text: string;
+  body?: string;
+  page?: { title: string; url: string; did: string };
+  diagnostics?: DiagnosticsList;
+  pages?: { title: string; url: string }[];
+};
 
 /**
  * The refs of one document: the same element keeps its ref across reads,
@@ -143,8 +153,12 @@ export class RefBook {
     this.keptValues = [...this.keptValues, ...values.filter((value) => value.length >= 3)];
   }
 
-  /** An answer with this page's kept login values taken out. */
-  scrubKept<T extends { text: string; body?: string }>(answer: T): T {
+  /**
+   * An answer with this page's kept login values taken out of everything a
+   * crewmate's shell prints: its words and body, the page's title, address
+   * and what was done, the console rows and the network addresses.
+   */
+  scrubKept<T extends KeptScrubbable>(answer: T): T {
     if (this.keptValues.length === 0) return answer;
     const clean = (text: string): string =>
       this.keptValues.reduce(
@@ -152,10 +166,35 @@ export class RefBook {
         (words, value) => words.split(value).join("[kept login]"),
         text,
       );
+    const { page, diagnostics, pages } = answer;
     return {
       ...answer,
       text: clean(answer.text),
       ...(answer.body ? { body: clean(answer.body) } : {}),
+      ...(page
+        ? {
+            page: { ...page, title: clean(page.title), url: clean(page.url), did: clean(page.did) },
+          }
+        : {}),
+      ...(diagnostics?.show === "console" && diagnostics.rows
+        ? {
+            diagnostics: {
+              ...diagnostics,
+              rows: diagnostics.rows.map((row) => ({ ...row, text: clean(row.text) })),
+            },
+          }
+        : {}),
+      ...(diagnostics?.show === "network"
+        ? {
+            diagnostics: {
+              ...diagnostics,
+              rows: diagnostics.rows.map((row) => ({ ...row, url: clean(row.url) })),
+            },
+          }
+        : {}),
+      ...(pages
+        ? { pages: pages.map((one) => ({ ...one, title: clean(one.title), url: clean(one.url) })) }
+        : {}),
     };
   }
 

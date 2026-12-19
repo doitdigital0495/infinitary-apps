@@ -476,6 +476,7 @@ export function WebsiteSignInsSectionView({
 export function WebsiteSignInsSection({ inSecrets = false }: { inSecrets?: boolean } = {}) {
   const place = useFirstMatePlace();
   const disabled = useShellStore((s) => s.browserDisabled);
+  const secretsShown = useShellStore((s) => s.secretsShown);
   const [view, setView] = useState<SavedSignInsView | null>(null);
   const [removing, setRemoving] = useState<(SignInPlace & { site: string }) | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -563,7 +564,7 @@ export function WebsiteSignInsSection({ inSecrets = false }: { inSecrets?: boole
         ? { onAutomatic: (signIn, allowed, where) => void automatic(signIn, allowed, where) }
         : {})}
       onRemoveAll={(where) => void removeAll(where)}
-      {...(!disabled ? { onAddLogin: addLogin } : {})}
+      {...(!disabled && secretsShown ? { onAddLogin: addLogin } : {})}
       inSecrets={inSecrets}
     />
   );
