@@ -568,7 +568,7 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
       "cancel-in-progress": false,
     });
     // A step with no condition runs only when every step before it passed.
-    for (const step of steps.slice(0, order[4] + 1)) {
+    for (const step of steps.slice(0, (order.at(-1) ?? -1) + 1)) {
       expect(step.if, step.name).toBeUndefined();
       expect(step["continue-on-error"], step.name).toBeUndefined();
     }
