@@ -1,7 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { useShellStore } from "../app/shellStore";
+import { useShellStore } from "../app/store";
 import { Button, SecretField, type SecretFieldHandle } from "../design";
 import { plusIcon } from "./ForgeSection";
 import { SettingError } from "./settingRows";
@@ -87,7 +87,7 @@ export function ClickUpSetup({
         <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
           {m.integrationsOnePasswordCancel()}
         </Button>
-        <Button type="submit" variant="primary" size="sm" disabled={busy} data-clickup-submit="">
+        <Button type="submit" variant="primary" size="sm" disabled={busy}>
           {busy
             ? m.integrationsOnePasswordConnecting()
             : replace
