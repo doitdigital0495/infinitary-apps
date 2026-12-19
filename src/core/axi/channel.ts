@@ -1339,7 +1339,9 @@ export class AxiChannel {
             help:
               receipt.reason === "confirmation"
                 ? SECRETS_CHECK_WORDS.cannotConfirm
-                : SECRETS_CHECK_WORDS.refused,
+                : receipt.reason === "onepassword-prompt" && receipt.where
+                  ? SECRETS_CHECK_WORDS.onePasswordPrompt(receipt.where)
+                  : SECRETS_CHECK_WORDS.refused,
           };
         }
         case "secrets.bring": {

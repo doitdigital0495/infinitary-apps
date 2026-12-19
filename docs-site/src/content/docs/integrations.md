@@ -390,12 +390,18 @@ See [The crew's browser](/the-crews-browser/#private-sites).
 
 ## 1Password
 
-1Password connects a 1Password service account as a live source for [Secrets](/secrets/#link-from-1password).
+1Password connects your own 1Password account, or a 1Password service account, as a live source for [Secrets](/secrets/#link-from-1password).
 It exposes no agent actions: your first mate and crew never browse your vaults or call 1Password directly.
 
 1. Under **Connections**, choose **1Password**.
-2. Paste your 1Password service account token into the masked token field and choose **Connect 1Password**.
+2. Choose **Your own 1Password account** and type the account name your 1Password app shows, or choose **A service account**, paste its token into the masked token field and choose **Connect 1Password**.
 3. Infinitary keeps the token hidden in Secrets, lists the vaults the token can reach, recommends a read-only token, and warns you if it reaches more than one vault.
 
 Use a read-only service account limited to one dedicated vault.
 Choose **Replace token** to rotate the service account token, or **Disconnect** to forget the token and remove every linked 1Password item from Secrets.
+
+For your own account, open the 1Password app on the computer that keeps Secrets, choose **Settings**, then **Developer**, and turn on **Integrate with other apps**.
+1Password's own prompt names Infinitary and asks you to approve it, and asks again after 10 idle minutes or a lock.
+Infinitary never keeps your account password or Secret Key, and reads only the items you link, although 1Password grants it your whole account.
+A run that waits on the prompt for 5 minutes ends as unavailable, and your crew is told which computer to approve it on.
+Where that computer has no 1Password app or no screen, Settings says so and offers the service account.

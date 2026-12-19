@@ -2347,11 +2347,22 @@ integrationsMcpSignInResult	name
 integrationsMcpWindowsOpensWithApp	file	
 integrationsMollieUnverifiedSignIn		
 integrationsMollieWriteScopeRefused	scopes	
+integrationsOnePasswordAccountAdvice		
+integrationsOnePasswordAccountHint	computer	
+integrationsOnePasswordAccountLinked	account	
+integrationsOnePasswordAccountName		
+integrationsOnePasswordAccountNamePlaceholder		
 integrationsOnePasswordCancel		
 integrationsOnePasswordConnect		
+integrationsOnePasswordConnectAccount		
 integrationsOnePasswordConnecting		
 integrationsOnePasswordDisconnect		
+integrationsOnePasswordMode		
+integrationsOnePasswordModeAccount		
+integrationsOnePasswordModeService		
 integrationsOnePasswordNoActions		
+integrationsOnePasswordNoApp	computer	
+integrationsOnePasswordNoScreen	computer	
 integrationsOnePasswordNoVaults		
 integrationsOnePasswordReadOnlyAdvice		
 integrationsOnePasswordReplace		

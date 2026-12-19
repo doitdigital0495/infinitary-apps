@@ -72,7 +72,10 @@ export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "session
 export function startHomeIntegrations(options: {
   host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage" | "outlookMcpProcess">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
-  standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir" | "onepassword">;
+  standIns: Pick<
+    StandIns,
+    "integrationDir" | "inboxLinkDir" | "onepassword" | "onepasswordPromptMs"
+  >;
   /** The folder of the app's own task commands, the inbox's among them. */
   axiBinDir: string;
   forgeSignIns: ForgeSignIns;
@@ -98,6 +101,8 @@ export function startHomeIntegrations(options: {
   forgetLinks: (connection: string) => Promise<string[]>;
   /** Points the links a restore brought here at the 1Password connection just made. */
   rejoinLinks: () => Promise<void>;
+  /** This computer's name, for words about where 1Password's prompt waits. */
+  computerName?: () => string;
   /** Called when 1Password connection state changes so Settings -> Secrets refreshes. */
   onOnePasswordChanged?: () => void;
 }): HomeIntegrations {
@@ -192,6 +197,14 @@ export function startHomeIntegrations(options: {
     client: standIns.onepassword
       ? standInOnePasswordClient(standIns.onepassword)
       : sdkOnePasswordClient(host.app.version),
+    desktopClient: standIns.onepassword
+      ? standInOnePasswordClient(standIns.onepassword, "desktop")
+      : sdkOnePasswordClient(host.app.version, "desktop"),
+    ...(options.computerName ? { computerName: options.computerName } : {}),
+    ...(standIns.onepassword ? { desktopState: () => "available" as const } : {}),
+    ...(standIns.onepassword && standIns.onepasswordPromptMs
+      ? { promptMs: standIns.onepasswordPromptMs }
+      : {}),
     connectionRef: () => integrationSettings.connections()[ONEPASSWORD_ID]?.ref,
     isPaused: () => integrationSettings.read()[ONEPASSWORD_ID]?.paused === true,
     forgetLinks: options.forgetLinks,

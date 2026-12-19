@@ -55,3 +55,18 @@ export type LinkedSecretSource = {
   /** Reads the current value live from the source. Returns undefined when unavailable. */
   read(target: LinkedSecretTarget): Promise<LinkedSecretRead | undefined>;
 };
+
+/**
+ * A linked read that could not finish for a typed reason the crew is told: the
+ * source waited on its own approval prompt and got no answer within the
+ * request lifetime. `where` names the computer the prompt waits on.
+ */
+export class LinkedSecretUnavailable extends Error {
+  constructor(
+    readonly reason: "onepassword-prompt",
+    readonly where: string,
+  ) {
+    // i18n-exempt: an error's text, never shown; callers read `reason` and `where`
+    super("The linked credential source did not answer.");
+  }
+}

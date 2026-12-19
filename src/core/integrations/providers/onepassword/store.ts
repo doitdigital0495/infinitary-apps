@@ -8,8 +8,19 @@ const vaultSchema = z.strictObject({
   name: z.string().min(1),
 });
 
+/**
+ * `service-account` keeps a token as the hidden entry; `desktop` keeps only the
+ * account name 1Password's own app signs in, never a password or Secret Key.
+ */
+export const onePasswordModeSchema = z.enum(["service-account", "desktop"]);
+export type OnePasswordMode = z.infer<typeof onePasswordModeSchema>;
+
 const recordSchema = z.strictObject({
   version: z.literal(1),
+  /** A record an earlier build saved names no mode and is a service account. */
+  mode: onePasswordModeSchema.default("service-account"),
+  /** The account name typed for a desktop sign-in, shown in Settings. */
+  account: z.string().min(1).optional(),
   keyRef: z.string().min(1),
   connectedAt: z.number(),
   vaults: z.array(vaultSchema),

@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "e90aab52cce4ce9f"
 title: 整合
 description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓你的大副和船員能使用它們，並選擇每一個可以不經詢問就做哪些事。
 ---
@@ -425,12 +425,18 @@ Gmail 自動化會在郵件抵達後約六分鐘內得知哪個對話收到了�
 
 ## 1Password {#1password}
 
-1Password 透過服務帳號作為 [密鑰](/zh-hant/secrets/#link-from-1password) 的即時來源。
+1Password 將你自己的 1Password 帳戶或 1Password 服務帳戶連接為 [Secrets](/zh-hant/secrets/#link-from-1password) 的即時來源。
 它不向代理開放任何動作：大副與船員不會瀏覽你的保險庫，也不會直接呼叫 1Password。
 
 1. 在 **連線** 下選擇 **1Password**。
-2. 將 1Password 服務帳號權杖貼到遮罩欄位中，然後選擇 **連線 1Password**。
+2. 選擇 **你自己的 1Password 帳戶** 並輸入 1Password 應用程式顯示的帳戶名稱，或選擇 **服務帳戶**，把權杖貼到遮蔽的權杖欄並選擇 **連接 1Password**。
 3. Infinitary 會將權杖隱藏保存在密鑰中，列出可存取的保險庫，並在權杖具備寫入權限或可存取多個保險庫時發出警告。
 
 建議使用僅限單一專用保險庫的唯讀服務帳號。
 選擇 **更換權杖** 進行輪換，或選擇 **中斷連線** 遺忘權杖並移除所有已連結的 1Password 項目。
+
+使用你自己的帳戶時，請在保管 Secrets 的電腦上開啟 1Password 應用程式，依序選擇 **Settings**、**Developer**，並開啟 **Integrate with other apps**。
+1Password 自己的提示會寫明 Infinitary 並請你核准，閒置 10 分鐘或鎖定後會再次詢問。
+Infinitary 絕不保存你的帳戶密碼或 Secret Key，儘管 1Password 授予它整個帳戶的存取權，它只讀取你連結的項目。
+等待該提示 5 分鐘的執行會以無法使用結束，並告訴你的船員應在哪台電腦上核准。
+如果那台電腦沒有 1Password 應用程式或沒有螢幕，設定會說明並提供服務帳戶。

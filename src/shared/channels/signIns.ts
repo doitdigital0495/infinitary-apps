@@ -57,6 +57,7 @@ import {
   integrationSignInConsentSchema,
   integrationsViewSchema,
   onePasswordConnectInputSchema,
+  onePasswordDesktopSupportSchema,
   onePasswordItemFieldsSchema,
   onePasswordItemSummarySchema,
   onePasswordResolvedTargetSchema,
@@ -588,6 +589,13 @@ export const signInChannels = {
     reach: "views",
     request: z.tuple([onePasswordConnectInputSchema]),
     response: integrationsViewSchema,
+  },
+  "inf:integrations:onepassword:desktop": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: onePasswordDesktopSupportSchema,
   },
   "inf:integrations:onepassword:vaults": {
     effect: "read",

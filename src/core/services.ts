@@ -748,6 +748,7 @@ export async function createServices(
       integrationSecrets?.forgetLinksForConnection(connection) ?? Promise.resolve([]),
     rejoinLinks: () => integrationSecrets?.rejoinLinks() ?? Promise.resolve(),
     onOnePasswordChanged: () => emit("inf:secrets:changed", {}),
+    computerName: () => devices.names.own() ?? sourceComputer,
   });
   forges.attachIntegrations(() => integrations.changed());
   // Personal extensions: seed the workspace, compile what is there, watch it

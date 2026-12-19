@@ -244,7 +244,20 @@ export function forOlderComputer(answer: PlacedSecretUseAnswer): PlacedSecretUse
   if ("check" in answer && "problem" in answer.check && answer.check.problem === "confirmation")
     return { check: { problem: "unavailable" } };
   if ("receipt" in answer && answer.receipt?.reason) {
-    const { reason: _reason, ...receipt } = answer.receipt;
+    const { reason: _reason, where: _where, ...receipt } = answer.receipt;
+    return { receipt };
+  }
+  return answer;
+}
+
+/**
+ * The answer for a computer that reads the typed confirmation refusal but not
+ * the 1Password prompt reason (`secrets-onepassword-desktop.md`): it hears a
+ * plain `unavailable`, as before.
+ */
+export function withoutPromptReason(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if ("receipt" in answer && answer.receipt?.reason === "onepassword-prompt") {
+    const { reason: _reason, where: _where, ...receipt } = answer.receipt;
     return { receipt };
   }
   return answer;

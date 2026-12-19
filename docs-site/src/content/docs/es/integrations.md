@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "e90aab52cce4ce9f"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -425,12 +425,18 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#private-sites)
 
 ## 1Password {#1password}
 
-1Password conecta una cuenta de servicio de 1Password como fuente en vivo para [Secretos](/es/secrets/#link-from-1password).
+1Password conecta tu propia cuenta de 1Password, o una cuenta de servicio de 1Password, como fuente en vivo para [Secrets](/es/secrets/#link-from-1password).
 No expone acciones para agentes: tu primer oficial y tu equipo nunca exploran tus bóvedas ni llaman a 1Password directamente.
 
 1. En **Conexiones**, elige **1Password**.
-2. Pega tu token de cuenta de servicio de 1Password en el campo oculto y elige **Conectar 1Password**.
+2. Elige **Tu propia cuenta de 1Password** y escribe el nombre de cuenta que muestra tu app de 1Password, o elige **Una cuenta de servicio**, pega su token en el campo oculto y elige **Conectar 1Password**.
 3. Infinitary guarda el token oculto en Secretos, enumera las bóvedas accesibles y te advierte si puede escribir en una bóveda o alcanza más de una bóveda.
 
 Usa una cuenta de servicio de solo lectura limitada a una bóveda dedicada.
 Elige **Reemplazar token** para rotar el token o **Desconectar** para olvidar el token y quitar todos los elementos vinculados de Secretos.
+
+Para tu propia cuenta, abre la app de 1Password en el ordenador que guarda Secrets, elige **Settings**, luego **Developer**, y activa **Integrate with other apps**.
+El aviso propio de 1Password nombra a Infinitary y te pide aprobarlo, y vuelve a pedirlo tras 10 minutos de inactividad o un bloqueo.
+Infinitary nunca guarda la contraseña de tu cuenta ni tu Secret Key, y solo lee los elementos que vinculas, aunque 1Password le da acceso a toda tu cuenta.
+Una ejecución que espera el aviso durante 5 minutos termina como no disponible, y tu tripulación sabe en qué ordenador aprobarlo.
+Si ese ordenador no tiene la app de 1Password o no tiene pantalla, Ajustes lo dice y ofrece la cuenta de servicio.

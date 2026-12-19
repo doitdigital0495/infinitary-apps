@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "94ba4e72b4fd4cd9"
+    "e90aab52cce4ce9f"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -425,12 +425,18 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#private-sites).
 
 ## 1Password {#1password}
 
-1Password connecte un compte de service 1Password comme source en direct pour [Secrets](/fr/secrets/#link-from-1password).
+1Password connecte votre propre compte 1Password, ou un compte de service 1Password, comme source en direct pour [Secrets](/fr/secrets/#link-from-1password).
 Il n'expose aucune action aux agents : votre second et votre équipage ne parcourent jamais vos coffres et n'appellent jamais 1Password directement.
 
 1. Sous **Connexions**, choisissez **1Password**.
-2. Collez votre jeton de compte de service 1Password dans le champ masqué et choisissez **Connecter 1Password**.
+2. Choisissez **Votre propre compte 1Password** et saisissez le nom de compte que montre votre app 1Password, ou choisissez **Un compte de service**, collez son jeton dans le champ masqué et choisissez **Connecter 1Password**.
 3. Infinitary garde le jeton masqué dans Secrets, liste les coffres accessibles et vous avertit s'il peut écrire dans un coffre ou accéder à plusieurs coffres.
 
 Utilisez un compte de service en lecture seule limité à un seul coffre dédié.
 Choisissez **Remplacer le jeton** pour le faire tourner, ou **Déconnecter** pour oublier le jeton et supprimer tous les éléments liés de Secrets.
+
+Pour votre propre compte, ouvrez l'app 1Password sur l'ordinateur qui conserve Secrets, choisissez **Settings**, puis **Developer**, et activez **Integrate with other apps**.
+La demande propre à 1Password nomme Infinitary et vous demande de l'approuver, puis la redemande après 10 minutes d'inactivité ou un verrouillage.
+Infinitary ne conserve jamais le mot de passe de votre compte ni votre Secret Key, et ne lit que les éléments que vous liez, bien que 1Password lui donne accès à tout votre compte.
+Une exécution qui attend la demande pendant 5 minutes se termine comme indisponible, et votre équipage apprend sur quel ordinateur l'approuver.
+Si cet ordinateur n'a pas l'app 1Password ou pas d'écran, les réglages le disent et proposent le compte de service.

@@ -19,7 +19,12 @@ import { type MoveSeal, type StandbyFiles, takeoverStart } from "./carriedApprov
 import { openLinks, type SealedForCopies } from "./carriedLinks";
 import { type CustodyRefusal, canonical, RootKeys, type SecretCustody, sha256 } from "./custody";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
-import type { LinkedSecretHistory, LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
+import {
+  type LinkedSecretHistory,
+  type LinkedSecretSource,
+  type LinkedSecretTarget,
+  LinkedSecretUnavailable,
+} from "./linkedSource";
 import { type LinkEntry, SecretLinks } from "./links";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
@@ -723,11 +728,17 @@ export class ProtectedSecrets implements SecretsBackend {
               await end("unavailable");
               return { state: "unavailable" };
             }
-            const live = await source.read(openedLink.target).catch(() => undefined);
+            let promptWait: LinkedSecretUnavailable | undefined;
+            const live = await source.read(openedLink.target).catch((failure: unknown) => {
+              if (failure instanceof LinkedSecretUnavailable) promptWait = failure;
+              return undefined;
+            });
             if (!live || live.value.length === 0) {
               live?.value.fill(0);
               await end("unavailable");
-              return { state: "unavailable" };
+              return promptWait
+                ? { state: "unavailable", reason: promptWait.reason, where: promptWait.where }
+                : { state: "unavailable" };
             }
             values[name] = live.value;
             const stillLink = await ready.links.entry(ref);

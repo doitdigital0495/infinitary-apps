@@ -99,6 +99,8 @@ export type StandIns = {
   integrationDir?: string;
   /** The JSON fixture file that stands in for 1Password in unpackaged runs. */
   onepassword?: string;
+  /** How long a read waits on the stand-in's own-account prompt before ending, in milliseconds. */
+  onepasswordPromptMs?: number;
   /** Where the inbox command's link goes, instead of /usr/local/bin. */
   inboxLinkDir?: string;
   /** The native decision model's endpoint. */
@@ -138,6 +140,7 @@ export function readStandIns(
   const earlyLaunchMs = count(env, "EARLY_LAUNCH_MS");
   const inboxGraceMs = count(env, "INBOX_GRACE_MS");
   const homeMoveOfferMs = count(env, "HOME_MOVE_OFFER_MS");
+  const onepasswordPromptMs = Number(text(env, "STAND_IN_ONEPASSWORD_PROMPT_MS"));
   const loopbackPort = count(env, "CONNECTION_LOOPBACK_PORT");
   const ownSshPort = count(env, "STAND_IN_OWN_SSH_PORT");
   const addresses = (settingFrom(env, "STAND_IN_ADDRESSES")?.trim() ?? "")
@@ -187,6 +190,7 @@ export function readStandIns(
     privacyLog: text(env, "PRIVACY_LOG"),
     integrationDir: text(env, "STAND_IN_INTEGRATION"),
     onepassword: text(env, "STAND_IN_ONEPASSWORD"),
+    ...(onepasswordPromptMs > 0 ? { onepasswordPromptMs } : {}),
     inboxLinkDir: text(env, "INBOX_LINK_DIR"),
     jevUrl: text(env, "JEV_URL"),
     geminiUrl: text(env, "GEMINI_DECISIONS_URL"),

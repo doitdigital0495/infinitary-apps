@@ -82,6 +82,12 @@ export function parseSecretReference(input: string): ParsedSecretReference | und
 /** Shape of the JSON file read by `standInOnePasswordClient` in unpackaged E2E runs. */
 export type StandInOnePasswordData = {
   token: string;
+  /**
+   * The own-account sign-in: calls made with this account name read the same
+   * vaults. `prompt: "hang"` never answers, like a 1Password prompt nobody
+   * approves; any other value answers at once.
+   */
+  desktop?: { account: string; prompt?: "hang" };
   vaults: Array<{
     id: string;
     name: string;
@@ -108,10 +114,16 @@ export type StandInOnePasswordData = {
  * tests can rotate values or rename items with zero caching. Never enabled in
  * packaged builds.
  */
-export function standInOnePasswordClient(filePath: string): OnePasswordClient {
+export function standInOnePasswordClient(
+  filePath: string,
+  mode: "service-account" | "desktop" = "service-account",
+): OnePasswordClient {
   const readAuthorized = (token: Buffer): StandInOnePasswordData => {
     const data = JSON.parse(readFileSync(filePath, "utf8")) as StandInOnePasswordData;
-    const expected = Buffer.from(data.token, "utf8");
+    const expected = Buffer.from(
+      mode === "desktop" ? (data.desktop?.account ?? "") : data.token,
+      "utf8",
+    );
     try {
       if (expected.length !== token.length || !expected.equals(token)) {
         throw new Error("Invalid 1Password service account token.");
@@ -122,13 +134,19 @@ export function standInOnePasswordClient(filePath: string): OnePasswordClient {
     }
   };
 
+  const prompt = async (token: Buffer): Promise<StandInOnePasswordData> => {
+    const data = readAuthorized(token);
+    if (mode === "desktop" && data.desktop?.prompt === "hang") await new Promise<never>(() => {});
+    return data;
+  };
+
   return {
     async listVaults(token) {
-      const data = readAuthorized(token);
+      const data = await prompt(token);
       return data.vaults.map(({ id, name }) => ({ id, name }));
     },
     async listItems(token, vaultId) {
-      const data = readAuthorized(token);
+      const data = await prompt(token);
       const vault = data.vaults.find((v) => v.id === vaultId);
       if (!vault) throw new Error("1Password vault not found.");
       return vault.items.map(({ id, title, category, updatedAt }) => ({
@@ -139,7 +157,7 @@ export function standInOnePasswordClient(filePath: string): OnePasswordClient {
       }));
     },
     async getItemFields(token, vaultId, itemId) {
-      const data = readAuthorized(token);
+      const data = await prompt(token);
       const vault = data.vaults.find((v) => v.id === vaultId);
       const item = vault?.items.find((i) => i.id === itemId);
       if (!vault || !item) throw new Error("1Password item not found.");
@@ -159,7 +177,7 @@ export function standInOnePasswordClient(filePath: string): OnePasswordClient {
       };
     },
     async readFieldValue(token, vaultId, itemId, fieldId) {
-      const data = readAuthorized(token);
+      const data = await prompt(token);
       const vault = data.vaults.find((v) => v.id === vaultId);
       const item = vault?.items.find((i) => i.id === itemId);
       const field = item?.fields.find((f) => f.id === fieldId);

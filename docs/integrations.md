@@ -638,6 +638,12 @@ Its `read` and `write` take the server's own REST paths, starting with `/rest/`,
 The service account token is typed only into `SecretField`, kept as a hidden Secrets entry, and spent only through the `onepassword-service-account` `signIn` broker inside Infinitary's own process via `@1password/sdk`.
 Setup lists the accessible vault names, recommends a read-only service account scoped to the fewest vaults needed, and warns when the token reaches more than one vault (`@1password/sdk` does not expose an API to identify the service account's own accessor UUID).
 Pausing the 1Password row stops both live credential reads and item picker calls until resumed.
+Your own account is the other connection (`mode: "desktop"` in `onepassword.json`): the SDK's `DesktopAuth`, which loads the 1Password app's `libop_sdk_ipc_client` library with `process.dlopen` inside Infinitary's own process, so 1Password's own prompt, naming Infinitary's process, is the sign-in.
+Settings names the switch to turn on in the 1Password app (Settings, Developer, Integrate with other apps); authorization lapses after 10 idle minutes or a lock, and 1Password grants the whole account while Infinitary reads only linked items.
+Only the account name is kept, as a hidden entry spent through the `onepassword-desktop` `signIn` broker; Infinitary never keeps an account password or Secret Key.
+`inf:integrations:onepassword:desktop` reports whether the app and a screen for the prompt are on the computer that keeps Secrets (`desktopSupport.ts`); where either is missing Settings says so and offers the service account.
+A check never calls 1Password in this mode, since that would raise the prompt unasked, and the connection shows no vault list or multi-vault warning.
+A use that waits on the prompt for the request lifetime (`SECRET_REQUEST_LIFETIME_MS`) ends `unavailable` with `reason: "onepassword-prompt"` and `where`, the computer the prompt waits on; the crew's inject help names it, and a computer that runs work hears the reason only when it lists `secrets-onepassword-desktop`.
 Replace token validates the replacement through the broker before swapping the hidden entry, so a bad token never breaks an active connection.
 Disconnect (`inf:integrations:remove`) forgets the hidden token and removes every linked credential bound to that connection in `links/`.
 An unpackaged run may set `INFINITARY_STAND_IN_ONEPASSWORD` to a JSON fixture path for isolated end-to-end verification; packaged builds never enable the stand-in.
