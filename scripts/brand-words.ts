@@ -187,6 +187,13 @@ export function swapBrand(
     .replaceAll(MARK, name);
 }
 
+/**
+ * The comments inside the frame bridge script, whose bytes a CSP hash pins
+ * (scripts/brand-vite.ts, HASH_PINNED): they reach the bundles unswapped and
+ * no one reads them.
+ */
+const PINNED_SCRIPT_COMMENT = /before the Infinitary rename/;
+
 /** Each shown "Infinitary" the swap would still change, with its surroundings. */
 export function leftovers(
   text: string,
@@ -198,6 +205,7 @@ export function leftovers(
   for (const match of text.matchAll(WORD)) {
     const start = match.index ?? 0;
     if (decide(text, "Infinitary", match[1] ?? "", start, mode, options) === "keep") continue;
+    if (PINNED_SCRIPT_COMMENT.test(text.slice(Math.max(0, start - 11), start + 24))) continue;
     found.push({
       index: start,
       context: text.slice(Math.max(0, start - 40), start + match[0].length + 40).replace(/\s+/g, " "),

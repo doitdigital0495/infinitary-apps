@@ -229,6 +229,9 @@ describe("packing text outside the bundles", () => {
     expect(leftovers("Infinitary is in alpha.", "catalog").map((hit) => hit.index)).toEqual([0]);
     expect(leftovers("Miko Crew is in alpha.", "catalog")).toEqual([]);
     expect(leftovers("Open Infinitary.exe from Infinitary Labs, Inc.", "catalog")).toEqual([]);
+    // A comment in the CSP-pinned frame script, which the swap never touches.
+    expect(leftovers("// for a body written before the Infinitary rename.", "code")).toEqual([]);
+    expect(leftovers("Infinitary rename is shown here.", "code")).toHaveLength(1);
   });
 
   it("names the Windows and Linux packages", () => {
