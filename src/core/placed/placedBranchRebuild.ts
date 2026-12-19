@@ -26,7 +26,7 @@ export type BranchRebuildContext = {
     args: unknown,
   ) => Promise<WorkOrderResponse<C>>;
   orderId: (from: string, to: string) => string;
-  /** The commit `refs/heads/<branch>` holds on this home, if any, when `home_copy` is absent. */
+  /** The commit `refs/heads/<branch>` holds on this home, if any, used to cross-check a saved `home_copy` checkpoint during invalid-record recovery. */
   homeBranchHead: (taskId: string, branch: string) => Promise<string | undefined>;
 };
 
@@ -148,11 +148,13 @@ export async function rebuildPlacedBranch(
  * branch home, packing it to move, or starting another rebuild: requires
  * verification capability before sending any restore, restores only when the
  * saved record matches this computer and `ownBranch` with `from !== to` (and
- * the worker confirms `ownBranch` still holds `fromHead`), then confirms via
- * `inf:working-copy:status` that `ownBranch` is the sole marked branch holding
- * the expected commit before clearing `branch_rebuild`. Inconsistent, self-move
- * or malformed records issue no restore and stay armed until independently
- * verified or cleared by a committed placement transition.
+ * the worker confirms `refs/heads/<ownBranch>` still points at `fromHead`),
+ * then confirms via `inf:working-copy:status` that `ownBranch` is the sole
+ * marked branch holding the expected commit before clearing `branch_rebuild`.
+ * Inconsistent, self-move or malformed records issue no restore and require a
+ * saved `home_copy` checkpoint uncontradicted by home's ref before verifying
+ * with the worker, staying armed otherwise until a committed placement
+ * transition clears them.
  */
 export async function reconcileBranchRebuild(
   context: BranchRebuildContext,

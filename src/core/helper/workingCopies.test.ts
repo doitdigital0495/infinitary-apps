@@ -952,7 +952,8 @@ describe("the working copies a computer that runs work keeps", () => {
     writeFileSync(join(dir, "footer.html"), "<footer>red</footer>\n");
     const oldTip = await commitAll(dir, "feat: red footer");
 
-    // Ordinary status omits markedBranches; opting in returns marked branches with heads and holdsExpected.
+    // Ordinary status omits markedBranches; includeMarkedBranches returns marked branches with
+    // heads, and expectedHead adds holdsExpected.
     expect((await copies.status(task)).markedBranches).toBeUndefined();
     expect(
       (await copies.status(task, undefined, { includeMarkedBranches: true })).markedBranches,
