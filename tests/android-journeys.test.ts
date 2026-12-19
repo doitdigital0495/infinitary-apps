@@ -9,8 +9,14 @@ describe("judgeResults", () => {
     expect(judgeResults([file(1)])).toEqual({ passed: true, reason: "" });
   });
   it("fails when the runner lost the emulator and wrote no tests or no file", () => {
-    expect(judgeResults([file(0)])).toMatchObject({ passed: false, reason: expect.stringContaining("no test ran") });
-    expect(judgeResults([])).toMatchObject({ passed: false, reason: expect.stringContaining("no test ran") });
+    expect(judgeResults([file(0)])).toMatchObject({
+      passed: false,
+      reason: expect.stringContaining("no test ran"),
+    });
+    expect(judgeResults([])).toMatchObject({
+      passed: false,
+      reason: expect.stringContaining("no test ran"),
+    });
   });
   it("fails on a failure or error, and when every test was skipped", () => {
     expect(judgeResults([file(1, 1)]).passed).toBe(false);
