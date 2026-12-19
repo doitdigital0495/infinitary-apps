@@ -237,6 +237,12 @@ type ClaudeSeatCut =
  * text that the app does not map to a feed line or a card. A behavior only
  * some journeys need is a scenario under `tests/e2e/scenarios/`.
  */
+/**
+ * The persona without its last word, the product's name. A packed fork build
+ * swaps that word for the fork's name (docs/fork-brand.md), so a mock that
+ * matched the whole persona would not know the first mate there.
+ */
+const FIRSTMATE_PERSONA_STEM = FIRSTMATE_PERSONA.slice(0, FIRSTMATE_PERSONA.lastIndexOf(" "));
 // e2e-typed-words: the captain's own words that start a scripted spawn; they only share a phrase with the product's
 export const SPAWN_PROMPT_MARKER = "commission a crewmate:";
 /** The error the mock answers a non-auth failure turn with (`FAIL_PROVIDER_PROMPT_MARKER`). */
@@ -643,7 +649,7 @@ export async function startMockProvider(
         // Persona detection: requests carry their session's system prompt,
         // so the persona line identifies who is asking (the Firstmate or a
         // crewmate).
-        const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA);
+        const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA_STEM);
         const claudeClient = req.headers["user-agent"]?.startsWith("claude-cli/") === true;
         const scriptedInput = scriptedResponseInput(rawBody, !isFirstmate);
         const body = scriptedInput.body;
