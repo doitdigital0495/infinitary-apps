@@ -1,6 +1,14 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join, relative } from "node:path";
@@ -222,7 +230,9 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
 
     const check = await home.sh("check.sh");
     expect(check.out).toContain("ok:   feed names 0.8.19-alpha.9001");
-    expect(check.out).toContain("ok:   the Android file is v0.8.19-alpha.9001's, as its SHA256SUMS lists it");
+    expect(check.out).toContain(
+      "ok:   the Android file is v0.8.19-alpha.9001's, as its SHA256SUMS lists it",
+    );
     expect(check.code).toBe(0);
   });
 
@@ -231,12 +241,18 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     const first = "0.8.19-alpha.9001";
     const second = "0.8.19-alpha.9002";
     const apkOf = (home: Awaited<ReturnType<typeof standIn>>, version: string) =>
-      (home.bundles.get(`v${version}`) as Bundle).get(expectedAssetNames(version).androidApk) as Buffer;
-    const served = (home: Awaited<ReturnType<typeof standIn>>) => join(home.root, "android/infinitary.apk");
+      (home.bundles.get(`v${version}`) as Bundle).get(
+        expectedAssetNames(version).androidApk,
+      ) as Buffer;
+    const served = (home: Awaited<ReturnType<typeof standIn>>) =>
+      join(home.root, "android/infinitary.apk");
     const handPlace = (home: Awaited<ReturnType<typeof standIn>>) => {
       mkdirSync(join(home.root, "android"), { recursive: true });
       writeFileSync(served(home), "the first file, placed by hand");
-      writeFileSync(`${served(home)}.sha256`, `${sha("the first file, placed by hand")}  infinitary.apk\n`);
+      writeFileSync(
+        `${served(home)}.sha256`,
+        `${sha("the first file, placed by hand")}  infinitary.apk\n`,
+      );
     };
     // A release built before the app joined the releases: its SHA256SUMS and manifest list no Android file.
     const withoutAndroid = (home: Awaited<ReturnType<typeof standIn>>, version: string) => {
@@ -245,7 +261,10 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
       bundle.delete(name);
       const manifest = JSON.parse(String(bundle.get("fork-release-manifest.json")));
       manifest.files = manifest.files.filter((file: { name: string }) => file.name !== name);
-      bundle.set("fork-release-manifest.json", Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
+      bundle.set(
+        "fork-release-manifest.json",
+        Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
+      );
       signSums(bundle);
     };
 
@@ -256,9 +275,13 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
       home.publish(first);
       expect((await home.sh("sync.sh")).code).toBe(0);
       expect(readFileSync(served(home))).toEqual(apkOf(home, first));
-      expect(readFileSync(`${served(home)}.sha256`, "utf8")).toBe(`${sha(apkOf(home, first))}  infinitary.apk\n`);
+      expect(readFileSync(`${served(home)}.sha256`, "utf8")).toBe(
+        `${sha(apkOf(home, first))}  infinitary.apk\n`,
+      );
       expect(statSync(served(home)).ino).not.toBe(before);
-      expect(readdirSync(join(home.root, "releases", `v${first}`)).some((name) => name.endsWith(".apk"))).toBe(false);
+      expect(
+        readdirSync(join(home.root, "releases", `v${first}`)).some((name) => name.endsWith(".apk")),
+      ).toBe(false);
       expect(readdirSync(join(home.base, "staging"))).toEqual([]);
       const check = await home.sh("check.sh", ["--url", `${home.origin}/served/`]);
       expect(check.out).toContain("ok:   served Android file equals the folder's");
@@ -279,7 +302,10 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
       const home = await standIn();
       handPlace(home);
       home.publish(first);
-      (home.bundles.get(`v${first}`) as Bundle).set(expectedAssetNames(first).androidApk, Buffer.from("a fake app"));
+      (home.bundles.get(`v${first}`) as Bundle).set(
+        expectedAssetNames(first).androidApk,
+        Buffer.from("a fake app"),
+      );
       const synced = await home.sh("sync.sh");
       expect(synced.code).toBe(1);
       expect(synced.out).toContain(`infinitary-${first}-android.apk does not match SHA256SUMS`);
@@ -294,12 +320,16 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
       home.publish(first);
       const bundle = home.bundles.get(`v${first}`) as Bundle;
       const manifest = JSON.parse(String(bundle.get("fork-release-manifest.json")));
-      manifest.files = manifest.files.filter((file: { name: string }) => !file.name.endsWith(".apk"));
+      manifest.files = manifest.files.filter(
+        (file: { name: string }) => !file.name.endsWith(".apk"),
+      );
       bundle.set("fork-release-manifest.json", Buffer.from(JSON.stringify(manifest)));
       signSums(bundle);
       const synced = await home.sh("sync.sh");
       expect(synced.code).toBe(1);
-      expect(synced.out).toContain("the manifest does not list infinitary-0.8.19-alpha.9001-android.apk");
+      expect(synced.out).toContain(
+        "the manifest does not list infinitary-0.8.19-alpha.9001-android.apk",
+      );
       expect(existsSync(join(home.root, "releases", `v${first}`))).toBe(false);
       expect(existsSync(served(home))).toBe(false);
     });
@@ -330,7 +360,9 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
       writeFileSync(`${served(home)}.sha256`, `${sha("a consistent fake")}  infinitary.apk\n`);
       const fake = await home.sh("check.sh");
       expect(fake.code).toBe(1);
-      expect(fake.out).toContain(`FAIL: the Android file is not the one v${first}'s SHA256SUMS lists`);
+      expect(fake.out).toContain(
+        `FAIL: the Android file is not the one v${first}'s SHA256SUMS lists`,
+      );
 
       rmSync(served(home));
       const missing = await home.sh("check.sh");

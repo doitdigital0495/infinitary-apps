@@ -492,6 +492,8 @@ Play's upload key signs nothing here, and the file is never uploaded to Play.
 Before the file joins the release, the workflow's own copy of `scripts/fork-release.ts check-android` reads it with the SDK's `aapt2` and `apksigner` and the JDK's `keytool`: the package, the version code and name, no `application-debuggable`, one signer whose certificate is the keystore's, and the R8 mapping the build kept.
 `scripts/android-alignment.ts` then checks every native library loads on 16 KB pages.
 `android-checks` calls `android.yml` at the same commit with every journey, so a release that fails the Android check never assembles.
+The journeys run inside the app's own process and call its classes, so they cannot run against the shrunk, non-debuggable release build; `android-update` runs `scripts/android-update-check.ts` instead: it joins a test home with the first file, installs the release build over it, then reads the screen from outside (`uiautomator dump`) for the home and tasks tabs and checks the test home still lists one device.
+The push journey has no release-build run.
 `assemble` adds `infinitary-<version>-android.apk` to `SHA256SUMS`, the manifest and the draft, outside the downloads archive; `infra/home-feed/` serves it at `/android/infinitary.apk`.
 
 The kit check `:kit:releaseBuildCheck` reads recorded saved facts through the kit as the release build's R8 renames it (`docs/android-build.md`, "The release build check"): without it a shrunk build dropped its connection when a task waited with a saved reason.

@@ -326,6 +326,81 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # The phone that joined with the first file keeps its join when this release's
+  # file installs over it, on an emulator (docs/android.md, "Fork releases").
+  # The file checked is the one the release ships, downloaded from the build job.
+  android-update:
+    name: Manual request · Update the Android app from the first file (emulator)
+    needs: [resolve, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.resolve.outputs.version }}
+    steps:
+      - name: Check out pinned commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ needs.resolve.outputs.source_commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-read-only: true
+
+      # The emulator runs at hardware speed only through the kernel's KVM, which the hosted image leaves to root.
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The test home the phone joins runs the desktop's real core (scripts/phone-test-home.ts).
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: ./.github/actions/pnpm
+      - uses: ./.github/actions/electron-download
+      - uses: ./.github/actions/android-tailscale
+      - name: Install the test home's packages
+        run: |
+          home="$RUNNER_TEMP/android-install-home"
+          mkdir -p "$home"
+          HOME="$home" pnpm install --frozen-lockfile --store-dir "$(pnpm store path --silent)"
+
+      # The first file is the debug app with version code 1, which android.yml also keeps.
+      - name: Build the first file and its journey tests
+        working-directory: android
+        run: ./gradlew --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Fetch the Android release app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: android-release-app
+          path: ${{ runner.temp }}/fork-android
+
+      - name: Join with the first file, then update to the release app
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: node scripts/android-update-check.ts --first android/app/build/outputs/apk/debug/app-debug.apk --tests android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk --release "$RUNNER_TEMP/fork-android/infinitary-$VERSION-android.apk" --version "$VERSION" --pictures "$RUNNER_TEMP/android-update-pictures"
+
+      - name: Keep the pictures of the updated app
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-update-pictures
+          path: ${{ runner.temp }}/android-update-pictures/
+          retention-days: 14
+          if-no-files-found: warn
+
   # Every part of the Android check at the release's source, journeys included,
   # as the Play release's lane runs them.
   android-checks:
@@ -341,10 +416,10 @@ jobs:
 
   assemble:
     name: Manual request · Assemble fork release bundle
-    needs: [resolve, linux, windows, windows-update, android, android-checks]
+    needs: [resolve, linux, windows, windows-update, android, android-update, android-checks]
     # The update check is skipped, not failed, while the fork has no clean
     # Windows 11 runner; a skipped need would otherwise skip this job too.
-    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.android.result == 'success' && needs.android-checks.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.windows-update.result) }}
+    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.android.result == 'success' && needs.android-update.result == 'success' && needs.android-checks.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.windows-update.result) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

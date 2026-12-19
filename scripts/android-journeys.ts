@@ -66,13 +66,13 @@ function resultFiles(): string[] {
     .map((path) => readFileSync(join(RESULTS, path), "utf8"));
 }
 
-function adb(...args: string[]) {
+export function adb(...args: string[]) {
   const result = spawnSync("adb", args, { encoding: "utf8" });
   if (result.status !== 0) throw new Error(`adb ${args.join(" ")} failed: ${result.stderr || result.stdout}`);
   return result.stdout;
 }
 
-async function startHome(scratch: string): Promise<{ child: ChildProcess; control: string }> {
+export async function startHome(scratch: string): Promise<{ child: ChildProcess; control: string }> {
   const output = join(scratch, "home.json");
   rmSync(output, { force: true });
   const child = spawn(process.execPath, ["scripts/phone-test-home.ts", output], {
@@ -91,7 +91,7 @@ async function startHome(scratch: string): Promise<{ child: ChildProcess; contro
   throw new Error("The test home was not ready in 3 minutes");
 }
 
-function stopHome(child: ChildProcess): Promise<void> {
+export function stopHome(child: ChildProcess): Promise<void> {
   return new Promise((done) => {
     if (child.exitCode !== null) return done();
     child.once("exit", () => done());

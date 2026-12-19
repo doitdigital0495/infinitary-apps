@@ -843,6 +843,10 @@ export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: str
   { check: "the Linux test Install and run package (Fedora; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (Fedora; latest image)" },
   { check: "the Android release build", job: "Manual request · Build and check the Android release app" },
   {
+    check: "the Android update from the first file",
+    job: "Manual request · Update the Android app from the first file (emulator)",
+  },
+  {
     check: "the Android build, JVM tests and pictures",
     job: "Manual request · Android checks / Manual request · Android build, JVM tests and pictures (Linux)",
   },
