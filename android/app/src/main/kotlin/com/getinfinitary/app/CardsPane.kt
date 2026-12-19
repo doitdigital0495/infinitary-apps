@@ -34,10 +34,10 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Cards, the phone's form of the desktop's card list (Ctrl+Shift+U, `CardList.tsx`): the cards on Home's stack in the
- * computer's own order, so the list and the pager agree, then a folded section of the cards put aside, newest first,
+ * computer's own order, then a folded section of the cards put aside, newest first,
  * closed until pressed. Each row shows its kind, title, task's key and when the card arrived. A row opens its card on
  * Home; a put-aside row first brings the card back, on the phone at once and on every computer, as a Tasks row does.
- * The project focus narrows both parts as it narrows Home.
+ * The project focus narrows both parts as it narrows Home. A card a panel puts on Home is not listed.
  */
 @Composable
 fun CardsPane(session: PhoneSession, focus: ProjectFocus, modifier: Modifier) {
