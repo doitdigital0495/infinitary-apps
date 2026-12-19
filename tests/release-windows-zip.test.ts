@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { brandAssetNames } from "../src/shared/brand";
 import { publishedAssetName } from "../src/core/devices/publishedBuilds";
 import { parseBuilds } from "../src/core/update/releaseBuilds";
 import { releaseFeedFiles } from "../src/core/update/releaseFeeds";
@@ -61,11 +62,8 @@ type BuilderConfig = Record<string, unknown> & {
 // installer, under the installer's publish rules.
 describe("the Windows app zip on every release", () => {
   const version = "0.8.18-alpha.164";
-  const zipName = `Miko-Crew-${version}-windows-x64.zip`;
-  const installerName = `Miko-Crew-${version}-windows-x64-setup.exe`;
-  // The build jobs keep the previous names; assembling the release renames them.
-  const builtZipName = `Infinitary-${version}-windows-x64.zip`;
-  const builtInstallerName = `Infinitary-${version}-windows-x64-setup.exe`;
+  const zipName = `Infinitary-${version}-windows-x64.zip`;
+  const installerName = `Infinitary-${version}-windows-x64-setup.exe`;
 
   it("names the zip from the same app folder and leaves the installer name", async () => {
     const { getConfig, validateConfiguration, artifactPatternConfig } = electronBuilderOwn();
@@ -86,10 +84,10 @@ describe("the Windows app zip on every release", () => {
         .pattern.replace(/\$\{version\}/, version)
         .replace(/\$\{arch\}/, "x64")
         .replace(/\$\{ext\}/, ext);
-    expect(named(config.nsis, "exe")).toBe(builtInstallerName);
-    expect(named(config.zip, "zip")).toBe(builtZipName);
+    expect(named(config.nsis, "exe")).toBe(installerName);
+    expect(named(config.zip, "zip")).toBe(zipName);
     expect(publishedAssetName(version, { system: "windows", chip: "x64", kind: "zip" })).toBe(
-      zipName,
+      brandAssetNames(version).windowsZip,
     );
     expect(publishedAssetName(version, { system: "windows", chip: "arm64", kind: "zip" })).toBe(
       null,
@@ -141,8 +139,8 @@ describe("the Windows app zip on every release", () => {
         .pattern.replace(/\$\{version\}/, version)
         .replace(/\$\{arch\}/, "x64")
         .replace(/\$\{ext\}/, ext);
-    expect(named(config.nsis, "exe")).toBe(builtInstallerName);
-    expect(named(config.zip, "zip")).toBe(builtZipName);
+    expect(named(config.nsis, "exe")).toBe(installerName);
+    expect(named(config.zip, "zip")).toBe(zipName);
   });
 
   it("names the zip on the channel entry the lookup reads, and refuses a zip under another name", () => {
@@ -157,8 +155,8 @@ describe("the Windows app zip on every release", () => {
         sha256,
         sourceCommit,
         linux: {
-          alpha: { x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } } },
-          stable: { x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } } },
+          alpha: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+          stable: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
         },
       },
       manifest: {
@@ -187,8 +185,8 @@ describe("the Windows app zip on every release", () => {
           sha256,
           sourceCommit,
           linux: {
-            alpha: { x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } } },
-            stable: { x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } } },
+            alpha: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+            stable: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
           },
         },
         manifest: {
@@ -226,8 +224,8 @@ function windowsFileScript(): string {
 
 describe("a Windows zip publishes only when its bytes match the Windows job's sums", () => {
   const version = "0.8.18";
-  const installerName = `Miko-Crew-${version}-windows-x64-setup.exe`;
-  const zipName = `Miko-Crew-${version}-windows-x64.zip`;
+  const installerName = `Infinitary-${version}-windows-x64-setup.exe`;
+  const zipName = `Infinitary-${version}-windows-x64.zip`;
   const sha = (body: Buffer | string) => createHash("sha256").update(body).digest("hex");
 
   const judge = (

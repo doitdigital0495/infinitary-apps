@@ -237,7 +237,7 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     const now = expectedAssetNames(version);
     const before = expectedAssetNames(version, "previous");
     expect(now.windowsExe).toBe(`Miko-Crew-${version}-windows-x64-setup.exe`);
-    expect(now.deb).toBe(`miko-crew-${version}-linux-amd64.deb`);
+    expect(now.deb).toBe(`infinitary-${version}-linux-amd64.deb`);
     home.releases.unshift({ tag_name: `v${version}`, draft: false });
     const bundle = buildBundle(version);
     const renamed: [string, string][] = [

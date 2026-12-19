@@ -27,7 +27,7 @@ describe("fork release source", () => {
   it("offers and resolves a published fork build", async () => {
     const version = "0.8.19-alpha.9002";
     const download = {
-      url: `${releaseSource.downloadBase}releases/v${version}/miko-crew-${version}-linux-amd64.deb`,
+      url: `${releaseSource.downloadBase}releases/v${version}/infinitary-${version}-linux-amd64.deb`,
       sha256: "a".repeat(64),
     };
     const feed = {
@@ -147,7 +147,7 @@ describe("fork release source", () => {
         await expect(lookup).resolves.toBeNull();
         expect(requests).toEqual([
           publicBuildsUrl,
-          `${releaseSource.downloadBase}releases/v0.8.19-alpha.9001/miko-crew-0.8.19-alpha.9001-linux-amd64.deb.sha256`,
+          `${releaseSource.downloadBase}releases/v0.8.19-alpha.9001/infinitary-0.8.19-alpha.9001-linux-amd64.deb.sha256`,
         ]);
       }
     });
@@ -165,7 +165,7 @@ describe("the release page a feed names", () => {
     sourceCommit: "da97bf089ff8bb442ff793005fba25d3667cb1ee",
     systems: {
       linux: {
-        x64: { deb: { url: `${base}miko-crew-${version}-linux-amd64.deb`, sha256 } },
+        x64: { deb: { url: `${base}infinitary-${version}-linux-amd64.deb`, sha256 } },
       },
     },
   });

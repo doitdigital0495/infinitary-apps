@@ -20,7 +20,6 @@ PROTO=${HOME_FEED_PROTO:-=https}
 KEEP=3
 # The download names a release made after the rename carries (packaging/brand.json).
 BRAND_FILE_STEM=${HOME_FEED_BRAND_FILE_STEM:-Miko-Crew}
-BRAND_PACKAGE_STEM=$(printf '%s' "$BRAND_FILE_STEM" | tr '[:upper:]' '[:lower:]')
 
 ROOT=$BASE/downloads
 STAGING=$BASE/staging
@@ -97,9 +96,9 @@ fetch_and_check() {
   # A release made after the rename carries the name setting's download names
   # (packaging/brand.json); an earlier one carries the Infinitary names. The
   # manifest says which, and a release mixing the two is refused below.
-  if jq -e --arg d "$BRAND_PACKAGE_STEM-$v-linux-amd64.deb" '[.files[].name] | index($d) != null' \
+  if jq -e --arg d "$BRAND_FILE_STEM-$v-windows-x64-setup.exe" '[.files[].name] | index($d) != null' \
     "$work/dl/fork-release-manifest.json" >/dev/null; then
-    deb="$BRAND_PACKAGE_STEM-$v-linux-amd64.deb"
+    deb="infinitary-$v-linux-amd64.deb"
     exe="$BRAND_FILE_STEM-$v-windows-x64-setup.exe"
     zip="$BRAND_FILE_STEM-$v-windows-x64.zip"
   else

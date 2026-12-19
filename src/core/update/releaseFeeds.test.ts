@@ -27,7 +27,7 @@ function publication(
       dmg: { asset: `Infinitary-${version}-mac-universal.dmg`, sha256, size: bytes.length },
       ...(options.windows && {
         windows: {
-          asset: `Miko-Crew-${version}-windows-x64-setup.exe`,
+          asset: `Infinitary-${version}-windows-x64-setup.exe`,
           sha256,
           size: bytes.length,
         },
@@ -40,8 +40,8 @@ function publication(
       sha256,
       sourceCommit: "affbc83e0b6ed93d40ca01e6d287823df02e7d39",
       linux: {
-        stable: { x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } } },
-        alpha: { x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } } },
+        stable: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
+        alpha: { x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } } },
       },
     },
   };
@@ -55,7 +55,7 @@ function next(
   return releaseFeedFiles({
     ...publication(version, options),
     ...(options.windows && {
-      windowsZip: { asset: `Miko-Crew-${version}-windows-x64.zip`, sha256 },
+      windowsZip: { asset: `Infinitary-${version}-windows-x64.zip`, sha256 },
     }),
     currentTargets: read(PUBLIC_RELEASE_NAMES.targetsFile),
     currentBuilds: read(PUBLIC_RELEASE_NAMES.buildsFile),
@@ -150,11 +150,11 @@ describe("public release feeds without cask publication", () => {
     expect(builds(files)?.channels.alpha?.systems.windows).toEqual({
       x64: {
         exe: {
-          url: `${releaseSource.downloadBase}releases/v0.5.0-alpha.9/Miko-Crew-0.5.0-alpha.9-windows-x64-setup.exe`,
+          url: `${releaseSource.downloadBase}releases/v0.5.0-alpha.9/Infinitary-0.5.0-alpha.9-windows-x64-setup.exe`,
           sha256,
         },
         zip: {
-          url: `${releaseSource.downloadBase}releases/v0.5.0-alpha.9/Miko-Crew-0.5.0-alpha.9-windows-x64.zip`,
+          url: `${releaseSource.downloadBase}releases/v0.5.0-alpha.9/Infinitary-0.5.0-alpha.9-windows-x64.zip`,
           sha256,
         },
       },
@@ -167,11 +167,11 @@ describe("public release feeds without cask publication", () => {
     files = { ...files, ...next("0.5.0", files, { windows: true }).files };
     const stableWindows = {
       exe: {
-        url: `${releaseSource.downloadBase}releases/v0.5.0/Miko-Crew-0.5.0-windows-x64-setup.exe`,
+        url: `${releaseSource.downloadBase}releases/v0.5.0/Infinitary-0.5.0-windows-x64-setup.exe`,
         sha256,
       },
       zip: {
-        url: `${releaseSource.downloadBase}releases/v0.5.0/Miko-Crew-0.5.0-windows-x64.zip`,
+        url: `${releaseSource.downloadBase}releases/v0.5.0/Infinitary-0.5.0-windows-x64.zip`,
         sha256,
       },
     };
@@ -202,7 +202,7 @@ describe("public release feeds without cask publication", () => {
         () =>
           releaseFeedFiles({
             ...misnamed,
-            windowsZip: { asset: `Miko-Crew-${version}-windows-x64.zip`, sha256 },
+            windowsZip: { asset: `Infinitary-${version}-windows-x64.zip`, sha256 },
           }),
         version,
       ).toThrow("does not describe");
@@ -224,13 +224,13 @@ describe("public release feeds without cask publication", () => {
     };
     pub.publication.linux = {
       alpha: {
-        x64: { deb: { asset: `miko-crew-${version}-linux-amd64.deb`, sha256 } },
+        x64: { deb: { asset: `infinitary-${version}-linux-amd64.deb`, sha256 } },
         arm64,
       },
     };
     const { files } = releaseFeedFiles({
       ...pub,
-      windowsZip: { asset: `Miko-Crew-${version}-windows-x64.zip`, sha256 },
+      windowsZip: { asset: `Infinitary-${version}-windows-x64.zip`, sha256 },
     });
     const parsed = parseBuilds(
       JSON.parse(files[PUBLIC_RELEASE_NAMES.buildsFile] ?? "null"),

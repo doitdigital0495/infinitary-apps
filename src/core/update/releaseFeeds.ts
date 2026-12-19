@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { brandAssetNames } from "../../shared/brand";
 import { parseBuilds, WINDOWS_INSTALLER, WINDOWS_ZIP } from "./releaseBuilds";
 import { PUBLIC_RELEASE_NAMES } from "./releaseSource";
 import { advanceBuilds, advanceUpdateTargets, type Publication } from "./tapPublication";
@@ -77,9 +76,7 @@ export function releaseFeedFiles(options: {
 }): { files: Record<string, string>; notes: string[] } {
   const manifest = releaseManifestSchema.parse(options.manifest);
   const publication = options.publication;
-  const { windowsExe: windowsExeName, windowsZip: windowsZipName } = brandAssetNames(
-    manifest.version,
-  );
+  const windowsZipName = `Infinitary-${manifest.version}-windows-x64.zip`;
   if (
     manifest.version !== publication.version ||
     manifest.sourceCommit !== publication.sourceCommit ||
@@ -87,7 +84,8 @@ export function releaseFeedFiles(options: {
     manifest.zip.sha256 !== publication.sha256 ||
     !manifest.zip.asset.endsWith(".zip") ||
     !manifest.dmg.asset.endsWith(".dmg") ||
-    (manifest.windows && manifest.windows.asset !== windowsExeName) ||
+    (manifest.windows &&
+      manifest.windows.asset !== `Infinitary-${manifest.version}-windows-x64-setup.exe`) ||
     Boolean(manifest.windows) !== Boolean(options.windowsZip) ||
     (options.windowsZip && options.windowsZip.asset !== windowsZipName)
   ) {

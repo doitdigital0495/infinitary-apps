@@ -1,4 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { builderArgs, pack, readAsarText, unescapeText } from "../scripts/brand.ts";
@@ -29,11 +30,16 @@ describe("the name setting", () => {
 describe("swapping the catalogs' words", () => {
   const tags = readdirSync(CATALOGS);
 
-  it("leaves no shown Infinitary in any of the languages", () => {
+  it("leaves only the company's name and file or path forms in any of the languages", () => {
     expect(tags).toHaveLength(12);
+    const kept = /^( Labs\b|\.(exe|app|zip|dmg|deb|txt|json)\b|[\\/]|-LICENSE|-\$\{)/;
     for (const tag of tags) {
       const swapped = swapBrand(catalogText(tag), NAME, "catalog");
-      expect(leftovers(swapped, "catalog"), tag).toEqual([]);
+      for (const match of swapped.matchAll(/Infinitary/g)) {
+        const at = match.index ?? 0;
+        const after = swapped.slice(at + match[0].length, at + 24);
+        expect(after, `${tag}: ${swapped.slice(at, at + 40)}`).toMatch(kept);
+      }
       expect(swapped, tag).toContain(NAME);
     }
   });
@@ -94,6 +100,17 @@ describe("what keeps the old name", () => {
     ]) {
       expect(swapBrand(kept, NAME, "catalog"), kept).toBe(kept);
     }
+  });
+
+  it("keeps the header and the trailer the app sends and reads, and the article before a kept name", () => {
+    for (const mode of ["catalog", "code"] as const) {
+      expect(swapBrand('"Infinitary-Active": "1"', NAME, mode), mode).toBe('"Infinitary-Active": "1"');
+      expect(swapBrand("Infinitary-Outside-Pull-Request: 12", NAME, mode), mode).toBe(
+        "Infinitary-Outside-Pull-Request: 12",
+      );
+      expect(swapBrand("an Infinitary.exe file", NAME, mode), mode).toBe("an Infinitary.exe file");
+    }
+    expect(swapBrand("Infinitary-Fenster", NAME, "code")).toBe("Infinitary-Fenster");
   });
 
   it("swaps only sentences in a bundled module, never a bare name or a service's label", () => {
@@ -174,6 +191,18 @@ describe("packing text outside the bundles", () => {
     expect(notice).toContain("Miko Crew is in alpha");
     expect(notice).toContain("Infinitary Labs, Inc.");
     expect(notice).toContain("https://github.com/infinitary-labs/infinitary-apps");
+  });
+
+  it("runs from the command line, where a pack step that did nothing would pass", () => {
+    const run = (args: string[]) =>
+      spawnSync(process.execPath, ["scripts/brand.ts", ...args], { cwd: process.cwd(), encoding: "utf8" });
+    const result = run(["builder-args", "win"]);
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim().split("\n")).toEqual(builderArgs("win", NAME));
+    expect(run(["builder-args", "mac"]).status).toBe(1);
+    const dir = scratchDir("inf-brand-check-");
+    writeFileSync(join(dir, "notice.txt"), "Infinitary is in alpha.");
+    expect(run(["check", "--text", join(dir, "notice.txt")]).status).toBe(1);
   });
 
   it("names the Windows and Linux packages", () => {

@@ -45,7 +45,6 @@ import { parseArgs } from "node:util";
 import {
   BRAND_FILE_STEM,
   BRAND_NAME,
-  BRAND_PACKAGE_STEM,
   brandAssetNames,
   previousAssetNames,
 } from "../src/shared/brand.ts";
@@ -371,7 +370,9 @@ export function builtAssetNames(version: string) {
 export function assetNamesIn(version: string, dir: string) {
   const brand = expectedAssetNames(version, "brand");
   const previous = expectedAssetNames(version, "previous");
-  return !existsSync(join(dir, brand.deb)) && existsSync(join(dir, previous.deb)) ? previous : brand;
+  return !existsSync(join(dir, brand.windowsExe)) && existsSync(join(dir, previous.windowsExe))
+    ? previous
+    : brand;
 }
 
 export function buildForkFeed(options: {
@@ -847,7 +848,8 @@ export function findForkDraft(options: { releases: ReleaseAnswer[]; version: str
   const held = release.assets.map((asset) => asset.name);
   const brandNames = expectedAssetNames(options.version);
   const expected = Object.values(
-    !held.includes(brandNames.deb) && held.includes(expectedAssetNames(options.version, "previous").deb)
+    !held.includes(brandNames.windowsExe) &&
+      held.includes(expectedAssetNames(options.version, "previous").windowsExe)
       ? expectedAssetNames(options.version, "previous")
       : brandNames,
   );
@@ -1149,7 +1151,7 @@ function main() {
   if (command === "brand-env") {
     // Shell assignments for a workflow step: the name setting, quoted.
     process.stdout.write(
-      `BRAND_NAME='${BRAND_NAME}'\nBRAND_FILE_STEM='${BRAND_FILE_STEM}'\nBRAND_PACKAGE_STEM='${BRAND_PACKAGE_STEM}'\n`,
+      `BRAND_NAME='${BRAND_NAME}'\nBRAND_FILE_STEM='${BRAND_FILE_STEM}'\n`,
     );
     return;
   }

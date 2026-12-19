@@ -410,7 +410,7 @@ jobs:
             --target "$SOURCE_COMMIT" \
             --title "${BRAND_NAME} ${VERSION} (fork)" \
             --notes-file "$NOTES" \
-            "$OUT/${BRAND_PACKAGE_STEM}-${VERSION}-linux-amd64.deb" \
+            "$OUT/infinitary-${VERSION}-linux-amd64.deb" \
             "$OUT/${BRAND_FILE_STEM}-${VERSION}-windows-x64-setup.exe" \
             "$OUT/${BRAND_FILE_STEM}-${VERSION}-windows-x64.zip" \
             "$OUT/infinitary-${VERSION}-downloads.tar.gz" \

@@ -9,6 +9,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { leftovers, swapBrand } from "./brand-words.ts";
 import { readBrand } from "./brand-vite.ts";
@@ -58,10 +59,9 @@ export function packTargets(root: string): { path: string; shell: boolean }[] {
 }
 
 /**
- * Swaps the shown word in each target, in place. A checkout the fork release
- * builds from is disposable; a working copy's files are never meant to hold
- * the swapped text, so this refuses a folder with uncommitted changes unless
- * told it may.
+ * Swaps the shown word in each target, in place. Run it only on the disposable
+ * checkout a fork release builds from: a working copy's files must keep
+ * upstream's word.
  */
 export function pack(root: string, name: string): string[] {
   const changed: string[] = [];
@@ -193,7 +193,7 @@ function main() {
   throw new Error(`Unknown command "${command ?? ""}". Expected pack, builder-args or check.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === new URL(import.meta.url).pathname) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     main();
   } catch (error) {

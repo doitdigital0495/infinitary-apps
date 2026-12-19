@@ -922,8 +922,8 @@ describe("the Homebrew-free feed publication", () => {
       const temp = join(dir, `attempt-${++attempt}`);
       const folder = join(temp, "public-verify");
       mkdirSync(folder, { recursive: true });
-      const windowsName = `Miko-Crew-${version}-windows-x64-setup.exe`;
-      const windowsZipName = `Miko-Crew-${version}-windows-x64.zip`;
+      const windowsName = `Infinitary-${version}-windows-x64-setup.exe`;
+      const windowsZipName = `Infinitary-${version}-windows-x64.zip`;
       const installer = join(folder, windowsName);
       const windowsZip = join(folder, windowsZipName);
       if (windows) {
@@ -936,7 +936,7 @@ describe("the Homebrew-free feed publication", () => {
       const dmg = join(folder, dmgName);
       writeFileSync(zip, bytes);
       writeFileSync(dmg, changedDmg ? Buffer.concat([bytes, Buffer.from("changed")]) : bytes);
-      const file = { asset: `miko-crew-${version}-linux-amd64.deb`, sha256: sha256Of(bytes) };
+      const file = { asset: `infinitary-${version}-linux-amd64.deb`, sha256: sha256Of(bytes) };
       writeFileSync(join(folder, file.asset), bytes);
       writeFileSync(join(folder, "assets.txt"), `${file.asset}\n`);
       mkdirSync(join(temp, "linux-release"));
@@ -1058,8 +1058,8 @@ describe("the Homebrew-free feed publication", () => {
     const rehearsed = JSON.parse(
       readFileSync(join(rehearsal.work, "feeds", PUBLIC_RELEASE_NAMES.buildsFile), "utf8"),
     );
-    const name = "Miko-Crew-0.5.0-alpha.9-windows-x64-setup.exe";
-    const zipName = "Miko-Crew-0.5.0-alpha.9-windows-x64.zip";
+    const name = "Infinitary-0.5.0-alpha.9-windows-x64-setup.exe";
+    const zipName = "Infinitary-0.5.0-alpha.9-windows-x64.zip";
     const key = `releases/v0.5.0-alpha.9/${name}`;
     const zipKey = `releases/v0.5.0-alpha.9/${zipName}`;
     expect(rehearsed.channels.alpha.systems.windows.x64.exe.url).toBe(
@@ -1094,7 +1094,7 @@ describe("the Homebrew-free feed publication", () => {
     expect(alpha.status, alpha.stderr).toBe(0);
     const stable = f.publish("0.5.0", "live", false, true);
     expect(stable.status, stable.stderr).toBe(0);
-    const name = "Miko-Crew-0.5.0-windows-x64-setup.exe";
+    const name = "Infinitary-0.5.0-windows-x64-setup.exe";
     const key = `releases/v0.5.0/${name}`;
     const builds = f.read(PUBLIC_RELEASE_NAMES.buildsFile);
     expect(builds.channels.stable.systems.windows.x64.exe).toEqual({
@@ -1120,7 +1120,7 @@ describe("the Homebrew-free feed publication", () => {
     );
     const prefix = `${origin}releases/v0.5.0-alpha.9/`;
     expect(builds.channels.alpha.systems.windows.x64.exe.url).toBe(
-      `${prefix}Miko-Crew-0.5.0-alpha.9-windows-x64-setup.exe`,
+      `${prefix}Infinitary-0.5.0-alpha.9-windows-x64-setup.exe`,
     );
     expect(builds.channels.alpha.systems.macos.arm64.zip.url.startsWith(prefix)).toBe(true);
   });

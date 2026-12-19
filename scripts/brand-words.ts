@@ -2,7 +2,7 @@
  * The fork's word swap (docs/fork-brand.md). The source keeps upstream's word
  * "Infinitary", so an upstream sync never conflicts on a name; a build swaps
  * the word a person reads for the name in packaging/brand.json, and a check
- * on the packed app fails when a read one is left.
+ * on the packed app fails when a shown one the swap skipped is left.
  *
  * Plain Node TypeScript with no third-party imports: the build, the pack
  * step and the check all run it.
@@ -21,7 +21,17 @@
  *   listed in `BARE_SHOWN`.
  */
 
-const WORD = /\bInfinitary\b/g;
+/**
+ * The word, with what makes it a German compound ("Infinitary-Fenster") or
+ * plural ("Infinitarys") in catalog text. The two header and trailer names the
+ * app sends and reads are identities, never compounds.
+ */
+const WORD = /\bInfinitary(s\b|-(?=[A-ZÄÖÜ][a-zäöüß])(?!Active\b|Outside-Pull-Request\b)|\b)/g;
+
+// Private-use marks for an occurrence the swap changes, so the grammar below
+// touches only those and never an article before a name that stays.
+const MARK = "\uE000";
+const MARK_HYPHEN = "\uE001";
 
 /** Files of the app's source whose bare "Infinitary" is a word a person reads. */
 export const BARE_SHOWN: readonly string[] = [
@@ -111,18 +121,17 @@ const FRENCH_ELISIONS: Record<string, string> = {
   puisqu: "puisque",
 };
 
-/** The grammar a name that is not "Infinitary" changes: English articles, French elisions, German compounds and plurals. */
+/** The grammar a name that is not "Infinitary" changes, applied around the marked occurrences: English articles and French elisions. */
 function grammar(text: string, name: string): string {
   let out = text;
-  const spaced = name.replace(/\s+/g, " ");
   if (!/^[aeiou]/i.test(name)) {
     // "an Infinitary" -> "a Miko Crew"
-    out = out.replace(/\b([Aa])n (Infinitary\b)/g, (_all, a: string, word: string) => `${a} ${word}`);
+    out = out.replace(/\b([Aa])n (\uE000)/g, (_all, a: string, word: string) => `${a} ${word}`);
   }
   if (!startsWithVowel(name)) {
     // French: l'Infinitary, d'Infinitary, qu'Infinitary. A name beginning with a consonant takes no elision.
     out = out.replace(
-      /(\bde |à )?\b(jusqu|lorsqu|puisqu|qu|d|l|j|n|s|c|m|t)\\?['’](Infinitary\b)/gi,
+      /(\bde |à )?\b(jusqu|lorsqu|puisqu|qu|d|l|j|n|s|c|m|t)\\?['’](\uE000)/gi,
       (_all, preposition: string | undefined, elided: string, word: string) => {
         const key = elided.toLowerCase();
         if (key === "l") {
@@ -135,10 +144,26 @@ function grammar(text: string, name: string): string {
       },
     );
   }
-  // German: Infinitary-Fenster -> Miko-Crew-Fenster, Infinitarys -> Miko Crews.
-  out = out.replace(/\bInfinitary-(?=[A-ZÄÖÜ][a-zäöüß])/g, `${spaced.replace(/ /g, "-")}-`);
-  out = out.replace(/\bInfinitarys\b/g, `${spaced}s`);
   return out;
+}
+
+/** What the swap does with the occurrence at `offset`: nothing, or what it writes for the matched word. */
+function decide(
+  text: string,
+  match: string,
+  suffix: string,
+  offset: number,
+  mode: Mode,
+  options: { bare?: boolean },
+): "keep" | "word" | "plural" | "compound" {
+  if (suffix === "s") return mode === "catalog" ? "plural" : "keep";
+  if (suffix === "-") return mode === "catalog" ? "compound" : "keep";
+  const end = offset + match.length;
+  if (isIdentity(text, offset, end)) return "keep";
+  if (mode === "code" && !inSentence(text, offset, end)) {
+    if (!(options.bare && isBare(text, offset, end)) && !isPhrase(text, offset)) return "keep";
+  }
+  return "word";
 }
 
 /** The text with every shown "Infinitary" swapped for `name`. */
@@ -149,15 +174,17 @@ export function swapBrand(
   options: { bare?: boolean } = {},
 ): string {
   if (!text.includes("Infinitary")) return text;
-  const prepared = grammar(text, name);
-  return prepared.replace(WORD, (match, offset: number, whole: string) => {
-    const end = offset + match.length;
-    if (isIdentity(whole, offset, end)) return match;
-    if (mode === "code" && !inSentence(whole, offset, end)) {
-      if (!(options.bare && isBare(whole, offset, end)) && !isPhrase(whole, offset)) return match;
-    }
-    return name;
+  const marked = text.replace(WORD, (match, suffix: string, offset: number, whole: string) => {
+    const word = match.slice(0, "Infinitary".length);
+    const kind = decide(whole, word, suffix, offset, mode, options);
+    if (kind === "keep") return match;
+    if (kind === "plural") return `${MARK}s`;
+    if (kind === "compound") return `${MARK_HYPHEN}-`;
+    return MARK;
   });
+  return grammar(marked, name)
+    .replaceAll(MARK_HYPHEN, name.replace(/\s+/g, "-"))
+    .replaceAll(MARK, name);
 }
 
 /** Each shown "Infinitary" the swap would still change, with its surroundings. */
@@ -170,14 +197,10 @@ export function leftovers(
   if (!text.includes("Infinitary")) return found;
   for (const match of text.matchAll(WORD)) {
     const start = match.index ?? 0;
-    const end = start + match[0].length;
-    if (isIdentity(text, start, end)) continue;
-    if (mode === "code" && !inSentence(text, start, end)) {
-      if (!(options.bare && isBare(text, start, end)) && !isPhrase(text, start)) continue;
-    }
+    if (decide(text, "Infinitary", match[1] ?? "", start, mode, options) === "keep") continue;
     found.push({
       index: start,
-      context: text.slice(Math.max(0, start - 40), end + 40).replace(/\s+/g, " "),
+      context: text.slice(Math.max(0, start - 40), start + match[0].length + 40).replace(/\s+/g, " "),
     });
   }
   return found;

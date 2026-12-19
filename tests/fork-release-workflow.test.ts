@@ -914,6 +914,25 @@ describe("the publish gate on a draft's files", () => {
     });
   });
 
+  it("finds a draft cut under the previous download names, as it was recorded", () => {
+    const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
+      release: ReleaseAnswer;
+    };
+    const draft = findForkDraft({ releases: [recorded.release], version: FORK_VERSION });
+    const names = draft.assets.map((asset) => asset.name).sort();
+    expect(names).toEqual(Object.values(expectedAssetNames(FORK_VERSION, "previous")).sort());
+    expect(names).toContain("infinitary-0.8.19-alpha.9001-linux-amd64.deb");
+    const mixed = {
+      ...recorded.release,
+      assets: recorded.release.assets.map((asset) =>
+        asset.name.startsWith("Infinitary-") ? { ...asset, name: asset.name.replace("Infinitary-", "Miko-Crew-") } : asset,
+      ),
+    };
+    expect(() => findForkDraft({ releases: [mixed], version: FORK_VERSION })).toThrow(
+      "does not hold exactly the files a build attaches",
+    );
+  });
+
   it("refuses no draft, two releases for the tag, a published release, and files a build does not attach", () => {
     const release = realDraft.release;
     const find = (releases: ReleaseAnswer[]) => () =>
@@ -959,7 +978,7 @@ describe("the publish gate on a draft's files", () => {
     const changed = assembled();
     writeFileSync(join(changed.out, changed.names.deb), "tampered-bytes");
     expect(verify(changed.out, changed.release)).toThrow(
-      /^SHA-256 mismatch for miko-crew-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
+      /^SHA-256 mismatch for infinitary-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
     );
 
     const relisted = assembled();
@@ -1278,7 +1297,7 @@ esac
       });
       expect(run.failedAt).toBe("Download the draft's files and verify them");
       expect(run.stderr).toMatch(
-        /SHA-256 mismatch for miko-crew-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
+        /SHA-256 mismatch for infinitary-0\.8\.19-alpha\.9001-linux-amd64\.deb/,
       );
       expect(run.patches).toEqual([]);
     });

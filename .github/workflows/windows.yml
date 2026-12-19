@@ -510,7 +510,7 @@ jobs:
           # when it assembles its downloads); the Start menu and installer
           # carry the name setting's.
           brand_args=()
-          if [[ "$BRAND" == "true" ]]; then mapfile -t brand_args < <(node scripts/brand.ts builder-args win); fi
+          if [[ "$BRAND" == "true" ]]; then brand_out="$(node scripts/brand.ts builder-args win)"; mapfile -t brand_args <<< "$brand_out"; fi
           pnpm exec electron-builder --win nsis zip --x64 --config electron-builder.win.yml --publish never \
             -c.extraMetadata.version="$VERSION" "${brand_args[@]}" \
             -c.nsis.artifactName='Infinitary-${version}-windows-${arch}-setup.${ext}' \

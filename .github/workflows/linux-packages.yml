@@ -354,7 +354,7 @@ jobs:
         run: |
           node .release-tooling/.github/actions/electron-download/zips.mjs linux x64
           brand_args=()
-          if [[ "$BRAND" == "true" ]]; then mapfile -t brand_args < <(node scripts/brand.ts builder-args linux); fi
+          if [[ "$BRAND" == "true" ]]; then brand_out="$(node scripts/brand.ts builder-args linux)"; mapfile -t brand_args <<< "$brand_out"; fi
           pnpm exec electron-builder --linux --x64 --config electron-builder.linux.yml --publish never \
             -c.extraMetadata.version="$VERSION" "${brand_args[@]}" \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false

@@ -21,10 +21,7 @@ export const FORMER_RELEASE_PAGE = "https://github.com/doitdigital0495/infinitar
 /** The name as a file name stem: `Miko-Crew`. */
 export const BRAND_FILE_STEM = BRAND_NAME.trim().replace(/\s+/g, "-");
 
-/** The stem a Linux package's file uses: `miko-crew`. */
-export const BRAND_PACKAGE_STEM = BRAND_FILE_STEM.toLowerCase();
-
-/** The download names a fork release carries (`Miko-Crew-<v>-windows-x64-setup.exe`, ...). */
+/** The download names a fork release carries (`Miko-Crew-<v>-windows-x64-setup.exe`, ...); the Linux package keeps its name, which every installed copy's updater builds itself. */
 export function brandAssetNames(version: string): {
   windowsExe: string;
   windowsZip: string;
@@ -33,7 +30,7 @@ export function brandAssetNames(version: string): {
   return {
     windowsExe: `${BRAND_FILE_STEM}-${version}-windows-x64-setup.exe`,
     windowsZip: `${BRAND_FILE_STEM}-${version}-windows-x64.zip`,
-    linuxDeb: `${BRAND_PACKAGE_STEM}-${version}-linux-amd64.deb`,
+    linuxDeb: `infinitary-${version}-linux-amd64.deb`,
   };
 }
 

@@ -12,7 +12,8 @@ The swap happens as the app is built and packed, only in a fork release build, s
 - `scripts/brand-words.ts` holds the swap: `swapBrand` and the matching `leftovers`.
 - `scripts/brand.ts pack` swaps the text outside the bundles in the build's checkout: `resources/runbooks`, `resources/axi-bin` (messages only, never a comment), `packaging/alpha-notice.txt`, the release notes catalog and the Android strings and label.
 - `scripts/brand.ts builder-args win|linux` prints the electron-builder options that name the Windows installer and Start menu entry and the Linux desktop entry.
-- `scripts/brand.ts check --app <resources folder>` reads the packed app's `app.asar` and loose resources and exits 1 naming each shown "Infinitary" left.
+- `scripts/brand.ts check --app <resources folder>` reads the packed app's `app.asar` and loose resources and exits 1 naming each shown "Infinitary" the swap skipped.
+  It finds only text the swap would still change: a bare name in a file outside `BARE_SHOWN` passes both, so a new bare shown name belongs in `BARE_SHOWN`.
   The Windows and Linux build jobs run it, so a fork release that leaves one fails.
 
 ## Two kinds of text
@@ -35,7 +36,8 @@ Korean and Japanese particles stay as written.
 
 ## Downloads
 
-A fork release names its downloads from the setting (`src/shared/brand.ts`): `Miko-Crew-<v>-windows-x64-setup.exe`, `Miko-Crew-<v>-windows-x64.zip` and `miko-crew-<v>-linux-amd64.deb`.
+A fork release names its downloads from the setting (`src/shared/brand.ts`): `Miko-Crew-<v>-windows-x64-setup.exe` and `Miko-Crew-<v>-windows-x64.zip`.
+The Linux download keeps `infinitary-<v>-linux-amd64.deb`: the password-free updater every installed copy carries builds that name itself, so a renamed package would stop Linux updates.
 The build jobs still produce the files under their electron-builder names, and `scripts/fork-release.ts assemble` renames them when it assembles the bundle.
 A release made before the rename carries the old names.
 `scripts/fork-release.ts` verifies and `infra/home-feed/sync.sh` mirrors either set, never a mix.
@@ -48,4 +50,8 @@ The feed keeps writing the old address until every computer runs a build that re
 ## Proof on the packed app
 
 The leftover check runs in the fork release's Linux and Windows build jobs and fails the build when a shown Infinitary is left in the packed app.
-The installer keeps the app id, the data folders and the `Infinitary.exe` name, so a build with the new name installs over one with the old name and keeps tasks, sign-ins and pairing; the build jobs do not install a package, so this is proved by installing both builds by hand on Windows and Linux before the first release under the new name.
+The installer keeps the app id, the data folders and the `Infinitary.exe` name, so a build with the new name installs over one with the old name and keeps tasks, sign-ins and pairing.
+
+## After a merge that changes the names
+
+The home computer runs an installed copy of `infra/home-feed/sync.sh`, which `install.sh` copies; run `infra/home-feed/install.sh` there before the first release under new names, or it refuses every such release.
