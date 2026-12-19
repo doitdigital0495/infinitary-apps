@@ -2518,7 +2518,7 @@
     <string name="integrationsEboekhoudenActionChange">Create or change e-Boekhouden records</string>
     <string name="integrationsEboekhoudenActionRead">Read e-Boekhouden bookkeeping</string>
     <string name="integrationsEboekhoudenActionRemove">Delete cost centers and products</string>
-    <string name="integrationsEboekhoudenActionSendInvoice">E-mail an invoice to a customer</string>
+    <string name="integrationsEboekhoudenActionSendInvoice">Email an invoice to a customer</string>
     <string name="integrationsEboekhoudenCancel">Cancel</string>
     <string name="integrationsEboekhoudenChip">e-Boekhouden</string>
     <string name="integrationsEboekhoudenConnect">Connect e-Boekhouden</string>

@@ -24,6 +24,10 @@ export function useEboekhoudenForm({
     closeOthers();
     setOpen((cur) => (cur === true && !force ? null : true));
   };
+  const replace = (id: string) => {
+    closeOthers();
+    setOpen(id);
+  };
   const close = (next?: IntegrationsView) => {
     if (next) setView(next);
     else if (open === true) chip.current?.focus();
@@ -42,5 +46,5 @@ export function useEboekhoudenForm({
   useEffect(() => {
     if (othersOpen) setOpen(null);
   }, [othersOpen]);
-  return { open, setOpen, chip, toggle, close };
+  return { open, replace, chip, toggle, close };
 }

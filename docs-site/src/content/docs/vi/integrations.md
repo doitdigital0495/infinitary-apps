@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "5d90cfdb5d669706"
+    "4d577df58d2aa7ab"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---

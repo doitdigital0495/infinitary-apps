@@ -2187,7 +2187,7 @@
 "integrationsEboekhoudenActionChange" = "Create or change e-Boekhouden records";
 "integrationsEboekhoudenActionRead" = "Read e-Boekhouden bookkeeping";
 "integrationsEboekhoudenActionRemove" = "Delete cost centers and products";
-"integrationsEboekhoudenActionSendInvoice" = "E-mail an invoice to a customer";
+"integrationsEboekhoudenActionSendInvoice" = "Email an invoice to a customer";
 "integrationsEboekhoudenCancel" = "Cancel";
 "integrationsEboekhoudenChip" = "e-Boekhouden";
 "integrationsEboekhoudenConnect" = "Connect e-Boekhouden";

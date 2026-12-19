@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { startEboekhoudenStandIn } from "../helpers/eboekhoudenStandIn";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
@@ -32,6 +33,10 @@ test("e-Boekhouden: a wrong token is refused, a right one adds a row, and the to
     await tab.locator("[data-eboekhouden-token]").fill("eb_invented_wrong_token");
     await tab.locator("[data-eboekhouden-submit]").click();
     await expect(tab.locator("[data-eboekhouden-setup]")).toBeVisible();
+    await expect(tab.locator("[data-eboekhouden-setup]")).toContainText(
+      m.integrationsEboekhoudenErrorRejected(),
+    );
+    await expect(tab.locator("[data-eboekhouden-setup]")).not.toContainText("Error invoking");
     await expect(tab.locator('[data-integration-row="eboekhouden"]')).toHaveCount(0);
 
     await tab.locator("[data-eboekhouden-token]").fill(API_TOKEN);
@@ -39,6 +44,16 @@ test("e-Boekhouden: a wrong token is refused, a right one adds a row, and the to
     const row = tab.locator('[data-integration-row="eboekhouden"]');
     await expect(row).toBeVisible();
     await expect(tab.locator("[data-eboekhouden-setup]")).toHaveCount(0);
+
+    // Replace token opens beside an open Bank form: only the token form stays.
+    await tab.locator('[data-forge-chip="bank"]').click();
+    await expect(tab.locator("[data-bank-step]")).toBeVisible();
+    await row
+      .getByRole("button", { name: m.settingsIntegrationsActionsLabel({ name: "e-Boekhouden" }) })
+      .click();
+    await page.getByRole("menuitem", { name: m.integrationsEboekhoudenReplace() }).click();
+    await expect(tab.locator("[data-eboekhouden-setup]")).toBeVisible();
+    await expect(tab.locator("[data-bank-step]")).toHaveCount(0);
 
     expect(standIn.sessions).toContain(API_TOKEN);
     expect(standIn.requests.some((r) => r.method === "GET" && r.path === "/v1/ledger")).toBe(true);

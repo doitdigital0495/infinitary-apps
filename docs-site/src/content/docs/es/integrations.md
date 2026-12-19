@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "5d90cfdb5d669706"
+    "4d577df58d2aa7ab"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---

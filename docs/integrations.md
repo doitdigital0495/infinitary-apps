@@ -691,6 +691,7 @@ e-Boekhouden (`eboekhouden`, `src/core/integrations/providers/eboekhouden/`) con
 Settings -> Integrations' `+ e-Boekhouden` chip opens a keyboard-reachable form with one `SecretField` for the API token, which is typed nowhere else and never returned to a window.
 Connect keeps the token as a hidden Secrets entry (`e-Boekhouden API token`) and checks it by starting a session and reading one ledger (`GET /v1/ledger?limit=1`) through the broker; `GET /v1/administration` is not used, since e-Boekhouden gives that list only to accountants.
 A token e-Boekhouden refuses, an unreachable API or locked Secrets refuses with words and keeps nothing; a rate limit, an administration not activated (`SECURITY_004` to `006`) or another answer that is not about the token shows e-Boekhouden's own code and words, and neither marks the row as needing a new token.
+Once a session has started, only a 401 on a request marks the row as needing a new token; a 403 there (no permission for the resource, a period the accountant closed) leaves the row alone.
 The row is named after no reserved identity: its default name is `e-Boekhouden`, numbered (`e-Boekhouden 2`) when another connection of any kind holds it, and its `accountIdentity` is the kept token's own hidden entry, so a replaced token is a new identity with no standing yes.
 Two tokens for the same administration are two rows.
 A quick MCP row the person added by hand keeps working beside it until the person switches over.

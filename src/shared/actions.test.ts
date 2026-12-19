@@ -144,7 +144,7 @@ describe("action permissions and channel parity", () => {
           id: "eboekhouden",
           kind: "eboekhouden",
           name: "e-Boekhouden",
-          account: "Connected with an API token",
+          account: null,
           health: "ok",
           paused: false,
           actions: [],

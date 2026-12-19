@@ -78346,11 +78346,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "zh-Hant":
         return `透過電子郵件向客戶寄送發票`;
       case "en-XA":
-        return `[É-ɱáîļ áñ îñṽöîçé ţö á çûšţöɱéŕ ~~~~~~~~~~~]`;
+        return `[Éɱáîļ áñ îñṽöîçé ţö á çûšţöɱéŕ ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮E-mail an invoice to a customer‬`;
+        return `‮Email an invoice to a customer‬`;
     }
-    return `E-mail an invoice to a customer`;
+    return `Email an invoice to a customer`;
   }
   function integrationsEboekhoudenCancel() {
     switch (currentLanguage()) {

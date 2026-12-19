@@ -179,7 +179,9 @@ export function eboekhoudenIntegration(
         : "";
     if (/^(MODULE_|SECURITY_00[456])/.test(code)) return false;
     if (response.stage === "session") return [400, 401, 403].includes(response.status);
-    return response.status === 401 || response.status === 403;
+    // The token already started a session, so a 403 here is about the request (no permission for
+    // the resource, a period the accountant closed) and leaves the row alone.
+    return response.status === 401;
   }
 
   /** The health a response tells of, or none when it says nothing about the token. */
@@ -415,7 +417,7 @@ export function eboekhoudenIntegration(
           row,
           { method: "POST", path: EBOEKHOUDEN_WRITE_PATHS.invoice, body },
           // i18n-exempt: internal broker audit reason
-          "Create an invoice in e-Boekhouden and e-mail it to the customer",
+          "Create an invoice in e-Boekhouden and email it to the customer",
         );
       }
       if (action === "remove") {

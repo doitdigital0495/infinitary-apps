@@ -146,6 +146,9 @@ function fieldWords(name: string, schema: JsonSchema, required: boolean): string
   let kind = types.join("|");
   if (schema.enum) kind = schema.enum.join("|");
   else if (schema.format === "date") kind = "date";
+  else if (schema.properties)
+    // i18n-exempt: words served to the crew, which stay English
+    kind = `object {${fieldList(schema)}}`;
   else if (schema.type === "array" && schema.items?.properties)
     // i18n-exempt: words served to the crew, which stay English
     kind = `array of {${fieldList(schema.items)}}`;
@@ -153,9 +156,10 @@ function fieldWords(name: string, schema: JsonSchema, required: boolean): string
   return `${name}${required ? "*" : ""}:${kind}`;
 }
 
-function fieldList(schema: JsonSchema): string {
+function fieldList(schema: JsonSchema, leaveOut: readonly string[] = []): string {
   const required = new Set(schema.required ?? []);
   return Object.entries(schema.properties ?? {})
+    .filter(([name]) => !leaveOut.includes(name))
     .map(([name, child]) => fieldWords(name, child, required.has(name)))
     .join(", ");
 }
@@ -167,8 +171,11 @@ function fieldList(schema: JsonSchema): string {
 export function eboekhoudenFieldGuide(): string {
   const lines = EBOEKHOUDEN_WRITE_RECORDS.map((record) => {
     const { create, update } = EBOEKHOUDEN_BODIES[record];
-    // i18n-exempt: words served to the crew, which stay English
-    const created = create ? `create (no id): ${fieldList(create)}` : "";
+    // An invoice's email part is send_invoice's, which the change action refuses.
+    const created = create
+      ? // i18n-exempt: words served to the crew, which stay English
+        `create (no id): ${fieldList(create, record === "invoice" ? ["email"] : [])}`
+      : "";
     const sameFields =
       create &&
       update &&
@@ -184,7 +191,14 @@ export function eboekhoudenFieldGuide(): string {
     return `${record}: ${[created, updated].filter(Boolean).join("; ")}`;
   });
   // i18n-exempt: words served to the crew, which stay English
-  return `Fields of a change's body (* is required, dates are 2026-12-31):\n${lines.join("\n")}`;
+  const invoice = EBOEKHOUDEN_BODIES.invoice.create;
+  const mailed = invoice?.properties?.email;
+  const sent = mailed
+    ? // i18n-exempt: words served to the crew, which stay English
+      `\nsend_invoice's body is an invoice (the fields above) with email: ${fieldWords("email", mailed, true)}`
+    : "";
+  // i18n-exempt: words served to the crew, which stay English
+  return `Fields of a change's body (* is required, dates are 2026-12-31):\n${lines.join("\n")}${sent}`;
 }
 
 export function eboekhoudenActions(): readonly IntegrationActionSpec[] {
@@ -229,12 +243,12 @@ export function eboekhoudenActions(): readonly IntegrationActionSpec[] {
       effect: "sends",
       // i18n-exempt: model-facing action description stays English
       description:
-        "Create one invoice in e-Boekhouden and e-mail it to the customer's relation at once. body is the invoice with its email part (how it is mailed), checked against e-Boekhouden's published schema before anything is sent. An invoice without email is made with change. A send whose outcome is unclear is never sent again: read the invoice before trying again.",
+        "Create one invoice in e-Boekhouden and email it to the customer's relation at once. body is the invoice with its email part (how it is mailed), checked against e-Boekhouden's published schema before anything is sent. An invoice without email is made with change. A send whose outcome is unclear is never sent again: read the invoice before trying again. After an answer about mail (SMTP_001 to 003, FACT_EMAIL_005) e-Boekhouden does not say whether the invoice was kept, so read the invoices before trying again.",
       input: sendInvoiceInput,
       scope: () => ({
         key: "invoice-email",
         // i18n-exempt: words served to the crew, which stay English
-        words: "invoices e-mailed to customers",
+        words: "invoices emailed to customers",
       }),
     },
     {
@@ -242,8 +256,9 @@ export function eboekhoudenActions(): readonly IntegrationActionSpec[] {
       label: m.integrationsEboekhoudenActionRemove(),
       effect: "changes",
       startsOff: true,
-      // Each deletion asks even once switched on: no lasting yes on the card, and Settings refuses
-      // Always allowed for a noLasting action (docs/integrations.md, "The rules").
+      // Each deletion asks even once switched on: the card offers no lasting yes. Settings does not
+      // yet refuse Always allowed for this action; that refusal for actions that are both noLasting
+      // and startsOff lands with the Rentman connection, which this change merges after.
       noLasting: true,
       // i18n-exempt: model-facing action description stays English
       description:

@@ -159,7 +159,7 @@ describe("IntegrationsTab e-Boekhouden chip", () => {
               id: "eboekhouden",
               kind: "eboekhouden",
               name: "e-Boekhouden",
-              account: "Connected with an API token",
+              account: null,
               health: "ok",
               paused: false,
               actions: [],
@@ -170,7 +170,8 @@ describe("IntegrationsTab e-Boekhouden chip", () => {
         thisMac={null}
       />,
     );
-    expect(html).toContain('data-forge-chip="eboekhouden"');
+    // Only the token form's own chip toggles a form, so it carries aria-expanded.
+    expect(html).toMatch(/<button[^>]*data-forge-chip="eboekhouden"[^>]*aria-expanded="false"/);
     expect(html).toContain('data-integration-row="eboekhouden"');
     expect(html).not.toContain("data-eboekhouden-setup");
   });

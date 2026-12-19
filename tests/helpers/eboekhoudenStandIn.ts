@@ -104,7 +104,7 @@ export async function startEboekhoudenStandIn(options: {
       }
       const bearer = request.headers.authorization?.replace(/^Bearer /, "");
       if (!bearer || !live.has(bearer))
-        return send(401, { Code: "SECURITY_001", Title: "Session expired." });
+        return send(401, { Code: "SECURITY_010", Title: "Session expired." });
       if (method === "DELETE" && url.pathname === "/v1/session") {
         live.delete(bearer);
         return send(200, {});

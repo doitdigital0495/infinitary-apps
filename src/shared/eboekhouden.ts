@@ -19,7 +19,7 @@ export const EBOEKHOUDEN_NAME = "e-Boekhouden";
 
 /**
  * Connect a new row with a token, or replace the token of the row `replace` names. Replacing
- * checks the new token reaches the same administration before it takes the old one's place.
+ * checks the new token with a session and one read before it takes the old one's place, and it is a new identity, so no standing yes carries over.
  */
 export const eboekhoudenConnectInputSchema = z.strictObject({
   token: z.string().trim().min(1).max(4096),

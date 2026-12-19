@@ -17,7 +17,7 @@ import { EBOEKHOUDEN_ROUTE_COUNT, isAllowedEboekhoudenRoute } from "./broker";
 import { eboekhoudenIntegration } from "./eboekhoudenIntegration";
 
 // Intent: the built-in e-Boekhouden kind - a hidden API token used only by a signIn broker that
-// exchanges it for a session inside the protected owner, one row per administration, reads and
+// exchanges it for a session inside the protected owner, one row per token, reads and
 // checked changes on the fixed OpenAPI routes, a delete that starts off, a write with no clear
 // answer never retried, and the token never in an answer.
 
@@ -92,6 +92,18 @@ describe("eboekhoudenIntegration", () => {
     expect(standIn.requests.some((request) => request.path === "/v1/ledger")).toBe(true);
   });
 
+  it("tells the crew the email fields under send_invoice only", async () => {
+    const { binding, connect } = await harness();
+    await connect();
+    const about = binding.connections()[0]?.about ?? "";
+    const [change, sent] = about.split("send_invoice's body");
+    expect(sent).toMatch(/fromEmail:string, fromName:string, subject:string, body:string/);
+    expect(sent).toMatch(/attachUbl:boolean, invoiceUbl:boolean/);
+    expect(change).not.toMatch(/(^|[ ,{])email\*?:/);
+    expect(change).toMatch(/directDebit:object \{iban\*:string<=150/);
+    expect(change).toMatch(/mutation:object \{description:string<=200/);
+  });
+
   it("refuses a wrong token without keeping a row or an entry", async () => {
     const { binding, secrets, connect } = await harness();
     await expect(connect("eb_invented_wrong_token")).rejects.toThrow(/did not accept/);
@@ -101,14 +113,14 @@ describe("eboekhoudenIntegration", () => {
 
   it("says what e-Boekhouden answered when the answer is not about the token", async () => {
     const { binding, connect, standIn } = await harness();
-    standIn.failSessions(429, "API_RATE_001");
-    await expect(connect()).rejects.toThrow(/API_RATE_001/);
+    standIn.failSessions(429, "API_001");
+    await expect(connect()).rejects.toThrow(/API_001/);
     standIn.failSessions(403, "SECURITY_004");
     await expect(connect()).rejects.toThrow(/SECURITY_004/);
     expect(binding.connections()).toHaveLength(0);
   });
 
-  it("starts remove off, asks every time, and counts the e-mailed invoice as a send", () => {
+  it("starts remove off, asks every time, and counts the emailed invoice as a send", () => {
     const byName = Object.fromEntries(eboekhoudenActions().map((action) => [action.name, action]));
     expect(byName.remove).toMatchObject({ effect: "changes", startsOff: true, noLasting: true });
     expect(byName.change?.effect).toBe("changes");
@@ -238,7 +250,7 @@ describe("eboekhoudenIntegration", () => {
     expect(posts()).toBe(2);
   });
 
-  it("keeps the row healthy when a trial's module limit refuses a change, and flags a refused token", async () => {
+  it("keeps the row healthy when a trial's module limit refuses a change, and flags a token the session exchange refused", async () => {
     const { binding, connect, standIn } = await harness();
     await connect();
     standIn.failNextWrite(403, "MODULE_001");
@@ -251,13 +263,18 @@ describe("eboekhoudenIntegration", () => {
     expect(answer.refused).toBe("refused");
     expect(answer.text).toContain("MODULE_001");
     expect(binding.connections()[0]?.health).toBe("ok");
-    standIn.failNextWrite(403, "SECURITY_002");
-    await binding.call(
+    standIn.failNextWrite(403, "SECURITY_001");
+    const noPermission = await binding.call(
       "eboekhouden",
       "change",
       { record: "cost_center", body: { description: "D" } },
       caller,
     );
+    expect(noPermission.text).toContain("SECURITY_001");
+    expect(binding.connections()[0]?.health).toBe("ok");
+    standIn.endSessions();
+    standIn.failSessions(400, "API_SESSION_005");
+    await binding.call("eboekhouden", "read", { resource: "relation" }, caller);
     expect(binding.connections()[0]?.health).toBe("needs_reauth");
   });
 
@@ -265,9 +282,9 @@ describe("eboekhoudenIntegration", () => {
     const { binding, connect, standIn } = await harness();
     await connect();
     standIn.endSessions();
-    standIn.failSessions(429, "API_RATE_001");
+    standIn.failSessions(429, "API_001");
     const answer = await binding.call("eboekhouden", "read", { resource: "relation" }, caller);
-    expect(answer.text).toContain("API_RATE_001");
+    expect(answer.text).toContain("API_001");
     expect(answer.text).not.toMatch(/Replace the token/);
     expect(binding.connections()[0]?.health).toBe("ok");
   });

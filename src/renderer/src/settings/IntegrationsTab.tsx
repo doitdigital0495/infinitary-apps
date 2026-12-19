@@ -711,7 +711,7 @@ export function IntegrationsTab(
                   : integration.kind === "clickup"
                     ? () => clickup.setOpen(integration.id)
                     : integration.kind === "eboekhouden"
-                      ? () => eboekhouden.setOpen(integration.id)
+                      ? () => eboekhouden.replace(integration.id)
                     : integration.host
                       ? () => hostSignIn.connect(integration.host ?? "")
                       : () => beginSignIn(integration.kind)

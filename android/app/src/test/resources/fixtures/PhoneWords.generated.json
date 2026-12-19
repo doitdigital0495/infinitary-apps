@@ -2302,7 +2302,7 @@
   {"said":{"m":"integrationsEboekhoudenActionChange"},"words":"Create or change e-Boekhouden records"},
   {"said":{"m":"integrationsEboekhoudenActionRead"},"words":"Read e-Boekhouden bookkeeping"},
   {"said":{"m":"integrationsEboekhoudenActionRemove"},"words":"Delete cost centers and products"},
-  {"said":{"m":"integrationsEboekhoudenActionSendInvoice"},"words":"E-mail an invoice to a customer"},
+  {"said":{"m":"integrationsEboekhoudenActionSendInvoice"},"words":"Email an invoice to a customer"},
   {"said":{"m":"integrationsEboekhoudenCancel"},"words":"Cancel"},
   {"said":{"m":"integrationsEboekhoudenChip"},"words":"e-Boekhouden"},
   {"said":{"m":"integrationsEboekhoudenConnect"},"words":"Connect e-Boekhouden"},
