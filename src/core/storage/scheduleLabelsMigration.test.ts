@@ -26,22 +26,8 @@ const rule = (id: string, extra: Partial<ScheduleRecord> = {}): ScheduleRecord =
 it("reads a rule saved before labels with none, and keeps labels saved after across a reopen", () => {
   const dir = tmpUserData();
   const older = openDatabase(dir, MIGRATIONS.length - 1);
-  // The store writes the labels column, which this older database lacks.
-  const saved = rule("before");
-  older
-    .prepare(
-      `INSERT INTO schedules (id, spec_kind, interval_minutes, prompt, next_fire, created_at, captain_requested, name, state, revision)
-       VALUES (?, 'every', 60, ?, ?, ?, 1, ?, ?, ?)`,
-    )
-    .run(
-      saved.id,
-      saved.prompt,
-      saved.nextFire,
-      saved.createdAt,
-      saved.name,
-      saved.state,
-      saved.revision,
-    );
+  // A store over the previous schema still inserts a rule with no labels.
+  new ScheduleStore(older).insert(rule("before"));
   older.close();
 
   const db = openDatabase(dir);
