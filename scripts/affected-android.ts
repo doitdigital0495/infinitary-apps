@@ -6,7 +6,7 @@ import {
   ANDROID_JOB_BUDGET_MS,
   ANDROID_PARTS,
   androidPath,
-  dealAndroidParts,
+  dealAndroidJobs,
   journeyReach,
   readAndroidPartTimes,
 } from "./android-test-plan.ts";
@@ -16,7 +16,8 @@ import {
  *
  *   node scripts/affected-android.ts --base <ref> [--affected] [--parts "<part> ..."]   (android.yml's request job)
  *     Chooses the emulator journey parts, every part unless --affected or --parts narrows them, and deals them into
- *     jobs of about 20 recorded minutes; writes `jobs=<JSON>` to $GITHUB_OUTPUT and the choice to the step summary.
+ *     jobs of about 20 recorded minutes, each on one emulator API level; writes `jobs=<JSON>` to $GITHUB_OUTPUT and the
+ *     choice to the step summary.
  *   node scripts/affected-android.ts --batch --base <ref>   (batch-checks.yml's android-paths job)
  *     Writes `android=true|false`: whether the batch changes the Android app, a phone generator or the check itself.
  */
@@ -88,14 +89,15 @@ function main(): void {
     parts = ANDROID_PARTS.map((part) => part.name);
     summary.push("The request runs every journey part.");
   }
-  const jobs = dealAndroidParts(parts, readAndroidPartTimes()).map((job) => ({
+  const jobs = dealAndroidJobs(parts, readAndroidPartTimes()).map((job) => ({
     number: job.number,
     parts: job.parts.join(" "),
     classes: job.parts.map((name) => ANDROID_PARTS.find((part) => part.name === name)!.test).join(","),
+    api: job.api,
   }));
   summary.push(
     jobs.length
-      ? `Dealt into ${jobs.length} job${jobs.length === 1 ? "" : "s"} of at most ${ANDROID_JOB_BUDGET_MS / 60_000} recorded minutes: ${jobs.map((job) => `job ${job.number}: ${job.parts}`).join("; ")}.`
+      ? `Dealt into ${jobs.length} job${jobs.length === 1 ? "" : "s"} of at most ${ANDROID_JOB_BUDGET_MS / 60_000} recorded minutes: ${jobs.map((job) => `job ${job.number} (API ${job.api}): ${job.parts}`).join("; ")}.`
       : "No emulator job runs.",
   );
   output([`jobs=${JSON.stringify(jobs)}`, `count=${jobs.length}`], summary);

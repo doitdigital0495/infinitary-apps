@@ -284,7 +284,8 @@ object SshJoin {
                 if (said.size() + count > MOST_SAID) throw SshJoinError.Failed(address.host)
                 said.write(buffer, 0, count)
             }
-            return said.toString(Charsets.UTF_8)
+            // ByteArrayOutputStream.toString(Charset) came in Android 13; the charset's name reads the same on Android 10.
+            return said.toString(Charsets.UTF_8.name())
         } catch (error: SshJoinError) {
             throw error
         } catch (_: Exception) {

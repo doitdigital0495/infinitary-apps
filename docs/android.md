@@ -413,6 +413,7 @@ No paid cloud phone lab runs; adding one waits for a new answer from the captain
 1. **Logic tests** run on the JVM and replay the iPhone kit's fixtures and the Android outputs of the phone generators, on every Android change.
 2. **Screen pictures** are taken with Roborazzi in light and dark, in Arabic, at 200% font size, and at compact, wide and folded sizes, on every Android change; they are the before and after pictures each changed view needs (`docs/testing.md`, "Capturing pictures of a change").
 3. **Emulator journeys** drive whole flows with Compose UI tests against a disposable desktop home launched through `tests/e2e/launch.ts`, on request, dealt into jobs by the parts a change reaches.
+   The ways a phone joins, by its link, by its address and the sign-in's return, run on Android 10 as well as Android 16, so a call Android 10 lacks shows before a phone does.
 4. **Emulator tiers** stand in for a low, mid, high, foldable and tablet phone by memory, screen size and refresh rate, and hold the scene to its level and frame budget; an emulator draws with neither a real phone's graphics driver nor its heat, so these budgets catch regressions, not every phone's behavior.
 5. **Play's pre-launch report** installs every uploaded build on Google's own phones and reports crashes, ANRs, accessibility warnings and screenshots.
 6. **The closed test** brings people from issue #201 onto the app from Phase 1, and Android vitals report their crash and ANR rates.
