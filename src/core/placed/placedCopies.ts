@@ -710,9 +710,27 @@ export class PlacedCopies {
         return Promise.resolve({ outcome: "changed" });
       return Promise.resolve(undefined);
     }
-    return this.serial(taskId, () =>
-      rebuildPlacedBranch(this.rebuildContext(), taskId, expectedDeviceId, from, to, commit),
-    );
+    return this.serial(taskId, async () => {
+      const outcome = await rebuildPlacedBranch(
+        this.rebuildContext(),
+        taskId,
+        expectedDeviceId,
+        from,
+        to,
+        commit,
+      );
+      // The home mirror's mark follows the verified move: left on `from`, a later move
+      // could resume the former branch.
+      if (outcome?.outcome === "moved") await this.unmarkFormerBranch(taskId, from);
+      return outcome;
+    });
+  }
+
+  private async unmarkFormerBranch(taskId: string, from: string): Promise<void> {
+    const record = this.options.tasks.get(taskId);
+    const repoDir = record && (await this.options.homeRepo(record.repoId ?? null));
+    if (repoDir && existsSync(repoDir) && (await taskOfBranch(repoDir, from)) === taskId)
+      await unmarkTaskBranch(repoDir, from);
   }
 
   private reconcilePending(taskId: string, deviceId: string, ownBranch: string): Promise<void> {
