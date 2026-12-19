@@ -242,10 +242,6 @@ jobs:
   assemble:
     name: Manual request · Assemble fork release bundle
     needs: [resolve, linux, windows, windows-update]
-    # A build that saves a draft queues behind a publish; a dry-run writes nothing and never waits.
-    concurrency:
-      group: ${{ inputs.mode == 'build' && 'fork-release-writer' || format('fork-release-dry-run-{0}', github.run_id) }}
-      cancel-in-progress: false
     # The update check is skipped, not failed, while the fork has no clean
     # Windows 11 runner; a skipped need would otherwise skip this job too.
     if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.windows-update.result) }}
@@ -449,10 +445,6 @@ jobs:
     if: ${{ inputs.mode == 'publish' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    # One publish at a time, and none beside a build saving a draft.
-    concurrency:
-      group: fork-release-writer
-      cancel-in-progress: false
     # Lists and publishes drafts, which needs contents: write, and reads the
     # build run's jobs and artifacts.
     permissions:
@@ -482,17 +474,18 @@ jobs:
 
       # GitHub documents no conditional release update, and a personal
       # repository has no setting that stops its owner from editing a draft
-      # before this job publishes it. FORK_RELEASE_WRITER_RULE set to
-      # "adopted" states the operating rule that nobody edits a fork release
-      # except through this workflow. It records that rule and its limit; it
-      # is not proof of exclusive access (docs/alpha.md, "Fork releases").
-      - name: Require the release operating rule
+      # before this job publishes it. The repository variable
+      # FORK_RELEASE_SINGLE_WRITER set to "enforced" states the operating rule
+      # that nobody edits a fork release except through this workflow, and
+      # its limit: it is not proof of exclusive access (docs/alpha.md,
+      # "Fork releases").
+      - name: Require the single release writer
         env:
-          WRITER_RULE: ${{ vars.FORK_RELEASE_WRITER_RULE }}
+          SINGLE_WRITER: ${{ vars.FORK_RELEASE_SINGLE_WRITER }}
         run: |
           set -euo pipefail
-          if [[ "$WRITER_RULE" != "adopted" ]]; then
-            echo "::error title=Publication is held::Publishing waits until the operating rule is adopted: nobody edits a fork release except through this workflow. GitHub cannot enforce that for drafts on a personal repository, so the repository variable FORK_RELEASE_WRITER_RULE set to adopted records the rule, not proof of exclusive access."
+          if [[ "$SINGLE_WRITER" != "enforced" ]]; then
+            echo "::error title=Publication is held::Publishing waits until FORK_RELEASE_SINGLE_WRITER is set to enforced, which states the operating rule that nobody edits a fork release except through this workflow. GitHub cannot enforce that for drafts on a personal repository, so the setting is not proof of exclusive access."
             exit 1
           fi
 

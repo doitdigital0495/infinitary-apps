@@ -14,7 +14,7 @@ import {
   assembleForkBundle,
   expectedAssetNames,
   FORK_RELEASE_FRESH_WINDOWS_JOBS,
-  FORK_RELEASE_PUBLISH_JOB,
+  FORK_RELEASE_NOT_STARTED_JOBS,
   FORK_RELEASE_REQUIRED_JOBS,
   type ForkDraft,
   findForkDraft,
@@ -497,6 +497,7 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
   };
   const workflow = loadYamlFile(".github/workflows/fork-release.yml") as {
     on: { workflow_dispatch: { inputs: Record<string, { options?: string[] }> } };
+    concurrency?: Record<string, unknown>;
     jobs: Record<string, Job>;
   };
   const jobs = workflow.jobs;
@@ -556,7 +557,7 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
     const at = (name: string) => steps.findIndex((step) => step.name === name);
     const order = [
       "Require the default branch",
-      "Require the release operating rule",
+      "Require the single release writer",
       "Find the draft and read its build provenance",
       "Check the build run passed every required check",
       "Download the draft's files and verify them",
@@ -565,10 +566,9 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order[0]).toBe(1);
-    expect(jobs.publish?.concurrency).toEqual({
-      group: "fork-release-writer",
-      "cancel-in-progress": false,
-    });
+    // The workflow's own group queues every run, a publish included, one at a time.
+    expect(workflow.concurrency).toEqual({ group: "fork-release", "cancel-in-progress": false });
+    expect(jobs.publish?.concurrency).toBeUndefined();
     // A step with no condition runs only when every step before it passed.
     for (const step of steps.slice(0, (order.at(-1) ?? -1) + 1)) {
       expect(step.if, step.name).toBeUndefined();
@@ -677,11 +677,20 @@ describe("the publish gate on a build run's checks", () => {
   // A build made from this workflow also lists the publish job, skipped.
   const newBuildJobs = (): JobAnswer[] => [
     ...realBuild.jobs,
-    { name: FORK_RELEASE_PUBLISH_JOB, status: "completed", conclusion: "skipped" },
+    ...FORK_RELEASE_NOT_STARTED_JOBS.map((name) => ({
+      name,
+      status: "completed",
+      conclusion: "skipped",
+    })),
   ];
 
-  it("lists the publish job under the name the workflow gives it", () => {
-    expect(FORK_RELEASE_PUBLISH_JOB).toBe(String(forkRelease.jobs.publish?.name));
+  it("lists the jobs a hosted-only build never starts under the names the workflow gives them", () => {
+    expect([...FORK_RELEASE_NOT_STARTED_JOBS].sort()).toEqual(
+      [
+        String(forkRelease.jobs.publish?.name),
+        String(forkRelease.jobs["windows-update"]?.name),
+      ].sort(),
+    );
   });
 
   it("passes a new hosted-only build, whose publish job is skipped, and refuses it once a Linux test is missing or a fresh job is not listed", () => {
@@ -1052,8 +1061,9 @@ describe("the publish gate on a draft's files", () => {
 
     const publishRun = (options: {
       branch?: string;
-      writerRule?: string;
+      singleWriter?: string;
       editedAfterVerifying?: boolean;
+      noTagAfterPublish?: boolean;
       jobs?: JobAnswer[];
       tamper?: (out: string, names: ReturnType<typeof expectedAssetNames>) => void;
     }) => {
@@ -1084,12 +1094,16 @@ describe("the publish gate on a draft's files", () => {
         ),
         "release-after.json": JSON.stringify(published),
         "refs-before.json": "[]",
-        "refs-after.json": JSON.stringify(tagRef),
+        "refs-after.json": JSON.stringify(options.noTagAfterPublish ? [] : tagRef),
         "run.json": JSON.stringify(realBuild.run),
         "jobs.ndjson": (
           options.jobs ?? [
             ...realBuild.jobs,
-            { name: FORK_RELEASE_PUBLISH_JOB, status: "completed", conclusion: "skipped" },
+            ...FORK_RELEASE_NOT_STARTED_JOBS.map((name) => ({
+              name,
+              status: "completed",
+              conclusion: "skipped",
+            })),
           ]
         )
           .map((job) => JSON.stringify(job))
@@ -1126,7 +1140,7 @@ esac
         GITHUB_OUTPUT: outputs,
         GITHUB_REF: `refs/heads/${options.branch ?? "main"}`,
         DEFAULT_BRANCH: "main",
-        WRITER_RULE: options.writerRule ?? "adopted",
+        SINGLE_WRITER: options.singleWriter ?? "enforced",
         REPOSITORY: FORK_REPOSITORY,
         VERSION: FORK_VERSION,
         TAG: `v${FORK_VERSION}`,
@@ -1182,6 +1196,13 @@ esac
       expect(run.patches).toEqual([]);
     });
 
+    it("fails the job when the readback finds no tag after the release went public", () => {
+      const run = publishRun({ noTagAfterPublish: true });
+      expect(run.failedAt).toBe("Publish the draft and read it back");
+      expect(run.stderr).toContain("is missing, not the source commit");
+      expect(run.patches).toHaveLength(1);
+    });
+
     it("publishes a hosted-only build once when every gate passes", () => {
       const run = publishRun({});
       expect(run.failedAt).toBeNull();
@@ -1196,9 +1217,9 @@ esac
       expect(run.calls).toEqual([]);
     });
 
-    it("holds publication, calling nothing, until the operating rule for releases is adopted", () => {
-      const run = publishRun({ writerRule: "" });
-      expect(run.failedAt).toBe("Require the release operating rule");
+    it("holds publication, calling nothing, until FORK_RELEASE_SINGLE_WRITER is enforced", () => {
+      const run = publishRun({ singleWriter: "" });
+      expect(run.failedAt).toBe("Require the single release writer");
       expect(run.calls).toEqual([]);
     });
 

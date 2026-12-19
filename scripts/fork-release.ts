@@ -745,8 +745,15 @@ export const FORK_RELEASE_FRESH_WINDOWS_JOBS: ReadonlyArray<{ check: string; job
   },
 ];
 
-/** The one job a build lists as skipped, because only a publish run starts it. */
-export const FORK_RELEASE_PUBLISH_JOB = "Manual request · Publish the checked draft release";
+/**
+ * The jobs a build lists as skipped by design: only a publish run starts the
+ * publish job, and the update-check call starts only when the fork registers a
+ * clean Windows 11 runner.
+ */
+export const FORK_RELEASE_NOT_STARTED_JOBS: readonly string[] = [
+  "Manual request · Publish the checked draft release",
+  "Manual request · Windows update check",
+];
 
 const FRESH_WINDOWS_MARK = "(fresh Windows 11";
 
@@ -1002,7 +1009,7 @@ export function forkBuildChecksProblems(options: {
   for (const job of jobs) {
     if (job.status !== "completed") {
       problems.push(`${job.name} is still ${job.status}.`);
-    } else if (job.conclusion === "skipped" && !fresh.includes(job) && job.name !== FORK_RELEASE_PUBLISH_JOB) {
+    } else if (job.conclusion === "skipped" && !fresh.includes(job) && !FORK_RELEASE_NOT_STARTED_JOBS.includes(job.name)) {
       problems.push(`${job.name} was skipped, so its check never ran.`);
     } else if (job.conclusion !== "success" && job.conclusion !== "skipped") {
       problems.push(`${job.name} ended ${job.conclusion}.`);
