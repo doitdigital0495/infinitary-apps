@@ -50,14 +50,26 @@ abstract class SecretsJourney : Journey() {
 
     /**
      * Answers the system's own question with the screen lock's PIN: the field is the system's, never the app's, and the
-     * question closes once the PIN is entered.
+     * question closes once the PIN is entered. The system gives its field the focus and raises the keyboard itself, so
+     * the PIN is typed with no tap, as a person types on the keyboard that rises: a tap read from where the field stood
+     * before the question moved up above the keyboard lands on a key there, adds a digit, and the system refuses the PIN.
      */
     protected fun answerScreenLock() {
-        val field = device.wait(Until.findObject(SYSTEM_FIELD), WAIT_MS) ?: fail("The system never asked for the screen lock\n${dump()}").let { error("unreachable") }
-        field.click()
+        device.wait(Until.findObject(SYSTEM_FIELD), WAIT_MS) ?: fail("The system never asked for the screen lock\n${dump()}")
+        eventually("The system's field never took the keys") { systemFieldTakesKeys() }
         device.executeShellCommand("input text $PIN")
         device.executeShellCommand("input keyevent 66")
         if (!device.wait(Until.gone(SYSTEM_FIELD), WAIT_MS)) fail("The system's question stayed after the PIN\n${dump()}")
+    }
+
+    /**
+     * Whether typed keys reach the system's own field now: the view with input focus, in the window that holds it, is a
+     * field outside the app.
+     */
+    private fun systemFieldTakesKeys(): Boolean {
+        // UiDevice's own flags: asking for the automation with others connects it again, and UiDevice then reads one window.
+        val focused = instrumentation.getUiAutomation(Configurator.getInstance().uiAutomationFlags).findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+        return focused.className?.toString() == FIELD_CLASS && focused.packageName?.toString() != PACKAGE
     }
 
     /** Waits until the system's question shows, then backs out of it as a person who changes their mind would. */
@@ -289,8 +301,9 @@ abstract class SecretsJourney : Journey() {
         private const val MIN_SHOWN = 8
         /** More pages than the longest card the Secrets parts show takes on the check's 320 by 640 emulator. */
         private const val MOST_PAGES = 12
+        private const val FIELD_CLASS = "android.widget.EditText"
         /** The system's own password field, in whatever package shows it on this Android version. */
-        private val SYSTEM_FIELD: BySelector = By.clazz("android.widget.EditText").pkg(Pattern.compile("^(?!com\\.getinfinitary\\.app$).+"))
+        private val SYSTEM_FIELD: BySelector = By.clazz(FIELD_CLASS).pkg(Pattern.compile("^(?!${Pattern.quote(PACKAGE)}$).+"))
         private val ANY_WORDS: Pattern = Pattern.compile(".+")
     }
 }
