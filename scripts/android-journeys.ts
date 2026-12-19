@@ -48,7 +48,7 @@ export function judgeResults(files: readonly string[]): { passed: boolean; reaso
   for (const xml of files) {
     const root = /<testsuites\b[^>]*>/.exec(xml)?.[0];
     const count = (name: string) => Number(new RegExp(`\\b${name}="(\\d+)"`).exec(root ?? "")?.[1]);
-    const [tests, failures, errors, skipped] = ["tests", "failures", "errors", "skipped"].map(count);
+    const [tests, failures, errors, skipped] = [count("tests"), count("failures"), count("errors"), count("skipped")] as [number, number, number, number];
     if ([tests, failures, errors, skipped].some(Number.isNaN))
       return { passed: false, reason: "A result file does not give its test counts" };
     if (failures + errors > 0) return { passed: false, reason: `${failures + errors} test(s) failed in the result file` };
