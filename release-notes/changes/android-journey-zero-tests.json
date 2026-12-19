@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-journey-zero-tests",
+      "reason": "The Android emulator check now fails a journey whose result file shows no test ran, instead of trusting Gradle's exit code; it changes only how the project is checked."
+    }
+  ]
+}
