@@ -1,9 +1,14 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
       "id": "android-crew-scene-start",
-      "reason": "On a phone whose graphics driver refuses an EGL context with no surface, such as the Android 14 emulator, Home now draws the crew scene instead of closing the app, and a phone whose graphics cannot start the scene at all shows Home without it; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+      "kind": "fix",
+      "area": "devices",
+      "title": "The Android app stays open when Home starts the crew scene",
+      "body": "The Android app could close as soon as Home began to draw the crew scene, on a phone whose graphics would not start drawing before the scene had its place on screen. Home now starts the scene once it has that place, so the scene draws there. If a phone's graphics cannot start the scene at all, Home shows without it and the rest of the app works as before.",
+      "noPicture": "The fix keeps the app open where it closed, and Home then looks as it always does, so a still picture shows nothing new.",
+      "provenance": { "origin": "change" }
     }
-  ]
+  ],
+  "exclusions": []
 }
