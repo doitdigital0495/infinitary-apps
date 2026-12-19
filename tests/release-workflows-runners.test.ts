@@ -749,6 +749,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "fork-release.yml:resolve",
     "fork-release.yml:notes",
     "fork-release.yml:assemble",
+    "fork-release.yml:publish",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
   // GitHub's free ubuntu-24.04-arm runner, never on x64 LINUX_RUNNER.

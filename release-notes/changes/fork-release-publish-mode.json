@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-publish-mode",
+      "reason": "A fork's release workflow gains a publish mode that publishes a build's draft only once that build passed every required check, and only while the fork's FORK_RELEASE_SINGLE_WRITER setting is enforced; it changes only how a fork's releases are published, nothing a person using the app sees."
+    }
+  ]
+}

@@ -12,7 +12,15 @@ name: fork-release
 #   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
 #   workflow artifact without creating a GitHub release.
 # - build: does everything dry-run does, then creates a draft prerelease on
-#   the fork with all assets attached. Nothing here publishes the release.
+#   the fork with all assets attached. The manifest in it names this run and
+#   attempt, and the fork-release-sums artifact keeps its SHA256SUMS.
+# - publish: builds nothing and runs only from the default branch. It
+#   publishes the draft a build from the default branch saved for the version
+#   only once the draft's files are byte for byte the ones that build
+#   assembled, and that build passed every required check
+#   (scripts/fork-release.ts, FORK_RELEASE_REQUIRED_JOBS), the fresh Windows
+#   11 desktop checks too whenever it ran them (WINDOWS_CLEAN_RUNNER set).
+#   Anything else refuses before publishing and leaves the draft as it was.
 
 on:
   workflow_dispatch:
@@ -22,18 +30,19 @@ on:
         required: true
         type: string
       commit:
-        description: Full 40-character commit SHA on fork main to build (empty uses main HEAD)
+        description: Full 40-character commit SHA on fork main to build (empty uses main HEAD); publish checks the draft targets it when given
         required: false
         default: ""
         type: string
       mode:
-        description: dry-run builds and checks artifacts only; build also saves a draft GitHub release
+        description: dry-run builds and checks artifacts only; build also saves a draft GitHub release; publish publishes that draft once its build passed every required check
         required: true
         type: choice
         default: dry-run
         options:
           - dry-run
           - build
+          - publish
 
 # Queue fork release runs one at a time so linux-packages.yml's own per-commit
 # cancel-in-progress group never cancels an in-flight build-mode run.
@@ -48,6 +57,8 @@ permissions:
 jobs:
   resolve:
     name: Manual request · Resolve fork release inputs
+    # A publish builds nothing: every job behind this one is skipped with it.
+    if: ${{ inputs.mode != 'publish' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -62,7 +73,8 @@ jobs:
       rollback_commit: ${{ steps.resolve.outputs.rollback_commit }}
       mode: ${{ steps.resolve.outputs.mode }}
     steps:
-      - name: Refuse upstream repository
+      - &refuse-upstream
+        name: Refuse upstream repository
         env:
           REPOSITORY: ${{ github.repository }}
         run: |
@@ -296,8 +308,17 @@ jobs:
           ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
           ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
           ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
+          BUILD_RUN_ID: ${{ github.run_id }}
+          BUILD_RUN_ATTEMPT: ${{ github.run_attempt }}
+          UPDATE_CHECK_RESULT: ${{ needs.windows-update.result }}
         run: |
           set -euo pipefail
+          # The update call runs exactly when the fork registers a runner for the fresh Windows 11 checks.
+          case "$UPDATE_CHECK_RESULT" in
+            success) WINDOWS_CHECKS=fresh ;;
+            skipped) WINDOWS_CHECKS=hosted ;;
+            *) echo "::error::The Windows update check ended ${UPDATE_CHECK_RESULT}."; exit 1 ;;
+          esac
           OUT="$RUNNER_TEMP/fork-release-bundle"
           rm -rf "$OUT"
           node .release-tooling/scripts/fork-release.ts assemble \
@@ -310,6 +331,9 @@ jobs:
             --windows-exe "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64-setup.exe" \
             --windows-zip "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64.zip" \
             --fork-commits-file "$RUNNER_TEMP/fork-release-commits/fork-commits.txt" \
+            --build-run-id "$BUILD_RUN_ID" \
+            --build-run-attempt "$BUILD_RUN_ATTEMPT" \
+            --windows-checks "$WINDOWS_CHECKS" \
             --out "$OUT"
           node .release-tooling/scripts/fork-release.ts verify-bundle \
             --dir "$OUT" \
@@ -325,6 +349,17 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # A publish matches the draft's SHA256SUMS to this copy, so only files
+      # this run checked publish. It is kept as long as GitHub keeps any
+      # artifact; a draft older than that is cut again.
+      - name: Keep the bundle's SHA256SUMS for a later publish
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fork-release-sums
+          path: ${{ runner.temp }}/fork-release-bundle/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Create draft GitHub release (build mode only)
         if: ${{ needs.resolve.outputs.mode == 'build' }}
         env:
@@ -336,6 +371,7 @@ jobs:
           ROLLBACK_VERSION: ${{ needs.resolve.outputs.rollback_version }}
           ROLLBACK_TAG: ${{ needs.resolve.outputs.rollback_tag }}
           ROLLBACK_COMMIT: ${{ needs.resolve.outputs.rollback_commit }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
         run: |
           set -euo pipefail
           # contents: write sees draft releases too, so refuse any duplicate tag before creating.
@@ -351,7 +387,8 @@ jobs:
             echo ""
             echo "- Source commit: \`${SOURCE_COMMIT}\`"
             echo "- Upstream rollback target: \`${ROLLBACK_VERSION}\` (\`${ROLLBACK_TAG}\` at \`${ROLLBACK_COMMIT}\`)"
-            echo "- Status: draft (publish only after Linux and Windows trials pass)"
+            echo "- Build run: ${RUN_URL}"
+            echo "- Publishing: fork-release.yml's publish mode makes this release public only once that run passed every required check."
             echo ""
             echo "### SHA256SUMS"
             echo '```'
@@ -394,4 +431,200 @@ jobs:
             echo '```'
             cat "$RUNNER_TEMP/fork-release-bundle/SHA256SUMS"
             echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The publish mode (docs/alpha.md, "Fork releases"): it builds nothing, and
+  # each step refuses before the one that publishes. It finds the version's
+  # draft, reads the build run and attempt its manifest names from the two
+  # small files, asks that attempt for every required check and for the
+  # SHA256SUMS it kept, and only then downloads and verifies the large files
+  # as assemble verified the bundle. Only then, with the draft still unchanged and no tag yet, does it publish,
+  # and it reads the release and GitHub's new tag back.
+  publish:
+    name: Manual request · Publish the checked draft release
+    if: ${{ inputs.mode == 'publish' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # Lists and publishes drafts, which needs contents: write, and reads the
+    # build run's jobs and artifacts.
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
+      INPUT_COMMIT: ${{ inputs.commit }}
+      TOOL: .release-tooling/scripts/fork-release.ts
+    steps:
+      - *refuse-upstream
+
+      # The job writes a public release, so it runs only the merged workflow:
+      # a branch's copy of this file and its tooling are not reviewed code.
+      - name: Require the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/${DEFAULT_BRANCH}" ]]; then
+            echo "::error title=Publish runs from the default branch::Dispatch publish from ${DEFAULT_BRANCH}, not ${GITHUB_REF}."
+            exit 1
+          fi
+
+      # GitHub documents no conditional release update, and a personal
+      # repository has no setting that stops its owner from editing a draft
+      # before this job publishes it. The repository variable
+      # FORK_RELEASE_SINGLE_WRITER set to "enforced" states the operating rule
+      # that nobody edits a fork release except through this workflow, and
+      # its limit: it is not proof of exclusive access (docs/alpha.md,
+      # "Fork releases").
+      - name: Require the single release writer
+        env:
+          SINGLE_WRITER: ${{ vars.FORK_RELEASE_SINGLE_WRITER }}
+        run: |
+          set -euo pipefail
+          if [[ "$SINGLE_WRITER" != "enforced" ]]; then
+            echo "::error title=Publication is held::Publishing waits until FORK_RELEASE_SINGLE_WRITER is set to enforced, which states the operating rule that nobody edits a fork release except through this workflow. GitHub cannot enforce that for drafts on a personal repository, so the setting is not proof of exclusive access."
+            exit 1
+          fi
+
+      - name: Check out workflow release tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: .release-tooling
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/fork-release.ts
+            src/shared/semver.ts
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+
+      # Only SHA256SUMS and the manifest, both small, are read before the build
+      # run's own copy of the checksums vouches for them.
+      - name: Find the draft and read its build provenance
+        id: draft
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/fork-release-publish"
+          mkdir -p "$WORK/files"
+          # contents: write lists drafts too; every page, so no draft is missed.
+          gh api --paginate "repos/${REPOSITORY}/releases?per_page=100" --jq '.[]' > "$WORK/releases.ndjson"
+          node "$TOOL" find-draft --releases "$WORK/releases.ndjson" --version "$VERSION" > "$WORK/draft.json"
+          cat "$WORK/draft.json"
+          node -e '
+            const draft = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+            for (const asset of draft.assets) {
+              if (asset.name === "SHA256SUMS" || asset.name === "fork-release-manifest.json") console.log(`${asset.id} ${asset.name}`);
+            }
+          ' "$WORK/draft.json" > "$WORK/small-assets.txt"
+          while read -r id name; do
+            gh api -H 'Accept: application/octet-stream' "repos/${REPOSITORY}/releases/assets/${id}" > "$WORK/files/${name}"
+          done < "$WORK/small-assets.txt"
+          node "$TOOL" read-provenance \
+            --draft "$WORK/draft.json" \
+            --dir "$WORK/files" \
+            --repository "$REPOSITORY" \
+            --version "$VERSION" \
+            --commit "$INPUT_COMMIT" > "$WORK/provenance.json"
+          cat "$WORK/provenance.json"
+          node -e '
+            const fs = require("node:fs");
+            const draft = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const verified = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, [
+              `release_id=${draft.id}`,
+              `source_commit=${verified.sourceCommit}`,
+              `build_run_id=${verified.buildRun.id}`,
+              `build_run_attempt=${verified.buildRun.attempt}`,
+              `windows_checks=${verified.windowsChecks}`,
+            ].join("\n") + "\n");
+          ' "$WORK/draft.json" "$WORK/provenance.json"
+
+      - name: Check the build run passed every required check
+        env:
+          BUILD_RUN_ID: ${{ steps.draft.outputs.build_run_id }}
+          BUILD_RUN_ATTEMPT: ${{ steps.draft.outputs.build_run_attempt }}
+          WINDOWS_CHECKS: ${{ steps.draft.outputs.windows_checks }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/fork-release-publish"
+          RUN_PATH="repos/${REPOSITORY}/actions/runs/${BUILD_RUN_ID}/attempts/${BUILD_RUN_ATTEMPT}"
+          gh api "$RUN_PATH" > "$WORK/build-run.json"
+          gh api --paginate "${RUN_PATH}/jobs?per_page=100" --jq '.jobs[]' > "$WORK/build-jobs.ndjson"
+          # A missing or expired copy is one of the problems verify-checks names.
+          if ! gh run download "$BUILD_RUN_ID" --repo "$REPOSITORY" --name fork-release-sums --dir "$WORK/build-sums"; then
+            echo "Build run ${BUILD_RUN_ID} has no fork-release-sums artifact to download."
+          fi
+          node "$TOOL" verify-checks \
+            --run "$WORK/build-run.json" \
+            --jobs "$WORK/build-jobs.ndjson" \
+            --repository "$REPOSITORY" \
+            --build-run-id "$BUILD_RUN_ID" \
+            --build-run-attempt "$BUILD_RUN_ATTEMPT" \
+            --default-branch "$DEFAULT_BRANCH" \
+            --windows-checks "$WINDOWS_CHECKS" \
+            --draft-sums "$WORK/files/SHA256SUMS" \
+            --kept-sums "$WORK/build-sums/SHA256SUMS"
+
+      - name: Download the draft's files and verify them
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/fork-release-publish"
+          node -e '
+            const draft = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+            for (const asset of draft.assets) {
+              if (asset.name !== "SHA256SUMS" && asset.name !== "fork-release-manifest.json") console.log(`${asset.id} ${asset.name}`);
+            }
+          ' "$WORK/draft.json" > "$WORK/large-assets.txt"
+          while read -r id name; do
+            gh api -H 'Accept: application/octet-stream' "repos/${REPOSITORY}/releases/assets/${id}" > "$WORK/files/${name}"
+          done < "$WORK/large-assets.txt"
+          node "$TOOL" verify-draft \
+            --draft "$WORK/draft.json" \
+            --dir "$WORK/files" \
+            --repository "$REPOSITORY" \
+            --version "$VERSION" \
+            --commit "$INPUT_COMMIT" > "$WORK/verified.json"
+          cat "$WORK/verified.json"
+
+      - name: Publish the draft and read it back
+        env:
+          RELEASE_ID: ${{ steps.draft.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/fork-release-publish"
+          gh api "repos/${REPOSITORY}/releases/${RELEASE_ID}" > "$WORK/before.json"
+          gh api "repos/${REPOSITORY}/git/matching-refs/tags/${TAG}" > "$WORK/before-refs.json"
+          node "$TOOL" check-release --draft "$WORK/draft.json" --release "$WORK/before.json" --refs "$WORK/before-refs.json" --state draft
+          gh api -X PATCH "repos/${REPOSITORY}/releases/${RELEASE_ID}" -F draft=false > /dev/null
+          gh api "repos/${REPOSITORY}/releases/${RELEASE_ID}" > "$WORK/after.json"
+          gh api "repos/${REPOSITORY}/git/matching-refs/tags/${TAG}" > "$WORK/after-refs.json"
+          node "$TOOL" check-release --draft "$WORK/draft.json" --release "$WORK/after.json" --refs "$WORK/after-refs.json" --state published
+
+      - name: Write run summary
+        if: ${{ always() }}
+        env:
+          SOURCE_COMMIT: ${{ steps.draft.outputs.source_commit }}
+          BUILD_RUN_ID: ${{ steps.draft.outputs.build_run_id }}
+          BUILD_RUN_ATTEMPT: ${{ steps.draft.outputs.build_run_attempt }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## Fork release (publish)"
+            echo ""
+            echo "- Version: \`${VERSION}\`"
+            echo "- Source commit: \`${SOURCE_COMMIT:-not verified}\`"
+            echo "- Build run: ${BUILD_RUN_ID:-not read}${BUILD_RUN_ATTEMPT:+ attempt ${BUILD_RUN_ATTEMPT}}"
+            if [[ "$OUTCOME" == "success" ]]; then
+              echo "- Published: the draft's verified files, with \`${TAG}\` at the source commit"
+            else
+              echo "- Not confirmed published: the failed step above says why"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
