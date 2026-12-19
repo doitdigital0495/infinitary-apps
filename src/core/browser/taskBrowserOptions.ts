@@ -20,6 +20,7 @@ import type { AnswerProbe } from "./pageAnswers";
 import type { PageStarts } from "./pageStarts";
 import type { ProjectServer } from "./projectServer";
 import type { SignInStore } from "./savedSignInGrants";
+import type { WebLogins } from "./webLogins";
 
 /**
  * One task's browser, as its crewmate's command reaches it
@@ -95,6 +96,12 @@ export type TaskBrowsersOptions = {
   lookup?: GuardLookup;
   /** The signed-in sites this computer keeps; with none, nothing is kept or offered. */
   signIns?: SignInStore;
+  /**
+   * The website logins this computer keeps in Secrets (docs/task-browser.md,
+   * "A kept login"); only the home has them, so a browser on a computer that
+   * runs work types none.
+   */
+  logins?: Pick<WebLogins, "add" | "forget" | "read">;
   /**
    * The captain's private sites list (docs/task-browser.md, "Private
    * sites"): the home's own, or the one it lends a computer that runs work,
@@ -179,6 +186,8 @@ export type BrowserReturned = {
    * page's own site, such as one offered on a shared sign-in page.
    */
   kept?: string;
+  /** With `saved`, the kept sign-in holds a login the crewmate can type with `signin`. */
+  login?: true;
   /** This return's own name: the run, the browser and how many returns it has had. */
   once: string;
 };

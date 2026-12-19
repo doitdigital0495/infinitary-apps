@@ -1028,6 +1028,19 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain let this task use the sign-in kept on this computer for store.example.com, and your browser is yours again: its page at accounts.example.com opened with that sign-in. Your earlier refs are gone: run `infinitary-browser-axi` for a fresh look at the page as it is now, and check that it is signed in before you carry on. You said that next you would: Read the order history. If the site still asks for a sign-in, the kept one has ended: ask the captain again on a card with browser_handoff carrying saved_failed true and browser_sign_in true, so the next card leads with the captain signing in. A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.",
     },
     {
+      name: "with a kept login, which the crewmate types rather than asking for a sign-in card",
+      wake: {
+        facts: {
+          kind: "browser-returned",
+          site: "ebh.example",
+          saved: true,
+          login: true,
+        },
+      },
+      words:
+        "The captain let this task use the sign-in kept on this computer for ebh.example, and your browser is yours again: its page opened with that sign-in. Your earlier refs are gone: run `infinitary-browser-axi` for a fresh look at the page as it is now, and check that it is signed in before you carry on. If the page shows its sign-in form, run `infinitary-browser-axi signin` to type the login the captain kept for ebh.example; ask them on a card only if that fails. A kept sign-in gives this task the signed-in site, not permission to buy, pay or submit anything that matters: ask on a card first.",
+    },
+    {
       name: "with words the captain left beside the page",
       wake: {
         facts: {

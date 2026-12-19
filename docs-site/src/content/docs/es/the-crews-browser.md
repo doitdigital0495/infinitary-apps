@@ -16,6 +16,8 @@ source:
     "00899ce5117f2c30"
   "#signed-in-sites":
     "9238972fb5a402e0"
+  "#a-login-you-keep":
+    "139205acdb913027"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -179,6 +181,22 @@ Cada sitio muestra cuándo iniciaste sesión, su regla de **Tareas posteriores**
 
 Los sitios terminan sus propias sesiones de vez en cuando, y entonces el tripulante te vuelve a preguntar.
 Si una sesión guardada no inició la sesión en la página, la siguiente tarjeta empieza con **Iniciar sesión yo** y deja **Usar mi sesión (no funcionó la última vez)** como segunda opción.
+
+## Un acceso que guardas {#a-login-you-keep}
+
+Algunos sitios necesitan un acceso que la tripulación pueda usar por sí sola, como una cuenta aparte que creaste para un sitio de contabilidad.
+En Ajustes → **Secretos**, en **Sitios con sesión iniciada**, pulsa **Agregar un inicio de sesión**, escribe el sitio, un nombre de usuario y una contraseña, y elige la regla, **Usarla sin preguntar** o **Preguntarme cada vez**.
+Infinitary guarda ambos valores en Secretos, donde solo tú ves que existen.
+En un equipo que controla a tu primer oficial desde otro sitio, el mismo formulario está en Ajustes → **General**, en **Inicios de sesión en sitios web**.
+
+Cuando el navegador de una tarea está en una página de ese sitio, el tripulante pide a Infinitary que inicie sesión, y Infinitary escribe el usuario y la contraseña en el propio formulario de acceso de la página, también cuando el formulario está en un marco del mismo sitio.
+El tripulante nunca lee ninguno de los valores: los campos muestran «(value hidden)», no se toma ninguna imagen mientras un campo contiene uno, y la Actividad de la tarea dice cada vez que se usó tu acceso, sin los valores.
+Infinitary nunca pulsa el botón del formulario; lo hace el tripulante o tú.
+Escribe una contraseña solo en un campo de contraseña, solo en una página del sitio para el que la guardaste y nunca por http simple.
+Un código enviado a tu teléfono no está cubierto: inicia sesión tú para eso.
+Con **Preguntarme cada vez**, la tarea pregunta antes en su tarjeta, y **Usar mi sesión de example.com** le permite escribir.
+Quitar el sitio olvida el acceso con él.
+Una tarea escribe un acceso guardado solo cuando su navegador se ejecuta en el equipo donde vive tu primer oficial.
 
 ## Sitios privados {#private-sites}
 

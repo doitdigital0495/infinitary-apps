@@ -2,7 +2,14 @@ import { realpath, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
 import { appTool } from "../axi/appToolWords";
 import type { HostBrowserPage, HostFileChooser } from "../host";
-import { type Browser, type BrowsersCore, pageWords, quoted } from "./browserRecord";
+import {
+  type Browser,
+  type BrowsersCore,
+  pageAddress,
+  pageWords,
+  quoted,
+  siteOf,
+} from "./browserRecord";
 import { browserCommand } from "./commandWords";
 import {
   answer,
@@ -17,8 +24,72 @@ import {
   WAIT_POLL_MS,
 } from "./crewmateCommands";
 import { BROWSER_KEYS, type BrowserKey } from "./keys";
-import type { RefEntry } from "./outline";
+import type { BrowserNode, RefEntry } from "./outline";
+import { HIDDEN_VALUE_WORDS } from "./outline";
 import { clip } from "./pageNotices";
+import { atOrUnder, type SignedInSite } from "./webSignIns";
+
+/** The roles a login's username or password goes into. */
+const LOGIN_FIELD_ROLES = new Set(["textbox", "searchbox"]);
+
+/** The input types a username may go into; a password goes only into one of type password. */
+const USERNAME_TYPES = new Set(["text", "email", "tel", "search", "url"]);
+
+/** The most fields `signin` asks the page the type of, so a page of hundreds costs a bounded read. */
+const LOGIN_FIELDS_READ = 60;
+
+/** A text field `signin` may type into, with the document that holds it. */
+type LoginField = { node: BrowserNode; target: number; host: string | undefined; secure: boolean };
+
+/** Whether a page at `url` is one a login may be typed into: https, or a page on this computer. */
+function loginPage(url: string): { host: string; secure: boolean } | undefined {
+  try {
+    const parsed = new URL(url);
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+    if (parsed.protocol === "https:" || (parsed.protocol === "http:" && loopback)) {
+      return { host: parsed.host, secure: true };
+    }
+    return parsed.protocol === "http:" ? { host: parsed.host, secure: false } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Whether a document at `host` belongs to the site a login was kept for: the
+ * kept registrable domain or a name under it, or, for a page on this
+ * computer, that host and port exactly.
+ */
+function fieldOfSite(host: string, entry: SignedInSite): boolean {
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(entry.site)) return host === entry.site;
+  return atOrUnder(host, entry.site);
+}
+
+/** Every text field of the page in reading order, each with the host of the frame holding it. */
+function loginFields(nodes: readonly BrowserNode[], pageUrl: string): LoginField[] {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const children = new Set(nodes.flatMap((node) => node.childIds));
+  const found: LoginField[] = [];
+  const seen = new Set<string>();
+  const walk = (id: string, frame: string): void => {
+    const node = byId.get(id);
+    if (!node || seen.has(id)) return;
+    seen.add(id);
+    const here = node.frameUrl ?? frame;
+    if (LOGIN_FIELD_ROLES.has(node.role) && !node.ignored && node.target !== undefined) {
+      const where = loginPage(here);
+      found.push({
+        node,
+        target: node.target,
+        host: where?.host,
+        secure: where?.secure === true,
+      });
+    }
+    for (const child of node.childIds) walk(child, here);
+  };
+  for (const node of nodes) if (!children.has(node.id)) walk(node.id, pageUrl);
+  return found;
+}
 
 function optionsOf(browser: Browser, options: readonly string[]): string {
   return options.map((option) => quoted(pageWords(browser, option))).join(", ") || "none";
@@ -51,6 +122,7 @@ export class PageActions {
     const commands = this.core.commands;
     const browser = this.core.browsers.get(taskId);
     if (!browser) return commands.noBrowser(taskId);
+    if (input.action === "signin") return this.signIn(taskId, browser, input);
     const actedPage = browser.current;
     const page = actedPage.page;
     const needsRef = ["click", "type", "select", "set", "hover", "drag"].includes(input.action);
@@ -298,6 +370,180 @@ export class PageActions {
         refs,
       });
     });
+  }
+
+  /**
+   * `signin` (docs/task-browser.md, "A kept login"): the login the captain
+   * kept for the page's site, typed with real input into its username and
+   * password fields, in the page or a frame of the same site, and never
+   * sent. The values come from Secrets to this call alone: the fields read
+   * hidden afterwards, no picture is taken while they hold them, and the
+   * answer is scrubbed of them.
+   */
+  private async signIn(
+    taskId: string,
+    browser: Browser,
+    input: BrowserActInput,
+  ): Promise<BrowserAnswer> {
+    const commands = this.core.commands;
+    const logins = this.core.options.logins;
+    const store = this.core.options.signIns;
+    if (!logins || !store) {
+      return refused(
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        `This browser keeps no logins: they are kept on the computer that runs Infinitary's Secrets, and this browser runs on another. Ask the captain on a card with ${appTool("emit_card")} browser_handoff to sign in.`,
+      );
+    }
+    const address = pageAddress(browser);
+    const where = loginPage(address);
+    // i18n-exempt: a command answer served to the crewmate, not shown to a person
+    if (!where) return refused("This page is not a web page, so there is nothing to sign in to.");
+    if (!where.secure) {
+      return refused(
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        "A login is typed only into a page served over https: this page uses plain http, where anyone on the network could read it.",
+      );
+    }
+    const site = siteOf(address);
+    const entry = store
+      .records()
+      .filter((record) => record.login && atOrUnder(site, record.site))
+      .sort((a, b) => b.site.length - a.site.length)[0];
+    if (!entry) {
+      return refused(
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        `The captain kept no login for ${site}, and a login is typed only into the site it was kept for. Ask the captain on a card with ${appTool("emit_card")} browser_handoff to sign in.`,
+      );
+    }
+    const granted = [...browser.saved.values()].includes(entry.id);
+    if (!entry.automatic && !granted) {
+      return refused(
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        `The captain's rule for ${entry.site} is Ask me each time, and they have not said yes for this task. Ask on a card with ${appTool("emit_card")} browser_handoff: it offers them Use my sign-in, which lets this task use the kept login.`,
+      );
+    }
+    const actedPage = browser.current;
+    const page = actedPage.page;
+    const refs = actedPage.refs;
+    const before = page.url();
+    // i18n-exempt: a command answer served to the crewmate, not shown to a person
+    const typed = await commands.guarded(taskId, browser, "type the kept login", async () => {
+      const fields = loginFields(await page.nodes(), before);
+      const usable = (field: LoginField): boolean =>
+        field.secure && field.host !== undefined && fieldOfSite(field.host, entry);
+      const named = (ref: string | undefined): LoginField | string => {
+        const target = ref ? refs.resolve(ref) : undefined;
+        if (!ref || !target) return commands.refusedRef(taskId, browser, ref ?? "");
+        const field = fields.find((one) => one.target === target.target);
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        return field ?? `${labelOf(target)} is not a text field.`;
+      };
+      let user: LoginField | undefined;
+      let pass: LoginField | undefined;
+      const read = async (field: LoginField): Promise<string> => page.fieldType(field.target);
+      if (input.ref || input.to) {
+        const asked = [named(input.ref), named(input.to)];
+        for (const one of asked) if (typeof one === "string") return refused(one);
+        [user, pass] = asked as [LoginField, LoginField];
+        if (!usable(user) || !usable(pass)) {
+          return refused(
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            `A login is typed only into fields of ${entry.site} over https; a field in a frame of another site gets nothing.`,
+          );
+        }
+        if ((await read(pass)) !== "password") {
+          return refused(
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            `${labelOf(refs.resolve(input.to as string) as RefEntry)} is not a password field, and a password is typed only into an input of type password.`,
+          );
+        }
+        if (!USERNAME_TYPES.has(await read(user))) {
+          return refused(
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            `${labelOf(refs.resolve(input.ref as string) as RefEntry)} is not a text input a username goes into.`,
+          );
+        }
+      } else {
+        const candidates = fields.filter(usable).slice(0, LOGIN_FIELDS_READ);
+        const types = new Map<LoginField, string>();
+        for (const field of candidates) {
+          if (await page.box(field.target)) types.set(field, await read(field));
+        }
+        const passwords = candidates.filter((field) => types.get(field) === "password");
+        if (passwords.length === 0) {
+          return refused(
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            `No password field of ${entry.site} is on the page now. Open its sign-in page, or name the fields: ${browserCommand("signin @username @password")}.`,
+          );
+        }
+        if (passwords.length > 1) {
+          return refused(
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            `The page has ${passwords.length} password fields. Name the username and password: ${browserCommand("signin @username @password")}.`,
+          );
+        }
+        pass = passwords[0];
+        const at = candidates.indexOf(pass as LoginField);
+        user = candidates
+          .slice(0, at)
+          .reverse()
+          .find((field) => USERNAME_TYPES.has(types.get(field) ?? ""));
+        if (!user) {
+          return refused(
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            `No username field comes before the password field. Name the fields: ${browserCommand("signin @username @password")}.`,
+          );
+        }
+      }
+      const fieldUser = user as LoginField;
+      const fieldPass = pass as LoginField;
+      const values = await logins.read(entry);
+      if (!values) {
+        return refused(
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          "The kept login could not be read from Secrets now, which may be locked. Ask the captain on a card with browser_handoff to sign in.",
+        );
+      }
+      // Marked before anything is typed, so no read in between ever holds a value.
+      refs.noteKeptValues([values.username, values.password]);
+      refs.noteKept(fieldUser.target);
+      refs.noteKept(fieldPass.target);
+      for (const [field, value] of [
+        [fieldUser, values.username],
+        [fieldPass, values.password],
+      ] as const) {
+        if (
+          browser.current !== actedPage ||
+          browser.current.refs !== refs ||
+          page.url() !== before
+        ) {
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          return refused("The page moved before the login was typed. Read it again first.");
+        }
+        if (!(await page.box(field.target))) {
+          // i18n-exempt: a command answer served to the crewmate, not shown to a person
+          return refused("A sign-in field is no longer visible; read the page again.");
+        }
+        await page.focus(field.target, { selectAll: true });
+        await page.insertText(value);
+      }
+      // i18n-exempt: a command answer served to the crewmate, not shown to a person
+      browser.did = `typed the kept login for ${entry.site}`;
+      this.core.options.note?.(
+        taskId,
+        // i18n-exempt: a note on the task's timeline in English, as the browser's other notes
+        `used your login at ${entry.site}${entry.automatic ? ", as your rule for it allows" : ""}`,
+      );
+      const result = await answer(
+        browser,
+        // i18n-exempt: a command answer served to the crewmate, not shown to a person
+        `Typed the kept login for ${entry.site} into its username and password fields without sending the form: they read ${HIDDEN_VALUE_WORDS}. Press the page's own sign-in button when ready.`,
+        TOP,
+        { entry: actedPage, refs },
+      );
+      return refs.scrubKept(result);
+    });
+    return typed;
   }
 
   /**

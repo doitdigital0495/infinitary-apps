@@ -310,20 +310,26 @@ fun PhoneWorkspace(
         findAsked = true
     }
 
+    /**
+     * Closes the record the shown tab keeps set, for Escape and Back; null when it keeps none or a sheet covers it. On a
+     * compact window Tasks, Activity and Panels keep the same one, and Panels does not draw it.
+     */
+    fun recordOnTop(): (() -> Unit)? = when {
+        sheet != PhoneSheet.None -> null
+        sceneRecord != null && !wideWindow && tab == PhoneTab.Home -> ({ sceneRecord = null })
+        record != null && (wideWindow || tab != PhoneTab.Home) -> ({ record = null })
+        else -> null
+    }
+
     BoxWithConstraints(
         Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
-            // Back closes the record on top when the key is let go. The press is kept from the rest of Compose, which would
-            // spend it on moving the focus out of the record. Where the window hands Back to the app's back handlers first
-            // (Android 16 for this app), the record's own handler takes the release, which reaches here cancelled; closing
-            // on the press would take that handler away first, and the release would go to the system, which sends the app
-            // to the background.
-            if (event.key == Key.Back) {
-                val close: () -> Unit = when {
-                    sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { { sceneRecord = null } }
-                    record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { { record = null } }
-                    else -> return@onPreviewKeyEvent false
-                }
-                if (event.type == KeyEventType.KeyUp && !event.nativeKeyEvent.isCanceled) close()
+            // Back on a record is taken here because Compose would spend the down on moving focus out of the record, so
+            // the first press would close nothing. The record closes on the up, never the down: Android 16 gives the up to
+            // whichever Back callback is on top by then, so a record gone sooner would leave that press to close the app.
+            // There the record's own callback has closed it, and the up arrives here canceled.
+            val closeRecord = if (event.key == Key.Back) recordOnTop() else null
+            if (closeRecord != null) {
+                if (event.type == KeyEventType.KeyUp && !event.nativeKeyEvent.isCanceled) closeRecord()
                 return@onPreviewKeyEvent true
             }
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -357,8 +363,7 @@ fun PhoneWorkspace(
                     CardTurnKeys.press() -> true
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
-                event.key == Key.Escape && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
-                event.key == Key.Escape && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
+                event.key == Key.Escape -> recordOnTop()?.let { close -> close(); true } ?: false
                 else -> false
             }
         }.onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),

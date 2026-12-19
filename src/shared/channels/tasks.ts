@@ -298,6 +298,21 @@ export const taskChannels = {
     ]),
     response: taskBrowserCommandResultSchema,
   },
+  // A website login the captain adds in Settings → Secrets: its username and
+  // password go to Secrets as hidden entries and are typed only by the
+  // task browser's signin command (docs/task-browser.md, "A kept login").
+  "inf:browser:sign-ins:add-login": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(260),
+      z.string().min(1).max(512),
+      z.string().min(1).max(1_024),
+      z.boolean(),
+    ]),
+    response: taskBrowserCommandResultSchema,
+  },
   "inf:browser:sign-ins:remove": {
     effect: "change",
     surface: "core",

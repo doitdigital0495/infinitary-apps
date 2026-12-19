@@ -19,6 +19,8 @@ import { bankIntegration } from "./bankIntegration";
  * - Revolut sessions holding a EUR account and a USD account and PayPal
  *   multi-currency wallets whose account currency is XXX with EUR and USD
  *   balances preserve each currency across accounts, balances, and transactions.
+ * - INA-287: a second PayPal row renamed to a name of the person's own is reached
+ *   by that name everywhere, and keeps it through Sign in again and a restart.
  */
 
 type StandInState = {
@@ -497,5 +499,108 @@ describe("BankIntegration Revolut EUR/USD, PayPal XXX multi-currency, and duplic
         .integrations.filter((r) => r.bank?.bank === "PayPal")
         .map((r) => ({ id: r.id, name: r.name, renamed: r.renamed })),
     ).toEqual([{ id: "bank-paypal-2", name: "PayPal 2", renamed: undefined }]);
+  });
+
+  it("reaches a renamed PayPal row by its own name, keeps the name through Sign in again and a restart, and gives back PayPal 2 when emptied", async () => {
+    const { secrets, service } = setupService();
+    await service.bank.prepare();
+    await service.bank.saveApp({ appId: "eb-app-1" });
+    standIn.balancesByUid = {
+      "uid-pp-2": [
+        {
+          name: "Available EUR",
+          balance_amount: { amount: "18.75", currency: "EUR" },
+          balance_type: "ITAV",
+          reference_date: "2026-12-17",
+        },
+      ],
+    };
+    const link = async (session: string, uid: string, rowId?: string) => {
+      standIn.nextSessionBank = "PayPal";
+      standIn.nextSessionId = session;
+      standIn.nextSessionAccounts = [
+        {
+          uid,
+          account_id: { other: { identification: `paypal-wallet-${uid}` } },
+          currency: "XXX",
+          name: "PayPal",
+          cash_account_type: "CACC",
+          identification_hash: `hash-${uid}`,
+          usage: "PRIV",
+        },
+      ];
+      const start = await service.bank.linkStart({
+        bank: "PayPal",
+        country: "NL",
+        psuType: "personal",
+        ...(rowId ? { rowId } : {}),
+      });
+      const state = new URL(start.url).searchParams.get("state") ?? "";
+      return service.bank.linkFinish({
+        linkId: start.linkId,
+        address: `${BANK_DEFAULT_REDIRECT_URL}?code=code-${session}&state=${encodeURIComponent(state)}`,
+      });
+    };
+    await link("sess-paypal-1", "uid-pp-1");
+    const { id: pp2Id } = await link("sess-paypal-2", "uid-pp-2");
+    expect(pp2Id).toBe("bank-paypal-2");
+    service.setRule(pp2Id, "balances", true);
+
+    const renamed = service.configure(pp2Id, { name: "PayPal business" });
+    expect(
+      renamed.integrations.map((r) => ({ id: r.id, name: r.name, renamed: r.renamed })),
+    ).toEqual([
+      { id: "bank-paypal", name: "PayPal", renamed: undefined },
+      { id: "bank-paypal-2", name: "PayPal business", renamed: undefined },
+    ]);
+
+    // The first mate's list and the crew's roster name the row as the person named it.
+    expect(
+      service
+        .rosterLine()
+        ?.split("; ")
+        .map((line) => line.split(" (")[0]),
+    ).toEqual(["PayPal", "PayPal business"]);
+    expect(
+      service
+        .roster()
+        .filter((entry) => entry.kind === "bank")
+        .map((entry) => [entry.id, entry.name]),
+    ).toEqual([
+      ["bank-paypal", "PayPal"],
+      ["bank-paypal-2", "PayPal business"],
+    ]);
+
+    const byNewName = await service.call({ kind: "firstmate" }, "PayPal business", "balances", {});
+    const balances = JSON.parse(fencedSpans(byNewName.text)[0]?.words ?? "{}") as {
+      accounts: Array<{ balances: Array<{ amount: string; currency: string }> }>;
+    };
+    expect(
+      balances.accounts[0]?.balances.map((b) => ({ amount: b.amount, currency: b.currency })),
+    ).toEqual([{ amount: "18.75", currency: "EUR" }]);
+    const byOldName = await service.call({ kind: "firstmate" }, "PayPal 2", "balances", {});
+    expect(byOldName.text).toBe(
+      'No integration named "PayPal 2". Connected: PayPal, PayPal business.',
+    );
+
+    // A name another row holds is refused and changes nothing.
+    expect(() => service.configure(pp2Id, { name: "PayPal" })).toThrow(
+      "An integration is already named PayPal. Choose another name.",
+    );
+    expect(service.view().integrations.find((r) => r.id === pp2Id)?.name).toBe("PayPal business");
+
+    // Sign in again renews the same row, so the name stays.
+    const renewed = await link("sess-paypal-2b", "uid-pp-2", pp2Id);
+    expect(renewed.id).toBe(pp2Id);
+    expect(standIn.deletedSessions).toContain("sess-paypal-2");
+    expect(renewed.view.integrations.find((r) => r.id === pp2Id)?.name).toBe("PayPal business");
+
+    secrets.restart();
+    const restarted = setupService(secrets).service;
+    expect(restarted.view().integrations.map((r) => r.name)).toEqual(["PayPal", "PayPal business"]);
+
+    // An empty name goes back to the numbered name the row was given.
+    const reset = restarted.configure(pp2Id, { name: null });
+    expect(reset.integrations.map((r) => r.name)).toEqual(["PayPal", "PayPal 2"]);
   });
 });

@@ -656,6 +656,9 @@ Its hidden entry carries the typed `consumer` `web-search`, so its row says Infi
 A key the person gives a native decision model, Jev or Gemini Decision 1, when turning it on in Settings → Intelligence is the same consent: its `decision-models` broker declares `signIn`, sends only to that model's own address, and the model's Remove forgets the entry, so each decision asks nothing, and Use history counts it ("History").
 Its hidden entry carries the typed `consumer` `decision-models`, so its row says Infinitary keeps it for a decision model and offers Manage in Intelligence, which opens the Decisions row's menu, and the broker's `keeps` names the entries the saved `decision-keys` setting still uses.
 
+A website login the person keeps under Settings → Secrets → Signed-in sites is the same consent: its two hidden entries carry the typed `consumer` `web-login`, its `web-login` broker declares `signIn` and returns the two values only to the task browser's `signin`, which types them into the site's sign-in form and never shows a crewmate (`docs/task-browser.md`, "A kept login"), and its row says Infinitary keeps it for a website login and offers Manage in Signed-in sites.
+The broker's `keeps` names the logins the saved sites list still holds, and Remove on the site forgets both entries.
+
 ### Programs that keep running
 
 A protected launch owns a program's whole run, so it cannot start a program its consumer keeps talking to, such as an MCP server over its pipes.

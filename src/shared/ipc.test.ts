@@ -564,6 +564,7 @@ describe("ipc contract", () => {
       "inf:browser:reopen",
       "inf:browser:return",
       "inf:browser:sign-ins",
+      "inf:browser:sign-ins:add-login",
       "inf:browser:sign-ins:automatic",
       "inf:browser:sign-ins:remove",
       "inf:browser:sign-ins:remove-all",

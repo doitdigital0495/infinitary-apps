@@ -272,6 +272,9 @@ export class FakePage implements HostBrowserPage {
   focus = async (target: number, options?: { selectAll?: boolean }) => {
     this.effects.push(`focus ${target}${options?.selectAll ? " select-all" : ""}`);
   };
+  /** Each input element's `type`, by target; an element absent here is not an input. */
+  fieldTypes = new Map<number, string>();
+  fieldType = async (target: number) => this.fieldTypes.get(target) ?? "";
   insertText = async (text: string) => {
     this.effects.push(`insert ${text}`);
   };
@@ -346,6 +349,8 @@ export function harness(
   options: {
     max?: number;
     signIns?: WebSignIns;
+    /** The website logins this computer keeps (docs/task-browser.md, "A kept login"); none when absent. */
+    logins?: TaskBrowsersOptions["logins"];
     now?: () => number;
     workingCopy?: string;
     chooseFiles?: HostTaskBrowser["chooseFiles"];
@@ -444,6 +449,7 @@ export function harness(
     // The common 16 GB computer's limit, whatever computer runs the test.
     max: options.max ?? taskBrowserLimit(MAC_16GB),
     ...(options.signIns ? { signIns: options.signIns } : {}),
+    ...(options.logins ? { logins: options.logins } : {}),
     ...(options.now ? { now: options.now } : {}),
     ...(options.serve ? { serve: options.serve } : {}),
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),

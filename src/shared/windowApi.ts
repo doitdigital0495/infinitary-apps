@@ -1013,6 +1013,13 @@ export type FirstmateApi = {
       automatic: boolean,
       deviceId?: string,
     ) => Promise<TaskBrowserCommandResult>;
+    /** Keep a website login (username and password) in Secrets for a site, under the rule `automatic` names. */
+    addLogin: (
+      site: string,
+      username: string,
+      password: string,
+      automatic: boolean,
+    ) => Promise<TaskBrowserCommandResult>;
     /** Remove a signed-in site: that computer's kept profile signs it out. */
     removeSignIn: (site: string, deviceId?: string) => Promise<TaskBrowserCommandResult>;
     /** Remove every sign-in a computer keeps, listed or not: its kept profile signs out of every site. */

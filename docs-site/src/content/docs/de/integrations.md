@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -70,6 +70,7 @@ Sie zeigt den Namen der Verbindung, als wer sie angemeldet ist oder wo sie läuf
 Das Menü am Ende einer Zeile enthält:
 
 - **Pausiert**: Solange der Schalter an ist, erreicht sie niemand.
+- **Umbenennen**, verfügbar für eine Bankverbindung.
 - **Jetzt prüfen**: Es prüft, ob die Verbindung noch funktioniert.
 - **Befehl bearbeiten**, verfügbar für einen lokalen MCP-Server.
 - **Abmelden und entfernen**, bei einem MCP-Server **Entfernen**.
@@ -193,6 +194,10 @@ Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable
 5. Füge deine **Anwendungs-ID** ein und tippe auf **Speichern und fortfahren**.
 6. Wähle deine Bank (die Liste enthält unter anderem Rabobank, Knab, Revolut und PayPal) und die Kontoart (**Privat** oder **Geschäftlich**) und tippe auf **Weiter zur Bank**.
 7. Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste, füge sie unter **Rückgabeadresse** ein und tippe auf **Verknüpfung abschließen**. Ein zweites Konto bei derselben Bank erhält einen klaren nummerierten Namen (etwa `PayPal 2`); ein zweites PayPal-Konto verknüpfst du am besten in einem privaten Browserfenster, da die PayPal-Anmeldung sonst das erste Konto wiederverwendet.
+
+Um zwei Konten bei derselben Bank auseinanderzuhalten, öffne das Menü am Ende der Zeile, wähle **Umbenennen**, gib einen Namen wie `PayPal business` ein und tippe dann auf **Speichern**.
+Dein erster Offizier und deine Crew verwenden den neuen Namen ebenfalls, und er bleibt, wenn du dich erneut anmeldest.
+Lass den Namen leer, um zu dem Namen zurückzukehren, den Infinitary vergeben hat.
 
 Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
 

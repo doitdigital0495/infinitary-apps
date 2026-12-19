@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-screen-lock-pin-typed-without-tap",
+      "reason": "The Android emulator tests that answer the system's screen-lock question now type the PIN into the field the system already focused, instead of tapping it first: the tap could land on the keyboard as it rose and add a digit, so the system refused the PIN. Tests only, nothing in the app changes."
+    }
+  ]
+}

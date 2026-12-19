@@ -36,6 +36,10 @@ An MCP server's row is the same row: the `Badge` reads "connected", the `--dange
 A local server’s three-dot menu puts Edit command after Check now and before the separator above Remove.
 It opens a prefilled mono Runs input in place and focuses it, with a quiet explanation of what happens to keys and approvals, a primary Save and a ghost Cancel.
 A refusal stays by the input; a successful Save, Cancel or Escape returns focus to the three-dot menu button.
+A bank row's three-dot menu puts Rename first after the separator below Paused, above Sign in again and Check now, since several sign-ins at one bank, such as two PayPal accounts, need names of the person's own.
+It opens in place under the row, indented to the name as Edit command is: a "Name" field at the fields' 420 measure holding the row's name, selected, then a `--text-sm --fg-3` hint saying that the first mate, the crew and every list use this name and that an empty field goes back to the name Infinitary gave it.
+Under the hint sit one `--danger` `--text-sm` status line for a refusal, such as a name another connection holds, then a small primary "Save", disabled until the name changes, beside a ghost "Cancel".
+A refusal keeps the typed name; a successful Save, Cancel or Escape returns focus to the three-dot menu button.
 A server at an address that signed in in the browser keeps that row; once its sign-in ends the `--danger` mono words read "needs a sign-in again" beside the same "Sign in again" a forge row offers, and its menu holds "Sign in again" above "Remove", whose wait is the form's own wait under the row.
 A kind that signs in with keys follows its actions with its keys, indented the same: the `--text-xs --fg-3` head "Keys", then each key as its label in `--text-sm --fg-1` with "Kept on this computer" in mono `--fg-3` or "Not entered" in `--danger`, and under it one write-only mono password `Input` ("Paste it here") beside a small primary "Save" ("Replace" once kept) and, once kept, a small ghost "Remove".
 The field starts empty every time and never shows a kept value; one `--text-xs --fg-3` line closes the keys, "It stays on this computer.

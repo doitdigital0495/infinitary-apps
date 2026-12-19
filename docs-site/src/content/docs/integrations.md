@@ -27,6 +27,7 @@ Open a row to see its actions, and what it can tell your automations.
 The menu at the end of a row has:
 
 - **Paused**: while its switch is on, nobody reaches it.
+- **Rename**, available for a bank connection.
 - **Check now**, which checks that the connection still works.
 - **Edit command**, available for a local MCP server.
 - **Sign out and remove**, or **Remove** for an MCP server.
@@ -150,6 +151,10 @@ Bank accounts connect read-only through your own free restricted-mode Enable Ban
 5. Paste your **Application ID** and press **Save and continue**.
 6. Pick your bank (the list includes Rabobank, Knab, Revolut, and PayPal) and account type (**Personal** or **Business**), then press **Continue to bank**.
 7. Approve read-only access in your bank's app or browser. When your browser lands on a page that cannot be reached, copy the full address from the address bar, paste it into **Returned address**, and press **Finish linking**. Linking a second account at the same bank gives it a clean numbered name (such as `PayPal 2`); a second PayPal account links best from a private browser window, since PayPal's login otherwise reuses the first account.
+
+To tell two accounts at one bank apart, open the menu at the end of the row, choose **Rename**, type a name such as `PayPal business`, then **Save**.
+Your first mate and crew use the new name too, and it stays when you sign in again.
+Leave the name empty to go back to the name Infinitary gave it.
 
 Each bank row provides three read actions — **accounts**, **balances**, and **transactions** (with date filters and paging) — all starting at **Asks you**.
 No payment path exists in Infinitary.

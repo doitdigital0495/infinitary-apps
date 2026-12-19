@@ -113,6 +113,18 @@ describe("the signed-in sites each computer keeps, in Settings", () => {
     expect(html).toContain(markup(m.settingsWebsiteSignInsRemoveAllHint({ computer: "Mac mini" })));
   });
 
+  it("tags a site with a kept login in General as well as in Secrets", () => {
+    const view = {
+      available: true,
+      signIns: [{ site: "ebh.example", savedAt: NOW, id: "a", login: true as const }],
+    };
+    const tag = markup(m.settingsWebLoginRowTag());
+    expect(render(view, null, false)).toContain(tag);
+    expect(render(view, null, true)).toContain(tag);
+    const without = { available: true, signIns: [{ site: "ebh.example", savedAt: NOW, id: "a" }] };
+    expect(render(without, null, false)).not.toContain(tag);
+  });
+
   it("says how one is added while none is", () => {
     const html = render({ available: true, signIns: [] });
     expect(html).toContain(markup(WEBSITE_SIGN_INS_WORDS.empty));
