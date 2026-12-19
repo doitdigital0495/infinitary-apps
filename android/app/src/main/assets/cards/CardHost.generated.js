@@ -258465,6 +258465,9 @@ svg { ${pinned} }
   const collections = /* @__PURE__ */ new Map();
   const send = (message) => frame?.contentWindow?.postMessage({ fm: 2, ...message }, "*");
   const fail = (message) => new Error(message);
+  const wearScheme = (theme) => {
+    document.documentElement.style.colorScheme = theme;
+  };
   const reads = phoneReads((channel, args) => native({ type: "ask", channel, args }));
   let reuseReads = false;
   const subscriptions = new FrameSubscriptions(reads.executor, (message) => frame?.contentWindow?.postMessage(message, "*"), () => reuseReads);
@@ -258684,6 +258687,7 @@ svg { ${pinned} }
         style: `${cardStylesheet()}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
         html: body
       });
+      wearScheme(value.theme);
       frame = window.document.createElement("iframe");
       frame.title = "Card body";
       frame.setAttribute("sandbox", FRAME_SANDBOX);
@@ -258706,6 +258710,7 @@ svg { ${pinned} }
       });
     },
     theme(value, colorTheme) {
+      wearScheme(value);
       send({ type: "theme", theme: value, colors: phoneThemeRule(value, colorTheme) });
     },
     // The device's Text Size changed while the card shows: the body redraws at it in place, its answers and place kept.
