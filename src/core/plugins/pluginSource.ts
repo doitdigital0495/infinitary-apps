@@ -211,36 +211,22 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
 }
 
 /**
- * A spec whose packing never runs a lifecycle script: a registry name with
- * an optional version, or a ready-made archive. npm's folder and git
- * fetchers are the ones that run `prepare`.
- */
-function packsWithoutScripts(spec: string): boolean {
-  if (/^\.+$/.test(spec)) return false;
-  return (
-    /^(@[\w.-]+\/)?[\w.-]+(@[\w.^~<>=*| -]*)?$/.test(spec) || /\.(tgz|tar\.gz|tar)$/i.test(spec)
-  );
-}
-
-/**
  * npm 10 runs a folder's `prepare` on `npm pack` even under
  * `--ignore-scripts` (pacote's folder fetcher ignores the flag; npm 11
  * honours it). Off Windows, the script shell is a do-nothing script this
  * install writes itself and names by absolute path: a bare name would be
  * looked up on a path the package can put its own folders on. Windows has
- * no such shell to name, so a spec that could run a script there waits for
- * an npm confirmed to be 11 or newer, and an unreadable version counts as
- * not confirmed.
+ * no such shell to name, so npm must report a whole release of 11 or newer
+ * before anything is packed; any other answer counts as not confirmed.
  */
 async function noScriptShell(spec: string, workDir: string): Promise<string[]> {
   if (hostPlatform() === "win32") {
-    if (packsWithoutScripts(spec)) return [];
     const version = (await run("npm", ["--version"], workDir)).trim();
-    const major = /^(\d+)\.\d+\.\d+/.exec(version)?.[1];
+    const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(version)?.[1];
     if (major === undefined || Number(major) < 11) {
       throw new PluginSourceError(
         // i18n-exempt: served to a model, never shown to a person
-        `Could not add ${spec} from npm: this npm (${version || "version unknown"}) may run its scripts; npm 11 or newer is needed for a folder or git address.`,
+        `Could not add ${spec} from npm: this npm (${version || "version unknown"}) may run package scripts; npm 11 or newer is needed.`,
       );
     }
     return [];
