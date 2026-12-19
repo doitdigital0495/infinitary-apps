@@ -83,11 +83,14 @@ export class SecretAuthorityChanges {
     reason: string,
     revision?: number,
     grants?: AlwaysAllowedRule[],
+    bound?: { ref: string; version: number; revision?: string },
   ): Promise<boolean> {
+    // The revision is checked after the read, so a change saved meanwhile is never overwritten by stale rules.
+    const entries = await owner.protected.metadata();
     const current = owner.protected.authority();
     if (!current || (revision !== undefined && current.revision !== revision)) return false;
     const proposal = owner.protected.proposeAuthority({
-      rules: withoutKept(rules, await owner.protected.metadata()),
+      rules: withoutKept(rules, entries),
       devices,
       ...(grants ? { grants } : {}),
     });
@@ -97,7 +100,10 @@ export class SecretAuthorityChanges {
       this.host.now() + SECRET_REQUEST_LIFETIME_MS,
       reason,
     );
-    return !!proof && (await owner.protected.saveAuthority(proposal.authority, proof)) === "stored";
+    return (
+      !!proof &&
+      (await owner.protected.saveAuthority(proposal.authority, proof, bound)) === "stored"
+    );
   }
 
   /**
@@ -110,6 +116,8 @@ export class SecretAuthorityChanges {
     secret: string,
     grant: Pick<AlwaysAllowedRule, "projects" | "computers"> | undefined,
     reason: string,
+    /** The credential the person saw; a grant is saved only while it is still that exact one. */
+    bound?: { ref: string; version: number; revision?: string },
   ): Promise<boolean> {
     const authority = owner.protected.authority();
     if (!authority) return false;
@@ -125,6 +133,7 @@ export class SecretAuthorityChanges {
       reason,
       authority.revision,
       next,
+      grant ? bound : undefined,
     );
   }
 

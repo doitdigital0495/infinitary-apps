@@ -8,6 +8,7 @@ import { hostEnv } from "../hostEnv";
 import type { FreshAuthentication } from "./approvals";
 import type { AlwaysAllowedRule } from "./authority";
 import { ProtectedSecrets } from "./protected";
+import { openRecovery } from "./recoveryArchive";
 import { type Injection, SecretRequests } from "./requests";
 
 // Intent: the captain's slice 3 of the 1Password plan - a switch on each
@@ -39,7 +40,8 @@ function run(cwd: string, id: string): Injection {
   };
 }
 
-async function owner() {
+/** The working copy the host recorded for each task: the folder the run starts in, on either computer. */
+async function owner(copy?: string) {
   const backend = await ProtectedSecrets.open({
     dir: scratchDir("secrets-grant-owner-"),
     custody: disposableCustody(),
@@ -47,6 +49,14 @@ async function owner() {
     environment: () => hostEnv({}),
     initialize: true,
     projectOf: (task) => PROJECTS[task],
+    ...(copy
+      ? {
+          workingCopy: (task: string) =>
+            PROJECTS[task] ? { root: copy, project: "repo" } : undefined,
+          placedCopy: (task: string) =>
+            PROJECTS[task] ? { root: copy, project: "repo" } : undefined,
+        }
+      : {}),
   });
   await backend.putSecret("staging", "Staging token", Buffer.from(TOKEN), { discoverable: true });
   await backend.putSecret("other", "Other token", Buffer.from("other-invented"), {
@@ -81,7 +91,7 @@ const grant = (over: Partial<AlwaysAllowedRule> = {}): AlwaysAllowedRule => ({
 describe("Always allowed on the protected owner", () => {
   it("runs a picked project's task with no card, marks history with that project, and asks another project's", async () => {
     const cwd = cwdWithScript();
-    const { backend, requests } = await owner();
+    const { backend, requests } = await owner(cwd);
     await setGrants(backend, [grant()]);
 
     expect(await requests.check(run(cwd, "c1"), { task: "task-in-alpha" })).toMatchObject({
@@ -108,7 +118,7 @@ describe("Always allowed on the protected owner", () => {
 
   it("covers only a computer that was picked, and a run needs every secret granted", async () => {
     const cwd = cwdWithScript();
-    const { backend, requests } = await owner();
+    const { backend, requests } = await owner(cwd);
     await setGrants(backend, [grant({ computers: ["work-1"] })]);
     // Picked for the work computer alone: this computer still asks.
     expect(await requests.check(run(cwd, "here"), { task: "task-in-alpha" })).toMatchObject({
@@ -135,7 +145,7 @@ describe("Always allowed on the protected owner", () => {
 
   it("is outranked by an Ask rule and by a Never rule, and outranks only a missing decision", async () => {
     const cwd = cwdWithScript();
-    const { backend, requests } = await owner();
+    const { backend, requests } = await owner(cwd);
     await setGrants(backend, [grant()], [{ id: "ask-all", effect: "ask", secret: "staging" }]);
     expect(await requests.check(run(cwd, "ask"), { task: "task-in-alpha" })).toMatchObject({
       decision: "ask",
@@ -148,7 +158,7 @@ describe("Always allowed on the protected owner", () => {
 
   it("stops covering a run once the grant is removed under a fresh confirmation", async () => {
     const cwd = cwdWithScript();
-    const { backend, requests } = await owner();
+    const { backend, requests } = await owner(cwd);
     await setGrants(backend, [grant()]);
     await setGrants(backend, []);
     expect(backend.authority()?.grants).toBeUndefined();
@@ -163,6 +173,51 @@ describe("Always allowed on the protected owner", () => {
     if (!unconfirmed) throw new Error("no authority");
     expect(await backend.saveAuthority(unconfirmed.authority, { kind: "local" })).toBe("refused");
     expect(backend.authority()?.grants).toBeUndefined();
+  });
+
+  it("asks for a run that starts outside the working copy the host recorded for its task", async () => {
+    const copy = cwdWithScript();
+    const elsewhere = cwdWithScript();
+    const { backend, requests } = await owner(copy);
+    await setGrants(backend, [grant({ computers: [GRANT_HOME_COMPUTER, "work-1"] })]);
+    expect(await requests.check(run(copy, "in"), { task: "task-in-alpha" })).toMatchObject({
+      decision: "allow",
+    });
+    expect(await requests.check(run(elsewhere, "out"), { task: "task-in-alpha" })).toMatchObject({
+      decision: "ask",
+    });
+    expect(
+      (await requests.inject(run(elsewhere, "out-run"), { task: "task-in-alpha" })).state,
+    ).toBe("waiting");
+    const inside = await backend.rehearse(run(copy, "facts-in"));
+    const outside = await backend.rehearse(run(elsewhere, "facts-out"));
+    if (!inside || !outside) throw new Error("rehearsal refused");
+    const there = { id: "work-1", label: "Workstation" };
+    expect(await backend.checkElsewhere(there, inside.facts, { task: "task-in-alpha" })).toEqual({
+      decision: "allow",
+    });
+    expect(await backend.checkElsewhere(there, outside.facts, { task: "task-in-alpha" })).toEqual({
+      decision: "ask",
+    });
+  });
+
+  it("leaves the Always allowed mark out of a recovery archive, so a build before it reads the history", async () => {
+    const cwd = cwdWithScript();
+    const { backend, requests } = await owner(cwd);
+    await setGrants(backend, [grant()]);
+    const covered = await requests.inject(run(cwd, "alpha"), { task: "task-in-alpha" });
+    await expect.poll(() => requests.status(covered.request)?.state).toBe("completed");
+    expect(backend.history()[0]?.grant).toBe("ALPH");
+
+    let archived: unknown;
+    expect(
+      await backend.backupRecovery(async (files) => {
+        archived = openRecovery(files.archive, files.key)?.history;
+        return "saved";
+      }),
+    ).toBe("saved");
+    expect(archived).toMatchObject([{ request: covered.request, state: "completed" }]);
+    expect(archived).not.toMatchObject([{ grant: expect.anything() }]);
   });
 
   it("keeps a grant when only a rule or a device changes", async () => {

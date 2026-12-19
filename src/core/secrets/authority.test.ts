@@ -261,7 +261,7 @@ describe("Always allowed in rule evaluation", () => {
     const run = evaluateRules(rules, ["staging-deploy", "staging-db"], DEPLOY, grants, IN_WEB);
     expect(run).toEqual({
       effect: "allow",
-      matched: ["grant-staging", "allow-deploy"],
+      matched: ["allow-deploy", "grant-staging"],
       grant: "WEB",
     });
   });
@@ -294,6 +294,17 @@ describe("a record holding grants", () => {
       )
     );
   }
+
+  it("matches nothing for a run another secret still asks, so a task allowance stays available", () => {
+    const evaluation = evaluateRules(
+      [],
+      ["staging-deploy", "unlisted"],
+      DEPLOY,
+      [STAGING_GRANT],
+      IN_WEB,
+    );
+    expect(evaluation).toEqual({ effect: "ask", matched: [] });
+  });
 
   it("reads unchanged to an older build, and a newer build reloads the grants", async () => {
     const dir = scratchDir("secrets-authority-");

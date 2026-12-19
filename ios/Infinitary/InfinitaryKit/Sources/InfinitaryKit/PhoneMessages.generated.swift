@@ -4509,7 +4509,9 @@ public enum PhoneMessages {
     public static func `secretsGrantComputers`() -> String { PhoneWords.format("secretsGrantComputers", []) }
     public static func `secretsGrantConfirmSave`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmSave", [`name`]) }
     public static func `secretsGrantConfirmStop`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmStop", [`name`]) }
+    public static func `secretsGrantDraft`() -> String { PhoneWords.format("secretsGrantDraft", []) }
     public static func `secretsGrantExplain`() -> String { PhoneWords.format("secretsGrantExplain", []) }
+    public static func `secretsGrantGone`(`names`: String) -> String { PhoneWords.format("secretsGrantGone", [`names`]) }
     public static func `secretsGrantHomeComputer`() -> String { PhoneWords.format("secretsGrantHomeComputer", []) }
     public static func `secretsGrantNeedChoices`() -> String { PhoneWords.format("secretsGrantNeedChoices", []) }
     public static func `secretsGrantNoProjects`() -> String { PhoneWords.format("secretsGrantNoProjects", []) }
@@ -4517,7 +4519,6 @@ public enum PhoneMessages {
     public static func `secretsGrantRemoved`(`name`: String) -> String { PhoneWords.format("secretsGrantRemoved", [`name`]) }
     public static func `secretsGrantSave`() -> String { PhoneWords.format("secretsGrantSave", []) }
     public static func `secretsGrantSaved`(`name`: String) -> String { PhoneWords.format("secretsGrantSaved", [`name`]) }
-    public static func `secretsGrantSummary`(`computers`: String, `projects`: String) -> String { PhoneWords.format("secretsGrantSummary", [`computers`, `projects`]) }
     public static func `secretsGrantSwitch`() -> String { PhoneWords.format("secretsGrantSwitch", []) }
     public static func `secretsGrantUnchanged`() -> String { PhoneWords.format("secretsGrantUnchanged", []) }
     public static func `secretsHistoryAlwaysAllowed`(`project`: String) -> String { PhoneWords.format("secretsHistoryAlwaysAllowed", [`project`]) }
@@ -12176,7 +12177,9 @@ extension PhoneWords {
         "secretsGrantComputers": [],
         "secretsGrantConfirmSave": ["name"],
         "secretsGrantConfirmStop": ["name"],
+        "secretsGrantDraft": [],
         "secretsGrantExplain": [],
+        "secretsGrantGone": ["names"],
         "secretsGrantHomeComputer": [],
         "secretsGrantNeedChoices": [],
         "secretsGrantNoProjects": [],
@@ -12184,7 +12187,6 @@ extension PhoneWords {
         "secretsGrantRemoved": ["name"],
         "secretsGrantSave": [],
         "secretsGrantSaved": ["name"],
-        "secretsGrantSummary": ["computers", "projects"],
         "secretsGrantSwitch": [],
         "secretsGrantUnchanged": [],
         "secretsHistoryAlwaysAllowed": ["project"],

@@ -583,17 +583,22 @@ Such a build's own next save drops the list, which returns every secret to Asks 
 Every change to rules or devices keeps the saved grants as they are (`ProtectedAuthority.proposal`), and the removal of one device or rule and a setting up that another computer confirmed refuse a proposal that changes them.
 
 The order is Never, Ask, an exact-run Allow, then Always allowed, and every secret a run names must allow it: a saved Never or Ask on any of the run's secrets and keys outranks a grant, an exact-run Allow is not a grant, and one secret with no covering rule or grant makes the whole run ask (`evaluateRules`).
-So a person who wants a run to ask again saves nothing new: an Ask they saved on a card, or the switch back to Asks you, both do it.
+The switch back to Asks you removes only the grant: an exact-run Allow or a task allowance still covers a run as it would with no grant, and an Ask saved on a card is what makes a run ask whatever else covers it.
+A grant counts only when it makes the whole run allowed; beside a secret that asks, it matches nothing (`Evaluation.matched`), so an existing task allowance and Allow for this task stay as they were.
 Allow for this task is offered only where no saved decision covers the run, so it is not offered for a run a grant covers.
+A run is covered only when its working folder lies inside the working copy the host recorded for its task, on the computer the program runs on (`PreparedRecipient.inCopy`, `elsewhereInCopy`); a task with no recorded copy, or a run elsewhere, asks.
 
 The switch saves and removes a grant only under this computer's fresh confirmation of that exact revision, as a saved decision is removed ("Saved decisions"): `allow-always` names the secret, its projects and its computers, and `stop-allow-always` removes the secret's grant (`SecretAuthorityChanges.setGrant`).
 Both are only this computer's own window's, since only it can confirm.
+A save names the credential the row showed (its version and revision) and the writer refuses it, before the confirmation is spent, when that entry was replaced or rewritten meanwhile; the authority revision is read after the secrets list, so a newer record is never overwritten by stale rules.
+A grant already saved survives a rotation, since it names only the reference.
 Settings refuses a project or computer its home does not list (`SecretsSettingsOptions.grantChoices`, which the view carries as `grantChoices`), and a request that names none of either, before it asks the system anything.
 A home that sets no `grantChoices`, or a view that does not list `secrets-always-allowed`, sends and shows no switch.
 A secret forgotten, or a hidden one, keeps no grant in view, and a new entry never takes a reference a saved rule or grant still names (`savedRefs`).
 
 The crew's pre-check answers `allow` for a covered run, here and on a computer that runs work alike (`check`, `checkElsewhere`), and its use starts with no card.
-History marks such a use `grant`, the key of the project, drawn as Always allowed in that project beside its saved-decision approval, and keeps it whole: counting and folding ("History") apply to an app sign-in's uses alone, so an Always allowed use is never counted or folded however many run.
+History marks such a use `grant`, the key of the project, drawn as Always allowed in that project beside its saved-decision approval; recovery archives, standby copies and home moves keep the format-1 history shape and leave the mark out, so a previous build reads them (`recoveryContents`).
+History keeps it whole: counting and folding ("History") apply to an app sign-in's uses alone, so an Always allowed use is never counted or folded however many run.
 
 ## Brokered uses and bounded reads
 

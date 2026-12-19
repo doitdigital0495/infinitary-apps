@@ -28,6 +28,7 @@ import {
 import { type LinkEntry, SecretLinks } from "./links";
 import { ReadAccess, type ReadPermission, SHORT_READ_SECONDS, SHORT_READ_USES } from "./readAccess";
 import {
+  elsewhereInCopy,
   elsewhereOperations,
   type PreparedRecipient,
   prepareRecipient,
@@ -410,8 +411,13 @@ export class ProtectedSecrets implements SecretsBackend {
   }
 
   /** Where a crew run comes from for Always allowed: its task's project and the computer it runs on. */
-  private placeOf(asker: UseAsker | undefined, computer: string | undefined): RunPlace {
-    const project = asker ? this.options.projectOf?.(asker.task) : undefined;
+  private placeOf(
+    asker: UseAsker | undefined,
+    computer: string | undefined,
+    inCopy: boolean,
+  ): RunPlace {
+    // A run outside the working copy the host recorded for the task asks, whatever its task's project.
+    const project = asker && inCopy ? this.options.projectOf?.(asker.task) : undefined;
     return { ...(project ? { project } : {}), computer: computer ?? GRANT_HOME_COMPUTER };
   }
 
@@ -425,14 +431,14 @@ export class ProtectedSecrets implements SecretsBackend {
     ready: Ready,
     asker: UseAsker | undefined,
     entries: VaultEntry[],
-    recipient: Pick<PreparedRecipient, "facts" | "operations">,
+    recipient: Pick<PreparedRecipient, "facts" | "operations" | "inCopy">,
     computer: string | undefined,
   ): TaskUse | undefined {
     if (!asker) return undefined;
     const saved = ready.authority.evaluate(
       entries.map((entry) => entry.ref),
       recipient.operations,
-      this.placeOf(asker, computer),
+      this.placeOf(asker, computer, recipient.inCopy === true),
     );
     if (saved.effect !== "ask" || saved.matched.length > 0) return undefined;
     const program = recipient.facts.interpreter ?? recipient.facts.executable;
@@ -472,6 +478,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const recipient: PreparedRecipient = {
       facts,
       ...elsewhereOperations(use.computer.id, facts, place),
+      inCopy: elsewhereInCopy(facts, place),
       // That computer checks its bound files again right before the start.
       check: async () => true,
       launch: async (values, _base, authorized, launched) =>
@@ -516,6 +523,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const recipient: PreparedRecipient = {
       facts,
       ...elsewhereOperations(use.computer.id, facts, undefined),
+      inCopy: false,
       // That computer checks its bound files again right before the start.
       check: async () => true,
       launch: async (values, _base, authorized, launched) =>
@@ -563,7 +571,7 @@ export class ProtectedSecrets implements SecretsBackend {
   ): Promise<Prepared> {
     const refs = entries.map((entry) => entry.ref);
     const authority = ready.authority.authority;
-    const place = this.placeOf(asker, computer?.id);
+    const place = this.placeOf(asker, computer?.id, recipient.inCopy === true);
     const saved = ready.authority.evaluate(refs, recipient.operations, place);
     // Only a run that no saved decision covers can be allowed for its task:
     // here, or on a computer that binds a covered run again in place. One
@@ -1229,16 +1237,36 @@ export class ProtectedSecrets implements SecretsBackend {
     );
   }
 
-  async saveAuthority(authority: Authority, proof: unknown) {
-    return this.writeAuthority(authority, ({ local }) =>
-      local.consume(proof, "authority", sha256(canonical(authority))),
+  async saveAuthority(
+    authority: Authority,
+    proof: unknown,
+    /** The credential the confirmed change names; a replaced or rewritten one refuses it before the proof is spent. */
+    bound?: { ref: string; version: number; revision?: string },
+  ) {
+    return this.writeAuthority(
+      authority,
+      ({ local }) => local.consume(proof, "authority", sha256(canonical(authority))),
+      bound,
     );
   }
 
-  private async writeAuthority(authority: Authority, authorize: (ready: Ready) => boolean) {
+  private async writeAuthority(
+    authority: Authority,
+    authorize: (ready: Ready) => boolean,
+    bound?: { ref: string; version: number; revision?: string },
+  ) {
     return this.change(async () => {
       const ready = this.ready;
       if (!ready || !(await this.custodyCurrent())) return "unavailable";
+      if (bound) {
+        const still = await this.anyEntry(ready, bound.ref);
+        if (
+          !still?.discoverable ||
+          still.version !== bound.version ||
+          ("revision" in still ? still.revision : undefined) !== bound.revision
+        )
+          return "refused";
+      }
       if (!authorize(ready)) return "refused";
       try {
         const saved = await ready.authority.save(authority);
@@ -1288,7 +1316,7 @@ export class ProtectedSecrets implements SecretsBackend {
       const saved = ready.authority.evaluate(
         refs,
         recipient.operations,
-        this.placeOf(asker, undefined),
+        this.placeOf(asker, undefined, recipient.inCopy === true),
       ).effect;
       // A run the asking task's allowance covers answers allow, as its use runs with no card.
       const decision =
@@ -1342,15 +1370,16 @@ export class ProtectedSecrets implements SecretsBackend {
     }
     const place = asker ? this.options.placedCopy?.(asker.task, computer.id) : undefined;
     const { operations } = elsewhereOperations(computer.id, facts, place);
+    const inCopy = elsewhereInCopy(facts, place);
     const decision = ready.authority.evaluate(
       refs,
       operations,
-      this.placeOf(asker, computer.id),
+      this.placeOf(asker, computer.id, inCopy),
     ).effect;
     if (
       decision === "ask" &&
       computer.inPlace &&
-      this.allowanceFor(ready, asker, entries, { facts, operations }, computer.id)
+      this.allowanceFor(ready, asker, entries, { facts, operations, inCopy }, computer.id)
     )
       return { decision: "allow" };
     return { decision };

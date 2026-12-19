@@ -23,6 +23,8 @@ const CHOICES = {
 
 async function fixture(options: { choices?: boolean; confirm?: boolean } = {}) {
   let confirms = 0;
+  // Replaces the credential while the person confirms, as a window or another run could.
+  const replace = { next: false };
   const custody = disposableCustody();
   const dir = scratchDir("secrets-grants-settings-");
   const settings = new SecretsSettings({
@@ -36,6 +38,19 @@ async function fixture(options: { choices?: boolean; confirm?: boolean } = {}) {
           available: async () => true,
           confirm: async () => {
             confirms += 1;
+            if (replace.next) {
+              replace.next = false;
+              const entry = (await settings.view()).entries[0];
+              if (!entry) throw new Error("No entry to replace.");
+              await settings.put({
+                ref: entry.ref,
+                label: entry.label,
+                value: "other-invented-token",
+                expectedVersion: entry.version,
+                expectedRevision: entry.revision,
+                environment: "",
+              });
+            }
             return options.confirm ?? true;
           },
         },
@@ -55,7 +70,7 @@ async function fixture(options: { choices?: boolean; confirm?: boolean } = {}) {
     expectedRevision: null,
     environment: "",
   });
-  return { settings, confirms: () => confirms };
+  return { settings, replace, confirms: () => confirms };
 }
 
 const allow = (projects: string[], computers: string[]) => ({
@@ -104,6 +119,13 @@ describe("the Always allowed switch on a Secrets row", () => {
       expect(view.grants).toEqual([]);
     }
     expect(confirms()).toBe(before);
+  });
+
+  it("saves nothing when the credential was replaced after the row was read", async () => {
+    const { settings, replace } = await fixture();
+    replace.next = true;
+    const view = await settings.action(allow(["WEB"], [GRANT_HOME_COMPUTER]));
+    expect(view.grants).toEqual([]);
   });
 
   it("offers no switch where the home lists no projects and computers", async () => {

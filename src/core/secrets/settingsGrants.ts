@@ -68,6 +68,11 @@ export async function changeAlwaysAllowed(
     entry.ref,
     { projects, computers },
     m.secretsGrantConfirmSave({ name }),
+    {
+      ref: entry.ref,
+      version: entry.version,
+      ...("revision" in entry ? { revision: entry.revision } : {}),
+    },
   );
   return saved ? m.secretsGrantSaved({ name }) : m.secretsGrantUnchanged();
 }

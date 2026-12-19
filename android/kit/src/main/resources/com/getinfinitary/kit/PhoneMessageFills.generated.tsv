@@ -4503,7 +4503,9 @@ secretsGrantAsks
 secretsGrantComputers		
 secretsGrantConfirmSave	name	
 secretsGrantConfirmStop	name	
+secretsGrantDraft		
 secretsGrantExplain		
+secretsGrantGone	names	
 secretsGrantHomeComputer		
 secretsGrantNeedChoices		
 secretsGrantNoProjects		
@@ -4511,7 +4513,6 @@ secretsGrantProjects
 secretsGrantRemoved	name	
 secretsGrantSave		
 secretsGrantSaved	name	
-secretsGrantSummary	computers,projects	
 secretsGrantSwitch		
 secretsGrantUnchanged		
 secretsHistoryAlwaysAllowed	project	

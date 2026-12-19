@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "6843cb9b964a2358"
+    "b3aa55749f08022c"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -172,7 +172,7 @@ Ici, vous pouvez en **Retirer** une : votre ordinateur vous demande de confirme
 ## Toujours autorisé {#always-allowed}
 
 Chaque secret que l’équipage peut voir a un interrupteur sur sa ligne : **Vous demande** ou **Toujours autorisé**.
-Un nouveau secret commence à **Vous demande**, ce qui fait apparaître une carte à chaque utilisation.
+Un nouveau secret commence à **Vous demande**, ce qui fait apparaître une carte sauf si une décision enregistrée ou une autorisation de tâche couvre l’utilisation.
 
 Choisissez **Toujours autorisé**, puis cochez les projets et les ordinateurs qu’il couvre.
 Vous choisissez au moins un projet et au moins un ordinateur, et l’ordinateur du second est coché d’emblée.
@@ -180,6 +180,7 @@ L’équipage utilise alors le secret sans carte quand un programme s’exécute
 Chaque secret qu’une exécution nomme doit l’autoriser, et une décision enregistrée **Jamais** ou **Demander** l’emporte toujours.
 
 Votre ordinateur vous demande de confirmer chaque fois que vous l’activez, le modifiez ou revenez à **Vous demande**.
+Revenir à **Vous demande** retire seulement cette règle ; une décision enregistrée ou une autorisation de tâche peut encore couvrir une exécution.
 L’**historique d’utilisation** marque une telle exécution comme toujours autorisée dans ce projet.
 « Toujours autorisé » couvre tout programme que l’équipage lance là, et pas une exécution précise : ne choisissez que des projets de confiance.
 

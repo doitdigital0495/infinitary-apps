@@ -115415,6 +115415,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Confirm that the crew asks you again before using ${name}.`;
   }
+  function secretsGrantDraft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحفظ بعد. لا شيء مسموح دائمًا حتى تؤكد.`;
+      case "de":
+        return `Noch nicht gespeichert. Nichts ist immer erlaubt, bis du bestätigst.`;
+      case "es":
+        return `Aún sin guardar. Nada está siempre permitido hasta que confirmes.`;
+      case "fr":
+        return `Pas encore enregistré. Rien n’est toujours autorisé tant que vous ne confirmez pas.`;
+      case "ja":
+        return `まだ保存されていません。確認するまで常に許可されるものはありません。`;
+      case "ko":
+        return `아직 저장되지 않았습니다. 확인하기 전에는 항상 허용되는 것이 없습니다.`;
+      case "pt-BR":
+        return `Ainda não salvo. Nada fica sempre permitido até você confirmar.`;
+      case "ru":
+        return `Ещё не сохранено. Пока вы не подтвердите, ничего не разрешено всегда.`;
+      case "vi":
+        return `Chưa được lưu. Chưa có gì được luôn cho phép cho đến khi bạn xác nhận.`;
+      case "zh-Hans":
+        return `尚未保存。在你确认之前，没有任何内容被始终允许。`;
+      case "zh-Hant":
+        return `尚未儲存。在你確認之前，沒有任何內容被一律允許。`;
+      case "en-XA":
+        return `[Ñöţ šáṽéð ýéţ. Ñöţĥîñĝ îš áļŵáýš áļļöŵéð ûñţîļ ýöû çöñƒîŕɱ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not saved yet. Nothing is always allowed until you confirm.‬`;
+    }
+    return `Not saved yet. Nothing is always allowed until you confirm.`;
+  }
   function secretsGrantExplain() {
     switch (currentLanguage()) {
       case "ar":
@@ -115445,6 +115476,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The crew uses it with no card when a program runs from a task in a picked project. A saved Never or Ask decision still wins.‬`;
     }
     return `The crew uses it with no card when a program runs from a task in a picked project. A saved Never or Ask decision still wins.`;
+  }
+  function secretsGrantGone(input2) {
+    const names = input2.names;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد متاحًا، لذلك لا يُحتفظ به: ${names}`;
+      case "de":
+        return `Nicht mehr verfügbar, daher nicht beibehalten: ${names}`;
+      case "es":
+        return `Ya no está disponible, por lo que no se conserva: ${names}`;
+      case "fr":
+        return `N’existe plus, donc non conservé : ${names}`;
+      case "ja":
+        return `利用できなくなったため保持されません:${names}`;
+      case "ko":
+        return `더 이상 사용할 수 없어 유지되지 않습니다: ${names}`;
+      case "pt-BR":
+        return `Não está mais disponível, por isso não é mantido: ${names}`;
+      case "ru":
+        return `Больше недоступно, поэтому не сохраняется: ${names}`;
+      case "vi":
+        return `Không còn khả dụng nên không được giữ lại: ${names}`;
+      case "zh-Hans":
+        return `已不可用，因此不再保留：${names}`;
+      case "zh-Hant":
+        return `已無法使用，因此不再保留：${names}`;
+      case "en-XA":
+        return `[Ñö ļöñĝéŕ áṽáîļáƀļé, šö îţ îš ñöţ ķéþţ: ${names} ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No longer available, so it is not kept: ‬${names}`;
+    }
+    return `No longer available, so it is not kept: ${names}`;
   }
   function secretsGrantHomeComputer() {
     switch (currentLanguage()) {
@@ -115574,33 +115637,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `يسألك ${name} مجددًا قبل كل استخدام.`;
+        return `لم تعد لدى ${name} قاعدة «مسموح دائمًا». تظل القرارات المحفوظة وأذونات المهام سارية.`;
       case "de":
-        return `${name} fragt dich wieder vor jeder Nutzung.`;
+        return `${name} hat jetzt keine Regel „Immer erlaubt“. Gespeicherte Entscheidungen und Aufgabenfreigaben gelten weiter.`;
       case "es":
-        return `${name} te pregunta de nuevo antes de cada uso.`;
+        return `${name} ya no tiene una regla «Siempre permitido». Las decisiones guardadas y los permisos de tarea siguen vigentes.`;
       case "fr":
-        return `${name} vous redemande avant chaque utilisation.`;
+        return `${name} n’a plus de règle « Toujours autorisé ». Les décisions enregistrées et les autorisations de tâche restent valables.`;
       case "ja":
-        return `${name}は使うたびに確認します。`;
+        return `${name}の「常に許可」ルールはなくなりました。保存済みの判断とタスクの許可は引き続き有効です。`;
       case "ko":
-        return `${name}은(는) 사용할 때마다 다시 묻습니다.`;
+        return `${name}의 항상 허용 규칙이 없어졌습니다. 저장된 결정과 작업 허용은 계속 적용됩니다.`;
       case "pt-BR":
-        return `${name} volta a perguntar antes de cada uso.`;
+        return `${name} não tem mais uma regra «Sempre permitido». Decisões salvas e permissões de tarefa continuam valendo.`;
       case "ru":
-        return `${name} снова спрашивает вас перед каждым использованием.`;
+        return `У ${name} больше нет правила «Разрешено всегда». Сохранённые решения и разрешения для задач продолжают действовать.`;
       case "vi":
-        return `${name} sẽ hỏi lại bạn trước mỗi lần dùng.`;
+        return `${name} không còn quy tắc Luôn cho phép. Quyết định đã lưu và quyền cho tác vụ vẫn áp dụng.`;
       case "zh-Hans":
-        return `${name}每次使用前都会询问你。`;
+        return `${name}不再有“始终允许”规则。已保存的决定和任务允许仍然有效。`;
       case "zh-Hant":
-        return `${name}每次使用前都會詢問你。`;
+        return `${name}不再有「一律允許」規則。已儲存的決定和任務允許仍然有效。`;
       case "en-XA":
-        return `[${name} ášķš ýöû áĝáîñ ƀéƒöŕé éáçĥ ûšé. ~~~~~~~~~~~]`;
+        return `[${name} ĥáš ñö Åļŵáýš áļļöŵéð ŕûļé ñöŵ. Šáṽéð ðéçîšîöñš áñð ţášķ áļļöŵáñçéš šţîļļ áþþļý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${name}‮ asks you again before each use.‬`;
+        return `${name}‮ has no Always allowed rule now. Saved decisions and task allowances still apply.‬`;
     }
-    return `${name} asks you again before each use.`;
+    return `${name} has no Always allowed rule now. Saved decisions and task allowances still apply.`;
   }
   function secretsGrantSave() {
     switch (currentLanguage()) {
@@ -115664,39 +115727,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ is always allowed where you picked.‬`;
     }
     return `${name} is always allowed where you picked.`;
-  }
-  function secretsGrantSummary(input2) {
-    const computers = input2.computers;
-    const projects = input2.projects;
-    switch (currentLanguage()) {
-      case "ar":
-        return `مسموح دائمًا في ${projects} على ${computers}`;
-      case "de":
-        return `Immer erlaubt in ${projects} auf ${computers}`;
-      case "es":
-        return `Siempre permitido en ${projects} en ${computers}`;
-      case "fr":
-        return `Toujours autorisé dans ${projects} sur ${computers}`;
-      case "ja":
-        return `${projects}の${computers}で常に許可`;
-      case "ko":
-        return `${projects}의 ${computers}에서 항상 허용`;
-      case "pt-BR":
-        return `Sempre permitido em ${projects} em ${computers}`;
-      case "ru":
-        return `Разрешено всегда в проектах ${projects} на компьютерах ${computers}`;
-      case "vi":
-        return `Luôn cho phép trong ${projects} trên ${computers}`;
-      case "zh-Hans":
-        return `在${computers}上于${projects}中始终允许`;
-      case "zh-Hant":
-        return `在${computers}上於${projects}中一律允許`;
-      case "en-XA":
-        return `[Åļŵáýš áļļöŵéð îñ ${projects} öñ ${computers} ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Always allowed in ‬${projects}‮ on ‬${computers}`;
-    }
-    return `Always allowed in ${projects} on ${computers}`;
   }
   function secretsGrantSwitch() {
     switch (currentLanguage()) {
@@ -223286,7 +223316,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGrantComputers,
     secretsGrantConfirmSave,
     secretsGrantConfirmStop,
+    secretsGrantDraft,
     secretsGrantExplain,
+    secretsGrantGone,
     secretsGrantHomeComputer,
     secretsGrantNeedChoices,
     secretsGrantNoProjects,
@@ -223294,7 +223326,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGrantRemoved,
     secretsGrantSave,
     secretsGrantSaved,
-    secretsGrantSummary,
     secretsGrantSwitch,
     secretsGrantUnchanged,
     secretsHistoryAlwaysAllowed,
@@ -229633,7 +229664,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGrantComputers": [],
     "secretsGrantConfirmSave": ["name"],
     "secretsGrantConfirmStop": ["name"],
+    "secretsGrantDraft": [],
     "secretsGrantExplain": [],
+    "secretsGrantGone": ["names"],
     "secretsGrantHomeComputer": [],
     "secretsGrantNeedChoices": [],
     "secretsGrantNoProjects": [],
@@ -229641,7 +229674,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGrantRemoved": ["name"],
     "secretsGrantSave": [],
     "secretsGrantSaved": ["name"],
-    "secretsGrantSummary": ["computers", "projects"],
     "secretsGrantSwitch": [],
     "secretsGrantUnchanged": [],
     "secretsHistoryAlwaysAllowed": ["project"],

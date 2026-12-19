@@ -201,6 +201,8 @@ export type PreparedRecipient = {
    * the folder-bound key a decision saved before named, so it keeps matching.
    */
   operations: string[];
+  /** The run's working folder lies inside the asking task's working copy; Always allowed needs it. */
+  inCopy?: boolean;
   /** Recheck every bound digest and the working folder. */
   check(): Promise<boolean>;
   /**
@@ -384,6 +386,10 @@ export async function prepareRecipient(
   return {
     facts,
     ...keys,
+    inCopy:
+      !!input.place &&
+      !!root &&
+      cwdInCopy(facts, [...new Set([root, input.place.root])], { isAbsolute, relative, sep }),
     check,
     launch: async (values, base, authorized, launched) => {
       const env = recipientBase(base, platform, gitRoot);
@@ -469,6 +475,18 @@ export function operationKeys(
   return placed
     ? { operation: placed, operations: [placed, bound] }
     : { operation: bound, operations: [bound] };
+}
+
+/** Whether the run's working folder is the copy's folder or lies inside it, by the path rules given. */
+function cwdInCopy(
+  facts: RecipientFacts,
+  roots: readonly string[],
+  rules: Pick<PlatformPath, "isAbsolute" | "relative" | "sep">,
+): boolean {
+  return roots.some((root) => {
+    const rel = rules.relative(root, facts.cwd);
+    return !(rel === ".." || rel.startsWith(`..${rules.sep}`) || rules.isAbsolute(rel));
+  });
 }
 
 /**
@@ -646,6 +664,10 @@ const WINDOWS_ROOT = /^(?:[A-Za-z]:[\\/]|\\\\)/;
  * so a decision saved before keeps matching, and a run whose real paths lie
  * outside the folder the home named keeps only the computer key.
  */
+export function elsewhereInCopy(facts: RecipientFacts, place?: WorkingCopy): boolean {
+  return !!place && cwdInCopy(facts, [place.root], WINDOWS_ROOT.test(place.root) ? win32 : posix);
+}
+
 export function elsewhereOperations(
   computer: string,
   facts: RecipientFacts,

@@ -29,14 +29,29 @@ export function AlwaysAllowed({
   const grant = view.grants?.find((one) => one.secret === secret);
   const group = useId();
   const [wantsAlways, setWantsAlways] = useState(false);
-  const [projects, setProjects] = useState<string[]>(grant?.projects ?? []);
-  const [computers, setComputers] = useState<string[]>(grant?.computers ?? [GRANT_HOME_COMPUTER]);
+  // A project or computer the home no longer lists cannot be unticked, so only the listed ones are edited
+  // and saving drops the rest.
+  const listed = {
+    projects: new Set(choices?.projects.map((project) => project.key)),
+    computers: new Set(choices?.computers.map((computer) => computer.id)),
+  };
+  const [projects, setProjects] = useState<string[]>(
+    (grant?.projects ?? []).filter((key) => listed.projects.has(key)),
+  );
+  const [computers, setComputers] = useState<string[]>(
+    grant ? grant.computers.filter((id) => listed.computers.has(id)) : [GRANT_HOME_COMPUTER],
+  );
   if (!choices) return null;
+  const gone = [
+    ...(grant?.projects ?? []).filter((key) => !listed.projects.has(key)),
+    ...(grant?.computers ?? []).filter((id) => !listed.computers.has(id)),
+  ];
   const always = grant !== undefined || wantsAlways;
   const toggle = (list: string[], set: (next: string[]) => void, one: string) =>
     set(list.includes(one) ? list.filter((kept) => kept !== one) : [...list, one]);
   const saved =
     grant !== undefined &&
+    gone.length === 0 &&
     grant.projects.length === projects.length &&
     grant.projects.every((key) => projects.includes(key)) &&
     grant.computers.length === computers.length &&
@@ -51,7 +66,7 @@ export function AlwaysAllowed({
           <input
             type="radio"
             name={group}
-            checked={!always}
+            checked={grant === undefined && !wantsAlways}
             onChange={() => {
               setWantsAlways(false);
               if (grant) void act({ kind: "stop-allow-always", ref: secret });
@@ -60,13 +75,22 @@ export function AlwaysAllowed({
           {m.secretsGrantAsks()}
         </label>
         <label>
-          <input type="radio" name={group} checked={always} onChange={() => setWantsAlways(true)} />
+          <input
+            type="radio"
+            name={group}
+            checked={grant !== undefined || wantsAlways}
+            onChange={() => setWantsAlways(true)}
+          />
           {m.secretsGrantAlways()}
         </label>
       </div>
       {always && (
         <div className="fm-secrets-form">
           <p className="fm-secrets-muted">{m.secretsGrantExplain()}</p>
+          {grant === undefined && <p className="fm-secrets-muted">{m.secretsGrantDraft()}</p>}
+          {gone.length > 0 && (
+            <p className="fm-secrets-muted">{m.secretsGrantGone({ names: gone.join(", ") })}</p>
+          )}
           <fieldset>
             <legend>{m.secretsGrantProjects()}</legend>
             {choices.projects.length === 0 && (

@@ -17,7 +17,7 @@ source:
   "#saved-decisions":
     "764dcaf5f8b2a097"
   "#always-allowed":
-    "6843cb9b964a2358"
+    "b3aa55749f08022c"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -172,7 +172,7 @@ Aqui você pode **Remover** uma: seu computador pede que você confirme, e a tri
 ## Sempre permitido {#always-allowed}
 
 Cada segredo que a tripulação pode ver tem um interruptor na sua linha: **Pergunta a você** ou **Sempre permitido**.
-Segredos novos começam em **Pergunta a você**, que mostra um cartão a cada uso.
+Segredos novos começam em **Pergunta a você**, que mostra um cartão, a menos que uma decisão salva ou uma permissão de tarefa cubra o uso.
 
 Escolha **Sempre permitido** e marque os projetos e os computadores que ele cobre.
 Você escolhe pelo menos um projeto e pelo menos um computador; o computador do imediato já vem marcado.
@@ -180,6 +180,7 @@ A tripulação então usa o segredo sem cartão quando um programa roda a partir
 Todo segredo que uma execução nomeia precisa permiti-lo, e uma decisão salva de **Nunca** ou **Perguntar** continua valendo.
 
 Seu computador pede confirmação sempre que você o ativa, o altera ou volta para **Pergunta a você**.
+Voltar para **Pergunta a você** remove só esta regra; uma decisão salva ou uma permissão de tarefa ainda pode cobrir uma execução.
 O **histórico de uso** marca uma execução assim como sempre permitida naquele projeto.
 «Sempre permitido» cobre qualquer programa que a tripulação rode ali, não uma execução exata; escolha só projetos em que você confia.
 

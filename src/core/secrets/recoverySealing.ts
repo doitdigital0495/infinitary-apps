@@ -112,10 +112,11 @@ export class RecoverySealing {
       // A build that predates runs elsewhere, brings, copies, linked
       // credentials or counted lines reads an archive strictly, so the computer
       // a use ran on, the tool a bring read, the mark of a copy, the item a link
-      // read and each counted line stay with this home's own history.
+      // read, the project whose Always allowed rule covered a run and each
+      // counted line stay with this home's own history.
       history: structuredClone(ready.journal.history())
         .filter((item) => !item.counted)
-        .map(({ computer: _, brought: __, copied: ___, linked: ____, ...item }) => item),
+        .map(({ computer: _, brought: __, copied: ___, linked: ____, grant: _____, ...item }) => item),
     };
     try {
       const entries = await ready.vault.recoveryEntries();

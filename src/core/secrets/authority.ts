@@ -340,7 +340,7 @@ export function evaluateRules(
 ): Evaluation {
   const keys: readonly string[] = typeof operation === "string" ? [operation] : operation;
   const matched: string[] = [];
-  let granted: string | undefined;
+  const grantIds: string[] = [];
   const effects = secrets.map((secret) => {
     const applies = rules.filter(
       (rule) =>
@@ -355,8 +355,7 @@ export function evaluateRules(
     }
     const grant = grants.find((one) => grantCovers(one, secret, place));
     if (grant) {
-      matched.push(grant.id);
-      granted = place?.project;
+      grantIds.push(grant.id);
       return "allow" as const;
     }
     return "ask" as const;
@@ -369,31 +368,15 @@ export function evaluateRules(
         : effects.every((one) => one === "allow")
           ? "allow"
           : "ask";
-  // Only a run whose every secret allows it is Always allowed; a grant beside an exact Allow still marks it.
-  const grantedRun =
-    effect === "allow" && granted !== undefined && grantUsed(rules, secrets, keys, grants, place);
+  // A grant counts only when the whole run is allowed: beside a secret that asks it matches nothing,
+  // so an exact-run or task allowance still covers the run as it would with no grant.
+  const grantedRun = effect === "allow" && grantIds.length > 0;
+  if (grantedRun) matched.push(...grantIds);
   return {
     effect,
     matched: [...new Set(matched)],
-    ...(grantedRun ? { grant: granted } : {}),
+    ...(grantedRun && place?.project ? { grant: place.project } : {}),
   };
-}
-
-/** Whether a grant, not an exact Allow, is what allows at least one secret of the run. */
-function grantUsed(
-  rules: Rule[],
-  secrets: string[],
-  keys: readonly string[],
-  grants: readonly AlwaysAllowedRule[],
-  place: RunPlace | undefined,
-): boolean {
-  return secrets.some(
-    (secret) =>
-      !rules.some(
-        (rule) =>
-          rule.secret === secret && (rule.operation === undefined || keys.includes(rule.operation)),
-      ) && grants.some((grant) => grantCovers(grant, secret, place)),
-  );
 }
 
 function validAuthority(authority: Authority): boolean {
