@@ -95,10 +95,20 @@ export const MCP_COMMAND_EDIT = contractChange("mcp-command-edit");
 export const SIGN_IN_ATTEMPTS = contractChange("integration-sign-in-attempts");
 /** A view that reads where an MCP server's row runs (`integration-runs-at.md`), which an older view reads strictly. */
 export const INTEGRATION_RUNS_AT = contractChange("integration-runs-at");
+/** 1Password integration kind and linked Secrets entries (`secrets-onepassword.md`). */
+export const SECRETS_ONEPASSWORD = contractChange("secrets-onepassword");
+/** 1Password's own-account connection, its `mode` and `account` on the row (`secrets-onepassword-desktop.md`). */
+export const SECRETS_ONEPASSWORD_DESKTOP = contractChange("secrets-onepassword-desktop");
+/** Always allowed on a Secrets row (`secrets-always-allowed.md`). */
+export const SECRETS_ALWAYS_ALLOWED = contractChange("secrets-always-allowed");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
 export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
+/** Built-in read-only Mollie connector (`mollie-connector.md`). */
+export const MOLLIE_CONNECTOR = contractChange("mollie-connector");
+/** Built-in Rentman connector with four effect actions (`rentman-connector.md`). */
+export const RENTMAN_CONNECTOR = contractChange("rentman-connector");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
@@ -389,6 +399,40 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
+  if (
+    (unread.includes("onepassword") || unread.includes("alwaysAllowed")) &&
+    (channel === "inf:secrets:view" ||
+      channel === "inf:secrets:entry" ||
+      channel === "inf:secrets:link" ||
+      channel === "inf:secrets:action") &&
+    "entries" in value &&
+    Array.isArray((value as { entries?: unknown }).entries)
+  ) {
+    const view = value as { entries: object[]; history?: object[]; question?: unknown };
+    const onepassword = unread.includes("onepassword");
+    const dropped = [
+      ...(onepassword ? ["onepasswordConnected"] : []),
+      ...(unread.includes("alwaysAllowed") ? ["grants", "grantChoices"] : []),
+    ];
+    // A grant question reads as the Forget question it is placed as.
+    const question =
+      unread.includes("alwaysAllowed") && view.question && typeof view.question === "object"
+        ? { question: without(view.question, ["grant"]) }
+        : {};
+    const entryFields = onepassword ? ["linked"] : [];
+    const historyFields = [
+      ...(onepassword ? ["linked"] : []),
+      ...(unread.includes("alwaysAllowed") ? ["grant"] : []),
+    ];
+    return {
+      ...(without(view, dropped) as object),
+      ...question,
+      entries: view.entries.map((entry) => without(entry, entryFields)),
+      ...(Array.isArray(view.history)
+        ? { history: view.history.map((item) => without(item, historyFields)) }
+        : {}),
+    };
+  }
   if (integrationRowsRead(channel, unread)) {
     type Listed = {
       integrations: { kind?: unknown }[];
@@ -398,25 +442,68 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     const view = value as Partial<Listed> & { view?: Listed };
     const strip = (listed: Listed): object => {
       const dropBank = unread.includes("bankIntegration");
-      const filtered = dropBank
-        ? {
-            ...listed,
-            integrations: listed.integrations.filter((row) => row.kind !== "bank"),
-            ...(Array.isArray(listed.addable)
-              ? { addable: listed.addable.filter((entry) => entry.kind !== "bank") }
-              : {}),
-          }
-        : listed;
-      const rowFields = ["runsRevision", "runsAt", ...(dropBank ? ["bank"] : [])].filter(
-        (field) => unread.includes(field) || (dropBank && field === "bank"),
+      const dropOnePassword = unread.includes("onepassword");
+      const dropClickUp = unread.includes("clickupIntegration");
+      const filtered =
+        dropBank || dropOnePassword || dropClickUp
+          ? {
+              ...listed,
+              integrations: listed.integrations.filter(
+                (row) =>
+                  (!dropBank || row.kind !== "bank") &&
+                  (!dropClickUp || row.kind !== "clickup") &&
+                  (!dropOnePassword || row.kind !== "onepassword"),
+              ),
+              ...(Array.isArray(listed.addable)
+                ? {
+                    addable: listed.addable.filter(
+                      (entry) =>
+                        (!dropBank || entry.kind !== "bank") &&
+                        (!dropClickUp || entry.kind !== "clickup") &&
+                        (!dropOnePassword || entry.kind !== "onepassword"),
+                    ),
+                  }
+                : {}),
+            }
+          : listed;
+      const rowFields = [
+        "runsRevision",
+        "runsAt",
+        ...(dropBank ? ["bank"] : []),
+        ...(dropClickUp ? ["clickup"] : []),
+        ...(dropOnePassword ? ["onepassword"] : []),
+      ].filter(
+        (field) =>
+          unread.includes(field) ||
+          (dropBank && field === "bank") ||
+          (dropClickUp && field === "clickup") ||
+          (dropOnePassword && field === "onepassword"),
       );
+      const dropActionTool = unread.includes("actionTool");
+      const dropDesktop = unread.includes("onepasswordDesktop") && !dropOnePassword;
       const rows =
-        rowFields.length > 0
+        rowFields.length > 0 || dropActionTool || dropDesktop
           ? {
               ...(unread.includes("runsRevision")
                 ? (without(filtered, ["refreshPending"]) as object)
                 : filtered),
-              integrations: filtered.integrations.map((row) => without(row, rowFields)),
+              integrations: filtered.integrations.map((row) => {
+                const base = (rowFields.length > 0 ? without(row, rowFields) : row) as Record<
+                  string,
+                  unknown
+                >;
+                const stripped =
+                  dropDesktop && base.onepassword && typeof base.onepassword === "object"
+                    ? { ...base, onepassword: without(base.onepassword, ["mode", "account"]) }
+                    : base;
+                if (!dropActionTool || !Array.isArray(stripped.actions)) return stripped;
+                return {
+                  ...stripped,
+                  actions: stripped.actions.map((action: Record<string, unknown>) =>
+                    without(action, ["tool"]),
+                  ),
+                };
+              }),
             }
           : filtered;
       return unread.includes("signInAttempt") && listed.signingIn
@@ -495,7 +582,11 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
     (unread.includes("runsRevision") ||
       unread.includes("runsAt") ||
       unread.includes("signInAttempt") ||
-      unread.includes("bankIntegration"))
+      unread.includes("actionTool") ||
+      unread.includes("bankIntegration") ||
+      unread.includes("clickupIntegration") ||
+      unread.includes("onepassword") ||
+      unread.includes("onepasswordDesktop"))
   );
 }
 
@@ -517,6 +608,7 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
 export const BANK_INTEGRATION = contractChange("bank-integration");
+export const CLICKUP_INTEGRATION = contractChange("clickup-integration");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;

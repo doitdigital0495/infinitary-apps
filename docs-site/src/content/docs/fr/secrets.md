@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -32,6 +34,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "2f8042583ba627da"
 title: Secrets
 description: Gardez les mots de passe et les clés dont votre équipage a besoin, autorisez chaque utilisation sur une carte et voyez ce qui les a utilisés.
 ---
@@ -165,6 +169,22 @@ Chaque décision que vous avez enregistrée avec **Toujours autoriser** est list
 Vous n’enregistrez une décision que sur la carte d’une demande.
 Ici, vous pouvez en **Retirer** une : votre ordinateur vous demande de confirmer, et l’équipage vous redemande avant sa prochaine utilisation.
 
+## Toujours autorisé {#always-allowed}
+
+Chaque secret que l’équipage peut voir a un interrupteur sur sa ligne : **Vous demande** ou **Toujours autorisé**.
+Un nouveau secret commence à **Vous demande**, ce qui fait apparaître une carte sauf si une décision enregistrée ou une autorisation de tâche couvre l’utilisation.
+
+Choisissez **Toujours autorisé**, puis cochez les projets et les ordinateurs qu’il couvre.
+Vous choisissez au moins un projet et au moins un ordinateur, et l’ordinateur du second est coché d’emblée.
+L’équipage utilise alors le secret sans carte quand un programme s’exécute dans la copie de travail d’une tâche d’un projet choisi, sur un ordinateur choisi.
+Chaque secret qu’une exécution nomme doit l’autoriser, et une décision enregistrée **Jamais** ou **Demander** l’emporte toujours.
+
+Votre ordinateur vous demande de confirmer chaque fois que vous l’activez, le modifiez ou revenez à **Vous demande**.
+Si votre ordinateur ne peut pas vous confirmer, ou si vous modifiez le réglage depuis un autre ordinateur, un ordinateur associé qui approuve déjà les usages signe à la place la modification exacte.
+Revenir à **Vous demande** retire seulement cette règle ; une décision enregistrée ou une autorisation de tâche peut encore couvrir une exécution.
+L’**historique d’utilisation** marque une telle exécution comme toujours autorisée dans ce projet.
+« Toujours autorisé » couvre tout programme que l’équipage lance là, et pas une exécution précise : ne choisissez que des projets de confiance.
+
 ## Approuver depuis votre téléphone {#approve-from-your-phone}
 
 Vous pouvez autoriser une utilisation depuis votre iPhone ou votre iPad quand vous êtes loin de votre ordinateur.
@@ -288,3 +308,18 @@ Si cet ordinateur garde déjà ses propres secrets, une carte sur place demande 
 Il n’emporte ni les décisions enregistrées ni les appareils qui approuvent, donc chaque utilisation vous redemande et chaque téléphone est configuré de nouveau.
 
 Voir aussi [Vos autres ordinateurs](/fr/your-other-computers/#move-your-first-mate) et [Ce qui quitte votre ordinateur](/fr/what-leaves-your-computer/#secrets).
+
+## Lier depuis 1Password {#link-from-1password}
+
+Une fois 1Password connecté dans **Réglages**, puis **Intégrations**, avec un compte de service, vous pouvez lier des éléments directement depuis 1Password sans copier leurs valeurs dans Infinitary.
+
+1. Choisissez **Lier depuis 1Password** dans **Réglages** → **Secrets**, ou **Choisir depuis 1Password** sur la carte de demande d'un équipier.
+2. Sélectionnez un coffre, un élément et un champ par leur nom, ou collez une référence secrète 1Password (`op://Vault/Item/field`).
+3. Donnez un **Nom** et un **Lieu** facultatif, puis choisissez **Lier l'identifiant**.
+
+Les nouveaux liens commencent à **Vous demande**.
+À chaque exécution autorisée, Infinitary lit la valeur en direct depuis 1Password, la transmet uniquement au programme approuvé et l'efface de la mémoire sans mise en cache.
+L'**Historique d'utilisation** enregistre les noms du coffre et de l'élément, leurs identifiants et la dernière date de modification de l'élément.
+Ouvrez une ligne liée et choisissez **Arrêter le partage** pour retirer le lien ; l'élément reste dans 1Password.
+Vos liens font partie de la sauvegarde chiffrée, et ils suivent votre second quand il déménage ou démarre depuis une copie qui garde vos secrets ; les valeurs liées restent dans 1Password.
+Après avoir restauré une sauvegarde sur un autre ordinateur, connectez-y 1Password et les liens fonctionnent de nouveau.

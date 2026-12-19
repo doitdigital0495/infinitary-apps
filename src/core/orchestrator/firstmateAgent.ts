@@ -52,6 +52,7 @@ import {
   type TurnEnd,
   turnFailureReason,
 } from "./firstmateTurn";
+import { isOutageRow } from "./outageRuns";
 
 export type { FirstmateTurn } from "./firstmateTurn";
 
@@ -722,7 +723,9 @@ export class FirstmateAgent {
         .pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 })
         .filter(
           (row) =>
-            row.facts?.kind !== "answer-missing" && this.delivery.waitingOn(row).length === 0,
+            row.facts?.kind !== "answer-missing" &&
+            this.delivery.waitingOn(row).length === 0 &&
+            !isOutageRow(row, this.now()),
         ),
       admitted,
     );

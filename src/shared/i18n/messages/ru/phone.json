@@ -147,6 +147,7 @@
   "phoneChecksRunning": "выполняется",
   "phoneChecksSkipped": "пропущено",
   "phoneChecksWaitingToStart": "ждёт запуска",
+  "phoneClickUpSignInAgainNeeded": "ClickUp нужен новый токен.",
   "phoneCommonCancel": "Отменить",
   "phoneCommonClose": "Закрыть",
   "phoneCommonContinue": "Продолжить",

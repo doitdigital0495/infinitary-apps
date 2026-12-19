@@ -143,6 +143,7 @@
   "phoneChecksRunning": "en cours",
   "phoneChecksSkipped": "ignoré",
   "phoneChecksWaitingToStart": "en attente de lancement",
+  "phoneClickUpSignInAgainNeeded": "ClickUp a besoin d'un nouveau jeton.",
   "phoneCommonCancel": "Annuler",
   "phoneCommonClose": "Fermer",
   "phoneCommonContinue": "Poursuivre",

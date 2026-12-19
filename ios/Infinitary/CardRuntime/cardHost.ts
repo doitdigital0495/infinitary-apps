@@ -129,6 +129,11 @@ const collections = new Map<number, { resolve: (answers: FrameAnswers) => void; 
 const send = (message: object) => frame?.contentWindow?.postMessage({ fm: 2, ...message }, "*");
 const fail = (message: string) => new Error(message);
 /**
+ * Chromium draws a frame over an opaque canvas of its own, hiding the card's surface behind the body, while the frame's
+ * color-scheme differs from its page's; so this page wears the body's. WebKit does too when the page is opaque (INF-3830).
+ */
+const wearScheme = (theme: FrameTheme) => { document.documentElement.style.colorScheme = theme; };
+/**
  * The card's reads, through the same read catalog and executor a panel's page on the phone uses (phoneReads.ts): each
  * ask goes to native code, which passes only a read's channel, and the computer's pushes come back through it.
  */
@@ -329,6 +334,7 @@ window.phoneCard = {
     const hashes = await native({ type: "hash", scripts }) as string[];
     const document = buildFrameDocument({ csp: `${frameCsp(hashes)}; base-uri 'none'; form-action 'none'`,
       theme: value.theme, style: `${cardStylesheet()}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`, html: body });
+    wearScheme(value.theme);
     frame = window.document.createElement("iframe");
     frame.title = "Card body";
     frame.setAttribute("sandbox", FRAME_SANDBOX);
@@ -353,7 +359,10 @@ window.phoneCard = {
       send({ type: "collect", seq, focusUnpicked: true });
     });
   },
-  theme(value, colorTheme) { send({ type: "theme", theme: value, colors: phoneThemeRule(value, colorTheme) }); },
+  theme(value, colorTheme) {
+    wearScheme(value);
+    send({ type: "theme", theme: value, colors: phoneThemeRule(value, colorTheme) });
+  },
   // The device's Text Size changed while the card shows: the body redraws at it in place, its answers and place kept.
   textScale(value) { scale = textScale(value); send({ type: "text-scale", scale }); },
   ping(seq) { send({ type: "ping", seq }); },

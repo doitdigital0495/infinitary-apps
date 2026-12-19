@@ -9,7 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -20,6 +22,10 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -34,6 +40,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "f8b40f091bfc5b65"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -108,7 +116,7 @@ Google prüft ihn nicht, zeigt keine Warnung und beendet seine Anmeldung nicht n
    - Drück Continue und dann Download JSON.
 
    Lass alles andere, wie es ist.
-3. Leg diese Datei auf **Client-Datei hier ablegen** ab, wähl sie mit **Datei auswählen** aus oder füg ihren Inhalt in **Client-Datei** ein.
+3. Infinitary speichert das Token verborgen in Secrets, listet erreichbare Tresore auf, empfiehlt ein schreibgeschütztes Token und warnt bei mehr als einem Tresor.
 4. Drück **Aufbewahren und anmelden**.
 5. Lies **Bevor du Google verbindest**: was Infinitary aus deinem Konto verwendet, wohin es geht und wie lange es bleibt.
 6. Drück **Akzeptieren und weiter zu Google**, oder **Abbrechen**, wenn Google nichts erfahren soll.
@@ -183,12 +191,29 @@ Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable
 3. Öffne das Enable Banking Control Panel, erstelle eine Production-Anwendung nur mit **Account Information** (kostenloser eingeschränkter Modus), gib die erforderliche Kontakt-E-Mail, Datenschutzerklärungs-URL und Nutzungsbedingungen-URL an, füge die Weiterleitungsadresse (`https://enablebanking-callback.invalid/callback`) ein und speichere und lade das öffentliche Zertifikat (`.pem`) hoch.
 4. Aktiviere die Anwendung im Enable Banking Control Panel (kostenloser eingeschränkter Modus) und verknüpfe jedes Bankkonto, das du lesen möchtest, mit der Anwendung.
 5. Füge deine **Anwendungs-ID** ein und tippe auf **Speichern und fortfahren**.
-6. Wähle deine Bank (zum Beispiel Rabobank oder Knab) und die Kontoart (**Privat** oder **Geschäftlich**) und tippe auf **Weiter zur Bank**.
-7. Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste, füge sie unter **Rückgabeadresse** ein und tippe auf **Verknüpfung abschließen**.
+6. Wähle deine Bank (die Liste enthält unter anderem Rabobank, Knab, Revolut und PayPal) und die Kontoart (**Privat** oder **Geschäftlich**) und tippe auf **Weiter zur Bank**.
+7. Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste, füge sie unter **Rückgabeadresse** ein und tippe auf **Verknüpfung abschließen**. Ein zweites Konto bei derselben Bank erhält einen klaren nummerierten Namen (etwa `PayPal 2`); ein zweites PayPal-Konto verknüpfst du am besten in einem privaten Browserfenster, da die PayPal-Anmeldung sonst das erste Konto wiederverwendet.
 
 Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
 
 Zwischengespeicherte Salden und Umsätze verfallen nach 30 Tagen und werden auch über **Löschen** unter **Daten** am Ende des Tabs geleert (während die 24-Stunden-Zeitstempel des Abruflimits getrennt bleiben).
+
+## ClickUp {#clickup}
+
+ClickUp verbindet sich über dein persönliches API-Token, mit einer Zeile für jeden Workspace, den das Token erreicht.
+
+1. Öffne in ClickUp deinen Avatar, dann **Einstellungen** und **Apps**, und kopiere dein persönliches API-Token.
+2. Tippe unter **Verbindungen** in **Einstellungen → Integrationen** auf **ClickUp**.
+3. Füge das Token in das Feld ein und tippe auf **ClickUp verbinden**.
+
+Infinitary prüft das Token bei ClickUp, bewahrt es in [Secrets](/de/secrets/) auf, vor deiner Crew verborgen, und sendet es nur an `api.clickup.com`.
+Jede Zeile bietet drei Aktionen, **read**, **change** und **comment**, die alle mit **Fragt dich** starten.
+**change** und **comment** werden für jeweils einen Ort erfragt: eine ClickUp-Liste, ein Doc, einen Chat-Kanal oder eine Nachricht oder die Zeiteinträge eines Workspace.
+Nichts kann eine Aufgabe, Liste, einen Kommentar oder ein Dokument löschen.
+Stoppt das Ratenlimit von ClickUp eine Leseaktion, wartet Infinitary und versucht es erneut; eine Änderung oder ein Kommentar wird einmal gesendet und nie für dich wiederholt.
+ClickUp-Antworten werden als externe Daten (`clickup-data`) markiert und nach 30 Tagen oder sofort im Bereich **Daten** am Ende des Tabs durch einen Hinweis ersetzt.
+Akzeptiert ClickUp das Token nicht mehr, zeigt die Zeile **Erneut anmelden** und öffnet das Tokenfeld.
+Beim Entfernen der letzten Zeile wird das Token in Secrets vergessen.
 
 ## MCP-Server {#mcp-servers}
 
@@ -281,6 +306,34 @@ Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf,
 Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Elemente), `read_mail` (Klartext ohne Anhänge) und `create_draft` ohne Empfänger an und lehnt Senden, Antworten, Weiterleiten, Bearbeiten, Löschen, Empfänger, Anhänge und geteilte Postfächer ab.
 Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und die Genehmigungskarte für das Speichern eines Entwurfs bietet nur **Nur dieses Mal** (ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**).
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
+
+#### Mollie {#mollie}
+
+**Mollie** neben **MCP-Server** verbindet dein Mollie-Konto schreibgeschützt über Mollies eigenen MCP-Server (`https://mcp.mollie.com/mcp`).
+
+1. Drücke auf **Mollie**, melde dich im Browser bei Mollie an und genehmige den schreibgeschützten Zugriff.
+2. Infinitary fordert bei Mollie nur Leseberechtigungen an und lehnt die Anmeldung ab, ohne etwas zu speichern, falls Mollie eine Schreibberechtigung gewährt.
+
+Bekannte Listen- und Abfrage-Tools lesen und starten mit **Fragt dich**.
+Jedes andere Mollie-Tool, einschließlich neuer Tools, die Mollie später hinzufügt, startet ausgeschaltet.
+Infinitary bewahrt deine Mollie-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
+
+#### Rentman {#rentman}
+
+**Rentman** neben **MCP-Server** verbindet dein Rentman-Konto über Rentmans eigenen MCP-Server (`https://mcp.rentman.net/mcp`).
+
+1. Drücke auf **Rentman** und melde dich im Browser bei Rentman an.
+2. Ein MCP-Server, den du unter dieser Adresse schon hinzugefügt hast, wird beim Update zu dieser Verbindung, ohne neue Anmeldung.
+
+Jedes Rentman-Tool mischt Lesen und Ändern in einem Aufruf, daher zeigt Infinitary stattdessen vier Aktionen:
+
+- **Aus Rentman lesen** listet, schlägt nach und beschreibt Datensätze und startet mit **Fragt dich**.
+- **Rentman ändern** legt Datensätze an und aktualisiert sie, startet mit **Fragt dich**; ein dauerhaftes Ja gilt für eine Art von Datensatz, etwa Projekte.
+- **In Rentman löschen** startet ausgeschaltet und fragt jedes Mal, sobald du es einschaltest.
+- **Feedback an Rentman senden** startet ausgeschaltet und fragt jedes Mal, sobald du es einschaltest.
+
+Alles, was Rentman später hinzufügt, zählt als Änderung, außer einem späteren Löschen oder Entfernen, das bei der Löschaktion bleibt.
+Infinitary bewahrt deine Rentman-Anmeldung in [Secrets](/de/secrets/) auf, und jede Antwort erreicht deinen ersten Offizier und deine Crew eingezäunt als nicht vertrauenswürdige Daten von außen.
 
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 
@@ -413,3 +466,17 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#private-sites).
 
 - [Geheimnisse](/de/secrets/)
 - [Automatisierung](/de/automation/)
+
+## 1Password {#1password}
+
+1Password verbindet einen 1Password-Service-Account als Live-Quelle für [Secrets](/de/secrets/#link-from-1password).
+Es stellt keine Agenten-Aktionen bereit: Weder der Erste Offizier noch die Crew durchsuchen deine Tresore oder sprechen 1Password direkt an.
+
+Dein eigenes Konto wird noch nicht angeboten: Die Einstellungen lassen diese Wahl aus, bis 1Password ein Feld über eine stabile ID benennen kann, ohne seinen Wert zu lesen, auch auf einem Mac. Verwende vorerst ein Service-Konto.
+
+1. Wähle unter **Verbindungen** den Eintrag **1Password**.
+2. Wähle **Einem Service-Konto**, füge das Token in das verdeckte Feld ein und wähle **1Password verbinden**.
+3. Infinitary speichert das Token verborgen in Secrets, listet die erreichbaren Tresore auf und warnt dich, wenn das Token schreiben kann oder mehr als einen Tresor erreicht.
+
+Verwende einen schreibgeschützten Service-Account für einen einzelnen dedizierten Tresor.
+Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergessen und alle verknüpften 1Password-Einträge aus Secrets zu entfernen.

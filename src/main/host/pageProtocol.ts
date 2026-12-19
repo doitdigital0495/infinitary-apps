@@ -1061,8 +1061,8 @@ async function streamPicture(
 
 /**
  * A picture taken from the page's picture stream rather than the browser's
- * screenshot, which Chrome on Linux never answers for a minimized window
- * (docs/task-browser.md, "Installed browser engines"). The visible page is
+ * screenshot, which Chrome on Linux and Windows never answers for a minimized
+ * window (docs/task-browser.md, "Installed browser engines"). The visible page is
  * one frame; an element is cut from one; a whole page is scrolled to its
  * top, laid out at its picture's size for one frame, then put back at its
  * own size and scroll position. Nothing brings the window onto the screen,

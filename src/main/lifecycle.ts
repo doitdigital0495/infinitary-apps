@@ -10,6 +10,11 @@ export type AppLifecycle = {
 export type DeferredQuitOptions = {
   schedule?: (run: () => void) => void;
   log?: (message: string, error: unknown) => void;
+  /**
+   * Runs synchronously inside `before-quit` before deferring full disposal.
+   * Must not touch SQLite (better-sqlite3 cannot re-enter from a native callback).
+   */
+  beforeDispose?: () => void;
 };
 
 /**
@@ -34,6 +39,11 @@ export function deferCoreDisposal(
     event.preventDefault();
     if (disposalScheduled) return;
     disposalScheduled = true;
+    try {
+      options.beforeDispose?.();
+    } catch (error: unknown) {
+      (options.log ?? defaultDisposeLog)("before-quit preparation failed", error);
+    }
     schedule(() => {
       // A throw inside dispose rejects this promise; the core's own bound
       // keeps the wait for its crewmates to settle short.

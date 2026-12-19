@@ -26,12 +26,20 @@ import { OutsideReads } from "./outsideReads";
 import { PanelAsks } from "./panelAsks";
 import { bankIntegration } from "./providers/bank/bankIntegration";
 import { ENABLE_BANKING_API_URL } from "./providers/bank/broker";
+import { clickupIntegration } from "./providers/clickup/clickupIntegration";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
 import { googleIntegration } from "./providers/google/googleIntegration";
 import { INBOX_ID, Inbox, launcherDataDir } from "./providers/inbox";
 import { mcpIntegration } from "./providers/mcp/mcpIntegration";
+import { standInOnePasswordClient } from "./providers/onepassword/client";
+import {
+  ONEPASSWORD_ID,
+  type OnePasswordBinding,
+  onePasswordIntegration,
+} from "./providers/onepassword/onepasswordIntegration";
+import { sdkOnePasswordClient } from "./providers/onepassword/sdkClient";
 import { standInIntegration } from "./providers/standIn";
 import type { IntegrationKeys } from "./secrets";
 import { IntegrationsService } from "./service";
@@ -51,6 +59,8 @@ export type HomeIntegrations = {
   integrations: IntegrationsService;
   /** The inbox (docs/integrations.md, "The inbox"): the door the person's own programs drop events through. */
   inbox: Inbox;
+  /** 1Password service account binding and live linked credential source. */
+  onepassword: OnePasswordBinding;
   /** One ask per panel and action at a time (docs/integrations.md, "Panels"). */
   panelAsks: PanelAsks;
   /** Move a key an earlier version kept outside Secrets - a sign-in's file, an MCP server's line - into Secrets, once Secrets exists. */
@@ -65,7 +75,10 @@ export type IntegrationsCrew = Pick<CrewSupervisor, "integrationAsks" | "session
 export function startHomeIntegrations(options: {
   host: Pick<HostCapabilities, "app" | "openExternal" | "openSignInPage" | "outlookMcpProcess">;
   paths: Pick<AppPaths, "integrationsDir" | "userData">;
-  standIns: Pick<StandIns, "integrationDir" | "inboxLinkDir">;
+  standIns: Pick<
+    StandIns,
+    "integrationDir" | "inboxLinkDir" | "onepassword" | "onepasswordPromptMs" | "onepasswordDesktop"
+  >;
   /** The folder of the app's own task commands, the inbox's among them. */
   axiBinDir: string;
   forgeSignIns: ForgeSignIns;
@@ -95,6 +108,16 @@ export function startHomeIntegrations(options: {
   emit: CoreEventSink;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
   audit?: (owner: string, call: IntegrationCallAudit) => void;
+  /** Removes every linked Secrets entry owned by a 1Password connection when it disconnects. */
+  forgetLinks: (connection: string) => Promise<string[]>;
+  /** Points the links a restore brought here at the 1Password connection just made. */
+  rejoinLinks: () => Promise<void>;
+  /** This computer's name, for words about where 1Password's prompt waits. */
+  computerName?: () => string;
+  /** Whether a person's own session has a screen (src/main/host/sessionScreen.ts). */
+  screen?: () => Promise<boolean>;
+  /** Called when 1Password connection state changes so Settings -> Secrets refreshes. */
+  onOnePasswordChanged?: () => void;
 }): HomeIntegrations {
   const { host, paths, standIns, forgeSignIns, gateway: githubGateway, tasks, now } = options;
   // The administrator's MCP limits (docs/managed-policy.md, "MCP servers"):
@@ -112,6 +135,12 @@ export function startHomeIntegrations(options: {
   // a sign-in made with Infinitary's retired client cannot renew.
   const google = googleSetup({ packaged: host.app.packaged });
   const slackReach = host.app.packaged ? undefined : settingFrom(process.env, "SLACK_URL")?.trim();
+  const mollieReach = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "MOLLIE_URL")?.trim();
+  const rentmanReach = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "RENTMAN_URL")?.trim();
   const outlookAuthUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "OUTLOOK_AUTH_URL")?.trim();
@@ -121,8 +150,12 @@ export function startHomeIntegrations(options: {
   const bankStandInUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "ENABLE_BANKING_URL")?.trim();
+  const clickupStandInUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "CLICKUP_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
+  let namesHeld: () => string[] = () => [];
   const outsideReads = new OutsideReads(paths.integrationsDir);
   // The inbox (docs/integrations.md, "The inbox"): infinitary-axi's switch
   // and the notes the person's own programs drop with it. The command's
@@ -166,6 +199,14 @@ export function startHomeIntegrations(options: {
     now,
     changed: () => integrationsChanged(),
   });
+  const clickupBinding = clickupIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    ...(clickupStandInUrl ? { baseUrl: clickupStandInUrl, allowLoopbackBaseUrl: true } : {}),
+    namesHeld: () => namesHeld(),
+    now,
+    changed: () => integrationsChanged(),
+  });
   const mcpBinding = mcpIntegration({
     root: paths.integrationsDir,
     env: () => hostEnv(),
@@ -182,8 +223,10 @@ export function startHomeIntegrations(options: {
     now,
     restrictLoopback: () => options.policy.home.current().effective.restrictLoopbackMcp === true,
     mcpPolicy,
-    // An unpackaged run may name a stand-in Slack, reached in Slack's place.
+    // An unpackaged run may name a stand-in Slack, Mollie or Rentman, reached in its place.
     ...(slackReach ? { slackReach } : {}),
+    ...(mollieReach ? { mollieReach } : {}),
+    ...(rentmanReach ? { rentmanReach } : {}),
     ...(host.outlookMcpProcess ? { outlookProcess: host.outlookMcpProcess } : {}),
     ...(outlookAuthUrl ? { outlookAuthUrl } : {}),
     ...(outlookGraphUrl ? { outlookGraphUrl } : {}),
@@ -193,6 +236,33 @@ export function startHomeIntegrations(options: {
     integrationsChanged();
   });
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);
+  const onePasswordBinding = onePasswordIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    client: standIns.onepassword
+      ? standInOnePasswordClient(standIns.onepassword)
+      : sdkOnePasswordClient(host.app.version),
+    desktopClient: standIns.onepassword
+      ? standInOnePasswordClient(standIns.onepassword, "desktop")
+      : sdkOnePasswordClient(host.app.version, "desktop"),
+    ...(options.computerName ? { computerName: options.computerName } : {}),
+    ...(options.screen ? { screen: options.screen } : {}),
+    ...(standIns.onepassword
+      ? { desktopState: () => standIns.onepasswordDesktop ?? ("available" as const) }
+      : {}),
+    ...(standIns.onepassword && standIns.onepasswordPromptMs
+      ? { promptMs: standIns.onepasswordPromptMs }
+      : {}),
+    connectionRef: () => integrationSettings.connections()[ONEPASSWORD_ID]?.ref,
+    isPaused: () => integrationSettings.read()[ONEPASSWORD_ID]?.paused === true,
+    forgetLinks: options.forgetLinks,
+    rejoinLinks: options.rejoinLinks,
+    changed: () => {
+      integrationsChanged();
+      options.onOnePasswordChanged?.();
+    },
+    now,
+  });
   // The inbox's switch is its connection's pause (INF-1567): off, its door refuses.
   integrationInbox.pausedThrough(() => integrationSettings.read()[INBOX_ID]?.paused === true);
   const panelAsks = new PanelAsks(paths.integrationsDir);
@@ -227,7 +297,9 @@ export function startHomeIntegrations(options: {
       ),
       ...(googleBinding ? [googleBinding] : []),
       bankBinding,
+      clickupBinding,
       mcpBinding,
+      onePasswordBinding,
       integrationInbox.binding(),
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
@@ -309,9 +381,11 @@ export function startHomeIntegrations(options: {
     ruleChanged: () => options.crew().integrationAsks.redrawQuestions(),
   });
   integrationsChanged = () => integrations.changed();
+  namesHeld = () => integrations.view().integrations.map((row) => row.name);
   return {
     integrations,
     inbox: integrationInbox,
+    onepassword: onePasswordBinding,
     panelAsks,
     outsideReads,
     moveKeys: async () => {

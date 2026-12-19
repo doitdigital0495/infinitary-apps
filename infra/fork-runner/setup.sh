@@ -12,7 +12,7 @@ bundle=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 # Removal skips the bundle checks, because the installed copy is stored 0600; removal must still work from that copy.
 if [[ $mode != --remove ]]; then
   [[ -f $bundle/SHA256SUMS && ! -L $bundle/SHA256SUMS ]] || { echo 'The bundle manifest is missing' >&2; exit 1; }
-  expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\nisrg-root-x1.pem\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
+  expected=$'Containerfile\nREADME.md\nadd-crew-key.sh\nintake.py\njob-entry.sh\nlinux-checks.sh\nprovision.sh\nselect-linux.mjs\nsetup.sh\nverify-sudo.sh\nworker.py'
   actual=$(awk 'NF != 2 || length($1) != 64 || $1 !~ /^[0-9a-f]+$/ {exit 1} {print $2}' "$bundle/SHA256SUMS" | LC_ALL=C sort)
   [[ $actual == "$expected" ]] || { echo 'The bundle manifest has unexpected paths' >&2; exit 1; }
   while IFS= read -r name; do
@@ -105,6 +105,11 @@ for number in 1 2 3 4 5 6; do
   [[ ${recorded:-} == 1 ]] || { echo "Fleet runner $number's directory was not verified by the privileged check" >&2; exit 1; }
 done
 
+isrg_cert=/usr/share/ca-certificates/mozilla/ISRG_Root_X1.crt
+isrg_sha256=22b557a27055b33606b6559f37703928d3e4ad79f110b407d04986e1843543d1
+[[ -f $isrg_cert && ! -L $isrg_cert && -r $isrg_cert ]] || { echo 'The host ISRG Root X1 certificate is unavailable' >&2; exit 1; }
+printf '%s  %s\n' "$isrg_sha256" "$isrg_cert" | sha256sum --strict -c - >/dev/null || { echo 'The host ISRG Root X1 certificate does not match the pinned checksum' >&2; exit 1; }
+
 if [[ $mode == --dry-run ]]; then
   echo 'Would create private fork-ci state and build the pinned image without changing Fleet or GitHub'
   exit 0
@@ -127,12 +132,14 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-cp -- "$bundle"/{add-crew-key.sh,Containerfile,README.md,intake.py,isrg-root-x1.pem,job-entry.sh,linux-checks.sh,provision.sh,select-linux.mjs,setup.sh,verify-sudo.sh,worker.py,SHA256SUMS} "$state/"
+cp -- "$bundle"/{add-crew-key.sh,Containerfile,README.md,intake.py,job-entry.sh,linux-checks.sh,provision.sh,select-linux.mjs,setup.sh,verify-sudo.sh,worker.py,SHA256SUMS} "$state/"
 chmod 600 "$state"/*
 mkdir -m 700 "$state/build-context"
-for file in Containerfile isrg-root-x1.pem job-entry.sh linux-checks.sh select-linux.mjs; do
+for file in Containerfile job-entry.sh linux-checks.sh select-linux.mjs; do
   install -m 644 "$bundle/$file" "$state/build-context/$file"
 done
+install -m 644 "$isrg_cert" "$state/build-context/isrg-root-x1.pem"
+printf '%s  %s\n' "$isrg_sha256" "$state/build-context/isrg-root-x1.pem" | sha256sum --strict -c - >/dev/null || { echo 'The staged ISRG Root X1 certificate does not match the pinned checksum' >&2; exit 1; }
 [[ $(p "${podman_args[@]}" info --format '{{.Host.Security.Rootless}}') == true ]] || { echo 'Podman is not rootless' >&2; exit 1; }
 for kind in uid gid; do
   case $kind in uid) local_id=$(id -u);; gid) local_id=$(id -g);; esac

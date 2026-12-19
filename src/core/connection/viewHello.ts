@@ -10,6 +10,7 @@ import {
   ANDROID_SYSTEM,
   BANK_INTEGRATION,
   CARD_VIEW,
+  CLICKUP_INTEGRATION,
   COLOR_THEME,
   COMPUTER_RESTARTING,
   COMPUTER_TAILNET,
@@ -22,11 +23,15 @@ import {
   HOME_ADDED_ADDRESSES,
   INTEGRATION_RUNS_AT,
   MCP_COMMAND_EDIT,
+  MOLLIE_CONNECTOR,
   OWN_COLOR_THEMES,
   PACKAGE_INSTALL_ORDER,
   PACKAGE_KEPT_COPY,
   PHONE_TAILSCALE,
   REMOTE_ALLOW_LIST,
+  SECRETS_ALWAYS_ALLOWED,
+  SECRETS_ONEPASSWORD,
+  SECRETS_ONEPASSWORD_DESKTOP,
   SETTINGS_CURRENT,
   SIDE_BY_SIDE_VIEWS,
   SIGN_IN_ATTEMPTS,
@@ -156,13 +161,25 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
     // Where an MCP server's row runs, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, INTEGRATION_RUNS_AT) ? [] : ["runsAt"]),
+    // 1Password integration kind and linked Secrets fields, which an older view cannot read.
+    ...(listsChange(hello.changes, SECRETS_ONEPASSWORD) ? [] : ["onepassword"]),
+    // 1Password's own-account connection, whose `mode` and `account` an older strict row cannot read.
+    ...(listsChange(hello.changes, SECRETS_ONEPASSWORD_DESKTOP) ? [] : ["onepasswordDesktop"]),
+    // Always allowed on a Secrets row, whose fields an older view's strict Secrets view cannot read.
+    ...(listsChange(hello.changes, SECRETS_ALWAYS_ALLOWED) ? [] : ["alwaysAllowed"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
+    // Original MCP tool identity on startsOff actions, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, MOLLIE_CONNECTOR) ? [] : ["actionTool"]),
     // The read-only Bank integration kind, which an older desktop view's closed kind list cannot read.
     // Phones decode `kind` as an open string and only list phone-specific changes in `hello.changes`.
     ...(isPhoneSystem(hello.system) || listsChange(hello.changes, BANK_INTEGRATION)
       ? []
       : ["bankIntegration"]),
+    // The ClickUp integration kind, which an older desktop view's closed kind list cannot read; phones decode `kind` as an open string.
+    ...(isPhoneSystem(hello.system) || listsChange(hello.changes, CLICKUP_INTEGRATION)
+      ? []
+      : ["clickupIntegration"]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GRADES_BUDGETS } from "./helpers/budgets";
+import { GRADES_BUDGETS, startPhoneLoadClock } from "./helpers/budgets";
 import {
   libraryPhotoAdded,
   logTime,
@@ -60,7 +60,9 @@ function startStream() {
   return stream;
 }
 
+const restores: (() => void)[] = [];
 afterEach(() => {
+  for (const restore of restores.splice(0)) restore();
   vi.useRealTimers();
   spawn.mockReset();
 });
@@ -107,6 +109,39 @@ describe("the phone gate's Photos readiness wait (INF-907)", () => {
     expect(kept).toContain("getpwuid_r did not find a match for uid 501");
     expect(kept).toContain(`Filtering the log data using "${PHOTOS_LOG}"`);
   });
+
+  // GitHub's free standard Mac with Xcode 27 took 9.3 minutes to start a simulator and end its prewarm where the
+  // phone Macs take about 2 (run 50290201170), and Photos took up to six minutes after boot on the phone Macs, so the
+  // twenty minutes from boot would have stopped its parts there; a graded run takes no pace.
+  it.skipIf(GRADES_BUDGETS)(
+    "waits its pace times twenty minutes after boot on a slower Mac, naming both",
+    async () => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      restores.push(startPhoneLoadClock(5));
+      startStream();
+      const waiting = photosOpened({
+        device: simulator,
+        booting: new Date(),
+        env: {},
+        evidence: scratchDir("phone-photos-paced-"),
+        children: new Set<ChildProcess>(),
+        run: async (_command: string, args: string[]) =>
+          args.includes("--info") ? "kept log" : bootQuery,
+        failureLog,
+      });
+      let failure: unknown;
+      waiting.catch((error: unknown) => {
+        failure = error;
+      });
+      await vi.advanceTimersByTimeAsync(100 * 60_000 - 1);
+      expect(failure).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      expect((failure as Error).message).toBe(
+        "Photos had not opened its shared-with-you library twenty minutes after boot, 100.0 minutes at this Mac's pace" +
+          " of 5, and a part that chooses a photo needs it",
+      );
+    },
+  );
 
   it("still fails the part with its own reason when the simulator's log cannot be kept", async () => {
     const evidence = scratchDir("phone-photos-closed-");

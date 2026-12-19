@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "phone-check-mac-pace",
+      "reason": "The phone check's job, step and gate deadlines stretch by a repository variable's pace on slower Macs, such as GitHub's free hosted ones, and a Mac too small for a simulator can skip its simulator passes where a second variable asks; it changes only how the project is checked, not the app."
+    }
+  ]
+}

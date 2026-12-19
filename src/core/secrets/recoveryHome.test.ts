@@ -128,6 +128,25 @@ describe("native recovery activation", () => {
     expect(last.home.dir).toBe(another.dir);
   });
 
+  // Older builds parse the native envelope's head strictly, so a saved grant
+  // must not add a key to it or they answer lost for the whole home.
+  it("keeps the recovered head to revision and digest after saving an Always allowed grant", async () => {
+    const f = await fixture();
+    expect(await commitSecretHome(f.native, f.expected, await stage(f.base))).toBe("committed");
+    const reopened = await readHome(f.base, f.native);
+    if (typeof reopened === "string") throw new Error("No recovered home.");
+    const proposal = reopened.authority.proposal({
+      rules: [],
+      devices: [],
+      grants: [{ id: "g1", secret: "calendar", projects: ["WEB"], computers: ["home"] }],
+    });
+    expect(await reopened.authority.save(proposal.authority)).toBe("stored");
+    const root = f.native.slots.get("root");
+    if (!root) throw new Error("No native root.");
+    const envelope = JSON.parse(root.toString("utf8")) as { head: Record<string, unknown> };
+    expect(Object.keys(envelope.head).sort()).toEqual(["digest", "revision"]);
+  });
+
   // INF-3042: a lost native reply is not a refusal; both layouts retain the
   // exact pending record, refuse further saves and reconcile without replay.
   it.each([false, true])(

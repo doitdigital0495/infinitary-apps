@@ -114,6 +114,18 @@ export async function signInToServer(options: {
    * server's list grows without the app.
    */
   declared?: readonly string[];
+  /**
+   * Fixed scopes to request in place of whatever the server's 401 or resource
+   * metadata names (Mollie's read-only scope list, docs/integrations.md "Mollie").
+   */
+  pinnedScopes?: readonly string[];
+  /**
+   * Checks the granted scope string from the token answer before accepting the
+   * sign-in; returning words refuses the sign-in and keeps nothing.
+   */
+  checkGrantedScope?: (granted: string | undefined) => string | undefined;
+  /** Show a neutral browser return page when post-callback scope verification can still refuse. */
+  neutralReturn?: boolean;
 }): Promise<McpIssued> {
   const { name, server, network, signal, app } = options;
   const restrict = options.restrictLoopback === true;
@@ -164,8 +176,9 @@ export async function signInToServer(options: {
   const named =
     options.challenge.scope ?? info.resourceMetadata?.scopes_supported?.join(" ") ?? undefined;
   const declared = options.declared;
-  const scope =
-    declared && named !== undefined
+  const scope = options.pinnedScopes
+    ? options.pinnedScopes.join(" ") || undefined
+    : declared && named !== undefined
       ? named
           .split(" ")
           .filter((one) => declared.includes(one))
@@ -180,6 +193,7 @@ export async function signInToServer(options: {
     signal,
     name,
     ...(app ? { port: options.appPort } : {}),
+    ...(options.neutralReturn ? { neutralReturn: true } : {}),
   });
   try {
     const redirectUri = app
@@ -250,6 +264,8 @@ export async function signInToServer(options: {
               : fetchFn(url, init)
         : fetchFn,
     });
+    const scopeProblem = options.checkGrantedScope?.(tokens.scope);
+    if (scopeProblem) throw new McpSignInError(scopeProblem);
     return {
       facts: {
         issuer: metadata.issuer,

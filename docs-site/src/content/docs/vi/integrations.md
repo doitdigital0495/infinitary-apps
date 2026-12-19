@@ -9,7 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -20,6 +22,10 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -34,6 +40,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "f8b40f091bfc5b65"
 title: Tích hợp
 description: Kết nối GitHub, GitLab, Bitbucket, Google và các máy chủ MCP để thuyền phó và thủy thủ đoàn của bạn có thể truy cập chúng, và chọn những gì mỗi tích hợp được làm mà không cần hỏi bạn.
 ---
@@ -108,7 +116,7 @@ Google không xét duyệt nó, không hiển thị cảnh báo, và không kế
    - Nhấn Continue, rồi Download JSON.
 
    Giữ nguyên mọi thứ khác.
-3. Thả tệp đó vào **Thả tệp ứng dụng khách vào đây**, chọn nó bằng **Chọn tệp**, hoặc dán nội dung của nó vào **Tệp ứng dụng khách**.
+3. Infinitary giữ mã ẩn trong Secrets, liệt kê các kho truy cập được, khuyên dùng mã chỉ đọc và cảnh báo nếu mã chạm tới nhiều hơn một kho.
 4. Nhấn **Lưu và đăng nhập**.
 5. Đọc **Trước khi bạn kết nối Google**: những gì Infinitary dùng từ tài khoản của bạn, chúng đi đến đâu và được giữ bao lâu.
 6. Nhấn **Chấp nhận và tiếp tục đến Google**, hoặc **Hủy** để không yêu cầu gì từ Google.
@@ -183,12 +191,29 @@ Tài khoản ngân hàng kết nối chỉ đọc thông qua ứng dụng Enable
 3. Mở Enable Banking Control Panel, tạo ứng dụng Production chỉ với **Account Information** (chế độ hạn chế miễn phí), điền email liên hệ, URL chính sách quyền riêng tư và URL điều khoản bắt buộc, dán địa chỉ chuyển hướng (`https://enablebanking-callback.invalid/callback`), sau đó lưu và tải lên chứng chỉ công khai (`.pem`).
 4. Kích hoạt ứng dụng trong Enable Banking Control Panel (chế độ hạn chế miễn phí) và liên kết từng tài khoản ngân hàng bạn muốn đọc với ứng dụng.
 5. Dán **ID ứng dụng** và nhấn **Lưu và tiếp tục**.
-6. Chọn ngân hàng (ví dụ Rabobank hoặc Knab) và loại tài khoản (**Cá nhân** hoặc **Doanh nghiệp**), rồi nhấn **Tiếp tục tới ngân hàng**.
-7. Chấp thuận quyền chỉ đọc trong ứng dụng ngân hàng hoặc trình duyệt. Khi trình duyệt mở tới trang không thể truy cập, sao chép toàn bộ địa chỉ từ thanh địa chỉ, dán vào **Địa chỉ trả về** và nhấn **Hoàn tất liên kết**.
+6. Chọn ngân hàng (danh sách gồm Rabobank, Knab, Revolut và PayPal) và loại tài khoản (**Cá nhân** hoặc **Doanh nghiệp**), rồi nhấn **Tiếp tục tới ngân hàng**.
+7. Chấp thuận quyền chỉ đọc trong ứng dụng ngân hàng hoặc trình duyệt. Khi trình duyệt mở tới trang không thể truy cập, sao chép toàn bộ địa chỉ từ thanh địa chỉ, dán vào **Địa chỉ trả về** và nhấn **Hoàn tất liên kết**. Liên kết tài khoản thứ hai cùng một ngân hàng sẽ nhận tên đánh số gọn gàng (chẳng hạn `PayPal 2`); tài khoản PayPal thứ hai nên được liên kết từ cửa sổ trình duyệt riêng tư vì đăng nhập PayPal sẽ dùng lại tài khoản đầu tiên.
 
 Mỗi hàng ngân hàng cung cấp ba thao tác đọc — **accounts**, **balances** và **transactions** — tất cả bắt đầu ở mức **Asks you**. Infinitary không có đường dẫn thanh toán nào. Các lượt đọc dùng bộ nhớ đệm cục bộ ngắn (nêu rõ độ tuổi) và giữ trong giới hạn 4 lượt đọc trực tiếp mỗi tài khoản trong 24 giờ. Dữ liệu trả về được đánh dấu là dữ liệu bên ngoài (`bank-data`) và được thay thế sau 30 ngày hoặc ngay lập tức trong mục **Data**. Quyền đồng ý kéo dài tối đa 180 ngày kèm thông báo trước một tuần; xóa hàng sẽ kết thúc phiên tại Enable Banking và xóa khóa trong Secrets.
 
 Số dư và giao dịch trong bộ nhớ đệm hết hạn sau 30 ngày và cũng được xóa bằng nút **Xóa** trong mục **Dữ liệu** ở cuối thẻ (dấu thời gian giới hạn đọc 24 giờ vẫn được giữ riêng).
+
+## ClickUp {#clickup}
+
+ClickUp kết nối bằng mã API cá nhân của bạn, với một hàng cho mỗi không gian làm việc mà mã truy cập được.
+
+1. Trong ClickUp, mở ảnh đại diện, rồi chọn **Cài đặt** và **Ứng dụng**, và sao chép mã API cá nhân của bạn.
+2. Nhấn **ClickUp** trong mục **Kết nối** ở **Cài đặt → Tích hợp**.
+3. Dán mã vào ô và nhấn **Kết nối ClickUp**.
+
+Infinitary kiểm tra mã với ClickUp, giữ trong [Bí mật](/vi/secrets/), ẩn với thủy thủ đoàn, và chỉ gửi tới `api.clickup.com`.
+Mỗi hàng có ba hành động, **read**, **change** và **comment**, đều bắt đầu ở **Hỏi bạn**.
+**change** và **comment** được hỏi cho một nơi mỗi lần: một danh sách ClickUp, một Doc, một kênh hoặc tin nhắn trò chuyện, hoặc các mục thời gian của một workspace.
+Không gì có thể xóa một tác vụ, danh sách, bình luận hay tài liệu.
+Khi giới hạn tốc độ của ClickUp chặn một lần đọc, Infinitary chờ rồi thử lại; một thay đổi hoặc bình luận chỉ gửi một lần và không bao giờ được lặp lại thay bạn.
+Câu trả lời của ClickUp được đánh dấu là dữ liệu từ bên ngoài (`clickup-data`) và được thay bằng ghi chú trong các cuộc trò chuyện đã lưu sau 30 ngày, hoặc ngay từ **Dữ liệu** ở cuối tab.
+Khi ClickUp không còn chấp nhận mã, hàng hiện **Đăng nhập lại**, mở ô nhập mã.
+Xóa hàng cuối cùng sẽ quên mã trong Bí mật.
 
 ## Máy chủ MCP {#mcp-servers}
 
@@ -281,6 +306,34 @@ Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật
 Trình kết nối chỉ mở `list_mail` (Hộp thư đến, Thư nháp và Mục đã gửi), `read_mail` (văn bản thuần không tệp đính kèm) và `create_draft` không người nhận, đồng thời từ chối gửi, trả lời, chuyển tiếp, chỉnh sửa, xóa, người nhận, tệp đính kèm và hộp thư dùng chung.
 Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thẻ phê duyệt cho thao tác lưu bản nháp chỉ cung cấp **Chỉ lần này** (không có **Luôn cho phép** hay **Cho phép cho tác vụ này**).
 Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.
+
+#### Mollie {#mollie}
+
+**Mollie**, bên cạnh **Máy chủ MCP**, kết nối tài khoản Mollie của bạn ở chế độ chỉ đọc qua máy chủ MCP riêng của Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Nhấn **Mollie**, đăng nhập vào Mollie trong trình duyệt và chấp thuận quyền truy cập chỉ đọc.
+2. Infinitary chỉ yêu cầu Mollie cấp quyền đọc và từ chối đăng nhập mà không lưu gì nếu Mollie cấp bất kỳ quyền ghi nào.
+
+Các công cụ liệt kê và tra cứu đã biết thuộc nhóm đọc và bắt đầu ở chế độ **Hỏi bạn**.
+Mọi công cụ Mollie khác, kể cả các công cụ mới mà Mollie thêm sau này, đều bắt đầu ở trạng thái tắt.
+Infinitary lưu thông tin đăng nhập Mollie trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
+
+#### Rentman {#rentman}
+
+**Rentman**, bên cạnh **Máy chủ MCP**, kết nối tài khoản Rentman của bạn qua máy chủ MCP riêng của Rentman (`https://mcp.rentman.net/mcp`).
+
+1. Nhấn **Rentman** và đăng nhập vào Rentman trong trình duyệt.
+2. Máy chủ MCP bạn đã thêm tại địa chỉ đó sẽ trở thành kết nối này khi bạn cập nhật, không cần đăng nhập lại.
+
+Mỗi công cụ của Rentman trộn việc đọc và thay đổi trong một lệnh gọi, nên Infinitary hiển thị bốn hành động thay cho chúng:
+
+- **Đọc từ Rentman** liệt kê, tra cứu và mô tả bản ghi, và bắt đầu ở chế độ **Hỏi bạn**.
+- **Thay đổi trong Rentman** tạo và cập nhật bản ghi, và bắt đầu ở chế độ **Hỏi bạn**; một lần đồng ý lâu dài áp dụng cho một loại bản ghi, chẳng hạn dự án.
+- **Xóa trong Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
+- **Gửi phản hồi cho Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
+
+Mọi thứ Rentman thêm sau này đều được tính là thay đổi, trừ thao tác xóa hoặc gỡ bỏ thêm sau này, vốn thuộc về hành động xóa.
+Infinitary lưu thông tin đăng nhập Rentman trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
 
@@ -413,3 +466,15 @@ Xem [Trình duyệt của thủy thủ đoàn](/vi/the-crews-browser/#private-si
 
 - [Bí mật](/vi/secrets/)
 - [Tự động hóa](/vi/automation/)
+
+## 1Password {#1password}
+
+1Password kết nối một tài khoản dịch vụ 1Password làm nguồn trực tiếp cho [Secrets](/vi/secrets/#link-from-1password).
+Tích hợp này không cung cấp hành động nào cho tác nhân: thuyền phó và đội của bạn không bao giờ duyệt kho hay gọi trực tiếp 1Password.
+
+1. Trong mục **Kết nối**, chọn **1Password**.
+2. Chọn **Tài khoản dịch vụ**, dán token của nó vào ô token được che và chọn **Kết nối 1Password**.
+3. Infinitary giữ mã thông báo ẩn trong Bí mật, liệt kê các kho có thể truy cập và cảnh báo nếu mã có quyền ghi hoặc truy cập nhiều hơn một kho.
+
+Hãy dùng tài khoản dịch vụ chỉ đọc giới hạn trong một kho riêng.
+Chọn **Thay mã thông báo** để xoay vòng mã, hoặc **Ngắt kết nối** để xóa mã và gỡ mọi mục 1Password đã liên kết khỏi Bí mật.

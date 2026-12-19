@@ -319,3 +319,26 @@ export class McpSignInStore {
     renameSync(temp, file);
   }
 }
+
+/**
+ * An id for a new server from its name: `mcp-` and the name's words, never
+ * one in use or one `claim` refuses.
+ */
+export function freeId(
+  name: string,
+  servers: readonly McpSavedServer[],
+  claim: (id: string) => boolean = () => true,
+): string {
+  const words =
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 36)
+      .replace(/-+$/, "") || "server";
+  const base = `mcp-${words}`;
+  const taken = new Set(servers.map((server) => server.id));
+  let id = base;
+  for (let count = 2; taken.has(id) || !claim(id); count++) id = `${base}-${count}`;
+  return id;
+}

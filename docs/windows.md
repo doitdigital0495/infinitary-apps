@@ -94,7 +94,7 @@ A Windows PC that keeps a copy offers Take over while the home is out of reach, 
 
 ## The checks
 
-`windows.yml` has two jobs, and a third on request ("The update check" below).
+`windows.yml` has two jobs, and a third on request or when a fork's release asks for it ("The update check" below).
 `build` runs on GitHub's hosted `windows-2025`: the unsigned installer reads no secret, and a public project's hosted minutes cost nothing, so the PC's cores stay for the fresh Windows 11 check.
 Setting `vars.WINDOWS_RUNNER` to a place of the project's own, a fresh standard account on the PC removed when the job ends, pins the build back there; `hosted` always takes the hosted machine.
 It installs, builds and packages the installer and the zip of the same app folder, unpacks the zip with Windows' own `tar.exe` and asks its `Infinitary.exe` for `work version`, keeps both on the run with their `SHA256SUMS` as the `windows-installer` artifact (a request keeps them as `windows-installer-<key>`, "Named journeys" below), and hands both lines of `SHA256SUMS` to a calling workflow as the `sums` output; only a release's upload job publishes them.
@@ -217,7 +217,7 @@ The builds file that lists Windows is the one download storage serves at `feeds/
 ## The update check
 
 A request with `update_check` checks the app's own update (`docs/alpha.md`, "Updates on Windows") on the clean machine instead of the installer check.
-It runs only on request: nothing a batch or an alpha runs asks for it.
+It runs on request, and a fork's `fork-release.yml` calls it through `workflow_call` beside the installer check (`docs/alpha.md`, "Fork releases"), where nothing looks for an earlier run's installers and the run builds its own; nothing a batch or an alpha runs asks for it.
 `build` first points the checkout's release source at the machine's own feed, `https://localhost:8443/` (`scripts/windows-update-source.ts`, `tests/windows/updateVersions.ts`), builds once, and packages two unsigned test versions per channel from that one build, telling them apart only by their version: `0.0.1-alpha.1` and `0.0.1-alpha.2` for alpha, `0.0.1` and `0.0.2` for stable.
 Their release source names no published place, so nothing they find or download comes from a real release, and they stay on the run as the installer does.
 `update` is a matrix of one fresh machine per channel and round (`rounds`, as for `check`), set up as `check`'s is; it installs the channel's older version as a double-click does and runs `tests/windows/windows-update.spec.ts`.
@@ -251,7 +251,7 @@ A request naming its journeys reuses the check's installer the same way ("Named 
 
 A loop of update checks that changes only the journey or the update job would otherwise build the same four installers again each run, which is most of the run's time on the PC's Windows.
 So `build` first reads the key of everything the installers are made from (`scripts/windows-update-builds.ts`): each file on the desktop app's build list (`scripts/desktop-build.ts`), `electron-builder.win.yml`, the test versions' release source (`scripts/windows-update-source.ts`, `tests/windows/updateVersions.ts`), the composite actions the build job uses, and the build job's own text in `windows.yml`.
-It keeps the installers in an artifact named `windows-update-installers-<key>` for three days.
+It keeps the installers in an artifact named `windows-update-installers-<key>` for three days, or `windows-update-installers` when a calling workflow asked for the check, which looks for no earlier run.
 When an earlier run kept installers under the same key, `build` installs and builds nothing, and each `update` job downloads that run's artifact.
 It takes an artifact only from a run of this project's own `windows.yml` that someone with write access asked for, never from a pull request of another project, which can keep an artifact under any name; and only one kept long enough for every `update` job of this run to read it, one hour for each job the run may start one after another and one for the queue.
 A lookup that fails builds.

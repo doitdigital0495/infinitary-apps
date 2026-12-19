@@ -1289,6 +1289,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/homeMove/secrets.test.ts",
       "src/core/secrets/legacyLinks.test.ts",
       "src/core/secrets/protected.test.ts",
+      "src/core/secrets/recoveryLinks.test.ts",
       "src/core/secrets/recoveryOwner.test.ts",
       "src/core/secrets/recoveryRestore.test.ts",
       "src/core/secrets/settings.forTask.test.ts",

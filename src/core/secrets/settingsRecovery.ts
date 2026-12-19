@@ -1,5 +1,6 @@
 import { SECRETS_RECOVERY_WORDS } from "@shared/secrets";
 import type { HostSecretsRecovery } from "../host";
+import type { SealedForCopies } from "./carriedLinks";
 import type { ProtectedSecrets, RecoveryRestore } from "./protected";
 import type { RecoveryFiles } from "./recoveryArchive";
 import type { SecretRequests } from "./requests";
@@ -142,7 +143,7 @@ export class SecretsRecovery {
   }
 
   /** The values sealed for the copies (`ProtectedSecrets.sealForStandbys`); no card asks. */
-  async sealForStandbys<T>(seal: (files: RecoveryFiles, home: string) => T) {
+  async sealForStandbys<T>(seal: (files: SealedForCopies, home: string) => T) {
     return (await this.openOwner())?.protected.sealForStandbys(seal) ?? "unavailable";
   }
 

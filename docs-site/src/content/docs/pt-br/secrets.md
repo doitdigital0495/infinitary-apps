@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -32,6 +34,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "2f8042583ba627da"
 title: Segredos
 description: Guarde as senhas e chaves de que sua tripulação precisa, permita cada uso em um cartão e veja o que as usou.
 ---
@@ -165,6 +169,22 @@ Cada decisão que você salvou com **Sempre permitir** aparece como uma frase.
 Você só salva uma decisão no cartão de um pedido.
 Aqui você pode **Remover** uma: seu computador pede que você confirme, e a tripulação pergunta de novo antes do próximo uso.
 
+## Sempre permitido {#always-allowed}
+
+Cada segredo que a tripulação pode ver tem um interruptor na sua linha: **Pergunta a você** ou **Sempre permitido**.
+Segredos novos começam em **Pergunta a você**, que mostra um cartão, a menos que uma decisão salva ou uma permissão de tarefa cubra o uso.
+
+Escolha **Sempre permitido** e marque os projetos e os computadores que ele cobre.
+Você escolhe pelo menos um projeto e pelo menos um computador; o computador do imediato já vem marcado.
+A tripulação então usa o segredo sem cartão quando um programa roda dentro da cópia de trabalho de uma tarefa de um projeto escolhido, em um computador escolhido.
+Todo segredo que uma execução nomeia precisa permiti-lo, e uma decisão salva de **Nunca** ou **Perguntar** continua valendo.
+
+Seu computador pede confirmação sempre que você o ativa, o altera ou volta para **Pergunta a você**.
+Se o seu computador não puder confirmar você, ou se você mudar a configuração de outro computador, um computador pareado que já aprova usos assina a alteração exata no lugar.
+Voltar para **Pergunta a você** remove só esta regra; uma decisão salva ou uma permissão de tarefa ainda pode cobrir uma execução.
+O **histórico de uso** marca uma execução assim como sempre permitida naquele projeto.
+«Sempre permitido» cobre qualquer programa que a tripulação rode ali, não uma execução exata; escolha só projetos em que você confia.
+
 ## Aprovar pelo celular {#approve-from-your-phone}
 
 Você pode permitir um uso pelo seu iPhone ou iPad quando estiver longe do computador.
@@ -288,3 +308,18 @@ Se esse computador já guardar segredos próprios, um cartão lá pergunta qual 
 Ele não leva nenhuma decisão salva nem dispositivos que aprovam, então cada uso pede sua permissão de novo e cada celular é configurado de novo.
 
 Veja também [Seus outros computadores](/pt-br/your-other-computers/#move-your-first-mate) e [O que sai do seu computador](/pt-br/what-leaves-your-computer/#secrets).
+
+## Vincular do 1Password {#link-from-1password}
+
+Depois de conectar o 1Password em **Configurações**, depois **Integrações**, com uma conta de serviço, você pode vincular itens direto do 1Password sem copiar os valores para o Infinitary.
+
+1. Escolha **Vincular do 1Password** em **Configurações** → **Segredos**, ou **Escolher do 1Password** no cartão de solicitação de um membro da equipe.
+2. Escolha o cofre, o item e o campo pelo nome, ou cole uma referência secreta do 1Password (`op://Vault/Item/field`).
+3. Dê um **Nome** e um **Local** opcional, depois escolha **Vincular credencial**.
+
+Novos vínculos começam em **Pergunta a você**.
+Sempre que você aprovar uma execução, o Infinitary lê o valor atual ao vivo no 1Password, entrega-o apenas ao programa aprovado e limpa a memória sem cache.
+O **Histórico de uso** registra os nomes do cofre e do item, seus IDs e a data da última edição do item.
+Abra uma linha vinculada e escolha **Parar de compartilhar** para remover o vínculo; o item permanece no 1Password.
+Seus vínculos fazem parte do backup criptografado e vão junto quando seu imediato muda de computador ou começa a partir de uma cópia que guarda seus segredos; os valores vinculados ficam no 1Password.
+Depois de restaurar um backup em outro computador, conecte o 1Password lá e os vínculos voltam a funcionar.

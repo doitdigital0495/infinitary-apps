@@ -97,6 +97,59 @@ describe("FirstmateAgent", () => {
     await tick();
   });
 
+  // SCR-823: an automation run that waited out an outage gets a turn of its own.
+  const outageWake = (prompt: string): TypedWake => ({
+    facts: { kind: "scheduled", prompt, catchUp: true, run: 7, rule: { id: "a1b2" } },
+  });
+
+  it("serves a run that waited out an outage alone, before the other waiting wakes", async () => {
+    const { agent, db, session } = setup();
+    await agent.converse("start work");
+    notifyProse(
+      db,
+      agent,
+      '[fm-op] crewmate 1 reported on task ab12 "x": done',
+      "crewmate-report",
+      "ab12",
+    );
+    agent.notifyOp(outageWake("Review the board."), "scheduled");
+    await tick();
+    session.emitTurnEnd("Noted.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(session.prompts).toHaveLength(2);
+    expect(session.prompts[1]).toContain("Review the board.");
+    expect(session.prompts[1]).not.toContain("crewmate 1 reported");
+    session.emitTurnEnd("Read it.");
+    session.resolveNextPrompt();
+    await tick();
+    expect(session.prompts[2]).toContain("crewmate 1 reported");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
+  it("keeps a run that waited out an outage off a captain's turn, which carries the other wakes", async () => {
+    const { agent, db, session } = setup({ coalesceMs: 10_000 });
+    notifyProse(
+      db,
+      agent,
+      '[fm-op] crewmate 1 reported on task ab12 "x": done',
+      "crewmate-report",
+      "ab12",
+    );
+    agent.notifyOp(outageWake("Review the board."), "scheduled");
+    await agent.converse("what changed?");
+    const first = session.prompts[0] as string;
+    expect(first).toContain("crewmate 1 reported");
+    expect(first).not.toContain("Review the board.");
+    expect(new InboxStore(db).pending(FIRSTMATE_RECIPIENT, Date.now(), { limit: 20 })).toHaveLength(
+      1,
+    );
+    session.emitTurnEnd("Here.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
   it("delivers a closed answer choice once after a busy turn", async () => {
     const { agent, session, db } = setup();
     await agent.converse("start work");

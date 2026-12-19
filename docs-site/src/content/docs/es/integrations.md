@@ -9,7 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -20,6 +22,10 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -34,6 +40,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "f8b40f091bfc5b65"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -108,7 +116,7 @@ Google no lo revisa, no muestra ninguna advertencia y no cierra su sesión a los
    - Pulsa Continue y luego Download JSON.
 
    Deja todo lo demás como está.
-3. Suelta ese archivo en **Suelta aquí el archivo de cliente**, elígelo con **Elegir archivo**, o pega su contenido en **Archivo de cliente**.
+3. Infinitary guarda el token oculto en Secrets, muestra las bóvedas accesibles, recomienda un token de solo lectura y advierte si alcanza más de una bóveda.
 4. Presiona **Guardar e iniciar sesión**.
 5. Lee **Antes de conectar Google**: lo que Infinitary usa de tu cuenta, adónde va y cuánto tiempo se queda.
 6. Presiona **Aceptar y continuar a Google**, o **Cancelar** para no pedirle nada a Google.
@@ -183,12 +191,29 @@ Las cuentas bancarias se conectan en modo de solo lectura mediante tu propia apl
 3. Abre el Panel de Control de Enable Banking, crea una aplicación Production solo con **Account Information** (modo restringido gratuito), completa el correo de contacto, la URL de política de privacidad y la URL de términos requeridos, pega la URL de redirección (`https://enablebanking-callback.invalid/callback`) y guarda y sube el certificado público (`.pem`).
 4. Activa la aplicación en el Panel de Control de Enable Banking (modo restringido gratuito) y vincula cada cuenta bancaria que quieras leer a tu aplicación.
 5. Pega tu **ID de aplicación** y pulsa **Guardar y continuar**.
-6. Elige tu banco (por ejemplo Rabobank o Knab) y el tipo de cuenta (**Personal** o **Empresa**), luego pulsa **Continuar al banco**.
-7. Aprueba el acceso de solo lectura en la app o el navegador de tu banco. Cuando el navegador llegue a una página inaccesible, copia la dirección completa de la barra de direcciones, pégala en **Dirección devuelta** y pulsa **Finalizar vinculación**.
+6. Elige tu banco (la lista incluye Rabobank, Knab, Revolut y PayPal) y el tipo de cuenta (**Personal** o **Empresa**), luego pulsa **Continuar al banco**.
+7. Aprueba el acceso de solo lectura en la app o el navegador de tu banco. Cuando el navegador llegue a una página inaccesible, copia la dirección completa de la barra de direcciones, pégala en **Dirección devuelta** y pulsa **Finalizar vinculación**. Vincular una segunda cuenta en el mismo banco le da un nombre numerado limpio (como `PayPal 2`); una segunda cuenta de PayPal se vincula mejor desde una ventana privada del navegador, ya que de lo contrario el inicio de sesión de PayPal reutiliza la primera cuenta.
 
 Cada fila bancaria ofrece tres acciones de lectura — **accounts**, **balances** y **transactions** — todas configuradas inicialmente en **Asks you**. No existe ninguna ruta de pagos en Infinitary. Las lecturas usan una caché local breve (indicando su antigüedad) y respetan un máximo de 4 lecturas en vivo por cuenta cada 24 horas. Las respuestas se marcan como datos externos (`bank-data`) y se reemplazan tras 30 días o al instante desde **Data**. El consentimiento dura como máximo 180 días con aviso una semana antes; al eliminar la fila se cierra la sesión en Enable Banking y se olvidan las claves en Secrets.
 
 Los saldos y movimientos en caché caducan a los 30 días y también se borran con **Eliminar** en **Datos** al pie de la pestaña (manteniendo aparte las marcas del límite de lecturas de 24 horas).
+
+## ClickUp {#clickup}
+
+ClickUp se conecta con tu token de API personal, con una fila por cada espacio de trabajo al que llega el token.
+
+1. En ClickUp, abre tu avatar, luego **Ajustes** y **Apps**, y copia tu token de API personal.
+2. Pulsa **ClickUp** en **Conexiones** dentro de **Ajustes → Integraciones**.
+3. Pega el token en el campo y pulsa **Conectar ClickUp**.
+
+Infinitary comprueba el token con ClickUp, lo guarda en [Secrets](/es/secrets/), oculto para tu tripulación, y solo lo envía a `api.clickup.com`.
+Cada fila ofrece tres acciones, **read**, **change** y **comment**, todas configuradas inicialmente en **Te pregunta**.
+**change** y **comment** se piden para un lugar cada vez: una lista de ClickUp, un Doc, un canal o mensaje de chat, o las entradas de tiempo de un espacio de trabajo.
+Nada puede eliminar una tarea, lista, comentario ni documento.
+Si el límite de peticiones de ClickUp detiene una lectura, Infinitary espera y vuelve a intentarlo; un cambio o comentario se envía una sola vez y nunca se repite por ti.
+Las respuestas de ClickUp se marcan como datos externos (`clickup-data`) y se sustituyen por una nota en las conversaciones guardadas tras 30 días, o al instante desde **Datos** al final de la pestaña.
+Cuando ClickUp deja de aceptar el token, la fila muestra **Volver a iniciar sesión**, que abre el campo del token.
+Al quitar la última fila, el token se olvida en Secrets.
 
 ## Servidores MCP {#mcp-servers}
 
@@ -281,6 +306,34 @@ Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/),
 El conector expone únicamente `list_mail` (Bandeja de entrada, Borradores y Elementos enviados), `read_mail` (texto sin formato y sin adjuntos) y `create_draft` sin destinatarios, y rechaza envíos, respuestas, reenvíos, ediciones, eliminaciones, destinatarios, adjuntos y buzones compartidos.
 Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y la tarjeta de aprobación para guardar un borrador ofrece solo **Solo esta vez** (sin **Permitir siempre** ni **Permitir para esta tarea**).
 Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento.
+
+#### Mollie {#mollie}
+
+**Mollie**, junto a **Servidor MCP**, conecta tu cuenta de Mollie en modo de solo lectura a través del servidor MCP propio de Mollie (`https://mcp.mollie.com/mcp`).
+
+1. Pulsa **Mollie**, inicia sesión en Mollie en tu navegador y aprueba el acceso de solo lectura.
+2. Infinitary solicita a Mollie únicamente permisos de lectura y rechaza el inicio de sesión sin guardar nada si Mollie concede algún permiso de escritura.
+
+Las herramientas conocidas de listado y consulta leen y comienzan en **Te pregunta**.
+Todas las demás herramientas de Mollie, incluidas las nuevas que Mollie añada más adelante, comienzan desactivadas.
+Infinitary guarda tu inicio de sesión de Mollie en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
+
+#### Rentman {#rentman}
+
+**Rentman**, junto a **Servidor MCP**, conecta tu cuenta de Rentman a través del servidor MCP propio de Rentman (`https://mcp.rentman.net/mcp`).
+
+1. Pulsa **Rentman** e inicia sesión en Rentman en tu navegador.
+2. Un servidor MCP que ya añadiste en esa dirección pasa a ser esta conexión al actualizar, sin un nuevo inicio de sesión.
+
+Cada herramienta de Rentman mezcla lectura y cambios en una sola llamada, así que Infinitary muestra cuatro acciones en su lugar:
+
+- **Leer de Rentman** lista, consulta y describe registros, y comienza en **Te pregunta**.
+- **Cambiar Rentman** crea y actualiza registros, y comienza en **Te pregunta**; un sí duradero cubre un tipo de registro, como los proyectos.
+- **Eliminar en Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
+- **Enviar comentarios a Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
+
+Todo lo que Rentman añada más adelante cuenta como un cambio, salvo un borrado o una eliminación posteriores, que se quedan con la acción de borrar.
+Infinitary guarda tu inicio de sesión de Rentman en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 
@@ -413,3 +466,17 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#private-sites)
 
 - [Secretos](/es/secrets/)
 - [Automatización](/es/automation/)
+
+## 1Password {#1password}
+
+1Password conecta una cuenta de servicio de 1Password como fuente en vivo para [Secrets](/es/secrets/#link-from-1password).
+No expone acciones para agentes: tu primer oficial y tu equipo nunca exploran tus bóvedas ni llaman a 1Password directamente.
+
+Tu propia cuenta aún no se ofrece: Ajustes deja esa opción desactivada hasta que 1Password pueda nombrar un campo con un ID estable sin leer su valor, también en un Mac. Usa una cuenta de servicio por ahora.
+
+1. En **Conexiones**, elige **1Password**.
+2. Elige **Una cuenta de servicio**, pega su token en el campo de token oculto y elige **Conectar 1Password**.
+3. Infinitary guarda el token oculto en Secretos, enumera las bóvedas accesibles y te advierte si puede escribir en una bóveda o alcanza más de una bóveda.
+
+Usa una cuenta de servicio de solo lectura limitada a una bóveda dedicada.
+Elige **Reemplazar token** para rotar el token o **Desconectar** para olvidar el token y quitar todos los elementos vinculados de Secretos.

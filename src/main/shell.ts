@@ -120,6 +120,8 @@ export class Shell {
   private readonly joins: ShellJoins;
   /** This computer's own first mate's start, stop and move. */
   private readonly home: ShellHome;
+  /** Aborted synchronously when app shutdown begins, reaching cores still starting. */
+  private readonly shutdown = new AbortController();
 
   constructor(private readonly options: ShellOptions) {
     this.tailscale = new ShellTailscale(() => this.mode, options);
@@ -163,6 +165,7 @@ export class Shell {
       get attendance() {
         return shell.attendance;
       },
+      shutdownSignal: this.shutdown.signal,
       preferences: this.preferences,
       now: this.now,
       firstMates: this.firstMates,
@@ -926,8 +929,19 @@ export class Shell {
     return this.dispatch("inf:plugins:library", [{ version }]);
   }
 
+  /**
+   * Synchronously marks shutdown-sensitive core children (panel background
+   * workers) as shutting down without touching SQLite, before deferred
+   * disposal awaits network or SSH teardown.
+   */
+  beginDispose(): void {
+    this.shutdown.abort();
+    if (this.mode?.kind === "home") this.mode.core.beginDispose?.();
+  }
+
   /** Stops whatever this app is running, for a quit. */
   async dispose(): Promise<void> {
+    this.beginDispose();
     this.stopPolicy?.();
     // A start still going on finishes first, so its first mate is stopped too.
     await this.home.homing;

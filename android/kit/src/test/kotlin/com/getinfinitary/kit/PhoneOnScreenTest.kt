@@ -230,4 +230,15 @@ class PhoneOnScreenTest {
         assertEquals(1792771200000.0, decoded.integrations[1].bank?.maxValidUntil)
         assertEquals(true, decoded.integrations[1].bank?.renewingSoon)
     }
+
+    @Test fun clickupRowsDecodeNameAccountAndHealth() {
+        val raw = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"integrations":[{"id":"clickup-42","kind":"clickup","name":"ClickUp","account":"Sam · Acme","health":"ok"},{"id":"clickup-43","kind":"clickup","name":"ClickUp 2","account":"Sam · Beta","health":"needs_reauth"}],"addable":[{"kind":"clickup","name":"ClickUp"}]}""",
+        )
+        val decoded = PhoneIntegrations.read(raw)
+        val rows = decoded.integrations.filter { it.kind == "clickup" }
+        assertEquals(listOf("ClickUp", "ClickUp 2"), rows.map { it.name })
+        assertEquals("Sam · Acme", rows[0].account)
+        assertEquals("needs_reauth", rows[1].health)
+    }
 }

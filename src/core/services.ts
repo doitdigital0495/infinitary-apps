@@ -152,9 +152,11 @@ export async function createServices(
   // `accepted`: told once the saved data is accepted, before anything starts; it may throw to start nothing.
   options: {
     computerLanguage?: string;
+    humanScreen?: () => Promise<boolean>;
     paused?: boolean;
     accepted?: () => void;
     policy?: ManagedPolicyOwner;
+    shutdownSignal?: AbortSignal;
   } = {},
 ): Promise<CoreServices> {
   const startTimings = new StartTimings();
@@ -719,6 +721,7 @@ export async function createServices(
   const {
     integrations,
     inbox: integrationInbox,
+    onepassword,
     panelAsks,
     outsideReads,
     moveKeys: moveIntegrationKeys,
@@ -739,6 +742,12 @@ export async function createServices(
     now: ticker.now,
     emit,
     audit: (owner, call) => org.telemetry.audit(owner, call),
+    forgetLinks: (connection) =>
+      integrationSecrets?.forgetLinksForConnection(connection) ?? Promise.resolve([]),
+    rejoinLinks: () => integrationSecrets?.rejoinLinks() ?? Promise.resolve(),
+    onOnePasswordChanged: () => emit("inf:secrets:changed", {}),
+    computerName: () => devices.names.own() ?? sourceComputer,
+    ...(options.humanScreen ? { screen: options.humanScreen } : {}),
   });
   forges.attachIntegrations(() => integrations.changed());
   // Personal extensions: seed the workspace, compile what is there, watch it
@@ -762,6 +771,7 @@ export async function createServices(
     pluginRecords,
     runbooks,
     clock: ticker,
+    ...(options.shutdownSignal ? { shutdownSignal: options.shutdownSignal } : {}),
     emit,
   });
   const { personal, panelMounts } = homePersonal;
@@ -1014,6 +1024,12 @@ export async function createServices(
   });
   integrationSecrets = secrets;
   for (const broker of integrationBrokers.splice(0)) secrets.registerBroker(broker);
+  secrets.registerLinkedSource(onepassword.linkedSource);
+  secrets.setOnePasswordConnected(() => onepassword.status().connected);
+  secrets.setLinkedTargetResolver(async (target) => {
+    const verified = await onepassword.verifyTarget(target);
+    return { source: "onepassword", ...verified };
+  });
   // A Google sign-in an earlier version kept in its own file, the keys an
   // earlier version kept on an MCP server's line, and a decision model's key
   // an earlier version kept in its own file move into Secrets now.
@@ -1548,6 +1564,7 @@ export async function createServices(
     forges: forgeSignIns,
     integrations,
     integrationInbox,
+    onepassword,
     secrets,
     secretBrings,
     savedOutsideData,

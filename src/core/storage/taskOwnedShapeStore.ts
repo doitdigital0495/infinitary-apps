@@ -33,6 +33,7 @@ export const PLACEMENT_FIELDS = [
   "model_switch",
   "move_cancel",
   "home_copy",
+  "branch_rebuild",
   "away_copies",
   "start_at_approval",
   "needs_merge",

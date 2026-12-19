@@ -46,7 +46,9 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { AlwaysAllowed } from "./AlwaysAllowed";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
+import { OnePasswordLinkForm } from "./OnePasswordLinkForm";
 import { SecretQuestion } from "./SecretQuestion";
 import { startSecretsMove } from "./secretsMove";
 import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -145,6 +147,7 @@ function SecretsPage() {
   const managementTrigger = useRef<HTMLButtonElement | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<Area>>(new Set());
   const [editing, setEditing] = useState<Entry | "new" | null>(null);
+  const [linking, setLinking] = useState(false);
   const [busy, setBusy] = useState(false);
   const searchId = useId();
   const entryTrigger = useRef<HTMLButtonElement | null>(null);
@@ -250,7 +253,9 @@ function SecretsPage() {
   };
   const answer: Answer = (pass, confirmed) => {
     const asks = questionTrigger.current;
-    const forgetting = confirmed && question?.about.kind === "forget";
+    const forgetting = confirmed && question?.about.kind === "forget" && !question.grant;
+    const grantRef =
+      question?.grant && question.about.kind === "forget" ? question.about.ref : null;
     // After Forget the row is gone: focus the next secret, or Add secret when none is left.
     const row = forgetting
       ? root.current?.querySelector("[data-secret-question]")?.closest("li")
@@ -260,12 +265,17 @@ function SecretsPage() {
       ? () =>
           (next?.isConnected ? next.querySelector<HTMLElement>("summary") : null) ??
           root.current?.querySelector<HTMLElement>("[data-secret-add]")
-      : () =>
-          (asks
-            ? root.current?.querySelector<HTMLElement>(
-                `[data-secret-asks="${CSS.escape(asks)}"] button`,
-              )
-            : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
+      : grantRef
+        ? () =>
+            root.current?.querySelector<HTMLElement>(
+              `[data-secret-grant="${CSS.escape(grantRef)}"] input:checked`,
+            )
+        : () =>
+            (asks
+              ? root.current?.querySelector<HTMLElement>(
+                  `[data-secret-asks="${CSS.escape(asks)}"] button`,
+                )
+              : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
     void act({ kind: "answer", pass });
   };
   /** Closing the row or area a question sits in drops it, and changes nothing. */
@@ -591,7 +601,27 @@ function SecretsPage() {
               >
                 {m.settingsSecretsMove()}
               </Button>
+              {view.onepasswordConnected && (
+                <Button
+                  variant={linking ? "primary" : "secondary"}
+                  data-secret-link-op=""
+                  off={!canWrite || editing !== null || crewOff}
+                  note={crewOff && !setUpThere ? SECRETS_CREW_OFF_WORDS.note : entryNote}
+                  onClick={() => setLinking((prev) => !prev)}
+                >
+                  {m.secretsLinkFromOnePassword()}
+                </Button>
+              )}
             </div>
+            {linking && (
+              <OnePasswordLinkForm
+                onCancel={() => setLinking(false)}
+                onSaved={(next) => {
+                  setView(next);
+                  setLinking(false);
+                }}
+              />
+            )}
             {editing && (
               <SecureEntry
                 key={editing === "new" ? "new" : editing.ref}
@@ -797,6 +827,7 @@ function SecretRow({
             <OwnSecret
               entry={entry}
               asking={asking}
+              act={act}
               canWrite={canWrite}
               entryNote={entryNote}
               onReplace={onReplace}
@@ -845,6 +876,7 @@ function SecretRow({
 function OwnSecret({
   entry,
   asking,
+  act,
   canWrite,
   entryNote,
   onReplace,
@@ -853,6 +885,7 @@ function OwnSecret({
 }: {
   entry: Entry;
   asking: Asking;
+  act: Act;
   canWrite: boolean;
   entryNote: string | undefined;
   onReplace: (trigger: HTMLButtonElement) => void;
@@ -870,36 +903,64 @@ function OwnSecret({
       {question ? (
         <SecretQuestion question={question} answering={busy} onAnswer={asking.answer} />
       ) : (
-        <div className="fm-secrets-actions">
-          {copy}
-          <Button
-            variant="secondary"
-            off={!canWrite || entryNote !== undefined}
-            note={entryNote}
-            onClick={(event) => onReplace(event.currentTarget)}
-          >
-            {SECRETS_WORDS.replace}
-          </Button>
-          <span data-secret-asks={`forget:${entry.ref}`}>
-            <Button
-              variant="ghost"
-              off={busy || !canWrite}
-              note={
-                !canWrite
-                  ? SECRETS_WORDS.unavailable
-                  : busy
-                    ? m.settingsSecretsWaitForChange()
-                    : undefined
-              }
-              onClick={() =>
-                asking.ask({ kind: "forget", ref: entry.ref }, `forget:${entry.ref}`, at)
-              }
-            >
-              {SECRETS_WORDS.forget}
-            </Button>
-          </span>
-        </div>
+        <>
+          {entry.linked && (
+            <p className="fm-secrets-muted" data-secret-linked-source={entry.ref}>
+              {m.secretsLinkSourceLine({
+                vault: entry.linked.vaultName,
+                item: entry.linked.itemName,
+                field: entry.linked.fieldName,
+              })}
+            </p>
+          )}
+          <div className="fm-secrets-actions">
+            {!entry.linked && copy}
+            {!entry.linked && (
+              <Button
+                variant="secondary"
+                off={!canWrite || entryNote !== undefined}
+                note={entryNote}
+                onClick={(event) => onReplace(event.currentTarget)}
+              >
+                {SECRETS_WORDS.replace}
+              </Button>
+            )}
+            <span data-secret-asks={`forget:${entry.ref}`}>
+              <Button
+                variant="ghost"
+                data-secret-stop-sharing={entry.linked ? entry.ref : undefined}
+                off={busy || !canWrite}
+                note={
+                  !canWrite
+                    ? SECRETS_WORDS.unavailable
+                    : busy
+                      ? m.settingsSecretsWaitForChange()
+                      : undefined
+                }
+                onClick={() =>
+                  asking.ask({ kind: "forget", ref: entry.ref }, `forget:${entry.ref}`, at)
+                }
+              >
+                {entry.linked ? m.secretsStopSharing() : SECRETS_WORDS.forget}
+              </Button>
+            </span>
+          </div>
+        </>
       )}
+      <AlwaysAllowed
+        key={JSON.stringify([
+          view.grants?.find((one) => one.secret === entry.ref) ?? null,
+          entry.version,
+          entry.revision,
+        ])}
+        secret={entry.ref}
+        version={entry.version}
+        revision={entry.revision}
+        view={view}
+        act={act}
+        busy={busy}
+        canWrite={canWrite}
+      />
       {rules.length > 0 && <Decisions rules={rules} at={at} asking={asking} />}
     </>
   );
@@ -1430,6 +1491,23 @@ function History({ asking, refresh }: { asking: Asking; refresh: () => Promise<v
               </span>
             </div>
             {!item.copied && <p>{item.reason}</p>}
+            {item.linked?.map((link) => (
+              <p
+                key={`${link.ref}:${link.itemId}`}
+                className="fm-secrets-muted fm-secrets-mono"
+                data-secret-history-linked=""
+              >
+                {m.secretsHistoryLinked({
+                  vault: link.vaultName,
+                  vaultId: link.vaultId,
+                  item: link.itemName,
+                  itemId: link.itemId,
+                })}
+                {link.itemUpdatedAt !== undefined
+                  ? ` · ${m.secretsHistoryLinkedEdited({ when: dateOf(link.itemUpdatedAt) })}`
+                  : ""}
+              </p>
+            ))}
             {item.recoveredFrom && (
               <details>
                 <summary>{SECRETS_RECOVERY_WORDS.recoveredHistory}</summary>
@@ -1465,6 +1543,7 @@ function History({ asking, refresh }: { asking: Asking; refresh: () => Promise<v
                       : m.settingsSecretsAllowedForItsTask()
                   }`
                 : ""}
+              {item.grant ? ` · ${m.secretsHistoryAlwaysAllowed({ project: item.grant })}` : ""}
               {item.brought ? ` · ${m.settingsSecretsBroughtFrom({ tool: item.brought })}` : ""}
               {item.reconciled && !item.recoveredFrom
                 ? ` · ${SECRETS_RECOVERY_WORDS.reconciledAfterRestart}`

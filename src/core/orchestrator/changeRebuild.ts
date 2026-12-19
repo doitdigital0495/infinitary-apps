@@ -98,7 +98,8 @@ export async function declareRebuild(
       : await resolveCommit(located.dir, `refs/heads/${own}`)) ?? read.delivery?.headSha;
   const refusal = (): string | undefined => {
     const record = options.tasks.get(read.id);
-    if (!record || record.branch !== own) return REBUILD_WORDS.changed;
+    if (!record || record.branch !== own || (record.deviceId ?? null) !== (read.deviceId ?? null))
+      return REBUILD_WORDS.changed;
     if (record.delivery?.checkTarget) return REBUILD_WORDS.selected(own);
     if (checkedOut !== branch) return REBUILD_WORDS.notCheckedOut(branch, checkedOut);
     // The branches the host keeps tasks from writing to, as it does the default branch.
@@ -131,11 +132,56 @@ export async function declareRebuild(
   };
   const before = refusal();
   if (before) return { refused: before };
+  const commit = (): string | undefined => {
+    const after = refusal();
+    if (after) return after;
+    options.tasks.delivery.moveOwnBranch(read.id, {
+      to: branch,
+      ...(formerHead ? { formerHead } : {}),
+      text: REBUILD_WORDS.timeline(own, formerHead, branch),
+    });
+    return undefined;
+  };
+  const movedResult = () =>
+    located.forge
+      ? { moved: REBUILD_WORDS.moved(own, formerHead, branch), local: false }
+      : { moved: REBUILD_WORDS.movedLocal(own, formerHead, branch), local: true };
+  const rebuilt = await options.rebuildBranch?.(
+    read.id,
+    read.deviceId ?? null,
+    own,
+    branch,
+    commit,
+  );
+  if (rebuilt) {
+    if (rebuilt.outcome === "moved") return movedResult();
+    if (rebuilt.outcome === "changed") return { refused: REBUILD_WORDS.changed };
+    const refused =
+      rebuilt.outcome === "refused"
+        ? rebuilt.refused
+        : REBUILD_WORDS.bindings(branch, rebuilt.error);
+    return {
+      refused: rebuilt.restoreError
+        ? `${refused.replace(/ Nothing moved\.$/, "")} ${REBUILD_WORDS.notRestored(own, branch, rebuilt.restoreError)}`
+        : refused,
+    };
+  }
   const adopt = (from: string, to: string, restore = false) =>
     read.deviceId
       ? (options.adoptBranch?.(read.id, from, to, restore) ??
         Promise.reject(new Error("This app cannot reach the task's working copy there.")))
       : localAdopt(read, from, to, restore);
+  return adoptAndCommit(adopt, own, branch, commit, movedResult);
+}
+
+/** Runs `adopt`, then `commit`, restoring the repository's marks on any failure or refusal. */
+async function adoptAndCommit(
+  adopt: (from: string, to: string, restore: boolean) => Promise<void>,
+  own: string,
+  branch: string,
+  commit: () => string | undefined,
+  movedResult: () => { moved: string; local: boolean },
+): Promise<{ refused: string } | { moved: string; local: boolean }> {
   // The repository's marks go back to the branch the record still names,
   // after a move refused partway or a refusal that arrived during it; an
   // undo that fails is named in place of "Nothing moved.".
@@ -151,22 +197,15 @@ export async function declareRebuild(
     };
   };
   try {
-    await adopt(own, branch);
+    await adopt(own, branch, false);
   } catch (caught) {
     return undone(
       REBUILD_WORDS.bindings(branch, caught instanceof Error ? caught.message : String(caught)),
     );
   }
-  const after = refusal();
+  const after = commit();
   if (after) return undone(after);
-  options.tasks.delivery.moveOwnBranch(read.id, {
-    to: branch,
-    ...(formerHead ? { formerHead } : {}),
-    text: REBUILD_WORDS.timeline(own, formerHead, branch),
-  });
-  return located.forge
-    ? { moved: REBUILD_WORDS.moved(own, formerHead, branch), local: false }
-    : { moved: REBUILD_WORDS.movedLocal(own, formerHead, branch), local: true };
+  return movedResult();
 }
 
 /** Where a rebuild is read: the project's folder, and the forge where the project lives unless its work merges locally. */

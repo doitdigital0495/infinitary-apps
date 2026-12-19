@@ -67,9 +67,21 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The captain's typed values on an ask card the app drew, sent with its one-time pass; never a first mate operation or an agent-authored form",
   ],
+  "inf:secrets:link": [
+    "credential",
+    "The captain's trusted Secrets link form for external credentials; never a first mate operation or an agent-authored form",
+  ],
   "inf:secrets:bring": [
     "credential",
     "The captain's ticks on a bring card the app drew, sent with its one-time pass; it carries no value and is never a first mate operation",
+  ],
+  "inf:integrations:clickup:connect": [
+    "credential",
+    "Connects ClickUp with a personal API token pasted by the captain in Settings; never a first mate operation, since no token may pass through an agent",
+  ],
+  "inf:integrations:onepassword:connect": [
+    "credential",
+    "Connects 1Password with a service-account token pasted by the captain in Settings, or with the account name of their own 1Password app; never a first mate operation, since no token may pass through an agent and 1Password's own prompt is the captain's to answer",
   ],
   "inf:accounts:allowance-reader": [
     "consent",
@@ -631,6 +643,13 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     ],
     "kind=save-rules": ["consent", "Which tasks may use which secret is the captain's consent"],
     "kind=forget": ["destructive", "Forgetting a secret deletes it"],
+    "kind=allow-always": ["consent", "Always allowed lets the crew use a secret with no question"],
+    "kind=stop-allow-always": [
+      "consent",
+      "Whether a secret is always allowed is the captain's consent",
+    ],
+    projects: ["consent", "The projects an Always allowed covers"],
+    computers: ["consent", "The computers an Always allowed covers"],
     "kind=end-allowance": [
       "consent",
       "Which task's program may use a secret is the captain's consent",
@@ -662,7 +681,7 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     password: ["credential", "The keyring password the captain types for a screenless home"],
     proof: [
       "consent",
-      "The approving Mac’s signature binds the captain’s confirmation to one removal",
+      "The approving Mac’s signature binds the captain’s confirmation to one removal or Always allowed change",
     ],
   },
   "inf:devices:invite": {

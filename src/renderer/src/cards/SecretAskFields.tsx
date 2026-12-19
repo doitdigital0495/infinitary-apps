@@ -1,7 +1,14 @@
-import { SECRET_ASK_CARD_WORDS, type SecretAskField } from "@shared/secrets";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  SECRET_ASK_CARD_WORDS,
+  type SecretAskField,
+  type SecretKeepInput,
+  type SecretLinkTargetInput,
+} from "@shared/secrets";
 import type React from "react";
-import { useEffect, useRef } from "react";
-import { SecretField, type SecretFieldHandle } from "../design";
+import { useEffect, useRef, useState } from "react";
+import { Button, SecretField, type SecretFieldHandle } from "../design";
+import { OnePasswordPicker } from "../settings/OnePasswordLinkForm";
 
 /**
  * The masked fields of an ask to keep a secret (docs/secrets.md, "Asking to
@@ -11,9 +18,8 @@ import { SecretField, type SecretFieldHandle } from "../design";
  * version it replaces, at the body's measure (INF-5516's plan). The values
  * stay in these inputs alone, never in a store, a card answer or the body's
  * frame, until Save reads them (`readSecretValues`) and sends them with the
- * button's one-time pass. Tab reaches each field; Enter moves to the next
- * and, in the last, saves. Each field keeps the line breaks of a pasted key
- * (`SecretField`).
+ * button's one-time pass. When 1Password is connected, each new field also
+ * offers "Choose from 1Password" to link a live item instead of copying a value.
  */
 export function SecretAskFields({
   cardId,
@@ -27,15 +33,42 @@ export function SecretAskFields({
   onKeep: () => void;
 }) {
   const inputs = useRef(new Map<string, SecretFieldHandle>());
+  const [opConnected, setOpConnected] = useState(false);
+  const [pickingField, setPickingField] = useState<string | null>(null);
+  const [linkedTargets, setLinkedTargets] = useState<ReadonlyMap<string, SecretLinkTargetInput>>(
+    () => new Map(),
+  );
+  const linkedRef = useRef(linkedTargets);
+  linkedRef.current = linkedTargets;
+
+  useEffect(() => {
+    let live = true;
+    void window.infinitary.secrets
+      .view()
+      .then((view) => {
+        if (live) setOpConnected(view.onepasswordConnected === true);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
   useEffect(() => {
     const reader: SecretFieldsReader = {
       read: () =>
-        fields.map((field) => ({
-          field: field.id,
-          value: inputs.current.get(field.id)?.value ?? "",
-        })),
+        fields.map((field) => {
+          const linked = linkedRef.current.get(field.id);
+          if (linked) return { field: field.id, value: "", linked };
+          return {
+            field: field.id,
+            value: inputs.current.get(field.id)?.value ?? "",
+          };
+        }),
       clear: () => {
         for (const input of inputs.current.values()) input.value = "";
+        setLinkedTargets(new Map());
+        setPickingField(null);
       },
     };
     readers.set(cardId, reader);
@@ -43,6 +76,7 @@ export function SecretAskFields({
       if (readers.get(cardId) === reader) readers.delete(cardId);
     };
   }, [cardId, fields]);
+
   // A field the card no longer asks for leaves nothing behind.
   useEffect(
     () => () => {
@@ -50,6 +84,7 @@ export function SecretAskFields({
     },
     [],
   );
+
   const words = SECRET_ASK_CARD_WORDS;
   return (
     <fieldset
@@ -71,6 +106,8 @@ export function SecretAskFields({
       <legend style={HIDDEN}>{words.fields}</legend>
       {fields.map((field, at) => {
         const id = `secret-ask-${cardId}-${field.id}`;
+        const picked = linkedTargets.get(field.id);
+        const picking = pickingField === field.id;
         return (
           <div key={field.id} style={{ minWidth: 0 }}>
             <div
@@ -100,24 +137,98 @@ export function SecretAskFields({
                   {words.replaces(field.replaces.version)}
                 </span>
               ) : null}
+              {opConnected && !field.replaces && !picked ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
+                  data-secret-ask-op={field.id}
+                  onClick={() => setPickingField(picking ? null : field.id)}
+                >
+                  {m.secretsAskChooseOnePassword()}
+                </Button>
+              ) : null}
             </div>
-            <SecretField
-              id={id}
-              data-secret-ask-field={field.id}
-              placeholder={words.placeholder}
-              handle={(handle) => {
-                if (handle) inputs.current.set(field.id, handle);
-                else inputs.current.delete(field.id);
-              }}
-              disabled={disabled}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                event.preventDefault();
-                const next = fields[at + 1];
-                if (next) inputs.current.get(next.id)?.focus();
-                else onKeep();
-              }}
-            />
+            {picked ? (
+              <div
+                data-secret-ask-linked={field.id}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "var(--space-2)",
+                  padding: "var(--space-2) var(--space-3)",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--line-2)",
+                  background: "var(--bg-2)",
+                  fontSize: "var(--text-sm)",
+                  color: "var(--fg-1)",
+                }}
+              >
+                <span>
+                  {m.secretsAskLinkedReady({
+                    vault: picked.vaultName,
+                    item: picked.itemName,
+                    field: picked.fieldName,
+                  })}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => {
+                    setLinkedTargets((prev) => {
+                      const next = new Map(prev);
+                      next.delete(field.id);
+                      return next;
+                    });
+                  }}
+                >
+                  {m.secretsAskTypeValue()}
+                </Button>
+              </div>
+            ) : picking ? (
+              <div
+                style={{
+                  padding: "var(--space-2)",
+                  borderRadius: "var(--radius-sm)",
+                  border: "1px solid var(--line-2)",
+                  background: "var(--bg-2)",
+                }}
+              >
+                <OnePasswordPicker
+                  disabled={disabled}
+                  onPicked={(target) => {
+                    setLinkedTargets((prev) => {
+                      const next = new Map(prev);
+                      next.set(field.id, target);
+                      return next;
+                    });
+                    setPickingField(null);
+                  }}
+                />
+              </div>
+            ) : (
+              <SecretField
+                id={id}
+                data-secret-ask-field={field.id}
+                placeholder={words.placeholder}
+                handle={(handle) => {
+                  if (handle) inputs.current.set(field.id, handle);
+                  else inputs.current.delete(field.id);
+                }}
+                disabled={disabled}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  const next = fields[at + 1];
+                  if (next) inputs.current.get(next.id)?.focus();
+                  else onKeep();
+                }}
+              />
+            )}
           </div>
         );
       })}
@@ -142,15 +253,15 @@ const HIDDEN: React.CSSProperties = {
 };
 
 type SecretFieldsReader = {
-  read: () => { field: string; value: string }[];
+  read: () => SecretKeepInput["values"];
   clear: () => void;
 };
 
 /** The drawn ask fields, by card id: only Save reads them. */
 const readers = new Map<string, SecretFieldsReader>();
 
-/** What the captain typed into a card's ask fields, read now; undefined where none are drawn. */
-export function readSecretValues(cardId: string): { field: string; value: string }[] | undefined {
+/** What the captain typed or linked in a card's ask fields, read now; undefined where none are drawn. */
+export function readSecretValues(cardId: string): SecretKeepInput["values"] | undefined {
   return readers.get(cardId)?.read();
 }
 

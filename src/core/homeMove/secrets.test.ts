@@ -309,6 +309,48 @@ describe("Secrets crossing in a move", () => {
     taken.dispose();
   });
 
+  // Intent: a credential linked from 1Password crosses with the stored ones.
+  // Its connection's record crosses in `integrations/`, so the link keeps naming it.
+  it("takes a linked credential along, sealed beside the values, and the new home lists it under the same connection", async () => {
+    const { oldSecrets, lock, to, outgoing, progress } = await secretsMove();
+    const target = {
+      source: "onepassword" as const,
+      vaultId: "vault-staging",
+      vaultName: "Infinitary Staging",
+      itemId: "item-grafana",
+      itemName: "Grafana Read-Only",
+      fieldId: "field-token",
+      fieldName: "credential",
+    };
+    oldSecrets.settings.setLinkedTargetResolver(async (picked) => ({
+      ...picked,
+      connection: "c-moved-onepassword",
+    }));
+    const { saved } = await oldSecrets.settings.putLink({
+      label: "Grafana token",
+      environment: "Staging",
+      target,
+    });
+    expect((await outgoing.start("mini")).ok).toBe(true);
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(readSealedSecrets(to.homeData)?.links).toBeDefined();
+
+    const newSecrets = secretsAt(join(to.homeData, "secrets"), disposableCustody());
+    const taken = takingOver(to.homeData, newSecrets, lock, { pollMs: 5 });
+    await taken.adopt();
+    expect((await newSecrets.settings.view()).entries).toMatchObject([
+      { ref: "calendar" },
+      {
+        ref: saved?.ref,
+        label: "Grafana token",
+        linked: { connection: "c-moved-onepassword", itemName: target.itemName },
+      },
+    ]);
+    await newSecrets.use("after-linked-move");
+    expect(newSecrets.sent).toEqual([`Bearer ${MOVED_TOKEN}`]);
+    taken.dispose();
+  });
+
   it("starts no move when the confirmation here is refused, and the destination drops the lock it made for it", async () => {
     const { oldSecrets, lock, to, outgoing, progress, orders, old } = await secretsMove();
     oldSecrets.confirmation.answer = false;

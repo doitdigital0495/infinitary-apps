@@ -8,10 +8,11 @@ export type OwnBranchMove = { to: string; formerHead?: string; text: string };
  * The builder rebuilt the task's work on another branch (docs/forge.md,
  * "A rebuild on a new branch"): `to` becomes the task's own branch, so
  * every reading, card, batch and review follows it. The old branch's story
- * ledger keeps its name, its tip is kept in `formerBranches`, and every
- * fact a reading took of the old branch goes, as a selection of another
- * change drops the facts it read (`TaskDeliveries.selectOwnChange`). The
- * caller checks who may move it (`declareRebuild`); this only writes.
+ * ledger keeps its name, its tip is kept in `formerBranches`, every fact a
+ * reading took of the old branch goes (as a selection of another change drops
+ * the facts it read in `TaskDeliveries.selectOwnChange`), and `home_copy` is
+ * cleared so the rebuilt branch starts afresh. The caller checks who may move
+ * it (`declareRebuild`); this only writes.
  */
 export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMove): void {
   writer.write(() => {
@@ -25,10 +26,16 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
       ledger.branch ? ledger : { ...ledger, branch: from },
     );
     const received = record.shape?.home_copy;
+    let shape = record.shape;
+    // What the home last brought belonged to the old branch; the rebuilt branch starts afresh,
+    // and any in-progress placed branch rebuild settles in this same write.
+    if (shape?.home_copy) shape = withShapeKey(shape, "home_copy", undefined);
+    if (shape?.branch_rebuild !== undefined)
+      shape = withShapeKey(shape, "branch_rebuild", undefined);
     writer.patch(id, {
       branch: move.to,
+      ...(shape !== record.shape ? { shape } : {}),
       updatedAt: at,
-      ...(received ? { shape: withShapeKey(record.shape, "home_copy", undefined) } : {}),
     });
     writer.writeDeliveryRecords(id, {
       formerBranches: [

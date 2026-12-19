@@ -1339,7 +1339,9 @@ export class AxiChannel {
             help:
               receipt.reason === "confirmation"
                 ? SECRETS_CHECK_WORDS.cannotConfirm
-                : SECRETS_CHECK_WORDS.refused,
+                : receipt.reason === "onepassword-prompt" && receipt.where
+                  ? SECRETS_CHECK_WORDS.onePasswordPrompt(receipt.where)
+                  : SECRETS_CHECK_WORDS.refused,
           };
         }
         case "secrets.bring": {
@@ -1360,7 +1362,13 @@ export class AxiChannel {
           const bring = await secrets.bringStatus?.(id);
           if (bring) return { bring };
           const receipt = await secrets.status(id);
-          if (receipt) return { receipt };
+          if (receipt) {
+            return receipt.state === "unavailable" &&
+              receipt.reason === "onepassword-prompt" &&
+              receipt.where
+              ? { receipt, help: SECRETS_CHECK_WORDS.onePasswordPrompt(receipt.where) }
+              : { receipt };
+          }
           // An ask answers by the id it was asked with: waiting, or how it ended, never a value.
           const ask = await secrets.askStatus?.(id);
           if (ask)

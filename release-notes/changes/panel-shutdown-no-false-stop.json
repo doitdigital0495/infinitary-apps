@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "panel-shutdown-no-false-stop",
+      "kind": "fix",
+      "area": "other",
+      "title": "Quitting the app or restarting a computer no longer marks healthy panels as stopped",
+      "body": "When the app quits cleanly or a Linux computer restarts, panel background workers are now stopped before the rest of shutdown runs so healthy panels are not recorded as having exited on their own and start again cleanly on the next launch instead of showing a stopped mark. Panels that genuinely crash or stop responding outside shutdown are still stopped and marked as before.",
+      "picture": {
+        "dark": "panel-shutdown-no-false-stop-dark.webp",
+        "light": "panel-shutdown-no-false-stop-light.webp",
+        "alt": "The Open items side panel after a clean restart showing two open items and no stopped status mark beside its title"
+      },
+      "noDocsSite": "No docs site page describes the shutdown behavior of panel background workers.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

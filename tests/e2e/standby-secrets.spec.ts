@@ -1,10 +1,10 @@
-import { cpSync } from "node:fs";
+import { cpSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { joinHome } from "../../src/core/helper/join";
 import type { FreshAuthentication } from "../../src/core/secrets/approvals";
 import { STANDBY_COPY, STANDBY_DIR } from "../../src/core/standby/keeper";
-import { readSealedSecrets } from "../../src/core/standby/sealedSecrets";
+import { readSealedSecrets, SEALED_SECRETS_FILE } from "../../src/core/standby/sealedSecrets";
 import { STANDBY_WORDS } from "../../src/core/standby/words";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { secretName } from "../../src/shared/secretNames";
@@ -17,6 +17,13 @@ import { cardBody } from "./frames";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import type { LaunchedApp } from "./launch";
+import {
+  connectAccount,
+  LINKED,
+  linkCredential,
+  linkedAccount,
+  runWithLinked,
+} from "./linkedCredential";
 import { heroShot, regionShot } from "./pictures";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingsSection } from "./settings";
@@ -33,15 +40,20 @@ import { pressKey, runFromSearch } from "./windowKeys";
  * copy on both and keeps Secrets on Mac mini alone, confirming there once.
  * A changed secret reaches Mac mini's copy. Then a first mate starts from Mac
  * mini's copy, as a takeover starts one, with Mac mini's lock, and runs an
- * approved use with the changed value and no restore by hand.
+ * approved use with the changed value and no restore by hand. A credential
+ * linked from 1Password after the copy was first sealed comes along the same
+ * way: its row is there and a run reads its live value, with nothing linked
+ * again.
  *
  * Promised result: Mac mini's Ready list reads its Secrets kept after one
  * confirmation there; Mac Studio was never asked and holds no lock; Mac
  * mini's copy carries the changed value sealed; the first mate started from
  * that copy sends the changed value on the captain's Allow once, with no
- * saved decision carried over.
+ * saved decision carried over, and runs with the linked credential too; the
+ * copy's file names nothing of where that credential lives.
  * Data: an invented calendar credential, changed once; a broker whose
- * transport records what it would send instead of reaching the network.
+ * transport records what it would send instead of reaching the network; and
+ * one item in an invented 1Password account both homes reach.
  * Completion signal: the Ready list's secrets line, the copy's sealed file,
  * and the use's completed state on the new home.
  * Platform prerequisites: none; it runs on Linux and the Mac.
@@ -131,10 +143,15 @@ async function keepSecret(home: LaunchedApp, value: string): Promise<void> {
 
 test("Secrets kept with a copy: confirmed once there, sealed with each change, and an approved use runs on a first mate started from that copy", async () => {
   test.setTimeout(300_000);
-  const env = { ...MACBOOK, INFINITARY_CONNECTION_LOOPBACK_PORT: String(await claimedPort()) };
+  const env = {
+    ...MACBOOK,
+    INFINITARY_CONNECTION_LOOPBACK_PORT: String(await claimedPort()),
+    INFINITARY_STAND_IN_ONEPASSWORD: linkedAccount(),
+  };
   const home = await launchSecrets({ env });
   apps.push(home);
   await keepSecret(home, TOKEN);
+  await connectAccount(home);
   const mini = await computer(home, "Mac mini");
   const studio = await computer(home, "Mac Studio");
   const rowOf = (there: Computer) => selectDevice(home.page, there.deviceId);
@@ -200,6 +217,26 @@ test("Secrets kept with a copy: confirmed once there, sealed with each change, a
       .not.toBe(before);
   });
 
+  const linked = await test.step("a credential linked from 1Password reaches it too", async () => {
+    const ref = await linkCredential(home);
+    await expect
+      .poll(() => (readSealedSecrets(copyOf(mini))?.links?.length ?? 0) > 0, { timeout: 30_000 })
+      .toBe(true);
+    // The copy keeps a link sealed: where it points is as private as the values beside it.
+    const sealed = readFileSync(join(copyOf(mini), SEALED_SECRETS_FILE), "utf8");
+    for (const name of [LINKED.label, ...Object.values(LINKED.target)])
+      if (name !== LINKED.target.source) expect(sealed).not.toContain(name);
+    // The service account token is a hidden entry of its own beside the captain's secret.
+    const entries = await home.app.evaluate(async () =>
+      (
+        await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.view()
+      ).entries.map((entry) => entry.ref),
+    );
+    expect(entries).toHaveLength(3);
+    expect(entries).toEqual(expect.arrayContaining([SECRET.ref, ref]));
+    return { ref, entries: entries.sort() };
+  });
+
   // The takeover itself: the home stops, and a first mate starts on Mac mini
   // from its copy, with Mac mini's own lock and a Secrets custody of its own.
   for (const run of runs.splice(0)) await run.stop();
@@ -256,10 +293,10 @@ test("Secrets kept with a copy: confirmed once there, sealed with each change, a
           const view = await (
             globalThis as SecretsJourneyGlobal
           ).secretsJourney.core.services.secrets.view();
-          return { refs: view.entries.map((entry) => entry.ref), rules: view.rules.length };
+          return { refs: view.entries.map((entry) => entry.ref).sort(), rules: view.rules.length };
         }),
       )
-      .toEqual({ refs: [SECRET.ref], rules: 0 });
+      .toEqual({ refs: linked.entries, rules: 0 });
     const receipt = await app.evaluate(async () =>
       (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.broker(
         {
@@ -298,5 +335,17 @@ test("Secrets kept with a copy: confirmed once there, sealed with each change, a
     expect(
       await app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.readProbe),
     ).toEqual({ deliveries: 1, credentialMatched: true });
+  });
+
+  await test.step("the linked credential is in its list and a run reads its live value there", async () => {
+    const { app, page } = newHome;
+    await runFromSearch(app, page, "settings.secrets");
+    const section = settingsSection(page, "secrets");
+    await expect(section.locator("summary", { hasText: LINKED.label })).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(await runWithLinked(newHome, linked.ref, "linked-after-takeover")).toEqual({
+      state: "completed",
+      exitCode: 11,
+    });
   });
 });

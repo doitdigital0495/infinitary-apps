@@ -55,8 +55,13 @@ export const placedSecretReceiptSchema = z.strictObject({
   request: z.string().min(1),
   state: secretStateSchema,
   exitCode: z.number().int().optional(),
-  /** Why an unavailable use asked nothing, to a computer listing `secret-use-confirmation`. */
-  reason: z.literal("confirmation").optional(),
+  /**
+   * Why an unavailable use asked nothing (`confirmation`, to a computer listing
+   * `secret-use-confirmation`) or ended waiting on 1Password's prompt
+   * (`onepassword-prompt` with `where`, to one listing `secrets-onepassword-desktop`).
+   */
+  reason: z.enum(["confirmation", "onepassword-prompt"]).optional(),
+  where: z.string().min(1).optional(),
 });
 
 /**

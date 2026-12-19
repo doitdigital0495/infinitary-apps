@@ -1,9 +1,11 @@
 FROM docker.io/library/ubuntu@sha256:b7521181b30c566b297c6b60a0a59124213353c05552c67c76285ffef2866486
 
 ENV DEBIAN_FRONTEND=noninteractive
+# Staged by setup.sh from the host's ca-certificates package rather than tracked in git.
 COPY isrg-root-x1.pem /etc/ssl/certs/ca-certificates.crt
 # Historical snapshot metadata can expire; apt still verifies its Ubuntu signature.
-RUN rm -f /etc/apt/sources.list.d/ubuntu.sources \
+RUN echo '22b557a27055b33606b6559f37703928d3e4ad79f110b407d04986e1843543d1  /etc/ssl/certs/ca-certificates.crt' | sha256sum -c - \
+    && rm -f /etc/apt/sources.list.d/ubuntu.sources \
     && printf 'deb https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble main universe\ndeb https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble-updates main universe\ndeb https://snapshot.ubuntu.com/ubuntu/20261214T000000Z noble-security main universe\n' > /etc/apt/sources.list \
     && apt-get -o Acquire::Check-Valid-Until=false update \
     && apt-get install -y --no-install-recommends \

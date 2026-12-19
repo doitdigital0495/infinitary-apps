@@ -2,7 +2,7 @@
 
 Task-system phase P5 (design record `fm-homes/mini-default/data/fm3000-task-system-design-s1/report.md`, sections 5, 9.1 and 12).
 The record is durable: a task row, its timeline and its session JSONL are never deleted by success (captain decision D2, amending D-13), and the D-13 purge in Settings is the one control that deletes the record.
-Words from outside are the one exception inside a kept session: a note takes their place after their days, when the captain deletes them in Data, or (for that provider's data alone) when the captain removes Google or a bank connection ("Words from outside").
+Words from outside are the one exception inside a kept session: a note takes their place after their days, when the captain deletes them in Data, or (for that provider's data alone) when the captain removes Google or a bank or ClickUp connection ("Words from outside").
 This document is what keeps that durable record honest at scale: what is bounded, what leaves the box on request, which of a closed task's files go on their own, and what is measured but not pruned.
 
 ## What is bounded
@@ -228,9 +228,9 @@ A scrub of closed crewmate sessions, if the captain asks for one, rewrites tool 
 
 ## Words from outside
 
-What an integration hands an agent from a kind that fences its words — Google's Gmail, Calendar, Drive, Docs and Sheets (`google-data`, [Integrations](integrations.md#data-from-outside)) and read-only Bank accounts (`bank-data`, [Integrations](integrations.md#banks)) — stays in saved conversations only for the days that kind declares (`IntegrationBinding.kept`).
-Both keep 30 days, the same as the Claude client's own sweep (`GOOGLE_DATA_KEPT`, `BANK_DATA_KEPT`, the captain's INF-952 and INA-105 answers).
-Once they pass, a note (`[Google content deleted]` or `[bank data deleted]`, or `[Gmail and Calendar content deleted]` in an earlier version) takes the place of each passage, and the conversation stays (the captain's INF-952 answer: "Yes, replace the passage and keep the conversation").
+What an integration hands an agent from a kind that fences its words — Google's Gmail, Calendar, Drive, Docs and Sheets (`google-data`, [Integrations](integrations.md#data-from-outside)) and read-only Bank accounts (`bank-data`, [Integrations](integrations.md#banks)) and ClickUp (`clickup-data`, [Integrations](integrations.md#clickup)) — stays in saved conversations only for the days that kind declares (`IntegrationBinding.kept`).
+All keep 30 days, the same as the Claude client's own sweep (`GOOGLE_DATA_KEPT`, `BANK_DATA_KEPT`, `CLICKUP_DATA_KEPT`, the captain's INF-952, INA-105 and INA-236 answers).
+Once they pass, a note (`[Google content deleted]`, `[bank data deleted]` or `[ClickUp data deleted]`, or `[Gmail and Calendar content deleted]` in an earlier version) takes the place of each passage, and the conversation stays (the captain's INF-952 answer: "Yes, replace the passage and keep the conversation").
 The Delete button in Settings → Integrations' Data section does the same at once for every kept kind read so far (`inf:retention:delete-outside`) and clears the local bank cache (while keeping 24-hour bank read-budget timestamps separate), and the captain can ask the first mate for it (`delete-outside`).
 Removing Google or a bank row from Settings → Integrations deletes only that provider's saved conversation spans, rule runs, and hand-over files without erasing another provider's saved content (`IntegrationsServiceOptions.deleteOutside(label)`); shared panel stores cannot separate keys by provider label, so they remain under ordinary 30-day age-based retention and are cleared whole only by the global Delete button.
 Its answer says how many conversations changed, how many are cleaned once their work pauses, and how many on each computer that runs work follow once it is back in reach or Infinitary there is updated (`elsewhere`).

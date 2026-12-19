@@ -9,7 +9,9 @@ source:
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "bd924c79431a8e1e"
+    "2ba05253601f7d79"
+  "#clickup":
+    "7795b830cca2d436"
   "#mcp-servers":
     "c0484ebbf4f55513"
   "#on-a-computer-your-organization-manages":
@@ -20,6 +22,10 @@ source:
     "ac4e0d07820e5b76"
   "#outlook":
     "d6e0eee355680436"
+  "#mollie":
+    "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -34,6 +40,8 @@ source:
     "2b9ff9c62d57a5ba"
   "#next":
     "505f7c24335e55d4"
+  "#1password":
+    "f8b40f091bfc5b65"
 title: 集成
 description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让你的大副和船员能够访问它们，并选择每一项可以不经询问就做什么。
 ---
@@ -108,7 +116,7 @@ Google 不会审核它，不显示警告，也不会在 7 天后结束它的登�
    - 按 Continue，然后按 Download JSON。
 
    其他都保持原样。
-3. 把这个文件拖到“**把客户端文件拖到这里**”上，或用“**选择文件**”选中它，或把它的内容粘贴到“**客户端文件**”中。
+3. Infinitary 会将令牌隐藏保存在 Secrets 中，列出可访问的保险库，建议使用只读令牌，并在其覆盖多个保险库时发出警告。
 4. 点击“**保存并登录**”。
 5. 阅读“**连接 Google 之前**”：Infinitary 会使用你账户中的哪些内容、这些内容会去往哪里，以及保留多久。
 6. 点击“**接受并继续前往 Google**”，或点击“**取消**”，不向 Google 请求任何东西。
@@ -183,12 +191,29 @@ Infinitary 把你的邮件、日程和文件交给大副和船员时，会标记
 3. 打开 Enable Banking Control Panel，创建仅包含 **Account Information** 的 Production 应用（免费受限模式），填写必填的联系邮箱、隐私政策网址和条款网址，粘贴重定向地址（`https://enablebanking-callback.invalid/callback`），并保存后上传公钥证书（`.pem`）。
 4. 在 Enable Banking Control Panel（免费受限模式）中激活应用，并将每个要读取的银行账户关联到该应用。
 5. 粘贴**应用 ID** 并点击**保存并继续**。
-6. 选择银行（例如 Rabobank 或 Knab）与账户类型（**个人**或**企业**），然后点击**前往银行**。
-7. 在银行应用或浏览器中批准只读访问。当浏览器停在无法访问的页面时，从地址栏复制完整地址，粘贴到**返回地址**中，并点击**完成关联**。
+6. 选择银行（列表包含 Rabobank、Knab、Revolut 和 PayPal）与账户类型（**个人**或**企业**），然后点击**前往银行**。
+7. 在银行应用或浏览器中批准只读访问。当浏览器停在无法访问的页面时，从地址栏复制完整地址，粘贴到**返回地址**中，并点击**完成关联**。关联同一家银行的第二个账户会获得清晰的编号名称（例如 `PayPal 2`）；第二个 PayPal 账户最好在浏览器的隐私窗口中关联，否则 PayPal 登录会复用第一个账户。
 
 每家银行行提供三个只读操作——**accounts**、**balances** 和 **transactions**——默认均为 **Asks you**。Infinitary 中不存在任何支付路径。读取使用短期本地缓存（标明缓存时长），并将每个账户每 24 小时的实时读取限制在 4 次以内。银行响应标记为外部数据（`bank-data`），30 天后或在 **Data** 中立即替换为提示。授权最长 180 天，到期前一周显示提醒；移除时会在 Enable Banking 结束会话并忘记 Secrets 中的密钥。
 
 缓存的余额和交易记录会在 30 天后过期，也可通过标签页底部**数据**中的**删除**立即清除（24 小时读取次数上限的时间戳单独保留）。
+
+## ClickUp {#clickup}
+
+ClickUp 通过你的个人 API 令牌连接，令牌能访问的每个工作区各占一行。
+
+1. 在 ClickUp 中打开你的头像，选择**设置**和**应用**，复制你的个人 API 令牌。
+2. 在**设置 → 集成**的**连接**中点击 **ClickUp**。
+3. 将令牌粘贴到输入框，点击**连接 ClickUp**。
+
+Infinitary 会向 ClickUp 检查令牌，把它保存在[密钥](/zh-hans/secrets/)中，对你的船员隐藏，并且只发送到 `api.clickup.com`。
+每一行提供三个操作：**read**、**change** 和 **comment**，全部从 **询问你** 开始。
+**change** 和 **comment** 每次针对一个位置询问：一个 ClickUp 列表、一个 Doc、一个聊天频道或消息，或一个工作区的时间条目。
+没有任何操作能删除任务、列表、评论或文档。
+ClickUp 的速率限制拦下读取时，Infinitary 会等待并重试；更改或评论只发送一次，不会替你重复。
+ClickUp 的回答会标记为来自外部的数据（`clickup-data`），在已保存的对话中 30 天后，或立即通过标签页底部的**数据**，替换为一条说明。
+当 ClickUp 不再接受令牌时，该行显示**重新登录**，会打开令牌输入框。
+移除最后一行会让密钥中的令牌被忘记。
 
 ## MCP 服务器 {#mcp-servers}
 
@@ -281,6 +306,34 @@ Infinitary 把你的 Microsoft 登录保存在[机密](/zh-hans/secrets/)中，�
 连接器仅开放 `list_mail`（收件箱、草稿和已发送邮件）、`read_mail`（不含附件的纯文本）以及无收件人的 `create_draft`，并拒绝发送、回复、转发、编辑、删除、收件人、附件和共享邮箱。
 三项操作均默认设为**先询问你**，返回的邮件内容会作为不受信任的外部数据加围栏交给代理，且保存草稿的审批卡片仅提供**仅这一次**（不提供**始终允许**或**为此任务允许**）。
 移除该行会停止本地连接器、从[机密](/zh-hans/secrets/)中清除其保存的登录，并引导你前往 Microsoft 账户权限页面一并撤销应用授权。
+
+#### Mollie {#mollie}
+
+**MCP 服务器**旁的 **Mollie** 通过 Mollie 官方 MCP 服务器（`https://mcp.mollie.com/mcp`）以只读方式连接你的 Mollie 账户。
+
+1. 点击 **Mollie**，在浏览器中登录 Mollie 并批准只读访问权限。
+2. Infinitary 仅向 Mollie 请求读取权限；如果 Mollie 授予了任何写入权限，Infinitary 会拒绝此次登录且不保存任何内容。
+
+已知的列表和查询工具属于读取操作，默认处于**询问你**状态。
+其他所有 Mollie 工具（包括 Mollie 日后新增的工具）默认均处于关闭状态。
+Infinitary 会将你的 Mollie 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
+
+#### Rentman {#rentman}
+
+**MCP 服务器**旁的 **Rentman** 通过 Rentman 官方 MCP 服务器（`https://mcp.rentman.net/mcp`）连接你的 Rentman 账户。
+
+1. 点击 **Rentman**，在浏览器中登录 Rentman。
+2. 你已在该地址添加的 MCP 服务器会在更新时变为此连接，无需重新登录。
+
+Rentman 的每个工具在一次调用中同时包含读取和更改，因此 Infinitary 用四个操作取代它们：
+
+- **从 Rentman 读取**用于列出、查询和描述记录，默认处于**询问你**状态。
+- **更改 Rentman**用于创建和更新记录，默认处于**询问你**状态；长期许可只适用于一类记录，例如项目。
+- **在 Rentman 中删除**默认关闭，开启后每次都会询问。
+- **向 Rentman 发送反馈**默认关闭，开启后每次都会询问。
+
+Rentman 日后新增的任何内容都按更改处理，但日后新增的删除或移除除外，它们归入删除操作。
+Infinitary 会将你的 Rentman 登录凭据保存在[密钥](/zh-hans/secrets/)中，所有返回内容都会作为不可信的外部数据隔离后再交给大副和船员。
 
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}
 
@@ -413,3 +466,17 @@ Gmail 自动化会在邮件到达后约六分钟内得知哪个会话收到了�
 
 - [机密](/zh-hans/secrets/)
 - [自动化](/zh-hans/automation/)
+
+## 1Password {#1password}
+
+1Password 会连接 1Password 服务账户，作为 [Secrets](/zh-hans/secrets/#link-from-1password) 的实时来源。
+它不向代理开放任何操作：大副和船员不会浏览你的保险库，也不会直接调用 1Password。
+
+暂不提供你自己的账户：在 1Password 能够不读取值而用稳定 ID 指明字段之前，设置会关闭这个选项，Mac 上也一样。目前请使用服务账户。
+
+1. 在 **连接** 下选择 **1Password**。
+2. 选择 **服务账户**，将其令牌粘贴到隐藏的令牌框中，然后选择 **连接 1Password**。
+3. Infinitary 会将令牌隐藏保存在密钥中，列出可访问的保险库，并在令牌具备写入权限或可访问多个保险库时发出警告。
+
+建议使用仅限单个专用保险库的只读服务账号。
+选择 **更换令牌** 进行轮换，或选择 **断开连接** 遗忘令牌并移除所有已关联的 1Password 项目。

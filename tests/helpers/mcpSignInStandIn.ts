@@ -43,7 +43,11 @@ export type SignInStandInOptions = {
   /** The scopes the server's document lists, named by no 401, as Slack's server answers. */
   listed?: readonly string[];
   /** The scope the token answer grants, whatever the page was asked for. */
-  grant?: string;
+  grant?:
+    | string
+    | { omit: true }
+    | { raw: unknown }
+    | (() => string | { omit: true } | { raw: unknown } | undefined);
 };
 
 type Client = { id: string; redirects: string[]; secret?: string; scopes?: readonly string[] };
@@ -66,6 +70,8 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   issuer: string;
   /** Every client that registered, by id. */
   clients: Map<string, Client>;
+  /** Raw JSON bodies sent to `/register`, in order. */
+  registrations: Record<string, unknown>[];
   /** The scope each sign-in page was asked for, in order, empty when it named none. */
   scopesAsked: string[];
   /** Each renewal's lasting key, in order. */
@@ -74,6 +80,15 @@ export type SignInStandIn<Server extends SignedInServer = NotesHttpServer> = {
   renewalsAsked: string[];
   /** Every token revoked, in order. */
   revoked: string[];
+  /** Every Bearer token seen on `/mcp` requests (empty string when absent), including rejected ones. */
+  bearersSeen: string[];
+  /** Every computed `/token` renewal response, in order (captured before `onRenewal` pauses). */
+  renewalResponses: Array<{ status: number; body: Record<string, unknown> }>;
+  /** Optional hook awaited after computing a `refresh_token` response and before sending it. */
+  onRenewal?: (
+    refresh: string,
+    planned: { status: number; body: Record<string, unknown> },
+  ) => Promise<void> | void;
   /** How many times the sign-in's document was asked for. */
   readonly documentsAsked: number;
   /** The access keys the server still takes. */
@@ -135,12 +150,16 @@ export async function serveSignIn<Server extends SignedInServer>(
       ...(options.ownApp.scopes ? { scopes: options.ownApp.scopes } : {}),
     });
   const scopesAsked: string[] = [];
+  const registrations: Record<string, unknown>[] = [];
   const codes = new Map<string, Code>();
   const access = new Set<string>();
   const lasting = new Set<string>();
+  const lastingScopes = new Map<string, string | undefined>();
   const renewals: string[] = [];
   const renewalsAsked: string[] = [];
   const revoked: string[] = [];
+  const bearersSeen: string[] = [];
+  const renewalResponses: Array<{ status: number; body: Record<string, unknown> }> = [];
   const token = () => randomBytes(18).toString("base64url");
   let notesOrigin = "";
   let documentsAsked = 0;
@@ -155,13 +174,23 @@ export async function serveSignIn<Server extends SignedInServer>(
       refreshToken = token();
       lasting.add(refreshToken);
     }
-    const scope = options.grant ?? code.scope;
+    const granted = typeof options.grant === "function" ? options.grant() : options.grant;
+    const omitScope = typeof granted === "object" && granted !== null && "omit" in granted;
+    const hasRawScope = typeof granted === "object" && granted !== null && "raw" in granted;
+    const scope = omitScope
+      ? undefined
+      : hasRawScope
+        ? undefined
+        : typeof granted === "string"
+          ? granted
+          : code.scope;
+    if (refreshToken && !omitScope && !hasRawScope) lastingScopes.set(refreshToken, scope);
     return {
       access_token: accessToken,
       token_type: "Bearer",
       expires_in: options.lifetime ?? 3600,
       ...(refresh && !options.rotate ? {} : { refresh_token: refreshToken }),
-      ...(scope ? { scope } : {}),
+      ...(hasRawScope ? { scope: granted.raw } : scope ? { scope } : {}),
     };
   };
 
@@ -188,7 +217,8 @@ export async function serveSignIn<Server extends SignedInServer>(
         return;
       }
       if (request.method === "POST" && url.pathname === "/register" && options.register !== false) {
-        const asked = JSON.parse(raw) as { redirect_uris?: unknown };
+        const asked = JSON.parse(raw) as Record<string, unknown>;
+        registrations.push(asked);
         const redirects = Array.isArray(asked.redirect_uris)
           ? asked.redirect_uris.filter((entry): entry is string => typeof entry === "string")
           : [];
@@ -287,12 +317,17 @@ export async function serveSignIn<Server extends SignedInServer>(
         if (body.get("grant_type") === "refresh_token") {
           const refresh = body.get("refresh_token") ?? "";
           renewalsAsked.push(refresh);
-          if (!lasting.has(refresh) || body.get("resource") !== `${notesOrigin}/mcp`) {
-            json(reply, 400, { error: "invalid_grant" });
-            return;
-          }
-          renewals.push(refresh);
-          json(reply, 200, issue({ scope: SCOPE }, refresh));
+          const valid = lasting.has(refresh) && body.get("resource") === `${notesOrigin}/mcp`;
+          const planned: { status: number; body: Record<string, unknown> } = valid
+            ? {
+                status: 200,
+                body: issue({ scope: lastingScopes.get(refresh) ?? SCOPE }, refresh),
+              }
+            : { status: 400, body: { error: "invalid_grant" } };
+          if (valid) renewals.push(refresh);
+          renewalResponses.push(planned);
+          if (standIn.onRenewal) await standIn.onRenewal(refresh, planned);
+          json(reply, planned.status, planned.body);
           return;
         }
         json(reply, 400, { error: "unsupported_grant_type" });
@@ -323,6 +358,7 @@ export async function serveSignIn<Server extends SignedInServer>(
       return true;
     }
     const bearer = /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
+    bearersSeen.push(bearer ?? "");
     if (standIn.hold?.(bearer, reply)) return true;
     if (bearer && access.has(bearer) && !options.refuseKeys) return false;
     reply.writeHead(401, {
@@ -338,10 +374,13 @@ export async function serveSignIn<Server extends SignedInServer>(
     url: notes.url,
     issuer,
     clients,
+    registrations,
     scopesAsked,
     renewals,
     renewalsAsked,
     revoked,
+    bearersSeen,
+    renewalResponses,
     get documentsAsked() {
       return documentsAsked;
     },

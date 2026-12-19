@@ -5,7 +5,9 @@ import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/autom
 import {
   HOME_ADDED_ADDRESSES,
   MCP_OWN_APPS,
+  MOLLIE_CONNECTOR,
   OUTLOOK_CONNECTOR,
+  RENTMAN_CONNECTOR,
   SIGN_IN_ATTEMPTS,
 } from "@core/connection/cardCompatibility";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
@@ -137,6 +139,7 @@ const SECRETS_PAGE: ReadonlySet<CoreInvokeChannel> = new Set<CoreInvokeChannel>(
   "inf:secrets:shown",
   "inf:secrets:view",
   "inf:secrets:entry",
+  "inf:secrets:link",
   "inf:secrets:action",
   "inf:secrets:history",
 ]);
@@ -855,6 +858,12 @@ export class ViewBackend {
       ...(listsChange(state.homeChanges, MCP_OWN_APPS) ? { mcpOwnApps: true as const } : {}),
       ...(listsChange(state.homeChanges, OUTLOOK_CONNECTOR)
         ? { outlookConnector: true as const }
+        : {}),
+      ...(listsChange(state.homeChanges, MOLLIE_CONNECTOR)
+        ? { mollieConnector: true as const }
+        : {}),
+      ...(listsChange(state.homeChanges, RENTMAN_CONNECTOR)
+        ? { rentmanConnector: true as const }
         : {}),
       ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
         ? { homeUsageTaskSort: true as const }

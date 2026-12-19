@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -32,6 +34,8 @@ source:
     "3555cb855578838e"
   "#when-your-first-mate-moves":
     "eb30b42b53a84d06"
+  "#link-from-1password":
+    "2f8042583ba627da"
 title: Bí mật
 description: Giữ các mật khẩu và khóa mà thủy thủ đoàn của bạn cần, cho phép từng lần dùng trên một thẻ và xem những gì đã dùng chúng.
 ---
@@ -165,6 +169,22 @@ Mỗi quyết định bạn đã lưu bằng **Luôn cho phép** được liệt
 Bạn chỉ lưu một quyết định trên thẻ của một yêu cầu.
 Tại đây bạn có thể **Gỡ bỏ** một quyết định: máy tính của bạn yêu cầu bạn xác nhận, và thủy thủ đoàn sẽ hỏi lại bạn trước lần dùng tiếp theo.
 
+## Luôn cho phép {#always-allowed}
+
+Mỗi bí mật mà thủy thủ đoàn nhìn thấy có một công tắc trên dòng của nó: **Hỏi bạn** hoặc **Luôn cho phép**.
+Bí mật mới bắt đầu ở **Hỏi bạn**, nên hiện một thẻ trừ khi quyết định đã lưu hoặc quyền cho tác vụ bao phủ lần dùng đó.
+
+Chọn **Luôn cho phép**, rồi đánh dấu các dự án và máy tính mà nó áp dụng.
+Bạn chọn ít nhất một dự án và ít nhất một máy tính; máy tính của thuyền phó được đánh dấu sẵn.
+Khi đó thủy thủ đoàn dùng bí mật mà không cần thẻ nếu một chương trình chạy trong bản sao làm việc của tác vụ thuộc dự án đã chọn, trên máy tính đã chọn.
+Mọi bí mật mà một lần chạy nêu tên đều phải cho phép, và quyết định đã lưu là **Không bao giờ** hoặc **Hỏi** vẫn được ưu tiên.
+
+Máy tính của bạn yêu cầu xác nhận mỗi khi bạn bật, thay đổi hoặc quay lại **Hỏi bạn**.
+Nếu máy của bạn không thể xác nhận bạn, hoặc bạn đổi từ một máy khác, một máy đã ghép đôi vốn phê duyệt việc dùng sẽ ký đúng thay đổi đó thay cho máy của bạn.
+Quay lại **Hỏi bạn** chỉ xóa quy tắc này; một quyết định đã lưu hoặc quyền cho tác vụ vẫn có thể bao phủ một lần chạy.
+**Lịch sử dùng** đánh dấu một lần chạy như vậy là luôn được cho phép trong dự án đó.
+**Luôn cho phép** áp dụng cho mọi chương trình thủy thủ đoàn chạy ở đó, không chỉ một lần chạy chính xác, nên chỉ chọn những dự án bạn tin cậy.
+
 ## Duyệt từ điện thoại của bạn {#approve-from-your-phone}
 
 Bạn có thể cho phép một lần dùng từ iPhone hoặc iPad khi bạn không ở cạnh máy tính.
@@ -288,3 +308,18 @@ Nếu máy tính đó đã giữ các bí mật riêng, một thẻ ở đó s�
 Nó không mang theo quyết định đã lưu hay thiết bị duyệt nào, nên mỗi lần dùng sẽ hỏi lại bạn và mỗi điện thoại phải được thiết lập lại.
 
 Xem thêm [Các máy tính khác của bạn](/vi/your-other-computers/#move-your-first-mate) và [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#secrets).
+
+## Liên kết từ 1Password {#link-from-1password}
+
+Sau khi bạn kết nối 1Password trong **Cài đặt**, rồi **Tích hợp**, bằng tài khoản dịch vụ, bạn có thể liên kết các mục trực tiếp từ 1Password mà không sao chép giá trị của chúng vào Infinitary.
+
+1. Chọn **Liên kết từ 1Password** trong **Cài đặt** → **Bí mật**, hoặc chọn **Chọn từ 1Password** trên thẻ yêu cầu của thành viên đội.
+2. Chọn kho, mục và trường theo tên, hoặc dán tham chiếu bí mật 1Password (`op://Vault/Item/field`).
+3. Đặt **Tên** và **Nơi dùng** (tùy chọn), rồi chọn **Liên kết thông tin xác thực**.
+
+Liên kết mới luôn bắt đầu ở mức **Hỏi bạn**.
+Mỗi lần bạn cho phép chạy, Infinitary đọc trực tiếp giá trị hiện tại từ 1Password, chỉ đưa cho chương trình được duyệt và xóa sạch khỏi bộ nhớ mà không lưu đệm.
+**Lịch sử sử dụng** ghi lại tên và ID của kho và mục cùng thời điểm chỉnh sửa gần nhất của mục.
+Mở hàng đã liên kết và chọn **Ngừng chia sẻ** để gỡ liên kết; mục gốc vẫn ở nguyên trong 1Password.
+Các liên kết của bạn nằm trong bản sao lưu đã mã hóa, và đi cùng khi thuyền phó của bạn chuyển đi hoặc khởi động từ một bản sao có giữ bí mật của bạn; các giá trị được liên kết vẫn ở trong 1Password.
+Sau khi khôi phục bản sao lưu trên một máy tính khác, hãy kết nối 1Password ở đó và các liên kết sẽ hoạt động trở lại.

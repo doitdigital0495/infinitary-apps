@@ -6,7 +6,7 @@ It also provides native custody and fresh system authentication for macOS, Linux
 The app supplies that custody and confirmation as its Secrets host capability on the person's own data folder on macOS, Linux and Windows ("In the app"), so the core builds the protected owner, Settings → Secrets and the task command.
 A run on an isolated or chosen data folder, and every other platform, gets no capability and offers no Secrets.
 The explicit host seam lets disposable checks exercise the real controller, trusted cards, secure entry and sealed files without opening a native credential store.
-The Google integration's sign-in, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
+The Google integration's sign-in, the 1Password service account token, the keys and sign-ins of MCP servers a person adds in Integrations, the headers of the reporting connection, the keys of the search services a person adds to Web search and the keys a person gives native decision models are the consumers migrated so far ("App services"); every other consumer in the register keeps its own store.
 
 ## Threat model and the accepted boundary
 
@@ -58,7 +58,7 @@ No command may turn a reference into an agent-readable value.
 
 Every request is checked before its card, and the crew can run the same checks itself first, so the person fills in nothing (INF-1690's plan, piece 3).
 `check` takes the run `inject` would take, from the same shell folder, without a reason or an intent, and `ProtectedSecrets.check` makes the checks `prepare` makes: every named secret is one the crew can use, the working folder exists, no variable is one a recipient keeps from the host, the program is a file from the working folder or on the search path, and a script's `#!` line names an interpreter that resolves.
-It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` the asking task's Allow for this task covers answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
+It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` that Always allowed covers for the asking task's project and the computer the program runs on, or the asking task's Allow for this task, answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
 An unknown and a hidden secret answer alike, and an answer names no value.
 It journals, approves, keeps and runs nothing, and removes the private copies it made while checking.
 The channel adds the host's words for the answer (`SECRETS_CHECK_WORDS`, `commandWords.ts`): what failed and what to change, or whether asking raises a card, runs at once under a saved decision or the task's allowance, or is refused under a saved Never.
@@ -194,6 +194,20 @@ Prepared uses compare the sealed-record revision before consumption and after op
 A prepared use keeps each secret's name, environment label, reference and version from the record it read, so a later replacement never renames what its approval shows.
 This binds an edit or use to its record; it does not turn the value files into a rollback-proof store.
 
+### Linked credentials
+
+A linked credential (`SecretLinks` in `src/core/secrets/links.ts`, `LinkedSecretSource` in `src/core/secrets/linkedSource.ts`) points at an item in an external password manager such as 1Password instead of storing a copy in `values/`.
+Links are sealed in a separate `links/` folder of the Secrets home, with metadata authenticated under the `link-entries` subkey and provider IDs (vault, item and field IDs) AES-256-GCM sealed under the `links` subkey with canonical metadata as AAD.
+An older build that reads only `values/` never lists a link or hands a reference out as a value.
+Linked sources are registered only as trusted code at core composition, never from an agent, IPC or saved file.
+At use, after the durable `consumed` journal line is synced, the owner reads the live value from the registered source, verifies the link record is still unchanged, hands the value to the bound recipient and zero-fills every buffer; no value is cached across uses.
+Every existing pre-check, exact-use card, saved decision, task allowance and journal rule applies identically, and Use history adds the vault and item names, their IDs and the item's last-edited time.
+New links start at Asks you and are added only from the captain's window (Settings -> Secrets picker or pasted `op://` secret reference, or Choose from 1Password on a crew ask card).
+Stop sharing removes a single link and invalidates its waiting uses and task allowances; disconnecting 1Password in Integrations forgets the hidden service account token or account name and removes every link bound to that connection.
+A linked read through the person's own 1Password account waits on 1Password's prompt for at most `SECRET_REQUEST_LIFETIME_MS`; a `LinkedSecretUnavailable` ends the use `unavailable` with a typed `onepassword-prompt` reason and the computer name (`UseReceipt.where`, never in the Settings view), and nothing is read or kept.
+Panels, Automation and app-service brokers (`BrokeredUses`) read only `values/` and never receive linked credentials.
+Recovery backups, standby copies and home moves carry the links with the values: which item each one names, never its value ("Links in a backup, a copy and a move").
+
 ## Protected rules
 
 The authority record (`<userData>/secrets/authority.json`) holds the rules, the enrolled approval devices and the home they bind to, under a revision number.
@@ -205,8 +219,9 @@ An old or absent head beside a pending record remains unavailable while the proc
 A fresh process first reads custody: a matching pending head finishes the save, a readable old head keeps the last committed authority and discards the unconfirmed candidate, and an absent first head discards that candidate and initializes empty authority.
 Locked or unreadable custody discards nothing.
 Restart recovery never retries the discarded proposal, needs no backup and permits a new freshly authenticated save.
-Rules apply to every required secret together: Never precedes Ask, then Allow, and no match asks.
+Rules apply to every required secret together: Never precedes Ask, then an exact-run Allow, then Always allowed ("Always allowed"), and no match asks.
 An Allow rule always names one operation key; there is no wildcard Allow.
+Always allowed is a separate kind, the one allow that names no run, and it widens that rule on purpose ("Always allowed").
 The crew's `check` evaluates a run against the rules without journaling, approving or running anything (see "The crew's pre-check").
 A person calls a rule a saved decision, and makes one only on a use's approval card (see "Saved decisions").
 
@@ -552,6 +567,46 @@ The bound facts are real paths, so a copy whose real path is not the folder the 
 Nothing changes on that computer, which binds and sends the same facts.
 The card's Always allow line says how far a project key reaches (`SECRET_APPROVAL_CARD_WORDS.alwaysProject`): this exact run in this project, on any of the person's computers, from any task; a run with no project key keeps the line naming its computer, or none here.
 
+## Always allowed
+
+Always allowed is a switch on every crew-visible Secrets row, linked or kept, between Asks you (the default) and Always allowed (INA-7's plan, part 3, the captain's answer "Any program the crew runs inside the projects you pick").
+It widens the recorded rule that a lasting Allow names one exact run: an Always allowed secret goes to any program the crew runs inside the working copy of a task of a picked project, on a picked computer, with no Infinitary card and no confirmation per run; 1Password's own prompt for an own-account connection still applies, since it is 1Password's, not Infinitary's.
+Only a project the person picks counts: a grant names at least one project, by its key, and no grant covers every project, so a run from a task of no picked project asks as before.
+A run is covered by the host's own records, never by the request: the project is the key of the project the asking task belongs to (`projectOf` in `ProtectedSecretsOptions`, from the task record), and the computer is the first mate's own (`home`) or the id of the computer that runs work the program runs on (`UseComputer.id`).
+The person ticks each computer apart, and the first mate's computer starts ticked; a grant names at least one.
+A grant covers only the crew's own runs: brokered uses, brings and an app's own sign-in never meet one, and a request that names no task, or a task of no known project, meets none.
+
+A grant is a new rule kind, `Grant`, in its own `grants` list of the authority record, beside `rules` and `devices` ("Protected rules").
+The list is left out until the first grant is saved and stays, empty after the last is removed, so a record that never held a grant reads as it always did and one that did is told from an older build's save below.
+A build before grants checks the record's check, its head and the shape of its rules and devices, and never reads another field: it reads a record holding grants unchanged, never as tampered, and meets no grant, so every run asks as it did before.
+Such a build meets no grant, so no run is ever allowed that it would not allow.
+Its own next save rewrites the record without the list and writes the head in the shape it parses (revision and digest only, which this build never widens), so a restored, moved or started-over home stays readable to it.
+This build then puts the grants back from a copy kept beside the record (`grants.json`, checked by the same custody key and naming the home and the revision it was kept at), so the person's choices survive a return to the older version and back (`keptOnOpen`).
+Once any grant has been set, this build writes the record's own list even when it is empty, and the copy is read only when the record lacks that list, which only an older build's save leaves, and only when its check holds, it names this home and it was kept before the record's revision.
+The copy never holds a grant the record lacks: before the head moves, a save writes the grants the old and the new record both keep, and is refused when that write fails; after it, the full list; and opening a record that carries its list brings the copy in step.
+A grant the person removed in this build therefore stays removed after an older build saved.
+Every change to rules or devices keeps the saved grants as they are (`ProtectedAuthority.proposal`), and the removal of one device or rule and a setting up that another computer confirmed refuse a proposal that changes them.
+
+The order is Never, Ask, an exact-run Allow, then Always allowed, and every secret a run names must allow it: a saved Never or Ask on any of the run's secrets and keys outranks a grant, an exact-run Allow is not a grant, and one secret with no covering rule or grant makes the whole run ask (`evaluateRules`).
+The switch back to Asks you removes only the grant: an exact-run Allow or a task allowance still covers a run as it would with no grant, and an Ask saved on a card is what makes a run ask whatever else covers it.
+A grant counts only when it makes the whole run allowed; beside a secret that asks, it matches nothing (`Evaluation.matched`), so an existing task allowance and Allow for this task stay as they were.
+Allow for this task is offered only where no saved decision covers the run, so it is not offered for a run a grant covers.
+A run is covered only when its working folder lies inside the working copy the host recorded for its task, on the computer the program runs on (`PreparedRecipient.inCopy`, `elsewhereInCopy`); a task with no recorded copy, or a run elsewhere, asks.
+
+The switch saves and removes a grant only under this computer's fresh confirmation of that exact revision, as a saved decision is removed ("Saved decisions"): `allow-always` names the secret, its projects and its computers, and `stop-allow-always` removes the secret's grant (`SecretAuthorityChanges.setGrant`).
+Where this computer confirms the person, it does so itself.
+Where it cannot, or the change comes from a window on another computer, a paired computer that already approves uses signs the exact change instead (`ProtectedAuthority.grantChange`, `SecretAuthorityChanges.signGrant`): a window on another computer that is such a computer, or a paired Mac that approves from this home's own window, answers the question on the secret's row with a signature over the digest of the whole next record, which changes the grants and nothing else; the credential the row showed is rechecked before the signature is spent, and an unsigned, expired, old-generation or already spent signature changes nothing ("Signed removals").
+A window that is not an enrolled approving computer, and a home that cannot confirm and has no approving Mac, show the switch read-only with the reason (`grantsReadOnly`, `grantChoices.readOnly`), and a grant question is marked `grant`, so answering it leaves focus on the switch.
+A save names the credential the row showed (its version and revision) and the writer refuses it, before the confirmation is spent, when that entry was replaced or rewritten meanwhile; the authority revision is read after the secrets list, so a newer record is never overwritten by stale rules.
+A grant already saved survives a rotation, since it names only the reference.
+Settings refuses a project or computer its home does not list (`SecretsSettingsOptions.grantChoices`, which the view carries as `grantChoices`), and a request that names none of either, before it asks the system anything.
+A home that sets no `grantChoices`, or a view that does not list `secrets-always-allowed`, sends and shows no switch.
+A secret forgotten, or a hidden one, keeps no grant in view, and a new entry never takes a reference a saved rule or grant still names (`savedRefs`).
+
+The crew's pre-check answers `allow` for a covered run, here and on a computer that runs work alike (`check`, `checkElsewhere`), and its use starts with no card.
+History marks such a use `grant`, the key of the project, drawn as Always allowed in that project beside its saved-decision approval; recovery archives, standby copies and home moves keep the format-1 history shape and leave the mark out (`recoveryContents`), so a previous build reads the history; a manual backup that carries linked credentials still adds a top-level field a build before linked credentials rejects, as the recovery section says.
+History keeps it whole: counting and folding ("History") apply to an app sign-in's uses alone, so an Always allowed use is never counted or folded however many run.
+
 ## Brokered uses and bounded reads
 
 Trusted consumer code registers a `SecretBroker` through `SecretsSettings.registerBroker`; a command, saved record or general request cannot register an adapter.
@@ -879,6 +934,7 @@ Linux windows do not approve: the Secret Service hands a key to any program runn
 
 History is the journal read as metadata: what was asked, which secrets, the bound program, the requester's reason shown as theirs, how it was approved and how it ended.
 A run a task's allowance covered (`forTask`) says so in place of an approval.
+A run an Always allowed covered (`grant`) names the project beside its saved-decision approval ("Always allowed").
 A copy (`copied`) is the person's own and carries no program or reason.
 It never holds a value, an environment or a full request body.
 A use an app service makes on an app sign-in ("App sign-ins") is counted rather than listed once it is older than the newest ten of its kind: history keeps the newest `WHOLE_SIGN_IN_USES` (10) settled uses of each service, secrets and reason whole, and counts the older ones on one line per day in the home computer's time zone (`counted`, `historyCounts.ts`), saying how many ended each way and when the first and the newest were asked.
@@ -933,9 +989,12 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 | Area | Current entry points | Adapter and required preservation |
 | --- | --- | --- |
 | Google sign-in (migrated) | `src/core/integrations/secrets.ts`; `providers/google/{googleIntegration,movedKeys,store}.ts` | The lasting key is a hidden entry used through the `google-sign-in` broker ("App services"); the access key stays in memory, one renewer at a time replaces the entry in place, and an earlier version's key file moves once and is removed. A person's own Google client keeps its secret as a second hidden entry, labelled Google client, which the same broker adds to the sign-in's code exchange, each renewal and the renewal to revoke; removing the connection forgets both. |
+| 1Password service account (migrated) | `src/core/integrations/providers/onepassword/{onepasswordIntegration,sdkClient,store}.ts`; `src/core/secrets/{links,linkedSource}.ts` | The service account token (or, for the person's own account, only its account name) is a hidden entry typed only into `SecretField` and used only by the `onepassword-service-account` (or `onepassword-desktop`) `signIn` broker inside Infinitary's own process (`@1password/sdk`); linked items are sealed in `links/` by 1Password ID, read live after `consumed` with zero-filled buffers and no caching, and Disconnect forgets the token and removes every link for that connection. |
 | MCP server sign-ins (migrated) | `src/core/integrations/providers/mcp/{signIn,store,mcpIntegration}.ts` | The lasting key, and any key the sign-in gave the app or the secret of the person's own app, are hidden entries used through the `mcp-sign-in` broker ("App sign-ins") to renew and revoke, and to trade a sign-in again's code for keys with the person's own app's secret; the access key stays in memory, one renewer per server replaces the lasting key in place, and removal forgets both. |
 | Outlook local connector (migrated) | `src/core/integrations/providers/mcp/{outlookBridge,outlookSignIn,outlookStore}.ts` | Each Outlook connection's rotating refresh token is a hidden entry used through the `outlook-sign-in` broker ("App sign-ins") to renew in place against the saved single-tenant or `/consumers` token endpoint; no client secret is stored, access tokens stay in memory only and never reach the MCP child process, and removal stops the child and forgets the Secrets entry. |
 | Connected programs (migrated) | `src/core/integrations/providers/mcp/{runs,store,mcpIntegration}.ts`; `src/core/secrets/programBroker.ts` | Each `NAME=value` on a server's Runs line but `PATH` is a hidden `forProgram` entry the line names as `NAME={secret:REF}`, handed to the server's program at each start, with no question, through the `mcp-server-keys` broker ("Programs that keep running"); an earlier version's line moves once at launch, and a computer without Secrets keeps the values on the line as before. |
+| Bank connections (migrated) | `src/core/integrations/providers/bank/{bankIntegration,broker,cert,store}.ts` | The Enable Banking private key is generated inside Secrets and kept as a hidden entry; only the `enable-banking` `signIn` broker reads it, signs a one-hour token inside the protected owner and sends only to Enable Banking's API, and removing the last bank row forgets the entry. |
+| ClickUp connection (migrated) | `src/core/integrations/providers/clickup/{clickupIntegration,broker,store}.ts` | The person's ClickUp API token is a hidden entry typed only into `SecretField` and used only by the `clickup-api` `signIn` broker, which sends it as the whole Authorization header to `api.clickup.com` on an allow-list of routes with no delete of a task, List, comment or Doc; a replaced token forgets the old entry, and removing the last workspace forgets the token. |
 | Reporting connection (migrated) | `src/core/usageReport/usageConnection.ts` | Each header value is a hidden entry the saved file names by reference, sent with each ten-minute batch through the `usage-report` broker ("App sign-ins"); Remove and a replaced header forget theirs, and a computer without Secrets saves no headers. |
 | Web search services (migrated) | `src/core/search/{searchKeys,keyedSearch}.ts` | Each added service's API key is a hidden entry the saved Web search list names by reference, sent with each search through the `web-search` broker ("App sign-ins"); Remove and a key added again forget theirs, and a computer without Secrets offers no service to add. |
 | Pi accounts | `src/core/pi/{accountVault,piAccountBackend,piAuth,modelRuntime}.ts` | Inject a Secrets-backed CredentialStore for account and base auth stores; retain serialized refresh and account lifecycle. |
@@ -956,11 +1015,12 @@ Public certificates, host pins, fingerprints, token counts and non-secret metada
 
 ## Recovery boundary
 
-The private archive codec in `src/core/secrets/recoveryArchive.ts` encrypts values, their metadata and historical use metadata with AES-256-GCM under an independent random recovery key.
+The private archive codec in `src/core/secrets/recoveryArchive.ts` encrypts values, linked credentials, their metadata and historical use metadata with AES-256-GCM under an independent random recovery key.
 An archive an earlier version wrote with discovery links still opens; its links are dropped after authentication, and a new archive never carries them.
 The file header is authenticated, and both authentication and strict schema validation precede any restore staging.
 The archive contains no native root, rules, enrolled devices or live approvals.
 Its history holds the whole uses alone: a build that predates counted lines reads an archive strictly, and a computer that keeps a copy may run one, so the counts stay with this home's own journal, which a restore here keeps, while a restore, a copy or a move on another computer recovers the whole uses without them.
+A linked credential's use goes without the 1Password vault and item it read, for the same reason: a build from before linked credentials would refuse the archive and lose the values with it.
 Its separate key has no reset, and possession of both files permits reading every archived value.
 The owner seals this archive in `RecoverySealing` (`recoverySealing.ts`), for a backup and for a copy or a move below.
 `ProtectedSecrets.backupRecovery` asks for fresh native confirmation and delivers the archive and key only to a trusted native writer callback, never through a general IPC, agent command, card or return value.
@@ -985,7 +1045,7 @@ This boundary does not itself authorize restoring or delete previous history.
 `ProtectedSecrets.restoreRecovery` authenticates the archive, obtains fresh native confirmation, then pauses its request coordinator before staging.
 The pause refuses an executing effect, drains unfinished preparation and confirmation, invalidates unused approvals and blocks new submissions until it is released.
 Undelivered broker results also refuse recovery; already delivered values and external effects cannot be recalled.
-`recoveryStage.ts` creates a fresh root and empty authority, re-seals the values, and verifies their reads before syncing the value directory, generation directory, recovered parent and base.
+`recoveryStage.ts` creates a fresh root and empty authority, re-seals the values and links, and verifies their reads before syncing the value and link directories, generation directory, recovered parent and base.
 Its authority starts empty for a restore and a copy's takeover; only a move's destination stages it with the approving devices the move carried, never with saved decisions ("Sealed for each computer that keeps a copy").
 Only then does it attempt native activation, once.
 A committed or unknown activation retires the old owner, clears its mutable derived keys and invalidates earlier Settings offers; reopening selects only the native-selected home.
@@ -1005,12 +1065,28 @@ Mutable working buffers are cleared, but immutable JavaScript strings remain sub
 
 The same archive also travels with the first mate's copy on another computer, but only sealed to that computer's own lock, which it made once the captain confirmed there (`docs/devices.md`, "Secrets on a computer that keeps a copy").
 `ProtectedSecrets.sealForStandbys` makes the archive under a fresh key and hands it, with the home's id, to a callback that seals the key to each lock and keeps only what it returns; it asks no confirmation of its own and clears the archive, the key and the contents once the callback returns.
-`ProtectedSecrets.sealedState` says what the values are now without opening one, each record's opaque revision, so the copy is sealed again only when one changed.
+`ProtectedSecrets.sealedState` says what the values and links are now without opening one, each record's opaque revision, so the copy is sealed again only when one changed.
 `ProtectedSecrets.adoptStandby` is restore's path: the same authentication of the archive, the same pause and the same one native activation of a fresh generation, with no saved decisions and no approving devices.
 A move's sealed file may also hold the approving devices, sealed apart from the archive under a key derived from its key and naming the move's lock (`carriedApprovers.ts`); `adoptStandby` stages the fresh generation with them only when the lock that opened the archive is that one, so a copy's takeover and a restore stay empty.
-Where Secrets on that computer hold no value of their own it asks no confirmation of its own, since that computer's lock already holds the captain's confirmation.
+Where Secrets on that computer hold no value or link of their own it asks no confirmation of its own, since that computer's lock already holds the captain's confirmation.
 The Settings controller replaces values a computer already keeps only when the captain chose the copy's on that computer's card, and then `adoptStandby` asks a fresh confirmation there first, as a restore does; a refusal keeps both sets as they are.
 A move seals the same archive to the computer it moves to (`docs/devices.md`, "Secrets in a move"): `ProtectedSecrets.confirmMove` asks this computer's fresh confirmation, naming that computer, and a yes keeps one pass in the owner's memory, bound to the move and that computer's lock; `sealForMove` spends it, only for its own move, and hands the lock to the callback with the archive and the devices that approve now, so no file or other caller can name a lock to seal to.
+
+### Links in a backup, a copy and a move
+
+A link is carried as its reference, name, place and target, so nothing in a backup, a copy or a move holds the linked value; opening it there still reads the item live from 1Password ("Linked credentials").
+A backup holds the links inside its archive, under `links`, and leaves the field out when there are none, so an archive without links keeps the shape every earlier version opens (`docs/saved-data-compatibility.md`, "Linked credentials in a recovery archive").
+A copy's and a move's archive holds the values alone, and the links are sealed beside it in the sealed file's own `links` field (`carriedLinks.ts`), under a key derived from the archive's key and bound to that exact archive (`besideArchive.ts`), as a move's approving devices are.
+They go beside it because a copy's computer on an earlier version refuses an archive holding a field it does not know, and would lose the values with the links; it ignores the field beside it.
+A damaged or unreadable link record refuses the backup, the copy or the move whole, as a damaged value does, so none is ever quietly missing a link.
+`adoptStandby` refuses the whole file when its links were altered, belong to another archive or repeat a reference; a kind of link it does not know, from a newer home, is left out.
+The links go into the same fresh generation as the values, before its one native activation.
+
+A copy and a move carry the 1Password connection too, so their links work at once.
+A backup holds no connection, so after a restore on another computer its links answer unavailable until 1Password is connected there.
+That connection has a reference of its own, so `ProtectedSecrets.rejoinLinks` points each link whose connection this home does not have at the one it does, when Secrets open and when 1Password is newly connected.
+The link still names the same vault, item and field by their IDs, so a service account that does not reach them reads nothing.
+Rejoining ends the link's waiting approvals and task allowances, and leaves a link a saved Allow or an Always allowed rule names as it was, so a kept yes never reaches another connection.
 
 ### Starting over
 

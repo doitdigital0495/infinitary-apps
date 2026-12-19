@@ -132,6 +132,22 @@ Each decision you saved with **Always allow** is listed as one sentence.
 You save a decision only on a request's card.
 Here you can **Remove** one: your computer asks you to confirm, and the crew asks you again before its next use.
 
+## Always allowed
+
+Each secret the crew can see has a switch on its row: **Asks you** or **Always allowed**.
+New secrets start at **Asks you**, which raises a card unless a saved decision or a task allowance covers the use.
+
+Choose **Always allowed**, then tick the projects and the computers it covers.
+You pick at least one project and at least one computer, and your first mate's computer starts ticked.
+The crew then uses the secret with no card when a program runs inside the working copy of a task of a picked project, on a picked computer.
+Every secret a run names must allow it, and a saved **Never** or **Ask** decision still wins.
+
+Your computer asks you to confirm each time you turn it on, change it or go back to **Asks you**.
+If your computer cannot confirm you, or you change it from another computer, a paired computer that already approves uses signs the exact change instead.
+Going back to **Asks you** removes only this rule; a saved decision or a task allowance can still cover a run.
+**Use history** marks such a run as always allowed in that project.
+Always allowed covers any program the crew runs there, not one exact run, so pick only projects you trust.
+
 ## Approve from your phone
 
 You can allow a use from your iPhone or iPad while you are away from your computer.
@@ -255,3 +271,18 @@ If that computer already keeps secrets of its own, a card there asks which set t
 It brings no saved decisions and no approving devices, so each use asks you again and each phone is set up again.
 
 See also [Your other computers](/your-other-computers/#move-your-first-mate) and [What leaves your computer](/what-leaves-your-computer/#secrets).
+
+## Link from 1Password
+
+Once you connect 1Password in **Settings**, then **Integrations**, with a service account, you can link items straight from 1Password without copying their values into Infinitary.
+
+1. Choose **Link from 1Password** in **Settings**, then **Secrets**, or choose **Choose from 1Password** on a crewmate's ask card.
+2. Pick a vault, item and field by name, or paste a 1Password secret reference (`op://Vault/Item/field`).
+3. Give the link a **Name** and an optional **Place**, then choose **Link credential**.
+
+New links start at **Asks you**.
+Each time you allow a run, Infinitary reads the current value live from 1Password, hands it only to the approved program, and clears it from memory with no caching.
+**Use history** records the vault and item names, their IDs and the item's last-edited time.
+Open a linked row and choose **Stop sharing** to remove the link; the item stays in 1Password.
+Your links are part of an encrypted backup, and they go along when your first mate moves or starts from a copy that keeps your secrets; the linked values stay in 1Password.
+After you restore a backup on another computer, connect 1Password there and the links work again.

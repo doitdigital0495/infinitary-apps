@@ -59,6 +59,16 @@ export const PANEL_SILENCE_MS = 10_000;
 export const PANEL_START_MS = 60_000;
 /** How long a killed process has to end before it is killed by its process id. */
 export const PANEL_KILL_WAIT_MS = 2_000;
+/**
+ * Grace window before persisting a stop for a worker whose exit arrives before
+ * its first message with an ambiguous shutdown exit code (signal or clean exit),
+ * giving an imminent parent shutdown time to dispose it without losing definite crashes.
+ */
+const PRE_READY_EXIT_GRACE_MS = 250;
+
+function isAmbiguousShutdownExit(code: number | null): boolean {
+  return code === null || code === 0;
+}
 
 /**
  * One panel's integrations, as its process asks them: the service's
@@ -169,6 +179,8 @@ export type PanelRuntimesOptions = {
   startMs?: number;
   killWaitMs?: number;
   minIntervalMs?: number;
+  /** Aborted synchronously when app shutdown begins, before personal panels activate. */
+  shutdownSignal?: AbortSignal;
 };
 
 type Waiting = { resolve: (value: unknown) => void; reject: (error: Error) => void };
@@ -177,9 +189,17 @@ export class PanelRuntimes {
   private readonly clock: PanelClock;
   private readonly live = new Set<Runtime>();
   private readonly stopListeners = new Set<(runtime: PanelRuntime, stop: PanelStop) => void>();
+  private readonly onShutdownSignal?: () => void;
+  private shuttingDown = false;
 
   constructor(private readonly options: PanelRuntimesOptions) {
     this.clock = options.clock ?? realClock;
+    if (options.shutdownSignal?.aborted) {
+      this.shuttingDown = true;
+    } else if (options.shutdownSignal) {
+      this.onShutdownSignal = () => this.beginShutdown();
+      options.shutdownSignal.addEventListener("abort", this.onShutdownSignal, { once: true });
+    }
   }
 
   onStop(listener: (runtime: PanelRuntime, stop: PanelStop) => void): () => void {
@@ -213,6 +233,11 @@ export class PanelRuntimes {
     entryPath: string,
     services: PanelRuntimeServices,
   ): Promise<PanelRuntime> {
+    if (this.shuttingDown) {
+      return Promise.reject(
+        new Error(`"${identity.id}"'s background work did not start: the app is quitting`),
+      );
+    }
     const held = this.options.stops.holding(identity);
     if (held) return Promise.reject(new PanelStoppedError(held));
     const spawner = this.options.spawner;
@@ -242,6 +267,19 @@ export class PanelRuntimes {
   disposeAll(): void {
     for (const runtime of [...this.live]) runtime.dispose();
     this.live.clear();
+  }
+
+  /**
+   * The app is quitting: dispose every running or starting runtime now and
+   * refuse new starts, without touching the database, so a signal ending a
+   * worker during shutdown cannot persist a `panel_stops` row.
+   */
+  beginShutdown(): void {
+    this.shuttingDown = true;
+    if (this.onShutdownSignal) {
+      this.options.shutdownSignal?.removeEventListener("abort", this.onShutdownSignal);
+    }
+    this.disposeAll();
   }
 
   /** How many runtimes are running now, for tests and Diagnostics. */
@@ -282,6 +320,7 @@ class Runtime implements PanelRuntime {
   private started = false;
   private lastCheck: number;
   private readonly watch: unknown;
+  private preReadyExitTimer: unknown = null;
   private exited = false;
   private readonly exitWaiters: (() => void)[] = [];
   private loading: Waiting | null = null;
@@ -299,7 +338,7 @@ class Runtime implements PanelRuntime {
     // What the process prints reaches the same log as `context.log`, after a
     // stop too: the last lines of a process that ended on its own say why.
     child.onOutput?.((stream, line) => services.log(`${stream}: ${line}`));
-    child.onExit(() => this.exitedOnItsOwn());
+    child.onExit((code) => this.exitedOnItsOwn(code));
     // The watch starts at spawn, so a process that never comes up is stopped too.
     this.watch = clock.setInterval(() => this.check(), settings.beatMs);
   }
@@ -345,6 +384,13 @@ class Runtime implements PanelRuntime {
     if (this.state === "disposed" || this.state === "stopped") return;
     this.state = "disposed";
     this.end(new Error(`"${this.identity.id}"'s background work was stopped by the app`));
+    if (!this.exited) {
+      try {
+        this.send({ type: "stop" });
+      } catch {
+        // The child may already be gone; kill() still ensures it ends.
+      }
+    }
     void this.kill();
     this.settings.onGone();
   }
@@ -489,10 +535,23 @@ class Runtime implements PanelRuntime {
     if (silentMs >= deadline) this.stop("unresponsive", Math.round(silentMs));
   }
 
-  private exitedOnItsOwn(): void {
+  private exitedOnItsOwn(code: number | null): void {
     this.exited = true;
     for (const waiter of this.exitWaiters.splice(0)) waiter();
     if (this.state === "disposed" || this.state === "stopped") return;
+    // Before the worker sends its first message, hold stop persistence briefly
+    // for ambiguous shutdown exits so an imminent parent shutdown can reconcile
+    // them (including a worker killed before its JS signal handler ran) while
+    // definite startup crashes are recorded immediately.
+    if (!this.started && isAmbiguousShutdownExit(code)) {
+      this.clock.clearInterval(this.watch);
+      this.preReadyExitTimer = this.clock.setTimeout(() => {
+        this.preReadyExitTimer = null;
+        if (this.state === "disposed" || this.state === "stopped") return;
+        this.stop("exited", null);
+      }, PRE_READY_EXIT_GRACE_MS);
+      return;
+    }
     this.stop("exited", null);
   }
 
@@ -523,6 +582,10 @@ class Runtime implements PanelRuntime {
 
   private end(error: Error): void {
     this.clock.clearInterval(this.watch);
+    if (this.preReadyExitTimer !== null) {
+      this.clock.clearTimeout(this.preReadyExitTimer);
+      this.preReadyExitTimer = null;
+    }
     for (const waiting of this.waiting.values()) waiting.reject(error);
     this.waiting.clear();
     if (this.loading && this.state === "disposed") {

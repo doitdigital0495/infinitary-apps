@@ -47,7 +47,9 @@ afterEach(() => {
   for (const runtimes of open.splice(0)) runtimes.disposeAll();
 });
 
-function setup(options: { spawner?: HostChildSpawner; startMs?: number } = {}) {
+function setup(
+  options: { spawner?: HostChildSpawner; startMs?: number; killPid?: (pid: number) => void } = {},
+) {
   const db = openInMemoryDatabase();
   const store = new PersonalStore(db);
   const stops = new PanelStops(db);
@@ -58,6 +60,7 @@ function setup(options: { spawner?: HostChildSpawner; startMs?: number } = {}) {
     beatMs: 100,
     silenceMs: 1_500,
     ...(options.startMs !== undefined ? { startMs: options.startMs } : {}),
+    ...(options.killPid ? { killPid: options.killPid } : {}),
     killWaitMs: 1_000,
     minIntervalMs: 50,
     onStop: (runtime, stop) => stopped.push({ runtime, stop }),
@@ -400,5 +403,131 @@ describe("a panel's background work reaches its integrations", () => {
       refused: "refused",
     });
     await expect(runtime.invoke("lists", null)).resolves.toEqual([]);
+  });
+});
+
+/**
+ * Wraps `forkChildProcess` to record spawned PIDs and exit codes without
+ * duplicating the Node fork adapter's IPC and exit bookkeeping.
+ */
+function observeSpawner(base: HostChildSpawner): {
+  spawner: HostChildSpawner;
+  pids: number[];
+  exited: Promise<number | null>[];
+} {
+  const pids: number[] = [];
+  const exited: Promise<number | null>[] = [];
+  return {
+    pids,
+    exited,
+    spawner: {
+      spawn: () => {
+        const child = base.spawn();
+        if (child.pid !== undefined) pids.push(child.pid);
+        exited.push(
+          new Promise<number | null>((resolve) => {
+            child.onExit((code) => resolve(code));
+          }),
+        );
+        return child;
+      },
+    },
+  };
+}
+
+const describePosix = process.platform === "win32" ? describe.skip : describe;
+
+describe("shutdown disposal and forced stop on real panel workers", () => {
+  const identity = (id: string): PanelRuntimeIdentity => ({
+    source: "yours",
+    id,
+    runtime: "live",
+    version: "v1",
+  });
+
+  // Goal: clean shutdown via beginShutdown disposes running workers and writes
+  // no panel_stops row (portable across all platforms including Windows).
+  it("disposes a running worker on beginShutdown without recording a panel_stops row", async () => {
+    const helper = observeSpawner(forkChildProcess(ENTRY));
+    const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
+    const entry = module("clean-shutdown", "export const actions = { ping: () => 'ok' };");
+    const id = identity("clean-shutdown");
+    await runtimes.start(id, entry, servicesFor("clean-shutdown"));
+
+    runtimes.beginShutdown();
+    await helper.exited[0];
+
+    expect(runtimes.running).toBe(0);
+    expect(stopped).toEqual([]);
+    expect(stops.holding(id)).toBeNull();
+  });
+
+  describePosix("POSIX SIGTERM shutdown race and kill escalation", () => {
+    // Constraint: under SIGTERM-based kill() (matching Electron utilityProcess.kill() on POSIX),
+    // responsive dispose exits cleanly via IPC stop (code 0, no SIGKILL) while a hung worker
+    // survives SIGTERM and escalates to SIGKILL via killPid (code null, termination confirmed).
+    it("exits responsive workers cleanly via IPC stop and escalates hung workers to SIGKILL under SIGTERM kill", async () => {
+      const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
+      const sigkilledPids: number[] = [];
+      const { runtimes, stops, stopped, servicesFor, module } = setup({
+        spawner: helper.spawner,
+        killPid: (pid) => {
+          sigkilledPids.push(pid);
+          try {
+            process.kill(pid, "SIGKILL");
+          } catch {
+            // Already gone.
+          }
+        },
+      });
+
+      const healthyEntry = module("dispose-fast", "export const actions = { ping: () => 'ok' };");
+      const healthyId = identity("dispose-fast");
+      const healthy = await runtimes.start(healthyId, healthyEntry, servicesFor("dispose-fast"));
+      healthy.dispose();
+      const healthyExitCode = await helper.exited[0];
+      expect(healthyExitCode).toBe(0);
+      expect(sigkilledPids).toEqual([]);
+      expect(stops.holding(healthyId)).toBeNull();
+
+      const hungEntry = module(
+        "hung-sigterm",
+        "export const actions = { freeze: () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60_000); } };",
+      );
+      const hungId = identity("hung-sigterm");
+      const hung = await runtimes.start(hungId, hungEntry, servicesFor("hung-sigterm"));
+      const hungPid = helper.pids[1] as number;
+      const frozen = hung.invoke("freeze", null);
+      await expect(frozen).rejects.toThrow(/stopped responding/);
+      const hungExitCode = await helper.exited[1];
+      await until(() => stops.holding(hungId)?.termination === "confirmed");
+      expect(hungExitCode).toBeNull();
+      expect(sigkilledPids).toContain(hungPid);
+      expect(stopped).toHaveLength(1);
+      expect(stops.holding(hungId)).toMatchObject({
+        reason: "unresponsive",
+        termination: "confirmed",
+      });
+    });
+
+    // Goal: real crashes and external SIGTERM outside shutdown are still recorded.
+    it("still records an exited panel_stops row when SIGTERM kills a worker outside shutdown", async () => {
+      const helper = observeSpawner(forkChildProcess(ENTRY, { killSignal: "SIGTERM" }));
+      const { runtimes, stops, stopped, servicesFor, module } = setup({ spawner: helper.spawner });
+      const entry = module("killed", "export const actions = { ping: () => 'ok' };");
+      const id = identity("killed");
+      await runtimes.start(id, entry, servicesFor("killed"));
+      const pid = helper.pids[0] as number;
+
+      process.kill(pid, "SIGTERM");
+      const exitCode = await helper.exited[0];
+      await until(() => stopped.length === 1);
+
+      expect(exitCode).toBeNull();
+      expect(stops.holding(id)).toMatchObject({
+        reason: "exited",
+        termination: "confirmed",
+      });
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -9,6 +10,7 @@ import {
 } from "@shared/integrations";
 import type { IntegrationPlaceGrant } from "@shared/writeAsk";
 import { z } from "zod";
+import { IntegrationRefusal } from "./serviceTypes";
 
 /**
  * The integrations' own settings (docs/integrations.md, "Where it lives"):
@@ -24,6 +26,7 @@ import { z } from "zod";
 const SETTINGS_FILE = "settings.json";
 const REPAIRS_FILE = "name-repairs.json";
 const MORE_OFF_FILE = "actions-off.json";
+const MORE_ON_FILE = "actions-on.json";
 const CONNECTIONS_FILE = "connections.json";
 const COMMAND_RECOVERY_FILE = "command-recovery.json";
 const PLACES_FILE = "place-approvals.json";
@@ -77,6 +80,117 @@ const entrySchema = z
 export type IntegrationSettings = z.infer<typeof entrySchema> & {
   renamed?: z.infer<typeof integrationRenameSchema>;
 };
+
+/**
+ * Whether an action is enabled under its settings: an explicit `off` entry is
+ * always authoritative (even for `startsOff` actions), and a `startsOff`
+ * action is enabled only when its original tool identity is opted in for the
+ * current connection reference.
+ */
+export function actionEnabled(
+  settings: Pick<IntegrationSettings, "off">,
+  spec: { name: string; startsOff?: true; tool?: string; consentId?: string },
+  enabledStartsOff?: readonly string[],
+): boolean {
+  if (settings.off?.includes(spec.name)) return false;
+  if (spec.startsOff)
+    return enabledStartsOff?.includes(spec.consentId ?? spec.tool ?? spec.name) === true;
+  return true;
+}
+
+/**
+ * Apply action on/off switch changes to `next` and the connection's `startsOff`
+ * opt-in list, returning the action names whose enabled state changed and the
+ * updated opt-in list (undefined when empty).
+ */
+export function applyActionSwitches(
+  next: IntegrationSettings,
+  specs: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[],
+  patch: Record<string, boolean>,
+  currentStartsOffOn?: readonly string[],
+): { flipped: string[]; startsOffOn: string[] | undefined } {
+  const off = new Set(next.off ?? []);
+  const onSet = new Set(currentStartsOffOn ?? []);
+  const flipped: string[] = [];
+  for (const [name, on] of Object.entries(patch)) {
+    const spec = specs.find((entry) => entry.name === name);
+    const id = spec?.consentId ?? spec?.tool ?? name;
+    const wasOn = spec ? actionEnabled({ off: [...off] }, spec, [...onSet]) : !off.has(name);
+    if (spec && on !== wasOn) flipped.push(name);
+    if (spec?.startsOff) {
+      if (on) {
+        off.delete(name);
+        onSet.add(id);
+      } else {
+        onSet.delete(id);
+      }
+    } else {
+      onSet.delete(id);
+      if (on) off.delete(name);
+      else off.add(name);
+    }
+  }
+  if (off.size > 0) next.off = [...off].sort();
+  else delete next.off;
+  return { flipped, startsOffOn: onSet.size > 0 ? [...onSet].sort() : undefined };
+}
+
+/** 64-hex token binding a Settings switch or Always-allow grant to the committed ref and displayed tool definition. */
+export function startsOffConsentToken(ref: string, tool: string): string {
+  return createHash("sha256")
+    .update(JSON.stringify([ref, tool]))
+    .digest("hex");
+}
+
+/** Optional `{ tool }` field for `IntegrationActionView` when the action requires consent-token binding. */
+export function actionToolViewField(
+  ref: string,
+  spec: { startsOff?: true; tool?: string; consentId?: string },
+): { tool?: string } {
+  const id = spec.consentId ?? (spec.startsOff ? spec.tool : undefined);
+  return id ? { tool: startsOffConsentToken(ref, id) } : {};
+}
+
+/** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
+export function saveActionSwitches(
+  store: IntegrationSettingsStore,
+  row: {
+    ref: string;
+    startsOffOn?: readonly string[];
+    connection: {
+      actions: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[];
+    };
+  },
+  rowName: string,
+  next: IntegrationSettings,
+  patch: Record<string, boolean>,
+  actionTools?: Record<string, string>,
+): string[] {
+  const known = new Set(row.connection.actions.map((spec) => spec.name));
+  const unknown = Object.keys(patch).filter((name) => !known.has(name));
+  if (unknown.length > 0)
+    throw new IntegrationRefusal(
+      // i18n-exempt: refusal served to the caller, as in IntegrationsService
+      `${rowName} has no action ${unknown.join(", ")}. Its actions: ${[...known].join(", ")}.`,
+    );
+  for (const [name, on] of Object.entries(patch)) {
+    const spec = row.connection.actions.find((entry) => entry.name === name);
+    const id = spec?.consentId ?? spec?.tool;
+    if (spec?.startsOff && on && id && actionTools?.[name] !== startsOffConsentToken(row.ref, id))
+      throw new IntegrationRefusal(
+        // i18n-exempt: refusal served to the caller, as in IntegrationsService
+        `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,
+      );
+  }
+  const { flipped, startsOffOn } = applyActionSwitches(
+    next,
+    row.connection.actions,
+    patch,
+    row.startsOffOn,
+  );
+  store.setStartsOffOn(row.ref, startsOffOn);
+  return flipped;
+}
 
 const idSchema = z.string().min(1).max(48);
 const fileSchema = z.record(idSchema, entrySchema);
@@ -186,6 +300,45 @@ export class IntegrationSettingsStore {
     } catch {
       return {};
     }
+  }
+
+  /** Connection-reference-bound opt-ins for `startsOff` actions (keyed by ref -> tool identity tokens). */
+  startsOffOn(): Record<string, string[]> {
+    try {
+      return z
+        .record(z.string().min(1).max(256), z.array(z.string().min(1).max(256)))
+        .parse(JSON.parse(readFileSync(join(this.root, MORE_ON_FILE), "utf8")));
+    } catch {
+      return {};
+    }
+  }
+
+  writeStartsOffOn(value: Record<string, string[]>): void {
+    this.writeFile(MORE_ON_FILE, value);
+  }
+
+  setStartsOffOn(key: string, tools: string[] | undefined): void {
+    const all = this.startsOffOn();
+    const next = tools && tools.length > 0 ? tools : undefined;
+    if (isDeepStrictEqual(all[key], next)) return;
+    if (next) all[key] = next;
+    else delete all[key];
+    this.writeStartsOffOn(all);
+  }
+
+  loadAndPruneStartsOffOn(
+    validByRef: ReadonlyMap<string, ReadonlySet<string>>,
+  ): Record<string, string[]> {
+    const saved = this.startsOffOn();
+    const next: Record<string, string[]> = {};
+    for (const [ref, tokens] of Object.entries(saved)) {
+      const allowed = validByRef.get(ref);
+      if (!allowed) continue;
+      const kept = tokens.filter((token) => allowed.has(token));
+      if (kept.length > 0) next[ref] = kept;
+    }
+    if (!isDeepStrictEqual(saved, next)) this.writeStartsOffOn(next);
+    return next;
   }
 
   /** Each id's connection reference; an unreadable file reads as none, so every one is made again. */

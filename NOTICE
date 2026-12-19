@@ -30,6 +30,9 @@ git-lfs programs it also carries.
 This product includes dugite (https://github.com/desktop/dugite),
 Copyright (c) 2016 GitHub and contributors, licensed under the MIT License.
 
+This product includes @1password/sdk (https://github.com/1Password/onepassword-sdk-js),
+Copyright (c) 1Password, licensed under the MIT License.
+
 This product bundles infinitary-tailscale, a separate Go program built with
 Tailscale's tsnet library (https://github.com/tailscale/tailscale, pinned to
 tailscale.com v1.106.4), Copyright (c) Tailscale Inc & AUTHORS, licensed under

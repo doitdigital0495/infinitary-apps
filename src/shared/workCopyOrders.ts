@@ -281,8 +281,19 @@ export const workingCopyOrders = {
     /**
      * `pushed`: the version where the project lives, which the answer's
      * `unpushed` is read against; absent asks nothing of it.
+     * `includeMarkedBranches`: include `markedBranches` in the answer
+     * (`working-copy-marked-branches.md`); omitted on ordinary status reads.
+     * `expectedHead`: a commit each marked branch's `holdsExpected` is checked
+     * against (implies `includeMarkedBranches`); absent omits `holdsExpected`.
      */
-    request: z.tuple([z.object({ task: placedTaskIdSchema, pushed: commitSchema.optional() })]),
+    request: z.tuple([
+      z.object({
+        task: placedTaskIdSchema,
+        pushed: commitSchema.optional(),
+        includeMarkedBranches: z.boolean().optional(),
+        expectedHead: commitSchema.optional(),
+      }),
+    ]),
     response: z.object({
       present: z.boolean(),
       dirty: z.boolean(),
@@ -309,6 +320,24 @@ export const workingCopyOrders = {
        * a computer on an older contract.
        */
       unpushed: unpushedSchema.optional(),
+      /**
+       * Every existing branch in the working copy's repository that currently
+       * carries this task's mark (or `fm/task-<id>`), sorted by name with its
+       * current commit `head` and optional `holdsExpected` against the
+       * request's `expectedHead`; included only when `includeMarkedBranches`
+       * or `expectedHead` was requested, and absent from a computer without
+       * `working-copy-marked-branches` or when no copy is there.
+       */
+      markedBranches: z
+        .array(
+          z.object({
+            branch: taskBranchSchema,
+            head: commitSchema,
+            holdsExpected: z.boolean().optional(),
+          }),
+        )
+        .max(64)
+        .optional(),
     }),
   },
   /**
@@ -326,8 +355,8 @@ export const workingCopyOrders = {
         /**
          * With ref `branch`, another branch of the working copy's repository
          * to bundle in place of the task's own (INF-2490): one the crewmate
-         * checked out to deliver. Sent only to a computer that lists
-         * `checked-out-branch`.
+         * checked out to deliver. Sent only to a computer that accepts `branch`
+         * (`takesCurrentWork`).
          */
         branch: z.string().min(1).max(255).optional(),
       }),
@@ -379,6 +408,12 @@ export const workingCopyOrders = {
       from: z.string().min(1).max(255),
       to: z.string().min(1).max(255),
       restore: z.boolean().optional(),
+      /**
+       * With `restore`, the commit `to` held before the interrupted move
+       * (`working-copy-marked-branches.md`): the restore refuses without moving
+       * any mark unless `refs/heads/<to>` still points at it.
+       */
+      expectedHead: commitSchema.optional(),
     }),
     response: doneSchema,
   },

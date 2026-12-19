@@ -469,37 +469,69 @@ describe("the native gate on an affected request", () => {
   // INF-6234's approved plan raised them with the job size from 14 recorded minutes to 20); a call, which runs no further pass, keeps its gate's 90 and its job's limit.
   // INF-6039's plan, part 1, and the captain's answer on its review ("Give the first job 12 more minutes, the build
   // step's own limit"): job 1 of a check of several jobs builds and uploads before its gate, so its job keeps 46.
-  it("caps an undealt job's gate at ninety minutes and a dealt job's gate at 30, each within its job's limit", () => {
-    const limits = (matrix: Plain, strategy: Plain = { "job-total": 1 }) => {
-      const contexts = { matrix, strategy };
-      return [
-        workflowValue(
-          String(
-            stepsThatRun(OFF, false, {}, BRANCH_REQUEST, {}, matrix, strategy).find(isGate)?.[
-              "timeout-minutes"
-            ],
-          ),
-          contexts,
+  // A slower Mac's pace (PHONE_MAC_PACE): GitHub's free three-processor Mac with Xcode 27 passed the gate's 30 minutes on
+  // a job of the phone Macs' size (run 50290201170), so on a Mac of pace 4 each limit is four times as long.
+  const STEP_LIMITS = [
+    "Build the app once for this check's jobs",
+    "Build the phone app with embedded libtailscale (unsigned)",
+  ];
+  // A dealt or undealt job's limits as GitHub reads them: its gate's, its job's, its build step's and its Tailscale build's.
+  const limits = (matrix: Plain, strategy: Plain = { "job-total": 1 }) => {
+    const contexts = { matrix, strategy };
+    const steps = workflow.jobs[NATIVE_JOB].steps as Step[];
+    const step = (name: string) => steps.find((each) => each.name === name)!;
+    return [
+      workflowValue(
+        String(
+          stepsThatRun(OFF, false, {}, BRANCH_REQUEST, {}, matrix, strategy).find(isGate)?.[
+            "timeout-minutes"
+          ],
         ),
-        workflowValue(String(workflow.jobs[NATIVE_JOB]["timeout-minutes"]), contexts),
-      ];
-    };
+        contexts,
+      ),
+      workflowValue(String(workflow.jobs[NATIVE_JOB]["timeout-minutes"]), contexts),
+      ...STEP_LIMITS.map((name) => workflowValue(String(step(name)["timeout-minutes"]), contexts)),
+    ];
+  };
+  it("caps an undealt job's gate at ninety minutes and a dealt job's gate at 30, each within its job's limit", () => {
     for (const route of [OFF, IN_TURN, TOGETHER])
       expect(stepsThatRun(route).filter(isGate)).toHaveLength(1);
     for (const device of ["every", "ipad", "duo", "iphone"])
-      expect(limits({ device, key: device })).toEqual([90, 165 + 90 * 2]);
+      expect(limits({ device, key: device }).slice(0, 2)).toEqual([90, 165 + 90 * 2]);
     // The gate stops first, so an over-long one fails its job, which still keeps its results.
     expect(FULL_JOBS.length).toBeGreaterThan(1);
-    const build = workflow.jobs[NATIVE_JOB].steps.find((step: { run?: string }) =>
-      /scripts\/phone-build\.ts/.test(step.run ?? ""),
-    );
     for (const job of FULL_JOBS)
       expect(limits(job, { "job-total": FULL_JOBS.length })).toEqual([
         30,
-        job.key === "job-1" ? 34 + build["timeout-minutes"] : 34,
+        job.key === "job-1" ? 34 + 12 : 34,
+        12,
+        15,
       ]);
     // A check dealt into one job builds in its gate, so its job keeps 34.
-    expect(limits({ ...FULL_JOBS[0], key: "job-1" })).toEqual([30, 34]);
+    const [lone, ...more] = requestJobs(selection(), TIMES);
+    expect(more).toEqual([]);
+    expect(limits(lone!).slice(0, 2)).toEqual([30, 34]);
+  });
+  it("stops each dealt job's steps at the Mac's pace times their minutes", () => {
+    const paced = requestJobs(FULL, TIMES, 4);
+    // The pace changes how long each job may run, never how the passes are dealt.
+    expect(paced.map(({ minutes: _, ...job }) => job)).toEqual(
+      FULL_JOBS.map(({ minutes: _, ...job }) => job),
+    );
+    for (const job of paced)
+      expect(limits(job, { "job-total": paced.length })).toEqual([
+        30 * 4,
+        job.key === "job-1" ? (34 + 12) * 4 : 34 * 4,
+        12 * 4,
+        15 * 4,
+      ]);
+    // A pace of 1.5 rounds each limit up to a whole minute: 34 × 1.5 is 51, 12 × 1.5 is 18 and 15 × 1.5 is 22.5.
+    expect(limits(requestJobs(FULL, TIMES, 1.5)[0]!, { "job-total": FULL_JOBS.length })).toEqual([
+      45,
+      51 + 18,
+      18,
+      23,
+    ]);
   });
   it("runs only on request or a reusable call, never on a pull request", () => {
     // INF-2139 (captain: "let's pull journeys and phone checks off PRs now"); the phone

@@ -3,9 +3,11 @@ import type { CustomFileDefinition } from "@shared/customApiFile";
 import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { CustomApiForm } from "../../src/renderer/src/accounts/CustomApiForm";
+import { CustomApiDialog, CustomApiForm } from "../../src/renderer/src/accounts/CustomApiForm";
+import "../../src/renderer/src/design/styles.css";
 import { fakeBridge } from "./bridge";
-import { afterNextFrame, shown } from "./devicesTab";
+import { afterNextFrame, gone, shown } from "./devicesTab";
+import { openSize } from "./window";
 
 // INF-6937, from merge batch #112's failed journey (custom-api.spec.ts, a
 // connection file's approval): a press on the HTTP approval was lost. The
@@ -14,6 +16,12 @@ import { afterNextFrame, shown } from "./devicesTab";
 // approval down between the press and its release, so the release landed
 // beside it and no click reached it. The approval stays where it was while
 // that answer is on its way (docs/custom-api.md).
+//
+// The form is drawn as the app draws it: in its dialog, in the app's window,
+// with the app's stylesheet and its own fonts. Without them the page falls
+// back to the computer's fonts and widths: on a Linux computer with only
+// DejaVu fonts the line under this address wraps onto a second line, as it
+// does not in the app's dialog, and the approval moves by that line.
 
 /** A connection file's plain-HTTP server on this computer, as the journey's file defines it. */
 const DEFINITION: CustomFileDefinition = {
@@ -36,6 +44,7 @@ function httpApproval(within: Element): HTMLInputElement {
 
 /** Where the approval is drawn, read once the window drew what came before. */
 async function approvalTop(within: Element): Promise<number> {
+  await document.fonts.ready;
   await afterNextFrame();
   return httpApproval(within).getBoundingClientRect().top;
 }
@@ -50,43 +59,53 @@ test("the HTTP approval stays where it is when the line saying where Save sends 
       }),
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  await openSize();
   const mount = document.createElement("div");
   document.body.append(mount);
   const root = createRoot(mount);
   try {
     // Section: a connection file's approval, which opens with its address filled in.
     root.render(
-      <CustomApiForm
-        key="file"
-        fromFile={{ name: "local-server", definition: DEFINITION }}
-        onClose={() => root.render(null)}
-      />,
+      <CustomApiDialog key="file" onClose={() => root.render(null)}>
+        <CustomApiForm
+          fromFile={{ name: "local-server", definition: DEFINITION }}
+          onClose={() => root.render(null)}
+        />
+      </CustomApiDialog>,
     );
-    await shown(".fm-custom-body");
+    const dialog = await shown(".fm-custom-dialog");
     await expect
       .poll(() => bridge.requests("inf:accounts:custom:address"))
       .toEqual([[DEFINITION.baseUrl]]);
-    const asked = await approvalTop(mount);
+    const asked = await approvalTop(dialog);
     // While the answer is on its way the line says nothing yet.
-    expect(mount.querySelector("[data-custom-sends-to]")).toBeNull();
+    expect(dialog.querySelector("[data-custom-sends-to]")).toBeNull();
     answers[0]?.({ destination: DEFINITION.baseUrl, network: "local" });
     await expect
-      .poll(() => mount.querySelector("[data-custom-sends-to]")?.textContent)
+      .poll(() => dialog.querySelector("[data-custom-sends-to]")?.textContent)
       .toContain(DEFINITION.baseUrl);
-    expect(await approvalTop(mount)).toBe(asked);
+    expect(await approvalTop(dialog)).toBe(asked);
 
     // Section: an address a person types into Add, whose approval appears with it.
-    root.render(<CustomApiForm key="add" onClose={() => root.render(null)} />);
+    root.render(
+      <CustomApiDialog key="add" onClose={() => root.render(null)}>
+        <CustomApiForm onClose={() => root.render(null)} />
+      </CustomApiDialog>,
+    );
+    // A dialog draws in the page's body, outside the mount, so the file's
+    // approval is still found there until it closes.
+    await gone("[data-custom-from-file]");
+    const added = await shown(".fm-custom-dialog");
     const address = await shown("[data-custom-api-form] input[id$='-address']");
     await userEvent.fill(address, TYPED);
     await expect.poll(() => bridge.requests("inf:accounts:custom:address").at(-1)).toEqual([TYPED]);
-    const typed = await approvalTop(mount);
-    expect(mount.querySelector("[data-custom-sends-to]")).toBeNull();
+    const typed = await approvalTop(added);
+    expect(added.querySelector("[data-custom-sends-to]")).toBeNull();
     answers.at(-1)?.({ destination: TYPED, network: "local" });
     await expect
-      .poll(() => mount.querySelector("[data-custom-sends-to]")?.textContent)
+      .poll(() => added.querySelector("[data-custom-sends-to]")?.textContent)
       .toContain(TYPED);
-    expect(await approvalTop(mount)).toBe(typed);
+    expect(await approvalTop(added)).toBe(typed);
   } finally {
     root.unmount();
     mount.remove();

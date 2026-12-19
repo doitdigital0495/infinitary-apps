@@ -13,6 +13,27 @@ export const secretRuleSchema = z.strictObject({
     .optional(),
   note: z.string().optional(),
 });
+/** A project key as the app writes it on every task (`PROJECT_KEY_PATTERN`). */
+const projectKeySchema = z.string().regex(/^[A-Z0-9]{2,4}$/);
+/** The first mate's own computer in a grant; any other name is a computer that runs work by its id. */
+export const GRANT_HOME_COMPUTER = "home";
+/**
+ * A secret's Always allowed (docs/secrets.md, "Always allowed"): any program
+ * the crew runs from a task of a picked project, on a picked computer.
+ */
+export const secretGrantSchema = z.strictObject({
+  id: z.string().min(1),
+  secret: secretRefSchema,
+  projects: z.array(projectKeySchema).min(1).max(200),
+  computers: z.array(z.string().min(1).max(128)).min(1).max(200),
+});
+/** The projects and computers the person may pick for an Always allowed, as the home names them. */
+export const secretGrantChoicesSchema = z.strictObject({
+  projects: z.array(z.strictObject({ key: projectKeySchema, name: z.string() })),
+  computers: z.array(z.strictObject({ id: z.string().min(1).max(128), label: z.string() })),
+  /** Why this window can only show the grants, said in the home's words; absent where it can change them. */
+  readOnly: z.string().optional(),
+});
 export const secretStateSchema = z.enum([
   "waiting",
   "executing",
@@ -39,6 +60,48 @@ export const SECRET_STATE_WORDS: Record<z.infer<typeof secretStateSchema>, strin
 export const secretConsumerSchema = z.enum(["usage-report", "web-search", "decision-models"]);
 export type SecretConsumer = z.infer<typeof secretConsumerSchema>;
 
+export const secretLinkedMetaSchema = z.strictObject({
+  source: z.literal("onepassword"),
+  connection: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldName: z.string().min(1),
+});
+export type SecretLinkedMeta = z.infer<typeof secretLinkedMetaSchema>;
+
+export const secretLinkedHistorySchema = z.strictObject({
+  ref: secretRefSchema,
+  source: z.literal("onepassword"),
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldId: z.string().min(1),
+  fieldName: z.string().min(1),
+  itemUpdatedAt: z.number().optional(),
+});
+export type SecretLinkedHistory = z.infer<typeof secretLinkedHistorySchema>;
+
+export const secretLinkTargetInputSchema = z.strictObject({
+  source: z.literal("onepassword"),
+  vaultId: z.string().min(1),
+  vaultName: z.string().min(1),
+  itemId: z.string().min(1),
+  itemName: z.string().min(1),
+  fieldId: z.string().min(1),
+  fieldName: z.string().min(1),
+  sectionId: z.string().optional(),
+  sectionName: z.string().optional(),
+});
+export type SecretLinkTargetInput = z.infer<typeof secretLinkTargetInputSchema>;
+
+export const secretLinkInputSchema = z.strictObject({
+  label: z.string().trim().min(1),
+  environment: z.string(),
+  target: secretLinkTargetInputSchema,
+});
+export type SecretLinkInput = z.infer<typeof secretLinkInputSchema>;
+
 export const secretMetadataSchema = z.strictObject({
   ref: secretRefSchema,
   label: z.string(),
@@ -54,6 +117,11 @@ export const secretMetadataSchema = z.strictObject({
   lastTask: z.string().optional(),
   /** The last use was the captain's own Copy value (docs/secrets.md, "Copying a value"). */
   lastCopied: z.literal(true).optional(),
+  /**
+   * A live linked credential (such as 1Password, docs/secrets.md, "Linked credentials"):
+   * sealed in `links/` instead of `values/`, read live at use time and never cached.
+   */
+  linked: secretLinkedMetaSchema.optional(),
   /**
    * A sign-in the app keeps for one of its own services, hidden from the crew
    * (docs/secrets.md, "App sign-ins"): the page offers its Integrations row,
@@ -128,11 +196,19 @@ export const secretHistorySchema = z.strictObject({
    * card (docs/secrets.md, "Allow for this task"), so it has no `approval`.
    */
   forTask: z.literal(true).optional(),
+  /**
+   * Always allowed let it run (docs/secrets.md, "Always allowed"): the key of
+   * the project whose grant covered it. It has no approval of its own to name
+   * beside `approval: "rule"`, and history keeps it whole, never counted.
+   */
+  grant: z.string().optional(),
   device: z.string().optional(),
   reconciled: z.literal(true).optional(),
   /** Historical metadata imported from a recovery archive, never live authority. */
   recoveredFrom: z.string().optional(),
   recoveredAt: z.number().optional(),
+  /** Linked credential audit metadata (vault/item names, IDs and item's last-edited time). */
+  linked: z.array(secretLinkedHistorySchema).optional(),
   /**
    * The line counts an app sign-in's uses on one day (docs/secrets.md,
    * "History"): how many, when the first was asked, and how many ended each
@@ -216,6 +292,8 @@ export const secretPhoneSetupSchema = z.strictObject({
  */
 export const secretQuestionSchema = z.strictObject({
   handedOff: z.literal(true).optional(),
+  /** An Always allowed change: it stays on the row's switch, and answering it never removes the row. */
+  grant: z.literal(true).optional(),
   about: z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
     z.strictObject({ kind: z.literal("rule"), rule: z.string() }),
@@ -346,6 +424,11 @@ export const secretsViewSchema = z.strictObject({
    * whose reference the controller chose can be found in this view.
    */
   saved: z.strictObject({ ref: secretRefSchema, version: z.number().int().positive() }).optional(),
+  /** Whether a 1Password service account is connected in Integrations, so Link from 1Password is offered. */
+  onepasswordConnected: z.boolean().optional(),
+  /** The saved Always allowed grants; absent from a home that predates them, so no row offers the switch. */
+  grants: z.array(secretGrantSchema).optional(),
+  grantChoices: secretGrantChoicesSchema.optional(),
 });
 export const secretEntryInputSchema = z.strictObject({
   /**
@@ -427,6 +510,17 @@ export const secretActionSchema = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("end-read"), id: z.string() }),
   z.strictObject({ kind: z.literal("end-allowance"), id: z.string() }),
   z.strictObject({ kind: z.literal("save-rules"), rules: z.array(secretRuleSchema) }),
+  // The row's Always allowed switch (docs/secrets.md, "Always allowed"); each asks this computer's fresh confirmation.
+  z.strictObject({
+    kind: z.literal("allow-always"),
+    ref: secretRefSchema,
+    // The credential the row showed; a different one is refused before anything is asked.
+    version: z.number().int().positive(),
+    revision: z.string().regex(/^[0-9a-f]{64}$/),
+    projects: z.array(projectKeySchema).min(1).max(200),
+    computers: z.array(z.string().min(1).max(128)).min(1).max(200),
+  }),
+  z.strictObject({ kind: z.literal("stop-allow-always"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("forget"), ref: secretRefSchema }),
   z.strictObject({ kind: z.literal("delete-history") }),
   z.strictObject({ kind: z.literal("backup-recovery") }),
@@ -1564,7 +1658,15 @@ export function secretKeepFields(card: {
  */
 export const secretKeepInputSchema = z.strictObject({
   pass: z.string().min(1).max(64),
-  values: z.array(z.strictObject({ field: z.string().min(1).max(32), value: z.string() })).min(1),
+  values: z
+    .array(
+      z.strictObject({
+        field: z.string().min(1).max(32),
+        value: z.string(),
+        linked: secretLinkTargetInputSchema.optional(),
+      }),
+    )
+    .min(1),
 });
 export type SecretKeepInput = z.infer<typeof secretKeepInputSchema>;
 /** Whether the values were kept, and the host's words for the card when they were not. */

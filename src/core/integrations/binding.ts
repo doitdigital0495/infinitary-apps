@@ -113,9 +113,27 @@ export type IntegrationActionSpec = {
    * Removes the approval card's lasting and task-wide grants (`always: "none"`,
    * no task `scope`, refuses `choice: "task"`, `choice: "always"`, and
    * `ask-ahead`); the action's own rule in Settings stays the captain's
-   * (`Always allowed` in Settings still covers it through `setRule` and `granted`).
+   * (`Always allowed` in Settings still covers it through `setRule` and `granted`),
+   * except for an action that also `startsOff`: Settings refuses Always allowed
+   * for it (`checkGrant`) and drops one already saved (`reconcileRows`).
    */
   noLasting?: true;
+  /**
+   * The action starts switched off until the person explicitly turns it on
+   * (Mollie's non-read and unknown tools, docs/integrations.md "Mollie").
+   */
+  startsOff?: true;
+  /**
+   * The server's original tool identity when `name` was normalized (MCP tools),
+   * so `startsOff` opt-ins stay bound to that exact tool.
+   */
+  tool?: string;
+  /**
+   * Explicit tool-definition consent fingerprint set by connectors that bind
+   * switches, Always-allow grants, and pending asks to the full tool definition
+   * (Mollie), never inferred from raw tool-name spelling on other MCP servers.
+   */
+  consentId?: string;
 };
 
 /**
@@ -211,10 +229,14 @@ export type IntegrationConnection = {
   events?: readonly IntegrationEventSpec[];
   /** The inbox's door, for Settings alone (`IntegrationView.door`). */
   door?: IntegrationDoorView;
+  /** 1Password vault summary and warnings, for Settings alone (`IntegrationView.onepassword`). */
+  onepassword?: IntegrationView["onepassword"];
   /** It signs in in the person's browser, and can be signed in again (`IntegrationView.signIn`). */
   signIn?: true;
   /** Read-only bank connection facts (`IntegrationView.bank`). */
   bank?: IntegrationView["bank"];
+  /** The ClickUp workspace this row reads (`IntegrationView.clickup`). */
+  clickup?: IntegrationView["clickup"];
   /** What holds it unstarted, for Settings (`IntegrationView.held`). */
   held?: IntegrationView["held"];
   /** The administrator's `allowedMcpServers` does not allow it, so it never starts (`IntegrationView.blocked`). */
@@ -419,7 +441,7 @@ export type IntegrationBinding = {
   /** Discover the replacement before handing its synchronous publish to the service. */
   editRuns?: (id: string, runs: string, commit: (save: () => void) => void) => Promise<void>;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
-  remove: (id: string) => void | Promise<void>;
+  remove: (id: string, ref?: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */
   prepare?: (id: string) => Promise<void>;
   /**

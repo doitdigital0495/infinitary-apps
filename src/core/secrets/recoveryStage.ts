@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { mkdir, open, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type ApprovalDevice, ProtectedAuthority } from "./authority";
-import { type CustodySlot, RootKeys, type SecretCustody } from "./custody";
+import { type CustodySlot, canonical, RootKeys, type SecretCustody } from "./custody";
 import { type JournalSnapshot, UseJournal } from "./journal";
+import { SecretLinks } from "./links";
 import type { RecoveryContents } from "./recoveryArchive";
 import {
   commitSecretHome,
@@ -33,7 +34,7 @@ async function sync(path: string): Promise<void> {
  * Build and verify a fresh sealed generation before touching native custody.
  * This in-memory key holder is staging only, never a live fallback: the stage
  * becomes usable only when native custody atomically selects it. Starting over
- * stages no archive: no values and no imported history, only the local history
+ * stages no archive: no values, links or imported history, only the local history
  * re-keyed beside a fresh root and empty authority. `devices` are the
  * approving devices a move carried (`openApprovers`), the one case whose
  * authority does not start empty; it never holds a saved decision.
@@ -106,6 +107,16 @@ export async function stageRecovery(
         bytes.fill(0);
       }
     }
+    const links = new SecretLinks(dir, keys, () => now);
+    for (const link of contents?.links ?? []) {
+      await links.put(link.ref, link.label, link.target, {
+        discoverable: link.discoverable,
+        environment: link.environment,
+      });
+      const read = await links.open(link.ref);
+      if (!read || canonical(read.target) !== canonical(link.target))
+        throw new Error("Recovery staging could not be verified.");
+    }
     await UseJournal.restore(
       dir,
       keys,
@@ -125,6 +136,7 @@ export async function stageRecovery(
       },
     );
     if ((contents?.values.length ?? 0) > 0) await sync(join(dir, "values"));
+    if ((contents?.links?.length ?? 0) > 0) await sync(join(dir, "links"));
     await sync(dir);
     await sync(parent);
     await sync(base);

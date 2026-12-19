@@ -1167,6 +1167,7 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            humanScreen: desktopScreen,
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),
@@ -1174,6 +1175,7 @@ export async function startApp(
               // i18n-exempt: a line of the app's own log, never shown
               log: (line) => console.warn(`[devices] ${line}`),
             },
+            ...(hooks?.shutdownSignal ? { shutdownSignal: hooks.shutdownSignal } : {}),
           });
           // A development run may hold its started core back from the startup that disposes it
           // while a file it names is there, so a journey stops it after its saved data was
@@ -1272,13 +1274,12 @@ export async function startApp(
         else await showDataRefusal(hideWindow, refusal, startOver);
         return;
       }
-      // A run quits cleanly from here on: its core's disposal waits for a start still going on
-      // (`Shell.dispose`), so a stop asked while it starts ends it once its first mate stops as a
-      // quit stops it. It reads a stop or force stop asked of it as soon as its core accepted its
-      // saved data (`accepted`, above), not only once its first mate started; one that controls
-      // another computer reads none, and ends below. Once a stop was asked, the stop alone ends
-      // the run, with its own reason, after that disposal.
-      if (windowless) deferCoreDisposal(app, () => shell.dispose());
+      // Register shutdown disposal before shell.start() for both desktop and
+      // windowless launches so a quit or stop signal during startup marks
+      // panel runtimes shutting down synchronously and awaits shell.dispose().
+      deferCoreDisposal(app, () => shell.dispose(), {
+        beforeDispose: () => shell.beginDispose(),
+      });
       // Before a run from source first opens the person's own record, and
       // before any run whose build would migrate it past what the installed
       // app opens, it keeps a copy to go back to
@@ -1450,8 +1451,6 @@ export async function startApp(
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
-
-      deferCoreDisposal(app, () => shell.dispose());
     });
     // The window's start leaves a failure to the process's own handlers
     // (./processErrors.ts); a run that could not start ends with its reason,

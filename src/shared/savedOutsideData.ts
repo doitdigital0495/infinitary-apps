@@ -55,6 +55,7 @@ type KeptWords = Omit<KeptOutsideData, "label">;
 const KEPT_WHAT_WORDS: readonly (() => string)[] = [
   m.settingsOutsideDataGoogleContent,
   m.settingsOutsideDataBankData,
+  m.settingsOutsideDataClickUpData,
 ];
 
 function wordedWhat(what: string): string {

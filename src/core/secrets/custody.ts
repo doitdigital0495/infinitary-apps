@@ -88,14 +88,14 @@ export interface SecretCustody {
 export type CustodyRefusal = "locked" | "unavailable" | "uninitialized" | "lost";
 
 /** What each derived key protects. One root, separate keys, so no key does two jobs. */
-type Purpose = "values" | "entries" | "authority" | "journal";
+type Purpose = "values" | "entries" | "links" | "link-entries" | "authority" | "journal";
 
 const ROOT_BYTES = 32;
 
 /**
  * The root key, read from custody once per open and never written anywhere
- * else. Subkeys are derived (HKDF-SHA256) so a value seal, an entry check, the
- * authority record and the journal never share a key.
+ * else. Subkeys are derived (HKDF-SHA256) so a value seal, an entry check, a
+ * link seal, a link-entry check, the authority record and the journal never share a key.
  */
 export class RootKeys {
   private readonly keys: Map<Purpose, Buffer>;
@@ -103,7 +103,14 @@ export class RootKeys {
   readonly fingerprint: string;
 
   private constructor(root: Buffer) {
-    const purposes: Purpose[] = ["values", "entries", "authority", "journal"];
+    const purposes: Purpose[] = [
+      "values",
+      "entries",
+      "links",
+      "link-entries",
+      "authority",
+      "journal",
+    ];
     this.keys = new Map(
       purposes.map((purpose) => [
         purpose,

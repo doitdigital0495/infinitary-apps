@@ -2,6 +2,7 @@ import { englishOf, type Said } from "@shared/i18n/said";
 import type { ModelSwitch } from "@shared/modelSwitch";
 import {
   type AwayCopy,
+  type BranchRebuild,
   type CommittedPlacement,
   type ComputerMove,
   type HomeCopy,
@@ -265,6 +266,7 @@ export class TaskPlacement {
         ]);
       // What this Mac brought home was the computer it left: the next one's starts afresh.
       shape = withShapeKey(shape, "home_copy", undefined);
+      shape = withShapeKey(shape, "branch_rebuild", undefined);
       this.writer.patch(id, {
         deviceId: input.deviceId,
         placement: null,
@@ -314,6 +316,8 @@ export class TaskPlacement {
         shape = withShapeKey(shape, "computer_move", input.move);
         shape = withShapeKey(shape, "home_copy", undefined);
       }
+      if (shape?.branch_rebuild !== undefined)
+        shape = withShapeKey(shape, "branch_rebuild", undefined);
       this.writer.patch(id, {
         deviceId: null,
         placement: null,
@@ -353,6 +357,22 @@ export class TaskPlacement {
       const record = this.writer.mustGet(id);
       if (record.shape?.home_copy?.sha === copy.sha) return;
       this.writer.patch(id, { shape: withShapeKey(record.shape, "home_copy", copy) });
+    })();
+  }
+
+  /**
+   * A placed task's branch rebuild in progress on another computer
+   * (`WorkShape.branch_rebuild`): recorded before asking that computer to move
+   * the task's mark, and cleared once recovery confirms the mark is back on the
+   * recorded branch. Quiet: no timeline row.
+   */
+  setBranchRebuild(id: string, rebuild: BranchRebuild | null): void {
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      if (!rebuild && record.shape?.branch_rebuild === undefined) return;
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "branch_rebuild", rebuild ?? undefined),
+      });
     })();
   }
 
@@ -680,9 +700,16 @@ export class TaskPlacement {
   markWorkspaceRemoved(id: string): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
-      const placement = this.writer.mustGet(id).placement;
+      const record = this.writer.mustGet(id);
+      const placement = record.placement;
       if (placement) this.releasePlacement(id, placement.snapshot.orderId, "ended");
-      this.writer.patch(id, { workspaceState: "removed", updatedAt: at });
+      this.writer.patch(id, {
+        workspaceState: "removed",
+        ...(record.shape?.branch_rebuild !== undefined
+          ? { shape: withShapeKey(record.shape, "branch_rebuild", undefined) }
+          : {}),
+        updatedAt: at,
+      });
       this.writer.addEvent({
         taskId: id,
         at,
