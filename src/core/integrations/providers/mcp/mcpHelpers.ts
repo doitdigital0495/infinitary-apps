@@ -28,6 +28,7 @@ export function namedRefs(
   return named;
 }
 
+// i18n-exempt: words served to the crew, which stay English
 export function keptWords(state: UseState, name: string, keys: IntegrationKeys): string {
   switch (state) {
     case "denied":
