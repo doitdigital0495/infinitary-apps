@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "android-apk-kept-on-fork",
+      "reason": "The fork's Android check keeps the debug app it already builds as a workflow artifact and the fork's own Actions allowlist lists the cache workflow; no change to the app or to other users."
+    }
+  ]
+}

@@ -7,6 +7,7 @@
   "forkPrContributorApproval": "all_external_contributors",
   "activeWorkflows": [
     ".github/workflows/agent-memory.yml",
+    ".github/workflows/android-cache.yml",
     ".github/workflows/android.yml",
     ".github/workflows/appimage-relaunch.yml",
     ".github/workflows/batch-checks.yml",

@@ -127,6 +127,21 @@ jobs:
       # Play requires 16 KB pages of an app targeting Android 15 or later; this reads every native library in the APK.
       - name: Check every native library loads on 16 KB pages
         run: node scripts/android-alignment.ts android/app/build/outputs/apk/debug/app-debug.apk
+      # The installable app, kept so a person can put it on a phone: only a build that passed its JVM tests and the
+      # alignment check reaches this step. The hash is written beside it so a copy can be checked after download.
+      # android/app/debug.keystore signs it, the certificate the app's card alerts depend on.
+      - name: Keep the installable app and its SHA-256
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-apk/app-debug.apk"
+          (cd "$RUNNER_TEMP/android-apk" && sha256sum app-debug.apk > app-debug.apk.sha256)
+      - name: Upload the installable app
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: android-apk
+          path: ${{ runner.temp }}/android-apk/
+          retention-days: 14
+          if-no-files-found: error
       # The emulator jobs never write a cache and restore main's, written by this job, so the fill also builds and
       # downloads what connectedDebugAndroidTest reads beyond the build: the instrumented test APK's libraries and AGP's
       # test platform. Without them each emulator job fetches those from Maven Central, which can answer 429. A fill
