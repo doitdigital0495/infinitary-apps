@@ -380,6 +380,38 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(world.standIn.forbiddenGraphRequests).toEqual([]);
   });
 
+  it("refuses Always allowed and Allow for this task on every draft action and on delete_mail, which asks every time", async () => {
+    const world = await outlookWorld();
+    const added = await world.connectWork();
+    const row = world.integrations.view().integrations.find((entry) => entry.id === added.id);
+    const deleteMail = row?.actions.find((action) => action.name === "delete_mail");
+    expect(deleteMail?.enabled).toBe(false);
+    world.integrations.configure(added.id, {
+      actions: { delete_mail: true },
+      actionTools: { delete_mail: deleteMail?.tool as string },
+    });
+
+    const message = "AAMkInboxMsg001=";
+    const calls: [string, Record<string, unknown>][] = [
+      ["reply_draft", { message_id: message, comment: "Thanks" }],
+      ["forward_draft", { message_id: message, to: ["sam@contoso.example"] }],
+      ["update_draft", { message_id: "AAMkDraftExisting1=", subject: "New subject" }],
+      ["delete_mail", { message_id: message }],
+    ];
+    for (const [action, input] of calls) {
+      for (const choice of ["always", "task"] as const) {
+        await world.integrations
+          .forTask("task-1")
+          .call("Outlook", action, input, undefined, REASON);
+        const ask = world.latestAsk();
+        expect(ask.action, action).toBe(action);
+        expect(ask.always, action).toBe("none");
+        const refused = await world.integrations.sendAsk("task-1", ask.id, choice);
+        expect(refused.ok, `${action} ${choice}`).toBe(false);
+      }
+    }
+  });
+
   it("rotates refresh tokens in Secrets, blocks locked Secrets and account switches, survives restart, recovers via Sign in again, and cleans up on disconnect", async () => {
     const world = await outlookWorld();
     const added = await world.connectWork();
