@@ -49,6 +49,7 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
   The iPhone's `InfinitaryKit` is ported to plain Kotlin: the session (hello, replay and catch-up, frame parts, pings, silence watch, dial rounds and reach states), pinned TLS 1.3 with a client certificate, the push seal and the task rules.
   The phone's private key stays in Android Keystore, in StrongBox where the phone has it.
   The kit's tests replay the same fixtures the iPhone kit reads, so both phones read the computer alike.
+  On Android, a connection that ends before its catch-up showed counts as a failed round and waits as one does, so a read the phone refuses on every connection waits longer each round (#1955; `PhoneSessionTest`), while the iPhone dials again at once.
 - **Generated parts.**
   Each phone generator (`generate-phone-contract.ts`, `generate-phone-theme.ts`, `generate-phone-scene.ts`, `generate-phone-conversation.ts`, `generate-phone-cards.ts`, `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one, and `pnpm check` holds both fresh.
   Words go to `strings.xml` with plurals in every catalog language, Arabic right to left.
