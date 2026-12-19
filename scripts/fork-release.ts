@@ -722,9 +722,10 @@ export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: str
 
 /**
  * The fresh Windows 11 desktop checks. A build runs them only while the fork
- * registers a runner for them (`WINDOWS_CLEAN_RUNNER`); otherwise it lists every
- * one as skipped, which is the hosted-only path the fork chose. Once any of
- * them ran, the build took the clean-runner path and each one must have passed.
+ * registers a runner for them (`WINDOWS_CLEAN_RUNNER`). The manifest records
+ * which path the build took: on the clean-runner path each of these must have
+ * passed, and on the hosted-only path the fork chose none may have run. The
+ * path never follows which of these jobs happened to run or skip.
  */
 export const FORK_RELEASE_FRESH_WINDOWS_JOBS: ReadonlyArray<{ check: string; job: string }> = [
   {
