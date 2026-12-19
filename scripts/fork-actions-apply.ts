@@ -14,6 +14,9 @@ export const DEFAULT_ALLOWLIST_PATH = path.resolve(__dirname, "../infra/fork-act
 export interface RepoMetadata {
   full_name?: string;
   private?: boolean;
+  allow_merge_commit?: boolean;
+  allow_squash_merge?: boolean;
+  allow_rebase_merge?: boolean;
 }
 
 export interface WorkflowInfo {
@@ -43,6 +46,16 @@ export interface AllowlistConfig {
     allowed_actions: string;
   };
   forkPrContributorApproval: string;
+  /**
+   * How a pull request may merge on the fork. Merge commits only keeps an
+   * upstream sync's history, so upstream's release tags stay ancestors of
+   * fork main; a squash would drop them.
+   */
+  repoSettings?: {
+    allow_merge_commit: boolean;
+    allow_squash_merge: boolean;
+    allow_rebase_merge: boolean;
+  };
   activeWorkflows: string[];
   /** Repository variables the fork's workflows read, by name. */
   variables?: Record<string, string>;
@@ -154,6 +167,19 @@ export function evaluateForkSnapshot(snapshot: ForkSnapshot, allowlist: Allowlis
     errors.push(
       `fork-pr-contributor-approval is ${snapshot.approval.approval_policy}, expected ${allowlist.forkPrContributorApproval}`,
     );
+  }
+
+  const wanted = allowlist.repoSettings;
+  if (wanted) {
+    const wrong = (Object.keys(wanted) as Array<keyof typeof wanted>).filter(
+      (key) => snapshot.repo[key] !== wanted[key],
+    );
+    if (wrong.length > 0) {
+      writes.push({ method: "PATCH", path: `/repos/${fullName}`, body: wanted });
+      errors.push(
+        `merge settings differ in ${wrong.join(", ")}, expected ${JSON.stringify(wanted)}`,
+      );
+    }
   }
 
   const wfPlan = planWorkflowChanges(snapshot.workflows, allowlist);
