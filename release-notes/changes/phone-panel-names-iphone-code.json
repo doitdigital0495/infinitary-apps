@@ -9,7 +9,7 @@
       "picture": {
         "dark": "phone-panel-names-iphone-code-dark.webp",
         "light": "phone-panel-names-iphone-code-light.webp",
-        "alt": "Settings, Devices, a new link for a phone at its Get the app step: the line under the steps says to scan the code with an iPhone's or iPad's camera to get Infinitary from the App Store, the next says to press I have the app if Infinitary is already on your phone, above the App Store code and the I have the app button"
+        "alt": "Settings, Devices, a phone's Get the app step: one line says to scan the code with an iPhone's or iPad's camera to get Infinitary from the App Store, the next to press I have the app if Infinitary is already on your phone, above the App Store code and the I have the app button"
       },
       "noDocsSite": "The iPhone and iPad page already says to scan the App Store code and then press I have the app, and no page covers adding an Android phone.",
       "provenance": { "origin": "change" }
