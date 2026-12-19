@@ -132,6 +132,20 @@ Each decision you saved with **Always allow** is listed as one sentence.
 You save a decision only on a request's card.
 Here you can **Remove** one: your computer asks you to confirm, and the crew asks you again before its next use.
 
+## Always allowed
+
+Each secret the crew can see has a switch on its row: **Asks you** or **Always allowed**.
+New secrets start at **Asks you**, which raises a card for each use.
+
+Choose **Always allowed**, then tick the projects and the computers it covers.
+You pick at least one project and at least one computer, and your first mate's computer starts ticked.
+The crew then uses the secret with no card when a program runs from a task of a picked project, on a picked computer.
+Every secret a run names must allow it, and a saved **Never** or **Ask** decision still wins.
+
+Your computer asks you to confirm each time you turn it on, change it or go back to **Asks you**.
+**Use history** marks such a run as always allowed in that project.
+Always allowed covers any program the crew runs there, not one exact run, so pick only projects you trust.
+
 ## Approve from your phone
 
 You can allow a use from your iPhone or iPad while you are away from your computer.

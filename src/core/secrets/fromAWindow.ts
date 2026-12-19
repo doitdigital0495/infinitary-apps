@@ -60,6 +60,8 @@ export const ONLY_IN_ITS_OWN_WINDOW: ReadonlySet<SecretAction["kind"]> = new Set
   "start-over",
   "ask-phone",
   "cancel-phone",
+  "allow-always",
+  "stop-allow-always",
 ]);
 
 /**

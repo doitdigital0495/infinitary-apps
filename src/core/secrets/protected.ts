@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { PairedCopyAnswer, PairedCopyInput } from "@shared/secrets";
+import { GRANT_HOME_COMPUTER, type PairedCopyAnswer, type PairedCopyInput } from "@shared/secrets";
 import { secretAllowsWhere } from "./approvalCard";
 import {
   type FreshAuthentication,
@@ -11,7 +11,7 @@ import {
   type RemoteDecision,
   type RowsDecision,
 } from "./approvals";
-import { type Authority, type Evaluation, ProtectedAuthority } from "./authority";
+import { type Authority, type Evaluation, ProtectedAuthority, type RunPlace } from "./authority";
 import type { SourceOutput } from "./bringOutput";
 import { BrokeredUses, type BrokerUseDescription } from "./brokeredUses";
 import type { BrokeredUse, SecretBroker } from "./brokers";
@@ -101,6 +101,12 @@ export type ProtectedSecretsOptions = {
    * a saved decision follows the project (docs/secrets.md, "A decision that follows the project"). */
   workingCopy?: (task: string) => WorkingCopy | undefined;
   placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
+  /**
+   * The key of the project a task belongs to, from the task's own record and
+   * never the request, so Always allowed covers the crew's runs inside the
+   * projects the person picked (docs/secrets.md, "Always allowed").
+   */
+  projectOf?: (task: string) => string | undefined;
   /**
    * Whether the paired device an enrolled key came from may still approve
    * (`approvesSecretUses`): a computer whose Can control your first mate is
@@ -403,6 +409,12 @@ export class ProtectedSecrets implements SecretsBackend {
     );
   }
 
+  /** Where a crew run comes from for Always allowed: its task's project and the computer it runs on. */
+  private placeOf(asker: UseAsker | undefined, computer: string | undefined): RunPlace {
+    const project = asker ? this.options.projectOf?.(asker.task) : undefined;
+    return { ...(project ? { project } : {}), computer: computer ?? GRANT_HOME_COMPUTER };
+  }
+
   /**
    * The task allowance that covers this run (docs/secrets.md, "Allow for this
    * task"): the asking task's, on the computer the program runs on (absent
@@ -420,6 +432,7 @@ export class ProtectedSecrets implements SecretsBackend {
     const saved = ready.authority.evaluate(
       entries.map((entry) => entry.ref),
       recipient.operations,
+      this.placeOf(asker, computer),
     );
     if (saved.effect !== "ask" || saved.matched.length > 0) return undefined;
     const program = recipient.facts.interpreter ?? recipient.facts.executable;
@@ -550,7 +563,8 @@ export class ProtectedSecrets implements SecretsBackend {
   ): Promise<Prepared> {
     const refs = entries.map((entry) => entry.ref);
     const authority = ready.authority.authority;
-    const saved = ready.authority.evaluate(refs, recipient.operations);
+    const place = this.placeOf(asker, computer?.id);
+    const saved = ready.authority.evaluate(refs, recipient.operations, place);
     // Only a run that no saved decision covers can be allowed for its task:
     // here, or on a computer that binds a covered run again in place. One
     // without that change keeps today's card, since it would run the next
@@ -621,6 +635,7 @@ export class ProtectedSecrets implements SecretsBackend {
         rule: evaluation.effect,
         ...(computer ? { computer: computer.label } : {}),
         ...(covered ? { forTask: true as const } : {}),
+        ...(saved.grant && !freshOnly ? { grant: saved.grant } : {}),
         ...(requestedLinked.length ? { linked: requestedLinked } : {}),
       });
       if (evaluation.effect === "allow" && !covered)
@@ -665,7 +680,7 @@ export class ProtectedSecrets implements SecretsBackend {
       !this.retired &&
       this.ready === ready &&
       writes() === written &&
-      canonical(ready.authority.evaluate(refs, recipient.operations)) === decided &&
+      canonical(ready.authority.evaluate(refs, recipient.operations, place)) === decided &&
       (!covered || this.taskUses.has(covered.id));
     const current = async (): Promise<boolean> => {
       if (!(await this.custodyCurrent()) || !authorized()) return false;
@@ -1167,7 +1182,7 @@ export class ProtectedSecrets implements SecretsBackend {
 
   /** The next revision and the digest the captain approves before it is saved. */
   proposeAuthority(
-    next: Pick<Authority, "rules" | "devices">,
+    next: Pick<Authority, "rules" | "devices" | "grants">,
   ): { authority: Authority; digest: string } | undefined {
     return this.ready?.authority.proposal(next);
   }
@@ -1181,7 +1196,7 @@ export class ProtectedSecrets implements SecretsBackend {
   }
 
   proposeAuthorityRemoval(
-    next: Pick<Authority, "rules" | "devices">,
+    next: Pick<Authority, "rules" | "devices" | "grants">,
     paired: string,
     expires: number,
   ) {
@@ -1270,7 +1285,11 @@ export class ProtectedSecrets implements SecretsBackend {
       if ("refused" in recipient) return { problem: recipient.refused };
       const { facts } = recipient;
       const refs = entries.map((entry) => entry.ref);
-      const saved = ready.authority.evaluate(refs, recipient.operations).effect;
+      const saved = ready.authority.evaluate(
+        refs,
+        recipient.operations,
+        this.placeOf(asker, undefined),
+      ).effect;
       // A run the asking task's allowance covers answers allow, as its use runs with no card.
       const decision =
         saved === "ask" && this.allowanceFor(ready, asker, entries, recipient, undefined)
@@ -1323,7 +1342,11 @@ export class ProtectedSecrets implements SecretsBackend {
     }
     const place = asker ? this.options.placedCopy?.(asker.task, computer.id) : undefined;
     const { operations } = elsewhereOperations(computer.id, facts, place);
-    const decision = ready.authority.evaluate(refs, operations).effect;
+    const decision = ready.authority.evaluate(
+      refs,
+      operations,
+      this.placeOf(asker, computer.id),
+    ).effect;
     if (
       decision === "ask" &&
       computer.inPlace &&

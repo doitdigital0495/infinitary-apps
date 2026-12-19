@@ -2,6 +2,7 @@ import { dirname, join, resolve } from "node:path";
 import type { Card } from "@shared/cards";
 import type { Said } from "@shared/i18n/said";
 import type { SecretsInstall } from "@shared/secrets";
+import { GRANT_HOME_COMPUTER } from "@shared/secrets";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
@@ -16,6 +17,15 @@ import { ProtectedSecrets } from "./protected";
 import type { WorkingCopy } from "./recipient";
 import type { EndedUseReceipt } from "./requests";
 import { SecretsSettings } from "./settings";
+
+/** The key of the project a task belongs to, from the task's own record (docs/secrets.md, "Always allowed"). */
+function projectKeyOf(
+  tasks: Pick<TaskService, "get" | "projects">,
+  task: string,
+): string | undefined {
+  const record = tasks.get(task);
+  return record ? tasks.projects.get(record.projectId)?.key : undefined;
+}
 
 /**
  * A task's working copy for Secrets (docs/secrets.md, "A decision that
@@ -117,7 +127,9 @@ export function startSecrets(options: {
   placedCopyFolder?: (computer: string, task: string) => string | undefined;
   beforeUse: () => Promise<void>;
   supervisor: SecretsSupervisor;
-  tasks: Pick<TaskService, "get" | "onChange" | "listedTasks">;
+  tasks: Pick<TaskService, "get" | "onChange" | "listedTasks" | "projects">;
+  /** The computers that run work, which an Always allowed may name beside this one (docs/secrets.md, "Always allowed"). */
+  workComputers?: () => { id: string; label: string }[];
   emit: CoreEventSink;
   /** This computer's name, which a refusal sent to another window names. */
   homeName?: () => string | undefined;
@@ -149,6 +161,7 @@ export function startSecrets(options: {
               environment: hostEnv,
               workingCopy: (task) => workingCopyOf(tasks.get(task), options.worktreesDir),
               ...(options.approves ? { approves: options.approves } : {}),
+              projectOf: (task) => projectKeyOf(tasks, task),
               placedCopy: (task, computer) =>
                 placedCopyOf(tasks.get(task), computer, options.placedCopyFolder?.(computer, task)),
               initialize,
@@ -162,6 +175,16 @@ export function startSecrets(options: {
         }
       : {}),
     ...(options.install ? { install: options.install } : {}),
+    grantChoices: () => ({
+      projects: tasks.projects
+        .list()
+        .filter((project) => project.archivedAt === null)
+        .map((project) => ({ key: project.key, name: project.name })),
+      computers: [
+        { id: GRANT_HOME_COMPUTER, label: options.homeName?.() ?? "" },
+        ...(options.workComputers?.() ?? []),
+      ],
+    }),
     raise: (card) => hostCards.raiseHostCard(card),
     openCard: (id) => supervisor.cards.get(id),
     withdraw: (id, reason) => hostCards.withdrawHostCard(id, reason),

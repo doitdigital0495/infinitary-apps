@@ -46,6 +46,7 @@ import { useShellStore } from "../app/store";
 import { Badge, Button, Input, SecretField } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { AlwaysAllowed } from "./AlwaysAllowed";
 import { KeyringPasswordForm } from "./KeyringPasswordForm";
 import { OnePasswordLinkForm } from "./OnePasswordLinkForm";
 import { SecretQuestion } from "./SecretQuestion";
@@ -819,6 +820,7 @@ function SecretRow({
             <OwnSecret
               entry={entry}
               asking={asking}
+              act={act}
               canWrite={canWrite}
               entryNote={entryNote}
               onReplace={onReplace}
@@ -867,6 +869,7 @@ function SecretRow({
 function OwnSecret({
   entry,
   asking,
+  act,
   canWrite,
   entryNote,
   onReplace,
@@ -875,6 +878,7 @@ function OwnSecret({
 }: {
   entry: Entry;
   asking: Asking;
+  act: Act;
   canWrite: boolean;
   entryNote: string | undefined;
   onReplace: (trigger: HTMLButtonElement) => void;
@@ -936,6 +940,14 @@ function OwnSecret({
           </div>
         </>
       )}
+      <AlwaysAllowed
+        key={JSON.stringify(view.grants?.find((one) => one.secret === entry.ref) ?? null)}
+        secret={entry.ref}
+        view={view}
+        act={act}
+        busy={busy}
+        canWrite={canWrite}
+      />
       {rules.length > 0 && <Decisions rules={rules} at={at} asking={asking} />}
     </>
   );
@@ -1518,6 +1530,7 @@ function History({ asking, refresh }: { asking: Asking; refresh: () => Promise<v
                       : m.settingsSecretsAllowedForItsTask()
                   }`
                 : ""}
+              {item.grant ? ` · ${m.secretsHistoryAlwaysAllowed({ project: item.grant })}` : ""}
               {item.brought ? ` · ${m.settingsSecretsBroughtFrom({ tool: item.brought })}` : ""}
               {item.reconciled && !item.recoveredFrom
                 ? ` · ${SECRETS_RECOVERY_WORDS.reconciledAfterRestart}`

@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "6843cb9b964a2358"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -166,6 +168,20 @@ Cada decisão que você salvou com **Sempre permitir** aparece como uma frase.
 
 Você só salva uma decisão no cartão de um pedido.
 Aqui você pode **Remover** uma: seu computador pede que você confirme, e a tripulação pergunta de novo antes do próximo uso.
+
+## Sempre permitido {#always-allowed}
+
+Cada segredo que a tripulação pode ver tem um interruptor na sua linha: **Pergunta a você** ou **Sempre permitido**.
+Segredos novos começam em **Pergunta a você**, que mostra um cartão a cada uso.
+
+Escolha **Sempre permitido** e marque os projetos e os computadores que ele cobre.
+Você escolhe pelo menos um projeto e pelo menos um computador; o computador do imediato já vem marcado.
+A tripulação então usa o segredo sem cartão quando um programa roda a partir de uma tarefa de um projeto escolhido, em um computador escolhido.
+Todo segredo que uma execução nomeia precisa permiti-lo, e uma decisão salva de **Nunca** ou **Perguntar** continua valendo.
+
+Seu computador pede confirmação sempre que você o ativa, o altera ou volta para **Pergunta a você**.
+O **histórico de uso** marca uma execução assim como sempre permitida naquele projeto.
+«Sempre permitido» cobre qualquer programa que a tripulação rode ali, não uma execução exata; escolha só projetos em que você confia.
 
 ## Aprovar pelo celular {#approve-from-your-phone}
 

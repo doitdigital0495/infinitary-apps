@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, realpath, rename, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
+import { PROJECT_KEY_PATTERN } from "../tasks/projectKey";
 import { RemoteApprovals, type RemoteDecision } from "./approvals";
 import {
   type CustodyRead,
@@ -57,6 +58,22 @@ export type ApprovalDevice = {
   confirmedOn?: string;
 };
 
+/**
+ * One secret's Always allowed (docs/secrets.md, "Always allowed"): any program
+ * the crew runs from a task of a picked project, on a picked computer. A
+ * grant is a separate kind from `Rule`, kept in its own list so a build that
+ * predates it, which checks the rules and devices it knows and ignores any
+ * other field, reads the record unchanged instead of as tampered.
+ */
+export type AlwaysAllowedRule = {
+  id: string;
+  secret: string;
+  /** Project keys (`PROJECT_KEY_PATTERN`): at least one; there is no every-project grant. */
+  projects: string[];
+  /** `GRANT_HOME_COMPUTER` for the first mate's computer, or a computer that runs work by its id; at least one. */
+  computers: string[];
+};
+
 /** The protected record that produces authority: rules, approval devices and the home they bind to. */
 export type Authority = {
   /** This enforcing home. A remote decision names it, so it cannot be replayed at another. */
@@ -64,9 +81,17 @@ export type Authority = {
   revision: number;
   rules: Rule[];
   devices: ApprovalDevice[];
+  /** Absent until the first grant is saved and again once the last is removed, so a record with none reads as it always did. */
+  grants?: AlwaysAllowedRule[];
 };
 
-export type Evaluation = { effect: RuleEffect; matched: string[] };
+/** Where a crew run comes from, as the host's own records say: never the request. */
+export type RunPlace = { project?: string; computer: string };
+
+export type Evaluation = { effect: RuleEffect; matched: string[]; grant?: string };
+
+/** What a proposed record carries beyond the rules and devices it always names. */
+type Next = Pick<Authority, "rules" | "devices" | "grants">;
 
 type Head = { revision: number; digest: string };
 type Stored = { authority: Authority; mac: string };
@@ -159,30 +184,29 @@ export class ProtectedAuthority {
   }
 
   /** What the captain approves before a save: the digest of the next revision. */
-  proposal(next: Pick<Authority, "rules" | "devices">): { authority: Authority; digest: string } {
+  proposal(next: Next): { authority: Authority; digest: string } {
+    // Left out, the grants stay as saved, so every change to rules or devices keeps them.
+    const grants = next.grants ?? this.current.grants;
     const authority: Authority = {
       home: this.current.home,
       revision: this.current.revision + 1,
       rules: next.rules,
       devices: next.devices,
+      ...(grants?.length ? { grants } : {}),
     };
     return { authority, digest: sha256(canonical(authority)) };
   }
 
   /** The challenge is held by its Settings question, separately from use approvals. */
-  removal(
-    next: Pick<Authority, "rules" | "devices">,
-    paired: string,
-    expires: number,
-    now: () => number,
-  ) {
+  removal(next: Next, paired: string, expires: number, now: () => number) {
     const current = this.current;
     if (!paired || !current.devices.some((device) => device.paired === paired)) return undefined;
     if (
       next.rules.length + next.devices.length !==
         current.rules.length + current.devices.length - 1 ||
       !isSubsequence(current.rules, next.rules) ||
-      !isSubsequence(current.devices, next.devices)
+      !isSubsequence(current.devices, next.devices) ||
+      (next.grants !== undefined && canonical(next.grants) !== canonical(current.grants ?? []))
     )
       return undefined;
     const { authority, digest } = this.proposal(structuredClone(next));
@@ -208,10 +232,7 @@ export class ProtectedAuthority {
    * confirmed on that computer. Undefined for any other change, so this way
    * never removes a device or touches a decision.
    */
-  enrollment(
-    next: Pick<Authority, "rules" | "devices">,
-    controller: string,
-  ): { authority: Authority; digest: string } | undefined {
+  enrollment(next: Next, controller: string): { authority: Authority; digest: string } | undefined {
     const current = this.current;
     const added = next.devices.filter(
       (device) => !current.devices.some((kept) => canonical(kept) === canonical(device)),
@@ -224,6 +245,7 @@ export class ProtectedAuthority {
       devices.filter((one) => one.device !== device.device);
     if (
       canonical(next.rules) !== canonical(current.rules) ||
+      (next.grants !== undefined && canonical(next.grants) !== canonical(current.grants ?? [])) ||
       canonical(others(next.devices)) !== canonical(others(current.devices)) ||
       device.generation !== (before?.generation ?? 0) + 1
     )
@@ -243,11 +265,13 @@ export class ProtectedAuthority {
 
   /**
    * Never precedes Ask, then Allow; every required secret must pass; no match
-   * asks. A run may answer to more than one key (`PreparedRecipient.operations`):
-   * a rule naming any of them meets it.
+   * asks, except that where none of those rules meets a secret, a grant for
+   * the run's project and computer allows it last ("Always allowed"). A run
+   * may answer to more than one key (`PreparedRecipient.operations`): a rule
+   * naming any of them meets it.
    */
-  evaluate(secrets: string[], operation: string | readonly string[]): Evaluation {
-    return evaluateRules(this.current.rules, secrets, operation);
+  evaluate(secrets: string[], operation: string | readonly string[], place?: RunPlace): Evaluation {
+    return evaluateRules(this.current.rules, secrets, operation, this.current.grants, place);
   }
 
   private async write(authority: Authority): Promise<"stored" | "locked" | "unavailable"> {
@@ -284,14 +308,39 @@ export class ProtectedAuthority {
   }
 }
 
+/** Every secret a saved rule or grant names, so a new entry never takes a reference one still binds. */
+export function savedRefs(authority: Pick<Authority, "rules" | "grants"> | undefined): string[] {
+  return [
+    ...(authority?.rules.map((rule) => rule.secret) ?? []),
+    ...(authority?.grants?.map((grant) => grant.secret) ?? []),
+  ];
+}
+
+/** Whether a grant covers a run: a picked project and a picked computer, both known from the host's own records. */
+function grantCovers(
+  grant: AlwaysAllowedRule,
+  secret: string,
+  place: RunPlace | undefined,
+): boolean {
+  return (
+    grant.secret === secret &&
+    !!place?.project &&
+    grant.projects.includes(place.project) &&
+    grant.computers.includes(place.computer)
+  );
+}
+
 /** Metadata-only rehearsal and the live check share this one evaluation. */
 export function evaluateRules(
   rules: Rule[],
   secrets: string[],
   operation: string | readonly string[],
+  grants: readonly AlwaysAllowedRule[] = [],
+  place?: RunPlace,
 ): Evaluation {
   const keys: readonly string[] = typeof operation === "string" ? [operation] : operation;
   const matched: string[] = [];
+  let granted: string | undefined;
   const effects = secrets.map((secret) => {
     const applies = rules.filter(
       (rule) =>
@@ -304,6 +353,12 @@ export function evaluateRules(
         return effect;
       }
     }
+    const grant = grants.find((one) => grantCovers(one, secret, place));
+    if (grant) {
+      matched.push(grant.id);
+      granted = place?.project;
+      return "allow" as const;
+    }
     return "ask" as const;
   });
   const effect: RuleEffect =
@@ -314,7 +369,31 @@ export function evaluateRules(
         : effects.every((one) => one === "allow")
           ? "allow"
           : "ask";
-  return { effect, matched: [...new Set(matched)] };
+  // Only a run whose every secret allows it is Always allowed; a grant beside an exact Allow still marks it.
+  const grantedRun =
+    effect === "allow" && granted !== undefined && grantUsed(rules, secrets, keys, grants, place);
+  return {
+    effect,
+    matched: [...new Set(matched)],
+    ...(grantedRun ? { grant: granted } : {}),
+  };
+}
+
+/** Whether a grant, not an exact Allow, is what allows at least one secret of the run. */
+function grantUsed(
+  rules: Rule[],
+  secrets: string[],
+  keys: readonly string[],
+  grants: readonly AlwaysAllowedRule[],
+  place: RunPlace | undefined,
+): boolean {
+  return secrets.some(
+    (secret) =>
+      !rules.some(
+        (rule) =>
+          rule.secret === secret && (rule.operation === undefined || keys.includes(rule.operation)),
+      ) && grants.some((grant) => grantCovers(grant, secret, place)),
+  );
 }
 
 function validAuthority(authority: Authority): boolean {
@@ -338,6 +417,7 @@ function validAuthority(authority: Authority): boolean {
         (rule.note === undefined || typeof rule.note === "string")
       );
     }) &&
+    validGrants(authority.grants) &&
     Array.isArray(authority.devices) &&
     authority.devices.every((device) => {
       const fresh = typeof device.device === "string" && !devices.has(device.device);
@@ -357,6 +437,37 @@ function validAuthority(authority: Authority): boolean {
       );
     })
   );
+}
+
+/**
+ * A grant list this build writes: unique ids, one grant per secret, at least
+ * one project and one computer each. An older build never calls this.
+ */
+function validGrants(grants: AlwaysAllowedRule[] | undefined): boolean {
+  if (grants === undefined) return true;
+  if (!Array.isArray(grants)) return false;
+  const ids = new Set<string>();
+  const secrets = new Set<string>();
+  return grants.every((grant) => {
+    const fresh =
+      typeof grant?.id === "string" &&
+      grant.id.length > 0 &&
+      !ids.has(grant.id) &&
+      !secrets.has(grant.secret);
+    ids.add(grant?.id);
+    secrets.add(grant?.secret);
+    const names = (list: unknown, ok: (name: string) => boolean) =>
+      Array.isArray(list) &&
+      list.length > 0 &&
+      new Set(list).size === list.length &&
+      list.every((name) => typeof name === "string" && ok(name));
+    return (
+      fresh &&
+      validRef(grant.secret) &&
+      names(grant.projects, (name) => PROJECT_KEY_PATTERN.test(name)) &&
+      names(grant.computers, (name) => name.length > 0 && name.length <= 128)
+    );
+  });
 }
 
 async function exists(path: string): Promise<boolean> {

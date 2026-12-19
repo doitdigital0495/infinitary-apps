@@ -61,6 +61,7 @@ import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approv
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
 import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
 import { SecretAsks } from "./askToKeep";
+import { savedRefs } from "./authority";
 import { SecretAuthorityChanges } from "./authorityChanges";
 import type { BrokeredUse, SecretBroker } from "./brokers";
 import type { SealedForCopies } from "./carriedLinks";
@@ -101,6 +102,7 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
+import { changeAlwaysAllowed, grantsView } from "./settingsGrants";
 import { SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities, withUse } from "./settingsUseView";
 import { cardGroupOf, UseCards } from "./useCards";
@@ -169,6 +171,12 @@ export type SecretsSettingsOptions = {
   computerName?: (device: string) => string | undefined;
   /** Whether a 1Password service account is connected in Integrations. */
   onepasswordConnected?: () => boolean;
+  /**
+   * The projects and the computers that run work the person may pick for an
+   * Always allowed (docs/secrets.md, "Always allowed"). Absent, the row offers
+   * no switch.
+   */
+  grantChoices?: () => SecretsView["grantChoices"];
   now?: ProtectedSecretsOptions["now"];
 };
 type Owner = { protected: ProtectedSecrets; requests: SecretRequests };
@@ -620,6 +628,7 @@ export class SecretsSettings {
         .receipts()
         .map((receipt) => receiptView(owner, receipt, historyByRequest)),
       rules: withoutKept(authority?.rules ?? [], metadata),
+      ...grantsView(this.options.grantChoices?.(), authority, metadata),
       history,
       historyBytes: await owner.protected.storageUse(),
       reads: owner.protected.readPermissions(),
@@ -783,7 +792,7 @@ export class SecretsSettings {
             ? undefined
             : newReference(input.label, [
                 ...metadata.map((entry) => entry.ref),
-                ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
+                ...savedRefs(owner.protected.authority()),
                 ...owner.protected.history().flatMap((item) => item.secrets),
               ]));
         const written =
@@ -847,7 +856,7 @@ export class SecretsSettings {
           const metadata = await owner.protected.metadata();
           const ref = newReference(input.label, [
             ...metadata.map((entry) => entry.ref),
-            ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
+            ...savedRefs(owner.protected.authority()),
             ...owner.protected.history().flatMap((item) => item.secrets),
           ]);
           const written = await owner.protected.putLink(ref, input.label, resolved, {
@@ -1102,6 +1111,15 @@ export class SecretsSettings {
             },
             keep: SECRET_QUESTION_WORDS.keepHistory,
           },
+        );
+        break;
+      case "allow-always":
+      case "stop-allow-always":
+        this.message = await changeAlwaysAllowed(
+          owner,
+          this.authorityChanges,
+          this.options.grantChoices?.(),
+          action,
         );
         break;
       case "save-rules": {

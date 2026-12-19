@@ -4504,6 +4504,23 @@ public enum PhoneMessages {
     public static func `secretsEnrollConfirmOn`(`computer`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmOn", [`computer`, `home`]) }
     public static func `secretsEnrollConfirmReason`(`device`: String, `home`: String) -> String { PhoneWords.format("secretsEnrollConfirmReason", [`device`, `home`]) }
     public static func `secretsEnrollHomeReason`(`device`: String) -> String { PhoneWords.format("secretsEnrollHomeReason", [`device`]) }
+    public static func `secretsGrantAlways`() -> String { PhoneWords.format("secretsGrantAlways", []) }
+    public static func `secretsGrantAsks`() -> String { PhoneWords.format("secretsGrantAsks", []) }
+    public static func `secretsGrantComputers`() -> String { PhoneWords.format("secretsGrantComputers", []) }
+    public static func `secretsGrantConfirmSave`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmSave", [`name`]) }
+    public static func `secretsGrantConfirmStop`(`name`: String) -> String { PhoneWords.format("secretsGrantConfirmStop", [`name`]) }
+    public static func `secretsGrantExplain`() -> String { PhoneWords.format("secretsGrantExplain", []) }
+    public static func `secretsGrantHomeComputer`() -> String { PhoneWords.format("secretsGrantHomeComputer", []) }
+    public static func `secretsGrantNeedChoices`() -> String { PhoneWords.format("secretsGrantNeedChoices", []) }
+    public static func `secretsGrantNoProjects`() -> String { PhoneWords.format("secretsGrantNoProjects", []) }
+    public static func `secretsGrantProjects`() -> String { PhoneWords.format("secretsGrantProjects", []) }
+    public static func `secretsGrantRemoved`(`name`: String) -> String { PhoneWords.format("secretsGrantRemoved", [`name`]) }
+    public static func `secretsGrantSave`() -> String { PhoneWords.format("secretsGrantSave", []) }
+    public static func `secretsGrantSaved`(`name`: String) -> String { PhoneWords.format("secretsGrantSaved", [`name`]) }
+    public static func `secretsGrantSummary`(`computers`: String, `projects`: String) -> String { PhoneWords.format("secretsGrantSummary", [`computers`, `projects`]) }
+    public static func `secretsGrantSwitch`() -> String { PhoneWords.format("secretsGrantSwitch", []) }
+    public static func `secretsGrantUnchanged`() -> String { PhoneWords.format("secretsGrantUnchanged", []) }
+    public static func `secretsHistoryAlwaysAllowed`(`project`: String) -> String { PhoneWords.format("secretsHistoryAlwaysAllowed", [`project`]) }
     public static func `secretsHistoryExportTitle`() -> String { PhoneWords.format("secretsHistoryExportTitle", []) }
     public static func `secretsHistoryLinked`(`item`: String, `itemId`: String, `vault`: String, `vaultId`: String) -> String { PhoneWords.format("secretsHistoryLinked", [`item`, `itemId`, `vault`, `vaultId`]) }
     public static func `secretsHistoryLinkedEdited`(`when`: String) -> String { PhoneWords.format("secretsHistoryLinkedEdited", [`when`]) }
@@ -12154,6 +12171,23 @@ extension PhoneWords {
         "secretsEnrollConfirmOn": ["computer", "home"],
         "secretsEnrollConfirmReason": ["device", "home"],
         "secretsEnrollHomeReason": ["device"],
+        "secretsGrantAlways": [],
+        "secretsGrantAsks": [],
+        "secretsGrantComputers": [],
+        "secretsGrantConfirmSave": ["name"],
+        "secretsGrantConfirmStop": ["name"],
+        "secretsGrantExplain": [],
+        "secretsGrantHomeComputer": [],
+        "secretsGrantNeedChoices": [],
+        "secretsGrantNoProjects": [],
+        "secretsGrantProjects": [],
+        "secretsGrantRemoved": ["name"],
+        "secretsGrantSave": [],
+        "secretsGrantSaved": ["name"],
+        "secretsGrantSummary": ["computers", "projects"],
+        "secretsGrantSwitch": [],
+        "secretsGrantUnchanged": [],
+        "secretsHistoryAlwaysAllowed": ["project"],
         "secretsHistoryExportTitle": [],
         "secretsHistoryLinked": ["item", "itemId", "vault", "vaultId"],
         "secretsHistoryLinkedEdited": ["when"],

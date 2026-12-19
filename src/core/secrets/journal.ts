@@ -73,6 +73,12 @@ export type JournalEntry =
        */
       forTask?: true;
       /**
+       * Always allowed let it run (docs/secrets.md, "Always allowed"): the key
+       * of the project whose grant covered it. It rides the request, as
+       * `forTask` does, so a build that predates it reads a saved decision.
+       */
+      grant?: string;
+      /**
        * Linked credential metadata (1Password vault/item/field IDs and link-time names).
        * Never holds a secret value; an older build ignores this optional field.
        */
@@ -103,6 +109,8 @@ export type HistoryItem = {
   signIn?: true;
   /** The person gave its keys with the program (docs/secrets.md, "Programs that keep running"); no one approved it. */
   given?: true;
+  /** The project key whose Always allowed rule covered the run (docs/secrets.md, "Always allowed"); no one approved it. */
+  grant?: string;
   /** The computer that runs work the program ran on, when it was not this one. */
   computer?: string;
   /** A bring, by the tool it brought secrets from (docs/secrets.md, "Bringing secrets from another tool"). */
@@ -358,6 +366,7 @@ export class UseJournal {
           ...(entry.brought ? { brought: entry.brought } : {}),
           ...(entry.copied ? { copied: true as const } : {}),
           ...(entry.forTask ? { forTask: true as const } : {}),
+          ...(entry.grant ? { grant: entry.grant } : {}),
           ...(entry.linked?.length ? { linked: entry.linked } : {}),
         });
         continue;

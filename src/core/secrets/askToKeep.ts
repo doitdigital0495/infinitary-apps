@@ -22,6 +22,7 @@ import {
   validSecretAsk,
   type WaitingSecretAsk,
 } from "./asks";
+import { savedRefs } from "./authority";
 import { SECRET_ASK_WORDS } from "./commandWords";
 import type { CustodySetup } from "./custody";
 import type { LinkedSecretTarget } from "./linkedSource";
@@ -496,7 +497,7 @@ export class SecretAsks {
         const metadata = await owner.protected.metadata();
         const taken = [
           ...metadata.map((entry) => entry.ref),
-          ...(owner.protected.authority()?.rules.map((rule) => rule.secret) ?? []),
+          ...savedRefs(owner.protected.authority()),
           ...owner.protected.history().flatMap((item) => item.secrets),
         ];
         for (const field of ask.fields) {

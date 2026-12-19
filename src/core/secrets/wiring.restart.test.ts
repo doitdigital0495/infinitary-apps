@@ -75,7 +75,12 @@ function home() {
           },
         },
       },
-      tasks: { get: () => undefined, onChange: () => () => {}, listedTasks: new ListedTasks() },
+      tasks: {
+        get: () => undefined,
+        onChange: () => () => {},
+        listedTasks: new ListedTasks(),
+        projects: { get: () => undefined, list: () => [] } as never,
+      },
       emit: () => {},
     });
     started.secrets.registerBroker(

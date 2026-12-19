@@ -1,0 +1,2 @@
+Adds an Always allowed switch to each crew-visible Secrets row: `grants` and `grantChoices` on `secretsViewSchema`, `grant` on `secretHistorySchema`, and the `allow-always` and `stop-allow-always` Secrets actions, each saved under this computer's fresh confirmation.
+Older views that do not list `secrets-always-allowed` are sent neither the new view fields nor the history mark, so their strict views read the view unchanged; a home that does not list it sends no `grants`, so a newer window shows no switch.

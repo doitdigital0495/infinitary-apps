@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "6843cb9b964a2358"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -166,6 +168,20 @@ Mỗi quyết định bạn đã lưu bằng **Luôn cho phép** được liệt
 
 Bạn chỉ lưu một quyết định trên thẻ của một yêu cầu.
 Tại đây bạn có thể **Gỡ bỏ** một quyết định: máy tính của bạn yêu cầu bạn xác nhận, và thủy thủ đoàn sẽ hỏi lại bạn trước lần dùng tiếp theo.
+
+## Luôn cho phép {#always-allowed}
+
+Mỗi bí mật mà thủy thủ đoàn nhìn thấy có một công tắc trên dòng của nó: **Hỏi bạn** hoặc **Luôn cho phép**.
+Bí mật mới bắt đầu ở **Hỏi bạn**, nên mỗi lần dùng đều hiện một thẻ.
+
+Chọn **Luôn cho phép**, rồi đánh dấu các dự án và máy tính mà nó áp dụng.
+Bạn chọn ít nhất một dự án và ít nhất một máy tính; máy tính của thuyền phó được đánh dấu sẵn.
+Khi đó thủy thủ đoàn dùng bí mật mà không cần thẻ nếu một chương trình chạy từ tác vụ của dự án đã chọn, trên máy tính đã chọn.
+Mọi bí mật mà một lần chạy nêu tên đều phải cho phép, và quyết định đã lưu là **Không bao giờ** hoặc **Hỏi** vẫn được ưu tiên.
+
+Máy tính của bạn yêu cầu xác nhận mỗi khi bạn bật, thay đổi hoặc quay lại **Hỏi bạn**.
+**Lịch sử dùng** đánh dấu một lần chạy như vậy là luôn được cho phép trong dự án đó.
+**Luôn cho phép** áp dụng cho mọi chương trình thủy thủ đoàn chạy ở đó, không chỉ một lần chạy chính xác, nên chỉ chọn những dự án bạn tin cậy.
 
 ## Duyệt từ điện thoại của bạn {#approve-from-your-phone}
 

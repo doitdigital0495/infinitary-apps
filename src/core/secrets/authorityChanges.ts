@@ -1,10 +1,11 @@
+import { randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import { secretName as nameOf } from "@shared/secretNames";
 import { SAVED_DECISION_WORDS, type SecretsView } from "@shared/secrets";
 import { askingView } from "../askedFromAView";
 import { withoutKept } from "./answersForUse";
 import type { RemoteDecision } from "./approvals";
-import type { ApprovalDevice, Authority, Rule } from "./authority";
+import type { AlwaysAllowedRule, ApprovalDevice, Authority, Rule } from "./authority";
 import type { ProtectedSecrets } from "./protected";
 import { type RemovalQuestion, removeRule, withoutRemoval } from "./removalQuestion";
 import { SECRET_REQUEST_LIFETIME_MS, type SecretRequests } from "./requests";
@@ -81,12 +82,14 @@ export class SecretAuthorityChanges {
     devices: ApprovalDevice[],
     reason: string,
     revision?: number,
+    grants?: AlwaysAllowedRule[],
   ): Promise<boolean> {
     const current = owner.protected.authority();
     if (!current || (revision !== undefined && current.revision !== revision)) return false;
     const proposal = owner.protected.proposeAuthority({
       rules: withoutKept(rules, await owner.protected.metadata()),
       devices,
+      ...(grants ? { grants } : {}),
     });
     if (!proposal) return false;
     const proof = await owner.protected.confirmAuthority(
@@ -95,6 +98,34 @@ export class SecretAuthorityChanges {
       reason,
     );
     return !!proof && (await owner.protected.saveAuthority(proposal.authority, proof)) === "stored";
+  }
+
+  /**
+   * One secret's Always allowed, set or removed under this computer's fresh
+   * confirmation of that exact revision (docs/secrets.md, "Always allowed");
+   * an Asks you switch is `grant` undefined. Every other rule and device stays.
+   */
+  async setGrant(
+    owner: Owner,
+    secret: string,
+    grant: Pick<AlwaysAllowedRule, "projects" | "computers"> | undefined,
+    reason: string,
+  ): Promise<boolean> {
+    const authority = owner.protected.authority();
+    if (!authority) return false;
+    const others = (authority.grants ?? []).filter((one) => one.secret !== secret);
+    const kept = (authority.grants ?? []).find((one) => one.secret === secret);
+    const next = grant
+      ? [...others, { id: kept?.id ?? randomUUID(), secret, ...structuredClone(grant) }]
+      : others;
+    return this.saveAuthority(
+      owner,
+      authority.rules,
+      authority.devices,
+      reason,
+      authority.revision,
+      next,
+    );
   }
 
   async offerDecisions(

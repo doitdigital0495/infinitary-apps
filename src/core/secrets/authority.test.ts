@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { evaluateRules, ProtectedAuthority, type Rule } from "./authority";
-import { RootKeys, sha256 } from "./custody";
+import { type AlwaysAllowedRule, evaluateRules, ProtectedAuthority, type Rule } from "./authority";
+import { canonical, RootKeys, sha256 } from "./custody";
 
 // Intent: INF-1085's saved settings (new policy Ask; Never overrides Ask, then
 // Allow; every required secret evaluated) and INF-1105's protected rules: an
@@ -194,5 +194,136 @@ describe("a setup a controlling computer confirmed", () => {
     expect(added && (await authority.save(added.authority))).toBe("stored");
     const replaced = authority.enrollment({ rules, devices: [STUDIO, air(2)] }, controller);
     expect(replaced?.authority.devices).toEqual([STUDIO, air(2)]);
+  });
+});
+
+// Intent: the captain's slice 3 - Always allowed is a new rule kind that comes
+// last (Never, Ask, an exact-run Allow, then Always allowed), every secret in a
+// run must allow it, and an older build reads a record holding grants
+// unchanged, never as tampered (docs/secrets.md, "Always allowed").
+const STAGING_GRANT: AlwaysAllowedRule = {
+  id: "grant-staging",
+  secret: "staging-deploy",
+  projects: ["WEB"],
+  computers: ["home", "work-1"],
+};
+const IN_WEB = { project: "WEB", computer: "home" };
+
+describe("Always allowed in rule evaluation", () => {
+  const grants = [STAGING_GRANT, { ...STAGING_GRANT, id: "grant-db", secret: "staging-db" }];
+
+  it("allows a run in a picked project on a picked computer and names the grant", () => {
+    expect(evaluateRules([], ["staging-deploy"], DEPLOY, grants, IN_WEB)).toEqual({
+      effect: "allow",
+      matched: ["grant-staging"],
+      grant: "WEB",
+    });
+  });
+
+  it("asks for another project, another computer, no project, and a secret with no grant", () => {
+    const asks = (place: Parameters<typeof evaluateRules>[4], secrets = ["staging-deploy"]) =>
+      evaluateRules([], secrets, DEPLOY, grants, place).effect;
+    expect(asks({ project: "DOCS", computer: "home" })).toBe("ask");
+    expect(asks({ project: "WEB", computer: "work-2" })).toBe("ask");
+    expect(asks({ computer: "home" })).toBe("ask");
+    expect(asks(undefined)).toBe("ask");
+    expect(asks(IN_WEB, ["staging-deploy", "prod-deploy"])).toBe("ask");
+  });
+
+  it("puts a grant after Never, Ask and an exact Allow", () => {
+    const secret = "staging-deploy";
+    expect(
+      evaluateRules([{ id: "never", effect: "never", secret }], [secret], DEPLOY, grants, IN_WEB)
+        .effect,
+    ).toBe("never");
+    expect(
+      evaluateRules([{ id: "ask", effect: "ask", secret }], [secret], DEPLOY, grants, IN_WEB),
+    ).toEqual({ effect: "ask", matched: ["ask"] });
+    // An exact Allow already allows it, so the run is not marked as Always allowed.
+    expect(evaluateRules([allowDeploy], [secret], DEPLOY, grants, IN_WEB)).toEqual({
+      effect: "allow",
+      matched: ["allow-deploy"],
+    });
+    // An Ask naming another run leaves the grant to decide.
+    expect(
+      evaluateRules(
+        [{ id: "ask-other", effect: "ask", secret, operation: MIGRATE }],
+        [secret],
+        DEPLOY,
+        grants,
+        IN_WEB,
+      ).effect,
+    ).toBe("allow");
+  });
+
+  it("lets a run with a grant on one secret and an exact Allow on another run", () => {
+    const rules: Rule[] = [{ ...allowDeploy, secret: "staging-db" }];
+    const run = evaluateRules(rules, ["staging-deploy", "staging-db"], DEPLOY, grants, IN_WEB);
+    expect(run).toEqual({
+      effect: "allow",
+      matched: ["grant-staging", "allow-deploy"],
+      grant: "WEB",
+    });
+  });
+});
+
+describe("a record holding grants", () => {
+  /**
+   * What a build before grants checks of a stored record: the check, the
+   * head's revision and digest, and the shape of its rules and devices. It
+   * never looks at another field, so a grants list is neither read nor refused.
+   */
+  async function olderBuildReads(
+    dir: string,
+    keys: RootKeys,
+    custody: ReturnType<typeof disposableCustody>,
+  ) {
+    const stored = JSON.parse(readFileSync(join(dir, "authority.json"), "utf8"));
+    const head = await custody.read("authority-head");
+    if (head.kind !== "value") throw new Error(head.kind);
+    const expected = JSON.parse(head.bytes.toString("utf8"));
+    const { authority, mac } = stored;
+    return (
+      keys.verify("authority", canonical(authority), mac) &&
+      authority.revision === expected.revision &&
+      sha256(canonical(authority)) === expected.digest &&
+      authority.rules.every(
+        (rule: Rule) =>
+          ["never", "ask", "allow"].includes(rule.effect) &&
+          (rule.effect !== "allow" || rule.operation !== undefined),
+      )
+    );
+  }
+
+  it("reads unchanged to an older build, and a newer build reloads the grants", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const { keys, custody, load } = await owner(dir);
+    const authority = await loaded(load);
+    const next = authority.proposal({ rules: [allowDeploy], devices: [], grants: [STAGING_GRANT] });
+    expect(await authority.save(next.authority)).toBe("stored");
+    expect(await olderBuildReads(dir, keys, custody)).toBe(true);
+    expect((await loaded(load)).authority.grants).toEqual([STAGING_GRANT]);
+  });
+
+  it("refuses a record whose grant names no project or no computer, or a project key that is no key", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const authority = await loaded((await owner(dir)).load);
+    const save = (grant: AlwaysAllowedRule) =>
+      authority.save(authority.proposal({ rules: [], devices: [], grants: [grant] }).authority);
+    expect(await save({ ...STAGING_GRANT, projects: [] })).toBe("invalid");
+    expect(await save({ ...STAGING_GRANT, computers: [] })).toBe("invalid");
+    expect(await save({ ...STAGING_GRANT, projects: ["website-project"] })).toBe("invalid");
+  });
+
+  it("keeps the grants when only a rule changes, and drops them only when told", async () => {
+    const dir = scratchDir("secrets-authority-");
+    const authority = await loaded((await owner(dir)).load);
+    await authority.save(
+      authority.proposal({ rules: [], devices: [], grants: [STAGING_GRANT] }).authority,
+    );
+    const rule = authority.proposal({ rules: [allowDeploy], devices: [] });
+    expect(rule.authority.grants).toEqual([STAGING_GRANT]);
+    const cleared = authority.proposal({ rules: [], devices: [], grants: [] });
+    expect(cleared.authority.grants).toBeUndefined();
   });
 });

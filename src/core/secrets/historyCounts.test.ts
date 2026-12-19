@@ -342,6 +342,39 @@ describe("counted Use history", () => {
     expect(reopened.history()).toEqual(journal.history());
   });
 
+  // The captain's slice 3: a use that an Always allowed covered keeps its
+  // project's mark in whole history and is never counted or folded, however
+  // many ran and however low the thresholds sit (docs/secrets.md, "Always allowed").
+  it("keeps every Always allowed use whole with its project, never counting or folding it", async () => {
+    const root = await keys();
+    const dir = scratchDir("secrets-history-grant-");
+    const counting: Counting = { keep: 1, at: 1, day: utcDay };
+    let now = Date.UTC(2026, 11, 11, 6);
+    const journal = await UseJournal.open(dir, root, () => now, counting);
+    for (const request of ["grant-0", "grant-1", "grant-2"]) {
+      now += HOUR;
+      const [asked, ...rest] = lines({ request, kind: "crew", state: "completed", at: now });
+      if (asked?.kind !== "requested") throw new Error("first line is the request");
+      await journal.append({ ...asked, rule: "allow", grant: "WEB" });
+      for (const entry of rest) {
+        await journal.append(
+          entry.kind === "approved" ? { ...entry, method: "rule" as const } : entry,
+        );
+      }
+    }
+    const marked = (history: HistoryItem[]) =>
+      history.map(({ request, grant, counted }) => ({ request, grant, counted }));
+    const expected = ["grant-0", "grant-1", "grant-2"].map((request) => ({
+      request,
+      grant: "WEB",
+      counted: undefined,
+    }));
+    expect(marked(journal.history())).toEqual(expected);
+    expect(journal.history().map((use) => use.approval)).toEqual(["rule", "rule", "rule"]);
+    const reopened = await UseJournal.open(dir, root, () => now, counting);
+    expect(marked(reopened.history())).toEqual(expected);
+  });
+
   it("removes a fold's leftover file at open and reads the journal it left whole", async () => {
     const root = await keys();
     const dir = scratchDir("secrets-history-leftover-");

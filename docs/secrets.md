@@ -58,7 +58,7 @@ No command may turn a reference into an agent-readable value.
 
 Every request is checked before its card, and the crew can run the same checks itself first, so the person fills in nothing (INF-1690's plan, piece 3).
 `check` takes the run `inject` would take, from the same shell folder, without a reason or an intent, and `ProtectedSecrets.check` makes the checks `prepare` makes: every named secret is one the crew can use, the working folder exists, no variable is one a recipient keeps from the host, the program is a file from the working folder or on the search path, and a script's `#!` line names an interpreter that resolves.
-It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` the asking task's Allow for this task covers answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
+It answers the first failed check as a typed `problem` (`secret`, `folder`, `variable`, `program`, `interpreter`, `unavailable` or `confirmation`, `UseCheckProblem` in `requests.ts`), or the checked run: the program and interpreter by real path, each file argument, the working folder, and the saved decision the exact run meets (`never`, `ask` or `allow`), where an `ask` that Always allowed covers for the asking task's project and the computer the program runs on, or the asking task's Allow for this task, answers `allow`, as its use runs with no card, here and on a computer that runs work alike.
 An unknown and a hidden secret answer alike, and an answer names no value.
 It journals, approves, keeps and runs nothing, and removes the private copies it made while checking.
 The channel adds the host's words for the answer (`SECRETS_CHECK_WORDS`, `commandWords.ts`): what failed and what to change, or whether asking raises a card, runs at once under a saved decision or the task's allowance, or is refused under a saved Never.
@@ -219,8 +219,9 @@ An old or absent head beside a pending record remains unavailable while the proc
 A fresh process first reads custody: a matching pending head finishes the save, a readable old head keeps the last committed authority and discards the unconfirmed candidate, and an absent first head discards that candidate and initializes empty authority.
 Locked or unreadable custody discards nothing.
 Restart recovery never retries the discarded proposal, needs no backup and permits a new freshly authenticated save.
-Rules apply to every required secret together: Never precedes Ask, then Allow, and no match asks.
+Rules apply to every required secret together: Never precedes Ask, then an exact-run Allow, then Always allowed ("Always allowed"), and no match asks.
 An Allow rule always names one operation key; there is no wildcard Allow.
+Always allowed is a separate kind, the one allow that names no run, and it widens that rule on purpose ("Always allowed").
 The crew's `check` evaluates a run against the rules without journaling, approving or running anything (see "The crew's pre-check").
 A person calls a rule a saved decision, and makes one only on a use's approval card (see "Saved decisions").
 
@@ -566,6 +567,34 @@ The bound facts are real paths, so a copy whose real path is not the folder the 
 Nothing changes on that computer, which binds and sends the same facts.
 The card's Always allow line says how far a project key reaches (`SECRET_APPROVAL_CARD_WORDS.alwaysProject`): this exact run in this project, on any of the person's computers, from any task; a run with no project key keeps the line naming its computer, or none here.
 
+## Always allowed
+
+Always allowed is a switch on every crew-visible Secrets row, linked or kept, between Asks you (the default) and Always allowed (INA-7's plan, part 3, the captain's answer "Any program the crew runs inside the projects you pick").
+It widens the recorded rule that a lasting Allow names one exact run: an Always allowed secret goes to any program the crew runs from a task of a picked project, on a picked computer, with no card and no confirmation per run.
+Only a project the person picks counts: a grant names at least one project, by its key, and no grant covers every project, so a run from a task of no picked project asks as before.
+A run is covered by the host's own records, never by the request: the project is the key of the project the asking task belongs to (`projectOf` in `ProtectedSecretsOptions`, from the task record), and the computer is the first mate's own (`home`) or the id of the computer that runs work the program runs on (`UseComputer.id`).
+The person ticks each computer apart, and the first mate's computer starts ticked; a grant names at least one.
+A grant covers only the crew's own runs: brokered uses, brings and an app's own sign-in never meet one, and a request that names no task, or a task of no known project, meets none.
+
+A grant is a new rule kind, `Grant`, in its own `grants` list of the authority record, beside `rules` and `devices` ("Protected rules").
+The list is left out until the first grant is saved and again once the last is removed, so a record with none reads as it always did.
+A build before grants checks the record's check, its head and the shape of its rules and devices, and never reads another field: it reads a record holding grants unchanged, never as tampered, and meets no grant, so every run asks as it did before.
+Such a build's own next save drops the list, which returns every secret to Asks you; no run is ever allowed that an older build would not.
+Every change to rules or devices keeps the saved grants as they are (`ProtectedAuthority.proposal`), and the removal of one device or rule and a setting up that another computer confirmed refuse a proposal that changes them.
+
+The order is Never, Ask, an exact-run Allow, then Always allowed, and every secret a run names must allow it: a saved Never or Ask on any of the run's secrets and keys outranks a grant, an exact-run Allow is not a grant, and one secret with no covering rule or grant makes the whole run ask (`evaluateRules`).
+So a person who wants a run to ask again saves nothing new: an Ask they saved on a card, or the switch back to Asks you, both do it.
+Allow for this task is offered only where no saved decision covers the run, so it is not offered for a run a grant covers.
+
+The switch saves and removes a grant only under this computer's fresh confirmation of that exact revision, as a saved decision is removed ("Saved decisions"): `allow-always` names the secret, its projects and its computers, and `stop-allow-always` removes the secret's grant (`SecretAuthorityChanges.setGrant`).
+Both are only this computer's own window's, since only it can confirm.
+Settings refuses a project or computer its home does not list (`SecretsSettingsOptions.grantChoices`, which the view carries as `grantChoices`), and a request that names none of either, before it asks the system anything.
+A home that sets no `grantChoices`, or a view that does not list `secrets-always-allowed`, sends and shows no switch.
+A secret forgotten, or a hidden one, keeps no grant in view, and a new entry never takes a reference a saved rule or grant still names (`savedRefs`).
+
+The crew's pre-check answers `allow` for a covered run, here and on a computer that runs work alike (`check`, `checkElsewhere`), and its use starts with no card.
+History marks such a use `grant`, the key of the project, drawn as Always allowed in that project beside its saved-decision approval, and keeps it whole: counting and folding ("History") apply to an app sign-in's uses alone, so an Always allowed use is never counted or folded however many run.
+
 ## Brokered uses and bounded reads
 
 Trusted consumer code registers a `SecretBroker` through `SecretsSettings.registerBroker`; a command, saved record or general request cannot register an adapter.
@@ -893,6 +922,7 @@ Linux windows do not approve: the Secret Service hands a key to any program runn
 
 History is the journal read as metadata: what was asked, which secrets, the bound program, the requester's reason shown as theirs, how it was approved and how it ended.
 A run a task's allowance covered (`forTask`) says so in place of an approval.
+A run an Always allowed covered (`grant`) names the project beside its saved-decision approval ("Always allowed").
 A copy (`copied`) is the person's own and carries no program or reason.
 It never holds a value, an environment or a full request body.
 A use an app service makes on an app sign-in ("App sign-ins") is counted rather than listed once it is older than the newest ten of its kind: history keeps the newest `WHOLE_SIGN_IN_USES` (10) settled uses of each service, secrets and reason whole, and counts the older ones on one line per day in the home computer's time zone (`counted`, `historyCounts.ts`), saying how many ended each way and when the first and the newest were asked.

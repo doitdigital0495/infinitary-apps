@@ -4498,6 +4498,23 @@ secretsEnrollConfirmHere
 secretsEnrollConfirmOn	computer,home	
 secretsEnrollConfirmReason	device,home	
 secretsEnrollHomeReason	device	
+secretsGrantAlways		
+secretsGrantAsks		
+secretsGrantComputers		
+secretsGrantConfirmSave	name	
+secretsGrantConfirmStop	name	
+secretsGrantExplain		
+secretsGrantHomeComputer		
+secretsGrantNeedChoices		
+secretsGrantNoProjects		
+secretsGrantProjects		
+secretsGrantRemoved	name	
+secretsGrantSave		
+secretsGrantSaved	name	
+secretsGrantSummary	computers,projects	
+secretsGrantSwitch		
+secretsGrantUnchanged		
+secretsHistoryAlwaysAllowed	project	
 secretsHistoryExportTitle		
 secretsHistoryLinked	item,itemId,vault,vaultId	
 secretsHistoryLinkedEdited	when	

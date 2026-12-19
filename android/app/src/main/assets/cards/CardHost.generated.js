@@ -115258,6 +115258,540 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Let ${device} approve Secrets uses.`;
   }
+  function secretsGrantAlways() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح دائمًا`;
+      case "de":
+        return `Immer erlaubt`;
+      case "es":
+        return `Siempre permitido`;
+      case "fr":
+        return `Toujours autorisé`;
+      case "ja":
+        return `常に許可`;
+      case "ko":
+        return `항상 허용`;
+      case "pt-BR":
+        return `Sempre permitido`;
+      case "ru":
+        return `Разрешено всегда`;
+      case "vi":
+        return `Luôn cho phép`;
+      case "zh-Hans":
+        return `始终允许`;
+      case "zh-Hant":
+        return `一律允許`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵéð ~~~~~]`;
+      case "ar-XB":
+        return `‮Always allowed‬`;
+    }
+    return `Always allowed`;
+  }
+  function secretsGrantAsks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسألك`;
+      case "de":
+        return `Fragt dich`;
+      case "es":
+        return `Te pregunta`;
+      case "fr":
+        return `Vous demande`;
+      case "ja":
+        return `毎回確認`;
+      case "ko":
+        return `매번 묻기`;
+      case "pt-BR":
+        return `Pergunta a você`;
+      case "ru":
+        return `Спрашивает вас`;
+      case "vi":
+        return `Hỏi bạn`;
+      case "zh-Hans":
+        return `每次询问`;
+      case "zh-Hant":
+        return `每次詢問`;
+      case "en-XA":
+        return `[Åšķš ýöû ~~~]`;
+      case "ar-XB":
+        return `‮Asks you‬`;
+    }
+    return `Asks you`;
+  }
+  function secretsGrantComputers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على هذه الحواسيب`;
+      case "de":
+        return `Auf diesen Computern`;
+      case "es":
+        return `En estas computadoras`;
+      case "fr":
+        return `Sur ces ordinateurs`;
+      case "ja":
+        return `これらのコンピューターで`;
+      case "ko":
+        return `이 컴퓨터에서`;
+      case "pt-BR":
+        return `Nestes computadores`;
+      case "ru":
+        return `На этих компьютерах`;
+      case "vi":
+        return `Trên các máy tính này`;
+      case "zh-Hans":
+        return `在这些电脑上`;
+      case "zh-Hant":
+        return `在這些電腦上`;
+      case "en-XA":
+        return `[Öñ ţĥéšé çöɱþûţéŕš ~~~~~~]`;
+      case "ar-XB":
+        return `‮On these computers‬`;
+    }
+    return `On these computers`;
+  }
+  function secretsGrantConfirmSave(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أكّد أن الطاقم يستطيع استخدام ${name} دائمًا حيث اخترت.`;
+      case "de":
+        return `Bestätige, dass die Crew ${name} dort immer nutzen darf, wo du es gewählt hast.`;
+      case "es":
+        return `Confirma que la tripulación puede usar siempre ${name} donde elegiste.`;
+      case "fr":
+        return `Confirmez que l’équipage peut toujours utiliser ${name} là où vous l’avez choisi.`;
+      case "ja":
+        return `${name}を選んだ範囲で乗組員がいつでも使えることを確認してください。`;
+      case "ko":
+        return `선원들이 선택한 범위에서 ${name}을(를) 항상 사용할 수 있음을 확인하세요.`;
+      case "pt-BR":
+        return `Confirme que a tripulação pode sempre usar ${name} onde você escolheu.`;
+      case "ru":
+        return `Подтвердите, что экипаж всегда может использовать ${name} там, где вы выбрали.`;
+      case "vi":
+        return `Xác nhận rằng thủy thủ đoàn luôn được dùng ${name} ở nơi bạn đã chọn.`;
+      case "zh-Hans":
+        return `确认船员可以在你选定的范围内始终使用${name}。`;
+      case "zh-Hant":
+        return `確認船員可在你選定的範圍內一律使用${name}。`;
+      case "en-XA":
+        return `[Çöñƒîŕɱ ţĥáţ ţĥé çŕéŵ ɱáý áļŵáýš ûšé ${name} ŵĥéŕé ýöû þîçķéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Confirm that the crew may always use ‬${name}‮ where you picked.‬`;
+    }
+    return `Confirm that the crew may always use ${name} where you picked.`;
+  }
+  function secretsGrantConfirmStop(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أكّد أن الطاقم سيسألك مجددًا قبل استخدام ${name}.`;
+      case "de":
+        return `Bestätige, dass die Crew dich vor jeder Nutzung von ${name} wieder fragt.`;
+      case "es":
+        return `Confirma que la tripulación te pregunta de nuevo antes de usar ${name}.`;
+      case "fr":
+        return `Confirmez que l’équipage vous redemande avant d’utiliser ${name}.`;
+      case "ja":
+        return `乗組員が${name}を使う前に再び確認することを確認してください。`;
+      case "ko":
+        return `선원들이 ${name}을(를) 사용하기 전에 다시 묻도록 확인하세요.`;
+      case "pt-BR":
+        return `Confirme que a tripulação volta a perguntar antes de usar ${name}.`;
+      case "ru":
+        return `Подтвердите, что экипаж снова спрашивает вас перед использованием ${name}.`;
+      case "vi":
+        return `Xác nhận rằng thủy thủ đoàn sẽ hỏi lại bạn trước khi dùng ${name}.`;
+      case "zh-Hans":
+        return `确认船员在使用${name}之前会再次询问你。`;
+      case "zh-Hant":
+        return `確認船員在使用${name}之前會再次詢問你。`;
+      case "en-XA":
+        return `[Çöñƒîŕɱ ţĥáţ ţĥé çŕéŵ ášķš ýöû áĝáîñ ƀéƒöŕé ûšîñĝ ${name}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Confirm that the crew asks you again before using ‬${name}‮.‬`;
+    }
+    return `Confirm that the crew asks you again before using ${name}.`;
+  }
+  function secretsGrantExplain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدمه الطاقم دون بطاقة عندما يعمل برنامج من مهمة في مشروع مختار. يبقى قرار «أبدًا» أو «اسأل» المحفوظ هو الأقوى.`;
+      case "de":
+        return `Die Crew nutzt es ohne Karte, wenn ein Programm aus einer Aufgabe eines gewählten Projekts läuft. Eine gespeicherte Entscheidung „Nie“ oder „Fragen“ gilt weiter.`;
+      case "es":
+        return `La tripulación lo usa sin tarjeta cuando un programa se ejecuta desde una tarea de un proyecto elegido. Una decisión guardada de Nunca o Preguntar sigue ganando.`;
+      case "fr":
+        return `L’équipage l’utilise sans carte quand un programme s’exécute depuis une tâche d’un projet choisi. Une décision enregistrée « Jamais » ou « Demander » l’emporte toujours.`;
+      case "ja":
+        return `選んだプロジェクトのタスクからプログラムが実行されると、乗組員はカードなしで使います。保存済みの「許可しない」または「確認する」の判断が引き続き優先されます。`;
+      case "ko":
+        return `선택한 프로젝트의 작업에서 프로그램이 실행되면 선원들이 카드 없이 사용합니다. 저장된 허용 안 함 또는 묻기 결정이 계속 우선합니다.`;
+      case "pt-BR":
+        return `A tripulação usa sem cartão quando um programa roda a partir de uma tarefa de um projeto escolhido. Uma decisão salva de Nunca ou Perguntar continua valendo.`;
+      case "ru":
+        return `Экипаж использует его без карточки, когда программа запускается из задачи выбранного проекта. Сохранённое решение «Никогда» или «Спрашивать» по-прежнему главнее.`;
+      case "vi":
+        return `Thủy thủ đoàn dùng mà không cần thẻ khi một chương trình chạy từ tác vụ của dự án đã chọn. Quyết định đã lưu là Không bao giờ hoặc Hỏi vẫn được ưu tiên.`;
+      case "zh-Hans":
+        return `当程序从所选项目的任务中运行时，船员无需卡片即可使用。已保存的“从不”或“询问”决定仍然优先。`;
+      case "zh-Hant":
+        return `當程式從所選專案的任務中執行時，船員不需卡片即可使用。已儲存的「永不」或「詢問」決定仍然優先。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ ûšéš îţ ŵîţĥ ñö çáŕð ŵĥéñ á þŕöĝŕáɱ ŕûñš ƒŕöɱ á ţášķ îñ á þîçķéð þŕöĵéçţ. Å šáṽéð Ñéṽéŕ öŕ Åšķ ðéçîšîöñ šţîļļ ŵîñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew uses it with no card when a program runs from a task in a picked project. A saved Never or Ask decision still wins.‬`;
+    }
+    return `The crew uses it with no card when a program runs from a task in a picked project. A saved Never or Ask decision still wins.`;
+  }
+  function secretsGrantHomeComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حاسوب نائب القبطان`;
+      case "de":
+        return `Der Computer des ersten Offiziers`;
+      case "es":
+        return `La computadora del primer oficial`;
+      case "fr":
+        return `L’ordinateur du second`;
+      case "ja":
+        return `一等航海士のコンピューター`;
+      case "ko":
+        return `일등항해사의 컴퓨터`;
+      case "pt-BR":
+        return `O computador do imediato`;
+      case "ru":
+        return `Компьютер старпома`;
+      case "vi":
+        return `Máy tính của thuyền phó`;
+      case "zh-Hans":
+        return `大副的电脑`;
+      case "zh-Hant":
+        return `大副的電腦`;
+      case "en-XA":
+        return `[Ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The first mate's computer‬`;
+    }
+    return `The first mate's computer`;
+  }
+  function secretsGrantNeedChoices() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر مشروعًا واحدًا وحاسوبًا واحدًا على الأقل. لم يتغير شيء.`;
+      case "de":
+        return `Wähle mindestens ein Projekt und einen Computer. Nichts wurde geändert.`;
+      case "es":
+        return `Elige al menos un proyecto y una computadora. No cambió nada.`;
+      case "fr":
+        return `Choisissez au moins un projet et un ordinateur. Rien n’a changé.`;
+      case "ja":
+        return `プロジェクトとコンピューターをそれぞれ1つ以上選んでください。何も変更していません。`;
+      case "ko":
+        return `프로젝트와 컴퓨터를 각각 하나 이상 선택하세요. 변경된 것이 없습니다.`;
+      case "pt-BR":
+        return `Escolha pelo menos um projeto e um computador. Nada mudou.`;
+      case "ru":
+        return `Выберите хотя бы один проект и один компьютер. Ничего не изменилось.`;
+      case "vi":
+        return `Chọn ít nhất một dự án và một máy tính. Không có gì thay đổi.`;
+      case "zh-Hans":
+        return `请至少选择一个项目和一台电脑。没有任何更改。`;
+      case "zh-Hant":
+        return `請至少選擇一個專案和一部電腦。沒有任何變更。`;
+      case "en-XA":
+        return `[Þîçķ áţ ļéášţ öñé þŕöĵéçţ áñð öñé çöɱþûţéŕ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pick at least one project and one computer. Nothing changed.‬`;
+    }
+    return `Pick at least one project and one computer. Nothing changed.`;
+  }
+  function secretsGrantNoProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضف مشروعًا أولًا؛ «مسموح دائمًا» يشمل المشاريع التي تختارها فقط.`;
+      case "de":
+        return `Füge zuerst ein Projekt hinzu; „Immer erlaubt“ gilt nur für die Projekte, die du wählst.`;
+      case "es":
+        return `Primero agrega un proyecto; «Siempre permitido» solo cubre los proyectos que elijas.`;
+      case "fr":
+        return `Ajoutez d’abord un projet ; « Toujours autorisé » ne couvre que les projets que vous choisissez.`;
+      case "ja":
+        return `先にプロジェクトを追加してください。「常に許可」は選んだプロジェクトだけが対象です。`;
+      case "ko":
+        return `먼저 프로젝트를 추가하세요. 항상 허용은 선택한 프로젝트에만 적용됩니다.`;
+      case "pt-BR":
+        return `Adicione um projeto primeiro; «Sempre permitido» cobre só os projetos que você escolher.`;
+      case "ru":
+        return `Сначала добавьте проект: «Разрешено всегда» действует только в выбранных проектах.`;
+      case "vi":
+        return `Hãy thêm một dự án trước; Luôn cho phép chỉ áp dụng cho các dự án bạn chọn.`;
+      case "zh-Hans":
+        return `请先添加项目；“始终允许”只涵盖你选择的项目。`;
+      case "zh-Hant":
+        return `請先新增專案；「一律允許」只涵蓋你選擇的專案。`;
+      case "en-XA":
+        return `[Åðð á þŕöĵéçţ ƒîŕšţ; Åļŵáýš áļļöŵéð çöṽéŕš öñļý ţĥé þŕöĵéçţš ýöû þîçķ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a project first; Always allowed covers only the projects you pick.‬`;
+    }
+    return `Add a project first; Always allowed covers only the projects you pick.`;
+  }
+  function secretsGrantProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في هذه المشاريع`;
+      case "de":
+        return `In diesen Projekten`;
+      case "es":
+        return `En estos proyectos`;
+      case "fr":
+        return `Dans ces projets`;
+      case "ja":
+        return `これらのプロジェクトで`;
+      case "ko":
+        return `이 프로젝트에서`;
+      case "pt-BR":
+        return `Nestes projetos`;
+      case "ru":
+        return `В этих проектах`;
+      case "vi":
+        return `Trong các dự án này`;
+      case "zh-Hans":
+        return `在这些项目中`;
+      case "zh-Hant":
+        return `在這些專案中`;
+      case "en-XA":
+        return `[Îñ ţĥéšé þŕöĵéçţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮In these projects‬`;
+    }
+    return `In these projects`;
+  }
+  function secretsGrantRemoved(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسألك ${name} مجددًا قبل كل استخدام.`;
+      case "de":
+        return `${name} fragt dich wieder vor jeder Nutzung.`;
+      case "es":
+        return `${name} te pregunta de nuevo antes de cada uso.`;
+      case "fr":
+        return `${name} vous redemande avant chaque utilisation.`;
+      case "ja":
+        return `${name}は使うたびに確認します。`;
+      case "ko":
+        return `${name}은(는) 사용할 때마다 다시 묻습니다.`;
+      case "pt-BR":
+        return `${name} volta a perguntar antes de cada uso.`;
+      case "ru":
+        return `${name} снова спрашивает вас перед каждым использованием.`;
+      case "vi":
+        return `${name} sẽ hỏi lại bạn trước mỗi lần dùng.`;
+      case "zh-Hans":
+        return `${name}每次使用前都会询问你。`;
+      case "zh-Hant":
+        return `${name}每次使用前都會詢問你。`;
+      case "en-XA":
+        return `[${name} ášķš ýöû áĝáîñ ƀéƒöŕé éáçĥ ûšé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ asks you again before each use.‬`;
+    }
+    return `${name} asks you again before each use.`;
+  }
+  function secretsGrantSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ «مسموح دائمًا»`;
+      case "de":
+        return `„Immer erlaubt“ speichern`;
+      case "es":
+        return `Guardar «Siempre permitido»`;
+      case "fr":
+        return `Enregistrer « Toujours autorisé »`;
+      case "ja":
+        return `「常に許可」を保存`;
+      case "ko":
+        return `항상 허용 저장`;
+      case "pt-BR":
+        return `Salvar «Sempre permitido»`;
+      case "ru":
+        return `Сохранить «Разрешено всегда»`;
+      case "vi":
+        return `Lưu Luôn cho phép`;
+      case "zh-Hans":
+        return `保存“始终允许”`;
+      case "zh-Hant":
+        return `儲存「一律允許」`;
+      case "en-XA":
+        return `[Šáṽé Åļŵáýš áļļöŵéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save Always allowed‬`;
+    }
+    return `Save Always allowed`;
+  }
+  function secretsGrantSaved(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} مسموح دائمًا حيث اخترت.`;
+      case "de":
+        return `${name} ist dort immer erlaubt, wo du es gewählt hast.`;
+      case "es":
+        return `${name} está siempre permitido donde elegiste.`;
+      case "fr":
+        return `${name} est toujours autorisé là où vous l’avez choisi.`;
+      case "ja":
+        return `${name}は選んだ範囲でいつでも許可されています。`;
+      case "ko":
+        return `${name}은(는) 선택한 범위에서 항상 허용됩니다.`;
+      case "pt-BR":
+        return `${name} está sempre permitido onde você escolheu.`;
+      case "ru":
+        return `${name} всегда разрешён там, где вы выбрали.`;
+      case "vi":
+        return `${name} luôn được cho phép ở nơi bạn đã chọn.`;
+      case "zh-Hans":
+        return `${name}在你选定的范围内始终被允许。`;
+      case "zh-Hant":
+        return `${name}在你選定的範圍內一律允許。`;
+      case "en-XA":
+        return `[${name} îš áļŵáýš áļļöŵéð ŵĥéŕé ýöû þîçķéð. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ is always allowed where you picked.‬`;
+    }
+    return `${name} is always allowed where you picked.`;
+  }
+  function secretsGrantSummary(input2) {
+    const computers = input2.computers;
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح دائمًا في ${projects} على ${computers}`;
+      case "de":
+        return `Immer erlaubt in ${projects} auf ${computers}`;
+      case "es":
+        return `Siempre permitido en ${projects} en ${computers}`;
+      case "fr":
+        return `Toujours autorisé dans ${projects} sur ${computers}`;
+      case "ja":
+        return `${projects}の${computers}で常に許可`;
+      case "ko":
+        return `${projects}의 ${computers}에서 항상 허용`;
+      case "pt-BR":
+        return `Sempre permitido em ${projects} em ${computers}`;
+      case "ru":
+        return `Разрешено всегда в проектах ${projects} на компьютерах ${computers}`;
+      case "vi":
+        return `Luôn cho phép trong ${projects} trên ${computers}`;
+      case "zh-Hans":
+        return `在${computers}上于${projects}中始终允许`;
+      case "zh-Hant":
+        return `在${computers}上於${projects}中一律允許`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵéð îñ ${projects} öñ ${computers} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Always allowed in ‬${projects}‮ on ‬${computers}`;
+    }
+    return `Always allowed in ${projects} on ${computers}`;
+  }
+  function secretsGrantSwitch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عندما يستخدمه الطاقم`;
+      case "de":
+        return `Wenn die Crew es nutzt`;
+      case "es":
+        return `Cuando la tripulación lo usa`;
+      case "fr":
+        return `Quand l’équipage l’utilise`;
+      case "ja":
+        return `乗組員が使うとき`;
+      case "ko":
+        return `선원들이 사용할 때`;
+      case "pt-BR":
+        return `Quando a tripulação usa`;
+      case "ru":
+        return `Когда экипаж использует`;
+      case "vi":
+        return `Khi thủy thủ đoàn dùng`;
+      case "zh-Hans":
+        return `船员使用时`;
+      case "zh-Hant":
+        return `船員使用時`;
+      case "en-XA":
+        return `[Ŵĥéñ ţĥé çŕéŵ ûšéš îţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮When the crew uses it‬`;
+    }
+    return `When the crew uses it`;
+  }
+  function secretsGrantUnchanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتغير شيء. فشل التأكيد أو تغيّر الإعداد أثناء اتخاذك القرار.`;
+      case "de":
+        return `Nichts wurde geändert. Die Bestätigung ist fehlgeschlagen, oder die Einstellung hat sich geändert, während du entschieden hast.`;
+      case "es":
+        return `No cambió nada. Falló la confirmación o el ajuste cambió mientras decidías.`;
+      case "fr":
+        return `Rien n’a changé. La confirmation a échoué, ou le réglage a changé pendant que vous décidiez.`;
+      case "ja":
+        return `何も変更していません。確認に失敗したか、決めている間に設定が変わりました。`;
+      case "ko":
+        return `변경된 것이 없습니다. 확인에 실패했거나 결정하는 동안 설정이 바뀌었습니다.`;
+      case "pt-BR":
+        return `Nada mudou. A confirmação falhou ou a configuração mudou enquanto você decidia.`;
+      case "ru":
+        return `Ничего не изменилось. Подтверждение не удалось, или настройка изменилась, пока вы решали.`;
+      case "vi":
+        return `Không có gì thay đổi. Xác nhận không thành công, hoặc cài đặt đã đổi trong lúc bạn quyết định.`;
+      case "zh-Hans":
+        return `没有任何更改。确认失败，或在你决定时设置已更改。`;
+      case "zh-Hant":
+        return `沒有任何變更。確認失敗，或在你決定時設定已變更。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çĥáñĝéð. Çöñƒîŕɱáţîöñ ƒáîļéð, öŕ ţĥé šéţţîñĝ çĥáñĝéð ŵĥîļé ýöû ŵéŕé ðéçîðîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing changed. Confirmation failed, or the setting changed while you were deciding.‬`;
+    }
+    return `Nothing changed. Confirmation failed, or the setting changed while you were deciding.`;
+  }
+  function secretsHistoryAlwaysAllowed(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح دائمًا في ${project}`;
+      case "de":
+        return `Immer erlaubt in ${project}`;
+      case "es":
+        return `Siempre permitido en ${project}`;
+      case "fr":
+        return `Toujours autorisé dans ${project}`;
+      case "ja":
+        return `${project}で常に許可`;
+      case "ko":
+        return `${project}에서 항상 허용`;
+      case "pt-BR":
+        return `Sempre permitido em ${project}`;
+      case "ru":
+        return `Разрешено всегда в проекте ${project}`;
+      case "vi":
+        return `Luôn cho phép trong ${project}`;
+      case "zh-Hans":
+        return `在${project}中始终允许`;
+      case "zh-Hant":
+        return `在${project}中一律允許`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵéð îñ ${project} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Always allowed in ‬${project}`;
+    }
+    return `Always allowed in ${project}`;
+  }
   function secretsHistoryExportTitle() {
     switch (currentLanguage()) {
       case "ar":
@@ -222747,6 +223281,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollConfirmOn,
     secretsEnrollConfirmReason,
     secretsEnrollHomeReason,
+    secretsGrantAlways,
+    secretsGrantAsks,
+    secretsGrantComputers,
+    secretsGrantConfirmSave,
+    secretsGrantConfirmStop,
+    secretsGrantExplain,
+    secretsGrantHomeComputer,
+    secretsGrantNeedChoices,
+    secretsGrantNoProjects,
+    secretsGrantProjects,
+    secretsGrantRemoved,
+    secretsGrantSave,
+    secretsGrantSaved,
+    secretsGrantSummary,
+    secretsGrantSwitch,
+    secretsGrantUnchanged,
+    secretsHistoryAlwaysAllowed,
     secretsHistoryExportTitle,
     secretsHistoryLinked,
     secretsHistoryLinkedEdited,
@@ -229077,6 +229628,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollConfirmOn": ["computer", "home"],
     "secretsEnrollConfirmReason": ["device", "home"],
     "secretsEnrollHomeReason": ["device"],
+    "secretsGrantAlways": [],
+    "secretsGrantAsks": [],
+    "secretsGrantComputers": [],
+    "secretsGrantConfirmSave": ["name"],
+    "secretsGrantConfirmStop": ["name"],
+    "secretsGrantExplain": [],
+    "secretsGrantHomeComputer": [],
+    "secretsGrantNeedChoices": [],
+    "secretsGrantNoProjects": [],
+    "secretsGrantProjects": [],
+    "secretsGrantRemoved": ["name"],
+    "secretsGrantSave": [],
+    "secretsGrantSaved": ["name"],
+    "secretsGrantSummary": ["computers", "projects"],
+    "secretsGrantSwitch": [],
+    "secretsGrantUnchanged": [],
+    "secretsHistoryAlwaysAllowed": ["project"],
     "secretsHistoryExportTitle": [],
     "secretsHistoryLinked": ["item", "itemId", "vault", "vaultId"],
     "secretsHistoryLinkedEdited": ["when"],

@@ -97,6 +97,8 @@ export const INTEGRATION_RUNS_AT = contractChange("integration-runs-at");
 export const SECRETS_ONEPASSWORD = contractChange("secrets-onepassword");
 /** 1Password's own-account connection, its `mode` and `account` on the row (`secrets-onepassword-desktop.md`). */
 export const SECRETS_ONEPASSWORD_DESKTOP = contractChange("secrets-onepassword-desktop");
+/** Always allowed on a Secrets row (`secrets-always-allowed.md`). */
+export const SECRETS_ALWAYS_ALLOWED = contractChange("secrets-always-allowed");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
@@ -391,24 +393,30 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     return unread.includes(SETTINGS_READ) ? panelsWithoutSettingsRead(value) : value;
   }
   if (
-    unread.includes("onepassword") &&
+    (unread.includes("onepassword") || unread.includes("alwaysAllowed")) &&
     (channel === "inf:secrets:view" ||
       channel === "inf:secrets:entry" ||
+      channel === "inf:secrets:link" ||
       channel === "inf:secrets:action") &&
     "entries" in value &&
     Array.isArray((value as { entries?: unknown }).entries)
   ) {
-    const view = value as {
-      entries: object[];
-      history?: object[];
-      onepasswordConnected?: unknown;
-    };
-    const { onepasswordConnected: _op, ...rest } = view;
+    const view = value as { entries: object[]; history?: object[] };
+    const onepassword = unread.includes("onepassword");
+    const dropped = [
+      ...(onepassword ? ["onepasswordConnected"] : []),
+      ...(unread.includes("alwaysAllowed") ? ["grants", "grantChoices"] : []),
+    ];
+    const entryFields = onepassword ? ["linked"] : [];
+    const historyFields = [
+      ...(onepassword ? ["linked"] : []),
+      ...(unread.includes("alwaysAllowed") ? ["grant"] : []),
+    ];
     return {
-      ...rest,
-      entries: view.entries.map((entry) => without(entry, ["linked"])),
+      ...(without(view, dropped) as object),
+      entries: view.entries.map((entry) => without(entry, entryFields)),
       ...(Array.isArray(view.history)
-        ? { history: view.history.map((item) => without(item, ["linked"])) }
+        ? { history: view.history.map((item) => without(item, historyFields)) }
         : {}),
     };
   }
