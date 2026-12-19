@@ -590,6 +590,8 @@ jobs:
           INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
           INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          # The shown word is swapped as the bundles are built (scripts/brand-vite.ts).
+          INFINITARY_BRAND: ${{ inputs.brand && 'apply' || '' }}
       - *fetch-catalog
       - *wait-for-catalog
       - *fetch-catalog-again
@@ -615,18 +617,27 @@ jobs:
           cache-dependency-path: tailscale-helper/go.sum
       - name: Build built-in Tailscale helper
         run: node scripts/build-tailscale.ts --target=linux-arm64
+      # The text a bundle never holds takes the name here, in this disposable checkout.
+      - name: Apply the name setting to packed text
+        if: ${{ inputs.brand }}
+        run: node scripts/brand.ts pack
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          BRAND: ${{ inputs.brand }}
         run: |
           node .release-tooling/.github/actions/electron-download/zips.mjs linux arm64
+          brand_args=()
+          if [[ "$BRAND" == "true" ]]; then brand_out="$(node scripts/brand.ts builder-args linux)"; mapfile -t brand_args <<< "$brand_out"; fi
           # electron-builder's legacy FUSE 2 arm64 AppImage runtime links
           # against unversioned libz.so, which runtime Linux systems lack;
           # toolset 1.0.3 uses the static-pie arm64 runtime instead.
           pnpm exec electron-builder --linux --arm64 --config electron-builder.linux.yml --publish never \
             -c.toolsets.appimage=1.0.3 \
-            -c.extraMetadata.version="$VERSION" \
+            -c.extraMetadata.version="$VERSION" "${brand_args[@]}" \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
+          # A shown "Infinitary" left in the packed app fails the build.
+          if [[ "$BRAND" == "true" ]]; then node scripts/brand.ts check --app dist/linux-arm64-unpacked/resources; fi
       - name: Keep electron-builder's tools
         if: ${{ !cancelled() }}
         uses: ./.release-tooling/.github/actions/electron-builder-tools
