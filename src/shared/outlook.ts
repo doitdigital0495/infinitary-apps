@@ -215,6 +215,19 @@ export function parseOutlookRuns(line: string | undefined): OutlookRunsConfig | 
   return { mailboxType: "work", tenantId, areas: ordered, mailboxes };
 }
 
+/**
+ * The `runs` line an edit saves, or undefined when the edit changes what a sign-in
+ * binds (the mailbox type or the tenant): only the areas and shared mailboxes edit.
+ */
+export function editedOutlookRuns(earlier: string, typed: string): string | undefined {
+  const before = parseOutlookRuns(earlier);
+  const after = parseOutlookRuns(typed);
+  if (!before || !after) return undefined;
+  if (before.mailboxType !== after.mailboxType || before.tenantId !== after.tenantId)
+    return undefined;
+  return outlookRunsFor(after);
+}
+
 /** Whether a `runs` line targets the built-in Outlook connector (valid or malformed prefix). */
 export function isOutlookCommandPrefix(line: string | undefined): boolean {
   if (!line) return false;
@@ -389,6 +402,7 @@ export const outlookCategorizeMailInputSchema = z.strictObject({
         .min(1)
         .max(64)
         // biome-ignore lint/suspicious/noControlCharactersInRegex: rejects control characters in a category name
+        // i18n-exempt: words served to the agent, never shown to a person
         .regex(/^[^\u0000-\u001f]*$/, "a category name with no control characters"),
     )
     .max(OUTLOOK_CATEGORIES_MAX),
@@ -402,6 +416,7 @@ export const outlookCreateFolderInputSchema = z.strictObject({
     .min(1)
     .max(255)
     // biome-ignore lint/suspicious/noControlCharactersInRegex: rejects control characters in a folder name
+    // i18n-exempt: words served to the agent, never shown to a person
     .regex(/^[^\u0000-\u001f]*$/, "a folder name with no control characters"),
   parent_folder: folderRefSchema.optional(),
   mailbox: mailboxSchema,
@@ -911,6 +926,7 @@ export function outlookUnavailable(
 ): string | undefined {
   // i18n-exempt: words served to the crew, which stay English
   if (spec.workOnly && access.mailboxType === "personal") {
+    // i18n-exempt: words served to the agent, never shown to a person
     return `${spec.title} is not offered for personal Outlook.com accounts; Microsoft does not support it there.`;
   }
   const missing = spec.needs.filter((scope) => !access.scopes.includes(scope));
@@ -936,16 +952,20 @@ export function outlookMailboxRefusal(
   }
   // i18n-exempt: words served to the crew, which stay English
   if (!spec.mailbox || spec.sharedNeeds === undefined) {
+    // i18n-exempt: words served to the agent, never shown to a person
     return `${spec.name} reaches only the signed-in mailbox.`;
   }
   if (access.mailboxType === "personal") {
+    // i18n-exempt: words served to the agent, never shown to a person
     return "A personal Outlook.com account has no shared mailboxes.";
   }
   if (!access.mailboxes.includes(mailbox.toLowerCase())) {
+    // i18n-exempt: words served to the agent, never shown to a person
     return `${mailbox} is not on this connection's shared mailbox list. Add it in the connection's setup first.`;
   }
   const missing = spec.sharedNeeds.filter((scope) => !access.scopes.includes(scope));
   if (missing.length > 0) {
+    // i18n-exempt: words served to the agent, never shown to a person
     return `Sign in again to allow ${missing.map(outlookPermissionWords).join(", ")}: tick the shared mailboxes area in the connection's setup first.`;
   }
   return undefined;

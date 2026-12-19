@@ -1,5 +1,7 @@
 import { secretRefSchema } from "@shared/secrets";
 import { hostPlatform } from "../../../platform";
+import type { IntegrationConnection } from "../../binding";
+import type { McpSavedServer } from "./store";
 
 /**
  * What an MCP server runs (docs/integrations.md, "MCP servers"): the
@@ -178,4 +180,40 @@ function splitWords(line: string, plainBackslash: boolean): Word[] {
   at = line.length;
   end();
   return words;
+}
+
+/** Where a saved line runs, for its row's line; a line that cannot be read names nowhere. */
+export function runsAtOf(line: string): Pick<IntegrationConnection, "runsAt"> {
+  try {
+    const runs = parseRuns(line);
+    if (runs.kind === "program") return { runsAt: { kind: "program" } };
+    return { runsAt: { kind: "address", host: new URL(runs.url).host } };
+  } catch {
+    return {};
+  }
+}
+
+export function isAddress(line: string): boolean {
+  try {
+    return parseRuns(line).kind === "address";
+  } catch {
+    return false;
+  }
+}
+
+/** Every kept key's reference the lines name; undefined when a line cannot be read, since it might name any. */
+export function namedRefs(
+  servers: readonly Pick<McpSavedServer, "runs">[],
+): Set<string> | undefined {
+  const named = new Set<string>();
+  for (const server of servers) {
+    let runs: McpRuns;
+    try {
+      runs = parseRuns(server.runs);
+    } catch {
+      return undefined;
+    }
+    if (runs.kind === "program") for (const ref of Object.values(runs.keys)) named.add(ref);
+  }
+  return named;
 }

@@ -13,8 +13,8 @@ import {
   outlookUnavailable,
 } from "@shared/outlook";
 import { cutText, cutTextEnd } from "@shared/textCut";
-import { z } from "zod";
 import type { IntegrationScope } from "@shared/writeAsk";
+import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
 import { mollieEffect, mollieStartsOff, mollieToolIdentity } from "./mollie";
 import { rentmanActions } from "./rentman";
@@ -157,6 +157,7 @@ function outlookScope(spec: OutlookActionSpec) {
       typeof fields.mailbox === "string" && fields.mailbox.trim() !== ""
         ? fields.mailbox.trim().toLowerCase()
         : undefined;
+    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
     const into =
       spec.name === "move_mail" && typeof fields.destination === "string"
         ? ` to folder ${fields.destination}`

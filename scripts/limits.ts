@@ -600,6 +600,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   // Built-in local Outlook read-and-draft connector (docs/integrations.md, "Outlook"):
   // bounded Microsoft Graph responses, paging, and plain-text message/draft sizes.
   "src/core/integrations/providers/mcp/outlookGraph.ts": {
+    MAX_FOLDER_DEPTH: physical(
+      "move_mail checks a destination folder's parents up to 12 levels deep and refuses a deeper one as not found, so the caller names a shallower folder",
+    ),
     GRAPH_MAX_RESPONSE_BYTES: physical(
       "a Microsoft Graph response over 512 KiB is cancelled before buffering whole so one oversized message cannot exhaust memory; request fewer items with limit or read one message",
     ),
@@ -614,6 +617,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/outlook.ts": {
+    OUTLOOK_RECIPIENTS_MAX: outside(
+      "Exchange caps a message at 500 recipients; a draft naming more than 25 in one field is refused in words naming the limit, so the caller splits it",
+    ),
+    OUTLOOK_MAILBOXES_MAX: physical(
+      "setup refuses a shared mailbox list past 20 in words naming the limit; the person keeps the mailboxes the crew needs",
+    ),
+    OUTLOOK_CATEGORIES_MAX: physical(
+      "categorize_mail refuses more than 25 categories on one message; the caller keeps the ones that matter",
+    ),
     OUTLOOK_LIST_LIMIT_MAX: physical(
       "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
     ),

@@ -608,8 +608,7 @@ export async function startOutlookStandIn(
             emailAddress: {
               name: "",
               address: String(
-                ((entry as { emailAddress?: { address?: unknown } }).emailAddress ?? {}).address ??
-                  "",
+                (entry as { emailAddress?: { address?: unknown } }).emailAddress?.address ?? "",
               ),
             },
           }));

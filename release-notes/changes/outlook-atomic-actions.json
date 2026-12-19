@@ -5,10 +5,14 @@
       "kind": "feature",
       "area": "settings",
       "title": "Outlook gets a separate switch for each thing it can do",
-      "body": "Outlook now offers 25 actions, each with its own switch: read mail, save drafts with recipients (nothing is ever sent), move, archive, mark, flag and categorize mail, create folders, delete to Deleted Items, look up people and your calendar, and manage the automatic reply and inbox rules. Delete, the automatic reply and rules start off and ask every time, and a rule never forwards mail. Setup lets you tick which extra areas to ask Microsoft for (shared mailboxes, people, calendar, mailbox settings) and list the shared mailboxes. Connections made before keep working for what they could already do.",
-      "docsSite": ["integrations"],
+      "body": "Outlook now offers 25 actions, each with its own switch: read mail, save drafts (nothing is ever sent), move, archive, mark, flag and categorize mail, create folders, delete to Deleted Items, look up people and your calendar, and manage the automatic reply and inbox rules. Delete, the automatic reply and rules start off, and a rule never forwards mail. Setup lets you tick which extra areas to ask Microsoft for and list shared mailboxes. Existing connections keep working.",
+      "docsSite": [
+        "integrations"
+      ],
       "noPicture": "Setup gains four tick boxes and a shared mailbox field; the new actions appear as rows on the Outlook connection.",
-      "provenance": { "origin": "change" }
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

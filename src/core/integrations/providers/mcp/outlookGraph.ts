@@ -393,8 +393,10 @@ class Graph {
         // The request left for Microsoft Graph: never retry automatically.
         throw unknown(
           error instanceof Error && error.name === "TimeoutError"
-            ? "Timed out waiting for Microsoft Graph"
-            : "Lost connection to Microsoft Graph",
+            ? // i18n-exempt: words served to the agent, never shown to a person
+              "Timed out waiting for Microsoft Graph"
+            : // i18n-exempt: words served to the agent, never shown to a person
+              "Lost connection to Microsoft Graph",
         );
       }
       // i18n-exempt: error message served to the crew, which stays English
@@ -402,12 +404,14 @@ class Graph {
     }
     if (response.status === 401) throw new OutlookUnauthorizedError("Outlook sign-in expired.");
     if (call.write && response.status >= 500) {
+      // i18n-exempt: words served to the agent, never shown to a person
       throw unknown(`Microsoft Graph returned status ${response.status}`);
     }
     let json: Record<string, unknown>;
     try {
       json = await readGraphJson(response);
     } catch (error) {
+      // i18n-exempt: words served to the agent, never shown to a person
       if (call.write && response.ok) throw unknown("Microsoft Graph returned an unreadable answer");
       throw error;
     }
@@ -517,6 +521,7 @@ async function safeDestination(graph: Graph, base: string, ref: string): Promise
         path: `${base}/mailFolders/${root}`,
         query: { $select: "id" },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "check the destination folder",
       },
       true,
@@ -539,6 +544,7 @@ async function safeDestination(graph: Graph, base: string, ref: string): Promise
         path: `${base}/mailFolders/${encodeURIComponent(current)}`,
         query: { $select: "id,parentFolderId" },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "check the destination folder",
       },
       true,
@@ -609,6 +615,7 @@ export async function executeOutlookGraph(
         },
         prefer: text,
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "list Outlook mail",
       });
       const messages = asList(json.value)
@@ -627,6 +634,7 @@ export async function executeOutlookGraph(
           query: { $select: select },
           prefer: text,
           write: false,
+          // i18n-exempt: words served to the agent, never shown to a person
           what: "read the Outlook message",
         },
         true,
@@ -666,6 +674,7 @@ export async function executeOutlookGraph(
           : `${base}/mailFolders`,
         query: { $top: String(input.limit), $select: FOLDER_SELECT },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "list Outlook folders",
       });
       const folders = asList(json.value).map((record) => ({
@@ -693,7 +702,9 @@ export async function executeOutlookGraph(
           bccRecipients: recipientsPayload(bcc),
         },
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "save the Outlook draft",
+        // i18n-exempt: words served to the agent, never shown to a person
         check: "Drafts",
       });
       return draftAnswer(json, subject);
@@ -705,7 +716,9 @@ export async function executeOutlookGraph(
         path: `${messagePath(input.message_id)}/${input.reply_all ? "createReplyAll" : "createReply"}`,
         body: input.comment ? { comment: input.comment } : {},
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "save the Outlook reply draft",
+        // i18n-exempt: words served to the agent, never shown to a person
         check: "Drafts",
       });
       return draftAnswer(json);
@@ -720,7 +733,9 @@ export async function executeOutlookGraph(
           toRecipients: recipientsPayload(input.to),
         },
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "save the Outlook forward draft",
+        // i18n-exempt: words served to the agent, never shown to a person
         check: "Drafts",
       });
       return draftAnswer(json);
@@ -733,6 +748,7 @@ export async function executeOutlookGraph(
           path: messagePath(input.message_id),
           query: { $select: "id,isDraft" },
           write: false,
+          // i18n-exempt: words served to the agent, never shown to a person
           what: "check the Outlook message is a draft",
         },
         true,
@@ -764,7 +780,9 @@ export async function executeOutlookGraph(
         path: messagePath(input.message_id),
         body: patch,
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "edit the Outlook draft",
+        // i18n-exempt: words served to the agent, never shown to a person
         check: "Drafts",
       });
       return draftAnswer(json);
@@ -784,6 +802,7 @@ export async function executeOutlookGraph(
         path: `${messagePath(input.message_id)}/move`,
         body: { destinationId: destination },
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: op === "delete_mail" ? "delete the Outlook message" : "move the Outlook message",
       });
       // A move makes a new copy with a new id; the old id no longer works.
@@ -815,6 +834,7 @@ export async function executeOutlookGraph(
         path: messagePath(input.message_id),
         body: patch,
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "update the Outlook message",
       });
       return JSON.stringify({ ...messageSummary(json), id: str(json.id) || input.message_id });
@@ -834,6 +854,7 @@ export async function executeOutlookGraph(
           : `${base}/mailFolders`,
         body: { displayName: input.name },
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "create the Outlook folder",
       });
       return JSON.stringify({ id: str(json.id), name: cutText(str(json.displayName), 255) });
@@ -848,6 +869,7 @@ export async function executeOutlookGraph(
             "id,displayName,givenName,surname,mail,userPrincipalName,jobTitle,department,companyName,officeLocation,mobilePhone,businessPhones",
         },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "read the Outlook profile",
       });
       return JSON.stringify({
@@ -874,9 +896,11 @@ export async function executeOutlookGraph(
         query: {
           $top: String(input.limit),
           $select: "id,displayName,emailAddresses,companyName,jobTitle,mobilePhone,businessPhones",
+          // i18n-exempt: words served to the agent, never shown to a person
           $filter: `startswith(displayName,'${q}') or startswith(givenName,'${q}') or startswith(surname,'${q}')`,
         },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "search Outlook contacts",
       });
       const contacts = asList(json.value).map((record) => ({
@@ -904,6 +928,7 @@ export async function executeOutlookGraph(
             "id,displayName,scoredEmailAddresses,jobTitle,companyName,department,officeLocation",
         },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "search the people Outlook knows",
       });
       const people = asList(json.value).map((record) => ({
@@ -929,9 +954,11 @@ export async function executeOutlookGraph(
         query: {
           $top: String(input.limit),
           $select: "id,displayName,givenName,surname,mail,userPrincipalName",
+          // i18n-exempt: words served to the agent, never shown to a person
           $filter: `startswith(displayName,'${q}') or startswith(mail,'${q}') or startswith(userPrincipalName,'${q}')`,
         },
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "search the organization directory",
       });
       const users = asList(json.value).map((record) => ({
@@ -956,6 +983,7 @@ export async function executeOutlookGraph(
         },
         prefer: 'outlook.timezone="UTC"',
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "list Outlook events",
       });
       const events = asList(json.value).map((record) => ({
@@ -986,6 +1014,7 @@ export async function executeOutlookGraph(
         },
         prefer: 'outlook.timezone="UTC"',
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "read free and busy times",
       });
       const schedules = asList(json.value).map((record) => ({
@@ -1001,6 +1030,7 @@ export async function executeOutlookGraph(
       }));
       return JSON.stringify({
         intervalMinutes: input.interval_minutes,
+        // i18n-exempt: words served to the agent, never shown to a person
         legend: "0 free, 1 tentative, 2 busy, 3 out of office, 4 working elsewhere",
         timeZone: "UTC",
         schedules,
@@ -1012,6 +1042,7 @@ export async function executeOutlookGraph(
         method: "GET",
         path: `${base}/mailboxSettings`,
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "read the Outlook mailbox settings",
       });
       const auto = asRecord(json.automaticRepliesSetting);
@@ -1062,6 +1093,7 @@ export async function executeOutlookGraph(
         path: `${base}/mailboxSettings`,
         body: { automaticRepliesSetting: setting },
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "change the automatic replies",
       });
       return JSON.stringify({
@@ -1074,6 +1106,7 @@ export async function executeOutlookGraph(
         method: "GET",
         path: `${base}/mailFolders/inbox/messageRules`,
         write: false,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "list Outlook rules",
       });
       const rules = asList(json.value).map((record) => ({
@@ -1129,7 +1162,9 @@ export async function executeOutlookGraph(
           actions,
         },
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "create the Outlook rule",
+        // i18n-exempt: words served to the agent, never shown to a person
         check: "the inbox rules",
       });
       return JSON.stringify({ id: str(json.id), name: cutText(str(json.displayName), 255) });
@@ -1140,7 +1175,9 @@ export async function executeOutlookGraph(
         method: "DELETE",
         path: `${base}/mailFolders/inbox/messageRules/${encodeURIComponent(input.rule_id)}`,
         write: true,
+        // i18n-exempt: words served to the agent, never shown to a person
         what: "delete the Outlook rule",
+        // i18n-exempt: words served to the agent, never shown to a person
         check: "the inbox rules",
       });
       return JSON.stringify({ deleted: true, id: input.rule_id });
