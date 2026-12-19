@@ -2271,6 +2271,7 @@
 "integrationsOnePasswordConnect" = "Connect 1Password";
 "integrationsOnePasswordConnectAccount" = "Link my account";
 "integrationsOnePasswordConnecting" = "Connecting…";
+"integrationsOnePasswordDeferred" = "Linking your own account waits until 1Password can name a field by a stable ID without reading its value. Use a service account for now.";
 "integrationsOnePasswordDisconnect" = "Disconnect";
 "integrationsOnePasswordMode" = "Link 1Password with";
 "integrationsOnePasswordModeAccount" = "Your own 1Password account";

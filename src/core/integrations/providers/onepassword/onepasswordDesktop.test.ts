@@ -242,6 +242,9 @@ describe("1Password own-account connection", () => {
     const noScreen = onePasswordHarness(data(), { desktopState: "no-screen" });
     await expect(noScreen.binding.connectDesktop(ACCOUNT)).rejects.toThrow(/no screen/);
     expect(noScreen.binding.connections()).toEqual([]);
+    const deferred = onePasswordHarness(data(), { desktopState: "deferred" });
+    await expect(deferred.binding.connectDesktop(ACCOUNT)).rejects.toThrow(/not offered yet/);
+    expect(deferred.binding.connections()).toEqual([]);
   });
 
   it("Disconnect forgets the hidden account name and every link", async () => {

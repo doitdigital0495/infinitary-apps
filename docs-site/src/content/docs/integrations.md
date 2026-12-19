@@ -393,6 +393,8 @@ See [The crew's browser](/the-crews-browser/#private-sites).
 1Password connects your own 1Password account, or a 1Password service account, as a live source for [Secrets](/secrets/#link-from-1password).
 It exposes no agent actions: your first mate and crew never browse your vaults or call 1Password directly.
 
+Your own account is not offered yet: Settings keeps that choice off until 1Password can name a field by a stable ID without reading its value, on a Mac too. Use a service account for now.
+
 1. Under **Connections**, choose **1Password**.
 2. Choose **Your own 1Password account** and type the account name your 1Password app shows, or choose **A service account**, paste its token into the masked token field and choose **Connect 1Password**.
 3. With a service account, Infinitary keeps the token hidden in Secrets, lists the vaults the token can reach, recommends a read-only token, and warns you if it reaches more than one vault.

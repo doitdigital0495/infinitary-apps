@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "7be4dff3598f41e7"
+    "52568c93cd8a6e22"
 title: 연동
 description: GitHub, GitLab, Bitbucket, Google, MCP 서버를 연결해 일등항해사와 선원들이 닿을 수 있게 하고, 각각이 묻지 않고 할 수 있는 일을 정하세요.
 ---
@@ -427,6 +427,8 @@ Gmail 자동화는 새 메일이 온 대화가 어느 것인지 메일이 도착
 
 1Password는 내 1Password 계정 또는 1Password 서비스 계정을 [시크릿](/ko/secrets/#link-from-1password)의 실시간 소스로 연결합니다.
 에이전트 작업은 제공하지 않으므로 일등항해사나 크루가 보관함을 탐색하거나 1Password를 직접 호출할 수 없습니다.
+
+본인 계정은 아직 제공되지 않습니다. 1Password가 값을 읽지 않고 안정적인 ID로 필드를 지정할 수 있게 될 때까지 Mac을 포함해 설정에서 이 선택지를 끕니다. 당분간 서비스 계정을 사용하세요.
 
 1. **연결** 아래에서 **1Password**를 선택합니다.
 2. **내 1Password 계정**을 선택하고 1Password 앱에 표시되는 계정 이름을 입력하거나, **서비스 계정**을 선택해 마스킹된 토큰 입력란에 토큰을 붙여넣고 **1Password 연결**을 선택하세요.

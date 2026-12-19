@@ -2271,6 +2271,7 @@
 "integrationsOnePasswordConnect" = "Conectar 1Password";
 "integrationsOnePasswordConnectAccount" = "Vincular minha conta";
 "integrationsOnePasswordConnecting" = "Conectando…";
+"integrationsOnePasswordDeferred" = "A vinculação da sua própria conta aguarda o 1Password poder nomear um campo por um ID estável sem ler o valor. Use uma conta de serviço por enquanto.";
 "integrationsOnePasswordDisconnect" = "Desconectar";
 "integrationsOnePasswordMode" = "Vincular o 1Password com";
 "integrationsOnePasswordModeAccount" = "Sua própria conta do 1Password";

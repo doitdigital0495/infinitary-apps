@@ -235,6 +235,7 @@
   "integrationsOnePasswordConnect": "Conectar 1Password",
   "integrationsOnePasswordConnectAccount": "Vincular mi cuenta",
   "integrationsOnePasswordConnecting": "Conectando…",
+  "integrationsOnePasswordDeferred": "Vincular tu propia cuenta espera a que 1Password pueda nombrar un campo con un ID estable sin leer su valor. Usa una cuenta de servicio por ahora.",
   "integrationsOnePasswordDisconnect": "Desconectar",
   "integrationsOnePasswordMode": "Vincular 1Password con",
   "integrationsOnePasswordModeAccount": "Tu propia cuenta de 1Password",

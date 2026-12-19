@@ -403,7 +403,7 @@ export type OnePasswordConnectInput = z.infer<typeof onePasswordConnectInputSche
 
 /** Whether 1Password's own prompt can appear on the computer that keeps Secrets. */
 export const onePasswordDesktopSupportSchema = z.strictObject({
-  state: z.enum(["available", "no-app", "no-screen"]),
+  state: z.enum(["available", "no-app", "no-screen", "deferred"]),
   /** The computer where 1Password waits, by its name. */
   computer: z.string().min(1),
 });

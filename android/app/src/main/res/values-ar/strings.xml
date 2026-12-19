@@ -2962,6 +2962,7 @@
     <string name="integrationsOnePasswordConnect">ربط 1Password</string>
     <string name="integrationsOnePasswordConnectAccount">ربط حسابي</string>
     <string name="integrationsOnePasswordConnecting">جارٍ الاتصال…</string>
+    <string name="integrationsOnePasswordDeferred">ينتظر ربط حسابك الخاص حتى يتمكن 1Password من تسمية حقل بمعرّف ثابت دون قراءة قيمته. استخدم حساب خدمة في الوقت الحالي.</string>
     <string name="integrationsOnePasswordDisconnect">قطع الاتصال</string>
     <string name="integrationsOnePasswordMode">ربط 1Password باستخدام</string>
     <string name="integrationsOnePasswordModeAccount">حسابك الشخصي في 1Password</string>

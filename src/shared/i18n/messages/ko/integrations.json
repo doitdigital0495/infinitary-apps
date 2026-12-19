@@ -227,6 +227,7 @@
   "integrationsOnePasswordConnect": "1Password 연결",
   "integrationsOnePasswordConnectAccount": "내 계정 연결",
   "integrationsOnePasswordConnecting": "연결 중…",
+  "integrationsOnePasswordDeferred": "본인 계정 연결은 1Password가 값을 읽지 않고 안정적인 ID로 필드를 지정할 수 있게 될 때까지 제공되지 않습니다. 당분간 서비스 계정을 사용하세요.",
   "integrationsOnePasswordDisconnect": "연결 해제",
   "integrationsOnePasswordMode": "1Password 연결 방식",
   "integrationsOnePasswordModeAccount": "내 1Password 계정",

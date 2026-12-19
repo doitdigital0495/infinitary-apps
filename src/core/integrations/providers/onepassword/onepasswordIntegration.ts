@@ -106,6 +106,8 @@ class PromptTimedOut extends Error {}
 
 function unavailableDesktopWords(state: Exclude<OnePasswordDesktopState, "available">): string {
   // i18n-exempt: error text, in English like the other errors thrown here
+  if (state === "deferred")
+    return "Linking your own 1Password account is not offered yet. Use a service account instead.";
   return state === "no-app"
     ? "The 1Password app is not installed on the computer that keeps Secrets. Use a service account instead."
     : "The computer that keeps Secrets has no screen for 1Password's approval prompt. Use a service account instead.";

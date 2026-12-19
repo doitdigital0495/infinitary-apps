@@ -2704,6 +2704,7 @@
     <string name="integrationsOnePasswordConnect">Conectar 1Password</string>
     <string name="integrationsOnePasswordConnectAccount">Vincular mi cuenta</string>
     <string name="integrationsOnePasswordConnecting">Conectando…</string>
+    <string name="integrationsOnePasswordDeferred">Vincular tu propia cuenta espera a que 1Password pueda nombrar un campo con un ID estable sin leer su valor. Usa una cuenta de servicio por ahora.</string>
     <string name="integrationsOnePasswordDisconnect">Desconectar</string>
     <string name="integrationsOnePasswordMode">Vincular 1Password con</string>
     <string name="integrationsOnePasswordModeAccount">Tu propia cuenta de 1Password</string>

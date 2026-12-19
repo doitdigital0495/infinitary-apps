@@ -2704,6 +2704,7 @@
     <string name="integrationsOnePasswordConnect">Connecter 1Password</string>
     <string name="integrationsOnePasswordConnectAccount">Lier mon compte</string>
     <string name="integrationsOnePasswordConnecting">Connexion…</string>
+    <string name="integrationsOnePasswordDeferred">La liaison de votre propre compte attend que 1Password puisse désigner un champ par un identifiant stable sans lire sa valeur. Utilisez un compte de service pour l\'instant.</string>
     <string name="integrationsOnePasswordDisconnect">Déconnecter</string>
     <string name="integrationsOnePasswordMode">Lier 1Password avec</string>
     <string name="integrationsOnePasswordModeAccount">Votre propre compte 1Password</string>

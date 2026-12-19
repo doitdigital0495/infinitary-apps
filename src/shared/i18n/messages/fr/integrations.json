@@ -235,6 +235,7 @@
   "integrationsOnePasswordConnect": "Connecter 1Password",
   "integrationsOnePasswordConnectAccount": "Lier mon compte",
   "integrationsOnePasswordConnecting": "Connexion…",
+  "integrationsOnePasswordDeferred": "La liaison de votre propre compte attend que 1Password puisse désigner un champ par un identifiant stable sans lire sa valeur. Utilisez un compte de service pour l'instant.",
   "integrationsOnePasswordDisconnect": "Déconnecter",
   "integrationsOnePasswordMode": "Lier 1Password avec",
   "integrationsOnePasswordModeAccount": "Votre propre compte 1Password",

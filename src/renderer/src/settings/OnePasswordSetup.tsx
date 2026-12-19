@@ -149,6 +149,14 @@ export function OnePasswordSetup({
               {m.integrationsOnePasswordNoApp({ computer: support.computer })}
             </p>
           )}
+          {support.state === "deferred" && (
+            <p
+              style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
+              data-onepassword-deferred=""
+            >
+              {m.integrationsOnePasswordDeferred()}
+            </p>
+          )}
           {support.state === "no-screen" && (
             <p
               style={{ margin: 0, fontSize: "var(--text-xs)", color: "var(--fg-3)" }}

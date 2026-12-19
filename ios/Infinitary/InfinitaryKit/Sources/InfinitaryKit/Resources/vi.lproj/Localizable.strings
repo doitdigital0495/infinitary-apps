@@ -2271,6 +2271,7 @@
 "integrationsOnePasswordConnect" = "Kết nối 1Password";
 "integrationsOnePasswordConnectAccount" = "Liên kết tài khoản của tôi";
 "integrationsOnePasswordConnecting" = "Đang kết nối…";
+"integrationsOnePasswordDeferred" = "Việc liên kết tài khoản của riêng bạn chờ đến khi 1Password có thể gọi tên một trường bằng ID ổn định mà không đọc giá trị của nó. Hiện hãy dùng tài khoản dịch vụ.";
 "integrationsOnePasswordDisconnect" = "Ngắt kết nối";
 "integrationsOnePasswordMode" = "Liên kết 1Password bằng";
 "integrationsOnePasswordModeAccount" = "Tài khoản 1Password của chính bạn";

@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "7be4dff3598f41e7"
+    "52568c93cd8a6e22"
 title: 整合
 description: 連結 GitHub、GitLab、Bitbucket、Google 和 MCP 伺服器，讓你的大副和船員能使用它們，並選擇每一個可以不經詢問就做哪些事。
 ---
@@ -427,6 +427,8 @@ Gmail 自動化會在郵件抵達後約六分鐘內得知哪個對話收到了�
 
 1Password 將你自己的 1Password 帳戶或 1Password 服務帳戶連接為 [Secrets](/zh-hant/secrets/#link-from-1password) 的即時來源。
 它不向代理開放任何動作：大副與船員不會瀏覽你的保險庫，也不會直接呼叫 1Password。
+
+暫不提供你自己的帳戶：在 1Password 能夠不讀取值而以穩定 ID 指明欄位之前，設定會關閉這個選項，Mac 上也一樣。目前請使用服務帳戶。
 
 1. 在 **連線** 下選擇 **1Password**。
 2. 選擇 **你自己的 1Password 帳戶** 並輸入 1Password 應用程式顯示的帳戶名稱，或選擇 **服務帳戶**，把權杖貼到遮蔽的權杖欄並選擇 **連接 1Password**。

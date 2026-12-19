@@ -2618,6 +2618,7 @@
     <string name="integrationsOnePasswordConnect">1Password verbinden</string>
     <string name="integrationsOnePasswordConnectAccount">Mein Konto verknüpfen</string>
     <string name="integrationsOnePasswordConnecting">Verbinde…</string>
+    <string name="integrationsOnePasswordDeferred">Das Verknüpfen deines eigenen Kontos wartet darauf, dass 1Password ein Feld über eine stabile ID benennen kann, ohne seinen Wert zu lesen. Verwende vorerst ein Service-Konto.</string>
     <string name="integrationsOnePasswordDisconnect">Trennen</string>
     <string name="integrationsOnePasswordMode">1Password verknüpfen mit</string>
     <string name="integrationsOnePasswordModeAccount">Deinem eigenen 1Password-Konto</string>

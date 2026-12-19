@@ -102,7 +102,7 @@ export type StandIns = {
   /** How long a read waits on the stand-in's own-account prompt before ending, in milliseconds. */
   onepasswordPromptMs?: number;
   /** Makes the stand-in report that 1Password's app or a screen for its prompt is missing. */
-  onepasswordDesktop?: "no-app" | "no-screen";
+  onepasswordDesktop?: "no-app" | "no-screen" | "deferred";
   /** Where the inbox command's link goes, instead of /usr/local/bin. */
   inboxLinkDir?: string;
   /** The native decision model's endpoint. */
@@ -194,7 +194,9 @@ export function readStandIns(
     integrationDir: text(env, "STAND_IN_INTEGRATION"),
     onepassword: text(env, "STAND_IN_ONEPASSWORD"),
     ...(onepasswordPromptMs > 0 ? { onepasswordPromptMs } : {}),
-    ...(onepasswordDesktop === "no-app" || onepasswordDesktop === "no-screen"
+    ...(onepasswordDesktop === "no-app" ||
+    onepasswordDesktop === "no-screen" ||
+    onepasswordDesktop === "deferred"
       ? { onepasswordDesktop }
       : {}),
     inboxLinkDir: text(env, "INBOX_LINK_DIR"),

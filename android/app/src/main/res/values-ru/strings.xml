@@ -2790,6 +2790,7 @@
     <string name="integrationsOnePasswordConnect">Подключить 1Password</string>
     <string name="integrationsOnePasswordConnectAccount">Связать мою учётную запись</string>
     <string name="integrationsOnePasswordConnecting">Подключение…</string>
+    <string name="integrationsOnePasswordDeferred">Привязка собственной учётной записи станет доступна, когда 1Password сможет указывать поле по стабильному ID, не читая его значение. Пока используйте сервисную учётную запись.</string>
     <string name="integrationsOnePasswordDisconnect">Отключить</string>
     <string name="integrationsOnePasswordMode">Связать 1Password через</string>
     <string name="integrationsOnePasswordModeAccount">Ваша собственная учётная запись 1Password</string>

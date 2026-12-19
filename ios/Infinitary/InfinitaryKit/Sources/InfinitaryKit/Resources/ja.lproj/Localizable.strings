@@ -2271,6 +2271,7 @@
 "integrationsOnePasswordConnect" = "1Password を接続";
 "integrationsOnePasswordConnectAccount" = "自分のアカウントをリンク";
 "integrationsOnePasswordConnecting" = "接続中…";
+"integrationsOnePasswordDeferred" = "自分のアカウントのリンクは、1Password が値を読み取らずに安定した ID でフィールドを指定できるようになるまで利用できません。当面はサービスアカウントを使用してください。";
 "integrationsOnePasswordDisconnect" = "接続解除";
 "integrationsOnePasswordMode" = "1Password のリンク方法";
 "integrationsOnePasswordModeAccount" = "自分の 1Password アカウント";

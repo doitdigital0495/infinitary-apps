@@ -61411,7 +61411,8 @@
             "enum": [
               "available",
               "no-app",
-              "no-screen"
+              "no-screen",
+              "deferred"
             ]
           },
           "computer": {

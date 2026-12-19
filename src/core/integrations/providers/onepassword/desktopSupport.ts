@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { hostPlatform } from "../../../platform";
 
-export type OnePasswordDesktopState = "available" | "no-app" | "no-screen";
+export type OnePasswordDesktopState = "available" | "no-app" | "no-screen" | "deferred";
 
 /**
  * Where 1Password's own app keeps the library the SDK's desktop sign-in loads.
@@ -52,6 +52,14 @@ export async function onePasswordDesktopState(
     home?: string;
     /** Whether a person's own session has a screen, asked only on Linux (src/main/host/sessionScreen.ts). */
     screen?: () => Promise<boolean>;
+    /**
+     * Whether a link can name its field and section by stable 1Password ids. The SDK
+     * gives those ids only together with the values (`items.get`), and a link may not
+     * read values before an approved use, so nothing in a release supplies this yet:
+     * own-account linking is not offered on any platform. Only the stand-in
+     * clients answer true.
+     */
+    fieldIds?: boolean;
   } = {},
 ): Promise<OnePasswordDesktopState> {
   const platform = options.platform ?? hostPlatform();
@@ -60,6 +68,9 @@ export async function onePasswordDesktopState(
   if (!libraryPaths(platform, options.home ?? homedir()).some((path) => exists(path))) {
     return "no-app";
   }
+  // The signed Mac release loads no library signed by another team, so a Mac links a
+  // service account until a vendor-supported route exists.
+  if (platform === "darwin") return "deferred";
   if (platform === "linux") {
     // A headless run points DISPLAY at a private display nobody sees, so its own
     // environment says nothing; the session's screen, read before that, does.
@@ -68,5 +79,5 @@ export async function onePasswordDesktopState(
       : Boolean(env.DISPLAY || env.WAYLAND_DISPLAY);
     if (!seen) return "no-screen";
   }
-  return "available";
+  return options.fieldIds ? "available" : "deferred";
 }

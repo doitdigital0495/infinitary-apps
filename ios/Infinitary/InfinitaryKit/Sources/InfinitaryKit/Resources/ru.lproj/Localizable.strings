@@ -2271,6 +2271,7 @@
 "integrationsOnePasswordConnect" = "Подключить 1Password";
 "integrationsOnePasswordConnectAccount" = "Связать мою учётную запись";
 "integrationsOnePasswordConnecting" = "Подключение…";
+"integrationsOnePasswordDeferred" = "Привязка собственной учётной записи станет доступна, когда 1Password сможет указывать поле по стабильному ID, не читая его значение. Пока используйте сервисную учётную запись.";
 "integrationsOnePasswordDisconnect" = "Отключить";
 "integrationsOnePasswordMode" = "Связать 1Password через";
 "integrationsOnePasswordModeAccount" = "Ваша собственная учётная запись 1Password";

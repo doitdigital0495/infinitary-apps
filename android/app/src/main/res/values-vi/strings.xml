@@ -2532,6 +2532,7 @@
     <string name="integrationsOnePasswordConnect">Kết nối 1Password</string>
     <string name="integrationsOnePasswordConnectAccount">Liên kết tài khoản của tôi</string>
     <string name="integrationsOnePasswordConnecting">Đang kết nối…</string>
+    <string name="integrationsOnePasswordDeferred">Việc liên kết tài khoản của riêng bạn chờ đến khi 1Password có thể gọi tên một trường bằng ID ổn định mà không đọc giá trị của nó. Hiện hãy dùng tài khoản dịch vụ.</string>
     <string name="integrationsOnePasswordDisconnect">Ngắt kết nối</string>
     <string name="integrationsOnePasswordMode">Liên kết 1Password bằng</string>
     <string name="integrationsOnePasswordModeAccount">Tài khoản 1Password của chính bạn</string>

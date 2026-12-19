@@ -231,6 +231,7 @@
   "integrationsOnePasswordConnect": "1Password verbinden",
   "integrationsOnePasswordConnectAccount": "Mein Konto verknüpfen",
   "integrationsOnePasswordConnecting": "Verbinde…",
+  "integrationsOnePasswordDeferred": "Das Verknüpfen deines eigenen Kontos wartet darauf, dass 1Password ein Feld über eine stabile ID benennen kann, ohne seinen Wert zu lesen. Verwende vorerst ein Service-Konto.",
   "integrationsOnePasswordDisconnect": "Trennen",
   "integrationsOnePasswordMode": "1Password verknüpfen mit",
   "integrationsOnePasswordModeAccount": "Deinem eigenen 1Password-Konto",

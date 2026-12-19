@@ -2362,6 +2362,7 @@ object PhoneMessages {
     fun `integrationsOnePasswordConnect`(): String = PhoneWords.format("integrationsOnePasswordConnect", listOf())
     fun `integrationsOnePasswordConnectAccount`(): String = PhoneWords.format("integrationsOnePasswordConnectAccount", listOf())
     fun `integrationsOnePasswordConnecting`(): String = PhoneWords.format("integrationsOnePasswordConnecting", listOf())
+    fun `integrationsOnePasswordDeferred`(): String = PhoneWords.format("integrationsOnePasswordDeferred", listOf())
     fun `integrationsOnePasswordDisconnect`(): String = PhoneWords.format("integrationsOnePasswordDisconnect", listOf())
     fun `integrationsOnePasswordMode`(): String = PhoneWords.format("integrationsOnePasswordMode", listOf())
     fun `integrationsOnePasswordModeAccount`(): String = PhoneWords.format("integrationsOnePasswordModeAccount", listOf())

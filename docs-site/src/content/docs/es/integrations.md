@@ -37,7 +37,7 @@ source:
   "#next":
     "505f7c24335e55d4"
   "#1password":
-    "7be4dff3598f41e7"
+    "52568c93cd8a6e22"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -427,6 +427,8 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#private-sites)
 
 1Password conecta tu propia cuenta de 1Password, o una cuenta de servicio de 1Password, como fuente en vivo para [Secrets](/es/secrets/#link-from-1password).
 No expone acciones para agentes: tu primer oficial y tu equipo nunca exploran tus bóvedas ni llaman a 1Password directamente.
+
+Tu propia cuenta aún no se ofrece: Ajustes deja esa opción desactivada hasta que 1Password pueda nombrar un campo con un ID estable sin leer su valor, también en un Mac. Usa una cuenta de servicio por ahora.
 
 1. En **Conexiones**, elige **1Password**.
 2. Elige **Tu propia cuenta de 1Password** y escribe el nombre de cuenta que muestra tu app de 1Password, o elige **Una cuenta de servicio**, pega su token en el campo oculto y elige **Conectar 1Password**.

@@ -2271,6 +2271,7 @@
 "integrationsOnePasswordConnect" = "连接 1Password";
 "integrationsOnePasswordConnectAccount" = "链接我的账户";
 "integrationsOnePasswordConnecting" = "正在连接…";
+"integrationsOnePasswordDeferred" = "在 1Password 能够不读取值而用稳定 ID 指明字段之前，暂不提供关联你自己的账户。目前请使用服务账户。";
 "integrationsOnePasswordDisconnect" = "断开连接";
 "integrationsOnePasswordMode" = "链接 1Password 的方式";
 "integrationsOnePasswordModeAccount" = "你自己的 1Password 账户";

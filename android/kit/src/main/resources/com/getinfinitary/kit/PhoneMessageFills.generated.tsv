@@ -2356,6 +2356,7 @@ integrationsOnePasswordCancel
 integrationsOnePasswordConnect		
 integrationsOnePasswordConnectAccount		
 integrationsOnePasswordConnecting		
+integrationsOnePasswordDeferred		
 integrationsOnePasswordDisconnect		
 integrationsOnePasswordMode		
 integrationsOnePasswordModeAccount		

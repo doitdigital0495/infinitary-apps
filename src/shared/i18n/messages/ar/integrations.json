@@ -247,6 +247,7 @@
   "integrationsOnePasswordConnect": "ربط 1Password",
   "integrationsOnePasswordConnectAccount": "ربط حسابي",
   "integrationsOnePasswordConnecting": "جارٍ الاتصال…",
+  "integrationsOnePasswordDeferred": "ينتظر ربط حسابك الخاص حتى يتمكن 1Password من تسمية حقل بمعرّف ثابت دون قراءة قيمته. استخدم حساب خدمة في الوقت الحالي.",
   "integrationsOnePasswordDisconnect": "قطع الاتصال",
   "integrationsOnePasswordMode": "ربط 1Password باستخدام",
   "integrationsOnePasswordModeAccount": "حسابك الشخصي في 1Password",

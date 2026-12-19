@@ -2402,6 +2402,7 @@
   {"said":{"m":"integrationsOnePasswordConnect"},"words":"Connect 1Password"},
   {"said":{"m":"integrationsOnePasswordConnectAccount"},"words":"Link my account"},
   {"said":{"m":"integrationsOnePasswordConnecting"},"words":"Connecting…"},
+  {"said":{"m":"integrationsOnePasswordDeferred"},"words":"Linking your own account waits until 1Password can name a field by a stable ID without reading its value. Use a service account for now."},
   {"said":{"m":"integrationsOnePasswordDisconnect"},"words":"Disconnect"},
   {"said":{"m":"integrationsOnePasswordMode"},"words":"Link 1Password with"},
   {"said":{"m":"integrationsOnePasswordModeAccount"},"words":"Your own 1Password account"},

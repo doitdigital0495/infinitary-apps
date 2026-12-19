@@ -2532,6 +2532,7 @@
     <string name="integrationsOnePasswordConnect">连接 1Password</string>
     <string name="integrationsOnePasswordConnectAccount">链接我的账户</string>
     <string name="integrationsOnePasswordConnecting">正在连接…</string>
+    <string name="integrationsOnePasswordDeferred">在 1Password 能够不读取值而用稳定 ID 指明字段之前，暂不提供关联你自己的账户。目前请使用服务账户。</string>
     <string name="integrationsOnePasswordDisconnect">断开连接</string>
     <string name="integrationsOnePasswordMode">链接 1Password 的方式</string>
     <string name="integrationsOnePasswordModeAccount">你自己的 1Password 账户</string>

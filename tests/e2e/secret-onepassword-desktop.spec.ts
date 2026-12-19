@@ -198,9 +198,10 @@ esac
   }
 });
 
-// Intent (INA-7): where no 1Password app or no screen exists, Settings says so and
+// Intent (INA-7, INA-10): where no 1Password app or no screen exists, or own-account linking
+// is deferred (a Mac, or no value-free field ids), Settings says so and
 // offers the service account instead of the own-account link.
-for (const missing of ["no-app", "no-screen"] as const) {
+for (const missing of ["no-app", "no-screen", "deferred"] as const) {
   test(`1Password own account: with ${missing} Settings says so and offers the service account`, async () => {
     const fixturePath = join(scratchDir("secret-op-missing-"), "onepassword.json");
     writeFileSync(fixturePath, JSON.stringify({ token: "ops_invented_unused", vaults: [] }));

@@ -2532,6 +2532,7 @@
     <string name="integrationsOnePasswordConnect">1Password を接続</string>
     <string name="integrationsOnePasswordConnectAccount">自分のアカウントをリンク</string>
     <string name="integrationsOnePasswordConnecting">接続中…</string>
+    <string name="integrationsOnePasswordDeferred">自分のアカウントのリンクは、1Password が値を読み取らずに安定した ID でフィールドを指定できるようになるまで利用できません。当面はサービスアカウントを使用してください。</string>
     <string name="integrationsOnePasswordDisconnect">接続解除</string>
     <string name="integrationsOnePasswordMode">1Password のリンク方法</string>
     <string name="integrationsOnePasswordModeAccount">自分の 1Password アカウント</string>
