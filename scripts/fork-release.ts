@@ -745,6 +745,9 @@ export const FORK_RELEASE_FRESH_WINDOWS_JOBS: ReadonlyArray<{ check: string; job
   },
 ];
 
+/** The one job a build lists as skipped, because only a publish run starts it. */
+export const FORK_RELEASE_PUBLISH_JOB = "Manual request · Publish the checked draft release";
+
 const FRESH_WINDOWS_MARK = "(fresh Windows 11";
 
 /** The fields of GitHub's release answer the gate reads. */
@@ -999,7 +1002,7 @@ export function forkBuildChecksProblems(options: {
   for (const job of jobs) {
     if (job.status !== "completed") {
       problems.push(`${job.name} is still ${job.status}.`);
-    } else if (job.conclusion === "skipped" && !fresh.includes(job)) {
+    } else if (job.conclusion === "skipped" && !fresh.includes(job) && job.name !== FORK_RELEASE_PUBLISH_JOB) {
       problems.push(`${job.name} was skipped, so its check never ran.`);
     } else if (job.conclusion !== "success" && job.conclusion !== "skipped") {
       problems.push(`${job.name} ended ${job.conclusion}.`);
@@ -1011,6 +1014,12 @@ export function forkBuildChecksProblems(options: {
   } else {
     for (const job of fresh.filter((job) => job.conclusion !== "skipped")) {
       problems.push(`${job.name} ran, but the build's manifest says it took the hosted-only path.`);
+    }
+    // A reading that lists none of them may be cut short; hosted-only shows them skipped.
+    if (fresh.length === 0) {
+      problems.push(
+        `${label} lists no skipped fresh Windows 11 job, so a hosted-only build cannot be told from an incomplete reading.`,
+      );
     }
   }
   for (const required of needed) {

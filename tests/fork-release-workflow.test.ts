@@ -14,6 +14,7 @@ import {
   assembleForkBundle,
   expectedAssetNames,
   FORK_RELEASE_FRESH_WINDOWS_JOBS,
+  FORK_RELEASE_PUBLISH_JOB,
   FORK_RELEASE_REQUIRED_JOBS,
   type ForkDraft,
   findForkDraft,
@@ -555,7 +556,7 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
     const at = (name: string) => steps.findIndex((step) => step.name === name);
     const order = [
       "Require the default branch",
-      "Require the single release writer",
+      "Require the release operating rule",
       "Find the draft and read its build provenance",
       "Check the build run passed every required check",
       "Download the draft's files and verify them",
@@ -672,6 +673,30 @@ describe("the publish gate on a build run's checks", () => {
   const withoutJob = (jobs: JobAnswer[], name: string) => jobs.filter((job) => job.name !== name);
   const skipped = (jobs: JobAnswer[], name: string) =>
     jobs.map((job) => (job.name === name ? { ...job, conclusion: "skipped" } : job));
+
+  // A build made from this workflow also lists the publish job, skipped.
+  const newBuildJobs = (): JobAnswer[] => [
+    ...realBuild.jobs,
+    { name: FORK_RELEASE_PUBLISH_JOB, status: "completed", conclusion: "skipped" },
+  ];
+
+  it("lists the publish job under the name the workflow gives it", () => {
+    expect(FORK_RELEASE_PUBLISH_JOB).toBe(String(forkRelease.jobs.publish?.name));
+  });
+
+  it("passes a new hosted-only build, whose publish job is skipped, and refuses it once a Linux test is missing or a fresh job is not listed", () => {
+    expect(check(newBuildJobs())).toEqual([]);
+    const leg = realBuild.jobs.find((job) =>
+      job.name.includes("Install and run package (Ubuntu 24.04 host)"),
+    );
+    expect(check(newBuildJobs().filter((job) => job !== leg))).toEqual([
+      `Build run 50304474747 attempt 1 never ran the Linux test Install and run package (Ubuntu 24.04 host) ("${leg?.name}").`,
+    ]);
+    const cut = newBuildJobs().filter((job) => !job.name.includes("(fresh Windows 11"));
+    expect(check(cut)).toEqual([
+      "Build run 50304474747 attempt 1 lists no skipped fresh Windows 11 job, so a hosted-only build cannot be told from an incomplete reading.",
+    ]);
+  });
 
   it("asks for exactly the jobs the real build ran, bar the fresh Windows 11 checks and their skipped twins", () => {
     const real = realBuild.jobs
@@ -1027,7 +1052,8 @@ describe("the publish gate on a draft's files", () => {
 
     const publishRun = (options: {
       branch?: string;
-      singleWriter?: string;
+      writerRule?: string;
+      editedAfterVerifying?: boolean;
       jobs?: JobAnswer[];
       tamper?: (out: string, names: ReturnType<typeof expectedAssetNames>) => void;
     }) => {
@@ -1046,12 +1072,26 @@ describe("the publish gate on a draft's files", () => {
       ];
       const files: Record<string, string> = {
         "releases.ndjson": `${JSON.stringify(release)}\n`,
-        "release-before.json": JSON.stringify(release),
+        "release-before.json": JSON.stringify(
+          options.editedAfterVerifying
+            ? {
+                ...release,
+                assets: release.assets.map((asset, index) =>
+                  index === 0 ? { ...asset, id: asset.id + 1 } : asset,
+                ),
+              }
+            : release,
+        ),
         "release-after.json": JSON.stringify(published),
         "refs-before.json": "[]",
         "refs-after.json": JSON.stringify(tagRef),
         "run.json": JSON.stringify(realBuild.run),
-        "jobs.ndjson": (options.jobs ?? realBuild.jobs)
+        "jobs.ndjson": (
+          options.jobs ?? [
+            ...realBuild.jobs,
+            { name: FORK_RELEASE_PUBLISH_JOB, status: "completed", conclusion: "skipped" },
+          ]
+        )
           .map((job) => JSON.stringify(job))
           .join("\n"),
       };
@@ -1086,7 +1126,7 @@ esac
         GITHUB_OUTPUT: outputs,
         GITHUB_REF: `refs/heads/${options.branch ?? "main"}`,
         DEFAULT_BRANCH: "main",
-        SINGLE_WRITER: options.singleWriter ?? "enforced",
+        WRITER_RULE: options.writerRule ?? "adopted",
         REPOSITORY: FORK_REPOSITORY,
         VERSION: FORK_VERSION,
         TAG: `v${FORK_VERSION}`,
@@ -1135,7 +1175,14 @@ esac
       };
     };
 
-    it("publishes once when every gate passes", () => {
+    it("refuses at the last gate, with no release write, a draft edited after it was verified", () => {
+      const run = publishRun({ editedAfterVerifying: true });
+      expect(run.failedAt).toBe("Publish the draft and read it back");
+      expect(run.stderr).toContain("The release's files changed since they were verified");
+      expect(run.patches).toEqual([]);
+    });
+
+    it("publishes a hosted-only build once when every gate passes", () => {
       const run = publishRun({});
       expect(run.failedAt).toBeNull();
       expect(run.patches).toEqual([
@@ -1149,9 +1196,9 @@ esac
       expect(run.calls).toEqual([]);
     });
 
-    it("holds publication, calling nothing, until only the workflow can edit releases", () => {
-      const run = publishRun({ singleWriter: "" });
-      expect(run.failedAt).toBe("Require the single release writer");
+    it("holds publication, calling nothing, until the operating rule for releases is adopted", () => {
+      const run = publishRun({ writerRule: "" });
+      expect(run.failedAt).toBe("Require the release operating rule");
       expect(run.calls).toEqual([]);
     });
 

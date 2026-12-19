@@ -480,18 +480,19 @@ jobs:
             exit 1
           fi
 
-      # GitHub documents no conditional release update, so the draft verified
-      # here could be edited before the publish below. Until only this
-      # workflow can edit the fork's releases and tags, the job refuses to
-      # publish; FORK_RELEASE_SINGLE_WRITER is set to "enforced" once that
-      # holds (docs/alpha.md, "Fork releases").
-      - name: Require the single release writer
+      # GitHub documents no conditional release update, and a personal
+      # repository has no setting that stops its owner from editing a draft
+      # before this job publishes it. FORK_RELEASE_WRITER_RULE set to
+      # "adopted" states the operating rule that nobody edits a fork release
+      # except through this workflow. It records that rule and its limit; it
+      # is not proof of exclusive access (docs/alpha.md, "Fork releases").
+      - name: Require the release operating rule
         env:
-          SINGLE_WRITER: ${{ vars.FORK_RELEASE_SINGLE_WRITER }}
+          WRITER_RULE: ${{ vars.FORK_RELEASE_WRITER_RULE }}
         run: |
           set -euo pipefail
-          if [[ "$SINGLE_WRITER" != "enforced" ]]; then
-            echo "::error title=Publication is held::Publishing waits until only this workflow can edit the fork's releases and tags; set the repository variable FORK_RELEASE_SINGLE_WRITER to enforced once it holds."
+          if [[ "$WRITER_RULE" != "adopted" ]]; then
+            echo "::error title=Publication is held::Publishing waits until the operating rule is adopted: nobody edits a fork release except through this workflow. GitHub cannot enforce that for drafts on a personal repository, so the repository variable FORK_RELEASE_WRITER_RULE set to adopted records the rule, not proof of exclusive access."
             exit 1
           fi
 
