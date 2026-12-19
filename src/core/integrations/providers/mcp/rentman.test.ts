@@ -78,7 +78,12 @@ function savedTool(tool: string): McpSavedTool {
   }
   const operations = (verbs ?? [])
     .filter((verb) => verb.startsWith("create_:"))
-    .map((verb) => `  ${verb} (requires id) \u2014 data: ${tool} field of ${verb} (string)`);
+    .map(
+      (verb) =>
+        `  ${verb} (requires id) \u2014 data: ${tool} field of ${verb} (string)${
+          verb === "create_:setStatus" ? `; ${LONG_FIELDS}` : ""
+        }`,
+    );
   return {
     tool,
     action: tool,
@@ -87,6 +92,9 @@ function savedTool(tool: string): McpSavedTool {
     schema: { type: "object", properties },
   };
 }
+
+/** A named operation with more fields than fit in 400 characters, whose last field must reach the crew. */
+const LONG_FIELDS = Array.from({ length: 30 }, (_, i) => `field_${i} (string)`).join("; ");
 
 const allVerbs = [...new Set(Object.values(RENTMAN_TOOLS).flat())].sort();
 
@@ -251,6 +259,7 @@ describe("Rentman's verb table", () => {
     expect(specs.change?.offers).toContain(
       "projects create_:setStatus (requires id) \u2014 data: projects field of create_:setStatus (string)",
     );
+    expect(specs.change?.offers).toContain("field_29 (string)");
     expect(specs.read?.offers).not.toContain("requires id");
     expect(changeSchema.required).toEqual(["resource", "action"]);
     expect(changeSchema.properties.action?.enum).toContain("create_:setStatus");

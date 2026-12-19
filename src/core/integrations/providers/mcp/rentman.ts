@@ -187,13 +187,13 @@ export function rentmanActions(
   };
   // The operations a resource names in its own description, one line each, such as
   // "create_:setStatus (requires id) — data: ...": the fields they take are nowhere else.
-  const namedLines = (action: "change") =>
+  const namedLines = () =>
     resourceTools.flatMap((tool) =>
       (tool.description ?? "")
         .split("\n")
         .filter((line) => /^ {2}\S+_:\S+/.test(line))
-        .filter((line) => rentmanVerbAction(line.trim().split(/\s/)[0] ?? "") === action)
-        .map((line) => `${tool.tool} ${line.trim().slice(0, 400)}`),
+        .filter((line) => rentmanVerbAction(line.trim().split(/\s/)[0] ?? "") === "change")
+        .map((line) => `${tool.tool} ${line.trim()}`),
     );
   const offersFor = (action: "read" | "change" | "remove") => {
     const named = verbsFor(action).filter((entry) => entry.verbs.length > 0);
@@ -202,7 +202,7 @@ export function rentmanActions(
         entry.verbs.length > 0 ? `${entry.resource} (${entry.verbs.join(", ")})` : entry.resource,
       )
       .join("; ");
-    const operations = action === "change" ? namedLines("change") : [];
+    const operations = action === "change" ? namedLines() : [];
     // i18n-exempt: words served to the crew, which stay English
     return `Its resources now, with the verbs each takes here: ${list || "none"}.${
       operations.length > 0
