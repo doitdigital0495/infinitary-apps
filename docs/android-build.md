@@ -10,8 +10,9 @@ The versions live in `android/gradle/libs.versions.toml`, and the Gradle wrapper
 The build needs JDK 17 or later, an Android SDK named by `ANDROID_HOME`, and Go with the NDK while the Tailscale library has no build of its sources ("Tailscale").
 
 - The app runs on Android 10 (API 29) and later, the first release whose System WebView Play updates apart from Android itself.
-  `android/kit` builds against the JDK rather than Android's own classes, so a JDK method Android added later, such as `ByteArrayOutputStream.toString(Charset)` (Android 13), builds, passes the JVM tests and the Android 16 journeys, and closes the app on Android 10 to 12.
-  The ways a phone joins, by its link, by its address and the sign-in's return, also run on an Android 10 emulator, which catches such a call there (`docs/testing.md`, "The Android check on request").
+  `android/kit` builds against the JDK rather than Android's own classes, so a JDK method Android added later, such as `ByteArrayOutputStream.toString(Charset)` (Android 13), builds, passes the JVM tests and the Android 16 journeys, and fails on Android 10 to 12.
+  That call closed the app as it read a join link or a computer's answer over SSH, and left a browser's sign-in return unanswered on the phone's listener, so the return never reached the computer.
+  The link and address journeys, and a device test of the sign-in return's listener, also run on an Android 10 emulator, which catches such a call on those ways (`docs/testing.md`, "The Android check on request").
 - It targets API 36, the level Play requires of app updates.
 - It compiles against API 37.2, because the Compose release in its bill of materials and `androidx.core` refuse an older one.
 - Kotlin, the Android Gradle plugin and Compose's bill of materials (which picks Material 3) are pinned together; a newer Compose release can raise the compile level again.

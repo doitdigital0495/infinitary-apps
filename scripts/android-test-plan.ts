@@ -29,8 +29,8 @@ export const JOURNEY_API = 36;
 
 /**
  * Android 10, the oldest Android the app supports (`minSdk`). The kit builds against the JDK rather than Android's own
- * classes, so a JDK method Android added later builds and runs on the newer emulator, then closes the app on a phone
- * that lacks it; only an emulator of this level sees that.
+ * classes, so a JDK method Android added later builds and runs on the newer emulator, then fails on a phone that lacks
+ * it; only an emulator of an older level sees that.
  */
 export const OLDEST_API = 29;
 
