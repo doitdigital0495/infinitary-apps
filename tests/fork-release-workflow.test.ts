@@ -1532,6 +1532,18 @@ describe("the Android release app in a fork release", () => {
       expect(androidApkProblems(good)).toEqual([]);
     });
 
+    it("reads the certificate from the per-scheme lines build-tools 36 prints, with a scheme listed twice counting once", () => {
+      // Real apksigner output of the release build in a hosted run (0.8.19-alpha.9001), shortened to its signer lines.
+      const real = `Verifies\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nNumber of signers: 1\nV2 Signer: certificate DN: CN=Android Debug, O=Android, C=US\nV2 Signer: certificate SHA-256 digest: ${certificate}\nV2 Signer: key algorithm: RSA\n`;
+      expect(androidApkProblems({ ...good, apksigner: real })).toEqual([]);
+      expect(
+        androidApkProblems({
+          ...good,
+          apksigner: `${real}V3 Signer: certificate SHA-256 digest: ${certificate}\n`,
+        }),
+      ).toEqual([]);
+    });
+
     it("refuses another version, a version code that does not rise, a debuggable file and another package", () => {
       expect(
         androidApkProblems({

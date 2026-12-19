@@ -414,9 +414,17 @@ export function androidApkProblems(options: {
   if (!/^Verifies$/m.test(options.apksigner)) problems.push("apksigner does not verify the file's signature.");
   const signers = /^Number of signers: (\d+)$/m.exec(options.apksigner)?.[1];
   if (signers !== "1") problems.push(`The file has ${signers ?? "no count of"} signers, not one.`);
-  const certificates = [...options.apksigner.matchAll(/^Signer #\d+ certificate SHA-256 digest: ([0-9a-f]{64})$/gm)].map(
-    (match) => match[1],
-  );
+  // Build-tools 36 and later print "V2 Signer: certificate SHA-256 digest" per signature scheme; older ones print
+  // "Signer #1 certificate SHA-256 digest". One certificate signing under several schemes is still one certificate.
+  const certificates = [
+    ...new Set(
+      [
+        ...options.apksigner.matchAll(
+          /^(?:Signer #\d+|V\d(?:\.\d)? Signer:) certificate SHA-256 digest: ([0-9a-f]{64})$/gm,
+        ),
+      ].map((match) => match[1]),
+    ),
+  ];
   if (certificates.length !== 1 || certificates[0] !== options.keystoreCertificate) {
     problems.push(
       `The file is signed with certificate ${certificates.join(", ") || "none"}, not android/app/debug.keystore's ${options.keystoreCertificate}.`,
