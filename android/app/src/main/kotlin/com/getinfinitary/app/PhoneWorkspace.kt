@@ -302,7 +302,10 @@ fun PhoneWorkspace(
         findAsked = true
     }
 
-    /** What closes the record on top, for Escape and Back; null while none shows or a sheet covers it. */
+    /**
+     * Closes the record the shown tab keeps set, for Escape and Back; null when it keeps none or a sheet covers it. On a
+     * compact window Tasks, Activity and Panels keep the same one, and Panels does not draw it.
+     */
     fun recordOnTop(): (() -> Unit)? = when {
         sheet != PhoneSheet.None -> null
         sceneRecord != null && !wideWindow && tab == PhoneTab.Home -> ({ sceneRecord = null })
