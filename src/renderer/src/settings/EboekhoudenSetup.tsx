@@ -107,25 +107,37 @@ export function EboekhoudenSetup({
 
 /** The chip in the connections list that opens the form. */
 export function EboekhoudenChip({
-  chipRef,
-  open,
-  onToggle,
+  form,
 }: {
-  chipRef: React.RefObject<HTMLButtonElement | null>;
-  open: boolean;
-  onToggle: () => void;
+  form: {
+    chip: React.RefObject<HTMLButtonElement | null>;
+    open: string | true | null;
+    toggle: () => void;
+  };
 }) {
   return (
     <button
-      ref={chipRef}
+      ref={form.chip}
       type="button"
       className="fm-connect-chip"
       data-forge-chip="eboekhouden"
-      aria-expanded={open}
-      onClick={onToggle}
+      aria-expanded={form.open === true}
+      onClick={() => form.toggle()}
     >
       {plusIcon}
       <span>{m.integrationsEboekhoudenChip()}</span>
     </button>
   );
+}
+
+/** The token form for a new connection, or for the row `row` when the hook's `open` names it. */
+export function EboekhoudenForm({
+  form,
+  row,
+}: {
+  form: { open: string | true | null; close: (view?: IntegrationsView) => void };
+  row?: string;
+}) {
+  if (form.open !== (row ?? true)) return null;
+  return <EboekhoudenSetup key={row ?? "new"} replace={row} onClose={form.close} />;
 }

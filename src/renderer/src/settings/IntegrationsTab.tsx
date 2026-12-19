@@ -54,7 +54,7 @@ import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { BankSetup } from "./BankSetup";
 import { ClickUpChip, ClickUpSetup, useClickUpSetup } from "./ClickUpSetup";
 import { DeviceForgeRows } from "./DeviceForgeRows";
-import { EboekhoudenChip, EboekhoudenSetup } from "./EboekhoudenSetup";
+import { EboekhoudenChip, EboekhoudenForm } from "./EboekhoudenSetup";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
 import { IntegrationKeys } from "./IntegrationKeys";
@@ -479,7 +479,6 @@ export function IntegrationsTab(
     loaded,
     othersOpen: adding || setup || bankOpen !== null || onePasswordSetup !== null,
     closeOthers: () => {
-      setError(null);
       setAdding(false);
       setSetup(false);
       setOnePasswordSetup(null);
@@ -780,13 +779,7 @@ export function IntegrationsTab(
             }}
           />
         )}
-        {integration.kind === "eboekhouden" && eboekhouden.open === integration.id && (
-          <EboekhoudenSetup
-            key={`replace-${integration.id}`}
-            replace={integration.id}
-            onClose={eboekhouden.close}
-          />
-        )}
+        <EboekhoudenForm form={eboekhouden} row={integration.id} />
         {integration.kind === "bank" && bankOpen === integration.id && (
           <BankSetup
             key={`renew-${integration.id}`}
@@ -1128,11 +1121,7 @@ export function IntegrationsTab(
                         }}
                       />
                     ) : kind.kind === "eboekhouden" ? (
-                      <EboekhoudenChip
-                        chipRef={eboekhouden.chip}
-                        open={eboekhouden.open === true}
-                        onToggle={() => eboekhouden.toggle()}
-                      />
+                      <EboekhoudenChip form={eboekhouden} />
                     ) : kind.kind === "google" && googleNeedsSetup ? (
                       <button
                         type="button"
@@ -1329,9 +1318,7 @@ export function IntegrationsTab(
                 </div>
               </div>
             )}
-            {eboekhouden.open === true && (
-              <EboekhoudenSetup key="new-eboekhouden" onClose={eboekhouden.close} />
-            )}
+            <EboekhoudenForm form={eboekhouden} />
             {bankOpen === true && (
               <BankSetup
                 key="new-bank"
