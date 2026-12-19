@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -30,28 +29,33 @@ import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneConversation
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
-import kotlinx.coroutines.launch
+import com.getinfinitary.kit.PhoneCard
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Cards, the phone's form of the desktop's card list (Ctrl+Shift+U, `CardList.tsx`): the cards waiting on the captain,
- * newest first, then a folded section of the cards put aside, closed until pressed. A row opens its card on Home; a
- * put-aside row first brings the card back, on the phone at once and on every computer, as a Tasks row does. The
- * project focus narrows both parts.
+ * Cards, the phone's form of the desktop's card list (Ctrl+Shift+U, `CardList.tsx`): the cards on Home's stack in the
+ * computer's own order, so the list and the pager agree, then a folded section of the cards put aside, newest first,
+ * closed until pressed. Each row shows its kind, title, task's key and when the card arrived. A row opens its card on
+ * Home; a put-aside row first brings the card back, on the phone at once and on every computer, as a Tasks row does.
+ * The project focus narrows both parts as it narrows Home.
  */
 @Composable
 fun CardsPane(session: PhoneSession, focus: ProjectFocus, modifier: Modifier) {
-    val scope = rememberCoroutineScope()
     val cards by session.cards.collectAsState()
+    val board by session.taskBoard.collectAsState()
     // Changes go off the moment the computer leaves reach, so a put-aside row cannot be brought back then.
     val changesOff by session.changesOff.collectAsState()
     var asideOpen by rememberSaveable { mutableStateOf(false) }
+    val whole = PhoneConversation.cardList(cards)
     CardsContent(
-        PhoneConversation.cardList(cards, focus.focus, focus.board), asideOpen, { asideOpen = !asideOpen },
+        PhoneConversation.CardList(focus.cards(whole.waiting), focus.cards(whole.aside)), asideOpen, { asideOpen = !asideOpen },
+        taskKey = { card -> card.taskId?.let { id -> board?.tasks?.firstOrNull { it.id == id }?.key?.ifEmpty { null } } },
         open = { id -> focus.letThrough(id); session.show(id) },
+        // The press turns a compact window to Home, which ends this pane, so the request runs on the session's own scope.
         bringBack = { id ->
             val why = changesOff
             if (why != null) session.say(why)
-            else { scope.launch { attempt { session.bringBack(id) } }; focus.letThrough(id); session.show(id) }
+            else { session.launch { attempt { bringBack(id) } }; focus.letThrough(id); session.show(id) }
         },
         modifier,
     )
@@ -63,11 +67,19 @@ internal fun CardsContent(
     list: PhoneConversation.CardList,
     asideOpen: Boolean,
     toggleAside: () -> Unit,
+    taskKey: (PhoneCard) -> String?,
     open: (String) -> Unit,
     bringBack: (String) -> Unit,
     modifier: Modifier,
 ) {
     val palette = LocalPalette.current
+    @Composable
+    fun row(card: PhoneCard, press: (String) -> Unit) {
+        Tile(card.id, card.title, PhoneConversation.presentation(card), taskKey(card), press)
+        (card.value["createdAt"] as? JsonPrimitive)?.content?.toDoubleOrNull()?.let {
+            Text(ConversationTime.whenAt(it), style = PhoneFonts.caption, color = palette.muted)
+        }
+    }
     Column(
         modifier.verticalScroll(rememberScrollState())
             .padding(horizontal = PhoneTheme.space5, vertical = PhoneTheme.space4).testTag("cards-pane"),
@@ -79,7 +91,7 @@ internal fun CardsContent(
             Text(PhoneMessages.`shellConversationNoCards`(), style = PhoneFonts.callout, color = palette.muted, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = PhoneTheme.space5).testTag("cards-empty"))
         }
-        for (card in list.waiting) Tile(card.id, card.title, PhoneConversation.presentation(card), null, open)
+        for (card in list.waiting) row(card, open)
         if (list.aside.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = toggleAside).testTag("cards-aside-fold"),
@@ -89,7 +101,7 @@ internal fun CardsContent(
                     modifier = Modifier.size(14.dp))
                 Text(PhoneMessages.`uiCardListAside`(`count` = list.aside.size), style = PhoneFonts.caption, color = palette.muted)
             }
-            if (asideOpen) for (card in list.aside) Tile(card.id, card.title, PhoneConversation.presentation(card), null, bringBack)
+            if (asideOpen) for (card in list.aside) row(card, bringBack)
         }
     }
 }

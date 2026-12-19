@@ -286,15 +286,20 @@ object PhoneConversation {
         cards.filter { (it.awaiting == null || it.sentBackAt != null) && it.value["ended"].isNull && !PhoneProjectFocus.holdsBack(it, focus, board) }
             .sortedByDescending { it.value["createdAt"].numeric ?: 0.0 }
 
-    /** The Cards tab's two parts: the cards on Home's stack, then those put aside, each newest first. */
+    /** The Cards tab's two parts: the cards on Home's stack, then those put aside. */
     data class CardList(val waiting: List<PhoneCard>, val aside: List<PhoneCard>)
 
     /**
-     * The desktop's card list (`CardList.tsx`): the cards waiting on the captain, then the ones put aside that it folds.
-     * A past card, read-only and never on the computer's stack, is in neither; the project focus narrows both.
+     * The desktop's card list (`CardList.tsx`): "every entry of the stack, in the stack's own order", so the waiting part
+     * is Home's stage rule over `cards` as the computer sends them, and the fold holds the cards that rule leaves out
+     * only for being put aside, newest first. A past card, read-only and never on the computer's stack, is in neither.
+     * The caller narrows both by the project focus, as Home does.
      */
-    fun cardList(cards: List<PhoneCard>, focus: String? = null, board: PhoneBoard? = null): CardList {
-        val live = waiting(cards, focus, board).filter { !it.isPast }
-        return CardList(live.filter { !it.minimized }, live.filter { it.minimized })
+    fun cardList(cards: List<PhoneCard>): CardList {
+        val live = cards.filter { (it.awaiting == null || it.sentBackAt != null) && !it.isPast }
+        return CardList(
+            live.filter { !it.minimized },
+            live.filter { it.minimized }.sortedByDescending { it.value["createdAt"].numeric ?: 0.0 },
+        )
     }
 }

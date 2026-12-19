@@ -193,7 +193,7 @@ The app counts its windows' starts and stops (`PhoneOnScreen`), since Android ca
 The bar's strip is Material 3's connected button group: Home, Tasks, Activity, Panels while the computer has one, and Cards, each an icon with its name read aloud.
 On a compact window the strip switches the screen; on a wide one (`PhoneLayout.wide`) Home stays on the right and a sidebar on the left holds Tasks or Activity.
 Tasks draws the kit's `PhoneTaskList` sections with their marks, words and wait lines, a search that also reads older closed work from the computer, and the tag row; Backlog and Done fold.
-Cards is the phone's form of the desktop's card list (Ctrl+Shift+U): Waiting on you lists the cards waiting on the captain, newest first, each as the Conversation's Cards tile with its kind, and under them a fold, N put aside, closed until pressed, lists the cards put aside (`CardsPane`; the kit's `PhoneConversation.cardList`).
+Cards is the phone's form of the desktop's card list (Ctrl+Shift+U): Waiting on you lists the cards on Home's stack in the computer's own order, so the list and the pager agree, each as the Conversation's Cards tile with its kind, title, task's key and arrival time, and under them a fold, N put aside, closed until pressed, lists the cards put aside, newest first (`CardsPane`; the kit's `PhoneConversation.cardList`).
 A past card is in neither part, and the project focus narrows both.
 A waiting row opens its card on Home; a put-aside row brings the card back first, on the phone at once and on every computer, and says why when the computer is out of reach, as a Tasks row's put-aside line does.
 On a wide window the sidebar's picker gains Cards beside Tasks and Activity.

@@ -150,7 +150,8 @@ class PhoneConversationTest {
             card("author-busy", 5_000, mapOf("awaiting" to "author")), card("past", 6_000, mapOf("ending" to mapOf("kind" to "answered"))),
         )
         val list = PhoneConversation.cardList(cards)
-        assertEquals(listOf("new", "old"), list.waiting.map { it.id })
+        // The computer's own order, as the stack holds it, not newest first; an ended card is still on the stack.
+        assertEquals(listOf("old", "new", "ended"), list.waiting.map { it.id })
         assertEquals(listOf("aside-new", "aside-old"), list.aside.map { it.id })
     }
 }

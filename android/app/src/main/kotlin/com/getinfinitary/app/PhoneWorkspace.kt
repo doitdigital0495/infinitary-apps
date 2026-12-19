@@ -592,7 +592,7 @@ private fun HomeColumn(
 }
 
 /**
- * The bar's strip: Home, Tasks, Activity, Cards and, when the computer has panels, Panels as Material 3's connected button group, each an icon with its name read
+ * The bar's strip: Home, Tasks, Activity, Panels while the computer has panels, and Cards as Material 3's connected button group, each an icon with its name read
  * aloud, the lit one filled with the accent. The icons keep the bar's own size at every text size.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
