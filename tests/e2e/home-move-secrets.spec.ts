@@ -25,7 +25,13 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { MACBOOK } from "./homeMoveFixtures";
 import type { LaunchedApp } from "./launch";
-import { LINKED, linkCredential, linkedAccount, runWithLinked } from "./linkedCredential";
+import {
+  connectAccount,
+  LINKED,
+  linkCredential,
+  linkedAccount,
+  runWithLinked,
+} from "./linkedCredential";
 import { heroShot, regionShot } from "./pictures";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
 import { settingsSection } from "./settings";
@@ -119,6 +125,7 @@ test("Secrets go along: one confirmation on the old home at Move now, and the ne
     });
   });
   if (!signIn) throw new Error("Secrets kept no sign-in.");
+  await connectAccount(pro);
   const linked = await linkCredential(pro);
   const entriesOf = (app: LaunchedApp["app"]) =>
     app.evaluate(async () =>

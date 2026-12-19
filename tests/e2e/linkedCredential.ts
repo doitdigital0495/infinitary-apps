@@ -55,10 +55,17 @@ export function linkedAccount(): string {
   return path;
 }
 
-/** Connects 1Password and links the credential through the window's own calls; gives its reference. */
+/** Connects the invented account through the window's own call. */
+export async function connectAccount(home: LaunchedApp): Promise<void> {
+  await home.page.evaluate(
+    (token) => window.infinitary.integrations.onepassword.connect({ token }),
+    LINKED.token,
+  );
+}
+
+/** Links the credential on a home that has the account connected; gives its reference. */
 export async function linkCredential(home: LaunchedApp): Promise<string> {
-  const ref = await home.page.evaluate(async ({ label, environment, token, target }) => {
-    await window.infinitary.integrations.onepassword.connect({ token });
+  const ref = await home.page.evaluate(async ({ label, environment, target }) => {
     const view = await window.infinitary.secrets.link({ label, environment, target });
     return view.saved?.ref;
   }, LINKED);

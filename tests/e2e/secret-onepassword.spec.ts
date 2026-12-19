@@ -17,7 +17,13 @@ import { SECRETS_COMMAND } from "../../src/core/secrets/requests";
 import { SECRET_APPROVAL_CARD_WORDS, SECRETS_RECOVERY_WORDS } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
 import type { LaunchedApp } from "./launch";
-import { LINKED, linkCredential, linkedAccount, runWithLinked } from "./linkedCredential";
+import {
+  connectAccount,
+  LINKED,
+  linkCredential,
+  linkedAccount,
+  runWithLinked,
+} from "./linkedCredential";
 import { regionShot } from "./pictures";
 import { savedText } from "./savedText";
 import { launchSecrets, type SecretsJourneyGlobal, secretsArea } from "./secretsHarness";
@@ -367,6 +373,7 @@ test("a linked credential comes back from an encrypted backup on a new home and 
   try {
     const first = await launchSecrets({ env });
     homes.push(first);
+    await connectAccount(first);
     const ref = await linkCredential(first);
     await first.app.evaluate(async (_electron, { label, value }) => {
       await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.put({
