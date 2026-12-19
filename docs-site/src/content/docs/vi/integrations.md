@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "d6e0eee355680436"
+    "96879f710903ca59"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -295,17 +295,32 @@ Thuyền phó cũng có thể đề xuất Slack trên một thẻ: nút **Mở 
 
 #### Outlook {#outlook}
 
-**Outlook**, bên cạnh **Slack** và **Máy chủ MCP**, kết nối Microsoft Outlook qua trình kết nối cục bộ tích hợp chỉ đọc và tạo bản nháp bằng một ứng dụng công khai Microsoft Entra do bạn đăng ký trong tenant hoặc tài khoản Microsoft của riêng mình.
+**Outlook**, bên cạnh **Slack** và **Máy chủ MCP**, kết nối Microsoft Outlook qua trình kết nối cục bộ tích hợp bằng một ứng dụng công khai Microsoft Entra do bạn đăng ký trong tenant hoặc tài khoản Microsoft của riêng mình.
+Mỗi việc nó làm được là một hành động riêng với công tắc riêng.
 
-1. Nhấn **Outlook** để mở **Kết nối Outlook (chỉ đọc và tạo nháp)**, rồi chọn **Công việc hoặc trường học (Microsoft 365)** hoặc **Cá nhân (Outlook.com)**.
-2. Nhấn **Mở Microsoft Entra** và đăng ký ứng dụng khách công khai mới với URI chuyển hướng `http://localhost` trong **Mobile and desktop applications**, tắt **Allow public client flows** và không tạo client secret.
-3. Trong **API permissions**, chỉ thêm các quyền ủy quyền Microsoft Graph `Mail.Read` và `Mail.ReadWrite`, tuyệt đối không thêm `Mail.Send`.
-4. Sao chép **ID ứng dụng (khách)** và, với tài khoản công việc hoặc trường học, **ID thư mục (tenant)** duy nhất vào phần thiết lập.
-5. Nhấn **Kết nối**, đăng nhập Microsoft trong trình duyệt và chấp thuận quyền đọc và tạo bản nháp.
+1. Nhấn **Outlook** để mở **Kết nối Outlook**, rồi chọn **Công việc hoặc trường học (Microsoft 365)** hoặc **Cá nhân (Outlook.com)**.
+2. Đánh dấu các vùng tùy chọn cần xin từ Microsoft, ban đầu đều được đánh dấu: **Hộp thư dùng chung** (và liệt kê địa chỉ của chúng), **Người**, **Lịch** và **Cài đặt hộp thư**. Tài khoản cá nhân không có hộp thư dùng chung.
+3. Nhấn **Mở Microsoft Entra** và đăng ký ứng dụng khách công khai mới với URI chuyển hướng `http://localhost` trong **Mobile and desktop applications**, tắt **Allow public client flows** và không tạo client secret.
+4. Trong **API permissions**, thêm các quyền ủy quyền Microsoft Graph mà phần thiết lập liệt kê cho các mục bạn đã đánh dấu, và tuyệt đối không thêm `Mail.Send`.
+5. Sao chép **ID ứng dụng (khách)** và, với tài khoản công việc hoặc trường học, **ID thư mục (tenant)** duy nhất vào phần thiết lập.
+6. Nhấn **Kết nối**, đăng nhập Microsoft trong trình duyệt và chấp thuận các quyền.
 
 Infinitary giữ thông tin đăng nhập Microsoft của bạn trong [Bí mật](/vi/secrets/), và thuyền phó cùng thủy thủ đoàn của bạn không bao giờ thấy được.
-Trình kết nối chỉ mở `list_mail` (Hộp thư đến, Thư nháp và Mục đã gửi), `read_mail` (văn bản thuần không tệp đính kèm) và `create_draft` không người nhận, đồng thời từ chối gửi, trả lời, chuyển tiếp, chỉnh sửa, xóa, người nhận, tệp đính kèm và hộp thư dùng chung.
-Cả ba hành động đều bắt đầu ở mức **Hỏi bạn**, thư trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thẻ phê duyệt cho thao tác lưu bản nháp chỉ cung cấp **Chỉ lần này** (không có **Luôn cho phép** hay **Cho phép cho tác vụ này**).
+Các hành động gồm:
+
+- **Đọc thư:** liệt kê thư, đọc một thư, liệt kê thư mục.
+- **Thư nháp, không bao giờ gửi:** tạo thư nháp (cho phép người nhận), trả lời hoặc chuyển tiếp một thư dưới dạng thư nháp và cập nhật thư nháp.
+- **Sắp xếp:** di chuyển thư (không bao giờ vào Mục đã xóa), lưu trữ, đánh dấu đã đọc hoặc chưa đọc, gắn cờ, phân loại và tạo thư mục.
+- **Xóa:** chuyển một thư vào Mục đã xóa. Hành động này mặc định tắt và hỏi mỗi lần.
+- **Người và hồ sơ:** đọc hồ sơ của bạn, tìm trong danh bạ của bạn, những người bạn làm việc cùng và danh bạ của tổ chức bạn.
+- **Lịch, chỉ đọc:** liệt kê sự kiện và tìm thời gian rảnh.
+- **Cài đặt hộp thư:** đọc chúng; đặt trả lời tự động, liệt kê, tạo và xóa quy tắc hộp thư đến. Thay đổi quy tắc mặc định tắt và hỏi mỗi lần, và một quy tắc không bao giờ chuyển tiếp hay chuyển hướng thư.
+
+Mỗi hành động có thể nêu một hộp thư dùng chung trong danh sách bạn đã cung cấp khi thiết lập, và chỉ những hộp thư đó.
+Infinitary không bao giờ gửi thư, không bao giờ xóa vĩnh viễn, và từ chối `Mail.Send`, việc ghi lịch và danh bạ, cùng mọi quyền khác ngoài danh sách này.
+Các hành động mà bạn chưa đánh dấu quyền sẽ nói rõ điều đó và cần bạn đăng nhập lại sau khi đánh dấu; kết nối tạo trước các hành động này vẫn hoạt động với những gì nó đã được phép.
+Bạn có thể đổi các vùng đã đánh dấu và hộp thư dùng chung trên hàng của kết nối trong Cài đặt.
+Thư, danh bạ và sự kiện trả về tới các tác nhân được rào lại như dữ liệu bên ngoài không đáng tin cậy, và thẻ phê duyệt cho các hành động nháp, xóa, trả lời tự động và quy tắc chỉ cung cấp **Chỉ lần này**.
 Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nhập đã lưu khỏi [Bí mật](/vi/secrets/) và dẫn bạn đến trang quyền tài khoản Microsoft để thu hồi chấp thuận ứng dụng tại đó nữa.
 
 #### Mollie {#mollie}

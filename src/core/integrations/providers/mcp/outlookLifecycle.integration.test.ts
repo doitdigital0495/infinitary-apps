@@ -199,11 +199,34 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(row?.account).toBe(world.standIn.account);
     expect(row?.signIn).toBe(true);
     expect(row?.runsAt).toEqual({ kind: "program" });
-    expect(row?.runsRevision).toBeUndefined();
+    expect(row?.runsRevision).toMatch(/^[0-9a-f]{64}$/);
+    // Captain's ask: separate switches for each mail action (atomic actions).
     expect(row?.actions.map((a) => [a.name, a.effect, a.rule])).toEqual([
       ["list_mail", "reads", "ask"],
       ["read_mail", "reads", "ask"],
+      ["list_folders", "reads", "ask"],
       ["create_draft", "changes", "ask"],
+      ["reply_draft", "changes", "ask"],
+      ["forward_draft", "changes", "ask"],
+      ["update_draft", "changes", "ask"],
+      ["move_mail", "changes", "ask"],
+      ["archive_mail", "changes", "ask"],
+      ["mark_read", "changes", "ask"],
+      ["flag_mail", "changes", "ask"],
+      ["categorize_mail", "changes", "ask"],
+      ["create_folder", "changes", "ask"],
+      ["delete_mail", "changes", "never"],
+      ["read_profile", "reads", "ask"],
+      ["search_contacts", "reads", "ask"],
+      ["search_people", "reads", "ask"],
+      ["search_directory", "reads", "ask"],
+      ["list_events", "reads", "ask"],
+      ["find_free_time", "reads", "ask"],
+      ["read_mailbox_settings", "reads", "ask"],
+      ["set_auto_reply", "changes", "never"],
+      ["list_rules", "reads", "ask"],
+      ["create_rule", "changes", "never"],
+      ["delete_rule", "changes", "never"],
     ]);
 
     // Persisted files never store access or refresh tokens.
@@ -498,7 +521,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(stdout).toBe("");
   });
 
-  it("enforces exact 3 tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
+  it("enforces exact 25 tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
     const bridgeCalls: { op: string; input: unknown }[] = [];
     const transport = new OutlookChildTransport(
       forkChildProcess(outlookChildBundle),
@@ -511,7 +534,33 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name)).toEqual(["list_mail", "read_mail", "create_draft"]);
+      expect(tools.map((t) => t.name)).toEqual([
+        "list_mail",
+        "read_mail",
+        "list_folders",
+        "create_draft",
+        "reply_draft",
+        "forward_draft",
+        "update_draft",
+        "move_mail",
+        "archive_mail",
+        "mark_read",
+        "flag_mail",
+        "categorize_mail",
+        "create_folder",
+        "delete_mail",
+        "read_profile",
+        "search_contacts",
+        "search_people",
+        "search_directory",
+        "list_events",
+        "find_free_time",
+        "read_mailbox_settings",
+        "set_auto_reply",
+        "list_rules",
+        "create_rule",
+        "delete_rule",
+      ]);
       expect(tools.find((t) => t.name === "list_mail")?.annotations?.readOnlyHint).toBe(true);
       expect(tools.find((t) => t.name === "read_mail")?.annotations?.readOnlyHint).toBe(true);
       expect(tools.find((t) => t.name === "create_draft")?.annotations?.readOnlyHint).toBe(false);
@@ -521,7 +570,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
         "send_mail",
         "reply_mail",
         "forward_mail",
-        "delete_mail",
+        "purge_mail",
         "edit_mail",
       ]) {
         const res = await client.callTool({ name: badTool, arguments: {} });

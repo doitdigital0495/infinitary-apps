@@ -6,12 +6,15 @@ import type {
   Tool,
 } from "@modelcontextprotocol/client";
 import {
-  outlookCreateDraftInputSchema,
-  outlookListMailInputSchema,
-  outlookReadMailInputSchema,
+  OUTLOOK_ACTION_SPECS,
+  OUTLOOK_MCP_TOOLS,
+  type OutlookAccess,
+  type OutlookActionSpec,
+  outlookUnavailable,
 } from "@shared/outlook";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
+import type { IntegrationScope } from "@shared/writeAsk";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
 import { mollieEffect, mollieStartsOff, mollieToolIdentity } from "./mollie";
 import { rentmanActions } from "./rentman";
@@ -134,49 +137,89 @@ export const looseInput = z.record(z.string(), z.unknown());
 /**
  * The server's tools as actions: each reads when the server marks it
  * read-only and changes otherwise, except at Slack's address (`./slack.ts`),
- * Outlook's built-in connector, and Mollie's address (`./mollie.ts`), where
- * the binding's own table says what each does and non-read or unknown Mollie
- * tools start switched off. At Rentman's address (`./rentman.ts`) the tools
+ * and Mollie's address (`./mollie.ts`), where the binding's own table says
+ * what each does and non-read or unknown Mollie tools start switched off,
+ * and Outlook's built-in connector, which lists its own table of actions. At Rentman's address (`./rentman.ts`) the tools
  * give way to four actions that file each call by its verb.
  */
-const OUTLOOK_INPUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
-  list_mail: outlookListMailInputSchema,
-  read_mail: outlookReadMailInputSchema,
-  create_draft: outlookCreateDraftInputSchema,
-};
+/** What an Outlook row's sign-in lets its actions reach, read from its saved sign-in. */
+export type OutlookRowFacts = Pick<OutlookAccess, "mailboxType" | "scopes">;
+
+/**
+ * An Outlook action's place is its mailbox, so Allow for this task and Always
+ * allow here cover one mailbox: the signed-in one, or a shared one by address.
+ * A move adds its destination folder.
+ */
+function outlookScope(spec: OutlookActionSpec) {
+  return (input: unknown): IntegrationScope => {
+    const fields = (input ?? {}) as Record<string, unknown>;
+    const mailbox =
+      typeof fields.mailbox === "string" && fields.mailbox.trim() !== ""
+        ? fields.mailbox.trim().toLowerCase()
+        : undefined;
+    const into =
+      spec.name === "move_mail" && typeof fields.destination === "string"
+        ? ` to folder ${fields.destination}`
+        : "";
+    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
+    return {
+      key: `mailbox ${mailbox ?? "own"}${into}`,
+      words: `${spec.title.toLowerCase()}${into} in ${mailbox ? `the shared mailbox ${mailbox}` : "the signed-in Outlook mailbox"}`,
+    };
+  };
+}
+
+const OUTLOOK_SCHEMAS = new Map(OUTLOOK_MCP_TOOLS.map((tool) => [tool.name, tool.inputSchema]));
+
+/**
+ * Outlook's actions come from the connector's own table, not the tool list
+ * the row saved, so a row made before an action existed lists it too, marked
+ * unavailable until its sign-in grants the permission.
+ */
+function outlookActions(row: OutlookRowFacts): IntegrationActionSpec[] {
+  return OUTLOOK_ACTION_SPECS.map((spec) => {
+    const unavailable = outlookUnavailable(spec, row);
+    return {
+      name: spec.name,
+      tool: spec.name,
+      label: clip(spec.title, 64),
+      effect: spec.effect,
+      description: spec.description,
+      input: spec.input,
+      schema: OUTLOOK_SCHEMAS.get(spec.name) as Record<string, unknown>,
+      ...(spec.mailbox ? { scope: outlookScope(spec) } : {}),
+      ...(spec.noLasting ? { noLasting: true as const } : {}),
+      ...(spec.startsOff ? { startsOff: true as const } : {}),
+      ...(unavailable ? { unavailable } : {}),
+    };
+  });
+}
 
 export function actionsOf(
   server: McpSavedServer,
   slack: boolean,
-  outlook = false,
+  outlook: OutlookRowFacts | false = false,
   mollie = false,
   rentman = false,
 ): IntegrationActionSpec[] {
   if (rentman) return [...rentmanActions(server.tools), ...resourceActionsOf(server)];
-  const tools = outlook
-    ? server.tools.filter((tool) => Object.hasOwn(OUTLOOK_INPUT_SCHEMAS, tool.tool))
-    : server.tools;
-  const actions: IntegrationActionSpec[] = tools.map((tool) => ({
+  if (outlook) return [...outlookActions(outlook), ...resourceActionsOf(server)];
+  const actions: IntegrationActionSpec[] = server.tools.map((tool) => ({
     name: tool.action,
     tool: tool.tool,
     ...(mollie ? { consentId: mollieToolIdentity(tool) } : {}),
     label: clip(tool.title ?? tool.tool, 64),
-    effect: outlook
-      ? tool.tool === "create_draft"
-        ? "changes"
-        : "reads"
-      : slack
-        ? slackEffect(tool.tool)
-        : mollie
-          ? mollieEffect(tool.tool)
-          : tool.readOnly
-            ? "reads"
-            : "changes",
+    effect: slack
+      ? slackEffect(tool.tool)
+      : mollie
+        ? mollieEffect(tool.tool)
+        : tool.readOnly
+          ? "reads"
+          : "changes",
     description: tool.description ?? `The server's ${tool.tool} tool.`,
-    input: outlook ? (OUTLOOK_INPUT_SCHEMAS[tool.tool] as z.ZodType) : looseInput,
+    input: looseInput,
     schema: tool.schema,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
-    ...(outlook && tool.tool === "create_draft" ? { noLasting: true as const } : {}),
     ...(mollie && mollieStartsOff(tool.tool) ? { startsOff: true as const } : {}),
   }));
   actions.push(...resourceActionsOf(server));

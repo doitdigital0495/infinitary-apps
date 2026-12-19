@@ -2420,11 +2420,19 @@ public enum PhoneMessages {
     public static func `integrationsOutlookRemovedNotice`(`name`: String) -> String { PhoneWords.format("integrationsOutlookRemovedNotice", [`name`]) }
     public static func `integrationsOutlookRevokeOpen`() -> String { PhoneWords.format("integrationsOutlookRevokeOpen", []) }
     public static func `integrationsOutlookSetupAccountType`() -> String { PhoneWords.format("integrationsOutlookSetupAccountType", []) }
+    public static func `integrationsOutlookSetupAreaCalendar`() -> String { PhoneWords.format("integrationsOutlookSetupAreaCalendar", []) }
+    public static func `integrationsOutlookSetupAreaPeople`() -> String { PhoneWords.format("integrationsOutlookSetupAreaPeople", []) }
+    public static func `integrationsOutlookSetupAreaSettings`() -> String { PhoneWords.format("integrationsOutlookSetupAreaSettings", []) }
+    public static func `integrationsOutlookSetupAreaShared`() -> String { PhoneWords.format("integrationsOutlookSetupAreaShared", []) }
+    public static func `integrationsOutlookSetupAreas`() -> String { PhoneWords.format("integrationsOutlookSetupAreas", []) }
     public static func `integrationsOutlookSetupClientId`() -> String { PhoneWords.format("integrationsOutlookSetupClientId", []) }
     public static func `integrationsOutlookSetupClientInvalid`() -> String { PhoneWords.format("integrationsOutlookSetupClientInvalid", []) }
     public static func `integrationsOutlookSetupConnect`() -> String { PhoneWords.format("integrationsOutlookSetupConnect", []) }
     public static func `integrationsOutlookSetupConnecting`() -> String { PhoneWords.format("integrationsOutlookSetupConnecting", []) }
     public static func `integrationsOutlookSetupLead`() -> String { PhoneWords.format("integrationsOutlookSetupLead", []) }
+    public static func `integrationsOutlookSetupMailboxes`() -> String { PhoneWords.format("integrationsOutlookSetupMailboxes", []) }
+    public static func `integrationsOutlookSetupMailboxesHint`() -> String { PhoneWords.format("integrationsOutlookSetupMailboxesHint", []) }
+    public static func `integrationsOutlookSetupMailboxesInvalid`(`max`: String) -> String { PhoneWords.format("integrationsOutlookSetupMailboxesInvalid", [`max`]) }
     public static func `integrationsOutlookSetupName`() -> String { PhoneWords.format("integrationsOutlookSetupName", []) }
     public static func `integrationsOutlookSetupOpenEntra`() -> String { PhoneWords.format("integrationsOutlookSetupOpenEntra", []) }
     public static func `integrationsOutlookSetupPersonal`() -> String { PhoneWords.format("integrationsOutlookSetupPersonal", []) }
@@ -2432,7 +2440,7 @@ public enum PhoneMessages {
     public static func `integrationsOutlookSetupStepConfigure`() -> String { PhoneWords.format("integrationsOutlookSetupStepConfigure", []) }
     public static func `integrationsOutlookSetupStepConnect`() -> String { PhoneWords.format("integrationsOutlookSetupStepConnect", []) }
     public static func `integrationsOutlookSetupStepIds`() -> String { PhoneWords.format("integrationsOutlookSetupStepIds", []) }
-    public static func `integrationsOutlookSetupStepPermissions`() -> String { PhoneWords.format("integrationsOutlookSetupStepPermissions", []) }
+    public static func `integrationsOutlookSetupStepPermissions`(`permissions`: String) -> String { PhoneWords.format("integrationsOutlookSetupStepPermissions", [`permissions`]) }
     public static func `integrationsOutlookSetupStepRegister`() -> String { PhoneWords.format("integrationsOutlookSetupStepRegister", []) }
     public static func `integrationsOutlookSetupTenantHint`() -> String { PhoneWords.format("integrationsOutlookSetupTenantHint", []) }
     public static func `integrationsOutlookSetupTenantId`() -> String { PhoneWords.format("integrationsOutlookSetupTenantId", []) }
@@ -10169,11 +10177,19 @@ extension PhoneWords {
         "integrationsOutlookRemovedNotice": ["name"],
         "integrationsOutlookRevokeOpen": [],
         "integrationsOutlookSetupAccountType": [],
+        "integrationsOutlookSetupAreaCalendar": [],
+        "integrationsOutlookSetupAreaPeople": [],
+        "integrationsOutlookSetupAreaSettings": [],
+        "integrationsOutlookSetupAreaShared": [],
+        "integrationsOutlookSetupAreas": [],
         "integrationsOutlookSetupClientId": [],
         "integrationsOutlookSetupClientInvalid": [],
         "integrationsOutlookSetupConnect": [],
         "integrationsOutlookSetupConnecting": [],
         "integrationsOutlookSetupLead": [],
+        "integrationsOutlookSetupMailboxes": [],
+        "integrationsOutlookSetupMailboxesHint": [],
+        "integrationsOutlookSetupMailboxesInvalid": ["max"],
         "integrationsOutlookSetupName": [],
         "integrationsOutlookSetupOpenEntra": [],
         "integrationsOutlookSetupPersonal": [],
@@ -10181,7 +10197,7 @@ extension PhoneWords {
         "integrationsOutlookSetupStepConfigure": [],
         "integrationsOutlookSetupStepConnect": [],
         "integrationsOutlookSetupStepIds": [],
-        "integrationsOutlookSetupStepPermissions": [],
+        "integrationsOutlookSetupStepPermissions": ["permissions"],
         "integrationsOutlookSetupStepRegister": [],
         "integrationsOutlookSetupTenantHint": [],
         "integrationsOutlookSetupTenantId": [],

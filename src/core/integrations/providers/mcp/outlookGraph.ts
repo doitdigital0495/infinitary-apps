@@ -2,23 +2,21 @@ import {
   OUTLOOK_BODY_MAX_CHARS,
   OUTLOOK_LIST_LIMIT_MAX,
   OUTLOOK_SUBJECT_MAX_CHARS,
-  type OutlookToolName,
-  outlookCreateDraftInputSchema,
-  outlookListMailInputSchema,
-  outlookReadMailInputSchema,
+  type OutlookAccess,
+  outlookMailboxRefusal,
+  outlookSpecOf,
+  outlookUnavailable,
 } from "@shared/outlook";
 import { cutText } from "@shared/textCut";
 import { IntegrationOutcomeUnknown } from "../../binding";
 
 /**
- * Trusted Microsoft Graph v1.0 `/me` client for the local Outlook
- * read-and-draft connector (docs/integrations.md, "Outlook").
- *
- * Only three fixed `/v1.0/me` operations exist:
- * - `list_mail`: `GET /v1.0/me/mailFolders/{inbox|drafts|sentitems}/messages`
- * - `read_mail`: `GET /v1.0/me/messages/{validated_id}`
- * - `create_draft`: `POST /v1.0/me/messages` (subject + plain-text body only,
- *   empty recipients, never sends).
+ * Trusted Microsoft Graph v1.0 client for the local Outlook connector
+ * (docs/integrations.md, "Outlook"). One fixed route per action, under
+ * `/v1.0/me` or, for a shared mailbox on the row's list, `/v1.0/users/{mailbox}`.
+ * No route sends mail: replies and forwards are only ever created as drafts,
+ * a move never lands in Deleted Items or Recoverable Items, a delete moves to
+ * Deleted Items, and a rule never forwards, redirects or deletes.
  *
  * Every fetch uses `redirect: "error"`, `credentials: "omit"`, strict input
  * validation, and bounded response reading. Access tokens are never returned
@@ -36,11 +34,14 @@ export class OutlookUnauthorizedError extends Error {}
 export class OutlookInvalidInputError extends Error {}
 export class OutlookGraphError extends Error {}
 
-export type OutlookGraphOptions = {
+export type OutlookGraphFetchOptions = {
   graphBaseUrl?: string;
   fetch?: typeof fetch;
   timeoutMs?: number;
 };
+
+/** The fetch options plus what the row's sign-in lets an action reach. */
+export type OutlookGraphOptions = OutlookGraphFetchOptions & { access: OutlookAccess };
 
 function normalizeGraphOrigin(override?: string): string {
   if (!override) return GRAPH_ORIGIN;
@@ -224,10 +225,10 @@ function safeWebLink(value: unknown): string | undefined {
   return undefined;
 }
 
-/** Verify live Mail.Read access right after sign-in without requiring User.Read. */
+/** Verify live Mail.ReadWrite access right after sign-in without requiring User.Read. */
 export async function verifyOutlookMailboxAccess(
   accessToken: string,
-  options: OutlookGraphOptions = {},
+  options: OutlookGraphFetchOptions = {},
 ): Promise<void> {
   const origin = normalizeGraphOrigin(options.graphBaseUrl);
   const url = `${origin}/v1.0/me/mailFolders/inbox/messages?$top=1&$select=id`;
@@ -251,241 +252,901 @@ export async function verifyOutlookMailboxAccess(
   if (!response.ok) {
     const body = await readGraphJson(response).catch(() => ({}));
     throw new OutlookGraphError(
-      `Outlook mailbox verification failed (${graphErrorSummary(response.status, body)}). Check that Mail.Read and Mail.ReadWrite are consented.`,
+      `Outlook mailbox verification failed (${graphErrorSummary(response.status, body)}). Check that Mail.ReadWrite is consented.`,
     );
   }
   await readBoundedText(response, GRAPH_MAX_RESPONSE_BYTES);
 }
 
-/**
- * Execute one of the three allowed Outlook Graph operations with a caller-supplied
- * in-memory access token. Enforces exact schemas, fixed `/v1.0/me` routes,
- * recipient-free drafts, and fail-closed uncertain draft error handling.
- */
-export async function executeOutlookGraph(
-  op: OutlookToolName,
-  rawInput: unknown,
-  accessToken: string,
-  options: OutlookGraphOptions = {},
-): Promise<string> {
-  const origin = normalizeGraphOrigin(options.graphBaseUrl);
-  const fetchFn = options.fetch ?? fetch;
-  const timeoutMs = options.timeoutMs ?? GRAPH_TIMEOUT_MS;
+const LIST_SELECT =
+  "id,subject,from,toRecipients,receivedDateTime,sentDateTime,isRead,isDraft,bodyPreview,hasAttachments,parentFolderId,flag,categories";
+const FOLDER_SELECT =
+  "id,displayName,parentFolderId,childFolderCount,unreadItemCount,totalItemCount";
+const MAX_FOLDER_DEPTH = 12;
 
-  if (op === "list_mail") {
-    const parsed = outlookListMailInputSchema.safeParse(rawInput ?? {});
-    if (!parsed.success) {
-      throw new OutlookInvalidInputError(
-        `Invalid list_mail input: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`,
+/**
+ * Folders a message may never be moved to: Deleted Items and everything under
+ * Recoverable Items. Deleting has its own action, which moves to Deleted Items
+ * and starts off; nothing here reaches Recoverable Items, which Outlook hides.
+ */
+const SAFE_WELL_KNOWN_DESTINATIONS = new Set([
+  "inbox",
+  "drafts",
+  "sentitems",
+  "archive",
+  "junkemail",
+  "outbox",
+]);
+const FORBIDDEN_DESTINATION_ROOTS = ["deleteditems", "recoverableitemsdeletions"] as const;
+
+function isForbiddenFolderName(ref: string): boolean {
+  const lower = ref.toLowerCase();
+  return lower === "deleteditems" || lower.startsWith("recoverableitems");
+}
+
+/** Paths no route of this client may ever reach: the sending and immediate-send routes. */
+const SENDING_PATH =
+  /(?:^|\/)(?:sendMail|send|reply|replyAll|forward|microsoft\.graph\.send[^/]*)$/i;
+
+/** Refuse a Graph path that would send mail, before any request is made. */
+export function assertNotASendingRoute(path: string): void {
+  if (SENDING_PATH.test(path.split("?")[0] as string)) {
+    throw new OutlookGraphError("This Outlook connector never sends mail.");
+  }
+}
+
+/** Rule actions that would send, copy or remove mail, which the connector never builds. */
+const FORBIDDEN_RULE_ACTIONS = [
+  "forwardTo",
+  "forwardAsAttachmentTo",
+  "redirectTo",
+  "copyToFolder",
+  "delete",
+  "permanentDelete",
+] as const;
+
+/** Refuse a rule payload carrying an action that forwards, redirects or removes mail. */
+export function assertRuleActionsSafe(actions: Record<string, unknown>): void {
+  for (const key of FORBIDDEN_RULE_ACTIONS) {
+    if (Object.hasOwn(actions, key)) {
+      throw new OutlookGraphError(
+        "An Outlook rule here never forwards, redirects or deletes mail.",
       );
     }
-    const { folder, limit, skip } = parsed.data;
-    // i18n-exempt: Microsoft Graph OData $orderby clause
-    const orderBy = folder === "drafts" ? "lastModifiedDateTime desc" : "receivedDateTime desc";
-    const select =
-      "id,subject,from,toRecipients,receivedDateTime,sentDateTime,isRead,isDraft,bodyPreview,hasAttachments";
-    const url =
-      `${origin}/v1.0/me/mailFolders/${folder}/messages` +
-      `?$top=${limit}&$skip=${skip}&$select=${encodeURIComponent(select)}&$orderby=${encodeURIComponent(orderBy)}`;
+  }
+}
+
+type Call = {
+  method: "GET" | "POST" | "PATCH" | "DELETE";
+  /** Path under `/v1.0/`, with no query. */
+  path: string;
+  query?: Record<string, string>;
+  body?: unknown;
+  prefer?: string;
+  /** A request that changes the mailbox: a lost answer leaves the outcome unknown. */
+  write: boolean;
+  /** What the call does, for error words ("save the Outlook draft"). */
+  what: string;
+  /** Where to look when the outcome is unknown ("Drafts"). */
+  check?: string;
+};
+
+type Reply = { status: number; json: Record<string, unknown> };
+
+function encodedQuery(query: Record<string, string> | undefined): string {
+  const parts = Object.entries(query ?? {}).map(
+    ([key, value]) => `${key}=${encodeURIComponent(value)}`,
+  );
+  return parts.length > 0 ? `?${parts.join("&")}` : "";
+}
+
+class Graph {
+  readonly origin: string;
+  readonly fetchFn: typeof fetch;
+  readonly timeoutMs: number;
+  constructor(
+    readonly accessToken: string,
+    readonly options: OutlookGraphOptions,
+  ) {
+    this.origin = normalizeGraphOrigin(options.graphBaseUrl);
+    this.fetchFn = options.fetch ?? fetch;
+    this.timeoutMs = options.timeoutMs ?? GRAPH_TIMEOUT_MS;
+  }
+
+  /** The `me` or `users/{mailbox}` prefix for the action's mailbox. */
+  base(mailbox: string | undefined): string {
+    if (
+      mailbox === undefined ||
+      mailbox.toLowerCase() === this.options.access.account.toLowerCase()
+    ) {
+      return "me";
+    }
+    return `users/${encodeURIComponent(mailbox)}`;
+  }
+
+  async send(call: Call, accept404 = false): Promise<Reply> {
+    assertNotASendingRoute(call.path);
+    const url = `${this.origin}/v1.0/${call.path}${encodedQuery(call.query)}`;
+    const unknown = (reason: string) =>
+      new IntegrationOutcomeUnknown(
+        // i18n-exempt: error message served to the crew, which stays English
+        `${reason} while trying to ${call.what}. Check ${call.check ?? "the mailbox"} before trying again.`,
+      );
     let response: Response;
     try {
-      response = await fetchFn(url, {
-        method: "GET",
+      response = await this.fetchFn(url, {
+        method: call.method,
         redirect: "error",
         credentials: "omit",
         headers: {
           // i18n-exempt: HTTP Bearer authorization header
-          authorization: `Bearer ${accessToken}`,
+          authorization: `Bearer ${this.accessToken}`,
           accept: "application/json",
-          prefer: 'outlook.body-content-type="text"',
+          ...(call.body !== undefined ? { "content-type": "application/json" } : {}),
+          ...(call.prefer ? { prefer: call.prefer } : {}),
         },
-        signal: AbortSignal.timeout(timeoutMs),
+        ...(call.body !== undefined ? { body: JSON.stringify(call.body) } : {}),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
-    } catch {
-      throw new OutlookGraphError("Could not reach Microsoft Graph to list Outlook mail.");
+    } catch (error) {
+      if (call.write) {
+        // The request left for Microsoft Graph: never retry automatically.
+        throw unknown(
+          error instanceof Error && error.name === "TimeoutError"
+            ? "Timed out waiting for Microsoft Graph"
+            : "Lost connection to Microsoft Graph",
+        );
+      }
+      // i18n-exempt: error message served to the crew, which stays English
+      throw new OutlookGraphError(`Could not reach Microsoft Graph to ${call.what}.`);
     }
     if (response.status === 401) throw new OutlookUnauthorizedError("Outlook sign-in expired.");
-    const body = await readGraphJson(response);
+    if (call.write && response.status >= 500) {
+      throw unknown(`Microsoft Graph returned status ${response.status}`);
+    }
+    let json: Record<string, unknown>;
+    try {
+      json = await readGraphJson(response);
+    } catch (error) {
+      if (call.write && response.ok) throw unknown("Microsoft Graph returned an unreadable answer");
+      throw error;
+    }
+    if (response.status === 404 && accept404) return { status: 404, json };
     if (!response.ok) {
+      // i18n-exempt: error message served to the crew, which stays English
       throw new OutlookGraphError(
-        `Outlook list_mail failed (${graphErrorSummary(response.status, body)}).`,
+        `Outlook could not ${call.what} (${graphErrorSummary(response.status, json)}).`,
       );
     }
-    const rawItems = Array.isArray(body.value) ? body.value : [];
-    const messages = rawItems.slice(0, OUTLOOK_LIST_LIMIT_MAX).map((item) => {
-      const record =
-        item && typeof item === "object" && !Array.isArray(item)
-          ? (item as Record<string, unknown>)
-          : {};
-      return {
-        id: typeof record.id === "string" ? record.id : "",
-        folder,
+    return { status: response.status, json };
+  }
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function asList(value: unknown): Record<string, unknown>[] {
+  return Array.isArray(value) ? value.map(asRecord) : [];
+}
+
+function str(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
+
+function messageSummary(record: Record<string, unknown>): Record<string, unknown> {
+  const flag = asRecord(record.flag);
+  return {
+    id: str(record.id),
+    subject: safeSubject(record.subject),
+    from: formatRecipient(record.from) ?? null,
+    to: formatRecipients(record.toRecipients),
+    receivedAt: safeIso(record.receivedDateTime),
+    sentAt: safeIso(record.sentDateTime),
+    isRead: record.isRead === true,
+    isDraft: record.isDraft === true,
+    hasAttachments: record.hasAttachments === true,
+    ...(str(record.parentFolderId) ? { folderId: str(record.parentFolderId) } : {}),
+    ...(str(flag.flagStatus) ? { flag: str(flag.flagStatus) } : {}),
+    ...(Array.isArray(record.categories) ? { categories: record.categories.slice(0, 25) } : {}),
+    preview:
+      typeof record.bodyPreview === "string"
+        ? cutText(record.bodyPreview.replace(/\s+/g, " ").trim(), PREVIEW_MAX_CHARS)
+        : "",
+  };
+}
+
+function recipientsPayload(addresses: readonly string[]): unknown[] {
+  return addresses.map((address) => ({ emailAddress: { address } }));
+}
+
+function draftAnswer(record: Record<string, unknown>, fallbackSubject = ""): string {
+  const id = str(record.id);
+  if (!id) {
+    // i18n-exempt: error message served to the crew, which stays English
+    throw new IntegrationOutcomeUnknown(
+      "Microsoft Graph did not return a draft ID. Check Drafts before trying again.",
+    );
+  }
+  const webLink = safeWebLink(record.webLink);
+  return JSON.stringify({
+    id,
+    subject: safeSubject(record.subject) || fallbackSubject,
+    isDraft: true,
+    to: formatRecipients(record.toRecipients),
+    cc: formatRecipients(record.ccRecipients),
+    ...(webLink ? { webLink } : {}),
+  });
+}
+
+/** An ISO date or date and time as UTC, reading one with no offset as UTC rather than local time. */
+function utcOf(value: string): string {
+  const hasOffset = /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
+  const text = value.includes("T") ? value : `${value}T00:00:00`;
+  const date = new Date(hasOffset ? text : `${text}Z`);
+  if (Number.isNaN(date.getTime())) {
+    throw new OutlookInvalidInputError(`Not a date and time: ${value}`);
+  }
+  return date.toISOString();
+}
+
+function odataString(text: string): string {
+  return text.replace(/'/g, "''");
+}
+
+/**
+ * Resolve a destination folder for a move or a rule to what Graph takes, or
+ * refuse it: Deleted Items and Recoverable Items, by name or by id, and every
+ * subfolder of them, are never a destination. A raw folder id is looked up and
+ * its parents walked, so a copied Deleted Items id cannot slip through.
+ */
+async function safeDestination(graph: Graph, base: string, ref: string): Promise<string> {
+  // i18n-exempt: error message served to the crew, which stays English
+  const refusal = new OutlookGraphError(
+    "Mail is never moved to Deleted Items or Recoverable Items. Use delete_mail to delete.",
+  );
+  if (isForbiddenFolderName(ref)) throw refusal;
+  if (SAFE_WELL_KNOWN_DESTINATIONS.has(ref.toLowerCase())) return ref.toLowerCase();
+  const forbidden = new Set<string>();
+  for (const root of FORBIDDEN_DESTINATION_ROOTS) {
+    const found = await graph.send(
+      {
+        method: "GET",
+        path: `${base}/mailFolders/${root}`,
+        query: { $select: "id" },
+        write: false,
+        what: "check the destination folder",
+      },
+      true,
+    );
+    const id = str(found.json.id);
+    if (id) forbidden.add(id);
+    // A mailbox with no Recoverable Items folder has nothing to protect there; Deleted Items must exist.
+    else if (root === "deleteditems") {
+      throw new OutlookGraphError(
+        "Could not tell which folder is Deleted Items; the move was not made.",
+      );
+    }
+  }
+  let current = ref;
+  let resolved = "";
+  for (let depth = 0; depth < MAX_FOLDER_DEPTH; depth++) {
+    const folder = await graph.send(
+      {
+        method: "GET",
+        path: `${base}/mailFolders/${encodeURIComponent(current)}`,
+        query: { $select: "id,parentFolderId" },
+        write: false,
+        what: "check the destination folder",
+      },
+      true,
+    );
+    if (folder.status === 404) {
+      if (depth === 0) throw new OutlookGraphError("That Outlook folder was not found.");
+      break;
+    }
+    const id = str(folder.json.id);
+    if (depth === 0) resolved = id;
+    if (!id || forbidden.has(id)) throw refusal;
+    const parent = str(folder.json.parentFolderId);
+    if (!parent) break;
+    current = parent;
+  }
+  return resolved;
+}
+
+/**
+ * Execute one allowed Outlook Graph operation with a caller-supplied
+ * in-memory access token. Refuses an action the sign-in did not grant and a
+ * mailbox off the row's list before any request is made.
+ */
+export async function executeOutlookGraph(
+  op: string,
+  rawInput: unknown,
+  accessToken: string,
+  options: OutlookGraphOptions,
+): Promise<string> {
+  const spec = outlookSpecOf(op);
+  if (!spec) throw new OutlookInvalidInputError(`Unsupported Outlook operation: ${String(op)}`);
+  const parsed = spec.input.safeParse(rawInput ?? {});
+  if (!parsed.success) {
+    throw new OutlookInvalidInputError(
+      `Invalid ${op} input: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`,
+    );
+  }
+  // biome-ignore lint/suspicious/noExplicitAny: the schema for `op` has checked each field read below
+  const input = parsed.data as Record<string, any>;
+  const unavailable = outlookUnavailable(spec, options.access);
+  if (unavailable) throw new OutlookGraphError(unavailable);
+  const mailbox = typeof input.mailbox === "string" ? input.mailbox : undefined;
+  const refusal = outlookMailboxRefusal(spec, mailbox, options.access);
+  if (refusal) throw new OutlookGraphError(refusal);
+
+  const graph = new Graph(accessToken, options);
+  const base = graph.base(mailbox);
+  const messagePath = (id: string) => `${base}/messages/${encodeURIComponent(id)}`;
+  const text = 'outlook.body-content-type="text"';
+
+  switch (op) {
+    case "list_mail": {
+      const { folder, limit, skip, search } = input;
+      if (search !== undefined && skip > 0) {
+        throw new OutlookInvalidInputError("A search cannot be paged with skip.");
+      }
+      // i18n-exempt: Microsoft Graph OData $orderby clause
+      const orderBy = folder === "drafts" ? "lastModifiedDateTime desc" : "receivedDateTime desc";
+      const { json } = await graph.send({
+        method: "GET",
+        path: `${base}/mailFolders/${encodeURIComponent(folder)}/messages`,
+        query: {
+          $top: String(limit),
+          $select: LIST_SELECT,
+          ...(search !== undefined
+            ? { $search: `"${String(search).replace(/["\\]/g, " ")}"` }
+            : { $skip: String(skip), $orderby: orderBy }),
+        },
+        prefer: text,
+        write: false,
+        what: "list Outlook mail",
+      });
+      const messages = asList(json.value)
+        .slice(0, OUTLOOK_LIST_LIMIT_MAX)
+        .map((record) => ({ ...messageSummary(record), folder }));
+      return JSON.stringify({ folder, limit, skip, count: messages.length, messages });
+    }
+
+    case "read_mail": {
+      const select =
+        "id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,isRead,isDraft,hasAttachments,body,bodyPreview";
+      const { status, json: record } = await graph.send(
+        {
+          method: "GET",
+          path: messagePath(input.message_id),
+          query: { $select: select },
+          prefer: text,
+          write: false,
+          what: "read the Outlook message",
+        },
+        true,
+      );
+      if (status === 404) throw new OutlookGraphError("That Outlook message was not found.");
+      const rawBody = asRecord(record.body);
+      const contentType = typeof rawBody.contentType === "string" ? rawBody.contentType : "text";
+      const content =
+        typeof rawBody.content === "string"
+          ? sanitizeOutlookBody(rawBody.content, contentType)
+          : typeof record.bodyPreview === "string"
+            ? record.bodyPreview.trim()
+            : "";
+      const truncated = content.length > OUTLOOK_BODY_MAX_CHARS;
+      return JSON.stringify({
+        id: str(record.id) || input.message_id,
         subject: safeSubject(record.subject),
         from: formatRecipient(record.from) ?? null,
         to: formatRecipients(record.toRecipients),
+        cc: formatRecipients(record.ccRecipients),
         receivedAt: safeIso(record.receivedDateTime),
         sentAt: safeIso(record.sentDateTime),
         isRead: record.isRead === true,
         isDraft: record.isDraft === true,
         hasAttachments: record.hasAttachments === true,
-        preview:
-          typeof record.bodyPreview === "string"
-            ? cutText(record.bodyPreview.replace(/\s+/g, " ").trim(), PREVIEW_MAX_CHARS)
-            : "",
-      };
-    });
-    return JSON.stringify({
-      folder,
-      limit,
-      skip,
-      count: messages.length,
-      messages,
-    });
-  }
-
-  if (op === "read_mail") {
-    const parsed = outlookReadMailInputSchema.safeParse(rawInput ?? {});
-    if (!parsed.success) {
-      throw new OutlookInvalidInputError(
-        `Invalid read_mail input: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`,
-      );
+        body: truncated ? cutText(content, OUTLOOK_BODY_MAX_CHARS) : content,
+        truncated,
+      });
     }
-    const { message_id } = parsed.data;
-    const select =
-      "id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,isRead,isDraft,hasAttachments,body,bodyPreview";
-    const url = `${origin}/v1.0/me/messages/${encodeURIComponent(message_id)}?$select=${encodeURIComponent(select)}`;
-    let response: Response;
-    try {
-      response = await fetchFn(url, {
+
+    case "list_folders": {
+      const parent = input.parent_folder as string | undefined;
+      const { json } = await graph.send({
         method: "GET",
-        redirect: "error",
-        credentials: "omit",
-        headers: {
-          // i18n-exempt: HTTP Bearer authorization header
-          authorization: `Bearer ${accessToken}`,
-          accept: "application/json",
-          prefer: 'outlook.body-content-type="text"',
-        },
-        signal: AbortSignal.timeout(timeoutMs),
+        path: parent
+          ? `${base}/mailFolders/${encodeURIComponent(parent)}/childFolders`
+          : `${base}/mailFolders`,
+        query: { $top: String(input.limit), $select: FOLDER_SELECT },
+        write: false,
+        what: "list Outlook folders",
       });
-    } catch {
-      throw new OutlookGraphError("Could not reach Microsoft Graph to read the Outlook message.");
+      const folders = asList(json.value).map((record) => ({
+        id: str(record.id),
+        name: cutText(str(record.displayName), 255),
+        parentId: str(record.parentFolderId) || null,
+        children: typeof record.childFolderCount === "number" ? record.childFolderCount : 0,
+        unread: typeof record.unreadItemCount === "number" ? record.unreadItemCount : 0,
+        total: typeof record.totalItemCount === "number" ? record.totalItemCount : 0,
+      }));
+      return JSON.stringify({ count: folders.length, folders });
     }
-    if (response.status === 401) throw new OutlookUnauthorizedError("Outlook sign-in expired.");
-    const record = await readGraphJson(response);
-    if (response.status === 404) {
-      throw new OutlookGraphError("That Outlook message was not found.");
-    }
-    if (!response.ok) {
-      throw new OutlookGraphError(
-        `Outlook read_mail failed (${graphErrorSummary(response.status, record)}).`,
-      );
-    }
-    const rawBody =
-      record.body && typeof record.body === "object" && !Array.isArray(record.body)
-        ? (record.body as Record<string, unknown>)
-        : {};
-    const contentType = typeof rawBody.contentType === "string" ? rawBody.contentType : "text";
-    const content =
-      typeof rawBody.content === "string"
-        ? sanitizeOutlookBody(rawBody.content, contentType)
-        : typeof record.bodyPreview === "string"
-          ? record.bodyPreview.trim()
-          : "";
-    const truncated = content.length > OUTLOOK_BODY_MAX_CHARS;
-    return JSON.stringify({
-      id: typeof record.id === "string" ? record.id : message_id,
-      subject: safeSubject(record.subject),
-      from: formatRecipient(record.from) ?? null,
-      to: formatRecipients(record.toRecipients),
-      cc: formatRecipients(record.ccRecipients),
-      receivedAt: safeIso(record.receivedDateTime),
-      sentAt: safeIso(record.sentDateTime),
-      isRead: record.isRead === true,
-      isDraft: record.isDraft === true,
-      hasAttachments: record.hasAttachments === true,
-      body: truncated ? cutText(content, OUTLOOK_BODY_MAX_CHARS) : content,
-      truncated,
-    });
-  }
 
-  if (op === "create_draft") {
-    const parsed = outlookCreateDraftInputSchema.safeParse(rawInput ?? {});
-    if (!parsed.success) {
-      throw new OutlookInvalidInputError(
-        `Invalid create_draft input: ${parsed.error.issues.map((issue) => issue.message).join("; ")}`,
-      );
-    }
-    const { subject, body: draftBody } = parsed.data;
-    const url = `${origin}/v1.0/me/messages`;
-    // Always recipient-free plain-text draft; never /sendMail or recipients.
-    const payload = {
-      subject,
-      // i18n-exempt: Microsoft Graph body contentType enum value
-      body: { contentType: "Text", content: draftBody },
-      toRecipients: [],
-      ccRecipients: [],
-      bccRecipients: [],
-    };
-    let response: Response;
-    try {
-      response = await fetchFn(url, {
+    case "create_draft": {
+      const { subject, body, body_type, to, cc, bcc } = input;
+      const { json } = await graph.send({
         method: "POST",
-        redirect: "error",
-        credentials: "omit",
-        headers: {
-          // i18n-exempt: HTTP Bearer authorization header
-          authorization: `Bearer ${accessToken}`,
-          "content-type": "application/json",
-          accept: "application/json",
+        path: `${base}/messages`,
+        body: {
+          subject,
+          // i18n-exempt: Microsoft Graph body contentType enum value
+          body: { contentType: body_type === "html" ? "HTML" : "Text", content: body },
+          toRecipients: recipientsPayload(to),
+          ccRecipients: recipientsPayload(cc),
+          bccRecipients: recipientsPayload(bcc),
         },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(timeoutMs),
+        write: true,
+        what: "save the Outlook draft",
+        check: "Drafts",
       });
-    } catch (error) {
-      // Request left for Microsoft Graph: never retry automatically; reconcile in Drafts.
-      // i18n-exempt: error message served to the crew, which stays English
-      const message =
-        error instanceof Error && error.name === "TimeoutError"
-          ? "Timed out waiting for Microsoft Graph while saving the Outlook draft. Check Drafts before trying again."
-          : "Lost connection to Microsoft Graph while saving the Outlook draft. Check Drafts before trying again.";
-      throw new IntegrationOutcomeUnknown(message);
+      return draftAnswer(json, subject);
     }
-    if (response.status === 401) throw new OutlookUnauthorizedError("Outlook sign-in expired.");
-    if (response.status >= 500) {
-      // i18n-exempt: error message served to the crew, which stays English
-      const msg = `Microsoft Graph returned status ${response.status} while saving the Outlook draft. Check Drafts before trying again.`;
-      throw new IntegrationOutcomeUnknown(msg);
-    }
-    let record: Record<string, unknown>;
-    try {
-      record = await readGraphJson(response);
-    } catch {
-      // i18n-exempt: error message served to the crew, which stays English
-      const msg =
-        "Microsoft Graph returned an unreadable answer after saving the Outlook draft. Check Drafts before trying again.";
-      throw new IntegrationOutcomeUnknown(msg);
-    }
-    if (!response.ok) {
-      throw new OutlookGraphError(
-        `Outlook create_draft failed (${graphErrorSummary(response.status, record)}).`,
-      );
-    }
-    const id = typeof record.id === "string" && record.id ? record.id : undefined;
-    if (!id) {
-      // i18n-exempt: error message served to the crew, which stays English
-      const msg = "Microsoft Graph did not return a draft ID. Check Drafts before trying again.";
-      throw new IntegrationOutcomeUnknown(msg);
-    }
-    const webLink = safeWebLink(record.webLink);
-    return JSON.stringify({
-      id,
-      subject: safeSubject(record.subject) || subject,
-      isDraft: true,
-      recipients: 0,
-      ...(webLink ? { webLink } : {}),
-    });
-  }
 
-  throw new OutlookInvalidInputError(`Unsupported Outlook operation: ${String(op)}`);
+    case "reply_draft": {
+      const { json } = await graph.send({
+        method: "POST",
+        path: `${messagePath(input.message_id)}/${input.reply_all ? "createReplyAll" : "createReply"}`,
+        body: input.comment ? { comment: input.comment } : {},
+        write: true,
+        what: "save the Outlook reply draft",
+        check: "Drafts",
+      });
+      return draftAnswer(json);
+    }
+
+    case "forward_draft": {
+      const { json } = await graph.send({
+        method: "POST",
+        path: `${messagePath(input.message_id)}/createForward`,
+        body: {
+          ...(input.comment ? { comment: input.comment } : {}),
+          toRecipients: recipientsPayload(input.to),
+        },
+        write: true,
+        what: "save the Outlook forward draft",
+        check: "Drafts",
+      });
+      return draftAnswer(json);
+    }
+
+    case "update_draft": {
+      const { json: current } = await graph.send(
+        {
+          method: "GET",
+          path: messagePath(input.message_id),
+          query: { $select: "id,isDraft" },
+          write: false,
+          what: "check the Outlook message is a draft",
+        },
+        true,
+      );
+      if (current.id === undefined)
+        throw new OutlookGraphError("That Outlook message was not found.");
+      if (current.isDraft !== true) {
+        throw new OutlookGraphError("Only a saved draft can be edited, never a sent message.");
+      }
+      const patch: Record<string, unknown> = {};
+      if (input.subject !== undefined) patch.subject = input.subject;
+      if (input.body !== undefined) {
+        patch.body = {
+          // i18n-exempt: Microsoft Graph body contentType enum value
+          contentType: input.body_type === "html" ? "HTML" : "Text",
+          content: input.body,
+        };
+      }
+      if (input.to !== undefined) patch.toRecipients = recipientsPayload(input.to);
+      if (input.cc !== undefined) patch.ccRecipients = recipientsPayload(input.cc);
+      if (input.bcc !== undefined) patch.bccRecipients = recipientsPayload(input.bcc);
+      if (Object.keys(patch).length === 0) {
+        throw new OutlookInvalidInputError(
+          "Give at least one of subject, body or recipients to change.",
+        );
+      }
+      const { json } = await graph.send({
+        method: "PATCH",
+        path: messagePath(input.message_id),
+        body: patch,
+        write: true,
+        what: "edit the Outlook draft",
+        check: "Drafts",
+      });
+      return draftAnswer(json);
+    }
+
+    case "move_mail":
+    case "archive_mail":
+    case "delete_mail": {
+      const destination =
+        op === "move_mail"
+          ? await safeDestination(graph, base, input.destination)
+          : op === "archive_mail"
+            ? "archive"
+            : "deleteditems";
+      const { json } = await graph.send({
+        method: "POST",
+        path: `${messagePath(input.message_id)}/move`,
+        body: { destinationId: destination },
+        write: true,
+        what: op === "delete_mail" ? "delete the Outlook message" : "move the Outlook message",
+      });
+      // A move makes a new copy with a new id; the old id no longer works.
+      const id = str(json.id);
+      if (!id) {
+        throw new IntegrationOutcomeUnknown(
+          // i18n-exempt: error message served to the crew, which stays English
+          "Microsoft Graph did not return the moved message's ID. Check the mailbox before trying again.",
+        );
+      }
+      return JSON.stringify({
+        id,
+        moved: true,
+        ...(op === "delete_mail" ? { deleted: true, folder: "deleteditems" } : { destination }),
+      });
+    }
+
+    case "mark_read":
+    case "flag_mail":
+    case "categorize_mail": {
+      const patch =
+        op === "mark_read"
+          ? { isRead: input.is_read }
+          : op === "flag_mail"
+            ? { flag: { flagStatus: input.status } }
+            : { categories: input.categories };
+      const { json } = await graph.send({
+        method: "PATCH",
+        path: messagePath(input.message_id),
+        body: patch,
+        write: true,
+        what: "update the Outlook message",
+      });
+      return JSON.stringify({ ...messageSummary(json), id: str(json.id) || input.message_id });
+    }
+
+    case "create_folder": {
+      const parent = input.parent_folder as string | undefined;
+      if (parent && isForbiddenFolderName(parent)) {
+        throw new OutlookGraphError(
+          "Folders are never made in Deleted Items or Recoverable Items.",
+        );
+      }
+      const { json } = await graph.send({
+        method: "POST",
+        path: parent
+          ? `${base}/mailFolders/${encodeURIComponent(parent)}/childFolders`
+          : `${base}/mailFolders`,
+        body: { displayName: input.name },
+        write: true,
+        what: "create the Outlook folder",
+      });
+      return JSON.stringify({ id: str(json.id), name: cutText(str(json.displayName), 255) });
+    }
+
+    case "read_profile": {
+      const { json } = await graph.send({
+        method: "GET",
+        path: "me",
+        query: {
+          $select:
+            "id,displayName,givenName,surname,mail,userPrincipalName,jobTitle,department,companyName,officeLocation,mobilePhone,businessPhones",
+        },
+        write: false,
+        what: "read the Outlook profile",
+      });
+      return JSON.stringify({
+        name: cutText(str(json.displayName), 255),
+        givenName: cutText(str(json.givenName), 128),
+        surname: cutText(str(json.surname), 128),
+        address: cutText(str(json.mail) || str(json.userPrincipalName), ADDRESS_MAX_CHARS),
+        jobTitle: cutText(str(json.jobTitle), 255),
+        department: cutText(str(json.department), 255),
+        company: cutText(str(json.companyName), 255),
+        office: cutText(str(json.officeLocation), 255),
+        mobilePhone: cutText(str(json.mobilePhone), 64),
+        businessPhones: Array.isArray(json.businessPhones)
+          ? json.businessPhones.filter((p): p is string => typeof p === "string").slice(0, 5)
+          : [],
+      });
+    }
+
+    case "search_contacts": {
+      const q = odataString(String(input.query));
+      const { json } = await graph.send({
+        method: "GET",
+        path: `${base}/contacts`,
+        query: {
+          $top: String(input.limit),
+          $select: "id,displayName,emailAddresses,companyName,jobTitle,mobilePhone,businessPhones",
+          $filter: `startswith(displayName,'${q}') or startswith(givenName,'${q}') or startswith(surname,'${q}')`,
+        },
+        write: false,
+        what: "search Outlook contacts",
+      });
+      const contacts = asList(json.value).map((record) => ({
+        id: str(record.id),
+        name: cutText(str(record.displayName), 255),
+        emails: asList(record.emailAddresses)
+          .map((entry) => cutText(str(entry.address), ADDRESS_MAX_CHARS))
+          .filter(Boolean)
+          .slice(0, 5),
+        company: cutText(str(record.companyName), 255),
+        jobTitle: cutText(str(record.jobTitle), 255),
+        mobilePhone: cutText(str(record.mobilePhone), 64),
+      }));
+      return JSON.stringify({ count: contacts.length, contacts });
+    }
+
+    case "search_people": {
+      const { json } = await graph.send({
+        method: "GET",
+        path: "me/people",
+        query: {
+          $top: String(input.limit),
+          $search: `"${String(input.query).replace(/["\\]/g, " ")}"`,
+          $select:
+            "id,displayName,scoredEmailAddresses,jobTitle,companyName,department,officeLocation",
+        },
+        write: false,
+        what: "search the people Outlook knows",
+      });
+      const people = asList(json.value).map((record) => ({
+        id: str(record.id),
+        name: cutText(str(record.displayName), 255),
+        emails: asList(record.scoredEmailAddresses)
+          .map((entry) => cutText(str(entry.address), ADDRESS_MAX_CHARS))
+          .filter(Boolean)
+          .slice(0, 5),
+        jobTitle: cutText(str(record.jobTitle), 255),
+        company: cutText(str(record.companyName), 255),
+        department: cutText(str(record.department), 255),
+        office: cutText(str(record.officeLocation), 255),
+      }));
+      return JSON.stringify({ count: people.length, people });
+    }
+
+    case "search_directory": {
+      const q = odataString(String(input.query));
+      const { json } = await graph.send({
+        method: "GET",
+        path: "users",
+        query: {
+          $top: String(input.limit),
+          $select: "id,displayName,givenName,surname,mail,userPrincipalName",
+          $filter: `startswith(displayName,'${q}') or startswith(mail,'${q}') or startswith(userPrincipalName,'${q}')`,
+        },
+        write: false,
+        what: "search the organization directory",
+      });
+      const users = asList(json.value).map((record) => ({
+        id: str(record.id),
+        name: cutText(str(record.displayName), 255),
+        address: cutText(str(record.mail) || str(record.userPrincipalName), ADDRESS_MAX_CHARS),
+      }));
+      return JSON.stringify({ count: users.length, users });
+    }
+
+    case "list_events": {
+      const { json } = await graph.send({
+        method: "GET",
+        path: `${base}/calendarView`,
+        query: {
+          startDateTime: utcOf(input.start),
+          endDateTime: utcOf(input.end),
+          $top: String(input.limit),
+          $select: "id,subject,start,end,location,organizer,isAllDay,isCancelled,showAs,webLink",
+          // i18n-exempt: Microsoft Graph OData $orderby clause
+          $orderby: "start/dateTime",
+        },
+        prefer: 'outlook.timezone="UTC"',
+        write: false,
+        what: "list Outlook events",
+      });
+      const events = asList(json.value).map((record) => ({
+        id: str(record.id),
+        subject: safeSubject(record.subject),
+        start: safeIso(asRecord(record.start).dateTime),
+        end: safeIso(asRecord(record.end).dateTime),
+        timeZone: "UTC",
+        location: cutText(str(asRecord(record.location).displayName), 255),
+        organizer: formatRecipient(record.organizer) ?? null,
+        isAllDay: record.isAllDay === true,
+        isCancelled: record.isCancelled === true,
+        showAs: str(record.showAs),
+      }));
+      return JSON.stringify({ count: events.length, events });
+    }
+
+    case "find_free_time": {
+      const people = (input.people as string[] | undefined) ?? [mailbox ?? options.access.account];
+      const { json } = await graph.send({
+        method: "POST",
+        path: `${base}/calendar/getSchedule`,
+        body: {
+          schedules: people,
+          startTime: { dateTime: utcOf(input.start), timeZone: "UTC" },
+          endTime: { dateTime: utcOf(input.end), timeZone: "UTC" },
+          availabilityViewInterval: input.interval_minutes,
+        },
+        prefer: 'outlook.timezone="UTC"',
+        write: false,
+        what: "read free and busy times",
+      });
+      const schedules = asList(json.value).map((record) => ({
+        person: cutText(str(record.scheduleId), ADDRESS_MAX_CHARS),
+        availabilityView: cutText(str(record.availabilityView), 2000),
+        busy: asList(record.scheduleItems)
+          .slice(0, 50)
+          .map((entry) => ({
+            status: str(entry.status),
+            start: safeIso(asRecord(entry.start).dateTime),
+            end: safeIso(asRecord(entry.end).dateTime),
+          })),
+      }));
+      return JSON.stringify({
+        intervalMinutes: input.interval_minutes,
+        legend: "0 free, 1 tentative, 2 busy, 3 out of office, 4 working elsewhere",
+        timeZone: "UTC",
+        schedules,
+      });
+    }
+
+    case "read_mailbox_settings": {
+      const { json } = await graph.send({
+        method: "GET",
+        path: `${base}/mailboxSettings`,
+        write: false,
+        what: "read the Outlook mailbox settings",
+      });
+      const auto = asRecord(json.automaticRepliesSetting);
+      const hours = asRecord(json.workingHours);
+      return JSON.stringify({
+        timeZone: str(json.timeZone),
+        language: str(asRecord(json.language).locale),
+        automaticReplies: {
+          status: str(auto.status),
+          externalAudience: str(auto.externalAudience),
+          scheduledStart: safeIso(asRecord(auto.scheduledStartDateTime).dateTime),
+          scheduledEnd: safeIso(asRecord(auto.scheduledEndDateTime).dateTime),
+          internalMessage: cutText(str(auto.internalReplyMessage), 2000),
+          externalMessage: cutText(str(auto.externalReplyMessage), 2000),
+        },
+        workingHours: {
+          daysOfWeek: Array.isArray(hours.daysOfWeek) ? hours.daysOfWeek : [],
+          startTime: str(hours.startTime),
+          endTime: str(hours.endTime),
+        },
+      });
+    }
+
+    case "set_auto_reply": {
+      if (input.status === "scheduled" && !(input.scheduled_start && input.scheduled_end)) {
+        throw new OutlookInvalidInputError(
+          "A scheduled automatic reply needs scheduled_start and scheduled_end.",
+        );
+      }
+      const setting: Record<string, unknown> = {
+        status: input.status,
+        externalAudience: input.external_audience,
+        ...(input.internal_message !== undefined
+          ? { internalReplyMessage: input.internal_message }
+          : {}),
+        ...(input.external_message !== undefined
+          ? { externalReplyMessage: input.external_message }
+          : {}),
+        ...(input.status === "scheduled"
+          ? {
+              scheduledStartDateTime: { dateTime: utcOf(input.scheduled_start), timeZone: "UTC" },
+              scheduledEndDateTime: { dateTime: utcOf(input.scheduled_end), timeZone: "UTC" },
+            }
+          : {}),
+      };
+      const { json } = await graph.send({
+        method: "PATCH",
+        path: `${base}/mailboxSettings`,
+        body: { automaticRepliesSetting: setting },
+        write: true,
+        what: "change the automatic replies",
+      });
+      return JSON.stringify({
+        status: str(asRecord(json.automaticRepliesSetting).status) || String(input.status),
+      });
+    }
+
+    case "list_rules": {
+      const { json } = await graph.send({
+        method: "GET",
+        path: `${base}/mailFolders/inbox/messageRules`,
+        write: false,
+        what: "list Outlook rules",
+      });
+      const rules = asList(json.value).map((record) => ({
+        id: str(record.id),
+        name: cutText(str(record.displayName), 255),
+        enabled: record.isEnabled === true,
+        sequence: typeof record.sequence === "number" ? record.sequence : null,
+        conditions: record.conditions ?? {},
+        actions: record.actions ?? {},
+      }));
+      return JSON.stringify({ count: rules.length, rules });
+    }
+
+    case "create_rule": {
+      const conditions: Record<string, unknown> = {
+        ...(input.from_addresses?.length
+          ? { fromAddresses: recipientsPayload(input.from_addresses) }
+          : {}),
+        ...(input.subject_contains?.length ? { subjectContains: input.subject_contains } : {}),
+        ...(input.body_contains?.length ? { bodyContains: input.body_contains } : {}),
+      };
+      if (Object.keys(conditions).length === 0) {
+        throw new OutlookInvalidInputError(
+          "A rule needs at least one condition: from_addresses, subject_contains or body_contains.",
+        );
+      }
+      const actions: Record<string, unknown> = {
+        ...(input.mark_as_read !== undefined ? { markAsRead: input.mark_as_read } : {}),
+        ...(input.mark_importance !== undefined ? { markImportance: input.mark_importance } : {}),
+        ...(input.assign_categories?.length ? { assignCategories: input.assign_categories } : {}),
+        ...(input.stop_processing_rules !== undefined
+          ? { stopProcessingRules: input.stop_processing_rules }
+          : {}),
+      };
+      if (input.move_to_folder !== undefined) {
+        actions.moveToFolder = await safeDestination(graph, base, input.move_to_folder);
+      }
+      const effects = Object.keys(actions).filter((key) => key !== "stopProcessingRules");
+      if (effects.length === 0) {
+        throw new OutlookInvalidInputError(
+          "A rule needs at least one action: move_to_folder, mark_as_read, mark_importance or assign_categories.",
+        );
+      }
+      assertRuleActionsSafe(actions);
+      const { json } = await graph.send({
+        method: "POST",
+        path: `${base}/mailFolders/inbox/messageRules`,
+        body: {
+          displayName: input.display_name,
+          sequence: 1,
+          isEnabled: true,
+          conditions,
+          actions,
+        },
+        write: true,
+        what: "create the Outlook rule",
+        check: "the inbox rules",
+      });
+      return JSON.stringify({ id: str(json.id), name: cutText(str(json.displayName), 255) });
+    }
+
+    case "delete_rule": {
+      await graph.send({
+        method: "DELETE",
+        path: `${base}/mailFolders/inbox/messageRules/${encodeURIComponent(input.rule_id)}`,
+        write: true,
+        what: "delete the Outlook rule",
+        check: "the inbox rules",
+      });
+      return JSON.stringify({ deleted: true, id: input.rule_id });
+    }
+
+    default:
+      throw new OutlookInvalidInputError(`Unsupported Outlook operation: ${String(op)}`);
+  }
 }

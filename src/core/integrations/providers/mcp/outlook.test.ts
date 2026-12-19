@@ -3,11 +3,13 @@ import { join } from "node:path";
 import {
   isValidOutlookClientId,
   isValidOutlookTenantId,
+  OUTLOOK_AREAS,
   OUTLOOK_CONSUMERS_TENANT,
   outlookCreateDraftInputSchema,
   outlookListMailInputSchema,
   outlookReadMailInputSchema,
   outlookRunsFor,
+  outlookScopesFor,
   parseOutlookRuns,
 } from "@shared/outlook";
 import { afterEach, describe, expect, it } from "vitest";
@@ -50,6 +52,15 @@ import { OutlookSignInStore } from "./outlookStore";
 const WORK_TENANT = "11111111-2222-3333-4444-555555555555";
 const CLIENT_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 
+/** A work sign-in granted every area, the way the stand-in grants what setup asks for. */
+const ACCESS = {
+  account: "alex@contoso.example",
+  mailboxType: "work" as const,
+  scopes: outlookScopesFor(OUTLOOK_AREAS, "work").map((scope) => scope.toLowerCase()),
+  mailboxes: [] as string[],
+};
+const NO_AREAS = { areas: [], mailboxes: [] };
+
 const standIns: OutlookStandIn[] = [];
 afterEach(async () => {
   while (standIns.length > 0) {
@@ -71,13 +82,18 @@ describe("Outlook shared configuration and strict schemas", () => {
 
     const workRuns = outlookRunsFor({ mailboxType: "work", tenantId: WORK_TENANT });
     expect(workRuns).toBe(`infinitary-outlook-mcp --tenant ${WORK_TENANT}`);
-    expect(parseOutlookRuns(workRuns)).toEqual({ mailboxType: "work", tenantId: WORK_TENANT });
+    expect(parseOutlookRuns(workRuns)).toEqual({
+      mailboxType: "work",
+      tenantId: WORK_TENANT,
+      ...NO_AREAS,
+    });
 
     const personalRuns = outlookRunsFor({ mailboxType: "personal" });
     expect(personalRuns).toBe("infinitary-outlook-mcp --personal");
     expect(parseOutlookRuns(personalRuns)).toEqual({
       mailboxType: "personal",
       tenantId: "consumers",
+      ...NO_AREAS,
     });
 
     expect(parseOutlookRuns("infinitary-outlook-mcp --tenant common")).toBeUndefined();
@@ -86,19 +102,22 @@ describe("Outlook shared configuration and strict schemas", () => {
     ).toBeUndefined();
   });
 
-  it("enforces bounded list_mail, strict Graph message IDs, and recipient-free create_draft", () => {
+  it("enforces bounded list_mail, strict Graph message IDs, and create_draft recipients", () => {
     expect(outlookListMailInputSchema.parse({})).toEqual({
       folder: "inbox",
       limit: 10,
       skip: 0,
     });
-    expect(outlookListMailInputSchema.safeParse({ folder: "deleteditems" }).success).toBe(false);
+    expect(outlookListMailInputSchema.safeParse({ folder: "../sendMail" }).success).toBe(false);
     expect(outlookListMailInputSchema.safeParse({ folder: "inbox", limit: 26 }).success).toBe(
       false,
     );
     expect(
       outlookListMailInputSchema.safeParse({ folder: "inbox", mailbox: "shared@contoso.com" })
         .success,
+    ).toBe(true);
+    expect(
+      outlookListMailInputSchema.safeParse({ folder: "inbox", mailbox: "../users/other" }).success,
     ).toBe(false);
 
     expect(outlookReadMailInputSchema.safeParse({ message_id: "AAMkInboxMsg001=" }).success).toBe(
@@ -120,13 +139,21 @@ describe("Outlook shared configuration and strict schemas", () => {
       outlookCreateDraftInputSchema.safeParse({ subject: "Follow-up", body: "Plain text body." })
         .success,
     ).toBe(true);
+    expect(
+      outlookCreateDraftInputSchema.safeParse({
+        subject: "Hi",
+        body: "Text",
+        to: ["a@b.com"],
+        cc: ["c@d.com"],
+        bcc: ["e@f.com"],
+      }).success,
+    ).toBe(true);
     for (const forbidden of [
       { subject: "Hi", body: "Text", toRecipients: [{ emailAddress: { address: "a@b.com" } }] },
       { subject: "Hi", body: "Text", ccRecipients: [] },
       { subject: "Hi", body: "Text", bccRecipients: [] },
-      { subject: "Hi", body: "Text", to: ["a@b.com"] },
-      { subject: "Hi", body: "Text", cc: ["a@b.com"] },
-      { subject: "Hi", body: "Text", bcc: ["a@b.com"] },
+      { subject: "Hi", body: "Text", to: ["not an address"] },
+      { subject: "Hi", body: "Text", to: Array.from({ length: 26 }, (_, i) => `a${i}@b.com`) },
       { subject: "Hi", body: "Text", attachments: [{ name: "a.txt" }] },
       { subject: "Hi", body: "Text", send: true },
       { subject: "Line1\nLine2", body: "Text" },
@@ -169,7 +196,7 @@ describe("Outlook OAuth PKCE, scope checks, and account binding", () => {
       validateOutlookScopes("openid offline_access Mail.Read.Shared Mail.ReadWrite"),
     ).toThrow(/shared/i);
     expect(() => validateOutlookScopes("openid offline_access Mail.ReadWrite.All")).toThrow(
-      /broad|shared/i,
+      /does not use/i,
     );
     expect(() => validateOutlookScopes("openid offline_access Mail.Read")).toThrow(
       /Mail\.ReadWrite/,
@@ -262,7 +289,7 @@ describe("Outlook OAuth PKCE, scope checks, and account binding", () => {
 
     const work = await signInToOutlook({
       name: "Outlook",
-      config: { mailboxType: "work", tenantId: WORK_TENANT },
+      config: { mailboxType: "work", tenantId: WORK_TENANT, ...NO_AREAS },
       clientId: CLIENT_ID,
       authBaseUrl: standIn.origin,
       signal: AbortSignal.timeout(10_000),
@@ -282,7 +309,7 @@ describe("Outlook OAuth PKCE, scope checks, and account binding", () => {
     // Personal /consumers flow
     const personal = await signInToOutlook({
       name: "Outlook Personal",
-      config: { mailboxType: "personal", tenantId: "consumers" },
+      config: { mailboxType: "personal", tenantId: "consumers", ...NO_AREAS },
       clientId: CLIENT_ID,
       authBaseUrl: standIn.origin,
       signal: AbortSignal.timeout(10_000),
@@ -300,7 +327,7 @@ describe("Outlook OAuth PKCE, scope checks, and account binding", () => {
     await expect(
       signInToOutlook({
         name: "Outlook",
-        config: { mailboxType: "work", tenantId: WORK_TENANT },
+        config: { mailboxType: "work", tenantId: WORK_TENANT, ...NO_AREAS },
         clientId: CLIENT_ID,
         authBaseUrl: standIn.origin,
         signal: AbortSignal.timeout(10_000),
@@ -314,12 +341,12 @@ describe("Outlook OAuth PKCE, scope checks, and account binding", () => {
 });
 
 describe("Outlook fixed Graph v1.0 /me client", () => {
-  it("lists inbox/drafts/sentitems, reads with HTML sanitization, and creates recipient-free drafts only", async () => {
+  it("lists inbox/drafts/sentitems, reads with HTML sanitization, and saves drafts with recipients and never sends", async () => {
     const standIn = await startOutlookStandIn();
     standIns.push(standIn);
     const issued = await signInToOutlook({
       name: "Outlook",
-      config: { mailboxType: "work", tenantId: standIn.workTenantId },
+      config: { mailboxType: "work", tenantId: standIn.workTenantId, ...NO_AREAS },
       clientId: standIn.clientId,
       authBaseUrl: standIn.origin,
       signal: AbortSignal.timeout(10_000),
@@ -334,6 +361,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     const inbox = JSON.parse(
       await executeOutlookGraph("list_mail", { folder: "inbox", limit: 5 }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ) as { folder: string; count: number; messages: { id: string; subject: string }[] };
     expect(inbox.folder).toBe("inbox");
@@ -343,6 +371,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     const sent = JSON.parse(
       await executeOutlookGraph("list_mail", { folder: "sentitems", limit: 5 }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ) as { folder: string; count: number };
     expect(sent.folder).toBe("sentitems");
@@ -351,6 +380,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     const read = JSON.parse(
       await executeOutlookGraph("read_mail", { message_id: "AAMkInboxMsg001=" }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ) as { id: string; body: string; hasAttachments: boolean };
     expect(read.id).toBe("AAMkInboxMsg001=");
@@ -361,23 +391,23 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     const draft = JSON.parse(
       await executeOutlookGraph(
         "create_draft",
-        { subject: "Pilot draft", body: "Saved without recipients." },
+        { subject: "Pilot draft", body: "Saved for review.", to: ["sam@contoso.example"] },
         token,
-        { graphBaseUrl: standIn.origin },
+        { graphBaseUrl: standIn.origin, access: ACCESS },
       ),
-    ) as { id: string; isDraft: boolean; recipients: number };
+    ) as { id: string; isDraft: boolean; to: string[] };
     expect(draft.isDraft).toBe(true);
-    expect(draft.recipients).toBe(0);
+    expect(draft.to).toEqual(["sam@contoso.example"]);
     expect(draft.id).toMatch(/^AAMkDraftCreated/);
 
-    // Verify Graph POST body strictly carried empty recipient arrays and Text content
+    // The Graph POST saves a draft with the given recipient and never sends.
     const postReq = standIn.graphRequests.find(
       (req) => req.method === "POST" && req.url === "/v1.0/me/messages",
     );
     expect(postReq?.body).toEqual({
       subject: "Pilot draft",
-      body: { contentType: "Text", content: "Saved without recipients." },
-      toRecipients: [],
+      body: { contentType: "Text", content: "Saved for review." },
+      toRecipients: [{ emailAddress: { address: "sam@contoso.example" } }],
       ccRecipients: [],
       bccRecipients: [],
     });
@@ -389,7 +419,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     standIns.push(standIn);
     const issued = await signInToOutlook({
       name: "Outlook",
-      config: { mailboxType: "work", tenantId: standIn.workTenantId },
+      config: { mailboxType: "work", tenantId: standIn.workTenantId, ...NO_AREAS },
       clientId: standIn.clientId,
       authBaseUrl: standIn.origin,
       signal: AbortSignal.timeout(10_000),
@@ -407,12 +437,13 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
         "create_draft",
         { subject: "No", body: "Nope", toRecipients: [{ emailAddress: { address: "x@y.com" } }] },
         token,
-        { graphBaseUrl: standIn.origin },
+        { graphBaseUrl: standIn.origin, access: ACCESS },
       ),
     ).rejects.toThrow(OutlookInvalidInputError);
     await expect(
       executeOutlookGraph("send_mail" as never, { subject: "No", body: "Nope" }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ).rejects.toThrow(OutlookInvalidInputError);
     expect(standIn.graphRequests.length).toBe(beforeCount);
@@ -422,6 +453,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     await expect(
       executeOutlookGraph("read_mail", { message_id: "AAMkInboxMsg001=" }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ).rejects.toThrow(OutlookGraphError);
 
@@ -430,6 +462,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     await expect(
       executeOutlookGraph("create_draft", { subject: "Drop", body: "Test" }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ).rejects.toThrow(IntegrationOutcomeUnknown);
 
@@ -438,6 +471,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     await expect(
       executeOutlookGraph("create_draft", { subject: "503", body: "Test" }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ).rejects.toThrow(IntegrationOutcomeUnknown);
 
@@ -446,6 +480,7 @@ describe("Outlook fixed Graph v1.0 /me client", () => {
     await expect(
       executeOutlookGraph("list_mail", { folder: "inbox" }, token, {
         graphBaseUrl: standIn.origin,
+        access: ACCESS,
       }),
     ).rejects.toThrow(OutlookUnauthorizedError);
 

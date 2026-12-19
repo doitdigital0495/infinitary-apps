@@ -2414,11 +2414,19 @@ integrationsOutlookOfferOpen
 integrationsOutlookRemovedNotice	name	
 integrationsOutlookRevokeOpen		
 integrationsOutlookSetupAccountType		
+integrationsOutlookSetupAreaCalendar		
+integrationsOutlookSetupAreaPeople		
+integrationsOutlookSetupAreaSettings		
+integrationsOutlookSetupAreaShared		
+integrationsOutlookSetupAreas		
 integrationsOutlookSetupClientId		
 integrationsOutlookSetupClientInvalid		
 integrationsOutlookSetupConnect		
 integrationsOutlookSetupConnecting		
 integrationsOutlookSetupLead		
+integrationsOutlookSetupMailboxes		
+integrationsOutlookSetupMailboxesHint		
+integrationsOutlookSetupMailboxesInvalid	max	
 integrationsOutlookSetupName		
 integrationsOutlookSetupOpenEntra		
 integrationsOutlookSetupPersonal		
@@ -2426,7 +2434,7 @@ integrationsOutlookSetupStays
 integrationsOutlookSetupStepConfigure		
 integrationsOutlookSetupStepConnect		
 integrationsOutlookSetupStepIds		
-integrationsOutlookSetupStepPermissions		
+integrationsOutlookSetupStepPermissions	permissions	
 integrationsOutlookSetupStepRegister		
 integrationsOutlookSetupTenantHint		
 integrationsOutlookSetupTenantId		

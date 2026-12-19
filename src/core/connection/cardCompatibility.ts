@@ -101,7 +101,7 @@ export const SECRETS_ONEPASSWORD_DESKTOP = contractChange("secrets-onepassword-d
 export const SECRETS_ALWAYS_ALLOWED = contractChange("secrets-always-allowed");
 /** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
 export const MCP_OWN_APPS = contractChange("mcp-own-app");
-/** Built-in local Outlook read-and-draft connector (`outlook-connector.md`). */
+/** Built-in local Outlook connector (`outlook-connector.md`). */
 export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
 /** Built-in read-only Mollie connector (`mollie-connector.md`). */
 export const MOLLIE_CONNECTOR = contractChange("mollie-connector");

@@ -26,6 +26,9 @@ import {
   isOutlookRuns,
   OUTLOOK_ABOUT,
   OUTLOOK_DATA_FENCE,
+  outlookRunsFor,
+  outlookSpecOf,
+  parseOutlookRuns,
 } from "@shared/outlook";
 import { isRentmanAddress } from "@shared/rentman";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
@@ -477,6 +480,7 @@ export function mcpIntegration(
       ? { loopbackPort: options.outlookLoopbackPort }
       : {}),
     nameOf,
+    runsOf: (id) => servers.find((entry) => entry.id === id)?.runs,
     setHealth,
     onSignedOut: signedOut,
     isSignedOutError: (error) => error instanceof McpSignedOutError,
@@ -1236,8 +1240,14 @@ export function mcpIntegration(
       name: server.name,
       runs: server.runs,
       ...runsAtOf(server.runs),
-      ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
-      actions: actionsOf(server, isSlack, isOutlook, isMollie, isRentman),
+      ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
+      actions: actionsOf(
+        server,
+        isSlack,
+        isOutlook ? outlook.rowFacts(server.id) : false,
+        isMollie,
+        isRentman,
+      ),
       ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
@@ -1384,8 +1394,25 @@ export function mcpIntegration(
 
     editRuns: async (id, typed, commit) => {
       const before = serverOf(id);
-      if (isOutlookRuns(before.runs) || isOutlookCommandPrefix(typed))
-        throw new McpConnectError(m.integrationsMcpEditUnavailable());
+      if (isOutlookRuns(before.runs) || isOutlookCommandPrefix(typed)) {
+        // Only the areas and the shared mailbox list change here, saved as typed with no
+        // reconnect: the account and tenant are what a sign-in binds, and a new area asks
+        // Microsoft for its permissions at the next sign in again.
+        const earlierConfig = parseOutlookRuns(before.runs);
+        const proposedConfig = parseOutlookRuns(typed);
+        if (
+          !earlierConfig ||
+          !proposedConfig ||
+          earlierConfig.mailboxType !== proposedConfig.mailboxType ||
+          earlierConfig.tenantId !== proposedConfig.tenantId
+        )
+          throw new McpConnectError(m.integrationsMcpEditUnavailable());
+        if (editing.has(id)) throw new McpConnectError(m.integrationsMcpEditChanged());
+        const runs = outlookRunsFor(proposedConfig);
+        if (before.runs === runs) return;
+        commit(() => save(servers.map((entry) => (entry.id === id ? { ...entry, runs } : entry))));
+        return;
+      }
       const earlier = parseRuns(before.runs);
       const proposed = parseRuns(typed);
       if (earlier.kind !== "program" || proposed.kind !== "program")
@@ -1603,7 +1630,11 @@ export function mcpIntegration(
         ? rentmanRoute(server, action, input)
         : undefined;
       if (routed && "refusal" in routed) return { text: routed.refusal, refused: "invalid" };
-      const tool = routed?.tool ?? server.tools.find((entry) => entry.action === action);
+      // Outlook's actions are its own table's, so a row saved before one existed still runs it.
+      const outlookTool =
+        isOutlookRuns(server.runs) && outlookSpecOf(action) ? { tool: action } : undefined;
+      const tool =
+        routed?.tool ?? outlookTool ?? server.tools.find((entry) => entry.action === action);
       const toolInput = routed?.arguments ?? (input as Record<string, unknown>);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
       const slack = isSlackAddress(server.runs.trim());
