@@ -14,6 +14,7 @@ import { ACTION_NAMES, ACTIONS, actionRefusal } from "./actions";
 import { deviceUpdateBody, sourceMatchCard } from "./deviceUpdateNudge";
 import { inLanguage } from "./i18n/current";
 import * as m from "./i18n/messages.generated.ts";
+import type { IntegrationsView } from "./integrations";
 import {
   CORE_INVOKE_CHANNELS,
   type CoreInvokeChannel,
@@ -133,6 +134,29 @@ describe("action permissions and channel parity", () => {
     expect(() =>
       add.offer?.({ kind: "google", host: "code.example.com" }, view, { platform: "darwin" }),
     ).toThrow("host is used only");
+  });
+  // INA-255: e-Boekhouden's token form opens from the card, with no code host's key form in its place.
+  it("integration-add for e-Boekhouden opens its token form, also when one is connected", () => {
+    const add = ACTIONS["integration-add"];
+    const view = {
+      integrations: [
+        {
+          id: "eboekhouden",
+          kind: "eboekhouden",
+          name: "e-Boekhouden",
+          account: "Connected with an API token",
+          health: "ok",
+          paused: false,
+          actions: [],
+        },
+      ],
+      addable: [{ kind: "eboekhouden", name: "e-Boekhouden" }],
+    } as unknown as IntegrationsView;
+    expect(add.offer?.({ kind: "eboekhouden" }, view, { platform: "darwin" })).toMatchObject({
+      cardId: "app-integration-add-eboekhouden",
+      arrival: { section: "integrations", item: "eboekhouden" },
+    });
+    expect(add.line).toContain("eboekhouden");
   });
   // INF-950: every action of a new connection, reads included, starts at Asks you.
   it("integration-add's Connect card says each action, reads included, asks until Always allow, in the app's language", () => {

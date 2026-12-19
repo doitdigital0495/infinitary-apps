@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "add3c32844603e78"
+    "5d90cfdb5d669706"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -484,11 +484,11 @@ Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergess
 
 ## e-Boekhouden {#e-boekhouden}
 
-e-Boekhouden verbindet deine eigene e-Boekhouden-Administration über deren API, eine Verbindung pro Administration.
+e-Boekhouden verbindet deine eigene e-Boekhouden-Administration über deren API, eine Verbindung pro API-Token.
 
 1. Wähle unter **Verbindungen** **e-Boekhouden**.
-2. Füge dein API-Token in das verdeckte Feld ein und wähle **e-Boekhouden verbinden**. Infinitary prüft es und speichert es verborgen in Secrets.
+2. Füge dein API-Token in das verdeckte Feld ein und wähle **e-Boekhouden verbinden**. Infinitary prüft es mit einer kleinen Leseanfrage und speichert es verborgen in Secrets.
 
-Dein Erster Offizier und die Crew können Datensätze lesen (fragt vorher nach), Relationen, Produkte, Sachkonten, Kostenstellen, Mitglieder, Mutationen und Rechnungen anlegen oder ändern (fragt vorher nach, die Daten werden vor dem Senden geprüft) und Kostenstellen und Produkte löschen (aus, bis du es einschaltest). Eine Änderung ohne klare Antwort wird nie zweimal gesendet.
+Dein Erster Offizier und die Crew können Datensätze lesen (fragt vorher nach), Relationen, Produkte, Sachkonten, Kostenstellen, Mitglieder, Mutationen und Rechnungen anlegen oder ändern (fragt vorher nach, die Daten werden vor dem Senden geprüft), eine Rechnung per E-Mail an einen Kunden senden (eigene Regel, fragt vorher nach) und Kostenstellen und Produkte löschen (aus, bis du es einschaltest; danach fragt jeder Aufruf nach). Eine Änderung ohne klare Antwort wird nie zweimal gesendet.
 
-Wähle **Token ersetzen** zum Rotieren oder **Entfernen**, um es zu vergessen.
+Wähle im Menü der Zeile **Token ersetzen**, um das Token zu rotieren, oder **Abmelden und entfernen**, um es zu vergessen.

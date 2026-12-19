@@ -147,3 +147,31 @@ describe("IntegrationsTab Rentman paired-view gate", () => {
     expect(connectedHtml).toContain('data-integration-row="mcp-rentman"');
   });
 });
+
+describe("IntegrationsTab e-Boekhouden chip", () => {
+  // INA-235: the plan's setup is a chip that opens a token form, offered again once a row exists.
+  it("shows the e-Boekhouden chip beside a connected e-Boekhouden row, closed until pressed", () => {
+    const html = renderToStaticMarkup(
+      <IntegrationsTab
+        initialView={{
+          integrations: [
+            {
+              id: "eboekhouden",
+              kind: "eboekhouden",
+              name: "e-Boekhouden",
+              account: "Connected with an API token",
+              health: "ok",
+              paused: false,
+              actions: [],
+            },
+          ],
+          addable: [{ kind: "eboekhouden", name: "e-Boekhouden" }],
+        }}
+        thisMac={null}
+      />,
+    );
+    expect(html).toContain('data-forge-chip="eboekhouden"');
+    expect(html).toContain('data-integration-row="eboekhouden"');
+    expect(html).not.toContain("data-eboekhouden-setup");
+  });
+});

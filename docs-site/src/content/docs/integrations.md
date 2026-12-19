@@ -443,11 +443,11 @@ Choose **Replace token** to rotate the service account token, or **Disconnect** 
 
 ## e-Boekhouden
 
-e-Boekhouden connects your own e-Boekhouden administration through its API, one connection per administration.
+e-Boekhouden connects your own e-Boekhouden administration through its API, one connection per API token.
 
 1. Under **Connections**, choose **e-Boekhouden**.
-2. Paste your API token into the masked token field and choose **Connect e-Boekhouden**. Infinitary checks it, then keeps it hidden in Secrets.
+2. Paste your API token into the masked token field and choose **Connect e-Boekhouden**. Infinitary checks it with a small read, then keeps it hidden in Secrets.
 
-Your first mate and crew can read records (asks you first), create or update relations, products, ledgers, cost centers, members, mutations and invoices (asks you first, and the data is checked before it is sent), and delete cost centers and products (off until you turn it on). A change that gets no clear answer is never sent twice.
+Your first mate and crew can read records (asks you first), create or update relations, products, ledgers, cost centers, members, mutations and invoices (asks you first, and the data is checked before it is sent), e-mail an invoice to a customer (its own rule, asks you first) and delete cost centers and products (off until you turn it on, and then every call asks). A change that gets no clear answer is never sent twice.
 
-Choose **Replace token** to rotate the token, or **Remove** to forget it.
+Choose **Replace token** in the row's menu to rotate the token, or **Sign out and remove** to forget it.

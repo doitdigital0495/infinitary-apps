@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "add3c32844603e78"
+    "5d90cfdb5d669706"
 title: Integrações
 description: Conecte GitHub, GitLab, Bitbucket, Google e servidores MCP para que seu imediato e sua tripulação possam alcançá-los, e escolha o que cada um pode fazer sem perguntar a você.
 ---
@@ -484,11 +484,11 @@ Escolha **Substituir token** para rotacionar o token, ou **Desconectar** para es
 
 ## e-Boekhouden {#e-boekhouden}
 
-O e-Boekhouden conecta a sua própria administração do e-Boekhouden pela API dele, uma conexão por administração.
+O e-Boekhouden conecta a sua própria administração do e-Boekhouden pela API dele, uma conexão por token de API.
 
 1. Em **Conexões**, escolha **e-Boekhouden**.
-2. Cole o token da API no campo oculto e escolha **Conectar e-Boekhouden**. O Infinitary o verifica e o guarda oculto em Secrets.
+2. Cole o token da API no campo oculto e escolha **Conectar e-Boekhouden**. O Infinitary o verifica com uma pequena leitura e o guarda oculto em Secrets.
 
-Seu primeiro oficial e a tripulação podem ler registros (pergunta antes), criar ou alterar relações, produtos, contas, centros de custo, membros, lançamentos e faturas (pergunta antes, e os dados são conferidos antes do envio) e excluir centros de custo e produtos (desligado até você ligar). Uma alteração sem resposta clara nunca é enviada duas vezes.
+Seu primeiro oficial e a tripulação podem ler registros (pergunta antes), criar ou alterar relações, produtos, contas, centros de custo, membros, lançamentos e faturas (pergunta antes, e os dados são conferidos antes do envio), enviar uma fatura por e-mail a um cliente (regra própria, pergunta antes) e excluir centros de custo e produtos (desligado até você ligar, e depois cada chamada pergunta). Uma alteração sem resposta clara nunca é enviada duas vezes.
 
-Escolha **Substituir token** para trocá-lo ou **Remover** para esquecê-lo.
+Escolha **Substituir token** no menu da linha para trocar o token, ou **Sair e remover** para esquecê-lo.

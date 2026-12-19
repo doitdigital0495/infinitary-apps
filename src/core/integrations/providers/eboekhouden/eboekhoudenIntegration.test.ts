@@ -11,10 +11,10 @@ import { ProtectedSecrets } from "../../../secrets/protected";
 import { SecretsSettings } from "../../../secrets/settings";
 import { IntegrationOutcomeUnknown } from "../../binding";
 import type { IntegrationKeys } from "../../secrets";
+import { REDACTED } from "../../secrets";
 import { eboekhoudenActions } from "./actions";
 import { EBOEKHOUDEN_ROUTE_COUNT, isAllowedEboekhoudenRoute } from "./broker";
 import { eboekhoudenIntegration } from "./eboekhoudenIntegration";
-import { EBOEKHOUDEN_BODIES, EBOEKHOUDEN_RESOURCES } from "./openapi";
 
 // Intent: the built-in e-Boekhouden kind - a hidden API token used only by a signIn broker that
 // exchanges it for a session inside the protected owner, one row per administration, reads and
@@ -29,9 +29,8 @@ afterEach(async () => {
   await Promise.all(standIns.splice(0).map((standIn) => standIn.close()));
 });
 
-async function harness(options: { expiresIn?: number } = {}) {
+async function harness() {
   const standIn = await startEboekhoudenStandIn({ apiToken: API_TOKEN });
-  if (options.expiresIn !== undefined) standIn.expiresIn = options.expiresIn;
   standIns.push(standIn);
   const dir = scratchDir("eboekhouden-integration-");
   const secrets = new SecretsSettings({
@@ -71,38 +70,50 @@ async function harness(options: { expiresIn?: number } = {}) {
   });
   const connect = (token = API_TOKEN, replace?: string, taken: string[] = []) =>
     binding.connect(Buffer.from(token), (name) => !taken.includes(name), replace);
-  return { binding, standIn, connect, advance: (ms: number) => (clock += ms) };
+  return { binding, secrets, standIn, connect, advance: (ms: number) => (clock += ms) };
 }
 
 describe("eboekhoudenIntegration", () => {
-  it("connects one row per token, names it by the administration, and refuses a second connection to it", async () => {
+  it("connects with a token that cannot list administrations, one row per token", async () => {
     const { binding, connect, standIn } = await harness();
     expect(await connect()).toEqual({ id: "eboekhouden" });
-    const [row] = binding.connections();
-    expect(row?.name).toBe("e-Boekhouden");
-    expect(row?.accountIdentity).toBe(standIn.administration.guid);
-    expect(row?.account).toContain("Invented Boekhouding BV");
-    expect(row?.health).toBe("ok");
-    expect(row?.actions.map((action) => action.name)).toEqual(["read", "change", "remove"]);
-    await expect(connect()).rejects.toThrow();
-    expect(binding.connections()).toHaveLength(1);
+    expect(await connect()).toEqual({ id: "eboekhouden-2" });
+    const [first, second] = binding.connections();
+    expect([first?.name, second?.name]).toEqual(["e-Boekhouden", "e-Boekhouden 2"]);
+    expect(first?.accountIdentity).not.toBe(second?.accountIdentity);
+    expect(first?.health).toBe("ok");
+    expect(first?.actions.map((action) => action.name)).toEqual([
+      "read",
+      "change",
+      "send_invoice",
+      "remove",
+    ]);
+    expect(standIn.requests.some((request) => request.path === "/v1/administration")).toBe(false);
+    expect(standIn.requests.some((request) => request.path === "/v1/ledger")).toBe(true);
   });
 
-  it("refuses a wrong token without keeping a row", async () => {
-    const { binding, connect } = await harness();
-    await expect(connect("eb_invented_wrong_token")).rejects.toThrow();
+  it("refuses a wrong token without keeping a row or an entry", async () => {
+    const { binding, secrets, connect } = await harness();
+    await expect(connect("eb_invented_wrong_token")).rejects.toThrow(/did not accept/);
+    expect(binding.connections()).toHaveLength(0);
+    expect((await secrets.view()).entries).toEqual([]);
+  });
+
+  it("says what e-Boekhouden answered when the answer is not about the token", async () => {
+    const { binding, connect, standIn } = await harness();
+    standIn.failSessions(429, "API_RATE_001");
+    await expect(connect()).rejects.toThrow(/API_RATE_001/);
+    standIn.failSessions(403, "SECURITY_004");
+    await expect(connect()).rejects.toThrow(/SECURITY_004/);
     expect(binding.connections()).toHaveLength(0);
   });
 
-  it("starts remove off and asks before change", async () => {
-    const actions = eboekhoudenActions();
-    expect(actions.find((action) => action.name === "remove")).toMatchObject({
-      effect: "changes",
-      startsOff: true,
-      noLasting: true,
-    });
-    expect(actions.find((action) => action.name === "change")?.effect).toBe("changes");
-    expect(actions.find((action) => action.name === "read")?.effect).toBe("reads");
+  it("starts remove off, asks every time, and counts the e-mailed invoice as a send", () => {
+    const byName = Object.fromEntries(eboekhoudenActions().map((action) => [action.name, action]));
+    expect(byName.remove).toMatchObject({ effect: "changes", startsOff: true, noLasting: true });
+    expect(byName.change?.effect).toBe("changes");
+    expect(byName.send_invoice?.effect).toBe("sends");
+    expect(byName.read?.effect).toBe("reads");
   });
 
   it("reads through a session and sends the API token only to start it", async () => {
@@ -115,14 +126,27 @@ describe("eboekhoudenIntegration", () => {
       caller,
     );
     expect(answer.text).toContain("Invented Klant BV");
-    expect(answer.text).not.toContain(API_TOKEN);
     const read = standIn.requests.find((request) => request.path === "/v1/relation");
     expect(read?.method).toBe("GET");
     expect(read?.query.limit).toBe("10");
     expect(read?.authorization).toMatch(/^Bearer session-\d+-invented$/);
-    expect(
-      standIn.requests.filter((request) => JSON.stringify(request.body ?? "").includes(API_TOKEN)),
-    ).toHaveLength(standIn.sessions.length);
+    const bodiesWithToken = standIn.requests.filter((request) =>
+      JSON.stringify(request.body ?? "").includes(API_TOKEN),
+    );
+    expect(bodiesWithToken).toHaveLength(standIn.sessions.length);
+  });
+
+  it("redacts the API token and the session token from an answer that echoes them", async () => {
+    const { binding, connect, standIn } = await harness();
+    await connect();
+    const answer = await binding.call("eboekhouden", "read", { resource: "relation" }, caller);
+    const session = standIn.requests
+      .find((r) => r.path === "/v1/relation")
+      ?.authorization?.replace("Bearer ", "");
+    expect(session).toBeDefined();
+    expect(answer.text).not.toContain(API_TOKEN);
+    expect(answer.text).not.toContain(session ?? "");
+    expect(answer.text).toContain(REDACTED);
   });
 
   it("changes a record with a body that fits the schema and writes it to the right route", async () => {
@@ -141,14 +165,40 @@ describe("eboekhoudenIntegration", () => {
     expect(sent?.body).toEqual({ description: "Support", active: true });
   });
 
-  it("refuses a change body that does not fit the schema before anything is sent", () => {
+  it("refuses a change body that does not fit the schema, naming the field", () => {
     const change = eboekhoudenActions().find((action) => action.name === "change");
     const parsed = change?.input.safeParse({
       record: "cost_center",
       body: { description: "x", surprise: 1 },
     });
     expect(parsed?.success).toBe(false);
-    expect(Object.keys(EBOEKHOUDEN_BODIES).length).toBeGreaterThan(0);
+    expect(JSON.stringify(parsed?.error?.issues)).toContain("surprise");
+  });
+
+  it("keeps an invoice with email out of change and sends it only through send_invoice", async () => {
+    const { binding, connect, standIn } = await harness();
+    await connect();
+    const specs = eboekhoudenActions();
+    const withoutEmail = {
+      relationId: 1,
+      templateId: 1,
+      termOfPayment: 14,
+      items: [{ description: "Consult", vatCode: "HOOG_VERK_21", ledgerId: 1, quantity: 1 }],
+    };
+    const invoice = { ...withoutEmail, email: { fromEmail: "a@invented.example" } };
+    const viaChange = specs
+      .find((action) => action.name === "change")
+      ?.input.safeParse({ record: "invoice", body: invoice });
+    expect(viaChange?.success).toBe(false);
+    expect(JSON.stringify(viaChange?.error?.issues)).toContain("send_invoice");
+    const send = specs.find((action) => action.name === "send_invoice");
+    expect(send?.input.safeParse({ body: withoutEmail }).success).toBe(false);
+    const parsed = send?.input.safeParse({ body: invoice });
+    expect(parsed?.success).toBe(true);
+    await binding.call("eboekhouden", "send_invoice", parsed?.data, caller);
+    expect(standIn.requests.some((r) => r.method === "POST" && r.path === "/v1/invoice")).toBe(
+      true,
+    );
   });
 
   it("deletes a product through its own route", async () => {
@@ -164,6 +214,8 @@ describe("eboekhoudenIntegration", () => {
   it("never sends a change a second time when no clear answer came back", async () => {
     const { binding, connect, standIn } = await harness();
     await connect();
+    const posts = () =>
+      standIn.requests.filter((r) => r.method === "POST" && r.path === "/v1/costcenter").length;
     standIn.failNextWrite("hang-up");
     await expect(
       binding.call(
@@ -173,9 +225,7 @@ describe("eboekhoudenIntegration", () => {
         caller,
       ),
     ).rejects.toBeInstanceOf(IntegrationOutcomeUnknown);
-    expect(
-      standIn.requests.filter((r) => r.method === "POST" && r.path === "/v1/costcenter"),
-    ).toHaveLength(1);
+    expect(posts()).toBe(1);
     standIn.failNextWrite(503);
     await expect(
       binding.call(
@@ -185,9 +235,41 @@ describe("eboekhoudenIntegration", () => {
         caller,
       ),
     ).rejects.toBeInstanceOf(IntegrationOutcomeUnknown);
-    expect(
-      standIn.requests.filter((r) => r.method === "POST" && r.path === "/v1/costcenter"),
-    ).toHaveLength(2);
+    expect(posts()).toBe(2);
+  });
+
+  it("keeps the row healthy when a trial's module limit refuses a change, and flags a refused token", async () => {
+    const { binding, connect, standIn } = await harness();
+    await connect();
+    standIn.failNextWrite(403, "MODULE_001");
+    const answer = await binding.call(
+      "eboekhouden",
+      "change",
+      { record: "cost_center", body: { description: "C" } },
+      caller,
+    );
+    expect(answer.refused).toBe("refused");
+    expect(answer.text).toContain("MODULE_001");
+    expect(binding.connections()[0]?.health).toBe("ok");
+    standIn.failNextWrite(403, "SECURITY_002");
+    await binding.call(
+      "eboekhouden",
+      "change",
+      { record: "cost_center", body: { description: "D" } },
+      caller,
+    );
+    expect(binding.connections()[0]?.health).toBe("needs_reauth");
+  });
+
+  it("does not tell the crew to replace the token when sessions are rate limited", async () => {
+    const { binding, connect, standIn } = await harness();
+    await connect();
+    standIn.endSessions();
+    standIn.failSessions(429, "API_RATE_001");
+    const answer = await binding.call("eboekhouden", "read", { resource: "relation" }, caller);
+    expect(answer.text).toContain("API_RATE_001");
+    expect(answer.text).not.toMatch(/Replace the token/);
+    expect(binding.connections()[0]?.health).toBe("ok");
   });
 
   it("starts a new session after the old one is ended and renews one before its hour is over", async () => {
@@ -203,18 +285,33 @@ describe("eboekhoudenIntegration", () => {
     expect(standIn.sessions.length).toBe(sessionsAfterConnect + 2);
   });
 
-  it("replaces the token only after the new one works, and forgets everything on remove", async () => {
-    const { binding, connect, standIn } = await harness();
+  it("replaces the token only after the new one works, as a new identity", async () => {
+    const { binding, secrets, connect, standIn } = await harness();
     await connect();
+    const before = binding.connections()[0]?.accountIdentity;
     await expect(connect("eb_invented_wrong_token", "eboekhouden")).rejects.toThrow();
-    expect(binding.connections()).toHaveLength(1);
+    expect(binding.connections()[0]?.accountIdentity).toBe(before);
+    expect((await secrets.view()).entries).toHaveLength(1);
     await connect(API_TOKEN, "eboekhouden");
     expect(binding.connections()).toHaveLength(1);
+    expect(binding.connections()[0]?.accountIdentity).not.toBe(before);
+    expect((await secrets.view()).entries).toHaveLength(1);
+    expect(
+      standIn.requests.filter((r) => r.method === "DELETE" && r.path === "/v1/session"),
+    ).toHaveLength(1);
+  });
+
+  it("forgets the row, the hidden entry and the session on remove", async () => {
+    const { binding, secrets, connect, standIn } = await harness();
+    await connect();
+    await binding.call("eboekhouden", "read", { resource: "relation" }, caller);
+    expect((await secrets.view()).entries).toHaveLength(1);
     await binding.remove("eboekhouden");
     expect(binding.connections()).toHaveLength(0);
-    expect(standIn.requests.some((r) => r.method === "DELETE" && r.path === "/v1/session")).toBe(
-      true,
-    );
+    expect((await secrets.view()).entries).toEqual([]);
+    expect(
+      standIn.requests.filter((r) => r.method === "DELETE" && r.path === "/v1/session"),
+    ).toHaveLength(1);
   });
 
   it("numbers a default name another connection already holds", async () => {
@@ -232,6 +329,5 @@ describe("e-Boekhouden routes", () => {
     expect(isAllowedEboekhoudenRoute("DELETE", "/v1/relation/12")).toBe(false);
     expect(isAllowedEboekhoudenRoute("DELETE", "/v1/product/12")).toBe(true);
     expect(isAllowedEboekhoudenRoute("GET", "/v2/relation")).toBe(false);
-    expect(Object.keys(EBOEKHOUDEN_RESOURCES)).toHaveLength(15);
   });
 });

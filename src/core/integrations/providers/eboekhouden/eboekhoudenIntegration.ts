@@ -19,6 +19,7 @@ import {
   type EboekhoudenChangeInput,
   type EboekhoudenReadInput,
   type EboekhoudenRemoveInput,
+  type EboekhoudenSendInvoiceInput,
   eboekhoudenActions,
   eboekhoudenFieldGuide,
   readRequest,
@@ -29,11 +30,12 @@ import {
   type EboekhoudenBrokerResponse,
   eboekhoudenSecretBroker,
 } from "./broker";
+import { EBOEKHOUDEN_WRITE_PATHS } from "./openapi";
 import { type EboekhoudenRecord, EboekhoudenStore } from "./store";
 
 /**
  * e-Boekhouden as an Integrations kind (docs/integrations.md, "e-Boekhouden"): one row per
- * administration, each with its API token kept as a hidden Secrets entry and spent only through the
+ * API token, kept as a hidden Secrets entry and spent only through the
  * `eboekhouden-api` broker, so no token or session token ever reaches this code.
  */
 
@@ -56,7 +58,7 @@ export type EboekhoudenIntegrationOptions = {
 
 export type EboekhoudenIntegrationBinding = IntegrationBinding & {
   /**
-   * Check a token, keep it and add a row for the administration it reaches (or, with `replace`,
+   * Check a token, keep it and add a row for it (or, with `replace`,
    * give that row the new token). `nameFree` says whether another connection holds a name.
    */
   connect(
@@ -66,27 +68,8 @@ export type EboekhoudenIntegrationBinding = IntegrationBinding & {
   ): Promise<{ id: string }>;
 };
 
-type ApiAdministration = { guid: string; company: string };
-
 function refusal(text: string): IntegrationAnswer {
   return { text, refused: "refused" };
-}
-
-/** The first administration of `GET /v1/administration`, whose fields e-Boekhouden writes in either case. */
-function firstAdministration(body: unknown): ApiAdministration | undefined {
-  if (!body || typeof body !== "object") return undefined;
-  const record = body as Record<string, unknown>;
-  const items = record.items ?? record.Items;
-  if (!Array.isArray(items)) return undefined;
-  for (const item of items) {
-    if (!item || typeof item !== "object") continue;
-    const fields = item as Record<string, unknown>;
-    const guid = fields.guid ?? fields.Guid;
-    const company = fields.company ?? fields.Company;
-    if (typeof guid === "string" && guid.length > 0 && typeof company === "string")
-      return { guid, company: company.trim() || EBOEKHOUDEN_NAME };
-  }
-  return undefined;
 }
 
 /** What e-Boekhouden said was wrong, in its own words, short enough to read. */
@@ -136,7 +119,7 @@ export function eboekhoudenIntegration(
   );
   const actions = eboekhoudenActions();
   const about = eboekhoudenFieldGuide();
-  /** Rows being connected or removed, so two windows never keep the same administration twice. */
+  /** Rows being connected or removed, so two windows never change the rows together. */
   let lock: Promise<unknown> = Promise.resolve();
   const exclusive = <T>(run: () => Promise<T>): Promise<T> => {
     const next = lock.then(run, run);
@@ -180,13 +163,30 @@ export function eboekhoudenIntegration(
     options.changed();
   }
 
-  /** Health a response tells of: a token e-Boekhouden refuses needs a new one, a quiet service is only unavailable. */
-  function healthOf(response: EboekhoudenBrokerResponse): ForgeSignInState {
+  /**
+   * Whether e-Boekhouden refused the token itself. A rate limit, a server error, an administration
+   * not activated or not reachable (SECURITY_004 to 006) and a trial's module limit (MODULE_*) say
+   * nothing about the token, so the row keeps its health and the person reads e-Boekhouden's words.
+   */
+  function tokenRefused(response: EboekhoudenBrokerResponse): boolean {
+    if (response.ok || response.noAnswer) return false;
+    const body = response.body;
+    const code =
+      body && typeof body === "object"
+        ? String(
+            (body as Record<string, unknown>).code ?? (body as Record<string, unknown>).Code ?? "",
+          )
+        : "";
+    if (/^(MODULE_|SECURITY_00[456])/.test(code)) return false;
+    if (response.stage === "session") return [400, 401, 403].includes(response.status);
+    return response.status === 401 || response.status === 403;
+  }
+
+  /** The health a response tells of, or none when it says nothing about the token. */
+  function healthOf(response: EboekhoudenBrokerResponse): ForgeSignInState | undefined {
     if (response.ok) return "ok";
-    if (response.stage === "session" && response.status > 0 && response.status < 500)
-      return "needs_reauth";
-    if (response.status === 401 || response.status === 403) return "needs_reauth";
-    return "unavailable";
+    if (tokenRefused(response)) return "needs_reauth";
+    return response.noAnswer || response.status >= 500 ? "unavailable" : undefined;
   }
 
   async function connect(
@@ -211,11 +211,13 @@ export function eboekhoudenIntegration(
       if (!keyRef) throw new Error(m.integrationsEboekhoudenErrorSecretsLocked());
       const keep = keyRef;
       const drop = () => options.keys.forgetHidden(keep).catch(() => false);
+      // A token that reaches only some of the API still connects: the check is the session plus
+      // one small read any token may make, not the administration list, which only accountants get.
       const { state, result } = await use(
         keep,
-        { method: "GET", path: "/v1/administration", fresh: true },
+        { method: "GET", path: "/v1/ledger", query: { limit: "1" }, fresh: true },
         // i18n-exempt: internal broker audit reason
-        "Check the e-Boekhouden API token and read its administration",
+        "Check the e-Boekhouden API token",
       );
       if (state !== "completed" || !result) {
         await drop();
@@ -227,41 +229,14 @@ export function eboekhoudenIntegration(
       }
       if (!result.ok) {
         await drop();
-        const refused =
-          result.stage === "session"
-            ? result.status > 0 && result.status < 500
-            : result.status === 401 || result.status === 403;
-        throw new Error(
-          refused
-            ? m.integrationsEboekhoudenErrorRejected()
-            : m.integrationsEboekhoudenErrorUnreachable(),
-        );
-      }
-      const administration = firstAdministration(result.body);
-      if (!administration) {
-        await drop();
-        throw new Error(m.integrationsEboekhoudenErrorNoAdministration());
-      }
-      const sameAdministration = rows.find((row) => row.administration === administration.guid);
-      if (target) {
-        if (target.administration !== administration.guid) {
-          await drop();
-          throw new Error(
-            m.integrationsEboekhoudenErrorOtherAdministration({ company: target.company }),
-          );
-        }
-      } else if (sameAdministration) {
-        await drop();
-        throw new Error(
-          m.integrationsEboekhoudenErrorAlreadyConnected({ company: sameAdministration.company }),
-        );
+        if (tokenRefused(result)) throw new Error(m.integrationsEboekhoudenErrorRejected());
+        const words = apiWords(result.body);
+        throw new Error(words || m.integrationsEboekhoudenErrorUnreachable());
       }
       const id = target?.id ?? nextId(rows);
       const next: EboekhoudenRecord = {
         id,
         name: target?.name ?? nextName(rows, nameFree),
-        administration: administration.guid,
-        company: administration.company.slice(0, 200),
         keyRef: keep,
         connectedAt: target?.connectedAt ?? now(),
         health: "ok",
@@ -326,13 +301,17 @@ export function eboekhoudenIntegration(
       );
     }
     if (result.stage === "session" && !result.ok) {
-      setHealth(row.id, healthOf(result));
+      const health = healthOf(result);
+      if (health) setHealth(row.id, health);
+      if (result.noAnswer)
+        // i18n-exempt: refusal served to the crew
+        return refusal("e-Boekhouden did not answer the sign-in; nothing was sent. Try again.");
       return refusal(
-        result.noAnswer
+        tokenRefused(result)
           ? // i18n-exempt: refusal served to the crew
-            "e-Boekhouden did not answer the sign-in; nothing was sent. Try again."
+            `e-Boekhouden refused the API token. ${sentWords(result)} Nothing was sent. Replace the token in Settings -> Integrations.`
           : // i18n-exempt: refusal served to the crew
-            `e-Boekhouden refused the API token (${result.status}); nothing was sent. Replace the token in Settings -> Integrations.`,
+            `e-Boekhouden would not start a session. ${sentWords(result)} Nothing was sent.`,
       );
     }
     if (result.noAnswer) {
@@ -350,7 +329,7 @@ export function eboekhoudenIntegration(
       setHealth(row.id, "ok");
       return answerOf(result.body);
     }
-    if (result.status === 401 || result.status === 403) setHealth(row.id, "needs_reauth");
+    if (tokenRefused(result)) setHealth(row.id, "needs_reauth");
     if (writes && result.status >= 500)
       throw new IntegrationOutcomeUnknown(
         // i18n-exempt: refusal served to the crew
@@ -375,8 +354,9 @@ export function eboekhoudenIntegration(
       return store.read().map((row) => ({
         id: row.id,
         name: row.name,
-        account: m.integrationsEboekhoudenRowSummary({ company: row.company }),
-        accountIdentity: row.administration,
+        account: null,
+        // The kept token's own entry, so a replaced token is a new identity with no standing yes.
+        accountIdentity: row.keyRef,
         health: row.health,
         actions,
         about,
@@ -388,11 +368,12 @@ export function eboekhoudenIntegration(
       if (!row) return;
       const { state, result } = await use(
         row.keyRef,
-        { method: "GET", path: "/v1/administration", fresh: true },
+        { method: "GET", path: "/v1/ledger", query: { limit: "1" }, fresh: true },
         // i18n-exempt: internal broker audit reason
         "Check the e-Boekhouden API token",
       );
-      setHealth(row.id, state === "completed" && result ? healthOf(result) : "unavailable");
+      const health = state === "completed" && result ? healthOf(result) : "unavailable";
+      if (health) setHealth(row.id, health);
     },
 
     async remove(id) {
@@ -426,6 +407,15 @@ export function eboekhoudenIntegration(
           { ...changeRequest(change), body: change.body },
           // i18n-exempt: internal broker audit reason
           `Change a ${change.record} in e-Boekhouden`,
+        );
+      }
+      if (action === "send_invoice") {
+        const { body } = input as EboekhoudenSendInvoiceInput;
+        return send(
+          row,
+          { method: "POST", path: EBOEKHOUDEN_WRITE_PATHS.invoice, body },
+          // i18n-exempt: internal broker audit reason
+          "Create an invoice in e-Boekhouden and e-mail it to the customer",
         );
       }
       if (action === "remove") {

@@ -76,6 +76,7 @@ import {
   SettingError,
   SettingRow,
 } from "./settingRows";
+import { useEboekhoudenForm } from "./useEboekhoudenForm";
 import "../accounts/connectChips.css";
 import "./forges.css";
 
@@ -175,21 +176,6 @@ export function IntegrationsTab(
   /** Read-only Bank setup/linking is open, or renewing an existing bank row by id. */
   const [bankOpen, setBankOpen] = useState<string | true | null>(null);
   const bankChip = useRef<HTMLButtonElement>(null);
-  const [eboekhoudenOpen, setEboekhoudenOpen] = useState<string | true | null>(null);
-  const eboekhoudenChip = useRef<HTMLButtonElement>(null);
-  const closeEboekhouden = (next?: IntegrationsView) => {
-    if (next) setView(next);
-    else if (eboekhoudenOpen === true) eboekhoudenChip.current?.focus();
-    setEboekhoudenOpen(null);
-  };
-  const toggleEboekhouden = () => {
-    setError(null);
-    setAdding(false);
-    setSetup(false);
-    setOnePasswordSetup(null);
-    setBankOpen(null);
-    setEboekhoudenOpen((cur) => (cur === true ? null : true));
-  };
   const hostSignIn = useForgeHostSignIn();
   const clickup = useClickUpSetup(loaded, setView);
   const pending = useShellStore((s) => s.pendingForgeSignIn);
@@ -489,6 +475,18 @@ export function IntegrationsTab(
       go: false,
     });
   }, [mcpArrival, loaded, openMcpForm]);
+  const eboekhouden = useEboekhoudenForm({
+    loaded,
+    othersOpen: adding || setup || bankOpen !== null || onePasswordSetup !== null,
+    closeOthers: () => {
+      setError(null);
+      setAdding(false);
+      setSetup(false);
+      setOnePasswordSetup(null);
+      setBankOpen(null);
+    },
+    setView,
+  });
   // A card's Bank (`settingsItem` "bank") opens Bank's setup; linking stays the captain's press.
   const bankArrival = useShellStore(
     (s) => s.settingsItem?.section === "integrations" && s.settingsItem.item === "bank",
@@ -713,7 +711,7 @@ export function IntegrationsTab(
                   : integration.kind === "clickup"
                     ? () => clickup.setOpen(integration.id)
                     : integration.kind === "eboekhouden"
-                      ? () => setEboekhoudenOpen(integration.id)
+                      ? () => eboekhouden.setOpen(integration.id)
                     : integration.host
                       ? () => hostSignIn.connect(integration.host ?? "")
                       : () => beginSignIn(integration.kind)
@@ -782,11 +780,11 @@ export function IntegrationsTab(
             }}
           />
         )}
-        {integration.kind === "eboekhouden" && eboekhoudenOpen === integration.id && (
+        {integration.kind === "eboekhouden" && eboekhouden.open === integration.id && (
           <EboekhoudenSetup
             key={`replace-${integration.id}`}
             replace={integration.id}
-            onClose={closeEboekhouden}
+            onClose={eboekhouden.close}
           />
         )}
         {integration.kind === "bank" && bankOpen === integration.id && (
@@ -1009,7 +1007,7 @@ export function IntegrationsTab(
     adding ||
     bankOpen === true ||
     clickup.open === true ||
-    eboekhoudenOpen === true ||
+    eboekhouden.open === true ||
     (setup && !googleRow) ||
     (notice !== null && !view.integrations.some((row) => row.kind === notice)) ||
     (browser !== null && !view.integrations.some((row) => row.kind === browser));
@@ -1131,9 +1129,9 @@ export function IntegrationsTab(
                       />
                     ) : kind.kind === "eboekhouden" ? (
                       <EboekhoudenChip
-                        chipRef={eboekhoudenChip}
-                        open={eboekhoudenOpen === true}
-                        onToggle={toggleEboekhouden}
+                        chipRef={eboekhouden.chip}
+                        open={eboekhouden.open === true}
+                        onToggle={() => eboekhouden.toggle()}
                       />
                     ) : kind.kind === "google" && googleNeedsSetup ? (
                       <button
@@ -1331,8 +1329,8 @@ export function IntegrationsTab(
                 </div>
               </div>
             )}
-            {eboekhoudenOpen === true && (
-              <EboekhoudenSetup key="new-eboekhouden" onClose={closeEboekhouden} />
+            {eboekhouden.open === true && (
+              <EboekhoudenSetup key="new-eboekhouden" onClose={eboekhouden.close} />
             )}
             {bankOpen === true && (
               <BankSetup

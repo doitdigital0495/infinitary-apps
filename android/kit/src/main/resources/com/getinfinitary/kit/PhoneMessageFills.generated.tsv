@@ -2268,21 +2268,18 @@ integrationsConnectOfferTitle	name
 integrationsEboekhoudenActionChange		
 integrationsEboekhoudenActionRead		
 integrationsEboekhoudenActionRemove		
+integrationsEboekhoudenActionSendInvoice		
 integrationsEboekhoudenCancel		
 integrationsEboekhoudenChip		
 integrationsEboekhoudenConnect		
 integrationsEboekhoudenConnecting		
-integrationsEboekhoudenErrorAlreadyConnected	company	
-integrationsEboekhoudenErrorNoAdministration		
 integrationsEboekhoudenErrorNoSecrets		
 integrationsEboekhoudenErrorNotConnected		
-integrationsEboekhoudenErrorOtherAdministration	company	
 integrationsEboekhoudenErrorRejected		
 integrationsEboekhoudenErrorSecretsLocked		
 integrationsEboekhoudenErrorTokenEmpty		
 integrationsEboekhoudenErrorUnreachable		
 integrationsEboekhoudenReplace		
-integrationsEboekhoudenRowSummary	company	
 integrationsEboekhoudenSaveToken		
 integrationsEboekhoudenToken		
 integrationsEboekhoudenTokenHint		

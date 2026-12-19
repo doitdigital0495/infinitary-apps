@@ -78086,6 +78086,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Delete cost centers and products`;
   }
+  function integrationsEboekhoudenActionSendInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء فاتورة وإرسالها بالبريد إلى العميل`;
+      case "de":
+        return `Rechnung per E-Mail an einen Kunden senden`;
+      case "es":
+        return `Enviar una factura por correo a un cliente`;
+      case "fr":
+        return `Envoyer une facture par e-mail à un client`;
+      case "ja":
+        return `請求書を顧客にメール送信`;
+      case "ko":
+        return `청구서를 고객에게 이메일로 보내기`;
+      case "pt-BR":
+        return `Enviar uma fatura por e-mail a um cliente`;
+      case "ru":
+        return `Отправить счёт клиенту по почте`;
+      case "vi":
+        return `Gửi hóa đơn qua email cho khách hàng`;
+      case "zh-Hans":
+        return `通过电子邮件向客户发送发票`;
+      case "zh-Hant":
+        return `透過電子郵件向客戶寄送發票`;
+      case "en-XA":
+        return `[É-ɱáîļ áñ îñṽöîçé ţö á çûšţöɱéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮E-mail an invoice to a customer‬`;
+    }
+    return `E-mail an invoice to a customer`;
+  }
   function integrationsEboekhoudenCancel() {
     switch (currentLanguage()) {
       case "ar":
@@ -78210,69 +78241,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connecting…`;
   }
-  function integrationsEboekhoudenErrorAlreadyConnected(input2) {
-    const company = input2.company;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${company} مرتبطة بالفعل. استبدل رمزها بدلًا من ذلك.`;
-      case "de":
-        return `${company} ist bereits verbunden. Ersetze stattdessen den Token.`;
-      case "es":
-        return `${company} ya está conectada. Reemplaza su token en su lugar.`;
-      case "fr":
-        return `${company} est déjà connectée. Remplacez plutôt son jeton.`;
-      case "ja":
-        return `${company} は接続済みです。代わりにトークンを置換してください。`;
-      case "ko":
-        return `${company}은(는) 이미 연결되어 있습니다. 대신 토큰을 교체하세요.`;
-      case "pt-BR":
-        return `${company} já está conectada. Substitua o token dela.`;
-      case "ru":
-        return `${company} уже подключена. Замените её токен.`;
-      case "vi":
-        return `${company} đã được kết nối. Hãy thay mã thông báo của nó.`;
-      case "zh-Hans":
-        return `${company} 已连接。请改为更换它的令牌。`;
-      case "zh-Hant":
-        return `${company} 已連線。請改為更換它的權杖。`;
-      case "en-XA":
-        return `[${company} îš áļŕéáðý çöññéçţéð. Ŕéþļáçé îţš ţöķéñ îñšţéáð. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${company}‮ is already connected. Replace its token instead.‬`;
-    }
-    return `${company} is already connected. Replace its token instead.`;
-  }
-  function integrationsEboekhoudenErrorNoAdministration() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `قبل e-Boekhouden الرمز لكنه لم يعرض أي إدارة له.`;
-      case "de":
-        return `e-Boekhouden hat den Token angenommen, aber keine Administration dafür aufgeführt.`;
-      case "es":
-        return `e-Boekhouden aceptó el token pero no listó ninguna administración para él.`;
-      case "fr":
-        return `e-Boekhouden a accepté le jeton mais n'a listé aucune administration pour lui.`;
-      case "ja":
-        return `e-Boekhouden はトークンを受け付けましたが、対応する管理が一覧に出ませんでした。`;
-      case "ko":
-        return `e-Boekhouden이 토큰을 받았지만 해당하는 관리 항목을 나열하지 않았습니다.`;
-      case "pt-BR":
-        return `O e-Boekhouden aceitou o token, mas não listou nenhuma administração para ele.`;
-      case "ru":
-        return `e-Boekhouden принял токен, но не показал для него ни одной администрации.`;
-      case "vi":
-        return `e-Boekhouden đã nhận mã thông báo nhưng không liệt kê đơn vị quản lý nào cho nó.`;
-      case "zh-Hans":
-        return `e-Boekhouden 接受了该令牌，但没有列出对应的管理账套。`;
-      case "zh-Hant":
-        return `e-Boekhouden 接受了該權杖，但沒有列出對應的管理帳套。`;
-      case "en-XA":
-        return `[é-Ɓöéķĥöûðéñ áççéþţéð ţĥé ţöķéñ ƀûţ ļîšţéð ñö áðɱîñîšţŕáţîöñ ƒöŕ îţ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮e-Boekhouden accepted the token but listed no administration for it.‬`;
-    }
-    return `e-Boekhouden accepted the token but listed no administration for it.`;
-  }
   function integrationsEboekhoudenErrorNoSecrets() {
     switch (currentLanguage()) {
       case "ar":
@@ -78334,38 +78302,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮That e-Boekhouden connection no longer exists.‬`;
     }
     return `That e-Boekhouden connection no longer exists.`;
-  }
-  function integrationsEboekhoudenErrorOtherAdministration(input2) {
-    const company = input2.company;
-    switch (currentLanguage()) {
-      case "ar":
-        return `هذا الرمز يخص إدارة أخرى. الصق رمزًا لـ ${company} أو اربطه كصف جديد.`;
-      case "de":
-        return `Dieser Token gehört zu einer anderen Administration. Füge einen Token für ${company} ein oder verbinde ihn als neue Zeile.`;
-      case "es":
-        return `Este token pertenece a otra administración. Pega un token de ${company} o conéctalo como una fila nueva.`;
-      case "fr":
-        return `Ce jeton appartient à une autre administration. Collez un jeton pour ${company}, ou connectez-le comme nouvelle ligne.`;
-      case "ja":
-        return `このトークンは別の管理のものです。${company} のトークンを貼り付けるか、新しい行として接続してください。`;
-      case "ko":
-        return `이 토큰은 다른 관리 항목의 것입니다. ${company}의 토큰을 붙여넣거나 새 행으로 연결하세요.`;
-      case "pt-BR":
-        return `Este token pertence a outra administração. Cole um token de ${company} ou conecte-o como uma nova linha.`;
-      case "ru":
-        return `Этот токен относится к другой администрации. Вставьте токен для ${company} или подключите его новой строкой.`;
-      case "vi":
-        return `Mã thông báo này thuộc đơn vị quản lý khác. Hãy dán mã của ${company} hoặc kết nối nó thành một hàng mới.`;
-      case "zh-Hans":
-        return `此令牌属于另一个管理账套。请粘贴 ${company} 的令牌，或将其连接为新的一行。`;
-      case "zh-Hant":
-        return `此權杖屬於另一個管理帳套。請貼上 ${company} 的權杖，或將其連線為新的一列。`;
-      case "en-XA":
-        return `[Ţĥîš ţöķéñ ƀéļöñĝš ţö áñöţĥéŕ áðɱîñîšţŕáţîöñ. Þášţé á ţöķéñ ƒöŕ ${company}, öŕ çöññéçţ îţ áš á ñéŵ ŕöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This token belongs to another administration. Paste a token for ‬${company}‮, or connect it as a new row.‬`;
-    }
-    return `This token belongs to another administration. Paste a token for ${company}, or connect it as a new row.`;
   }
   function integrationsEboekhoudenErrorRejected() {
     switch (currentLanguage()) {
@@ -78521,38 +78457,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Replace token‬`;
     }
     return `Replace token`;
-  }
-  function integrationsEboekhoudenRowSummary(input2) {
-    const company = input2.company;
-    switch (currentLanguage()) {
-      case "ar":
-        return `الإدارة ${company}`;
-      case "de":
-        return `Administration ${company}`;
-      case "es":
-        return `Administración ${company}`;
-      case "fr":
-        return `Administration ${company}`;
-      case "ja":
-        return `管理 ${company}`;
-      case "ko":
-        return `관리 ${company}`;
-      case "pt-BR":
-        return `Administração ${company}`;
-      case "ru":
-        return `Администрация ${company}`;
-      case "vi":
-        return `Đơn vị ${company}`;
-      case "zh-Hans":
-        return `管理账套 ${company}`;
-      case "zh-Hant":
-        return `管理帳套 ${company}`;
-      case "en-XA":
-        return `[Åðɱîñîšţŕáţîöñ ${company} ~~~~~]`;
-      case "ar-XB":
-        return `‮Administration ‬${company}`;
-    }
-    return `Administration ${company}`;
   }
   function integrationsEboekhoudenSaveToken() {
     switch (currentLanguage()) {
@@ -224832,21 +224736,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsEboekhoudenActionChange,
     integrationsEboekhoudenActionRead,
     integrationsEboekhoudenActionRemove,
+    integrationsEboekhoudenActionSendInvoice,
     integrationsEboekhoudenCancel,
     integrationsEboekhoudenChip,
     integrationsEboekhoudenConnect,
     integrationsEboekhoudenConnecting,
-    integrationsEboekhoudenErrorAlreadyConnected,
-    integrationsEboekhoudenErrorNoAdministration,
     integrationsEboekhoudenErrorNoSecrets,
     integrationsEboekhoudenErrorNotConnected,
-    integrationsEboekhoudenErrorOtherAdministration,
     integrationsEboekhoudenErrorRejected,
     integrationsEboekhoudenErrorSecretsLocked,
     integrationsEboekhoudenErrorTokenEmpty,
     integrationsEboekhoudenErrorUnreachable,
     integrationsEboekhoudenReplace,
-    integrationsEboekhoudenRowSummary,
     integrationsEboekhoudenSaveToken,
     integrationsEboekhoudenToken,
     integrationsEboekhoudenTokenHint,
@@ -231263,21 +231164,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsEboekhoudenActionChange": [],
     "integrationsEboekhoudenActionRead": [],
     "integrationsEboekhoudenActionRemove": [],
+    "integrationsEboekhoudenActionSendInvoice": [],
     "integrationsEboekhoudenCancel": [],
     "integrationsEboekhoudenChip": [],
     "integrationsEboekhoudenConnect": [],
     "integrationsEboekhoudenConnecting": [],
-    "integrationsEboekhoudenErrorAlreadyConnected": ["company"],
-    "integrationsEboekhoudenErrorNoAdministration": [],
     "integrationsEboekhoudenErrorNoSecrets": [],
     "integrationsEboekhoudenErrorNotConnected": [],
-    "integrationsEboekhoudenErrorOtherAdministration": ["company"],
     "integrationsEboekhoudenErrorRejected": [],
     "integrationsEboekhoudenErrorSecretsLocked": [],
     "integrationsEboekhoudenErrorTokenEmpty": [],
     "integrationsEboekhoudenErrorUnreachable": [],
     "integrationsEboekhoudenReplace": [],
-    "integrationsEboekhoudenRowSummary": ["company"],
     "integrationsEboekhoudenSaveToken": [],
     "integrationsEboekhoudenToken": [],
     "integrationsEboekhoudenTokenHint": [],

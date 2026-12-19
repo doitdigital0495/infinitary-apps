@@ -4,9 +4,13 @@
       "id": "eboekhouden-integration",
       "kind": "feature",
       "title": "Connect e-Boekhouden from Settings",
-      "body": "In Settings under Integrations, choose e-Boekhouden, paste your API token and connect. The token is kept hidden in Secrets, never shown again, and used only to start a session with e-Boekhouden. Your first mate and crew can then read records, create or update relations, products, ledgers, cost centers, members, mutations and invoices after asking you, and delete cost centers and products once you turn that on.",
+      "body": "In Settings under Integrations, choose e-Boekhouden, paste your API token and connect. The token is kept hidden in Secrets, never shown again, and used only to start a session with e-Boekhouden. Your first mate and crew can then read records, create or update relations, products, ledgers, cost centers, members, mutations and invoices after asking you, and delete cost centers and products once you turn that on. Sending an invoice by e-mail is its own action with its own rule.",
       "area": "settings",
-      "noPicture": "A new chip and a one-field form in Settings; no picture was captured because the app could not be launched on the machine that built it.",
+      "picture": {
+        "dark": "eboekhouden-integration-dark.webp",
+        "light": "eboekhouden-integration-light.webp",
+        "alt": "Settings, Integrations: a connected e-Boekhouden row marked Signed in with 3 actions, above the row of chips that includes e-Boekhouden"
+      },
       "docsSite": [
         "integrations"
       ],

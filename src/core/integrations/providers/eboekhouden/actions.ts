@@ -75,10 +75,33 @@ const changeInput = z
       });
       return;
     }
+    // An invoice with `email` is mailed to the customer at once, which only send_invoice does.
+    if (input.record === "invoice" && "email" in input.body)
+      ctx.addIssue({
+        code: "custom",
+        // i18n-exempt: words served to the crew, which stay English
+        message: "An invoice with email is mailed to the customer: create it with send_invoice.",
+      });
     for (const message of checkAgainst(schema, input.body))
       ctx.addIssue({ code: "custom", message });
   });
 export type EboekhoudenChangeInput = z.infer<typeof changeInput>;
+
+const sendInvoiceInput = z
+  .strictObject({ body: z.record(z.string(), z.unknown()) })
+  .superRefine((input, ctx) => {
+    if (typeof input.body.email !== "object" || input.body.email === null)
+      ctx.addIssue({
+        code: "custom",
+        // i18n-exempt: words served to the crew, which stay English
+        message: "send_invoice needs body.email, which names how the invoice is mailed.",
+      });
+    const schema = EBOEKHOUDEN_BODIES.invoice.create;
+    if (schema)
+      for (const message of checkAgainst(schema, input.body))
+        ctx.addIssue({ code: "custom", message });
+  });
+export type EboekhoudenSendInvoiceInput = z.infer<typeof sendInvoiceInput>;
 
 const removeInput = z.strictObject({
   record: z.enum(EBOEKHOUDEN_REMOVE_RECORDS),
@@ -201,11 +224,26 @@ export function eboekhoudenActions(): readonly IntegrationActionSpec[] {
       },
     },
     {
+      name: "send_invoice",
+      label: m.integrationsEboekhoudenActionSendInvoice(),
+      effect: "sends",
+      // i18n-exempt: model-facing action description stays English
+      description:
+        "Create one invoice in e-Boekhouden and e-mail it to the customer's relation at once. body is the invoice with its email part (how it is mailed), checked against e-Boekhouden's published schema before anything is sent. An invoice without email is made with change. A send whose outcome is unclear is never sent again: read the invoice before trying again.",
+      input: sendInvoiceInput,
+      scope: () => ({
+        key: "invoice-email",
+        // i18n-exempt: words served to the crew, which stay English
+        words: "invoices e-mailed to customers",
+      }),
+    },
+    {
       name: "remove",
       label: m.integrationsEboekhoudenActionRemove(),
       effect: "changes",
       startsOff: true,
-      // Even once switched on, each deletion asks and offers no lasting yes.
+      // Each deletion asks even once switched on: no lasting yes on the card, and Settings refuses
+      // Always allowed for a noLasting action (docs/integrations.md, "The rules").
       noLasting: true,
       // i18n-exempt: model-facing action description stays English
       description:

@@ -8,7 +8,7 @@ import { SettingError } from "./settingRows";
 /**
  * Captain-only setup for e-Boekhouden: one secret field for the API token, or the replacement token
  * of the row `replace` names. The token is typed only into `SecretField`, sent once to the core,
- * kept there as a hidden Secrets entry and cleared from the field at once.
+ * kept there as a hidden Secrets entry and cleared from the field once Connect succeeds.
  */
 export function EboekhoudenSetup({
   replace,

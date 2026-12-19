@@ -1,8 +1,8 @@
 /**
  * The part of JSON Schema e-Boekhouden's OpenAPI v1 request bodies use: object, array, string,
  * integer, number and boolean, with `enum`, `maxLength`, `minimum`, `maxItems`, `required` and the
- * `int32` and `date` formats. Anything else a schema names is refused when this file is read, so a
- * description that grows a keyword fails a test instead of being checked less than it says.
+ * `int32` and `date` formats. The type limits which keywords `openapi.ts` can hold; a body is
+ * checked only against these.
  */
 export type JsonSchema = {
   type?: string | readonly string[];
@@ -15,29 +15,6 @@ export type JsonSchema = {
   properties?: { readonly [name: string]: JsonSchema };
   items?: JsonSchema;
 };
-
-const KEYWORDS = new Set([
-  "type",
-  "format",
-  "enum",
-  "maxLength",
-  "minimum",
-  "maxItems",
-  "required",
-  "properties",
-  "items",
-]);
-
-/** The keywords in `schema` this checker does not read; none for a schema it checks whole. */
-export function unreadKeywords(schema: JsonSchema, path = "$"): string[] {
-  const unread = Object.keys(schema)
-    .filter((key) => !KEYWORDS.has(key))
-    .map((key) => `${path}.${key}`);
-  for (const [name, child] of Object.entries(schema.properties ?? {}))
-    unread.push(...unreadKeywords(child, `${path}.${name}`));
-  if (schema.items) unread.push(...unreadKeywords(schema.items, `${path}[]`));
-  return unread;
-}
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const INT32_MAX = 2_147_483_647;

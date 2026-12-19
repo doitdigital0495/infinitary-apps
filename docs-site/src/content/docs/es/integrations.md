@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "add3c32844603e78"
+    "5d90cfdb5d669706"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -484,11 +484,11 @@ Elige **Reemplazar token** para rotar el token o **Desconectar** para olvidar el
 
 ## e-Boekhouden {#e-boekhouden}
 
-e-Boekhouden conecta tu propia administración de e-Boekhouden mediante su API, una conexión por administración.
+e-Boekhouden conecta tu propia administración de e-Boekhouden mediante su API, una conexión por token de API.
 
 1. En **Conexiones**, elige **e-Boekhouden**.
-2. Pega tu token de API en el campo oculto y elige **Conectar e-Boekhouden**. Infinitary lo comprueba y lo guarda oculto en Secrets.
+2. Pega tu token de API en el campo oculto y elige **Conectar e-Boekhouden**. Infinitary lo comprueba con una lectura pequeña y lo guarda oculto en Secrets.
 
-Tu primer oficial y la tripulación pueden leer registros (pregunta antes), crear o modificar relaciones, productos, cuentas, centros de coste, miembros, asientos y facturas (pregunta antes y los datos se comprueban antes de enviarse) y borrar centros de coste y productos (desactivado hasta que lo actives). Un cambio sin respuesta clara nunca se envía dos veces.
+Tu primer oficial y la tripulación pueden leer registros (pregunta antes), crear o modificar relaciones, productos, cuentas, centros de coste, miembros, asientos y facturas (pregunta antes y los datos se comprueban antes de enviarse), enviar una factura por correo a un cliente (regla propia, pregunta antes) y borrar centros de coste y productos (desactivado hasta que lo actives, y después cada llamada pregunta). Un cambio sin respuesta clara nunca se envía dos veces.
 
-Elige **Sustituir token** para rotarlo o **Quitar** para olvidarlo.
+Elige **Reemplazar token** en el menú de la fila para rotar el token, o **Cerrar sesión y quitar** para olvidarlo.

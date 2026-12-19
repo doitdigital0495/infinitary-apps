@@ -7,9 +7,6 @@ import { z } from "zod";
 const recordSchema = z.strictObject({
   id: integrationIdSchema,
   name: integrationNameSchema,
-  /** The administration's own id, as `GET /v1/administration` names it. */
-  administration: z.string().min(1).max(64),
-  company: z.string().min(1).max(200),
   /** The hidden Secrets entry that holds the API token; the token itself is never saved here. */
   keyRef: z.string().min(1).max(64),
   connectedAt: z.number(),
@@ -20,7 +17,7 @@ export type EboekhoudenRecord = z.infer<typeof recordSchema>;
 const fileSchema = z.strictObject({ version: z.literal(1), rows: z.array(recordSchema) });
 
 /**
- * `eboekhouden.json` (0600): one record per connected administration, with the reference of its
+ * `eboekhouden.json` (0600): one record per kept API token, with the reference of its
  * hidden token entry and never the token. Settings -> Integrations -> Remove deletes the record and
  * forgets the entry.
  */

@@ -2274,21 +2274,18 @@ public enum PhoneMessages {
     public static func `integrationsEboekhoudenActionChange`() -> String { PhoneWords.format("integrationsEboekhoudenActionChange", []) }
     public static func `integrationsEboekhoudenActionRead`() -> String { PhoneWords.format("integrationsEboekhoudenActionRead", []) }
     public static func `integrationsEboekhoudenActionRemove`() -> String { PhoneWords.format("integrationsEboekhoudenActionRemove", []) }
+    public static func `integrationsEboekhoudenActionSendInvoice`() -> String { PhoneWords.format("integrationsEboekhoudenActionSendInvoice", []) }
     public static func `integrationsEboekhoudenCancel`() -> String { PhoneWords.format("integrationsEboekhoudenCancel", []) }
     public static func `integrationsEboekhoudenChip`() -> String { PhoneWords.format("integrationsEboekhoudenChip", []) }
     public static func `integrationsEboekhoudenConnect`() -> String { PhoneWords.format("integrationsEboekhoudenConnect", []) }
     public static func `integrationsEboekhoudenConnecting`() -> String { PhoneWords.format("integrationsEboekhoudenConnecting", []) }
-    public static func `integrationsEboekhoudenErrorAlreadyConnected`(`company`: String) -> String { PhoneWords.format("integrationsEboekhoudenErrorAlreadyConnected", [`company`]) }
-    public static func `integrationsEboekhoudenErrorNoAdministration`() -> String { PhoneWords.format("integrationsEboekhoudenErrorNoAdministration", []) }
     public static func `integrationsEboekhoudenErrorNoSecrets`() -> String { PhoneWords.format("integrationsEboekhoudenErrorNoSecrets", []) }
     public static func `integrationsEboekhoudenErrorNotConnected`() -> String { PhoneWords.format("integrationsEboekhoudenErrorNotConnected", []) }
-    public static func `integrationsEboekhoudenErrorOtherAdministration`(`company`: String) -> String { PhoneWords.format("integrationsEboekhoudenErrorOtherAdministration", [`company`]) }
     public static func `integrationsEboekhoudenErrorRejected`() -> String { PhoneWords.format("integrationsEboekhoudenErrorRejected", []) }
     public static func `integrationsEboekhoudenErrorSecretsLocked`() -> String { PhoneWords.format("integrationsEboekhoudenErrorSecretsLocked", []) }
     public static func `integrationsEboekhoudenErrorTokenEmpty`() -> String { PhoneWords.format("integrationsEboekhoudenErrorTokenEmpty", []) }
     public static func `integrationsEboekhoudenErrorUnreachable`() -> String { PhoneWords.format("integrationsEboekhoudenErrorUnreachable", []) }
     public static func `integrationsEboekhoudenReplace`() -> String { PhoneWords.format("integrationsEboekhoudenReplace", []) }
-    public static func `integrationsEboekhoudenRowSummary`(`company`: String) -> String { PhoneWords.format("integrationsEboekhoudenRowSummary", [`company`]) }
     public static func `integrationsEboekhoudenSaveToken`() -> String { PhoneWords.format("integrationsEboekhoudenSaveToken", []) }
     public static func `integrationsEboekhoudenToken`() -> String { PhoneWords.format("integrationsEboekhoudenToken", []) }
     public static func `integrationsEboekhoudenTokenHint`() -> String { PhoneWords.format("integrationsEboekhoudenTokenHint", []) }
@@ -10026,21 +10023,18 @@ extension PhoneWords {
         "integrationsEboekhoudenActionChange": [],
         "integrationsEboekhoudenActionRead": [],
         "integrationsEboekhoudenActionRemove": [],
+        "integrationsEboekhoudenActionSendInvoice": [],
         "integrationsEboekhoudenCancel": [],
         "integrationsEboekhoudenChip": [],
         "integrationsEboekhoudenConnect": [],
         "integrationsEboekhoudenConnecting": [],
-        "integrationsEboekhoudenErrorAlreadyConnected": ["company"],
-        "integrationsEboekhoudenErrorNoAdministration": [],
         "integrationsEboekhoudenErrorNoSecrets": [],
         "integrationsEboekhoudenErrorNotConnected": [],
-        "integrationsEboekhoudenErrorOtherAdministration": ["company"],
         "integrationsEboekhoudenErrorRejected": [],
         "integrationsEboekhoudenErrorSecretsLocked": [],
         "integrationsEboekhoudenErrorTokenEmpty": [],
         "integrationsEboekhoudenErrorUnreachable": [],
         "integrationsEboekhoudenReplace": [],
-        "integrationsEboekhoudenRowSummary": ["company"],
         "integrationsEboekhoudenSaveToken": [],
         "integrationsEboekhoudenToken": [],
         "integrationsEboekhoudenTokenHint": [],
