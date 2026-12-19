@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "subscriptions",
       "title": "Antigravity allowance stays read while you are away",
-      "body": "The app now reads every connected, signed-in Antigravity account's allowance about every twenty minutes, even when no Antigravity work runs and Subscriptions is closed. Before, a reading could age past thirty minutes and drop that seat out of the weighted weekly pace. The read starts no turn and spends none of your allowance.",
+      "body": "The app now reads every enabled, signed-in Antigravity account's allowance about every twenty minutes, even when no Antigravity work runs and Subscriptions is closed. Before, a reading could age past thirty minutes and drop that seat out of the weighted weekly pace. The read starts no turn and spends none of your allowance.",
       "noPicture": "No screen changes: the existing Antigravity reading stays current instead of going stale.",
       "provenance": { "origin": "change" }
     }

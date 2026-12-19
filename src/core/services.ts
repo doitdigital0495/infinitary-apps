@@ -1468,6 +1468,8 @@ export async function createServices(
   });
   if (!options.paused) {
     quota.start();
+    // The standing allowance read starts and stops with the quota clock.
+    antigravity.startKeepingCurrent();
     // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
     notifier.start();
   }
@@ -1523,6 +1525,7 @@ export async function createServices(
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       stopAccountIntervals();
+      antigravity.stopKeepingCurrent();
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));

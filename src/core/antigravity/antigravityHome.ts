@@ -160,14 +160,9 @@ export class AntigravityHome {
       onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
     });
-    // The old allowance's timer stops with it; the new one starts once the
-    // one-account move has settled, so no read runs in a folder mid-move.
+    // A reconnect replaces the allowance: the old one stops reading for good.
     this.stopKeepCurrent?.();
     this.stopKeepCurrent = undefined;
-    const allowance = this.allowance;
-    void this.settling.then(() => {
-      if (this.allowance === allowance) this.stopKeepCurrent = allowance.keepCurrent();
-    });
     this.stopCutOffWatch?.();
     this.stopCutOffWatch = vault.onCutOffChange((accountId) => {
       if (vault.get(accountId)?.providerId !== ANTIGRAVITY_PROVIDER_ID) return;
@@ -179,6 +174,26 @@ export class AntigravityHome {
         this.allowance?.clearRunOut(accountId);
       }
     });
+  }
+
+  /**
+   * Starts the standing allowance read (`AntigravityAllowance.keepCurrent`)
+   * once the one-account move has settled. The owner calls it where it starts
+   * its quota clock, so a paused home never reads.
+   */
+  startKeepingCurrent(): void {
+    const allowance = this.allowance;
+    if (!allowance) return;
+    void this.settling?.then(() => {
+      if (this.allowance !== allowance || this.stopKeepCurrent) return;
+      this.stopKeepCurrent = allowance.keepCurrent();
+    });
+  }
+
+  /** Stops the standing read where the owner stops its quota clock; a read in flight keeps nothing. */
+  stopKeepingCurrent(): void {
+    this.stopKeepCurrent?.();
+    this.stopKeepCurrent = undefined;
   }
 
   /**

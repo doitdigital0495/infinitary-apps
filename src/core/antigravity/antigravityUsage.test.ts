@@ -8,6 +8,8 @@ import {
   antigravityAccounts,
   KEEP_CURRENT_FIRST_MS,
   KEEP_CURRENT_MS,
+  KEEP_CURRENT_RETRIES,
+  KEEP_CURRENT_RETRY_MS,
   type UsageRead,
 } from "./antigravityUsage";
 
@@ -217,73 +219,161 @@ describe("the Antigravity allowance", () => {
 });
 
 /**
- * Intent: the captain's "fix it and make sure it stays read" - a GAI Ultra
- * reading older than READING_STALE_AFTER_MS drops that seat from the weighted
- * pace, so every enabled signed-in account is read on a timer under that limit.
+ * Intent: a weekly reading older than READING_STALE_AFTER_MS drops its seat
+ * out of the weighted pace; the captain asked that it be fixed and "stays
+ * read", so every enabled signed-in account is read on a timer under that
+ * limit, one failed poll cannot age it past the limit, and a stopped or
+ * ineligible account is never read or kept.
  */
 describe("the standing Antigravity read", () => {
-  it("reads every enabled signed-in account a minute after starting and on each tick, one at a time, under the stale limit", async () => {
-    let tick: (() => void) | undefined;
-    let interval: number | undefined;
-    const read = vi.fn(async (): Promise<UsageRead> => ({ status: "ok", windows: [WEEKLY] }));
-    const onWorkingRead = vi.fn();
+  const ACCOUNTS = [
+    { id: "acct_a", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
+    { id: "acct_b", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
+    { id: "acct_off", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: false },
+    { id: "acct_out", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
+  ];
+
+  /** A manual clock: timers fire only when `advance` passes them. */
+  function clock() {
+    let now = 0;
+    const timers = new Map<number, { at: number; every?: number; run: () => void }>();
+    let nextId = 0;
+    const add = (run: () => void, ms: number, every?: number) => {
+      const id = nextId++;
+      timers.set(id, { at: now + ms, ...(every ? { every } : {}), run });
+      return () => void timers.delete(id);
+    };
+    return {
+      every: (run: () => void, ms: number) => add(run, ms, ms),
+      after: (run: () => void, ms: number) => add(run, ms),
+      pending: () => timers.size,
+      async advance(ms: number) {
+        const end = now + ms;
+        for (;;) {
+          const due = [...timers.entries()]
+            .filter(([, timer]) => timer.at <= end)
+            .sort((x, y) => x[1].at - y[1].at)[0];
+          if (!due) break;
+          const [id, timer] = due;
+          now = timer.at;
+          if (timer.every) timer.at += timer.every;
+          else timers.delete(id);
+          timer.run();
+          for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+        }
+        now = end;
+      },
+    };
+  }
+
+  function standing(
+    reads: (accountId: string) => UsageRead | Promise<UsageRead>,
+    extra: Partial<AntigravityAllowanceDeps> = {},
+  ) {
+    const time = clock();
+    const started: string[] = [];
     let running = 0;
     let overlapped = false;
-    const world = allowance(
-      [
-        { id: "acct_a", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
-        { id: "acct_b", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
-        { id: "acct_off", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: false },
-        { id: "acct_out", providerId: ANTIGRAVITY_PROVIDER_ID, enabled: true },
-      ],
-      {
-        read: async () => {
-          running += 1;
-          if (running > 1) overlapped = true;
-          const result = await read();
+    const onWorkingRead = vi.fn();
+    const world = allowance(ACCOUNTS, {
+      read: async (account) => {
+        running += 1;
+        if (running > 1) overlapped = true;
+        started.push(account?.id ?? "");
+        try {
+          return await reads(account?.id ?? "");
+        } finally {
           running -= 1;
-          return result;
-        },
-        onWorkingRead,
-        every: (run, ms) => {
-          tick = run;
-          interval = ms;
-          return () => {};
-        },
+        }
       },
-    );
+      onWorkingRead,
+      every: time.every,
+      after: time.after,
+      ...extra,
+    });
     world.signedOut.add("acct_out");
+    return { ...world, time, started, onWorkingRead, overlapped: () => overlapped };
+  }
 
-    vi.useFakeTimers();
+  const OK: UsageRead = { status: "ok", windows: [WEEKLY] };
+
+  it("reads each enabled signed-in account a minute after starting and every twenty minutes, one at a time, inside the stale limit", async () => {
+    const world = standing(() => OK);
     world.subject.keepCurrent();
-    expect(read).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(KEEP_CURRENT_FIRST_MS);
-    vi.useRealTimers();
-    expect(interval).toBe(KEEP_CURRENT_MS);
-    expect(KEEP_CURRENT_MS).toBeLessThan(READING_STALE_AFTER_MS);
-    await vi.waitFor(() => expect(onWorkingRead).toHaveBeenCalledTimes(1));
-    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a", "acct_b"]);
+    expect(KEEP_CURRENT_MS + KEEP_CURRENT_RETRIES * KEEP_CURRENT_RETRY_MS).toBeLessThan(
+      READING_STALE_AFTER_MS,
+    );
+    expect(world.started).toEqual([]);
 
-    tick?.();
-    await vi.waitFor(() => expect(onWorkingRead).toHaveBeenCalledTimes(2));
+    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+    expect(world.onWorkingRead).toHaveBeenCalledTimes(1);
+
+    await world.time.advance(KEEP_CURRENT_MS);
+    expect(world.started).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
     expect(world.recorded.map(([id]) => id)).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
-    expect(overlapped).toBe(false);
+    expect(world.overlapped()).toBe(false);
   });
 
-  it("stops its timer when stopped or replaced", () => {
-    const stops: ReturnType<typeof vi.fn>[] = [];
-    const world = allowance([], {
-      every: () => {
-        const stop = vi.fn();
-        stops.push(stop);
-        return stop;
-      },
-    });
-    const stopFirst = world.subject.keepCurrent();
+  it("reads a failed account again within the grace and then stops trying", async () => {
+    let failing = true;
+    const world = standing((id) =>
+      id === "acct_a" && failing ? { status: "unreadable", detail: "timed out" } : OK,
+    );
     world.subject.keepCurrent();
-    expect(stops[0]).toHaveBeenCalledTimes(1);
-    expect(stops[1]).not.toHaveBeenCalled();
-    stopFirst();
-    expect(stops[1]).not.toHaveBeenCalled();
+    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    failing = false;
+    world.started.length = 0;
+    world.recorded.length = 0;
+
+    // The poll at the first minute failed for acct_a; its retry reads only acct_a.
+    await world.time.advance(KEEP_CURRENT_RETRY_MS);
+    expect(world.started).toEqual(["acct_a"]);
+    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a"]);
+
+    // Nothing further is scheduled for it once it reads.
+    await world.time.advance(KEEP_CURRENT_RETRY_MS * 3);
+    expect(world.started).toEqual(["acct_a"]);
+  });
+
+  it("gives up on an account after the retries so the healthy cadence is unchanged", async () => {
+    const world = standing((id) => (id === "acct_a" ? { status: "missing" } : OK));
+    world.subject.keepCurrent();
+    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    world.started.length = 0;
+    await world.time.advance(KEEP_CURRENT_RETRY_MS * 3);
+    expect(world.started).toEqual(Array(KEEP_CURRENT_RETRIES).fill("acct_a"));
+  });
+
+  it("keeps nothing and starts nothing once stopped, even for a read already running", async () => {
+    let release: (read: UsageRead) => void = () => {};
+    const world = standing(() => new Promise<UsageRead>((resolve) => (release = resolve)));
+    const stop = world.subject.keepCurrent();
+    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    expect(world.started).toEqual(["acct_a"]);
+
+    stop();
+    release(OK);
+    for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+    await world.time.advance(KEEP_CURRENT_MS * 2);
+    expect(world.recorded).toEqual([]);
+    expect(world.onWorkingRead).not.toHaveBeenCalled();
+    expect(world.started).toEqual(["acct_a"]);
+    expect(world.time.pending()).toBe(0);
+  });
+
+  it("does not read an account that became ineligible while its read waited in the queue", async () => {
+    let release: (read: UsageRead) => void = () => {};
+    const world = standing((id) =>
+      id === "acct_a" ? new Promise<UsageRead>((resolve) => (release = resolve)) : OK,
+    );
+    world.subject.keepCurrent();
+    await world.time.advance(KEEP_CURRENT_FIRST_MS);
+    // acct_b waits behind acct_a's read; the person signs it out meanwhile.
+    world.signedOut.add("acct_b");
+    release(OK);
+    for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+    expect(world.started).toEqual(["acct_a"]);
+    expect(world.recorded.map(([id]) => id)).toEqual(["acct_a"]);
   });
 });

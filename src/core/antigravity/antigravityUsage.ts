@@ -30,7 +30,7 @@ export { usageEnv };
  * conversation behind, so it is the one read: it runs every five minutes
  * while a crewmate's turn runs on the program and whenever the person opens
  * Subscriptions or presses Recheck allowance, and every twenty minutes for
- * every enabled account (`keepCurrent`), never while the account is
+ * every enabled signed-in account (`keepCurrent`), never while the account is
  * signed out and with the program's own automatic update switched off for
  * the run. Nothing here reads the program's saved sign-in or calls Google.
  *
@@ -302,6 +302,12 @@ export const KEEP_CURRENT_MS = 20 * 60_000;
 /** The first standing read after the app starts, so readings the last run left behind are refreshed without waiting a full interval. */
 export const KEEP_CURRENT_FIRST_MS = 60_000;
 
+/** A failed standing read of an account is tried again this much later, inside the grace left under the stale limit. */
+export const KEEP_CURRENT_RETRY_MS = 4 * 60_000;
+
+/** Two retries end at 28 minutes, before the 30-minute stale limit. */
+export const KEEP_CURRENT_RETRIES = 2;
+
 export type AntigravityAccount = {
   id: string;
   enabled: boolean;
@@ -327,7 +333,7 @@ export type AntigravityAllowanceDeps = {
   record: (accountId: string, window: PushedWindow) => void;
   /** Called once per successful reading after its windows are recorded, so a hold can end when room returns. */
   onReading?: (accountId: string, windows: readonly PushedWindow[]) => void;
-  /** A background read (working turn or active run-out) kept a new reading, so the shown allowance can move. */
+  /** A background read (working turn, active run-out or the standing read) kept a new reading, so the shown allowance can move. */
   onWorkingRead?: () => void;
   /** Called when a folder account's token file is missing before a usage read starts. */
   onSignedOut?: (accountId: string) => void;
@@ -337,6 +343,14 @@ export type AntigravityAllowanceDeps = {
   now?: () => number;
   /** Starts a repeating timer and answers how to stop it; a stand-in replaces it in tests. */
   every?: (run: () => void, ms: number) => () => void;
+  /** Starts a one-shot timer and answers how to cancel it; a stand-in replaces it in tests. */
+  after?: (run: () => void, ms: number) => () => void;
+};
+
+const defaultAfter = (run: () => void, ms: number) => {
+  const timer = setTimeout(run, ms);
+  timer.unref?.();
+  return () => clearTimeout(timer);
 };
 
 const defaultEvery = (run: () => void, ms: number) => {
@@ -366,6 +380,8 @@ export class AntigravityAllowance {
   private running = 0;
   private stopTimer: (() => void) | undefined;
   private stopKeepCurrent: (() => void) | undefined;
+  /** Set when the standing read is stopped: nothing read after that is kept. */
+  private halted = false;
   /** Active account ids whose current run-out episode already read other accounts. */
   private readonly runOutRead = new Set<string>();
 
@@ -401,30 +417,52 @@ export class AntigravityAllowance {
   }
 
   /**
-   * Starts the standing read: once after `KEEP_CURRENT_FIRST_MS` and every `KEEP_CURRENT_MS`, every enabled
-   * signed-in account once, active first, through the press path's queue (one
-   * `agy` process at a time, a signed-out account never read). A second call
-   * replaces the first timer. Returns how to stop it.
+   * Starts the standing read: once after `KEEP_CURRENT_FIRST_MS` and every
+   * `KEEP_CURRENT_MS`, every enabled signed-in account once, active first,
+   * through the shared queue (one `agy` process at a time). An account whose
+   * read failed is read again `KEEP_CURRENT_RETRY_MS` later, up to
+   * `KEEP_CURRENT_RETRIES` times, so one missed poll cannot age its reading
+   * past the stale limit. A second call replaces the first timer. The returned
+   * stop ends the timers and makes every later or in-flight read keep nothing.
    */
   keepCurrent(): () => void {
     this.stopKeepCurrent?.();
-    const read = () => {
-      void this.onPress().then((kept) => {
-        if (kept) this.deps.onWorkingRead?.();
+    this.halted = false;
+    const after = this.deps.after ?? defaultAfter;
+    const cancels = new Set<() => void>();
+    const poll = (only: ReadonlySet<string> | undefined, retriesLeft: number) => {
+      void this.enqueue(async () => {
+        let keptAny = false;
+        const failed = new Set<string>();
+        for (const account of this.orderedCandidates()) {
+          if (only && !only.has(account.id)) continue;
+          if (await this.readOne(account)) keptAny = true;
+          else if (this.eligible(account.id)) failed.add(account.id);
+        }
+        return { keptAny, failed };
+      }).then(({ keptAny, failed }) => {
+        if (keptAny && !this.halted) this.deps.onWorkingRead?.();
+        if (failed.size === 0 || retriesLeft === 0 || this.halted) return;
+        const cancel = after(() => {
+          cancels.delete(cancel);
+          poll(failed, retriesLeft - 1);
+        }, KEEP_CURRENT_RETRY_MS);
+        cancels.add(cancel);
       });
     };
-    const first = setTimeout(read, KEEP_CURRENT_FIRST_MS);
-    first.unref?.();
-    const stopTimer = (this.deps.every ?? defaultEvery)(read, KEEP_CURRENT_MS);
+    const everyRun = () => poll(undefined, KEEP_CURRENT_RETRIES);
+    const cancelFirst = after(everyRun, KEEP_CURRENT_FIRST_MS);
+    const stopTimer = (this.deps.every ?? defaultEvery)(everyRun, KEEP_CURRENT_MS);
     const stop = () => {
-      clearTimeout(first);
+      this.halted = true;
+      cancelFirst();
       stopTimer();
-    };
-    this.stopKeepCurrent = stop;
-    return () => {
-      stop();
+      for (const cancel of cancels) cancel();
+      cancels.clear();
       if (this.stopKeepCurrent === stop) this.stopKeepCurrent = undefined;
     };
+    this.stopKeepCurrent = stop;
+    return stop;
   }
 
   /**
@@ -541,7 +579,22 @@ export class AntigravityAllowance {
     return run;
   }
 
-  private async readOne(account: AntigravityAccount): Promise<boolean> {
+  /** Whether the account is enabled and signed in now, read from the live list. */
+  private eligible(accountId: string): boolean {
+    const current = this.deps.accounts().find((candidate) => candidate.id === accountId);
+    return !!current && current.enabled && !current.signedOut;
+  }
+
+  /**
+   * Reads one account if it is still eligible when its turn in the queue comes
+   * (a pause, disconnect or sign-out may have come while it waited), and keeps
+   * the result only if it still is and the standing read was not stopped.
+   */
+  private async readOne(listed: AntigravityAccount): Promise<boolean> {
+    const account = this.deps
+      .accounts()
+      .find((candidate) => candidate.id === listed.id && candidate.enabled && !candidate.signedOut);
+    if (!account || this.halted) return false;
     if (account.geminiDir && !hasAntigravityTokenFile(account.geminiDir)) {
       this.deps.onSignedOut?.(account.id);
       return false;
@@ -558,7 +611,7 @@ export class AntigravityAllowance {
       // i18n-exempt: a log detail for developers
       (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
     );
-    if (read.status !== "ok") return false;
+    if (read.status !== "ok" || this.halted || !this.eligible(account.id)) return false;
     for (const window of read.windows) this.deps.record(account.id, window);
     this.deps.onReading?.(account.id, read.windows);
     return true;

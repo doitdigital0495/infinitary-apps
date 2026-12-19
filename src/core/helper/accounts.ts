@@ -338,6 +338,7 @@ export async function startComputerAccounts(
       setInterval(() => void refreshCatalogs(), CATALOG_REFRESH_EVERY_MS),
     ];
     for (const timer of timers) timer.unref();
+    antigravity.startKeepingCurrent();
   }
   await vault.warm().catch(() => undefined);
   if (vault.list().length > 0) void readAntigravity("startup");
@@ -371,6 +372,7 @@ export async function startComputerAccounts(
     close: () => {
       for (const timer of timers) clearInterval(timer);
       timers = [];
+      antigravity.stopKeepingCurrent();
     },
   };
 }
