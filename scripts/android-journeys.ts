@@ -17,7 +17,7 @@
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ANDROID_PARTS, type AndroidPartRow } from "./android-test-plan.ts";
 
@@ -57,17 +57,13 @@ export function judgeResults(files: readonly string[]): { passed: boolean; reaso
   return ran > 0 ? { passed: true, reason: "" } : { passed: false, reason: "The result files show no test ran" };
 }
 
+const RESULTS = join(REPO, "android/app/build/outputs/androidTest-results");
+
 function resultFiles(): string[] {
-  const folder = join(REPO, "android/app/build/outputs/androidTest-results");
-  const found: string[] = [];
-  const walk = (dir: string) => {
-    for (const entry of existsSync(dir) ? readdirSync(dir, { withFileTypes: true }) : []) {
-      if (entry.isDirectory()) walk(join(dir, entry.name));
-      else if (/^TEST-.*\.xml$/.test(entry.name)) found.push(readFileSync(join(dir, entry.name), "utf8"));
-    }
-  };
-  walk(folder);
-  return found;
+  if (!existsSync(RESULTS)) return [];
+  return readdirSync(RESULTS, { recursive: true, encoding: "utf8" })
+    .filter((path) => /^TEST-.*\.xml$/.test(basename(path)))
+    .map((path) => readFileSync(join(RESULTS, path), "utf8"));
 }
 
 function adb(...args: string[]) {
@@ -175,7 +171,7 @@ async function main() {
       // An app still joined to an earlier home opens that home out of reach and never asks to join.
       spawnSync("adb", ["uninstall", PACKAGE], { encoding: "utf8" });
       // A file left by an earlier class would otherwise vouch for this one.
-      rmSync(join(REPO, "android/app/build/outputs/androidTest-results"), { recursive: true, force: true });
+      rmSync(RESULTS, { recursive: true, force: true });
       const running = gradle(testClass, link, control);
       if (row?.standby) await forwardStandby(control, running);
       const code = await running;
