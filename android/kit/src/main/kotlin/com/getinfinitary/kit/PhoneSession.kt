@@ -531,7 +531,7 @@ class PhoneSession(
             if (!alive(current)) { dialed?.socket?.cancel(); return }
             if (dialed != null) _overTailscale.value = dialed.overTailscale
             if (dialed != null && serve(dialed.address, dialed.socket, current)) {
-                if (shownOnConnection || replacement != null || !alive(current)) { attempt = 0; continue }
+                if (shownOnConnection || !alive(current)) { attempt = 0; continue }
                 // In reach whose catch-up never showed, such as a board this phone refuses each time, waits longer
                 // each round as a failed one does, so the refusal never redials at dial speed (#1955).
                 setContact(PhoneReach.Reaching)
