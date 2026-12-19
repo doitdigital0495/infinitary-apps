@@ -2615,6 +2615,6 @@
   "settingsWebsiteSignInsSavedOn": "signed in {date}",
   "settingsWebsiteSignInsSavedToday": "signed in today",
   "settingsWebsiteSignInsSavedYesterday": "signed in yesterday",
-  "settingsWebsiteSignInsStorage": "They stay in that computer's browser profile, not in protected storage.",
+  "settingsWebsiteSignInsStorage": "They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.",
   "settingsWebsiteSignInsUnreachable": "{computer} could not be asked for its sites right now."
 }

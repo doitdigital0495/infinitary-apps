@@ -7759,7 +7759,7 @@
     <string name="settingsWebsiteSignInsSavedOn">signed in %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">signed in today</string>
     <string name="settingsWebsiteSignInsSavedYesterday">signed in yesterday</string>
-    <string name="settingsWebsiteSignInsStorage">They stay in that computer\'s browser profile, not in protected storage.</string>
+    <string name="settingsWebsiteSignInsStorage">They stay in that computer\'s browser profile, not in protected storage. A login you add here is kept in Secrets.</string>
     <string name="settingsWebsiteSignInsUnreachable">%1$s could not be asked for its sites right now.</string>
     <string name="settleApprovalChanges">changes requested</string>
     <string name="settleApprovalChangesBy">changes requested by %1$s</string>

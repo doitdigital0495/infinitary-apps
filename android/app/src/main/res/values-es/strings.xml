@@ -7999,7 +7999,7 @@
     <string name="settingsWebsiteSignInsSavedOn">sesión iniciada el %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">sesión iniciada hoy</string>
     <string name="settingsWebsiteSignInsSavedYesterday">sesión iniciada ayer</string>
-    <string name="settingsWebsiteSignInsStorage">Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido.</string>
+    <string name="settingsWebsiteSignInsStorage">Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido. Un acceso que añades aquí se guarda en Secretos.</string>
     <string name="settingsWebsiteSignInsUnreachable">No se pudo preguntar a %1$s por sus sitios en este momento.</string>
     <string name="settleApprovalChanges">cambios solicitados</string>
     <string name="settleApprovalChangesBy">%1$s pidió cambios</string>

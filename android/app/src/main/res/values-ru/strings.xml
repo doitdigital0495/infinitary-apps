@@ -8239,7 +8239,7 @@
     <string name="settingsWebsiteSignInsSavedOn">вход выполнен %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">вход выполнен сегодня</string>
     <string name="settingsWebsiteSignInsSavedYesterday">вход выполнен вчера</string>
-    <string name="settingsWebsiteSignInsStorage">Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.</string>
+    <string name="settingsWebsiteSignInsStorage">Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище. Логин, который вы добавляете здесь, хранится в разделе «Секреты».</string>
     <string name="settingsWebsiteSignInsUnreachable">Сейчас не удалось запросить список сайтов у компьютера %1$s.</string>
     <string name="settleApprovalChanges">запрошены изменения</string>
     <string name="settleApprovalChangesBy">изменения запросил %1$s</string>

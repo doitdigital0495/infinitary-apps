@@ -8719,7 +8719,7 @@
     <string name="settingsWebsiteSignInsSavedOn">سُجّل الدخول في %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">سُجّل الدخول اليوم</string>
     <string name="settingsWebsiteSignInsSavedYesterday">سُجّل الدخول أمس</string>
-    <string name="settingsWebsiteSignInsStorage">تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي.</string>
+    <string name="settingsWebsiteSignInsStorage">تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي. أما تسجيل الدخول الذي تضيفه هنا فيُحفظ في الأسرار.</string>
     <string name="settingsWebsiteSignInsUnreachable">تعذّر سؤال %1$s عن مواقعه الآن.</string>
     <string name="settleApprovalChanges">طُلبت تغييرات</string>
     <string name="settleApprovalChangesBy">طلب %1$s تغييرات</string>

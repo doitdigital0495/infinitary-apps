@@ -6796,7 +6796,7 @@
 "settingsWebsiteSignInsSavedOn" = "登录于 %1$@";
 "settingsWebsiteSignInsSavedToday" = "今天登录";
 "settingsWebsiteSignInsSavedYesterday" = "昨天登录";
-"settingsWebsiteSignInsStorage" = "它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。";
+"settingsWebsiteSignInsStorage" = "它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。你在此添加的登录信息保存在机密中。";
 "settingsWebsiteSignInsUnreachable" = "暂时无法向 %1$@ 询问它的网站。";
 "settleApprovalChanges" = "已要求修改";
 "settleApprovalChangesBy" = "%1$@ 要求修改";

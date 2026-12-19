@@ -2665,6 +2665,6 @@
   "settingsWebsiteSignInsSavedOn": "login em {date}",
   "settingsWebsiteSignInsSavedToday": "login hoje",
   "settingsWebsiteSignInsSavedYesterday": "login ontem",
-  "settingsWebsiteSignInsStorage": "Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.",
+  "settingsWebsiteSignInsStorage": "Eles ficam no perfil de navegador desse computador, não no armazenamento protegido. Um login que você adiciona aqui fica guardado em Segredos.",
   "settingsWebsiteSignInsUnreachable": "Não foi possível perguntar a {computer} quais são os sites dele agora."
 }

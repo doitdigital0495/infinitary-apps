@@ -2565,6 +2565,6 @@
   "settingsWebsiteSignInsSavedOn": "{date} にサインイン",
   "settingsWebsiteSignInsSavedToday": "今日サインイン",
   "settingsWebsiteSignInsSavedYesterday": "昨日サインイン",
-  "settingsWebsiteSignInsStorage": "これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。",
+  "settingsWebsiteSignInsStorage": "これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。ここで追加したログインはシークレットに保管されます。",
   "settingsWebsiteSignInsUnreachable": "現在 {computer} にサイトを問い合わせられませんでした。"
 }

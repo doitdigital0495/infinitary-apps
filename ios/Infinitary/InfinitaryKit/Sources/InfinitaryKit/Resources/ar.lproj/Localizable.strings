@@ -6796,7 +6796,7 @@
 "settingsWebsiteSignInsSavedOn" = "سُجّل الدخول في %1$@";
 "settingsWebsiteSignInsSavedToday" = "سُجّل الدخول اليوم";
 "settingsWebsiteSignInsSavedYesterday" = "سُجّل الدخول أمس";
-"settingsWebsiteSignInsStorage" = "تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي.";
+"settingsWebsiteSignInsStorage" = "تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي. أما تسجيل الدخول الذي تضيفه هنا فيُحفظ في الأسرار.";
 "settingsWebsiteSignInsUnreachable" = "تعذّر سؤال %1$@ عن مواقعه الآن.";
 "settleApprovalChanges" = "طُلبت تغييرات";
 "settleApprovalChangesBy" = "طلب %1$@ تغييرات";

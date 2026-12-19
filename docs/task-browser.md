@@ -810,7 +810,7 @@ The rule lasts across restarts and applies to tasks across every project on that
 Changing it to `Ask me each time` stops later uses and leaves a browser already using the site signed in; Remove signs it out.
 
 **Settings.**
-Settings → Secrets lists them last on the main page, under Signed-in sites, in every storage state, and says they stay in each computer's own browser profile, not in protected storage; where this window offers no Secrets tab - a build without protected storage, or a computer that controls another - Settings → General lists them instead, after Sharing (`signInsInSecrets`).
+Settings → Secrets lists them last on the main page, under Signed-in sites, in every storage state, and says they stay in each computer's own browser profile, not in protected storage, while a login added there is kept in Secrets; where this window offers no Secrets tab - a build without protected storage, or a computer that controls another - Settings → General lists them instead, after Sharing (`signInsInSecrets`).
 In Secrets, each row shows the site’s current rule and opens to the rule control and Remove.
 The list is per computer: this computer's first, under its name once other computers are listed, then each computer that runs work, with its own sites, or a line saying it could not be asked (`WebsiteSignInsSection`, `src/renderer/src/settings/`, read with `inf:browser:sign-ins`, which answers `available: false` where this build keeps no task browsers).
 Each row shows the site with when the captain signed in there, its rule as a `Later tasks` choice and Remove.

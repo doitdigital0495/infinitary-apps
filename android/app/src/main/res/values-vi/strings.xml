@@ -7519,7 +7519,7 @@
     <string name="settingsWebsiteSignInsSavedOn">đăng nhập vào %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">đăng nhập hôm nay</string>
     <string name="settingsWebsiteSignInsSavedYesterday">đăng nhập hôm qua</string>
-    <string name="settingsWebsiteSignInsStorage">Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.</string>
+    <string name="settingsWebsiteSignInsStorage">Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ. Thông tin đăng nhập bạn thêm ở đây được lưu trong Bí mật.</string>
     <string name="settingsWebsiteSignInsUnreachable">Hiện không thể hỏi %1$s về danh sách trang của máy.</string>
     <string name="settleApprovalChanges">yêu cầu chỉnh sửa</string>
     <string name="settleApprovalChangesBy">%1$s yêu cầu chỉnh sửa</string>

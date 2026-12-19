@@ -2565,6 +2565,6 @@
   "settingsWebsiteSignInsSavedOn": "đăng nhập vào {date}",
   "settingsWebsiteSignInsSavedToday": "đăng nhập hôm nay",
   "settingsWebsiteSignInsSavedYesterday": "đăng nhập hôm qua",
-  "settingsWebsiteSignInsStorage": "Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.",
+  "settingsWebsiteSignInsStorage": "Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ. Thông tin đăng nhập bạn thêm ở đây được lưu trong Bí mật.",
   "settingsWebsiteSignInsUnreachable": "Hiện không thể hỏi {computer} về danh sách trang của máy."
 }

@@ -2559,6 +2559,6 @@
   "settingsWebsiteSignInsSavedOn": "{date}에 로그인함",
   "settingsWebsiteSignInsSavedToday": "오늘 로그인함",
   "settingsWebsiteSignInsSavedYesterday": "어제 로그인함",
-  "settingsWebsiteSignInsStorage": "이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다.",
+  "settingsWebsiteSignInsStorage": "이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다. 여기서 추가한 로그인은 비밀 정보에 보관됩니다.",
   "settingsWebsiteSignInsUnreachable": "지금은 {computer}에 사이트 목록을 물어볼 수 없었어요."
 }

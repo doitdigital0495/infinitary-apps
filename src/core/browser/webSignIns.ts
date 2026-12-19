@@ -278,8 +278,9 @@ export class WebSignIns {
   /**
    * The captain added a website login for `site` (a registrable domain): its
    * entry takes the two references and the rule, keeping its id, pages and
-   * opened names when one is there already. Answers the references it
-   * replaced, which the caller forgets.
+   * opened names when one is there already, and its saved date: the date says when
+   * the captain signed in to the browser, which a typed login did not change.
+   * Answers the references it replaced, which the caller forgets.
    */
   setLogin(
     site: string,
@@ -292,7 +293,7 @@ export class WebSignIns {
     const record: SignedInSite = {
       ...rest,
       site: key,
-      savedAt: this.now(),
+      savedAt: before?.savedAt ?? this.now(),
       id: before?.id ?? randomUUID(),
       ...(automatic ? { automatic: true } : {}),
       login,

@@ -7999,7 +7999,7 @@
     <string name="settingsWebsiteSignInsSavedOn">login em %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">login hoje</string>
     <string name="settingsWebsiteSignInsSavedYesterday">login ontem</string>
-    <string name="settingsWebsiteSignInsStorage">Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.</string>
+    <string name="settingsWebsiteSignInsStorage">Eles ficam no perfil de navegador desse computador, não no armazenamento protegido. Um login que você adiciona aqui fica guardado em Segredos.</string>
     <string name="settingsWebsiteSignInsUnreachable">Não foi possível perguntar a %1$s quais são os sites dele agora.</string>
     <string name="settleApprovalChanges">mudanças solicitadas</string>
     <string name="settleApprovalChangesBy">mudanças pedidas por %1$s</string>

@@ -7759,7 +7759,7 @@
     <string name="settingsWebsiteSignInsSavedOn">angemeldet am %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">heute angemeldet</string>
     <string name="settingsWebsiteSignInsSavedYesterday">gestern angemeldet</string>
-    <string name="settingsWebsiteSignInsStorage">Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher.</string>
+    <string name="settingsWebsiteSignInsStorage">Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher. Ein hier hinzugefügtes Login wird unter Geheimnisse aufbewahrt.</string>
     <string name="settingsWebsiteSignInsUnreachable">%1$s konnte gerade nicht nach seinen Websites gefragt werden.</string>
     <string name="settleApprovalChanges">Änderungen angefordert</string>
     <string name="settleApprovalChangesBy">Änderungen angefordert von %1$s</string>

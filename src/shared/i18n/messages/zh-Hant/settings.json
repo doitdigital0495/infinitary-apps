@@ -2565,6 +2565,6 @@
   "settingsWebsiteSignInsSavedOn": "登入於 {date}",
   "settingsWebsiteSignInsSavedToday": "今天登入",
   "settingsWebsiteSignInsSavedYesterday": "昨天登入",
-  "settingsWebsiteSignInsStorage": "它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。",
+  "settingsWebsiteSignInsStorage": "它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。你在此新增的登入資訊保存在機密中。",
   "settingsWebsiteSignInsUnreachable": "目前無法向 {computer} 詢問它的網站。"
 }

@@ -7519,7 +7519,7 @@
     <string name="settingsWebsiteSignInsSavedOn">%1$s にサインイン</string>
     <string name="settingsWebsiteSignInsSavedToday">今日サインイン</string>
     <string name="settingsWebsiteSignInsSavedYesterday">昨日サインイン</string>
-    <string name="settingsWebsiteSignInsStorage">これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。</string>
+    <string name="settingsWebsiteSignInsStorage">これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。ここで追加したログインはシークレットに保管されます。</string>
     <string name="settingsWebsiteSignInsUnreachable">現在 %1$s にサイトを問い合わせられませんでした。</string>
     <string name="settleApprovalChanges">変更が要求されています</string>
     <string name="settleApprovalChangesBy">%1$s が変更を要求</string>

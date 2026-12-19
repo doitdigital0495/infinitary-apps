@@ -2615,6 +2615,6 @@
   "settingsWebsiteSignInsSavedOn": "angemeldet am {date}",
   "settingsWebsiteSignInsSavedToday": "heute angemeldet",
   "settingsWebsiteSignInsSavedYesterday": "gestern angemeldet",
-  "settingsWebsiteSignInsStorage": "Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher.",
+  "settingsWebsiteSignInsStorage": "Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher. Ein hier hinzugefügtes Login wird unter Geheimnisse aufbewahrt.",
   "settingsWebsiteSignInsUnreachable": "{computer} konnte gerade nicht nach seinen Websites gefragt werden."
 }

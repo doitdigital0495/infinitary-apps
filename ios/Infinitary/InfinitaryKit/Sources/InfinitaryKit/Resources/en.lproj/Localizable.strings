@@ -6796,7 +6796,7 @@
 "settingsWebsiteSignInsSavedOn" = "signed in %1$@";
 "settingsWebsiteSignInsSavedToday" = "signed in today";
 "settingsWebsiteSignInsSavedYesterday" = "signed in yesterday";
-"settingsWebsiteSignInsStorage" = "They stay in that computer's browser profile, not in protected storage.";
+"settingsWebsiteSignInsStorage" = "They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.";
 "settingsWebsiteSignInsUnreachable" = "%1$@ could not be asked for its sites right now.";
 "settleApprovalChanges" = "changes requested";
 "settleApprovalChangesBy" = "changes requested by %1$@";

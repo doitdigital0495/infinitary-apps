@@ -6213,7 +6213,7 @@
   {"said":{"m":"settingsWebsiteSignInsSavedOn","a":{"date":"‹date›"}},"words":"signed in ‹date›"},
   {"said":{"m":"settingsWebsiteSignInsSavedToday"},"words":"signed in today"},
   {"said":{"m":"settingsWebsiteSignInsSavedYesterday"},"words":"signed in yesterday"},
-  {"said":{"m":"settingsWebsiteSignInsStorage"},"words":"They stay in that computer's browser profile, not in protected storage."},
+  {"said":{"m":"settingsWebsiteSignInsStorage"},"words":"They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets."},
   {"said":{"m":"settingsWebsiteSignInsUnreachable","a":{"computer":"‹computer›"}},"words":"‹computer› could not be asked for its sites right now."},
   {"said":{"m":"settleApprovalChanges"},"words":"changes requested"},
   {"said":{"m":"settleApprovalChangesBy","a":{"who":"‹who›"}},"words":"changes requested by ‹who›"},

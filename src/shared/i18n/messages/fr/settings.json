@@ -2665,6 +2665,6 @@
   "settingsWebsiteSignInsSavedOn": "connecté le {date}",
   "settingsWebsiteSignInsSavedToday": "connecté aujourd’hui",
   "settingsWebsiteSignInsSavedYesterday": "connecté hier",
-  "settingsWebsiteSignInsStorage": "Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.",
+  "settingsWebsiteSignInsStorage": "Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé. Un identifiant que vous ajoutez ici est conservé dans Secrets.",
   "settingsWebsiteSignInsUnreachable": "Impossible de demander ses sites à {computer} pour l’instant."
 }

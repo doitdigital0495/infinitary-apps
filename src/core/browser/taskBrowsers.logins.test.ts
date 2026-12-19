@@ -47,7 +47,8 @@ function loginPage(options: { frame?: string; passwordField?: boolean } = {}): B
 
 function setup(options: { automatic?: boolean; page?: BrowserNode[] } = {}) {
   const secrets = integrationKeys();
-  const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+  const clock = { at: 1_000 };
+  const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => clock.at);
   const logins = new WebLogins(secrets.keys, signIns);
   const h = harness({ signIns, logins, now: () => 1_000 });
   const keep = () =>
@@ -79,7 +80,7 @@ function setup(options: { automatic?: boolean; page?: BrowserNode[] } = {}) {
     };
     return { browser, page };
   };
-  return { ...h, secrets, signIns, logins, keep, open };
+  return { ...h, secrets, signIns, logins, keep, open, clock };
 }
 
 /** Everything a crewmate or the captain's timeline could read after a run. */
@@ -122,6 +123,14 @@ describe("signin types a kept login without the crewmate reading it", () => {
     expect(h.notes.filter((note) => note.includes("login"))).toEqual([
       "t1: used your login at ebh.example, as your rule for it allows",
     ]);
+  });
+
+  it("keeps the date of an earlier browser sign-in when a login is added to that site", async () => {
+    const h = setup();
+    h.signIns.record("ebh.example", { automatic: false });
+    h.clock.at = 9_000;
+    await h.keep();
+    expect(h.signIns.list()[0]?.savedAt).toBe(1_000);
   });
 
   it("keeps two hidden Secrets entries for the site, which Remove forgets", async () => {
@@ -325,7 +334,8 @@ describe("the sweep that forgets what no saved site names", () => {
 describe("adding a login when Secrets refuses the second value", () => {
   it("forgets the first value and lists no site", async () => {
     const secrets = integrationKeys();
-    const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => 1_000);
+    const clock = { at: 1_000 };
+    const signIns = new WebSignIns(scratchDir("infinitary-web-sign-ins-"), () => clock.at);
     let kept = 0;
     const keys = Object.create(secrets.keys) as typeof secrets.keys;
     keys.keepHidden = async (input) => {

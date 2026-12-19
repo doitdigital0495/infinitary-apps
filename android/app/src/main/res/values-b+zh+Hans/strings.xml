@@ -7519,7 +7519,7 @@
     <string name="settingsWebsiteSignInsSavedOn">登录于 %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">今天登录</string>
     <string name="settingsWebsiteSignInsSavedYesterday">昨天登录</string>
-    <string name="settingsWebsiteSignInsStorage">它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。</string>
+    <string name="settingsWebsiteSignInsStorage">它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。你在此添加的登录信息保存在机密中。</string>
     <string name="settingsWebsiteSignInsUnreachable">暂时无法向 %1$s 询问它的网站。</string>
     <string name="settleApprovalChanges">已要求修改</string>
     <string name="settleApprovalChangesBy">%1$s 要求修改</string>

@@ -7999,7 +7999,7 @@
     <string name="settingsWebsiteSignInsSavedOn">connecté le %1$s</string>
     <string name="settingsWebsiteSignInsSavedToday">connecté aujourd’hui</string>
     <string name="settingsWebsiteSignInsSavedYesterday">connecté hier</string>
-    <string name="settingsWebsiteSignInsStorage">Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.</string>
+    <string name="settingsWebsiteSignInsStorage">Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé. Un identifiant que vous ajoutez ici est conservé dans Secrets.</string>
     <string name="settingsWebsiteSignInsUnreachable">Impossible de demander ses sites à %1$s pour l’instant.</string>
     <string name="settleApprovalChanges">modifications demandées</string>
     <string name="settleApprovalChangesBy">modifications demandées par %1$s</string>

@@ -6796,7 +6796,7 @@
 "settingsWebsiteSignInsSavedOn" = "đăng nhập vào %1$@";
 "settingsWebsiteSignInsSavedToday" = "đăng nhập hôm nay";
 "settingsWebsiteSignInsSavedYesterday" = "đăng nhập hôm qua";
-"settingsWebsiteSignInsStorage" = "Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.";
+"settingsWebsiteSignInsStorage" = "Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ. Thông tin đăng nhập bạn thêm ở đây được lưu trong Bí mật.";
 "settingsWebsiteSignInsUnreachable" = "Hiện không thể hỏi %1$@ về danh sách trang của máy.";
 "settleApprovalChanges" = "yêu cầu chỉnh sửa";
 "settleApprovalChangesBy" = "%1$@ yêu cầu chỉnh sửa";

@@ -199401,33 +199401,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsWebsiteSignInsStorage() {
     switch (currentLanguage()) {
       case "ar":
-        return `تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي.`;
+        return `تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي. أما تسجيل الدخول الذي تضيفه هنا فيُحفظ في الأسرار.`;
       case "de":
-        return `Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher.`;
+        return `Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher. Ein hier hinzugefügtes Login wird unter Geheimnisse aufbewahrt.`;
       case "es":
-        return `Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido.`;
+        return `Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido. Un acceso que añades aquí se guarda en Secretos.`;
       case "fr":
-        return `Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.`;
+        return `Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé. Un identifiant que vous ajoutez ici est conservé dans Secrets.`;
       case "ja":
-        return `これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。`;
+        return `これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。ここで追加したログインはシークレットに保管されます。`;
       case "ko":
-        return `이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다.`;
+        return `이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다. 여기서 추가한 로그인은 비밀 정보에 보관됩니다.`;
       case "pt-BR":
-        return `Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.`;
+        return `Eles ficam no perfil de navegador desse computador, não no armazenamento protegido. Um login que você adiciona aqui fica guardado em Segredos.`;
       case "ru":
-        return `Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.`;
+        return `Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище. Логин, который вы добавляете здесь, хранится в разделе «Секреты».`;
       case "vi":
-        return `Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.`;
+        return `Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ. Thông tin đăng nhập bạn thêm ở đây được lưu trong Bí mật.`;
       case "zh-Hans":
-        return `它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。`;
+        return `它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。你在此添加的登录信息保存在机密中。`;
       case "zh-Hant":
-        return `它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。`;
+        return `它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。你在此新增的登入資訊保存在機密中。`;
       case "en-XA":
-        return `[Ţĥéý šţáý îñ ţĥáţ çöɱþûţéŕ'š ƀŕöŵšéŕ þŕöƒîļé, ñöţ îñ þŕöţéçţéð šţöŕáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý šţáý îñ ţĥáţ çöɱþûţéŕ'š ƀŕöŵšéŕ þŕöƒîļé, ñöţ îñ þŕöţéçţéð šţöŕáĝé. Å ļöĝîñ ýöû áðð ĥéŕé îš ķéþţ îñ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They stay in that computer's browser profile, not in protected storage.‬`;
+        return `‮They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.‬`;
     }
-    return `They stay in that computer's browser profile, not in protected storage.`;
+    return `They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.`;
   }
   function settingsWebsiteSignInsUnreachable(input2) {
     const computer = input2.computer;

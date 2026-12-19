@@ -2715,6 +2715,6 @@
   "settingsWebsiteSignInsSavedOn": "вход выполнен {date}",
   "settingsWebsiteSignInsSavedToday": "вход выполнен сегодня",
   "settingsWebsiteSignInsSavedYesterday": "вход выполнен вчера",
-  "settingsWebsiteSignInsStorage": "Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.",
+  "settingsWebsiteSignInsStorage": "Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище. Логин, который вы добавляете здесь, хранится в разделе «Секреты».",
   "settingsWebsiteSignInsUnreachable": "Сейчас не удалось запросить список сайтов у компьютера {computer}."
 }

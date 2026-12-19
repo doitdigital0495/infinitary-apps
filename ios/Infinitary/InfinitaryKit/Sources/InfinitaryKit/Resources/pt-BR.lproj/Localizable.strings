@@ -6796,7 +6796,7 @@
 "settingsWebsiteSignInsSavedOn" = "login em %1$@";
 "settingsWebsiteSignInsSavedToday" = "login hoje";
 "settingsWebsiteSignInsSavedYesterday" = "login ontem";
-"settingsWebsiteSignInsStorage" = "Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.";
+"settingsWebsiteSignInsStorage" = "Eles ficam no perfil de navegador desse computador, não no armazenamento protegido. Um login que você adiciona aqui fica guardado em Segredos.";
 "settingsWebsiteSignInsUnreachable" = "Não foi possível perguntar a %1$@ quais são os sites dele agora.";
 "settleApprovalChanges" = "mudanças solicitadas";
 "settleApprovalChangesBy" = "mudanças pedidas por %1$@";

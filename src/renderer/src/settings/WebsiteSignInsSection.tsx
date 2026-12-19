@@ -196,6 +196,9 @@ function SignInList({
                 <>
                   {name}
                   {saved}
+                  {signIn.login && (
+                    <span className="fm-site-saved">{m.settingsWebLoginRowTag()}</span>
+                  )}
                   {controls}
                 </>
               )}
