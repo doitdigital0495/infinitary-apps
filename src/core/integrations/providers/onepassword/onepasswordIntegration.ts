@@ -149,6 +149,9 @@ export type OnePasswordBinding = IntegrationBinding & {
     vaultId: string;
     itemId: string;
     fieldId: string;
+    fieldName?: string;
+    sectionId?: string;
+    sectionName?: string;
   }): Promise<ResolvedOnePasswordTarget>;
   readonly linkedSource: LinkedSecretSource;
 };
@@ -204,22 +207,27 @@ export function onePasswordIntegration(options: {
    * `waitId` names the use, since a failed broker run carries no reason of its own.
    */
   const timedOut = new Set<string>();
+  /** Calls waiting on the prompt: Disconnect aborts them so none starts SDK work afterwards. */
+  const inflight = new Set<AbortController>();
   function withPromptLimit<T>(
     waitId: string | undefined,
     call: (signal: AbortSignal) => Promise<T>,
   ): Promise<T> {
     const abort = new AbortController();
+    inflight.add(abort);
     return new Promise((resolve, reject) => {
       let settled = false;
       const timer = setTimeout(() => {
         settled = true;
         abort.abort();
+        inflight.delete(abort);
         if (waitId) timedOut.add(waitId);
         reject(new PromptTimedOut());
       }, promptMs);
       call(abort.signal).then(
         (value) => {
           clearTimeout(timer);
+          inflight.delete(abort);
           if (settled) {
             const late = value as { value?: unknown } | undefined;
             if (late && Buffer.isBuffer(late.value)) late.value.fill(0);
@@ -230,6 +238,7 @@ export function onePasswordIntegration(options: {
         },
         (error: unknown) => {
           clearTimeout(timer);
+          inflight.delete(abort);
           if (!settled) {
             settled = true;
             reject(error);
@@ -537,50 +546,37 @@ export function onePasswordIntegration(options: {
     );
   }
 
-  /** Reads the one field a link names, to prove it exists, and drops its value at once. */
-  async function readOneField(
-    vaultId: string,
-    itemId: string,
-    fieldId: string,
-    sectionId?: string,
-  ): Promise<{ vaultName: string; itemName: string }> {
-    const record = currentRecord();
-    const read = await picker<OnePasswordFieldValue | undefined>(
-      {
-        op: "read-field",
-        keyRef: record.keyRef,
-        vaultId,
-        itemId,
-        fieldId,
-        ...(sectionId ? { sectionId } : {}),
-      },
-      // i18n-exempt: internal broker audit reason
-      "Check the 1Password field a link names",
-    );
-    if (!read) throw new Error(`No field matched "${fieldId}" on that item.`);
-    read.value.fill(0);
-    return { vaultName: read.vaultName ?? vaultId, itemName: read.itemName ?? itemId };
-  }
-
   async function verifyTarget(target: {
     vaultId: string;
     itemId: string;
     fieldId: string;
+    fieldName?: string;
+    sectionId?: string;
+    sectionName?: string;
   }): Promise<ResolvedOnePasswordTarget> {
     assertNotPaused();
     if (disconnecting) throw notConnectedError();
     const connection = options.connectionRef();
     if (!connection) throw notConnectedError();
     if (currentRecord().mode === "desktop") {
-      const details = await readOneField(target.vaultId, target.itemId, target.fieldId);
+      // Metadata only: the vault and the item exist, and the field stays as the person named it
+      // (see `resolveReference`); no value is read before a use is allowed.
+      const vault = (await listVaults()).find((v) => v.id === target.vaultId);
+      if (!vault) throw new Error("No accessible 1Password vault matched that link.");
+      const item = (await listItems(vault.id)).find((i) => i.id === target.itemId);
+      if (!item) throw new Error(`No item matched that link in vault "${vault.name}".`);
       return {
         connection,
-        vaultId: target.vaultId,
-        vaultName: details.vaultName,
-        itemId: target.itemId,
-        itemName: details.itemName,
+        vaultId: vault.id,
+        vaultName: vault.name,
+        itemId: item.id,
+        itemName: item.title,
         fieldId: target.fieldId,
-        fieldName: target.fieldId,
+        fieldName: target.fieldName ?? target.fieldId,
+        ...(target.sectionId ? { sectionId: target.sectionId } : {}),
+        ...(target.sectionName ?? target.sectionId
+          ? { sectionName: target.sectionName ?? target.sectionId }
+          : {}),
       };
     }
     const details = await getItemFields(target.vaultId, target.itemId);
@@ -617,9 +613,8 @@ export function onePasswordIntegration(options: {
     if (!item) throw new Error(`No item matched "${parsed.item}" in vault "${vault.name}".`);
     if (currentRecord().mode === "desktop") {
       // The SDK names an item's fields only together with their values, which Infinitary
-      // never loads before a link exists: the pasted reference names the field, and the one
-      // field it names is read once, here, to prove the link works.
-      await readOneField(vault.id, item.id, parsed.field, parsed.section);
+      // never loads before a use is allowed: the link keeps the field and section as pasted,
+      // which 1Password resolves at each use, so a renamed field makes the use unavailable.
       return {
         connection,
         vaultId: vault.id,
@@ -727,6 +722,8 @@ export function onePasswordIntegration(options: {
       const connection = ref ?? options.connectionRef();
       disconnecting = true;
       epoch += 1;
+      for (const abort of inflight) abort.abort();
+      inflight.clear();
       try {
         if (connection) {
           await options.forgetLinks(connection).catch(() => {});

@@ -5,13 +5,15 @@ import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { placedSecretUseAnswerSchema } from "../../shared/workSecrets";
 import { hostEnv } from "../hostEnv";
+import { usesForComputer } from "../orchestrator/crewToolHooks";
 import { DELIVERY_WORDS } from "../orchestrator/deliveryWakes";
 import type { FreshAuthentication } from "./approvals";
 import { SECRETS_CHECK_WORDS } from "./commandWords";
-import { forOlderComputer, withoutPromptReason } from "./elsewhere";
+import { forOlderComputer, SecretUsesElsewhere, withoutPromptReason } from "./elsewhere";
 import { type LinkedSecretSource, LinkedSecretUnavailable } from "./linkedSource";
 import { ProtectedSecrets } from "./protected";
-import { SecretRequests } from "./requests";
+import { SecretRequests, type UseComputer } from "./requests";
+import { UseRequesters } from "./requesters";
 
 // Intent: a use waiting on 1Password's prompt ends unavailable after the request
 // lifetime with words naming the computer where 1Password waits (INA-7 part
@@ -118,5 +120,49 @@ describe("a linked use that waits on 1Password's prompt", () => {
       { ways: [], text: "" },
     );
     expect(words).toContain(SECRETS_CHECK_WORDS.onePasswordPrompt("Test Workstation"));
+  });
+
+  it("carries the computer through the placed answer to a current worker, and drops it for an older one", async () => {
+    const ended = {
+      request: "r9",
+      state: "unavailable" as const,
+      reason: "onepassword-prompt" as const,
+      where: "Home Mac",
+    };
+    const owner = {
+      protected: { describe: () => undefined },
+      requests: { injectElsewhere: async () => ended, status: () => ended },
+    };
+    const elsewhere = new SecretUsesElsewhere({
+      ready: async () => owner as never,
+      now: () => 0,
+      owner: () => owner as never,
+      track: () => {},
+      offerUse: async () => {},
+      revisable: () => undefined,
+      requesters: new UseRequesters(),
+    });
+    const worker: UseComputer = { id: "work-1", label: "Build Mac" };
+    const answer = await elsewhere.elsewhere(
+      { task: "t1", computer: worker },
+      { op: "inject", id: "i1", reason: "Read staging", facts: {} as never },
+    );
+    const parsed = placedSecretUseAnswerSchema.parse(answer);
+    expect(parsed).toEqual({ receipt: ended });
+
+    const listing = (list: string[]) => ({
+      listsChange: (_machine: string, change: string) => list.includes(change),
+    });
+    const uses = { use: async () => answer } as never as Parameters<typeof usesForComputer>[0];
+    const current = usesForComputer(
+      uses,
+      "work-1",
+      listing(["secret-use-confirmation", "secrets-onepassword-desktop"]) as never,
+    );
+    expect(await current.use(worker, { op: "status", request: "r9" })).toEqual({ receipt: ended });
+    const older = usesForComputer(uses, "work-1", listing(["secret-use-confirmation"]) as never);
+    expect(await older.use(worker, { op: "status", request: "r9" })).toEqual({
+      receipt: { request: "r9", state: "unavailable" },
+    });
   });
 });

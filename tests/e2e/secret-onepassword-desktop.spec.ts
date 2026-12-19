@@ -18,6 +18,7 @@ import { runFromSearch } from "./windowKeys";
 
 const TASK = { id: "secret-op-desktop-task", title: "Use linked own-account 1Password credential" };
 const ACCOUNT = "invented-e2e-family.1password.com";
+const HOME_NAME = "Journey Home Mac";
 const VALUE = "op_invented_e2e_desktop_value_3f9a1c";
 
 // Intent (captain, INA-7): link the own 1Password account so agents can use the
@@ -51,6 +52,7 @@ test("1Password own account: link by account name, then an unanswered prompt end
     env: {
       INFINITARY_STAND_IN_ONEPASSWORD: fixturePath,
       INFINITARY_STAND_IN_ONEPASSWORD_PROMPT_MS: "1500",
+      INFINITARY_DEVICE_NAME: HOME_NAME,
     },
   });
   const { app, page, userDataDir } = launched;
@@ -168,10 +170,7 @@ esac
     await expect
       .poll(async () => (await stalled()).receipt)
       .toMatchObject({ state: "unavailable", reason: "onepassword-prompt" });
-    const help = (await stalled()).help ?? "";
-    const where = /waited on (.+?) and got no answer/.exec(help)?.[1];
-    expect(where).toBeTruthy();
-    expect(help).toBe(SECRETS_CHECK_WORDS.onePasswordPrompt(where ?? ""));
+    expect((await stalled()).help).toBe(SECRETS_CHECK_WORDS.onePasswordPrompt(HOME_NAME));
     expect(existsSync(ran)).toBe(false);
 
     // Disconnect forgets the account name and every link.

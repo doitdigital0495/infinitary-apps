@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { onePasswordHarness } from "../../../../../tests/helpers/onePasswordHarness";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
 import { LinkedSecretUnavailable } from "../../../secrets/linkedSource";
@@ -150,10 +150,35 @@ describe("1Password own-account connection", () => {
     expect(signal?.aborted).toBe(true);
   });
 
-  it("links by pasted reference after reading only that one field, and never lists fields", async () => {
+  it("Disconnect stops a read still waiting on the prompt", async () => {
+    let signal: AbortSignal | undefined;
+    const { binding } = onePasswordHarness(data(), {
+      desktopClient: (stand) => ({
+        ...stand,
+        readFieldValue: (_token, _vault, _item, _field, _section, aborter) => {
+          signal = aborter;
+          return new Promise<never>(() => {});
+        },
+      }),
+    });
+    await binding.connectDesktop(ACCOUNT);
+    void binding.linkedSource.read(TARGET).catch(() => undefined);
+    await vi.waitFor(() => expect(signal).toBeDefined());
+    await binding.remove("onepassword", "c-op-test-1");
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it("links by pasted reference without reading any value, keeping the section, and delivers the chosen field", async () => {
     const reads: string[] = [];
     let listedFields = 0;
-    const { binding } = onePasswordHarness(data(), {
+    const withSections = data();
+    const item = withSections.vaults[0]?.items[0];
+    if (!item) throw new Error("fixture item missing");
+    item.fields = [
+      { id: "credential", label: "credential", sectionId: "s-prod", value: "prod-value" },
+      { id: "credential2", label: "credential", sectionId: "s-test", value: "test-value" },
+    ];
+    const { binding, secrets } = onePasswordHarness(withSections, {
       desktopClient: (stand) => ({
         ...stand,
         getItemFields: (...args) => {
@@ -168,14 +193,32 @@ describe("1Password own-account connection", () => {
     });
     await binding.connectDesktop(ACCOUNT);
     await expect(binding.getItemFields("v-personal", "i-grafana")).rejects.toThrow(/reference/);
-    const target = await binding.resolveReference("op://Personal/Grafana/credential");
-    expect(target).toMatchObject({
+
+    const preview = await binding.resolveReference("op://Personal/Grafana/s-test/credential");
+    expect(preview).toMatchObject({
       vaultId: "v-personal",
       itemId: "i-grafana",
       fieldId: "credential",
+      sectionId: "s-test",
     });
-    expect(reads).toEqual(["v-personal/i-grafana/credential"]);
+    // The save verifier is the same for Settings and an ask card: it keeps the section.
+    const saved = await binding.verifyTarget(preview);
+    expect(saved).toMatchObject({ fieldId: "credential", sectionId: "s-test" });
+    // Neither step read a value or listed fields.
+    expect(reads).toEqual([]);
     expect(listedFields).toBe(0);
+
+    // At an approved use, the section picks the field among two of the same name.
+    const { connection: _connection, ...target } = saved;
+    await secrets.putLink({
+      label: "Grafana",
+      environment: "Dev",
+      target: { source: "onepassword", ...target },
+    });
+    const read = await binding.linkedSource.read({ source: "onepassword", ...saved });
+    expect(read?.value.toString("utf8")).toBe("test-value");
+    read?.value.fill(0);
+    expect(reads).toEqual(["v-personal/i-grafana/credential"]);
   });
 
   it("a picker call waiting on a prompt nobody answers fails with words naming the computer", async () => {

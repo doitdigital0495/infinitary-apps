@@ -90,18 +90,20 @@ export function sdkOnePasswordClient(
 
     async readFieldValue(token, vaultId, itemId, fieldId, sectionId, signal) {
       const client = await connect(token, signal);
+      // Names first: the value is read last and returned at once, so no metadata wait can
+      // outlast it, and nothing starts once the caller stopped waiting.
+      const [vault, overviews] = await Promise.all([
+        client.vaults.getOverview(vaultId).catch(() => undefined),
+        client.items.list(vaultId).catch(() => []),
+      ]);
+      live(signal);
+      const overview = overviews.find((one) => one.id === itemId);
       // Resolves the one field's reference, so no sibling field of the item is read here.
       const reference = ["op:/", vaultId, itemId, ...(sectionId ? [sectionId] : []), fieldId]
         .map((part, index) => (index === 0 ? part : encodeURIComponent(part)))
         .join("/");
       const value = await client.secrets.resolve(reference).catch(() => undefined);
-      live(signal);
-      if (typeof value !== "string" || value.length === 0) return undefined;
-      const [vault, overviews] = await Promise.all([
-        client.vaults.getOverview(vaultId).catch(() => undefined),
-        client.items.list(vaultId).catch(() => []),
-      ]);
-      const overview = overviews.find((one) => one.id === itemId);
+      if (signal?.aborted || typeof value !== "string" || value.length === 0) return undefined;
       return {
         value: Buffer.from(value, "utf8"),
         vaultName: vault?.title || vaultId,
