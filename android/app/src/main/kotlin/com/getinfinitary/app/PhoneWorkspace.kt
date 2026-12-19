@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -617,6 +618,8 @@ private fun TabStrip(tabs: List<PhoneTab>, selected: PhoneTab, haze: HazeState, 
                     containerColor = palette.raised.copy(alpha = 0f), contentColor = palette.secondary,
                     checkedContainerColor = palette.accent, checkedContentColor = palette.onAccent,
                 ),
+                // The default side padding leaves a 44 dp button too little room, and the icon shrinks to about 12 dp.
+                contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.width(if (tabs.size > 4) 44.dp else 56.dp).height(40.dp).testTag(tab.tag).semantics { contentDescription = tab.title },
             ) {
                 Icon(tab.icon, contentDescription = null, modifier = Modifier.size(20.dp))
