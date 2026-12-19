@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-record-back-stays-in-app",
+      "reason": "On Android 16 one press of Back on a task's record returns to where it was opened, where the same press could also close the app; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}
