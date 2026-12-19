@@ -66,6 +66,7 @@ import {
   titleOf,
   toolAnswer,
 } from "./mcpActions";
+import { challengeOf, keptWords, namedRefs } from "./mcpHelpers";
 import type { McpIntegrationOptions } from "./mcpIntegrationOptions";
 import { mcpPolicyGate, withFacts, withHeld } from "./mcpPolicyGate";
 import {
@@ -1737,44 +1738,6 @@ function isAddress(line: string): boolean {
     return parseRuns(line).kind === "address";
   } catch {
     return false;
-  }
-}
-
-/** What a server's 401 said about its sign-in (RFC 9728 §5.1). */
-function challengeOf(response: Response): McpChallenge {
-  const { resourceMetadataUrl, scope } = extractWWWAuthenticateParams(response);
-  return { ...(resourceMetadataUrl ? { resourceMetadataUrl } : {}), ...(scope ? { scope } : {}) };
-}
-
-/** Every kept key's reference the lines name; undefined when a line cannot be read, since it might name any. */
-function namedRefs(servers: readonly Pick<McpSavedServer, "runs">[]): Set<string> | undefined {
-  const named = new Set<string>();
-  for (const server of servers) {
-    let runs: McpRuns;
-    try {
-      runs = parseRuns(server.runs);
-    } catch {
-      return undefined;
-    }
-    if (runs.kind === "program") for (const ref of Object.values(runs.keys)) named.add(ref);
-  }
-  return named;
-}
-
-function keptWords(state: UseState, name: string, keys: IntegrationKeys): string {
-  switch (state) {
-    case "denied":
-      return `You did not allow ${name} its keys, so it did not start.`;
-    case "cancelled":
-      return `${name} did not start: its start was cancelled before it had its keys.`;
-    case "expired":
-      return `${name} did not start: nobody answered whether it may have its keys.`;
-    case "unavailable":
-      return keys.shown()
-        ? `${name} could not get its keys: Secrets is locked, or a key is no longer there. Unlock Secrets in Settings → Secrets, or remove ${name} and add it again.`
-        : `${name} keeps its keys in Secrets, which this computer does not offer, so it cannot start here.`;
-    default:
-      return `${name} did not start: a key or your decisions changed while it waited. Try again.`;
   }
 }
 
