@@ -1484,7 +1484,9 @@ export class ProtectedSecrets implements SecretsBackend {
         const connection = this.linkedSources.get(opened.target.source)?.connection?.();
         if (!connection || connection === opened.target.connection) continue;
         if (
-          authority.authority.rules.some((rule) => rule.effect === "allow" && rule.secret === ref) ||
+          authority.authority.rules.some(
+            (rule) => rule.effect === "allow" && rule.secret === ref,
+          ) ||
           authority.authority.grants?.some((grant) => grant.secret === ref)
         )
           continue;
