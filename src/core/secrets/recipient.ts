@@ -651,6 +651,11 @@ export async function digestFile(path: string): Promise<string> {
 /** A path a Windows computer bound or named: a drive letter then a separator, or a share's `\\server\`. */
 const WINDOWS_ROOT = /^(?:[A-Za-z]:[\\/]|\\\\)/;
 
+/** Whether the run names only paths inside the working copy the home recorded for its task, read with that computer's path rules. */
+export function elsewhereInCopy(facts: RecipientFacts, place?: WorkingCopy): boolean {
+  return !!place && cwdInCopy(facts, [place.root], WINDOWS_ROOT.test(place.root) ? win32 : posix);
+}
+
 /**
  * The keys a saved decision may name for a run on a computer that runs work
  * (docs/secrets.md, "A decision that follows the project"). The computer key
@@ -664,10 +669,6 @@ const WINDOWS_ROOT = /^(?:[A-Za-z]:[\\/]|\\\\)/;
  * so a decision saved before keeps matching, and a run whose real paths lie
  * outside the folder the home named keeps only the computer key.
  */
-export function elsewhereInCopy(facts: RecipientFacts, place?: WorkingCopy): boolean {
-  return !!place && cwdInCopy(facts, [place.root], WINDOWS_ROOT.test(place.root) ? win32 : posix);
-}
-
 export function elsewhereOperations(
   computer: string,
   facts: RecipientFacts,
