@@ -305,7 +305,7 @@ export const KEEP_CURRENT_FIRST_MS = 60_000;
 /** A failed standing read of an account is tried again this much later, inside the grace left under the stale limit. */
 export const KEEP_CURRENT_RETRY_MS = 4 * 60_000;
 
-/** Two retries end at 28 minutes, before the 30-minute stale limit. */
+/** Two retries after a poll that starts on time end at 28 minutes; slow reads delay them, so the stale limit is not guaranteed. */
 export const KEEP_CURRENT_RETRIES = 2;
 
 export type AntigravityAccount = {
@@ -421,9 +421,10 @@ export class AntigravityAllowance {
    * `KEEP_CURRENT_MS`, every enabled signed-in account once, active first,
    * through the shared queue (one `agy` process at a time). An account whose
    * read failed is read again `KEEP_CURRENT_RETRY_MS` later, up to
-   * `KEEP_CURRENT_RETRIES` times, so one missed poll cannot age its reading
-   * past the stale limit. A second call replaces the first timer. The returned
-   * stop ends the timers and makes every later or in-flight read keep nothing.
+   * `KEEP_CURRENT_RETRIES` times, so one missed poll usually does not age its
+   * reading past the stale limit. A second call replaces the first timer. The returned
+   * stop ends the timers and makes every later or in-flight read keep nothing
+   * (a quota refresh already started is not fenced).
    */
   keepCurrent(): () => void {
     this.stopKeepCurrent?.();
