@@ -18,7 +18,8 @@ export const APP_STORE_PAGE = "https://apps.apple.com/app/infinitary/id683848438
  * and the Android app's package name. Both phone apps read a code of it, like one of `APP_STORE_PAGE`, as the code for
  * getting the app rather than a damaged join link, so a code printed before the listing went live reads the same.
  */
-export const GOOGLE_PLAY_LISTING = "https://play.google.com/store/apps/details?id=com.getinfinitary.app";
+export const GOOGLE_PLAY_LISTING =
+  "https://play.google.com/store/apps/details?id=com.getinfinitary.app";
 /**
  * The Google Play listing the desktop's phone panel draws beside the App Store's code and `infinitary link --phone`
  * prints. It stays null until the listing is live, since a code for an app Google Play does not list opens its "not
