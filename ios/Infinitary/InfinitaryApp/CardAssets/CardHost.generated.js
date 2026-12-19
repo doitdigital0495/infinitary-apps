@@ -81158,6 +81158,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connecting…`;
   }
+  function integrationsOnePasswordDeferred() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر ربط حسابك الخاص حتى يتمكن 1Password من تسمية حقل بمعرّف ثابت دون قراءة قيمته. استخدم حساب خدمة في الوقت الحالي.`;
+      case "de":
+        return `Das Verknüpfen deines eigenen Kontos wartet darauf, dass 1Password ein Feld über eine stabile ID benennen kann, ohne seinen Wert zu lesen. Verwende vorerst ein Service-Konto.`;
+      case "es":
+        return `Vincular tu propia cuenta espera a que 1Password pueda nombrar un campo con un ID estable sin leer su valor. Usa una cuenta de servicio por ahora.`;
+      case "fr":
+        return `La liaison de votre propre compte attend que 1Password puisse désigner un champ par un identifiant stable sans lire sa valeur. Utilisez un compte de service pour l'instant.`;
+      case "ja":
+        return `自分のアカウントのリンクは、1Password が値を読み取らずに安定した ID でフィールドを指定できるようになるまで利用できません。当面はサービスアカウントを使用してください。`;
+      case "ko":
+        return `본인 계정 연결은 1Password가 값을 읽지 않고 안정적인 ID로 필드를 지정할 수 있게 될 때까지 제공되지 않습니다. 당분간 서비스 계정을 사용하세요.`;
+      case "pt-BR":
+        return `A vinculação da sua própria conta aguarda o 1Password poder nomear um campo por um ID estável sem ler o valor. Use uma conta de serviço por enquanto.`;
+      case "ru":
+        return `Привязка собственной учётной записи станет доступна, когда 1Password сможет указывать поле по стабильному ID, не читая его значение. Пока используйте сервисную учётную запись.`;
+      case "vi":
+        return `Việc liên kết tài khoản của riêng bạn chờ đến khi 1Password có thể gọi tên một trường bằng ID ổn định mà không đọc giá trị của nó. Hiện hãy dùng tài khoản dịch vụ.`;
+      case "zh-Hans":
+        return `在 1Password 能够不读取值而用稳定 ID 指明字段之前，暂不提供关联你自己的账户。目前请使用服务账户。`;
+      case "zh-Hant":
+        return `在 1Password 能夠不讀取值而以穩定 ID 指明欄位之前，暫不提供連結你自己的帳戶。目前請使用服務帳戶。`;
+      case "en-XA":
+        return `[Ļîñķîñĝ ýöûŕ öŵñ áççöûñţ ŵáîţš ûñţîļ 1Þáššŵöŕð çáñ ñáɱé á ƒîéļð ƀý á šţáƀļé ÎÐ ŵîţĥöûţ ŕéáðîñĝ îţš ṽáļûé. Ûšé á šéŕṽîçé áççöûñţ ƒöŕ ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Linking your own account waits until 1Password can name a field by a stable ID without reading its value. Use a service account for now.‬`;
+    }
+    return `Linking your own account waits until 1Password can name a field by a stable ID without reading its value. Use a service account for now.`;
+  }
   function integrationsOnePasswordDisconnect() {
     switch (currentLanguage()) {
       case "ar":
@@ -221735,6 +221766,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOnePasswordConnect,
     integrationsOnePasswordConnectAccount,
     integrationsOnePasswordConnecting,
+    integrationsOnePasswordDeferred,
     integrationsOnePasswordDisconnect,
     integrationsOnePasswordMode,
     integrationsOnePasswordModeAccount,
@@ -228064,6 +228096,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOnePasswordConnect": [],
     "integrationsOnePasswordConnectAccount": [],
     "integrationsOnePasswordConnecting": [],
+    "integrationsOnePasswordDeferred": [],
     "integrationsOnePasswordDisconnect": [],
     "integrationsOnePasswordMode": [],
     "integrationsOnePasswordModeAccount": [],
