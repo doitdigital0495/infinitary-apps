@@ -13,6 +13,7 @@ import { z } from "zod";
 import { askedFromAView } from "../askedFromAView";
 import { secretAllowsWhere } from "./approvalCard";
 import type { ChallengeNonce, RemoteDecision } from "./approvals";
+import { savedRefs } from "./authority";
 import { bringCardBody, bringCardId, bringCardTitle } from "./bringCard";
 import type { SourceOutput } from "./bringOutput";
 import { type BringRead, readBrought } from "./bringRead";
@@ -1059,7 +1060,7 @@ export class SecretBrings {
       const chosen = rows.filter((row) => picked.has(row.id));
       const taken = [
         ...(await owner.metadata()).map((entry) => entry.ref),
-        ...(owner.authority()?.rules.map((rule) => rule.secret) ?? []),
+        ...savedRefs(owner.authority()),
         ...owner.history().flatMap((item) => item.secrets),
       ];
       const refs = new Map<string, string>();

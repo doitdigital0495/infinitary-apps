@@ -41,7 +41,8 @@ export function fromAnotherWindow(): boolean {
  * What only the first mate's own window does (INF-7970's approved plan, part
  * 1): Copy value writes that computer's clipboard, backup, restore and Start
  * over replace the whole store under its own confirmation, and a phone's
- * switch can add authority. Unlock is not here: a window elsewhere sends it
+ * switch can add authority. Always allowed is not here: a window elsewhere
+ * asks for it, and an enrolled approving computer signs the exact change. Unlock is not here: a window elsewhere sends it
  * with the keyring password to a GNOME Keyring home, and the controller
  * refuses any other Unlock from there itself, since only that computer's
  * screen shows the store's prompt (docs/secrets.md, "From a window on

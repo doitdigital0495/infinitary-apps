@@ -635,6 +635,13 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     ],
     "kind=save-rules": ["consent", "Which tasks may use which secret is the captain's consent"],
     "kind=forget": ["destructive", "Forgetting a secret deletes it"],
+    "kind=allow-always": ["consent", "Always allowed lets the crew use a secret with no question"],
+    "kind=stop-allow-always": [
+      "consent",
+      "Whether a secret is always allowed is the captain's consent",
+    ],
+    projects: ["consent", "The projects an Always allowed covers"],
+    computers: ["consent", "The computers an Always allowed covers"],
     "kind=end-allowance": [
       "consent",
       "Which task's program may use a secret is the captain's consent",
@@ -666,7 +673,7 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
     password: ["credential", "The keyring password the captain types for a screenless home"],
     proof: [
       "consent",
-      "The approving Mac’s signature binds the captain’s confirmation to one removal",
+      "The approving Mac’s signature binds the captain’s confirmation to one removal or Always allowed change",
     ],
   },
   "inf:devices:invite": {

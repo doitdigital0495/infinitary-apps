@@ -16,6 +16,8 @@ source:
     "9a2d13b3580ea915"
   "#saved-decisions":
     "764dcaf5f8b2a097"
+  "#always-allowed":
+    "7365781222a1c82b"
   "#approve-from-your-phone":
     "b52e6b6584befbef"
   "#move-secrets-from-another-tool":
@@ -166,6 +168,22 @@ Jede Entscheidung, die du mit **Immer erlauben** gespeichert hast, steht dort al
 
 Du speicherst eine Entscheidung nur auf der Karte einer Anfrage.
 Hier kannst du eine **entfernen**: Dein Computer bittet dich um eine Bestätigung, und die Crew fragt dich vor der nächsten Nutzung erneut.
+
+## Immer erlaubt {#always-allowed}
+
+Jedes Geheimnis, das die Crew sehen kann, hat in seiner Zeile einen Schalter: **Fragt dich** oder **Immer erlaubt**.
+Neue Geheimnisse starten bei **Fragt dich**: Eine Karte erscheint, sofern keine gespeicherte Entscheidung oder Aufgabenfreigabe die Nutzung abdeckt.
+
+Wähle **Immer erlaubt** und hake die Projekte und die Computer an, die es abdeckt.
+Du wählst mindestens ein Projekt und mindestens einen Computer; der Computer deines ersten Offiziers ist vorab angehakt.
+Die Crew nutzt das Geheimnis dann ohne Karte, wenn ein Programm in der Arbeitskopie einer Aufgabe eines gewählten Projekts auf einem gewählten Computer läuft.
+Jedes Geheimnis, das ein Lauf nennt, muss es erlauben, und eine gespeicherte Entscheidung **Nie** oder **Fragen** gilt weiter.
+
+Dein Computer bittet dich um Bestätigung, wenn du es einschaltest, änderst oder zu **Fragt dich** zurückkehrst.
+Kann dein Computer dich nicht bestätigen oder änderst du es von einem anderen Computer aus, signiert stattdessen ein gekoppelter Computer, der Nutzungen bereits freigibt, genau diese Änderung.
+Die Rückkehr zu **Fragt dich** entfernt nur diese Regel; eine gespeicherte Entscheidung oder Aufgabenfreigabe kann einen Lauf weiterhin abdecken.
+Der **Nutzungsverlauf** kennzeichnet einen solchen Lauf als immer erlaubt in diesem Projekt.
+„Immer erlaubt“ gilt für jedes Programm, das die Crew dort ausführt, nicht für einen genauen Lauf; wähle also nur Projekte, denen du vertraust.
 
 ## Vom Telefon aus freigeben {#approve-from-your-phone}
 

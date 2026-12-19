@@ -1,7 +1,12 @@
 import { mkdir, readFile, realpath, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
-import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS, type SecretEntryInput } from "@shared/secrets";
+import {
+  GRANT_HOME_COMPUTER,
+  SECRET_APPROVAL_CARD_WORDS,
+  SECRETS_WORDS,
+  type SecretEntryInput,
+} from "@shared/secrets";
 import { placedSecretUseAnswerSchema } from "@shared/workSecrets";
 import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
@@ -48,6 +53,9 @@ const KEY: SecretEntryInput = {
   environment: "Staging",
 };
 
+/** The project keys the task record gives the two repositories. */
+const PROJECT_KEYS: Record<string, string> = { "repo-website": "WEB", "repo-docs": "DOC" };
+
 /** The task record's facts the home names a copy from: its repository and the computer it runs on. */
 const TASKS: Record<string, { repoId: string; deviceId: string }> = {
   "task-a": { repoId: "repo-website", deviceId: BUILD_MAC.id },
@@ -77,6 +85,7 @@ async function fixture() {
           custody,
           initialize,
           environment: () => ({}),
+          projectOf: (task: string) => PROJECT_KEYS[TASKS[task]?.repoId ?? ""],
           ...(copies
             ? {
                 placedCopy: (task: string, computer: string) =>
@@ -102,6 +111,17 @@ async function fixture() {
       changed: () => {},
       taskOpen: () => true,
       taskTitle: (task) => task,
+      grantChoices: () => ({
+        projects: [
+          { key: "WEB", name: "Website" },
+          { key: "DOC", name: "Docs" },
+        ],
+        computers: [
+          { id: GRANT_HOME_COMPUTER, label: "Studio" },
+          { id: BUILD_MAC.id, label: BUILD_MAC.label },
+          { id: LINUX_BOX.id, label: LINUX_BOX.label },
+        ],
+      }),
     });
   let settings = make(true);
   await settings.put(KEY);
@@ -180,6 +200,20 @@ async function fixture() {
         throw new Error("No Always allow on the card.");
       await settings.decide(effect.arg);
     },
+    /** The Settings switch: Always allowed for the picked projects and computers, under one confirmation. */
+    allowProject: async (projects: string[], computers: string[]) => {
+      const row = (await settings.view()).entries[0];
+      if (!row) throw new Error("No row shown.");
+      return settings.action({
+        kind: "allow-always",
+        ref: row.ref,
+        version: row.version,
+        revision: row.revision,
+        projects,
+        computers,
+      });
+    },
+    history: async () => (await settings.view()).history,
     saved: async () => (await settings.view()).rules.length,
     ran: async (root: string) => (await readFile(join(root, "ran"), "utf8").catch(() => "")).trim(),
   };
@@ -339,6 +373,100 @@ describe("a Secrets Always allow inside a working copy on a computer that runs w
       expect(await f.ran(b)).toBe("--staging");
     },
   );
+});
+
+// Intent: INA-11's slice 3, the captain's "set per key if I want to ask first
+// or free to use", on computers that run work: a project's Always allowed,
+// picked per computer in Settings, covers any program a task of that project
+// runs inside its recorded working copy there, with no card, and nowhere else.
+describe("a Settings Always allowed on a computer that runs work", () => {
+  it(
+    "covers a changed script of the picked project on the picked computer only, inside its working copy",
+    BUDGET,
+    async () => {
+      const f = await fixture();
+      const confirms = f.confirms();
+      const saved = await f.allowProject(["WEB"], [BUILD_MAC.id]);
+      expect(saved.grants).toMatchObject([
+        { secret: REF, projects: ["WEB"], computers: [BUILD_MAC.id] },
+      ]);
+      expect(f.confirms() - confirms).toBe(1);
+      const cards = f.cards.length;
+
+      // A script no one approved before, so no exact-run Allow could cover it.
+      const b = await f.copy("task-b", `${DEPLOY}echo changed >> "$PWD/ran"\n`);
+      const run = await f.there("task-b").inject(f.use("grant-b", b, ["--anything"]));
+      await f.completed(run.request);
+      expect(await f.ran(b)).toBe("--anything\nchanged");
+      expect(f.cards).toHaveLength(cards);
+      expect((await f.history()).find((item) => item.request === run.request)?.grant).toBe("WEB");
+
+      // Another project, a computer that was not ticked, and a folder outside the copy wait.
+      const c = await f.copy("task-c");
+      expect((await f.there("task-c").inject(f.use("docs", c, ["--staging"]))).state).toBe(
+        "waiting",
+      );
+      const d = await f.copy("task-d");
+      expect((await f.there("task-d").inject(f.use("linux", d, ["--staging"]))).state).toBe(
+        "waiting",
+      );
+      const outside = scratchDir("secrets-project-there-outside-");
+      await writeFile(join(outside, "deploy.sh"), DEPLOY);
+      expect((await f.there("task-b").inject(f.use("outside", outside, ["--staging"]))).state).toBe(
+        "waiting",
+      );
+      expect(await f.ran(c)).toBe("");
+      expect(await f.ran(d)).toBe("");
+      expect(await f.ran(outside)).toBe("");
+    },
+  );
+
+  it(
+    "reaches the other computer once ticked, and Asks you takes it away again",
+    BUDGET,
+    async () => {
+      const f = await fixture();
+      await f.allowProject(["WEB"], [BUILD_MAC.id, LINUX_BOX.id]);
+      const d = await f.copy("task-d");
+      const run = await f.there("task-d").inject(f.use("linux", d, ["--staging"]));
+      await f.completed(run.request);
+      expect(await f.ran(d)).toBe("--staging");
+
+      const removed = await f.settings.action({ kind: "stop-allow-always", ref: REF });
+      expect(removed.grants).toEqual([]);
+      const again = await f.there("task-d").inject(f.use("after-stop", d, ["--staging"]));
+      expect(again.state).toBe("waiting");
+    },
+  );
+
+  it("is outranked by a Never naming the key on that computer", BUDGET, async () => {
+    const f = await fixture();
+    const owner = await f.settings.ready();
+    if (!owner) throw new Error("Secrets did not open.");
+    const d = await f.copy("task-d");
+    const waiting = await f.there("task-d").inject(f.use("probe", d, ["--staging"]));
+    const keys = owner.protected.describe(waiting.request)?.operations ?? [];
+    await f.allowProject(["WEB"], [LINUX_BOX.id]);
+    const authority = owner.protected.authority();
+    const proposal = owner.protected.proposeAuthority({
+      ...authority,
+      rules: [
+        ...(authority?.rules ?? []),
+        { id: "never-there", effect: "never", secret: REF, operation: keys[keys.length - 1] },
+      ],
+      devices: authority?.devices ?? [],
+    });
+    if (!proposal) throw new Error("No proposal.");
+    const proof = await owner.protected.confirmAuthority(
+      proposal.digest,
+      Date.now() + SECRET_REQUEST_LIFETIME_MS,
+      "Save the Never rule",
+    );
+    expect(await owner.protected.saveAuthority(proposal.authority, proof)).toBe("stored");
+    const refused = await f.there("task-d").inject(f.use("after-never", d, ["--staging"]));
+    expect(refused.state).toBe("denied");
+    expect(await f.ran(d)).toBe("");
+  });
 });
 
 describe("a task's working copy for Secrets on a computer that runs work", () => {

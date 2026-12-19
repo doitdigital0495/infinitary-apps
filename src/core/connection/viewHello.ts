@@ -28,6 +28,7 @@ import {
   PACKAGE_KEPT_COPY,
   PHONE_TAILSCALE,
   REMOTE_ALLOW_LIST,
+  SECRETS_ALWAYS_ALLOWED,
   SECRETS_ONEPASSWORD,
   SECRETS_ONEPASSWORD_DESKTOP,
   SETTINGS_CURRENT,
@@ -160,6 +161,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SECRETS_ONEPASSWORD) ? [] : ["onepassword"]),
     // 1Password's own-account connection, whose `mode` and `account` an older strict row cannot read.
     ...(listsChange(hello.changes, SECRETS_ONEPASSWORD_DESKTOP) ? [] : ["onepasswordDesktop"]),
+    // Always allowed on a Secrets row, whose fields an older view's strict Secrets view cannot read.
+    ...(listsChange(hello.changes, SECRETS_ALWAYS_ALLOWED) ? [] : ["alwaysAllowed"]),
     // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
     // Original MCP tool identity on startsOff actions, which an older view's strict integrations view cannot read.
