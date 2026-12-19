@@ -116,6 +116,9 @@ export function startHomeIntegrations(options: {
   const mollieReach = host.app.packaged
     ? undefined
     : settingFrom(process.env, "MOLLIE_URL")?.trim();
+  const rentmanReach = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "RENTMAN_URL")?.trim();
   const outlookAuthUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "OUTLOOK_AUTH_URL")?.trim();
@@ -184,9 +187,10 @@ export function startHomeIntegrations(options: {
     },
     now,
     restrictLoopback: () => options.policy.current().effective.restrictLoopbackMcp === true,
-    // An unpackaged run may name a stand-in Slack or Mollie, reached in its place.
+    // An unpackaged run may name a stand-in Slack, Mollie or Rentman, reached in its place.
     ...(slackReach ? { slackReach } : {}),
     ...(mollieReach ? { mollieReach } : {}),
+    ...(rentmanReach ? { rentmanReach } : {}),
     ...(host.outlookMcpProcess ? { outlookProcess: host.outlookMcpProcess } : {}),
     ...(outlookAuthUrl ? { outlookAuthUrl } : {}),
     ...(outlookGraphUrl ? { outlookGraphUrl } : {}),

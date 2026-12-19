@@ -756,6 +756,51 @@ describe("per-action approval (INF-950)", () => {
     expect((await crew.call("Notes", "add_note", { text: "Not allowed" })).refused).toBe("refused");
   });
 
+  // The plan's ruling for e-Boekhouden's and Rentman's remove actions: an action that starts off
+  // and asks on every call refuses Always allowed; a noLasting action that starts on (Outlook's
+  // create_draft) stays the captain's to allow.
+  it("refuses Always allowed for an action that starts off and asks every call, and drops one already saved, but not for one that only offers Only this time", async () => {
+    const f = fixture();
+    const base = {
+      effect: "changes" as const,
+      input: z.strictObject({ text: z.string() }),
+      noLasting: true as const,
+    };
+    f.actions.push(
+      {
+        ...base,
+        name: "delete_note",
+        label: "Delete a note",
+        description: "Deletes a note by its number.",
+        startsOff: true,
+      } as (typeof f.actions)[number],
+      {
+        ...base,
+        name: "draft_note",
+        label: "Draft a note",
+        description: "Drafts a note.",
+      } as (typeof f.actions)[number],
+    );
+    const service = f.open();
+    service.view();
+    expect(() => service.setRule("mcp-notes", "delete_note", true)).toThrow(/asks on every call/);
+    service.setRule("mcp-notes", "draft_note", true);
+    const ref = f.store.connections()["mcp-notes"]?.ref;
+    if (!ref) throw new Error("connection reference missing");
+    f.store.writeApprovals({
+      ...f.store.approvals(),
+      [ref]: {
+        ...f.store.approvals()[ref],
+        delete_note: JSON.stringify(["Deletes a note by its number.", "changes"]),
+      },
+    });
+    const rules = Object.fromEntries(
+      service.view().integrations[0]?.actions.map((a) => [a.name, a.rule]) ?? [],
+    );
+    expect(rules.delete_note).toBe("never");
+    expect(rules.draft_note).toBe("allow");
+  });
+
   // INF-9048: a place's question up on a card is drawn again when the
   // action's rule changes, so its default follows the setting; the redraw
   // reads the rule, so it must find the change already saved.

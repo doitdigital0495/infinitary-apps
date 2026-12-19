@@ -105,6 +105,8 @@ export const MCP_OWN_APPS = contractChange("mcp-own-app");
 export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
 /** Built-in read-only Mollie connector (`mollie-connector.md`). */
 export const MOLLIE_CONNECTOR = contractChange("mollie-connector");
+/** Built-in Rentman connector with four effect actions (`rentman-connector.md`). */
+export const RENTMAN_CONNECTOR = contractChange("rentman-connector");
 
 /** A computer that runs work saves its own crew's work before its update (`work-update-saving.md`). */
 export const WORK_UPDATE_SAVING = contractChange("work-update-saving");

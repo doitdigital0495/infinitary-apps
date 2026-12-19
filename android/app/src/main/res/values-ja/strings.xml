@@ -2523,6 +2523,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows は %1$s を単独では起動しません。JavaScript ファイルなら node.exe、Python ファイルなら python.exe のように、それを実行するプログラムを前に書いてください。</string>
     <string name="integrationsMollieUnverifiedSignIn">保存済みの Mollie サインインには検証済みの読み取り専用権限リストがありません。Mollie を読み取り専用で接続するには、もう一度サインインしてください。</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie が書き込み権限（%1$s）を付与しました。Infinitary は Mollie に読み取り専用で接続するため、このサインインを拒否し、何も保存しませんでした。</string>
+    <string name="integrationsNoAlwaysAllowed">「%1$s」は呼び出しのたびに確認するため、「常に許可」には設定できません。</string>
     <string name="integrationsOnePasswordAccountAdvice">10分間操作がない場合やロック後は、1Password が Infinitary の承認を再度求めます。1Password はアカウント全体へのアクセスを許可しますが、Infinitary はリンクした項目だけを読み取ります。</string>
     <string name="integrationsOnePasswordAccountHint">%1$s の 1Password アプリで、Settings → Developer を開き、Integrate with other apps をオンにします。1Password が Infinitary の承認を求め、10分間操作がない場合やロック後に再度求めます。Infinitary はパスワードや Secret Key を保存しません。</string>
     <string name="integrationsOnePasswordAccountLinked">自分のアカウント: %1$s</string>
@@ -2575,6 +2576,10 @@
     <string name="integrationsOutlookSetupWork">職場または学校 (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">%1$s 内の追加や変更すべて</string>
     <string name="integrationsPlaceRemovals">%1$s 内の削除すべて</string>
+    <string name="integrationsRentmanActionChange">Rentman を変更する</string>
+    <string name="integrationsRentmanActionRead">Rentman から読み取る</string>
+    <string name="integrationsRentmanActionRemove">Rentman で削除する</string>
+    <string name="integrationsRentmanActionReport">Rentman にフィードバックを送る</string>
     <string name="integrationsSignInAgain">ページをもう一度開く</string>
     <string name="integrationsSignInCancel">キャンセル</string>
     <string name="integrationsSignInCancelled">サインインはキャンセルされました。</string>

@@ -88,7 +88,8 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
     for (const spec of row.connection.actions) {
       const kept = all[row.ref]?.[spec.name];
       // A yes kept under the action's earlier wording is saved again under its current one.
-      if (kept !== undefined && signatureHolds(spec, kept)) {
+      // An action that starts off and asks on every call (`noLasting` with `startsOff`) never keeps an Always allow.
+      if (kept !== undefined && !(spec.noLasting && spec.startsOff) && signatureHolds(spec, kept)) {
         const actions = valid[row.ref] ?? {};
         actions[spec.name] = actionSignature(spec);
         valid[row.ref] = actions;
@@ -125,8 +126,12 @@ export function commandRevision(row: ConnectionRow): string {
 export function checkGrant(
   row: ConnectionRow,
   expected: string | undefined,
-  spec?: { consentId?: string },
+  spec?: { consentId?: string; noLasting?: true; startsOff?: true; label?: string },
 ): void {
+  // The one refusal of Always allowed for an action that starts off and asks on every call,
+  // whichever connection declares it; a `noLasting` action that starts on keeps the captain's rule.
+  if (spec?.noLasting && spec.startsOff)
+    throw new IntegrationRefusal(m.integrationsNoAlwaysAllowed({ action: spec.label ?? "" }));
   if (row.connection.canEditRuns) {
     if (expected === undefined) throw new IntegrationRefusal(m.integrationsMcpGrantUpdateView());
     if (expected !== commandRevision(row))

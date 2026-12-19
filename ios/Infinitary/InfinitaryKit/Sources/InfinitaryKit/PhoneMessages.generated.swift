@@ -2353,6 +2353,7 @@ public enum PhoneMessages {
     public static func `integrationsMcpWindowsOpensWithApp`(`file`: String) -> String { PhoneWords.format("integrationsMcpWindowsOpensWithApp", [`file`]) }
     public static func `integrationsMollieUnverifiedSignIn`() -> String { PhoneWords.format("integrationsMollieUnverifiedSignIn", []) }
     public static func `integrationsMollieWriteScopeRefused`(`scopes`: String) -> String { PhoneWords.format("integrationsMollieWriteScopeRefused", [`scopes`]) }
+    public static func `integrationsNoAlwaysAllowed`(`action`: String) -> String { PhoneWords.format("integrationsNoAlwaysAllowed", [`action`]) }
     public static func `integrationsOnePasswordAccountAdvice`() -> String { PhoneWords.format("integrationsOnePasswordAccountAdvice", []) }
     public static func `integrationsOnePasswordAccountHint`(`computer`: String) -> String { PhoneWords.format("integrationsOnePasswordAccountHint", [`computer`]) }
     public static func `integrationsOnePasswordAccountLinked`(`account`: String) -> String { PhoneWords.format("integrationsOnePasswordAccountLinked", [`account`]) }
@@ -2405,6 +2406,10 @@ public enum PhoneMessages {
     public static func `integrationsOutlookSetupWork`() -> String { PhoneWords.format("integrationsOutlookSetupWork", []) }
     public static func `integrationsPlaceChanges`(`project`: String) -> String { PhoneWords.format("integrationsPlaceChanges", [`project`]) }
     public static func `integrationsPlaceRemovals`(`project`: String) -> String { PhoneWords.format("integrationsPlaceRemovals", [`project`]) }
+    public static func `integrationsRentmanActionChange`() -> String { PhoneWords.format("integrationsRentmanActionChange", []) }
+    public static func `integrationsRentmanActionRead`() -> String { PhoneWords.format("integrationsRentmanActionRead", []) }
+    public static func `integrationsRentmanActionRemove`() -> String { PhoneWords.format("integrationsRentmanActionRemove", []) }
+    public static func `integrationsRentmanActionReport`() -> String { PhoneWords.format("integrationsRentmanActionReport", []) }
     public static func `integrationsSignInAgain`() -> String { PhoneWords.format("integrationsSignInAgain", []) }
     public static func `integrationsSignInCancel`() -> String { PhoneWords.format("integrationsSignInCancel", []) }
     public static func `integrationsSignInCancelled`() -> String { PhoneWords.format("integrationsSignInCancelled", []) }
@@ -10030,6 +10035,7 @@ extension PhoneWords {
         "integrationsMcpWindowsOpensWithApp": ["file"],
         "integrationsMollieUnverifiedSignIn": [],
         "integrationsMollieWriteScopeRefused": ["scopes"],
+        "integrationsNoAlwaysAllowed": ["action"],
         "integrationsOnePasswordAccountAdvice": [],
         "integrationsOnePasswordAccountHint": ["computer"],
         "integrationsOnePasswordAccountLinked": ["account"],
@@ -10082,6 +10088,10 @@ extension PhoneWords {
         "integrationsOutlookSetupWork": [],
         "integrationsPlaceChanges": ["project"],
         "integrationsPlaceRemovals": ["project"],
+        "integrationsRentmanActionChange": [],
+        "integrationsRentmanActionRead": [],
+        "integrationsRentmanActionRemove": [],
+        "integrationsRentmanActionReport": [],
         "integrationsSignInAgain": [],
         "integrationsSignInCancel": [],
         "integrationsSignInCancelled": [],

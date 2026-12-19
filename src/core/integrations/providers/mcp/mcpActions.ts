@@ -14,6 +14,7 @@ import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
 import { mollieEffect, mollieStartsOff, mollieToolIdentity } from "./mollie";
+import { rentmanActions } from "./rentman";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
 import type { McpSavedResource, McpSavedServer, McpSavedTool } from "./store";
@@ -135,7 +136,8 @@ export const looseInput = z.record(z.string(), z.unknown());
  * read-only and changes otherwise, except at Slack's address (`./slack.ts`),
  * Outlook's built-in connector, and Mollie's address (`./mollie.ts`), where
  * the binding's own table says what each does and non-read or unknown Mollie
- * tools start switched off.
+ * tools start switched off. At Rentman's address (`./rentman.ts`) the tools
+ * give way to four actions that file each call by its verb.
  */
 const OUTLOOK_INPUT_SCHEMAS: Readonly<Record<string, z.ZodType>> = {
   list_mail: outlookListMailInputSchema,
@@ -148,7 +150,9 @@ export function actionsOf(
   slack: boolean,
   outlook = false,
   mollie = false,
+  rentman = false,
 ): IntegrationActionSpec[] {
+  if (rentman) return [...rentmanActions(server.tools), ...resourceActionsOf(server)];
   const tools = outlook
     ? server.tools.filter((tool) => Object.hasOwn(OUTLOOK_INPUT_SCHEMAS, tool.tool))
     : server.tools;
@@ -175,6 +179,13 @@ export function actionsOf(
     ...(outlook && tool.tool === "create_draft" ? { noLasting: true as const } : {}),
     ...(mollie && mollieStartsOff(tool.tool) ? { startsOff: true as const } : {}),
   }));
+  actions.push(...resourceActionsOf(server));
+  return actions;
+}
+
+/** The action that reads one of the server's resources, when it declares or lists any. */
+function resourceActionsOf(server: McpSavedServer): IntegrationActionSpec[] {
+  const actions: IntegrationActionSpec[] = [];
   if (server.resources.length > 0 || server.noResources) {
     const named = server.resources
       .slice(0, RESOURCES_NAMED)

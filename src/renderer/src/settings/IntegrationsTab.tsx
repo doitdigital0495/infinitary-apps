@@ -28,6 +28,7 @@ import {
 } from "@shared/integrations";
 import { MOLLIE_MCP_ADDRESS, MOLLIE_NAME, showsMollieChip } from "@shared/mollie";
 import { OUTLOOK_NAME, outlookRevokePage, parseOutlookRuns } from "@shared/outlook";
+import { RENTMAN_MCP_ADDRESS, RENTMAN_NAME, showsRentmanChip } from "@shared/rentman";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import type { ThisMac } from "@shared/thisMac";
@@ -1112,6 +1113,24 @@ export function IntegrationsTab(
                   >
                     {plusIcon}
                     <span>{MOLLIE_NAME}</span>
+                  </button>
+                )}
+                {/* Built-in Rentman MCP pick (docs/integrations.md, "Rentman"). */}
+                {mcpAddable && showsRentmanChip(thisMac, view.integrations) && (
+                  <button
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-mcp-pick={RENTMAN_NAME}
+                    aria-label={m.integrationsMcpAdd({ name: RENTMAN_NAME })}
+                    onClick={() =>
+                      openMcpForm({
+                        server: { name: RENTMAN_NAME, runs: RENTMAN_MCP_ADDRESS },
+                        go: true,
+                      })
+                    }
+                  >
+                    {plusIcon}
+                    <span>{RENTMAN_NAME}</span>
                   </button>
                 )}
                 {/* Slack signs in only with the team's own app; a second workspace adds another row. */}

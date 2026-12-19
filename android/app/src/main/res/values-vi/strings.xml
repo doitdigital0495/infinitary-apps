@@ -2523,6 +2523,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows không tự khởi động %1$s: hãy viết chương trình chạy tệp đó ở phía trước, chẳng hạn node.exe cho tệp JavaScript hoặc python.exe cho tệp Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">Thông tin đăng nhập Mollie đã lưu không có danh sách quyền chỉ đọc đã xác minh. Hãy đăng nhập lại để kết nối Mollie ở chế độ chỉ đọc.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie đã cấp quyền ghi (%1$s). Infinitary chỉ kết nối Mollie ở chế độ chỉ đọc, vì vậy lần đăng nhập này đã bị từ chối và không có gì được lưu.</string>
+    <string name="integrationsNoAlwaysAllowed">“%1$s” hỏi ở mỗi lần gọi nên không thể đặt thành “Luôn cho phép”.</string>
     <string name="integrationsOnePasswordAccountAdvice">1Password yêu cầu bạn phê duyệt lại Infinitary sau 10 phút không hoạt động hoặc khi khóa. Infinitary chỉ đọc các mục bạn liên kết, dù 1Password cấp cho nó toàn bộ tài khoản của bạn.</string>
     <string name="integrationsOnePasswordAccountHint">Trong ứng dụng 1Password trên %1$s, mở Settings → Developer và bật Integrate with other apps. 1Password sẽ yêu cầu bạn phê duyệt Infinitary và hỏi lại sau 10 phút không hoạt động hoặc khi khóa. Infinitary không bao giờ lưu mật khẩu hay Secret Key của bạn.</string>
     <string name="integrationsOnePasswordAccountLinked">Tài khoản của chính bạn: %1$s</string>
@@ -2575,6 +2576,10 @@
     <string name="integrationsOutlookSetupWork">Công việc hoặc trường học (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">Mọi thao tác thêm hoặc thay đổi trong %1$s</string>
     <string name="integrationsPlaceRemovals">Mọi thao tác xóa trong %1$s</string>
+    <string name="integrationsRentmanActionChange">Thay đổi trong Rentman</string>
+    <string name="integrationsRentmanActionRead">Đọc từ Rentman</string>
+    <string name="integrationsRentmanActionRemove">Xóa trong Rentman</string>
+    <string name="integrationsRentmanActionReport">Gửi phản hồi cho Rentman</string>
     <string name="integrationsSignInAgain">Mở lại trang</string>
     <string name="integrationsSignInCancel">Hủy</string>
     <string name="integrationsSignInCancelled">Đã hủy đăng nhập.</string>

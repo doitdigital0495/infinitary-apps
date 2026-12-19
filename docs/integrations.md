@@ -91,7 +91,7 @@ A crewmate's card that offers Allow for this task is drawn in the captain's lang
 A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, any add or change in this project, or any removal, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
 One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks; a removal's card is titled apart (Allow a removal on GitHub?).
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
-Every other action, and every MCP server's, is covered whole on its connection.
+Every other action, and every MCP server's, is covered whole on its connection, except Slack's channel actions and Rentman's `change`, which cover one channel or one resource.
 The choice runs the call and keeps an `IntegrationAllowance` on the task (`delivery.integrationAllowances`), bound to the connection reference, the action's signature and the action's rule mark (`rule-marks.json`, renewed by every change of the action's rule or switch, Always allow's click included).
 The crewmate's later call that one covers runs at once, after the Off, input and key checks, and every ask of that task already waiting inside it on a card that is up, the card that comes up after the click included, runs on the same click, leaving its card; an ask on a card still waiting its turn waits for that card.
 A crewmate's call that no yes covers may still run once when the person turned on Screen approval requests ("Inside a job you allowed").
@@ -281,7 +281,7 @@ On a computer whose administrator policy sets `restrictLoopbackMcp` (`docs/manag
 A saved server that breaks it stays listed with Remove, its row saying why (`held` on its view), and the crew's discovery (`held` and `heldWhy` in the roster and `show`) and the first mate's roster line carry the same reason (`heldWords.ts`); it starts nothing on a call, a look or Check again, and starts again once the key is off; a policy change applies at once and stops such a server that was running.
 The app's own loopback listeners - the sign-in's way back, the task channel and the tool server - are not MCP addresses and stay as they are.
 Adding connects at once and keeps the server's own list (the captain's q7, "trust the server's list and show it after"): each tool is an action under the name it had when first seen, in snake case, with the server's own JSON Schema as its input, and a server that cannot connect is refused with why and leaves no row.
-A tool the server marks read-only (`readOnlyHint`) reads; every other tool changes, except at Slack's address ("Slack"), Outlook's built-in connector ("Outlook"), and Mollie's address ("Mollie"), where the binding's own table decides each tool's effect.
+A tool the server marks read-only (`readOnlyHint`) reads; every other tool changes, except at Slack's address ("Slack"), Outlook's built-in connector ("Outlook"), and Mollie's address ("Mollie"), where the binding's own table decides each tool's effect; at Rentman's address ("Rentman") the tools give way to four effect actions.
 A server that declares resources gains one more read, `read_resource`, which reads one by its address, and keeps it while it lists none.
 Its description is fixed, "Read one of the server's resources by its address.", and the first 20 addresses the server offers, each with its title, ride beside it in the action's `offers`, which the crew reads after the description in `show` and no yes binds (`actionSignature`), so a resource the server adds or drops keeps the action's Always allow and a task's allowance.
 A server that lists none keeps the action, its offer reading "Its resources now: none.", and `mcp-no-resources.json`, 0600 beside `mcp.json`, names it only while that lasts, since the empty list alone cannot tell it from a server that declares no resources; a server that stops declaring resources loses the action, which ends its yeses as any action gone does.
@@ -289,7 +289,7 @@ A yes saved by an earlier build, whose description named the addresses, carries 
 Its reads and changes follow the same per-action rule ("The rules").
 A call whose crewmate's command stopped before it answered (`docs/axi-commands.md`, "The integrations command") is cancelled as the server's era hears it: the client sends `notifications/cancelled`, or closes the call's own request on a 2026-07-28 server at an address, so a server that honours cancellation makes no further request; its outcome is unknown, and a call whose command stopped before it left, while the server was still being reached included, is never sent and asks the captain nothing.
 Every page of the tool and resource lists is kept, without a total-action row cutoff, on addition and refresh.
-Existing tools keep their action names and approval rules when the list grows; new actions start by asking, except non-read and unknown Mollie tools, which start switched off ("Mollie").
+Existing tools keep their action names and approval rules when the list grows; new actions start by asking, except non-read and unknown Mollie tools and a Rentman row's `remove` and `report`, which start switched off ("Mollie", "Rentman").
 The list is read again each time the program starts, and Check now starts it again.
 The menu at the end of a local server’s row offers Edit command, which checks the new program and lists its actions before replacing the old command.
 The connection keeps its row ID, name, pause state, action switches and saved keys; a new value for a variable goes to Secrets and replaces its earlier key.
@@ -316,7 +316,7 @@ Every request of the sign-in goes through `guardedSignInFetch`, ending at Cancel
 An address in a private network or on this computer is reached only when the server itself is there, and plain http only for a server on this computer; each address the documents name is checked before the browser opens.
 Under `restrictLoopbackMcp` a sign-in address on this computer is held to the same rule as a server's (`checkSignInAddress`).
 
-Settings starts it: Connect on the MCP form, or one press on the Notion, Linear, Atlassian or Mollie ("Mollie") pick beside the MCP server chip, which fills the form and connects; a pick hides while a row runs its address.
+Settings starts it: Connect on the MCP form, or one press on the Notion, Linear, Atlassian, Mollie ("Mollie") or Rentman ("Rentman") pick beside the MCP server chip, which fills the form and connects; a pick hides while a row runs its address.
 Each sign-in is one attempt, named by an id the form makes (`attempt` on `inf:integrations:add`, or one the service makes) and given back in the view's `signingIn`.
 While the page is open the form says to finish in the browser, names the page's address, and offers Open the page again (`inf:integrations:sign-in-page`) and Cancel, each naming the attempt shown, so neither reaches a sign-in started since; the row opens on the server's tools once the browser is back, and a cancelled or declined sign-in keeps no row and no key.
 A sign-in whose page never comes back, such as a place that shows an error and stops, ends on its own after 15 minutes (`SIGN_IN_WAIT_MS`, for every kind that signs in in the browser, Google's too), saying it timed out, and keeps nothing: a sign-in whose browser came back just before the limit is still not saved once its wait ended, and the earlier sign-in stays.
@@ -436,6 +436,38 @@ Explicit opt-ins for `startsOff` actions are stored in `userData/integrations/ac
 Settings receives an opaque 64-hex consent token (`action.tool`, the SHA-256 digest of connection reference and definition fingerprint) for every Mollie tool action and echoes it in `actionTools` on `inf:integrations:configure` and as `expected` on `inf:integrations:rule` so stale switches and Always-allow grants after **Sign in again** or a tool change are declined, disappeared or changed tools have their opt-ins retired on refresh so returning tools start switched off, and an explicit `off` in `settings.json` always stays authoritative while older builds' strict settings reader stays compatible.
 Answers reach agents fenced as untrusted outside data (`mcp-data`), like every server at an address.
 A development or end-to-end run may set `INFINITARY_MOLLIE_URL`, which the binding reaches in Mollie's address's place while the row keeps `https://mcp.mollie.com/mcp`; packaged builds ignore it.
+
+## Rentman
+
+Rentman connects through Rentman's own MCP server at `https://mcp.rentman.net/mcp` (`src/shared/rentman.ts`, `src/core/integrations/providers/mcp/rentman.ts`).
+A Rentman row is an MCP server row, kind `mcp`, that the binding knows by its address, as Mollie's is: phones and older builds read it as the MCP server row it is, while paired views gate the **Rentman** chip on `thisMac.rentmanConnector` (`src/shared/contract-changes/rentman-connector.md`).
+Settings offers the **Rentman** chip beside **MCP server** and the other one-press picks, a native button the keyboard reaches, while no Rentman row is connected; it starts the existing MCP browser sign-in (`signInToServer`) with no scope of its own.
+A row already saved at Rentman's address becomes the built-in row with no new sign-in: its sign-in and health stay, and the actions it showed under each tool's name are gone, so the yeses kept under them end when the connection's grants are reconciled.
+Saved state stays in the existing `userData/integrations` JSON files; the change adds no migration.
+
+Each of Rentman's tools is named for a resource (`projects`, `contacts`) and takes an `action` argument, its verb, that mixes reads and writes, so the server's read-only mark says nothing.
+Once the tools are listed, the row shows four actions in their place, and the crew calls one with `resource` (the tool) and `action` (the verb); the other fields (`id`, `data`, `fields`, `filter`, `expand`, `limit`, `sort`, `next_page_url`) are in each action's schema, the verbs each resource takes under that action are in its `offers`, and `describe` returns the record fields `create` and `update` take.
+
+| Action | Takes | Effect | Starts | Lasting yes |
+| --- | --- | --- | --- | --- |
+| `read` | `list`, `get`, `describe`, `list_<part>` and the named lookups `get_:getInfo`, `get_:getConnectedItems`, `create_:getAvailability` | reads | Asks you | Always allow covers every read on the row |
+| `change` | `create`, `update`, `create_<part>` and named operations such as `create_:setStatus`, `create_:cancel`, `create_:reserveEquipment`, `create_:createFromTemplate` | changes | Asks you | Allow for this task and Always allow here cover one `resource` (`rentmanResourceScope`) |
+| `remove` | `delete` | changes | Off | none: it asks every time once on (`noLasting`) |
+| `report` | the `report_missing_capability` tool, which sends feedback to Rentman | sends | Off | none: it asks every time once on |
+
+`noLasting` removes an action's lasting and task-wide yeses from its card, which offers only Only this time (Outlook's `create_draft`, Rentman's `remove` and `report`).
+Where the action also `startsOff` (Rentman's `remove` and `report`, e-Boekhouden's remove) it asks on every call, so Settings refuses Always allowed for it (`checkGrant`, `integrationsNoAlwaysAllowed`), and an Always allow already saved for it is dropped when the connection's grants are reconciled (`reconcileRows`).
+
+`RENTMAN_READ_VERBS` names every verb that reads, and a verb it does not name is not a read: a verb or tool Rentman adds later is a change, except that one beginning `delete` or `remove`, plain or after a named-operation prefix, is held with `remove`, so a lasting yes to `change` never covers a delete.
+Each action's input refuses a verb that belongs to another action before anything asks or runs, naming the action to call, and `report_missing_capability` is reached only through `report`.
+`rentmanActions` shows the actions once the row's tools are known and builds each action's `offers` and schema from the saved tools.
+`offers` names the resources that take a verb under that action with the verbs they declare in their `action` enums, and for `change` the named operations' own lines from the tools' descriptions, which hold the fields those operations take.
+The schema carries only the arguments that action takes (`read`: `id`, `fields`, `filter`, `expand`, `limit`, `sort`, `next_page_url`; `change`: `id`, `data`; `remove`: `id`), with Rentman's own note where every tool words it alike and a neutral one where they differ.
+`offers` binds no yes, so a tool Rentman adds keeps every yes.
+Switching `remove` or `report` on is kept by action name for the connection reference, as any `startsOff` action is, and a switch that is off in `settings.json` stays off.
+Answers reach agents fenced as untrusted outside data (`mcp-data`), like every server at an address.
+`tests/helpers/rentmanTools.ts` holds the 71 verb-taking tools and their verbs that Rentman listed when the table was written (its 72nd tool is `report_missing_capability`), and `src/core/integrations/providers/mcp/rentman.test.ts` holds each to its action.
+A development or end-to-end run may set `INFINITARY_RENTMAN_URL`, which the binding reaches in Rentman's address's place while the row keeps `https://mcp.rentman.net/mcp`; packaged builds ignore it.
 
 ## An MCP server's events
 
@@ -701,7 +733,7 @@ Where GitHub CLI is on a computer, one line under that code, and under the GitHu
 Connections holds every other connection, from every computer: each row shows its health dot, its name, who it is signed in as or where it runs, and how many actions are on.
 An MCP program's row says it runs on the first mate's computer and an address server's names its host, both from the typed `runsAt` the core sends with the row, never from reading its command; the whole command is one press deeper, in a mono line under its actions in the open row and in Edit command.
 A row's chevron opens its actions, each with what it does, its rule and a switch, then what it can tell, and its menu checks it now, pauses or resumes it, offers Edit command for local MCP servers, or signs out and removes it.
-Its foot's chips connect a kind not yet connected: the "MCP server" chip is always there, and its form takes a name and what the server runs, and Connect opens the new row on the server's tools, or says in the form why it could not; for a server that asks for a sign-in, Connect opens its page first ("MCP servers that sign in"), and the Notion, Linear, Atlassian, Mollie, Slack and Outlook picks beside the chip connect their services ("Mollie", "Slack", "Outlook").
+Its foot's chips connect a kind not yet connected: the "MCP server" chip is always there, and its form takes a name and what the server runs, and Connect opens the new row on the server's tools, or says in the form why it could not; for a server that asks for a sign-in, Connect opens its page first ("MCP servers that sign in"), and the Notion, Linear, Atlassian, Mollie, Rentman, Slack and Outlook picks beside the chip connect their services ("Mollie", "Rentman", "Slack", "Outlook").
 For Google it shows the setup in the same place while no client of the person's is kept or Google refused the kept one ("Google"), and otherwise Google's notice ("Google's notice"), whose accept opens Google's page in the browser (`inf:integrations:sign-in`); an aside then says to finish there, with Open the page again and Cancel (`inf:integrations:sign-in-cancel`); the new row opens once the browser is back, and a sign-in that did not finish says why in the tab.
 While nothing at all is connected, its one quiet line says so.
 

@@ -2695,6 +2695,7 @@
     <string name="integrationsMcpWindowsOpensWithApp">Windows no inicia %1$s por sí solo: pon delante el programa que lo ejecuta, como node.exe para un archivo JavaScript o python.exe para un archivo Python.</string>
     <string name="integrationsMollieUnverifiedSignIn">El inicio de sesión guardado de Mollie no tiene una lista verificada de permisos de solo lectura. Inicia sesión de nuevo para conectar Mollie en modo de solo lectura.</string>
     <string name="integrationsMollieWriteScopeRefused">Mollie concedió permisos de escritura (%1$s). Infinitary conecta Mollie en modo de solo lectura, por lo que se rechazó este inicio de sesión y no se guardó nada.</string>
+    <string name="integrationsNoAlwaysAllowed">«%1$s» pregunta en cada llamada, así que no se puede fijar en «Siempre permitida».</string>
     <string name="integrationsOnePasswordAccountAdvice">1Password te pide aprobar Infinitary de nuevo tras 10 minutos de inactividad o un bloqueo. Infinitary solo lee los elementos que vinculas, aunque 1Password le da acceso a toda tu cuenta.</string>
     <string name="integrationsOnePasswordAccountHint">En la app de 1Password de %1$s, abre Settings → Developer y activa Integrate with other apps. 1Password te pedirá que apruebes Infinitary y volverá a pedirlo tras 10 minutos de inactividad o un bloqueo. Infinitary nunca guarda tu contraseña ni tu Secret Key.</string>
     <string name="integrationsOnePasswordAccountLinked">Tu propia cuenta: %1$s</string>
@@ -2747,6 +2748,10 @@
     <string name="integrationsOutlookSetupWork">Trabajo o escuela (Microsoft 365)</string>
     <string name="integrationsPlaceChanges">Cualquier adición o cambio en %1$s</string>
     <string name="integrationsPlaceRemovals">Cualquier eliminación en %1$s</string>
+    <string name="integrationsRentmanActionChange">Cambiar Rentman</string>
+    <string name="integrationsRentmanActionRead">Leer de Rentman</string>
+    <string name="integrationsRentmanActionRemove">Eliminar en Rentman</string>
+    <string name="integrationsRentmanActionReport">Enviar comentarios a Rentman</string>
     <string name="integrationsSignInAgain">Abrir la página otra vez</string>
     <string name="integrationsSignInCancel">Cancelar</string>
     <string name="integrationsSignInCancelled">Se canceló el inicio de sesión.</string>

@@ -107,7 +107,9 @@ export type IntegrationActionSpec = {
    * Removes the approval card's lasting and task-wide grants (`always: "none"`,
    * no task `scope`, refuses `choice: "task"`, `choice: "always"`, and
    * `ask-ahead`); the action's own rule in Settings stays the captain's
-   * (`Always allowed` in Settings still covers it through `setRule` and `granted`).
+   * (`Always allowed` in Settings still covers it through `setRule` and `granted`),
+   * except for an action that also `startsOff`: Settings refuses Always allowed
+   * for it (`checkGrant`) and drops one already saved (`reconcileRows`).
    */
   noLasting?: true;
   /**

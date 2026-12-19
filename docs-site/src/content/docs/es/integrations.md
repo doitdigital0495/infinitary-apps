@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Quitar la fila detiene el conector local, borra su inicio de sesión guardado de
 Las herramientas conocidas de listado y consulta leen y comienzan en **Te pregunta**.
 Todas las demás herramientas de Mollie, incluidas las nuevas que Mollie añada más adelante, comienzan desactivadas.
 Infinitary guarda tu inicio de sesión de Mollie en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
+
+#### Rentman {#rentman}
+
+**Rentman**, junto a **Servidor MCP**, conecta tu cuenta de Rentman a través del servidor MCP propio de Rentman (`https://mcp.rentman.net/mcp`).
+
+1. Pulsa **Rentman** e inicia sesión en Rentman en tu navegador.
+2. Un servidor MCP que ya añadiste en esa dirección pasa a ser esta conexión al actualizar, sin un nuevo inicio de sesión.
+
+Cada herramienta de Rentman mezcla lectura y cambios en una sola llamada, así que Infinitary muestra cuatro acciones en su lugar:
+
+- **Leer de Rentman** lista, consulta y describe registros, y comienza en **Te pregunta**.
+- **Cambiar Rentman** crea y actualiza registros, y comienza en **Te pregunta**; un sí duradero cubre un tipo de registro, como los proyectos.
+- **Eliminar en Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
+- **Enviar comentarios a Rentman** comienza desactivada y pregunta cada vez una vez que la activas.
+
+Todo lo que Rentman añada más adelante cuenta como un cambio, salvo un borrado o una eliminación posteriores, que se quedan con la acción de borrar.
+Infinitary guarda tu inicio de sesión de Rentman en [Secretos](/es/secrets/), y cada respuesta llega a tu primer oficial y a tu tripulación cercada como datos externos no confiables.
 
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 

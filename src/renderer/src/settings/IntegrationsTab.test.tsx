@@ -1,5 +1,6 @@
 import type { IntegrationsView } from "@shared/integrations";
 import { MOLLIE_MCP_ADDRESS, MOLLIE_NAME } from "@shared/mollie";
+import { RENTMAN_MCP_ADDRESS, RENTMAN_NAME } from "@shared/rentman";
 import type { ThisMac } from "@shared/thisMac";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
@@ -37,7 +38,27 @@ const VIEW_WITH_MOLLIE: IntegrationsView = {
   ],
 };
 
-function pairedThisMac(mollieConnector?: true): ThisMac {
+const VIEW_WITH_RENTMAN: IntegrationsView = {
+  ...BASE_VIEW,
+  integrations: [
+    {
+      id: "mcp-rentman",
+      kind: "mcp",
+      name: RENTMAN_NAME,
+      account: null,
+      health: "ok",
+      paused: false,
+      runs: RENTMAN_MCP_ADDRESS,
+      runsAt: { kind: "address", host: "mcp.rentman.net" },
+      signIn: true,
+      actions: [
+        { name: "read", label: "Read from Rentman", effect: "reads", enabled: true, rule: "ask" },
+      ],
+    },
+  ],
+};
+
+function pairedThisMac(mollieConnector?: true, rentmanConnector?: true): ThisMac {
   return {
     role: "view",
     name: "Paired Mac",
@@ -48,6 +69,7 @@ function pairedThisMac(mollieConnector?: true): ThisMac {
     heardAt: 1,
     caughtUp: 1,
     ...(mollieConnector ? { mollieConnector: true as const } : {}),
+    ...(rentmanConnector ? { rentmanConnector: true as const } : {}),
   };
 }
 
@@ -87,5 +109,41 @@ describe("IntegrationsTab Mollie paired-view gate", () => {
     );
     expect(connectedHtml).not.toContain('data-integration-mcp-pick="Mollie"');
     expect(connectedHtml).toContain('data-integration-row="mcp-mollie"');
+  });
+});
+
+describe("IntegrationsTab Rentman paired-view gate", () => {
+  it("hides the Rentman chip while thisMac is unresolved or on a paired view whose home lacks the change, and keeps a saved Rentman row rendered", () => {
+    for (const thisMac of [null, pairedThisMac(true)]) {
+      const html = renderToStaticMarkup(
+        <IntegrationsTab initialView={BASE_VIEW} thisMac={thisMac} />,
+      );
+      expect(html).not.toContain('data-integration-mcp-pick="Rentman"');
+    }
+    const existingRowHtml = renderToStaticMarkup(
+      <IntegrationsTab initialView={VIEW_WITH_RENTMAN} thisMac={pairedThisMac()} />,
+    );
+    expect(existingRowHtml).not.toContain('data-integration-mcp-pick="Rentman"');
+    expect(existingRowHtml).toContain('data-integration-row="mcp-rentman"');
+  });
+
+  it("renders the Rentman chip on the home computer, whatever its contract list says", () => {
+    const html = renderToStaticMarkup(
+      <IntegrationsTab initialView={BASE_VIEW} thisMac={{ role: "home", left: null }} />,
+    );
+    expect(html).toMatch(/<button[^>]*type="button"[^>]*data-integration-mcp-pick="Rentman"/);
+  });
+
+  it("renders the Rentman chip as a button beside the other picks on a view whose home lists the change, and hides it once connected", () => {
+    const html = renderToStaticMarkup(
+      <IntegrationsTab initialView={BASE_VIEW} thisMac={pairedThisMac(undefined, true)} />,
+    );
+    expect(html).toMatch(/<button[^>]*type="button"[^>]*data-integration-mcp-pick="Rentman"/);
+
+    const connectedHtml = renderToStaticMarkup(
+      <IntegrationsTab initialView={VIEW_WITH_RENTMAN} thisMac={pairedThisMac(undefined, true)} />,
+    );
+    expect(connectedHtml).not.toContain('data-integration-mcp-pick="Rentman"');
+    expect(connectedHtml).toContain('data-integration-row="mcp-rentman"');
   });
 });

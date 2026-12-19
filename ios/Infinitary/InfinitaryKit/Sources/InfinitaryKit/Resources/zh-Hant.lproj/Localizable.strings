@@ -2262,6 +2262,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows 不會直接啟動 %1$@：請在它前面寫上執行它的程式，例如 JavaScript 檔案用 node.exe，Python 檔案用 python.exe。";
 "integrationsMollieUnverifiedSignIn" = "已儲存的 Mollie 登入沒有經過驗證的唯讀權限清單。請重新登入以唯讀方式連線 Mollie。";
 "integrationsMollieWriteScopeRefused" = "Mollie 授予了寫入權限（%1$@）。Infinitary 僅以唯讀方式連線 Mollie，因此已拒絕此次登入且未儲存任何內容。";
+"integrationsNoAlwaysAllowed" = "「%1$@」每次呼叫都會詢問，因此無法設為「一律允許」。";
 "integrationsOnePasswordAccountAdvice" = "閒置 10 分鐘或鎖定後，1Password 會請你再次核准 Infinitary。儘管 1Password 授予它整個帳戶的存取權，Infinitary 只會讀取你連結的項目。";
 "integrationsOnePasswordAccountHint" = "在 %1$@ 上的 1Password 應用程式中，開啟 Settings → Developer 並開啟 Integrate with other apps。接著 1Password 會請你核准 Infinitary，閒置 10 分鐘或鎖定後會再次詢問。Infinitary 絕不保存你的密碼或 Secret Key。";
 "integrationsOnePasswordAccountLinked" = "你自己的帳戶：%1$@";
@@ -2314,6 +2315,10 @@
 "integrationsOutlookSetupWork" = "工作或學校（Microsoft 365）";
 "integrationsPlaceChanges" = "%1$@ 中的任何新增或變更";
 "integrationsPlaceRemovals" = "%1$@ 中的任何刪除";
+"integrationsRentmanActionChange" = "變更 Rentman";
+"integrationsRentmanActionRead" = "從 Rentman 讀取";
+"integrationsRentmanActionRemove" = "在 Rentman 中刪除";
+"integrationsRentmanActionReport" = "向 Rentman 傳送意見";
 "integrationsSignInAgain" = "重新開啟頁面";
 "integrationsSignInCancel" = "取消";
 "integrationsSignInCancelled" = "登入已取消。";

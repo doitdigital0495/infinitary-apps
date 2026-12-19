@@ -2262,6 +2262,7 @@
 "integrationsMcpWindowsOpensWithApp" = "Windows does not start %1$@ by itself: put the program that runs it in front of it, such as node.exe for a JavaScript file or python.exe for a Python file.";
 "integrationsMollieUnverifiedSignIn" = "Mollie's saved sign-in does not have a verified read-only permission list. Sign in again to connect Mollie read-only.";
 "integrationsMollieWriteScopeRefused" = "Mollie granted write permission (%1$@). Infinitary connects Mollie read-only, so this sign-in was refused and nothing was saved.";
+"integrationsNoAlwaysAllowed" = "“%1$@” asks on every call, so it cannot be set to Always allowed.";
 "integrationsOnePasswordAccountAdvice" = "1Password asks you to approve Infinitary again after 10 idle minutes or a lock. Infinitary reads only the items you link, although 1Password grants it your whole account.";
 "integrationsOnePasswordAccountHint" = "In the 1Password app on %1$@, open Settings → Developer and turn on Integrate with other apps. 1Password then asks you to approve Infinitary, and asks again after 10 idle minutes or a lock. Infinitary never keeps your password or Secret Key.";
 "integrationsOnePasswordAccountLinked" = "Your own account: %1$@";
@@ -2314,6 +2315,10 @@
 "integrationsOutlookSetupWork" = "Work or school (Microsoft 365)";
 "integrationsPlaceChanges" = "Any add or change in %1$@";
 "integrationsPlaceRemovals" = "Any removal in %1$@";
+"integrationsRentmanActionChange" = "Change Rentman";
+"integrationsRentmanActionRead" = "Read from Rentman";
+"integrationsRentmanActionRemove" = "Delete in Rentman";
+"integrationsRentmanActionReport" = "Send feedback to Rentman";
 "integrationsSignInAgain" = "Open the page again";
 "integrationsSignInCancel" = "Cancel";
 "integrationsSignInCancelled" = "The sign-in was cancelled.";

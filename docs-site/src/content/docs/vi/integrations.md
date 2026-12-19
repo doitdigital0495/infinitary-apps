@@ -22,6 +22,8 @@ source:
     "d6e0eee355680436"
   "#mollie":
     "81e45ddbe7d76e90"
+  "#rentman":
+    "7b55e8d1c3931e10"
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
@@ -290,6 +292,23 @@ Xóa hàng sẽ dừng trình kết nối cục bộ, xóa thông tin đăng nh�
 Các công cụ liệt kê và tra cứu đã biết thuộc nhóm đọc và bắt đầu ở chế độ **Hỏi bạn**.
 Mọi công cụ Mollie khác, kể cả các công cụ mới mà Mollie thêm sau này, đều bắt đầu ở trạng thái tắt.
 Infinitary lưu thông tin đăng nhập Mollie trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
+
+#### Rentman {#rentman}
+
+**Rentman**, bên cạnh **Máy chủ MCP**, kết nối tài khoản Rentman của bạn qua máy chủ MCP riêng của Rentman (`https://mcp.rentman.net/mcp`).
+
+1. Nhấn **Rentman** và đăng nhập vào Rentman trong trình duyệt.
+2. Máy chủ MCP bạn đã thêm tại địa chỉ đó sẽ trở thành kết nối này khi bạn cập nhật, không cần đăng nhập lại.
+
+Mỗi công cụ của Rentman trộn việc đọc và thay đổi trong một lệnh gọi, nên Infinitary hiển thị bốn hành động thay cho chúng:
+
+- **Đọc từ Rentman** liệt kê, tra cứu và mô tả bản ghi, và bắt đầu ở chế độ **Hỏi bạn**.
+- **Thay đổi trong Rentman** tạo và cập nhật bản ghi, và bắt đầu ở chế độ **Hỏi bạn**; một lần đồng ý lâu dài áp dụng cho một loại bản ghi, chẳng hạn dự án.
+- **Xóa trong Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
+- **Gửi phản hồi cho Rentman** bắt đầu ở trạng thái tắt và hỏi mỗi lần sau khi bạn bật.
+
+Mọi thứ Rentman thêm sau này đều được tính là thay đổi, trừ thao tác xóa hoặc gỡ bỏ thêm sau này, vốn thuộc về hành động xóa.
+Infinitary lưu thông tin đăng nhập Rentman trong [Bí mật](/vi/secrets/), và mọi câu trả lời đều đến tay phó thuyền trưởng cùng thủy thủ đoàn trong vùng cách ly dữ liệu ngoài không tin cậy.
 
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
 

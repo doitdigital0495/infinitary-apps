@@ -2347,6 +2347,7 @@ integrationsMcpSignInResult	name
 integrationsMcpWindowsOpensWithApp	file	
 integrationsMollieUnverifiedSignIn		
 integrationsMollieWriteScopeRefused	scopes	
+integrationsNoAlwaysAllowed	action	
 integrationsOnePasswordAccountAdvice		
 integrationsOnePasswordAccountHint	computer	
 integrationsOnePasswordAccountLinked	account	
@@ -2399,6 +2400,10 @@ integrationsOutlookSetupTitle
 integrationsOutlookSetupWork		
 integrationsPlaceChanges	project	
 integrationsPlaceRemovals	project	
+integrationsRentmanActionChange		
+integrationsRentmanActionRead		
+integrationsRentmanActionRemove		
+integrationsRentmanActionReport		
 integrationsSignInAgain		
 integrationsSignInCancel		
 integrationsSignInCancelled		

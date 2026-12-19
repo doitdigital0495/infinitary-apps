@@ -21475,6 +21475,12 @@ ${events}` : prompt;
        * (docs/integrations.md, "Mollie").
        */
       mollieConnector: literal(true).optional(),
+      /**
+       * The first mate's computer shows a Rentman row's four effect actions
+       * (the `rentman-connector` contract change), so Settings → Integrations
+       * offers the Rentman chip (docs/integrations.md, "Rentman").
+       */
+      rentmanConnector: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
