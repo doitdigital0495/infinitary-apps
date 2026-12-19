@@ -72,6 +72,7 @@ import type {
   ProjectPage,
   TaskBrowsersOptions,
 } from "./taskBrowserOptions";
+import type { WebLoginInput } from "./webLogins";
 import type { SignedInSite } from "./webSignIns";
 
 export type {
@@ -594,6 +595,11 @@ export class TaskBrowsers {
   forTask(taskId: string): CrewmateBrowser {
     const commands = this.commands;
     const policy = () => (this.disabled() ? browserPolicyRefusal() : undefined);
+    // A page may echo a kept login's value, so what a crewmate reads of it is scrubbed (`RefBook.scrubKept`).
+    const clean = async <T extends { text: string; body?: string }>(read: Promise<T>) => {
+      const got = await read;
+      return this.browsers.get(taskId)?.current.refs.scrubKept(got) ?? got;
+    };
     return {
       navigate: async ({ start: asked, ...input }) => {
         if (this.disabled()) return browserPolicyRefusal();
@@ -606,26 +612,32 @@ export class TaskBrowsers {
             : undefined;
         if (cancelled()) return browserPolicyRefusal();
         if (before && "refused" in before) return refused(before.refused);
-        return this.queues
-          .run(taskId, async () => {
-            if (cancelled()) return browserPolicyRefusal();
-            const answer =
-              this.control.held(taskId) ?? (await commands.navigate(taskId, input, cancelled));
-            if (cancelled()) return browserPolicyRefusal();
-            const open = this.browsers.has(taskId);
-            return startAfterOpen(taskId, answer, before, open, this.options.starts);
-          })
-          .finally(() => this.outages.answeredAgain(taskId));
+        return clean(
+          this.queues
+            .run(taskId, async () => {
+              if (cancelled()) return browserPolicyRefusal();
+              const answer =
+                this.control.held(taskId) ?? (await commands.navigate(taskId, input, cancelled));
+              if (cancelled()) return browserPolicyRefusal();
+              const open = this.browsers.has(taskId);
+              return startAfterOpen(taskId, answer, before, open, this.options.starts);
+            })
+            .finally(() => this.outages.answeredAgain(taskId)),
+        );
       },
       inspect: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.inspect(taskId, input),
+        clean(
+          this.queues.run(
+            taskId,
+            async () => policy() ?? this.control.held(taskId) ?? commands.inspect(taskId, input),
+          ),
         ),
       act: (input) =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? this.actions.act(taskId, input),
+        clean(
+          this.queues.run(
+            taskId,
+            async () => policy() ?? this.control.held(taskId) ?? this.actions.act(taskId, input),
+          ),
         ),
       capture: (input) =>
         this.queues.run(
@@ -642,9 +654,11 @@ export class TaskBrowsers {
             (input?.withdraw ? this.control.withdraw(taskId) : commands.close(taskId, input?.page)),
         ),
       pages: () =>
-        this.queues.run(
-          taskId,
-          async () => policy() ?? this.control.held(taskId) ?? commands.pages(taskId),
+        clean(
+          this.queues.run(
+            taskId,
+            async () => policy() ?? this.control.held(taskId) ?? commands.pages(taskId),
+          ),
         ),
     };
   }
@@ -849,6 +863,13 @@ export class TaskBrowsers {
   /** The captain's rule for a signed-in site: later tasks use it without asking, or ask him. */
   allowAutomaticSignIn(site: string, id: string, automatic: boolean): TaskBrowserCommandResult {
     return this.grants.allowAutomatic(site, id, automatic);
+  }
+
+  /** The captain's Add a login in Settings: a username and password kept in Secrets for a site. */
+  async addWebLogin(input: WebLoginInput): Promise<TaskBrowserCommandResult> {
+    const logins = this.options.logins;
+    if (!logins) return { ok: false, text: m.settingsWebLoginProblemNoSecrets() };
+    return logins.add(input);
   }
 
   /** The captain's click on a request card's signed-in site. */

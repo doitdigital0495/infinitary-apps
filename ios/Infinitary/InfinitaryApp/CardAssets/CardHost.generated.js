@@ -177919,6 +177919,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.`;
   }
+  function settingsSecretsKeptWebLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا لتسجيل دخول موقع أضفته ضمن المواقع المسجَّل الدخول إليها ويكتبه في نموذج تسجيل الدخول لذلك الموقع من أجل مهمة، كما تسمح قاعدتك للموقع. لا يقرأه أي من أفراد الطاقم. أزل الموقع لنسيانه.`;
+      case "de":
+        return `Infinitary bewahrt dies für eine Website-Anmeldung auf, die du unter Angemeldete Websites hinzugefügt hast, und tippt es für eine Aufgabe in das Anmeldeformular dieser Website, wie deine Regel für die Website es erlaubt. Kein Crewmitglied liest es. Entferne die Website, um es zu vergessen.`;
+      case "es":
+        return `Infinitary guarda esto para un inicio de sesión que agregaste en Sitios con sesión iniciada y lo escribe en el formulario de ese sitio para una tarea, como permite tu regla para el sitio. Ningún tripulante lo lee. Quita el sitio para olvidarlo.`;
+      case "fr":
+        return `Infinitary garde ceci pour une connexion que vous avez ajoutée dans Sites connectés et la saisit dans le formulaire de ce site pour une tâche, comme votre règle pour le site le permet. Aucun équipier ne la lit. Retirez le site pour l’oublier.`;
+      case "ja":
+        return `Infinitary は サインイン済みのサイト で追加した Web サイトのログインのためにこれを保管し、そのサイトに対するあなたのルールが許す範囲で、タスクのためにサイトのサインインフォームへ入力します。どのクルーも読めません。忘れるにはサイトを削除してください。`;
+      case "ko":
+        return `Infinitary는 로그인된 사이트에서 추가한 웹사이트 로그인을 위해 이것을 보관하고, 사이트에 대한 규칙이 허용하는 대로 작업을 위해 그 사이트의 로그인 양식에 입력합니다. 어떤 크루도 읽지 못합니다. 잊으려면 사이트를 제거하세요.`;
+      case "pt-BR":
+        return `O Infinitary guarda isto para um login que você adicionou em Sites com login e o digita no formulário de login desse site para uma tarefa, como a sua regra para o site permite. Nenhum tripulante o lê. Remova o site para esquecê-lo.`;
+      case "ru":
+        return `Infinitary хранит это для входа на сайт, который вы добавили в Сайты с выполненным входом, и вводит его в форму входа этого сайта для задачи, как позволяет ваше правило для сайта. Ни один член экипажа его не читает. Удалите сайт, чтобы забыть его.`;
+      case "vi":
+        return `Infinitary giữ mục này cho một thông tin đăng nhập trang web bạn đã thêm trong Trang đã đăng nhập và gõ vào biểu mẫu đăng nhập của trang đó cho một tác vụ, như quy tắc của bạn cho trang cho phép. Không thành viên phi hành đoàn nào đọc nó. Gỡ trang để quên nó.`;
+      case "zh-Hans":
+        return `Infinitary 为你在 已登录的网站 中添加的网站登录保存此项，并按你对该网站设定的规则，为任务输入到该网站的登录表单。没有任何船员能读取。移除该网站即可忘记它。`;
+      case "zh-Hant":
+        return `Infinitary 為你在 已登入的網站 中新增的網站登入保存此項，並依你對該網站設定的規則，為任務輸入到該網站的登入表單。沒有任何船員能讀取。移除該網站即可忘記它。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ƒöŕ á ŵéƀšîţé ļöĝîñ ýöû áððéð ûñðéŕ Šîĝñéð-îñ šîţéš áñð ţýþéš îţ îñţö ţĥáţ šîţé'š šîĝñ-îñ ƒöŕɱ ƒöŕ á ţášķ, áš ýöûŕ ŕûļé ƒöŕ ţĥé šîţé áļļöŵš. Ñö çŕéŵɱáţé ŕéáðš îţ. Ŕéɱöṽé ţĥé šîţé ţö ƒöŕĝéţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this for a website login you added under Signed-in sites and types it into that site's sign-in form for a task, as your rule for the site allows. No crewmate reads it. Remove the site to forget it.‬`;
+    }
+    return `Infinitary keeps this for a website login you added under Signed-in sites and types it into that site's sign-in form for a task, as your rule for the site allows. No crewmate reads it. Remove the site to forget it.`;
+  }
   function settingsSecretsKeptWebSearch() {
     switch (currentLanguage()) {
       case "ar":
@@ -178264,6 +178295,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Manage in Intelligence‬`;
     }
     return `Manage in Intelligence`;
+  }
+  function settingsSecretsManageInSignedInSites() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإدارة في المواقع المسجَّل الدخول إليها`;
+      case "de":
+        return `In Angemeldete Websites verwalten`;
+      case "es":
+        return `Gestionar en Sitios con sesión iniciada`;
+      case "fr":
+        return `Gérer dans Sites connectés`;
+      case "ja":
+        return `サインイン済みのサイト で管理`;
+      case "ko":
+        return `로그인된 사이트에서 관리`;
+      case "pt-BR":
+        return `Gerenciar em Sites com login`;
+      case "ru":
+        return `Управлять в Сайты с выполненным входом`;
+      case "vi":
+        return `Quản lý trong Trang đã đăng nhập`;
+      case "zh-Hans":
+        return `在 已登录的网站 中管理`;
+      case "zh-Hant":
+        return `在 已登入的網站 中管理`;
+      case "en-XA":
+        return `[Ṁáñáĝé îñ Šîĝñéð-îñ šîţéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Manage in Signed-in sites‬`;
+    }
+    return `Manage in Signed-in sites`;
   }
   function settingsSecretsManagement() {
     switch (currentLanguage()) {
@@ -197004,6 +197066,631 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Version`;
   }
+  function settingsWebLoginAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة تسجيل دخول`;
+      case "de":
+        return `Anmeldung hinzufügen`;
+      case "es":
+        return `Agregar un inicio de sesión`;
+      case "fr":
+        return `Ajouter une connexion`;
+      case "ja":
+        return `ログインを追加`;
+      case "ko":
+        return `로그인 추가`;
+      case "pt-BR":
+        return `Adicionar um login`;
+      case "ru":
+        return `Добавить вход`;
+      case "vi":
+        return `Thêm thông tin đăng nhập`;
+      case "zh-Hans":
+        return `添加登录`;
+      case "zh-Hant":
+        return `新增登入`;
+      case "en-XA":
+        return `[Åðð á ļöĝîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a login‬`;
+    }
+    return `Add a login`;
+  }
+  function settingsWebLoginCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsWebLoginFailed(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${place} حفظ تسجيل الدخول هذا الآن.`;
+      case "de":
+        return `${place} konnte diese Anmeldung gerade nicht speichern.`;
+      case "es":
+        return `${place} no pudo guardar ese inicio de sesión en este momento.`;
+      case "fr":
+        return `${place} n’a pas pu garder cette connexion pour l’instant.`;
+      case "ja":
+        return `${place} は現在そのログインを保管できませんでした。`;
+      case "ko":
+        return `${place}에서 지금 그 로그인을 보관할 수 없었어요.`;
+      case "pt-BR":
+        return `${place} não conseguiu guardar esse login agora.`;
+      case "ru":
+        return `${place} сейчас не может сохранить этот вход.`;
+      case "vi":
+        return `${place} hiện không thể giữ thông tin đăng nhập đó.`;
+      case "zh-Hans":
+        return `${place} 暂时无法保存该登录。`;
+      case "zh-Hant":
+        return `${place} 目前無法保存該登入。`;
+      case "en-XA":
+        return `[${place} çöûļð ñöţ ķééþ ţĥáţ ļöĝîñ ŕîĝĥţ ñöŵ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ could not keep that login right now.‬`;
+    }
+    return `${place} could not keep that login right now.`;
+  }
+  function settingsWebLoginHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول إلى موقع`;
+      case "de":
+        return `Website-Anmeldung`;
+      case "es":
+        return `Inicio de sesión en un sitio web`;
+      case "fr":
+        return `Connexion à un site web`;
+      case "ja":
+        return `Web サイトのログイン`;
+      case "ko":
+        return `웹사이트 로그인`;
+      case "pt-BR":
+        return `Login em um site`;
+      case "ru":
+        return `Вход на сайт`;
+      case "vi":
+        return `Đăng nhập trang web`;
+      case "zh-Hans":
+        return `网站登录`;
+      case "zh-Hant":
+        return `網站登入`;
+      case "en-XA":
+        return `[Ŵéƀšîţé ļöĝîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Website login‬`;
+    }
+    return `Website login`;
+  }
+  function settingsWebLoginHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُحفظان في Secrets ويكتبهما متصفح المهمة في نموذج تسجيل الدخول الخاص بالموقع. لا يقرأ أي من أفراد الطاقم أيًا منهما.`;
+      case "de":
+        return `In Secrets aufbewahrt und vom Browser einer Aufgabe in das Anmeldeformular der Website getippt. Kein Crewmitglied liest eines von beiden.`;
+      case "es":
+        return `Se guarda en Secrets y el navegador de una tarea lo escribe en el formulario de inicio de sesión del propio sitio. Ningún tripulante lee ninguno de los dos.`;
+      case "fr":
+        return `Gardés dans Secrets et saisis par le navigateur d’une tâche dans le formulaire de connexion du site. Aucun équipier ne lit l’un ni l’autre.`;
+      case "ja":
+        return `Secrets に保管され、タスクのブラウザがサイト自身のサインインフォームに入力します。どのクルーも読めません。`;
+      case "ko":
+        return `Secrets에 보관되며 작업의 브라우저가 사이트의 로그인 양식에 직접 입력합니다. 어떤 크루도 둘 다 읽지 못합니다.`;
+      case "pt-BR":
+        return `Guardados em Secrets e digitados pelo navegador de uma tarefa no formulário de login do próprio site. Nenhum tripulante lê nenhum dos dois.`;
+      case "ru":
+        return `Хранятся в Secrets, и браузер задачи вводит их в форму входа самого сайта. Ни один член экипажа их не читает.`;
+      case "vi":
+        return `Được giữ trong Secrets và trình duyệt của một tác vụ gõ vào biểu mẫu đăng nhập của chính trang web. Không thành viên phi hành đoàn nào đọc được cả hai.`;
+      case "zh-Hans":
+        return `保存在 Secrets 中，由任务的浏览器输入到网站自己的登录表单。没有任何船员能读取它们。`;
+      case "zh-Hant":
+        return `保存在 Secrets 中，由任務的瀏覽器輸入到網站自己的登入表單。沒有任何船員能讀取它們。`;
+      case "en-XA":
+        return `[Ķéþţ îñ Šéçŕéţš áñð ţýþéð îñţö ţĥé šîţé'š öŵñ šîĝñ-îñ ƒöŕɱ ƀý á ţášķ'š ƀŕöŵšéŕ. Ñö çŕéŵɱáţé ŕéáðš éîţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept in Secrets and typed into the site's own sign-in form by a task's browser. No crewmate reads either.‬`;
+    }
+    return `Kept in Secrets and typed into the site's own sign-in form by a task's browser. No crewmate reads either.`;
+  }
+  function settingsWebLoginKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung speichern`;
+      case "es":
+        return `Guardar inicio de sesión`;
+      case "fr":
+        return `Garder la connexion`;
+      case "ja":
+        return `ログインを保管`;
+      case "ko":
+        return `로그인 보관`;
+      case "pt-BR":
+        return `Guardar login`;
+      case "ru":
+        return `Сохранить вход`;
+      case "vi":
+        return `Giữ thông tin đăng nhập`;
+      case "zh-Hans":
+        return `保存登录`;
+      case "zh-Hant":
+        return `保存登入`;
+      case "en-XA":
+        return `[Ķééþ ļöĝîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Keep login‬`;
+    }
+    return `Keep login`;
+  }
+  function settingsWebLoginPassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة المرور`;
+      case "de":
+        return `Passwort`;
+      case "es":
+        return `Contraseña`;
+      case "fr":
+        return `Mot de passe`;
+      case "ja":
+        return `パスワード`;
+      case "ko":
+        return `비밀번호`;
+      case "pt-BR":
+        return `Senha`;
+      case "ru":
+        return `Пароль`;
+      case "vi":
+        return `Mật khẩu`;
+      case "zh-Hans":
+        return `密码`;
+      case "zh-Hant":
+        return `密碼`;
+      case "en-XA":
+        return `[Þáššŵöŕð ~~~]`;
+      case "ar-XB":
+        return `‮Password‬`;
+    }
+    return `Password`;
+  }
+  function settingsWebLoginPasswordLabel(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول إلى ${site}: كلمة المرور`;
+      case "de":
+        return `Anmeldung für ${site}: Passwort`;
+      case "es":
+        return `Inicio de sesión de ${site}: contraseña`;
+      case "fr":
+        return `Connexion à ${site} : mot de passe`;
+      case "ja":
+        return `${site} のログイン：パスワード`;
+      case "ko":
+        return `${site} 로그인: 비밀번호`;
+      case "pt-BR":
+        return `Login de ${site}: senha`;
+      case "ru":
+        return `Вход на ${site}: пароль`;
+      case "vi":
+        return `Đăng nhập ${site}: mật khẩu`;
+      case "zh-Hans":
+        return `${site} 登录：密码`;
+      case "zh-Hant":
+        return `${site} 登入：密碼`;
+      case "en-XA":
+        return `[Ļöĝîñ ƒöŕ ${site}: þáššŵöŕð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Login for ‬${site}‮: password‬`;
+    }
+    return `Login for ${site}: password`;
+  }
+  function settingsWebLoginProblemEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب اسم المستخدم وكلمة المرور معًا.`;
+      case "de":
+        return `Gib Benutzername und Passwort ein.`;
+      case "es":
+        return `Escribe el nombre de usuario y la contraseña.`;
+      case "fr":
+        return `Saisissez le nom d’utilisateur et le mot de passe.`;
+      case "ja":
+        return `ユーザー名とパスワードの両方を入力してください。`;
+      case "ko":
+        return `사용자 이름과 비밀번호를 모두 입력하세요.`;
+      case "pt-BR":
+        return `Digite o nome de usuário e a senha.`;
+      case "ru":
+        return `Введите и имя пользователя, и пароль.`;
+      case "vi":
+        return `Nhập cả tên người dùng và mật khẩu.`;
+      case "zh-Hans":
+        return `请同时输入用户名和密码。`;
+      case "zh-Hant":
+        return `請同時輸入使用者名稱和密碼。`;
+      case "en-XA":
+        return `[Ţýþé ƀöţĥ ţĥé ûšéŕñáɱé áñð ţĥé þáššŵöŕð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type both the username and the password.‬`;
+    }
+    return `Type both the username and the password.`;
+  }
+  function settingsWebLoginProblemLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Secrets حفظ تسجيل الدخول الآن. افتح الإعدادات ← Secrets وحاول مرة أخرى.`;
+      case "de":
+        return `Secrets konnte die Anmeldung gerade nicht speichern. Öffne Einstellungen → Secrets und versuche es erneut.`;
+      case "es":
+        return `Secrets no pudo guardar el inicio de sesión ahora. Abre Configuración → Secrets e inténtalo de nuevo.`;
+      case "fr":
+        return `Secrets n’a pas pu garder la connexion pour l’instant. Ouvrez Réglages → Secrets et réessayez.`;
+      case "ja":
+        return `Secrets は今ログインを保管できませんでした。設定 → Secrets を開いてもう一度お試しください。`;
+      case "ko":
+        return `Secrets가 지금 로그인을 보관하지 못했습니다. 설정 → Secrets를 열고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Secrets não conseguiu guardar o login agora. Abra Ajustes → Secrets e tente de novo.`;
+      case "ru":
+        return `Secrets сейчас не смог сохранить вход. Откройте Настройки → Secrets и повторите.`;
+      case "vi":
+        return `Secrets hiện không thể giữ thông tin đăng nhập. Mở Cài đặt → Secrets rồi thử lại.`;
+      case "zh-Hans":
+        return `Secrets 暂时无法保存登录。请打开设置 → Secrets 后重试。`;
+      case "zh-Hant":
+        return `Secrets 目前無法保存登入。請開啟設定 → Secrets 後重試。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ļöĝîñ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not keep the login now. Open Settings → Secrets and try again.‬`;
+    }
+    return `Secrets could not keep the login now. Open Settings → Secrets and try again.`;
+  }
+  function settingsWebLoginProblemNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتفظ هذا الكمبيوتر بأي أسرار، لذا لا يمكن حفظ تسجيل دخول هنا.`;
+      case "de":
+        return `Dieser Computer bewahrt keine Geheimnisse auf, daher kann hier keine Anmeldung gespeichert werden.`;
+      case "es":
+        return `Este equipo no guarda secretos, así que aquí no se puede guardar un inicio de sesión.`;
+      case "fr":
+        return `Cet ordinateur ne garde aucun secret : une connexion ne peut pas y être gardée.`;
+      case "ja":
+        return `このコンピュータはシークレットを保管しないため、ここではログインを保管できません。`;
+      case "ko":
+        return `이 컴퓨터는 비밀을 보관하지 않아 여기서는 로그인을 보관할 수 없습니다.`;
+      case "pt-BR":
+        return `Este computador não guarda segredos, então não é possível guardar um login aqui.`;
+      case "ru":
+        return `Этот компьютер не хранит секреты, поэтому вход здесь сохранить нельзя.`;
+      case "vi":
+        return `Máy tính này không giữ bí mật nào, nên không thể giữ thông tin đăng nhập ở đây.`;
+      case "zh-Hans":
+        return `这台电脑不保存机密，因此无法在这里保存登录。`;
+      case "zh-Hant":
+        return `這台電腦不保存機密，因此無法在這裡保存登入。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ķééþš ñö šéçŕéţš, šö á ļöĝîñ çáññöţ ƀé ķéþţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer keeps no secrets, so a login cannot be kept here.‬`;
+    }
+    return `This computer keeps no secrets, so a login cannot be kept here.`;
+  }
+  function settingsWebLoginProblemSite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب اسم الموقع نفسه، مثل example.com.`;
+      case "de":
+        return `Gib den Namen der Website ein, etwa example.com.`;
+      case "es":
+        return `Escribe el nombre del sitio web, como example.com.`;
+      case "fr":
+        return `Saisissez le nom du site, par exemple example.com.`;
+      case "ja":
+        return `example.com のように、Web サイト自身の名前を入力してください。`;
+      case "ko":
+        return `example.com처럼 웹사이트 이름을 입력하세요.`;
+      case "pt-BR":
+        return `Digite o nome do próprio site, como example.com.`;
+      case "ru":
+        return `Введите имя самого сайта, например example.com.`;
+      case "vi":
+        return `Nhập tên của chính trang web, chẳng hạn example.com.`;
+      case "zh-Hans":
+        return `请输入网站自己的名称，例如 example.com。`;
+      case "zh-Hant":
+        return `請輸入網站自己的名稱，例如 example.com。`;
+      case "en-XA":
+        return `[Ţýþé ţĥé ŵéƀšîţé'š öŵñ ñáɱé, šûçĥ áš éẋáɱþļé.çöɱ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type the website's own name, such as example.com.‬`;
+    }
+    return `Type the website's own name, such as example.com.`;
+  }
+  function settingsWebLoginRowTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم حفظ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung gespeichert`;
+      case "es":
+        return `Inicio de sesión guardado`;
+      case "fr":
+        return `Connexion gardée`;
+      case "ja":
+        return `ログイン保管済み`;
+      case "ko":
+        return `로그인 보관됨`;
+      case "pt-BR":
+        return `Login guardado`;
+      case "ru":
+        return `Вход сохранён`;
+      case "vi":
+        return `Đã giữ thông tin đăng nhập`;
+      case "zh-Hans":
+        return `登录已保存`;
+      case "zh-Hant":
+        return `登入已保存`;
+      case "en-XA":
+        return `[Ļöĝîñ ķéþţ ~~~~]`;
+      case "ar-XB":
+        return `‮Login kept‬`;
+    }
+    return `Login kept`;
+  }
+  function settingsWebLoginSite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموقع`;
+      case "de":
+        return `Website`;
+      case "es":
+        return `Sitio`;
+      case "fr":
+        return `Site`;
+      case "ja":
+        return `サイト`;
+      case "ko":
+        return `사이트`;
+      case "pt-BR":
+        return `Site`;
+      case "ru":
+        return `Сайт`;
+      case "vi":
+        return `Trang web`;
+      case "zh-Hans":
+        return `网站`;
+      case "zh-Hant":
+        return `網站`;
+      case "en-XA":
+        return `[Šîţé ~~]`;
+      case "ar-XB":
+        return `‮Site‬`;
+    }
+    return `Site`;
+  }
+  function settingsWebLoginSitePlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `example.com`;
+      case "de":
+        return `example.com`;
+      case "es":
+        return `example.com`;
+      case "fr":
+        return `example.com`;
+      case "ja":
+        return `example.com`;
+      case "ko":
+        return `example.com`;
+      case "pt-BR":
+        return `example.com`;
+      case "ru":
+        return `example.com`;
+      case "vi":
+        return `example.com`;
+      case "zh-Hans":
+        return `example.com`;
+      case "zh-Hant":
+        return `example.com`;
+      case "en-XA":
+        return `[éẋáɱþļé.çöɱ ~~~~]`;
+      case "ar-XB":
+        return `‮example.com‬`;
+    }
+    return `example.com`;
+  }
+  function settingsWebLoginUseOperation(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتابة تسجيل دخولك إلى ${site} في نموذج تسجيل الدخول`;
+      case "de":
+        return `Deine Anmeldung für ${site} in dessen Anmeldeformular tippen`;
+      case "es":
+        return `Escribir tu inicio de sesión de ${site} en su formulario`;
+      case "fr":
+        return `Saisir votre connexion à ${site} dans son formulaire`;
+      case "ja":
+        return `${site} のログインをサインインフォームに入力`;
+      case "ko":
+        return `${site} 로그인을 로그인 양식에 입력`;
+      case "pt-BR":
+        return `Digitar seu login de ${site} no formulário de login`;
+      case "ru":
+        return `Ввести ваш вход на ${site} в его форму входа`;
+      case "vi":
+        return `Gõ thông tin đăng nhập ${site} của bạn vào biểu mẫu đăng nhập`;
+      case "zh-Hans":
+        return `把你的 ${site} 登录输入到它的登录表单`;
+      case "zh-Hant":
+        return `把你的 ${site} 登入輸入到它的登入表單`;
+      case "en-XA":
+        return `[Ţýþé ýöûŕ ${site} ļöĝîñ îñţö îţš šîĝñ-îñ ƒöŕɱ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type your ‬${site}‮ login into its sign-in form‬`;
+    }
+    return `Type your ${site} login into its sign-in form`;
+  }
+  function settingsWebLoginUseReason(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يكتب Infinitary تسجيل دخولك إلى ${site} في متصفح المهمة، كما تسمح قاعدتك لذلك الموقع.`;
+      case "de":
+        return `Infinitary tippt deine Anmeldung für ${site} in den Browser einer Aufgabe, wie deine Regel für diese Website es erlaubt.`;
+      case "es":
+        return `Infinitary escribe tu inicio de sesión de ${site} en el navegador de una tarea, como permite tu regla para ese sitio.`;
+      case "fr":
+        return `Infinitary saisit votre connexion à ${site} dans le navigateur d’une tâche, comme votre règle pour ce site le permet.`;
+      case "ja":
+        return `Infinitary は、そのサイトに対するあなたのルールが許す範囲で、${site} のログインをタスクのブラウザに入力します。`;
+      case "ko":
+        return `Infinitary는 해당 사이트에 대한 규칙이 허용하는 대로 ${site} 로그인을 작업의 브라우저에 입력합니다.`;
+      case "pt-BR":
+        return `O Infinitary digita seu login de ${site} no navegador de uma tarefa, como a sua regra para esse site permite.`;
+      case "ru":
+        return `Infinitary вводит ваш вход на ${site} в браузере задачи, как позволяет ваше правило для этого сайта.`;
+      case "vi":
+        return `Infinitary gõ thông tin đăng nhập ${site} của bạn vào trình duyệt của một tác vụ, như quy tắc của bạn cho trang đó cho phép.`;
+      case "zh-Hans":
+        return `Infinitary 会按你对该网站设定的规则，把你的 ${site} 登录输入到任务的浏览器中。`;
+      case "zh-Hant":
+        return `Infinitary 會依你對該網站設定的規則，把你的 ${site} 登入輸入到任務的瀏覽器中。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ţýþéš ýöûŕ ļöĝîñ ƒöŕ ${site} îñţö á ţášķ'š ƀŕöŵšéŕ, áš ýöûŕ ŕûļé ƒöŕ ţĥáţ šîţé áļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary types your login for ‬${site}‮ into a task's browser, as your rule for that site allows.‬`;
+    }
+    return `Infinitary types your login for ${site} into a task's browser, as your rule for that site allows.`;
+  }
+  function settingsWebLoginUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعود شيء؛ يكتب المتصفح القيم ولا يقرأها أي من أفراد الطاقم`;
+      case "de":
+        return `Es kommt nichts zurück; der Browser tippt die Werte und kein Crewmitglied liest sie`;
+      case "es":
+        return `No vuelve nada; el navegador escribe los valores y ningún tripulante los lee`;
+      case "fr":
+        return `Rien n’est renvoyé ; le navigateur saisit les valeurs et aucun équipier ne les lit`;
+      case "ja":
+        return `何も返りません。ブラウザが値を入力し、どのクルーも読みません`;
+      case "ko":
+        return `아무것도 돌아오지 않습니다. 브라우저가 값을 입력하며 어떤 크루도 읽지 못합니다`;
+      case "pt-BR":
+        return `Nada volta; o navegador digita os valores e nenhum tripulante os lê`;
+      case "ru":
+        return `Ничего не возвращается: браузер вводит значения, и ни один член экипажа их не читает`;
+      case "vi":
+        return `Không có gì trả về; trình duyệt gõ các giá trị và không thành viên phi hành đoàn nào đọc chúng`;
+      case "zh-Hans":
+        return `不会返回任何内容；浏览器输入这些值，没有任何船员能读取`;
+      case "zh-Hant":
+        return `不會傳回任何內容；瀏覽器輸入這些值，沒有任何船員能讀取`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çöɱéš ƀáçķ; ţĥé ƀŕöŵšéŕ ţýþéš ţĥé ṽáļûéš áñð ñö çŕéŵɱáţé ŕéáðš ţĥéɱ ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing comes back; the browser types the values and no crewmate reads them‬`;
+    }
+    return `Nothing comes back; the browser types the values and no crewmate reads them`;
+  }
+  function settingsWebLoginUsername() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم المستخدم`;
+      case "de":
+        return `Benutzername`;
+      case "es":
+        return `Nombre de usuario`;
+      case "fr":
+        return `Nom d’utilisateur`;
+      case "ja":
+        return `ユーザー名`;
+      case "ko":
+        return `사용자 이름`;
+      case "pt-BR":
+        return `Nome de usuário`;
+      case "ru":
+        return `Имя пользователя`;
+      case "vi":
+        return `Tên người dùng`;
+      case "zh-Hans":
+        return `用户名`;
+      case "zh-Hant":
+        return `使用者名稱`;
+      case "en-XA":
+        return `[Ûšéŕñáɱé ~~~]`;
+      case "ar-XB":
+        return `‮Username‬`;
+    }
+    return `Username`;
+  }
+  function settingsWebLoginUsernameLabel(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول إلى ${site}: اسم المستخدم`;
+      case "de":
+        return `Anmeldung für ${site}: Benutzername`;
+      case "es":
+        return `Inicio de sesión de ${site}: nombre de usuario`;
+      case "fr":
+        return `Connexion à ${site} : nom d’utilisateur`;
+      case "ja":
+        return `${site} のログイン：ユーザー名`;
+      case "ko":
+        return `${site} 로그인: 사용자 이름`;
+      case "pt-BR":
+        return `Login de ${site}: nome de usuário`;
+      case "ru":
+        return `Вход на ${site}: имя пользователя`;
+      case "vi":
+        return `Đăng nhập ${site}: tên người dùng`;
+      case "zh-Hans":
+        return `${site} 登录：用户名`;
+      case "zh-Hant":
+        return `${site} 登入：使用者名稱`;
+      case "en-XA":
+        return `[Ļöĝîñ ƒöŕ ${site}: ûšéŕñáɱé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Login for ‬${site}‮: username‬`;
+    }
+    return `Login for ${site}: username`;
+  }
   function settingsWebSearchAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -198479,33 +199166,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsWebsiteSignInsStorage() {
     switch (currentLanguage()) {
       case "ar":
-        return `تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي.`;
+        return `تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي. أما تسجيل الدخول الذي تضيفه هنا فيُحفظ في الأسرار.`;
       case "de":
-        return `Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher.`;
+        return `Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher. Ein hier hinzugefügtes Login wird unter Geheimnisse aufbewahrt.`;
       case "es":
-        return `Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido.`;
+        return `Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido. Un acceso que añades aquí se guarda en Secretos.`;
       case "fr":
-        return `Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.`;
+        return `Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé. Un identifiant que vous ajoutez ici est conservé dans Secrets.`;
       case "ja":
-        return `これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。`;
+        return `これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。ここで追加したログインはシークレットに保管されます。`;
       case "ko":
-        return `이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다.`;
+        return `이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다. 여기서 추가한 로그인은 비밀 정보에 보관됩니다.`;
       case "pt-BR":
-        return `Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.`;
+        return `Eles ficam no perfil de navegador desse computador, não no armazenamento protegido. Um login que você adiciona aqui fica guardado em Segredos.`;
       case "ru":
-        return `Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.`;
+        return `Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище. Логин, который вы добавляете здесь, хранится в разделе «Секреты».`;
       case "vi":
-        return `Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.`;
+        return `Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ. Thông tin đăng nhập bạn thêm ở đây được lưu trong Bí mật.`;
       case "zh-Hans":
-        return `它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。`;
+        return `它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。你在此添加的登录信息保存在机密中。`;
       case "zh-Hant":
-        return `它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。`;
+        return `它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。你在此新增的登入資訊保存在機密中。`;
       case "en-XA":
-        return `[Ţĥéý šţáý îñ ţĥáţ çöɱþûţéŕ'š ƀŕöŵšéŕ þŕöƒîļé, ñöţ îñ þŕöţéçţéð šţöŕáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý šţáý îñ ţĥáţ çöɱþûţéŕ'š ƀŕöŵšéŕ þŕöƒîļé, ñöţ îñ þŕöţéçţéð šţöŕáĝé. Å ļöĝîñ ýöû áðð ĥéŕé îš ķéþţ îñ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They stay in that computer's browser profile, not in protected storage.‬`;
+        return `‮They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.‬`;
     }
-    return `They stay in that computer's browser profile, not in protected storage.`;
+    return `They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.`;
   }
   function settingsWebsiteSignInsUnreachable(input2) {
     const computer = input2.computer;
@@ -226201,6 +226888,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
+    settingsSecretsKeptWebLogin,
     settingsSecretsKeptWebSearch,
     settingsSecretsKeyringChanged,
     settingsSecretsKeyringDiffer,
@@ -226212,6 +226900,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeyringWrong,
     settingsSecretsManageInIntegrations,
     settingsSecretsManageInIntelligence,
+    settingsSecretsManageInSignedInSites,
     settingsSecretsManagement,
     settingsSecretsMove,
     settingsSecretsMoveDraft,
@@ -226778,6 +227467,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsVersionRunning,
     settingsVersionShowMore,
     settingsVersionTitle,
+    settingsWebLoginAdd,
+    settingsWebLoginCancel,
+    settingsWebLoginFailed,
+    settingsWebLoginHeading,
+    settingsWebLoginHint,
+    settingsWebLoginKeep,
+    settingsWebLoginPassword,
+    settingsWebLoginPasswordLabel,
+    settingsWebLoginProblemEmpty,
+    settingsWebLoginProblemLocked,
+    settingsWebLoginProblemNoSecrets,
+    settingsWebLoginProblemSite,
+    settingsWebLoginRowTag,
+    settingsWebLoginSite,
+    settingsWebLoginSitePlaceholder,
+    settingsWebLoginUseOperation,
+    settingsWebLoginUseReason,
+    settingsWebLoginUseResult,
+    settingsWebLoginUsername,
+    settingsWebLoginUsernameLabel,
     settingsWebSearchAdd,
     settingsWebSearchAddExaKey,
     settingsWebSearchAddFailed,
@@ -232581,6 +233290,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
+    "settingsSecretsKeptWebLogin": [],
     "settingsSecretsKeptWebSearch": [],
     "settingsSecretsKeyringChanged": ["mac"],
     "settingsSecretsKeyringDiffer": [],
@@ -232592,6 +233302,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeyringWrong": ["mac"],
     "settingsSecretsManageInIntegrations": [],
     "settingsSecretsManageInIntelligence": [],
+    "settingsSecretsManageInSignedInSites": [],
     "settingsSecretsManagement": [],
     "settingsSecretsMove": [],
     "settingsSecretsMoveDraft": [],
@@ -233158,6 +233869,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsVersionRunning": ["name"],
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
+    "settingsWebLoginAdd": [],
+    "settingsWebLoginCancel": [],
+    "settingsWebLoginFailed": ["place"],
+    "settingsWebLoginHeading": [],
+    "settingsWebLoginHint": [],
+    "settingsWebLoginKeep": [],
+    "settingsWebLoginPassword": [],
+    "settingsWebLoginPasswordLabel": ["site"],
+    "settingsWebLoginProblemEmpty": [],
+    "settingsWebLoginProblemLocked": [],
+    "settingsWebLoginProblemNoSecrets": [],
+    "settingsWebLoginProblemSite": [],
+    "settingsWebLoginRowTag": [],
+    "settingsWebLoginSite": [],
+    "settingsWebLoginSitePlaceholder": [],
+    "settingsWebLoginUseOperation": ["site"],
+    "settingsWebLoginUseReason": ["site"],
+    "settingsWebLoginUseResult": [],
+    "settingsWebLoginUsername": [],
+    "settingsWebLoginUsernameLabel": ["site"],
     "settingsWebSearchAdd": [],
     "settingsWebSearchAddExaKey": [],
     "settingsWebSearchAddFailed": [],
@@ -255866,7 +256597,9 @@ ${startersHtml()}`;
     site: string(),
     savedAt: number(),
     id: string().optional(),
-    automatic: boolean().optional()
+    automatic: boolean().optional(),
+    /** A username and password are kept for the site in Secrets; Settings says so, never what they are. */
+    login: literal(true).optional()
   });
   const computerSignInsSchema = object({
     deviceId: string(),
@@ -257351,6 +258084,17 @@ ${startersHtml()}`;
         string().min(1),
         boolean(),
         string().min(1).max(64).optional()
+      ])
+    },
+    // A website login the captain adds in Settings → Secrets: its username and
+    // password go to Secrets as hidden entries and are typed only by the
+    // task browser's signin command (docs/task-browser.md, "A kept login").
+    "inf:browser:sign-ins:add-login": {
+      request: tuple([
+        string().min(1).max(260),
+        string().min(1).max(512),
+        string().min(1).max(1024),
+        boolean()
       ])
     },
     "inf:browser:sign-ins:remove": {

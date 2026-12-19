@@ -99147,6 +99147,10 @@
                 },
                 "automatic": {
                   "type": "boolean"
+                },
+                "login": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [
@@ -99182,6 +99186,10 @@
                       },
                       "automatic": {
                         "type": "boolean"
+                      },
+                      "login": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -99239,6 +99247,71 @@
         ],
         "items": false,
         "minItems": 3,
+        "maxItems": 4
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "warning": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          }
+        ]
+      }
+    },
+    "inf:browser:sign-ins:add-login": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 260
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 4,
         "maxItems": 4
       },
       "response": {
@@ -125828,7 +125901,8 @@
                   "enum": [
                     "usage-report",
                     "web-search",
-                    "decision-models"
+                    "decision-models",
+                    "web-login"
                   ]
                 },
                 "unnamed": {
@@ -126876,7 +126950,8 @@
                   "enum": [
                     "usage-report",
                     "web-search",
-                    "decision-models"
+                    "decision-models",
+                    "web-login"
                   ]
                 },
                 "unnamed": {
@@ -127947,7 +128022,8 @@
                   "enum": [
                     "usage-report",
                     "web-search",
-                    "decision-models"
+                    "decision-models",
+                    "web-login"
                   ]
                 },
                 "unnamed": {
@@ -129545,7 +129621,8 @@
                   "enum": [
                     "usage-report",
                     "web-search",
-                    "decision-models"
+                    "decision-models",
+                    "web-login"
                   ]
                 },
                 "unnamed": {
@@ -199532,6 +199609,10 @@
                   },
                   "automatic": {
                     "type": "boolean"
+                  },
+                  "login": {
+                    "type": "boolean",
+                    "const": true
                   }
                 },
                 "required": [

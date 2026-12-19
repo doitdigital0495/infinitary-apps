@@ -7,8 +7,8 @@ import type { UseState } from "../secrets/requests";
  * Secrets (docs/secrets.md, "App services"), as a hidden entry the crew's
  * catalog never lists, used only through a broker the binding registers -
  * so a value is applied to one checked request, or given to one checked
- * program as it starts, inside the protected owner and never returns to the
- * binding. A sign-in made in the app is its own consent ("App sign-ins"),
+ * program as it starts, inside the protected owner; a value returns only to a
+ * broker whose own code types or sends it (`web-login`), never to the binding. A sign-in made in the app is its own consent ("App sign-ins"),
  * and so is a key the person gave with a program the binding starts
  * ("Programs that keep running"), so neither use asks. `SecretsSettings`
  * implements it; a run without Secrets keeps no key.

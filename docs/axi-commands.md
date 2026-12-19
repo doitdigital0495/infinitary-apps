@@ -122,6 +122,7 @@ A ref is written as the outline shows it, with or without `@`: `@g1:e5`, `g1:e5`
 | `click @ref`, `hover @ref`, `drag @from @to` | Pointer input on a control. |
 | `fill @ref <text>` | Put text in a field, replacing what it holds, or choose a list's option of that label; never sends a form. |
 | `fillform @ref=<text>...` | Fill up to 50 text fields in order without sending. |
+| `signin [@username @password]` | Type the login the captain kept for the page's site into its username and password fields, in the page or a frame of the same site; never sends the form, and the values are never read (`docs/task-browser.md`, "A kept login"). |
 | `upload <path>...` | Give a page that asked for a file one from the task's working copy (`docs/task-browser.md`, "A page that asks for a file"). |
 | `press <key> [@ref]` | Press a key on a control or on what has focus. |
 | `scroll <up\|down\|top\|bottom> [@ref]` | Scroll the page, or bring an element into view. |

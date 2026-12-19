@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "kept-website-logins",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Keep a website login for the crew to type",
+      "body": "Under Settings → Secrets → Signed-in sites, Add a login keeps a site's username and password in Secrets. When a task's browser is on that site, Infinitary types them into its sign-in form, also inside a frame of the same site, and never presses the form's button. No crewmate reads either value: the fields read as hidden, no picture is taken while they hold it, and the task's Activity notes each use without the values. A site set to Ask me each time still asks first. A code sent to your phone is not covered.",
+      "noPicture": "Recorded without a picture; a release review takes one if this becomes a highlight.",
+      "docsSite": ["the-crews-browser"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

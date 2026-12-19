@@ -6389,6 +6389,7 @@ settingsSecretsKeptForProgram
 settingsSecretsKeptLeftOver		
 settingsSecretsKeptSignIn		
 settingsSecretsKeptUsageReport		
+settingsSecretsKeptWebLogin		
 settingsSecretsKeptWebSearch		
 settingsSecretsKeyringChanged	mac	
 settingsSecretsKeyringDiffer		
@@ -6400,6 +6401,7 @@ settingsSecretsKeyringUnlockHow	mac
 settingsSecretsKeyringWrong	mac	
 settingsSecretsManageInIntegrations		
 settingsSecretsManageInIntelligence		
+settingsSecretsManageInSignedInSites		
 settingsSecretsManagement		
 settingsSecretsMove		
 settingsSecretsMoveDraft		
@@ -6966,6 +6968,26 @@ settingsVersionReleaseNotes
 settingsVersionRunning	name	
 settingsVersionShowMore		
 settingsVersionTitle		
+settingsWebLoginAdd		
+settingsWebLoginCancel		
+settingsWebLoginFailed	place	
+settingsWebLoginHeading		
+settingsWebLoginHint		
+settingsWebLoginKeep		
+settingsWebLoginPassword		
+settingsWebLoginPasswordLabel	site	
+settingsWebLoginProblemEmpty		
+settingsWebLoginProblemLocked		
+settingsWebLoginProblemNoSecrets		
+settingsWebLoginProblemSite		
+settingsWebLoginRowTag		
+settingsWebLoginSite		
+settingsWebLoginSitePlaceholder		
+settingsWebLoginUseOperation	site	
+settingsWebLoginUseReason	site	
+settingsWebLoginUseResult		
+settingsWebLoginUsername		
+settingsWebLoginUsernameLabel	site	
 settingsWebSearchAdd		
 settingsWebSearchAddExaKey		
 settingsWebSearchAddFailed		
