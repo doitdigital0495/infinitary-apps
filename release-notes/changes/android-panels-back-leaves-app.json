@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-panels-back-leaves-app",
+      "reason": "On a narrow Android window's Panels tab, Back and Escape leave a task's record opened under Tasks or Activity alone, so one Back press leaves the app; no Android build is released to anyone yet, so nobody using Infinitary can see it."
+    }
+  ]
+}
