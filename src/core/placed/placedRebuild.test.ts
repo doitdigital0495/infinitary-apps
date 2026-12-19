@@ -767,7 +767,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     const olderRealAsk = home.devices.ask.bind(home.devices);
     const olderOrders: string[] = [];
     const olderSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-      olderOrders.push(args[1]);
+      if (args[1].startsWith("inf:working-copy:")) olderOrders.push(args[1]);
       return olderRealAsk(...args);
     });
     try {
@@ -842,7 +842,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
       const missingRealAsk = home.devices.ask.bind(home.devices);
       const missingOrders: string[] = [];
       const missingSpy = vi.spyOn(home.devices, "ask").mockImplementation(async (...args) => {
-        missingOrders.push(args[1]);
+        if (args[1].startsWith("inf:working-copy:")) missingOrders.push(args[1]);
         return missingRealAsk(...args);
       });
       try {
