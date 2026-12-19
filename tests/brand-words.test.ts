@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { builderArgs, isMainModule, pack, readAsarText, unescapeText } from "../scripts/brand.ts";
 import { brandApplies, brandPlugin, readBrand } from "../scripts/brand-vite.ts";
-import { swapBrand } from "../scripts/brand-words.ts";
+import { leftovers, swapBrand } from "../scripts/brand-words.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The fork's word swap (docs/fork-brand.md): the captain asked for the name
@@ -204,6 +204,12 @@ describe("packing text outside the bundles", () => {
     expect(
       isMainModule("/work/app/scripts/other.ts", "file:///work/app/scripts/brand.ts", false),
     ).toBe(false);
+  });
+
+  it("finds a shown name the swap would change, and nothing once swapped or in a file name", () => {
+    expect(leftovers("Infinitary is in alpha.", "catalog").map((hit) => hit.index)).toEqual([0]);
+    expect(leftovers("Miko Crew is in alpha.", "catalog")).toEqual([]);
+    expect(leftovers("Open Infinitary.exe from Infinitary Labs, Inc.", "catalog")).toEqual([]);
   });
 
   it("names the Windows and Linux packages", () => {
