@@ -425,13 +425,16 @@ interface SpecReading {
 /**
  * The npm that `launcher` starts, named by itself: npm tells a script it runs
  * its own script file and the node that runs it, so a global folder or a
- * program name found on a path never stands in for it.
+ * program name found on a path never stands in for it. The script's own
+ * `node` is whichever the search path finds first, which need not be npm's:
+ * Node's npm.cmd starts the node.exe beside it.
  */
 async function findRunningNpm(launcher: string, workDir: string): Promise<RunningNpm> {
   const locate = join(workDir, "locate-npm");
   await mkdir(locate, { recursive: true });
   // i18n-exempt: a script for npm to run, not words for a person
-  const where = 'node -p "JSON.stringify({cli:process.env.npm_execpath,node:process.execPath})"';
+  const where =
+    'node -p "JSON.stringify({cli:process.env.npm_execpath,node:process.env.npm_node_execpath})"';
   await writeFile(
     join(locate, "package.json"),
     JSON.stringify({ name: "locate-npm", version: "0.0.0", scripts: { where } }),
@@ -613,6 +616,9 @@ async function run(
     env: npmEnv(scratch),
     maxBuffer: 16 * 1024 * 1024,
     timeout: FETCH_TIMEOUT_MS,
+    // The app has no console of its own, so a console program it starts
+    // would open a window of its own on Windows.
+    windowsHide: true,
     windowsVerbatimArguments: verbatim,
   });
   return stdout;

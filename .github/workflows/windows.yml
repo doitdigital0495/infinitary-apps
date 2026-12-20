@@ -410,9 +410,10 @@ jobs:
       # plugin vehicle (Phase A)"): started through the real cmd.exe with npm's fixed words
       # only, a spec holding cmd.exe's special characters reaching npm whole,
       # and no package script running. It writes only throwaway files under
-      # the runner account's temporary folder.
+      # the runner account's temporary folder. A release that builds source
+      # from before this test skips it (docs/windows.md, "The checks").
       - name: Add a plugin from npm through Windows' own npm launcher
-        if: ${{ !steps.reuse.outputs.run }}
+        if: ${{ !steps.reuse.outputs.run && hashFiles('src/core/plugins/pluginSource.windows.integration.test.ts') != '' }}
         run: pnpm exec vitest run src/core/plugins/pluginSource.windows.integration.test.ts
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build and Linux packages do, never the

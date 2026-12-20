@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join, relative } from "node:path";
+import { delimiter, isAbsolute, join, relative } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../platform", async (importOriginal) => ({
@@ -8,15 +8,19 @@ vi.mock("../platform", async (importOriginal) => ({
   hostPlatform: () => "win32" as const,
 }));
 
-// A stand-in for the processes the fetcher starts: no child and no shell.
-// `calls` records each one by program and arguments, and `verbatim` whether
-// its arguments went to Windows unquoted. A start with npm's locate words is
-// the launcher, answered with what the running npm says about itself;
-// `viewed` is what its registry lookup prints.
+// A stand-in for the processes the fetcher starts. `calls` records each one
+// by program and arguments, `verbatim` whether its arguments went to Windows
+// unquoted, and `hidden` whether it opens no console window. A start with
+// npm's locate words is the launcher: it runs the locate script as npm runs a
+// script, through the shell in the script's folder, telling it npm's own
+// script and runtime (`cli` and /stand-in/node) while the script's own `node`
+// is this test's, a different runtime. No other start runs anything;
+// `viewed` is what the registry lookup prints.
 const npm = vi.hoisted(() => ({
   calls: [] as string[][],
   envs: [] as Record<string, string | undefined>[],
   verbatim: [] as boolean[],
+  hidden: [] as boolean[],
   version: "10.9.9",
   specType: "directory" as string | undefined,
   registryName: "some-spec" as string | undefined,
@@ -25,43 +29,73 @@ const npm = vi.hoisted(() => ({
   cli: "/stand-in/npm/bin/npm-cli.js",
   viewed: "" as string,
 }));
-vi.mock("node:child_process", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("node:child_process")>()),
-  execFile: (
-    file: string,
-    args: string[],
-    options: { env?: Record<string, string | undefined>; windowsVerbatimArguments?: boolean },
-    done: (error: Error | null, result?: { stdout: string; stderr: string }) => void,
-  ) => {
-    npm.calls.push([file, ...args]);
-    npm.envs.push(options.env ?? {});
-    npm.verbatim.push(options.windowsVerbatimArguments === true);
-    const answer = (stdout: string) => done(null, { stdout, stderr: "" });
-    if (args.join(" ").includes("run where --silent"))
-      answer(JSON.stringify({ cli: npm.cli, node: "/stand-in/node" }));
-    else if (file === "/stand-in/node" && args[0] === "-e" && args[1]?.includes("npm-package-arg"))
-      answer(
-        JSON.stringify({
-          version: npm.version,
-          type: args[3]?.startsWith("http") ? npm.urlType : npm.specType,
-          name: npm.registryName,
-          range: npm.registryRange,
-        }),
-      );
-    else if (file === "/stand-in/node" && args[0]?.endsWith("fetch-registry.cjs"))
-      answer(npm.viewed);
-    else done(new Error("stand-in npm packs nothing"));
-  },
-}));
+vi.mock("node:child_process", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:child_process")>();
+  const { readFileSync } = await import("node:fs");
+  const { dirname, join } = await import("node:path");
+  /** What `npm run where --silent` prints in `cwd`. */
+  const runWhere = (cwd: string) => {
+    const pkg = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")) as {
+      scripts: { where: string };
+    };
+    return real.execSync(pkg.scripts.where, {
+      cwd,
+      encoding: "utf8",
+      env: {
+        PATH: dirname(process.execPath),
+        npm_execpath: npm.cli,
+        npm_node_execpath: "/stand-in/node",
+      },
+    });
+  };
+  return {
+    ...real,
+    execFile: (
+      file: string,
+      args: string[],
+      options: {
+        cwd: string;
+        env?: Record<string, string | undefined>;
+        windowsHide?: boolean;
+        windowsVerbatimArguments?: boolean;
+      },
+      done: (error: Error | null, result?: { stdout: string; stderr: string }) => void,
+    ) => {
+      npm.calls.push([file, ...args]);
+      npm.envs.push(options.env ?? {});
+      npm.verbatim.push(options.windowsVerbatimArguments === true);
+      npm.hidden.push(options.windowsHide === true);
+      const answer = (stdout: string) => done(null, { stdout, stderr: "" });
+      if (args.join(" ").includes("run where --silent")) answer(runWhere(options.cwd));
+      else if (
+        file === "/stand-in/node" &&
+        args[0] === "-e" &&
+        args[1]?.includes("npm-package-arg")
+      )
+        answer(
+          JSON.stringify({
+            version: npm.version,
+            type: args[3]?.startsWith("http") ? npm.urlType : npm.specType,
+            name: npm.registryName,
+            range: npm.registryRange,
+          }),
+        );
+      else if (file === "/stand-in/node" && args[0]?.endsWith("fetch-registry.cjs"))
+        answer(npm.viewed);
+      else done(new Error("stand-in npm packs nothing"));
+    },
+  };
+});
 
 import { configureWindowsGit } from "../windowsGit";
 import { fetchPluginSource } from "./pluginSource";
 
 const roots: string[] = [];
 
-/** A folder holding `files` as programs, under a fresh temporary root. */
-const folder = (path: string[], files: string[]) => {
-  const root = mkdtempSync(join(tmpdir(), "plugin-source-win-path-"));
+/** A folder holding `files` as programs, under a fresh root in `base`. */
+const folder = (path: string[], files: string[], base = tmpdir()) => {
+  mkdirSync(base, { recursive: true });
+  const root = mkdtempSync(join(base, "plugin-source-win-path-"));
   roots.push(root);
   const dir = join(root, ...path);
   mkdirSync(dir, { recursive: true });
@@ -82,6 +116,7 @@ afterEach(() => {
   npm.calls = [];
   npm.envs = [];
   npm.verbatim = [];
+  npm.hidden = [];
   npm.version = "10.9.9";
   npm.specType = "directory";
   npm.registryName = "some-spec";
@@ -347,13 +382,27 @@ describe("an npm source on Windows", () => {
       ],
       [
         "named relative to the working folder",
-        () => relative(process.cwd(), folder(["other"], ["npm.cmd"])),
+        () => {
+          // Under the checkout, on its own drive: Windows names a folder on
+          // another drive only by its full path.
+          const cache = join(process.cwd(), "node_modules", ".cache");
+          const entry = relative(process.cwd(), folder(["other"], ["npm.cmd"], cache));
+          expect(isAbsolute(entry)).toBe(false);
+          return entry;
+        },
       ],
     ])("passes over a folder %s for the next one's npm.cmd", async (_, earlier) => {
       vi.stubEnv("PATH", [earlier(), nodejs].join(delimiter));
       npm.specType = "file";
       await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
       expect(npm.calls[0]?.at(-1)).toBe(CMD_LINE(join(nodejs, "npm.cmd")));
+    });
+
+    it("opens no console window for any program it starts", async () => {
+      npm.specType = "file";
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
+      expect(npm.calls.length).toBeGreaterThan(1);
+      expect(npm.hidden).toEqual(npm.calls.map(() => true));
     });
 
     it("reads a search path folder written in quotes without them", async () => {
