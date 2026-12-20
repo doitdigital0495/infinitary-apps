@@ -226,11 +226,13 @@ describe("an npm source on Windows", () => {
     };
 
     it("as the app's chosen Git for Windows", async () => {
-      const git = "C:\\Program Files\\Git\\cmd\\git.exe";
+      // A full path on whatever computer runs this, as Git for Windows' own is there.
+      const root = join(tmpdir(), "Git");
+      const git = join(root, "cmd", "git.exe");
       configureWindowsGit({
-        root: "C:\\Program Files\\Git",
+        root,
         git,
-        bash: "C:\\Program Files\\Git\\bin\\bash.exe",
+        bash: join(root, "bin", "bash.exe"),
         version: "git version 2.56.1.windows.1",
       });
       expect(await gitOf()).toBe(git);

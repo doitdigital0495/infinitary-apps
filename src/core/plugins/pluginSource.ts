@@ -487,20 +487,25 @@ async function readSpec(npm: RunningNpm, spec: string, workDir: string): Promise
  * relative to the working directory is skipped for the same reason; with
  * no git found, npm is given a file that does not exist, so a git address
  * fails instead of starting whatever the clone holds.
+ *
+ * Every path is qualified before it is checked and handed over: Windows
+ * reads one named from a root without a drive, such as `\Tools\git.exe`,
+ * on the drive of the working directory, and the clone npm starts git in
+ * can sit on another drive than the app's.
  */
 function hostGit(scratch: string): string {
   const platform = hostPlatform();
   const chosen = platform === "win32" ? windowsGit()?.git : undefined;
-  if (chosen) return chosen;
-  for (const dir of hostPath().split(delimiter)) {
-    if (!isAbsolute(dir)) continue;
+  if (chosen) return resolve(chosen);
+  for (const entry of hostPath().split(delimiter)) {
+    if (!isAbsolute(entry)) continue;
     // Windows starts a .cmd or .bat only through a shell, and npm starts git without one.
-    const found = programFiles(dir, "git", process.env, platform).find(
+    const found = programFiles(resolve(entry), "git", process.env, platform).find(
       (file) => (platform !== "win32" || /\.(com|exe)$/i.test(file)) && isExecutable(file),
     );
     if (found) return found;
   }
-  return join(scratch, "no-git");
+  return resolve(scratch, "no-git");
 }
 
 /**
