@@ -415,8 +415,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       title: Type.Optional(Type.String({ description: "As create_task's title." })),
       short_title: Type.Optional(
         Type.String({
-          description:
-            "As create_task's short_title. A new title without one drops the old short title.",
+          description: "As create_task's short_title; a new title without one drops it.",
         }),
       ),
       goal: Type.Optional(Type.String({ description: "New goal, one sentence" })),

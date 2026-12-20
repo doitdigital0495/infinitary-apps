@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "first-mate-trim-short-title-branch-wording",
+      "reason": "Internal, the first mate's own instructions: the short-title and branch tool wording says the same rules in fewer words to keep the prompt within its budget, with no change to what a person sees or what the first mate does."
+    }
+  ]
+}

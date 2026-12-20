@@ -548,7 +548,7 @@ export const RESULT_SCHEMA_PARAM = Type.Unsafe<Record<string, unknown>>({ type: 
  */
 export const BRANCH_PARAM = Type.String({
   description:
-    "The final branch name. Use the destination base's naming instructions and applicable standing directions; runbook words fill gaps. Use the plan or a crewmate's read of that base if needed. Omit for a title slug and task code.",
+    "The final branch name, from the destination base's naming instructions and applicable standing directions (runbook words fill gaps; the plan or a crewmate's read if needed). Omit for a title slug and task code.",
 });
 
 /**
