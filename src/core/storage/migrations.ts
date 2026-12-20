@@ -1705,9 +1705,4 @@ export const MIGRATIONS: readonly Migration[] = [
   addQuietLookFacts,
   // A finished task's time, kept; its own comment says what and how to undo it.
   addTaskTimeTotals,
-  // A rule's labels (docs/automation.md, "Labels"), as a JSON array of
-  // names: null on every existing rule, which has none. `ScheduleStore` is
-  // the only writer; the Automation list and panel read it. Dropping the
-  // column reverses it.
-  (db) => addColumn(db, "schedules", "labels", "TEXT"),
 ];
