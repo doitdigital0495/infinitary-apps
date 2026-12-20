@@ -47,7 +47,7 @@ const CARDS_FIXTURE = ["body-field", "cards-form", "cards-media", "talk-drafts"]
  * which starts one for each Android journey. A part uses a path when its test calls a test home command the path
  * answers or seeds, or the path is a fixture such a command copies; a module only such paths load takes their parts.
  * An empty list means no test on that platform uses it. tests/phone-ci.test.ts walks what the test home loads at run
- * time and the fixtures it names, and refuses one with no row here.
+ * time, with the data files and fixtures it names, and refuses one with no row here.
  */
 export const TEST_HOME_PARTS: readonly TestHomeRow[] = [
   // The control server and what answers every part's requests: ports, waits, scratch folders, request bodies and the
@@ -156,10 +156,12 @@ export const TEST_HOME_PARTS: readonly TestHomeRow[] = [
   { paths: ["tests/helpers/phoneSsh.ts", "tests/helpers/sshServer.ts"], iphone: ["address"], android: ["address", "address-android-10"] },
   { paths: ["tests/helpers/phoneSwipeFixture.ts"], iphone: ["cards-swipe"], android: [] },
   { paths: ["tests/helpers/phoneTakeOver.ts"], iphone: ["take-over"], android: ["take-over"] },
-  // The talk parts' writes, which the test home records on every request and the talk parts read back.
+  // The talk parts' writes, which the test home records on every request (`TALK_WRITES`) and the talk parts read back,
+  // as the project filter's sent message and the merge card's question runs do.
   { paths: ["tests/helpers/phoneTalk.ts"],
-    iphone: ["cards-run", "cards-secret", "fold", "homes", "move-reach", "push", "rest", "sent-rows", "talk-compose", "talk-drafts", "talk-tasks"],
-    android: ["card-questions", "cards-files", "panels", "panels-files", "sent-rows", "talk-drafts", "task-files"] },
+    iphone: ["cards-merge", "cards-run", "cards-secret", "fold", "homes", "move-reach", "project-filter", "push", "rest", "sent-rows",
+      "talk-compose", "talk-drafts", "talk-tasks"],
+    android: ["card-questions", "cards-files", "panels", "panels-files", "project-filter", "sent-rows", "talk-drafts", "task-files"] },
   { paths: ["tests/helpers/phoneTaskFixtures.ts"], iphone: TASK_UPDATES, android: TASK_UPDATES },
   // A task record's files: its clips and sound.
   { paths: [
@@ -173,7 +175,7 @@ export const TEST_HOME_PARTS: readonly TestHomeRow[] = [
   { paths: ["tests/fixtures/demo/moving-box.mp4", "tests/e2e/pictureFixtures.ts"], iphone: [...CARDS_FIXTURE, "task-files"], android: [...CARDS_FIXTURE, "task-files"] },
   { paths: ["tests/helpers/phoneTasksRest.ts"], iphone: ["tasks-rest"], android: ["tasks-rest"] },
   { paths: ["tests/helpers/replyReading.ts"], iphone: ["cards-media", "talk-compose"], android: ["cards-media"] },
-  { paths: ["tests/helpers/architectureMap.ts"], iphone: ["cards-diagram"], android: ["cards-diagram"] },
+  { paths: ["tests/helpers/architectureMap.ts", "tests/helpers/architectureMap.json"], iphone: ["cards-diagram"], android: ["cards-diagram"] },
 ];
 
 const names = (path: string, owned: string) => owned.endsWith("/") ? path.startsWith(owned) : path === owned;

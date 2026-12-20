@@ -109,6 +109,7 @@ describe("which Android journeys a change reaches", () => {
         "cards-files",
         "panels",
         "panels-files",
+        "project-filter",
         "sent-rows",
         "talk-drafts",
         "task-files",

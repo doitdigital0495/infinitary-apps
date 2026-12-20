@@ -845,11 +845,13 @@ describe("the approved phone-check cuts", () => {
     [
       "tests/helpers/phoneTalk.ts",
       [
+        "cards-merge",
         "cards-run",
         "cards-secret",
         "fold",
         "homes",
         "move-reach",
+        "project-filter",
         "push",
         "rest",
         "sent-rows",
