@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "frame-picture-test-windows-paths",
+      "reason": "Test-only: the frame scheme handler's card picture test reads real files from a scratch folder through the handler's own reader, so it also passes on Windows, where joined paths use backslashes; the app itself is unchanged."
+    }
+  ]
+}

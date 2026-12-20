@@ -6,6 +6,7 @@ import { FRAME_BRIDGE_SCRIPT, FRAME_BRIDGE_SHA256 } from "@shared/plugins/frameS
 import { describe, expect, it } from "vitest";
 import { expectBytesEqual } from "../../../tests/helpers/expectBytes";
 import { projectFontBytes } from "../../../tests/helpers/fontFixture";
+import { JPEG_BASE64, PNG_BASE64, webpBytes } from "../../../tests/helpers/images";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CARD_MOUNT_CAP, FrameMountRegistry, scriptHash } from "./frameMounts";
 import { answerFrameRequest, MEDIA_PIECE_BYTES, type PictureSource } from "./frameProtocol";
@@ -181,10 +182,6 @@ describe("the frame scheme handler", () => {
   const picture = "t1-0123456789abcdef0123456789abcdef";
   const files: Record<string, Uint8Array> = {
     "/fonts/ui-latin.woff2": new Uint8Array([1, 2, 3]),
-    [`/user/crewmates/t1/cards/${picture}.png`]: new Uint8Array([4, 5]),
-    [`/user/crewmates/t1/cards/${picture}.jpg`]: new Uint8Array([6]),
-    [`/user/crewmates/t1/cards/${picture}.webp`]: new Uint8Array([7]),
-    "/user/crewmates/t1/sessions/session.jsonl": new Uint8Array([8]),
   };
   const read = async (path: string) => {
     const bytes = files[path];
@@ -254,22 +251,28 @@ describe("the frame scheme handler", () => {
     }
   });
 
+  // Real files, read by the handler's own reader, so the test holds on Windows
+  // too, where `join` gives backslash paths that a slash-keyed stand-in misses.
   it("serves a card picture by its minted name, typed by its format, and nothing else", async () => {
-    const mounts = new FrameMountRegistry();
-    for (const [extension, type, bytes] of [
-      ["png", "image/png", [4, 5]],
-      ["jpg", "image/jpeg", [6]],
-      ["webp", "image/webp", [7]],
-    ] as const) {
-      const response = await answerFrameRequest(
-        `app-frame://images/${picture}.${extension}`,
-        { mounts, fonts, pictures },
-        read,
-      );
+    const root = scratchDir("fm-frame-pictures-");
+    await mkdir(join(root, "t1", "cards"), { recursive: true });
+    await mkdir(join(root, "t1", "sessions"), { recursive: true });
+    const kept = [
+      ["png", "image/png", Buffer.from(PNG_BASE64, "base64")],
+      ["jpg", "image/jpeg", Buffer.from(JPEG_BASE64, "base64")],
+      ["webp", "image/webp", webpBytes(1, 1)],
+    ] as const;
+    for (const [extension, , bytes] of kept) {
+      await writeFile(join(root, "t1", "cards", `${picture}.${extension}`), bytes);
+    }
+    await writeFile(join(root, "t1", "sessions", "session.jsonl"), '{"type":"session"}\n');
+    const at = { mounts: new FrameMountRegistry(), fonts, pictures: () => ({ root }) };
+    for (const [extension, type, bytes] of kept) {
+      const response = await answerFrameRequest(`app-frame://images/${picture}.${extension}`, at);
       expect(response.status).toBe(200);
       expect(response.headers.get("content-type")).toBe(type);
       expect(response.headers.get("x-content-type-options")).toBe("nosniff");
-      expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array(bytes));
+      expectBytesEqual(new Uint8Array(await response.arrayBuffer()), bytes);
     }
     for (const url of [
       // Another task's folder, a traversal, a listing, a format it never mints.
@@ -281,8 +284,7 @@ describe("the frame scheme handler", () => {
       `app-frame://images/${picture}.png/extra`,
       "app-frame://images/t1-0123.png",
     ]) {
-      const response = await answerFrameRequest(url, { mounts, fonts, pictures }, read);
-      expect(response.status, url).toBe(404);
+      expect((await answerFrameRequest(url, at)).status, url).toBe(404);
     }
   });
 });
