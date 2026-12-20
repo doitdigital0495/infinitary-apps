@@ -819,6 +819,7 @@
         "!tests/e2e/scenarios/followBase.test.ts",
         "!src/core/freeze/freezeRecorder.integration.test.ts",
         "!src/core/panels/panelRuntimes.integration.test.ts",
+        "!src/core/plugins/pluginSource.registryLookup.integration.test.ts",
         "!tests/scale-check.test.ts",
         "!tests/browser-fresh-home.test.ts",
         "!tests/bundled-packages.test.ts",
