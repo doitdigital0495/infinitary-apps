@@ -15,11 +15,11 @@ This directory holds the fork-only GitHub Actions settings, workflow allowlist a
 Workflows newly added by upstream arrive `active` on GitHub. After syncing a fork with upstream, the crew re-applies and verifies the allowlist through `github_read` and `github_write`:
 
 1. Read the current fork state with `github_read` and save the responses to temp files:
-   - `GET /repos/<owner>/infinitary-apps`
-   - `GET /repos/<owner>/infinitary-apps/actions/permissions`
-   - `GET /repos/<owner>/infinitary-apps/actions/permissions/fork-pr-contributor-approval`
-   - `GET /repos/<owner>/infinitary-apps/actions/workflows?per_page=100`
-   - `GET /repos/<owner>/infinitary-apps/actions/variables?per_page=30`
+   - `GET /repos/<owner>/miko-crew`
+   - `GET /repos/<owner>/miko-crew/actions/permissions`
+   - `GET /repos/<owner>/miko-crew/actions/permissions/fork-pr-contributor-approval`
+   - `GET /repos/<owner>/miko-crew/actions/workflows?per_page=100`
+   - `GET /repos/<owner>/miko-crew/actions/variables?per_page=30`
 2. Plan the required writes:
    ```bash
    node scripts/fork-actions-apply.ts --plan \

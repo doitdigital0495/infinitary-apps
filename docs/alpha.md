@@ -29,6 +29,9 @@ Historical download URLs stay available; the readers retain their exact-version 
 
 ## Fork releases
 
+The fork's repository is `doitdigital0495/miko-crew` (`packaging/release-source.json`). Its releases, Actions and issues live there; the upstream remote is fetch-only, so a sync reads upstream and never writes to it.
+The feed and the release page it names keep the former address `doitdigital0495/infinitary-apps/releases` until every computer runs a build that reads the new one (`docs/fork-brand.md`, "The release page"); a home that still serves the old feed refuses a feed naming the new page.
+
 A fork cuts reviewed prereleases with the dispatch-only `.github/workflows/fork-release.yml` workflow (`scripts/fork-release.ts`).
 Its Linux jobs (`resolve`, `notes`, `assemble`) run on GitHub-hosted `ubuntu-24.04`, its `linux` job calls `linux-packages.yml` with `hosted: true`, and its `windows` job calls `windows.yml` with `hosted` set unless the repository variable `WINDOWS_CLEAN_RUNNER` is non-empty, so the installer and zip build on `windows-2025` and are checked there without the fresh Windows 11 desktop checks.
 Those desktop checks (the install check, the card overlay's check and the update check) need a clean Windows 11 machine, which hosted Windows Server is not: it carries Git and runs as an administrator, and `windows.yml` states the checks' machine ("The checks" in `docs/windows.md`).

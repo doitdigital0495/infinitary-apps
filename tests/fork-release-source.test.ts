@@ -15,7 +15,7 @@ import { scratchDir } from "./helpers/scratchDirs";
 // INA-8: the fork must never offer upstream releases when its feed is missing.
 describe("fork release source", () => {
   it("points builds to the fork and its tailnet feed", () => {
-    expect(releaseSource.repository).toBe("doitdigital0495/infinitary-apps");
+    expect(releaseSource.repository).toBe("doitdigital0495/miko-crew");
     expect(releaseSource.releasesUrl).toBe(
       "https://github.com/doitdigital0495/infinitary-apps/releases",
     );
