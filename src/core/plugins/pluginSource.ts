@@ -216,17 +216,32 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
  * honours it). Off Windows, the script shell is a do-nothing script this
  * install writes itself and names by absolute path: a bare name would be
  * looked up on a path the package can put its own folders on. Windows has
- * no such shell to name, so npm must report a whole release of 11 or newer
- * before anything is packed; any other answer counts as not confirmed.
+ * no such shell to name, so there npm must report a whole release of 11 or
+ * newer, or else name the spec as a registry package or a ready-made archive
+ * by its own parser (`npm-package-arg`, the one `npm pack` reads the spec
+ * with); any other answer counts as not confirmed and nothing is packed.
  */
+/** What npm's parser calls a spec whose packing never runs a lifecycle script. */
+const SCRIPT_FREE_SPEC_TYPES = new Set(["tag", "version", "range", "file", "remote"]);
+
+/** The type npm's own `npm-package-arg` gives `spec`, read from the npm in use. */
+async function npmSpecType(spec: string, workDir: string): Promise<string> {
+  const root = (await run("npm", ["root", "-g"], workDir)).trim();
+  const parser = join(root, "npm", "node_modules", "npm-package-arg");
+  const read = "console.log(require(process.argv[1])(process.argv[2], process.argv[3]).type)";
+  return (await run("node", ["-e", read, parser, spec, workDir], workDir)).trim();
+}
+
 async function noScriptShell(spec: string, workDir: string): Promise<string[]> {
   if (hostPlatform() === "win32") {
     const version = (await run("npm", ["--version"], workDir)).trim();
     const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(version)?.[1];
-    if (major === undefined || Number(major) < 11) {
+    if (major !== undefined && Number(major) >= 11) return [];
+    const type = await npmSpecType(spec, workDir).catch(() => undefined);
+    if (type === undefined || !SCRIPT_FREE_SPEC_TYPES.has(type)) {
       throw new PluginSourceError(
         // i18n-exempt: served to a model, never shown to a person
-        `Could not add ${spec} from npm: this npm (${version || "version unknown"}) may run package scripts; npm 11 or newer is needed.`,
+        `Could not add ${spec} from npm: this npm (${version || "version unknown"}) may run package scripts for it; npm 11 or newer is needed for a folder or git address.`,
       );
     }
     return [];
