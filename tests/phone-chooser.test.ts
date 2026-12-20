@@ -836,6 +836,66 @@ describe("the approved phone-check cuts", () => {
     expect(requestedParts(reasons, reach).map(({ part }) => part)).toEqual(expected);
   });
 
+  // INA-373: every other helper and fixture the test home loads or copies selected no phone part unless a hand-kept
+  // list named it, so phoneSsh.ts or the cards fixture's sound ran no part. Each now selects the parts whose tests call
+  // what it answers or copies; the test home's shared machinery runs the smoke part, as any input no part owns does;
+  // and a path a part owns outside ios/, such as the tailscale part's build script, is an input too.
+  it.for([
+    ["tests/helpers/phoneSsh.ts", ["address"]],
+    [
+      "tests/helpers/phoneTalk.ts",
+      [
+        "cards-run",
+        "cards-secret",
+        "fold",
+        "homes",
+        "move-reach",
+        "push",
+        "rest",
+        "sent-rows",
+        "talk-compose",
+        "talk-drafts",
+        "talk-tasks",
+      ],
+    ],
+    [
+      "tests/helpers/phoneCrewCards.ts",
+      [
+        "card-questions",
+        "cards-diagram",
+        "cards-drafts",
+        "cards-place",
+        "cards-reader",
+        "cards-revised-scroll",
+        "cards-run",
+        "cards-swipe",
+        "cards-top-bar",
+        "fold",
+        "languages",
+        "task-files",
+        "tasks-rest",
+      ],
+    ],
+    ["tests/fixtures/sound/tone.wav", ["body-field", "cards-form", "cards-media", "talk-drafts"]],
+    [
+      "tests/fixtures/demo/moving-box.mp4",
+      ["body-field", "cards-form", "cards-media", "talk-drafts", "task-files"],
+    ],
+    ["tests/fixtures/app-store/launch/map-data.json", ["join-read"]],
+    ["tests/helpers/phoneHome.ts", ["join-read"]],
+    ["tests/e2e/mockProvider.ts", ["join-read"]],
+    ["scripts/build-phone-tailscale.sh", ["tailscale"]],
+  ] as const)("selects the parts whose tests use %s", ([path, expected]) => {
+    const { run, reasons } = phoneDecision([path]);
+    expect(run).toBe(true);
+    const reach = partReach(reasons, "", [], () => undefined);
+    expect(
+      requestedParts(reasons, reach)
+        .map(({ part }) => part)
+        .sort(),
+    ).toEqual(expected);
+  });
+
   it("keeps the owners of shared production files and refuses missing ownership", () => {
     const shared = "ios/Infinitary/InfinitaryApp/PhoneStyle.swift";
     const file = readFileSync(shared, "utf8");

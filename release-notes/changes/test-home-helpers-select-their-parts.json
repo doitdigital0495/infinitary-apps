@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "test-home-helpers-select-their-parts",
+      "reason": "Internal CI: a change to any helper or fixture the phone test home loads or copies now selects, on an affected phone or Android check request, the parts whose tests use it, and a unit check refuses a new one with no row in the test home's table. No app surface changes."
+    }
+  ]
+}

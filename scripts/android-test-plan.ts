@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
+import { SHARED, testHomeParts } from "./test-home-parts.ts";
 
 /**
  * The Android check's emulator journeys (docs/testing.md, "The Android check on request"): each part is one
  * instrumented test class under `android/app/src/androidTest/`, run alone on an emulator. A part that checks what
  * an iPhone part checks names it in `iphone`, and the parity ledger's row for that part then names the Android test
  * (docs/android.md, "The parity ledger"; tests/android-parity.test.ts). `owns` lists the path prefixes only that
- * part reads, so a change to them reaches it alone; any other change to the app reaches every part. A prefix outside
- * `android/`, such as the test home's panel controls and the fixture panels they copy, names what a part asks of its
- * test home: a request reaches the part for it, and the batch's check, which runs no journey, still skips it.
+ * part reads, so a change to them reaches it alone; any other change to the app reaches every part. What each part
+ * asks of its test home is the test home's table (scripts/test-home-parts.ts), which `journeyReach` reads.
  */
 export type AndroidPartRow = {
   name: string;
@@ -40,7 +40,6 @@ const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/
 const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
 const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
-const PANEL_CONTROLS = "tests/helpers/phonePanels.ts";
 
 export const ANDROID_PARTS = [
   // The words a count is told in on Android's own ICU, and Arabic's direction: an Android-only device check.
@@ -89,10 +88,8 @@ export const ANDROID_PARTS = [
   { name: "cards-files", test: "com.getinfinitary.app.journeys.CardsFilesJourney", iphone: "cards-files", owns: [TALK_JOURNEY] },
   { name: "task-files", test: "com.getinfinitary.app.journeys.TaskFilesJourney", iphone: "task-files", owns: [TALK_JOURNEY] },
   { name: "sent-rows", test: "com.getinfinitary.app.journeys.SentRowsJourney", iphone: "sent-rows", owns: [TALK_JOURNEY] },
-  // The panels parts also call the test home's panel controls, which copy the fixture panels each draws: the tally, the
-  // self-deciding panel, the desk and the runbook's reading list for panels, the reports panel for panels-files.
-  { name: "panels", test: "com.getinfinitary.app.journeys.PanelsTabJourney", iphone: "panels", owns: [TALK_JOURNEY, PANEL_CONTROLS, "tests/fixtures/phone-panels/", "tests/fixtures/panel-cards/reading-list/"] },
-  { name: "panels-files", test: "com.getinfinitary.app.journeys.PanelFilesJourney", iphone: "panels-files", owns: [TALK_JOURNEY, PANEL_CONTROLS, "tests/fixtures/panel-files/reports/"] },
+  { name: "panels", test: "com.getinfinitary.app.journeys.PanelsTabJourney", iphone: "panels", owns: [TALK_JOURNEY] },
+  { name: "panels-files", test: "com.getinfinitary.app.journeys.PanelFilesJourney", iphone: "panels-files", owns: [TALK_JOURNEY] },
   // The talk area's question stepper at a card's foot shares `TalkJourney` with them.
   { name: "card-questions", test: "com.getinfinitary.app.journeys.CardQuestionsJourney", iphone: "card-questions", owns: [TALK_JOURNEY] },
   { name: "project-filter", test: "com.getinfinitary.app.journeys.ProjectFilterJourney", iphone: "project-filter" },
@@ -168,9 +165,10 @@ export type JourneyReach = { parts: string[]; why: string[] };
 
 /**
  * The journey parts a change reaches, in `parts` order: a part's own test file reaches each part that runs it, a path
- * a part owns reaches the parts that own it, a test home path among them, a JVM test reaches none, and any other path
- * `androidPath` reads, such as the app's code, a shared journey helper, the build or a generator, reaches every part.
- * An unreadable change reaches every part.
+ * a part owns reaches the parts that own it, a JVM test reaches none, and any other path `androidPath` reads, such as
+ * the app's code, a shared journey helper, the build or a generator, reaches every part. A path the test home loads or
+ * copies reaches the parts whose tests use it (scripts/test-home-parts.ts), and every part when it is the test home's
+ * shared machinery, which every journey's test home runs. An unreadable change reaches every part.
  */
 export function journeyReach(
   paths: readonly string[] | undefined,
@@ -194,8 +192,13 @@ export function journeyReach(
       why.push(`${path} is read by ${owners.map((owner) => owner.name).join(", ")}.`);
       continue;
     }
-    if (!androidPath(path)) continue;
-    return every(`${path} reaches every part.`);
+    if (androidPath(path)) return every(`${path} reaches every part.`);
+    const home = testHomeParts(path, "android");
+    if (home === SHARED) return every(`${path} runs in every part's test home.`);
+    const users = parts.filter((part) => home?.includes(part.name));
+    if (users.length === 0) continue;
+    for (const user of users) reached.add(user.name);
+    why.push(`${path} is used in the test home by ${users.map((user) => user.name).join(", ")}.`);
   }
   return { parts: parts.filter((part) => reached.has(part.name)).map((part) => part.name), why };
 }

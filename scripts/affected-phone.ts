@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
+import { SHARED, testHomeParts } from "./test-home-parts.ts";
 import {
   dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_LANE_NEEDS, phonePasses, phoneSmallMacSkips,
@@ -18,7 +19,7 @@ export { partTimes };
 // Include the captain's approved gate setup inputs, not broad shared/core/package changes.
 const INPUTS = [
   "ios/", "scripts/generate-phone-cards.ts", "scripts/generate-phone-contract.ts", "scripts/phone-contract-shapes.ts",
-  ".github/workflows/phone.yml", "scripts/test-phone.ts", "tests/helpers/phoneHome.ts", "tests/helpers/phoneKeyboard.ts",
+  ".github/workflows/phone.yml", "scripts/test-phone.ts", "tests/helpers/phoneKeyboard.ts",
   "scripts/phone-checks.ts", "scripts/phone-failure-logs.ts", "scripts/phone-activity.ts", "scripts/phone-simulator.ts",
   // INF-1645: the one Xcode and iOS simulator every Mac's phone check uses.
   "scripts/phone-pin.json",
@@ -30,8 +31,8 @@ const INPUTS = [
   "scripts/phone-build.ts",
   // Outside issue #1308: the gate's check that every required @rpath load of the built app reaches a file in it.
   "scripts/phone-bundle-loads.ts",
-  // INF-1066: native geometry generation and the scene journey's real home fixture.
-  "scripts/generate-phone-scene.ts", "tests/helpers/phoneScene.ts", "scripts/phone-recording.ts",
+  // INF-1066: native geometry generation.
+  "scripts/generate-phone-scene.ts", "scripts/phone-recording.ts",
   "tests/helpers/phoneLogs.ts", "tests/helpers/phoneStacks.ts", "tests/helpers/phoneWebContent.ts",
   // INF-1936 / INF-2185: edits to the runner's diagnostics must select their simulator consumer too.
   "scripts/phone-guest-observer.ts", "tests/helpers/phoneWebStacks.ts", "tests/helpers/phoneGuestLaunches.ts",
@@ -49,47 +50,15 @@ const INPUTS = [
   "release-notes/pictures/activity-settles-setting-runs-light.png",
   // INF-4241 piece 3: the recorded part times the gate shares a device's parts out by.
   "scripts/phone-part-times.json",
-  // INF-2625: the phone check's test home answers the phone's crewmates and first mate through the journey stand-in,
-  // its crew scripts, its models.json and the request readers it answers by.
-  "tests/e2e/mockProvider.ts", "tests/e2e/crewScripts.ts", "tests/e2e/mockModels.ts", "tests/e2e/providerRequest.ts",
-  // INF-2928 piece 3: the test home's Backlog row for a long press and a swipe, and the talk parts' task and its tags.
-  "tests/helpers/phoneRowMoves.ts",
-  // A fixture-only change must select the task-list update checks.
-  "tests/helpers/phoneTaskFixtures.ts",
-  // INF-1242: the test home's Google sign-in stand-in.
-  "tests/helpers/phoneGoogle.ts",
-  // INF-3563: the script the phone's Settings pages are built by, and the test home's accounts, rules and usage.
-  "scripts/generate-phone-settings.ts", "tests/helpers/phoneSettings.ts",
-  // INF-3830 piece 2: the test home's panel controls and the fixture panels they copy: every phone-panels fixture and
-  // the runbook's reading list, which the panels and project-filter parts draw.
-  "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/", "tests/fixtures/panel-cards/reading-list/",
-  // The panels-files part's fixture panel, which keeps a file for the phone to show.
-  "tests/fixtures/panel-files/reports/",
-  // INF-4207 piece 9: the test home's computer that keeps a copy, which the take-over part asks to take over.
-  "tests/helpers/phoneTakeOver.ts",
-  // INF-4794: the test home's stand-in push relay, which the push part's pushes pass through.
-  "tests/helpers/phonePushRelay.ts",
-  // INF-5265: the homes part's second computer, which the test home starts in a process of its own.
-  "tests/helpers/phoneSecondHome.ts", "tests/helpers/phoneSecondHomeProcess.ts",
-  // INF-5608's plan, piece 2: the cards-carried part's card and what reached the computer from its choice.
-  "tests/helpers/phoneCarried.ts",
-  // INF-7521's plan, parts 2 and 3: the sent-rows part's pictures and pastes, and the gate on each picture's read.
-  "tests/helpers/phoneSentRows.ts",
-  // INF-2820 piece 2: the project-filter part's three projects.
-  "tests/helpers/phoneProjectFilter.ts",
-  // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.
-  "tests/helpers/phoneNewCards.ts",
-  // INF-6865: the cards-revised-scroll part's long card, revised in place.
-  "tests/helpers/phoneRevisedCard.ts",
-  "tests/helpers/phoneSwipeFixture.ts",
-  // INF-7472: the scene-drift part's crew and cards.
-  "tests/helpers/phoneSceneDrift.ts",
-  // INF-6476: the test home's removal, which many parts start from and the weak-link part's removal check reads.
-  "tests/helpers/phoneRemove.ts",
+  // INF-3563: the script the phone's Settings pages are built by.
+  "scripts/generate-phone-settings.ts",
 ] as const;
+// What the test home loads or copies is an input too, through its table (scripts/test-home-parts.ts): each path its
+// parts' tests use through the parts that own it, and its shared machinery with no owner (`phoneInput`).
 // INF-827 (the captain's "skip changes to unused setup"): the device gates never run this
 // chooser or scripts/phone-test-home.ts, so they are not inputs. The chooser runs before the
-// gates and is checked on Linux by its own unit tests; the test home is for local work only.
+// gates and is checked on Linux by its own unit tests; scripts/phone-test-home.ts starts a test home for local work
+// and for each Android journey, never for the device gates.
 // INF-524: the device gates' virtual Mac path, used only while PHONE_VIRTUAL_MAC switches it on.
 const VIRTUAL_MAC = ["scripts/virtual-mac/phone.sh", "scripts/virtual-mac/phone-job.sh", "scripts/virtual-mac/vm.sh"] as const;
 
@@ -108,6 +77,9 @@ export function versionOnly(diff: string | undefined): boolean {
 
 const matches = (inputs: readonly string[], path: string) =>
   inputs.some((input) => input.endsWith("/") ? path.startsWith(input) : path === input);
+/** A path the gate reads: one of its own inputs, a path a part owns, or the test home's shared machinery. */
+const phoneInput = (inputs: readonly string[], path: string) =>
+  matches(inputs, path) || phoneFileOwners(path).length > 0 || testHomeParts(path, "iphone") === SHARED;
 
 export function phoneDecision(
   paths: readonly string[] | undefined,
@@ -117,7 +89,7 @@ export function phoneDecision(
   if (!paths) return { run: true, reasons: ["The change could not be read; run the native gate."] };
   const inputs = virtualMac ? [...INPUTS, ...VIRTUAL_MAC] : INPUTS;
   const reasons = paths.filter((path) =>
-    path === GENERATED_CONTRACT && versionOnly(generatedDiff) ? false : matches(inputs, path));
+    path === GENERATED_CONTRACT && versionOnly(generatedDiff) ? false : phoneInput(inputs, path));
   return { run: reasons.length > 0, reasons };
 }
 
