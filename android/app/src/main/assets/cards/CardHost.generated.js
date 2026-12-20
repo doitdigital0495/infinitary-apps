@@ -90535,6 +90535,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Write or change an automation`;
   }
+  function panelChangeAutomationLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير تسميات أتمتة`;
+      case "de":
+        return `Labels einer Automatisierung ändern`;
+      case "es":
+        return `Cambiar las etiquetas de una automatización`;
+      case "fr":
+        return `Modifier les étiquettes d'une automatisation`;
+      case "ja":
+        return `自動化のラベルの変更`;
+      case "ko":
+        return `자동화 라벨 변경`;
+      case "pt-BR":
+        return `Alterar os rótulos de uma automação`;
+      case "ru":
+        return `Изменить метки автоматизации`;
+      case "vi":
+        return `Đổi nhãn của một tự động hóa`;
+      case "zh-Hans":
+        return `更改自动化的标签`;
+      case "zh-Hant":
+        return `變更自動化的標籤`;
+      case "en-XA":
+        return `[Çĥáñĝé áñ áûţöɱáţîöñ'š ļáƀéļš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change an automation's labels‬`;
+    }
+    return `Change an automation's labels`;
+  }
   function panelChangeAutomationPauseAll() {
     switch (currentLanguage()) {
       case "ar":
@@ -224498,6 +224529,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeAmbientMusic,
     panelChangeAmbientOwnStyle,
     panelChangeAutomationEdit,
+    panelChangeAutomationLabels,
     panelChangeAutomationPauseAll,
     panelChangeAutomationState,
     panelChangeCardSize,
@@ -230906,6 +230938,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeAmbientMusic": [],
     "panelChangeAmbientOwnStyle": [],
     "panelChangeAutomationEdit": [],
+    "panelChangeAutomationLabels": [],
     "panelChangeAutomationPauseAll": [],
     "panelChangeAutomationState": [],
     "panelChangeCardSize": [],
