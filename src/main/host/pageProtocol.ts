@@ -1014,12 +1014,12 @@ export async function restream(send: ProtocolSend, state: ProtocolState): Promis
 
 /**
  * Ask the page's own stream again once a new document is in, since a stream
- * asked for while one commits may go with the old one: for a watcher, and
- * for pointer input holding it unless a picture's stream runs, which starts
- * the page's own stream again once the picture is taken.
+ * asked for while one commits may go with the old one: for a watcher or
+ * pointer input holding it. A picture's stream is left to finish, and
+ * starts the page's own stream again once the picture is taken.
  */
 export function streamAgain(send: ProtocolSend, state: ProtocolState): void {
-  if (state.watcher || (state.streamHolds > 0 && !state.picture)) screencast(send, state);
+  if (!state.picture && streamWanted(state)) screencast(send, state);
 }
 
 /**

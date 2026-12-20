@@ -286,6 +286,39 @@ describe("pointer input on a page Chrome draws only while its picture stream run
     expect(page.streaming()).toBeUndefined();
   });
 
+  it("leaves a watched page's picture stream alone when a new document comes in, then streams to the view again", async () => {
+    const page = chrome();
+    page.watch();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    page.onStream((format) => {
+      if (format !== "png") return;
+      page.commit(false);
+      streamAgain(page.send, page.state);
+    });
+    const picture = await answeredAtOnce(
+      streamCapture(
+        page.send,
+        page.state,
+        async () => null,
+        { fullPage: false },
+        new AbortController().signal,
+      ),
+    );
+    expect(picture === WAITING ? WAITING : picture?.png.equals(PNG)).toBe(true);
+    // No stream asked of Chrome over the picture's; the view's comes back after it.
+    expect(page.calls).toEqual([
+      "stream jpeg 640x400",
+      "two frames",
+      "stop",
+      "stream png 640x400",
+      "new document",
+      "stop",
+      "stream jpeg 640x400",
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(page.watched.map((frame) => frame.data)).toEqual([JPEG, JPEG]);
+  });
+
   it("leaves a picture's stream alone when a new document comes in during the input", async () => {
     const page = chrome();
     page.onStream((format) => {

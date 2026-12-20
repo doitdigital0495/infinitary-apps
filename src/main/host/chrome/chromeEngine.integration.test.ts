@@ -807,9 +807,16 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     const sites = [local(""), `http://localhost:${site.port}`];
     for (let round = 0; round < 12; round++) {
       const told = recorded.navigated.length;
-      const loading = page.load(`${sites[round % 2]}/pointer-late`);
-      // Read with no pause between reads, so the click goes before the page can draw.
-      while (recorded.navigated.length === told) {
+      let loaded = false;
+      const loading = page.load(`${sites[round % 2]}/pointer-late`).finally(() => {
+        loaded = true;
+      });
+      // Read with no pause between reads, so the click goes before the page
+      // can draw; a load that ends with no new document, or none in five
+      // seconds, ends the case.
+      for (const ends = performance.now() + 5_000; recorded.navigated.length === told; ) {
+        if (loaded) throw new Error(`no new document: ${JSON.stringify(await loading)}`);
+        if (performance.now() > ends) throw new Error("no new document in five seconds");
         await new Promise((resolve) => setImmediate(resolve));
       }
       const at = performance.now();
