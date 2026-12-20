@@ -43,7 +43,7 @@ import { launchMarks } from "./launchMarks";
 import { type OwnedRun, sameRun } from "./runCommand";
 import type { RunStatus } from "./runStatus";
 import { LocalWindow, type LocalWindowOptions } from "./view/localWindow";
-import { answerOwnApp, OWN_APP } from "./view/viewBackend";
+import { answerOwnApp, OWN_APP } from "./view/ownAnswers";
 import { ViewLook } from "./view/viewLook";
 import { ViewNotices } from "./view/viewNotices";
 import type { PreferenceSource } from "./windowSize";

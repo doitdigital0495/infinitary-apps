@@ -16,7 +16,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
 import { home } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { answerOwnApp, ViewBackend } from "./viewBackend";
+import { answerOwnApp } from "./ownAnswers";
+import { ViewBackend } from "./viewBackend";
 import { unusedUpdates, views } from "./viewBackend.helpers";
 
 afterEach(() => {

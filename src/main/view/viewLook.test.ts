@@ -6,7 +6,7 @@ import { NO_OWN_LIST, type OwnList } from "@shared/ownList";
 import { DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { answerOwnLook } from "./viewBackend";
+import { answerOwnLook } from "./ownAnswers";
 import { ViewLook } from "./viewLook";
 
 /** A look kept on this Mac at size 110, whose next write fails: `appearance.json` is a folder now. */
