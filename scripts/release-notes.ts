@@ -364,21 +364,28 @@ type Loaded = {
   hashes: Map<string, string>;
 };
 
-function jsonFiles(dir: string): string[] {
+/**
+ * Each JSON file in one ledger folder. `path` is built from the listed name,
+ * never cut from `absolute`, whose separators are the system's (`\` on
+ * Windows): it is compared with git's paths and with the path a manifest's
+ * version names, which always use `/`.
+ */
+function jsonFiles(root: string, folder: string): { path: string; absolute: string }[] {
+  const dir = join(root, NOTES_DIR, folder);
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(".json"))
     .sort()
-    .map((name) => join(dir, name));
+    .map((name) => ({ path: `${NOTES_DIR}/${folder}/${name}`, absolute: join(dir, name) }));
 }
 
 function load(repo: { root: string }): Loaded {
   const problems: string[] = [];
-  const read = (absolute: string): unknown => {
+  const read = (absolute: string, path: string): unknown => {
     try {
       return JSON.parse(readFileSync(absolute, "utf8"));
     } catch (error) {
-      problems.push(`${absolute.slice(repo.root.length + 1)}: not valid JSON (${String(error)})`);
+      problems.push(`${path}: not valid JSON (${String(error)})`);
       return undefined;
     }
   };
@@ -387,9 +394,8 @@ function load(repo: { root: string }): Loaded {
     ["changes", true],
     ["history", false],
   ] as const) {
-    for (const absolute of jsonFiles(join(repo.root, NOTES_DIR, folder))) {
-      const path = `${NOTES_DIR}/${folder}/${absolute.split("/").pop()}`;
-      const value = read(absolute);
+    for (const { path, absolute } of jsonFiles(repo.root, folder)) {
+      const value = read(absolute, path);
       if (value === undefined) continue;
       const parsed = parseNoteFile(value, path);
       problems.push(...parsed.problems);
@@ -398,9 +404,8 @@ function load(repo: { root: string }): Loaded {
   }
   const manifests: Loaded["manifests"] = [];
   const hashes = new Map<string, string>();
-  for (const absolute of jsonFiles(join(repo.root, NOTES_DIR, "releases"))) {
-    const path = `${NOTES_DIR}/releases/${absolute.split("/").pop()}`;
-    const value = read(absolute);
+  for (const { path, absolute } of jsonFiles(repo.root, "releases")) {
+    const value = read(absolute, path);
     if (value === undefined) continue;
     const parsed = parseManifest(value, path);
     problems.push(...parsed.problems);
@@ -414,7 +419,7 @@ function load(repo: { root: string }): Loaded {
   let archive: ReleaseArchive | null = null;
   const archivePath = join(repo.root, ARCHIVE_FILE);
   if (existsSync(archivePath)) {
-    const value = read(archivePath);
+    const value = read(archivePath, ARCHIVE_FILE);
     if (value !== undefined) {
       const parsed = parseArchive(value, ARCHIVE_FILE);
       problems.push(...parsed.problems);
