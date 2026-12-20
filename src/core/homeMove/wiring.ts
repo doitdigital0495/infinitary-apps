@@ -90,12 +90,19 @@ async function quiesce(services: CoreServices, stopCopies: () => void): Promise<
   services.taskCommands?.close();
   void services.integrations.dispose();
   services.taskProtocol.dispose();
-  services.quota.stop();
+  const quotaSettled = services.quota.stop();
   const usageSent = services.stopLivenessSweep();
   services.personal.dispose();
   services.sql.dispose();
   services.automaticPlacement.dispose();
-  await Promise.all([firstmate, crew, placedCopies, services.recordReader.dispose(), usageSent]);
+  await Promise.all([
+    firstmate,
+    crew,
+    placedCopies,
+    services.recordReader.dispose(),
+    usageSent,
+    quotaSettled,
+  ]);
 }
 
 /**

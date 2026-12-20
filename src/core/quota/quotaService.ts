@@ -131,9 +131,19 @@ export class QuotaService {
     void this.refresh("startup");
   }
 
-  stop(): void {
+  /**
+   * Stops the clock and starts no further reading. The promise settles once
+   * a reading already inside the sensor has finished, with its own writes
+   * and callbacks, so a caller that must have the record quiet (the home
+   * move's last copy) waits for it; the request bounds end it.
+   */
+  stop(): Promise<void> {
     this.stopped = true;
     if (this.interval) clearInterval(this.interval);
+    return (this.refreshing ?? Promise.resolve()).then(
+      () => undefined,
+      () => undefined,
+    );
   }
 
   onWindowFocus(): void {
@@ -174,7 +184,7 @@ export class QuotaService {
    */
   refresh(reason: string): Promise<QuotaSnapshotView | undefined> {
     // A stopped service starts no reading, so nothing queued or asked late
-    // reaches the sensor and its writes; one already running cannot be recalled.
+    // reaches the sensor and its writes; one already running cannot be recalled, so `stop` settles when it has finished.
     if (this.stopped) return Promise.resolve(this.latestSnapshot);
     if (this.refreshing) {
       if (FORCED_REASONS.has(reason) && this.refreshingReason !== reason) {

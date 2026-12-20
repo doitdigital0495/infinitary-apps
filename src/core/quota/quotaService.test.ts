@@ -238,6 +238,37 @@ describe("QuotaService", () => {
   });
 });
 
+describe("stopping the quota clock", () => {
+  it("settles only once a reading already inside the sensor has finished, so the move's last copy waits for its writes", async () => {
+    // Captain's choice on INA-319: wait for pending quota writes before copying.
+    const events: string[] = [];
+    let release: () => void = () => {};
+    const refresh = vi.fn(
+      () =>
+        new Promise<{ snapshot: QuotaSnapshotView; catalog: typeof CATALOG }>((resolve) => {
+          release = () => {
+            events.push("sensor wrote");
+            resolve({ snapshot: SNAPSHOT, catalog: CATALOG });
+          };
+        }),
+    );
+    const service = new QuotaService({
+      refresh,
+      db: openInMemoryDatabase(),
+      broadcast: vi.fn(),
+      now: () => 5000,
+    });
+    void service.refresh("pushed");
+    const stopped = service.stop().then(() => events.push("stop settled"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(events).toEqual([]);
+    release();
+    await stopped;
+    expect(events).toEqual(["sensor wrote", "stop settled"]);
+    await expect(service.stop()).resolves.toBeUndefined();
+  });
+});
+
 describe("mergeStaleProviders", () => {
   it("does not revive auth_required from a previous ok card", () => {
     const next: QuotaSnapshotView = {
