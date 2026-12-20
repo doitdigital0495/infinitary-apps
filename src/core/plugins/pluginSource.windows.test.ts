@@ -11,7 +11,12 @@ vi.mock("../platform", async (importOriginal) => ({
 // A stand-in for the processes the fetcher starts: no child, no shell, no
 // PATH. `calls` records each one by program and arguments; `version` is what
 // npm reports and `specType` what npm's own parser answers for the spec.
-const npm = vi.hoisted(() => ({ calls: [] as string[][], version: "", specType: "directory" }));
+const npm = vi.hoisted(() => ({
+  calls: [] as string[][],
+  version: "",
+  parserVersion: undefined as string | undefined,
+  specType: "directory",
+}));
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
   execFile: (
@@ -24,7 +29,8 @@ vi.mock("node:child_process", async (importOriginal) => ({
     const answer = (stdout: string) => done(null, { stdout, stderr: "" });
     if (args[0] === "--version") answer(npm.version);
     else if (args[0] === "root") answer("/stand-in/root");
-    else if (file === "node") answer(npm.specType);
+    else if (file === "node")
+      answer(JSON.stringify({ type: npm.specType, npm: npm.parserVersion ?? npm.version }));
     else done(new Error("stand-in npm packs nothing"));
   },
 }));
@@ -35,6 +41,7 @@ const roots: string[] = [];
 afterEach(() => {
   npm.calls = [];
   npm.specType = "directory";
+  npm.parserVersion = undefined;
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -65,6 +72,14 @@ describe("an npm source on Windows", () => {
       expect(packed()).toEqual([]);
     },
   );
+
+  it("never reaches pack when the parser belongs to another npm than the one that runs", async () => {
+    npm.version = "10.9.9";
+    npm.parserVersion = "10.8.0";
+    npm.specType = "range";
+    await expect(fetch("some-spec")).rejects.toThrow(/npm 11 or newer is needed/);
+    expect(packed()).toEqual([]);
+  });
 
   it.each(["range", "tag", "version", "file", "remote"])(
     "packs a %s spec on npm 10 with scripts off",

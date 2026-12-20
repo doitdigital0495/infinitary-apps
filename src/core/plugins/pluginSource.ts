@@ -221,15 +221,40 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
  * by its own parser (`npm-package-arg`, the one `npm pack` reads the spec
  * with); any other answer counts as not confirmed and nothing is packed.
  */
-/** What npm's parser calls a spec whose packing never runs a lifecycle script. */
+/**
+ * What npm's parser calls a spec whose packing never runs a lifecycle script:
+ * a registry name, tag, version or range, a ready-made archive or its URL.
+ * pacote reaches such a spec only through its registry and archive fetchers,
+ * which unpack nothing and run nothing, so a package a registry names
+ * cannot lead on to a folder or git fetch. An alias counts as its target.
+ */
 const SCRIPT_FREE_SPEC_TYPES = new Set(["tag", "version", "range", "file", "remote"]);
 
-/** The type npm's own `npm-package-arg` gives `spec`, read from the npm in use. */
-async function npmSpecType(spec: string, workDir: string): Promise<string> {
+/**
+ * npm's own `npm-package-arg` reads `spec`, and the npm it comes from must be
+ * the npm that reported `runningVersion`: a global npm folder holding another
+ * release than the one the next `npm pack` runs would judge by the wrong
+ * parser, so that answers nothing.
+ */
+async function npmSpecType(
+  spec: string,
+  workDir: string,
+  runningVersion: string,
+): Promise<string | undefined> {
   const root = (await run("npm", ["root", "-g"], workDir)).trim();
   const parser = join(root, "npm", "node_modules", "npm-package-arg");
-  const read = "console.log(require(process.argv[1])(process.argv[2], process.argv[3]).type)";
-  return (await run("node", ["-e", read, parser, spec, workDir], workDir)).trim();
+  // i18n-exempt: a script for node to run, not words for a person
+  const read = [
+    "const arg = require(process.argv[1])(process.argv[2], process.argv[3]);",
+    "const type = arg.type === 'alias' ? arg.subSpec.type : arg.type;",
+    "const npm = require(require('path').join(process.argv[1], '..', '..', 'package.json')).version;",
+    "console.log(JSON.stringify({ type, npm }));",
+  ].join(" ");
+  const answer = JSON.parse(await run("node", ["-e", read, parser, spec, workDir], workDir)) as {
+    type?: unknown;
+    npm?: unknown;
+  };
+  return answer.npm === runningVersion && typeof answer.type === "string" ? answer.type : undefined;
 }
 
 async function noScriptShell(spec: string, workDir: string): Promise<string[]> {
@@ -237,7 +262,7 @@ async function noScriptShell(spec: string, workDir: string): Promise<string[]> {
     const version = (await run("npm", ["--version"], workDir)).trim();
     const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(version)?.[1];
     if (major !== undefined && Number(major) >= 11) return [];
-    const type = await npmSpecType(spec, workDir).catch(() => undefined);
+    const type = await npmSpecType(spec, workDir, version).catch(() => undefined);
     if (type === undefined || !SCRIPT_FREE_SPEC_TYPES.has(type)) {
       throw new PluginSourceError(
         // i18n-exempt: served to a model, never shown to a person
