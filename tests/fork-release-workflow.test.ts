@@ -744,7 +744,10 @@ const previousDraft = (() => {
   return {
     release: {
       ...realDraft.release,
-      assets: realDraft.release.assets.map((asset) => ({ ...asset, name: back[asset.name] ?? asset.name })),
+      assets: realDraft.release.assets.map((asset) => ({
+        ...asset,
+        name: back[asset.name] ?? asset.name,
+      })),
     },
   };
 })();
