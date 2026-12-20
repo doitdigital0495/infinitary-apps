@@ -21,7 +21,8 @@ const execFileAsync = promisify(execFile);
  *
  * Nothing a plugin ships runs here. npm is asked to pack with
  * `--ignore-scripts` (no lifecycle script, not even for a git or folder
- * dependency's `prepare`), git clones with hooks pointed at /dev/null and
+ * dependency's `prepare`) and starts no git program a package's own .npmrc
+ * names (see `npmEnv`), git clones with hooks pointed at /dev/null and
  * checks out no submodule, and the folder source only reads. The copy is
  * data until the frame realm draws its panel, contained (Phase A item 4).
  */
@@ -488,6 +489,11 @@ function npmEnv(scratch: string): NodeJS.ProcessEnv {
     // of a recent check, and each install's cache is new: without this, even
     // packing a folder asks the network about npm itself.
     npm_config_update_notifier: "false",
+    // npm prepares a git address's package with a dependency install inside
+    // its clone, which reads the clone's own .npmrc, where `git` could name
+    // a file the package ships, started for each git dependency. "git" is
+    // npm's own default; set here, it outranks any project's setting.
+    npm_config_git: "git",
     // npm opens its cache and writes a log as it starts, before any option
     // of ours is read: both belong to this install's own folder.
     npm_config_cache: join(scratch, "npm-cache"),

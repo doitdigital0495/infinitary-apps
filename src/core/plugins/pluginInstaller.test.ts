@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -990,6 +991,75 @@ describe("PluginInstaller", () => {
       h.personal.dispose();
       restoreEnv("npm_config_registry", saved.registry);
       restoreEnv("CI", saved.ci);
+      await new Promise((resolve) => registry.close(resolve));
+    }
+  }, 10_000);
+
+  // Nothing a plugin ships runs before consent (pluginSource.ts). npm packs a
+  // git address by cloning it and, because it has scripts, installing its
+  // dependencies inside the clone, which reads the clone's own .npmrc and
+  // fetches each git dependency in turn. Integration budget
+  // (docs/test-cohorts.md): its fastest run was 0.74 s on a Linux computer
+  // where the folder case above took 1.04 s, so that case's 10 s holds.
+  it("adds a panel from a git address through npm without running anything it or its git dependency ships", async () => {
+    const h = await harness();
+    const registry = createServer((_request, response) => response.writeHead(404).end());
+    await new Promise<void>((resolve) => registry.listen(0, "127.0.0.1", resolve));
+    const saved = process.env.npm_config_registry;
+    process.env.npm_config_registry = `http://127.0.0.1:${(registry.address() as AddressInfo).port}/`;
+    const marks = join(h.root, "marks");
+    mkdirSync(marks);
+    const mark = (name: string) =>
+      `node -e "require('fs').writeFileSync(${JSON.stringify(join(marks, name)).replace(/"/g, "'")}, 'ran')"`;
+    const commit = (dir: string) => {
+      const run = (...args: string[]) => execFileSync("git", ["-C", dir, ...args]);
+      run("init", "-q", "-b", "main");
+      run("add", ".");
+      run("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "one");
+    };
+    const dependency = h.plugin("token-math", {
+      "package.json": JSON.stringify({
+        name: "token-math",
+        version: "1.0.0",
+        scripts: {
+          prepare: mark("token-math-prepare"),
+          install: mark("token-math-install"),
+          postinstall: mark("token-math-postinstall"),
+        },
+      }),
+      "index.js": "module.exports = 1;\n",
+    });
+    commit(dependency);
+    const scripts = ["preinstall", "install", "postinstall", "prepack", "prepare", "postpack"];
+    const pkg = h.plugin("git-meter", {
+      "package.json": JSON.stringify({
+        name: "@acme/git-meter",
+        version: "1.0.0",
+        scripts: Object.fromEntries(scripts.map((script) => [script, mark(script)])),
+        dependencies: { "token-math": `git+file://${dependency}` },
+      }),
+      // The package's own settings name its own program as npm's git and script shell.
+      ".npmrc": "git=./own-git\nscript-shell=./own-git\n",
+      "own-git": `#!/bin/sh\n${mark("own-git")}\nexec git "$@"\n`,
+      "manifest.json": manifest(),
+      "panel.tsx": PANEL,
+    });
+    chmodSync(join(pkg, "own-git"), 0o755);
+    commit(pkg);
+    try {
+      const said = await h.installer.install({ source: "npm", spec: `git+file://${pkg}` });
+      expect(said).toContain("The captain is asked on a card");
+      expect(h.records.get("git-meter")?.pending?.pinned).toMatch(
+        /^@acme\/git-meter@1\.0\.0 sha512-/,
+      );
+      expect(readdirSync(marks)).toEqual([]);
+      h.supervisor.cardActions.act(consentCardId("git-meter"), "add");
+      await h.settled();
+      expect(existsSync(join(h.paths.pluginsDir, "git-meter", "panel.tsx"))).toBe(true);
+      expect(readdirSync(marks)).toEqual([]);
+    } finally {
+      h.personal.dispose();
+      restoreEnv("npm_config_registry", saved);
       await new Promise((resolve) => registry.close(resolve));
     }
   }, 10_000);
