@@ -307,6 +307,11 @@ export type AccessAsk = {
 /** What it answers: this account's number, each set's failure and each folder's descriptor. */
 export type AccessAnswer = {
   readonly user: string;
+  /**
+   * The numbers this PC's own two-letter names stand for (`LOCAL_NAMES`), as Windows itself
+   * answers them; a name Windows did not answer is left out.
+   */
+  readonly local?: Readonly<Record<string, string>>;
   readonly set: readonly { readonly path: string; readonly error: string | null }[];
   readonly read: readonly {
     readonly path: string;
@@ -316,6 +321,33 @@ export type AccessAnswer = {
 };
 
 export type AccessRun = (ask: AccessAsk) => Promise<AccessAnswer>;
+
+/**
+ * SDDL's two-letter names for this PC's own built-in accounts: its Administrator (`LA`) and Guest
+ * (`LG`). Unlike `SHORT_ACCOUNTS` they stand for a number each PC has its own of, so only Windows
+ * on the PC can say which; a person signed in as the built-in Administrator reads their own folders
+ * as owned by `LA`.
+ */
+const LOCAL_NAMES = ["LA", "LG"] as const;
+
+/**
+ * Reads a descriptor `ACCESS_SCRIPT` answered (`readAccessList`), with this PC's own names
+ * (`LOCAL_NAMES`) read as the numbers the same answer gave for them, so they are judged as the
+ * accounts they are; a name Windows did not answer stays as written, which no judgment takes for
+ * this account.
+ */
+export function readAnsweredList(sddl: string, answer: Pick<AccessAnswer, "local">): AccessList {
+  const list = readAccessList(sddl);
+  const number = (account: string) =>
+    (LOCAL_NAMES as readonly string[]).includes(account)
+      ? (answer.local?.[account] ?? account)
+      : account;
+  return {
+    ...list,
+    owner: list.owner === null ? null : number(list.owner),
+    entries: list.entries?.map((entry) => ({ ...entry, account: number(entry.account) })) ?? null,
+  };
+}
 
 /**
  * The PowerShell that answers an `AccessAsk`, given as JSON in
@@ -331,6 +363,10 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $ask = $env:INFINITARY_ACCESS_ASK | ConvertFrom-Json
 $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$local = @{}
+foreach ($name in @('LA', 'LG')) {
+  try { $local[$name] = (New-Object System.Security.Principal.SecurityIdentifier($name)).Value } catch {}
+}
 $sets = New-Object System.Collections.ArrayList
 foreach ($s in @($ask.set)) {
   if ($null -eq $s) { continue }
@@ -353,7 +389,7 @@ foreach ($p in @($ask.read)) {
     [void]$reads.Add(@{ path = $p; sddl = $null; error = $_.Exception.Message })
   }
 }
-$json = ConvertTo-Json -InputObject @{ user = $user; set = @($sets); read = @($reads) } -Depth 4 -Compress
+$json = ConvertTo-Json -InputObject @{ user = $user; local = $local; set = @($sets); read = @($reads) } -Depth 4 -Compress
 [regex]::Replace($json, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
 `;
 
@@ -422,7 +458,12 @@ export const powerShellAccess: AccessRun = (ask) =>
       }
       try {
         const answer = JSON.parse(out) as AccessAnswer;
-        resolve({ user: answer.user, set: asArray(answer.set), read: asArray(answer.read) });
+        resolve({
+          user: answer.user,
+          ...(answer.local ? { local: answer.local } : {}),
+          set: asArray(answer.set),
+          read: asArray(answer.read),
+        });
       } catch {
         reject(new Error(`PowerShell answered no access lists: ${err.trim()}`));
       }
@@ -486,6 +527,7 @@ export async function keepOwnerOnly(
     };
   }
   const user = first.user;
+  const judged = (sddl: string) => readAnsweredList(sddl, first);
   // Answers are matched to what was asked by their order, never by the path
   // printed back, so no spelling of a path can lose its answer.
   const lists = new Map(asked.map((path, index) => [path, first.read[index]]));
@@ -493,7 +535,7 @@ export async function keepOwnerOnly(
   for (const folder of folders) {
     const read = lists.get(folder);
     if (!read?.sddl) continue;
-    const list = readAccessList(read.sddl);
+    const list = judged(read.sddl);
     const verdict = ownerOnlyVerdict(list, user);
     if (verdict === "others" || verdict === "inherited" || verdict === "no-list")
       changes.push({ path: folder, sddl: ownerOnlyAccessList(list, user) });
@@ -523,7 +565,7 @@ export async function keepOwnerOnly(
   const kept = folders.map((path): KeptFolder => {
     const changed = changes.some((each) => each.path === path);
     const read = changed ? after.get(path) : lists.get(path);
-    const verdict = read?.sddl ? ownerOnlyVerdict(readAccessList(read.sddl), user) : null;
+    const verdict = read?.sddl ? ownerOnlyVerdict(judged(read.sddl), user) : null;
     const setError = changed ? setErrors.get(path) : null;
     if (setError) {
       // Windows took the folder's own list but stopped handing it down, so
@@ -544,7 +586,7 @@ export async function keepOwnerOnly(
     kept,
     othersReach: (folder) => {
       const sddl = lists.get(folder)?.sddl;
-      return !sddl || !onlyOwnerReaches(readAccessList(sddl), user);
+      return !sddl || !onlyOwnerReaches(judged(sddl), user);
     },
   };
 }
