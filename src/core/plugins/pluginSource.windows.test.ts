@@ -1,6 +1,6 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../platform", async (importOriginal) => ({
@@ -50,6 +50,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
   },
 }));
 
+import { configureWindowsGit } from "../windowsGit";
 import { fetchPluginSource } from "./pluginSource";
 
 const roots: string[] = [];
@@ -63,6 +64,8 @@ afterEach(() => {
   npm.urlType = "remote";
   npm.cli = "/stand-in/npm/bin/npm-cli.js";
   npm.viewed = "";
+  configureWindowsGit(undefined);
+  vi.unstubAllEnvs();
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -208,6 +211,48 @@ describe("an npm source on Windows", () => {
       expect(env.NPM_CONFIG_CACHE).toBeUndefined();
     }
     vi.unstubAllEnvs();
+  });
+
+  // Windows looks a bare program name up in the working directory before the
+  // search path, and npm runs git inside a git address's clone, where the
+  // package could ship a git.exe of its own.
+  describe("names the git npm starts by its full path", () => {
+    const gitOf = async () => {
+      npm.version = "11.2.0";
+      await expect(fetch("./panel")).rejects.toThrow(/Could not fetch/);
+      const named = new Set(npm.envs.map((env) => env.npm_config_git));
+      expect(named.size).toBe(1);
+      return [...named][0];
+    };
+
+    it("as the app's chosen Git for Windows", async () => {
+      const git = "C:\\Program Files\\Git\\cmd\\git.exe";
+      configureWindowsGit({
+        root: "C:\\Program Files\\Git",
+        git,
+        bash: "C:\\Program Files\\Git\\bin\\bash.exe",
+        version: "git version 2.56.1.windows.1",
+      });
+      expect(await gitOf()).toBe(git);
+    });
+
+    it("as the first git.exe on the search path without one, passing a git.cmd npm cannot start", async () => {
+      const root = mkdtempSync(join(tmpdir(), "plugin-source-win-path-"));
+      roots.push(root);
+      const shims = join(root, "shims");
+      const cmd = join(root, "Git", "cmd");
+      mkdirSync(shims);
+      mkdirSync(cmd, { recursive: true });
+      writeFileSync(join(shims, "git.cmd"), "@git.exe %*\r\n", { mode: 0o755 });
+      writeFileSync(join(cmd, "git.exe"), "", { mode: 0o755 });
+      vi.stubEnv("PATH", [shims, cmd].join(delimiter));
+      expect(await gitOf()).toBe(join(cmd, "git.exe"));
+    });
+
+    it("as a file in the install's own folder when no git is found, never the bare name", async () => {
+      vi.stubEnv("PATH", "");
+      expect(await gitOf()).toMatch(/plugin-source-win-.*work.no-git$/);
+    });
   });
 
   it("packs the spec as given, with scripts off, once the running npm is a whole release of 11 or newer", async () => {

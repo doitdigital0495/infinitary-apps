@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "other",
       "title": "A package from a git address no longer starts a program of its own before you agree",
-      "body": "When your first mate adds a panel or runbook packaged at a git address, nothing inside the package runs before you agree. Before, the package's own settings could name one of its files as the program that fetches its other parts, and that file ran while the package was still being fetched, before the card asked you.",
+      "body": "When your first mate adds a panel or runbook packaged at a git address, nothing inside the package runs before you agree. Before, the package's own settings could name one of its files as the program that fetches its other parts, or on Windows the package could include its own copy of that program, and that file ran while the package was still being fetched, before the card asked you.",
       "noPicture": "No screen changes: the consent card and the added panel look the same.",
       "provenance": { "origin": "change" }
     }
