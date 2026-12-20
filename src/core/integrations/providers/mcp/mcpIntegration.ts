@@ -1755,9 +1755,6 @@ function isProbeTimeout(error: unknown, wait: number): boolean {
   return data?.timeout === wait;
 }
 
-  }
-}
-
 function wordsOf(error: unknown, link?: Link): string {
   if (
     error instanceof McpAddressError ||
