@@ -57,8 +57,8 @@ So from the click on, the batch's checks run it on the project's own machines wi
    The check-file flag labels it `needs triage` ("Intake").
 2. **An intake round reads it and proposes.**
    Six times each day an intake round runs (`docs/outside-intake.md`): a read-only crewmate ("Outside intake list") decides from GitHub's metadata alone which items changed since the crew last answered and splits them into batches of up to 20; a fenced reader ("Outside intake read") reads each batch and returns a digest; and a read-only crewmate ("Outside intake round") reads each digest and the task record and drafts a reply for each item, while one "Outside intake picks" task owns the captain's card.
-   While either required check fails the pull request waits on its author unread.
-   Once both pass, the round judges it against six criteria, among them its size, how it fits `STRATEGY.md`, an agreed need (it closes an issue the project accepted or welcomed, or fixes a bug the round confirms on `main`) and its author allowing edits by maintainers ("Which pull requests reach the review"), and drafts the reply that fits.
+   While an applicable required check fails the pull request waits on its author unread.
+   Once every applicable one passes, the round judges it against six criteria, among them its size, how it fits `STRATEGY.md`, an agreed need (it closes an issue the project accepted or welcomed, or fixes a bug the round confirms on `main`) and its author allowing edits by maintainers ("Which pull requests reach the review"), and drafts the reply that fits.
    It drafts no run approval: every check but the two above waits for the crew's review and the captain's click.
 3. **A send task sends the plain replies, and the captain ticks the rest.**
    A reply that plainly follows the method goes to a send task that never reads the pull request's words: it checks each draft, and sends the ones the captain's intake direction covers with no click (`docs/outside-intake.md`, "The send task").
@@ -107,9 +107,9 @@ It starts when `ci`, `contributors` or `docs-site` finishes a run for a pull req
   Whenever main's newest run has any failed job, the comment adds a line saying main is failing too, so a check it names may not be the contributor's to fix.
 - It writes one comment per version, saying it was posted automatically and naming each failed job with a link to its log and then, without links, any failed job it left out because main fails it too, and edits that comment when a later workflow of the same version finishes.
 - A version whose every failed check also fails on main gets a comment naming those checks without links, saying they need nothing from the author and that a maintainer can run them again once `main` passes, and no label; the intake round offers that rerun ("Once main passes" in `docs/outside-intake.md`).
-- The version's first comment that names a check labels the pull request `waiting on author`; the author's next push takes the label off once both required checks pass ("Intake").
+- The version's first comment that names a check labels the pull request `waiting on author`; the author's next push takes the label off once every applicable required check passes ("Intake").
 - The comment's hidden first line, `<!-- failed-checks sha=<version> labeled=yes|no waits=author|main|none -->`, records whether the note put the label on and whom the version waits on: its author while the comment names a check, `main` while every failed check also fails on main, and nobody once none fails.
-- A run of the same version, such as a maintainer's rerun, reads the version again; once nothing the comment names is left for the pull request to fix, it edits the comment to say so, and when the note put the label on and both required checks pass, it takes the label off and adds `needs triage`, as the author's push does.
+- A run of the same version, such as a maintainer's rerun, reads the version again; once nothing the comment names is left for the pull request to fix, it edits the comment to say so, and when the note put the label on and every applicable required check passes, it takes the label off and adds `needs triage`, as the author's push does.
   The note's label comes off this way even after a maintainer's reply asking for changes; only a label already on before the note's first comment stays.
   A later failure at that version names the checks again and puts the label back, as it puts it on after a comment that named none.
 - A rerun checks the same merge with `main` as the run's first attempt, since GitHub reruns a run at its first commit: it settles a failure main shared by chance, such as a flaky test or a machine fault, but a check that main's own code fix made pass fails again, and the note names it, so the author's next push checks the version against the fixed `main`.
@@ -149,8 +149,9 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
 - **New pull requests.**
   `check-file-flag.yml` labels a newly opened outside pull request `needs triage` ("Outside contributors").
 - **Waiting on the author.**
-  After each required check writes its status, it labels an outside pull request `waiting on author` while either required check fails; once both pass on the author's own event (a push, an edit, a reopening or an acceptance), the label comes off and `needs triage` goes on (`scripts/intake-labels.mjs`).
-  A maintainer's event never takes the label off here, so a reply asking for changes holds although both checks pass.
+  After each required check writes its status, it labels an outside pull request `waiting on author` while an applicable required check fails; once every applicable one passes on the author's own event (a push, an edit, a reopening or an acceptance), the label comes off and `needs triage` goes on (`scripts/intake-labels.mjs`).
+  A maintainer's event never takes the label off here, so a reply asking for changes holds although every applicable check passes.
+  Only the project the agreement belongs to waits on the "Contributor License Agreement" status (`AGREEMENT_PROJECT` in `scripts/intake-labels.mjs`); a fork waits on the Careful check alone, with the same rules otherwise.
   A failed run of `ci`, `contributors` or `docs-site` also adds the label through the failed-check note, unless every failed check also fails on `main`, and a passing rerun of that version takes the note's label off again, even after such a reply ("The failed-check note").
 - **The triage mark.**
   `triage-mark.yml` reads each new comment (`scripts/triage-mark.mjs`).
@@ -182,6 +183,9 @@ The labels are `needs triage`, `waiting on author`, `accepted`, `released`, `pr-
 Like the agreement check, the triage mark and the timer check out only their own scripts from the default branch, never a pull request's code, read words only as data, use no secret beyond their token, hold only issue and pull request writes and run on GitHub's hosted Ubuntu; neither uses `pull_request_target` (`tests/outside-intake.test.ts`).
 
 ### The contributor agreement check
+
+A fork asks for no agreement: the job runs only when `github.repository` is `infinitary-labs/infinitary-apps`, so enabling the workflow in a fork writes no status.
+A fork's branch rule on its default branch must then not require the "Contributor License Agreement" status, which the fork's cutover checks with the rest of its hosted settings (`docs/fork-brand.md`, "Links").
 
 An outside pull request merges only once its author accepted the Contributor License Agreement (`CLA.md`, `CONTRIBUTING.md`).
 `contributor-agreement.yml` sets the commit status "Contributor License Agreement" on each pull request's newest commit, which a branch rule on `main` requires once the project is public (`scripts/contributor-agreement.mjs`):

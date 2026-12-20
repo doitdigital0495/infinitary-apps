@@ -18,6 +18,16 @@ export const BRAND_RELEASE_PAGE = `https://github.com/${BRAND_REPOSITORY}/releas
 /** The release page of the repository the fork was made in, which a feed names until the move. */
 export const FORMER_RELEASE_PAGE = "https://github.com/doitdigital0495/infinitary-apps/releases";
 
+/** The fork's repository page, where its issues, releases and privacy statement live. */
+export const BRAND_REPOSITORY_PAGE = `https://github.com/${BRAND_REPOSITORY}`;
+
+/**
+ * Whether this build stands apart from the project it was made from: it asks
+ * for no star on it, names none of its social accounts and says which
+ * copies read the home's own update feed and send its mark (docs/fork-brand.md, "Links").
+ */
+export const BRAND_DETACHED = true;
+
 /** The name as a file name stem: `Miko-Crew`. */
 export const BRAND_FILE_STEM = BRAND_NAME.trim().replace(/\s+/g, "-");
 

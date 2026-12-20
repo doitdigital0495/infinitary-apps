@@ -1,8 +1,9 @@
 /**
  * The labels that sort outside issues and pull requests (docs/public-ci.md,
  * "Intake"), and the one rule the two required checks share for "waiting on
- * author": a pull request waits on its author while either check fails, and
- * goes back to triage once both pass.
+ * author": a pull request waits on its author while an applicable check fails,
+ * and goes back to triage once every applicable one passes. The agreement
+ * check applies only in AGREEMENT_PROJECT.
  *
  * The workflows that run this (contributor-agreement.yml,
  * careful-review-check.yml) check out only this project's own copy of this
@@ -36,7 +37,10 @@ export async function removeLabel({ github, owner, repo, number, name }) {
   }
 }
 
-/** The state of each REQUIRED status on one commit, in REQUIRED's order; undefined until it writes one. */
+/** The one project whose pull requests the contributor agreement check runs on; a fork asks for no such agreement and its branch rule requires no such status. */
+export const AGREEMENT_PROJECT = "infinitary-labs/infinitary-apps";
+
+/** The state of each status this project requires on one commit, in REQUIRED's order; undefined until it writes one. */
 export async function requiredStates({ github, owner, repo, sha }) {
   const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, {
     owner,
@@ -45,22 +49,24 @@ export async function requiredStates({ github, owner, repo, sha }) {
     per_page: 100,
   });
   // GitHub lists a commit's statuses newest first; the first of each name is its state.
-  return REQUIRED.map((name) => statuses.find((each) => each.context === name)?.state);
+  const asked =
+    `${owner}/${repo}` === AGREEMENT_PROJECT ? REQUIRED : REQUIRED.filter((name) => name !== REQUIRED[0]);
+  return asked.map((name) => statuses.find((each) => each.context === name)?.state);
 }
 
 /**
  * Sets "waiting on author" on an outside pull request from the required
  * statuses on its newest version, after a check wrote its own:
  *
- * - either failed: the label is added;
- * - both passed, the label is on and the event is the author's own (a push,
+ * - an applicable status failed: the label is added;
+ * - every applicable status passed, the label is on and the event is the author's own (a push,
  *   an edit, a reopening or an acceptance): it comes off, and "needs
  *   triage" goes on, so the new version is read again;
- * - otherwise nothing changes: the other check has not written yet, or a
+ * - otherwise nothing changes: another applicable check has not written yet, or a
  *   maintainer's event left the label on.
  *
  * Only the author's own event takes the label off, so a maintainer's reply
- * asking for changes keeps it although both checks pass.
+ * asking for changes keeps it although every applicable check passes.
  *
  * Each check writes its status before calling this, so of two checks running
  * at once the later reader always sees both.

@@ -1,13 +1,13 @@
 name: Report a problem
-description: Something in Infinitary does not work as it should.
+description: Something in Miko Crew does not work as it should.
 labels: ["bug", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for taking the time to report this. A maintainer usually answers within two working days.
+        Thank you for taking the time to report this. The maintainer reads each report.
         From inside the app, `/feedback` in the message box writes this report for you, with the app's version and diagnostics and no personal details.
-        Please do not post a security issue here: write to help@getinfinitary.com instead.
+        Please do not post a security issue here: use GitHub's private vulnerability reporting from this repository's Security tab instead.
   - type: textarea
     id: what-happened
     attributes:
@@ -26,8 +26,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Infinitary version
-      description: "The About window shows it: on a Mac, the Infinitary menu, then About."
+      label: Miko Crew version
+      description: "The About window shows it: on a Mac, the Miko Crew menu, then About."
     validations:
       required: true
   - type: input

@@ -28,7 +28,7 @@
  * - when a later run of the same version passes, such as a maintainer's
  *   rerun, it reads the version again: once nothing it names is left for
  *   the pull request to fix, it edits the comment to say so and, if this
- *   note put the label on and both required checks pass, takes the label
+ *   note put the label on and every applicable required check passes, takes the label
  *   off and puts the pull request back in triage, as the author's own push
  *   does (scripts/intake-labels.mjs); a later failure at that version puts
  *   the label back.

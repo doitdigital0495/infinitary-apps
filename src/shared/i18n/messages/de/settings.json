@@ -2015,6 +2015,7 @@
   "settingsSharingRecordsWaitingNewest": "Entscheidungsaufzeichnungen, die auf das Senden warten (die neuesten {shown} von {total})",
   "settingsSharingTerms": "Die Bedingungen",
   "settingsSharingUpdateCheck": "Unabhängig von Diagnose teilt die Suche nach Updates Infinitary Labs außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit Infinitary Labs zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.",
+  "settingsSharingUpdateCheckOwnFeed": "Unabhängig von Diagnose liest die Suche nach Updates einer installierten Mac- oder Linux-Kopie den Update-Feed des Computers, auf dem dein erster Offizier lebt, und teilt ihm mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit er zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID. Eine Windows-Kopie liest diesen Feed ohne diese Markierung. Eine aus dem Quellcode gestartete oder über Homebrew installierte Kopie sendet keine Markierung und prüft die Update-Quelle, die ihre Installationsart vorsieht.",
   "settingsSharingWhatWouldLeave": "Was {place} verlassen würde",
   "settingsSoundAmbientMusic": "Ambient-Musik",
   "settingsSoundAmbientMusicDescription": "Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.",

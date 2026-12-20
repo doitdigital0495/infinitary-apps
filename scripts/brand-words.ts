@@ -28,6 +28,14 @@
  */
 const WORD = /\bInfinitary(s\b|-(?=[A-ZÄÖÜ][a-zäöüß])(?!Active\b|Outside-Pull-Request\b)|\b)/g;
 
+/**
+ * English words that send a report to the product's maker: in a fork the
+ * reports go to the fork's own project, so they name it (docs/fork-brand.md,
+ * "Links"). The other languages keep their word for the creator, which the
+ * name then reads as the fork's own.
+ */
+const OWN_PROJECT = /Infinitary\\?['\u2019]s maker\b/g;
+
 // Private-use marks for an occurrence the swap changes, so the grammar below
 // touches only those and never an article before a name that stays.
 const MARK = "\uE000";
@@ -174,7 +182,7 @@ export function swapBrand(
   options: { bare?: boolean } = {},
 ): string {
   if (!text.includes("Infinitary")) return text;
-  const marked = text.replace(WORD, (match, suffix: string, offset: number, whole: string) => {
+  const marked = text.replace(OWN_PROJECT, () => `the ${name} project`).replace(WORD, (match, suffix: string, offset: number, whole: string) => {
     const word = match.slice(0, "Infinitary".length);
     const kind = decide(whole, word, suffix, offset, mode, options);
     if (kind === "keep") return match;
@@ -212,4 +220,31 @@ export function leftovers(
     });
   }
   return found;
+}
+
+/**
+ * The install notice's own links: the fork's repository for the source, the
+ * releases and the privacy statement, no Discord server of the project it was
+ * made from, and the update check's mark going to the server the copy reads
+ * (docs/fork-brand.md, "Links"). Applied before the name swap.
+ */
+export function ownNotice(text: string, repository: string): string {
+  const page = `https://github.com/${repository}`;
+  return text
+    .replace("https://github.com/infinitary-labs/infinitary-apps", () => page)
+    .replace("https://getinfinitary.com/privacy", () => `${page}/blob/main/PRIVACY.md`)
+    .replace(/ Feedback is welcome on Discord: https:\/\/discord\.gg\/\S+/, () => ` Feedback goes to ${page}/issues.`)
+    .replace("It sends back two things.", "It can send back two things.")
+    .replace(
+      "so Infinitary Labs, Inc. can see how many people use the alpha and where setup gets stuck",
+      "so whoever runs the destination can see how many people use the alpha and where setup gets stuck, but only when the running app has a destination for them, one set when the build was made or in its environment at launch, and with none, nothing is sent; a site ID set without a host sends them to Infinitary Labs, Inc.'s diagnostics host, not to this project",
+    )
+    .replace(
+      "The second goes whatever Diagnostics says: a copy that checks Infinitary\u2019s download server for updates also tells Infinitary Labs, Inc. on that check",
+      "The second goes whatever Diagnostics says: an installed Mac or Linux copy that checks for updates also tells the server it reads on that check",
+    )
+    .replace(
+      "so it can count the computers using Infinitary.",
+      "so it can count the computers using it; a Windows copy, and a copy run from source or installed with Homebrew, sends no such mark.",
+    );
 }

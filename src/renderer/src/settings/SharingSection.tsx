@@ -1,3 +1,4 @@
+import { BRAND_DETACHED } from "@shared/brand";
 import {
   DIAGNOSTIC_EVENT_NAMES,
   DIAGNOSTIC_EVENTS,
@@ -166,7 +167,7 @@ export function SharingSectionView({
           data-sharing-update-check
           style={{ margin: 0, fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
         >
-          {m.settingsSharingUpdateCheck()}
+          {BRAND_DETACHED ? m.settingsSharingUpdateCheckOwnFeed() : m.settingsSharingUpdateCheck()}
         </p>
         <div data-sharing-privacy>
           <Button

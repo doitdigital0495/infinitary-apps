@@ -6294,6 +6294,7 @@
 "settingsSharingRecordsWaitingNewest" = "Registros de decisiones pendientes de envío (los %1$@ más recientes de %2$@)";
 "settingsSharingTerms" = "Las condiciones";
 "settingsSharingUpdateCheck" = "Diga lo que diga Diagnósticos, la búsqueda de actualizaciones también le indica a Infinitary Labs si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID.";
+"settingsSharingUpdateCheckOwnFeed" = "Diga lo que diga Diagnósticos, la búsqueda de actualizaciones de una copia instalada en Mac o Linux lee el feed de actualizaciones de la computadora donde vive tu primer oficial y le indica si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID. Una copia de Windows lee ese feed sin la marca. Una copia ejecutada desde el código fuente o instalada con Homebrew no envía ninguna marca y consulta la fuente de actualizaciones que usa su forma de instalación.";
 "settingsSharingWhatWouldLeave" = "Lo que saldría de %1$@";
 "settingsSoundAmbientMusic" = "Música ambiental";
 "settingsSoundAmbientMusicDescription" = "Música tranquila, generada de forma procedural en tu computadora mientras suena, así que nunca se repite. Sigue a la tripulación y suena una campanilla cuando algo te espera.";

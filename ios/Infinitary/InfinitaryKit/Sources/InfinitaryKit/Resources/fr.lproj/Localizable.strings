@@ -6294,6 +6294,7 @@
 "settingsSharingRecordsWaitingNewest" = "Fiches de décision en attente d’envoi (%1$@ plus récentes sur %2$@)";
 "settingsSharingTerms" = "Les conditions";
 "settingsSharingUpdateCheck" = "Quel que soit le réglage de Diagnostics, la recherche de mises à jour indique aussi à Infinitary Labs si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.";
+"settingsSharingUpdateCheckOwnFeed" = "Quel que soit le réglage de Diagnostics, la recherche de mises à jour d’une copie installée sur Mac ou Linux lit le flux de mises à jour de l’ordinateur où vit votre second et lui indique si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant. Une copie Windows lit ce flux sans cette marque. Une copie lancée depuis les sources ou installée avec Homebrew n’envoie aucune marque et consulte la source de mises à jour que prévoit son mode d’installation.";
 "settingsSharingWhatWouldLeave" = "Ce qui quitterait %1$@";
 "settingsSoundAmbientMusic" = "Musique d’ambiance";
 "settingsSoundAmbientMusicDescription" = "Une musique apaisante, générée de façon procédurale sur votre ordinateur au fil de l’écoute, si bien qu’elle ne tourne jamais en boucle. La musique suit l’équipage et sonne un carillon quand quelque chose vous attend.";

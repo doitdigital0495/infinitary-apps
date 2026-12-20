@@ -7432,6 +7432,7 @@
     <string name="settingsSharingRecordsWaitingNewest">Registros de decisões aguardando envio (os %1$s mais recentes de %2$s)</string>
     <string name="settingsSharingTerms">Os termos</string>
     <string name="settingsSharingUpdateCheck">Seja qual for o Diagnóstico, a verificação de atualizações também informa à Infinitary Labs se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">Seja qual for o Diagnóstico, a verificação de atualizações de uma cópia instalada no Mac ou no Linux lê o feed de atualizações do computador onde seu imediato mora e informa a ele se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID. Uma cópia do Windows lê esse feed sem a marca. Uma cópia executada a partir do código-fonte ou instalada pelo Homebrew não envia marca e consulta a fonte de atualizações que seu modo de instalação usa.</string>
     <string name="settingsSharingWhatWouldLeave">O que sairia de %1$s</string>
     <string name="settingsSoundAmbientMusic">Música ambiente</string>
     <string name="settingsSoundAmbientMusicDescription">Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.</string>

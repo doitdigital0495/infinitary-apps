@@ -1400,7 +1400,7 @@ class PhoneScreensTest {
         val opened = org.robolectric.Shadows.shadowOf(context).nextStartedActivity
         assertEquals(android.content.Intent.ACTION_VIEW, opened?.action)
         // src/shared/sitePages.ts, PRIVACY_POLICY_PAGE.
-        assertEquals("https://getinfinitary.com/privacy/", opened?.dataString)
+        assertEquals("https://github.com/doitdigital0495/miko-crew/blob/main/PRIVACY.md", opened?.dataString)
     }
 
     /** docs/keyboard.md, "A new feature": Ctrl+2 opens Tasks, Ctrl+1 returns Home, and Ctrl+Enter sends the message box. */

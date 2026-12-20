@@ -4,9 +4,8 @@ import {
   type AllowanceReaderCheck,
   type AllowanceReaderFailure,
 } from "@shared/allowanceReader";
-import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
-import { docsPage } from "@shared/sitePages";
+import { repositoryDocsPage } from "@shared/sitePages";
 import { useId, useState } from "react";
 import { create } from "zustand";
 import type { RowMenuItem } from "../design";
@@ -46,9 +45,9 @@ export function closeReaderSheet(): void {
   useReaderSheet.setState({ open: null, draft: undefined });
 }
 
-/** The docs site's section on the JSON a reader prints, in the person's language. */
-export function readerFormatPage(language: string): string {
-  return docsPage("subscriptions-and-quota", "claude-code-access-through-a-hub", language);
+/** The repository's docs section on the JSON a reader prints. */
+export function readerFormatPage(): string {
+  return repositoryDocsPage("quota", "an-allowance-reader");
 }
 
 /** The selector a command search entry puts focus on once the sheet draws. */
@@ -177,9 +176,7 @@ export function AllowanceReaderSheet({
           size="sm"
           data-reader-format=""
           onClick={() =>
-            void window.infinitary.app
-              .openExternal(readerFormatPage(currentLanguage()))
-              .catch(() => {})
+            void window.infinitary.app.openExternal(readerFormatPage()).catch(() => {})
           }
         >
           {m.settingsReaderFormat()}

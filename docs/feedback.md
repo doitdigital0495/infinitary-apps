@@ -59,7 +59,7 @@ With a GitHub sign-in the draft is a kept write (`GithubGatewayService.keepFeedb
 It is always kept, even for a task in Infinitary's own project (`docs/forge.md`, "A write that asks").
 Without a sign-in the draft answers a link to the project's "Feedback from the app" issue form (`FEEDBACK_FORM`, `.github/ISSUE_TEMPLATE/from-app.yml`) with the title and its one field filled in, since the project turns blank issues off and GitHub's plain new-issue page would drop the body.
 The link is at most 8,000 characters: the task's steps are shortened first, then the words are cut with a line saying so (`newIssueLink`).
-The destination is the build's own release project (`releaseSource.repository`), never one a crewmate names.
+The destination is the build's own project (`BRAND_REPOSITORY`, from `packaging/brand.json`), never one a crewmate names; a fork reads its own repository there, never the project it was made from (`docs/fork-brand.md`, "Links").
 
 ## What a report holds
 

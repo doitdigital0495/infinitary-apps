@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { BRAND_DETACHED } from "@shared/brand";
 import type { FmEvent } from "@shared/events";
 import { GITHUB_COM, kindOfHost } from "@shared/forge";
 import { type ChangeRequestKind, changeRequestHostAt, changeRequestKind } from "@shared/forgeKinds";
@@ -399,7 +400,8 @@ export function startHomeForges(options: {
         } else if (change.to === "none") {
           supervisor.cards.hostCards.clearAuthDecisionCard(cardId);
         }
-        if (change.host === GITHUB_COM && change.to === "ok") void starRead.read();
+        if (!BRAND_DETACHED && change.host === GITHUB_COM && change.to === "ok")
+          void starRead.read();
         const note = forgeHealthNoteLine(change, projectsOnForge(change.host));
         if (note) broadcastEvent({ type: "firstmate_note", ...note });
       };
