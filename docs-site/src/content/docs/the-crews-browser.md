@@ -23,6 +23,7 @@ When Google Chrome or Microsoft Edge is installed on that computer, the task's b
 On a computer your organization manages, its administrator can require Chrome or Edge: then each browser starts with a fresh profile under the organization's browser policy, and with neither usable the browser does not open, and the crewmate and the Browser tab say why.
 Its window stays minimized, and the crewmate's pictures of the page never bring it onto your screen.
 It can appear for an instant when a site opens a second page, and on Linux also when the browser opens.
+On Linux, a click in the page can also bring it forward and give it the keyboard, and Infinitary then asks Chrome to minimize it again.
 Nothing a page asks for opens in your own browser or in another app.
 A sign-in that tries to open an app on your computer, such as an authenticator, is refused too.
 While you have control, the line under the address field says so: sign in another way, such as with a code.

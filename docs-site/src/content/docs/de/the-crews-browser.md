@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "d4cc7135831250fe"
+    "78b71378192623d3"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -50,6 +50,7 @@ Ist auf diesem Computer Google Chrome oder Microsoft Edge installiert, läuft de
 Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator Chrome oder Edge vorschreiben: Dann startet jeder Browser mit einem frischen Profil unter der Browserrichtlinie der Organisation, und ist keiner nutzbar, öffnet sich der Browser nicht, und das Crewmitglied und der Browser-Tab sagen, warum.
 Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seite macht, holen es nie auf deinen Bildschirm.
 Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
+Unter Linux kann auch ein Klick in die Seite es in den Vordergrund holen und ihm die Tastatur geben; Infinitary bittet Chrome dann, es wieder zu minimieren.
 Nichts, was eine Seite verlangt, öffnet sich in deinem eigenen Browser oder in einer anderen App.
 Auch eine Anmeldung, die eine App auf deinem Computer öffnen will, etwa einen Authenticator, wird abgelehnt.
 Wenn du die Steuerung hast, sagt es dir die Zeile unter der Adressleiste: Melde dich anders an, etwa mit einem Code.

@@ -140,6 +140,12 @@ export type ChromePageInput = {
   /** Bring the page's own window forward, or put it back out of sight. */
   showWindow: (shown: boolean) => Promise<void>;
   /**
+   * What runs once Chrome has answered each mouse press in the page, before
+   * the press answers its sender: on Linux, asking Chrome to minimize again
+   * the window the press can bring out (`pressRaisesWindow`).
+   */
+  pressed?: () => Promise<void>;
+  /**
    * Whether Chrome asks about an address only another app could open, in a
    * question that stops the page taking input: on macOS and Windows only when
    * an app on the browser's computer claims it, and on Linux always.
@@ -192,7 +198,19 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       method: string,
       params?: Record<string, unknown>,
       to?: string,
-    ): Promise<T> => pipe.send<T>(method, params ?? {}, to ?? sessionId),
+    ): Promise<T> => {
+      const sent = pipe.send<T>(method, params ?? {}, to ?? sessionId);
+      const { pressed } = input;
+      if (!pressed || method !== "Input.dispatchMouseEvent" || params?.type !== "mousePressed") {
+        return sent;
+      }
+      // The press is sent at once, so inputs sent together keep their order;
+      // only its answer waits for the window to be put back.
+      return sent.then(async (answer) => {
+        await pressed();
+        return answer;
+      });
+    },
     events,
     onRefused: open.onRefused,
     allow: open.allow,

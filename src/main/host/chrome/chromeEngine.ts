@@ -65,6 +65,18 @@ export function usesPictureStream(platform: NodeJS.Platform): boolean {
   return platform === "linux" || platform === "win32";
 }
 
+/**
+ * Whether a mouse press in a page can bring Chrome's minimized window out:
+ * Chrome on Linux asks the window manager to make its window active at a
+ * press in a page that lacks the keyboard, as every page of a minimized
+ * window does, and a window manager that honors the ask brings the window
+ * out and gives it the keyboard (docs/task-browser.md, "Installed browser
+ * engines"). Chrome on macOS and Windows asks nothing at a press.
+ */
+export function pressRaisesWindow(platform: NodeJS.Platform): boolean {
+  return platform === "linux";
+}
+
 /** How long Chrome has to start and answer before the built-in engine opens instead. */
 const START_MS = 20_000;
 /** How long Chrome has to close on its own before it is ended. */
@@ -902,6 +914,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         grants: context.grants,
         pictureFromStream: usesPictureStream(options.platform),
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
+        ...(pressRaisesWindow(options.platform)
+          ? { pressed: () => redock(state, info.targetId) }
+          : {}),
         claims,
         close: () => release(state, context),
       }).catch(() => undefined);
@@ -939,6 +954,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       grants: context.grants,
       pictureFromStream: usesPictureStream(options.platform),
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
+      ...(pressRaisesWindow(options.platform)
+        ? { pressed: () => redock(state, info.targetId) }
+        : {}),
       claims,
       close: () => {
         void state.pipe
@@ -1013,6 +1031,32 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     } catch {
       // A tab in a window already minimized has nothing more to do.
     }
+  };
+
+  /**
+   * After a press in the page, the host asks Chrome to minimize the page's
+   * window again (`pressRaisesWindow`), unless the host had brought it out
+   * itself. Chrome asks to come forward before it answers the press, and
+   * asks to be minimized on the same connection to the display server
+   * after, so a window manager that takes a client's requests in order
+   * minimizes the window again; it still comes forward first.
+   *
+   * Only the command goes: the host's record of the windows it keeps
+   * minimized stays as it is, so a window `showWindow` brings out while the
+   * command waits for its answer is never marked minimized again, and the
+   * next press leaves it out.
+   */
+  const redock = async (state: Running, targetId: string): Promise<void> => {
+    const windowId = await state.pipe
+      .send<{ windowId: number }>("Browser.getWindowForTarget", { targetId })
+      .then(
+        (answer) => answer.windowId,
+        () => undefined,
+      );
+    if (windowId === undefined || !state.docked.has(windowId)) return;
+    await state.pipe
+      .send("Browser.setWindowBounds", { windowId, bounds: { windowState: "minimized" } })
+      .catch(() => undefined);
   };
 
   /**
