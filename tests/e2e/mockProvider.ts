@@ -231,6 +231,12 @@ type ClaudeSeatCut =
   | { class: "refused" };
 
 /**
+ * The persona without its last word, the product's name. A packed fork build
+ * swaps that word for the fork's name (docs/fork-brand.md), so a mock that
+ * matched the whole persona would not know the first mate there.
+ */
+const FIRSTMATE_PERSONA_STEM = FIRSTMATE_PERSONA.slice(0, FIRSTMATE_PERSONA.lastIndexOf(" "));
+/**
  * Orchestrator markers. "commission a crewmate: <title>" makes the mock
  * Firstmate call spawn_crewmate with that title (bound to a registered repo
  * when the title names one from the context block); "answer with a card"
@@ -644,7 +650,7 @@ export async function startMockProvider(
         // Persona detection: requests carry their session's system prompt,
         // so the persona line identifies who is asking (the Firstmate or a
         // crewmate).
-        const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA);
+        const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA_STEM);
         const claudeClient = req.headers["user-agent"]?.startsWith("claude-cli/") === true;
         const scriptedInput = scriptedResponseInput(rawBody, !isFirstmate);
         const body = scriptedInput.body;

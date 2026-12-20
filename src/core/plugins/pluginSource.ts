@@ -2,9 +2,10 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { atUtilityQos } from "../utilityQos";
 import { git } from "../workspace/git";
 import type { PluginInstallSource } from "./pluginRecords";
@@ -170,6 +171,13 @@ async function fetchGit(spec: string, workDir: string, dest: string): Promise<Fe
   };
 }
 
+interface PackedArchive {
+  name: string;
+  version: string;
+  filename: string;
+  integrity?: string;
+}
+
 async function fetchNpm(
   spec: string,
   workDir: string,
@@ -182,42 +190,14 @@ async function fetchNpm(
     ? [`--registry=${registry}`, ...(scope ? [`--${scope}:registry=${registry}`] : [])]
     : [];
   await mkdir(packed, { recursive: true });
-  let stdout: string;
-  try {
-    // A throwaway cache of its own: nothing this install fetches is read
-    // back by any other, and nothing another left behind is trusted here.
-    stdout = await run(
-      "npm",
-      [
-        "pack",
-        spec,
-        "--ignore-scripts",
-        "--json",
-        "--pack-destination",
-        packed,
-        "--cache",
-        join(workDir, "npm-cache"),
-        ...named,
-      ],
-      workDir,
-    );
-  } catch (error) {
-    throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
-  }
-  const json = stdout.slice(stdout.indexOf("["));
-  let entry:
-    | { name?: unknown; version?: unknown; filename?: unknown; integrity?: unknown }
-    | undefined;
-  try {
-    [entry] = JSON.parse(json) as NonNullable<typeof entry>[];
-  } catch {
-    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
-  }
-  const { name, version, filename, integrity } = entry ?? {};
-  if (typeof name !== "string" || typeof version !== "string" || typeof filename !== "string") {
-    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
-  }
-  // Under a policy the spec named one registry package: npm packing any other is refused.
+  const plan = await packPlan(spec, workDir);
+  // Under a policy the administrator's registry answers on both paths, never the person's own npm settings.
+  const policy = registry ? { registry, scope } : undefined;
+  const archive = plan.registry
+    ? await downloadRegistryArchive(plan.registry, spec, packed, workDir, policy)
+    : await packWithNpm(plan, spec, packed, workDir, named);
+  const { name, version, filename, integrity } = archive;
+  // Under a policy the spec named one registry package: whichever path fetched it, any other is refused.
   const at = spec.indexOf("@", 1);
   if (registry && name !== (at > 0 ? spec.slice(0, at) : spec)) {
     throw new PluginSourceError(`npm fetched ${name} for ${spec}, which is not the package named.`);
@@ -232,24 +212,351 @@ async function fetchNpm(
   await copyPlainTree(join(unpacked, "package"), dest);
   return {
     dir: dest,
-    pinned: `${name}@${version}${typeof integrity === "string" ? ` ${integrity}` : ""}`,
+    pinned: `${name}@${version}${integrity ? ` ${integrity}` : ""}`,
     suggestedId: name.replace(/^@[^/]+\//, ""),
     identity: name,
   };
 }
 
-async function run(file: string, args: string[], cwd: string): Promise<string> {
-  const command = atUtilityQos(file, args);
-  const { stdout } = await execFileAsync(command.file, command.args, {
-    cwd,
+async function packWithNpm(
+  plan: PackPlan,
+  spec: string,
+  packed: string,
+  workDir: string,
+  named: string[],
+): Promise<PackedArchive> {
+  let stdout: string;
+  try {
+    // A throwaway cache of its own: nothing this install fetches is read
+    // back by any other, and nothing another left behind is trusted here.
+    stdout = await run(
+      plan.file,
+      [
+        ...plan.prefix,
+        "pack",
+        plan.spec,
+        "--ignore-scripts",
+        ...plan.flags,
+        "--json",
+        "--pack-destination",
+        packed,
+        "--cache",
+        join(workDir, "npm-cache"),
+        ...named,
+      ],
+      workDir,
+    );
+  } catch (error) {
+    throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
+  }
+  let entry:
+    | { name?: unknown; version?: unknown; filename?: unknown; integrity?: unknown }
+    | undefined;
+  try {
+    [entry] = JSON.parse(stdout.slice(stdout.indexOf("["))) as NonNullable<typeof entry>[];
+  } catch {
+    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
+  }
+  const { name, version, filename, integrity } = entry ?? {};
+  if (typeof name !== "string" || typeof version !== "string" || typeof filename !== "string") {
+    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
+  }
+  return {
+    name,
+    version,
+    filename,
+    integrity: typeof integrity === "string" ? integrity : undefined,
+  };
+}
+
+/**
+ * Older npm on Windows, registry package: the running npm's own libraries do
+ * what `npm pack` would, in two steps that stop short of its second fetcher
+ * choice. `pacote.manifest` selects the version with npm's own selection and
+ * configuration (registry, tags, credentials) and names the archive and the
+ * registry's checksum for it. Only an archive address that npm's parser
+ * reads as a plain remote archive goes on: `pacote.tarball.file` saves it to
+ * a file, and only then does `ssri` check the finished file against the
+ * registry's checksum, in whatever form the registry lists it. Nothing is
+ * unpacked before that check passes. The pin is the file's own SHA-512, the
+ * form `npm pack` reports, so an unchanged archive pins the same either way.
+ * Failures are reported by step, without what the registry said.
+ */
+async function downloadRegistryArchive(
+  registry: { npm: RunningNpm; spec: string },
+  spec: string,
+  packed: string,
+  workDir: string,
+  policy: { registry: string; scope?: string } | undefined,
+): Promise<PackedArchive> {
+  const script = join(workDir, "fetch-registry.cjs");
+  // i18n-exempt: a script for node to run, not words for a person
+  const source = [
+    "const path = require('path');",
+    "const [root, registrySpec, destDir, cache, policyRegistry, policyScope] = process.argv.slice(2);",
+    "process.argv = [process.argv[0]];",
+    "const report = (error) => { console.log(JSON.stringify({ failed: String((error && error.code) || 'unknown') })); process.exit(0); };",
+    "process.on('uncaughtException', report); process.on('unhandledRejection', report);",
+    "(async () => {",
+    "try {",
+    "const Npm = require(path.join(root, 'lib', 'npm.js'));",
+    "const npm = new Npm(); await npm.load();",
+    "const pacote = require(path.join(root, 'node_modules', 'pacote'));",
+    "const parse = require(path.join(root, 'node_modules', 'npm-package-arg'));",
+    "const opts = { ...npm.flatOptions, cache: path.join(cache, '_cacache') };",
+    "if (policyRegistry) { opts.registry = policyRegistry; if (policyScope) opts[policyScope + ':registry'] = policyRegistry; }",
+    "const m = await pacote.manifest(registrySpec, opts);",
+    "const integrity = m._integrity && String(m._integrity);",
+    "if (!integrity) return console.log(JSON.stringify({ refused: 'checksum' }));",
+    "if (typeof m._resolved !== 'string' || parse(m._resolved).type !== 'remote') return console.log(JSON.stringify({ refused: 'address' }));",
+    "const filename = 'registry-archive.tgz';",
+    "const file = path.join(destDir, filename);",
+    "await pacote.tarball.file(m._resolved, file, opts);",
+    "const ssri = require(path.join(root, 'node_modules', 'ssri'));",
+    "await ssri.checkStream(require('fs').createReadStream(file), integrity).catch((error) => { require('fs').rmSync(file, { force: true }); throw error; });",
+    "const sha512 = await ssri.fromStream(require('fs').createReadStream(file), { algorithms: ['sha512'] });",
+    "console.log(JSON.stringify({ name: m.name, version: m.version, filename, integrity: String(sha512) }));",
+    "} catch (error) { report(error); }",
+    "})();",
+  ].join("\n");
+  await writeFile(script, source);
+  const failed = () => new PluginSourceError(`Could not look ${spec} up in its registry.`);
+  let answer: {
+    name?: unknown;
+    version?: unknown;
+    filename?: unknown;
+    integrity?: unknown;
+    refused?: unknown;
+    failed?: unknown;
+  };
+  try {
+    answer = JSON.parse(
+      await run(
+        registry.npm.node,
+        [
+          script,
+          registry.npm.folder,
+          registry.spec,
+          packed,
+          join(workDir, "npm-cache"),
+          policy?.registry ?? "",
+          policy?.scope ?? "",
+        ],
+        workDir,
+      ),
+    );
+  } catch {
+    throw failed();
+  }
+  const { name, version, filename, integrity } = answer;
+  if (answer.refused === "address") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `Its registry names an address for ${spec} that is not a plain archive.`,
+    );
+  }
+  if (answer.refused === "checksum") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(`Its registry lists no checksum for ${spec}.`);
+  }
+  if (answer.failed === "EINTEGRITY") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `What was fetched for ${spec} does not match the checksum its registry lists for it.`,
+    );
+  }
+  if (
+    typeof name !== "string" ||
+    typeof version !== "string" ||
+    typeof filename !== "string" ||
+    typeof integrity !== "string"
+  ) {
+    throw failed();
+  }
+  return { name, version, filename, integrity };
+}
+
+/**
+ * What `npm pack` runs, and what it is asked to pack: the program and its
+ * leading arguments, the spec, and the flags that keep scripts off.
+ */
+interface PackPlan {
+  file: string;
+  prefix: string[];
+  spec: string;
+  flags: string[];
+  /** A registry package fetched through the running npm's own libraries, not `npm pack`. */
+  registry?: { npm: RunningNpm; spec: string };
+}
+
+/**
+ * npm 10 runs a folder's `prepare` on `npm pack` even under
+ * `--ignore-scripts` (pacote's folder fetcher ignores the flag; npm 11
+ * honours it). Off Windows, the script shell is a do-nothing script this
+ * install writes itself and names by absolute path: a bare name would be
+ * looked up on a path the package can put its own folders on.
+ *
+ * Windows has no such shell to name. There the install finds the one npm
+ * that runs, by absolute script and runtime paths, and every later step uses
+ * that pair. On npm 11 or newer the flag holds. On an older npm only a ready-made
+ * archive is packed as asked. A registry package is not handed to `npm pack`,
+ * which would pick a second fetcher for whatever the registry's answer says,
+ * a folder or git address included; see `downloadRegistryArchive`. Anything
+ * else, or any answer that cannot be confirmed, is refused before anything is
+ * packed or fetched.
+ */
+async function packPlan(spec: string, workDir: string): Promise<PackPlan> {
+  if (hostPlatform() !== "win32") {
+    const shell = join(workDir, "no-script-shell");
+    // i18n-exempt: a script for the shell to run, not words for a person
+    await writeFile(shell, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    return { file: "npm", prefix: [], spec, flags: ["--script-shell", shell] };
+  }
+  let running: RunningNpm | undefined;
+  let reading: SpecReading | undefined;
+  try {
+    running = await findRunningNpm(workDir);
+    reading = await readSpec(running, spec, workDir);
+  } catch {
+    // Left unconfirmed: refused below.
+  }
+  const refuse = () =>
+    new PluginSourceError(
+      // i18n-exempt: served to a model, never shown to a person
+      `Could not add ${spec} from npm: this npm (${reading?.version || "version unknown"}) may run package scripts for it; npm 11 or newer is needed for a folder or git address.`,
+    );
+  if (!running || !reading) throw refuse();
+  const base = { file: running.node, prefix: [running.cli], flags: [] };
+  const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(reading.version)?.[1];
+  if (major !== undefined && Number(major) >= 11) return { ...base, spec };
+  if (reading.type === "file" || reading.type === "remote") return { ...base, spec };
+  if (REGISTRY_SPEC_TYPES.has(reading.type ?? "") && reading.name) {
+    const range = reading.range ? `@${reading.range}` : "";
+    return { ...base, spec, registry: { npm: running, spec: `${reading.name}${range}` } };
+  }
+  throw refuse();
+}
+
+const REGISTRY_SPEC_TYPES = new Set(["tag", "version", "range"]);
+
+interface RunningNpm {
+  node: string;
+  cli: string;
+  folder: string;
+  version: string;
+}
+
+/** What npm's own `npm-package-arg` makes of a spec (an alias reads as its target). */
+interface SpecReading {
+  version: string;
+  type?: string;
+  name?: string;
+  range?: string;
+}
+
+/**
+ * The npm that a next run starts, named by itself: npm tells a script it runs
+ * its own script file and the node that runs it, so a global folder or a
+ * program name found on a path never stands in for it.
+ */
+async function findRunningNpm(workDir: string): Promise<RunningNpm> {
+  const locate = join(workDir, "locate-npm");
+  await mkdir(locate, { recursive: true });
+  // i18n-exempt: a script for npm to run, not words for a person
+  const where = 'node -p "JSON.stringify({cli:process.env.npm_execpath,node:process.execPath})"';
+  await writeFile(
+    join(locate, "package.json"),
+    JSON.stringify({ name: "locate-npm", version: "0.0.0", scripts: { where } }),
+  );
+  const named = JSON.parse(await run("npm", ["run", "where", "--silent"], locate, workDir)) as {
+    cli?: unknown;
+    node?: unknown;
+  };
+  const { cli, node } = named;
+  if (
+    typeof cli !== "string" ||
+    typeof node !== "string" ||
+    !isAbsolute(cli) ||
+    !isAbsolute(node) ||
+    basename(cli) !== "npm-cli.js"
+  ) {
+    throw new Error("npm did not name its own script and runtime");
+  }
+  return { node, cli, folder: dirname(dirname(cli)), version: "" };
+}
+
+/**
+ * Reads `spec` with the parser of that same npm, the one `npm pack` reads it
+ * with. A spec the parser throws on has no type.
+ */
+async function readSpec(npm: RunningNpm, spec: string, workDir: string): Promise<SpecReading> {
+  // i18n-exempt: a script for node to run, not words for a person
+  const read = [
+    "const path = require('path'); const out = {};",
+    "out.version = require(path.join(process.argv[1], 'package.json')).version;",
+    "try {",
+    "const arg = require(path.join(process.argv[1], 'node_modules', 'npm-package-arg'))(process.argv[2], process.argv[3]);",
+    "const target = arg.type === 'alias' ? arg.subSpec : arg;",
+    "out.type = target.type; out.name = target.name; out.range = target.rawSpec;",
+    "} catch {}",
+    "console.log(JSON.stringify(out));",
+  ].join(" ");
+  const answer = JSON.parse(
+    await run(npm.node, ["-e", read, npm.folder, spec, workDir], workDir),
+  ) as {
+    version?: unknown;
+    type?: unknown;
+    name?: unknown;
+    range?: unknown;
+  };
+  if (typeof answer.version !== "string") throw new Error("npm reported no version");
+  const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+  return {
+    version: answer.version,
+    type: text(answer.type),
+    name: text(answer.name),
+    range: text(answer.range),
+  };
+}
+
+/**
+ * The settings every npm start here forces. Windows reads an environment
+ * name without regard to case and passes the first of duplicates, so an
+ * inherited spelling such as NPM_CONFIG_CACHE is dropped, never left to beat
+ * the lowercase one.
+ */
+function npmEnv(scratch: string): NodeJS.ProcessEnv {
+  const forced: Record<string, string> = {
+    npm_config_ignore_scripts: "true",
+    npm_config_audit: "false",
     // npm checks the registry for a newer npm whenever its cache has no note
     // of a recent check, and each install's cache is new: without this, even
     // packing a folder asks the network about npm itself.
-    env: hostEnv({
-      npm_config_ignore_scripts: "true",
-      npm_config_audit: "false",
-      npm_config_update_notifier: "false",
-    }),
+    npm_config_update_notifier: "false",
+    // npm opens its cache and writes a log as it starts, before any option
+    // of ours is read: both belong to this install's own folder.
+    npm_config_cache: join(scratch, "npm-cache"),
+    npm_config_logs_dir: join(scratch, "npm-logs"),
+    npm_config_logs_max: "0",
+  };
+  const taken = new Set(Object.keys(forced));
+  const env = hostEnv(forced);
+  for (const key of Object.keys(env)) {
+    if (!taken.has(key) && taken.has(key.toLowerCase())) delete env[key];
+  }
+  return env;
+}
+
+async function run(
+  file: string,
+  args: string[],
+  cwd: string,
+  scratch: string = cwd,
+): Promise<string> {
+  const command = atUtilityQos(file, args);
+  const { stdout } = await execFileAsync(command.file, command.args, {
+    cwd,
+    env: npmEnv(scratch),
     maxBuffer: 16 * 1024 * 1024,
     timeout: FETCH_TIMEOUT_MS,
   });

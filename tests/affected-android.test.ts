@@ -3,6 +3,7 @@ import { batchRunsAndroid, namedParts } from "../scripts/affected-android.ts";
 import {
   ANDROID_JOB_BUDGET_MS,
   type AndroidPartRow,
+  dealAndroidJobs,
   dealAndroidParts,
   journeyReach,
   UNRECORDED_PART_MS,
@@ -36,6 +37,26 @@ describe("which Android journeys a change reaches", () => {
         parts,
       ).parts,
     ).toEqual(["join-read"]);
+  });
+
+  // The fix that keeps the app open on Android 10 to 12 as it joins: the address part runs again on Android 10, so a
+  // change to its journey reaches both.
+  it("reaches a test file's part on each emulator level it runs on", () => {
+    const both: AndroidPartRow[] = [
+      ...parts,
+      { name: "address", test: "com.getinfinitary.app.journeys.AddressJourney", iphone: "address" },
+      {
+        name: "address-android-10",
+        test: "com.getinfinitary.app.journeys.AddressJourney",
+        api: 29,
+      },
+    ];
+    expect(
+      journeyReach(
+        ["android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/AddressJourney.kt"],
+        both,
+      ).parts,
+    ).toEqual(["address", "address-android-10"]);
   });
 
   it("reaches the parts that own a changed path", () => {
@@ -98,6 +119,46 @@ describe("dealing the Android journeys into jobs", () => {
       { number: 2, parts: ["new1", "new2"] },
     ]);
     expect(dealAndroidParts([], {})).toEqual([]);
+  });
+});
+
+describe("dealing the Android journeys by emulator level", () => {
+  // The fix that keeps the app open on Android 10 to 12 as it joins: a job boots one emulator, so the Android 10 parts
+  // never share a job with the Android 16 ones.
+  const address = "com.getinfinitary.app.journeys.AddressJourney";
+  const google = "com.getinfinitary.app.journeys.GoogleJourney";
+  const signInReturn = "com.getinfinitary.app.SignInReturnOnDeviceTest";
+  const rows: AndroidPartRow[] = [
+    { name: "address", test: address, iphone: "address" },
+    { name: "google", test: google, iphone: "google" },
+    { name: "address-android-10", test: address, api: 29 },
+    { name: "sign-in-return-android-10", test: signInReturn, api: 29 },
+  ];
+
+  it("deals each level's parts into jobs of its own, Android 16's first, numbered on", () => {
+    expect(
+      dealAndroidJobs(
+        ["address", "google", "address-android-10", "sign-in-return-android-10"],
+        {
+          address: minutes(12),
+          google: minutes(11),
+          "address-android-10": minutes(4),
+          "sign-in-return-android-10": minutes(1),
+        },
+        rows,
+      ),
+    ).toEqual([
+      { number: 1, parts: ["address"], api: 36 },
+      { number: 2, parts: ["google"], api: 36 },
+      { number: 3, parts: ["address-android-10", "sign-in-return-android-10"], api: 29 },
+    ]);
+  });
+
+  it("deals Android 10's parts alone when a request names only them", () => {
+    expect(dealAndroidJobs(["sign-in-return-android-10"], {}, rows)).toEqual([
+      { number: 1, parts: ["sign-in-return-android-10"], api: 29 },
+    ]);
+    expect(dealAndroidJobs([], {}, rows)).toEqual([]);
   });
 });
 

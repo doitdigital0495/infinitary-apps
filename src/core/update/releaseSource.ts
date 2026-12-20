@@ -1,4 +1,5 @@
 import configuration from "../../../packaging/release-source.json" with { type: "json" };
+import { BRAND_RELEASE_PAGE, FORMER_RELEASE_PAGE } from "../../shared/brand";
 import { INFINITARY_TAP, type TapNames } from "./updateChannels";
 
 /** Build-owned destination, never a runtime environment override in a distributed app. */
@@ -43,6 +44,9 @@ export const PUBLIC_RELEASE_NAMES: TapNames = {
   repo: releaseSource.repository,
   downloadBase: releaseSource.downloadBase,
   releasePage: releaseSource.releasesUrl,
+  // Both addresses: a feed names the old one until every computer runs a
+  // build that reads the new one (docs/fork-brand.md, "The release page").
+  alsoReleasePages: [FORMER_RELEASE_PAGE, BRAND_RELEASE_PAGE],
   stableTagPrefix: "v",
   alphaTagPrefix: "v",
 };

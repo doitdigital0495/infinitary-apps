@@ -210,6 +210,8 @@ jobs:
       ref: ${{ needs.resolve.outputs.source_commit }}
       version: ${{ needs.resolve.outputs.version }}
       hosted: true
+      # The fork's releases show the name in packaging/brand.json (docs/fork-brand.md).
+      brand: true
       # The fork's download address is on its own tailnet, which GitHub's
       # machines never join (docs/alpha.md, "Fork releases").
       release_source_unreachable: true
@@ -227,6 +229,7 @@ jobs:
       # is set the call builds and checks the installer on hosted Windows and
       # skips them (docs/alpha.md, "Fork releases").
       hosted: ${{ vars.WINDOWS_CLEAN_RUNNER == '' }}
+      brand: true
 
   windows-update:
     name: Manual request · Windows update check
@@ -273,6 +276,8 @@ jobs:
             scripts/android-alignment.ts
             scripts/fork-release.ts
             src/shared/semver.ts
+            src/shared/brand.ts
+            packaging/brand.json
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -305,6 +310,10 @@ jobs:
       - id: code
         name: Work out the version code
         run: echo "version_code=$(node .release-tooling/scripts/fork-release.ts android-version-code --version "$VERSION")" >> "$GITHUB_OUTPUT"
+
+      # The label and strings the Gradle build packs take the name here, in this disposable checkout.
+      - name: Apply the name setting to packed text
+        run: node scripts/brand.ts pack
 
       - name: Build the release app
         working-directory: android
@@ -470,6 +479,8 @@ jobs:
             scripts/linux-package-sums.ts
             scripts/fork-release.ts
             src/shared/semver.ts
+            src/shared/brand.ts
+            packaging/brand.json
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -588,6 +599,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}
         run: |
           set -euo pipefail
+          # The release's title and download names come from the name setting.
+          eval "$(node .release-tooling/scripts/fork-release.ts brand-env)"
           # contents: write sees draft releases too, so refuse any duplicate tag before creating.
           EXISTING_RELEASES="$(gh api --paginate "repos/${REPOSITORY}/releases" --jq '.[].tag_name')"
           if printf '%s\n' "$EXISTING_RELEASES" | grep -Fxq "$TAG"; then
@@ -615,11 +628,11 @@ jobs:
             --draft \
             --prerelease \
             --target "$SOURCE_COMMIT" \
-            --title "Infinitary ${VERSION} (fork)" \
+            --title "${BRAND_NAME} ${VERSION} (fork)" \
             --notes-file "$NOTES" \
             "$OUT/infinitary-${VERSION}-linux-amd64.deb" \
-            "$OUT/Infinitary-${VERSION}-windows-x64-setup.exe" \
-            "$OUT/Infinitary-${VERSION}-windows-x64.zip" \
+            "$OUT/${BRAND_FILE_STEM}-${VERSION}-windows-x64-setup.exe" \
+            "$OUT/${BRAND_FILE_STEM}-${VERSION}-windows-x64.zip" \
             "$OUT/infinitary-${VERSION}-android.apk" \
             "$OUT/infinitary-${VERSION}-downloads.tar.gz" \
             "$OUT/infinitary-builds.json" \
@@ -714,6 +727,8 @@ jobs:
           sparse-checkout: |
             scripts/fork-release.ts
             src/shared/semver.ts
+            src/shared/brand.ts
+            packaging/brand.json
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:

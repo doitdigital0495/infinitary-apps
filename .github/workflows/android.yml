@@ -301,7 +301,7 @@ jobs:
       # The fallback is read only where the chooser's outputs are absent, as before it ran; the job's condition
       # keeps it from running then.
       matrix:
-        include: ${{ fromJSON(needs.request.outputs.jobs || '[{"number":0,"parts":"","classes":""}]') }}
+        include: ${{ fromJSON(needs.request.outputs.jobs || '[{"number":0,"parts":"","classes":"","api":36}]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -338,12 +338,15 @@ jobs:
         if: ${{ contains(matrix.classes, 'AddressJourney') }}
         run: |
           [ -x /usr/sbin/sshd ] || { sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends openssh-server; }
+      # Each dealt job names its emulator's API level: Android 16, the check's own, or Android 10, the oldest the app
+      # supports, where the ways a phone joins run again (scripts/android-test-plan.ts, OLDEST_API). A release's call
+      # checks out its own source, whose chooser may predate the level and deal rows without it; those ran on Android 16.
       - name: Run the dealt parts on an emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         env:
           CLASSES: ${{ matrix.classes }}
         with:
-          api-level: 36
+          api-level: ${{ matrix.api || 36 }}
           target: google_apis
           arch: x86_64
           disable-animations: true

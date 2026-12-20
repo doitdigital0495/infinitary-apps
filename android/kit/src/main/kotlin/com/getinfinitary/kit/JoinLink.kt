@@ -102,7 +102,8 @@ data class JoinLink(
                     bytes.write(char.toString().toByteArray(Charsets.UTF_8)); index += 1
                 }
             }
-            return bytes.toString(Charsets.UTF_8)
+            // ByteArrayOutputStream.toString(Charset) came in Android 13; the charset's name reads the same on Android 10.
+            return bytes.toString(Charsets.UTF_8.name())
         }
     }
 }

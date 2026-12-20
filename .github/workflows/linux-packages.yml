@@ -25,6 +25,11 @@ on:
         description: Branch, tag or SHA to package (default - the selected ref)
         required: false
         type: string
+      brand:
+        description: Build under the name in packaging/brand.json, as the fork's releases do (docs/fork-brand.md); false keeps the source's own name
+        required: false
+        type: boolean
+        default: false
       release_source_unreachable:
         description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so each Ubuntu and Fedora check answers for it in its container with a stand-in that relays upstream's published releases (docs/linux-packages.md, "The checks")
         required: false
@@ -246,6 +251,8 @@ jobs:
           # The self-map names the version the running app reports; a
           # package made to try reports the repository's.
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          # The shown word is swapped as the bundles are built (scripts/brand-vite.ts).
+          INFINITARY_BRAND: ${{ inputs.brand && 'apply' || '' }}
       # A release packages the notes job's verified catalog and its hero
       # pictures, as its Mac build does, never the development placeholder
       # `pnpm build` leaves (docs/release-notes.md). A fetch that failed
@@ -336,14 +343,23 @@ jobs:
           cache-dependency-path: tailscale-helper/go.sum
       - name: Build built-in Tailscale helper
         run: node scripts/build-tailscale.ts --target=linux-x64
+      # The text a bundle never holds takes the name here, in this disposable checkout.
+      - name: Apply the name setting to packed text
+        if: ${{ inputs.brand }}
+        run: node scripts/brand.ts pack
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          BRAND: ${{ inputs.brand }}
         run: |
           node .release-tooling/.github/actions/electron-download/zips.mjs linux x64
+          brand_args=()
+          if [[ "$BRAND" == "true" ]]; then brand_out="$(node scripts/brand.ts builder-args linux)"; mapfile -t brand_args <<< "$brand_out"; fi
           pnpm exec electron-builder --linux --x64 --config electron-builder.linux.yml --publish never \
-            -c.extraMetadata.version="$VERSION" \
+            -c.extraMetadata.version="$VERSION" "${brand_args[@]}" \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
+          # A shown "Infinitary" left in the packed app fails the build.
+          if [[ "$BRAND" == "true" ]]; then node scripts/brand.ts check --app dist/linux-unpacked/resources; fi
       # Whatever the build did, so a build that failed partway keeps the tools it fetched.
       - name: Keep electron-builder's tools
         if: ${{ !cancelled() }}
@@ -507,6 +523,7 @@ jobs:
           NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
           RELEASE_SOURCE_UNREACHABLE: ${{ inputs.release_source_unreachable }}
           VERSION: ${{ needs.build.outputs.version }}
+          BRAND: ${{ inputs.brand }}
       - name: Keep the pictures and results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -573,6 +590,8 @@ jobs:
           INFINITARY_UMAMI_HOST: ${{ inputs.version && (vars.INFINITARY_UMAMI_HOST || vars.FM3000_UMAMI_HOST) || '' }}
           INFINITARY_UMAMI_WEBSITE_ID: ${{ inputs.version && (vars.INFINITARY_UMAMI_WEBSITE_ID || vars.FM3000_UMAMI_WEBSITE_ID) || '' }}
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          # The shown word is swapped as the bundles are built (scripts/brand-vite.ts).
+          INFINITARY_BRAND: ${{ inputs.brand && 'apply' || '' }}
       - *fetch-catalog
       - *wait-for-catalog
       - *fetch-catalog-again
@@ -598,18 +617,27 @@ jobs:
           cache-dependency-path: tailscale-helper/go.sum
       - name: Build built-in Tailscale helper
         run: node scripts/build-tailscale.ts --target=linux-arm64
+      # The text a bundle never holds takes the name here, in this disposable checkout.
+      - name: Apply the name setting to packed text
+        if: ${{ inputs.brand }}
+        run: node scripts/brand.ts pack
       - name: Build the Ubuntu package, the Fedora package and the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          BRAND: ${{ inputs.brand }}
         run: |
           node .release-tooling/.github/actions/electron-download/zips.mjs linux arm64
+          brand_args=()
+          if [[ "$BRAND" == "true" ]]; then brand_out="$(node scripts/brand.ts builder-args linux)"; mapfile -t brand_args <<< "$brand_out"; fi
           # electron-builder's legacy FUSE 2 arm64 AppImage runtime links
           # against unversioned libz.so, which runtime Linux systems lack;
           # toolset 1.0.3 uses the static-pie arm64 runtime instead.
           pnpm exec electron-builder --linux --arm64 --config electron-builder.linux.yml --publish never \
             -c.toolsets.appimage=1.0.3 \
-            -c.extraMetadata.version="$VERSION" \
+            -c.extraMetadata.version="$VERSION" "${brand_args[@]}" \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
+          # A shown "Infinitary" left in the packed app fails the build.
+          if [[ "$BRAND" == "true" ]]; then node scripts/brand.ts check --app dist/linux-arm64-unpacked/resources; fi
       - name: Keep electron-builder's tools
         if: ${{ !cancelled() }}
         uses: ./.release-tooling/.github/actions/electron-builder-tools
@@ -734,6 +762,7 @@ jobs:
           NIXPKGS: https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz
           RELEASE_SOURCE_UNREACHABLE: ${{ inputs.release_source_unreachable }}
           VERSION: ${{ needs.build-arm64.outputs.version }}
+          BRAND: ${{ inputs.brand }}
       - name: Keep the pictures and results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

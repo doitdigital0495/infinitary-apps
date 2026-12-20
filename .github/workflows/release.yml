@@ -2676,6 +2676,7 @@ jobs:
             src/core/update/
             src/shared/
             packaging/mac-installation.json
+            packaging/brand.json
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:

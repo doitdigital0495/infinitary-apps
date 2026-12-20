@@ -9,6 +9,7 @@ import { parseBuilds } from "../src/core/update/releaseBuilds";
 import { releaseFeedFiles } from "../src/core/update/releaseFeeds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { buildDownloadUrl } from "../src/core/update/updateChannels";
+import { brandAssetNames } from "../src/shared/brand";
 import { scratchDir } from "./helpers/scratchDirs";
 
 const root = join(__dirname, "..");
@@ -86,7 +87,7 @@ describe("the Windows app zip on every release", () => {
     expect(named(config.nsis, "exe")).toBe(installerName);
     expect(named(config.zip, "zip")).toBe(zipName);
     expect(publishedAssetName(version, { system: "windows", chip: "x64", kind: "zip" })).toBe(
-      zipName,
+      brandAssetNames(version).windowsZip,
     );
     expect(publishedAssetName(version, { system: "windows", chip: "arm64", kind: "zip" })).toBe(
       null,

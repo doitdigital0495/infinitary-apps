@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { asciiSourcePlugin } from "./scripts/ascii-source";
+import { brandPlugin } from "./scripts/brand-vite";
 import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
@@ -127,10 +128,11 @@ export default defineConfig({
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
       asciiSourcePlugin(),
+      brandPlugin(__dirname),
     ],
   },
   preload: {
-    plugins: [asciiSourcePlugin()],
+    plugins: [asciiSourcePlugin(), brandPlugin(__dirname)],
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
@@ -187,6 +189,6 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin(), asciiSourcePlugin()],
+    plugins: [react(), cspMetaPlugin(), asciiSourcePlugin(), brandPlugin(__dirname)],
   },
 });

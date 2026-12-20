@@ -6,6 +6,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -39,6 +40,7 @@ import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
 import { buildsFileSchema, channelBuildsProblem } from "../src/core/update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, releaseSource } from "../src/core/update/releaseSource";
 import { createUpdateChecker } from "../src/core/update/updateChecker";
+import { brandAssetNames, previousAssetNames } from "../src/shared/brand";
 import {
   jobStarts,
   loadYamlFile,
@@ -665,11 +667,29 @@ const recordedBuild = JSON.parse(
   run: RunAnswer;
   jobs: JobAnswer[];
 };
-const recordedDraft = JSON.parse(
-  read("tests/fixtures/fork-release/draft-release-487969788.json"),
-) as {
-  release: ReleaseAnswer;
-};
+// The recorded draft was published under the previous download names; its
+// asset names move to the current ones so its ids and sizes stay real.
+const recordedDraft = (() => {
+  const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
+    release: ReleaseAnswer;
+  };
+  const before = previousAssetNames("0.8.19-alpha.9001");
+  const now = brandAssetNames("0.8.19-alpha.9001");
+  const renamed: Record<string, string> = {
+    [before.windowsExe]: now.windowsExe,
+    [before.windowsZip]: now.windowsZip,
+    [before.linuxDeb]: now.linuxDeb,
+  };
+  return {
+    release: {
+      ...recorded.release,
+      assets: recorded.release.assets.map((asset) => ({
+        ...asset,
+        name: renamed[asset.name] ?? asset.name,
+      })),
+    },
+  };
+})();
 const realSums = read("tests/fixtures/fork-release/SHA256SUMS-0.8.19-alpha.9001");
 
 // That build predates the Android app. A build of today's workflow lists the app's jobs under the names the workflow
@@ -711,6 +731,26 @@ const realDraft = {
     ],
   } satisfies ReleaseAnswer,
 };
+
+// The same draft as it was cut under the previous download names, with the Android file a build now attaches.
+const previousDraft = (() => {
+  const now = brandAssetNames("0.8.19-alpha.9001");
+  const before = previousAssetNames("0.8.19-alpha.9001");
+  const back: Record<string, string> = {
+    [now.windowsExe]: before.windowsExe,
+    [now.windowsZip]: before.windowsZip,
+    [now.linuxDeb]: before.linuxDeb,
+  };
+  return {
+    release: {
+      ...realDraft.release,
+      assets: realDraft.release.assets.map((asset) => ({
+        ...asset,
+        name: back[asset.name] ?? asset.name,
+      })),
+    },
+  };
+})();
 
 describe("the publish gate on a build run's checks", () => {
   const forkRelease = loadYamlFile(".github/workflows/fork-release.yml") as {
@@ -981,6 +1021,77 @@ describe("the publish gate on a draft's files", () => {
     });
   });
 
+  it("finds a draft cut under the previous download names, as it was recorded", () => {
+    const recorded = previousDraft;
+    const draft = findForkDraft({ releases: [recorded.release], version: FORK_VERSION });
+    const names = draft.assets.map((asset) => asset.name).sort();
+    expect(names).toEqual(Object.values(expectedAssetNames(FORK_VERSION, "previous")).sort());
+    expect(names).toContain("infinitary-0.8.19-alpha.9001-linux-amd64.deb");
+    const mixed = {
+      ...recorded.release,
+      assets: recorded.release.assets.map((asset) =>
+        asset.name.endsWith("-setup.exe")
+          ? { ...asset, name: asset.name.replace("Infinitary-", "Miko-Crew-") }
+          : asset,
+      ),
+    };
+    expect(() => findForkDraft({ releases: [mixed], version: FORK_VERSION })).toThrow(
+      "does not hold exactly the files a build attaches",
+    );
+  });
+
+  it("verifies a bundle and its draft under the previous download names", () => {
+    const { out } = assembled();
+    const now = expectedAssetNames(FORK_VERSION);
+    const before = expectedAssetNames(FORK_VERSION, "previous");
+    const unpack = scratchDir("fork-previous-");
+    execFileSync("tar", ["-xzf", join(out, now.downloadsArchive), "-C", unpack]);
+    const releaseDir = join(unpack, "releases", `v${FORK_VERSION}`);
+    const rewrite = (text: string) =>
+      text
+        .replaceAll(now.windowsExe, before.windowsExe)
+        .replaceAll(now.windowsZip, before.windowsZip);
+    for (const [from, to] of [
+      [now.windowsExe, before.windowsExe],
+      [now.windowsZip, before.windowsZip],
+    ] as const) {
+      renameSync(join(out, from), join(out, to));
+      renameSync(join(releaseDir, from), join(releaseDir, to));
+      renameSync(join(releaseDir, `${from}.sha256`), join(releaseDir, `${to}.sha256`));
+      writeFileSync(
+        join(releaseDir, `${to}.sha256`),
+        rewrite(readFileSync(join(releaseDir, `${to}.sha256`), "utf8")),
+      );
+    }
+    for (const feed of [join(out, now.buildsFeed), join(unpack, "feeds", now.buildsFeed)]) {
+      writeFileSync(feed, rewrite(readFileSync(feed, "utf8")));
+    }
+    writeFileSync(join(out, now.manifest), rewrite(readFileSync(join(out, now.manifest), "utf8")));
+    execFileSync("tar", ["-czf", join(out, now.downloadsArchive), "-C", unpack, "."]);
+    const sums = Object.values(before)
+      .filter((name) => name !== before.sums)
+      .map((name) => `${sha256(readFileSync(join(out, name)))}  ${name}\n`)
+      .join("");
+    writeFileSync(join(out, before.sums), sums);
+
+    expect(
+      verifyForkBundle({ dir: out, version: FORK_VERSION, sourceCommit: FORK_SOURCE }).version,
+    ).toBe(FORK_VERSION);
+    const recorded = previousDraft;
+    const release: ReleaseAnswer = {
+      ...recorded.release,
+      assets: recorded.release.assets.map((asset) => {
+        const bytes = readFileSync(join(out, asset.name));
+        return { ...asset, size: bytes.length, digest: `sha256:${sha256(bytes)}` };
+      }),
+    };
+    const draft = findForkDraft({ releases: [release], version: FORK_VERSION });
+    expect(
+      verifyForkDraft({ dir: out, draft, repository: FORK_REPOSITORY, version: FORK_VERSION })
+        .sourceCommit,
+    ).toBe(FORK_SOURCE);
+  });
+
   it("refuses no draft, two releases for the tag, a published release, and files a build does not attach", () => {
     const release = realDraft.release;
     const find = (releases: ReleaseAnswer[]) => () =>
@@ -1039,7 +1150,7 @@ describe("the publish gate on a draft's files", () => {
         ),
       }),
     ).toThrow(
-      `GitHub lists Infinitary-0.8.19-alpha.9001-windows-x64-setup.exe as ${otherDigest}, but its verified bytes are sha256:${sha256("synthetic-nsis-payload-for-checksum-test")}.`,
+      `GitHub lists Miko-Crew-0.8.19-alpha.9001-windows-x64-setup.exe as ${otherDigest}, but its verified bytes are sha256:${sha256("synthetic-nsis-payload-for-checksum-test")}.`,
     );
 
     const retargeted = assembled();
@@ -1599,5 +1710,33 @@ describe("the Android release app in a fork release", () => {
         version: FORK_VERSION,
       }),
     ).toThrow(`missing ${names.androidApk}`);
+  });
+});
+
+// Each job that runs scripts/fork-release.ts from a sparse checkout of the workflow's own tooling must also
+// check out the files that script imports, or the job stops on a missing module.
+describe("the release tooling checkouts", () => {
+  const workflow = loadYamlFile(".github/workflows/fork-release.yml") as {
+    jobs: Record<string, { steps?: { with?: Record<string, unknown> }[] }>;
+  };
+  const imports = (file: string) =>
+    [...read(file).matchAll(/from "\.\.?\/([^"]+\.ts)"/g)].map((m) => m[1]);
+  it("lists every local file scripts/fork-release.ts imports wherever it lists the script", () => {
+    const wanted = imports("scripts/fork-release.ts");
+    expect(wanted).toContain("src/shared/brand.ts");
+    let seen = 0;
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      for (const step of job.steps ?? []) {
+        const sparse = String(step.with?.["sparse-checkout"] ?? "")
+          .split("\n")
+          .map((l) => l.trim());
+        if (!sparse.includes("scripts/fork-release.ts")) continue;
+        seen += 1;
+        for (const file of [...wanted, "packaging/brand.json"]) {
+          expect(sparse, `${name} checks out ${file}`).toContain(file);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(2);
   });
 });

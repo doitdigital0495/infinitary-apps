@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "plugin-npm-folder-prepare-skipped",
+      "kind": "fix",
+      "area": "other",
+      "title": "Adding a panel from a folder no longer runs its build script first",
+      "body": "When your first mate adds a panel or runbook from a folder, the folder's own build step no longer runs before you agree. Before, some computers ran it anyway, and a folder whose build step failed could not be added. On Windows with an older package tool, adding from a folder or a git address now says it cannot go ahead; ready-made archives still work, and so do published packages, as long as their registry lists a checksum for them, which is checked before anything is opened.",
+      "noPicture": "No screen changes: the panel is added the same way, without running the folder's script.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

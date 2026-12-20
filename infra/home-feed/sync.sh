@@ -25,6 +25,8 @@ API=${HOME_FEED_API:-https://api.github.com}
 PREFIX=${HOME_FEED_DOWNLOAD_PREFIX:-https://github.com/$REPO/releases/download/}
 PROTO=${HOME_FEED_PROTO:-=https}
 KEEP=3
+# The download names a release made after the rename carries (packaging/brand.json).
+BRAND_FILE_STEM=${HOME_FEED_BRAND_FILE_STEM:-Miko-Crew}
 
 ROOT=$BASE/downloads
 ANDROID=$ROOT/android/infinitary.apk
@@ -80,9 +82,7 @@ fetch_and_check() {
   local work=$1 v=$VERSION tag="v$VERSION" name base
   base="${PREFIX}${tag}/"
   local archive="infinitary-$v-downloads.tar.gz"
-  local deb="infinitary-$v-linux-amd64.deb"
-  local exe="Infinitary-$v-windows-x64-setup.exe"
-  local zip="Infinitary-$v-windows-x64.zip"
+  local deb exe zip
   local apk="infinitary-$v-android.apk"
   mkdir -p "$work/dl" "$work/tree"
   for name in SHA256SUMS fork-release-manifest.json "$archive"; do
@@ -102,6 +102,19 @@ fetch_and_check() {
   done
   jq -e --arg v "$v" '.version == $v and .tag == ("v" + $v)' "$work/dl/fork-release-manifest.json" >/dev/null \
     || fail "the manifest names another version"
+  # A release made after the rename carries the name setting's download names
+  # (packaging/brand.json); an earlier one carries the Infinitary names. The
+  # manifest says which, and a release mixing the two is refused below.
+  if jq -e --arg d "$BRAND_FILE_STEM-$v-windows-x64-setup.exe" '[.files[].name] | index($d) != null' \
+    "$work/dl/fork-release-manifest.json" >/dev/null; then
+    deb="infinitary-$v-linux-amd64.deb"
+    exe="$BRAND_FILE_STEM-$v-windows-x64-setup.exe"
+    zip="$BRAND_FILE_STEM-$v-windows-x64.zip"
+  else
+    deb="infinitary-$v-linux-amd64.deb"
+    exe="Infinitary-$v-windows-x64-setup.exe"
+    zip="Infinitary-$v-windows-x64.zip"
+  fi
   # Every package and the archive must be listed, each with a real digest.
   jq -e --arg a "$archive" --arg d "$deb" --arg e "$exe" --arg z "$zip" '
       (.files | type == "array")
