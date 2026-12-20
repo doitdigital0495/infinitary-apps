@@ -60,8 +60,8 @@ import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { IntegrationRename } from "./IntegrationRename";
 import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
-import { McpCommandEditor } from "./McpCommandEditor";
 import { OnePasswordSetup } from "./OnePasswordSetup";
+import { OutlookAreasEditor } from "./OutlookAreasEditor";
 import { OutlookSetup } from "./OutlookSetup";
 import { OutsideDataRow } from "./OutsideDataRow";
 import { PrivateSitesSection } from "./PrivateSitesSection";
@@ -389,7 +389,7 @@ export function IntegrationsTab(
     },
     [openMcpForm],
   );
-  // Outlook's read-and-draft setup opens in the form's place, with the form's own wait.
+  // Outlook's setup opens in the form's place, with the form's own wait.
   const openOutlookSetup = useCallback(
     (asked: { name?: string }) => {
       openMcpForm(null);
@@ -794,7 +794,7 @@ export function IntegrationsTab(
           editing?.id === integration.id &&
           integration.runsRevision &&
           integration.runs && (
-            <McpCommandEditor
+            <OutlookAreasEditor
               runs={integration.runs}
               revision={integration.runsRevision}
               onClose={() => {
@@ -1206,7 +1206,7 @@ export function IntegrationsTab(
                     <span>{SLACK_NAME}</span>
                   </button>
                 )}
-                {/* Built-in local Outlook read-and-draft connector (docs/integrations.md, "Outlook"). */}
+                {/* Built-in local Outlook connector (docs/integrations.md, "Outlook"). */}
                 {mcpAddable && (!isView(thisMac) || thisMac.outlookConnector === true) && (
                   <button
                     ref={outlookChip}

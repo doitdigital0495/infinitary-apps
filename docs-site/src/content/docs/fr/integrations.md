@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "d6e0eee355680436"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -295,18 +295,33 @@ Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégr
 
 #### Outlook {#outlook}
 
-**Outlook**, à côté de **Slack** et **Serveur MCP**, connecte Microsoft Outlook via un connecteur local intégré limité à la lecture et aux brouillons, à l'aide d'une application publique Microsoft Entra inscrite dans votre propre locataire ou compte Microsoft.
+**Outlook**, à côté de **Slack** et **Serveur MCP**, connecte Microsoft Outlook via un connecteur local intégré, à l'aide d'une application publique Microsoft Entra inscrite dans votre propre locataire ou compte Microsoft.
+Chaque chose qu'il peut faire est une action à part, avec son propre interrupteur.
 
-1. Appuyez sur **Outlook** pour ouvrir **Connecter Outlook (lecture et brouillons uniquement)**, puis choisissez **Professionnel ou scolaire (Microsoft 365)** ou **Personnel (Outlook.com)**.
-2. Appuyez sur **Ouvrir Microsoft Entra** et inscrivez une nouvelle application cliente publique avec l'URI de redirection `http://localhost` sous **Mobile and desktop applications**, **Allow public client flows** désactivé et sans secret client.
-3. Sous **API permissions**, ajoutez uniquement les autorisations déléguées Microsoft Graph `Mail.Read` et `Mail.ReadWrite`, jamais `Mail.Send`.
-4. Copiez l'**ID d'application (client)** et, pour un compte professionnel ou scolaire, l'unique **ID d'annuaire (locataire)** dans la configuration.
-5. Appuyez sur **Connecter**, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.
+1. Appuyez sur **Outlook** pour ouvrir **Connecter Outlook**, puis choisissez **Professionnel ou scolaire (Microsoft 365)** ou **Personnel (Outlook.com)**.
+2. Cochez les zones facultatives à demander à Microsoft, toutes cochées au départ : **Boîtes aux lettres partagées** (en indiquant leurs adresses), **Personnes**, **Calendrier** et **Paramètres de la boîte**. Un compte personnel n'a pas de boîtes partagées.
+3. Appuyez sur **Ouvrir Microsoft Entra** et inscrivez une nouvelle application cliente publique avec l'URI de redirection `http://localhost` sous **Mobile and desktop applications**, **Allow public client flows** désactivé et sans secret client.
+4. Sous **API permissions**, ajoutez les autorisations déléguées Microsoft Graph que la configuration liste pour vos cases cochées, et jamais `Mail.Send`.
+5. Copiez l'**ID d'application (client)** et, pour un compte professionnel ou scolaire, l'unique **ID d'annuaire (locataire)** dans la configuration.
+6. Appuyez sur **Connecter**, connectez-vous à Microsoft dans votre navigateur et approuvez les autorisations.
 
 Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votre second et votre équipage ne la voient jamais.
-Le connecteur expose uniquement `list_mail` (Boîte de réception, Brouillons et Éléments envoyés), `read_mail` (texte brut sans pièces jointes) et `create_draft` sans destinataire, et refuse l'envoi, la réponse, le transfert, la modification, la suppression, les destinataires, les pièces jointes et les boîtes partagées.
-Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et la carte d'approbation pour enregistrer un brouillon propose uniquement **Seulement cette fois** (sans **Toujours autoriser** ni **Autoriser pour cette tâche**).
-Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement.
+Les actions sont :
+
+- **Lire le courrier :** lister le courrier, lire un message, lister les dossiers.
+- **Brouillons, jamais envoyés :** créer un brouillon (destinataires autorisés), répondre à un message ou le transférer en brouillon, et mettre à jour un brouillon.
+- **Organiser :** déplacer le courrier (jamais vers Éléments supprimés), archiver, marquer comme lu ou non lu, signaler, catégoriser et créer un dossier.
+- **Supprimer :** déplacer un message vers Éléments supprimés. Elle démarre désactivée et demande à chaque fois.
+- **Personnes et profil :** lire votre profil, chercher dans vos contacts, les personnes avec qui vous travaillez et l'annuaire de votre organisation.
+- **Calendrier, lecture seule :** lister les événements et trouver des plages libres.
+- **Paramètres de la boîte :** les lire ; définir la réponse automatique, lister, créer et supprimer des règles de la boîte de réception. Les changements de règles démarrent désactivés et demandent à chaque fois, et une règle ne transfère ni ne redirige jamais le courrier.
+
+Les actions de courrier, de contacts et de calendrier peuvent nommer une boîte partagée de la liste donnée à la configuration, et seulement celles-là.
+Infinitary n'envoie jamais de courrier, ne supprime jamais définitivement et refuse `Mail.Send`, l'écriture du calendrier et des contacts, et toute autre autorisation hors de cette liste.
+Les actions dont vous n'avez pas coché l'autorisation le disent et demandent de vous reconnecter après l'avoir cochée ; une connexion établie avant ces actions continue de fonctionner pour ce qu'elle avait déjà le droit de faire.
+Vous pouvez modifier les zones cochées et les boîtes partagées sur la ligne de la connexion dans les Réglages.
+Le courrier, les contacts et les événements renvoyés parviennent aux agents clôturés comme données externes non fiables, et les cartes d'approbation des actions de brouillon, de suppression, de réponse automatique et de règles proposent uniquement **Seulement cette fois**.
+Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement de l'application.
 
 #### Mollie {#mollie}
 

@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "d6e0eee355680436"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -295,18 +295,33 @@ Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Inte
 
 #### Outlook {#outlook}
 
-**Outlook**, junto a **Slack** y **Servidor MCP**, conecta Microsoft Outlook mediante un conector local integrado de solo lectura y borradores, usando una aplicación pública de Microsoft Entra que registras en tu propio inquilino o cuenta de Microsoft.
+**Outlook**, junto a **Slack** y **Servidor MCP**, conecta Microsoft Outlook mediante un conector local integrado, usando una aplicación pública de Microsoft Entra que registras en tu propio inquilino o cuenta de Microsoft.
+Cada cosa que puede hacer es una acción propia con su propio interruptor.
 
-1. Pulsa **Outlook** para abrir **Conectar Outlook (solo lectura y borradores)** y elige **Trabajo o escuela (Microsoft 365)** o **Personal (Outlook.com)**.
-2. Pulsa **Abrir Microsoft Entra** y registra una nueva aplicación cliente pública con URI de redirección `http://localhost` en **Mobile and desktop applications**, **Allow public client flows** desactivado y sin secreto de cliente.
-3. En **API permissions**, agrega solo los permisos delegados de Microsoft Graph `Mail.Read` y `Mail.ReadWrite`, nunca `Mail.Send`.
-4. Copia el **ID de aplicación (cliente)** y, para cuentas de trabajo o escuela, el único **ID de directorio (inquilino)** en la configuración.
-5. Pulsa **Conectar**, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.
+1. Pulsa **Outlook** para abrir **Conectar Outlook** y elige **Trabajo o escuela (Microsoft 365)** o **Personal (Outlook.com)**.
+2. Marca las áreas opcionales que se pedirán a Microsoft, todas marcadas al principio: **Buzones compartidos** (e indica sus direcciones), **Personas**, **Calendario** y **Configuración del buzón**. Una cuenta personal no tiene buzones compartidos.
+3. Pulsa **Abrir Microsoft Entra** y registra una nueva aplicación cliente pública con URI de redirección `http://localhost` en **Mobile and desktop applications**, **Allow public client flows** desactivado y sin secreto de cliente.
+4. En **API permissions**, agrega los permisos delegados de Microsoft Graph que la configuración enumera según tus marcas, y nunca `Mail.Send`.
+5. Copia el **ID de aplicación (cliente)** y, para cuentas de trabajo o escuela, el único **ID de directorio (inquilino)** en la configuración.
+6. Pulsa **Conectar**, inicia sesión en Microsoft en tu navegador y aprueba los permisos.
 
 Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
-El conector expone únicamente `list_mail` (Bandeja de entrada, Borradores y Elementos enviados), `read_mail` (texto sin formato y sin adjuntos) y `create_draft` sin destinatarios, y rechaza envíos, respuestas, reenvíos, ediciones, eliminaciones, destinatarios, adjuntos y buzones compartidos.
-Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y la tarjeta de aprobación para guardar un borrador ofrece solo **Solo esta vez** (sin **Permitir siempre** ni **Permitir para esta tarea**).
-Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento.
+Las acciones son:
+
+- **Leer correo:** listar correo, leer un mensaje, listar carpetas.
+- **Borradores, nunca enviados:** crear un borrador (con destinatarios permitidos), responder o reenviar un mensaje como borrador y actualizar un borrador.
+- **Organizar:** mover correo (nunca a Elementos eliminados), archivar, marcar como leído o no leído, marcar con una bandera, categorizar y crear una carpeta.
+- **Eliminar:** mover un mensaje a Elementos eliminados. Empieza desactivada y pregunta cada vez.
+- **Personas y perfil:** leer tu perfil, buscar tus contactos, las personas con las que trabajas y el directorio de tu organización.
+- **Calendario, solo lectura:** listar eventos y encontrar horas libres.
+- **Configuración del buzón:** leerla; establecer la respuesta automática, listar, crear y eliminar reglas de la bandeja de entrada. Los cambios de reglas empiezan desactivados y preguntan cada vez, y una regla nunca reenvía ni redirige correo.
+
+Las acciones de correo, contactos y calendario pueden nombrar un buzón compartido de la lista que diste en la configuración, y solo esos.
+Infinitary nunca envía correo, nunca elimina de forma permanente y rechaza `Mail.Send`, la escritura de calendario y contactos y cualquier otro permiso fuera de esta lista.
+Las acciones cuyo permiso no marcaste lo indican y requieren que vuelvas a iniciar sesión tras marcarlo; una conexión hecha antes de estas acciones sigue funcionando para lo que ya tenía permitido.
+Puedes cambiar las áreas marcadas y los buzones compartidos en la fila de la conexión en Ajustes.
+El correo, los contactos y los eventos devueltos llegan a los agentes cercados como datos externos no confiables, y las tarjetas de aprobación de las acciones de borrador, eliminación, respuesta automática y reglas ofrecen solo **Solo esta vez**.
+Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento de la aplicación.
 
 #### Mollie {#mollie}
 

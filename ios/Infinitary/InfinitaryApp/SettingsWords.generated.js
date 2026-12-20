@@ -21465,8 +21465,8 @@ ${events}` : prompt;
        */
       mcpOwnApps: literal(true).optional(),
       /**
-       * The first mate's computer includes the built-in local Outlook
-       * read-and-draft connector (the `outlook-connector` contract change), so
+       * The first mate's computer includes the built-in local
+       * Outlook connector (the `outlook-connector` contract change), so
        * Settings → Integrations offers the Outlook chip (docs/integrations.md,
        * "Outlook").
        */

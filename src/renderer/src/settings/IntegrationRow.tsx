@@ -7,6 +7,7 @@ import {
   INTEGRATIONS_SIGN_IN_HOST,
   type IntegrationView,
 } from "@shared/integrations";
+import { parseOutlookRuns } from "@shared/outlook";
 import { useRef } from "react";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { bankConsentNotice } from "./BankSetup";
@@ -322,7 +323,9 @@ export function IntegrationRow({
               ? [
                   {
                     id: "edit-command",
-                    label: m.integrationsMcpEditCommand(),
+                    label: parseOutlookRuns(integration.runs)
+                      ? m.integrationsOutlookAreasEdit()
+                      : m.integrationsMcpEditCommand(),
                     onSelect: fromMenu(onEditCommand),
                   },
                 ]

@@ -5,7 +5,7 @@ import type { OutlookToolName } from "@shared/outlook";
  * packaged Outlook MCP child process (`./outlookMcpProcess.ts`).
  *
  * The child speaks MCP JSON-RPC 2.0 on the `mcp` channel and forwards only
- * the three allowed Outlook Graph operations on the `graph` channel. No
+ * the allowed Outlook Graph operations on the `graph` channel. No
  * tokens, Secrets references, or Microsoft URLs cross this boundary.
  */
 

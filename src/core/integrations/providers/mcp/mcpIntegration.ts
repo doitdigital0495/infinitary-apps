@@ -22,10 +22,12 @@ import {
 } from "@shared/integrations";
 import { isMollieAddress } from "@shared/mollie";
 import {
+  editedOutlookRuns,
   isOutlookCommandPrefix,
   isOutlookRuns,
   OUTLOOK_ABOUT,
   OUTLOOK_DATA_FENCE,
+  outlookSpecOf,
 } from "@shared/outlook";
 import { isRentmanAddress } from "@shared/rentman";
 import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
@@ -81,7 +83,16 @@ import { OutlookSignInError } from "./outlookSignIn";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
 import { RENTMAN_ABOUT, rentmanRoute } from "./rentman";
-import { type McpRuns, McpRunsError, parseRuns, runsWithKeys, STAYS_ON_LINE } from "./runs";
+import {
+  isAddress,
+  type McpRuns,
+  McpRunsError,
+  namedRefs,
+  parseRuns,
+  runsAtOf,
+  runsWithKeys,
+  STAYS_ON_LINE,
+} from "./runs";
 import {
   expiryOf,
   type McpChallenge,
@@ -477,6 +488,7 @@ export function mcpIntegration(
       ? { loopbackPort: options.outlookLoopbackPort }
       : {}),
     nameOf,
+    runsOf: (id) => servers.find((entry) => entry.id === id)?.runs,
     setHealth,
     onSignedOut: signedOut,
     isSignedOutError: (error) => error instanceof McpSignedOutError,
@@ -1236,8 +1248,14 @@ export function mcpIntegration(
       name: server.name,
       runs: server.runs,
       ...runsAtOf(server.runs),
-      ...(!isAddress(server.runs) && !isOutlook ? { canEditRuns: true as const } : {}),
-      actions: actionsOf(server, isSlack, isOutlook, isMollie, isRentman),
+      ...(!isAddress(server.runs) ? { canEditRuns: true as const } : {}),
+      actions: actionsOf(
+        server,
+        isSlack,
+        isOutlook && outlook.rowFacts(server.id),
+        isMollie,
+        isRentman,
+      ),
       ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
@@ -1384,8 +1402,16 @@ export function mcpIntegration(
 
     editRuns: async (id, typed, commit) => {
       const before = serverOf(id);
-      if (isOutlookRuns(before.runs) || isOutlookCommandPrefix(typed))
-        throw new McpConnectError(m.integrationsMcpEditUnavailable());
+      if (isOutlookRuns(before.runs) || isOutlookCommandPrefix(typed)) {
+        // Areas and shared mailboxes save as typed with no reconnect; a new area asks
+        // Microsoft for its permissions at the next sign in again.
+        const runs = editedOutlookRuns(before.runs, typed);
+        if (runs === undefined) throw new McpConnectError(m.integrationsMcpEditUnavailable());
+        if (editing.has(id)) throw new McpConnectError(m.integrationsMcpEditChanged());
+        if (before.runs === runs) return;
+        commit(() => save(servers.map((entry) => (entry.id === id ? { ...entry, runs } : entry))));
+        return;
+      }
       const earlier = parseRuns(before.runs);
       const proposed = parseRuns(typed);
       if (earlier.kind !== "program" || proposed.kind !== "program")
@@ -1603,7 +1629,11 @@ export function mcpIntegration(
         ? rentmanRoute(server, action, input)
         : undefined;
       if (routed && "refusal" in routed) return { text: routed.refusal, refused: "invalid" };
-      const tool = routed?.tool ?? server.tools.find((entry) => entry.action === action);
+      // Outlook's actions are its own table's, so a row saved before one existed still runs it.
+      const outlookTool =
+        isOutlookRuns(server.runs) && outlookSpecOf(action) ? { tool: action } : undefined;
+      const tool =
+        routed?.tool ?? outlookTool ?? server.tools.find((entry) => entry.action === action);
       const toolInput = routed?.arguments ?? (input as Record<string, unknown>);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
       const slack = isSlackAddress(server.runs.trim());
@@ -1688,17 +1718,6 @@ export function mcpIntegration(
   };
 }
 
-/** Where a saved line runs, for its row's line; a line that cannot be read names nowhere. */
-function runsAtOf(line: string): Pick<IntegrationConnection, "runsAt"> {
-  try {
-    const runs = parseRuns(line);
-    if (runs.kind === "program") return { runsAt: { kind: "program" } };
-    return { runsAt: { kind: "address", host: new URL(runs.url).host } };
-  } catch {
-    return {};
-  }
-}
-
 /**
  * The library's verdict on a probe that heard no answer with its own id
  * within `wait`; a later request's timeout carries the 60 s default instead.
@@ -1709,33 +1728,10 @@ function isProbeTimeout(error: unknown, wait: number): boolean {
   return data?.timeout === wait;
 }
 
-function isAddress(line: string): boolean {
-  try {
-    return parseRuns(line).kind === "address";
-  } catch {
-    return false;
-  }
-}
-
 /** What a server's 401 said about its sign-in (RFC 9728 §5.1). */
 function challengeOf(response: Response): McpChallenge {
   const { resourceMetadataUrl, scope } = extractWWWAuthenticateParams(response);
   return { ...(resourceMetadataUrl ? { resourceMetadataUrl } : {}), ...(scope ? { scope } : {}) };
-}
-
-/** Every kept key's reference the lines name; undefined when a line cannot be read, since it might name any. */
-function namedRefs(servers: readonly Pick<McpSavedServer, "runs">[]): Set<string> | undefined {
-  const named = new Set<string>();
-  for (const server of servers) {
-    let runs: McpRuns;
-    try {
-      runs = parseRuns(server.runs);
-    } catch {
-      return undefined;
-    }
-    if (runs.kind === "program") for (const ref of Object.values(runs.keys)) named.add(ref);
-  }
-  return named;
 }
 
 function keptWords(state: UseState, name: string, keys: IntegrationKeys): string {
