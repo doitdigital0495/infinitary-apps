@@ -568,6 +568,7 @@
         "!src/core/homeMove/arriveSteps.test.ts",
         "!src/core/homeMove/devicesReach.test.ts",
         "!src/core/homeMove/homeMove.test.ts",
+        "!src/core/homeMove/homeMove.packs.test.ts",
         "!src/core/homeMove/moveReach.test.ts",
         "!src/core/homeMove/outgoingProjectReads.test.ts",
         "!src/core/homeMove/reach.test.ts",
