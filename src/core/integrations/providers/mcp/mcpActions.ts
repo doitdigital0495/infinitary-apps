@@ -183,6 +183,7 @@ function outlookActions(row: OutlookRowFacts): IntegrationActionSpec[] {
     return {
       name: spec.name,
       tool: spec.name,
+      mcpTool: spec.name,
       label: clip(spec.title, 64),
       effect: spec.effect,
       description: spec.description,
