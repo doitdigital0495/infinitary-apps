@@ -69,17 +69,23 @@ export function startHomeAccountUpkeep({
   const { vault, served, refreshCatalogs, antigravity } = own;
   // Models a read brought in or took away, seeded and said once each
   // (modelNews.ts), over every computer's read lists.
-  const reconcileActivation = async () =>
-    reconcileModelNews({
+  // The write is fenced after the await too: a read that began before the
+  // quota stop can reach it while the move copies the record.
+  const reconcileActivation = async () => {
+    if (quota.isStopped) return;
+    const computers = await reportsOf(
+      deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId)),
+    );
+    if (quota.isStopped) return;
+    return reconcileModelNews({
       vault,
       served,
-      computers: await reportsOf(
-        deviceSignIns.deviceIds().map((deviceId) => computerPort.at(deviceId)),
-      ),
+      computers,
       slots,
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
     });
+  };
   homeDevices.attachSignIns(
     computerReported({
       lastSaid: (deviceId) => deviceSignIns.lastSaid(deviceId),
@@ -141,6 +147,7 @@ export function startHomeAccountUpkeep({
       // Claude's catalog read takes the store slot; a rejected allowance read
       // during it defers until the next reading rather than queueing a refresh.
       void sweepAccountLiveness().then(() => {
+        if (quota.isStopped) return;
         void reconcileActivation();
         reconcileFirstRun();
         void served.refreshAll();
@@ -152,6 +159,7 @@ export function startHomeAccountUpkeep({
           () => {
             void step("account-liveness", () =>
               sweepAccountLiveness().then(() => {
+                if (quota.isStopped) return;
                 reconcileFirstRun();
                 return served.refreshAll();
               }),

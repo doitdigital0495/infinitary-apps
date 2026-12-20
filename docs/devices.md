@@ -1123,6 +1123,7 @@ A folder a move of an app version before `home-move-resume` left holds no list o
 ### The stop
 
 Then the old home stops everything it does but its connection: no timer, turn, crewmate or program it started writes the record from here (`quiesce`, `src/core/homeMove/wiring.ts`).
+The stop waits for an allowance reading already inside the sensor and the model-list reads it detached, up to `STOP_WAIT_MS`; a reading that outlasts that wait fails the move before any copy, so the first mate starts again here and no final copy or arrive is sent (`quotaNotQuiet`, `QuotaService.stop`).
 Its connection holds (`HomeConnection.hold`): a change a view asks is refused with "Your first mate is moving to Mac mini.
 Try again once it has.", and a request a computer that runs work asks is left unanswered, so that computer asks it again of the new home, whose record answers it once.
 The old home adds a window for itself to its device list (`DevicePairing.addMovedHome`), so the new home already holds its key, then sends only what changed since the first pass, and the move's list of files last, as JSON lines read one at a time: its first line names the projects, the old home's folders, name and sign-ins, and each later line one file with its size and SHA-256 (`home-move-manifest.jsonl`).

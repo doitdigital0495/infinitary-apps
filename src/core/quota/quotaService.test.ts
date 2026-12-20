@@ -2,7 +2,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { claudeAccessOutcome } from "./outcome";
-import { mergeStaleProviders, QuotaService, STOP_WAIT_MS } from "./quotaService";
+import { mergeStaleProviders, QuotaService } from "./quotaService";
 
 const SNAPSHOT: QuotaSnapshotView = {
   generatedAt: "2026-08-13T20:00:00Z",
@@ -292,7 +292,7 @@ describe("the stop's wait and its limit", () => {
     expect(pending).toHaveBeenCalledTimes(1);
   });
 
-  it("settles after STOP_WAIT_MS when a reading never finishes, and not before", async () => {
+  it("answers false after 150 seconds when a reading never finishes, and not before", async () => {
     vi.useFakeTimers();
     try {
       const service = new QuotaService({
@@ -307,7 +307,7 @@ describe("the stop's wait and its limit", () => {
         settled = true;
         answer = quiet;
       });
-      await vi.advanceTimersByTimeAsync(STOP_WAIT_MS - 1);
+      await vi.advanceTimersByTimeAsync(149_999);
       expect(settled).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       expect(settled).toBe(true);

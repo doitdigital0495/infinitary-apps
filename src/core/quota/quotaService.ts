@@ -66,8 +66,9 @@ export type QuotaServiceOptions = {
 /**
  * The longest a stop waits for a reading already inside the sensor. The
  * slowest bounded work is a Claude renewal (about 90 seconds) or a Recheck
- * that waits on a Keychain prompt (two minutes); past this the move goes on
- * and the late reading's snapshot is still dropped.
+ * that waits on a Keychain prompt (two minutes); past this `stop` answers
+ * false and the home move fails through its recovery path, sending no final
+ * copy, so a late write never misses one.
  */
 export const STOP_WAIT_MS = 150_000;
 
