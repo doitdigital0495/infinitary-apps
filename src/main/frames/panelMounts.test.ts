@@ -449,30 +449,20 @@ describe("a panel mount", () => {
 });
 
 describe("the frame scheme's panel and lib hosts", () => {
-  const libDir = "/app/out/frame-lib";
-  const onDisk: Record<string, Uint8Array> = Object.fromEntries(
-    Object.entries(lib).map(([file, text]) => [
-      `${libDir}/${file}`,
-      new TextEncoder().encode(text),
-    ]),
-  );
-  const read = async (path: string) => {
-    const bytes = onDisk[path];
-    if (!bytes) throw new Error("missing");
-    return bytes;
-  };
-  const hosts = (mounts: FrameMountRegistry) => ({
+  // The lib's files on disk, read by the handler's own reader: on Windows the
+  // lib host asks for backslash paths, which a slash-keyed stand-in never holds.
+  const libDir = graph(lib);
+  const hosts = (mounts: FrameMountRegistry, dir = libDir) => ({
     mounts,
     fonts: {},
     pictures: () => ({ root: "/user/crewmates" }),
-    lib: { dir: libDir, pins: libPins },
+    lib: { dir, pins: libPins },
   });
 
   it("serves a pinned lib file whose bytes still match, as a module an opaque frame may load", async () => {
     const response = await answerFrameRequest(
       "app-frame://lib/chunks/react-a.mjs",
       hosts(new FrameMountRegistry()),
-      read,
     );
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/javascript; charset=utf-8");
@@ -482,15 +472,6 @@ describe("the frame scheme's panel and lib hosts", () => {
   });
 
   it("serves nothing under the lib that is not pinned, or that no longer matches its pin", async () => {
-    const tampered: Record<string, Uint8Array> = {
-      ...onDisk,
-      [`${libDir}/react.mjs`]: new TextEncoder().encode("evil()"),
-    };
-    const readTampered = async (path: string) => {
-      const bytes = tampered[path];
-      if (!bytes) throw new Error("missing");
-      return bytes;
-    };
     for (const url of [
       "app-frame://lib/evil.mjs",
       "app-frame://lib/",
@@ -498,21 +479,21 @@ describe("the frame scheme's panel and lib hosts", () => {
       "app-frame://lib/..%2Fmain%2Findex.js",
       "app-frame://lib/chunks/../boot.mjs/x",
     ]) {
-      const response = await answerFrameRequest(url, hosts(new FrameMountRegistry()), read);
+      const response = await answerFrameRequest(url, hosts(new FrameMountRegistry()));
       expect(response.status, url).toBe(404);
     }
+    const tamperedDir = graph({ ...lib, "react.mjs": "evil()" });
     const drifted = await answerFrameRequest(
       "app-frame://lib/react.mjs",
-      hosts(new FrameMountRegistry()),
-      readTampered,
+      hosts(new FrameMountRegistry(), tamperedDir),
     );
     expect(drifted.status).toBe(404);
     // A build that shipped no lib answers nothing under it.
-    const bare = await answerFrameRequest(
-      "app-frame://lib/boot.mjs",
-      { mounts: new FrameMountRegistry(), fonts: {}, pictures: () => ({ root: "/x" }) },
-      read,
-    );
+    const bare = await answerFrameRequest("app-frame://lib/boot.mjs", {
+      mounts: new FrameMountRegistry(),
+      fonts: {},
+      pictures: () => ({ root: "/x" }),
+    });
     expect(bare.status).toBe(404);
   });
 
@@ -532,7 +513,6 @@ describe("the frame scheme's panel and lib hosts", () => {
     const module = await answerFrameRequest(
       `app-frame://${FIRST_MATE_LIB_HOST}/chunks/react-b.mjs`,
       hosts(mounts),
-      read,
     );
     expect(module.status).toBe(200);
     expect(module.headers.get("content-type")).toBe("text/javascript; charset=utf-8");
@@ -545,13 +525,12 @@ describe("the frame scheme's panel and lib hosts", () => {
       `app-frame://${FIRST_MATE_LIB_HOST}/builtin/activity/panel.mjs`,
       "app-frame://lib-0000000000000000/react.mjs",
     ]) {
-      expect((await answerFrameRequest(url, hosts(mounts), read)).status, url).toBe(404);
+      expect((await answerFrameRequest(url, hosts(mounts))).status, url).toBe(404);
     }
     mounts.unmount("v1");
     const gone = await answerFrameRequest(
       `app-frame://${FIRST_MATE_LIB_HOST}/react.mjs`,
       hosts(mounts),
-      read,
     );
     expect(gone.status).toBe(404);
   });
@@ -566,10 +545,10 @@ describe("the frame scheme's panel and lib hosts", () => {
     });
     await mounts.mountPanel(installedRequest());
     await mounts.mountPanel(builtinRequest);
-    const document = await answerFrameRequest("app-frame://panel-one/", hosts(mounts), read);
+    const document = await answerFrameRequest("app-frame://panel-one/", hosts(mounts));
     expect(document.status).toBe(200);
     expect(document.headers.get("content-security-policy")).toBe(mounts.panelDocument("one")?.csp);
-    const module = await answerFrameRequest("app-frame://panel-one/panel.mjs", hosts(mounts), read);
+    const module = await answerFrameRequest("app-frame://panel-one/panel.mjs", hosts(mounts));
     expect(module.status).toBe(200);
     expect(await module.text()).toBe("export default 1;");
     for (const url of [
@@ -578,11 +557,11 @@ describe("the frame scheme's panel and lib hosts", () => {
       "app-frame://mount/one",
       "app-frame://panel-three/",
     ]) {
-      expect((await answerFrameRequest(url, hosts(mounts), read)).status, url).toBe(404);
+      expect((await answerFrameRequest(url, hosts(mounts))).status, url).toBe(404);
     }
     mounts.unmount("one");
     expect(
-      (await answerFrameRequest("app-frame://panel-one/panel.mjs", hosts(mounts), read)).status,
+      (await answerFrameRequest("app-frame://panel-one/panel.mjs", hosts(mounts))).status,
     ).toBe(404);
   });
 });
