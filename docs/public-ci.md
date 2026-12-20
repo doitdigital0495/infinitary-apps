@@ -183,6 +183,9 @@ Like the agreement check, the triage mark and the timer check out only their own
 
 ### The contributor agreement check
 
+A fork asks for no agreement: the job runs only when `github.repository` is `infinitary-labs/infinitary-apps`, so enabling the workflow in a fork writes no status.
+A fork's branch rule on its default branch must then not require the "Contributor License Agreement" status, which the fork's cutover checks with the rest of its hosted settings (`docs/fork-brand.md`, "Links").
+
 An outside pull request merges only once its author accepted the Contributor License Agreement (`CLA.md`, `CONTRIBUTING.md`).
 `contributor-agreement.yml` sets the commit status "Contributor License Agreement" on each pull request's newest commit, which a branch rule on `main` requires once the project is public (`scripts/contributor-agreement.mjs`):
 

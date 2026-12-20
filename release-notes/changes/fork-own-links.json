@@ -1,9 +1,15 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
       "id": "fork-own-links",
-      "reason": "Fork-only: the fork's feedback, help and project links go to its own repository and Settings says its update check reads only the home's own feed; the project's own builds and release notes are unchanged."
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Feedback, help and project links now go to Miko Crew's own repository",
+      "body": "Reports written with /feedback, the privacy statement, the downloads page and the help on allowance readers now open Miko Crew's own repository instead of the project it is based on. What's new notes no longer ask for a star or point to another project's account on X. In Settings, General, Sharing, the line about the update check now says which copies read the home computer's own update feed and which send no mark.",
+      "noPicture": "The change is where links lead and one line of words in Settings; no layout or control moved.",
+      "noDocsSite": "The docs site belongs to the project Miko Crew is based on; this repository's own docs/fork-brand.md and PRIVACY.md describe the links.",
+      "provenance": { "origin": "change" }
     }
-  ]
+  ],
+  "exclusions": []
 }

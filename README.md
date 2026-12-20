@@ -37,7 +37,7 @@ The iPhone and iPad app on the [App Store](https://apps.apple.com/app/infinitary
 
 ## What leaves your computer
 
-Your work goes to the model provider you chose, and to GitHub or GitLab for a project that lives there. Nothing you write comes to this project. The [privacy statement](PRIVACY.md) has the rest, including the two services that still run on Infinitary's side: phone notifications and the GitHub sign-in.
+Your work goes to the model provider you chose, and to GitHub or GitLab for a project that lives there. Your work does not pass through this project; only a feedback report you review and publish reaches it. The [privacy statement](PRIVACY.md) has the rest, including what still runs on Infinitary's side: phone notifications, the GitHub sign-in and a daily read of the starter model list.
 
 ## Feedback and help
 

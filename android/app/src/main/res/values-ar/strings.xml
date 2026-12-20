@@ -8112,7 +8112,7 @@
     <string name="settingsSharingRecordsWaitingNewest">سجلات القرارات بانتظار الإرسال (أحدث %1$s من %2$s)</string>
     <string name="settingsSharingTerms">الشروط</string>
     <string name="settingsSharingUpdateCheck">أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات Infinitary Labs أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي تُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.</string>
-    <string name="settingsSharingUpdateCheckOwnFeed">أيًّا كان إعداد التشخيص، لا يقرأ التحقق من وجود تحديثات إلا موجز التحديثات على الحاسوب الذي يقيم عليه نائب القبطان، ولا يقرأ موجز Infinitary Labs أبدًا. ويُخبر ذلك الموجز بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">أيًّا كان إعداد التشخيص، يقرأ التحقق من التحديثات في نسخة مثبّتة على Mac أو Linux موجز التحديثات على الحاسوب الذي يقيم عليه نائب القبطان، ويُخبره بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف. أما نسخة Windows فتقرأ ذلك الموجز دون هذه العلامة. والنسخة المشغّلة من المصدر أو المثبّتة عبر Homebrew لا ترسل علامة، وتتحقق من مصدر التحديثات الذي تستخدمه طريقة تثبيتها.</string>
     <string name="settingsSharingWhatWouldLeave">ما الذي سيخرج من %1$s</string>
     <string name="settingsSoundAmbientMusic">موسيقى هادئة</string>
     <string name="settingsSoundAmbientMusicDescription">موسيقى هادئة تُولَّد إجرائيًا على حاسوبك أثناء تشغيلها، فلا تتكرر أبدًا. تتبع الطاقم وترن نغمة عندما ينتظرك شيء.</string>

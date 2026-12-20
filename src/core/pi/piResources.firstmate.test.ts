@@ -1,3 +1,4 @@
+import { BRAND_REPOSITORY_PAGE } from "@shared/brand";
 import { describe, expect, it } from "vitest";
 import { REVIEW_FIX_RULES, renderRigorSection } from "../orchestrator/intentBrief";
 import { renderWake } from "../orchestrator/wakes";
@@ -175,6 +176,11 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
       expect(prompt).toContain("seek a way needing nothing from them");
       expect(prompt).not.toContain("Never ask the captain to do what your tools");
     }
+  });
+
+  it("names the build's own public source, which a fork keeps its own", () => {
+    // Intent: the captain's "completely detach it from the upstream": the first mate is never told upstream's page.
+    expect(core).toContain(`The same source is public at ${BRAND_REPOSITORY_PAGE};`);
   });
 
   it("keeps the dispatch-policy standing rules", () => {

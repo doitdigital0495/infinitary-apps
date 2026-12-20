@@ -6977,7 +6977,7 @@
     <string name="settingsSharingRecordsWaitingNewest">送信待ちの判断記録（%2$s件中、最新の%1$s件）</string>
     <string name="settingsSharingTerms">規約</string>
     <string name="settingsSharingUpdateCheck">診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも Infinitary Labs に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。</string>
-    <string name="settingsSharingUpdateCheckOwnFeed">診断の設定にかかわらず、アップデートの確認が読むのは、一等航海士がいるコンピューターのアップデートフィードだけで、Infinitary Labs のものは読みません。このコンピューターの Infinitary が今日と今月すでに確認したかどうかをそのフィードに伝え、アプリを使っているコンピューターの台数を数えます。ID は含まれません。</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">診断の設定にかかわらず、Mac または Linux にインストールしたコピーのアップデート確認は、一等航海士がいるコンピューターのアップデートフィードを読み、このコンピューターの Infinitary が今日と今月すでに確認したかどうかをそこに伝えます。アプリを使っているコンピューターの台数を数えるためで、ID は含まれません。Windows のコピーはこのマークなしでそのフィードを読みます。ソースから実行したコピーや Homebrew でインストールしたコピーはマークを送らず、そのインストール方法が使うアップデート元を確認します。</string>
     <string name="settingsSharingWhatWouldLeave">%1$s から送られる内容</string>
     <string name="settingsSoundAmbientMusic">アンビエント音楽</string>
     <string name="settingsSoundAmbientMusicDescription">あなたのコンピューターで再生しながらプロシージャル生成する穏やかな音楽なので、ループしません。乗組員の動きに合わせて変わり、あなたを待つものがあるとチャイムが鳴ります。</string>

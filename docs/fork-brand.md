@@ -70,8 +70,9 @@ A fork build sends feedback, help and project links to its own repository, never
   The phone's generated contract carries the same two addresses.
 - `BRAND_DETACHED` switches off the release note's star ask and its closing link to the project's X account, and has Settings, General, Sharing say the update check reads only the home's own feed (`settingsSharingUpdateCheckOwnFeed`).
 - The first mate's prompt names `BRAND_REPOSITORY_PAGE` as where its source is public.
-- `scripts/brand.ts pack` rewrites the install notice's repository and privacy addresses, drops its Discord line and says the update check's mark goes to the server the copy reads (`ownNotice`).
-- The repository's own pages (`README.md`, `NOTICE`, `CONTRIBUTING.md`, `PRIVACY.md`, `.github/ISSUE_TEMPLATE`) say the project is based on Infinitary, is MIT-licensed and is not made by Infinitary Labs; a security report goes to GitHub's private vulnerability reporting, and there is no contributor license agreement.
+- `scripts/brand.ts pack` rewrites the install notice's repository and privacy addresses, drops its Discord line, says the update check's mark goes to the server the copy reads and says release builds from the fork have no diagnostics destination (`ownNotice`).
+  The mark leaves only from an installed Mac or Linux copy; a Windows copy reads the feed without it, and a source or Homebrew copy sends none (`docs/sharing.md`, "The update check's active mark"), so the Settings line and `PRIVACY.md` say that and promise no more.
+- The repository's own pages (`README.md`, `NOTICE`, `CONTRIBUTING.md`, `PRIVACY.md`, `.github/ISSUE_TEMPLATE`) say the project is based on Infinitary, is MIT-licensed and is not made by Infinitary Labs; a security report goes to GitHub's private vulnerability reporting, and there is no contributor license agreement: `contributor-agreement.yml` runs only in the project it belongs to, and the fork's branch rule requires no such status (`docs/public-ci.md`, "The contributor agreement check").
 
 Two services stay with Infinitary for now: the phone alert relay (`PHONE_PUSH_RELAY`) and the GitHub sign-in app (`src/core/forge/providers/github/oauth.ts`).
 The App Store link stays.

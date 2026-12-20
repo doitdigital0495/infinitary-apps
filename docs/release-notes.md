@@ -211,6 +211,7 @@ A run from source on the person's own data records nothing, since its package.js
   The full list groups by area in the `NOTE_AREAS` order, skipping empty ones, features first inside each, then improvements, fixes, removals and maintenance, each tagged with its kind; an entry with no area is under Other changes, and the range line, not the list, names the versions.
   With no highlights the disclosure starts open.
   Between the highlights and the full list, a note may carry the ask to star the project ("The star ask").
+  A fork build sets `BRAND_DETACHED` (`src/shared/brand.ts`): a note it builds carries no star ask and no line on the X account, while a note already saved is reopened as it was first shown.
   It closes on where the notes came from and then, for a note that lists changes, on where to read it again: the Help menu's What’s New (`READ_AGAIN`), and last on a line naming the project's account on X, whose handle alone links to it (`X_PAGE_URL` in `src/shared/releaseTracking.ts`); the words before and after the handle are saved facts, so each window and the phone word them in their own language.
   A note that says nothing is new, or that the notes could not be read, names no way back and no account, because What's new opens the newest note that listed changes ("Reading a note again").
   Catalog text is escaped into these templates; the catalog never supplies markup, and the body carries no script or stylesheet of its own.
@@ -245,6 +246,9 @@ A run from source on the person's own data records nothing, since its package.js
   An unreadable or corrupt version records nothing new and invents no history.
 
 ## The star ask
+
+A fork build never shows it: `BRAND_DETACHED` keeps `starAskDue` from being asked, `StarRead` from reading the star and the closing X line from being drawn (`docs/fork-brand.md`, "Links").
+The rest of this section is how the project's own builds behave.
 
 The captain's INF-6429 choices: a note that lists changes may carry one panel after the highlights, before the full list, asking the person to star the project on GitHub (`src/core/releaseNotes/starAsk.ts`).
 It is never a card, toast or setting of its own, and it offers no reward.

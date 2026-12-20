@@ -11,7 +11,7 @@ Material that is not your own work keeps the copyright and license information i
 ## Reporting a problem or an idea
 
 Open an issue from one of its forms: a problem, an idea or a question.
-Inside the app, `/feedback` in the message box writes a problem or an idea for you, with the app's diagnostics and no personal details, and sends you to this repository's new-issue page.
+Inside the app, `/feedback` in the message box writes a problem or an idea for you, with the app's diagnostics and no personal details, and shows it to you whole. With a GitHub sign-in, one click on its card publishes it as an issue under your own account; without one, the app gives a filled-in link to this repository's "Feedback from the app" issue form, and you publish it yourself. Nothing is published before you choose.
 The maintainer reads each issue and answers with a label, such as `accepted`, `pr-welcome`, `waiting on author`, `duplicate` or `released`.
 
 A pull request adds a release note under `release-notes/changes/` when people using the app will notice the change, or an exclusion with a reason when they will not; a note for a feature, improvement or removal also names the docs site pages the pull request updated in `docsSite`, or says why none needs to in `noDocsSite`. The release-note check fails until it has them (`docs/release-notes.md`).

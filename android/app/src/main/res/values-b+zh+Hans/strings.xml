@@ -6977,7 +6977,7 @@
     <string name="settingsSharingRecordsWaitingNewest">等待发送的决定记录（最新 %1$s 条，共 %2$s 条）</string>
     <string name="settingsSharingTerms">条款</string>
     <string name="settingsSharingUpdateCheck">无论诊断是否开启，检查更新时也会告诉 Infinitary Labs 这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。</string>
-    <string name="settingsSharingUpdateCheckOwnFeed">无论诊断是否开启，检查更新时只会读取你的大副所在那台电脑的更新源，绝不会读取 Infinitary Labs 的。它会告诉该更新源这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">无论诊断是否开启，在 Mac 或 Linux 上安装的副本检查更新时，会读取你的大副所在那台电脑的更新源，并告诉它这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。Windows 副本读取该更新源时不带这个标记。从源码运行或通过 Homebrew 安装的副本不发送标记，而是检查其安装方式所用的更新来源。</string>
     <string name="settingsSharingWhatWouldLeave">会离开 %1$s 的内容</string>
     <string name="settingsSoundAmbientMusic">环境音乐</string>
     <string name="settingsSoundAmbientMusicDescription">在你的电脑上边播放边程序化生成的舒缓音乐，因此从不循环。它随船员的工作变化，有事等你时会轻声提示。</string>

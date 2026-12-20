@@ -107,6 +107,7 @@ describe("the project's own links", () => {
       `The privacy policy is at https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`,
     );
     expect(own).toContain("with no ID, so it can count the computers using Infinitary.");
+    expect(own).not.toContain("so Infinitary Labs, Inc. can see");
   });
 });
 
@@ -243,7 +244,10 @@ describe("packing text outside the bundles", () => {
     expect(command).toContain("infinitary-axi");
     const notice = readFileSync(join(root, "packaging/alpha-notice.txt"), "utf8");
     expect(notice).toContain("Miko Crew is in alpha");
-    expect(notice).toContain("Infinitary Labs, Inc.");
+    // The diagnostics sentence says where release builds send them, not that the company reads them.
+    expect(notice).toContain(
+      "release builds from this project are made with no destination for them",
+    );
     // The project's own links, and no link to the project it was made from (the captain's ask: links go to the fork's repository).
     expect(notice).toContain(`https://github.com/${REPOSITORY}.`);
     expect(notice).toContain(`https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`);
@@ -278,6 +282,16 @@ describe("packing text outside the bundles", () => {
     );
     expect(read(files[2] as string)).toContain(
       '<string name="phoneJoinGetInfinitary">Miko Crew für deinen Computer laden</string>',
+    );
+    // Android spells the apostrophe as a backslash escape; the feedback words still name the fork's project.
+    expect(english).toContain(
+      '<string name="composerHintFeedback">%1$s: tell the Miko Crew project about a problem or an idea</string>',
+    );
+    expect(english).toContain(
+      '<string name="feedbackTaskTitle">Feedback for the Miko Crew project</string>',
+    );
+    expect(english).toContain(
+      '<string name="settingsRunbookFeedbackDescription">Turns /feedback into an issue for the Miko Crew project that you review before it is published.</string>',
     );
   });
 

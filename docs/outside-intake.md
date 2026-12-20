@@ -295,7 +295,7 @@ Everything comes through `github_read` on this project's own paths, fenced as da
 
 - **An issue**: its body, its labels and its newest 20 comments.
   A `/feedback` issue's body ends with the app's diagnostics and a hidden mark; they help find the cause, and a public reply never quotes them.
-- **A pull request**: first the commit statuses on its newest version, "Contributor License Agreement" and "PR raised with Infinitary's Careful review".
+- **A pull request**: first the commit statuses on its newest version, "Contributor License Agreement" and "PR raised with Infinitary's Careful review" (a fork writes the first of them never and requires neither, `docs/public-ci.md`, "The contributor agreement check").
   While either is missing or failing the round skips it unread, because that check already told its author what to do.
   Once both pass it reads the description, the file list and the changes (`/pulls/{number}/files`), up to the size limit ("Which pull requests reach the review"); a larger one is asked to split, or to settle the change in an issue first.
   A file whose changes GitHub does not show in full counts as unread, so the round asks for a split.

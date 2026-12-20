@@ -6977,7 +6977,7 @@
     <string name="settingsSharingRecordsWaitingNewest">보내기를 기다리는 결정 기록(전체 %2$s개 중 최근 %1$s개)</string>
     <string name="settingsSharingTerms">약관</string>
     <string name="settingsSharingUpdateCheck">진단 설정과 관계없이, 업데이트 확인은 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지도 Infinitary Labs에 알려요. 앱을 쓰는 컴퓨터 수를 세기 위해서이고, ID는 담기지 않아요.</string>
-    <string name="settingsSharingUpdateCheckOwnFeed">진단 설정과 관계없이, 업데이트 확인은 일등항해사가 있는 컴퓨터의 업데이트 피드만 읽고 Infinitary Labs의 피드는 읽지 않아요. 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지를 그 피드에 알려 앱을 쓰는 컴퓨터 수를 세요. ID는 담기지 않아요.</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">진단 설정과 관계없이, Mac이나 Linux에 설치된 사본의 업데이트 확인은 일등항해사가 있는 컴퓨터의 업데이트 피드를 읽고, 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지를 그곳에 알려 앱을 쓰는 컴퓨터 수를 세요. ID는 담기지 않아요. Windows 사본은 이 표시 없이 그 피드를 읽어요. 소스에서 실행한 사본이나 Homebrew로 설치한 사본은 표시를 보내지 않고, 설치 방식이 쓰는 업데이트 출처를 확인해요.</string>
     <string name="settingsSharingWhatWouldLeave">%1$s에서 나가게 될 내용</string>
     <string name="settingsSoundAmbientMusic">앰비언트 음악</string>
     <string name="settingsSoundAmbientMusicDescription">이 컴퓨터에서 재생하는 동안 절차적으로 생성하는 잔잔한 음악이라 반복되지 않아요. 선원들의 작업을 따라 바뀌고, 선장님을 기다리는 일이 있으면 차임이 울려요.</string>

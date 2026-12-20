@@ -99,12 +99,12 @@ extension PhoneJourney {
             let address = safari.buttons.matching(activeTab).firstMatch
             let editor = safari.textFields.matching(activeTab).firstMatch
             XCTAssertTrue(address.waitForPresence(timeout: 20), "Safari shows the tab's address field: \(safari.debugDescription)")
-            XCTAssertTrue(waitForPhonePredicate(NSPredicate(format: "value CONTAINS 'getinfinitary.com'"), object: address,
-                                                timeout: 20) == .completed, "The address field shows Infinitary's site: \(safari.debugDescription)")
+            XCTAssertTrue(waitForPhonePredicate(NSPredicate(format: "value CONTAINS 'github.com'"), object: address,
+                                                timeout: 20) == .completed, "The address field shows the fork's repository host: \(safari.debugDescription)")
             // WebKit gives a heading its level as its value, so this is the page's first-level heading, not any matching text.
             let heading = safari.webViews.firstMatch.otherElements
-                .matching(NSPredicate(format: "label == 'Privacy policy' AND (value == '1' OR value == 1)")).firstMatch
-            XCTAssertTrue(heading.waitForPresence(timeout: 30), "The page's heading is the privacy policy: \(safari.debugDescription)")
+                .matching(NSPredicate(format: "label == 'Privacy' AND (value == '1' OR value == 1)")).firstMatch
+            XCTAssertTrue(heading.waitForPresence(timeout: 30), "The page's heading is the privacy statement: \(safari.debugDescription)")
             XCTAssertFalse(safari.webViews.firstMatch.staticTexts["Page not found"].exists, safari.debugDescription)
             tapOnPhone(address)
             let firstUse = safari.scrollViews["UniversalSearchFirstTimeExperienceView"].buttons["Continue"]

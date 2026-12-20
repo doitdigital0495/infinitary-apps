@@ -145,7 +145,7 @@ describe("SharingSectionView", () => {
     for (const view of [OFF, ON, null]) {
       const html = render(view, null);
       expect(html).toContain("data-sharing-update-check");
-      expect(html).toContain(m.settingsSharingUpdateCheck().replaceAll("'", "&#x27;"));
+      expect(html).toContain(m.settingsSharingUpdateCheckOwnFeed().replaceAll("'", "&#x27;"));
     }
   });
 

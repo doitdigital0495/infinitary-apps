@@ -159,7 +159,7 @@ An allowance reader is a command the person gives the account that asks their hu
 - **Who may set it.**
   Only the person's Save in Settings, Intelligence sets it: the row's menu item Allowance reader, or command search's Set an allowance reader, opens the sheet under the row with the command, Check now, Save and Remove.
   Check now runs the command once where the account is and shows what it read, saving nothing.
-  The sheet's See the JSON format opens the docs site's Claude Code access section, in the person's language, which shows what the command prints (`readerFormatPage` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`, through `docsPage` in `src/shared/sitePages.ts`).
+  The sheet's See the JSON format, and the same button in an account's custom connection form, open the repository's English section "An allowance reader", which shows what the command prints (`readerFormatPage` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`, through `repositoryDocsPage` in `src/shared/sitePages.ts`).
   Save shows the whole command and asks again; only Run it and save sets it, on the account's registry row (`AccountRecord.allowanceReader`, additive) through `AccountVault.setAllowanceReader`, which takes only a Claude account.
   No project file, model reply or Claude settings file sets one; the home's order to a computer that runs work carries only that Save, for an account kept there.
   The row offers it only while the account is on Claude Code access (`offersReader`).

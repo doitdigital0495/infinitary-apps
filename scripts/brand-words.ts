@@ -34,7 +34,7 @@ const WORD = /\bInfinitary(s\b|-(?=[A-ZÄÖÜ][a-zäöüß])(?!Active\b|Outside-
  * "Links"). The other languages keep their word for the creator, which the
  * name then reads as the fork's own.
  */
-const OWN_PROJECT = /Infinitary['\u2019]s maker\b/g;
+const OWN_PROJECT = /Infinitary\\?['\u2019]s maker\b/g;
 
 // Private-use marks for an occurrence the swap changes, so the grammar below
 // touches only those and never an article before a name that stays.
@@ -234,5 +234,9 @@ export function ownNotice(text: string, repository: string): string {
     .replace("https://github.com/infinitary-labs/infinitary-apps", () => page)
     .replace("https://getinfinitary.com/privacy", () => `${page}/blob/main/PRIVACY.md`)
     .replace(/ Feedback is welcome on Discord: https:\/\/discord\.gg\/\S+/, () => ` Feedback goes to ${page}/issues.`)
-    .replace("also tells Infinitary Labs, Inc. on that check", "also tells that server on that check");
+    .replace("also tells Infinitary Labs, Inc. on that check", "also tells that server on that check")
+    .replace(
+      "so Infinitary Labs, Inc. can see how many people use the alpha and where setup gets stuck",
+      "so the project could see how many people use the alpha and where setup gets stuck, but release builds from this project are made with no destination for them, so none are sent",
+    );
 }

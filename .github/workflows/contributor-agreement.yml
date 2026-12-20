@@ -36,8 +36,10 @@ concurrency:
 
 jobs:
   check:
-    # A comment on an issue that is not a pull request starts no job.
-    if: ${{ github.event_name == 'pull_request_target' || github.event.issue.pull_request }}
+    # A comment on an issue that is not a pull request starts no job. A fork asks
+    # for no contributor agreement (docs/fork-brand.md, "Links"), so the job
+    # runs only in the project this agreement belongs to, whatever a fork enables.
+    if: ${{ github.repository == 'infinitary-labs/infinitary-apps' && (github.event_name == 'pull_request_target' || github.event.issue.pull_request) }}
     name: ${{ github.event_name == 'issue_comment' && 'Pull request comment' || 'Pull request' }} · Contributor agreement
     runs-on: ubuntu-24.04
     # GitHub refuses a comment on a pull request to a token without pull
