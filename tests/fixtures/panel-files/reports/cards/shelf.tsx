@@ -11,8 +11,10 @@ export default function Shelf({ store, files }: PanelProps) {
     read();
     return store.subscribe(read);
   }, [store]);
+  // The page's own root swaps for the same reason (../panel.tsx): an Android 15 walk that read this
+  // root while it was still empty would otherwise never see the Show buttons added under it.
   return (
-    <div data-fixture-shelf="">
+    <div key={kept.length > 0 ? "kept" : "none"} data-fixture-shelf="">
       {kept.map((file) => (
         <Button
           key={file.id}
