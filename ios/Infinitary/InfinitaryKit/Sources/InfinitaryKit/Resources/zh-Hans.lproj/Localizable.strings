@@ -2923,6 +2923,7 @@
 "panelChangeAmbientMusic" = "环境音乐";
 "panelChangeAmbientOwnStyle" = "你自己的环境音乐风格";
 "panelChangeAutomationEdit" = "编写或修改自动化";
+"panelChangeAutomationLabels" = "更改自动化的标签";
 "panelChangeAutomationPauseAll" = "暂停所有自动化";
 "panelChangeAutomationState" = "暂停或恢复自动化";
 "panelChangeCardSize" = "卡片大小";

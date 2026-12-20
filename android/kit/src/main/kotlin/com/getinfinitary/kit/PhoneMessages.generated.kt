@@ -3043,6 +3043,7 @@ object PhoneMessages {
     fun `panelChangeAmbientMusic`(): String = PhoneWords.format("panelChangeAmbientMusic", listOf())
     fun `panelChangeAmbientOwnStyle`(): String = PhoneWords.format("panelChangeAmbientOwnStyle", listOf())
     fun `panelChangeAutomationEdit`(): String = PhoneWords.format("panelChangeAutomationEdit", listOf())
+    fun `panelChangeAutomationLabels`(): String = PhoneWords.format("panelChangeAutomationLabels", listOf())
     fun `panelChangeAutomationPauseAll`(): String = PhoneWords.format("panelChangeAutomationPauseAll", listOf())
     fun `panelChangeAutomationState`(): String = PhoneWords.format("panelChangeAutomationState", listOf())
     fun `panelChangeCardSize`(): String = PhoneWords.format("panelChangeCardSize", listOf())

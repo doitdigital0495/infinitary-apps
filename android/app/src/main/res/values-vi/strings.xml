@@ -3271,6 +3271,7 @@
     <string name="panelChangeAmbientMusic">Nhạc nền</string>
     <string name="panelChangeAmbientOwnStyle">Phong cách nhạc nền của riêng bạn</string>
     <string name="panelChangeAutomationEdit">Viết hoặc sửa một tự động hóa</string>
+    <string name="panelChangeAutomationLabels">Đổi nhãn của một tự động hóa</string>
     <string name="panelChangeAutomationPauseAll">Tạm dừng mọi tự động hóa</string>
     <string name="panelChangeAutomationState">Tạm dừng hoặc tiếp tục một tự động hóa</string>
     <string name="panelChangeCardSize">Kích thước thẻ</string>

@@ -3271,6 +3271,7 @@
     <string name="panelChangeAmbientMusic">環境音楽</string>
     <string name="panelChangeAmbientOwnStyle">自分の環境音楽スタイル</string>
     <string name="panelChangeAutomationEdit">自動化を作成・変更</string>
+    <string name="panelChangeAutomationLabels">自動化のラベルの変更</string>
     <string name="panelChangeAutomationPauseAll">すべての自動化を一時停止</string>
     <string name="panelChangeAutomationState">自動化の一時停止と再開</string>
     <string name="panelChangeCardSize">カードのサイズ</string>

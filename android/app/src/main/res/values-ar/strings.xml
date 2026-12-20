@@ -3846,6 +3846,7 @@
     <string name="panelChangeAmbientMusic">الموسيقى المحيطة</string>
     <string name="panelChangeAmbientOwnStyle">أنماطك الخاصة من الموسيقى المحيطة</string>
     <string name="panelChangeAutomationEdit">كتابة أتمتة أو تغييرها</string>
+    <string name="panelChangeAutomationLabels">تغيير تسميات أتمتة</string>
     <string name="panelChangeAutomationPauseAll">إيقاف كل الأتمتة مؤقتًا</string>
     <string name="panelChangeAutomationState">إيقاف أتمتة مؤقتًا أو استئنافها</string>
     <string name="panelChangeCardSize">حجم البطاقات</string>

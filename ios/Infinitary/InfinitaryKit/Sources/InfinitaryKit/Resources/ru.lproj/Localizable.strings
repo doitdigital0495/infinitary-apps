@@ -2923,6 +2923,7 @@
 "panelChangeAmbientMusic" = "Фоновая музыка";
 "panelChangeAmbientOwnStyle" = "Ваши стили фоновой музыки";
 "panelChangeAutomationEdit" = "Написать или изменить автоматизацию";
+"panelChangeAutomationLabels" = "Изменить метки автоматизации";
 "panelChangeAutomationPauseAll" = "Поставить на паузу все автоматизации";
 "panelChangeAutomationState" = "Поставить на паузу или возобновить автоматизацию";
 "panelChangeCardSize" = "Размер карточек";

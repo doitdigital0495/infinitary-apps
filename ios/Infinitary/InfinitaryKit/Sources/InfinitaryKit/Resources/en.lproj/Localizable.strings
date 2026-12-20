@@ -2923,6 +2923,7 @@
 "panelChangeAmbientMusic" = "Ambient music";
 "panelChangeAmbientOwnStyle" = "Your own ambient styles";
 "panelChangeAutomationEdit" = "Write or change an automation";
+"panelChangeAutomationLabels" = "Change an automation's labels";
 "panelChangeAutomationPauseAll" = "Pause every automation";
 "panelChangeAutomationState" = "Pause or resume an automation";
 "panelChangeCardSize" = "Card size";

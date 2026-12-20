@@ -2702,6 +2702,7 @@
   {"said":{"m":"panelChangeAmbientMusic"},"words":"Ambient music"},
   {"said":{"m":"panelChangeAmbientOwnStyle"},"words":"Your own ambient styles"},
   {"said":{"m":"panelChangeAutomationEdit"},"words":"Write or change an automation"},
+  {"said":{"m":"panelChangeAutomationLabels"},"words":"Change an automation's labels"},
   {"said":{"m":"panelChangeAutomationPauseAll"},"words":"Pause every automation"},
   {"said":{"m":"panelChangeAutomationState"},"words":"Pause or resume an automation"},
   {"said":{"m":"panelChangeCardSize"},"words":"Card size"},

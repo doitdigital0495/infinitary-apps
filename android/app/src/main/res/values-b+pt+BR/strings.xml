@@ -3501,6 +3501,7 @@
     <string name="panelChangeAmbientMusic">Música ambiente</string>
     <string name="panelChangeAmbientOwnStyle">Seus próprios estilos de música ambiente</string>
     <string name="panelChangeAutomationEdit">Escrever ou alterar uma automação</string>
+    <string name="panelChangeAutomationLabels">Alterar os rótulos de uma automação</string>
     <string name="panelChangeAutomationPauseAll">Pausar todas as automações</string>
     <string name="panelChangeAutomationState">Pausar ou retomar uma automação</string>
     <string name="panelChangeCardSize">Tamanho dos cartões</string>

@@ -3043,6 +3043,7 @@ public enum PhoneMessages {
     public static func `panelChangeAmbientMusic`() -> String { PhoneWords.format("panelChangeAmbientMusic", []) }
     public static func `panelChangeAmbientOwnStyle`() -> String { PhoneWords.format("panelChangeAmbientOwnStyle", []) }
     public static func `panelChangeAutomationEdit`() -> String { PhoneWords.format("panelChangeAutomationEdit", []) }
+    public static func `panelChangeAutomationLabels`() -> String { PhoneWords.format("panelChangeAutomationLabels", []) }
     public static func `panelChangeAutomationPauseAll`() -> String { PhoneWords.format("panelChangeAutomationPauseAll", []) }
     public static func `panelChangeAutomationState`() -> String { PhoneWords.format("panelChangeAutomationState", []) }
     public static func `panelChangeCardSize`() -> String { PhoneWords.format("panelChangeCardSize", []) }
@@ -10773,6 +10774,7 @@ extension PhoneWords {
         "panelChangeAmbientMusic": [],
         "panelChangeAmbientOwnStyle": [],
         "panelChangeAutomationEdit": [],
+        "panelChangeAutomationLabels": [],
         "panelChangeAutomationPauseAll": [],
         "panelChangeAutomationState": [],
         "panelChangeCardSize": [],

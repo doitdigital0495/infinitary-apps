@@ -2923,6 +2923,7 @@
 "panelChangeAmbientMusic" = "الموسيقى المحيطة";
 "panelChangeAmbientOwnStyle" = "أنماطك الخاصة من الموسيقى المحيطة";
 "panelChangeAutomationEdit" = "كتابة أتمتة أو تغييرها";
+"panelChangeAutomationLabels" = "تغيير تسميات أتمتة";
 "panelChangeAutomationPauseAll" = "إيقاف كل الأتمتة مؤقتًا";
 "panelChangeAutomationState" = "إيقاف أتمتة مؤقتًا أو استئنافها";
 "panelChangeCardSize" = "حجم البطاقات";

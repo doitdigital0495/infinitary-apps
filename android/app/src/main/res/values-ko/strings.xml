@@ -3271,6 +3271,7 @@
     <string name="panelChangeAmbientMusic">배경 음악</string>
     <string name="panelChangeAmbientOwnStyle">나만의 배경 음악 스타일</string>
     <string name="panelChangeAutomationEdit">자동화 작성 또는 변경</string>
+    <string name="panelChangeAutomationLabels">자동화 라벨 변경</string>
     <string name="panelChangeAutomationPauseAll">모든 자동화 일시 중지</string>
     <string name="panelChangeAutomationState">자동화 일시 중지 또는 재개</string>
     <string name="panelChangeCardSize">카드 크기</string>

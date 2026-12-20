@@ -2923,6 +2923,7 @@
 "panelChangeAmbientMusic" = "배경 음악";
 "panelChangeAmbientOwnStyle" = "나만의 배경 음악 스타일";
 "panelChangeAutomationEdit" = "자동화 작성 또는 변경";
+"panelChangeAutomationLabels" = "자동화 라벨 변경";
 "panelChangeAutomationPauseAll" = "모든 자동화 일시 중지";
 "panelChangeAutomationState" = "자동화 일시 중지 또는 재개";
 "panelChangeCardSize" = "카드 크기";

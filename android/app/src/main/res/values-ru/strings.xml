@@ -3616,6 +3616,7 @@
     <string name="panelChangeAmbientMusic">Фоновая музыка</string>
     <string name="panelChangeAmbientOwnStyle">Ваши стили фоновой музыки</string>
     <string name="panelChangeAutomationEdit">Написать или изменить автоматизацию</string>
+    <string name="panelChangeAutomationLabels">Изменить метки автоматизации</string>
     <string name="panelChangeAutomationPauseAll">Поставить на паузу все автоматизации</string>
     <string name="panelChangeAutomationState">Поставить на паузу или возобновить автоматизацию</string>
     <string name="panelChangeCardSize">Размер карточек</string>

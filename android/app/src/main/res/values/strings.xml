@@ -3386,6 +3386,7 @@
     <string name="panelChangeAmbientMusic">Ambient music</string>
     <string name="panelChangeAmbientOwnStyle">Your own ambient styles</string>
     <string name="panelChangeAutomationEdit">Write or change an automation</string>
+    <string name="panelChangeAutomationLabels">Change an automation\'s labels</string>
     <string name="panelChangeAutomationPauseAll">Pause every automation</string>
     <string name="panelChangeAutomationState">Pause or resume an automation</string>
     <string name="panelChangeCardSize">Card size</string>

@@ -3271,6 +3271,7 @@
     <string name="panelChangeAmbientMusic">环境音乐</string>
     <string name="panelChangeAmbientOwnStyle">你自己的环境音乐风格</string>
     <string name="panelChangeAutomationEdit">编写或修改自动化</string>
+    <string name="panelChangeAutomationLabels">更改自动化的标签</string>
     <string name="panelChangeAutomationPauseAll">暂停所有自动化</string>
     <string name="panelChangeAutomationState">暂停或恢复自动化</string>
     <string name="panelChangeCardSize">卡片大小</string>
