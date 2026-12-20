@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
+import { createQuotaFetcher } from "../src/core/quota/fetchQuota";
+import { QuotaTransportError } from "../src/core/quota/http";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { copilotUsageUrl } from "../src/core/quota/providers/copilot";
 import { readStandIns } from "../src/core/standIns";
@@ -85,4 +88,48 @@ describe("the hermetic environment", () => {
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
   });
+
+  // INF-14086: a provider's new answer to a made-up sign-in must never fail a
+  // journey, as GitHub's did (INF-14077). The cases come from the app's own
+  // provider list, so one it polls without an address in `hermeticEnv` fails.
+  it.each(
+    QUOTA_PROVIDERS.filter((provider) => provider.sensed).flatMap((provider) => [
+      [provider.label, "subscription", provider] as const,
+      [provider.label, "key", provider] as const,
+    ]),
+  )(
+    "asks a port nothing listens on for the allowance of a %s %s",
+    async (label, signIn, { quotaId, piId }) => {
+      const dir = scratchDir("infinitary-e2e-launch-env-");
+      const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+      const asked: string[] = [];
+      const read = createQuotaFetcher({
+        auth: {
+          accounts: () => [
+            {
+              accountId: "acct_seeded",
+              accountLabel: "Personal",
+              quotaId,
+              piId,
+              providerLabel: label,
+            },
+          ],
+          resolve: async () => ({
+            apiKey: "made-up-sign-in",
+            usingOAuth: signIn === "subscription",
+          }),
+        },
+        http: async (url) => {
+          asked.push(new URL(url).origin);
+          throw new QuotaTransportError("network");
+        },
+        models: () => [],
+        endpoints: readStandIns(false, env).quotaEndpoints,
+      });
+
+      await read();
+
+      expect(asked).toEqual(["http://127.0.0.1:9"]);
+    },
+  );
 });
