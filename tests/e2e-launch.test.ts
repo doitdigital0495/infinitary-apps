@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
+import { copilotUsageUrl } from "../src/core/quota/providers/copilot";
 import { readStandIns } from "../src/core/standIns";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
 import { builtAppDir, hermeticEnv } from "./e2e/launch";
@@ -58,6 +59,20 @@ describe("the hermetic environment", () => {
 
     // Read as the app reads it; with nothing named the sensor asks CLAUDE_USAGE_URL.
     const asked = readStandIns(false, env).quotaEndpoints?.claudeUsageUrl ?? CLAUDE_USAGE_URL;
+
+    expect(new URL(asked).origin).toBe("http://127.0.0.1:9");
+  });
+
+  // INF-14077: GitHub's answer to a made-up Enterprise sign-in changed from
+  // 401 to 422, and the Copilot sign-in journey failed with it.
+  it("sends a seeded Copilot sign-in's allowance read to a port nothing listens on", () => {
+    const dir = scratchDir("infinitary-e2e-launch-env-");
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+
+    // With nothing named the sensor asks the GitHub the account signed in to.
+    const asked =
+      readStandIns(false, env).quotaEndpoints?.copilotUsageUrl ??
+      copilotUsageUrl("https://api.acme.ghe.com");
 
     expect(new URL(asked).origin).toBe("http://127.0.0.1:9");
   });

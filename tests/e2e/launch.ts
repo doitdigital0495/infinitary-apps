@@ -524,6 +524,10 @@ export function hermeticEnv(input: {
     // Anthropic with a made-up token, whose answer (a 429 or a 401) would
     // make the row depend on the network.
     INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/api/oauth/usage",
+    // A seeded Copilot sign-in's allowance read goes there too, never to
+    // GitHub with a made-up token, whose answer would make the row depend on
+    // the network; a spec that serves the read names its own stub in `env`.
+    INFINITARY_COPILOT_USAGE_URL: "http://127.0.0.1:9/copilot_internal/user",
     // An OpenCode Go key's allowance read goes there too, never to OpenCode.
     INFINITARY_OPENCODE_GO_USAGE_URL: "http://127.0.0.1:9/inference/go/v1/usage",
     // A decision asked of Gemini Decision 1 goes there too, never to Google
