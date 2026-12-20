@@ -1,5 +1,5 @@
-import { type McpPolicy, serverAllowed, toolDenied } from "@shared/mcpPolicy";
-import type { IntegrationActionSpec, IntegrationConnection } from "./binding";
+import { type McpPolicy, NO_MCP_POLICY, serverAllowed, toolDenied } from "@shared/mcpPolicy";
+import type { IntegrationActionSpec, IntegrationCaller, IntegrationConnection } from "./binding";
 import { serverBlockedWords, toolDeniedWords } from "./heldWords";
 
 /**
@@ -7,6 +7,16 @@ import { serverBlockedWords, toolDeniedWords } from "./heldWords";
  * "MCP servers"), for the service's call, ask and listing paths. A connection
  * that is not one MCP server, or an action that is not one MCP tool, has none.
  */
+
+/**
+ * The administrator's MCP limits for one caller (docs/managed-policy.md), or the home's with no
+ * caller or no policy source.
+ */
+export function mcpPolicyFor(
+  policyOf: ((caller?: IntegrationCaller) => McpPolicy) | undefined,
+): (caller?: IntegrationCaller) => McpPolicy {
+  return (caller) => policyOf?.(caller) ?? NO_MCP_POLICY;
+}
 
 /** Whether the policy denies this action's MCP tool on its server. */
 export function mcpToolDenied(

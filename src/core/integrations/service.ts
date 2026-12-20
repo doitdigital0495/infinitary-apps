@@ -19,7 +19,6 @@ import {
   integrationRule,
   SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
-import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
 import { FENCE_VALUE_BYTES, type Fence, fenced, fencedAnswer } from "@shared/outsideData";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
@@ -61,7 +60,7 @@ import { saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
 import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
-import { mcpRefusal, mcpToolDenied } from "./mcpLimits";
+import { mcpPolicyFor, mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { FIRSTMATE_READER } from "./outsideReads";
 import { panelRefusalOf, panelUseOf } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
@@ -147,7 +146,11 @@ export class IntegrationsService {
   private readonly names: IntegrationConnectionNames;
   private readonly keeps: IntegrationPlaceKeeps;
 
+  /** The administrator's MCP limits on this caller, or the home's with no caller. */
+  private readonly mcpPolicy: ReturnType<typeof mcpPolicyFor>;
+
   constructor(private readonly options: IntegrationsServiceOptions) {
+    this.mcpPolicy = mcpPolicyFor(options.mcpPolicy);
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
@@ -1766,11 +1769,6 @@ Do not repeat this call; read ${name} to check what happened first.`
       text: `"${wanted}" could mean ${matches.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
       refused: "invalid",
     };
-  }
-
-  /** The administrator's MCP limits on this caller, or the home's with no caller. */
-  private mcpPolicy(caller?: IntegrationCaller): McpPolicy {
-    return this.options.mcpPolicy?.(caller) ?? NO_MCP_POLICY;
   }
 
   private mcpRefused(
