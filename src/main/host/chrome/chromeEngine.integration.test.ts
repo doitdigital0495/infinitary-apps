@@ -75,7 +75,8 @@ vi.mock("node:child_process", async (importOriginal) => {
       if (!standInChromes.scripts.has(file)) return passOn(file, ...rest);
       const [args, options] = rest as [readonly string[], SpawnOptions];
       const child = actual.spawn(process.execPath, [file, ...args], options);
-      standInChromes.running.push(child);
+      // A launch that failed has no pid and never emits exit, only error and close.
+      if (child.pid !== undefined) standInChromes.running.push(child);
       return child;
     },
   };
