@@ -288,6 +288,18 @@ jobs:
         with:
           cache-read-only: true
 
+      # Gradle asks Maven Central again for each file it recorded missing, so a refused download gets seven tries,
+      # written as android.yml writes them, after setup-gradle restored the Gradle home.
+      - name: Give a refused download minutes to recover
+        env:
+          MAX_TENTATIVES: 7
+          INITIAL_BACKOFF_MS: 5000
+        run: |
+          home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$home"
+          printf 'systemProp.org.gradle.internal.repository.%s\n' \
+            "max.tentatives=$MAX_TENTATIVES" "initial.backoff=$INITIAL_BACKOFF_MS" >> "$home/gradle.properties"
+
       - uses: ./.github/actions/android-tailscale
 
       - id: code
@@ -351,6 +363,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           cache-read-only: true
+
+      # Gradle asks Maven Central again for each file it recorded missing, so a refused download gets seven tries,
+      # written as android.yml writes them, after setup-gradle restored the Gradle home.
+      - name: Give a refused download minutes to recover
+        env:
+          MAX_TENTATIVES: 7
+          INITIAL_BACKOFF_MS: 5000
+        run: |
+          home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$home"
+          printf 'systemProp.org.gradle.internal.repository.%s\n' \
+            "max.tentatives=$MAX_TENTATIVES" "initial.backoff=$INITIAL_BACKOFF_MS" >> "$home/gradle.properties"
 
       # The emulator runs at hardware speed only through the kernel's KVM, which the hosted image leaves to root.
       - name: Let the emulator use KVM
