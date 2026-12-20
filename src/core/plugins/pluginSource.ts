@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, resolve, win32 } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv, hostPath } from "../hostEnv";
 import { hostPlatform } from "../platform";
@@ -175,8 +175,12 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
     : await packWithNpm(plan, spec, packed, workDir);
   const unpacked = join(workDir, "unpacked");
   await mkdir(unpacked, { recursive: true });
+  // Windows' own tar.exe, in every Windows 10 since 1803, reads a drive
+  // letter as part of a path; a GNU tar earlier on the search path, such as
+  // Git for Windows' own, reads `C:` as a remote host to connect to.
+  const tar = hostPlatform() === "win32" ? windowsSystemProgram("tar.exe") : "tar";
   try {
-    await run("tar", ["-xzf", join(packed, basename(filename)), "-C", unpacked], workDir);
+    await run(tar, ["-xzf", join(packed, basename(filename)), "-C", unpacked], workDir);
   } catch (error) {
     throw new PluginSourceError(`Could not unpack ${name}@${version}: ${firstLine(error)}`);
   }
@@ -355,10 +359,11 @@ interface PackPlan {
  * install writes itself and names by absolute path: a bare name would be
  * looked up on a path the package can put its own folders on.
  *
- * Windows has no such shell to name. There the install finds the one npm
- * that runs, by absolute script and runtime paths, and every later step uses
- * that pair. On npm 11 or newer the flag holds. On an older npm only a ready-made
- * archive is packed as asked. A registry package is not handed to `npm pack`,
+ * Windows has no such shell to name. There the install starts the npm
+ * launcher a person's `npm` would start (`windowsNpmLauncher`) once, to learn
+ * the one npm that runs by absolute script and runtime paths, and every
+ * later step uses that pair. On npm 11 or newer the flag holds. On an older
+ * npm only a ready-made archive is packed as asked. A registry package is not handed to `npm pack`,
  * which would pick a second fetcher for whatever the registry's answer says,
  * a folder or git address included; see `downloadRegistryArchive`. Anything
  * else, or any answer that cannot be confirmed, is refused before anything is
@@ -371,13 +376,21 @@ async function packPlan(spec: string, workDir: string): Promise<PackPlan> {
     await writeFile(shell, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
     return { file: "npm", prefix: [], spec, flags: ["--script-shell", shell] };
   }
+  const launcher = windowsNpmLauncher();
+  if (!launcher) {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `Could not add ${spec} from npm: no npm was found on this computer's search path.`,
+    );
+  }
   let running: RunningNpm | undefined;
   let reading: SpecReading | undefined;
   try {
-    running = await findRunningNpm(workDir);
+    running = await findRunningNpm(launcher, workDir);
     reading = await readSpec(running, spec, workDir);
-  } catch {
-    // Left unconfirmed: refused below.
+  } catch (error) {
+    // A step that says why it stopped stands; anything else is left unconfirmed, refused below.
+    if (error instanceof PluginSourceError) throw error;
   }
   const refuse = () =>
     new PluginSourceError(
@@ -414,20 +427,24 @@ interface SpecReading {
 }
 
 /**
- * The npm that a next run starts, named by itself: npm tells a script it runs
+ * The npm that `launcher` starts, named by itself: npm tells a script it runs
  * its own script file and the node that runs it, so a global folder or a
- * program name found on a path never stands in for it.
+ * program name found on a path never stands in for it. The script's own
+ * `node` is whichever the search path finds first, which need not be npm's:
+ * Node's npm.cmd starts the node.exe beside it.
  */
-async function findRunningNpm(workDir: string): Promise<RunningNpm> {
+async function findRunningNpm(launcher: string, workDir: string): Promise<RunningNpm> {
   const locate = join(workDir, "locate-npm");
   await mkdir(locate, { recursive: true });
   // i18n-exempt: a script for npm to run, not words for a person
-  const where = 'node -p "JSON.stringify({cli:process.env.npm_execpath,node:process.execPath})"';
+  const where =
+    'node -p "JSON.stringify({cli:process.env.npm_execpath,node:process.env.npm_node_execpath})"';
   await writeFile(
     join(locate, "package.json"),
     JSON.stringify({ name: "locate-npm", version: "0.0.0", scripts: { where } }),
   );
-  const named = JSON.parse(await run("npm", ["run", "where", "--silent"], locate, workDir)) as {
+  const start = launcherStart(launcher);
+  const named = JSON.parse(await run(start.file, start.args, locate, workDir, start.verbatim)) as {
     cli?: unknown;
     node?: unknown;
   };
@@ -442,6 +459,62 @@ async function findRunningNpm(workDir: string): Promise<RunningNpm> {
     throw new Error("npm did not name its own script and runtime");
   }
   return { node, cli, folder: dirname(dirname(cli)), version: "" };
+}
+
+/**
+ * The npm launcher a person's `npm` starts on Windows, by its full path: the
+ * first npm.com, npm.exe, npm.bat or npm.cmd, in PATHEXT's order, in a folder
+ * of the app's search path. Node's own installer puts npm.cmd beside
+ * node.exe, and Node starts no batch file without a shell; a version manager
+ * may put an npm.exe there instead. As in `hostGit`, a folder named relative
+ * to the working directory is skipped and one named from a root without a
+ * drive is qualified before it is checked; a folder in quotes is read
+ * without them, as cmd.exe reads it.
+ */
+function windowsNpmLauncher(): string | undefined {
+  for (const raw of hostPath().split(delimiter)) {
+    const entry = raw.trim().replace(/^"(.*)"$/, "$1");
+    if (!isAbsolute(entry)) continue;
+    const found = programFiles(resolve(entry), "npm", process.env, "win32").find(
+      (file) => /\.(com|exe|bat|cmd)$/i.test(file) && isExecutable(file),
+    );
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** The words the launcher is started with: fixed, so nothing a spec says reaches cmd.exe. */
+const LOCATE_ARGS = ["run", "where", "--silent"];
+
+/**
+ * How the launcher starts: an .exe or .com by itself, a batch file through
+ * the system's own cmd.exe, as Node's `shell` option would start it (`/d`
+ * skips the AutoRun commands the registry may name, `/s` keeps the line
+ * inside the outer quotes as given), with delayed expansion off so a `!`
+ * stays literal. cmd.exe still expands `%NAME%` inside quotes, so a launcher
+ * whose path holds a `%` is refused, never started.
+ */
+function launcherStart(launcher: string): { file: string; args: string[]; verbatim: boolean } {
+  if (!/\.(bat|cmd)$/i.test(launcher)) {
+    return { file: launcher, args: [...LOCATE_ARGS], verbatim: false };
+  }
+  if (/[%"]/.test(launcher)) {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `Could not start the npm at ${launcher}: cmd.exe would not read its path whole.`,
+    );
+  }
+  const cmd = windowsSystemProgram("cmd.exe");
+  const line = `"${launcher}" ${LOCATE_ARGS.join(" ")}`;
+  return { file: cmd, args: ["/d", "/s", "/v:off", "/c", `"${line}"`], verbatim: true };
+}
+
+/**
+ * A program Windows keeps in System32, by its full path, so no program of
+ * the same name on the search path stands in for it.
+ */
+function windowsSystemProgram(name: string): string {
+  return win32.join(process.env.SystemRoot?.trim() || "C:\\Windows", "System32", name);
 }
 
 /**
@@ -541,11 +614,13 @@ function npmEnv(scratch: string): NodeJS.ProcessEnv {
   return env;
 }
 
+/** `verbatim` hands Windows the arguments unquoted, for a cmd.exe line `launcherStart` quoted itself. */
 async function run(
   file: string,
   args: string[],
   cwd: string,
   scratch: string = cwd,
+  verbatim = false,
 ): Promise<string> {
   const command = atUtilityQos(file, args);
   const { stdout } = await execFileAsync(command.file, command.args, {
@@ -553,6 +628,10 @@ async function run(
     env: npmEnv(scratch),
     maxBuffer: 16 * 1024 * 1024,
     timeout: FETCH_TIMEOUT_MS,
+    // The app has no console of its own, so a console program it starts
+    // would open a window of its own on Windows.
+    windowsHide: true,
+    windowsVerbatimArguments: verbatim,
   });
   return stdout;
 }
