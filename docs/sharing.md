@@ -3,8 +3,10 @@
 Roadmap 1.4.
 Diagnostics was turned on by default by the captain's decision of 2026-09-22 ("on from the first cask ... opt-out, disclosed in the notice") and, the same day, widened from one anonymous daily count to the event set below with a random install ID (captain: "i need accurate accounting for user funnel and retention").
 This page is the one home for what may leave this machine for us, and the code that keeps the promise.
-[Infinitary’s privacy policy](https://getinfinitary.com/privacy/) is the published policy for Diagnostics and phone notifications.
-Settings → General → Sharing on the computer and Settings → General on the phone link it (`PRIVACY_POLICY_PAGE` in `src/shared/sitePages.ts`); the policy is published in English only.
+Which policy applies depends on the build.
+A Miko Crew release build (the fork, `BRAND_DETACHED`) is covered by the repository's own `PRIVACY.md`, and the fork's services are named there.
+Infinitary's own policy at [getinfinitary.com/privacy/](https://getinfinitary.com/privacy/) covers the upstream Infinitary build and the upstream services the fork still uses: the phone alert relay, the GitHub sign-in app and the App Store link.
+Settings → General → Sharing on the computer and Settings → General on the phone link the policy of the build they run (`PRIVACY_POLICY_PAGE` in `src/shared/sitePages.ts`, which names the fork's `PRIVACY.md`); each policy is published in English only.
 It does not cover Contribution, which stays hidden and off until approved terms are published.
 Until then this page and the alpha notice (`packaging/alpha-notice.txt`) are what describe the build.
 
@@ -14,7 +16,7 @@ Two switches on Settings → General → Sharing are the only switches that send
 
 | Switch | Default | What leaves | Where it goes today |
 | --- | --- | --- | --- |
-| Diagnostics | **On** - the switch is the opt-out | The allowlisted events below, each with the app version and a random install ID, and nothing else | The endpoint Infinitary Labs, Inc. operates, whose ids a release build carries; a source or dev build has none and sends nowhere |
+| Diagnostics | **On** - the switch is the opt-out | The allowlisted events below, each with the app version and a random install ID, and nothing else | The endpoint Infinitary Labs, Inc. operates for the upstream build, whose ids a release build carries; a Miko Crew release build carries none, so it sends nowhere unless its environment names a destination at launch; a source or dev build has none and sends nowhere |
 | Contribution | Off | Redacted records of the first mate's own decisions: the R2 `decided` task events, in the shapes the corpus export packages, run through the same redaction | Nowhere yet. The switch is absent from every build until the terms are published (`DATA_TERMS.published`), and there is no sender - the seam is `contributionSender` on the service |
 
 Whatever the switches say, the update check an installed copy already makes carries a yes/no active mark ("The update check's active mark" below), and the section says so in a line under them.
@@ -48,7 +50,8 @@ Widening what leaves is an edit to the allowlist, reviewed, and moves `diagnosti
 ### The update check's active mark
 
 The first answered read of the release feed each Pacific day carries one header, `Infinitary-Active: day`, and the first of each Pacific month `Infinitary-Active: day, month`, whatever the Diagnostics switch says.
-It lets Infinitary Labs count the copies in use when Diagnostics is off: the download server passes each mark on as one count with no address, ID or version, stores nothing, and counts nothing for a request without a mark.
+It lets the operator of the feed the copy reads count the copies in use when Diagnostics is off: for the upstream build that is the download server Infinitary Labs runs, which passes each mark on as one count with no address, ID or version, stores nothing, and counts nothing for a request without a mark.
+A Miko Crew copy reads the home computer's own feed instead, so its mark goes to that feed and to no server of Infinitary Labs (`BRAND_DETACHED`, `docs/fork-brand.md`, "Links"); `PRIVACY.md` says the same.
 Days and months are Pacific, the stats page's own day, so a copy counts at most once a day there.
 
 - `src/core/update/activeMark.ts` owns it: `createActiveMarks(dataRoot)` answers the mark the next read carries, or none once the day is marked.
