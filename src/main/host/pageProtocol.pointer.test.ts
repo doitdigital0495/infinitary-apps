@@ -11,6 +11,7 @@ import {
   protocolState,
   restream,
   screencast,
+  streamAgain,
   streamCapture,
   streamUnwatched,
   whileStreamed,
@@ -46,6 +47,7 @@ function chrome() {
   const calls: string[] = [];
   const watched: HostBrowserFrame[] = [];
   let streaming: string | undefined;
+  let started: (format: string) => void = () => undefined;
   let frame = 0;
   /** Requests that answer with the page's next frame. */
   const waiting: (() => void)[] = [];
@@ -74,6 +76,7 @@ function chrome() {
         }
         streaming = String(params.format);
         calls.push(`stream ${streaming} ${params.maxWidth}x${params.maxHeight}`);
+        started(streaming);
         queueMicrotask(draw);
         return {} as T;
       }
@@ -123,6 +126,15 @@ function chrome() {
     commands: protocolCommands(shared, state),
     streaming: () => streaming,
     draw,
+    /** Run as each stream starts, before its first frame. */
+    onStream: (run: (format: string) => void) => {
+      started = run;
+    },
+    /** A new document commits; a stream asked for while it did may go with the old one. */
+    commit: (endsStream: boolean) => {
+      calls.push("new document");
+      if (endsStream) streaming = undefined;
+    },
     watch: () => {
       state.watcher = (seen) => watched.push(seen);
       screencast(send, state);
@@ -244,6 +256,63 @@ describe("pointer input on a page Chrome draws only while its picture stream run
       "mouseMoved",
       "mousePressed",
       "mouseReleased",
+      "stop",
+    ]);
+  });
+
+  it("asks for the stream again for the input once a new document is in, and for none once it ends", async () => {
+    const page = chrome();
+    const input = whileStreamed(page.send, page.state, async () => {
+      await page.commands.hover(POINT);
+      page.commit(true);
+      // As the engine does when Chrome tells of the new document.
+      streamAgain(page.send, page.state);
+      await page.commands.click(POINT);
+    });
+    expect(await answeredAtOnce(input)).toBeUndefined();
+    page.commit(true);
+    streamAgain(page.send, page.state);
+    expect(page.calls).toEqual([
+      "stream jpeg 640x400",
+      "mouseMoved",
+      "new document",
+      "stream jpeg 640x400",
+      "mouseMoved",
+      "mousePressed",
+      "mouseReleased",
+      "stop",
+      "new document",
+    ]);
+    expect(page.streaming()).toBeUndefined();
+  });
+
+  it("leaves a picture's stream alone when a new document comes in during the input", async () => {
+    const page = chrome();
+    page.onStream((format) => {
+      if (format !== "png") return;
+      page.commit(false);
+      streamAgain(page.send, page.state);
+    });
+    const input = whileStreamed(page.send, page.state, () =>
+      streamCapture(
+        page.send,
+        page.state,
+        async () => null,
+        { fullPage: false },
+        new AbortController().signal,
+      ),
+    );
+    const picture = await answeredAtOnce(input);
+    expect(picture === WAITING ? WAITING : picture?.png.equals(PNG)).toBe(true);
+    // No stream asked of Chrome over the picture's.
+    expect(page.calls).toEqual([
+      "stream jpeg 640x400",
+      "two frames",
+      "stop",
+      "stream png 640x400",
+      "new document",
+      "stop",
+      "stream jpeg 640x400",
       "stop",
     ]);
   });

@@ -1013,6 +1013,16 @@ export async function restream(send: ProtocolSend, state: ProtocolState): Promis
 }
 
 /**
+ * Ask the page's own stream again once a new document is in, since a stream
+ * asked for while one commits may go with the old one: for a watcher, and
+ * for pointer input holding it unless a picture's stream runs, which starts
+ * the page's own stream again once the picture is taken.
+ */
+export function streamAgain(send: ProtocolSend, state: ProtocolState): void {
+  if (state.watcher || (state.streamHolds > 0 && !state.picture)) screencast(send, state);
+}
+
+/**
  * A view stopped watching the page: its stream stops, unless pointer input
  * still holds it, which stops it as that input ends.
  */

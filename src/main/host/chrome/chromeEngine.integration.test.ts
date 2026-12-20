@@ -128,6 +128,10 @@ addEventListener("keydown", () => { counts.keys++; });
 document.getElementById("list").addEventListener("scrollend", () => { counts.scrolls++; });
 let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();
 </script>`,
+  // The busy page's first spot, which the page puts in as it draws its
+  // first frame, as a page built by its own script does, and which counts
+  // the clicks that reach it.
+  "/pointer-late": `<!doctype html><title>Pointer late</title><style>body{margin:0} .spot{width:300px;height:120px;margin:20px;background:#30a46c}</style><script>window.counts = { clicks: 0 }; addEventListener("click", (event) => { if (event.target.id === "here") counts.clicks++; }); requestAnimationFrame(() => { const spot = document.createElement("div"); spot.className = "spot"; spot.id = "here"; spot.setAttribute("role", "button"); spot.setAttribute("aria-label", "Here"); (document.body ?? document.documentElement).append(spot); });</script>`,
 };
 
 /**
@@ -496,6 +500,74 @@ async function captainPress(page: HostBrowserPage, name: string): Promise<void> 
   }
 }
 
+/**
+ * The busy page in its minimized window, and how a pointer case times one
+ * input on it.
+ */
+async function pointerPage() {
+  const { open, recorded } = await opening();
+  const running = engine();
+  const page = await running.open(open);
+  await page.load(local("/pointer"));
+  const reading = running.pages()[0];
+  if (!reading) throw new Error("no page");
+  const counts = async (): Promise<Record<string, number>> =>
+    JSON.parse(String(await reading.evaluate("JSON.stringify(window.counts)")));
+  const centre = async (name: string): Promise<{ x: number; y: number }> => {
+    const box = await page.box(await targetNamed(page, name, "button"));
+    if (!box) throw new Error(`${name} has no box`);
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  /**
+   * On Windows, wait until Chrome holds the page back again, as after any
+   * stretch of frames nobody sees: a frame the page asks for then takes half
+   * a second or more. Chrome elsewhere keeps drawing a minimized window.
+   */
+  const slowed = async (): Promise<void> => {
+    if (process.platform !== "win32") return;
+    for (const ends = performance.now() + 8_000; performance.now() < ends; ) {
+      const at = performance.now();
+      await reading.evaluate("new Promise((done) => requestAnimationFrame(() => done(true)))");
+      if (performance.now() - at >= 500) return;
+    }
+    throw new Error("Chrome never held the page back, so no input here shows the wait");
+  };
+  /**
+   * One input, timed alone: it answers within its bound, the count it should
+   * raise rises, and Chrome's window stays minimized before and all through it.
+   */
+  const trial = async (
+    action: string,
+    count: string,
+    bound: number,
+    run: () => Promise<unknown>,
+  ): Promise<void> => {
+    const before = (await counts())[count] ?? 0;
+    let ended = false;
+    let shown = 0;
+    const watching = (async () => {
+      while (!ended) if (await reading.shown()) shown += 1;
+    })();
+    const at = performance.now();
+    try {
+      await run();
+    } finally {
+      ended = true;
+    }
+    const ms = Math.round(performance.now() - at);
+    await watching;
+    const landed = ((await counts())[count] ?? 0) > before;
+    // The run's own transcript of each input's time, read on the computer that ran it.
+    console.info(JSON.stringify({ action, ms, landed, shown }));
+    expect({ action, slow: ms >= bound, landed }).toEqual({ action, slow: false, landed: true });
+    // On Linux a window manager brings Chrome's minimized window out at the
+    // first mouse press, with or without the picture stream: a defect of its
+    // own, outside the wait this case times.
+    if (process.platform !== "linux") expect({ action, shown }).toEqual({ action, shown: 0 });
+  };
+  return { page, reading, recorded, counts, centre, slowed, trial };
+}
+
 describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", () => {
   it("opens a page in this computer's Chrome that sites see as Google Chrome, not automation", async () => {
     const { open } = await opening();
@@ -672,69 +744,84 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
   // answer about as fast as a key press, with the page's window still
   // minimized. Chrome there never draws a minimized window, so a busy page
   // soon gets about one frame a second, and the wait for the page to draw,
-  // each mouse move and each wheel wait for its next frame.
-  it("answers a hover, click, drag and wheel on a busy page about as fast as a key press, its window minimized", async () => {
-    const { open } = await opening();
-    const running = engine();
-    const page = await running.open(open);
-    await page.load(local("/pointer"));
-    const reading = running.pages()[0];
-    if (!reading) throw new Error("no page");
-    const counts = async (): Promise<Record<string, number>> =>
-      JSON.parse(String(await reading.evaluate("JSON.stringify(window.counts)")));
-    const centre = async (name: string): Promise<{ x: number; y: number }> => {
-      const box = await page.box(await targetNamed(page, name, "button"));
-      if (!box) throw new Error(`${name} has no box`);
-      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    };
-    // A drag's fourteen moves and a scroll's own end take longer than one move.
-    const bound = (action: string): number =>
-      action === "drag" || action === "scroll" ? 1_000 : 500;
-    /** One input, timed alone: it answers within its bound, the count it should raise rises, and the window stays minimized. */
-    const timed = async (action: string, count: string, run: () => Promise<unknown>) => {
-      const before = (await counts())[count] ?? 0;
-      const at = performance.now();
-      await run();
-      const ms = Math.round(performance.now() - at);
-      const row = {
-        action,
-        ms,
-        landed: ((await counts())[count] ?? 0) > before,
-        shown: await reading.shown(),
-      };
-      // The run's own transcript of each input's time, read on the computer that ran it.
-      console.info(JSON.stringify(row));
-      expect({ action, slow: ms >= bound(action), landed: row.landed }).toEqual({
-        action,
-        slow: false,
-        landed: true,
-      });
-      // On Linux a window manager brings Chrome's minimized window out at the
-      // first mouse press, with or without the picture stream: a defect of its
-      // own, outside the wait this case times.
-      if (process.platform !== "linux")
-        expect({ action, shown: row.shown }).toEqual({ action, shown: false });
-    };
-    // As between a crewmate's commands, the page draws frames nobody sees,
-    // which on Windows holds it to about one frame a second.
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
-    for (let round = 0; round < 3; round++) {
-      const here = await centre("Here");
-      const there = await centre("There");
-      const from = await targetNamed(page, "Here", "button");
-      const to = await targetNamed(page, "There", "button");
-      await timed("hover", "here", () => page.hover(here));
-      await timed("hover", "there", () => page.hover(there));
-      await timed("click", "clicks", () => page.click(here));
-      await timed("key", "keys", () => page.press("Escape"));
-      await timed("drag", "drags", () => page.drag(from, to));
-      await timed("scroll", "scrolls", () => page.scroll("down"));
-      await timed("scroll", "scrolls", () => page.scroll("up"));
+  // each mouse move and each wheel wait for its next frame. Each input
+  // starts from a page Chrome holds back again, so none rides the frames
+  // the input before it left.
+  it("answers each hover on a busy page within half a second, its window minimized", {
+    timeout: 30_000,
+  }, async () => {
+    const { page, centre, slowed, trial } = await pointerPage();
+    const here = await centre("Here");
+    const there = await centre("There");
+    for (const [count, point] of [
+      ["here", here],
+      ["there", there],
+      ["here", here],
+    ] as const) {
+      await slowed();
+      await trial("hover", count, 500, () => page.hover(point));
     }
-    // Chrome drops a pointer event that reaches a new document before its first frame.
-    await page.load(local("/pointer"));
-    const fresh = await centre("Here");
-    await timed("click on a new document", "clicks", () => page.click(fresh));
+    page.close();
+  });
+
+  it("answers each click on a busy page within half a second, as a key press does, its window minimized", {
+    timeout: 30_000,
+  }, async () => {
+    const { page, centre, slowed, trial } = await pointerPage();
+    const here = await centre("Here");
+    for (let round = 0; round < 3; round++) {
+      await slowed();
+      await trial("click", "clicks", 500, () => page.click(here));
+    }
+    await slowed();
+    await trial("key", "keys", 500, () => page.press("Escape"));
+    page.close();
+  });
+
+  // A drag's fourteen moves and a scroll's own end take longer than one move.
+  it("answers each drag and wheel scroll on a busy page within a second, its window minimized", {
+    timeout: 30_000,
+  }, async () => {
+    const { page, slowed, trial } = await pointerPage();
+    const from = await targetNamed(page, "Here", "button");
+    const to = await targetNamed(page, "There", "button");
+    await slowed();
+    await trial("drag", "drags", 1_000, () => page.drag(from, to));
+    await slowed();
+    await trial("scroll", "scrolls", 1_000, () => page.scroll("down"));
+    await slowed();
+    await trial("scroll", "scrolls", 1_000, () => page.scroll("up"));
+    page.close();
+  });
+
+  // Chrome drops a pointer event that reaches a new document before its
+  // first frame, so pointer input waits for the page to draw. Each click
+  // goes as soon as Chrome tells of the new document, from the same site and
+  // from another, which Chrome opens in a process of its own. Without the
+  // wait most of these clicks still land, so there are twelve.
+  it("holds a click sent as a new document comes in until the page draws, then lands it within half a second", {
+    timeout: 30_000,
+  }, async () => {
+    const { page, reading, recorded, counts, centre } = await pointerPage();
+    const here = await centre("Here");
+    const sites = [local(""), `http://localhost:${site.port}`];
+    for (let round = 0; round < 12; round++) {
+      const told = recorded.navigated.length;
+      const loading = page.load(`${sites[round % 2]}/pointer-late`);
+      // Read with no pause between reads, so the click goes before the page can draw.
+      while (recorded.navigated.length === told) {
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      const at = performance.now();
+      await page.click(here);
+      const ms = Math.round(performance.now() - at);
+      expect(await loading).toEqual({ ok: true, status: 200 });
+      const { clicks } = await counts();
+      // The run's own transcript of each click's time, read on the computer that ran it.
+      console.info(JSON.stringify({ action: "click on a new document", ms, clicks }));
+      expect({ round, slow: ms >= 500, clicks }).toEqual({ round, slow: false, clicks: 1 });
+    }
+    if (process.platform !== "linux") expect(await reading.shown()).toBe(false);
     page.close();
   });
 
