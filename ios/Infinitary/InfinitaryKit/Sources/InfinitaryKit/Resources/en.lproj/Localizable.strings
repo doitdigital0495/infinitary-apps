@@ -1655,6 +1655,7 @@
 "devicesMoveProgramMissing" = "%3$@ starts %2$@, which %1$@ does not have. Install it there, or change the server's command in Settings, Integrations, after the move.";
 "devicesMoveProject" = "Packing and sending your project to %1$@.";
 "devicesMoveProjects" = "Packing and sending project %3$@ of %2$@ to %1$@.";
+"devicesMoveQuotaNotQuiet" = "An allowance reading did not finish in time, so the record could not be copied safely.";
 "devicesMoveReachAt" = "At %1$@: %2$@.";
 "devicesMoveReachDeviceNone" = "%2$@ could not reach %1$@ at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.";
 "devicesMoveReachDevices" = "%2$@ reached %1$@, so they can reach your first mate there after the move.";

@@ -198,6 +198,124 @@ describe("QuotaService", () => {
       providers: [{ status: "ok", windows: [{ percentRemaining: 80 }] }],
     });
   });
+
+  it("saves and broadcasts nothing for a refresh still running when the clock stops, and keeps ticking again after a restart", async () => {
+    // docs/devices.md, "The stop": nothing the service started writes after it stops.
+    const db = openInMemoryDatabase();
+    const broadcast = vi.fn();
+    let release: () => void = () => {};
+    const refresh = vi.fn(
+      () =>
+        new Promise<{ snapshot: QuotaSnapshotView; catalog: typeof CATALOG }>((resolve) => {
+          release = () => resolve({ snapshot: SNAPSHOT, catalog: CATALOG });
+        }),
+    );
+    const onInterval = vi.fn();
+    const service = new QuotaService({ refresh, db, broadcast, onInterval, now: () => 5000 });
+    const running = service.refresh("pushed");
+    service.stop();
+    release();
+    await running;
+    expect(broadcast).not.toHaveBeenCalled();
+    expect(service.latest()).toBeUndefined();
+
+    // A refresh asked after the stop never reaches the sensor.
+    refresh.mockClear();
+    await service.refresh("pushed");
+    expect(refresh).not.toHaveBeenCalled();
+
+    vi.useFakeTimers();
+    try {
+      service.start();
+      await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+      expect(onInterval).toHaveBeenCalledTimes(1);
+      service.stop();
+      await vi.advanceTimersByTimeAsync(10 * 60 * 1000);
+      expect(onInterval).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("stopping the quota clock", () => {
+  it("settles only once a reading already inside the sensor has finished, so the move's last copy waits for its writes", async () => {
+    // Intent: a stop waits for a reading already in the sensor before the record is copied.
+    const events: string[] = [];
+    let release: () => void = () => {};
+    const refresh = vi.fn(
+      () =>
+        new Promise<{ snapshot: QuotaSnapshotView; catalog: typeof CATALOG }>((resolve) => {
+          release = () => {
+            events.push("sensor wrote");
+            resolve({ snapshot: SNAPSHOT, catalog: CATALOG });
+          };
+        }),
+    );
+    const service = new QuotaService({
+      refresh,
+      db: openInMemoryDatabase(),
+      broadcast: vi.fn(),
+      now: () => 5000,
+    });
+    void service.refresh("pushed");
+    const stopped = service.stop().then(() => events.push("stop settled"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(events).toEqual([]);
+    release();
+    await stopped;
+    expect(events).toEqual(["sensor wrote", "stop settled"]);
+    await expect(service.stop()).resolves.toBe(true);
+  });
+});
+
+describe("the stop's wait and its limit", () => {
+  const stuck = () =>
+    new Promise<{ snapshot: QuotaSnapshotView; catalog: typeof CATALOG }>(() => {});
+
+  it("also waits for work the reading detached", async () => {
+    let finishPending: () => void = () => {};
+    const pending = vi.fn(() => new Promise<void>((resolve) => (finishPending = resolve)));
+    const service = new QuotaService({
+      refresh: async () => ({ snapshot: SNAPSHOT, catalog: CATALOG }),
+      db: openInMemoryDatabase(),
+      broadcast: vi.fn(),
+      pending,
+    });
+    await service.refresh("pushed");
+    let settled = false;
+    const stopped = service.stop().then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(settled).toBe(false);
+    finishPending();
+    await stopped;
+    expect(pending).toHaveBeenCalledTimes(1);
+  });
+
+  it("answers false after 150 seconds when a reading never finishes, and not before", async () => {
+    vi.useFakeTimers();
+    try {
+      const service = new QuotaService({
+        refresh: stuck,
+        db: openInMemoryDatabase(),
+        broadcast: vi.fn(),
+      });
+      void service.refresh("pushed");
+      let settled = false;
+      let answer: boolean | undefined;
+      void service.stop().then((quiet) => {
+        settled = true;
+        answer = quiet;
+      });
+      await vi.advanceTimersByTimeAsync(149_999);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(settled).toBe(true);
+      expect(answer).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("mergeStaleProviders", () => {

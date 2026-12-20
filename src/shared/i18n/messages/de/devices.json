@@ -204,6 +204,7 @@
   "devicesMoveProgramMissing": "{server} startet {program}, das auf {computer} fehlt. Installiere es dort oder ändere nach dem Umzug den Befehl des Servers unter Einstellungen, Integrationen.",
   "devicesMoveProject": "Dein Projekt wird gepackt und an {computer} gesendet.",
   "devicesMoveProjects": "Projekt {index} von {count} wird gepackt und an {computer} gesendet.",
+  "devicesMoveQuotaNotQuiet": "Eine Kontingentabfrage wurde nicht rechtzeitig fertig, daher konnte der Datensatz nicht sicher kopiert werden.",
   "devicesMoveReachAt": "Unter {address}: {why}.",
   "devicesMoveReachDeviceNone": "{device} hat {computer} unter keiner der Adressen erreicht, die er deinen Geräten geben würde, und erreicht deinen ersten Offizier dort nach dem Umzug vielleicht nicht. Jetzt umziehen geht trotzdem.",
   "devicesMoveReachDevices": "{devices} haben {computer} erreicht und erreichen deinen ersten Offizier dort nach dem Umzug.",

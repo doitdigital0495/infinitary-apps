@@ -1655,6 +1655,7 @@
 "devicesMoveProgramMissing" = "%3$@ inicia %2$@, que %1$@ no tiene. Instálalo allí o cambia el comando del servidor en Configuración, Integraciones, después de la mudanza.";
 "devicesMoveProject" = "Empaquetando y enviando tu proyecto a %1$@.";
 "devicesMoveProjects" = "Empaquetando y enviando el proyecto %3$@ de %2$@ a %1$@.";
+"devicesMoveQuotaNotQuiet" = "Una lectura de la cuota no terminó a tiempo, así que no se pudo copiar el registro con seguridad.";
 "devicesMoveReachAt" = "En %1$@: %2$@.";
 "devicesMoveReachDeviceNone" = "%2$@ no pudo llegar a %1$@ en ninguna de las direcciones que daría a tus dispositivos, así que quizá no llegue a tu primer oficial allí después de la mudanza. Mudar ahora sigue disponible.";
 "devicesMoveReachDevices" = "%2$@ llegaron a %1$@, así que podrán llegar a tu primer oficial allí después de la mudanza.";

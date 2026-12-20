@@ -201,6 +201,7 @@
   "devicesMoveProgramMissing": "{server}은(는) {program}을(를) 실행하지만 {computer}에는 없어요. 그곳에 설치하거나, 이동 후 설정, 연동에서 서버의 명령을 바꾸세요.",
   "devicesMoveProject": "프로젝트를 묶어 {computer}에 보내는 중이에요.",
   "devicesMoveProjects": "프로젝트 {count}개 중 {index}번째를 묶어 {computer}에 보내는 중이에요.",
+  "devicesMoveQuotaNotQuiet": "사용량 한도 읽기가 제시간에 끝나지 않아 기록을 안전하게 복사할 수 없었습니다.",
   "devicesMoveReachAt": "{address}: {why}.",
   "devicesMoveReachDeviceNone": "{device}이(가) 기기에 알려 줄 주소 중 어디에서도 {computer}에 연결하지 못해, 옮긴 뒤 그곳의 일등항해사에 연결하지 못할 수 있어요. 지금 옮기기는 그대로 쓸 수 있어요.",
   "devicesMoveReachDevices": "{devices}이(가) {computer}에 연결했어요. 옮긴 뒤에도 그곳의 일등항해사에 연결할 수 있어요.",

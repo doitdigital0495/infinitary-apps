@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   HOME_ABANDON_ORDER,
+  HOME_ARRIVE_ORDER,
   HOME_HOLDS_ORDER,
   HOME_LOCK_ORDER,
   HOME_MOVE_MANIFEST,
@@ -24,10 +25,14 @@ import {
   ROOMY,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
+import { quiesceServices } from "../../../tests/helpers/quiesceServices";
 import { DeviceOutOfReachError } from "../connection/connection";
+import { QuotaService } from "../quota/quotaService";
 import { readStandbyLock } from "../standby/lock";
+import { openInMemoryDatabase } from "../storage/db";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
 import { sha256Of } from "./packs";
+import { quiesce } from "./wiring";
 import { HOME_MOVE_WORDS } from "./words";
 
 // The move's git runs at the test run's own priority (docs/test-cohorts.md, "Budgets").
@@ -526,5 +531,81 @@ describe("what a later move leaves alone on the destination", () => {
     expect(readFileSync(laid).equals(bytes)).toBe(true);
     const held = await readStandbyLock(lock);
     expect(held !== "unavailable" && held?.publicKey).toBe(key);
+  });
+});
+
+// Intent: no final copy or arrive order leaves before the last quota write, and
+// a write that outlasts the stop's wait sends neither (docs/devices.md, "The stop").
+describe("the move's stop with the real quota drain", () => {
+  /**
+   * A move whose stop is the production `quiesce` over a real quota service
+   * holding one detached write that the test finishes with `release`, or never.
+   */
+  function drained(stopWaitMs: number) {
+    const events: string[] = [];
+    let stopping = false;
+    let release: () => void = () => {};
+    const quota = new QuotaService({
+      refresh: async () => {
+        throw new Error("no reading");
+      },
+      db: openInMemoryDatabase(),
+      broadcast: () => {},
+      stopWaitMs,
+      pending: () => new Promise<void>((resolve) => (release = resolve)),
+    });
+    const services = quiesceServices(() => quota.stop());
+    const old = oldHome();
+    const to = destination();
+    const { outgoing, progress, handOvers } = move(old, to, {
+      quiesce: () => {
+        stopping = true;
+        return quiesce(services, () => {});
+      },
+      ask: async (_id, channel, args) => {
+        if (stopping && channel === HOME_PACK_ORDER) events.push("pack");
+        if (stopping && channel === HOME_ARRIVE_ORDER) events.push("arrive");
+        const answer = await to.incoming.answer(
+          channel as HomeMoveOrderChannel,
+          JSON.parse(JSON.stringify(args)),
+        );
+        return JSON.parse(JSON.stringify(answer));
+      },
+    });
+    return {
+      events,
+      outgoing,
+      progress,
+      handOvers,
+      stopped: () => stopping,
+      write: () => {
+        events.push("write");
+        release();
+      },
+    };
+  }
+
+  it("sends the first final pack and the arrive order only after the last quota write", async () => {
+    const { events, outgoing, progress, stopped, write } = drained(60_000);
+    await outgoing.start("mini");
+    await vi.waitFor(() => expect(stopped()).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(events).toEqual([]);
+    write();
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(events[0]).toBe("write");
+    expect(events).toContain("pack");
+    expect(events).toContain("arrive");
+  });
+
+  it("sends no final pack or arrive order and starts the first mate again here when a write outlasts the wait", async () => {
+    const { events, outgoing, progress, handOvers } = drained(100);
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({
+      stage: "failed",
+      text: expect.stringContaining(HOME_MOVE_WORDS.quotaNotQuiet()),
+    });
+    expect(events).toEqual([]);
+    expect(handOvers).toEqual([null]);
   });
 });

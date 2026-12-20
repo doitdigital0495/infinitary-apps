@@ -173,6 +173,8 @@ export function startHomeQuota(options: {
   copies?: () => readonly BudgetCopy[];
   /** Each computer that runs work, through the computer port (`ComputerPort.at`); absent, none. */
   computers?: () => readonly Pick<Computer, "place" | "signIns">[];
+  /** Each tick of the quota clock, for reads that ride it. */
+  onInterval?: () => void;
 }): HomeQuota {
   const { db, own, auth } = options;
   const { vault, served, allowance } = own;
@@ -410,6 +412,8 @@ export function startHomeQuota(options: {
       });
   const quota = new QuotaService({
     refresh: allowance.reading(quotaRefresh),
+    pending: allowance.settled,
+    ...(options.onInterval ? { onInterval: options.onInterval } : {}),
     db,
     // The fixture seam (dev/e2e) supplies its own catalog; only the real
     // fetcher's catalog is rebuilt when a read lands.

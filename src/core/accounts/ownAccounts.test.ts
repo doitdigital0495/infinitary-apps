@@ -12,7 +12,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { absentKeychain } from "../host";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
-import { createOwnAccounts } from "./ownAccounts";
+import { createOwnAccounts, ownAllowance } from "./ownAccounts";
 
 // INF-8661 part 10: the home and a computer that runs work build their own
 // sign-ins with one function, differing only in whether macOS may ask, so the
@@ -117,5 +117,30 @@ describe.each([
     expect(signIn.refreshes()).toBeGreaterThan(0);
     expect(meter).toEqual([]);
     await settled;
+  });
+});
+
+describe("the allowance's detached model-list reads", () => {
+  it("are waited for by `settled`, so a stop can have them written before the record is copied", async () => {
+    // Intent: a stop waits for the model-list reads a reading detached before the record is copied.
+    let finishRetry: () => void = () => {};
+    const retry = new Promise<void>((resolve) => (finishRetry = resolve));
+    const allowance = ownAllowance(
+      { vault: {}, served: { retryDeferred: () => retry }, readAccount: async () => {} } as never,
+      {
+        access: async () => undefined,
+        configDir: () => "/none",
+        keychain: absentKeychain,
+        mayAsk: false,
+      },
+    );
+    await allowance.reading(async () => ({ snapshot: {}, catalog: {} }) as never)("demand");
+    let settled = false;
+    const waiting = allowance.settled().then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(settled).toBe(false);
+    finishRetry();
+    await waiting;
+    expect(settled).toBe(true);
   });
 });

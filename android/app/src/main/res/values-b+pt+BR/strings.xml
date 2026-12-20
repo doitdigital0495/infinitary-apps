@@ -2018,6 +2018,7 @@
     <string name="devicesMoveProgramMissing">%3$s inicia %2$s, que não existe em %1$s. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.</string>
     <string name="devicesMoveProject">Empacotando e enviando seu projeto para %1$s.</string>
     <string name="devicesMoveProjects">Empacotando e enviando o projeto %3$s de %2$s para %1$s.</string>
+    <string name="devicesMoveQuotaNotQuiet">Uma leitura da cota não terminou a tempo, então o registro não pôde ser copiado com segurança.</string>
     <string name="devicesMoveReachAt">Em %1$s: %2$s.</string>
     <string name="devicesMoveReachDeviceNone">%2$s não alcançou %1$s em nenhum dos endereços que daria aos seus dispositivos, então talvez não alcance seu imediato lá depois da mudança. Mudar agora continua disponível.</string>
     <string name="devicesMoveReachDevices">%2$s alcançaram %1$s, então alcançarão seu imediato lá depois da mudança.</string>

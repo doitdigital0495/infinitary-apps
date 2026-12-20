@@ -201,6 +201,7 @@
   "devicesMoveProgramMissing": "{server} は {program} を起動しますが、{computer} にはありません。そこにインストールするか、移動後に 設定、連携 でサーバーのコマンドを変更してください。",
   "devicesMoveProject": "プロジェクトをまとめて {computer} へ送っています。",
   "devicesMoveProjects": "プロジェクト {count} 件中 {index} 件目をまとめて {computer} へ送っています。",
+  "devicesMoveQuotaNotQuiet": "利用枠の読み取りが時間内に終わらなかったため、記録を安全にコピーできませんでした。",
   "devicesMoveReachAt": "{address}：{why}。",
   "devicesMoveReachDeviceNone": "{device} は、デバイスに渡すどのアドレスでも {computer} に接続できませんでした。そのため、移動後にそこで一等航海士に接続できないかもしれません。今すぐ移すはそのまま使えます。",
   "devicesMoveReachDevices": "{devices} は {computer} に接続できました。移動後もそこで一等航海士に接続できます。",

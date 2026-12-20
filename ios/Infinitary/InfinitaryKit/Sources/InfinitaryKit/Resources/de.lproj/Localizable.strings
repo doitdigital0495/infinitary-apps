@@ -1655,6 +1655,7 @@
 "devicesMoveProgramMissing" = "%3$@ startet %2$@, das auf %1$@ fehlt. Installiere es dort oder ändere nach dem Umzug den Befehl des Servers unter Einstellungen, Integrationen.";
 "devicesMoveProject" = "Dein Projekt wird gepackt und an %1$@ gesendet.";
 "devicesMoveProjects" = "Projekt %3$@ von %2$@ wird gepackt und an %1$@ gesendet.";
+"devicesMoveQuotaNotQuiet" = "Eine Kontingentabfrage wurde nicht rechtzeitig fertig, daher konnte der Datensatz nicht sicher kopiert werden.";
 "devicesMoveReachAt" = "Unter %1$@: %2$@.";
 "devicesMoveReachDeviceNone" = "%2$@ hat %1$@ unter keiner der Adressen erreicht, die er deinen Geräten geben würde, und erreicht deinen ersten Offizier dort nach dem Umzug vielleicht nicht. Jetzt umziehen geht trotzdem.";
 "devicesMoveReachDevices" = "%2$@ haben %1$@ erreicht und erreichen deinen ersten Offizier dort nach dem Umzug.";

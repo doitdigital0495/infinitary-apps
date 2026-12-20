@@ -44,6 +44,7 @@ import { pinnedReach, pinnedReachThrough } from "./reach";
 import { HOME_MOVING } from "./record";
 import { moveSecretsHost } from "./secrets";
 import { askSignInsAgain } from "./signInAgain";
+import { HOME_MOVE_WORDS } from "./words";
 
 /** External local MCP programs a home move checks on the target computer (skips built-in Outlook rows). */
 export function localMcpServers(
@@ -76,7 +77,7 @@ export function localMcpServers(
  * timer, turn, crewmate or program it started writes the record from here.
  * The rest goes with the process, which the move ends.
  */
-async function quiesce(services: CoreServices, stopCopies: () => void): Promise<void> {
+export async function quiesce(services: CoreServices, stopCopies: () => void): Promise<void> {
   // The copies on other computers stop following before the last copy.
   stopCopies();
   services.jobs.disposeAll();
@@ -91,12 +92,16 @@ async function quiesce(services: CoreServices, stopCopies: () => void): Promise<
   services.taskCommands?.close();
   void services.integrations.dispose();
   services.taskProtocol.dispose();
-  services.quota.stop();
+  const quotaSettled = services.quota.stop();
   const usageSent = services.stopLivenessSweep();
   services.personal.dispose();
   services.sql.dispose();
   services.automaticPlacement.dispose();
   await Promise.all([firstmate, crew, placedCopies, services.recordReader.dispose(), usageSent]);
+  const quotaQuiet = await quotaSettled;
+  // A reading still writing past its limit could change the record after the
+  // copy: the move fails here, which starts the first mate again whole.
+  if (!quotaQuiet) throw new Error(HOME_MOVE_WORDS.quotaNotQuiet());
 }
 
 /**

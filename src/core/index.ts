@@ -333,7 +333,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // Every MCP server program the app started stops with it.
       void services.integrations.dispose();
       services.taskProtocol.dispose();
-      services.quota.stop();
+      void services.quota.stop();
       const usageSent = services.stopLivenessSweep();
       services.personal.dispose();
       // The query process holds a read snapshot while it runs: stop it.
