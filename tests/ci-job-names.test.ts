@@ -549,13 +549,19 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
   {
     file: "contributor-agreement.yml",
     trigger: "Pull request",
-    scenario: { github: { event_name: "pull_request_target" } },
+    scenario: {
+      github: { event_name: "pull_request_target", repository: "infinitary-labs/infinitary-apps" },
+    },
   },
   {
     file: "contributor-agreement.yml",
     trigger: "Pull request comment",
     scenario: {
-      github: { event_name: "issue_comment", event: { issue: { pull_request: { url: "u" } } } },
+      github: {
+        event_name: "issue_comment",
+        repository: "infinitary-labs/infinitary-apps",
+        event: { issue: { pull_request: { url: "u" } } },
+      },
     },
   },
   // The check-file flag (check-file-flag.yml, docs/public-ci.md "Outside
