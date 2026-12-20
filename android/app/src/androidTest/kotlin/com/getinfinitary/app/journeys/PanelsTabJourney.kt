@@ -24,8 +24,9 @@ import kotlin.math.abs
  * exactly once, comes back to a computer that started again with a re-read, stays folded across a relaunch, shows the
  * computer's stop as a dot on the title's line whose details hold Retry, and leaves with the tab once removed; its title
  * row's buttons ask it and put its note on Home, which follows a write while it shows, counts a second put-up and leaves
- * on Hide; its taps open the seeded task's record and start a message; the self-deciding panel opens the tab only once it
- * says it shows, and its frame reaches neither the message bridge, the network, the parent page's origin nor a socket;
+ * on Hide; its taps open the seeded task's record, which Escape on Panels leaves open under Tasks while one Back press
+ * there leaves the app, and start a message; the self-deciding panel opens the tab only once it says it shows, and its frame
+ * reaches neither the message bridge, the network, the parent page's origin nor a socket;
  * the runbook and Automation panels draw with Tasks and Activity left out; the desk's unasked change writes
  * nothing and its tap queues the task naming the panel; Batches' Pause and Resume change the computer's record.
  *
@@ -257,8 +258,48 @@ class PanelsTabJourney : TalkJourney() {
         pressCtrl(KeyEvent.KEYCODE_4)
         pressPage("Open the task")
         requireWords(By.res("task-record-title"), "Check the phone connection", "The panel's tap opens the seeded task's record", 20_000)
+        verifyEscapeOnPanels()
         tap(By.res("record-back"))
         requireThat(waitForGone(By.res("task-record-title")), "The record's back closes it")
+        verifyBackOnPanels()
+    }
+
+    /**
+     * Escape on Panels leaves alone the record Tasks keeps open, as on Home (docs/android.md, "Tasks, Activity and the
+     * record"): Panels draws no record, so its keys never close one nobody can see.
+     */
+    private fun verifyEscapeOnPanels() {
+        panelsOverTheRecord()
+        device.pressKeyCode(KeyEvent.KEYCODE_ESCAPE)
+        device.waitForIdle()
+        tab("tasks")
+        requireWords(By.res("task-record-title"), "Check the phone connection", "Escape on Panels left the record open under Tasks")
+    }
+
+    /**
+     * One Back press on Panels leaves the app while Tasks keeps a record open (docs/android.md, "Tasks, Activity and the
+     * record"). Android may end the window or keep it behind the launcher, so the app is launched afresh after.
+     */
+    private fun verifyBackOnPanels() {
+        pressCtrl(KeyEvent.KEYCODE_4)
+        pressPage("Open the task")
+        requireWords(By.res("task-record-title"), "Check the phone connection", "The panel's tap opens the seeded task's record", 20_000)
+        panelsOverTheRecord()
+        back()
+        requireSoon("One Back press on Panels leaves the app") { device.currentPackageName != PACKAGE }
+        relaunch()
+    }
+
+    /**
+     * Panels over the record the panel's tap opened under Tasks, reached by tapping Home and then Panels: a tab's shortcut
+     * closes the record, and Home hands the keyboard to the workspace, so Escape and Back reach its handler on Panels too.
+     */
+    private fun panelsOverTheRecord() {
+        tab("home")
+        tab("panels")
+        requireSoon("The tap opens Panels") { selected(PANELS_TAB) }
+        requireVisible(header("phone-tally"), "the tally's title")
+        requireAbsent(By.res("task-record-title"), "Panels draws no record")
     }
 
     /**
