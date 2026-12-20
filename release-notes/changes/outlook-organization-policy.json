@@ -6,13 +6,13 @@
       "area": "settings",
       "title": "Your organization's MCP server policy covers Outlook",
       "body": "On a computer whose organization allows only some MCP servers, Outlook is now held to the same list: it is matched by its command, a blocked Outlook row shows Blocked by your organization and offers Remove, and no Microsoft sign-in opens for it. A tool the policy blocks, such as saving drafts, is marked and refused.",
-      "docsSite": ["manage-in-your-organization"],
-      "picture": {
-        "dark": "outlook-organization-policy-dark.webp",
-        "light": "outlook-organization-policy-light.webp",
-        "alt": "The Connections list in Settings with the Outlook row marked Blocked by your organization in red, its held note saying the policy does not allow this MCP server, and its three tools listed without a sign-in prompt."
+      "docsSite": [
+        "manage-in-your-organization"
+      ],
+      "provenance": {
+        "origin": "change"
       },
-      "provenance": { "origin": "change" }
+      "noPicture": "Its picture is out of date and is not in this release; the row is described above until a new one is taken."
     }
   ],
   "exclusions": []
