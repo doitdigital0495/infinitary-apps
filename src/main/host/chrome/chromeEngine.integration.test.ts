@@ -501,6 +501,21 @@ async function captainPress(page: HostBrowserPage, name: string): Promise<void> 
 }
 
 /**
+ * On Windows, wait until Chrome holds the page back again, as after any
+ * stretch of frames nobody sees: a frame the page asks for then takes half
+ * a second or more. Chrome elsewhere keeps drawing a minimized window.
+ */
+async function slowed(reading: ReturnType<ChromeEngine["pages"]>[number]): Promise<void> {
+  if (process.platform !== "win32") return;
+  for (const ends = performance.now() + 8_000; performance.now() < ends; ) {
+    const at = performance.now();
+    await reading.evaluate("new Promise((done) => requestAnimationFrame(() => done(true)))");
+    if (performance.now() - at >= 500) return;
+  }
+  throw new Error("Chrome never held the page back, so no input here shows the wait");
+}
+
+/**
  * The busy page in its minimized window, and how a pointer case times one
  * input on it.
  */
@@ -517,20 +532,6 @@ async function pointerPage() {
     const box = await page.box(await targetNamed(page, name, "button"));
     if (!box) throw new Error(`${name} has no box`);
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  };
-  /**
-   * On Windows, wait until Chrome holds the page back again, as after any
-   * stretch of frames nobody sees: a frame the page asks for then takes half
-   * a second or more. Chrome elsewhere keeps drawing a minimized window.
-   */
-  const slowed = async (): Promise<void> => {
-    if (process.platform !== "win32") return;
-    for (const ends = performance.now() + 8_000; performance.now() < ends; ) {
-      const at = performance.now();
-      await reading.evaluate("new Promise((done) => requestAnimationFrame(() => done(true)))");
-      if (performance.now() - at >= 500) return;
-    }
-    throw new Error("Chrome never held the page back, so no input here shows the wait");
   };
   /**
    * One input, timed alone: it answers within its bound, the count it should
@@ -565,7 +566,7 @@ async function pointerPage() {
     // own, outside the wait this case times.
     if (process.platform !== "linux") expect({ action, shown }).toEqual({ action, shown: 0 });
   };
-  return { page, reading, recorded, counts, centre, slowed, trial };
+  return { page, reading, recorded, counts, centre, slowed: () => slowed(reading), trial };
 }
 
 describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", () => {
@@ -792,6 +793,54 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     await slowed();
     await trial("scroll", "scrolls", 1_000, () => page.scroll("up"));
     page.close();
+  });
+
+  // The crewmate waits for the whole answer, which reads the page again a
+  // moment after a key press or a hover, and after a click only once up to
+  // two seconds pass with no page change (docs/task-browser.md, "Reading what
+  // changed"). Each answer starts from a page Chrome holds back again, where a
+  // held-back hover or click would add a second or two of its own.
+  it("answers a crewmate's hover about as soon as its key press, and its click within its wait for a page change, its window minimized", {
+    timeout: 30_000,
+  }, async () => {
+    const running = engine();
+    const evidence = scratchDir("chrome-reply-evidence-");
+    const browsers = new TaskBrowsers({
+      host: { open: (input) => running.open(input) },
+      evidenceDir: () => evidence,
+    });
+    try {
+      const browser = browsers.forTask("t1");
+      const opened = await browser.navigate({ url: local("/pointer") });
+      const ref = /button "Here" \[(g\d+:e\d+)\]/.exec(opened.text)?.[1];
+      if (!ref) throw new Error(`no ref for Here in: ${opened.text}`);
+      const reading = running.pages()[0];
+      if (!reading) throw new Error("no page");
+      const counts = async (): Promise<Record<string, number>> =>
+        JSON.parse(String(await reading.evaluate("JSON.stringify(window.counts)")));
+      const replies: Record<string, number> = {};
+      for (const [action, count, input] of [
+        ["key", "keys", { action: "press", key: "Escape" }],
+        ["hover", "here", { action: "hover", ref }],
+        ["click", "clicks", { action: "click", ref }],
+      ] as const) {
+        await slowed(reading);
+        const before = (await counts())[count] ?? 0;
+        const at = performance.now();
+        await browser.act(input);
+        replies[action] = Math.round(performance.now() - at);
+        const landed = ((await counts())[count] ?? 0) > before;
+        expect({ action, landed }).toEqual({ action, landed: true });
+      }
+      // The run's own transcript of each answer's time, read on the computer that ran it.
+      console.info(JSON.stringify({ replies }));
+      const { key = 0, hover = 0, click = 0 } = replies;
+      expect(hover - key).toBeLessThan(500);
+      expect(click - key).toBeLessThan(2_500);
+      if (process.platform !== "linux") expect(await reading.shown()).toBe(false);
+    } finally {
+      browsers.closeAll();
+    }
   });
 
   // Chrome drops a pointer event that reaches a new document before its
