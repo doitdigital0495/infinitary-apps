@@ -116,6 +116,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | keyring (a Linux secret store's) | trousseau | The store's own container for secrets, as GNOME Keyring names it. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Recherche, Consultation, Reproduction, Réalisation, Correction, Entretien, Revue, Opération, Indéterminé | The singular of Usage's kinds; step label « 1 Type ». |
 | Knowledge (the panel) | Connaissances | The panel's name: "Ouvrir Connaissances". |
+| label (a name an automation carries to group it) | étiquette | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | fusionner | |
 | Leave (a device) | Quitter | |
 | level (a model's slot) | niveau | "slot" is never said: "Niveaux des modèles", "en {level}". |

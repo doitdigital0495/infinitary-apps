@@ -84,6 +84,7 @@ import type {
   ThisMac,
 } from "./devices";
 import type { DictationSettings } from "./dictation";
+import type { EboekhoudenConnectInput } from "./eboekhouden";
 import type { CrewCounts, FmEvent } from "./events";
 import type { FeedLine } from "./feed";
 import type { FileViewAnswer } from "./fileViewer";
@@ -461,6 +462,8 @@ export type FirstmateApi = {
     apply: (id: string, commit: string) => Promise<AutomationRule | null>;
     /** The captain's edit or clear of a rule's notes; makes no new revision. */
     saveNotes: (id: string, text: string) => Promise<AutomationNotes | null>;
+    /** Replace a rule's labels; makes no new revision (docs/automation.md, "Labels"). */
+    setLabels: (id: string, labels: string[]) => Promise<AutomationRule>;
     pauseAll: () => Promise<{ paused: number }>;
     delete: (id: string) => Promise<{ id: string }>;
     /** The jobs kept running past their task's close (docs/leftover-programs.md, "Kept running"). */
@@ -1498,6 +1501,10 @@ export type FirstmateApi = {
     secret: (id: string, slot: string, value: string | null) => Promise<IntegrationsView>;
     /** Keep the person's own client from the file they dropped or pasted (Google's). */
     keepClient: (kind: IntegrationKind, file: string) => Promise<IntegrationsView>;
+    /** e-Boekhouden's API token, kept as a hidden Secrets entry (docs/integrations.md, "e-Boekhouden"). */
+    eboekhouden: {
+      connect: (input: EboekhoudenConnectInput) => Promise<IntegrationsView>;
+    };
     /** Read-only Bank accounts over Enable Banking (docs/integrations.md, "Banks"). */
     bank: {
       prepare: () => Promise<BankAppPrepareResponse>;

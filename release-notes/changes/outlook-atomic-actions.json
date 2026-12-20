@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "outlook-atomic-actions",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Outlook gets a separate switch for each thing it can do",
+      "body": "Outlook now offers 25 actions, each with its own switch: read mail, save drafts (nothing is ever sent), move, archive, mark, flag and categorize mail, create folders, delete to Deleted Items, look up people and your calendar, and manage the automatic reply and inbox rules. Delete, the automatic reply and rules start off, and a rule never forwards mail. Setup, and Change what Outlook can reach on the row afterwards, let you tick which extra areas to ask Microsoft for and list shared mailboxes. Existing connections keep working.",
+      "picture": {
+        "dark": "outlook-atomic-actions-dark.webp",
+        "light": "outlook-atomic-actions-light.webp",
+        "alt": "Outlook setup's Also ask for group with four ticked areas (shared mailboxes, people, calendar, mailbox settings) and a shared mailbox address field"
+      },
+      "docsSite": [
+        "integrations"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

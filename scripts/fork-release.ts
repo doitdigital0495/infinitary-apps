@@ -9,10 +9,15 @@
  *       [--main-ref <ref>] [--repo <dir>] [--existing-tags <list>] [--upstream-tags <list>]
  *   node scripts/fork-release.ts assemble --version <v> --source-commit <sha>
  *       --rollback-version <v> --rollback-tag <tag> --rollback-commit <sha>
- *       --deb <path> --windows-exe <path> --windows-zip <path> --out <dir>
+ *       --deb <path> --windows-exe <path> --windows-zip <path> --android-apk <path> --out <dir>
  *       --build-run-id <n> --build-run-attempt <n> --windows-checks fresh|hosted
  *       [--release-source <path>] [--fork-commits-file <path>]
  *   node scripts/fork-release.ts verify-bundle --dir <dir> --version <v> --source-commit <sha>
+ *
+ * The Android app's release build (`docs/android.md`, "Fork releases"):
+ *   node scripts/fork-release.ts android-version-code --version <v>
+ *   node scripts/fork-release.ts check-android --apk <path> --version <v> --keystore <path> --mapping <path>
+ *       [--sdk <dir>]
  *
  * The publish mode's gate, each reading GitHub's own answers the job saved:
  *   node scripts/fork-release.ts find-draft --releases <ndjson> --version <v>
@@ -33,6 +38,7 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -342,11 +348,132 @@ export function expectedAssetNames(version: string) {
     deb: `infinitary-${version}-linux-amd64.deb`,
     windowsExe: `Infinitary-${version}-windows-x64-setup.exe`,
     windowsZip: `Infinitary-${version}-windows-x64.zip`,
+    androidApk: `infinitary-${version}-android.apk`,
     downloadsArchive: `infinitary-${version}-downloads.tar.gz`,
     buildsFeed: "infinitary-builds.json",
     manifest: "fork-release-manifest.json",
     sums: "SHA256SUMS",
   };
+}
+
+/** Play and Android refuse a version code above this (developer.android.com, "Version your app"). */
+const LARGEST_ANDROID_VERSION_CODE = 2_100_000_000;
+
+/**
+ * The Android version code of a fork release: it rises with every release and stays above the 1 of the first file
+ * (docs/android.md, "Fork releases"). Android installs an update only when its code is higher than the installed one's,
+ * so the code is the version's own order: major, minor, patch, then the fork alpha's place in its range (alpha.9001 is 1).
+ * 0.8.19-alpha.9001 is 8019001, and the widest version the fields hold, 20.99.999-alpha.9999, is 2099999999.
+ */
+export function androidVersionCode(version: string): number {
+  validateForkVersion(version);
+  const parsed = parseSemver(version);
+  const major = Number(parsed?.major);
+  const minor = Number(parsed?.minor);
+  const patch = Number(parsed?.patch);
+  const place = Number(parsed?.prerelease[1]) - (MIN_FORK_ALPHA - 1);
+  if (major > 20 || minor > 99 || patch > 999 || place > 999) {
+    throw new Error(
+      `Version ${version} is beyond what an Android version code holds: major up to 20, minor up to 99, patch up to 999 and alpha up to ${MIN_FORK_ALPHA + 998}.`,
+    );
+  }
+  const code = ((major * 100 + minor) * 1000 + patch) * 1000 + place;
+  if (code <= 1 || code > LARGEST_ANDROID_VERSION_CODE) {
+    throw new Error(`Version ${version} makes version code ${code}, outside 2 to ${LARGEST_ANDROID_VERSION_CODE}.`);
+  }
+  return code;
+}
+
+export const ANDROID_PACKAGE = "com.getinfinitary.app";
+
+/**
+ * What keeps a built Android file from joining a fork release, from the tools' own answers: aapt2's badging, apksigner's
+ * verdict with the certificates it reads, and the SHA-256 of the certificate android/app/debug.keystore holds. The file
+ * must be this version, not debuggable, signed once with that certificate (the one the app's card alerts depend on, so a
+ * phone keeps its join when it updates from the first file), and built through R8, whose mapping the build kept.
+ */
+export function androidApkProblems(options: {
+  version: string;
+  badging: string;
+  apksigner: string;
+  keystoreCertificate: string;
+  mapping: { size: number } | null;
+}): string[] {
+  const problems: string[] = [];
+  const head = /^package: name='([^']*)' versionCode='([^']*)' versionName='([^']*)'/m.exec(options.badging);
+  if (!head) {
+    problems.push("The file's badging names no package, version code and version name.");
+  } else {
+    const [, name, code, versionName] = head;
+    const wantCode = androidVersionCode(options.version);
+    if (name !== ANDROID_PACKAGE) problems.push(`The file is package ${name}, not ${ANDROID_PACKAGE}.`);
+    if (Number(code) !== wantCode) problems.push(`The file's version code is ${code}, not ${wantCode}.`);
+    if (versionName !== options.version) problems.push(`The file's version name is ${versionName}, not ${options.version}.`);
+  }
+  if (/^application-debuggable/m.test(options.badging)) problems.push("The file is debuggable.");
+  if (!/^Verifies$/m.test(options.apksigner)) problems.push("apksigner does not verify the file's signature.");
+  const signers = /^Number of signers: (\d+)$/m.exec(options.apksigner)?.[1];
+  if (signers !== "1") problems.push(`The file has ${signers ?? "no count of"} signers, not one.`);
+  // Build-tools 36 and later print "V2 Signer: certificate SHA-256 digest" per signature scheme; older ones print
+  // "Signer #1 certificate SHA-256 digest". One certificate signing under several schemes is still one certificate.
+  const certificates = [
+    ...new Set(
+      [
+        ...options.apksigner.matchAll(
+          /^(?:Signer #\d+|V\d(?:\.\d)? Signer:) certificate SHA-256 digest: ([0-9a-f]{64})$/gm,
+        ),
+      ].map((match) => match[1]),
+    ),
+  ];
+  if (certificates.length !== 1 || certificates[0] !== options.keystoreCertificate) {
+    problems.push(
+      `The file is signed with certificate ${certificates.join(", ") || "none"}, not android/app/debug.keystore's ${options.keystoreCertificate}.`,
+    );
+  }
+  if (!options.mapping || options.mapping.size === 0) {
+    problems.push("The build kept no R8 mapping, so R8 did not shrink the file.");
+  }
+  return problems;
+}
+
+function androidBuildTool(sdk: string, tool: string): string {
+  const folders = readdirSync(join(sdk, "build-tools")).sort((a, b) =>
+    a.localeCompare(b, "en", { numeric: true }),
+  );
+  const newest = folders.at(-1);
+  if (!newest) throw new Error(`${sdk} holds no build-tools.`);
+  return join(sdk, "build-tools", newest, tool);
+}
+
+/** Runs the Android SDK's tools and the JDK's keytool on a built file; empty when it can join a release. */
+export function checkAndroidApk(options: {
+  apk: string;
+  version: string;
+  keystore: string;
+  mapping: string;
+  sdk: string;
+}): string[] {
+  const run = (file: string, args: string[]) =>
+    execFileSync(file, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  const keytool = run("keytool", [
+    "-list",
+    "-v",
+    "-keystore",
+    options.keystore,
+    "-storepass",
+    "android",
+    "-alias",
+    "androiddebugkey",
+  ]);
+  const fingerprint = /^\s*SHA256: ([0-9A-F:]{95})$/m.exec(keytool)?.[1];
+  if (!fingerprint) throw new Error("keytool printed no SHA-256 for the debug key's certificate.");
+  return androidApkProblems({
+    version: options.version,
+    badging: run(androidBuildTool(options.sdk, "aapt2"), ["dump", "badging", options.apk]),
+    apksigner: run(androidBuildTool(options.sdk, "apksigner"), ["verify", "-v", "--print-certs", options.apk]),
+    keystoreCertificate: fingerprint.replaceAll(":", "").toLowerCase(),
+    mapping: existsSync(options.mapping) ? { size: statSync(options.mapping).size } : null,
+  });
 }
 
 export function buildForkFeed(options: {
@@ -393,6 +520,7 @@ export function assembleForkBundle(options: {
   debPath: string;
   windowsExePath: string;
   windowsZipPath: string;
+  androidApkPath: string;
   outDir: string;
   releaseSourcePath?: string;
   forkCommits?: string[];
@@ -432,6 +560,7 @@ export function assembleForkBundle(options: {
   const deb = checkInput(options.debPath, names.deb);
   const windowsExe = checkInput(options.windowsExePath, names.windowsExe);
   const windowsZip = checkInput(options.windowsZipPath, names.windowsZip);
+  const androidApk = checkInput(options.androidApkPath, names.androidApk);
 
   const outDir = resolve(options.outDir);
   mkdirSync(outDir, { recursive: true });
@@ -469,12 +598,14 @@ export function assembleForkBundle(options: {
   copyFileSync(deb.path, join(outDir, names.deb));
   copyFileSync(windowsExe.path, join(outDir, names.windowsExe));
   copyFileSync(windowsZip.path, join(outDir, names.windowsZip));
+  copyFileSync(androidApk.path, join(outDir, names.androidApk));
   writeFileSync(join(outDir, names.buildsFeed), feedJson);
 
   const baseFiles = [
     names.deb,
     names.windowsExe,
     names.windowsZip,
+    names.androidApk,
     names.buildsFeed,
     names.downloadsArchive,
   ].sort();
@@ -564,6 +695,7 @@ export function verifyForkBundle(options: {
     names.deb,
     names.windowsExe,
     names.windowsZip,
+    names.androidApk,
     names.buildsFeed,
     names.downloadsArchive,
     names.manifest,
@@ -717,6 +849,19 @@ export const FORK_RELEASE_REQUIRED_JOBS: ReadonlyArray<{ check: string; job: str
   { check: "the Linux test Install and run package (Nix on Ubuntu 24.04)", job: "Manual request · Linux packages / Manual request · Install and run package (Nix on Ubuntu 24.04)" },
   { check: "the Linux test Install and run package (openSUSE Leap 16.0 container)", job: "Manual request · Linux packages / Manual request · Install and run package (openSUSE Leap 16.0 container)" },
   { check: "the Linux test Install and run package (Fedora; latest image)", job: "Manual request · Linux packages / Manual request · Install and run package (Fedora; latest image)" },
+  { check: "the Android release build", job: "Manual request · Build and check the Android release app" },
+  {
+    check: "the Android update from the first file",
+    job: "Manual request · Update the Android app from the first file (emulator)",
+  },
+  {
+    check: "the Android build, JVM tests and pictures",
+    job: "Manual request · Android checks / Manual request · Android build, JVM tests and pictures (Linux)",
+  },
+  {
+    check: "the choice of Android journeys",
+    job: "Manual request · Android checks / Manual request · Choose the Android journeys (Linux)",
+  },
   { check: "the bundle's assembly", job: "Manual request · Assemble fork release bundle" },
 ];
 
@@ -884,6 +1029,7 @@ export function readForkDraftProvenance(options: DraftCheck): {
     names.deb,
     names.windowsExe,
     names.windowsZip,
+    names.androidApk,
     names.buildsFeed,
     names.downloadsArchive,
     names.manifest,
@@ -1154,6 +1300,7 @@ function main() {
         deb: { type: "string" },
         "windows-exe": { type: "string" },
         "windows-zip": { type: "string" },
+        "android-apk": { type: "string" },
         out: { type: "string" },
         "release-source": { type: "string" },
         "fork-commits-file": { type: "string" },
@@ -1171,6 +1318,7 @@ function main() {
       "deb",
       "windows-exe",
       "windows-zip",
+      "android-apk",
       "out",
       "build-run-id",
       "build-run-attempt",
@@ -1194,6 +1342,7 @@ function main() {
       debPath: values.deb!,
       windowsExePath: values["windows-exe"]!,
       windowsZipPath: values["windows-zip"]!,
+      androidApkPath: values["android-apk"]!,
       outDir: values.out!,
       releaseSourcePath: values["release-source"],
       forkCommits,
@@ -1204,6 +1353,42 @@ function main() {
       windowsChecks: checkWindowsChecks(values["windows-checks"]),
     });
     process.stdout.write(`${JSON.stringify(manifest, null, 2)}\n`);
+    return;
+  }
+
+  if (command === "android-version-code") {
+    const { values } = parseArgs({ args: rest, options: { version: { type: "string" } } });
+    if (!values.version) throw new Error("android-version-code requires --version");
+    process.stdout.write(`${androidVersionCode(values.version)}\n`);
+    return;
+  }
+
+  if (command === "check-android") {
+    const { values } = parseArgs({
+      args: rest,
+      options: {
+        apk: { type: "string" },
+        version: { type: "string" },
+        keystore: { type: "string" },
+        mapping: { type: "string" },
+        sdk: { type: "string" },
+      },
+    });
+    const sdk = values.sdk || process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+    if (!values.apk || !values.version || !values.keystore || !values.mapping || !sdk) {
+      throw new Error("check-android requires --apk, --version, --keystore, --mapping and --sdk (or ANDROID_HOME)");
+    }
+    const problems = checkAndroidApk({
+      apk: values.apk,
+      version: values.version,
+      keystore: values.keystore,
+      mapping: values.mapping,
+      sdk,
+    });
+    if (problems.length > 0) throw new Error(`The Android file cannot join the release:\n- ${problems.join("\n- ")}`);
+    process.stdout.write(
+      `The Android file is ${values.version} (version code ${androidVersionCode(values.version)}), not debuggable, signed with the debug key's certificate and shrunk by R8.\n`,
+    );
     return;
   }
 
@@ -1354,7 +1539,7 @@ function main() {
   }
 
   throw new Error(
-    `Unknown command "${command ?? ""}". Expected resolve, assemble, verify-bundle, find-draft, read-provenance, verify-draft, verify-checks, or check-release.`,
+    `Unknown command "${command ?? ""}". Expected resolve, assemble, android-version-code, check-android, verify-bundle, find-draft, read-provenance, verify-draft, verify-checks, or check-release.`,
   );
 }
 

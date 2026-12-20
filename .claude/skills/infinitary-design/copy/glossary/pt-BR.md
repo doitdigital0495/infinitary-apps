@@ -114,6 +114,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | keyring (a Linux secret store's) | chaveiro | The store's own container for secrets, as GNOME Keyring names it. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plano, Pesquisa, Consulta, Reprodução, Implementação, Correção, Manutenção, Revisão, Operação, Indefinido | The singular of Usage's kinds; step label “1 Tipo”. |
 | Knowledge (the panel) | Conhecimento | The panel's name: "Abrir Conhecimento", "o Conhecimento". |
+| label (a name an automation carries to group it) | rótulo | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (avoided) | mesclar | |
 | level (a model's slot) | nível | "slot" is never said: "Níveis dos modelos", "seu modelo mais barato com nível". |
 | live validation | validação ao vivo | Trying the change for real; kept apart from the checks. |

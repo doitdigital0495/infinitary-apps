@@ -27,6 +27,8 @@ import { PanelAsks } from "./panelAsks";
 import { bankIntegration } from "./providers/bank/bankIntegration";
 import { ENABLE_BANKING_API_URL } from "./providers/bank/broker";
 import { clickupIntegration } from "./providers/clickup/clickupIntegration";
+import { EBOEKHOUDEN_API_URL } from "./providers/eboekhouden/broker";
+import { eboekhoudenIntegration } from "./providers/eboekhouden/eboekhoudenIntegration";
 import { forgeHostIntegration } from "./providers/forgeHosts";
 import { githubIntegration } from "./providers/github";
 import { googleSetup } from "./providers/google/client";
@@ -153,6 +155,9 @@ export function startHomeIntegrations(options: {
   const clickupStandInUrl = host.app.packaged
     ? undefined
     : settingFrom(process.env, "CLICKUP_URL")?.trim();
+  const eboekhoudenStandInUrl = host.app.packaged
+    ? undefined
+    : settingFrom(process.env, "EBOEKHOUDEN_URL")?.trim();
   // A binding's own change reaches the service once it exists.
   let integrationsChanged: () => void = () => {};
   let namesHeld: () => string[] = () => [];
@@ -204,6 +209,14 @@ export function startHomeIntegrations(options: {
     keys: options.keys,
     ...(clickupStandInUrl ? { baseUrl: clickupStandInUrl, allowLoopbackBaseUrl: true } : {}),
     namesHeld: () => namesHeld(),
+    now,
+    changed: () => integrationsChanged(),
+  });
+  const eboekhoudenBinding = eboekhoudenIntegration({
+    root: paths.integrationsDir,
+    keys: options.keys,
+    baseUrl: eboekhoudenStandInUrl || EBOEKHOUDEN_API_URL,
+    ...(eboekhoudenStandInUrl ? { allowLoopbackBaseUrl: true } : {}),
     now,
     changed: () => integrationsChanged(),
   });
@@ -298,6 +311,7 @@ export function startHomeIntegrations(options: {
       ...(googleBinding ? [googleBinding] : []),
       bankBinding,
       clickupBinding,
+      eboekhoudenBinding,
       mcpBinding,
       onePasswordBinding,
       integrationInbox.binding(),

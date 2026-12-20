@@ -210,3 +210,11 @@ export function runsAtOf(line: string): Pick<IntegrationConnection, "runsAt"> {
     return {};
   }
 }
+
+export function isAddress(line: string): boolean {
+  try {
+    return parseRuns(line).kind === "address";
+  } catch {
+    return false;
+  }
+}

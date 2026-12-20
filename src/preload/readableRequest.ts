@@ -45,6 +45,7 @@ export const REQUEST_COPY = {
     fallback: "Could not save these notes. Please try again.",
     prefix: "",
   },
+  "inf:automation:labels": { fallback: m.settingsAutomationLabelsSaveFailed(), prefix: "" },
   "inf:automation:apply": { fallback: m.projectFilesApplyFailed(), prefix: "" },
   "inf:automation:state": {
     fallback: "Could not change this automation. Please try again.",
@@ -282,6 +283,10 @@ export const REQUEST_COPY = {
   },
   // The binding's own words already say why the server could not connect.
   "inf:integrations:add": { fallback: "Could not add this server. Please try again.", prefix: "" },
+  "inf:integrations:eboekhouden:connect": {
+    fallback: m.integrationsEboekhoudenErrorUnreachable(),
+    prefix: "",
+  },
   "inf:integrations:configure": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:integrations:sign-in": INTEGRATION_SIGN_IN,
   "inf:integrations:sign-in-again": INTEGRATION_SIGN_IN,

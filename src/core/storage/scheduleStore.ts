@@ -3,6 +3,8 @@ import {
   type AutomationSpec,
   type AutomationStandingStarts,
   automationEventFilterSchema,
+  automationLabelsKept,
+  automationLabelsSchema,
   automationStandingStartsSchema,
 } from "@shared/automation";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
@@ -79,6 +81,11 @@ export type ScheduleRecord = {
    * "Standing answers to offers to start work"); absent when it has none.
    */
   standingStarts?: AutomationStandingStarts;
+  /**
+   * Its labels (docs/automation.md, "Labels"), alphabetical and one spelling
+   * per name; absent when it has none. They change no revision.
+   */
+  labels?: string[];
   /**
    * The project file that declares this rule (docs/project-files.md): its
    * repository, its key (the file name) and the default-branch commit whose
@@ -195,6 +202,8 @@ type Row = {
   card_id: string | null;
   task_id: string | null;
   standing_starts: string | null;
+  /** Labels as a JSON array of names; null when none. */
+  labels: string | null;
   source_repo: string | null;
   source_key: string | null;
   source_commit: string | null;
@@ -353,6 +362,7 @@ function fromRow(row: Row): ScheduleRecord {
     ...(row.card_id !== null ? { card: row.card_id } : {}),
     ...(row.task_id !== null ? { task: row.task_id } : {}),
     ...standingStartsOf(row.standing_starts),
+    ...labelsOf(row.labels),
     ...(row.id === HEARTBEAT_RULE_ID ? { brought: "heartbeat" as const } : {}),
     ...(row.source_repo && row.source_key && row.source_commit
       ? { source: { repoId: row.source_repo, key: row.source_key, commit: row.source_commit } }
@@ -395,6 +405,27 @@ function sourceColumns(record: ScheduleRecord): {
   };
 }
 
+function labelsOf(column: string | null): { labels?: string[] } {
+  if (!column) return {};
+  try {
+    const parsed = automationLabelsSchema.safeParse(JSON.parse(column));
+    return parsed.success ? automationLabelsKept(parsed.data) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * The labels column is written only for a rule that has labels, so a store
+ * over a database migrated to an earlier version still inserts the rest,
+ * as the source columns do.
+ */
+function labelsColumns(record: ScheduleRecord): { names: string; marks: string; values: string[] } {
+  return record.labels && record.labels.length > 0
+    ? { names: ", labels", marks: ", ?", values: [JSON.stringify(record.labels)] }
+    : { names: "", marks: "", values: [] };
+}
+
 function standingStartsColumn(record: ScheduleRecord): string | null {
   const answers = record.standingStarts;
   return answers && Object.keys(answers).length > 0 ? JSON.stringify(answers) : null;
@@ -405,10 +436,11 @@ export class ScheduleStore {
 
   insert(record: ScheduleRecord): void {
     const source = sourceColumns(record);
+    const labels = labelsColumns(record);
     this.db
       .prepare(
-        `INSERT INTO schedules (id, spec_kind, interval_minutes, hour, minute, at, days, time_zone, event_integration, event_name, event_filter, event_waits_for, also_at, prompt, next_fire, created_at, captain_requested, name, state, revision, project_id, event_cursor, event_connection, card_id, task_id, standing_starts${source.names})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${source.marks})`,
+        `INSERT INTO schedules (id, spec_kind, interval_minutes, hour, minute, at, days, time_zone, event_integration, event_name, event_filter, event_waits_for, also_at, prompt, next_fire, created_at, captain_requested, name, state, revision, project_id, event_cursor, event_connection, card_id, task_id, standing_starts${labels.names}${source.names})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${labels.marks}${source.marks})`,
       )
       .run(
         record.id,
@@ -426,6 +458,7 @@ export class ScheduleStore {
         record.card ?? null,
         record.task ?? null,
         standingStartsColumn(record),
+        ...labels.values,
         ...source.values,
       );
   }
@@ -456,6 +489,17 @@ export class ScheduleStore {
         ...source.values,
         record.id,
       );
+  }
+
+  /**
+   * A rule's labels, replaced. `save` never writes them: they change through
+   * this alone, so a save of a record read before a label change cannot undo it.
+   */
+  saveLabels(id: string, labels: readonly string[] | undefined): void {
+    this.db
+      // i18n-exempt: SQL, never shown to a person
+      .prepare(`UPDATE schedules SET labels = ? WHERE id = ?`)
+      .run(labels && labels.length > 0 ? JSON.stringify(labels) : null, id);
   }
 
   /**

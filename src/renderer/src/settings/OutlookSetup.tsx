@@ -4,10 +4,13 @@ import { INTEGRATION_NAME_MAX } from "@shared/integrations";
 import {
   isValidOutlookClientId,
   isValidOutlookTenantId,
+  OUTLOOK_AREAS,
   OUTLOOK_ENTRA_REGISTER_PAGE,
   OUTLOOK_NAME,
+  type OutlookArea,
   type OutlookMailboxType,
   outlookRunsFor,
+  outlookScopesFor,
 } from "@shared/outlook";
 import {
   type FormEvent,
@@ -20,14 +23,16 @@ import {
 } from "react";
 import { Button, GroupedPills, Input } from "../design";
 import { addSigningIn, type McpFormWait } from "./McpAddForm";
+import { OutlookAreaFields, outlookAreaChoice } from "./OutlookAreaFields";
 
 /**
- * Outlook read-and-draft guided setup (docs/integrations.md, "Outlook"):
- * guides the person through registering a public Microsoft Entra app (no
- * client secret, delegated Mail.Read and Mail.ReadWrite only, never
- * Mail.Send), collects the Account type, Tenant ID (for work/school), and
- * Application (client) ID, and starts loopback PKCE sign-in on Connect.
+ * Outlook guided setup (docs/integrations.md, "Outlook"): guides the person
+ * through registering a public Microsoft Entra app (no client secret, never
+ * Mail.Send), collects the account type, tenant ID (for work or school), the
+ * Application (client) ID, which optional areas to ask for and the shared
+ * mailboxes, and starts loopback PKCE sign-in on Connect.
  */
+
 export function OutlookSetup({
   name: named,
   attempts,
@@ -52,6 +57,8 @@ export function OutlookSetup({
   const [tenantId, setTenantId] = useState("");
   const [clientId, setClientId] = useState("");
   const [name, setName] = useState(named || OUTLOOK_NAME);
+  const [areas, setAreas] = useState<OutlookArea[]>([...OUTLOOK_AREAS]);
+  const [mailboxText, setMailboxText] = useState("");
   const [connecting, setConnecting] = useState(false);
   const [problem, setProblem] = useState("");
 
@@ -67,7 +74,18 @@ export function OutlookSetup({
     mailboxType === "work" && trimmedTenant !== "" && !isValidOutlookTenantId(trimmedTenant);
   const clientInvalid = trimmedClient !== "" && !isValidOutlookClientId(trimmedClient);
 
+  const { chosen, mailboxes, mailboxesInvalid, mailboxesMissing } = outlookAreaChoice(
+    mailboxType,
+    areas,
+    mailboxText,
+  );
+  const permissions = outlookScopesFor(chosen, mailboxType)
+    .filter((scope) => !["openid", "profile", "email", "offline_access"].includes(scope))
+    .join(", ");
+
   const ready =
+    !mailboxesInvalid &&
+    !mailboxesMissing &&
     trimmedName !== "" &&
     !nameTooLong &&
     isValidOutlookClientId(trimmedClient) &&
@@ -81,8 +99,8 @@ export function OutlookSetup({
     try {
       const runs = outlookRunsFor(
         mailboxType === "personal"
-          ? { mailboxType: "personal" }
-          : { mailboxType: "work", tenantId: trimmedTenant },
+          ? { mailboxType: "personal", areas: chosen, mailboxes }
+          : { mailboxType: "work", tenantId: trimmedTenant, areas: chosen, mailboxes },
       );
       onAdded(
         await addSigningIn({
@@ -141,6 +159,14 @@ export function OutlookSetup({
             />
           </div>
         </div>
+        <OutlookAreaFields
+          mailboxType={mailboxType}
+          areas={areas}
+          onAreas={setAreas}
+          mailboxText={mailboxText}
+          onMailboxText={setMailboxText}
+          disabled={connecting}
+        />
         <ol className="fm-integrations-setup-steps">
           <li>
             <p>{m.integrationsOutlookSetupStepRegister()}</p>
@@ -159,7 +185,7 @@ export function OutlookSetup({
             <p>{m.integrationsOutlookSetupStepConfigure()}</p>
           </li>
           <li>
-            <p>{m.integrationsOutlookSetupStepPermissions()}</p>
+            <p>{m.integrationsOutlookSetupStepPermissions({ permissions })}</p>
           </li>
           <li>
             <p>{m.integrationsOutlookSetupStepIds()}</p>

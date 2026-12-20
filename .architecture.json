@@ -155,6 +155,10 @@
     {
       "name": "1Password",
       "about": "1Password vaults reached through a service account token kept in Secrets for live linked credentials"
+    },
+    {
+      "name": "e-Boekhouden",
+      "about": "the person's e-Boekhouden administration, reached through its API with a token kept in Secrets"
     }
   ],
   "links": [
@@ -392,6 +396,11 @@
       "from": "core",
       "to": "1Password",
       "why": "lists vaults, items and fields and reads linked credentials live through the service account's sign-in broker"
+    },
+    {
+      "from": "core",
+      "to": "e-Boekhouden",
+      "why": "reads and changes the person's bookkeeping records through a sign-in broker that holds the session"
     }
   ]
 }

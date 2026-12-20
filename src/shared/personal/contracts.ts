@@ -518,6 +518,8 @@ export type PanelAutomationRule = {
     | { kind: "event"; integration: string; event: string };
   prompt: string;
   projectId?: string;
+  /** Its labels, alphabetical; absent when it has none (`automation-labels.md`). */
+  labels?: string[];
   revision: number;
   nextFire: number | null;
   lastFired: number | null;
@@ -1214,6 +1216,7 @@ export type PanelChangeSetting =
   | "ambient-music"
   | "ambient-own-style"
   | "automation-edit"
+  | "automation-labels"
   | "automation-pause-all"
   | "automation-state"
   | "card-size"

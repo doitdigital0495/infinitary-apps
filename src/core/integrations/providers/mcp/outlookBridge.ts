@@ -3,9 +3,10 @@ import { ProtocolError } from "@modelcontextprotocol/client";
 import * as m from "@shared/i18n/messages.generated";
 import {
   isOutlookRuns,
-  OUTLOOK_SCOPES,
+  type OutlookAccess,
   type OutlookRunsConfig,
   type OutlookToolName,
+  outlookPermissionWords,
   parseOutlookRuns,
 } from "@shared/outlook";
 import type { HostChildSpawner } from "../../../host";
@@ -32,14 +33,14 @@ import { type OutlookSavedSignIn, OutlookSignInStore } from "./outlookStore";
 import { OutlookChildTransport } from "./outlookTransport";
 
 /**
- * Trusted host-side coordinator for built-in local Outlook read-and-draft
+ * Trusted host-side coordinator for built-in local Outlook
  * connections (`docs/integrations.md`, "Outlook"):
  *
  * - Owns `outlook-sign-ins.json` (non-secret metadata only) and in-memory
  *   access tokens.
  * - Keeps each connection's refresh token in a hidden Secrets entry and
  *   rotates it in place through a `signIn: true` Secrets HTTP broker.
- * - Executes fixed Microsoft Graph v1.0 `/me` operations for bound MCP child
+ * - Executes fixed Microsoft Graph v1.0 operations for bound MCP child
  *   processes without ever handing tokens to the child.
  * - Redacts every in-memory access token from answers and errors.
  */
@@ -63,6 +64,8 @@ export type OutlookBridgeOptions = {
   fetch?: typeof fetch;
   loopbackPort?: number;
   nameOf: (id: string) => string;
+  /** The row's saved `runs` line, which names the shared mailboxes its actions may reach. */
+  runsOf?: (id: string) => string | undefined;
   setHealth: (id: string, health: "ok" | "needs_reauth" | "unavailable") => void;
   onSignedOut: (id: string) => Error;
   isSignedOutError: (error: unknown) => boolean;
@@ -130,6 +133,16 @@ export class OutlookBridge {
     return this.savedSignInOf(id)?.account ?? null;
   }
 
+  /** What the row's recorded sign-in lets its actions reach; nothing before it has one. */
+  rowFacts(id: string): Pick<OutlookAccess, "mailboxType" | "scopes" | "areas"> {
+    const signIn = this.signInOf(id);
+    return {
+      mailboxType: signIn?.mailboxType ?? "work",
+      scopes: signIn?.scopes ?? [],
+      areas: parseOutlookRuns(this.options.runsOf?.(id))?.areas ?? [],
+    };
+  }
+
   hasSignIn(id: string): boolean {
     return this.savedSignInOf(id) !== undefined;
   }
@@ -162,10 +175,10 @@ export class OutlookBridge {
           // refresh tokens to another host.
           let expectedEndpoint: string;
           try {
-            const config: OutlookRunsConfig =
+            const config =
               signIn.mailboxType === "personal"
-                ? { mailboxType: "personal", tenantId: "consumers" }
-                : { mailboxType: "work", tenantId: signIn.tenantId };
+                ? { mailboxType: "personal" as const, tenantId: "consumers" }
+                : { mailboxType: "work" as const, tenantId: signIn.tenantId };
             expectedEndpoint = outlookAuthorityOf(config, this.options.authBaseUrl).tokenEndpoint;
           } catch {
             return undefined;
@@ -185,7 +198,11 @@ export class OutlookBridge {
             form: {
               client_id: signIn.clientId,
               grant_type: "refresh_token",
-              scope: OUTLOOK_SCOPES.join(" "),
+              // The permissions recorded at sign-in, never this build's wider list: asking for
+              // more than an older sign-in was granted makes Microsoft refuse the renewal.
+              scope: [
+                ...new Set(["offline_access", ...signIn.scopes.map(outlookPermissionWords)]),
+              ].join(" "),
             },
             credentials,
             operation: m.integrationsMcpRenewOperation({ name }),
@@ -273,7 +290,7 @@ export class OutlookBridge {
 
   /**
    * Run browser PKCE sign-in for a new or re-authenticating Outlook row,
-   * verify live Mail.Read access, store the refresh token in hidden Secrets,
+   * verify live Mail.ReadWrite access, store the refresh token in hidden Secrets,
    * and hold the pending record until committed.
    */
   async signInFor(
@@ -562,7 +579,18 @@ export class OutlookBridge {
       ...(this.options.graphBaseUrl ? { graphBaseUrl: this.options.graphBaseUrl } : {}),
       ...(this.options.fetch ? { fetch: this.options.fetch } : {}),
     };
-    const runOnce = async (token: string) => executeOutlookGraph(op, input, token, graphOptions);
+    const signIn = this.signInOf(id);
+    if (!signIn)
+      return { ok: false, code: "signed_out", message: this.redact(this.signedOut(id).message) };
+    const access: OutlookAccess = {
+      account: signIn.account,
+      mailboxType: signIn.mailboxType,
+      scopes: signIn.scopes,
+      areas: parseOutlookRuns(this.options.runsOf?.(id))?.areas ?? [],
+      mailboxes: parseOutlookRuns(this.options.runsOf?.(id))?.mailboxes ?? [],
+    };
+    const runOnce = async (token: string) =>
+      executeOutlookGraph(op, input, token, { ...graphOptions, access });
     try {
       const token = await this.accessTokenFor(id);
       try {

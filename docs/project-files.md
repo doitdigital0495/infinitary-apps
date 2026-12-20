@@ -79,7 +79,7 @@ A push that leaves a waiting change's settings as they were moves the commit App
 A file that names anything the app grants is refused by name, as is any key its schema does not take.
 The granted names include turning a rule on (`enabled`, `state`), the captain's authority, autonomy, asking before merging, a cost limit, standing answers, directions, secrets, permissions, the computer it runs on, folders and addresses, and the project (`PROJECT_FILE_GRANTS`).
 A rule belongs to the project of the repository whose file declares it, so a file names no project.
-Tags, delivery, Ask before merging, Decision cards, the cost limit, the folder, the computer, the address, the name and the key stay in the app; `settings.json` takes no `tags` key, and one makes the file faulty by name.
+Tags, delivery, Ask before merging, Decision cards, the cost limit, the folder, the computer, the address, the name and the key stay in the app, and so do an automation rule's labels, which no rule file declares (`docs/automation.md`, "Labels"); `settings.json` takes no `tags` key, and one makes the file faulty by name.
 
 ## Reading the files
 

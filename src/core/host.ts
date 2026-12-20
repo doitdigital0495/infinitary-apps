@@ -896,7 +896,7 @@ export type HostCapabilities = {
    */
   readonly setAsideProcess?: HostChildSpawner;
   /**
-   * Starts the packaged local Outlook read-and-draft MCP child process
+   * Starts the packaged local Outlook MCP child process
    * (src/core/integrations/providers/mcp/outlookMcpProcess.ts,
    * docs/integrations.md "Outlook"). Electron spawns a utility process; tests
    * fork the same entry with Node. Absent, built-in Outlook rows cannot start.

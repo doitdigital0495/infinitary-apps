@@ -1720,4 +1720,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // serving until it is added again. `PluginRecords` is the only writer; no
   // published view reads it. Dropping the column reverses it.
   (db) => addColumn(db, "plugins", "registry", "TEXT"),
+  // A rule's labels (docs/automation.md, "Labels"), as a JSON array of
+  // names: null on every existing rule, which has none. `ScheduleStore` is
+  // the only writer; the Automation list and panel read it. Dropping the
+  // column reverses it.
+  (db) => addColumn(db, "schedules", "labels", "TEXT"),
 ];

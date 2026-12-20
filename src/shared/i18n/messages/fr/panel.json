@@ -12,6 +12,7 @@
   "panelChangeAmbientMusic": "Musique d’ambiance",
   "panelChangeAmbientOwnStyle": "Vos propres styles de musique d’ambiance",
   "panelChangeAutomationEdit": "Écrire ou modifier une automatisation",
+  "panelChangeAutomationLabels": "Modifier les étiquettes d'une automatisation",
   "panelChangeAutomationPauseAll": "Mettre en pause toutes les automatisations",
   "panelChangeAutomationState": "Mettre en pause ou reprendre une automatisation",
   "panelChangeCardSize": "Taille des cartes",

@@ -19,6 +19,7 @@ import {
   CREW_LABELS,
   DEVICE_ADDS_BY_ADDRESS,
   DEVICE_SAVED_NAMES,
+  EBOEKHOUDEN_INTEGRATION,
   FORGE_COMMIT_IDENTITY,
   HOME_ADDED_ADDRESSES,
   INTEGRATION_RUNS_AT,
@@ -180,6 +181,10 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(isPhoneSystem(hello.system) || listsChange(hello.changes, CLICKUP_INTEGRATION)
       ? []
       : ["clickupIntegration"]),
+    // The e-Boekhouden integration kind, which an older desktop view's closed kind list cannot read.
+    ...(isPhoneSystem(hello.system) || listsChange(hello.changes, EBOEKHOUDEN_INTEGRATION)
+      ? []
+      : ["eboekhoudenIntegration"]),
     // An Android phone's system word, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, ANDROID_SYSTEM) ? [] : ["androidSystem"]),
     // A switch's policy reason, which an older view's strict device list cannot read.

@@ -19,10 +19,31 @@ export const AUTOMATION_SEVERAL_TIMES = contractChange("automation-several-times
  */
 export const AUTOMATION_PROJECT_FILES = contractChange("project-file-rules");
 
+/**
+ * A rule's labels (`automation-labels.md`). An older view reads a rule
+ * strictly and would refuse one carrying them, so it reads the list, and the
+ * rule that a save, a Pause or Resume or an Apply answers, with them left
+ * out; its saves never carry labels, so the Scheduler keeps the ones the
+ * rule has.
+ */
+export const AUTOMATION_LABELS = contractChange("automation-labels");
+
 type Listed = { rules?: readonly { id?: unknown; spec?: object; source?: unknown }[] };
 
 const severalTimes = (rule: { spec?: object }) =>
   rule.spec !== undefined && "alsoAt" in rule.spec && rule.spec.alsoAt !== undefined;
+
+function withoutLabels<T extends object>(rule: T): T {
+  const { labels: _labels, ...rest } = rule as T & { labels?: unknown };
+  return rest as T;
+}
+
+/** The requests that answer with the one rule they changed (null when an Apply retires it). */
+const RULE_ANSWERS = new Set([
+  "inf:automation:save",
+  "inf:automation:state",
+  "inf:automation:apply",
+]);
 
 /** The automation list without the rules a view from before the change cannot read. */
 export function automationFor(
@@ -30,18 +51,24 @@ export function automationFor(
   value: unknown,
   changes: readonly string[] | null | undefined,
 ): unknown {
+  if (RULE_ANSWERS.has(channel)) {
+    if (listsChange(changes, AUTOMATION_LABELS) || typeof value !== "object" || value === null)
+      return value;
+    return withoutLabels(value);
+  }
   if (channel !== "inf:automation:list") return value;
   const times = listsChange(changes, AUTOMATION_SEVERAL_TIMES);
   const files = listsChange(changes, AUTOMATION_PROJECT_FILES);
-  if (times && files) return value;
+  const labelled = listsChange(changes, AUTOMATION_LABELS);
+  if (times && files && labelled) return value;
   const list = value as Listed & { files?: unknown };
   if (!list || !Array.isArray(list.rules)) return value;
   const { files: _faults, ...rest } = list;
   return {
     ...(files ? list : rest),
-    rules: list.rules.filter(
-      (rule) => (times || !severalTimes(rule)) && (files || rule.source === undefined),
-    ),
+    rules: list.rules
+      .filter((rule) => (times || !severalTimes(rule)) && (files || rule.source === undefined))
+      .map((rule) => (labelled ? rule : withoutLabels(rule))),
   };
 }
 

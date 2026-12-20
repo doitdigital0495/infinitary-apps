@@ -49,6 +49,7 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
   The iPhone's `InfinitaryKit` is ported to plain Kotlin: the session (hello, replay and catch-up, frame parts, pings, silence watch, dial rounds and reach states), pinned TLS 1.3 with a client certificate, the push seal and the task rules.
   The phone's private key stays in Android Keystore, in StrongBox where the phone has it.
   The kit's tests replay the same fixtures the iPhone kit reads, so both phones read the computer alike.
+  On Android, a connection that ends before its catch-up showed counts as a failed round and waits as one does, so a read the phone refuses on every connection waits longer each round (#1955; `PhoneSessionTest`), while the iPhone dials again at once.
 - **Generated parts.**
   Each phone generator (`generate-phone-contract.ts`, `generate-phone-theme.ts`, `generate-phone-scene.ts`, `generate-phone-conversation.ts`, `generate-phone-cards.ts`, `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one, and `pnpm check` holds both fresh.
   Words go to `strings.xml` with plurals in every catalog language, Arabic right to left.
@@ -230,6 +231,7 @@ A steer shows at the end of the transcript marked Sending… as its draft clears
 The Crewmate tab opens at its end and follows it while the reader stays there, keeping the newest line in sight as the keyboard shortens the record, and stays where the reader scrolled otherwise; the other tabs open at their top.
 Predictive back draws the record following the gesture and closes it when the gesture commits.
 The Back key closes it as the key comes up, never as it goes down: Android 16 gives the up to whichever Back callback is on top by then, so a record gone sooner would let the same press leave the app.
+On a compact window a record opened under Tasks or Activity stays open, unseen, while Home or Panels shows, and Back and Escape there leave it be, so one Back press leaves the app.
 A record opened from Tasks takes the list's place, and the list comes back as it was, as the iPhone's does under its record: its open groups, its search's words and tag, and its place, which it also keeps while another tab shows (`PhoneWorkspace` keeps them in a `SaveableStateHolder`); only the search's button or Ctrl+Shift+F puts the keyboard in the search.
 Cards lists every card the task showed, newest first, as the iPhone's record does: an open card's row shows it on Home, one put aside comes back first, and a closed one's row reads it again and opens it on Home as a past card ("Home").
 Files shows when the task's cards carry any, with their count (`PhoneTaskFiles.list`, as the Mac's `TaskFilesView` lists them): one group per card, newest first, under a link that shows that card on Home as its Cards row does; a group's files are its card's rows with Open, its pictures and recordings thumbnails that open the picture viewer or play, the viewer paging every picture of the list, and its sound clips rows whose Listen plays in a strip that stops when another tab shows.
@@ -399,6 +401,8 @@ A GLES 3.0 pen ports the iPhone's GPU pen and its shaders, and an `android.graph
 The scene asks for its frame rate with `Surface.setFrameRate`, reports its work to an ADPF performance hint session on Android 12 and later, and reads the thermal headroom on Android 11 and later, or the thermal status on Android 10 and on a phone that gives no headroom forecast.
 Home shows the scene under the whole window while no card is on its stage, as the iPhone does; `SceneRenderer` owns the thread, `CrewSceneHost` keeps it for as long as Home lives, and `SceneRendererThreadTest` holds that a stalled main thread never stops it.
 The first second after the surface arrives is never judged late, while the pen builds its programs, and neither is the first frame after the scene rested.
+The pen builds its programs once the window's surface is current, and the context leaves the render thread with each window, since a context current with no surface needs an EGL extension some drivers refuse, the Android 14 emulator's among them.
+A phone whose graphics cannot start the scene keeps the app open: the renderer stops, and Home shows its plain background in the scene's place for as long as Home lives, as `SceneRendererThreadTest` also holds.
 The first mate's state reaches accessibility as the iPhone's does: idle or working once the computer has said which, and Activity unknown until it has, such as on an older computer that sends no scene state.
 Each crewmate and program the last frame drew is a part a person can press, this computer's and another's: a tap finds the one the frame on screen drew under the finger as it landed, and while an accessibility service listens each also stands as a button named by its key and title and read with its state (`crew-task-<id>`), refreshed ten times a second; with none listening, no control is laid out per crewmate.
 A press opens the crewmate's summary in a sheet, as the iPhone's `PhoneCrewSummary` (`CrewSummary`): the board row at once, then the task record's own read polled each second, in the desktop's words, with a program's parts counted; a key in it shows that task in the same sheet, and Open task opens the task's record over Home, or in the sidebar on a wide window.
@@ -508,6 +512,27 @@ The crew does the setup after merge; the captain gives only the sign-ins and the
 `packaging/play-store/README.md` says where each part comes from.
 A move refuses a listing with fewer than two phone screenshots; they join the listing with the Phase 1 screens.
 Once a production move is live in Play, `GOOGLE_PLAY_PAGE` in `src/shared/sitePages.ts` gets the listing's address, so the desktop's Get the app step and `infinitary link --phone` name Google Play beside the App Store.
+
+## Fork releases
+
+This fork carries the app in every release (`docs/alpha.md`, "Fork releases"; repo rule, fork only: no other Infinitary user's app or release changes).
+Each build's `android` job runs the release type, not debuggable and shrunk by R8, from the release's source commit on `ubuntu-24.04`.
+Its version name is the release's version, such as `0.8.19-alpha.9001`.
+Its version code is `androidVersionCode` in `scripts/fork-release.ts`: major, minor, patch and the fork alpha's place in its range worked into one number, so it rises with every release, 0.8.19-alpha.9001 being 8019001, and stays above the 1 of the first file, which `android.yml` builds.
+Android installs an update only over a lower version code, and the number stays below Google Play's ceiling of 2,100,000,000 up to version 20.99.999.
+The build passes `-Pinfinitary.signWith=debug`, which signs the release type with `android/app/debug.keystore`, the public key every debug build carries, so a phone that joined with the first file updates over it without removing the app, keeps its join and keeps its card alerts, whose API key accepts that one certificate ("Card alerts").
+The cost is that the key is public: anyone could sign an app that installs over this one, so an update comes only from the home's own address.
+A private key of our own would need the phone to remove the app and join again once, and would stop card alerts until the API key lists it.
+Play's upload key signs nothing here, and the file is never uploaded to Play.
+
+Before the file joins the release, the workflow's own copy of `scripts/fork-release.ts check-android` reads it with the SDK's `aapt2` and `apksigner` and the JDK's `keytool`: the package, the version code and name, no `application-debuggable`, one signer whose certificate is the keystore's, and the R8 mapping the build kept.
+`scripts/android-alignment.ts` then checks every native library loads on 16 KB pages.
+`android-checks` calls `android.yml` at the same commit with every journey, so a release that fails the Android check never assembles.
+The journeys run inside the app's own process and call its classes, so they cannot run against the shrunk, non-debuggable release build; `android-update` runs `scripts/android-update-check.ts` instead: it joins a test home with the first file, installs the release build over it, then reads the screen from outside (`uiautomator dump`) for the home and tasks tabs and checks the test home still lists one device.
+The push journey has no release-build run.
+`assemble` adds `infinitary-<version>-android.apk` to `SHA256SUMS`, the manifest and the draft, outside the downloads archive; `infra/home-feed/` serves it at `/android/infinitary.apk`.
+
+The kit check `:kit:releaseBuildCheck` reads recorded saved facts through the kit as the release build's R8 renames it (`docs/android-build.md`, "The release build check"): without it a shrunk build dropped its connection when a task waited with a saved reason.
 
 ## The parity ledger
 

@@ -68,6 +68,7 @@ import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsk
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import { type BankServiceOps, createBankServiceOps } from "./providers/bank/serviceOps";
 import { type ClickUpServiceOps, createClickUpServiceOps } from "./providers/clickup/serviceOps";
+import { createEboekhoudenServiceOps } from "./providers/eboekhouden/serviceOps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -1421,6 +1422,10 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   get clickup(): ClickUpServiceOps {
     return createClickUpServiceOps(this.options.bindings, () => this.changed());
+  }
+
+  get eboekhouden() {
+    return createEboekhoudenServiceOps(this.options.bindings, () => this.changed(), this.names);
   }
 
   /**

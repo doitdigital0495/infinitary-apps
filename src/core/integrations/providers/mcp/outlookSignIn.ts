@@ -3,10 +3,12 @@ import {
   isOutlookUuid,
   isValidOutlookClientId,
   isValidOutlookTenantId,
+  OUTLOOK_ALLOWED_SCOPES,
   OUTLOOK_CONSUMERS_TENANT,
-  OUTLOOK_SCOPES,
   type OutlookMailboxType,
   type OutlookRunsConfig,
+  outlookPermissionWords,
+  outlookScopesFor,
 } from "@shared/outlook";
 import { cutText } from "@shared/textCut";
 import type { SignInReturnTo } from "../../../signInReturns";
@@ -14,12 +16,12 @@ import { listenOnLoopback } from "../../loopback";
 
 /**
  * Microsoft OAuth 2.0 authorization-code sign-in with PKCE (S256) and state
- * for the local Outlook read-and-draft connector (docs/integrations.md,
- * "Outlook"): public client only (no client secret), supporting either a
+ * for the local Outlook connector (docs/integrations.md, "Outlook"):
+ * public client only (no client secret), supporting either a
  * single Microsoft Entra work tenant or personal `/consumers` accounts.
  *
- * Strictly validates returned scopes (requires Mail.Read and Mail.ReadWrite;
- * refuses Mail.Send and any shared or application mail scope) and binds the
+ * Strictly validates returned scopes (requires Mail.ReadWrite; refuses
+ * Mail.Send and anything off the connector's permission list) and binds the
  * signed-in Microsoft account's tenant (`tid`) and subject (`oid`/`sub`) from
  * the ID token so renewals cannot silently switch accounts or tenants.
  */
@@ -29,16 +31,6 @@ export const OUTLOOK_SIGN_IN_TIMEOUT_MS = 30_000;
 // but enforces exact path matching, so the loopback callback listens at `/`.
 const CALLBACK_PATH = "/";
 const MICROSOFT_LOGIN_ORIGIN = "https://login.microsoftonline.com";
-
-const ALLOWED_OUTLOOK_SCOPES = new Set([
-  "openid",
-  "profile",
-  "email",
-  "offline_access",
-  "mail.read",
-  "mail.readwrite",
-  "user.read",
-]);
 
 export class OutlookSignInError extends Error {}
 
@@ -72,7 +64,7 @@ export type OutlookTokenAnswer = {
  * `https://login.microsoftonline.com` is permitted.
  */
 export function outlookAuthorityOf(
-  config: OutlookRunsConfig,
+  config: { mailboxType: OutlookMailboxType; tenantId: string },
   authBaseUrl?: string,
 ): { authority: string; authorizeEndpoint: string; tokenEndpoint: string } {
   const segment = config.mailboxType === "personal" ? "consumers" : config.tenantId.trim();
@@ -122,8 +114,11 @@ function normalizeScope(raw: string): string {
 
 /**
  * Verify granted scopes from initial sign-in or token renewal:
- * - Never permits Mail.Send or any `.shared` / `.all` / unrelated scope.
- * - Requires both Mail.Read and Mail.ReadWrite.
+ * - Never permits Mail.Send, Calendars.ReadWrite, Contacts.ReadWrite, any other
+ *   `.All` scope or anything not on the connector's permission list.
+ * - Accepts permissions of areas that were not ticked (Microsoft returns what
+ *   the app was granted before); those areas' actions stay unavailable.
+ * - Requires Mail.ReadWrite, which every mail action rests on.
  */
 export function validateOutlookScopes(rawScope: unknown): string[] {
   if (typeof rawScope !== "string" || !rawScope.trim()) {
@@ -136,23 +131,18 @@ export function validateOutlookScopes(rawScope: unknown): string[] {
   for (const scope of normalized) {
     if (scope === "mail.send" || scope.startsWith("mail.send.")) {
       throw new OutlookSignInError(
-        "Microsoft granted Mail.Send, which this read-and-draft Outlook connector refuses. Remove Mail.Send from the Entra app registration and sign in again.",
+        "Microsoft granted Mail.Send, which this Outlook connector refuses because it never sends mail. Remove Mail.Send from the Entra app registration and sign in again.",
       );
     }
-    if (scope.endsWith(".shared") || scope.endsWith(".all")) {
+    if (!OUTLOOK_ALLOWED_SCOPES.has(scope)) {
       throw new OutlookSignInError(
-        `Microsoft granted a broad or shared scope (${cutText(scope, 64)}), which this Outlook connector refuses.`,
-      );
-    }
-    if (!ALLOWED_OUTLOOK_SCOPES.has(scope)) {
-      throw new OutlookSignInError(
-        `Microsoft granted an unexpected scope (${cutText(scope, 64)}), which this Outlook connector refuses.`,
+        `Microsoft granted a scope this Outlook connector does not use (${cutText(scope, 64)}), which it refuses.`,
       );
     }
   }
-  if (!normalized.includes("mail.read") || !normalized.includes("mail.readwrite")) {
+  if (!normalized.includes("mail.readwrite")) {
     throw new OutlookSignInError(
-      "Outlook needs both Mail.Read and Mail.ReadWrite delegated permissions. Check the Entra app permissions and sign in again.",
+      `Outlook needs the ${outlookPermissionWords("mail.readwrite")} delegated permission. Check the Entra app permissions and sign in again.`,
     );
   }
   return [...new Set(normalized)];
@@ -323,6 +313,7 @@ export async function signInToOutlook(options: {
     throw new OutlookSignInError("Enter a valid Microsoft Entra Application (client) ID GUID.");
   }
   const endpoints = outlookAuthorityOf(options.config, options.authBaseUrl);
+  const scope = outlookScopesFor(options.config.areas, options.config.mailboxType).join(" ");
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest().toString("base64url");
   const state = randomBytes(16).toString("base64url");
@@ -343,7 +334,7 @@ export async function signInToOutlook(options: {
       response_type: "code",
       redirect_uri: redirectUri,
       response_mode: "query",
-      scope: OUTLOOK_SCOPES.join(" "),
+      scope,
       state,
       code_challenge: challenge,
       code_challenge_method: "S256",
@@ -370,7 +361,7 @@ export async function signInToOutlook(options: {
           code,
           redirect_uri: redirectUri,
           code_verifier: verifier,
-          scope: OUTLOOK_SCOPES.join(" "),
+          scope,
         }),
         signal: AbortSignal.any([options.signal, AbortSignal.timeout(OUTLOOK_SIGN_IN_TIMEOUT_MS)]),
       });

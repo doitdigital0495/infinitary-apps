@@ -172,6 +172,7 @@ export const PANEL_CHANGES = {
   "panel-collapse": true,
   "automation-edit": true,
   "automation-state": true,
+  "automation-labels": true,
   "automation-pause-all": true,
   "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
   "automation-delete": ["destructive", "Deletes an automation and its run history"],

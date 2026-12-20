@@ -115,6 +115,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | keyring (a Linux secret store's) | llavero | The store's own container for secrets, as GNOME Keyring names it. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Plan, Investigación, Consulta, Reproducción, Implementación, Corrección, Mantenimiento, Revisión, Operación, Sin definir | The singular of Usage's kinds; step label «1 Tipo». |
 | Knowledge (the panel) | Conocimiento | The panel's name: "Abrir Conocimiento". |
+| label (a name an automation carries to group it) | etiqueta | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | fusionar | |
 | Leave (a device) | Salir | "{name} salió." |
 | level (a model's slot) | nivel | "slot" is never said: "Niveles de modelos", "tu modelo más barato con nivel asignado". |

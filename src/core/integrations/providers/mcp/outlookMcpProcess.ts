@@ -6,14 +6,14 @@ import {
 import type { OutlookChildToParent, OutlookParentToChild } from "./outlookProtocol";
 
 /**
- * Packaged local MCP child process for the Outlook read-and-draft connector
+ * Packaged local MCP child process for the Outlook connector
  * (docs/integrations.md, "Outlook").
  *
  * Security invariants:
  * - Holds zero tokens, Secrets references, or network credentials.
- * - Exposes only the shared `OUTLOOK_MCP_TOOLS` allowlist (`list_mail`,
- *   `read_mail`, and recipient-free `create_draft`) validated by the shared
- *   Zod schemas in `src/shared/outlook.ts`.
+ * - Exposes only the shared `OUTLOOK_MCP_TOOLS` allowlist (one tool per
+ *   action, none that sends or purges) validated by the shared Zod schemas
+ *   in `src/shared/outlook.ts`.
  * - Forwards validated tool calls exclusively over its bound parent IPC port.
  * - Exits non-zero immediately when launched without a bound parent IPC port.
  */

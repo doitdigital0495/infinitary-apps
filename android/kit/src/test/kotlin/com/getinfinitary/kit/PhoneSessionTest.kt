@@ -570,6 +570,51 @@ class PhoneSessionTest {
         assertEquals(PhoneReach.Lost, session.reach.value)
     }
 
+    /**
+     * #1955: a board this phone refuses, read after the other first reads brought the computer In reach, ends every
+     * connection before its catch-up shows. Those rounds wait 2, 4 and 8 s as failed ones do, never dialing again at
+     * once, and a connection whose catch-up showed dials again at once when it ends.
+     */
+    @Test fun aConnectionWhoseCatchUpNeverShowedWaitsLongerBeforeTheNextRound() = runTest {
+        // A board without its seq or projects fails the frame (`PhoneFrame.board()`), as one the phone cannot word did.
+        val refused = mapOf<String, JsonElement>(PhoneRequest.`board`.raw to PhoneJson.obj("tasks" to JsonArray(emptyList())))
+        var served = refused
+        val dialedAt = mutableListOf<Long>()
+        val computers = mutableListOf<Computer>()
+        val session = PhoneSession(
+            mac = mac,
+            dialer = { dialedAt += testScheduler.currentTime; Computer(served).also { computers += it } },
+            scope = backgroundScope,
+            appVersion = "1.0.0",
+            now = { testScheduler.currentTime },
+            wall = { testScheduler.currentTime },
+            random = { 1.0 },
+            decoding = StandardTestDispatcher(testScheduler),
+        )
+        fun TestScope.catchUp(index: Int): Computer {
+            runCurrent()
+            while (computers.size <= index) { advanceTimeBy(1); runCurrent() }
+            return computers[index].also { it.welcome(0, "reload"); runCurrent(); it.answer(); runCurrent() }
+        }
+        session.start()
+        repeat(3) { index ->
+            val computer = catchUp(index)
+            assertEquals(1001, computer.cancelled)
+            assertTrue("Connection ${index + 1} never showed its catch-up", computer.sent.none { it["t"].text == "shown" })
+        }
+        assertEquals(listOf(0L, 2_000L, 6_000L), dialedAt)
+
+        served = emptyMap()
+        val shown = catchUp(3)
+        assertEquals(14_000L, dialedAt[3])
+        assertEquals(PhoneReach.InReach, session.reach.value)
+        assertEquals("shown", shown.sent.last()["t"].text)
+        advanceTimeBy(5_000); runCurrent()
+        shown.inbox.close(); runCurrent()
+        assertEquals(5, computers.size)
+        assertEquals(dialedAt[4], testScheduler.currentTime)
+    }
+
     @Test fun roundsWaitLongerEachTimeUpToFourteenSeconds() {
         assertEquals(2_000, PhoneSession.wait(1, 1.0))
         assertEquals(8_000, PhoneSession.wait(3, 1.0))

@@ -238,6 +238,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:automation:notes-save", () =>
           invoke("inf:automation:notes-save", id, text),
         ),
+      setLabels: (id, labels) =>
+        readableRequest("inf:automation:labels", () => invoke("inf:automation:labels", id, labels)),
       pauseAll: () => invoke("inf:automation:pause-all"),
       delete: (id) => invoke("inf:automation:delete", id),
       kept: () => invoke("inf:automation:kept"),
@@ -1052,6 +1054,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       check: (id) => invoke("inf:integrations:check", id),
       secret: (id, slot, value) => invoke("inf:integrations:secret", id, slot, value),
       keepClient: (kind, file) => invoke("inf:integrations:client", kind, file),
+      eboekhouden: {
+        connect: (input) =>
+          readableRequest("inf:integrations:eboekhouden:connect", () =>
+            invoke("inf:integrations:eboekhouden:connect", input),
+          ),
+      },
       bank: {
         prepare: () => invoke("inf:integrations:bank:prepare"),
         saveApp: (input) => invoke("inf:integrations:bank:app", input),

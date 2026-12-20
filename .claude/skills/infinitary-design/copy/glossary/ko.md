@@ -119,6 +119,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 계획, 조사, 찾아보기, 재현, 구현, 수정, 유지 관리, 검토, 운영, 불분명 | Usage's kinds; step label "1 종류". |
 | knowledge (Knowledge used) | 지식 | 사용한 지식; a finding is 발견 and a concept 개념 |
 | Knowledge (panel) | 지식 | "Open Knowledge" is 지식 열기 |
+| label (a name an automation carries to group it) | 레이블 | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship | (not used) | 병합 instead |
 | Leave (a device) | 나가기 | "{name} left." is {name} 컴퓨터가 나갔어요. |
 | level (premium / high / medium / low) | 수준 | Settings → Models places; "Reset model slots" is 모델 수준 재설정, never 슬롯 |

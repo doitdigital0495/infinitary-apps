@@ -58,7 +58,7 @@ export type McpIntegrationOptions = {
    * localhost or 127.0.0.1 with a port from 1024 to 65535. Absent is off.
    */
   restrictLoopback?: () => boolean;
-  /** Packaged local Outlook read-and-draft MCP child spawner (`HostCapabilities.outlookMcpProcess`). */
+  /** Packaged local Outlook MCP child spawner (`HostCapabilities.outlookMcpProcess`). */
   outlookProcess?: HostChildSpawner;
   /** Unpackaged test stand-in override for Microsoft Entra OAuth authority. */
   outlookAuthUrl?: string;

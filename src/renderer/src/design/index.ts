@@ -12,11 +12,15 @@
 export {
   AUTOMATION_STATE_TONES,
   AUTOMATION_STATE_WORDS,
+  type AutomationGroup,
   automationCount,
+  automationGroups,
+  automationLabelsInUse,
   automationNextShort,
   automationNextWords,
   automationRuleTitle,
   automationWhenWords,
+  NO_LABEL_KEY,
 } from "@shared/automationWords";
 // What a panel that draws tasks draws them with (FI3-1014 piece 6), so its
 // rows read as the app's own: the task status mark and its words, the

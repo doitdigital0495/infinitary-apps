@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  automationLabelsSchema,
   automationListSchema,
   automationNotesSchema,
   automationPreviewOptionsSchema,
@@ -121,6 +122,15 @@ export const activityChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1), z.string()]),
     response: automationNotesSchema.nullable(),
+  },
+  // A rule's labels, replacing the ones it had (docs/automation.md, "Labels").
+  // The one door: the Scheduler is the only writer. It makes no new revision.
+  "inf:automation:labels": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1), automationLabelsSchema]),
+    response: automationRuleSchema,
   },
   "inf:automation:pause-all": {
     effect: "change",

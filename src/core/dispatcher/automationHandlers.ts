@@ -84,6 +84,9 @@ export function automationHandlers(
       const saved = services.scheduler.saveNotes(id, text, { by: "captain" }, { say });
       return saved ? automationNotesOf(services, saved) : null;
     },
+    // Labels change no revision and take back nothing (docs/automation.md, "Labels").
+    "inf:automation:labels": (id, labels) =>
+      automationRuleOf(services, services.scheduler.setLabels(id, labels, { say })),
     "inf:automation:pause-all": () => ({ paused: services.scheduler.pauseAll({ say }) }),
     "inf:automation:delete": (id) => {
       services.scheduler.cancel(id, { say });

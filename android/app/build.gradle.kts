@@ -7,12 +7,16 @@ plugins {
 }
 
 // android-release.yml hands the release build its version and Play's upload key (docs/android.md, "Releases on
-// Google Play"); every other build keeps the placeholders and stays unsigned for release. Play App Signing holds the
+// Google Play"); fork-release.yml hands it the same version and `infinitary.signWith=debug`, which signs the fork's release app with the public debug key; every other build keeps the placeholders and stays unsigned for release. Play App Signing holds the
 // key the installed app is signed with, so this key only proves an upload came from us.
 val releaseVersionCode = providers.gradleProperty("infinitary.versionCode").map(String::toInt)
 val releaseVersionName = providers.gradleProperty("infinitary.versionName")
 val uploadKeystore = providers.environmentVariable("INFINITARY_UPLOAD_KEYSTORE")
 val uploadKeyPassword = providers.environmentVariable("INFINITARY_UPLOAD_KEY_PASSWORD")
+// fork-release.yml builds the release app for the fork's own home with -Pinfinitary.signWith=debug: the same public key
+// every debug build carries, so a phone that joined with the first file keeps its join and its card alerts when it
+// updates (docs/android.md, "Fork releases"). No other build sets it.
+val signReleaseWithDebugKey = providers.gradleProperty("infinitary.signWith").map { it == "debug" }.orElse(false)
 
 android {
     namespace = "com.getinfinitary.app"
@@ -36,7 +40,7 @@ android {
     signingConfigs {
         // Every debug build, on any computer or runner, signs with this one public debug key, so the Firebase API key's
         // restriction to the app's signing certificates names one debug certificate (docs/android.md, "Card alerts").
-        // It signs nothing released: Play App Signing holds the release key.
+        // It signs no Play release (Play App Signing holds that key); it does sign the fork's own release app.
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
@@ -69,7 +73,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("upload")
+            signingConfig = if (signReleaseWithDebugKey.get()) signingConfigs.getByName("debug") else signingConfigs.findByName("upload")
         }
     }
 

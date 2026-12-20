@@ -138,6 +138,12 @@ enum class PhoneTab(val tag: String, val key: Key) {
             Activity -> PhoneIcons.activity
             Panels -> PhoneIcons.panels
         }
+
+    /**
+     * Whether this tab, on a compact window, draws the task's record that Tasks and Activity keep. Home and Panels keep
+     * it set but unseen, so Back and Escape there must leave it be; a wide window's sidebar draws it beside any tab.
+     */
+    val drawsRecord: Boolean get() = this == Tasks || this == Activity
 }
 
 /** The sheet over the workspace, one at a time. */
@@ -193,7 +199,7 @@ fun PhoneWorkspace(
     // The Settings page a panel's pointing opened Settings at.
     var settingsAt by remember { mutableStateOf<String?>(null) }
     // Whether the window is wide, as the layout below last measured it: on a compact phone a record stays set while
-    // Home is shown, and Back or Escape there must not close a record nobody can see.
+    // Home or Panels is shown, and Back or Escape there must not close a record nobody can see.
     var wideWindow by remember { mutableStateOf(false) }
     // Compose hands key events only to a focused node and its ancestors, and focuses nothing once the focused node
     // leaves: when the focused field leaves with its tab or record, or any focused control leaves, such as the Tasks
@@ -311,13 +317,13 @@ fun PhoneWorkspace(
     }
 
     /**
-     * Closes the record the shown tab keeps set, for Escape and Back; null when it keeps none or a sheet covers it. On a
-     * compact window Tasks, Activity and Panels keep the same one, and Panels does not draw it.
+     * Closes the record the window draws, for Escape and Back; null when it draws none or a sheet covers it, so the key
+     * goes on to the system.
      */
     fun recordOnTop(): (() -> Unit)? = when {
         sheet != PhoneSheet.None -> null
         sceneRecord != null && !wideWindow && tab == PhoneTab.Home -> ({ sceneRecord = null })
-        record != null && (wideWindow || tab != PhoneTab.Home) -> ({ record = null })
+        record != null && (wideWindow || tab.drawsRecord) -> ({ record = null })
         else -> null
     }
 
@@ -391,10 +397,11 @@ fun PhoneWorkspace(
             panels.visible = if (wide) rail == PhoneTab.Panels && record == null else shown == PhoneTab.Panels
         }
         val overScene = sceneRecord?.takeIf { !wide && shown == PhoneTab.Home }
-        val recordShown = record != null && (wide || tab != PhoneTab.Home) || overScene != null
+        val recordShown = record != null && (wide || tab.drawsRecord) || overScene != null
         // An empty stage on a shown Home draws the crew scene under the whole window, as on the iPhone; a card on stage,
-        // or another tab on a compact window, takes its place. A wide window's sidebar keeps its own panel over it.
-        val sceneShown = homeStage.isEmpty() && shown == PhoneTab.Home && overScene == null
+        // or another tab on a compact window, takes its place, and Home's plain background does on a phone whose graphics
+        // could not start the scene. A wide window's sidebar keeps its own panel over it.
+        val sceneShown = scene.draws.value && homeStage.isEmpty() && shown == PhoneTab.Home && overScene == null
         fun over(key: String, radius: androidx.compose.ui.unit.Dp) = if (sceneShown) OverScene(scene, key, radius) else null
         if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(palette.background))
@@ -407,7 +414,7 @@ fun PhoneWorkspace(
         @Composable
         fun side(which: PhoneTab, modifier: Modifier) {
             val open = record
-            if (open != null && (wide || which == PhoneTab.Tasks || which == PhoneTab.Activity)) {
+            if (open != null && (wide || which.drawsRecord)) {
                 RecordPane(session, open, focus, onClose = { record = null }, shows = { recordTask = it }, modifier)
             } else when (which) {
                 PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {

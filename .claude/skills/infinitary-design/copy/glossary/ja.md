@@ -125,6 +125,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | keyring (a Linux secret store's) | キーリング | The store's own container for secrets, as GNOME Keyring names it. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 計画、調査、調べもの、再現、実装、修正、メンテナンス、レビュー、運用、不明 | Usage's kinds; step label 「1 種類」. |
 | Knowledge (the panel) | ナレッジ | The panel's name; 知識 reads as schooling. |
+| label (a name an automation carries to group it) | ラベル | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land / ship (avoided) | マージ | Never 反映 or 取り込み for a merge. |
 | Leave (a device) | 離脱 | At a computer that controls the first mate. |
 | level (a model's level; also "slot") | レベル | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |

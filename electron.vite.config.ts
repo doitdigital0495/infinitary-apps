@@ -96,7 +96,7 @@ export default defineConfig({
           // The process one file the files command copies is set aside in, so
           // its handle's close never drops the app's own locks (src/core/files/).
           setAsideProcess: resolve(__dirname, "src/core/files/setAsideProcess.ts"),
-          // Packaged local Outlook read-and-draft MCP child process
+          // Packaged local Outlook MCP child process
           // (src/core/integrations/providers/mcp/outlookMcpProcess.ts).
           outlookMcpProcess: resolve(
             __dirname,

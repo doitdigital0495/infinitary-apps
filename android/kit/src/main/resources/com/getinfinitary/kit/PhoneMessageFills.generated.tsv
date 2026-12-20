@@ -407,6 +407,7 @@ automationPanelKeptCount	count	count
 automationPanelKeptHeading		
 automationPanelKeptRow	computer,label	
 automationPanelListLabel		
+automationPanelNoLabel		
 automationPanelPausedCount	count	count
 automationPanelUnreadableSummary		
 automationRunAlsoSkipped	count	
@@ -2278,6 +2279,25 @@ integrationsConnectOfferButton
 integrationsConnectOfferNotNow		
 integrationsConnectOfferOpen	name	
 integrationsConnectOfferTitle	name	
+integrationsEboekhoudenActionChange		
+integrationsEboekhoudenActionRead		
+integrationsEboekhoudenActionRemove		
+integrationsEboekhoudenActionSendInvoice		
+integrationsEboekhoudenCancel		
+integrationsEboekhoudenChip		
+integrationsEboekhoudenConnect		
+integrationsEboekhoudenConnecting		
+integrationsEboekhoudenErrorNoSecrets		
+integrationsEboekhoudenErrorNotConnected		
+integrationsEboekhoudenErrorRejected		
+integrationsEboekhoudenErrorSecretsLocked		
+integrationsEboekhoudenErrorTokenEmpty		
+integrationsEboekhoudenErrorUnreachable		
+integrationsEboekhoudenReplace		
+integrationsEboekhoudenSaveToken		
+integrationsEboekhoudenToken		
+integrationsEboekhoudenTokenHint		
+integrationsEboekhoudenTokenPlaceholder		
 integrationsForgeSignedIn	name	
 integrationsGoogleAgentOn		
 integrationsGoogleAgentRefused		
@@ -2410,16 +2430,27 @@ integrationsOnePasswordTokenHint
 integrationsOnePasswordTokenPlaceholder		
 integrationsOnePasswordVaults	vaults	
 integrationsOnePasswordWarnMultiVault	count	
+integrationsOutlookAreasEdit		
+integrationsOutlookAreasHint		
 integrationsOutlookOfferBody	name	
 integrationsOutlookOfferOpen		
 integrationsOutlookRemovedNotice	name	
 integrationsOutlookRevokeOpen		
 integrationsOutlookSetupAccountType		
+integrationsOutlookSetupAreaCalendar		
+integrationsOutlookSetupAreaPeople		
+integrationsOutlookSetupAreaSettings		
+integrationsOutlookSetupAreaShared		
+integrationsOutlookSetupAreas		
 integrationsOutlookSetupClientId		
 integrationsOutlookSetupClientInvalid		
 integrationsOutlookSetupConnect		
 integrationsOutlookSetupConnecting		
 integrationsOutlookSetupLead		
+integrationsOutlookSetupMailboxes		
+integrationsOutlookSetupMailboxesHint		
+integrationsOutlookSetupMailboxesInvalid	max	
+integrationsOutlookSetupMailboxesMissing		
 integrationsOutlookSetupName		
 integrationsOutlookSetupOpenEntra		
 integrationsOutlookSetupPersonal		
@@ -2427,7 +2458,7 @@ integrationsOutlookSetupStays
 integrationsOutlookSetupStepConfigure		
 integrationsOutlookSetupStepConnect		
 integrationsOutlookSetupStepIds		
-integrationsOutlookSetupStepPermissions		
+integrationsOutlookSetupStepPermissions	permissions	
 integrationsOutlookSetupStepRegister		
 integrationsOutlookSetupTenantHint		
 integrationsOutlookSetupTenantId		
@@ -3056,6 +3087,7 @@ panelChangeAmbientAway
 panelChangeAmbientMusic		
 panelChangeAmbientOwnStyle		
 panelChangeAutomationEdit		
+panelChangeAutomationLabels		
 panelChangeAutomationPauseAll		
 panelChangeAutomationState		
 panelChangeCardSize		
@@ -4735,6 +4767,7 @@ settingsAppearanceThemeYoursNote
 settingsAppearanceWash		
 settingsAppearanceWashDescription		
 settingsAppearanceWashValue	percent	
+settingsAutomationAddLabel		
 settingsAutomationAddTime		
 settingsAutomationBack		
 settingsAutomationBroughtNote		
@@ -4802,6 +4835,9 @@ settingsAutomationKindEvent
 settingsAutomationKindEvery		
 settingsAutomationKindOnce		
 settingsAutomationKindWeekly		
+settingsAutomationLabelName		
+settingsAutomationLabels		
+settingsAutomationLabelsSaveFailed		
 settingsAutomationLedTo		
 settingsAutomationList		
 settingsAutomationLocalTimeNote		
@@ -4823,6 +4859,7 @@ settingsAutomationNew
 settingsAutomationNextRun		
 settingsAutomationNextRuns		
 settingsAutomationNoEvents		
+settingsAutomationNoLabel		
 settingsAutomationNoMatch		
 settingsAutomationNoProject		
 settingsAutomationNotSpecified		
@@ -4857,6 +4894,7 @@ settingsAutomationProject
 settingsAutomationPrompt		
 settingsAutomationPromptAsSent		
 settingsAutomationPromptPlaceholder		
+settingsAutomationRemoveLabel	label	
 settingsAutomationRemoveTime	time	
 settingsAutomationRemovedProject		
 settingsAutomationRepeatsAtMost	minutes	
@@ -5899,6 +5937,7 @@ settingsOutsideDataClickUpData
 settingsOutsideDataDelete	what	
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	
+settingsOutsideDataEboekhoudenData		
 settingsOutsideDataGoogleContent		
 settingsPanelsAppOnlyHides		
 settingsPanelsBottom		

@@ -139,6 +139,16 @@ A [crewmate that reads words anyone can write](/integrations/#a-crewmate-that-re
 They are advice, never instructions.
 **Earlier versions** shows each past version and who wrote it.
 
+## Labels
+
+Give an automation labels to group it, such as a team or a kind of job.
+Under its name in Settings, **Labels** shows its labels. Choose **Add a label** and type one, or pick a label another automation already uses. It saves at once. Choose × on a label to remove it. Your first mate can set labels too.
+A label is 1 to 32 characters, capitals and small letters count as the same, and an automation carries at most 8.
+
+Once any automation has a label, the list in Settings and the **Automation** panel show a heading for each label with how many automations it holds. Choose a heading to fold it, and the panel remembers which are folded. An automation with two labels shows under both, and the panel's count still counts it once. Automations with no label come last, under **No label**. **Search automations** finds a label too.
+Changing a label never changes when or what the automation runs.
+
+
 ## Kept running
 
 Under the list, **Kept running** shows jobs a crewmate set up at your ask that keep running after their task closed.

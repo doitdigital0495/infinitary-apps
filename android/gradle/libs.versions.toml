@@ -73,6 +73,10 @@ uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = 
 jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
 bouncycastle = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 sshd-core = { module = "org.apache.sshd:sshd-core", version.ref = "sshd" }
+# The release build's own R8, which AGP's builder carries, and AGP's default rules, read by the kit's release build check
+# (docs/android-build.md, "The release build check").
+android-builder = { module = "com.android.tools.build:builder", version.ref = "agp" }
+android-gradle = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }

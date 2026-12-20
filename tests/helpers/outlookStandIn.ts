@@ -10,7 +10,8 @@ import { OUTLOOK_CONSUMERS_TENANT } from "@shared/outlook";
 
 export type StandInMailMessage = {
   id: string;
-  folder: "inbox" | "drafts" | "sentitems";
+  /** A folder's key: a well-known name such as `inbox`, or a custom folder's own key. */
+  folder: string;
   subject: string;
   from: { emailAddress: { name: string; address: string } };
   toRecipients: { emailAddress: { name: string; address: string } }[];
@@ -24,6 +25,34 @@ export type StandInMailMessage = {
   bodyPreview: string;
   body: { contentType: "text" | "html"; content: string };
   webLink?: string;
+  flag?: { flagStatus: string };
+  categories?: string[];
+};
+
+export type StandInFolder = {
+  /** Well-known name, or a key for a custom folder. */
+  key: string;
+  id: string;
+  name: string;
+  parentKey: string | null;
+};
+
+export type StandInRule = {
+  id: string;
+  displayName: string;
+  sequence: number;
+  isEnabled: boolean;
+  conditions: Record<string, unknown>;
+  actions: Record<string, unknown>;
+};
+
+/** One mailbox's data: the signed-in person's, or a shared one's. */
+export type StandInMailbox = {
+  address: string;
+  folders: StandInFolder[];
+  messages: StandInMailMessage[];
+  rules: StandInRule[];
+  mailboxSettings: Record<string, unknown>;
 };
 
 export type RecordedGraphRequest = {
@@ -59,10 +88,17 @@ export type OutlookStandIn = {
   activeAccessTokens: Set<string>;
   /** Currently valid refresh tokens. */
   activeRefreshTokens: Set<string>;
-  /** All saved messages across folders (includes newly created drafts). */
+  /** The signed-in mailbox's saved messages across folders (includes newly created drafts). */
   messages: StandInMailMessage[];
+  /** The signed-in mailbox, with its folders, inbox rules and settings. */
+  mailbox: StandInMailbox;
+  /** A shared mailbox the signed-in account has Full Access to. */
+  shared: StandInMailbox;
+  /** The scope string each issued access token was granted, by token. */
+  grantedScopes: Map<string, string>;
   /** Fault injection controls for adverse testing. */
   faults: {
+    /** Grant exactly this scope string instead of what the sign-in asked for. */
     grantScopes?: string;
     idTokenOverrides?: Partial<{
       aud: string;
@@ -142,19 +178,61 @@ export async function startOutlookStandIn(
   const issuedRefreshTokens: string[] = [];
   const activeAccessTokens = new Set<string>();
   const activeRefreshTokens = new Set<string>();
-  const refreshMetadata = new Map<string, { tenant: string; clientId: string }>();
+  const refreshMetadata = new Map<string, { tenant: string; clientId: string; scope: string }>();
   const pendingCodes = new Map<
     string,
     { tenant: string; clientId: string; redirectUri: string; codeChallenge: string; scope: string }
   >();
 
-  const messages: StandInMailMessage[] = [
+  const folderIdOf = (key: string) => `AAMkFolder${key.replace(/[^A-Za-z0-9]/g, "")}=`;
+  const makeFolders = (): StandInFolder[] => [
+    ...(
+      [
+        ["inbox", "Inbox"],
+        ["drafts", "Drafts"],
+        ["sentitems", "Sent Items"],
+        ["deleteditems", "Deleted Items"],
+        ["archive", "Archive"],
+        ["junkemail", "Junk Email"],
+        ["outbox", "Outbox"],
+      ] as const
+    ).map(([key, name]) => ({ key, id: folderIdOf(key), name, parentKey: "msgfolderroot" })),
+    // Top of the mailbox's own folders; Recoverable Items sit beside it, never under it.
+    {
+      key: "msgfolderroot",
+      id: folderIdOf("msgfolderroot"),
+      name: "Top of Information Store",
+      parentKey: null,
+    },
+    {
+      key: "recoverableitems",
+      id: folderIdOf("recoverableitems"),
+      name: "Recoverable Items",
+      parentKey: null,
+    },
+    {
+      key: "recoverableitemsdeletions",
+      id: folderIdOf("recoverableitemsdeletions"),
+      name: "Deletions",
+      parentKey: "recoverableitems",
+    },
+    {
+      key: "recoverableitemspurges",
+      id: folderIdOf("recoverableitemspurges"),
+      name: "Purges",
+      parentKey: "recoverableitems",
+    },
+    { key: "projects", id: folderIdOf("projects"), name: "Projects", parentKey: "inbox" },
+    { key: "trashold", id: folderIdOf("trashold"), name: "Old stuff", parentKey: "deleteditems" },
+  ];
+
+  const makeMessages = (account: string): StandInMailMessage[] => [
     {
       id: "AAMkInboxMsg001=",
       folder: "inbox",
       subject: "Q4 Project Sync",
       from: { emailAddress: { name: "Sam Lee", address: "sam@contoso.example" } },
-      toRecipients: [{ emailAddress: { name: "Alex", address: workAccount } }],
+      toRecipients: [{ emailAddress: { name: "Alex", address: account } }],
       ccRecipients: [{ emailAddress: { name: "Taylor", address: "taylor@contoso.example" } }],
       receivedDateTime: "2026-12-16T09:15:00Z",
       sentDateTime: "2026-12-16T09:14:55Z",
@@ -172,7 +250,7 @@ export async function startOutlookStandIn(
       id: "AAMkDraftMsg001=",
       folder: "drafts",
       subject: "Existing Draft",
-      from: { emailAddress: { name: "Alex", address: workAccount } },
+      from: { emailAddress: { name: "Alex", address: account } },
       toRecipients: [],
       receivedDateTime: "2026-12-15T14:00:00Z",
       lastModifiedDateTime: "2026-12-15T14:05:00Z",
@@ -186,7 +264,7 @@ export async function startOutlookStandIn(
       id: "AAMkSentMsg001=",
       folder: "sentitems",
       subject: "Re: Architecture review",
-      from: { emailAddress: { name: "Alex", address: workAccount } },
+      from: { emailAddress: { name: "Alex", address: account } },
       toRecipients: [{ emailAddress: { name: "Jordan", address: "jordan@contoso.example" } }],
       receivedDateTime: "2026-12-14T11:30:00Z",
       sentDateTime: "2026-12-14T11:30:00Z",
@@ -198,6 +276,36 @@ export async function startOutlookStandIn(
     },
   ];
 
+  const SHARED_ADDRESS = "team@contoso.example";
+  const makeMailbox = (address: string): StandInMailbox => ({
+    address,
+    folders: makeFolders(),
+    messages: makeMessages(address),
+    rules: [],
+    mailboxSettings: {
+      timeZone: "W. Europe Standard Time",
+      language: { locale: "en-US" },
+      automaticRepliesSetting: {
+        status: "disabled",
+        externalAudience: "all",
+        internalReplyMessage: "",
+        externalReplyMessage: "",
+      },
+      workingHours: {
+        daysOfWeek: ["monday", "tuesday"],
+        startTime: "08:00:00",
+        endTime: "17:00:00",
+      },
+    },
+  });
+  const ownBox = makeMailbox(workAccount);
+  const sharedBox = makeMailbox(SHARED_ADDRESS);
+  const messages = ownBox.messages;
+  const grantedScopes = new Map<string, string>();
+  let ruleSeq = 0;
+  let folderSeq = 0;
+  let moveSeq = 0;
+
   const faults: OutlookStandIn["faults"] = {};
   let tokenSeq = 0;
   let draftSeq = 0;
@@ -207,6 +315,7 @@ export async function startOutlookStandIn(
     reqClientId: string,
     includeRefresh: boolean,
     isRefresh: boolean,
+    granted: string,
   ) => {
     tokenSeq += 1;
     const accessToken = `eyJ-outlook-access-${tokenSeq}-${randomBytes(8).toString("hex")}`;
@@ -218,7 +327,7 @@ export async function startOutlookStandIn(
       refreshToken = `0.outlook-refresh-${tokenSeq}-${randomBytes(8).toString("hex")}`;
       issuedRefreshTokens.push(refreshToken);
       activeRefreshTokens.add(refreshToken);
-      refreshMetadata.set(refreshToken, { tenant, clientId: reqClientId });
+      refreshMetadata.set(refreshToken, { tenant, clientId: reqClientId, scope: granted });
     }
 
     const isPersonal = tenant.toLowerCase() === "consumers";
@@ -235,7 +344,14 @@ export async function startOutlookStandIn(
         ? undefined
         : makeJwt({ ...defaultClaims, ...(faults.idTokenOverrides ?? {}) });
 
-    const scope = faults.grantScopes ?? "openid profile offline_access Mail.Read Mail.ReadWrite";
+    // Entra returns what was granted, without offline_access.
+    const scope =
+      faults.grantScopes ??
+      granted
+        .split(/\s+/)
+        .filter((word) => word && word !== "offline_access")
+        .join(" ");
+    grantedScopes.set(accessToken, scope);
     return {
       token_type: "Bearer",
       scope,
@@ -333,7 +449,7 @@ export async function startOutlookStandIn(
           sendJson(res, 400, { error: "invalid_grant" });
           return;
         }
-        sendJson(res, 200, issueTokens(tenant, pending.clientId, true, false));
+        sendJson(res, 200, issueTokens(tenant, pending.clientId, true, false, pending.scope));
         return;
       }
 
@@ -348,10 +464,21 @@ export async function startOutlookStandIn(
           sendJson(res, 400, { error: "invalid_grant" });
           return;
         }
+        // Entra refuses a renewal that asks for a permission the sign-in was never granted.
+        const had = new Set(meta.scope.toLowerCase().split(/\s+/).filter(Boolean));
+        const asked = (params.scope ?? meta.scope).toLowerCase().split(/\s+/).filter(Boolean);
+        if (asked.some((word) => !had.has(word))) {
+          sendJson(res, 400, { error: "invalid_grant", error_description: "AADSTS65001: consent" });
+          return;
+        }
         // Rotate refresh token: invalidate old token and issue a fresh one.
         activeRefreshTokens.delete(refresh);
         refreshMetadata.delete(refresh);
-        sendJson(res, 200, issueTokens(tenant, meta.clientId, true, true));
+        sendJson(
+          res,
+          200,
+          issueTokens(tenant, meta.clientId, true, true, params.scope ?? meta.scope),
+        );
         return;
       }
 
@@ -386,79 +513,505 @@ export async function startOutlookStandIn(
         return;
       }
 
-      // Allowed route 1: GET /v1.0/me/mailFolders/{inbox|drafts|sentitems}/messages
-      const folderMatch = /^\/v1\.0\/me\/mailFolders\/(inbox|drafts|sentitems)\/messages$/.exec(
-        pathname,
-      );
-      if (method === "GET" && folderMatch) {
-        const folder = folderMatch[1] as "inbox" | "drafts" | "sentitems";
-        const top = Number(url.searchParams.get("$top") ?? "10");
-        const skip = Number(url.searchParams.get("$skip") ?? "0");
-        const filtered = messages.filter((msg) => msg.folder === folder).slice(skip, skip + top);
-        sendJson(res, 200, { value: filtered });
+      const granted = (grantedScopes.get(bearer) ?? "").toLowerCase().split(/\s+/);
+      const deny = () =>
+        sendJson(res, 403, { error: { code: "ErrorAccessDenied", message: "Missing permission" } });
+      const lacks = (...scopes: string[]) => !scopes.every((scope) => granted.includes(scope));
+      const q = url.searchParams;
+      const firstQuoted = (text: string | null): string =>
+        /'((?:[^']|'')*)'/.exec(text ?? "")?.[1] ?? "";
+
+      if (method === "GET" && pathname === "/v1.0/me") {
+        if (lacks("user.read")) return deny();
+        sendJson(res, 200, {
+          id: workOid,
+          displayName: "Alex Doe",
+          givenName: "Alex",
+          surname: "Doe",
+          mail: workAccount,
+          userPrincipalName: workAccount,
+          jobTitle: "Engineer",
+          department: "Platform",
+          companyName: "Contoso",
+          officeLocation: "Amsterdam",
+          mobilePhone: "+31 6 1234 5678",
+          businessPhones: ["+31 20 123 4567"],
+        });
+        return;
+      }
+      if (method === "GET" && pathname === "/v1.0/users") {
+        if (lacks("user.readbasic.all")) return deny();
+        const start = firstQuoted(q.get("$filter")).toLowerCase();
+        const everyone = [
+          {
+            id: "u1",
+            displayName: "Sam Lee",
+            mail: "sam@contoso.example",
+            userPrincipalName: "sam@contoso.example",
+          },
+          {
+            id: "u2",
+            displayName: "Taylor Kim",
+            mail: "taylor@contoso.example",
+            userPrincipalName: "taylor@contoso.example",
+          },
+        ];
+        sendJson(res, 200, {
+          value: everyone.filter(
+            (user) =>
+              user.displayName.toLowerCase().startsWith(start) || user.mail.startsWith(start),
+          ),
+        });
+        return;
+      }
+      if (method === "GET" && pathname === "/v1.0/me/people") {
+        if (lacks("people.read")) return deny();
+        const search = (q.get("$search") ?? "").replace(/"/g, "").toLowerCase();
+        const people = [
+          {
+            id: "p1",
+            displayName: "Sam Lee",
+            scoredEmailAddresses: [{ address: "sam@contoso.example", relevanceScore: 9 }],
+            jobTitle: "Manager",
+            companyName: "Contoso",
+            department: "Sales",
+            officeLocation: "Utrecht",
+          },
+          {
+            id: "p2",
+            displayName: "Jordan Fox",
+            scoredEmailAddresses: [{ address: "jordan@contoso.example", relevanceScore: 5 }],
+            jobTitle: "Designer",
+            companyName: "Contoso",
+            department: "Design",
+            officeLocation: "Utrecht",
+          },
+        ];
+        sendJson(res, 200, {
+          value: people.filter((entry) => entry.displayName.toLowerCase().includes(search)),
+        });
         return;
       }
 
-      // Allowed route 2: GET /v1.0/me/messages/{id}
-      const readMatch = /^\/v1\.0\/me\/messages\/([^/]+)$/.exec(pathname);
-      if (method === "GET" && readMatch) {
-        if (faults.oversizedNextRead) {
-          faults.oversizedNextRead = false;
+      const routeMatch = /^\/v1\.0\/(?:(me)|users\/([^/]+))\/(.+)$/.exec(pathname);
+      if (routeMatch) {
+        const isMe = routeMatch[1] === "me";
+        const named = isMe ? workAccount : decodeURIComponent(routeMatch[2] as string);
+        const box =
+          named.toLowerCase() === workAccount.toLowerCase()
+            ? ownBox
+            : named.toLowerCase() === SHARED_ADDRESS
+              ? sharedBox
+              : undefined;
+        if (!box) {
+          sendJson(res, 404, { error: { code: "ErrorInvalidUser", message: "No such mailbox" } });
+          return;
+        }
+        const viaShared = !isMe && box === sharedBox;
+        const rest = routeMatch[3] as string;
+        const mailDenied = () => lacks(viaShared ? "mail.readwrite.shared" : "mail.readwrite");
+        const folderBy = (ref: string) =>
+          box.folders.find((folder) => folder.key === ref.toLowerCase() || folder.id === ref);
+        const folderJson = (folder: StandInFolder) => ({
+          id: folder.id,
+          displayName: folder.name,
+          parentFolderId: folder.parentKey
+            ? (folderBy(folder.parentKey)?.id ?? "")
+            : "AAMkFolderRoot=",
+          childFolderCount: box.folders.filter((child) => child.parentKey === folder.key).length,
+          unreadItemCount: box.messages.filter((msg) => msg.folder === folder.key && !msg.isRead)
+            .length,
+          totalItemCount: box.messages.filter((msg) => msg.folder === folder.key).length,
+        });
+        const messageJson = (msg: StandInMailMessage) => ({
+          ...msg,
+          parentFolderId: folderBy(msg.folder)?.id ?? "",
+        });
+        const addresses = (value: unknown) =>
+          (Array.isArray(value) ? value : []).map((entry) => ({
+            emailAddress: {
+              name: "",
+              address: String(
+                (entry as { emailAddress?: { address?: unknown } }).emailAddress?.address ?? "",
+              ),
+            },
+          }));
+        const newDraft = (fields: Partial<StandInMailMessage>): StandInMailMessage => {
+          draftSeq += 1;
+          const id = `AAMkDraftCreated${draftSeq}=`;
+          const content = fields.body?.content ?? "";
+          return {
+            id,
+            folder: "drafts",
+            subject: "",
+            from: { emailAddress: { name: "Alex", address: box.address } },
+            toRecipients: [],
+            receivedDateTime: new Date().toISOString(),
+            lastModifiedDateTime: new Date().toISOString(),
+            isRead: true,
+            isDraft: true,
+            hasAttachments: false,
+            bodyPreview: content.slice(0, 120),
+            body: { contentType: "text", content },
+            webLink: `https://outlook.office.com/mail/drafts/id/${id}`,
+            ...fields,
+          };
+        };
+        const payload = (parsedBody ?? {}) as Record<string, unknown>;
+
+        // Folders
+        if (/^mailFolders(?:\/|$)/.test(rest) || /^messages(?:\/|$)/.test(rest)) {
+          if (mailDenied()) return deny();
+        }
+        if (method === "GET" && rest === "mailFolders") {
+          const top = Number(q.get("$top") ?? "50");
           sendJson(res, 200, {
-            id: decodeURIComponent(readMatch[1] as string),
-            subject: "Huge",
-            body: { contentType: "text", content: "x".repeat(600 * 1024) },
+            value: box.folders
+              .filter((folder) => folder.parentKey === "msgfolderroot")
+              .slice(0, top)
+              .map(folderJson),
           });
           return;
         }
-        const id = decodeURIComponent(readMatch[1] as string);
-        const found = messages.find((msg) => msg.id === id);
-        if (!found) {
-          sendJson(res, 404, { error: { code: "ErrorItemNotFound", message: "Not found" } });
+        const folderMatch = /^mailFolders\/([^/]+)$/.exec(rest);
+        if (method === "GET" && folderMatch) {
+          const folder = folderBy(decodeURIComponent(folderMatch[1] as string));
+          if (!folder) {
+            sendJson(res, 404, {
+              error: { code: "ErrorItemNotFound", message: "Folder not found" },
+            });
+            return;
+          }
+          sendJson(res, 200, folderJson(folder));
           return;
         }
-        sendJson(res, 200, found);
-        return;
-      }
+        const childMatch = /^mailFolders\/([^/]+)\/childFolders$/.exec(rest);
+        if (childMatch) {
+          const parent = folderBy(decodeURIComponent(childMatch[1] as string));
+          if (!parent) {
+            sendJson(res, 404, {
+              error: { code: "ErrorItemNotFound", message: "Folder not found" },
+            });
+            return;
+          }
+          if (method === "GET") {
+            sendJson(res, 200, {
+              value: box.folders
+                .filter((folder) => folder.parentKey === parent.key)
+                .map(folderJson),
+            });
+            return;
+          }
+          if (method === "POST") {
+            folderSeq += 1;
+            const created: StandInFolder = {
+              key: `custom${folderSeq}`,
+              id: `AAMkFolderCustom${folderSeq}=`,
+              name: String(payload.displayName ?? ""),
+              parentKey: parent.key,
+            };
+            box.folders.push(created);
+            sendJson(res, 201, folderJson(created));
+            return;
+          }
+        }
+        if (method === "POST" && rest === "mailFolders") {
+          folderSeq += 1;
+          const created: StandInFolder = {
+            key: `custom${folderSeq}`,
+            id: `AAMkFolderCustom${folderSeq}=`,
+            name: String(payload.displayName ?? ""),
+            parentKey: "msgfolderroot",
+          };
+          box.folders.push(created);
+          sendJson(res, 201, folderJson(created));
+          return;
+        }
+        const listMatch = /^mailFolders\/([^/]+)\/messages$/.exec(rest);
+        if (method === "GET" && listMatch) {
+          const folder = folderBy(decodeURIComponent(listMatch[1] as string));
+          if (!folder) {
+            sendJson(res, 404, {
+              error: { code: "ErrorItemNotFound", message: "Folder not found" },
+            });
+            return;
+          }
+          const top = Number(q.get("$top") ?? "10");
+          const skip = Number(q.get("$skip") ?? "0");
+          const search = (q.get("$search") ?? "").replace(/"/g, "").toLowerCase();
+          const found = box.messages
+            .filter((msg) => msg.folder === folder.key)
+            .filter(
+              (msg) =>
+                !search || `${msg.subject} ${msg.bodyPreview}`.toLowerCase().includes(search),
+            )
+            .slice(skip, skip + top);
+          sendJson(res, 200, { value: found.map(messageJson) });
+          return;
+        }
 
-      // Allowed route 3: POST /v1.0/me/messages
-      if (method === "POST" && pathname === "/v1.0/me/messages") {
-        if (faults.dropNextDraft) {
-          faults.dropNextDraft = false;
-          // Destroy socket mid-flight to simulate an uncertain network drop after POST arrived.
-          req.socket.destroy();
+        // Inbox rules
+        if (/^mailFolders\/inbox\/messageRules/.test(rest)) {
+          if (lacks("mailboxsettings.readwrite") || (viaShared && mailDenied())) return deny();
+          if (method === "GET" && rest === "mailFolders/inbox/messageRules") {
+            sendJson(res, 200, { value: box.rules });
+            return;
+          }
+          if (method === "POST" && rest === "mailFolders/inbox/messageRules") {
+            const actions = (payload.actions ?? {}) as Record<string, unknown>;
+            const unsafe = [
+              "forwardTo",
+              "forwardAsAttachmentTo",
+              "redirectTo",
+              "copyToFolder",
+              "delete",
+              "permanentDelete",
+            ];
+            if (unsafe.some((key) => Object.hasOwn(actions, key))) {
+              forbiddenGraphRequests.push(recorded);
+              sendJson(res, 400, { error: { code: "ErrorInvalidRuleAction" } });
+              return;
+            }
+            ruleSeq += 1;
+            const rule: StandInRule = {
+              id: `AQMkRule${ruleSeq}=`,
+              displayName: String(payload.displayName ?? ""),
+              sequence: Number(payload.sequence ?? 1),
+              isEnabled: payload.isEnabled !== false,
+              conditions: (payload.conditions ?? {}) as Record<string, unknown>,
+              actions,
+            };
+            box.rules.push(rule);
+            sendJson(res, 201, rule);
+            return;
+          }
+          const ruleMatch = /^mailFolders\/inbox\/messageRules\/([^/]+)$/.exec(rest);
+          if (method === "DELETE" && ruleMatch) {
+            const at = box.rules.findIndex(
+              (rule) => rule.id === decodeURIComponent(ruleMatch[1] as string),
+            );
+            if (at < 0) {
+              sendJson(res, 404, { error: { code: "ErrorItemNotFound" } });
+              return;
+            }
+            box.rules.splice(at, 1);
+            res.writeHead(204);
+            res.end();
+            return;
+          }
+        }
+
+        // Messages
+        if (method === "POST" && rest === "messages") {
+          if (faults.dropNextDraft) {
+            faults.dropNextDraft = false;
+            // Destroy socket mid-flight to simulate an uncertain network drop after POST arrived.
+            req.socket.destroy();
+            return;
+          }
+          if (faults.failNextDraftStatus !== undefined) {
+            const status = faults.failNextDraftStatus;
+            faults.failNextDraftStatus = undefined;
+            sendJson(res, status, { error: { code: "ServiceUnavailable" } });
+            return;
+          }
+          const bodyObj = (payload.body ?? {}) as { content?: unknown; contentType?: unknown };
+          const created = newDraft({
+            subject: typeof payload.subject === "string" ? payload.subject : "",
+            toRecipients: addresses(payload.toRecipients),
+            ccRecipients: addresses(payload.ccRecipients),
+            body: {
+              contentType: String(bodyObj.contentType).toLowerCase() === "html" ? "html" : "text",
+              content: typeof bodyObj.content === "string" ? bodyObj.content : "",
+            },
+          });
+          box.messages.unshift(created);
+          sendJson(res, 201, messageJson(created));
           return;
         }
-        if (faults.failNextDraftStatus !== undefined) {
-          const status = faults.failNextDraftStatus;
-          faults.failNextDraftStatus = undefined;
-          sendJson(res, status, { error: { code: "ServiceUnavailable" } });
+        const messageMatch =
+          /^messages\/([^/]+)(?:\/(move|createReply|createReplyAll|createForward))?$/.exec(rest);
+        if (messageMatch) {
+          const id = decodeURIComponent(messageMatch[1] as string);
+          const action = messageMatch[2];
+          const found = box.messages.find((msg) => msg.id === id);
+          if (method === "GET" && !action) {
+            if (faults.oversizedNextRead) {
+              faults.oversizedNextRead = false;
+              sendJson(res, 200, {
+                id,
+                subject: "Huge",
+                body: { contentType: "text", content: "x".repeat(600 * 1024) },
+              });
+              return;
+            }
+            if (!found) {
+              sendJson(res, 404, { error: { code: "ErrorItemNotFound", message: "Not found" } });
+              return;
+            }
+            sendJson(res, 200, messageJson(found));
+            return;
+          }
+          if (method === "PATCH" && !action) {
+            if (!found) {
+              sendJson(res, 404, { error: { code: "ErrorItemNotFound", message: "Not found" } });
+              return;
+            }
+            if (typeof payload.subject === "string") found.subject = payload.subject;
+            if (typeof payload.isRead === "boolean") found.isRead = payload.isRead;
+            if (payload.flag) found.flag = payload.flag as { flagStatus: string };
+            if (Array.isArray(payload.categories))
+              found.categories = payload.categories as string[];
+            if (payload.toRecipients) found.toRecipients = addresses(payload.toRecipients);
+            if (payload.ccRecipients) found.ccRecipients = addresses(payload.ccRecipients);
+            if (payload.body) {
+              const next = payload.body as { contentType?: unknown; content?: unknown };
+              found.body = {
+                contentType: String(next.contentType).toLowerCase() === "html" ? "html" : "text",
+                content: String(next.content ?? ""),
+              };
+              found.bodyPreview = found.body.content.slice(0, 120);
+            }
+            sendJson(res, 200, messageJson(found));
+            return;
+          }
+          if (method === "POST" && action === "move") {
+            const target = folderBy(String(payload.destinationId ?? ""));
+            if (!found || !target) {
+              sendJson(res, 404, { error: { code: "ErrorItemNotFound", message: "Not found" } });
+              return;
+            }
+            // A move makes a new copy with a new id.
+            moveSeq += 1;
+            const moved = {
+              ...found,
+              id: `${id.replace(/=+$/, "")}M${moveSeq}=`,
+              folder: target.key,
+            };
+            box.messages.splice(box.messages.indexOf(found), 1, moved);
+            sendJson(res, 201, messageJson(moved));
+            return;
+          }
+          if (
+            method === "POST" &&
+            found &&
+            (action === "createReply" || action === "createReplyAll")
+          ) {
+            const everyone =
+              action === "createReplyAll"
+                ? [found.from, ...found.toRecipients, ...(found.ccRecipients ?? [])]
+                : [found.from];
+            const comment = String(payload.comment ?? "");
+            const draft = newDraft({
+              subject: `RE: ${found.subject}`,
+              toRecipients: everyone,
+              body: { contentType: "text", content: comment },
+            });
+            box.messages.unshift(draft);
+            sendJson(res, 201, messageJson(draft));
+            return;
+          }
+          if (method === "POST" && found && action === "createForward") {
+            const draft = newDraft({
+              subject: `FW: ${found.subject}`,
+              toRecipients: addresses(payload.toRecipients),
+              body: { contentType: "text", content: String(payload.comment ?? "") },
+            });
+            box.messages.unshift(draft);
+            sendJson(res, 201, messageJson(draft));
+            return;
+          }
+        }
+
+        // Contacts, calendar, mailbox settings
+        if (method === "GET" && rest === "contacts") {
+          if (lacks(viaShared ? "contacts.read.shared" : "contacts.read")) return deny();
+          const start = firstQuoted(q.get("$filter")).toLowerCase();
+          const contacts = [
+            {
+              id: "c1",
+              displayName: "Sam Lee",
+              emailAddresses: [{ address: "sam@contoso.example" }],
+              companyName: "Contoso",
+              jobTitle: "Manager",
+              mobilePhone: "+31 6 0000 0001",
+              businessPhones: [],
+            },
+            {
+              id: "c2",
+              displayName: "Riley Chen",
+              emailAddresses: [{ address: "riley@fabrikam.example" }],
+              companyName: "Fabrikam",
+              jobTitle: "CFO",
+              mobilePhone: "",
+              businessPhones: [],
+            },
+          ];
+          sendJson(res, 200, {
+            value: contacts.filter((entry) => entry.displayName.toLowerCase().startsWith(start)),
+          });
           return;
         }
-        const payload = (parsedBody ?? {}) as Record<string, unknown>;
-        draftSeq += 1;
-        const id = `AAMkDraftCreated${draftSeq}=`;
-        const subject = typeof payload.subject === "string" ? payload.subject : "";
-        const bodyObj = (payload.body ?? {}) as { content?: unknown };
-        const content = typeof bodyObj.content === "string" ? bodyObj.content : "";
-        const created: StandInMailMessage = {
-          id,
-          folder: "drafts",
-          subject,
-          from: { emailAddress: { name: "Alex", address: workAccount } },
-          toRecipients: [],
-          receivedDateTime: new Date().toISOString(),
-          lastModifiedDateTime: new Date().toISOString(),
-          isRead: true,
-          isDraft: true,
-          hasAttachments: false,
-          bodyPreview: content.slice(0, 120),
-          body: { contentType: "text", content },
-          webLink: `https://outlook.office.com/mail/drafts/id/${id}`,
-        };
-        messages.unshift(created);
-        sendJson(res, 201, created);
-        return;
+        if (method === "GET" && rest === "calendarView") {
+          if (lacks(viaShared ? "calendars.read.shared" : "calendars.read")) return deny();
+          const from = q.get("startDateTime");
+          const to = q.get("endDateTime");
+          if (!from || !to) {
+            sendJson(res, 400, { error: { code: "ErrorInvalidRequest" } });
+            return;
+          }
+          const events = [
+            {
+              id: "e1",
+              subject: "Budget review",
+              start: { dateTime: "2026-12-21T09:00:00.0000000", timeZone: "UTC" },
+              end: { dateTime: "2026-12-21T10:00:00.0000000", timeZone: "UTC" },
+              location: { displayName: "Room 4" },
+              organizer: { emailAddress: { name: "Sam Lee", address: "sam@contoso.example" } },
+              isAllDay: false,
+              isCancelled: false,
+              showAs: "busy",
+            },
+          ];
+          sendJson(res, 200, {
+            value: events.filter(
+              (event) =>
+                event.start.dateTime < to.replace("Z", "") &&
+                event.end.dateTime > from.replace("Z", ""),
+            ),
+          });
+          return;
+        }
+        if (method === "POST" && rest === "calendar/getSchedule") {
+          if (lacks(viaShared ? "calendars.read.shared" : "calendars.read")) return deny();
+          const schedules = Array.isArray(payload.schedules) ? (payload.schedules as string[]) : [];
+          sendJson(res, 200, {
+            value: schedules.map((scheduleId) => ({
+              scheduleId,
+              availabilityView: "0022",
+              scheduleItems: [
+                {
+                  status: "busy",
+                  start: { dateTime: "2026-12-21T09:00:00.0000000", timeZone: "UTC" },
+                  end: { dateTime: "2026-12-21T10:00:00.0000000", timeZone: "UTC" },
+                },
+              ],
+            })),
+          });
+          return;
+        }
+        if (rest === "mailboxSettings" && (method === "GET" || method === "PATCH")) {
+          if (lacks("mailboxsettings.readwrite") || (viaShared && mailDenied())) return deny();
+          if (method === "PATCH") {
+            const next = (payload.automaticRepliesSetting ?? {}) as Record<string, unknown>;
+            box.mailboxSettings.automaticRepliesSetting = {
+              ...(box.mailboxSettings.automaticRepliesSetting as Record<string, unknown>),
+              ...next,
+            };
+          }
+          sendJson(res, 200, box.mailboxSettings);
+          return;
+        }
       }
 
       // Any other Graph route is forbidden.
@@ -492,6 +1045,9 @@ export async function startOutlookStandIn(
     activeAccessTokens,
     activeRefreshTokens,
     messages,
+    mailbox: ownBox,
+    shared: sharedBox,
+    grantedScopes,
     faults,
     async completeAuthorize(authorizeUrl: string) {
       const first = await fetch(authorizeUrl, { redirect: "manual" });

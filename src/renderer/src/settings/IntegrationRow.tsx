@@ -7,6 +7,7 @@ import {
   INTEGRATIONS_SIGN_IN_HOST,
   type IntegrationView,
 } from "@shared/integrations";
+import { parseOutlookRuns } from "@shared/outlook";
 import { useRef } from "react";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { bankConsentNotice } from "./BankSetup";
@@ -308,12 +309,23 @@ export function IntegrationRow({
             ...((integration.kind === "mcp" || integration.kind === "bank") && integration.signIn
               ? [{ id: "sign-in", label: m.settingsIntegrationsSignInAgain(), onSelect: onSignIn }]
               : []),
+            ...(integration.kind === "eboekhouden"
+              ? [
+                  {
+                    id: "replace-token",
+                    label: m.integrationsEboekhoudenReplace(),
+                    onSelect: onSignIn,
+                  },
+                ]
+              : []),
             { id: "check", label: m.settingsIntegrationsCheckNow(), onSelect: onCheck },
             ...(onEditCommand
               ? [
                   {
                     id: "edit-command",
-                    label: m.integrationsMcpEditCommand(),
+                    label: parseOutlookRuns(integration.runs)
+                      ? m.integrationsOutlookAreasEdit()
+                      : m.integrationsMcpEditCommand(),
                     onSelect: fromMenu(onEditCommand),
                   },
                 ]

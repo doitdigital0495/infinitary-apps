@@ -1,3 +1,4 @@
+import { automationLabelsKept } from "@shared/automation";
 import { automationEventWords } from "@shared/automationWords";
 import { rulePaths } from "@shared/projectFiles";
 import type { CoreServices } from "./coreServices";
@@ -53,6 +54,7 @@ export function automationRuleOf(
     prompt: record.prompt,
     ...(record.projectId ? { projectId: record.projectId } : {}),
     ...(record.standingStarts ? { standingStarts: record.standingStarts } : {}),
+    ...automationLabelsKept(record.labels),
     revision: record.revision,
     // An event rule has no next time: it runs when its event arrives.
     nextFire: record.state === "enabled" && record.spec.kind !== "event" ? record.nextFire : null,

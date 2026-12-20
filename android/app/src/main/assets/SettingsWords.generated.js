@@ -18828,6 +18828,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // i18n-exempt: a refusal served to the first mate's model
     "A rule keeps at most 16 standing answers."
   );
+  const automationLabelsSchema = array(string());
   const automationRuleSchema = strictObject({
     id: string(),
     /** Absent when nobody named it. */
@@ -18839,6 +18840,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectId: string().optional(),
     /** Its standing answers to offers to start work; absent when it has none. */
     standingStarts: automationStandingStartsSchema.optional(),
+    /** Its labels, alphabetical (`normalizeAutomationLabels`); absent when it has none. */
+    labels: automationLabelsSchema.optional(),
     revision: number().int(),
     /** The next run; null unless the rule is enabled. */
     nextFire: number().nullable(),
@@ -21495,8 +21498,8 @@ ${events}` : prompt;
        */
       mcpOwnApps: literal(true).optional(),
       /**
-       * The first mate's computer includes the built-in local Outlook
-       * read-and-draft connector (the `outlook-connector` contract change), so
+       * The first mate's computer includes the built-in local
+       * Outlook connector (the `outlook-connector` contract change), so
        * Settings → Integrations offers the Outlook chip (docs/integrations.md,
        * "Outlook").
        */

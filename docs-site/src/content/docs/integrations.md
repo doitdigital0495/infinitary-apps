@@ -260,17 +260,32 @@ Your first mate can offer Slack on a card too: its **Open Integrations** opens t
 
 #### Outlook
 
-**Outlook**, beside **Slack** and **MCP server**, connects Microsoft Outlook through a built-in local read-and-draft connector using a public Microsoft Entra app you register in your own tenant or Microsoft account.
+**Outlook**, beside **Slack** and **MCP server**, connects Microsoft Outlook through a built-in local connector using a public Microsoft Entra app you register in your own tenant or Microsoft account.
+Each thing it can do is its own action with its own switch.
 
-1. Press **Outlook**, which opens **Connect Outlook (read and draft only)**, and choose **Work or school (Microsoft 365)** or **Personal (Outlook.com)**.
-2. Press **Open Microsoft Entra** and register a new public client app with a **Mobile and desktop applications** redirect URI of `http://localhost`, **Allow public client flows** off, and no client secret.
-3. Under **API permissions**, add delegated Microsoft Graph permissions `Mail.Read` and `Mail.ReadWrite` only, and never `Mail.Send`.
-4. Copy the **Application (client) ID** and, for work or school accounts, the single **Directory (tenant) ID** into the setup.
-5. Press **Connect**, sign in to Microsoft in your browser and approve read and draft access.
+1. Press **Outlook**, which opens **Connect Outlook**, and choose **Work or school (Microsoft 365)** or **Personal (Outlook.com)**.
+2. Tick the optional areas to ask Microsoft for, all ticked at first: **Shared mailboxes** (and list their addresses), **People**, **Calendar** and **Mailbox settings**. A personal account has no shared mailboxes.
+3. Press **Open Microsoft Entra** and register a new public client app with a **Mobile and desktop applications** redirect URI of `http://localhost`, **Allow public client flows** off, and no client secret.
+4. Under **API permissions**, add the delegated Microsoft Graph permissions the setup lists for your ticks, and never `Mail.Send`.
+5. Copy the **Application (client) ID** and, for work or school accounts, the single **Directory (tenant) ID** into the setup.
+6. Press **Connect**, sign in to Microsoft in your browser and approve the permissions.
 
 Infinitary keeps your Microsoft sign-in in [Secrets](/secrets/), and your first mate and your crew never see it.
-The connector exposes `list_mail` (Inbox, Drafts and Sent Items), `read_mail` (plain text without attachments) and recipient-free `create_draft` only, and refuses sending, replying, forwarding, editing, deleting, recipients, attachments and shared mailboxes.
-All three actions start at **Asks you**, returned mail reaches agents fenced as untrusted data from outside, and the approval card for **Save an Outlook draft** offers only **Only this time** (no **Always allow** or **Allow for this task**).
+The actions are:
+
+- **Read mail:** list mail, read a message, list folders.
+- **Drafts, never sent:** create a draft (recipients allowed), reply to or forward a message as a draft, and update a draft.
+- **Organize:** move mail (never into Deleted Items), archive, mark read or unread, flag, categorize, and create a folder.
+- **Delete:** move a message to Deleted Items. It starts off and asks every time.
+- **People and profile:** read your profile, search your contacts, the people you work with and your organization's directory.
+- **Calendar, read only:** list events and find free time.
+- **Mailbox settings:** read them; set the automatic reply, list, create and delete inbox rules. Rule changes start off and ask every time, and a rule never forwards or redirects mail.
+
+Mail, contact and calendar actions can name a shared mailbox from the list you gave in setup, and only those.
+Infinitary never sends mail, never deletes permanently, and refuses `Mail.Send`, calendar and contact writing, and every other permission outside this list.
+Actions whose permission you did not tick say so and need you to sign in again after ticking them; a connection made before these actions keeps working for what it was already allowed.
+You can change the ticked areas and shared mailboxes on the connection's row in Settings.
+Returned mail, contacts and events reach agents fenced as untrusted data from outside, and the approval cards for the draft, delete, automatic reply and rule actions offer only **Only this time**.
 Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.
 
 #### Mollie
@@ -446,3 +461,14 @@ Your own account is not offered yet: Settings keeps that choice off until 1Passw
 
 Use a read-only service account limited to one dedicated vault.
 Choose **Replace token** to rotate the service account token, or **Disconnect** to forget the token and remove every linked 1Password item from Secrets.
+
+## e-Boekhouden
+
+e-Boekhouden connects your own e-Boekhouden administration through its API, one connection per API token.
+
+1. Under **Connections**, choose **e-Boekhouden**.
+2. Paste your API token into the masked token field and choose **Connect e-Boekhouden**. Infinitary checks it with a small read, then keeps it hidden in Secrets.
+
+Your first mate and crew can read records (asks you first), create or update relations, products, ledgers, cost centers, members, mutations and invoices (asks you first, and the data is checked before it is sent), email an invoice to a customer (its own rule, asks you first) and delete cost centers and products (off until you turn it on, and then every call asks). A change that gets no clear answer is never sent twice.
+
+Choose **Replace token** in the row's menu to rotate the token, or **Sign out and remove** to forget it.

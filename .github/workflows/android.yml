@@ -117,6 +117,8 @@ jobs:
         with:
           save: ${{ inputs.fill && github.ref == 'refs/heads/main' }}
       # The hosted image carries the Android SDK and its licenses; the build adds the platform it compiles against.
+      # :kit:build includes :kit:releaseBuildCheck, which reads saved facts through the kit as R8 renames it for release
+      # (docs/android-build.md, "The release build check").
       - id: build
         name: Build, JVM tests and pictures
         working-directory: android
