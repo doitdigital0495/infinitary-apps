@@ -1,4 +1,7 @@
 {
+  "feedAddRefusedNowhere": "Không thể thêm \"{title}\": chính sách của tổ chức bạn không cho phép thêm quy trình và bảng từ bất kỳ đâu.",
+  "feedAddRefusedSources": "Không thể thêm \"{title}\": chính sách của tổ chức bạn chỉ cho phép thêm quy trình và bảng từ {entries}.",
+  "feedAddRefusedUnreadable": "Không thể thêm \"{title}\": không đọc được một nguồn trong chính sách của tổ chức bạn, nên không thể thêm quy trình hay bảng nào từ bất kỳ đâu.",
   "feedAmbientMusicOff": "{who}nhạc nền tắt, âm lượng {volume}%, phong cách {style}",
   "feedAmbientMusicOffThere": "{who}nhạc nền tắt, âm lượng {volume}%, phong cách {style} trên {computer}",
   "feedAmbientMusicOn": "{who}nhạc nền bật, âm lượng {volume}%, phong cách {style}",
@@ -151,6 +154,7 @@
   "feedRunsOnFromHere": "{name} hiện chạy {where}. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy {here} sẽ hoàn tất {here}.",
   "feedRunsOnHere": "{name} hiện chạy trên {computer}. Tác vụ tiếp theo sẽ bắt đầu {here}.",
   "feedRunsOnThere": "{name} hiện chạy {where}. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy sẽ hoàn tất ở nơi nó bắt đầu.",
+  "feedServerReason": "{line} · Máy chủ cho biết: {reason}",
   "feedStarted": "Đã khởi chạy",
   "feedStopped": "Đã dừng",
   "feedTagCheckFinished": {

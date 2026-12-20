@@ -25,7 +25,7 @@ source:
   "#files-on-another-computer":
     "d6e1536f63b7c2d1"
   "#move-your-first-mate":
-    "3e9c477acdc6339b"
+    "7d4fdad758f8c8ad"
   "#keep-a-copy-on-another-computer":
     "99f32f246ccf2f87"
   "#take-over":
@@ -240,6 +240,7 @@ L’ordinateur qu’il a quitté continue à prendre du travail, et garde **Peut
 Il garde les abonnements et les autres connexions que votre second y avait, et prend donc du travail sans vous demander de vous reconnecter.
 Vos [Secrets](/fr/secrets/#when-your-first-mate-moves) partent avec lui une fois que vous confirmez sur l’ordinateur qu’il quitte, et vous vous reconnectez là-bas seulement aux abonnements qui lui manquent.
 Ce que cet ordinateur exécutait déjà pour vous revient à votre second : ses abonnements, ses autres connexions et ses tâches, si bien qu’il reste un seul ordinateur dans votre liste.
+Si votre second s’y est installé avec une version antérieure, il fait de même au premier démarrage après une mise à jour, et Activité le dit une fois ; s’il n’y arrive pas, la ligne de cet ordinateur dans Réglages → **Appareils** le dit, son travail continue comme avant, et votre second réessaie après sa prochaine mise à jour.
 Quand un ordinateur manque de l’espace disque dont le déplacement a besoin, **Chercher de l’espace à libérer** sous cette ligne demande à votre second d’y regarder ; sa carte liste ce qui peut partir, et rien n’est supprimé sans votre choix.
 
 ## Garder une copie sur un autre ordinateur {#keep-a-copy-on-another-computer}

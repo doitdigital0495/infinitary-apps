@@ -8,6 +8,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -215,6 +216,26 @@ abstract class Journey {
         val target = waitFor(selector, timeout) ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
         target.click()
         return target
+    }
+
+    /**
+     * Taps a control the app may draw again between its find and the tap, such as the message area's newest round, which
+     * the conversation page read at each reach replaces with the page's own round. UiAutomator throws
+     * StaleObjectException before it sends any touch to a node gone by the tap, so finding it again taps once; a control
+     * still gone each time fails once the wait is spent.
+     */
+    protected fun tapRedrawn(selector: BySelector, timeout: Long = WAIT_MS) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (true) {
+            val target = waitFor(selector, maxOf(0L, deadline - SystemClock.uptimeMillis()))
+                ?: fail("Nothing to tap: $selector\n${dump()}").let { error("unreachable") }
+            try {
+                target.click()
+                return
+            } catch (gone: StaleObjectException) {
+                if (SystemClock.uptimeMillis() >= deadline) throw AssertionError("$selector left the window each time it was found\n${dump()}", gone)
+            }
+        }
     }
 
     protected fun requireVisible(selector: BySelector, why: String = "$selector", timeout: Long = WAIT_MS): UiObject2 =

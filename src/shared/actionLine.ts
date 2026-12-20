@@ -14,6 +14,12 @@ import type { CoreInvokeChannel } from "./ipc";
 export type ActionTier = "asked" | "own-words" | "hands" | "yours" | "judgment";
 export type ActionLine = {
   alwaysTrail?: boolean;
+  /**
+   * Another line on the same request whose value also shows every change
+   * this one's does: when both changed, that line's trail says it, so one
+   * step writes one Activity line, never two for the same change.
+   */
+  saidBy?: string;
   /** Settings owned inside a shared request object (or its selector enum). */
   fields?: string[];
   /**

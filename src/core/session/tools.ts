@@ -296,6 +296,8 @@ export function cardRefusalOf(error: unknown): Pick<CardRefusal, "reason" | "why
  */
 export type FollowupInput = {
   title: string;
+  /** At most three words naming it (docs/task-record.md, "A task's short title"). */
+  shortTitle?: string;
   goal: string;
   why: string;
   /** The crewmate's own task cannot finish until this lands. */
@@ -319,6 +321,8 @@ export type FollowupInput = {
  */
 export type StartProgramInput = {
   title?: string;
+  /** The program task's short title, as a follow-up's. */
+  shortTitle?: string;
   goal?: string;
   script?: string;
   args?: unknown;

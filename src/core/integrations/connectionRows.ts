@@ -182,3 +182,6 @@ export function forgetConnectionRef(
   delete refs[id];
   store.writeConnections(refs);
 }
+
+/** A connection's reference as `reconcileRows` gives it. */
+export const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

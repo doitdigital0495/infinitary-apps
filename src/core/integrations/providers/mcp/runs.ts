@@ -1,7 +1,7 @@
+import type { McpServerFacts } from "@shared/mcpPolicy";
 import { secretRefSchema } from "@shared/secrets";
 import { hostPlatform } from "../../../platform";
 import type { IntegrationConnection } from "../../binding";
-import type { McpSavedServer } from "./store";
 
 /**
  * What an MCP server runs (docs/integrations.md, "MCP servers"): the
@@ -80,6 +80,24 @@ export function parseRuns(line: string, platform: string = hostPlatform()): McpR
   if (!command)
     throw new McpRunsError("Runs names no program: write the program and its arguments.");
   return { kind: "program", command, args, env, keys, assignmentsEnd };
+}
+
+/**
+ * What the administrator's MCP entries match a server by
+ * (docs/managed-policy.md, "MCP servers"): its address as saved, or its
+ * program and arguments with the NAME=value settings before them left out.
+ */
+export function factsOf(runs: McpRuns): McpServerFacts {
+  return runs.kind === "address" ? { url: runs.url } : { command: [runs.command, ...runs.args] };
+}
+
+/** `factsOf` a saved line, or undefined for one this build cannot read. */
+export function serverFacts(line: string): McpServerFacts | undefined {
+  try {
+    return factsOf(parseRuns(line));
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -199,21 +217,4 @@ export function isAddress(line: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** Every kept key's reference the lines name; undefined when a line cannot be read, since it might name any. */
-export function namedRefs(
-  servers: readonly Pick<McpSavedServer, "runs">[],
-): Set<string> | undefined {
-  const named = new Set<string>();
-  for (const server of servers) {
-    let runs: McpRuns;
-    try {
-      runs = parseRuns(server.runs);
-    } catch {
-      return undefined;
-    }
-    if (runs.kind === "program") for (const ref of Object.values(runs.keys)) named.add(ref);
-  }
-  return named;
 }

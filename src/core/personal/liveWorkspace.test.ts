@@ -11,7 +11,6 @@ import {
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   changedExtensionIds,
@@ -211,17 +210,15 @@ describe("liveWorkspace", () => {
     expect(await commitWorkspace(dir, "nothing changed")).toEqual({ committed: false, paths: [] });
     mkdirSync(join(dir, "clock"));
     writeFileSync(join(dir, "clock", "panel.tsx"), "export default () => null;");
-    // The app names the commit by its active naming runbook; this is the bundled one, on by default.
     const commit = await commitWorkspace(
       dir,
       "Tokyo clock panel added. It shows the time in Tokyo, and nothing else.",
-      { namingRule: BUNDLED_NAMING },
     );
     expect(commit.committed).toBe(true);
     expect(commit.sha).toMatch(/^[0-9a-f]{40}$/);
     expect(commit.paths).toEqual(["clock/panel.tsx"]);
     expect(log(dir).slice(0, 2)).toEqual([
-      "chore: Tokyo clock panel added.",
+      "Tokyo clock panel added.",
       "It shows the time in Tokyo, and nothing else.",
     ]);
     expect(
@@ -248,15 +245,13 @@ describe("liveWorkspace", () => {
     try {
       for (let round = 1; round <= 10; round++) {
         writeFileSync(join(dir, "clock", "panel.tsx"), `export default () => ${round};`);
-        expect(
-          await commitWorkspace(dir, `Round ${round}.`, { namingRule: BUNDLED_NAMING }),
-        ).toMatchObject({ committed: true });
+        expect(await commitWorkspace(dir, `Round ${round}.`)).toMatchObject({ committed: true });
       }
     } finally {
       reading = false;
       await Promise.all(readers);
     }
-    expect(log(dir).filter((line) => line.startsWith("chore: Round"))).toHaveLength(10);
+    expect(log(dir).filter((line) => line.startsWith("Round"))).toHaveLength(10);
   });
 
   it("bounds the subject line and never commits an empty message", () => {

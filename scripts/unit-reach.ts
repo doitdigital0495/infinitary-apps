@@ -488,6 +488,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/placed/placedCutOff.test.ts",
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
+      "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/releaseNotes/startup.test.ts",
       "src/core/sentFiles.test.ts",
@@ -619,6 +620,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/placed/placedRestartRecovery.test.ts",
       "src/core/placed/placedRunsOn.test.ts",
       "src/core/placed/placedSignIns.test.ts",
+      "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/releaseNotes/startup.test.ts",
       "src/core/sentFiles.test.ts",
@@ -973,6 +975,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
       "src/core/pi/cardLint.test.ts",
       "src/core/placed/placedOutside.test.ts",
       "src/core/placed/placedReach.test.ts",
+      "src/core/plugins/installSources.installer.test.ts",
       "src/core/plugins/pluginInstaller.test.ts",
       "src/core/sentFiles.test.ts",
       "src/core/storage/cardColumnMigrations.test.ts",
@@ -1248,6 +1251,13 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
     owns: (path, root) => axiProcessBundle(root).has(path),
     readers: ["src/core/axi/secretTaskFolder.test.ts", "src/core/axi/secretAskStatus.test.ts"],
   },
+  // The resume tests reach the transfer through move wiring and OutgoingHomeMove,
+  // beyond two hops. They exercise shared cancellation, reuse and interrupted copies.
+  {
+    owns: (path) =>
+      path === "src/core/homeMove/outgoingRecord.ts" || path === "src/core/homeMove/outgoingRun.ts",
+    readers: ["src/core/homeMove/resume.test.ts"],
+  },
   // The protected Secrets owner keeps its brokered uses and the archives it
   // seals for a backup, a copy or a move in owners behind its own methods, a
   // hub over TWO_HOP_IMPORTER_CAP, so the tests that drive them, through it or
@@ -1293,6 +1303,50 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   {
     owns: (path) => path === "src/core/secrets/vault.ts",
     readers: ["src/core/secrets/settings.test.ts"],
+  },
+  // The owners split out of `ChangePresentations`, a hub over `TWO_HOP_IMPORTER_CAP`:
+  // the tests an edit to it selects, which no import walk reaches them from.
+  {
+    owns: (path) =>
+      /^src\/core\/orchestrator\/(storyAttachments|storyHostWords|storyRetainedMedia)\.ts$/.test(path),
+    readers: [
+      "src/core/core.capture.test.ts",
+      "src/core/orchestrator/changeCutover.test.ts",
+      "src/core/orchestrator/changePresentations.contributor.test.ts",
+      "src/core/orchestrator/changePresentations.deliveryMove.test.ts",
+      "src/core/orchestrator/changePresentations.files.test.ts",
+      "src/core/orchestrator/changePresentations.issue.test.ts",
+      "src/core/orchestrator/changePresentations.part.test.ts",
+      "src/core/orchestrator/changePresentations.sections.test.ts",
+      "src/core/orchestrator/changePresentations.test.ts",
+      "src/core/orchestrator/changePresentations.words.test.ts",
+      "src/core/orchestrator/changePublication.test.ts",
+      "src/core/orchestrator/changeRebuild.local.git.test.ts",
+      "src/core/orchestrator/changeRebuild.test.ts",
+      "src/core/orchestrator/ownBatchBranch.bounded.test.ts",
+      "src/core/orchestrator/ownBatchChange.held.test.ts",
+      "src/core/orchestrator/ownBatchChange.ownPull.test.ts",
+      "src/core/orchestrator/ownBatchChange.test.ts",
+      "src/core/orchestrator/ownBatches.test.ts",
+      "src/core/orchestrator/ownBatchesWords.test.ts",
+      "src/core/orchestrator/reviewHandoff.test.ts",
+      "src/core/orchestrator/sinceSeen.test.ts",
+      "src/core/orchestrator/stackApproval.test.ts",
+      "src/core/orchestrator/taskOwnBranch.resolver.test.ts",
+      "src/core/orchestrator/taskOwnBranch.test.ts",
+      "src/core/orchestrator/workingBranchMerge.test.ts",
+      "src/core/placed/placedAccounts.test.ts",
+      "src/core/placed/placedCutOff.test.ts",
+      "src/core/placed/placedRebuild.test.ts",
+      "src/core/placed/placedRestartRecovery.test.ts",
+      "src/core/placed/placedRunsOn.test.ts",
+      "src/core/placed/placedSignIns.test.ts",
+      "src/core/session/refusalSites.test.ts",
+      "src/core/workspace/projectContributions.test.ts",
+      "tests/affected-journeys.test.ts",
+      "tests/githubStub.test.ts",
+      "tests/gitlabStub.test.ts",
+    ],
   },
   // The owners split out of `TaskDeliveries`, a hub over `TWO_HOP_IMPORTER_CAP`:
   // the tests an edit to it selects, and the after-merge tests that reach these

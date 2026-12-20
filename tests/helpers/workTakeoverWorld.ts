@@ -1,7 +1,19 @@
-import { copyFileSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { join, relative, sep } from "node:path";
 import { handOverWork, madeSinceOf } from "../../src/core/homeMove/handOver";
 import { HandOverJournal, type HandOverStep } from "../../src/core/homeMove/handOverJournal";
+import { MOVED_AWAY_DIR } from "../../src/core/homeMove/record";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -173,4 +185,35 @@ export function recordOf(homeData: string) {
   } finally {
     db.close();
   }
+}
+
+/**
+ * Every file, link and folder under `root`, with what each holds and its
+ * mode, leaving out git's object stores, where a hand-over only ever adds
+ * unreachable objects that git's own cleanup removes, and an empty
+ * `moved-away` folder, which the arrive's set-aside makes and its undo
+ * leaves, hand-over or not.
+ */
+export function listing(root: string): string[] {
+  const lines: string[] = [];
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir).sort()) {
+      const path = join(dir, name);
+      if (path.endsWith(`${sep}.git${sep}objects`)) continue;
+      if (name === MOVED_AWAY_DIR && readdirSync(path).length === 0) continue;
+      const info = lstatSync(path);
+      const at = relative(root, path);
+      const mode = (info.mode & 0o777).toString(8);
+      if (info.isSymbolicLink()) lines.push(`${at} link ${readlinkSync(path)}`);
+      else if (info.isDirectory()) {
+        lines.push(`${at}/ ${mode}`);
+        walk(path);
+      } else
+        lines.push(
+          `${at} ${mode} ${createHash("sha256").update(readFileSync(path)).digest("hex")}`,
+        );
+    }
+  };
+  walk(root);
+  return lines;
 }

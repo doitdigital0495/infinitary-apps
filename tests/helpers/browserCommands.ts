@@ -11,6 +11,7 @@ import { GRADES_BUDGETS } from "./budgets";
 import { firstmateIdleReadings, layoutReadings } from "./journeyHelperPages";
 import { processorShare } from "./loadClock";
 import { pageGuardCopies } from "./pageGuardCopies";
+import { pageGuardHolds } from "./pageGuardHolds";
 
 /**
  * What a browser test asks of the page that holds it, beyond the runner's
@@ -408,6 +409,7 @@ export const browserCommands = {
   layoutReadings,
   firstmateIdleReadings,
   pageGuardCopies,
+  pageGuardHolds,
   loadReading,
   holdCommandProcess,
   holdBootLine,

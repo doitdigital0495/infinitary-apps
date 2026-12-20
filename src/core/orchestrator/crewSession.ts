@@ -471,6 +471,8 @@ function servedCrewmateSpec(
     machine: spec.machineId,
     owner: spec.taskId,
     cwd: spec.cwd,
+    // A computer that runs work opens with its own folder (`SessionHost`).
+    ...(spec.tempDir !== undefined ? { scratch: spec.tempDir } : {}),
     binding,
     ...(spec.requestedSpeed
       ? {

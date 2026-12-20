@@ -224,7 +224,6 @@ export class PanelLiveBuilds {
         const commit = await commitWorkspace(this.host.options.workspaceDir, message, {
           panels: touched,
           leaveOut: this.othersWrote(taskId),
-          namingRule: this.host.options.namingRule?.() ?? null,
         });
         // What it wrote before the read is in this commit, or left nothing to commit.
         this.forget(taskId, read);

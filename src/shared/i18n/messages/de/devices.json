@@ -176,6 +176,7 @@
   "devicesMountLimitNext": "Starte {device} neu, damit seine alten Mounts verschwinden, und füg ihn dann noch einmal hinzu.",
   "devicesMoveCheckAddress": "Prüfen",
   "devicesMoveDestinationSsh": "{computer} verwendet jetzt SSH. Nach dem Umzug übernimmt der erste Offizier dort seine Arbeit und braucht keine SSH-Verbindung mehr dorthin.",
+  "devicesMoveFirstMateStops": "Dein erster Offizier kann auf {computer} erst antworten, wenn du dich dort bei {provider} anmeldest. Melde dich also dort an, bevor du ihn umziehst.",
   "devicesMoveGiveAddress": "Andere Adresse eingeben",
   "devicesMoveGivenAddressReached": "{name} hat unter {address} geantwortet. Nach dem Umzug versuchen deine Geräte es zuerst mit dieser Adresse.",
   "devicesMoveListed": "Die Dateien im Protokoll deines ersten Offiziers werden aufgelistet, um sie auf {computer} zu kopieren: bisher {count} gefunden.",
@@ -372,5 +373,9 @@
   "devicesUpdateSavingUntil": "Läuft um {time} noch Arbeit, wird sie dann gestoppt und nach dem Update fortgesetzt.",
   "devicesUpdateWaitingFor": "Warte darauf, dass {tasks} beendet, was gerade läuft.",
   "devicesWorkCopyGone": "{device} hatte die Infinitary-Kopie, von der seine Arbeit startete, nicht mehr, daher startet seine Arbeit jetzt von dem dort installierten Infinitary.",
+  "devicesWorkJoinHeldMessage": "Infinitary hat begonnen, die Arbeit dieses Computers deinem ersten Offizier zuzuführen, und konnte nach einem Abbruch mittendrin nicht alles zurücksetzen. Infinitary versucht es bei jedem Öffnen erneut.",
+  "devicesWorkJoinHeldNext": "Schließe alle anderen Programme, die Dateien im Ordner von Infinitary verwenden, und öffne Infinitary dann erneut.",
+  "devicesWorkJoinHeldTitle": "Infinitary konnte deine gespeicherte Arbeit noch nicht öffnen",
+  "devicesWorkJoined": "Die Arbeit dieses Computers gehört jetzt zu deinem ersten Offizier: seine Abos, Anmeldungen und Aufgaben sind jetzt die deines ersten Offiziers, und Einstellungen → Geräte zeigt einen Computer",
   "devicesWorkSavedByNewer": "Eine neuere Infinitary-Version hat diese Arbeit gespeichert, daher lässt diese Version sie unverändert. Installiere hier diese neuere Infinitary-Version, um weiterzumachen."
 }

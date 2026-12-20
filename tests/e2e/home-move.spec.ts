@@ -18,15 +18,18 @@ import { CONNECTION_PORT } from "../../src/shared/connection";
 import { buildPairingLink, parsePairingLink, splitDialAddress } from "../../src/shared/devices";
 import type { HomeMoved } from "../../src/shared/homeMove";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { CODEX_PROVIDER_ID } from "../../src/shared/providers";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { writeTailscaleStandIn } from "../helpers/tailscaleStandIn";
+import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "./accountFixtures";
 import { endCommands } from "./commandRun";
 import { abilitySwitch, BUILDER, openDevices, selectDevice } from "./deviceFixtures";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { appVersion, MACBOOK, moveNow, projectRepository } from "./homeMoveFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
+import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
 import { readyAddressRoutes } from "./scenarios/readyAddressRoutes";
 import { pressKey } from "./windowKeys";
@@ -1109,5 +1112,83 @@ test("a computer short of space for the move offers Look for space to free, whic
     await openReady();
     await expect(look).toHaveCount(0);
     await regionShot(ready, test.info().outputPath("home-move-look-off.png"));
+  });
+});
+
+// INF-13003's finding 1: a first mate moved onto a computer with none of its sign-ins stopped
+// answering for nine hours. The Ready list says so before Move now and offers each sign-in there.
+test("a computer with none of the first mate's sign-ins: the Ready list warns that the first mate stops answering there, and its button lands on that computer's sign-ins", async () => {
+  test.setTimeout(240_000);
+  const proDir = scratchDir("infinitary-home-move-sign-ins-");
+  const codex = {
+    id: "acct-codex-home",
+    providerId: CODEX_PROVIDER_ID,
+    kind: "subscription_oauth",
+    label: "Codex",
+    enabled: true,
+    createdAt: Date.now(),
+  };
+  seedAccountRoot(proDir);
+  seedAccountStore(proDir, CODEX_PROVIDER_ID, codex.id);
+  seedAccountRegistry(proDir, [codex]);
+  const pro = await launchApp({ userDataDir: proDir, env: MACBOOK });
+  apps.push(pro);
+  const port = await claimedPort();
+  const miniRoot = scratchDir("infinitary-home-move-sign-ins-mini-");
+  const dataDir = join(miniRoot, "work");
+  const invite = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
+  const joined = await joinHome({
+    text: invite.link,
+    dataDir,
+    io: { say: () => {}, ask: async () => "yes" },
+    device: { name: "Mac mini", user: BUILDER },
+    timeoutMs: 5_000,
+  });
+  if (!joined.ok) throw new Error(joined.reason);
+  const started = startHelper({
+    dataDir,
+    say: () => {},
+    retryMs: [50],
+    log: () => {},
+    appVersion: appVersion(),
+    homeFolder: join(miniRoot, "home"),
+    homeMoveFree: () => 1024 ** 4,
+    homeFirewall: async () => null,
+    homeAddresses: () => [`127.0.0.1:${port}`],
+    startHome: async () => false,
+  });
+  if (!started.ok) throw new Error(started.reason);
+  runs.push(started.run);
+  await expect
+    .poll(() => started.run.state().contact, { timeout: FIRST_CONTACT_TIMEOUT_MS })
+    .toBe("in-reach");
+  const deviceId = joined.grant.deviceId;
+  const ready = pro.page.locator(`[data-home-move="${deviceId}"]`);
+  const line = ready.locator('[data-gap="sign-ins"]');
+  const signIn = line.getByRole("button", {
+    name: m.settingsDevicesStandbySignInThere({ name: "Codex" }),
+  });
+
+  await test.step("the sign-in line warns before Move now and offers the sign-in there", async () => {
+    await resizeWindow(pro.app, pro.page, { width: 1200, height: 800 });
+    await openDevices(pro.page);
+    await selectDevice(pro.page, deviceId);
+    await pressKey(abilitySwitch(pro.page, deviceId, "runs"), "Space");
+    await expect(ready.getByRole("button", { name: m.settingsDevicesMoveNow() })).toBeEnabled({
+      timeout: 30_000,
+    });
+    await expect(line).toHaveAttribute("data-tone", "warn");
+    await expect(line).toContainText(HOME_MOVE_WORDS.firstMateStops("Mac mini", ["Codex"]));
+    await expect(signIn).toBeVisible();
+    await pro.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await regionShot(ready, test.info().outputPath("home-move-sign-ins.png"));
+  });
+
+  await test.step("the button opens Settings on Mac mini's own sign-ins, keeping the Codex sign-in for when it answers", async () => {
+    // Out of reach, the sign-in waits rather than starting a real one on this computer.
+    await started.run.stop();
+    await pressKey(signIn, "Enter");
+    const group = pro.page.locator(`[data-account-group="${deviceId}"]`);
+    await expect(group.locator("[data-arrival-wait]")).toBeVisible({ timeout: 30_000 });
   });
 });

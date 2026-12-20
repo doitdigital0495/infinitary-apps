@@ -64,6 +64,19 @@ A title the host makes itself from longer words has no author to refuse, so it e
 Only a first word longer than the room is cut inside it.
 `TaskService.create` and an operation's revision apply the same shortening to any title past the room that reaches them, so no path saves a title cut mid-word; titles saved before this rule keep the words they were saved with.
 
+## A task's short title
+
+A task may carry a short title: its name in at most three words and 24 characters (`SHORT_TITLE_WORDS`, `SHORT_TITLE_MAX`, `src/shared/taskTitle.ts`), in the title's language, for places where a label holds only a few words, such as the crew's labels.
+Whoever writes a title writes it beside the title: the first mate's `spawn_crewmate`, `create_task` and `update_task` (`short_title`), a crewmate's `file_followup` and `start_program`, and a plan card's parts (`short_title`, `src/shared/planParts.ts`), which `start_plan` files with each part, as its `changes` may revise it.
+An unsafe data reader's offer row (`BuildRows.keep`) keeps no short title, since its words are untrusted: the task filed from it reads its title in a short title's place.
+One past its room is refused whole as a title is (`shortTitleRefusal`): the refusal names the room and its words and length, nothing is filed or changed, and the author says it shorter; nothing is saved cut.
+Words are counted between spaces, so a title in a language written without them counts as one word and is held by its 24 characters.
+A new title without a new short title drops the saved one, since it named the old title; a short title alone, or an empty one that clears it, leaves the title as it is.
+Starting a task again copies its short title with its title into the fresh task.
+The record keeps it in the task row's `short_title` column (`docs/saved-data-compatibility.md`, "A task's short title"), the task export carries it, and a task's view carries it as `shortTitle` on `tasks.board` and `tasks.detail` (`src/shared/contract-changes/short-titles.md`).
+A task with none - one saved before short titles, one whose author wrote none, a program's part titled from its label, and every title the host makes itself, such as a review's or an intake step's - reads its title in a short title's place through one shared helper (`taskShortTitle`): the title whole when it has three words or fewer, else its first three whole words marked with an ellipsis.
+The helper never chooses or cuts a word, so a single word longer than the room stays whole and the surface that draws it decides what fits.
+
 ## Conversations on a task
 
 `TaskService.turns.setSessionFile` commits the current resume pointer and its `task_sessions` association together.
@@ -613,6 +626,7 @@ A refusal for queued guidance names each message still waiting for the crewmate:
 When the first mate judges the crewmate no longer needs one, the close's `drop_waiting` names its id: while the crewmate is idle, the close reads its holds as if the message were gone and drops it from the crewmate's lane only once the close goes through, so a close refused for anything else drops nothing; it writes the dropped words on the task's timeline as the first mate's, and cancels a response request it carried (INF-4072); a working crewmate refuses the drop, and an id not waiting for the task is left alone.
 Where the work went is a merged pull request or commit, a release or the task carrying it on; for the working copy of a started answer task closed `answered`, it is also a live task that names it as its basis or waits on it, and that close still saves the copy.
 The captain's own words pass every soft hold: `captain_words` names where they came in (this turn, the card or the Crewmate tab line), and the close records them with the facts.
+They are words asking the close or saying the work is over; thanks or an acknowledgement alone asks none, as the parameter tells the first mate (#1386).
 A merge click is never such words; merging stays on the merge card.
 The close only refuses outright what no words change: a task that is not crew work, one already closed, one another settle holds, and missing evidence or a missing carrier.
 

@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { browserRuleValues, type EffectivePolicy, NO_POLICY } from "@shared/managedPolicy";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { workRequests } from "@shared/work";
 import { afterEach, describe, expect, it } from "vitest";
@@ -42,6 +43,8 @@ async function computerBrowsers(folders: string, heldTasks: () => readonly strin
     heldTasks,
     tell: async () => undefined,
     ask: async () => undefined,
+    // An older home: it has no browser keys, so this computer's own policy alone holds.
+    homeChanges: () => [],
     log: () => undefined,
   });
   opened.push(browsers);
@@ -67,6 +70,8 @@ describe("a work computer's own browser limit", () => {
       tell: async () => undefined,
       ask: async () => undefined,
       size: MAC_8GB,
+      // An older home: it has no browser keys, so this computer's own policy alone holds.
+      homeChanges: () => [],
       log: () => undefined,
     });
     opened.push(computer);
@@ -376,6 +381,9 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
         await computer.browsers.forTask(task).close();
         return asked.at(-1);
       },
+      /** What a crewmate reads on opening a page, with no engine asked when it is refused. */
+      go: async () =>
+        (await computer.browsers.forTask("t9").navigate({ url: "https://example.com/" })).text,
     };
   }
   const NEWER = ["managed-browser-engine"];
@@ -445,11 +453,176 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
       file,
       "grant-2",
     );
-    expect(await after.open()).toBe(true);
+    // A home never heard keeps every page from opening (docs/managed-policy.md,
+    // "The crew's browser"), which holds more than its engine key alone.
+    expect(await after.go()).toContain("Your organization");
   });
 
   it("asks an older home nothing, since it has no such key", async () => {
     const there = await computerThere({ changes: [], key: true, answers: true });
     expect(await there.open()).toBeUndefined();
+  });
+});
+
+// The approved plan's part "browser-native rules", and the captain's answer
+// to its review: a browser on a computer that runs work follows the
+// strictest of that computer's own browser rules and its home's.
+describe("a work computer's browser under its own and its home's browser rules (docs/managed-policy.md, \"The crew's browser\")", () => {
+  /** What the home says; null changes is a computer that has not heard them since its start. */
+  type Home = {
+    changes: string[] | null;
+    effective: EffectivePolicy;
+    answers: boolean;
+  };
+  const RULES = ["managed-browser-engine", "home-browser-rules"];
+
+  async function computerThere(home: Home, own: EffectivePolicy, homeKeyFile?: string) {
+    const dir = scratchDir("infinitary-work-rules-");
+    const placed = new PlacedBrowsers({
+      devices: {
+        ask: async () => undefined,
+        onWorkDevice: () => () => {},
+        version: () => undefined,
+      },
+      deviceOf: () => "work",
+      nameOf: () => "Work computer",
+      installedOnly: () => false,
+      browserRules: () => browserRuleValues(home.effective),
+      note: () => {},
+      onChange: () => {},
+      onReturned: () => {},
+      log: () => {},
+    });
+    const computer = await ComputerBrowsers.open({
+      host: { open: async (input) => new FakePage(input) },
+      policy: {
+        current: () => ({ sources: [], effective: own }) as never,
+        subscribe: () => () => {},
+      },
+      spawner: {
+        spawn: () => {
+          throw new Error("No command runs on this computer here.");
+        },
+      },
+      binDir: join(dir, "bin"),
+      version: "9.9.9-test",
+      keysDir: join(dir, "task-channel"),
+      evidenceDir: (task) => join(dir, task, "evidence"),
+      tell: async (channel, args) => {
+        if (channel !== "inf:work:browser-policy") return { sites: [] };
+        if (!home.answers) throw new Error("The home is out of reach.");
+        workRequests["inf:work:browser-policy"].request.parse(args);
+        // What the home's answer carries: its engine key, and its browser keys once it lists them.
+        return {
+          installedOnly: placed.installedOnly(),
+          ...(home.changes?.includes("home-browser-rules") ? { rules: placed.browserRules() } : {}),
+        };
+      },
+      ask: async () => undefined,
+      homeChanges: () => home.changes,
+      homeKeyFile: homeKeyFile ?? join(dir, "home-browser-engine.json"),
+      homeDevice: "grant-1",
+      log: () => undefined,
+    });
+    opened.push(computer);
+    const browser = computer.browsers.forTask("t1");
+    return {
+      computer,
+      go: async (url: string) => (await browser.navigate({ url })).text,
+    };
+  }
+
+  it("refuses what its own policy blocks", async () => {
+    const there = await computerThere(
+      { changes: RULES, effective: NO_POLICY, answers: true },
+      { ...NO_POLICY, browserBlockedUrls: ["example.com/admin"] },
+    );
+    expect(await there.go("https://example.com/admin")).toContain(
+      "Your organization blocks example.com/admin",
+    );
+    expect(await there.go("https://example.com/docs")).toContain("Opened");
+  });
+
+  it("refuses what its home's policy blocks, and what its own blocks, together", async () => {
+    const there = await computerThere(
+      {
+        changes: RULES,
+        effective: { ...NO_POLICY, browserBlockedUrls: ["example.com/billing"] },
+        answers: true,
+      },
+      { ...NO_POLICY, browserBlockedUrls: ["example.com/admin"] },
+    );
+    expect(await there.go("https://example.com/docs")).toContain("Opened");
+    expect(await there.go("https://example.com/billing")).toContain(
+      "Your organization blocks example.com/billing",
+    );
+    expect(await there.go("https://example.com/admin")).toContain(
+      "Your organization blocks example.com/admin",
+    );
+  });
+
+  it("narrows to the addresses both its own and its home's allowed lists name", async () => {
+    const there = await computerThere(
+      {
+        changes: RULES,
+        effective: { ...NO_POLICY, browserAllowedUrls: ["example.com", "example.org"] },
+        answers: true,
+      },
+      { ...NO_POLICY, browserAllowedUrls: ["example.com", "example.net"] },
+    );
+    expect(await there.go("https://example.com/")).toContain("Opened");
+    expect(await there.go("https://example.org/")).toContain("Your organization");
+    expect(await there.go("https://example.net/")).toContain("Your organization");
+  });
+
+  it("follows its own policy alone under an older home, which has no browser keys", async () => {
+    const there = await computerThere(
+      {
+        changes: ["managed-browser-engine"],
+        effective: { ...NO_POLICY, browserBlockedUrls: ["example.com/billing"] },
+        answers: true,
+      },
+      NO_POLICY,
+    );
+    expect(await there.go("https://example.com/billing")).toContain("Opened");
+  });
+
+  it("refuses every address while a home that has the keys never answered", async () => {
+    const there = await computerThere(
+      { changes: RULES, effective: NO_POLICY, answers: false },
+      NO_POLICY,
+    );
+    expect(await there.go("https://example.com/docs")).toContain("Your organization");
+  });
+
+  it("keeps the home's last answer across a restart before the home is heard again", async () => {
+    const file = join(scratchDir("infinitary-work-rules-kept-"), "home-browser-engine.json");
+    const blocking = { ...NO_POLICY, browserBlockedUrls: ["example.com/billing"] };
+    const before = await computerThere(
+      { changes: RULES, effective: blocking, answers: true },
+      NO_POLICY,
+      file,
+    );
+    expect(await before.go("https://example.com/billing")).toContain("Your organization");
+    const after = await computerThere(
+      { changes: null, effective: NO_POLICY, answers: false },
+      NO_POLICY,
+      file,
+    );
+    expect(await after.go("https://example.com/billing")).toContain("Your organization");
+    expect(await after.go("https://example.com/docs")).toContain("Opened");
+  });
+
+  it("holds a rule the home adds while a browser is open once the home says its policy changed", async () => {
+    const home: Home = { changes: RULES, effective: NO_POLICY, answers: true };
+    const there = await computerThere(home, NO_POLICY);
+    expect(await there.go("https://example.com/")).toContain("Opened");
+    expect(there.computer.browsers.fact("t1")).toMatchObject({ state: "open" });
+    expect(there.computer.browsers.fact("t1")).not.toHaveProperty("httpLocked");
+    home.effective = { ...NO_POLICY, disableBrowserHttpOverride: true };
+    // Read off the open browser, with no new open that would ask the home on its own.
+    await there.computer.answer("inf:task-browser:policy", [{ disabled: false }]);
+    await flush();
+    expect(there.computer.browsers.fact("t1")).toMatchObject({ state: "open", httpLocked: true });
   });
 });

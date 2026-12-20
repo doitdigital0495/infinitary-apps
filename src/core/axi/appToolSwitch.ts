@@ -1,6 +1,12 @@
 import { settingFrom } from "@shared/envSettings";
 import { isAlphaVersion } from "@shared/semver";
-import { APP_TOOL_COMMANDS, appCommandDescription, isBridgedAppTool } from "./appToolRegistry";
+import { type JsonSchema, verbCallTemplate } from "./appToolCommands";
+import {
+  APP_TOOL_COMMANDS,
+  type AppToolVerbDef,
+  appCommandDescription,
+  isBridgedAppTool,
+} from "./appToolRegistry";
 import type { AppToolWordsMode } from "./appToolWords";
 
 /**
@@ -74,34 +80,62 @@ export function splitAppCommands<T extends { name: string }>(
   return { commands, kept };
 }
 
+/** A bridged tool the session holds, with the schema its call template is read from. */
+export type HeldAppTool = {
+  readonly name: string;
+  readonly description: string;
+  readonly parameters: unknown;
+};
+
+/**
+ * How a session served commands writes a call, said once under the command
+ * lines (axi.md principles 7 and 9): it acts from a verb's template and reads
+ * help only for what the template does not show, never a manual up front.
+ */
+// i18n-exempt: served to the crew in English
+export const APP_COMMANDS_HELP_LINE =
+  "Call a verb from its template. Read `<command> <verb> --help` when you need a flag the template does not show, and add `--full` for a field's whole rule.";
+
 /**
  * The prompt's lines for a session served commands: one per command whose
- * verbs it holds, with only those verbs, each saying to read the command's
- * help once before the first use. That help lists each verb's usage, and a
- * verb's own help carries every flag with its type and allowed values and
- * the first sentence of each description (`--full` every word), so the
- * prompt carries none of it.
+ * verbs it holds, saying what those verbs do, with one call template per
+ * held verb (`verbCallTemplate`): its required flags and the optional ones
+ * its entry shows, with their placeholders. A verb whose entry is
+ * `describedWhole` has its tool's description whole on the line under its
+ * template, as a tools session reads it; every other verb's help carries the
+ * rest, so the prompt carries none of it.
  */
-export function appCommandLines(held: readonly { name: string }[]): string[] {
-  const names = new Set(held.map((tool) => tool.name));
+export function appCommandLines(held: readonly HeldAppTool[]): string[] {
+  const byName = new Map(held.map((tool) => [tool.name, tool]));
   return APP_TOOL_COMMANDS.flatMap((def) => {
-    const verbs = def.verbs.filter((entry) => names.has(entry.tool)).map((entry) => entry.verb);
+    const entries: readonly AppToolVerbDef[] = def.verbs;
+    const verbs = entries.flatMap((entry) => {
+      const tool = byName.get(entry.tool);
+      return tool ? [{ entry, tool }] : [];
+    });
     if (verbs.length === 0) return [];
+    const description = appCommandDescription(
+      def,
+      verbs.map(({ entry }) => entry.verb),
+    );
+    const templates = verbs.map(({ entry, tool }) => {
+      const template = `  - \`${verbCallTemplate(def.command, entry.verb, tool.parameters as JsonSchema, entry.shows)}\``;
+      return entry.describedWhole ? `${template}\n    ${tool.description}` : template;
+    });
     // i18n-exempt: served to the crew in English
-    return [
-      `- \`${def.command}\`: ${appCommandDescription(def, verbs)} Verbs: ${verbs.join(", ")}. Read \`${def.command} --help\` once before first use: it lists every verb's usage and how to read a verb's flags.`,
-    ];
+    return [[`- \`${def.command}\`: ${description}`, ...templates].join("\n")];
   });
 }
 
 /** The prompt's block for a session served commands, led by what they are. */
-export function appCommandsNote(held: readonly { name: string }[]): string | undefined {
+export function appCommandsNote(held: readonly HeldAppTool[]): string | undefined {
   const lines = appCommandLines(held);
   if (lines.length === 0) return undefined;
   // i18n-exempt: served to the crew in English
   return [
     "The app's tools for this task are commands in your shell; each answers for this task alone:",
     ...lines,
+    APP_COMMANDS_HELP_LINE,
     "Several of these commands may share one shell line joined by `;`, and each answers in turn.",
   ].join("\n");
 }

@@ -25,6 +25,7 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
     const ledgers = storyLedgers(record.delivery).map((ledger) =>
       ledger.branch ? ledger : { ...ledger, branch: from },
     );
+    const received = record.shape?.home_copy;
     let shape = record.shape;
     // What the home last brought belonged to the old branch; the rebuilt branch starts afresh,
     // and any in-progress placed branch rebuild settles in this same write.
@@ -39,7 +40,12 @@ export function moveOwnBranch(writer: TaskWriter, id: string, move: OwnBranchMov
     writer.writeDeliveryRecords(id, {
       formerBranches: [
         ...(record.delivery?.formerBranches ?? []),
-        { branch: from, ...(move.formerHead ? { head: move.formerHead } : {}), at },
+        {
+          branch: from,
+          ...(move.formerHead ? { head: move.formerHead } : {}),
+          ...(received ? { homeCopy: { repoId: record.repoId, sha: received.sha } } : {}),
+          at,
+        },
       ],
       presentation: undefined,
       presentations: ledgers.length > 0 ? ledgers : undefined,

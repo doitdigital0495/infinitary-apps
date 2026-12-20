@@ -7,6 +7,7 @@ import type {
   IntegrationOwnApp,
   IntegrationView,
 } from "@shared/integrations";
+import type { McpServerFacts } from "@shared/mcpPolicy";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationScope } from "@shared/writeAsk";
 import type { z } from "zod";
@@ -96,6 +97,11 @@ export type IntegrationActionSpec = {
    * answers them as a refusal before it asks the captain anything.
    */
   unavailable?: string;
+  /**
+   * The MCP tool this action calls, by the server's own name for it, which
+   * the administrator's `deniedMcpTools` names (docs/managed-policy.md).
+   */
+  mcpTool?: string;
   /**
    * What one Allow for the rest of this task covers, read from a checked
    * input (INF-2993): calls whose keys are equal fall under one allowance.
@@ -239,6 +245,14 @@ export type IntegrationConnection = {
   clickup?: IntegrationView["clickup"];
   /** What holds it unstarted, for Settings (`IntegrationView.held`). */
   held?: IntegrationView["held"];
+  /** The administrator's `allowedMcpServers` does not allow it, so it never starts (`IntegrationView.blocked`). */
+  blocked?: true;
+  /**
+   * The MCP server it is, as the administrator's `allowedMcpServers` and
+   * `deniedMcpTools` name one: the service holds every caller's call to it
+   * to that caller's policy. Absent on a connection that is not one server.
+   */
+  mcpServer?: McpServerFacts;
   /**
    * What the crew reads about this connection before its actions, in
    * `show`: how the place names what a person points at (a Slack link).

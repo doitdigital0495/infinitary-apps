@@ -214,6 +214,7 @@ export function reviewAssignedWords(review: ReviewAssigned): string {
 export type CrewDelegate = {
   commission(input: {
     title: string;
+    shortTitle?: string;
     /** The structured intent (spawn v2); the host renders the brief. */
     intent: SpawnIntent;
     repoId?: string;
@@ -543,12 +544,11 @@ export function groupSpawnArgs(args: Record<string, unknown>): Record<string, un
 export const RESULT_SCHEMA_PARAM = Type.Unsafe<Record<string, unknown>>({ type: "object" });
 
 /**
- * The task's branch name the first mate writes from the naming runbook's
- * words (docs/architecture.md, "A task's branch"); the app adds the code.
+ * A branch is chosen before the builder has a working copy in which to read project instructions.
  */
 export const BRANCH_PARAM = Type.String({
   description:
-    "The task's branch, as the naming runbook says; the app adds a short code. Omit to name it from the title.",
+    "The final branch name. Use the destination base's naming instructions and applicable standing directions; runbook words fill gaps. Use the plan or a crewmate's read of that base if needed. Omit for a title slug and task code.",
 });
 
 /**
@@ -671,6 +671,7 @@ export function createCrewTools(delegate: CrewDelegate) {
     ].join(" "),
     parameters: Type.Object({
       title: Type.String({ description: "As create_task's title." }),
+      short_title: Type.Optional(Type.String({ description: "As create_task's short_title." })),
       goal: Type.String({
         description:
           "One plain sentence: only the asked-for change. Preserve via constraints: “leave ... as it is”, not how it works now.",
@@ -828,6 +829,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       if (contradicts) return { text: `${NOTHING_SPAWNED} ${contradicts}` };
       const { taskId, crewmate, review, key, title } = await delegate.commission({
         title: params.title,
+        ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
         intent,
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
         ...(shape ? { shape } : {}),
@@ -1015,7 +1017,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       captain_words: Type.Optional(
         Type.String({
           description:
-            "For done on the captain's own words asking it: turn, or the card id or crewmate-tab they came in",
+            "For done on the captain's own words asking the close or saying the work is over, never thanks or an acknowledgement alone: turn, or the card id or crewmate-tab they came in",
         }),
       ),
       drop_waiting: Type.Optional(
@@ -1217,7 +1219,7 @@ function shapeAskFrom(params: {
     ...(params.result_schema ? { result_schema: params.result_schema } : {}),
     ...(params.branch_from?.trim() ? { branch_from: params.branch_from.trim() } : {}),
     ...(params.merge_from?.length ? { merge_from: params.merge_from } : {}),
-    ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
+    ...(params.branch === undefined ? {} : { branch: params.branch }),
     ...(params.into?.trim() ? { into: params.into.trim() } : {}),
   };
   return Object.keys(ask).length > 0 ? ask : undefined;

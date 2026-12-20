@@ -19,9 +19,7 @@ import {
   integrationRule,
   SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
-import { type Fence, fenced, fencedAnswer } from "@shared/outsideData";
-import type { PanelIntegrationUse } from "@shared/personal/contracts";
-import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
+import { FENCE_VALUE_BYTES, type Fence, fenced, fencedAnswer } from "@shared/outsideData";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import type { WriteAskOutcome } from "@shared/writeAsk";
 import { zodRefusal } from "@shared/zodRefusal";
@@ -50,6 +48,7 @@ import {
 } from "./callAudit";
 import { IntegrationConnectionNames, type IntegrationRow as Row } from "./connectionNames";
 import {
+  CONNECTION_REF,
   checkGrant,
   commandRevision,
   forgetConnectionRef,
@@ -59,9 +58,11 @@ import {
 import { connectionViewFields } from "./connectionViewFields";
 import { saveDeliveredFile } from "./deliveredFile";
 import { eventShown, eventView } from "./eventViews";
-import { HELD_ROSTER_WORDS } from "./heldWords";
+import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
+import { mcpPolicyFor, mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { panelRefusalOf, panelUseOf } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import { type BankServiceOps, createBankServiceOps } from "./providers/bank/serviceOps";
@@ -99,6 +100,7 @@ import {
   scopeOf,
   signatureHolds,
   type YesRow,
+  yesRowOf,
 } from "./yeses";
 
 /**
@@ -120,18 +122,8 @@ export {
   type TaskIntegrations,
 } from "./serviceTypes";
 
-function yesRow(row: Row): YesRow {
-  return { id: row.connection.id, ref: row.ref, actions: row.connection.actions };
-}
-
 /** A placed call (`IntegrationsService.insideJob`) with its connection and action as checked again. */
 type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationActionSpec };
-
-/** A connection's reference as `reconcileRows` gives it. */
-const CONNECTION_REF = /^c-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
-/** A fence's random value: 64 bits, which nobody who wrote the fenced words could guess. */
-const FENCE_VALUE_BYTES = 8;
 
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
@@ -154,7 +146,11 @@ export class IntegrationsService {
   private readonly names: IntegrationConnectionNames;
   private readonly keeps: IntegrationPlaceKeeps;
 
+  /** The administrator's MCP limits on this caller, or the home's with no caller. */
+  private readonly mcpPolicy: ReturnType<typeof mcpPolicyFor>;
+
   constructor(private readonly options: IntegrationsServiceOptions) {
+    this.mcpPolicy = mcpPolicyFor(options.mcpPolicy);
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
@@ -215,7 +211,7 @@ export class IntegrationsService {
         const facts = [
           view.account ? `signed in as ${view.account}` : undefined,
           view.paused ? "paused" : undefined,
-          view.held ? HELD_ROSTER_WORDS[view.held] : undefined,
+          heldFacts(view).heldWhy,
           view.renamed ? integrationRenameWords(view.renamed) : undefined,
           view.health === "needs_reauth" ? "needs a sign-in again" : undefined,
         ].filter(Boolean);
@@ -252,10 +248,11 @@ export class IntegrationsService {
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
-      ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
-      actions: row.connection.actions.map((spec) =>
-        listedAction(spec, integrationRule(this.allowed(row, spec), this.isEnabled(row, spec))),
-      ),
+      ...heldFacts(view),
+      actions: row.connection.actions.map((spec) => ({
+        ...listedAction(spec, integrationRule(this.allowed(row, spec), this.isEnabled(row, spec))),
+        ...(this.mcpDenied(row, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
+      })),
       ...(view.events ? { events: view.events.map((event) => event.name) } : {}),
     };
   }
@@ -284,7 +281,7 @@ export class IntegrationsService {
       ...(view.account ? { account: view.account } : {}),
       health: view.health,
       ...(view.paused ? { paused: true } : {}),
-      ...(view.held ? { held: view.held, heldWhy: HELD_ROSTER_WORDS[view.held] } : {}),
+      ...heldFacts(view),
       ...(view.asker ? { asks: placeAsksWords(view.asker) } : {}),
       ...(row.connection.about ? { about: row.connection.about } : {}),
       actions: row.connection.actions.map((spec) => {
@@ -293,6 +290,7 @@ export class IntegrationsService {
           name: spec.name,
           effect: spec.effect,
           rule: integrationRule(this.allowed(row, spec), enabled),
+          ...(this.mcpDenied(row, spec) ? { denied: DENIED_TOOL_WORDS } : {}),
           description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
           input: spec.schema ?? spec.input.toJSONSchema(),
         };
@@ -384,7 +382,8 @@ export class IntegrationsService {
       keepAsk(
         {
           ...this.asked(caller, row, view.name, spec, parsed),
-          reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
+          reason:
+            caller.kind === "panel" ? panelUseOf(caller.panel, row, this.panelNamed)?.why : reason,
         },
         this.options.asks,
       );
@@ -419,7 +418,8 @@ export class IntegrationsService {
       return keepConfirm(
         {
           ...this.asked(caller, at.row, at.view.name, at.spec, parsed),
-          reason: caller.kind === "panel" ? this.panelUse(caller.panel, row)?.why : reason,
+          reason:
+            caller.kind === "panel" ? panelUseOf(caller.panel, row, this.panelNamed)?.why : reason,
         },
         // No card of the app's own came before this call (INF-9048).
         { ...answer.confirm, unasked: true },
@@ -521,6 +521,9 @@ export class IntegrationsService {
         text: `${this.viewOf(row).name} is paused. The captain resumes it in Settings → Integrations.`,
         refused: "refused",
       };
+    // Before the kind prepares it, so a server this caller's policy blocks is never started for it.
+    const blocked = this.mcpRefused(caller, row);
+    if (blocked) return { text: blocked, refused: "refused" };
     const ref = row.ref;
     try {
       await row.binding.prepare?.(row.connection.id);
@@ -550,6 +553,8 @@ export class IntegrationsService {
         refused: "refused",
       };
     if (spec.unavailable) return { text: spec.unavailable, refused: "refused" };
+    const denied = this.mcpRefused(caller, row, spec);
+    if (denied) return { text: denied, refused: "refused" };
     const inputValue = input ?? {};
     const parsed = spec.input.safeParse(inputValue);
     if (!parsed.success)
@@ -732,6 +737,9 @@ export class IntegrationsService {
           : { kind: "task", taskId };
     const noFile = this.fileRefusal(caller, view.name, spec);
     if (noFile) return done({ kind: "refused", why: noFile });
+    // The policy may have changed while the ask waited for the captain.
+    const blocked = this.mcpRefused(caller, row, spec);
+    if (blocked) return done({ kind: "refused", why: blocked });
     // A row asked ahead keeps its task yes, for the scope its input still names, and runs nothing.
     if (ask.ahead) {
       if (spec.noLasting) return done({ kind: "refused", why: NO_TASK_YES });
@@ -946,35 +954,14 @@ Do not repeat this call; read ${name} to check what happened first.`
     };
   }
 
-  /**
-   * The entry of a panel's manifest that names this row: the connection it
-   * names by name, id or reference is the row's (docs/integrations.md,
-   * "Names"), so a rename in Settings never strands it.
-   */
-  private panelUse(panel: PanelCaller, row: Row): PanelIntegrationUse | undefined {
-    return panel.uses.find((use) => {
-      const named = this.find(use.integration);
-      return "connection" in named && named.connection.id === row.connection.id;
-    });
-  }
+  private readonly panelNamed = (name: string) => this.find(name);
 
-  /**
-   * Why a panel may not reach this row, action or event: its manifest names
-   * neither. Undefined when it does. One wording, the lint's too.
-   */
   private panelRefusal(
     panel: PanelCaller,
     row: Row,
     what?: { action: string } | { event: string },
   ): IntegrationAnswer | undefined {
-    const use = this.panelUse(panel, row);
-    const name = this.viewOf(row).name;
-    if (!use) return { text: undeclaredIntegrationMessage(name), refused: "refused" };
-    if (what && "action" in what && !use.actions?.includes(what.action))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
-    if (what && "event" in what && !use.events?.includes(what.event))
-      return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
-    return undefined;
+    return panelRefusalOf(panel, row, this.names.rowName(row), this.panelNamed, what);
   }
 
   /**
@@ -985,7 +972,7 @@ Do not repeat this call; read ${name} to check what happened first.`
   forPanel(panel: PanelCaller): PanelIntegrationsReach {
     const caller: IntegrationCaller = { kind: "panel", panel };
     const narrowed = (row: Row) => {
-      const use = this.panelUse(panel, row);
+      const use = panelUseOf(panel, row, this.panelNamed);
       return use
         ? { actions: new Set(use.actions ?? []), events: new Set(use.events ?? []) }
         : undefined;
@@ -1128,7 +1115,7 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   /** Settings' list of saved places and open tasks' yeses (INF-7339 piece 2). */
   places(): IntegrationPlacesView {
-    return this.yeses.view(this.rows().map(yesRow), this.options.openAllowances?.() ?? []);
+    return this.yeses.view(this.rows().map(yesRowOf), this.options.openAllowances?.() ?? []);
   }
 
   /** The captain's Remove on one saved place, in Settings: the next call there asks. */
@@ -1688,7 +1675,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       );
     this.names.repairNames(rows, settings);
     const away = reconcileRows(this.options.store, rows);
-    this.yeses.prune(rows.map(yesRow), away);
+    this.yeses.prune(rows.map(yesRowOf), away);
     this.keeps.prune(rows.map((row) => row.ref));
     return rows;
   }
@@ -1708,6 +1695,7 @@ Do not repeat this call; read ${name} to check what happened first.`
       paused: row.settings.paused === true,
       ...(row.connection.runs !== undefined ? { runs: row.connection.runs } : {}),
       ...(row.connection.canEditRuns ? { runsRevision: commandRevision(row) } : {}),
+      ...(row.connection.blocked ? { blocked: true as const } : {}),
       ...(row.binding.client ? { client: row.binding.client() } : {}),
       ...connectionViewFields(row.connection),
       ...(row.binding.asksItself ? { asker: row.binding.asksItself.name } : {}),
@@ -1721,6 +1709,7 @@ Do not repeat this call; read ${name} to check what happened first.`
           enabled,
           rule: integrationRule(this.allowed(row, spec), enabled),
           ...(kept ? { placeKept: { asker: kept.asker, label: kept.label, at: kept.at } } : {}),
+          ...(this.mcpDenied(row, spec) ? { blocked: true as const } : {}),
           ...actionToolViewField(row.ref, spec),
         };
       }),
@@ -1780,6 +1769,18 @@ Do not repeat this call; read ${name} to check what happened first.`
       text: `"${wanted}" could mean ${matches.map((row) => `${this.viewOf(row).name} (connection ${row.ref})`).join(" or ")}. Use one's connection.`,
       refused: "invalid",
     };
+  }
+
+  private mcpRefused(
+    caller: IntegrationCaller | undefined,
+    row: Row,
+    spec?: IntegrationActionSpec,
+  ): string | undefined {
+    return mcpRefusal(this.mcpPolicy(caller), row.connection, this.names.rowName(row), spec);
+  }
+
+  private mcpDenied(row: Row, spec: IntegrationActionSpec): boolean {
+    return mcpToolDenied(this.mcpPolicy(), row.connection, spec);
   }
 
   private byId(id: string, rows: Row[] = this.rows()): Row {

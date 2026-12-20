@@ -23,7 +23,7 @@ import { keptRecoveryWaySchema, workWaitSchema } from "@shared/recovery";
 import { deliveryFor } from "@shared/repos";
 import { type PlanItem, planOf, readPlanItems } from "@shared/taskPlan";
 import type { CrewStop } from "@shared/tasks";
-import { taskTitleRefusal } from "@shared/taskTitle";
+import { savedShortTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { appTool } from "../axi/appToolWords";
@@ -126,6 +126,10 @@ export class ReportIntake {
     // The title is the crewmate's words: past its room it is refused, never cut.
     const titleRefused = taskTitleRefusal(title);
     if (titleRefused) throw new Error(`Nothing was filed. ${titleRefused}`);
+    const shortTitle = savedShortTitle(input.shortTitle);
+    const shortRefused = shortTitle ? shortTitleRefusal(shortTitle) : undefined;
+    // i18n-exempt: served to the crewmate's tool, never shown to a person
+    if (shortRefused) throw new Error(`Nothing was filed. ${shortRefused}`);
     if (!goal) throw new Error("goal is required: one sentence saying what done looks like.");
     if (!why) throw new Error("why is required: what you found that makes this follow-up needed.");
     const personal = this.host.isPersonalTask(task.id);
@@ -144,6 +148,7 @@ export class ReportIntake {
       id: randomUUID().slice(0, 8),
       originId: origin.id,
       title,
+      ...(shortTitle ? { shortTitle } : {}),
       goal: keptGoal,
       why: keptWhy,
       prompt: renderFollowupBrief(

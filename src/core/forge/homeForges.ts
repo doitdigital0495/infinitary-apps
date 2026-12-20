@@ -10,7 +10,6 @@ import {
   type ForgeProjectListing,
   forgeSignInCardId,
 } from "@shared/forges";
-import type { NamingRule } from "@shared/runbooks";
 import type { HostCapabilities } from "../host";
 import { configureGitSignIn } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
@@ -96,8 +95,6 @@ export function startHomeForges(options: {
   host: Pick<HostCapabilities, "app">;
   paths: Pick<AppPaths, "forgesDir">;
   repos: RepoRegistry;
-  /** The active naming runbook's rule, read at each request; null when none is on. */
-  namingRule: () => NamingRule | null;
   /** The sign-ins' view, pushed to the window on each change. */
   push: (view: ReturnType<ForgeSignIns["view"]>) => void;
   /**
@@ -106,7 +103,7 @@ export function startHomeForges(options: {
    */
   beforeAct?: () => Promise<void>;
 }): HomeForges {
-  const { host, paths, repos, namingRule } = options;
+  const { host, paths, repos } = options;
   const forgeEndpoints = { packaged: host.app.packaged };
   // Every GitHub read the app makes, through one store of answers GitHub
   // tagged: an unchanged answer is a 304 that spends no allowance (INF-2149).
@@ -148,7 +145,6 @@ export function startHomeForges(options: {
     const forgeHost = location.host ?? GITHUB_COM;
     return new GitHubForge(location, {
       fetch: githubReads,
-      namingRule,
       token: () => forgeSignIns.token(forgeHost),
       apiBaseUrl: githubApiBaseFor(forgeHost, forgeEndpoints),
       onSignInRejected: () => forgeSignIns.rejected(forgeHost),
@@ -157,7 +153,6 @@ export function startHomeForges(options: {
   const gitlabForge = (location: ForgeLocation) => {
     const forgeHost = location.host ?? "gitlab.com";
     return new GitLabForge(location, {
-      namingRule,
       token: () => forgeSignIns.token(forgeHost),
       apiBaseUrl: gitlabApiBaseFor(forgeHost, forgeEndpoints),
       onSignInRejected: () => forgeSignIns.rejected(forgeHost),
@@ -168,13 +163,11 @@ export function startHomeForges(options: {
     // Any address but bitbucket.org is a Bitbucket Data Center server.
     if (forgeHost !== "bitbucket.org")
       return new DataCenterForge(location, {
-        namingRule,
         token: () => forgeSignIns.token(forgeHost),
         serverUrl: bitbucketDataCenterBaseFor(forgeHost, forgeEndpoints),
         onSignInRejected: () => forgeSignIns.rejected(forgeHost),
       });
     return new BitbucketForge(location, {
-      namingRule,
       token: () => forgeSignIns.token(forgeHost),
       apiBaseUrl: bitbucketApiBaseFor(forgeHost, forgeEndpoints),
       onSignInRejected: () => forgeSignIns.rejected(forgeHost),

@@ -104,10 +104,10 @@ afterEach(() => {
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-const fetch = (spec = "./panel") => {
+const fetch = (spec = "./panel", registry?: string) => {
   const root = mkdtempSync(join(tmpdir(), "plugin-source-win-"));
   roots.push(root);
-  return fetchPluginSource({ source: "npm", spec, workDir: join(root, "work") });
+  return fetchPluginSource({ source: "npm", spec, workDir: join(root, "work"), registry });
 };
 
 const packed = () => npm.calls.filter((call) => call.includes("pack"));
@@ -201,6 +201,30 @@ describe("an npm source on Windows", () => {
       await expect(fetch("some-spec")).rejects.toThrow(message);
       expect(packed()).toEqual([]);
       expect(npm.calls.some((call) => call[0] === "tar")).toBe(false);
+    });
+
+    // The lookup script gets the policy's registry and its scope, so the person's npm settings never answer it.
+    it("looks a policy's package up in the policy's registry, scope included", async () => {
+      npm.specType = "version";
+      npm.viewed = JSON.stringify(archive);
+      await expect(fetch("a", "https://registry.admin.example/")).rejects.toThrow(
+        /Could not unpack/,
+      );
+      expect(fetched()?.slice(6)).toEqual(["https://registry.admin.example/", ""]);
+      npm.viewed = JSON.stringify({ ...archive, name: "@acme/a" });
+      npm.calls = [];
+      await expect(fetch("@acme/a", "https://registry.admin.example/")).rejects.toThrow(
+        /Could not unpack/,
+      );
+      expect(fetched()?.slice(6)).toEqual(["https://registry.admin.example/", "@acme"]);
+    });
+
+    it("refuses a package other than the one a policy named, from the older-npm path", async () => {
+      npm.specType = "version";
+      npm.viewed = JSON.stringify(archive);
+      await expect(fetch("some-spec", "https://registry.admin.example/")).rejects.toThrow(
+        /which is not the package named/,
+      );
     });
 
     it("says the lookup failed, without repeating what the registry said, when nothing readable comes back", async () => {

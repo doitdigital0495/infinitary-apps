@@ -1,24 +1,38 @@
-import { createHash } from "node:crypto";
 import {
   cpSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
-  readlinkSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative } from "node:path";
+import { HOME_ARRIVE_ORDER } from "@shared/homeMove";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { listensEverywhere, VERSION } from "../../../tests/helpers/homeMoveHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { CLAUDE, CODEX, handOver, MOVE, world } from "../../../tests/helpers/workTakeoverWorld";
-import { madeSinceOf } from "./handOver";
-import { HandOverJournal, handOverStepSchema, undoHandOver } from "./handOverJournal";
+import {
+  CLAUDE,
+  CODEX,
+  DEVICE,
+  handOver,
+  listing,
+  MOVE,
+  world,
+  writeJson,
+} from "../../../tests/helpers/workTakeoverWorld";
+import { IncomingHomeMove } from "./arriving";
+import { handOverWork, madeSinceOf } from "./handOver";
+import {
+  HandOverJournal,
+  type HandOverStep,
+  handOverStepSchema,
+  undoHandOver,
+} from "./handOverJournal";
 import { handOverAccounts, handOverForges, REGISTRY_FILE } from "./handOverSignIns";
-import { MOVED_AWAY_DIR, RECORD_ROOTS, removePlaced, restoreAside, setAsideRecord } from "./record";
+import { RECORD_ROOTS, removePlaced, restoreAside, setAsideRecord } from "./record";
 
 /**
  * INF-13042 (INF-13035's approved plan, part 1). Two rules checked across
@@ -34,6 +48,15 @@ import { MOVED_AWAY_DIR, RECORD_ROOTS, removePlaced, restoreAside, setAsideRecor
  *    folder somewhere, every id the service used names a row that is there,
  *    and each host where projects live is signed in once, the first mate's
  *    own kept where both held one.
+ *
+ * INF-13332 adds a third, bounded by every step an undo can end at:
+ *
+ * 3. Undo run again: the arrive's own undo (`IncomingHomeMove`), ended at
+ *    any step it takes back, or right after its last, before the move's
+ *    folder says so, and run again by the service's next start and the old
+ *    home's next ask, leaves every file as it was before the arrive, for
+ *    each way a working copy goes; so does a working copy's own undo when
+ *    its unpack anew fails and the app ends at any step of taking it back.
  */
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -61,43 +84,12 @@ const pick = <T>(next: () => number, items: readonly T[]): T =>
   items[Math.floor(next() * items.length)] as T;
 
 /**
- * Every file, link and folder under `root`, with what each holds and its
- * mode, leaving out git's object stores, where a hand-over only ever adds
- * unreachable objects that git's own cleanup removes, and an empty
- * `moved-away` folder, which the arrive's set-aside makes and its undo
- * leaves, hand-over or not.
- */
-function listing(root: string): string[] {
-  const lines: string[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir).sort()) {
-      const path = join(dir, name);
-      if (path.endsWith(`${sep}.git${sep}objects`)) continue;
-      if (name === MOVED_AWAY_DIR && readdirSync(path).length === 0) continue;
-      const info = lstatSync(path);
-      const at = relative(root, path);
-      const mode = (info.mode & 0o777).toString(8);
-      if (info.isSymbolicLink()) lines.push(`${at} link ${readlinkSync(path)}`);
-      else if (info.isDirectory()) {
-        lines.push(`${at}/ ${mode}`);
-        walk(path);
-      } else
-        lines.push(
-          `${at} ${mode} ${createHash("sha256").update(readFileSync(path)).digest("hex")}`,
-        );
-    }
-  };
-  walk(root);
-  return lines;
-}
-
-/**
  * The arrive as the hand-over finds it: the first mate's own record set
  * aside under the move (`setAsideRecord`) and the arriving one placed, here
  * a copy of the one set aside.
  */
-function placeRecord(homeData: string): void {
-  const aside = setAsideRecord(homeData, MOVE);
+function placeRecord(homeData: string, move = MOVE): void {
+  const aside = setAsideRecord(homeData, move);
   for (const each of RECORD_ROOTS) {
     const path = join(homeData, ...each.split("/"));
     for (const at of [path, `${path}-wal`, `${path}-shm`]) {
@@ -161,6 +153,196 @@ describe("a hand-over taken back", () => {
       // Taken back each time, the hand-over still runs whole.
       placeRecord(at.homeData);
       expect((await handOver(at)).result.tasks).toEqual([{ id: "t1", copy: way.copy }]);
+    },
+    TIMEOUT_MS,
+  );
+});
+
+/** A move's id, as the old home's orders name it. */
+const ARRIVE = "6f1d2c3b-4a5e-4f60-8b7c-9d0e1f2a3b4c";
+
+type World = Awaited<ReturnType<typeof world>>;
+
+/** A copy of the world's folders, put back whole over them by `restore`, so each case starts from the same files. */
+function kept(at: World) {
+  const copy = join(scratchDir("infinitary-work-takeover-kept-"), "root");
+  cpSync(at.root, copy, { recursive: true, verbatimSymlinks: true });
+  return {
+    restore: () => {
+      rmSync(at.root, { recursive: true, force: true });
+      cpSync(copy, at.root, { recursive: true, verbatimSymlinks: true });
+    },
+  };
+}
+
+/**
+ * The hand-over inside an arrive whose record was placed: every step noted
+ * in the move's `arriving.json` before it is taken, as the arrive notes it.
+ */
+async function handOverArriving(
+  at: World,
+  arrivingDir: string,
+  hooks: {
+    beforeStep?: (index: number, step: HandOverStep) => void;
+    /** Before each save of the steps; a throw stands in for the app ending there, the save not made. */
+    beforeSave?: () => void;
+  } = {},
+) {
+  const file = join(arrivingDir, ARRIVE, "arriving.json");
+  const journal = new HandOverJournal(
+    [],
+    (steps) => {
+      hooks.beforeSave?.();
+      writeJson(file, {
+        aside: true,
+        homeNumber: null,
+        clones: [],
+        addresses: ["192.168.1.30:47213"],
+        handOver: { steps },
+      });
+    },
+    madeSinceOf(at.homeData, ARRIVE),
+    hooks.beforeStep,
+  );
+  const handed = await handOverWork({
+    workDir: at.workDir,
+    homeData: at.homeData,
+    deviceId: DEVICE,
+    move: ARRIVE,
+    journal,
+    log: () => {},
+    now: () => 1_000,
+  });
+  return { tasks: handed.tasks, steps: journal.steps.length };
+}
+
+/** The destination after a start, over the world's folders; `hooks` stand in for the app ending in its undo. */
+function destinationOf(
+  at: World,
+  arrivingDir: string,
+  hooks: { beforeUndo?: (step: HandOverStep) => void; resume?: () => void } = {},
+) {
+  return new IncomingHomeMove({
+    homeData: at.homeData,
+    arrivingDir,
+    homeDir: at.root,
+    claudeDir: null,
+    appVersion: VERSION,
+    addresses: () => [],
+    reach: listensEverywhere(() => []),
+    background: true,
+    startHome: async () => false,
+    handOver: {
+      workDir: at.workDir,
+      deviceId: () => DEVICE,
+      stop: async () => {},
+      resume: hooks.resume ?? (() => {}),
+      finished: () => {},
+      ...(hooks.beforeUndo ? { beforeUndo: hooks.beforeUndo } : {}),
+    },
+    log: () => {},
+  });
+}
+
+/** The old home asking the arrive again, which undoes what is left of it. */
+function askAgain(destination: IncomingHomeMove): Promise<unknown> {
+  return destination.answer(HOME_ARRIVE_ORDER, [
+    { move: ARRIVE, homeNumber: 2, manifestSha256: "0".repeat(64) },
+  ]);
+}
+
+/** After an undo the app ended part way: the service's next start, then the old home's next ask. */
+async function startAndAskAgain(at: World, arrivingDir: string): Promise<void> {
+  expect(destinationOf(at, arrivingDir).holdsHandOver()).toBe(false);
+  await expect(askAgain(destinationOf(at, arrivingDir))).rejects.toThrow(
+    "The move was cut short here and is undone.",
+  );
+}
+
+describe("a hand-over's undo run again", () => {
+  it.each(WAYS)(
+    "leaves every file as it was, ended at any step of the undo or right after it, with a copy $copy",
+    async (way) => {
+      const at = await world(way.world);
+      const before = listing(at.root);
+      const arrivingDir = scratchDir("infinitary-work-takeover-arriving-");
+      const journal = join(arrivingDir, ARRIVE, "arriving.json");
+      placeRecord(at.homeData, ARRIVE);
+      const done = await handOverArriving(at, arrivingDir);
+      expect(done.tasks).toEqual([{ id: "t1", copy: way.copy }]);
+      const handedOver = kept(at);
+      const noted = readFileSync(journal);
+      const ended = new Error("ended here");
+      // Ended before each step it takes back, and once more right after the last, as it resumes the service.
+      for (let end = 0; end <= done.steps; end++) {
+        handedOver.restore();
+        rmSync(join(arrivingDir, ARRIVE), { recursive: true, force: true });
+        mkdirSync(dirname(journal), { recursive: true });
+        writeFileSync(journal, noted);
+        let taken = 0;
+        const first = destinationOf(at, arrivingDir, {
+          beforeUndo: () => {
+            if (taken++ === end) throw ended;
+          },
+          resume: () => {
+            throw ended;
+          },
+        });
+        await expect(askAgain(first)).rejects.toBe(ended);
+        await startAndAskAgain(at, arrivingDir);
+        expect([end, listing(at.root)]).toEqual([end, before]);
+      }
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "leaves every file as it was when a copy's unpack anew fails and the app ends at any step of taking it back",
+    async () => {
+      // A copy with submodules is packed and unpacked anew, since a re-link cannot carry it.
+      const at = await world({ submodules: true });
+      const before = listing(at.root);
+      const fresh = kept(at);
+      const arrivingDir = scratchDir("infinitary-work-takeover-arriving-");
+      const ended = new Error("ended here");
+      let ends = 0;
+      for (let end = 1; ; end++) {
+        fresh.restore();
+        rmSync(join(arrivingDir, ARRIVE), { recursive: true, force: true });
+        placeRecord(at.homeData, ARRIVE);
+        let phase: "before" | "copy made" | "undoing" | "after" = "before";
+        let saves = 0;
+        const tasks = await handOverArriving(at, arrivingDir, {
+          // The unpack fails at the step after the copy's own path was noted as made anew.
+          beforeStep: (_index, step) => {
+            if (phase === "copy made") {
+              phase = "undoing";
+              throw new Error("the copy could not be unpacked here");
+            }
+            if (phase === "undoing") phase = "after";
+            if (step.kind === "made" && step.path === at.copy) phase = "copy made";
+          },
+          beforeSave: () => {
+            if (phase === "undoing" && ++saves === end) throw ended;
+          },
+        }).then(
+          (done) => done.tasks,
+          (caught: unknown) => {
+            if (caught !== ended) throw caught;
+            return null;
+          },
+        );
+        await startAndAskAgain(at, arrivingDir);
+        expect([end, listing(at.root)]).toEqual([end, before]);
+        if (tasks) {
+          // No step of the copy's own undo was left to end at: it kept its clone.
+          expect(tasks).toEqual([{ id: "t1", copy: "clone" }]);
+          break;
+        }
+        ends += 1;
+      }
+      // The copy's undo took back its move aside and its path made anew, each a step to end at.
+      expect(ends).toBeGreaterThanOrEqual(2);
     },
     TIMEOUT_MS,
   );

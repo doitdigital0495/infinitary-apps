@@ -115,6 +115,25 @@ function resolved(location: string, base: string): string {
   }
 }
 
+/**
+ * A paused request's headers as `Fetch.continueRequest` takes them, with the
+ * organization's added (`HostBrowserOpen.headers`), each replacing one of the
+ * same name in any case. Chrome attaches cookies after this stage, so they
+ * are never among the headers replaced.
+ */
+function withHeaders(
+  sent: Record<string, string>,
+  added: readonly { name: string; value: string }[],
+): { name: string; value: string }[] {
+  const names = new Set(added.map((header) => header.name.toLowerCase()));
+  return [
+    ...Object.entries(sent)
+      .filter(([name]) => !names.has(name.toLowerCase()))
+      .map(([name, value]) => ({ name, value })),
+    ...added,
+  ];
+}
+
 function outcomeOf(wait: LoadWait): HostLoadOutcome {
   const code = wait.certificate ?? wait.failed;
   return code ? { ok: false, code } : { ok: true };
@@ -285,22 +304,36 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
 
   /** A request of this page, a frame or a worker under it: the core's `allow`, then on or refused. */
   const paused = (params: Record<string, unknown>, from: string): void => {
-    const request = params.request as { url: string; method: string };
+    const request = params.request as {
+      url: string;
+      method: string;
+      headers?: Record<string, string>;
+    };
     const top = params.resourceType === "Document" && params.frameId === targetId;
+    const frame = params.resourceType === "Document" && !top;
     const requestId = String(params.requestId);
     if (params.responseStatusCode !== undefined || params.responseErrorReason !== undefined) {
       answered(params, request.url, top, requestId, from);
       return;
     }
     // Every frame and worker under this page shares its top-level address.
-    if (!open.allow({ url: request.url, topLevel: top, ...(url ? { page: url } : {}) })) {
+    if (!open.allow({ url: request.url, topLevel: top, frame, ...(url ? { page: url } : {}) })) {
       void pipe
         .send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" }, from)
         .catch(() => undefined);
       return;
     }
     if (top) documentMethod = request.method;
-    void pipe.send("Fetch.continueRequest", { requestId }, from).catch(() => undefined);
+    const added = open.headers?.(request.url) ?? [];
+    void pipe
+      .send(
+        "Fetch.continueRequest",
+        added.length === 0
+          ? { requestId }
+          : { requestId, headers: withHeaders(request.headers ?? {}, added) },
+        from,
+      )
+      .catch(() => undefined);
   };
 
   /**
@@ -792,8 +825,6 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       await layOut(send, state);
       if (!closed) await restream(send, state);
     },
-    revokeAsks: () => input.grants.revoke(),
-    allowCopies: () => input.grants.holdWrites(),
     showWindow: input.showWindow,
     close: () => {
       if (closed) return;

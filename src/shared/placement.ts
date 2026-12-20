@@ -8,7 +8,7 @@ import {
   deviceSystemSchema,
   servedAwayWord,
 } from "./devices";
-import { englishOf, saidPart, saidPartSchema } from "./i18n/said";
+import { englishOf, type SaidPart, saidPart, saidPartSchema } from "./i18n/said";
 import { computerResourceReadingSchema, RESOURCE_READ_TIMEOUT_MS } from "./resources";
 import { computerSignInsSchema } from "./signIns";
 
@@ -246,21 +246,28 @@ export function placementReason(
     : "";
   return `Automatic chose ${snapshot.computerName}: it can run this project and had room to start.${beside}`;
 }
-const STAYS = "Existing work stays where it started.";
+/**
+ * A wait saved as a fact beside its English (docs/i18n.md, "Saved facts").
+ * The annotation lets a bundle that never reads a wait made at load leave
+ * the message catalog out, as `englishOf`'s does.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+function waitSaid(kind: PlacementWaitKind, fact: SaidPart): PlacementWait {
+  return { kind, words: englishOf(fact), said: fact };
+}
 /** A wait whose computers have not been compared yet. */
-export const PLACEMENT_WAIT = `Waiting for a compatible computer with room to start. ${STAYS}`;
-export const PLACEMENT_MODEL_WAIT = `Waiting for a computer with a model that can take this task. ${STAYS}`;
+export const UNCOMPARED_WAIT = waitSaid("room", saidPart("placeUncomparedWait"));
+export const MODEL_WAIT = waitSaid("model", saidPart("placeModelWait"));
 /** The model wait of a task whose model the captain named, which runs only where it is served. */
-export function placementNamedModelWait(model: string): string {
-  return `Waiting for a computer whose sign-ins serve ${model}, the model you asked for. ${STAYS}`;
+export function placementNamedModelWait(model: string): PlacementWait {
+  return waitSaid("model", saidPart("placeNamedModelWait", { model }));
 }
 /**
  * A program part's named model the captain placed at premium without its
  * program's premium ask (INF-7694), saved as a fact beside its English.
  */
 export function placementPremiumModelWait(model: string): PlacementWait {
-  const fact = saidPart("placePremiumModelWait", { model });
-  return { kind: "model", words: englishOf(fact), said: fact };
+  return waitSaid("model", saidPart("placePremiumModelWait", { model }));
 }
 /**
  * A task whose project no account serving it may run (docs/subscriptions-tab.md,
@@ -268,8 +275,7 @@ export function placementPremiumModelWait(model: string): PlacementWait {
  * a spent allowance does, saved as a fact beside its English.
  */
 export function placementUseOnWait(project: string): PlacementWait {
-  const fact = saidPart("placeUseOnWait", { project });
-  return { kind: "model", words: englishOf(fact), said: fact };
+  return waitSaid("model", saidPart("placeUseOnWait", { project }));
 }
 /**
  * A task that only a sign-in a cut-off withholds on this computer would
@@ -278,8 +284,7 @@ export function placementUseOnWait(project: string): PlacementWait {
  * it serves again. Saved as a fact beside its English.
  */
 export function placementSignInWait(provider: string): PlacementWait {
-  const fact = saidPart("placeSignInWait", { provider });
-  return { kind: "model", words: englishOf(fact), said: fact };
+  return waitSaid("model", saidPart("placeSignInWait", { provider }));
 }
 /**
  * A task that branches from another whose crewmate closed while its work
@@ -288,10 +293,19 @@ export function placementSignInWait(provider: string): PlacementWait {
  * working copy starts"), saved as a fact beside its English.
  */
 export function placementSourceHomeWait(task: string, computer: string): PlacementWait {
-  const fact = saidPart("placeSourceHomeWait", { task, computer });
-  return { kind: "other", words: englishOf(fact), said: fact };
+  return waitSaid("other", saidPart("placeSourceHomeWait", { task, computer }));
 }
-export const PLACEMENT_HELD_WAIT = `Waiting for room set aside for other tasks that are starting. ${STAYS}`;
+/** Room on the computers that could take a task, all of it set aside for other tasks that are starting. */
+export const HELD_ROOM_WAIT = waitSaid("room", saidPart("placeHeldRoomWait"));
+/**
+ * The wait for the computer the decision model picked from the captain's
+ * standing directions: for it to come back in reach, or for room on it.
+ */
+export function placementPickedWait(computer: string, away: boolean): PlacementWait {
+  return away
+    ? waitSaid("other", saidPart("placePickedAwayWait", { computer }))
+    : waitSaid("room", saidPart("placePickedRoomWait", { computer }));
+}
 
 /**
  * What a wait waits for, as Activity tells waits apart: a model, room on a
@@ -309,14 +323,15 @@ export const placementWaitSchema = z.object({
   words: z.string(),
   /**
    * The words as a fact, worded where they are shown; `words` is its English
-   * (docs/i18n.md, "Saved facts"). Only the premium-model, Use on and source-home waits carry one yet.
+   * (docs/i18n.md, "Saved facts"). Every wait carries one but the wait that
+   * names each compared computer's own reasons, and a wait saved before its
+   * fact was.
    */
   said: saidPartSchema.optional(),
   /** When this kind of placement wait began; unchanged by fresh resource readings. */
   since: z.number().optional(),
 });
 export type PlacementWait = z.infer<typeof placementWaitSchema>;
-export const UNCOMPARED_WAIT: PlacementWait = { kind: "room", words: PLACEMENT_WAIT };
 
 const BUSY_REJECTIONS: readonly PlacementRejection[] = ["cpu-busy", "memory-busy"];
 /** The refusals that room on that computer, or a better model elsewhere, ends. */
@@ -369,23 +384,25 @@ export type PlacementWaitRow = {
   capacity: PlacementDemand | null;
 };
 
-/** The room checks, in the order a wait names them. */
+/** The room checks a room wait names. */
 const ROOM_CHECKS = [
-  {
-    reason: "cpu-busy",
-    words: "processing capacity",
-    fits: (room, demand) => room.cpu >= demand.cpu,
-  },
-  {
-    reason: "memory-busy",
-    words: "memory",
-    fits: (room, demand) => room.memoryBytes >= demand.memoryBytes,
-  },
+  { reason: "cpu-busy", fits: (room, demand) => room.cpu >= demand.cpu },
+  { reason: "memory-busy", fits: (room, demand) => room.memoryBytes >= demand.memoryBytes },
 ] as const satisfies readonly {
   reason: PlacementRejection;
-  words: string;
   fits: (room: PlacementDemand, demand: PlacementDemand) => boolean;
 }[];
+
+/** A room wait by what is short and whether other starts also hold some of the room. */
+function spareWait(cpu: boolean, memory: boolean, held: boolean): PlacementWait {
+  const fact =
+    cpu && memory
+      ? saidPart(held ? "placeSpareCpuMemoryHeldWait" : "placeSpareCpuMemoryWait")
+      : cpu
+        ? saidPart(held ? "placeSpareCpuHeldWait" : "placeSpareCpuWait")
+        : saidPart(held ? "placeSpareMemoryHeldWait" : "placeSpareMemoryWait");
+  return waitSaid("room", fact);
+}
 
 /**
  * Why an Automatic start waits, from each computer's typed rejections: the
@@ -403,10 +420,7 @@ export function placementWait(
 ): PlacementWait {
   const rejections = rows.map((row) => waitRejections(row.rejections));
   if (onlyFor(rejections, MODEL_REJECTIONS) && !onlyFor(rejections, ROOM_REJECTIONS))
-    return {
-      kind: "model",
-      words: named ? placementNamedModelWait(named) : PLACEMENT_MODEL_WAIT,
-    };
+    return named ? placementNamedModelWait(named) : MODEL_WAIT;
   const busy = rows.filter((_row, index) => {
     const reasons = rejections[index] ?? [];
     return reasons.length > 0 && reasons.every((reason) => BUSY_REJECTIONS.includes(reason));
@@ -421,18 +435,8 @@ export function placementWait(
         if (row.capacity && check.fits(row.capacity, demand)) held = true;
         else short.add(check.reason);
       }
-    if (short.size === 0) return { kind: "room", words: PLACEMENT_HELD_WAIT };
-    const what = ROOM_CHECKS.filter((check) => short.has(check.reason))
-      .map((check) => check.words)
-      .join(" and ");
-    return {
-      kind: "room",
-      words: [
-        `Waiting for a compatible computer with spare ${what} to start.`,
-        ...(held ? ["Other tasks that are starting also hold some of its room."] : []),
-        STAYS,
-      ].join(" "),
-    };
+    if (short.size === 0) return HELD_ROOM_WAIT;
+    return spareWait(short.has("cpu-busy"), short.has("memory-busy"), held);
   }
   const why = rows
     .filter((row) => row.rejections.length > 0)
@@ -440,7 +444,11 @@ export function placementWait(
   return why.length > 0
     ? {
         kind: "other",
-        words: ["Waiting for a computer that can take this task.", ...why, STAYS].join(" "),
+        words: [
+          "Waiting for a computer that can take this task.",
+          ...why,
+          "Existing work stays where it started.",
+        ].join(" "),
       }
     : UNCOMPARED_WAIT;
 }

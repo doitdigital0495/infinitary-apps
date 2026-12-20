@@ -13,7 +13,6 @@ import {
   METER_DESTINATION,
 } from "../../../tests/helpers/batchHost";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
-import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
 import {
   BRANCH,
   HEAD,
@@ -651,7 +650,7 @@ describe("the merge of a change that joins a batch", () => {
         branch: BRANCH,
         head: HEAD,
         title: STORY.title,
-        body: presentationCommitMessage(STORY, BUNDLED_NAMING),
+        body: presentationCommitMessage(STORY),
       },
     ]);
     expect(at.forge.calls.filter((call) => call.startsWith("putIn"))).toEqual([]);
@@ -1146,7 +1145,7 @@ describe("the merge of a change that joins a batch", () => {
     );
     await at.pass();
     expect(at.open()?.members).toMatchObject([
-      { taskId: TASK, head: HEAD, body: presentationCommitMessage(revised, BUNDLED_NAMING) },
+      { taskId: TASK, head: HEAD, body: presentationCommitMessage(revised) },
     ]);
     expect(at.forge.calls.filter((call) => call.startsWith("openChange"))).toHaveLength(1);
     expect(at.forge.calls.filter((call) => call.startsWith("close"))).toEqual([]);
@@ -1222,7 +1221,7 @@ describe("the merge of a change that joins a batch", () => {
           taskId: TASK,
           head: REPAIRED,
           title: STORY.title,
-          body: presentationCommitMessage(STORY, BUNDLED_NAMING),
+          body: presentationCommitMessage(STORY),
         },
       ]);
       const ledger = at.tasks.delivery.changePresentation(TASK, BRANCH);

@@ -44,7 +44,7 @@ const OUTSIDE_ACTIONS_FIELDS = [
 
 /** The start_plan changes field's shape, which the update_task parameter leaves here; read when a plan's approval calls start_plan. */
 const START_PLAN_CHANGES =
-  "update_task start_plan changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part or step whose when the answers missed, title?, goal?, repo?, kind?: what it delivers, as the card's kinds, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.";
+  "update_task start_plan changes is your reading of words sent with the approval, each {id of a declared part (the plan's plan_parts in a tasks key read) or step, drop?: true, include?: true for a part or step whose when the answers missed, title? with short_title? (a new title without one drops the old), goal?, repo?, kind?: what it delivers, as the card's kinds, needs?: replaces its needs, waits_for?: replaces its outside event, null for none}, omitted when they change nothing; careful names part ids for Careful only when the captain's words differ from the card's careful answer.";
 
 export const FIRSTMATE_GUIDES = {
   plans: FIRSTMATE_PLANS_GUIDE,

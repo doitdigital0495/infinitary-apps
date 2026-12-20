@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -91,6 +92,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.getinfinitary.kit.PhoneMessageHint
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneMessages
@@ -182,6 +184,8 @@ fun PhoneWorkspace(
     val keeper = remember(session) { CardBodyKeeper() }
     DisposableEffect(keeper) { onDispose { keeper.close() } }
     val typing = remember { CardTyping() }
+    val fieldPhotos = remember(session) { CardFieldPhotos() }
+    LaunchedEffect(cards) { fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
     val google = remember(session) { home.google(session) }
@@ -218,6 +222,10 @@ fun PhoneWorkspace(
     // list does under its record: leaving the layout would otherwise drop what it remembers.
     val panes = rememberSaveableStateHolder()
     val focus = rememberProjectFocus(session)
+    // The message area's rounds are read for the project focus, as the iPhone's `conversationFocus`: a computer that
+    // keeps no board names no project to read for, so the read takes every project's rounds.
+    val conversationFocus = if (focus.board == null) null else focus.focus
+    LaunchedEffect(session, conversationFocus) { session.focusConversation(conversationFocus) }
     val mac by session.mac.collectAsState()
     val worksOwnThemes by session.homeWorksOwnThemes.collectAsState()
     // The person's own themes, worked out on the computer, are read each time it comes into reach, as the iPhone does.
@@ -359,6 +367,9 @@ fun PhoneWorkspace(
                 command && event.key == Key.I -> { sheet = PhoneSheet.Computer; true }
                 command && event.key == Key.J && !event.isAltPressed && (wideWindow || tab == PhoneTab.Home) && sheet == PhoneSheet.None ->
                     CardQuestionKeys.step(back = event.isShiftPressed)
+                // Turns the shown card over to its thread or back, while Home shows with nothing over it.
+                command && event.key == Key.Backslash && (wideWindow || tab == PhoneTab.Home) && sheet == PhoneSheet.None &&
+                    CardTurnKeys.press() -> true
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
                 event.key == Key.Escape -> recordOnTop()?.let { close -> close(); true } ?: false
@@ -451,10 +462,10 @@ fun PhoneWorkspace(
                         }
                         side(rail, Modifier.weight(1f).fillMaxWidth())
                     }
-                    HomeColumn(session, panels, draft, homeStage, past?.id, { pastId = null }, bodies, keeper, scene, focus.focus, { recordTask }, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, ::openFromScene, typing, onItsSide, Modifier.weight(1f))
+                    HomeColumn(session, panels, draft, homeStage, past?.id, { pastId = null }, bodies, keeper, fieldPhotos, scene, focus.focus, { recordTask }, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, ::openFromScene, typing, onItsSide, keys, Modifier.weight(1f))
                 }
             } else when (shown) {
-                PhoneTab.Home -> HomeColumn(session, panels, draft, homeStage, past?.id, { pastId = null }, bodies, keeper, scene, focus.focus, { recordTask }, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, ::openFromScene, typing, onItsSide, Modifier.weight(1f))
+                PhoneTab.Home -> HomeColumn(session, panels, draft, homeStage, past?.id, { pastId = null }, bodies, keeper, fieldPhotos, scene, focus.focus, { recordTask }, haze, frosted, over("message-box", 24.dp), pagerKeys, { sheet = PhoneSheet.Conversation }, ::openFromScene, typing, onItsSide, keys, Modifier.weight(1f))
                 else -> side(shown, Modifier.weight(1f).fillMaxWidth())
             }
         }
@@ -585,11 +596,11 @@ internal fun NewCardNotice(notice: PhoneNotice, haze: HazeState, frosted: Boolea
 }
 
 /**
- * Home: the stage's row of cards and, under it, the message box with its last two rounds. While a card's reply or a text
- * box in its body holds the keyboard, the pager and the message box step aside, the box keeping its draft and photos, and
- * the card grows down to 8 dp above the keyboard; they come back as the keyboard closes. On a phone on its side
- * (`onItsSide`), whenever the keyboard is up the pager steps aside, the message box shortens and the card drops the
- * 8 dp above and under it.
+ * Home: the stage's row of cards and, under it, the message box with its last two rounds, or the newest alone over a
+ * card. While a card's reply or a text box in its body holds the keyboard, the pager and the message box step aside, the
+ * box keeping its draft and photos, and the card grows down to 8 dp above the keyboard; they come back as the keyboard
+ * closes. On a phone on its side (`onItsSide`) the message box draws no last rounds, and whenever the keyboard is up the
+ * pager steps aside, the message box shortens and the card drops the 8 dp above and under it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -603,6 +614,7 @@ private fun HomeColumn(
     onHidePast: () -> Unit,
     bodies: MutableMap<String, Int>,
     keeper: CardBodyKeeper,
+    fieldPhotos: CardFieldPhotos,
     scene: CrewSceneHost,
     focus: String?,
     recordTask: () -> String?,
@@ -614,15 +626,21 @@ private fun HomeColumn(
     openTask: (String) -> Unit,
     typing: CardTyping,
     onItsSide: Boolean,
+    /** The workspace's focus, which takes the focus back from a field whose keyboard a card or the message box puts down. */
+    keys: FocusRequester,
     modifier: Modifier,
 ) {
     var inView by remember { mutableStateOf<com.getinfinitary.kit.PhoneCard?>(null) }
     val keyboardUp = WindowInsets.isImeVisible
     val cardTyping = keyboardUp && typing.card != null
-    Column(modifier.fillMaxHeight().imePadding()) {
-        HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f), panels, pagerKeys, frosted, openTask, keeper, onHidePast, typing, pagerAside = cardTyping || (keyboardUp && onItsSide), snug = keyboardUp && onItsSide) { inView = it }
-        Box(Modifier.stepAside(cardTyping)) {
-            MessageBox(session, draft, focus, { PhoneMessageHint.fields(inView, recordTask()) }, haze, frosted, over, openConversation, pastCard = past, short = keyboardUp && onItsSide, aside = cardTyping)
+    CompositionLocalProvider(LocalWorkspaceFocus provides keys) {
+        Column(modifier.fillMaxHeight().imePadding()) {
+            // The stage sits above the message box so the card pager keeps its whole 48dp touch area: Compose widens a
+            // shorter round's touch area up into the pager, and the node drawn on top keeps the overlap.
+            HomeStage(session, stage, bodies, scene, focus, Modifier.weight(1f).zIndex(1f), panels, pagerKeys, frosted, openTask, keeper, onHidePast, typing, fieldPhotos, pagerAside = cardTyping || (keyboardUp && onItsSide), snug = keyboardUp && onItsSide) { inView = it }
+            Box(Modifier.stepAside(cardTyping)) {
+                MessageBox(session, draft, focus, cardUp = stage.isNotEmpty(), { PhoneMessageHint.fields(inView, recordTask()) }, haze, frosted, over, openConversation, pastCard = past, onItsSide = onItsSide, short = keyboardUp && onItsSide, aside = cardTyping)
+            }
         }
     }
 }

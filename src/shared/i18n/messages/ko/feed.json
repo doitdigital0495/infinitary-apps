@@ -1,4 +1,7 @@
 {
+  "feedAddRefusedNowhere": "\"{title}\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 어디에서도 추가할 수 없어요.",
+  "feedAddRefusedSources": "\"{title}\"을(를) 추가하지 못했어요: 조직 정책상 런북과 패널은 {entries}에서만 추가할 수 있어요.",
+  "feedAddRefusedUnreadable": "\"{title}\"을(를) 추가하지 못했어요: 조직 정책의 소스 하나를 읽을 수 없어서 어디에서도 런북이나 패널을 추가할 수 없어요.",
   "feedAmbientMusicOff": "{who}앰비언트 음악 끔, 음량 {volume}%, 스타일 {style}",
   "feedAmbientMusicOffThere": "{who}{computer}에서 앰비언트 음악 끔, 음량 {volume}%, 스타일 {style}",
   "feedAmbientMusicOn": "{who}앰비언트 음악 켬, 음량 {volume}%, 스타일 {style}",
@@ -151,6 +154,7 @@
   "feedRunsOnFromHere": "{name}은(는) 이제 {where} 실행돼요. 다음 작업은 그곳에서 시작하고, {here} 실행 중인 작업은 {here} 끝나요.",
   "feedRunsOnHere": "{name}은(는) 이제 {computer}에서 실행돼요. 다음 작업은 {here} 시작해요.",
   "feedRunsOnThere": "{name}은(는) 이제 {where} 실행돼요. 다음 작업은 그곳에서 시작하고, 이미 실행 중인 작업은 시작한 곳에서 끝나요.",
+  "feedServerReason": "{line} · 서버 응답: {reason}",
   "feedStarted": "시작함",
   "feedStopped": "중지됨",
   "feedTagCheckFinished": {

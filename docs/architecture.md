@@ -347,11 +347,14 @@ Idle slots are bounded per repository, in total and by age, and boot finishes an
 ### A task's branch
 
 A task's branch is named once, when its working copy is first made, and its record keeps that name until its builder declares the work rebuilt on another branch, which takes the task's record, mark and remote (`src/core/workspace/taskBranches.ts`; `docs/forge.md`, "A rebuild on a new branch").
-The name starts with the words the first mate wrote as the task's `branch` when it filed or started it (`create_task`, `spawn_crewmate`, or `update_task` before the start), which the naming runbook's guide tells it how to write: the built-in says `inf/` and a few lowercase words saying what the work does, and a person's own turned-on copy of the runbook says what its words say (`docs/runbooks.md`, "Built-ins").
+The `branch` the first mate writes when filing or starting the task is final: the app neither slugs it nor appends a code.
+The first mate reads the destination's instructions through the plan or a crewmate, applies the relevant standing directions and uses its runbook's words for gaps (`docs/runbooks.md`, "Built-ins").
 A task with no written name starts with `inf/` and a slug of its title: Latin letters, accents dropped, and digits, lowercased and joined by hyphens, at most 48 characters cut at a hyphen, and the task's key when the title has none.
-The app adds a hyphen and a code from the task's id, its first four characters, and one more for as long as that name is taken: by a branch or a remote-tracking branch of the repository, or as the saved branch of another task of the same project, closed ones included.
+Only for an unnamed task the app adds a hyphen and a code from the task's id, its first four characters, and one more for as long as that name is taken: by a branch or a remote-tracking branch of the repository, or as the saved branch of another task of the same project, closed ones included.
 A branch the repository already marks as the task's, left by a start that did not finish or whose answer was lost, is the name chosen then, whatever name a later attempt sends.
-A written name git would refuse, or one under the app's batch branches (`infinitary-batch/`), is refused at the tool call in words and never rewritten to fit; a branch git cannot keep beside the new name, such as one named `inf`, fails the start in words naming it.
+The filing tool refuses invalid Git names and the names reserved for batches (`infinitary-batch` and `infinitary-batch/…`) or legacy tasks (`fm/task-…`).
+At start, the allocator refuses a written name that is already taken, conflicts with an existing ref, or names the branch work goes into.
+It explains the refusal instead of rewriting the name.
 A computer that runs work makes the branch the home names, or answers the copy it already made on the branch it marks as the task's, and one from before names were sent makes `fm/task-<id>`; the home saves the branch the computer answers as the task's branch (`docs/helper.md`, "Its working copies").
 A task started before names came from the task keeps its `fm/task-<id>` branch.
 
@@ -509,6 +512,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   A bundled file still finds what it ships beside - its package's folder, a wasm file, a worker script, a native module: the build's plugin rewrites each name of its own place (`import.meta.url`, `__dirname`, `__filename`) to a lookup that walks Node's own resolution from the chunk to where that package is installed, in a development checkout's linked folders and a packaged app's flat ones alike.
   A lookup the plugin cannot carry - an import of a name held in a variable, `import.meta.resolve` or `require.resolve` - fails the build until it is read and listed with its reason in `UNCARRIED_PLACES`; `tests/bundled-packages.test.ts` holds the bundled coding agent finding its own folder and resizing a picture with its wasm.
   The window and `run` turn on Node's compile cache before the code loads (`src/main/compileCache.ts`), in the data folder's `compile-cache/<build>`, so every start after a build's first reads its code already compiled; the first start of a new data folder caches nothing, and each build removes its predecessors' folders.
+  `<build>` is the version and the size and time of the file the main entry lives in: an installed app's `app.asar`, read through `original-fs` (`compileCacheFileOf`, `src/core/plainFs.ts`), since Electron answers a file inside the archive with the time the process opened it and every start would name a new folder; a development build's entry file names its own.
   The TypeScript compiler loads at the first panel compile, never at start (`src/core/personal/compiler.ts`).
   Every script the main, preload and page builds write is Latin-1 only, each letter past it a `\uXXXX` escape (`scripts/ascii-source.ts`): V8 keeps a loaded script's whole source in memory, at two bytes a letter once a single letter is past Latin-1, so one arrow in a comment doubled what a large chunk's source held.
   Each process loads only the message catalog's language it speaks (`docs/i18n.md`, "One language loaded at a time").
@@ -904,6 +908,7 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   The card is raised once and revised in place when its words change; revision-only updates do not recreate a card removed by a choice or withdrawal.
   The minus keeps the pause card pending, while a changed class or rung replaces it.
   The pause card also replaces the generic sign-in card a failed turn raised before the proof.
+  A turn that ends clean takes that generic sign-in card down too, since the seat was served: it stays only while a reply under it waits.
   Whenever the seat's account serves, any pause card up - one a previous run left too - is taken down.
 - **Nothing is attempted while paused.**
   The drain returns at admission before any prompt; a failed seat turn releases its rows through the honest retry (`releaseAfterProviderFailure`, never before a spent allowance's reset) instead of spending attempts; a cut-off turn that pauses the seat parks the captain's live words and every steer it took in on the inbox as theirs; a cut-off the account does not hold (a spent allowance with no known reset) pauses nothing, so it is an ordinary failure with its card, its words - live and steered - waiting through the honest retry like any failed turn's, never invisible and retried.

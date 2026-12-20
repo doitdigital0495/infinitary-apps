@@ -583,10 +583,32 @@ export const homeMoveGapSchema = z.object({
 });
 export type HomeMoveGap = z.infer<typeof homeMoveGapSchema>;
 
+/**
+ * The sign-ins this first mate uses that a computer holds none of its own
+ * for, each one the home's window can start there: a provider's in
+ * Settings, Subscriptions, a host's where projects live in Settings,
+ * Integrations.
+ */
+export const signInsMissingSchema = z.object({
+  providers: z
+    .array(z.object({ id: z.string().min(1).max(64), name: z.string().min(1).max(64) }))
+    .max(32),
+  forges: z
+    .array(z.object({ host: z.string().min(1).max(200), name: z.string().min(1).max(64) }))
+    .max(16),
+});
+export type SignInsMissing = z.infer<typeof signInsMissingSchema>;
+
 export const homeMoveReadySchema = z.object({
   deviceId: z.string().min(1).max(64),
   name: z.string().min(1).max(160),
   gaps: z.array(homeMoveGapSchema).max(64),
+  /**
+   * The sign-ins the destination lacks, which the window offers to start
+   * there before Move now (`home-move-sign-ins-there`). Absent while the
+   * destination has not said which sign-ins it holds, and from an older home.
+   */
+  missing: signInsMissingSchema.optional(),
   canGiveAddress: z.literal(true).optional(),
   addressCheck: z.enum(["reached", "other-key", "no-answer"]).optional(),
 });

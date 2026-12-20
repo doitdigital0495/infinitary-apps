@@ -45,7 +45,6 @@ export function startHomeChangeDelivery({
   placed,
   paths,
   workspace,
-  namingRule,
   runbooks,
   ticker,
   inbox,
@@ -67,7 +66,6 @@ export function startHomeChangeDelivery({
   >;
   paths: AppPaths;
   workspace: ChangeDeliveryOptions["workspace"];
-  namingRule: () => ReturnType<Runbooks["naming"]>;
   runbooks: Pick<Runbooks, "mapPart" | "cardSection" | "wakes" | "subscribe">;
   ticker: Pick<Ticker, "now" | "register">;
   inbox: InboxStore;
@@ -98,7 +96,6 @@ export function startHomeChangeDelivery({
       placed.copies.writeEvidenceFile(taskId, deviceId, name, file),
   });
   const presentations: ChangePresentations = new ChangePresentations({
-    namingRule,
     tasks,
     mediaDir: (taskId) => crewmateCardPicturesDir(paths, taskId),
     head: (taskId) => changeDelivery.publication.presentationHead(taskId),
@@ -126,7 +123,6 @@ export function startHomeChangeDelivery({
     note: (fact) => broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
     // The Batches panel reads the project again (docs/forge.md, "The Batches panel").
     checksRead: (repoId) => broadcastEvent({ type: "batch_checks", repoId }),
-    namingRule,
     stalled: {
       view: (own) => batchesViewOf({ repos, batches: own, tasks }),
       rows: boardRows,
@@ -140,7 +136,6 @@ export function startHomeChangeDelivery({
   });
   const changeDelivery: ChangeDelivery = createChangeDelivery({
     step,
-    namingRule,
     tasks,
     repos,
     workspace,

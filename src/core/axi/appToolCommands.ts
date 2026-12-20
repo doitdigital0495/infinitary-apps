@@ -785,6 +785,47 @@ function usageForVerb(verb: string, fields: readonly FieldDescriptor[]): string 
   return parts.join(" ");
 }
 
+/**
+ * A verb's call template for the prompt: the command, the verb and each
+ * required flag with a placeholder, then each optional field the verb's entry
+ * `shows`, the form a first call is written in without a help read. A text
+ * placeholder sits in double quotes, as the shell needs for words with spaces;
+ * a field with allowed values names them. A shown JSON field gives its JSON
+ * flag and its shape as help writes it, since a session that copies the
+ * template has no help read to learn the shape from.
+ */
+export function verbCallTemplate(
+  commandName: string,
+  verb: string,
+  parameters: JsonSchema,
+  shows: readonly string[] = [],
+): string {
+  const parts = [commandName, verb];
+  // A shown field the schema lacks is left out: the next-call fork reads a recorded session's own
+  // version of each tool, which may predate the field.
+  for (const field of buildFieldDescriptors(parameters)) {
+    const shown = !field.required && shows.includes(field.name);
+    if (!field.required && !shown) continue;
+    if (shown && field.kind === "json") {
+      parts.push(`${field.jsonFlag ?? field.flag} <${shapeText(field.schema)}>`);
+      continue;
+    }
+    const values = field.kind !== "json" ? field.values?.join("|") : undefined;
+    const placeholder =
+      field.kind === "boolean"
+        ? "<true|false>"
+        : values
+          ? `<${values}>`
+          : field.kind === "json"
+            ? "<json|@file>"
+            : field.kind === "string" || field.kind === "scalar-array"
+              ? `"<${field.name}>"`
+              : `<${field.name}>`;
+    parts.push(`${field.flag} ${placeholder}`);
+  }
+  return parts.join(" ");
+}
+
 /** How each kind of flag is written, said once in a verb's help answer. */
 // i18n-exempt: served to the crew in English
 export const APP_TOOL_FLAG_FORMS = {

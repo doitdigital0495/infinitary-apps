@@ -63,6 +63,7 @@ import {
   ambientStyleSchema,
   ambientVolumeSchema,
   appearanceSchema,
+  crewLabelsOf,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_LAYOUT,
@@ -238,6 +239,14 @@ const savedDecisionKeysSchema = z.looseObject({ keys: z.record(z.string(), z.unk
 
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
+
+/**
+ * The `crew-labels` row's choice, Task key or Short title: Model and Off are
+ * the look's `showCrewModelNames`, and anything else in the row reads as none.
+ */
+function crewLabelsRow(saved: unknown): { crewLabels?: "key" | "short" } {
+  return saved === "key" || saved === "short" ? { crewLabels: saved } : {};
+}
 
 export class SettingsStore {
   private projection: Map<string, unknown> | undefined;
@@ -635,6 +644,7 @@ export class SettingsStore {
       ...(ambient.data?.on && this.get("ambient-paused") === true ? { ambientPaused: true } : {}),
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
+      ...crewLabelsRow(this.get("crew-labels")),
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(ambient.success
@@ -667,7 +677,10 @@ export class SettingsStore {
    * (`ambient-music`), and a look without them keeps the saved ones; its
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
-   * project is `crew-grouping`, kept only while chosen, as the list view is
+   * project is `crew-grouping`, kept only while chosen. Crew labels showing
+   * a task's key or short title are `crew-labels`, kept only while chosen,
+   * and the look keeps `showCrewModelNames` false for Off and true for every
+   * other choice, which an older build reads (`crewLabelsOf`), as the list view is
    * `card-view`, and side-by-side views are `side-by-side-views`, kept only
    * while off. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
@@ -704,6 +717,7 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
+      crewLabels: _crewLabels,
       cardView,
       sideBySideViews,
       usageWrapped,
@@ -715,7 +729,12 @@ export class SettingsStore {
       ...appearance,
     });
     const size = splitSize(chosenSize);
-    const look = { ...rest, ...(size.look === undefined ? {} : { size: size.look }) };
+    const labels = crewLabelsOf({ ...was, ...appearance });
+    const look = {
+      ...rest,
+      showCrewModelNames: labels !== "off",
+      ...(size.look === undefined ? {} : { size: size.look }),
+    };
     if (ambientMusic !== undefined || ambientVolume !== undefined)
       this.set("ambient-music", {
         on: ambientMusic ?? false,
@@ -730,6 +749,8 @@ export class SettingsStore {
     else this.remove("ambient-away-plays");
     if (crewGrouping === "project") this.set("crew-grouping", "project");
     else this.remove("crew-grouping");
+    if (labels === "key" || labels === "short") this.set("crew-labels", labels);
+    else this.remove("crew-labels");
     if (cardView === "list") this.set("card-view", "list");
     else this.remove("card-view");
     if (sideBySideViews === false) this.set("side-by-side-views", false);

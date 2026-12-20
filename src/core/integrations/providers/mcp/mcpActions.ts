@@ -183,6 +183,7 @@ function outlookActions(row: OutlookRowFacts): IntegrationActionSpec[] {
     return {
       name: spec.name,
       tool: spec.name,
+      mcpTool: spec.name,
       label: clip(spec.title, 64),
       effect: spec.effect,
       description: spec.description,
@@ -220,6 +221,7 @@ export function actionsOf(
     description: tool.description ?? `The server's ${tool.tool} tool.`,
     input: looseInput,
     schema: tool.schema,
+    mcpTool: tool.tool,
     ...(slack && slackScoped(tool.tool) ? { scope: slackChannelScope } : {}),
     ...(mollie && mollieStartsOff(tool.tool) ? { startsOff: true as const } : {}),
   }));

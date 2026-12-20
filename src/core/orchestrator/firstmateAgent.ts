@@ -57,7 +57,7 @@ import { isOutageRow } from "./outageRuns";
 export type { FirstmateTurn } from "./firstmateTurn";
 
 import { unstepped } from "../freeze/passSteps";
-import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
+import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
 import { replyLine, replyWords, startedReply } from "./replyLine";
@@ -290,7 +290,8 @@ export class FirstmateAgent {
     this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
       running: () => this.running,
-      tools: (answerWhole) => buildFirstmateTools(this.toolHost(), answerWhole),
+      tools: (answerWhole, writingModel) =>
+        buildFirstmateTools(this.toolHost(), answerWhole, writingModel),
       sequences: () => this.context.servedSequences(),
       contextChanged: () => this.context.delivery.reset(),
       onSessionEvent: (event) => this.events.onSessionEvent(event),
@@ -1462,6 +1463,8 @@ export class FirstmateAgent {
         FIRSTMATE_FAILURE_CARD_ID,
         "recovered",
       );
+      // A turn that ended clean was served, so whatever sign-in a failed one asked for is back.
+      this.options.supervisor.cards.hostCards.clearAuthDecisionCard(FIRSTMATE_SIGN_IN_CARD_ID);
     }
     this.takeBacks.beforeFloor();
     // The capture floor (P1): whatever no tool attached lands now - on

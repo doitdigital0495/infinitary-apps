@@ -188,6 +188,7 @@
   "devicesMountLimitNext": "أعد تشغيل {device} لإزالة نقاط الربط القديمة، ثم أضِفه مرة أخرى.",
   "devicesMoveCheckAddress": "تحقّق",
   "devicesMoveDestinationSsh": "يستخدم {computer} اتصال SSH الآن. بعد النقل، يتولى نائب القبطان هناك عمله ولا يحتاج إلى اتصال SSH به.",
+  "devicesMoveFirstMateStops": "لا يستطيع نائب القبطان الرد على {computer} حتى تسجّل الدخول إلى {provider} هناك، لذا سجّل الدخول هناك قبل نقله.",
   "devicesMoveGiveAddress": "إدخال عنوان آخر",
   "devicesMoveGivenAddressReached": "استجاب {name} على العنوان {address}. ستجرّب أجهزتك هذا العنوان أولًا بعد النقل.",
   "devicesMoveListed": "يجري سرد ملفات سجل نائب القبطان لنسخها إلى {computer}: عُثر على {count} حتى الآن.",
@@ -396,5 +397,9 @@
   "devicesUpdateSavingUntil": "إن بقي عمل يعمل عند {time}، يُوقَف حينها ويُكمل بعد التحديث.",
   "devicesUpdateWaitingFor": "في انتظار أن تُنهي {tasks} ما يعمل الآن.",
   "devicesWorkCopyGone": "لم تعد نسخة Infinitary التي كان عمل {device} يبدأ منها موجودة، لذا يبدأ عمله الآن من Infinitary المثبّت هناك.",
+  "devicesWorkJoinHeldMessage": "بدأ Infinitary ضم عمل هذا الحاسوب إلى نائب القبطان، وتعذّر عليه إعادة كل شيء كما كان بعد أن توقف في منتصف الطريق. يحاول Infinitary مجددًا في كل مرة يُفتح فيها.",
+  "devicesWorkJoinHeldNext": "أغلق أي برنامج آخر يستخدم ملفات في مجلد Infinitary، ثم افتح Infinitary مجددًا.",
+  "devicesWorkJoinHeldTitle": "تعذّر على Infinitary فتح عملك المحفوظ بعد",
+  "devicesWorkJoined": "انضم عمل هذا الحاسوب إلى نائب القبطان: صارت اشتراكاته وتسجيلات دخوله ومهامه لنائب القبطان، وتعرض الإعدادات ← الأجهزة حاسوبًا واحدًا",
   "devicesWorkSavedByNewer": "حفظ إصدار أحدث من Infinitary هذا العمل، لذا يتركه هذا الإصدار كما هو. ثبّت هنا ذلك الإصدار الأحدث من Infinitary للمتابعة."
 }

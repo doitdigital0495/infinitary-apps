@@ -314,3 +314,11 @@ export class IntegrationYeses {
     return { places, tasks };
   }
 }
+
+/** A row as the yes store reads it: its id, its reference and its actions. */
+export function yesRowOf(row: {
+  connection: { id: string; actions: readonly IntegrationActionSpec[] };
+  ref: string;
+}): YesRow {
+  return { id: row.connection.id, ref: row.ref, actions: row.connection.actions };
+}

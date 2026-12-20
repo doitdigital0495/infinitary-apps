@@ -208,7 +208,10 @@ describe("a success that answers the call", () => {
 
 describe("the prompt block for commands", () => {
   it("says several task commands may share one line joined by ;", () => {
-    const note = appCommandsNote([{ name: "report" }, { name: "note_progress" }]) ?? "";
+    const note =
+      appCommandsNote(
+        CREWMATE_TOOLS.filter((tool) => tool.name === "report" || tool.name === "note_progress"),
+      ) ?? "";
     expect(note.split("\n").at(-1)).toBe(
       "Several of these commands may share one shell line joined by `;`, and each answers in turn.",
     );

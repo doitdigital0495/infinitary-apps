@@ -110,6 +110,7 @@ function filesForHome<File extends { kind?: unknown }>(
 
 /** A story's card sections (`story-sections.md`). */
 const STORY_SECTIONS = contractChange("story-sections");
+const STORY_SQUASH_TEXT = contractChange("story-squash-text");
 
 /** A plan card's parts past an older home's count (`plan-parts-uncapped.md`). */
 const PLAN_PARTS_UNCAPPED = contractChange("plan-parts-uncapped");
@@ -128,6 +129,9 @@ function olderHomeStoryRefusal(
   story: StagedChangePresentation | undefined,
   homeChanges: readonly string[] | null,
 ): string | undefined {
+  if (story?.squash && !listsChange(homeChanges, STORY_SQUASH_TEXT))
+    // i18n-exempt: compatibility refusal served only to the crewmate
+    return `Refused: ${HOME.the} must be updated before it can keep the story’s squash message. Nothing was sent.`;
   if (story?.sections?.length && !listsChange(homeChanges, STORY_SECTIONS))
     // i18n-exempt: served to the crewmate as a tool answer
     return `Refused: ${HOME.the} runs an older Infinitary whose story cannot carry sections. Nothing was sent; say what each section would show in checked facts instead, or report the gap to the first mate.`;
@@ -470,6 +474,12 @@ export function toolCallbacks(
     onOpenChange: async (input, signal) => {
       // An older home would drop around and answer as if nothing was asked.
       const home = options.homeVersion?.() ?? null;
+      if (
+        input.recovery?.squash &&
+        !listsChange(options.homeChanges?.() ?? null, STORY_SQUASH_TEXT)
+      )
+        // i18n-exempt: compatibility refusal served only to the crewmate
+        return `Refused: ${HOME.the} must be updated before it can reconcile the squash message. Nothing was sent.`;
       if (input.around && home !== null && !changesStoryAround(home))
         throw new Error(
           `around refused: ${HOME.the} runs an older Infinitary that cannot change the words around a story; nothing was sent. Report it until ${HOME.the} is updated.`,

@@ -176,6 +176,7 @@
   "devicesMountLimitNext": "Restart {device} to clear its old mounts, then add it again.",
   "devicesMoveCheckAddress": "Check",
   "devicesMoveDestinationSsh": "{computer} uses SSH now. After the move, the first mate there takes over its work and needs no SSH connection to it.",
+  "devicesMoveFirstMateStops": "Your first mate cannot answer on {computer} until you sign in to {provider} there, so sign in there before you move it.",
   "devicesMoveGiveAddress": "Give another address",
   "devicesMoveGivenAddressReached": "{name} answered at {address}. Your devices will try this address first after the move.",
   "devicesMoveListed": "Listing the files of your first mate's record to copy to {computer}: {count} found so far.",
@@ -372,5 +373,9 @@
   "devicesUpdateSavingUntil": "If work still runs at {time}, it is stopped then and carries on after the update.",
   "devicesUpdateWaitingFor": "Waiting for {tasks} to finish what is running.",
   "devicesWorkCopyGone": "{device} no longer had the copy of Infinitary its work started from, so its work now starts from the Infinitary installed there.",
+  "devicesWorkJoinHeldMessage": "Infinitary started joining this computer's work into your first mate and could not put everything back after it stopped part way. Infinitary tries again each time it opens.",
+  "devicesWorkJoinHeldNext": "Close any other program using files in Infinitary's folder, then open Infinitary again.",
+  "devicesWorkJoinHeldTitle": "Infinitary could not open your saved work yet",
+  "devicesWorkJoined": "This computer's work joined your first mate: its subscriptions, sign-ins and tasks are your first mate's own now, and Settings → Devices shows one computer",
   "devicesWorkSavedByNewer": "A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on."
 }

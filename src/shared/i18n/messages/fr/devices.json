@@ -179,6 +179,7 @@
   "devicesMountLimitNext": "Redémarrez {device} pour retirer ses anciens montages, puis ajoutez-le de nouveau.",
   "devicesMoveCheckAddress": "Vérifier",
   "devicesMoveDestinationSsh": "{computer} utilise actuellement SSH. Après le déplacement, le second y reprend son travail et n’a plus besoin d’une connexion SSH vers lui.",
+  "devicesMoveFirstMateStops": "Votre second ne peut pas répondre sur {computer} tant que vous ne vous connectez pas à {provider} là-bas : connectez-vous là-bas avant de le déplacer.",
   "devicesMoveGiveAddress": "Indiquer une autre adresse",
   "devicesMoveGivenAddressReached": "{name} a répondu à l’adresse {address}. Après le transfert, vos appareils essaieront cette adresse en premier.",
   "devicesMoveListed": "Liste des fichiers de la fiche de votre second à copier sur {computer} : {count} trouvés pour l’instant.",
@@ -378,5 +379,9 @@
   "devicesUpdateSavingUntil": "Si du travail tourne encore à {time}, il est alors arrêté et reprend après la mise à jour.",
   "devicesUpdateWaitingFor": "En attente que {tasks} termine ce qui est en cours.",
   "devicesWorkCopyGone": "{device} n’avait plus la copie d’Infinitary à partir de laquelle son travail démarrait, donc son travail démarre maintenant depuis l’Infinitary installé là-bas.",
+  "devicesWorkJoinHeldMessage": "Infinitary a commencé à rattacher le travail de cet ordinateur à votre second et n'a pas pu tout remettre en place après s'être arrêté en cours de route. Infinitary réessaie à chaque ouverture.",
+  "devicesWorkJoinHeldNext": "Fermez tout autre programme qui utilise des fichiers du dossier d'Infinitary, puis rouvrez Infinitary.",
+  "devicesWorkJoinHeldTitle": "Infinitary n'a pas encore pu ouvrir votre travail enregistré",
+  "devicesWorkJoined": "Le travail de cet ordinateur a rejoint votre second : ses abonnements, connexions et tâches sont désormais ceux de votre second, et Réglages → Appareils affiche un seul ordinateur",
   "devicesWorkSavedByNewer": "Une version plus récente d’Infinitary a enregistré ce travail, donc cette version le laisse tel quel. Installez ici cette version plus récente d’Infinitary pour continuer."
 }

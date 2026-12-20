@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { CREWMATE_TOOLS, NOTE_PROGRESS_TOOL_DESCRIPTION } from "../pi/crewmateTaskTools";
 import {
   APP_TOOL_COMMANDS_SWITCH,
   type AppToolSwitch,
   appCommandLines,
+  appCommandsNote,
   appToolCommandsOn,
 } from "./appToolSwitch";
 
@@ -71,24 +73,56 @@ describe("appToolCommandsOn", () => {
 
 // Intent: INF-11054 item 7: a seat holding only some of a command's verbs was told the command
 // files follow-ups or checks CI status, and its calls of those verbs were refused as unknown.
+// INF-13056's approved plan, part `call-templates`: the lines carry one call template per held
+// verb, its required flags with placeholders, and no longer order a help read before first use.
+// The schemas are the crewmate's own tools, so each template below is worked out from them.
+// INF-13348's approved plan, part `progress-plan-first-call`: in all 18 progress-cadence commands
+// trials of INF-13089 progress was the first call, with no help read and no plan, and no trial
+// called it between steps; so progress's template shows the plan with its shape, and
+// note_progress's description, which says when to call it and to send the plan, sits whole under
+// it. Every other verb keeps its required flags only and no description.
 describe("appCommandLines", () => {
-  const held = ["report", "note_progress", "start_program", "tasks", "emit_card"].map((name) => ({
-    name,
-  }));
+  const holding = (...names: string[]) =>
+    CREWMATE_TOOLS.filter((tool) => names.includes(tool.name));
 
-  it("says only what the held verbs do on a command the seat holds in part", () => {
-    expect(appCommandLines(held)).toEqual([
-      "- `infinitary-task-axi`: Report finished work, note timeline progress, start programs, and query the task record. Verbs: report, progress, program, tasks. Read `infinitary-task-axi --help` once before first use: it lists every verb's usage and how to read a verb's flags.",
-      "- `infinitary-card-axi`: Show cards to the captain. Verbs: emit. Read `infinitary-card-axi --help` once before first use: it lists every verb's usage and how to read a verb's flags.",
+  it("says only what the held verbs do and gives each held verb's template", () => {
+    expect(
+      appCommandLines(holding("report", "note_progress", "start_program", "tasks", "emit_card")),
+    ).toEqual([
+      [
+        "- `infinitary-task-axi`: Report finished work, note timeline progress, start programs, and query the task record.",
+        '  - `infinitary-task-axi report --text "<text>"`',
+        "  - `infinitary-task-axi progress --text \"<text>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
+        `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
+        "  - `infinitary-task-axi program`",
+        "  - `infinitary-task-axi tasks`",
+      ].join("\n"),
+      [
+        "- `infinitary-card-axi`: Show cards to the captain.",
+        '  - `infinitary-card-axi emit --title "<title>"`',
+      ].join("\n"),
     ]);
   });
 
-  it("keeps the whole description for a command the seat holds whole", () => {
-    const whole = ["prepare_change", "open_change", "check_change", "show_merge_card"].map(
-      (name) => ({ name }),
-    );
-    expect(appCommandLines(whole)).toEqual([
-      "- `infinitary-change-axi`: Prepare change stories, open pull or merge requests, check CI status, and show merge cards. Verbs: prepare, open, check, merge-card. Read `infinitary-change-axi --help` once before first use: it lists every verb's usage and how to read a verb's flags.",
+  it("names a required field's allowed values, a number bare and a JSON value's forms", () => {
+    expect(appCommandLines(holding("github_write", "read_workflow", "prepare_change"))).toEqual([
+      [
+        "- `infinitary-change-axi`: Prepare change stories.",
+        "  - `infinitary-change-axi prepare --story <json|@file>`",
+      ].join("\n"),
+      [
+        "- `infinitary-forge-axi`: Write where your project lives and inspect CI workflow runs and logs.",
+        '  - `infinitary-forge-axi write --method <POST|PATCH|PUT|DELETE> --path "<path>"`',
+        "  - `infinitary-forge-axi workflow --run-id <runId>`",
+      ].join("\n"),
     ]);
+  });
+
+  it("orders no help read and says when to read a verb's help", () => {
+    const note = appCommandsNote(holding("report")) ?? "";
+    expect(note).not.toContain("before first use");
+    expect(note).toContain(
+      "Call a verb from its template. Read `<command> <verb> --help` when you need a flag the template does not show, and add `--full` for a field's whole rule.",
+    );
   });
 });

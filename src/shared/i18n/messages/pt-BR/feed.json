@@ -1,4 +1,7 @@
 {
+  "feedAddRefusedNowhere": "Não foi possível adicionar \"{title}\": a política da sua organização não permite adicionar manuais e painéis de lugar nenhum.",
+  "feedAddRefusedSources": "Não foi possível adicionar \"{title}\": a política da sua organização só permite adicionar manuais e painéis de {entries}.",
+  "feedAddRefusedUnreadable": "Não foi possível adicionar \"{title}\": não foi possível ler uma origem da política da sua organização, então nenhum manual ou painel pode ser adicionado de lugar nenhum.",
   "feedAmbientMusicOff": "{who}música ambiente desligada, volume {volume}%, estilo {style}",
   "feedAmbientMusicOffThere": "{who}música ambiente desligada, volume {volume}%, estilo {style} em {computer}",
   "feedAmbientMusicOn": "{who}música ambiente ligada, volume {volume}%, estilo {style}",
@@ -159,6 +162,7 @@
   "feedRunsOnFromHere": "{name} agora roda {where}. A próxima tarefa começa lá; a que está rodando {here} termina {here}.",
   "feedRunsOnHere": "O computador de {name} agora é {computer}. A próxima tarefa começa {here}.",
   "feedRunsOnThere": "{name} agora roda {where}. A próxima tarefa começa lá; uma que já esteja rodando termina onde começou.",
+  "feedServerReason": "{line} · O servidor disse: {reason}",
   "feedStarted": "Iniciada",
   "feedStopped": "Parada",
   "feedTagCheckFinished": {

@@ -427,3 +427,30 @@ it("keeps a first mate's own list as last heard until this computer joins or lea
   joined.leave({ name: "MacBook Pro", reason: "left", at: 2 });
   expect(joined.ownListCopy()).toBeNull();
 });
+
+// The captain's ask (INF-13224): a window showing another computer's first mate
+// keeps its own crew label choice, and an older build reading this file's
+// switch alone still shows labels for a key or short title choice.
+it("keeps this window's own crew label choice beside the look an older build reads", () => {
+  const dir = scratchDir("joined-crew-labels-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, crewLabels: "key", showCrewModelNames: true },
+    layout: DEFAULT_LAYOUT,
+  });
+  expect(new JoinedHome(dir).look()?.appearance).toMatchObject({
+    crewLabels: "key",
+    showCrewModelNames: true,
+  });
+  const older = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(older.appearance.showCrewModelNames).toBe(true);
+  expect(older.appearance.crewLabels).toBeUndefined();
+
+  joined.setLook({
+    appearance: { ...DEFAULT_APPEARANCE, crewLabels: "off", showCrewModelNames: false },
+    layout: DEFAULT_LAYOUT,
+  });
+  const off = new JoinedHome(dir).look()?.appearance;
+  expect(off?.showCrewModelNames).toBe(false);
+  expect(off?.crewLabels).toBeUndefined();
+});

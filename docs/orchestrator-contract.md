@@ -93,7 +93,7 @@ Asked for one, `app_change` files a card the host writes from typed facts - "Con
 Settings → Automation's changes are five lines over `inf:automation:list` (INF-752, `docs/automation.md` "One owner"): `automation-edit` (`asked`) edits a rule by id and turns a draft or a paused rule on with `enable`, `automation-labels` (`asked`) replaces its labels without a new revision, and `automation-state`, `automation-pause-all` and `automation-delete` (`judgment`) pause, resume, pause all and delete, as making a schedule is the first mate's judgment (captain decision Q4).
 `cancel_schedule` is `automation-delete`; `schedule_prompt` stays the one way the first mate makes a rule.
 
-Piece 1 covers projects folder (own-words), notifications, window wash, crew model names and panel collapse (asked).
+Piece 1 covers projects folder (own-words), notifications, window wash, crew labels and panel collapse (asked).
 Folder paths expand `~`; existing projects never move and missing folders are refused, not created.
 Each applied catalog change leaves a feed line and an operation attributed to whoever acted, never a card: one per change the first mate makes, and one per run of the captain's own steps on one setting ("Settled runs" below); unchanged values and refusals leave no success trail (usage refresh records each successful refresh even when unchanged).
 A captain choice can request asked settings, but is not own words for the projects folder.

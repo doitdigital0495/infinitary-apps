@@ -7,7 +7,6 @@ import {
 } from "@shared/batches";
 import type { Said } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
-import type { NamingRule } from "@shared/runbooks";
 import { Batches, type BatchesOptions } from "../batches/batches";
 import { StalledBatches } from "../batches/stalled";
 import type { WorkflowRun } from "../forge";
@@ -81,8 +80,6 @@ export function createOwnBatches(owners: {
   note: (fact: Said) => void;
   /** The open batch's checks reading changed (`Batches.checksReading`). */
   checksRead?: (repoId: string) => void;
-  /** The active naming runbook's rule, read at each use; absent or null, no naming runbook is on. */
-  namingRule?: () => NamingRule | null;
   /** The combine, the push and the read of merged commits; git's own where left out. */
   git?: Pick<BatchesOptions, "combine" | "push" | "landed" | "branchName">;
   /**
@@ -124,7 +121,6 @@ export function createOwnBatches(owners: {
     repos: owners.repos,
     forgeFor,
     now: owners.ticker.now,
-    naming: () => owners.namingRule?.() ?? null,
     approved: (taskId, head, repo) => {
       const kept = approval(taskId, head);
       return kept ? approvedWhere(kept, repo) : false;

@@ -275,7 +275,7 @@ export type TaskQueryRow = {
   moment?: "tag" | "merge";
   /** A tag-moment task's tag name expression, when the first mate set one; any tag when absent. */
   moment_tag?: string;
-  /** The branch name the first mate wrote, which the app adds a code to when it starts. */
+  /** The final branch name the first mate requested. */
   branch?: string;
   /** The JSON Schema its report's result must fit (INF-799). By-key only. */
   result_schema?: Record<string, unknown>;

@@ -128,6 +128,25 @@ export function ambientStyleIn(
 export const crewGroupingSchema = z.enum(["computer", "project"]);
 export type CrewGrouping = z.infer<typeof crewGroupingSchema>;
 
+/**
+ * What each crewmate's label in the crew animation shows (docs/crew-orbits.md,
+ * "Crew labels"): its model, its task's key, its task's short title, or nothing.
+ */
+export const crewLabelsSchema = z.enum(["model", "key", "short", "off"]);
+export type CrewLabels = z.infer<typeof crewLabelsSchema>;
+
+/**
+ * The crew labels a look shows. `showCrewModelNames` false is Off whatever
+ * else is saved: it is the switch an older build still reads and writes, so
+ * its off wins. Otherwise the saved choice, else Model.
+ */
+export function crewLabelsOf(
+  look: Pick<Appearance, "crewLabels" | "showCrewModelNames">,
+): CrewLabels {
+  if (look.showCrewModelNames === false) return "off";
+  return look.crewLabels ?? "model";
+}
+
 /** How the main stage shows the cards that wait: the stack, or the list of them (docs/renderer.md, "The list view"). */
 export const cardViewSchema = z.enum(["stack", "list"]);
 export type CardView = z.infer<typeof cardViewSchema>;
@@ -168,8 +187,19 @@ export const appearanceSchema = z.strictObject({
    */
   size: uiSizeSchema.optional(),
   washStrength: washStrengthSchema.optional(),
-  /** Missing on older installs means on, as on a fresh install. */
+  /**
+   * Whether crew labels show at all; missing means on, as on a fresh install.
+   * False is the Crew labels choice Off (`crewLabelsOf`), and every other
+   * choice saves true, so an older build shows model names for it.
+   */
   showCrewModelNames: z.boolean().optional(),
+  /**
+   * What crew labels show (`crewLabelsOf`). Missing means Model, on a fresh
+   * install and an older one. The core keeps Task key and Short title in a
+   * row of its own and Off and Model as `showCrewModelNames`, so an older
+   * build never meets it.
+   */
+  crewLabels: crewLabelsSchema.optional(),
   /**
    * How the crew animation groups the crew (docs/crew-orbits.md, "Grouping
    * by project"): by the computer each runs on, or by project. Missing means

@@ -400,6 +400,13 @@ export type CrewSupervisorOptions = {
    * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
    */
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
+  /**
+   * The policy of the computer a task runs on, source by source: the home's
+   * own for a task at the home, null for a computer that said nothing.
+   * Its install sources are judged as the home's are (docs/managed-policy.md,
+   * "Install sources").
+   */
+  computerPolicyOf?: (taskId: string) => import("@shared/managedPolicy").ManagedPolicy | null;
   /** Where long conversations summarize (Settings → Intelligence), read as each prompt goes. */
   summaryPoint?: () => import("@shared/summaryPoint").SummaryPoint;
   /**

@@ -7,8 +7,10 @@ import android.graphics.RectF
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
+import android.view.accessibility.AccessibilityManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -139,6 +141,17 @@ class CardBody(
      * in a window on the screen is counted, so a card paged away from or an app in the background is never stopped.
      */
     var front = false
+    /** A cover's last place, handed back before the page could mount (a body drawn again after a turn), for the mount to pass on. */
+    private var handedBack: PhoneCardPlace? = null
+
+    /** The last height the page said it drew at, so the log names each new height once. */
+    private var drawnAt = -1
+
+    /**
+     * One moment of the body's birth in the log: the page loaded, the body mounted, its frame ready, its height drawn. A
+     * body that stays blank is read from which of them came, as a person cannot see why a card shows only its title.
+     */
+    private fun moment(what: String) { Log.i(TAG, "${card.id}${if (covering != null) " (cover)" else ""}: $what") }
 
     init {
         settings.javaScriptEnabled = true
@@ -169,6 +182,12 @@ class CardBody(
             WebViewCompat.addDocumentStartJavaScript(this, CLAIMS, setOf("*"))
             WebViewCompat.addDocumentStartJavaScript(this, FOCUS, setOf("*"))
         }
+        // Chromium's Android accessibility (System WebView 133 among others) remembers which nodes it shows as leaves by
+        // their memory address, and forgets only when a node's children change in a WebView whose accessibility has
+        // started. Started lazily, on the first question about a body that has already loaded, the body's nodes can take
+        // the addresses of a closed body's nodes and their "a leaf, no children" answers: the words are drawn, but TalkBack
+        // and the journeys read only the title. Started before the page loads, the load's own changes clear those answers.
+        if (context.getSystemService(AccessibilityManager::class.java)?.isEnabled == true) getAccessibilityNodeProvider()
         loadDataWithBaseURL("$ORIGIN/card/", PAGE, "text/html", "utf-8", null)
         main.postDelayed(::look, LOOK_MS)
     }
@@ -195,39 +214,12 @@ class CardBody(
         if (!closed) events.focus(pageBox?.takeIf { gainFocus })
     }
 
-    /**
-     * Where the body's own sideways controls sit, in this view's pixels, as its frame last reported them: sliders,
-     * canvases, draggable elements, elements whose `touch-action` keeps sideways panning or whose cursor grabs, and
-     * sideways scrollers, as the iPhone's `CardClaims` reads them (INF-3110).
-     */
-    private var claimed: List<RectF> = emptyList()
-    /** Where a touch that landed on one of them went down, until its drag shows which way it goes. */
-    private var claimedDown: Pair<Float, Float>? = null
-    private val slop = ViewConfiguration.get(context).scaledTouchSlop
+    /** The body's own sideways controls, as its frame last reported them, and the touch on them (`CardBodyTouches`). */
+    private val touches = CardBodyTouches(ViewConfiguration.get(context).scaledTouchSlop)
 
-    /**
-     * A drag that starts on one of the body's own sideways controls and goes sideways stays the body's, so the control
-     * moves and Home's row never pages; one that goes up or down is left to the card's scroller. Compose hands a move
-     * no one has claimed to this view before the row and the card's scroller read it, and each of them takes the drag
-     * once it travels the touch slop along its own axis. So the direction is read a pixel short of that slop, and a
-     * sideways one asks the parent not to intercept, which Compose holds until the finger lifts.
-     */
     @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> claimedDown = (event.x to event.y).takeIf { claimed.any { box -> box.contains(event.x, event.y) } }
-            MotionEvent.ACTION_MOVE -> claimedDown?.let { (x, y) ->
-                val across = abs(event.x - x)
-                val along = abs(event.y - y)
-                if (maxOf(across, along) >= slop - 1) {
-                    if (across >= along) parent?.requestDisallowInterceptTouchEvent(true)
-                    claimedDown = null
-                }
-            }
-            else -> claimedDown = null
-        }
-        return super.onTouchEvent(event)
-    }
+    override fun onTouchEvent(event: MotionEvent): Boolean =
+        touches.route(event, keep = { parent?.requestDisallowInterceptTouchEvent(true) }) { super.onTouchEvent(it) }
 
     fun close() {
         closed = true
@@ -284,6 +276,9 @@ class CardBody(
             "actions" to JsonArray((if (card.isPast || covering != null) emptyList() else actions).map(::JsonPrimitive)),
             "width" to (card.value["width"]?.takeUnless { it is JsonNull } ?: JsonPrimitive("wide")),
             "keys" to JsonArray(emptyList()),
+            // The WebView at times keeps stale parts of the page's and the body's accessibility trees, which then miss
+            // words on screen; each is rebuilt once as the body first reports drawn (docs/android.md, "Home").
+            "rebuildsAccessibility" to JsonPrimitive(true),
         )
         if (covering == null) {
             val facts = mutableMapOf<String, JsonElement>("actions" to JsonArray(card.actions))
@@ -295,6 +290,9 @@ class CardBody(
         hearReads()
         evaluateJavascript("window.phoneCard.mount(${PhoneJson.write(JsonObject(fields))})", null)
         mounted = true
+        moment("mounted")
+        handedBack?.let { handBack(it) }
+        handedBack = null
     }
 
     /**
@@ -351,9 +349,13 @@ class CardBody(
         )
     }
 
-    /** Where the part stood when its cover closed, so the card's own part goes there too. */
+    /**
+     * Where the part stood when its cover closed, so the card's own part goes there too. The page keeps a place handed
+     * back before its body drew until it has; one handed back before the page mounted waits here for the mount.
+     */
     fun handBack(place: PhoneCardPlace) {
-        if (closed || covering != null || !mounted) return
+        if (closed || covering != null) return
+        if (!mounted) { handedBack = place; return }
         evaluateJavascript("window.phoneCard.expanded(${place.index}, ${PhoneJson.write(JsonPrimitive(place.state))})", null)
     }
 
@@ -381,6 +383,7 @@ class CardBody(
             }
             "drawn" -> {
                 val height = (payload["height"].numeric ?: 48.0).coerceIn(48.0, 100_000.0).toInt()
+                if (height != drawnAt) { drawnAt = height; moment("drawn at $drawnAt") }
                 drawnHeight = height
                 events.drawn(height)
                 answer(null)
@@ -408,13 +411,14 @@ class CardBody(
                 }
             }
             "mac-only" -> { events.notice(PhoneMessages.`phoneCardsDoThisOn`(`computer` = PhoneMessages.`phoneJoinYourComputer`())); answer(null) }
-            "ready" -> { ready = true; watch.bodyReady(); answer(null) }
+            "ready" -> { ready = true; watch.bodyReady(); moment("ready"); answer(null) }
             "claims" -> {
-                // Rectangles alone, which the body's own scripts could post too; that gives a body nothing a canvas over
-                // its whole page does not.
-                claimed = payload["boxes"].list.take(MAX_CLAIMS).mapNotNull { box ->
-                    val (x, y, width, height) = box.list.mapNotNull { it.numeric }.takeIf { it.size == 4 } ?: return@mapNotNull null
-                    RectF(x.toFloat(), y.toFloat(), (x + width).toFloat(), (y + height).toFloat())
+                // Rectangles and a slider mark alone, which the body's own scripts could post too; that gives a body
+                // nothing a canvas over its whole page does not, and a false slider only keeps its own touches from it.
+                touches.claims = payload["boxes"].list.take(MAX_CLAIMS).mapNotNull { box ->
+                    val values = box.list.mapNotNull { it.numeric }.takeIf { it.size == 5 } ?: return@mapNotNull null
+                    val (x, y, width, height) = values
+                    CardBodyClaim(RectF(x.toFloat(), y.toFloat(), (x + width).toFloat(), (y + height).toFloat()), slider = values[4] == 1.0)
                 }
                 answer(null)
             }
@@ -492,6 +496,7 @@ class CardBody(
         override fun onPageFinished(view: WebView, url: String) {
             if (closed) return
             loaded = true
+            moment("page finished")
             mount()
         }
 
@@ -518,13 +523,15 @@ class CardBody(
         const val ORIGIN = "https://appassets.androidplatform.net"
         /** The iPhone's interval between looks, so a body that stops answering is removed six to eight seconds later. */
         private const val LOOK_MS = 2_000L
+        private const val TAG = "CardBody"
         private val SOUND = Regex("^app-frame://media/[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(m4a|mp3|wav)$")
         /** The most of its own controls a body claims, which bounds each message the trusted page forwards. */
         private const val MAX_CLAIMS = 256
 
         /**
          * Measures the body's own sideways controls in its frame, the iPhone's `CardClaims` (PhoneCardRow.swift) with the
-         * same rules, and posts their rectangles, in the frame's CSS pixels, to the trusted page whenever they change.
+         * same rules, and posts their rectangles, in the frame's CSS pixels, each with 1 after it for a range input and 0
+         * for any other, to the trusted page whenever they change.
          * Android has no content world of its own for it, so it runs beside the body's scripts, which can change only
          * what it reports. A frame nested inside the body reports nothing, since its rectangles are not the page's.
          */
@@ -541,11 +548,12 @@ class CardBody(
                 for (const element of document.querySelectorAll("body *")) {
                   const style = getComputedStyle(element);
                   const scrolls = (style.overflowX === "auto" || style.overflowX === "scroll") && element.scrollWidth > element.clientWidth + 1;
-                  const own = element.localName === "canvas" || (element.localName === "input" && element.type === "range")
+                  const slider = element.localName === "input" && element.type === "range";
+                  const own = slider || element.localName === "canvas"
                     || element.getAttribute("draggable") === "true" || pans(style.touchAction) || grabs.has(style.cursor) || scrolls;
                   if (!own) continue;
                   const box = element.getBoundingClientRect();
-                  if (box.width > 0 && box.height > 0) claims.push([box.left, box.top, box.width, box.height].map(Math.round));
+                  if (box.width > 0 && box.height > 0) claims.push([box.left, box.top, box.width, box.height].map(Math.round).concat(slider ? 1 : 0));
                 }
                 const said = JSON.stringify(claims);
                 if (said === last) return;
@@ -612,7 +620,7 @@ class CardBody(
          * The trusted page: the same parent the iPhone loads, with the bridge's shim before the runtime. The runtime asks
          * `window.webkit.messageHandlers.cardHost` as on the iPhone, and the shim carries each ask to this host and back.
          * It also carries the claims the card's own frame posts (`CLAIMS`), moved from the frame's CSS pixels to this
-         * view's pixels by where the frame sits on the page.
+         * view's pixels by where the frame sits on the page, each with its slider mark.
          */
         private val PAGE = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -626,7 +634,7 @@ class CardBody(
             addEventListener("message",function(event){var boxes=event.data&&event.data.cardClaims;if(!Array.isArray(boxes)||boxes.length>$MAX_CLAIMS)return;
             var frames=document.getElementsByTagName("iframe"),at=null;for(var i=0;i<frames.length;i++)if(frames[i].contentWindow===event.source)at=frames[i].getBoundingClientRect();
             if(!at)return;var ratio=window.devicePixelRatio||1,out=[];for(var j=0;j<boxes.length;j++){var box=boxes[j];
-            if(!Array.isArray(box)||box.length!==4||!box.every(Number.isFinite))return;out.push([(at.left+box[0])*ratio,(at.top+box[1])*ratio,box[2]*ratio,box[3]*ratio]);}
+            if(!Array.isArray(box)||box.length!==5||!box.every(Number.isFinite))return;out.push([(at.left+box[0])*ratio,(at.top+box[1])*ratio,box[2]*ratio,box[3]*ratio,box[4]===1?1:0]);}
             window.webkit.messageHandlers.cardHost.postMessage({type:"claims",boxes:out}).catch(function(){});});
             window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
             var box=event.data&&event.data.cardFocus;if(!Array.isArray(box))return;if(box.length===4){var at=frame.getBoundingClientRect();box=[box[0]+at.left,box[1]+at.top,box[2],box[3]];}

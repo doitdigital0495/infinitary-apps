@@ -15,6 +15,7 @@ import { HOOKS_MAX, hookRunSchema } from "./hooks";
 import { imageGenerationChoiceSchema } from "./imageGeneration";
 import { keptFilesKeepSchema } from "./keptFiles";
 import { closeOrder } from "./leftoverPrograms";
+import { browserPolicyAnswerSchema } from "./managedPolicy";
 import { personalVersionSchema } from "./personalSet";
 import {
   PLACEMENT_FACTS_ORDER,
@@ -841,12 +842,12 @@ export const workRequests = {
    * (the managed policy key `disableBuiltInBrowserEngine`), read live as a
    * task's browser there opens (docs/managed-policy.md, "On every computer";
    * `managed-browser-engine.md`): that computer combines it with its own
-   * policy, true winning.
+   * policy, true winning; with it, its browser keys (`browserPolicyAnswerSchema`).
    */
   "inf:work:browser-policy": {
     effect: "read",
     request: z.tuple([z.strictObject({ task: placedTaskIdSchema })]),
-    response: z.object({ installedOnly: z.boolean() }),
+    response: browserPolicyAnswerSchema,
   },
   /** One picture of a task's page while the captain watches it there; asked once, like the fact. */
   "inf:work:browser-frame": {

@@ -201,6 +201,7 @@ The computer it left keeps taking work, and keeps **Can control your first mate*
 It keeps the subscriptions and other sign-ins your first mate had there, so it takes work without asking you to sign in again.
 Your [Secrets](/secrets/#when-your-first-mate-moves) go along once you confirm on the computer it leaves, and you sign in again there only to the subscriptions it lacks.
 What that computer already ran for you becomes your first mate's own: its subscriptions, its other sign-ins and its tasks, so it stays one computer in your list.
+If your first mate moved there on an earlier version, it does the same the first time it starts after an update, and Activity says so once; if it cannot, that computer's row in Settings → **Devices** says so, its work keeps running as before, and your first mate tries again after its next update.
 When the list says a computer lacks the disk space the move needs, **Look for space to free** under that line asks your first mate to look there; its card lists what can go, and nothing is deleted unless you pick it.
 
 ## Keep a copy on another computer

@@ -72,6 +72,8 @@ To change the key, or turn dictation off, use **Dictation** in [Settings → Gen
 
 ### Answer it on a card
 
+The header of a card your first mate writes names the model that wrote that version and, when known, its reasoning level.
+
 When your first mate or a crewmate brings a card, answer on the card itself.
 What you type under a card goes to whoever wrote it.
 See [Cards and decisions](/cards-and-decisions/).

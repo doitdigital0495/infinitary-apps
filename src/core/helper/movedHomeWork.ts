@@ -6,7 +6,13 @@ import type { HomeLinkOptions } from "../devices/homeLink";
 import { keyPin, ownHomePin } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
 
-/** The map groups the paired worker with Home without changing the pairing or its abilities. */
+/**
+ * The work service a move left beside the first mate on its own computer,
+ * by the device it paired as: only where the grant in the first mate's
+ * `work` folder names this first mate's own key, and the device list
+ * (`pinOf`) holds that device by the grant's own key. The join at the first
+ * mate's start takes it over (`joinWorkHere`).
+ */
 export function homeWorkId(
   home: string,
   pinOf: (id: string) => string | undefined,

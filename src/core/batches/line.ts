@@ -500,7 +500,7 @@ export function placeOf(record: BatchRecord, taskId: string): LinePlace | undefi
  */
 export function reworded(
   record: BatchRecord,
-  change: Pick<BatchChange, "taskId" | "head" | "title" | "body">,
+  change: Pick<BatchChange, "taskId" | "head" | "title" | "squashSubject" | "body">,
 ): BatchRecord {
   const waits = (entry: BatchChange) =>
     entry.taskId === change.taskId && entry.head === change.head;
@@ -522,9 +522,14 @@ export function reworded(
     return withdraw(record, change.taskId);
   }
   const says = (entry: BatchChange) =>
-    !waits(entry) || (entry.title === change.title && entry.body === change.body);
+    !waits(entry) ||
+    (entry.title === change.title &&
+      entry.squashSubject === change.squashSubject &&
+      entry.body === change.body);
   const worded = <Entry extends BatchChange>(entry: Entry): Entry =>
-    says(entry) ? entry : { ...entry, title: change.title, body: change.body };
+    says(entry)
+      ? entry
+      : { ...entry, title: change.title, squashSubject: change.squashSubject, body: change.body };
   return {
     ...record,
     line: record.line.map(worded),

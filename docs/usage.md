@@ -379,6 +379,9 @@ An open record refreshes after model responses (including a part's), project con
   The first two resume each stopped turn with a `turn-resumed` row.
 - The captain's words move it too: `update_task`'s `cost_limit` sets the task's own limit, `none` lifts it and `follow` returns it to the nearest answer above it, then its project's or the app's, and the `override` passes the hold for the task's current version.
 - Responses the ledger could not price add nothing to the spend, and the card counts them.
+- The card comes down with its task's close, as every card of a closed task does (`CardService.retireTaskCards`), a program's own close included (`CrewPrograms.finishProgram`): once its task is closed, none of its choices can be taken (`CardActions.act`).
+  At launch, `CostLimits.clearClosed` takes down a cost card whose task is closed and clears that task's hold, for a card an older version left up; it reads only its own cards (`recoverAtBoot`).
+- The first mate cannot close the card: `close_card`'s refusal names `update_task`'s `cost_limit` and `override` as the way to answer it from the captain's words.
 
 ## Keys
 
@@ -411,7 +414,8 @@ Tab reaches See more under the recent tasks, past their keys; Enter or Space add
 - `src/core/storage/settingsMigrations.test.ts` ("migration 66").
 - `src/renderer/src/settings/usageWords.test.ts`: every printed word and number.
 - `src/renderer/src/settings/UsageTab.test.tsx`: the recent tasks while a read is out, after one fails, with nothing to list, and with more to show; cost per task's line breaking where a week has too few tasks, and no line at zero.
-- `src/core/storage/costLimitStore.test.ts` and `src/core/orchestrator/costLimits.test.ts`: the cost limit's spend, its 30-day count, the crossing, the card and each of its answers.
+- `src/core/storage/costLimitStore.test.ts` and `src/core/orchestrator/costLimits.test.ts`: the cost limit's spend, its 30-day count, the crossing, the card and each of its answers, the launch's clearing of a closed task's card, and the first mate's refused close.
+- `src/core/program/programRunner.crew.test.ts`: a program whose last part passes the limit as its script finishes or stops takes its card down.
 - `src/core/core.settings.test.ts`: the first mate changes app and project limits through their catalog actions, task/project/app precedence, and invalid amounts leave the saved limit unchanged.
 - `tests/e2e/cost-limit.spec.ts`: the app default, project choices and persistence by keys, plus family spend and a live limit update in task Info.
 - `tests/e2e/usage.spec.ts`: a real first mate turn lands in the ledger, and the captain opens Usage in dollars, switches units, filters, opens and closes a model's details and finds the unit kept after a reload, all by keys; over a seeded ledger, Where it went lists the first mate, each project and other work, and See more adds ten tasks at a time by keys, kept across a unit switch and started over by a new period.

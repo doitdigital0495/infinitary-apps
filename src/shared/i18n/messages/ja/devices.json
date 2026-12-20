@@ -173,6 +173,7 @@
   "devicesMountLimitNext": "{device} を再起動して古いマウントを片付けてから、もう一度追加してください。",
   "devicesMoveCheckAddress": "確認",
   "devicesMoveDestinationSsh": "現在、{computer} は SSH を使用しています。移動後は、そこで動く一等航海士がその作業を引き継ぎ、SSH 接続は不要になります。",
+  "devicesMoveFirstMateStops": "{computer} で {provider} にサインインするまで、一等航海士はそこで応答できません。移動する前にそこでサインインしてください。",
   "devicesMoveGiveAddress": "別のアドレスを入力",
   "devicesMoveGivenAddressReached": "{name} が {address} で応答しました。移動後、デバイスはこのアドレスを最初に試します。",
   "devicesMoveListed": "{computer} へコピーするため、一等航海士の記録のファイルを一覧にしています。これまでに {count} 件見つかりました。",
@@ -366,5 +367,9 @@
   "devicesUpdateSavingUntil": "{time} になっても作業が実行中なら、その時点で止められ、アップデート後に続きます。",
   "devicesUpdateWaitingFor": "{tasks} が実行中の処理を終えるのを待っています。",
   "devicesWorkCopyGone": "{device} には作業の起動元だった Infinitary のコピーがもうないため、作業はそこにインストールされた Infinitary から起動するようになりました。",
+  "devicesWorkJoinHeldMessage": "Infinitary はこのコンピュータの作業を一等航海士に統合し始めましたが、途中で止まった後にすべてを元に戻せませんでした。Infinitary は開くたびにもう一度試します。",
+  "devicesWorkJoinHeldNext": "Infinitary のフォルダ内のファイルを使っている他のプログラムを閉じてから、Infinitary をもう一度開いてください。",
+  "devicesWorkJoinHeldTitle": "Infinitary は保存された作業をまだ開けませんでした",
+  "devicesWorkJoined": "このコンピュータの作業が一等航海士に統合されました。サブスクリプション、サインイン、タスクは一等航海士のものになり、設定 → デバイスには 1 台のコンピュータとして表示されます",
   "devicesWorkSavedByNewer": "この作業は新しいバージョンの Infinitary が保存したため、このバージョンはそのままにします。続けるには、その新しい Infinitary をここにインストールしてください。"
 }

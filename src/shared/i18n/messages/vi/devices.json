@@ -173,6 +173,7 @@
   "devicesMountLimitNext": "Hãy khởi động lại {device} để xoá các điểm gắn kết cũ, rồi thêm lại máy đó.",
   "devicesMoveCheckAddress": "Kiểm tra",
   "devicesMoveDestinationSsh": "Hiện {computer} dùng SSH. Sau khi chuyển, thuyền phó ở đó tiếp quản công việc của máy và không cần kết nối SSH tới máy nữa.",
+  "devicesMoveFirstMateStops": "Thuyền phó của bạn không thể trả lời trên {computer} cho đến khi bạn đăng nhập {provider} ở đó, vì vậy hãy đăng nhập ở đó trước khi chuyển.",
   "devicesMoveGiveAddress": "Nhập địa chỉ khác",
   "devicesMoveGivenAddressReached": "{name} đã phản hồi tại {address}. Sau khi chuyển, các thiết bị của bạn sẽ thử địa chỉ này trước.",
   "devicesMoveListed": "Đang liệt kê các tệp trong hồ sơ của thuyền phó để sao chép sang {computer}: đến giờ đã tìm thấy {count}.",
@@ -366,5 +367,9 @@
   "devicesUpdateSavingUntil": "Nếu công việc vẫn đang chạy vào lúc {time}, nó sẽ được dừng lúc đó và tiếp tục sau đợt cập nhật.",
   "devicesUpdateWaitingFor": "Đang chờ {tasks} hoàn tất phần đang chạy.",
   "devicesWorkCopyGone": "{device} không còn bản sao Infinitary mà công việc của máy bắt đầu từ đó, nên công việc hiện sẽ khởi chạy từ bản Infinitary đã cài đặt ở đó.",
+  "devicesWorkJoinHeldMessage": "Infinitary đã bắt đầu nhập công việc của máy tính này vào thuyền phó của bạn và không thể khôi phục mọi thứ sau khi dừng giữa chừng. Infinitary thử lại mỗi lần được mở.",
+  "devicesWorkJoinHeldNext": "Đóng mọi chương trình khác đang dùng tệp trong thư mục của Infinitary, rồi mở lại Infinitary.",
+  "devicesWorkJoinHeldTitle": "Infinitary chưa mở được công việc đã lưu của bạn",
+  "devicesWorkJoined": "Công việc của máy tính này đã nhập vào thuyền phó của bạn: các gói đăng ký, đăng nhập và tác vụ của nó giờ thuộc về thuyền phó, và Cài đặt → Thiết bị chỉ hiện một máy tính",
   "devicesWorkSavedByNewer": "Một phiên bản Infinitary mới hơn đã lưu công việc này, nên phiên bản này giữ nguyên như vậy. Hãy cài đặt phiên bản Infinitary mới hơn đó tại đây để tiếp tục."
 }

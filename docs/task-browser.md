@@ -159,6 +159,23 @@ For a program on this computer that is to open the program's address with `infin
 What the page asked for while the captain held it stays his ("Taking control"); only the page it rests on is told.
 While the captain holds a page that rests on a website over plain http, the line reads `Infinitary blocked <site>, a website over plain http, which anyone on the network between can read or change.` and offers Open over http ("Open over http" below).
 
+## An organization's rules
+
+An administrator's policy on the computer the browser runs on, or on its home, can block addresses, keep pages to an allowed list, add headers, turn downloads off and remove Open over http (`docs/managed-policy.md`, "The crew's browser").
+The core reads those rules before each decision (`rules`, `src/core/browser/taskBrowserOptions.ts`; `browserRulesOf`, `src/shared/browserRules.ts`), so a change to the policy takes effect at the next request, and every engine keeps them the same way:
+
+- `checkOpenable` refuses a crewmate's open of an address the lists refuse, and `captainAddress` and `captainHttp` the captain's typed one, naming the organization and the key, before anything opens; the crewmate is told not to reach it another way and to name it in its report if the task needs it.
+- `decidePageRequest` refuses a page's own move and a frame's load to such an address, in any engine (`frame` on `HostBrowserOpen.allow`: the built-in engine's `subFrame`, Chrome's `Document` request that is not the page's own).
+  The lists judge pages and frames only, as Chrome's own `URLBlocklist` does, so a picture, script or background request from a blocked address still loads, and the connection guard does not read the lists.
+  A site where two of the organization's header rules give one header different values is refused for every request, since sending either value would loosen the other.
+- A page that rests on such an address shows the engine's own error, and its open fact carries `policyBlocked`: the view's line says the organization blocked the site (`cardBrowserBlockedPolicy`), and the crewmate's first look after the captain returns control says so too (`pageBlock` kind `policy`, `blockedPageWords`).
+- Each header goes on every request to an address its rule names (`HostBrowserOpen.headers`, `headersOf`): in the built-in engine through `onBeforeSendHeaders` on the browser's session, the kept profile's included, and in Chrome and Edge in `Fetch.continueRequest`'s headers as each paused request goes on.
+  A header the page set with the same name, in any case, is replaced; Chrome adds cookies after that stage, so a site's cookies still go with the request.
+- With downloads off, `onDownload` answers no folder for each file a page offers, so nothing is saved, and the crewmate's next answer names the site and file and says the organization turned downloads off (`downloadsOffWords`, `src/core/browser/pageNotices.ts`).
+- With Open over http removed, the open fact carries `httpLocked`, the view never offers Open over http, and `captainHttp` refuses a public website over http in the captain's language (`cardBrowserAddressHttpLocked`).
+
+A certificate that does not verify is refused under every policy ("Where a page may go").
+
 ## Private sites
 
 A site on an office, home or VPN network has a private address, so a task browser reaches it only once the captain lists it.
@@ -652,10 +669,13 @@ A paste with no words, or past `TASK_BROWSER_PASTE_MAX`, is the page's own paste
 
 The captain copies from the page as from any browser: a drag on the view's picture selects the page's words, then the copy key, ⌘C on a Mac and Ctrl+C on Linux, or a site's own copy button puts them on the clipboard of the computer whose window the captain used.
 A site may write the clipboard through `navigator.clipboard.write` and `writeText` only once the captain's press or key reaches it: `HostBrowserPage.allowCopies` at Take control, and on a page a sign-in moves to the kept profile, lets the page's next press grant its top page's site the write (`AskGrants.allowWrites`: the built-in engine's `clipboard-sanitized-write` check and Chrome's `clipboard-write` permission), and Return control takes every such grant back with the captain's other permissions.
-The grant is by site, so in Chrome's kept profile it reaches that site in every browser of the profile, another task's included, until Return control.
-A page's own copy command (`document.execCommand("copy")`) needs no grant on either engine, so a crewmate's click on such a button still writes the clipboard of the computer the page runs on.
+The page guard puts nothing on the clipboard unless the captain holds the browser, so a crewmate's click on a site's copy button writes nothing.
+`allowCopies` holds every document of the page, each frame from another site included as it starts, and every page a site opens while the captain holds the browser; Return control releases them (`holdPage` in `src/main/host/pageHold.ts`).
+The host holds a document through the guard's answer function with a key the page never sees, so a page never holds itself.
+Unheld, the guard refuses a copy or cut command (`document.execCommand` answers false, as a browser does for a copy no click asked for) and a write (`NotAllowedError`), in its own document and in a window the page opened, and it stops a copy event that reached the page another way and empties its selection, so the browser's own copy finds nothing to put.
+The grant is by site, so in Chrome's kept profile it reaches that site in every browser of the profile, another task's included, until Return control; the guard refuses a page's write in each browser the captain does not hold, whatever the grant says.
 A site's write needs no Allow once: it is the captain's own press, as in a person's browser, and the site never reads the clipboard without the captain's yes ("A site's asks").
-A copy button inside a frame from another site writes nothing, since the grant is the top page's.
+A write from inside a frame from another site writes nothing, since the grant is the top page's.
 
 On the computer the page runs on, the page's copy lands on that computer's own clipboard.
 For a browser on another computer ("On another computer"), the input order carries it back (`carry`, `browser-copy-carried` in `src/shared/contract-changes/`): the page guard says when a write starts and whether it succeeded, and when a copy or cut ended whether it put words.
@@ -667,6 +687,8 @@ A site's write that succeeded and a copy that put words come back whatever their
 The captain's inputs reach each page in the order they came, so a release never overtakes the press that waits for its site's grant; each is issued without waiting for the one before it to run.
 
 A right click the page leaves to the browser, one it does not take for its own menu, answers `menu`, and the view shows the window's own Copy, Paste and Select All at the pointer (`inf:window:browser-menu`, `src/main/browserMenu.ts`).
+The guard tells of that right click on the page's own protocol channel, which an input's answer does not wait for, and the page may run a command sent beside an input before the input itself.
+So each press, release and key press answers only after a round trip on that channel begun once the input's own answer came back, which arrives behind whatever the guard told.
 Copy and Select All send the page the copy and select-all keys; Paste pastes into the window, which the view hears as its own paste ("Paste" above), so the window never reads the clipboard on its own.
 The view cancels the window's own right click, so the window's menu for selected words and text fields (`docs/keyboard.md`, "Copy with the pointer") never opens over it.
 
@@ -1041,6 +1063,7 @@ Windows and Linux send a link to the copy of the person's own profile, never to 
 When the policy key `disableBuiltInBrowserEngine` is on in the task's effective policy, its home's or the computer the browser runs on (`docs/managed-policy.md`), the built-in engine never opens a task browser: `openInEngine` (`src/main/host/engineChoice.ts`) tries the installed Chrome and Edge in their order and, when neither opens, throws `HostEngineRefused` with the last one's reason instead of falling back.
 The core reads the key before each open, and a read that fails counts as on (`installedOnly`, `src/core/browser/taskBrowserOptions.ts`).
 A computer that runs work reads its own policy and asks its home for the home's key (`inf:work:browser-policy`) before each open, true winning; a home without the `managed-browser-engine` change has no such key.
+The same answer carries the home's browser rules, which that computer joins with its own (`docs/managed-policy.md`, "The crew's browser").
 That computer keeps the home's last answer, off for an older home, in `home-browser-engine.json` in its data folder for the grant it joined with, its one writer `ComputerBrowsers`; while the home does not answer, and after a restart before the home is heard again, that saved answer stands, and only a home never heard counts as on.
 An older computer that runs work never asks, so its browsers keep the built-in engine until it updates.
 `disableBrowser` wins when both keys are set, since it refuses before any engine is asked.
@@ -1078,10 +1101,12 @@ It also holds every line of a long page with its words and whether the window sh
 `taskBrowsers.reading.test.ts` also holds the background notice that the page itself loaded, the no-route notice and lead, and the passkey notice.
 `taskBrowsers.appLinks.test.ts` holds a page's move to another app: refused, as a move and as a new window, with the captain's line naming the page's site and no line for a file address, the line giving way to the next ask and going at Return control, the crewmate's first look after it naming only the site, nothing named after a later hold with no such move, and the crewmate told of it as not a web address while it drives.
 `taskBrowsers.asks.test.ts` holds a site's asks: every ask no while the crewmate drives, a permission waiting for Allow once or Not now one at a time, going when its call ends and taken back at Return control, and a passkey told no on the built-in engine, told no in Chrome away from its computer or once the captain moves away, and run behind Show Chrome window at it.
-`taskBrowsers.copy.test.ts` holds a site's copy: writes allowed from Take control until Return control, the page's copy carried back only for a window on another computer, and a right click left to the browser answered as `menu`; `placedBrowsers.test.ts` holds both coming back from that computer.
+`taskBrowsers.copy.test.ts` holds a site's copy: writes allowed from Take control until Return control, on a page a site opens while the captain holds the browser too, the page's copy carried back only for a window on another computer, and a right click left to the browser answered as `menu`; `placedBrowsers.test.ts` holds both coming back from that computer.
 `pageProtocol.copy.test.ts` holds the page's computer's side of a carried copy against a stand-in engine: a press reaches the page before anything reads the clipboard, a click that copies nothing never reads it, and a write or a copy that put words comes back even when the clipboard already held them.
+`pageProtocol.menu.test.ts` holds the right click against a stand-in engine in every order Chromium may run a click's inputs and commands and deliver their answers and the guard's report, for one or two clicks with the menu fired at the press or the release: a release answers `menu` exactly when the page left that click's menu to the browser.
 `tests/browser/page-guard-copy.test.ts` runs the page guard in a real Chromium page, a browser of its own, across every combination of copy or cut, what is selected, what the page's copy handler does and whether the page then removes what it selected, and checks that a copy comes back exactly when Chromium put new words on the clipboard; a copy event the page's own script dispatches is never told.
-`tests/e2e/task-browser-copy.spec.ts` drives the real view, guard and Electron host while the captain holds the page: a drag on the picture selects the page's words and lets the site write the clipboard, a right click opens the window's Copy, Paste and Select All and its Select All reaches the page, and Return control takes the write back; it answers the window's menu itself and never touches the clipboard.
+`tests/browser/page-guard-hold.test.ts` runs the same guard, never held, held, held and released, or told to hold by the page itself, across every combination of copy or cut command, its spelling, what is selected, what the page's copy handler does, and a write, through the page's own function, one from a window it opened, or the browser's own command kept from before the guard ran, on a site holding the write grant; the clipboard changes only while the host holds the page, to exactly what Chromium's copy or write puts, and the page's call otherwise answers a refusal.
+`tests/e2e/task-browser-copy.spec.ts` drives the real view, guard and Electron host: a site's copy command is refused on a click behind the crewmate, a drag on the picture while the captain holds the page selects the page's words and lets the site write the clipboard, a right click opens the window's Copy, Paste and Select All and its Select All reaches the page, the captain's press runs the site's copy command in a page reloaded meanwhile, and Return control takes the write and the copy command back; it answers the window's menu itself, its copy command copies with nothing selected, and it never touches the clipboard.
 `tests/e2e/task-browser-asks.spec.ts` drives the real guard and Electron host while the captain holds the page: Allow once lets its notifications through, Not now ends its clipboard read as not allowed, its passkey request ends at once with the row saying why, and Return control takes the permission back.
 `tests/e2e/task-browser-frames.spec.ts` drives the real core and Electron host on a page whose form sits in a frame from another site: the frame reads under its site's line, the crewmate types into its field and sends it with Enter, the page believes it is in front, and a passkey request in the frame ends as not allowed before a second passes on the frame's own clock, with its notice.
 `wheelScroll.test.ts` holds that a wheel does not return until that scroller's scroll has ended, and that a page already at that edge does not wait.

@@ -256,7 +256,8 @@ A notice whose task is not yet known stays pending without delaying other notice
 
 A move of the first mate that lacks disk space on either computer offers Look for space to free under its line while Computer cleanup is enabled (`docs/devices.md`, "The Ready list").
 The press is the captain's yes to one read-only look on that computer on their plan's allowance, so the first mate asks nothing first: it starts one no-project look there with the bundled `disk-cleanup` skill, or steers a disk look already open there, with the free, needed and short figures in its brief.
-The look reads names and sizes only, the app's own folders by part and task first, then the home folder from its largest folders down, skipping the places macOS guards and reporting them as not measured.
+The look reads names and sizes only, with no administrator rights: the app's own folders by part and task first, then the person's own temporary folder and Claude's scratch folder (`claude-<uid>` in `/tmp`, where the Claude client keeps a folder per session and never removes it), then the home folder from its largest folders down, skipping the places macOS guards and reporting them as not measured.
+A finished task's folder in Claude's scratch folder is a finished task's leftover, offered and recommended.
 It offers finished tasks' leftovers, recommended, and files a tool makes again, never recommended; anything else large with no established owner, the first mate's record, open tasks' files and personal files are named, never offered.
 It deletes only the captain's explicit picks, after reading each owner's status again and checking the folder is the one it measured, and then measures the free space again against the short figure.
 

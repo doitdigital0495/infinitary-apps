@@ -1,6 +1,6 @@
 {
   "name": "renderer",
-  "about": "What the window draws, with main.tsx starting it.",
+  "about": "What the window draws, with main.tsx starting it. A link stands for a value import or a use its why names, so a part that imports only another part's types may have no link to it, even when it calls an object of those types handed in at start.",
   "parts": [
     {
       "name": "app",
@@ -382,6 +382,11 @@
       "why": "reads the bridge and panel contracts"
     },
     {
+      "from": "frameRealm",
+      "to": "app",
+      "why": "marks controls with their key command"
+    },
+    {
       "from": "personal",
       "to": "shared",
       "why": "reads panel manifests and contracts"
@@ -405,6 +410,11 @@
       "from": "accounts",
       "to": "preload",
       "why": "signs in and adds custom providers"
+    },
+    {
+      "from": "accounts",
+      "to": "settings",
+      "why": "shares the budget and allowance reader sheets, account rows and device sign-ins"
     },
     {
       "from": "app",
@@ -437,6 +447,11 @@
       "why": "reads personal panels and integrations"
     },
     {
+      "from": "personal",
+      "to": "cards",
+      "why": "shows a panel's files in the card file viewer"
+    },
+    {
       "from": "plugins",
       "to": "preload",
       "why": "mounts frames and reads tasks and devices"
@@ -447,6 +462,11 @@
       "why": "reads and saves settings, devices and sign-ins"
     },
     {
+      "from": "settings",
+      "to": "character",
+      "why": "reads the crew board's open rows"
+    },
+    {
       "from": "voice",
       "to": "preload",
       "why": "transcribes speech"
@@ -455,6 +475,11 @@
       "from": "plugins",
       "to": "panels",
       "why": "draws the app's own panels in frames"
+    },
+    {
+      "from": "plugins",
+      "to": "cards",
+      "why": "links task keys in the remove question"
     },
     {
       "from": "panels",

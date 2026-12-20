@@ -3,8 +3,10 @@
 Roadmap 1.4.
 Diagnostics was turned on by default by the captain's decision of 2026-09-22 ("on from the first cask ... opt-out, disclosed in the notice") and, the same day, widened from one anonymous daily count to the event set below with a random install ID (captain: "i need accurate accounting for user funnel and retention").
 This page is the one home for what may leave this machine for us, and the code that keeps the promise.
-[Infinitary’s privacy policy](https://getinfinitary.com/privacy/) is the published policy for Diagnostics and phone notifications.
-Settings → General → Sharing on the computer and Settings → General on the phone link it (`PRIVACY_POLICY_PAGE` in `src/shared/sitePages.ts`); the policy is published in English only.
+Which policy applies depends on the build.
+A Miko Crew release build (the fork, `BRAND_DETACHED`) is covered by the repository's own `PRIVACY.md`, and the fork's services are named there.
+Infinitary's own policy at [getinfinitary.com/privacy/](https://getinfinitary.com/privacy/) covers the upstream Infinitary build and the upstream services the fork still uses: the phone alert relay, the GitHub sign-in app and the App Store link.
+Settings → General → Sharing on the computer and Settings → General on the phone link the policy of the build they run (`PRIVACY_POLICY_PAGE` in `src/shared/sitePages.ts`, which names the fork's `PRIVACY.md`); each policy is published in English only.
 It does not cover Contribution, which stays hidden and off until approved terms are published.
 Until then this page and the alpha notice (`packaging/alpha-notice.txt`) are what describe the build.
 
@@ -14,14 +16,14 @@ Two switches on Settings → General → Sharing are the only switches that send
 
 | Switch | Default | What leaves | Where it goes today |
 | --- | --- | --- | --- |
-| Diagnostics | **On** - the switch is the opt-out | The allowlisted events below, each with the app version and a random install ID, and nothing else | The endpoint Infinitary Labs, Inc. operates, whose ids a release build carries; a source or dev build has none and sends nowhere |
+| Diagnostics | **On** - the switch is the opt-out | The allowlisted events below, each with the app version and a random install ID, and nothing else | The destination the build resolves: an upstream release build carries the ids of the endpoint Infinitary Labs, Inc. operates, a Miko Crew release build carries none, and a build with no destination, built in or set in the app's environment at launch, sends nowhere; a site ID set without a host falls back to Infinitary Labs' diagnostics host (`resolveTelemetryConfig`) |
 | Contribution | Off | Redacted records of the first mate's own decisions: the R2 `decided` task events, in the shapes the corpus export packages, run through the same redaction | Nowhere yet. The switch is absent from every build until the terms are published (`DATA_TERMS.published`), and there is no sender - the seam is `contributionSender` on the service |
 
 Whatever the switches say, the update check an installed copy already makes carries a yes/no active mark ("The update check's active mark" below), and the section says so in a line under them.
 The one other thing that reaches a service of ours is a card notification for a paired phone that turned them on, sealed under that phone's key so we cannot read it, through the push relay (`docs/phone-push.md`, and the draft terms' section 2).
 That relay is the one service of ours a person's work passes through, and it cannot open what it forwards.
 When built-in Tailscale is turned on in Settings → Devices (off by default), Tailscale's log upload stays off (`ts_omit_logtail`), while Tailscale's coordination server learns the device's name, addresses and online times.
-A `/feedback` report is not a switch: the person reads it whole and publishes it themselves, as a public issue on Infinitary's own project (`docs/feedback.md`).
+A `/feedback` report is not a switch: the person reads it whole and publishes it themselves, as a public issue in the repository of the build they run, Infinitary's own project or, in a Miko Crew build, the fork's repository (`docs/feedback.md`, `docs/fork-brand.md`, "Links").
 
 ### The policy: no personal data, no user content
 
@@ -48,14 +50,15 @@ Widening what leaves is an edit to the allowlist, reviewed, and moves `diagnosti
 ### The update check's active mark
 
 The first answered read of the release feed each Pacific day carries one header, `Infinitary-Active: day`, and the first of each Pacific month `Infinitary-Active: day, month`, whatever the Diagnostics switch says.
-It lets Infinitary Labs count the copies in use when Diagnostics is off: the download server passes each mark on as one count with no address, ID or version, stores nothing, and counts nothing for a request without a mark.
+It lets the operator of the feed the copy reads count the copies in use when Diagnostics is off: for the upstream build that is the download server Infinitary Labs runs, which passes each mark on as one count with no address, ID or version, stores nothing, and counts nothing for a request without a mark.
+A Miko Crew copy reads the home computer's own feed instead, so its mark goes to that feed and to no server of Infinitary Labs (`BRAND_DETACHED`, `docs/fork-brand.md`, "Links"); `PRIVACY.md` says the same.
 Days and months are Pacific, the stats page's own day, so a copy counts at most once a day there.
 
 - `src/core/update/activeMark.ts` owns it: `createActiveMarks(dataRoot)` answers the mark the next read carries, or none once the day is marked.
   The copy keeps only the last day and month it marked, in `active-mark.json` in the data root, written once the server answered; a failed or offline read, or a missing feed, leaves the mark for the next read.
   There is no counter, no ID and no time of day.
-- Only an installed copy sends it, and only to the download server: a direct Mac copy's feed read (`src/main/host/macUpdates.ts` sets it on the update library's request headers for the check alone, so a download never carries it), and a Linux package's read of the builds file, never its fallback to the tap.
-  A Homebrew copy reads its tap on GitHub, a Windows copy reads nothing, and a development, source or test run marks nothing.
+- Only an installed Mac or Linux copy sends it, and only to the feed that copy reads: a direct Mac copy's feed read (`src/main/host/macUpdates.ts` sets it on the update library's request headers for the check alone, so a download never carries it), and a Linux package's read of the builds file, never its fallback to the tap.
+  A Windows copy reads the feed without the mark, a Homebrew copy reads its tap on GitHub with none, and a development, source or test run marks nothing.
   The project's own checks that open a packaged copy with a fresh data folder (`scripts/check-app-launch.sh`, `scripts/check-user-data-dir.sh` and the Linux package checks' `tests/installed/installedApp.ts`) write today's `active-mark.json` there first, so they are never counted.
 - `src/core/update/activeMark.test.ts`, `src/core/update/updateChecker.test.ts` and `src/main/host/macUpdateFeed.test.ts` hold the days, the months, the read it rides and the reads it never rides.
 

@@ -7,11 +7,11 @@ import {
   type ComputerMove,
   type HomeCopy,
   type MoveCancel,
-  PLACEMENT_WAIT,
   type PlacementSnapshot,
   type PlacementWait,
   placementReason,
   placementSnapshotSchema,
+  UNCOMPARED_WAIT,
 } from "@shared/placement";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
@@ -445,7 +445,13 @@ export class TaskPlacement {
         });
         return;
       }
-      if (current?.kind === wait.kind && current.words === wait.words) return;
+      // A wait saved before its fact was gains it when it is said again.
+      if (
+        current?.kind === wait.kind &&
+        current.words === wait.words &&
+        JSON.stringify(current.said) === JSON.stringify(wait.said)
+      )
+        return;
       this.writer.patch(id, {
         shape: {
           ...shape,
@@ -538,12 +544,7 @@ export class TaskPlacement {
     return this.writer.store.pendingPlacements();
   }
 
-  waitForPlacement(
-    id: string,
-    acceptedFallback: boolean,
-    words = PLACEMENT_WAIT,
-    said?: PlacementWait["said"],
-  ): void {
+  waitForPlacement(id: string, acceptedFallback: boolean, wait = UNCOMPARED_WAIT): void {
     this.writer.write(() => {
       const record = this.writer.mustGet(id);
       if (record.status !== "open") return;
@@ -563,8 +564,8 @@ export class TaskPlacement {
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: words,
-        ...(said ? { data: { said } } : {}),
+        text: wait.words,
+        ...(wait.said ? { data: { said: wait.said } } : {}),
         feed: false,
       });
     })();

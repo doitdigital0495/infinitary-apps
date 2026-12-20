@@ -1,6 +1,13 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it, vi } from "vitest";
 import { PROJECT_MAC_GROUP } from "../scripts/check-lanes.mjs";
@@ -293,8 +300,10 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       desktop,
     ];
     gated.push(criticalPath, skips, windowMethods, windowSkips);
-    // The setup and code checks a branch built on a batch's version skips
-    // (the case after next), which every other change runs.
+    // The setup and code checks a branch built on a batch's version skips.
+    const tailscalePaths = gate.find((step) => step.id === "tailscale-paths");
+    expect(tailscalePaths?.run).toBeDefined();
+    gated.push(tailscalePaths);
     const tailscaleTest = gate.find((step) => step.name === "Test built-in Tailscale helper");
     expect(tailscaleTest).toBeDefined();
     const setup = gate.filter(
@@ -426,7 +435,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         "pnpm build",
         "pnpm check",
         "pnpm typecheck",
-        tailscaleTest?.run,
+        tailscalePaths?.run?.trim(),
         ...(change
           ? [
               count?.run,
@@ -529,6 +538,72 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         : [],
     );
     expect(wide.map(({ id }) => id)).not.toContain(WIDE);
+  });
+
+  // The captain's branch-check pick in INF-12505: only a change to the helper,
+  // license generator or a generated notice needs Go and the license check.
+  it("selects the Tailscale steps from the actual change against its base", () => {
+    const steps = loadCi().jobs["code-checks"]?.steps ?? [];
+    const select = steps.find((step) => step.id === "tailscale-paths");
+    const setup = steps.find((step) => step.name === "Set up Go for Tailscale helper tests");
+    const check = steps.find((step) => step.name === "Test built-in Tailscale helper");
+    if (!select?.run || !setup?.if || !check?.if) throw new Error("Missing Tailscale gate");
+
+    const cwd = scratchDir("tailscale-paths-");
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_NAME: "CI fixture",
+      GIT_AUTHOR_EMAIL: "ci@example.test",
+      GIT_COMMITTER_NAME: "CI fixture",
+      GIT_COMMITTER_EMAIL: "ci@example.test",
+    };
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
+    git("init", "-q");
+    const paths = [
+      "tailscale-helper/main.go",
+      "scripts/generate-tailscale-licenses.ts",
+      "android/app/src/main/assets/licenses/tailscale-NOTICE.txt",
+      "docs/testing.md",
+    ];
+    for (const path of paths) {
+      mkdirSync(join(cwd, dirname(path)), { recursive: true });
+      copyFileSync(join(root, path), join(cwd, path));
+    }
+    git("add", "--", ...paths);
+    const tree = git("write-tree");
+    const base = git("commit-tree", tree, "-m", "Base files");
+    const output = join(cwd, "step-output");
+    for (let mask = 0; mask < 1 << paths.length; mask++) {
+      const deleted = paths.filter((_, index) => mask & (1 << index));
+      git("read-tree", tree);
+      if (deleted.length) git("update-index", "--force-remove", "--", ...deleted);
+      const changedTree = git("write-tree");
+      const intermediate = git("commit-tree", changedTree, "-p", base, "-m", "Earlier change");
+      for (const changeBase of [base, ""]) {
+        const parent = changeBase ? intermediate : base;
+        const head = git("commit-tree", changedTree, "-p", parent, "-m", "Checked version");
+        git("update-ref", "HEAD", head);
+        writeFileSync(output, "");
+        execFileSync("bash", ["-e", "-c", select.run], {
+          cwd,
+          env: { ...env, GITHUB_OUTPUT: output, CHANGE_BASE: changeBase },
+        });
+        const outputs = Object.fromEntries(
+          readFileSync(output, "utf8")
+            .trim()
+            .split("\n")
+            .filter(Boolean)
+            .map((line) => line.split("=", 2)),
+        );
+        const contexts = { steps: { "tailscale-paths": { outputs } } };
+        const expected = deleted.some((path) => path !== "docs/testing.md");
+        expect(
+          [workflowValue(setup.if, contexts), workflowValue(check.if, contexts)],
+          deleted.join(", "),
+        ).toEqual([expected, expected]);
+      }
+    }
   });
 
   // The captain's ask on a held batch's repair: "cut whatever is redundant

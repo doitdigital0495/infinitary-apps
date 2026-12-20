@@ -356,7 +356,7 @@ export async function startConversations(options: {
           ...(options.policy ? { policy: options.policy } : {}),
           // The signed-in sites this computer keeps for this home (docs/task-browser.md, "Signed-in sites").
           signInsDir: join(options.dataDir, "web-sign-ins"),
-          // The home's last disableBuiltInBrowserEngine answer, kept for when it is out of reach.
+          // The home's last disableBuiltInBrowserEngine and browser keys answer, kept for when it is out of reach.
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.

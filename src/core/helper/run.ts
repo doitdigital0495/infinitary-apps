@@ -67,6 +67,7 @@ import { HomeLink, type HomeLinkState } from "../devices/homeLink";
 import { JoinedHome } from "../devices/joinedHome";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import { HOME_ARRIVING_DIR, IncomingHomeMove } from "../homeMove/arriving";
+import { JOIN_SAVE_MS, joinNotedBeside } from "../homeMove/joinHere";
 import { takeSignInsLeftHere } from "../homeMove/leavingSignIns";
 import {
   answerDial,
@@ -705,7 +706,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       Promise.all([
         leftSignedOut,
         ...updates.pending(),
-        conversations?.then((held) => held.close()).catch(() => undefined),
+        conversations
+          ?.then(async (held) => {
+            // A join beside it takes this work over once it stops, as a hand-over does.
+            if (joinNotedBeside(dataDir))
+              await held.host.saveForHandOver(JOIN_SAVE_MS).catch((error: unknown) => {
+                // i18n-exempt: a line of the work log, never shown
+                log(`could not stop the conversations here safely: ${String(error)}`);
+              });
+            await held.close();
+          })
+          .catch(() => undefined),
         signIns?.then((held) => held.close()).catch(() => undefined),
         files.close().catch(() => undefined),
       ]),
@@ -796,7 +807,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     failedUpdate: () => readWentBack(dataDir),
     systemPackage: updates.systemPackage,
     packageKind,
-    canKeepCopy,
+    canKeepCopy: updates.helloCanKeepCopy,
     updatesItself: updates.updatesItself,
     keepsOwnCopy: updates.keepsOwnCopy,
     // A home that reaches this computer through its own SSH connection is

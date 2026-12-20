@@ -1,5 +1,7 @@
+import type { McpPolicy } from "@shared/mcpPolicy";
 import type { HostChildSpawner } from "../../../host";
 import type { SignInReturnTo } from "../../../signInReturns";
+import type { IntegrationCaller } from "../../binding";
 import type { IntegrationKeys } from "../../secrets";
 import type { McpResolver } from "./guardedFetch";
 
@@ -64,4 +66,12 @@ export type McpIntegrationOptions = {
   outlookGraphUrl?: string;
   /** Test-only fixed loopback port override for Outlook OAuth PKCE callback. */
   outlookLoopbackPort?: number;
+  /**
+   * The administrator's `allowedMcpServers` and `deniedMcpTools`, read at
+   * each check (docs/managed-policy.md, "MCP servers"): with no caller the
+   * home's own, which every start, look and sign-in follows; with a call's
+   * caller that caller's, a task's being its effective policy. Absent limits
+   * nothing.
+   */
+  mcpPolicy?: (caller?: IntegrationCaller) => McpPolicy;
 };

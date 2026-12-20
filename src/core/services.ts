@@ -278,8 +278,7 @@ export async function createServices(
     resourcesPath: host.app.resourcesDir,
     appPath: host.app.appDir,
   });
-  const namingRule = () => runbooks.naming();
-  const workspace = homeCopyKeeper(paths, namingRule, knownHosts, (repoDir, taskId) =>
+  const workspace = homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
     branchWorkGoesInto(
       taskId ? tasks.get(taskId) : undefined,
       repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
@@ -304,7 +303,6 @@ export async function createServices(
     host,
     paths,
     repos,
-    namingRule,
     push: (view) => emit("inf:forges", view),
     beforeAct,
   });
@@ -683,7 +681,6 @@ export async function createServices(
     placed,
     paths,
     workspace,
-    namingRule,
     runbooks,
     ticker,
     inbox,
@@ -742,7 +739,7 @@ export async function createServices(
     crew: () => supervisor,
     decisions: () => decisions,
     deleteOutside: (label) => savedOutsideData.deleteNow(label),
-    policy,
+    policy: { home: policy, on: devicePolicy },
     now: ticker.now,
     emit,
     audit: (owner, call) => org.telemetry.audit(owner, call),
@@ -763,7 +760,6 @@ export async function createServices(
     db,
     store: personalStore,
     repos,
-    namingRule,
     knowledge,
     skillsSourceDir: selfSourceDir,
     enabled: personalPanelsEnabled,
@@ -1071,7 +1067,7 @@ export async function createServices(
   notifier.observe(supervisor.cards.ended.stack());
   // The old name's warning card, once per folder (docs/integrations.md, "The inbox").
   integrationInbox.warnOldNameThrough((card) => supervisor.cards.hostCards.raiseHostCard(card));
-  const { pluginInstaller, removePanel } = await startHomePlugins({
+  const { pluginInstaller, removePanel, removeRunbook } = await startHomePlugins({
     pluginRecords,
     runbooks,
     paths,
@@ -1553,6 +1549,7 @@ export async function createServices(
     recordReader,
     personal,
     removePanel,
+    removeRunbook,
     panelMounts,
     get browsers() {
       return readBrowsers();

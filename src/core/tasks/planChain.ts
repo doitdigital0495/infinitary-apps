@@ -363,7 +363,15 @@ export function resolvePlan(
         // i18n-exempt: served only to the model that declared or files the chain
         refused: `changes names ${change.id}, which the plan card did not declare; it declared ${[...parts.keys(), ...steps.keys()].join(", ")}. A new part needs the captain's word on a card first.`,
       };
-    if (!part && (change.title || change.goal || change.repo || change.kind || change.needs))
+    if (
+      !part &&
+      (change.title ||
+        change.short_title ||
+        change.goal ||
+        change.repo ||
+        change.kind ||
+        change.needs)
+    )
       // i18n-exempt: served only to the model that declared or files the chain
       return {
         refused: `changes may only drop or include step ${change.id}, or replace its outside event.`,
@@ -380,6 +388,7 @@ export function resolvePlan(
       const changed: PlanPart = {
         ...part,
         ...(change.title ? { title: change.title } : {}),
+        ...(change.short_title ? { short_title: change.short_title } : {}),
         ...(change.goal ? { goal: change.goal } : {}),
         ...(change.repo ? { repo: change.repo } : {}),
         ...(change.kind ? { kind: change.kind } : {}),
@@ -387,6 +396,9 @@ export function resolvePlan(
         ...(change.waits_for ? { waits_for: change.waits_for } : {}),
       };
       if (change.waits_for === null) delete changed.waits_for;
+      // A new title without a short title of its own drops the one that named the old title.
+      if (change.title && change.title !== part.title && !change.short_title)
+        delete changed.short_title;
       parts.set(change.id, changed);
     }
   }
@@ -500,6 +512,7 @@ export function carefulFromAnswers(
 /** One part as plan() files it, by the ids its needs already resolved to. */
 export type PlanPartFiling = {
   title: string;
+  shortTitle?: string;
   intent: SpawnIntent;
   repoId?: string;
   parent?: string;
@@ -668,6 +681,7 @@ export function startPlan(
           ];
           const record = deps.file({
             title: part.title,
+            ...(part.short_title ? { shortTitle: part.short_title } : {}),
             intent: {
               goal: part.goal,
               userWords: plan.intent?.userWords ?? "",

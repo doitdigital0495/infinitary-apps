@@ -211,8 +211,9 @@ describe("a project read that ran out of time beside a computer short of room", 
         return reasons.length > 0 && reasons.every((reason) => ROOM_ALONE.includes(reason));
       });
       if (!roomAlone || !unanswered.wait || !answered.wait) continue;
-      const { words, ...rest } = unanswered.wait.wait;
-      const { words: answeredWords, ...answeredRest } = answered.wait.wait;
+      // The words and their fact name the checks, which other computers' readings also change.
+      const { words, said, ...rest } = unanswered.wait.wait;
+      const { words: answeredWords, said: answeredSaid, ...answeredRest } = answered.wait.wait;
       expect({ ...unanswered.wait, wait: rest }, JSON.stringify(computers)).toEqual({
         ...answered.wait,
         wait: answeredRest,
@@ -226,6 +227,7 @@ describe("a project read that ran out of time beside a computer short of room", 
       );
       if (!othersAlike) continue;
       expect(words, JSON.stringify(computers)).toBe(answeredWords);
+      expect(said, JSON.stringify(computers)).toEqual(answeredSaid);
       worded++;
     }
     // The rule is checked, not skipped: a computer short of room beside each

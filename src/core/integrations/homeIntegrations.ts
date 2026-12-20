@@ -2,6 +2,8 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
 import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
+import type { EffectivePolicy } from "@shared/managedPolicy";
+import type { McpPolicy } from "@shared/mcpPolicy";
 import type { CoreEventSink } from "../events";
 import type { ForgeSignIns } from "../forge";
 import type { HostCapabilities } from "../host";
@@ -95,7 +97,15 @@ export function startHomeIntegrations(options: {
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
   deleteOutside: (label?: string) => Promise<unknown>;
   /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */
-  policy: Pick<ManagedPolicyOwner, "current" | "subscribe">;
+  policy: {
+    home: Pick<ManagedPolicyOwner, "current" | "subscribe">;
+    /**
+     * The effective policy of work on a computer, null naming the home: the
+     * strictest of the home's and that computer's (`taskPolicy`), which a
+     * task's integration calls follow.
+     */
+    on: (deviceId: string | null) => EffectivePolicy;
+  };
   now: () => number;
   emit: CoreEventSink;
   /** The home's sender of the organization's audit events (`OrgTelemetry.audit`, docs/audit-stream.md). */
@@ -112,6 +122,17 @@ export function startHomeIntegrations(options: {
   onOnePasswordChanged?: () => void;
 }): HomeIntegrations {
   const { host, paths, standIns, forgeSignIns, gateway: githubGateway, tasks, now } = options;
+  // The administrator's MCP limits (docs/managed-policy.md, "MCP servers"):
+  // a task's call follows its task's policy, everything else the home's own.
+  const mcpPolicy = (caller?: IntegrationCaller): McpPolicy => {
+    const effective = options.policy.on(
+      caller?.kind === "task" ? (tasks.get(caller.taskId)?.deviceId ?? null) : null,
+    );
+    return {
+      allowedMcpServers: effective.allowedMcpServers,
+      deniedMcpTools: effective.deniedMcpTools,
+    };
+  };
   // Google signs in as the person's own client; a packaged run names none, so
   // a sign-in made with Infinitary's retired client cannot renew.
   const google = googleSetup({ packaged: host.app.packaged });
@@ -172,6 +193,7 @@ export function startHomeIntegrations(options: {
         now,
         changed: () => integrationsChanged(),
         version: host.app.version,
+        mcpPolicy,
       })
     : undefined;
   const bankBinding = bankIntegration({
@@ -212,7 +234,8 @@ export function startHomeIntegrations(options: {
       await (host.openSignInPage ? host.openSignInPage(url, to) : host.openExternal(url));
     },
     now,
-    restrictLoopback: () => options.policy.current().effective.restrictLoopbackMcp === true,
+    restrictLoopback: () => options.policy.home.current().effective.restrictLoopbackMcp === true,
+    mcpPolicy,
     // An unpackaged run may name a stand-in Slack, Mollie or Rentman, reached in its place.
     ...(slackReach ? { slackReach } : {}),
     ...(mollieReach ? { mollieReach } : {}),
@@ -221,7 +244,10 @@ export function startHomeIntegrations(options: {
     ...(outlookAuthUrl ? { outlookAuthUrl } : {}),
     ...(outlookGraphUrl ? { outlookGraphUrl } : {}),
   });
-  options.policy.subscribe(() => void mcpBinding.policyChanged());
+  options.policy.home.subscribe(() => {
+    void mcpBinding.policyChanged();
+    integrationsChanged();
+  });
   const integrationSettings = new IntegrationSettingsStore(paths.integrationsDir);
   const onePasswordBinding = onePasswordIntegration({
     root: paths.integrationsDir,
@@ -292,6 +318,7 @@ export function startHomeIntegrations(options: {
       ...(standIns.integrationDir ? [standInIntegration({ dir: standIns.integrationDir })] : []),
     ],
     store: integrationSettings,
+    mcpPolicy,
     // The first mate's calls are its own, a task's its task's, and a panel's by the panel's key.
     ...(options.audit
       ? {

@@ -61,6 +61,7 @@ export class CrewmatePrograms {
     const program = this.core.intake.plan(
       {
         title,
+        ...(input.shortTitle !== undefined ? { shortTitle: input.shortTitle } : {}),
         intent: { goal, userWords: origin.intent?.userWords ?? "" },
         ...(origin.repoId ? { repoId: origin.repoId } : {}),
         startPolicy: "when-ready",

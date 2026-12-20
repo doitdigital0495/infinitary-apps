@@ -119,8 +119,9 @@ describe("a range against a working branch", () => {
       repository: "elsewhere",
       branch: "fm/task-range",
     });
-    expect(opened).toContain("teammate wrote this");
-    expect(opened).toContain("does not follow the naming runbook");
+    expect(opened).toContain("#42");
+    expect(there.calls).toContain("openChange fm/task-range fix: the work");
+    expect(there.bases).toEqual(["main"]);
   });
 });
 

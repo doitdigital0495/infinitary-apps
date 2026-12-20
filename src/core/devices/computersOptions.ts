@@ -23,7 +23,8 @@ export type DeviceUpdateEvent = Extract<FmEvent, { type: "device_update" }>;
 /** What the list needs; a restart's SSH route and feed lines are `RestartHost`'s. */
 export type ComputersOptions = Pick<RestartHost, "restartOverSsh" | "onNote"> & {
   pairing: DevicePairing;
-  homeWorkId?: string | undefined;
+  /** This computer's own work service, whose work could not join the first mate (`joinWorkHere`); read at each list. */
+  joinFailedId?: (() => string | null) | undefined;
   work: WorkDevices;
   tasks: TaskService;
   repos: RepoRegistry;

@@ -485,7 +485,11 @@ export class CrewmateCommands {
     // The list as it stands now: one the captain just allowed opens at once.
     await this.core.readSites(taskId);
     if (cancelled()) return browserPolicyRefusal();
-    const check = checkOpenable(input.url as string, (host) => this.core.listed(host));
+    const check = checkOpenable(
+      input.url as string,
+      (host) => this.core.listed(host),
+      this.core.rules(),
+    );
     if (!check.ok) {
       auditSender(this.core.options)?.(taskId, {
         name: "browser.page",

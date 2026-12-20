@@ -516,6 +516,16 @@ function computerNotices({
     </Button>
   );
   const notices: Notice[] = [];
+  // This computer's own work service, put back after its work could not
+  // join the first mate (docs/devices.md, "Work a move left beside the first
+  // mate"): nothing for the captain to do, since the next update tries again.
+  if (device.joinFailed)
+    notices.push({
+      id: "join-failed",
+      text: m.settingsDevicesWorkJoinFailed(),
+      tone: "warn",
+      hook: { "data-device-join-failed": "" },
+    });
   if (device.removal === "when-back")
     notices.push({
       id: "removal",

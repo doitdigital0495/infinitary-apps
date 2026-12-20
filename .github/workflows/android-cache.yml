@@ -25,9 +25,11 @@ name: android-cache
 #
 # Maven Central answers bursts from GitHub's shared addresses with 429 Too Many Requests, and nothing else fills the
 # caches again until the next such push or the weekly run, so every Android job meanwhile fetches what the push added.
-# The fill's builds give a refused download minutes to recover (android.yml), and a fill that still fails is tried
-# once more on a new machine, after the discard, since its entry would hold the same key; that try's failure is
-# discarded too.
+# Every Android job's builds, the fill's included, give a refused download minutes to recover (android.yml), and a
+# fill that still fails is tried once more on a new machine, after the discard, since its entry would hold the same
+# key; that try's failure is discarded too. No fill keeps a job that restores its cache from asking Maven Central:
+# once a day has passed, Gradle checks again for each file it recorded missing, and a fill renews only the records
+# that were already a day old when it ran.
 on:
   push:
     branches: [main]

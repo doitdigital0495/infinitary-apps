@@ -89,7 +89,12 @@ type RunRepository = { id?: number; full_name?: string };
 type BranchRequest = {
   number: number;
   head: { ref: string; sha?: string; repo?: RunRepository | null };
+  state?: string;
+  merged_at?: string | null;
 };
+
+/** The events whose runs are a pull request's own checks (INF-1891). */
+const REQUEST_EVENTS = new Set(["pull_request", "pull_request_target"]);
 
 function repositoryMatch(
   run: RunRepository | null | undefined,
@@ -159,18 +164,16 @@ export class GitHubChecks {
     const workflows = workflowRuns?.workflow_runs ?? [];
     const listedSuites = new Set(workflows.map((run) => run.check_suite_id));
     const scopedSuites = new Set(scoped.map((run) => run.check_suite_id));
-    const jobs =
-      change.number === undefined
-        ? runs.items
-        : runs.items.filter((job) => {
-            if (job.check_suite && listedSuites.has(job.check_suite.id))
-              return scopedSuites.has(job.check_suite.id);
-            if (job.pull_requests?.length)
-              return job.pull_requests.some((pull) => pull.number === change.number);
-            if (job.app?.slug !== "github-actions") return true;
-            problem ??= unattributed;
-            return false;
-          });
+    const jobs = runs.items.filter((job) => {
+      if (job.check_suite && listedSuites.has(job.check_suite.id))
+        return scopedSuites.has(job.check_suite.id);
+      if (change.number === undefined) return true;
+      if (job.pull_requests?.length)
+        return job.pull_requests.some((pull) => pull.number === change.number);
+      if (job.app?.slug !== "github-actions") return true;
+      problem ??= unattributed;
+      return false;
+    });
     const recovered =
       change.branch.startsWith(BATCH_BRANCH_PREFIX) && change.number !== undefined
         ? await this.readAllocationRecovery(jobs, scoped)
@@ -258,11 +261,13 @@ export class GitHubChecks {
    * tool started on the branch by hand, or a schedule. A batch's branch is one
    * the app itself pushed, so the run its push started counts as much as its
    * request's (docs/forge.md, "Batches of your own"). A branch's own checks,
-   * read with no number, keep every run at its version. GitHub can omit the PR
-   * links even for same-repository Actions runs.
+   * read with no number, keep every run at its version but a closed, unmerged
+   * pull request's (`withoutClosedRequests`). GitHub can omit the PR links
+   * even for same-repository Actions runs.
    */
   private async scopeWorkflows(change: ForgeChange, head: string, runs: SuiteRunJson[]) {
-    if (change.number === undefined) return { runs, ambiguous: false };
+    if (change.number === undefined)
+      return { runs: await this.withoutClosedRequests(head, runs), ambiguous: false };
     const { source } = this.options;
     const sameSource = (repo: string | undefined) => repo?.toLowerCase() === source.toLowerCase();
     const [owner] = source.split("/");
@@ -338,6 +343,63 @@ export class GitHubChecks {
       else ambiguous = true;
     }
     return { runs: matched, ambiguous };
+  }
+
+  /**
+   * A branch's own checks leave out the runs a pull request closed without a
+   * merge started at this version (INF-11140): a crewmate's mistaken pull
+   * request, once closed, must not hold its batched branch red after the
+   * branch's own push run passed. GitHub links a run only to its open pull
+   * requests, so a request run with no link is looked up by its source
+   * branch, and drops only when every request from that source at this
+   * version reads closed with no merge. An open or merged one, none at this
+   * version, or a list GitHub refuses or cuts short keeps the run as read; a
+   * passing hiccup or a refused sign-in fails the reading instead.
+   */
+  private async withoutClosedRequests(head: string, runs: SuiteRunJson[]) {
+    const [owner] = this.options.source.split("/");
+    const sourceOf = (run: SuiteRunJson) =>
+      `${run.head_repository?.full_name?.split("/")[0] ?? owner}:${run.head_branch}`;
+    const unlinked = runs.filter(
+      (run) => REQUEST_EVENTS.has(run.event) && run.head_branch && !run.pull_requests?.length,
+    );
+    const requests = new Map<string, BranchRequest[] | undefined>();
+    for (const source of new Set(unlinked.map(sourceOf)))
+      requests.set(source, await this.requestsFrom(source));
+    const closed = new Set(
+      unlinked.filter((run) => {
+        const atHead = (requests.get(sourceOf(run)) ?? []).filter(
+          (pull) =>
+            pull.head.ref === run.head_branch &&
+            pull.head.sha === head &&
+            repositoryMatch(run.head_repository, pull.head.repo) !== false,
+        );
+        return (
+          atHead.length > 0 &&
+          atHead.every((pull) => pull.state === "closed" && pull.merged_at === null)
+        );
+      }),
+    );
+    return closed.size ? runs.filter((run) => !closed.has(run)) : runs;
+  }
+
+  /** Every pull request from `owner:branch`, whatever its state; undefined when unproven. */
+  private async requestsFrom(source: string): Promise<BranchRequest[] | undefined> {
+    let listed: unknown;
+    try {
+      listed = await this.options.read(
+        `${this.options.repoPath}/pulls?head=${encodeURIComponent(source)}&state=all&per_page=100`,
+      );
+    } catch (caught) {
+      if (
+        isSignInForgeFailure(caught) ||
+        isTransientForgeFailure(caught) ||
+        allowanceResetOf(caught) !== undefined
+      )
+        throw caught;
+      return undefined;
+    }
+    return Array.isArray(listed) && listed.length < 100 ? (listed as BranchRequest[]) : undefined;
   }
 
   /**

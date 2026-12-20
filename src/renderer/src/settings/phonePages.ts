@@ -1098,6 +1098,7 @@ export function runbooksPage(input: { books: RunbookView[]; home: string }): Pho
     ...(book.error ? { error: book.error } : {}),
     // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
     ...(book.policyOff && !book.error ? { error: m.settingsRunbooksPersonalPolicy() } : {}),
+    ...(book.policyBlocked && !book.error ? { error: m.settingsRunbooksBlockedPolicy() } : {}),
     ...(book.policyLocked && !book.error
       ? {
           error: m.settingsPolicyRefused({

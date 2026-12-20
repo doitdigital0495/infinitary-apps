@@ -195,6 +195,7 @@ GitHub, each GitLab host and each GitHub Enterprise host are shown in Settings -
   The Settings aside shows the current code with a keyboard-accessible "Copy code" button; a polite live status confirms clipboard success or honestly reports failure, resetting for each code/sign-in attempt.
   Only our renderer has the write-only clipboard permission; clipboard reads and foreign documents remain denied.
   Copying never changes the sign-in flow, and "Open GitHub" still hands the page to the system browser.
+  The aside also shows the full address the code is entered at, with "Copy address"; when the system opener fails (Linux under WSL with xdg-utils older than 1.2 and no Linux browser, #1354), the code step shows the no-browser alert above that address, so the person opens it in any browser, Windows' included, and the app's polling finishes the sign-in.
   `INFINITARY_GITHUB_OAUTH_URL` points the flow at a stub in dev and e2e only.
 - **The store** (`signIns.ts`, `ForgeSignInStore`): `userData/forges/<host>/sign-in.json`, a 0700 directory and a 0600 one-line file `{ token, scopes, login, createdAt }` - plus `refreshToken`, `expiresAt` and `refreshExpiresAt` for a short-lived sign-in (below) - one per host.
   The file also keeps `generation`, new with each sign-in saved, and `attributionGeneration`, which a sign-in again to the same verified account carries over from the one before; a file without them reads as `legacy:<createdAt>`.
@@ -436,7 +437,7 @@ A Bitbucket project added before the app opened pull requests there delivers thi
 - **Its checks** are the build statuses on the head (`GET /commit/<head>/statuses`), which every check service posts there, Bitbucket Pipelines included: one check per status key, `SUCCESSFUL` success, `FAILED` failure, `STOPPED` cancelled, and `INPROGRESS` pending.
   A reading that stops at its fifth page is marked incomplete; no status yet is an empty reading, which the shared green rule keeps pending.
 - **Its readiness** (`pull`) reads Bitbucket's own mergeability checks (`GET /pullrequests/<N>/mergeability/checks`): a draft is a draft; a Git check with `conflicts` is a conflict; a blocking `maximum_commits_behind` rule is behind; any other blocking rule is blocked; a Git check that has not passed, or any check still pending or unknown, is computing; otherwise it is clean.
-- **Its merge** (`putIn`) checks the title against the active naming runbook, then reads the branch: Bitbucket's merge takes no version, so a branch that moved past the checked version sends nothing and is refused.
+- **Its merge** (`putIn`) reads the branch: Bitbucket's merge takes no version, so a branch that moved past the checked version sends nothing and is refused.
   Before that, every merge reads the pull request's readiness, the captain's own click included (`Forge.mergeNamesNoVersion`): an owner's sign-in may merge past a rule Bitbucket does not enforce, so a conflict, a draft or a blocking rule sends no merge.
   It then asks `POST /pullrequests/<N>/merge` with the merge strategy and the message `<title>`, a blank line and the story's plain summary.
   The strategies the main branch allows are read right before (`mergeWays`, `merge_strategies` on `GET /refs/branches/<main>`): one change goes by `squash` where allowed, otherwise `rebase_merge`, then `merge_commit`, and a batch of several as "Batches of your own" says; the fast-forward strategies are never sent, and a branch read without its strategies sends nothing.
@@ -536,8 +537,8 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
   - no matching pipeline yields an empty list, not an expected check inferred from earlier heads or project history; A read GitLab refuses or answers unreadably fails the reading; it is never taken as no checks.
 - **Its readiness** (`pull`) reads `detailed_merge_status`: `mergeable` is clean; `conflict` (or `has_conflicts`) is a conflict; `need_rebase` is behind; a draft is a draft; an approval, a discussion, a required pipeline or another rule is blocked; GitLab still checking, or a status the app does not know, is computing.
   A server older than `detailed_merge_status` answers `merge_status`.
-- **Its merge** (`putIn`) checks the merge request's title against the active naming runbook, then asks `PUT /merge_requests/<N>/merge` with `sha` (GitLab refuses 409 when the merge request moved on), `squash: true` and the squash commit message `<title>`, a blank line and the description.
-  A saved story ("Saved change stories" below) gives its plain summary and the footers the naming runbook names in the description's place.
+- **Its merge** (`putIn`) asks `PUT /merge_requests/<N>/merge` with `sha` (GitLab refuses 409 when the merge request moved on), `squash: true` and the squash commit message `<title>`, a blank line and the description.
+  A saved story ("Saved change stories" below) supplies its author’s chosen subject and body instead of the request title and description.
   A 200 is not a merge on its own: an answer that does not read merged is read back once; a merge request GitLab has locked while it merges is a transient answer the merge path reads back again, and anything else but merged is refused with GitLab's `merge_error`.
   A locked merge request reads open and computing, never closed.
   GitLab's 405, 409 and 422 are `refused`; the kept approval reads the merge request's own readiness for the cause, and the feed recognises 422 "Branch cannot be merged" as a conflict.
@@ -766,7 +767,8 @@ On a GitLab project the same two tools reach GitLab's API (below); they keep the
   GitHub names a repository listing's next page by repository id (`/repositories/{id}/...`); that answer's `nextPath` reads it, so the crewmate pages on without adding `page=N` itself (FI3-1546).
   File-level work belongs in git, not the API: `git fetch origin '+refs/pull/<n>/head:refs/remotes/pr/<n>'` brings a pull request's head into the working copy through the app's own sign-in.
   `refs/pull/*/head` brings them all, into refs that every working copy of the clone shares.
-  `git merge-tree --write-tree --merge-base=<base> <head> <other>` then replays a conflict between two of them with no API call, and a squash merge on the default branch carries its pull request's checked title as its subject.
+  `git merge-tree --write-tree --merge-base=<base> <head> <other>` then replays a conflict between two of them with no API call.
+  A squash commit on the default branch may have a different subject from the request title.
 - **Verification workflow requests reuse the gateway.**
   A crewmate calls `github_write` with `POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches` and GitHub's normal JSON body, such as `{"ref":"<workflow-branch>","inputs":{"suite":"full","ref":"<exact-source-commit>","task":"<task-key>","reason":"<why the Linux sweep is needed>"}}` for `source-journeys.yml`.
   This Linux-only route retains all twelve full-suite groups without Mac tests, signing or packaging; `suite: alone` remains the separate fresh-state pass.
@@ -857,7 +859,7 @@ A reader that is the crew's own work from an automation's run, such as an outsid
 ### A change that answers an issue
 
 A task filed from a reader's offer row, and every task built on it, keeps no link to the outside issue it answers (`docs/agents-reach.md`, "A reader's offer rows").
-The app writes no closing words of its own for it: a published change, a batch's description and its squash message carry only the crewmate's words around the story, the story, and the changes' titles.
+The app adds no issue-closing words to a published change, a batch description or a squash message.
 An outside action that waits on work, such as closing a work item, is its own task waiting on that work (`docs/task-graph.md`, "A side-effect task"), and a filed offer row's notice names its issue's address for that task's words (`docs/agents-reach.md`, "A reader's offer rows").
 
 ### On GitLab
@@ -947,7 +949,7 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
 
 `check_change` reads the newest change through the forge and returns a `facts` JSON object: the change's id and base, the version, whether it moved since the recorded reading, mergeability as the host reports it, and each check's name, state, run, workflow and event where available.
 It takes the change's id (`change`) and refuses another task's; a task reads only its own change (INF-1868 piece 2, INF-1873).
-A pull request's checks are the runs the host started for it (INF-1891, the captain: "for merge we only care about the PR checks"): on GitHub a numbered request's reading keeps only the Actions runs whose event is `pull_request` or `pull_request_target`, so a run a person or a tool started on the branch by hand, such as a dispatched heavy check, is read through `read_workflow` and never holds or passes the merge (`GitHubChecks.scopeWorkflows` in `src/core/forge/providers/github/checkReads.ts`); a commit status or a check another app posts stays as read, and a branch's own checks, read with no number, keep every run at their version.
+A pull request's checks are the runs the host started for it (INF-1891, the captain: "for merge we only care about the PR checks"): on GitHub a numbered request's reading keeps only the Actions runs whose event is `pull_request` or `pull_request_target`, so a run a person or a tool started on the branch by hand, such as a dispatched heavy check, is read through `read_workflow` and never holds or passes the merge (`GitHubChecks.scopeWorkflows` in `src/core/forge/providers/github/checkReads.ts`); a commit status or a check another app posts stays as read, and a branch's own checks, read with no number, keep every run at their version except a closed, unmerged pull request's ("Batches of your own").
 For a numbered GitHub request, the provider scopes Actions runs by the request’s source (including contributor forks) before associating their jobs or applying supersession.
 When GitHub links several requests to a run, its source repository and branch must identify exactly one of them.
 Even a single link does not count when the run names a different source repository or branch.
@@ -1059,11 +1061,12 @@ It never changes the contributor's description or title, or opens a replacement 
 When GitHub says the contributor allows edits by maintainers (`ForgePull.maintainerCanModify`, from `maintainer_can_modify`), the review's answer names their branch and its repository, and says the crew may bring it up to date there with an update that leaves the reviewed behavior unchanged, review that update again with `check_change pull` before its merge card, and follow the project's own method for outside pull requests; without that permission the review never pushes to their fork.
 The story comment's own section opens with the project's line saying a crewmate wrote it ("Disclosing AI assistance" below), then the crew's title, separate from the contributor's request title.
 Both sit inside the story's markers, so the squash summary never carries them.
-The active naming runbook owns its wording; fork merging adds no conventional-title requirement.
+The crew chooses its wording from the destination project's instructions; fork merging adds no conventional-title requirement.
 A merge card's click, for the task's own change or a reviewed pull request, reads the merges the project allows where it lives right before anything is sent (`wayToSend`, `src/core/forge/mergeWays.ts`), and picks one (`changeMergeWay`): a squash where allowed, otherwise a rebase merge, then a merge commit.
 A project that allows none of them holds the merge with nothing sent, and the click's answer names the project's settings to change.
 `putIn` has no way of its own to fall back on: every caller passes the way it read, and GitHub and GitLab refuse one that was not read.
-The verified story supplies the fork's squash commit title, summary and breaking-change footer, without renaming the contributor's request.
+The verified story supplies the fork’s squash text without renaming the contributor’s request.
+An edit to the contributor’s title, their description or the review story comment needs a new squash reconciliation; it rewrites none of them.
 The captain's click merges the reviewed version as its own pull request, under the crew's title, except where it joins the next batch ("An outside pull request in a batch"): another pull request named by number joins no batch.
 Fork stories carry their pull request number beside their branch in the ledger, so a fork using the task's branch name cannot share its story.
 A merge and its attachment receipts read that request's ledger explicitly, even when another change is selected.
@@ -1369,6 +1372,8 @@ While it rests, news that asks nothing of it, such as a batch trial that did not
 Once the builder has a newer version, from its checked-out commit or an open review's assignment, the ladder climbs as for any idle crewmate (`docs/report-sort.md`, "The idle ladder").
 A change that still has a pull request of its own joins the same way, and that pull request is closed with a note linking the batch once the batch merges (`Forge.closeWithNote`); one stacked on another branch joins only once that branch's work is already in.
 A story published on a pull request of the change's own that then closed without merging goes on as the pushed branch's: `open_change`, and `show_merge_card` through it, read that pull request by its number and, only where the host reads it closed and unmerged, clear the story's binding to it as they confirm the story on the branch (`releaseClosedStoryPull`); one still open stays the change's, and one merged, or one the host cannot read, refuses with nothing changed.
+Its checks leave with it: on GitHub the branch's reading counts no check a `pull_request` or `pull_request_target` run made at that version when every pull request from the run's source branch at that version reads closed and unmerged, whatever the check read, so the closed request's failure holds nothing once the branch's own push run passed (`GitHubChecks.withoutClosedRequests`, INF-11140).
+GitHub links a run only to its open pull requests, so the reading asks for the pull requests from that source branch in every state; an open or merged one at that version, or a list GitHub refuses or that fills a whole page, keeps the run's checks as they read.
 The kept approval then waits on `queue`, and each later run reads the change's place from the app's own record: in line, in a batch, left out, the only change of a failed batch, or merged.
 The merge card's Batch check state and the check reading say that place in words (`BatchStatus`, `BATCH_STATUS_WORDS`); no status where the project lives carries it.
 The reading carries the place as one more check, named `infinitary/queue` (`BATCH_CHECK`), which the app adds itself and writes nowhere (`ChangeChecks`, `src/core/orchestrator/changeChecks.ts`).
@@ -1385,7 +1390,7 @@ The order is the approvals' own: each change stands in line at the time its kept
 A change reaches the line only once its merge run has read its branch where the project lives, and a batch forms from the changes that have reached it.
 So with no batch open, a change approved a few seconds after another can reach the line first, form a batch alone and merge ahead of it, and where the two clash the earlier-approved one is then the one left out.
 The combine fetches the default branch and each change's pushed branch into the project's folder and writes one commit per change on top with git's plumbing alone (`merge-tree --write-tree`, `commit-tree`), so no file and no branch of the folder moves.
-Each commit carries the change's checked title as its subject and, as its body, its story's What changed with the footers the active naming runbook has a commit carry (`presentationCommitMessage`), under the change's first author with a `Co-authored-by` line for everyone else who wrote its commits ("Credit on a batch's commit").
+Each commit carries its author's squash subject and body, under the change's first author with a `Co-authored-by` line for everyone else who wrote its commits ("Credit on a batch's commit").
 A crew commit uses the executing computer’s explicit identity for the task branch’s connection, or Git’s settings and then Infinitary when none is configured (see the connection settings above).
 The scratch commits the combine writes only to compute a change's own difference, which never reach the batch branch, carry the app's own identity (`APP_GIT_IDENTITY`, docs/infinitary-rename.md).
 A change built on another task's approved version that has not merged (docs/task-graph.md, "A part that starts at approval") names that task as `after` and its branch as `base` when its approval puts it in line (`ChangeMerge.mergeInBatch`).
@@ -1446,7 +1451,7 @@ Each fetch and the push wait at most `REMOTE_TIMEOUT_MS` on the place the projec
 A call that limit ends fails the pass, so the next one reads again, and a change is never left out for a branch that could not be read in time.
 The combined version is pushed with a lease to a branch the app owns, `infinitary-batch/<id>` (`BATCH_BRANCH_PREFIX`), and opened as one pull request with the captain's sign-in.
 A batch of one carries its change's own title and story, so it reads as that change's pull request would.
-A batch of several is titled in the app's plain words, `merge N approved changes`, in the form the active naming runbook gives a name the app writes itself (`batchTitle`; `chore: merge N approved changes` under the built-in runbook), and its description holds each change's story under its title (`ChangePresentations.batchRegion`).
+A batch of several is titled in the app's plain words, `merge N approved changes`, with no convention added (`batchTitle`), and its description holds each change's story under its title (`ChangePresentations.batchRegion`).
 Where the project lives a description has a limit, 65,536 characters on GitHub, 1,048,576 on GitLab and 32,768 on Bitbucket (`presentationBodyLimit`), and a large batch's stories can pass it together though each fits alone (`batchDescription`, `src/core/batches/description.ts`).
 Then the description keeps the list of changes, says how many stories follow below it, and holds the stories that fit, in order.
 The rest follow in order in the app's own comments on the pull request, each within the host's limit on one comment (`presentationCommentLimit`) and opening with `BATCH_STORIES_MARKER`.
@@ -1555,7 +1560,7 @@ Where only a squash is allowed, a batch of one's squash words end with a `Co-aut
 A task's own merge card keeps squash first, so delivery outside batches is unchanged (`changeMergeWay`).
 
 After the merge the app reads each member's landed commit and compares its author and `Co-authored-by` lines with the credit it wrote, by address (`missingCredit`), fetching the default branch first when it does not hold the commit.
-Where no member's own commit is found and the commit the host says the merge wrote has a single parent and a subject that is no member's title, the host squashed the batch into that commit under words of its own, so every member is compared with it; a rebase merge's last commit keeps its change's title, so it is never read as a squash.
+Where no member's own commit is found and the commit the host says the merge wrote has a single parent and a subject that matches no member’s commit subject, the host squashed the batch into that commit under words of its own, so every member is compared with it; a rebase merge's last commit keeps its change’s commit subject, so it is never read as a squash.
 A person the landed commit no longer names, such as after a host's merge queue that squashes with words of its own, is kept on that change's receipt (`BatchReceipt.creditMissing`), and the Activity feed says it once, naming the change (`BATCH_WORDS.creditMissing`); no card asks anything, since a merged commit cannot be changed.
 A landed commit that cannot be read reports nothing missing, never guessed.
 
@@ -1791,9 +1796,9 @@ A record that holds only a declared fix and its versions, with no line, batch or
 Every later version of the fix is carried from it, a new version approved in its place included, and is left out, never carried whole, when its branch no longer builds on it, as when the repair rewrote the history it inherited.
 One resolver answers where a fix is carried from (`fixBase`, `src/core/batches/combine.ts`): a held version it builds on; its verified version when it no longer builds on it or that version can no longer be read, which leaves it out with that reason; or the default branch, for a fix that builds on no version that held.
 Before a version is verified, a held version this computer cannot read is passed over, since it can be no ancestor of a branch it holds.
-Confirming the declared fix's story on its own task's branch, on a project whose batch carries it as its own difference, and approving it into the batch check the commit names from the same version through the same resolver, so the members' commits it carries are not read as its own, and refuse a fix whose version is lost.
-Any other route, such as a pull request of its own, one against a branch it names or a draft for its validation, merges the branch whole, so it and every other change name every commit past the default branch (`ChangeContext.validateRange`).
-A publication chooses its route first and checks the commit names once, from that route's base, so a route that merges the branch whole is never refused for a lost held version.
+Branch confirmation and approval resolve the same base for a declared fix carried by its batch, so the fix excludes the members’ commits and a lost verified base stops delivery.
+A separate pull request carries the whole branch against its target and does not depend on a held batch’s base (`ChangeContext.validateRange`).
+Neither route judges commit names.
 The combine re-makes every member's commit, so a fix merged the ordinary way would meet the members' work as new and clash with it.
 A fix built on the default branch combines the ordinary way, and a fix whose difference no longer combines with the batch is left out with that reason.
 One declaration can give `sendBack` and `fix` together: the named changes go back as for a send-back, and the batch stays held at its version for that task's change (`repairSet.awaits`) until it is approved; then it is combined once, with the remaining changes and the fix (`Batches.answer`'s `fix`, `Batches.follow`).
@@ -1808,9 +1813,9 @@ Once the fix's story is confirmed on its own branch at a version that builds on 
 It is kept as the batch's early run (`repairSet.fixes[].trial`): the batch's version, its members and its hold stay as they were, the fix is no member, and nothing waiting in line joins.
 It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
 When its combine leaves nothing out yet cannot be the run, because the fix does not build on the newest held version or a held member would wait for the change it was built on, nothing is pushed and no refusal is recorded, so the fix's approval still combines it with the held changes; its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`), and the fix's crewmate and the batch's repair, where another task, each hear it in the `batch-trial-not-started` wake, once for each version and reason (`Batches.trialsNotStarted`, kept in memory, so after the app restarts a confirmation tells it once more).
-A new version of the fix, or its story confirmed in new words, starts a new run in place of the earlier one; the same story confirmed again starts nothing.
-When confirming the fix's story would replace a passed early run with the same files, `open_change`'s answer names that passed run and says the earlier title and What changed keep it (`Batches.revise`, `BATCH_OPEN_WORDS.replacesPassedTrial`).
-The batch route reads a story's live validation only once the story carries an accepted verdict (`confirmBranch`, `src/core/orchestrator/changePresentations.ts`), so a Careful fix confirms its story, and starts the run, before its proof is accepted; the Batched pull requests runbook's Careful section has it do so once its code review passes and count the run as its delivery check, never a proof scenario, and its story prepared again once the proof is accepted, with the same title and What changed, starts no second run (`docs/runbooks.md`, "Built-ins").
+A new version, a different request title or a different squash message starts a new early run; changes to the description alone do not.
+When confirming the fix's story would replace a passed early run with the same files, `open_change`'s answer names that passed run and says the earlier request title and squash message keep it (`Batches.revise`, `BATCH_OPEN_WORDS.replacesPassedTrial`).
+The batch route reads a story's live validation only once the story carries an accepted verdict (`confirmBranch`, `src/core/orchestrator/changePresentations.ts`), so a Careful fix confirms its story, and starts the run, before its proof is accepted; the Batched pull requests runbook's Careful section has it do so once its code review passes and count the run as its delivery check, never a proof scenario, and its story prepared again once the proof is accepted, with the same request title and squash message, starts no second run (`docs/runbooks.md`, "Built-ins").
 Each pass reads the run's checks at its commit (`followTrial`), and the batch's pull request description, the Batches panel's details card and the batch's box in Settings say its checks run with the fix before approval.
 The batches view names the run while it stands, failed or passed included, with its push time and how its checks last read (`fixRun`), so the panel and Settings say whether the checks with the fix are running, still running after one failed, failed or passed, instead of a fix that will join; `checkingFix` names it only until it fails, for an older side.
 A generated commit the project's checks add on the run is written again and stands as the run's commit, as on any batch.
@@ -2259,15 +2264,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ### Names on changes and save points
 
-The app checks new save-point subjects and change titles against the active naming runbook's rule before opening and putting in a change (`docs/runbooks.md`, Commit and PR naming); it holds no form of its own.
-The built-in Commit and PR naming runbook asks for `type(scope): summary` or `type: summary`: the scope is optional and open-ended, the types are `feat`, `fix`, `chore`, `test`, `refactor`, `docs` and `perf`, and a breaking change uses `!` and the `BREAKING CHANGE` footer in its description.
-A runbook that replaces it decides all of this instead, and with no naming runbook on no name is checked.
-An existing change's current title on GitHub, GitLab or Bitbucket is checked again when it is put in; GitHub receives an explicit merge request naming the way the project allows, with that title and description (a rebase merge writes no commit of its own), GitLab a squash or merge commit whose message is the title, a blank line and the description, and Bitbucket a squash, a rebase merge or a merge commit, as its main branch allows, whose commit message is the title, a blank line and the description.
-The app does not rewrite older commits; incoming commits are checked relative to the common base.
-For a change it opens or puts in, that base is measured from the fetched `origin/<default>` when it exists, so a local default branch this Mac has not pulled never makes merged commits look like the branch's own.
-Merge commits are skipped: git names them, and they bring in no work of the branch's own.
-Plain Git and local-only delivery validate incoming commits before fast-forwarding, including reviewer work.
-The app cannot intercept a raw push from a terminal; this is not a hosted required check.
+Agents choose each branch, commit subject, pull request title and squash message from the destination project's instructions and applicable standing directions, using the active runbook's words for gaps (`docs/runbooks.md`, "Built-ins").
+The app does not check the style of an incoming commit or title.
+Git restrictions, repository checks and merge approval still apply.
+A saved story can give a squash subject different from the pull request title; a fast-forward or rebase keeps the commits it carries instead of writing a squash.
 
 ## Saved change stories
 
@@ -2289,7 +2289,7 @@ The saved story is a soft hold (`story`): when the captain's recorded override p
 The same override passes the story at the merge, ordinary or past the branch rules, at the version it covers (INF-1365): the merge goes without a current published story, while its checks, review, approval, version and the host's rules still hold.
 It marks no story published, uploads, refreshes and rewrites nothing, and is read after the merge's last wait, so an override taken back before the send holds the merge.
 A merge card that names a story revision still needs its destination's current readiness: a hosted description published and read back, a pushed plain branch confirmed, or local committed work checked.
-New stories use version 2: the same title on the card and pull request, named by the naming runbook, up to two short Why sentences, five change bullets, one Before and After sentence, and six typed `checked` facts (`check`, `result`).
+New stories use version 2: the same title on the card and pull request, chosen by the author, up to two short Why sentences, five change bullets, one Before and After sentence, and six typed `checked` facts (`check`, `result`).
 The story's words ask for less than those counts allow: one Why sentence, change bullets of one clause naming what a person gains, and a Before and After carrying any measured number; commands, file names and counts go in folded verification.
 Aim for 150 open words on the card and 250 on the pull request.
 The zod schema carries the captain’s selected item counts and refuses past them; the author owns sentence length and word targets, with no invented per-sentence character refusal.
@@ -2325,9 +2325,14 @@ Version-1 stories retain the author's optional adjacent grouping within each sta
 The author judges relevance, safe publication and continued applicability; the host checks the typed relationships and byte identity, never natural-language intent.
 Meaningful drawn figures need inspected raster exports; arbitrary card HTML, interactive controls, host chrome and private threads are not exported.
 Public project-template text and issue references are supplied as `projectText` outside the generated region on the first publication; after it, `around` changes those words (below).
-A saved story's squash commit message is its plain `whatChanged` summary, followed by each footer the naming runbook's `footer` pattern finds in the current surrounding project text; the built-in's finds a `BREAKING CHANGE:` (or `BREAKING-CHANGE:`) footer and its continuation lines.
-That text begins as `projectText`; the merge preserves a footer the person later adds outside the verified story region too.
-Both ordinary and rules-skipping merges use that summary, never the rendered story's record, escapes, tables, evidence URLs or risk chart; legacy descriptions keep their existing delivery.
+A saved story carries its own squash subject and body, independent of the public description.
+The author supplies intended footers in `squash`; omitting it at preparation chooses the title and `whatChanged` paragraphs.
+When a public title or description differs from the prepared one, or an older saved story has no squash text, delivery waits for the agent to reconcile the message against the current reading.
+On a pull request the agent passes `recovery.squash` with the reading, subject and body to `open_change`.
+This writes no public description and grants no approval.
+Another edit makes that reading stale.
+A branch or local story with no saved squash text needs a new preparation.
+Neither rendered evidence nor release footers are inferred from the description.
 A merge the override passes squashes under the description's own words around this task's story region instead, any footer included, since the story may describe an older version.
 
 ### A map view
@@ -2347,7 +2352,9 @@ It follows the card rules' picture-first default: a figure or picture of each ch
 It refuses a part with a question, field or button, since the merge card's only answer is the app's merge action, and a part that loads a font.
 Each picture or recording the part names by its path is checked and kept as a card body's are, saved among the story's media and named in the part by the story's own copy; the merge card names the card's copies instead.
 The saved part counts toward the story's 60,000-character limit, and a changed part is a new story revision.
-The pull request and the squash message keep the `whatChanged` bullets, because a description cannot run the part and the commit needs words; the part's pictures are never uploaded.
+The pull request keeps the `whatChanged` bullets because a description cannot run the part.
+They also supply the default squash body when the author gives none.
+The part’s pictures are never uploaded.
 A crewmate that wants a drawing in the pull request adds a picture of it as a view.
 
 ### A section
@@ -2508,13 +2515,14 @@ A fork review's story comment keeps its opening marker, since it is how the host
 Replacement normalizes CRLF to LF, preserves the surrounding words, and refuses edits inside the region.
 The refusal returns the edited region as data: the crewmate shows it beside the saved story on a card, then passes that exact region as `recovery.replaceRegion` only after a republish choice.
 A story the host can no longer find, because too little of it is left unchanged, it appears twice or the description is empty, makes the whole current description the review text.
-After that exact-text-bound choice, the host removes only an older story's marker comments, preserves all existing prose (including the old story) and appends one restored generated section; a squash with no story it can find uses the story's `projectText` as the words around it.
+After that exact-text-bound choice, the host removes only an older story's marker comments, preserves all existing prose (including the old story) and appends one restored generated section.
+Restoring that section does not reconcile the squash message with edited prose.
 A newer edit refuses the earlier choice; no ordinary raw body write through either `pulls/{number}` or `issues/{number}` bypasses this boundary.
 Neither GitHub nor GitLab supplies an atomic conditional description write, so the adapter rereads before and after writing; a simultaneous human edit can still race those reads.
 The read after a write compares only the generated region, the one text the app owns, so words a person adds around it, or template lines the host removes, do not make a confirmed write uncertain.
 An ambiguous PR write is reconciled by branch, PR number when known, and exact generated region before any further write; a later push does not prevent confirming the earlier write.
 
-A replacement keeps a version-2 story's title as the change's title too, the one its squash merge uses (INF-717).
+A replacement keeps a version-2 story’s title as the change’s public title (INF-717); the squash subject is independent.
 When the change still carries the title the app last left there, the story's new title goes in the same conditional write as the description, and on GitLab a draft keeps its `Draft: ` marker before it; the answer names the new title.
 When a person renamed the change, nothing is sent, checked before any upload and again just before the write, and the answer quotes the change's title, the story's and the one the app last left.
 The crewmate then prepares the story with that title, or asks the captain on a card before setting the title alone with `github_write` and publishing again.
@@ -2523,7 +2531,7 @@ Each publication records the title it leaves; one recorded before that counts on
 A version-1 story never renames its change.
 Evidence: `tests/githubStub.test.ts` ("a saved story's title through the real GitHub forge and the stand-in"), `tests/gitlabStub.test.ts` (a draft renamed and squashed under the new title), `changePresentations.words.test.ts` ("the title of a republished story": the races and older records), both forges' tests (the write itself) and `changePublication.stories.test.ts` (its answers).
 
-`open_change`'s `around` changes one passage of the words around a published story on its open pull or merge request, such as an outdated summary or a `BREAKING CHANGE:` footer the squash reads, while the story stays as published.
+`open_change`'s `around` changes one passage of the words around a published story on its open pull or merge request, such as an outdated summary or a `BREAKING CHANGE:` footer the author reconciles into the squash message, while the story stays as published.
 `from` is the passage exactly as the description shows it, found once above or below the story, and `to` replaces it in place; an empty `from` adds words only where nothing surrounds the story.
 With the published revision, the host sends that published region, its content hash and its receipts byte for byte and uploads nothing; with a newer revision, the newer story is published in the same write.
 A passage that is not there, because someone changed it since the crewmate read it, or that appears more than once sends nothing, and the answer quotes the words as they read now; an edit inside the story keeps the refusal above.
@@ -2585,7 +2593,7 @@ GitLab offers no lookup of an upload by digest either, so a lost upload receipt 
 Raw gateway writes cannot open the task's own merge request (`POST .../merge_requests`) or replace its saved description (`PUT .../merge_requests/<N>` with `description` in the body or the query string, which GitLab also reads), however the path is encoded; its other fields and other merge requests stay writable.
 GitLab runs a description line that starts with a quick action (`/merge`, `/close`) when it saves the text, so every line of the author's prose and captions escapes its leading slash (`\/` reads as `/` on both hosts).
 A project template's own quick actions in `projectText` are the project's choice and run; GitLab removes their lines, which the region-only read-back allows.
-The squash is `<title>`, a blank line and the story's plain summary with any breaking-change footer, never the rendered description ("GitLab merge requests" above).
+The squash uses the authored subject and body, including the agent’s choice of footers, never the rendered description ("GitLab merge requests" above).
 
 Evidence: `providers/gitlab/attachments.test.ts` (the multipart upload, media protection, identity, role and returned-reference rules), `providers/gitlab/gitlabForge.test.ts` ("saved-story writes"), `presentation.test.ts` ("the layout GitLab can actually display"), `providers/gitlab/gateway.test.ts` (the raw-write refusals), `tests/gitlabStub.test.ts` ("a saved story through the real GitLab forge and the stand-in": a refused private upload, uploads before the opening read back byte for byte, a lost upload answer, a restart with a person's words and the squash), and `tests/e2e/gitlab-delivery.spec.ts`, whose public and self-hosted journeys open the story and squash its summary.
 
@@ -2603,7 +2611,9 @@ The merge card reads its committed version and retained files; a hosted merge co
 A local-only merge checks its committed branch and retained story again, without a forge read.
 An accepted repair, one its crewmate declared to leave the approved work as it was, republishes the unchanged story automatically at the repaired version after checks pass, without another upload or merge card.
 Approval follows the code, never the story's words (INF-3623, the captain: all non-code changes to the pull request keep the approval).
-A story the crewmate revised at the approved version keeps the captain's click, a click on a card whose story was revised since merges with the newest story, and a person's edit inside the story on the host no longer holds the merge: their words stay, and the squash summary is the saved story's.
+A story the crewmate revised at the approved version keeps the captain’s click and the newest story supplies the squash.
+A request without a saved story supplies its own commit subject, normally its title; a missing or blank subject stops the merge rather than sending empty commit text.
+A person’s edit on the host keeps that approval but holds delivery until the agent reconciles the squash message; their public words stay untouched.
 An app-owned merge waits for the newest story to be published at the merging version.
 A change in line or in a batch takes a revised story's title and commit words in its place ("Batches of your own").
 The steps for the captain and the follow-up tasks stay the clicked card's until a new merge card shows others.

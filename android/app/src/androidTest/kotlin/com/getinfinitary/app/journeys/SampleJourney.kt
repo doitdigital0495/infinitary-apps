@@ -101,7 +101,7 @@ class SampleJourney {
             exists(hasTestTag("last-turn-reply") and hasText("This is a sample, so your message stayed on this phone.", substring = true))
         }
 
-        // A reply under a card joins its thread with the same fixed answer.
+        // A reply under a card joins its thread with the same fixed answer, and the card turns over to that thread on its back.
         // With the soft keyboard up this small phone leaves the card a strip of its face, and Send can sit just under the
         // strip, where a press reaches nothing and nothing is sent. The keyboard can come up over a second after typing,
         // and the card shrinks as it slides in, so once the keyboard is up and the card holds still, Send is scrolled into
@@ -113,21 +113,19 @@ class SampleJourney {
         compose.onNode(send).performScrollTo()
         holdsStill("Send", send)
         compose.onNode(send).performClick()
+        val back = hasTestTag("card-back")
         waitFor("the reply in the photo card's thread") {
-            exists(hasAnyAncestor(photo) and hasText("This is a sample, so your message stayed on this phone.", substring = true))
+            exists(hasAnyAncestor(back) and hasText("This is a sample, so your message stayed on this phone.", substring = true))
         }
 
-        // Answering a card takes it off the stack, and its task moves to Done. The card scrolls its own content, and on the
-        // check's 320 by 640 emulator the thread the reply opened leaves the choices scrolled out of view, so the journey
-        // scrolls to the choice as a person would. Typing the reply brought up the soft keyboard, and the workspace follows
-        // its slide frame by frame (imePadding), so a press while it moves can land beside the choice and answer nothing:
-        // the keyboard is put away and the choice pressed only once it holds still.
-        val sunflowers = hasTestTag("card-action-sunflowers") and hasAnyAncestor(photo)
+        // Answering a card takes it off the stack, and its task moves to Done. The back keeps the card's choices at its foot.
+        // Sending put the soft keyboard away, and the workspace follows its slide frame by frame (imePadding), so a press
+        // while it moves can land beside the choice and answer nothing: the choice is pressed only once it holds still.
+        val sunflowers = hasTestTag("card-action-sunflowers") and hasAnyAncestor(back)
         hideKeyboard()
-        compose.onNode(sunflowers).performScrollTo()
         holdsStill("the choice", sunflowers)
         compose.onNode(sunflowers).performClick()
-        waitFor("the answered card to leave") { !exists(photo) }
+        waitFor("the answered card to leave") { !exists(back) && !exists(photo) }
         key(KeyEvent.KEYCODE_2, KeyEvent.META_CTRL_ON)
         waitFor("Tasks with the newsletter task") { exists(hasTestTag("task-sample-3")) }
         assertTrue("The newsletter row names its task", exists(hasAnyAncestor(hasTestTag("task-sample-3")) and hasText("Write the spring newsletter", substring = true)))
@@ -158,6 +156,9 @@ class SampleJourney {
         waitFor("the Settings sheet to hold focus") { exists(isFocused() and hasAnyDescendant(hasTestTag("settings-computer"))) }
         key(KeyEvent.KEYCODE_ESCAPE)
         waitFor("Settings to close") { !exists(hasTestTag("settings-computer")) }
+        // The sheet's window leaves a moment after its content does; a key sent before the workspace's window takes focus
+        // back goes to the leaving sheet and is lost.
+        waitFor("the workspace's window to hold focus again") { compose.runOnUiThread { compose.activity.hasWindowFocus() } }
 
         // Your computer shows only the sample; its Leave the sample has focus as it opens, so Enter leaves.
         key(KeyEvent.KEYCODE_I, KeyEvent.META_CTRL_ON)

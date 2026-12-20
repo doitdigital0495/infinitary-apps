@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join, posix } from "node:path";
 import { describe, expect, it } from "vitest";
 import { type RunJob, runJobs } from "./helpers/ciJobNames";
@@ -21,7 +21,11 @@ import {
 // no later fill at that commit could replace; a fill that fails keeps nothing now. Three fills on main then failed on
 // 429 within one day (runs 48941657739, 48989396627 and 49041279271), each once Gradle had asked three times in three
 // seconds, and nothing filled the caches again for about 31 hours, so every Android job fetched what those pushes
-// added until a burst of them took 429 too: a fill now gives a refused download minutes, then tries once more.
+// added until a burst of them took 429 too: a fill now gives a refused download minutes, then tries once more. A day
+// later main's check, a batch's Android job and a request each failed on a 429 for a HEAD on the Kotlin plugin
+// marker's jar, which every plugin marker lacks, with main's cache whole but 34 hours old: Gradle asks again for a
+// file it recorded missing once a day has passed, so every job that sets Gradle up now gives a refused download
+// minutes too.
 
 const FILE = "android-cache.yml";
 const SHA = "a".repeat(40);
@@ -42,10 +46,18 @@ type Step = {
   if?: string;
   uses?: string;
   run?: string;
-  env?: Record<string, string>;
+  env?: Record<string, string | number>;
   with?: Record<string, unknown>;
 };
 const steps = ({ job }: RunJob) => (job as { steps?: Step[] }).steps ?? [];
+
+const RETRIES = "Give a refused download minutes to recover";
+const setsUpGradle = (step: Step) => step.uses?.startsWith("gradle/actions/setup-gradle@") ?? false;
+// A build in the job's own steps, or the emulator journeys' script, which runs connectedDebugAndroidTest.
+const runsGradle = (step: Step) =>
+  `${step.run ?? ""} ${String(step.with?.script ?? "")}`.match(
+    /\.\/gradlew|android-journeys\.ts/,
+  ) !== null;
 
 /**
  * Whether each cache a job keeps is written, as GitHub evaluates it in that job once its build ran with that outcome
@@ -165,27 +177,102 @@ describe("the Android check's caches", () => {
     expect(discards("cancelled")).toEqual([]);
   });
 
-  it("give a download Maven Central refused minutes to recover in a fill", () => {
-    const [fill] = runJobs(FILE, { github: PUSH });
-    if (!fill) throw new Error("No fill job on a push to main.");
-    const all = steps(fill);
-    const at = all.findIndex(
-      (step) => step.name === "Give a refused download minutes to recover in the fill",
+  it("give a download a repository refused minutes to recover in every job that sets Gradle up", () => {
+    const dealt = {
+      result: "success",
+      outputs: {
+        count: "1",
+        jobs: JSON.stringify([
+          {
+            number: 1,
+            parts: "words",
+            classes: "com.getinfinitary.app.journeys.WordsOnDeviceJourney",
+          },
+        ]),
+      },
+    };
+    const main = { event_name: "workflow_dispatch", ref: "refs/heads/main", sha: SHA };
+    const release = (mode: string) =>
+      runJobs("android-release.yml", {
+        github: main,
+        inputs: { version: "0.1.0", move: "none" },
+        needs: {
+          resolve: { result: "success", outputs: { mode, source_commit: SHA } },
+          lane: { result: "success" },
+          request: dealt,
+        },
+      });
+    const jobs = [
+      ...runJobs(FILE, { github: PUSH }),
+      ...runJobs(
+        "android.yml",
+        {
+          github: { event_name: "pull_request", ref: "refs/pull/895/merge" },
+          inputs: { trigger: "Merge batch", ref: SHA, journeys: false },
+        },
+        true,
+      ),
+      ...runJobs("android.yml", {
+        github: { event_name: "workflow_dispatch", ref: "refs/heads/inf/a-change" },
+        inputs: { affected: true },
+        needs: { request: dealt },
+      }),
+      ...release("upload"),
+      ...release("closed"),
+    ].filter((job) => steps(job).some(setsUpGradle));
+    expect(jobs.map((job) => job.name)).toEqual([
+      "Main push · Fill the Android Gradle cache / Main push · Android build, JVM tests and pictures (Linux)",
+      "Merge batch · Android build, JVM tests and pictures (Linux)",
+      "Manual request · Android build, JVM tests and pictures (Linux)",
+      "Manual request · Android journeys (emulator; job 1/1)",
+      "Requested Play upload · Android checks / Requested Play upload · Android build, JVM tests and pictures (Linux)",
+      "Requested Play upload · Android checks / Requested Play upload · Android journeys (emulator; job 1/1)",
+      "Requested Play upload · Build, sign and upload the bundle",
+      "Requested Play move · Publish the listing and move the build",
+    ]);
+    for (const job of jobs) {
+      const all = steps(job);
+      const at = all.findIndex((step) => step.name === RETRIES);
+      const step = all[at];
+      if (!step) throw new Error(`${job.name} sets no patience for Gradle.`);
+      // It runs whenever its job does, after setup-gradle restored the Gradle home and before the first build reads
+      // the home's gradle.properties.
+      expect(step.if, job.name).toBeUndefined();
+      expect(at, job.name).toBeGreaterThan(all.findIndex(setsUpGradle));
+      const build = all.findIndex(runsGradle);
+      expect(build, job.name).toBeGreaterThan(-1);
+      expect(at, job.name).toBeLessThan(build);
+      // Gradle 9's ErrorHandlingModuleComponentRepository asks max.tentatives times, waiting initial.backoff
+      // milliseconds after the first refusal and twice as long after each later one, and then stops reading the
+      // repository for the rest of the build. Unset, 3 tries from 1000 ms give up after 3 seconds, as each failed
+      // fill and the jobs that restored a cache 34 hours old did. tests/android-gradle-retries.test.ts runs the step
+      // and reads what it writes for Gradle.
+      const tries = Number(step.env?.MAX_TENTATIVES);
+      const first = Number(step.env?.INITIAL_BACKOFF_MS);
+      let waited = 0;
+      for (let retry = 0; retry < tries - 1; retry += 1) waited += first * 2 ** retry;
+      expect(waited, job.name).toBeGreaterThanOrEqual(5 * 60_000);
+    }
+  });
+
+  it("leave no workflow job that sets Gradle up without that patience", () => {
+    const workflows = readdirSync(join(root, ".github/workflows")).filter((file) =>
+      file.endsWith(".yml"),
     );
-    const step = all[at];
-    if (!step?.run) throw new Error("The fill's build job sets no patience for Gradle.");
-    expect(Boolean(workflowValue(String(step.if), fill.contexts))).toBe(true);
-    // Gradle reads its home's gradle.properties when a build starts, so the step comes before the first one.
-    expect(at).toBeLessThan(all.findIndex((each) => each.run?.includes("./gradlew")));
-    // Gradle 9's ErrorHandlingModuleComponentRepository asks max.tentatives times, waiting initial.backoff
-    // milliseconds after the first refusal and twice as long after each later one, and then stops reading the
-    // repository for the rest of the build. Unset, 3 tries from 1000 ms give up after 3 seconds, as each failed
-    // fill did.
-    const tries = Number(step.env?.MAX_TENTATIVES);
-    const first = Number(step.env?.INITIAL_BACKOFF_MS);
-    let waited = 0;
-    for (let retry = 0; retry < tries - 1; retry += 1) waited += first * 2 ** retry;
-    expect(waited).toBeGreaterThanOrEqual(5 * 60_000);
+    const unpatient = workflows.flatMap((file) => {
+      const { jobs } = loadYamlFile(`.github/workflows/${file}`) as {
+        jobs: Record<string, { steps?: Step[] }>;
+      };
+      return Object.entries(jobs)
+        .filter(([, job]) => (job.steps ?? []).some(setsUpGradle))
+        .filter(([, job]) => {
+          const all = job.steps ?? [];
+          const at = all.findIndex((step) => step.name === RETRIES);
+          return at < all.findIndex(setsUpGradle) || all[at]?.if !== undefined;
+        })
+        .map(([id]) => `${file} ${id}`);
+    });
+    expect(unpatient).toEqual([]);
   });
 
   it("try a failed fill once more on a new machine, after deleting what it saved", () => {

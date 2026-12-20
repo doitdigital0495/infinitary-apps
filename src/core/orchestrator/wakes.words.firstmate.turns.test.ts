@@ -98,6 +98,21 @@ const CASES: WordsCases<FirstmateTurnWakeKind> = {
         '[fm-op] crewmate 61\'s turn on task 479823ee "Restructure the wakes file" failed: the Claude client exited with code 1. The crewmate is still steerable; you can retry, steer, or interrupt it.',
     },
     {
+      // Outside issue #1393: the first mate reads what a custom connection's server objected to.
+      name: "with the server's reason",
+      wake: {
+        facts: {
+          kind: "turn-failed",
+          task: TASK,
+          crewmate: "crewmate 61",
+          error: "The server refused the request (400)",
+          serverReason: "The block is bound to a different conversation.",
+        },
+      },
+      words:
+        '[fm-op] crewmate 61\'s turn on task 479823ee "Restructure the wakes file" failed: The server refused the request (400). The server\'s reason: "The block is bound to a different conversation.". The crewmate is still steerable; you can retry, steer, or interrupt it.',
+    },
+    {
       name: "a conversation over the context limit after one fresh start (a user report: the task stayed stuck)",
       wake: {
         facts: {

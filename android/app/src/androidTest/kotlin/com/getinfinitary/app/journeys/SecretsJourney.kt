@@ -119,8 +119,8 @@ abstract class SecretsJourney : Journey() {
 
     /**
      * Where the shown card lays out the node tagged `tag`, on screen or below the fold, read from the app's own layout. The
-     * accessibility tree holds only what shows, and a card body a new WebView renderer drew publishes no nodes, so a card
-     * showing only its body gives the scroll nothing to place it by; the layout says which way to scroll and how far.
+     * accessibility tree holds only what shows, so a node below the fold gives the scroll nothing to place it by; the
+     * layout says which way to scroll and how far.
      */
     private fun laidOut(tag: String): Rect? {
         var found: Rect? = null

@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -94,6 +94,8 @@ Linux와 Windows에서는 오른쪽 Ctrl 키예요.
 키를 바꾸거나 받아쓰기를 끄려면 [설정 → 일반](/ko/settings/#general)의 **받아쓰기**를 쓰세요.
 
 ### 카드에서 답하기 {#answer-it-on-a-card}
+
+일등 항해사가 작성한 카드의 머리글에는 해당 버전을 작성한 모델 이름과, 확인된 경우 추론 수준이 표시됩니다.
 
 일등항해사나 선원이 카드를 가져오면 카드 자체에서 답하세요.
 카드 아래에 입력한 내용은 그 카드를 쓴 쪽에게 가요.

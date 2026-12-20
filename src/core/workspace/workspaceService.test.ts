@@ -12,7 +12,6 @@ import {
 import { dirname, join } from "node:path";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
-import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
 import { writeLoginShellStub } from "../loginShellStub";
@@ -31,11 +30,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// The app names and checks commits by its active naming runbook; this is the bundled one, on by default.
 function emptyService() {
   const userData = scratchDir("infinitary-ws-");
   const paths = appPathsFor(userData);
-  return { paths, workspace: new WorkspaceService(paths, { namingRule: () => BUNDLED_NAMING }) };
+  return { paths, workspace: new WorkspaceService(paths) };
 }
 
 // Only preparation is shared: no test ever opens this repository for writes.
@@ -219,7 +217,7 @@ describe("a new task's branch name (INF-4195's plan, piece 2)", () => {
       savedByAnother: (branch) => saved.includes(branch),
     });
 
-  it("takes the first mate's name, or inf/ and the title's words, with the task's code", async () => {
+  it("takes the exact written name, or inf/ and the title's words with the task's code", async () => {
     const { paths } = await service();
     const repo = paths.defaultWorkspaceDir;
     const task = {
@@ -228,8 +226,13 @@ describe("a new task's branch name (INF-4195's plan, piece 2)", () => {
       title: "Build branch names from the naming runbook's words",
     };
     expect(
-      await named(repo, taskBranchStem({ ...task, written: "inf/branch-names-runbook" })),
-    ).toBe("inf/branch-names-runbook-4ab0");
+      await nameTaskBranch({
+        taskId: ID,
+        repoDir: repo,
+        name: "work/APP-42",
+        savedByAnother: () => false,
+      }),
+    ).toBe("work/APP-42");
     // The title's slug stops at a hyphen before it passes 48 characters.
     expect(await named(repo, taskBranchStem(task))).toBe(
       "inf/build-branch-names-from-the-naming-runbooks-4ab0",
@@ -241,6 +244,25 @@ describe("a new task's branch name (INF-4195's plan, piece 2)", () => {
     expect(await named(repo, taskBranchStem({ ...task, title: "修复登录超时" }))).toBe(
       "inf/inf-4200-4ab0",
     );
+  });
+
+  // Outside request #755: an exact project name is never silently suffixed or borrowed.
+  it("uses an exact name only when every source of ownership leaves it free", async () => {
+    const { paths } = await service();
+    const repoDir = paths.defaultWorkspaceDir;
+    for (let mask = 0; mask < 8; mask++) {
+      const name = `work/APP-${42 + mask}`;
+      if (mask & 1) await git(repoDir, ["branch", name]);
+      if (mask & 2) await git(repoDir, ["update-ref", `refs/remotes/origin/${name}`, "HEAD"]);
+      const result = nameTaskBranch({
+        taskId: ID,
+        repoDir,
+        name,
+        savedByAnother: (candidate) => Boolean(mask & 4) && candidate === name,
+      });
+      if (mask === 0) await expect(result).resolves.toBe(name);
+      else await expect(result).rejects.toThrow(`The branch ${name} is taken.`);
+    }
   });
 
   it("grows the code while the name is a branch, a remote-tracking branch or another task's saved branch", async () => {
@@ -1199,7 +1221,6 @@ describe("refreshManagedCheckout", () => {
     it("fast-forwards the working branch and does not treat a folder on it as another branch", async () => {
       const userData = scratchDir("infinitary-ws-staging-");
       const workspace = new WorkspaceService(appPathsFor(userData), {
-        namingRule: () => BUNDLED_NAMING,
         workingBranch: () => "staging",
       });
       const remote = join(scratchDir("infinitary-refresh-staging-"), "remote.git");
@@ -1432,15 +1453,14 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     },
   );
 
-  it("refuses a plain incoming save point without moving the checked-out project", async () => {
+  it("lands an incoming plain subject unchanged on the checked-out project", async () => {
     const { workspace } = await service();
     const task = await workspace.createTaskWorktree("plain123");
     await git(task.cwd, ["commit", "--allow-empty", "-m", "Plain save point"]);
-    const before = await git(task.repoDir, ["rev-parse", "HEAD"]);
-    await expect(workspace.landTaskWork(task)).rejects.toThrow(
-      /does not follow the naming runbook/,
-    );
-    expect(await git(task.repoDir, ["rev-parse", "HEAD"])).toBe(before);
+    const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+    expect((await workspace.landTaskWork(task)).mode).toBe("fast-forward");
+    expect(await git(task.repoDir, ["rev-parse", "HEAD"])).toBe(head);
+    expect(await git(task.repoDir, ["log", "-1", "--format=%s"])).toBe("Plain save point");
   });
 
   it("falls back to a merge commit when main moved on", async () => {
@@ -1455,10 +1475,10 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
 
     const result = await workspace.landTaskWork(task);
     expect(result.mode).toBe("merge");
-    const log = await git(task.repoDir, ["log", "--oneline", "-3"]);
-    expect(log).toContain("chore: integrate task work");
-    expect(log).toContain("feat: branch work");
-    expect(log).toContain("chore: mainline moved");
+    const subjects = (await git(task.repoDir, ["log", "--format=%s", "-3"])).split("\n");
+    expect(subjects[0]).toBe("integrate task work");
+    expect(subjects).toContain("feat: branch work");
+    expect(subjects).toContain("chore: mainline moved");
   });
 
   it("refuses a conflict and leaves the repo exactly as found", async () => {
@@ -1615,7 +1635,7 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
 
       expect(await workspace.landTaskWork(task)).toEqual({ mode: "merge", into: "main" });
       expect(await git(task.repoDir, ["log", "-1", "--format=%s", "main"])).toBe(
-        "chore: integrate task work",
+        "integrate task work",
       );
       expect(await git(task.repoDir, ["log", "-1", "--format=%P", "main"])).toBe(
         `${moved} ${head}`,

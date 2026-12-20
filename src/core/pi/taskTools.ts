@@ -8,6 +8,7 @@ import type { PlanChange } from "@shared/planParts";
 import type { RequiredActionRevisionInput } from "@shared/requiredActions";
 import { CLASSIFIABLE_KINDS, type WorkShapeAsk } from "@shared/routingPolicy";
 import type { TaskPolicyEdits } from "@shared/taskPolicies";
+import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
 import { type Static, Type } from "typebox";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
@@ -50,6 +51,7 @@ import {
 export type TaskToolsDelegate = {
   plan(input: {
     title: string;
+    shortTitle?: string;
     intent: SpawnIntent;
     repoId?: string;
     parent?: string;
@@ -70,6 +72,7 @@ export type TaskToolsDelegate = {
     /** The standing direction's id behind the model, runs_on and policy edits. */
     direction?: string;
     title?: string;
+    shortTitle?: string;
     goal?: string;
     priority?: number;
     /** A task ref, or the empty string to clear the parent. */
@@ -222,6 +225,9 @@ const TAGS_PARAM = Type.Array(Type.String(), {
     "Its project's tag names (project-tags): exactly these, an empty list none. Set only as the captain asks.",
 });
 
+/** A task's short title as every tool that writes a title asks for it (docs/task-record.md). */
+export const SHORT_TITLE_DESCRIPTION = `Its name in at most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} chars, in the title's language, where a label holds only a few words, e.g. "Bridge alpha". Write one with every title.`;
+
 export function createTaskTools(delegate: TaskToolsDelegate) {
   const tagsOf = (task: string, names: string[]): string =>
     delegate.tags ? delegate.tags({ task, names }) : "Tags are not available here.";
@@ -238,6 +244,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         description:
           'Sentence-case title saying what it does (max 64 chars), e.g. "Ship the bridge to alpha", not its place in a plan',
       }),
+      short_title: Type.Optional(Type.String({ description: SHORT_TITLE_DESCRIPTION })),
       goal: Type.String({ description: "As spawn_crewmate's goal." }),
       user_words: Type.Optional(Type.String({ description: "As spawn_crewmate's user_words." })),
       constraints: Type.Optional({
@@ -359,7 +366,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment ? { side_effect_moment: params.moment } : {}),
         ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
-        ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
+        ...(params.branch === undefined ? {} : { branch: params.branch }),
         ...(into && "into" in into && into.into ? { into: into.into } : {}),
       };
       const intent = parseSpawnIntent({
@@ -372,6 +379,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       if (contradicts) return { text: `Nothing was filed. ${contradicts}` };
       const planned = delegate.plan({
         title: params.title,
+        ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
         intent,
         ...(params.repo_id ? { repoId: params.repo_id } : {}),
         ...(params.parent ? { parent: params.parent } : {}),
@@ -405,6 +413,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
     parameters: Type.Object({
       task: Type.String({ description: "The task id or key" }),
       title: Type.Optional(Type.String({ description: "As create_task's title." })),
+      short_title: Type.Optional(
+        Type.String({
+          description:
+            "As create_task's short_title. A new title without one drops the old short title.",
+        }),
+      ),
       goal: Type.Optional(Type.String({ description: "New goal, one sentence" })),
       priority: Type.Optional(
         Type.Integer({ minimum: 0, maximum: 3, description: "As create_task's priority." }),
@@ -905,6 +919,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { runsOn: params.runs_on.trim() === "project" ? null : params.runs_on.trim() }
           : {}),
         ...(params.title !== undefined ? { title: params.title } : {}),
+        ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
         ...(params.goal !== undefined ? { goal: params.goal } : {}),
         ...(params.priority !== undefined ? { priority: params.priority } : {}),
         ...(params.parent !== undefined ? { parent: params.parent } : {}),

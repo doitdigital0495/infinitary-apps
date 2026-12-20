@@ -4,8 +4,6 @@ import { branchComparePage, forgePlace } from "@shared/forge";
 import type { ForgeProject } from "@shared/forges";
 import type { PresentationDestination } from "@shared/presentationDestination";
 import type { PullReviewer } from "@shared/pullReview";
-import type { NamingRule } from "@shared/runbooks";
-import { requireNamed } from "../../../workspace/naming";
 import type { ForgeApi } from "../../api";
 import {
   checkTimes,
@@ -75,10 +73,7 @@ import {
  * merge, which is the maintainers'. Data Center runs no checks of its own,
  * so it offers no run logs, runs or release files (`workflows` is absent).
  */
-export type DataCenterForgeOptions = DataCenterOptions & {
-  /** The active naming runbook's rule, read at each merge; null when none is on. */
-  namingRule?: () => NamingRule | null;
-};
+export type DataCenterForgeOptions = DataCenterOptions;
 
 type RefJson = {
   id?: string;
@@ -519,14 +514,9 @@ export class DataCenterForge implements Forge {
         `No merge strategy was read for #${id} on ${this.place}, so nothing was sent.`,
         true,
       );
-    const title = requireNamed(
-      change.title ?? "",
-      // i18n-exempt: names the request in an error served to the crewmate
-      "pull request title",
-      this.options.namingRule?.() ?? null,
-    );
-    // A saved story squashes under its plain summary, never its rendered evidence (INF-228 F2).
-    const body = (change.squashMessage ?? change.body)?.trim() ?? "";
+    const title = change.squashSubject ?? change.title ?? "";
+    // An explicitly empty squash body must not fall back to the public description.
+    const body = change.squashMessage ?? change.body?.trim() ?? "";
     let request: PullRequestJson;
     try {
       request = await this.pullRequest(id);

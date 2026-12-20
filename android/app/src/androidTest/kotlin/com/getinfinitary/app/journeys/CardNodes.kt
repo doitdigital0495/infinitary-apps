@@ -107,16 +107,26 @@ object CardNodes {
         val nodes = mutableListOf<CardNode>()
         fun walk(node: AccessibilityNodeInfo?, window: Int, layer: Int, depth: Int) {
             if (node == null || depth > MOST_DEPTH) return
-            val bounds = Rect().also(node::getBoundsInScreen)
-            nodes += CardNode(
-                node.className?.toString().orEmpty().substringAfterLast('.'), node.text?.toString().orEmpty(),
-                node.contentDescription?.toString().orEmpty(), node.viewIdResourceName.orEmpty(), node.isCheckable,
-                node.isChecked, node.isVisibleToUser, bounds, window, layer,
-            )
+            nodes += node(node, window, layer)
             for (index in 0 until node.childCount) walk(node.getChild(index), window, layer, depth + 1)
         }
         roots.forEach { (root, type, layer) -> walk(root, type, layer, 0) }
         return nodes
+    }
+
+    private fun node(node: AccessibilityNodeInfo, window: Int, layer: Int): CardNode = CardNode(
+        node.className?.toString().orEmpty().substringAfterLast('.'), node.text?.toString().orEmpty(),
+        node.contentDescription?.toString().orEmpty(), node.viewIdResourceName.orEmpty(), node.isCheckable,
+        node.isChecked, node.isVisibleToUser, Rect().also(node::getBoundsInScreen), window, layer,
+    )
+
+    /** The editable field holding input focus, which a keyboard types into, or null while no field holds it. */
+    fun focusedField(instrumentation: Instrumentation): CardNode? {
+        val automation = automation(instrumentation)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) automation.clearCache()
+        val focused = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable } ?: return null
+        val window = focused.window
+        return node(focused, window?.type ?: AccessibilityWindowInfo.TYPE_APPLICATION, window?.layer ?: 0)
     }
 
     /** The nodes of the app's window drawn on top: a cover or sheet while one shows, Home otherwise. */
@@ -126,9 +136,12 @@ object CardNodes {
         return nodes.filter { it.layer == top }
     }
 
-    /** The bounds of the input method's window while a keyboard shows, or null. */
+    /**
+     * The bounds of the input method's window while a keyboard shows, or null. A failed read of the windows throws rather
+     * than reading as no keyboard, so a check that no keyboard shows cannot pass on a read that saw nothing.
+     */
     fun keyboard(instrumentation: Instrumentation): Rect? =
-        runCatching { automation(instrumentation).windows }.getOrDefault(emptyList())
+        automation(instrumentation).windows
             .firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
             ?.let { window -> Rect().also(window::getBoundsInScreen) }
 

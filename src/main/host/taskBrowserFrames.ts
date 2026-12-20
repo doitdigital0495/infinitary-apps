@@ -170,6 +170,11 @@ export class PageFrames {
     }
   }
 
+  /** The sessions of the frames from other sites attached now. */
+  sessions(): string[] {
+    return [...this.bySession.keys()];
+  }
+
   /** The number the core holds for an element of a session, from the browser's own. */
   targetOf(node: number, sessionId: string | undefined): number {
     const frame = sessionId ? this.bySession.get(sessionId) : undefined;

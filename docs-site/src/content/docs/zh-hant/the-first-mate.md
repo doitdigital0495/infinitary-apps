@@ -15,7 +15,7 @@ source:
   "#talk-instead-of-typing":
     "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
     "4b139bdd46dd4da0"
   "#choosing-its-model":
@@ -94,6 +94,8 @@ description: 你的大副是誰、會做什麼和不做什麼、怎麼跟它說�
 要更換按鍵或關閉聽寫，請使用[設定 → 一般](/zh-hant/settings/#general)中的「**聽寫**」。
 
 ### 在卡片上回答 {#answer-it-on-a-card}
+
+大副所寫卡片的頂端會顯示撰寫該版本的模型名稱，以及已知的推理層級。
 
 大副或船員帶來卡片時，請直接在卡片上回答。
 你在卡片下方輸入的內容，會送給寫這張卡片的人。

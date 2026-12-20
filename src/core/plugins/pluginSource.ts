@@ -61,6 +61,13 @@ export type PluginFetchRequest = {
   spec: string;
   /** A fresh directory the fetch may fill; the caller removes it. */
   workDir: string;
+  /**
+   * The registry an npm pack must name, which an administrator's install
+   * sources chose: given on the command line for the package's scope and
+   * for every other, so the person's own npm settings cannot send it
+   * elsewhere. Absent, npm's own settings choose, as with no policy.
+   */
+  registry?: string;
 };
 
 export type PluginFetcher = (request: PluginFetchRequest) => Promise<FetchedPlugin>;
@@ -79,7 +86,7 @@ export const fetchPluginSource: PluginFetcher = async (request) => {
     case "git":
       return fetchGit(spec, request.workDir, dest);
     case "npm":
-      return fetchNpm(spec, request.workDir, dest);
+      return fetchNpm(spec, request.workDir, dest, request.registry);
   }
 };
 
@@ -113,6 +120,15 @@ async function fetchFolder(spec: string, dest: string): Promise<FetchedPlugin> {
   if (!info?.isDirectory()) throw new PluginSourceError(`There is no folder at ${folder}.`);
   const pinned = await copyPlainTree(folder, dest);
   return { dir: dest, pinned, suggestedId: basename(folder), identity: folder };
+}
+
+/**
+ * The address git would fetch for `address` once the person's own git
+ * settings rewrite it (`url.<base>.insteadOf`): read without reaching the
+ * network, so an install source is judged by where it really goes too.
+ */
+export async function gitFetchAddress(address: string, cwd: string): Promise<string> {
+  return (await git(cwd, ["ls-remote", "--get-url", "--", address])).trim();
 }
 
 async function fetchGit(spec: string, workDir: string, dest: string): Promise<FetchedPlugin> {
@@ -166,13 +182,30 @@ interface PackedArchive {
   integrity?: string;
 }
 
-async function fetchNpm(spec: string, workDir: string, dest: string): Promise<FetchedPlugin> {
+async function fetchNpm(
+  spec: string,
+  workDir: string,
+  dest: string,
+  registry?: string,
+): Promise<FetchedPlugin> {
   const packed = join(workDir, "packed");
+  const scope = /^(@[^/]+)\//.exec(spec)?.[1];
+  const named = registry
+    ? [`--registry=${registry}`, ...(scope ? [`--${scope}:registry=${registry}`] : [])]
+    : [];
   await mkdir(packed, { recursive: true });
   const plan = await packPlan(spec, workDir);
-  const { name, version, filename, integrity } = plan.registry
-    ? await downloadRegistryArchive(plan.registry, spec, packed, workDir)
-    : await packWithNpm(plan, spec, packed, workDir);
+  // Under a policy the administrator's registry answers on both paths, never the person's own npm settings.
+  const policy = registry ? { registry, scope } : undefined;
+  const archive = plan.registry
+    ? await downloadRegistryArchive(plan.registry, spec, packed, workDir, policy)
+    : await packWithNpm(plan, spec, packed, workDir, named);
+  const { name, version, filename, integrity } = archive;
+  // Under a policy the spec named one registry package: whichever path fetched it, any other is refused.
+  const at = spec.indexOf("@", 1);
+  if (registry && name !== (at > 0 ? spec.slice(0, at) : spec)) {
+    throw new PluginSourceError(`npm fetched ${name} for ${spec}, which is not the package named.`);
+  }
   const unpacked = join(workDir, "unpacked");
   await mkdir(unpacked, { recursive: true });
   // Windows' own tar.exe, in every Windows 10 since 1803, reads a drive
@@ -198,6 +231,7 @@ async function packWithNpm(
   spec: string,
   packed: string,
   workDir: string,
+  named: string[],
 ): Promise<PackedArchive> {
   let stdout: string;
   try {
@@ -216,6 +250,7 @@ async function packWithNpm(
         packed,
         "--cache",
         join(workDir, "npm-cache"),
+        ...named,
       ],
       workDir,
     );
@@ -242,6 +277,38 @@ async function packWithNpm(
   };
 }
 
+// The script the older-npm Windows lookup runs under the running npm's node. Its arguments are the npm root, the
+// spec, the destination folder, the cache folder, then the policy's registry and scope, when a policy names one.
+// i18n-exempt: a script for node to run, not words for a person
+export const REGISTRY_LOOKUP_SCRIPT = [
+  "const path = require('path');",
+  "const [root, registrySpec, destDir, cache, policyRegistry, policyScope] = process.argv.slice(2);",
+  "process.argv = [process.argv[0]];",
+  "const report = (error) => { console.log(JSON.stringify({ failed: String((error && error.code) || 'unknown') })); process.exit(0); };",
+  "process.on('uncaughtException', report); process.on('unhandledRejection', report);",
+  "(async () => {",
+  "try {",
+  "const Npm = require(path.join(root, 'lib', 'npm.js'));",
+  "const npm = new Npm(); await npm.load();",
+  "const pacote = require(path.join(root, 'node_modules', 'pacote'));",
+  "const parse = require(path.join(root, 'node_modules', 'npm-package-arg'));",
+  "const opts = { ...npm.flatOptions, cache: path.join(cache, '_cacache') };",
+  "if (policyRegistry) { opts.registry = policyRegistry; if (policyScope) opts[policyScope + ':registry'] = policyRegistry; }",
+  "const m = await pacote.manifest(registrySpec, opts);",
+  "const integrity = m._integrity && String(m._integrity);",
+  "if (!integrity) return console.log(JSON.stringify({ refused: 'checksum' }));",
+  "if (typeof m._resolved !== 'string' || parse(m._resolved).type !== 'remote') return console.log(JSON.stringify({ refused: 'address' }));",
+  "const filename = 'registry-archive.tgz';",
+  "const file = path.join(destDir, filename);",
+  "await pacote.tarball.file(m._resolved, file, opts);",
+  "const ssri = require(path.join(root, 'node_modules', 'ssri'));",
+  "await ssri.checkStream(require('fs').createReadStream(file), integrity).catch((error) => { require('fs').rmSync(file, { force: true }); throw error; });",
+  "const sha512 = await ssri.fromStream(require('fs').createReadStream(file), { algorithms: ['sha512'] });",
+  "console.log(JSON.stringify({ name: m.name, version: m.version, filename, integrity: String(sha512) }));",
+  "} catch (error) { report(error); }",
+  "})();",
+].join("\n");
+
 /**
  * Older npm on Windows, registry package: the running npm's own libraries do
  * what `npm pack` would, in two steps that stop short of its second fetcher
@@ -260,37 +327,10 @@ async function downloadRegistryArchive(
   spec: string,
   packed: string,
   workDir: string,
+  policy: { registry: string; scope?: string } | undefined,
 ): Promise<PackedArchive> {
   const script = join(workDir, "fetch-registry.cjs");
-  // i18n-exempt: a script for node to run, not words for a person
-  const source = [
-    "const path = require('path');",
-    "const [root, registrySpec, destDir, cache] = process.argv.slice(2);",
-    "process.argv = [process.argv[0]];",
-    "const report = (error) => { console.log(JSON.stringify({ failed: String((error && error.code) || 'unknown') })); process.exit(0); };",
-    "process.on('uncaughtException', report); process.on('unhandledRejection', report);",
-    "(async () => {",
-    "try {",
-    "const Npm = require(path.join(root, 'lib', 'npm.js'));",
-    "const npm = new Npm(); await npm.load();",
-    "const pacote = require(path.join(root, 'node_modules', 'pacote'));",
-    "const parse = require(path.join(root, 'node_modules', 'npm-package-arg'));",
-    "const opts = { ...npm.flatOptions, cache: path.join(cache, '_cacache') };",
-    "const m = await pacote.manifest(registrySpec, opts);",
-    "const integrity = m._integrity && String(m._integrity);",
-    "if (!integrity) return console.log(JSON.stringify({ refused: 'checksum' }));",
-    "if (typeof m._resolved !== 'string' || parse(m._resolved).type !== 'remote') return console.log(JSON.stringify({ refused: 'address' }));",
-    "const filename = 'registry-archive.tgz';",
-    "const file = path.join(destDir, filename);",
-    "await pacote.tarball.file(m._resolved, file, opts);",
-    "const ssri = require(path.join(root, 'node_modules', 'ssri'));",
-    "await ssri.checkStream(require('fs').createReadStream(file), integrity).catch((error) => { require('fs').rmSync(file, { force: true }); throw error; });",
-    "const sha512 = await ssri.fromStream(require('fs').createReadStream(file), { algorithms: ['sha512'] });",
-    "console.log(JSON.stringify({ name: m.name, version: m.version, filename, integrity: String(sha512) }));",
-    "} catch (error) { report(error); }",
-    "})();",
-  ].join("\n");
-  await writeFile(script, source);
+  await writeFile(script, REGISTRY_LOOKUP_SCRIPT);
   const failed = () => new PluginSourceError(`Could not look ${spec} up in its registry.`);
   let answer: {
     name?: unknown;
@@ -304,7 +344,15 @@ async function downloadRegistryArchive(
     answer = JSON.parse(
       await run(
         registry.npm.node,
-        [script, registry.npm.folder, registry.spec, packed, join(workDir, "npm-cache")],
+        [
+          script,
+          registry.npm.folder,
+          registry.spec,
+          packed,
+          join(workDir, "npm-cache"),
+          policy?.registry ?? "",
+          policy?.scope ?? "",
+        ],
         workDir,
       ),
     );

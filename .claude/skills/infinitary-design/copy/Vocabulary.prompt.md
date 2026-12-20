@@ -111,7 +111,10 @@ The standard's dictionary was not adopted: it has no "pass", "fail", "fix", "now
 5. Three or more actions in a row are a numbered list.
 
 **A card about a change** (INF-2326; `CARD_AUTHORING` carries it to every card author).
-A card about a change says near its start whether people using the project will notice it, or whether it changes only how the project is built, checked or documented.
+A card about a change says near its start whether people using the project will notice it, naming any loss beside any gain, or that it changes only how the project is built, checked or documented.
+A card recommending for or against a change (INF-13270) says in the open, in one or two sentences beside its recommendation, how serious the problem is and which quality it touches, such as privacy, reliability or speed, as far as its evidence shows.
+The same sentences say what people would notice, lose or risk if the recommendation is followed, or that nothing changes for them; one recommending against a change also says what the change would put at risk.
+Another choice the card offers gets a sentence only for a cost beyond leaving things as they are.
 The merge card's What changed section says this effect first.
 
 **A notification's words** (INF-5030's plan, arrangement A).
@@ -137,7 +140,7 @@ Text only the models read may say "repository" and "remote".
 No banned-word lint enforces the rule: "the checks failed" needs the word "checks", and a word list would fight honest text.
 A card the app itself writes is read by hand against the table, and the end-to-end spec that shows it fails when its words no longer match that reading (`tests/fixtures/plain-language/labels.jsonl`).
 The five sentence habits are measured by a hand-scored sample of recorded cards in the replay gate (`clear_copy_share`, scored by `scripts/interaction-metrics.ts`), and no lint counts words or hunts for passives.
-The rule for a card about a change is another reading of the same cards (`change_effect_share`).
+The rules for a card about a change and a card recommending one are two more readings of the same cards (`change_effect_share`, `change_stakes_share`).
 
 Developer-facing commit subjects and pull request titles use conventional `type(scope): summary` or `type: summary` names (types: `feat`, `fix`, `chore`, `test`, `refactor`, `docs`, `perf`; open-ended scope).
 This does not change the captain-facing words above: still say “commit” and “pull request”.

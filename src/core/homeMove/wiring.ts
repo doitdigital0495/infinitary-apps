@@ -37,6 +37,7 @@ import { sealedFor } from "../standby/sealedSecrets";
 import { readStandIns } from "../standIns";
 import type { ViewWindows } from "../viewWindows";
 import { DEVICE_REACH_WAIT_MS, type DevicesReachHost, devicesReach } from "./devicesReach";
+import { serviceBeside } from "./joinHere";
 import { leaveBehind } from "./leaveBehind";
 import { type HomeHandOver, type LocalTask, OutgoingHomeMove } from "./outgoing";
 import { pinnedReach, pinnedReachThrough } from "./reach";
@@ -208,8 +209,10 @@ export function outgoingHomeMove(
     ownName,
     computer: (deviceId) => {
       const device = services.computers.list().find((each) => each.id === deviceId);
-      // Named as its row in Settings, Devices names it.
-      return device && !device.homeWork
+      // Named as its row in Settings, Devices names it. This computer's own
+      // work service, beside the first mate after a join that failed, is no
+      // computer to move to.
+      return device && device.id !== serviceBeside(userData, (id) => services.devices.keyPinOf(id))
         ? {
             name: deviceLabel(device),
             shown: wordedDeviceLabel(device),
@@ -336,6 +339,7 @@ export function outgoingHomeMove(
     },
     forges: () =>
       services.forges.view().signIns.map((signIn) => ({ host: signIn.host, name: signIn.name })),
+    firstMateProvider: () => services.settings.getFirstmateModel()?.provider ?? null,
     signInsThere: async (deviceId) => {
       const there = await services.deviceSignIns.signInsOf(deviceId);
       if (!there) return null;
