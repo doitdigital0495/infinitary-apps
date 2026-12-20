@@ -392,6 +392,28 @@ describe("the standing Antigravity read", () => {
     expect(world.started).toEqual(["acct_a", "acct_b"]);
   });
 
+  it("keeps a joined working read in the batch's coverage after that read ends", async () => {
+    const gates = new Map<string, () => void>();
+    const world = standing(
+      (id) =>
+        new Promise<UsageRead>((resolve) => {
+          gates.set(id, () => resolve(OK));
+        }),
+    );
+    world.subject.onTurn(true);
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a"]));
+    world.at(KEEP_CURRENT_AFTER_MS);
+    const due = world.subject.readDue();
+    gates.get("acct_a")?.();
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a", "acct_b"]));
+    // The working read of acct_a is over while acct_b is still held.
+    const pressed = world.subject.onPress();
+    gates.get("acct_b")?.();
+    await Promise.all([due, pressed]);
+    world.subject.onTurn(false);
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+  });
+
   it("keeps nothing for an account paused or signed out while its read was running", async () => {
     let release: (read: UsageRead) => void = () => {};
     const world = standing(() => new Promise<UsageRead>((resolve) => (release = resolve)));

@@ -31,8 +31,8 @@ export { usageEnv };
  * conversation behind, so it is the one read: it runs every five minutes
  * while a crewmate's turn runs on the program and whenever the person opens
  * Subscriptions or presses Recheck allowance, and for any account whose reading is
- * twenty minutes old on the quota clock's tick (`readDue`), never while the account is
- * signed out and with the program's own automatic update switched off for
+ * `KEEP_CURRENT_AFTER_MS` old on the quota clock's tick (`readDue`), never while the
+ * account is signed out and with the program's own automatic update switched off for
  * the run. Nothing here reads the program's saved sign-in or calls Google.
  *
  * A read starts nothing of the person's (#716, INF-10041's lab): the
@@ -427,9 +427,12 @@ export class AntigravityAllowance {
     const flight = this.batch;
     const candidates = this.orderedCandidates().filter(due);
     const joins: Promise<boolean>[] = flight ? [flight.run] : [];
-    // A working read already reading the active account counts as covering it.
+    const joinedIds = new Set(flight?.ids);
+    // A working read already reading the active account counts as covering it,
+    // and stays in this batch's coverage after that read ends.
     if (this.activeInFlight && candidates.some((a) => a.id === this.activeInFlightId)) {
       joins.push(this.activeInFlight);
+      if (this.activeInFlightId) joinedIds.add(this.activeInFlightId);
     }
     const fresh = candidates.filter(
       (account) => !flight?.ids.has(account.id) && account.id !== this.activeInFlightId,
@@ -460,7 +463,7 @@ export class AntigravityAllowance {
     ).finally(() => {
       if (this.batch?.run === run) this.batch = undefined;
     });
-    this.batch = { run, ids: new Set([...(flight?.ids ?? []), ...fresh.map((a) => a.id)]) };
+    this.batch = { run, ids: new Set([...joinedIds, ...fresh.map((a) => a.id)]) };
     return run;
   }
 

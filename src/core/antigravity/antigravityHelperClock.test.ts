@@ -1,9 +1,10 @@
-import { mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { afterEach, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { startComputerAccounts } from "../helper/accounts";
+import { catalogRefreshesSettled } from "../pi/modelRuntime";
 
 /**
  * Intent: a work computer's account service keeps its Antigravity reading
@@ -11,33 +12,14 @@ import { startComputerAccounts } from "../helper/accounts";
  * and publishes nothing more (a weekly reading that ages past the stale limit
  * drops its seat out of the weighted pace).
  */
-let folder = "";
-
-/** Every path under a folder with its modified time: changes while a background write lands. */
-function snapshot(dir: string): string {
-  return readdirSync(dir, { recursive: true })
-    .map((name) => `${String(name)}:${statSync(join(dir, String(name))).mtimeMs}`)
-    .sort()
-    .join("\n");
-}
-
 afterEach(async () => {
   vi.useRealTimers();
-  // The service's startup writes (the folder's auth and model files) land on
-  // their own clock; the folder is removed only once it has held still.
-  let last = "";
-  let still = 0;
-  while (still < 5) {
-    await new Promise((resolve) => setTimeout(resolve, 10));
-    const now = snapshot(folder);
-    still = now === last ? still + 1 : 0;
-    last = now;
-  }
+  // The service's startup catalog writes into the folder finish before it is removed.
+  await catalogRefreshesSettled();
 });
 
 async function start() {
   const root = scratchDir("infinitary-helper-clock-");
-  folder = root;
   const accountsDir = join(root, "accounts");
   mkdirSync(accountsDir, { recursive: true });
   writeFileSync(
