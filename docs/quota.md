@@ -467,6 +467,7 @@ ChatGPT can give a Codex account saved resets: each one, used on ChatGPT's own u
 The Codex usage reading's `rate_limit_reset_credits` carries how many the account holds (`available_count`) and how many would apply now (`applicable_available_count`), and the row keeps them as `savedResets` (`quotaSavedResetsViewSchema` in `src/shared/quota.ts`, `codexSavedResets` in `src/core/quota/providers/codex.ts`).
 A reading without a count is unknown, never zero, and the row then carries no `savedResets`.
 When the count is positive, the sensor makes a bounded read of ChatGPT's `GET /backend-api/wham/rate-limit-reset-credits`, the same details route the Codex client reads, with the same account credentials as the usage read.
+It asks that route beside the usage read's address, so `INFINITARY_CODEX_USAGE_URL` moves both reads.
 It keeps the dates it can read from available resets as `savedResets.expiresAtMs`, in epoch milliseconds, only when the details and usage counts agree.
 A failed details read leaves the allowance windows and the count intact, with expiry unreported; zero and unknown counts need no details read.
 The applicable count says which resets would take effect now: a reading may hold one that does not apply yet.

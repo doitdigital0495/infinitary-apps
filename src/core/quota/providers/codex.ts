@@ -17,7 +17,6 @@ import {
 } from "../pace";
 
 const USAGE_URL = "https://chatgpt.com/backend-api/wham/usage";
-const RESET_DETAILS_URL = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits";
 const RESET_DETAILS_TIMEOUT_MS = 3_000;
 const expiryInstant = z.iso.datetime({ offset: true });
 const JWT_CLAIM = "https://api.openai.com/auth";
@@ -107,10 +106,13 @@ function countOf(value: unknown): number | undefined {
 
 async function readResetExpiries(
   http: QuotaHttp,
+  usageUrl: string,
   headers: Record<string, string>,
   available: number,
 ): Promise<number[] | undefined> {
-  const result = await http(RESET_DETAILS_URL, {
+  // The details route sits beside the usage route, so a stand-in usage
+  // address moves this read too and a made-up sign-in never reaches ChatGPT.
+  const result = await http(new URL("rate-limit-reset-credits", usageUrl).href, {
     headers,
     signal: AbortSignal.timeout(RESET_DETAILS_TIMEOUT_MS),
   }).catch(() => undefined);
@@ -229,7 +231,7 @@ export async function fetchCodexQuota(
   const usage = parseCodexUsage(result.json, now);
   const savedResets = usage.savedResets;
   if (!savedResets || savedResets.available === 0) return { status: "ok", ...usage };
-  const expiresAtMs = await readResetExpiries(http, headers, savedResets.available);
+  const expiresAtMs = await readResetExpiries(http, usageUrl, headers, savedResets.available);
   return {
     status: "ok",
     ...usage,
