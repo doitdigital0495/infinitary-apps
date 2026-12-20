@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "devices",
       "title": "The Android app no longer closes when you join a computer on Android 10, 11 or 12",
-      "body": "On Android 10, 11 and 12 the Android app closed the moment you joined a computer by its code, link or address, and the phone dropped the browser's return from a Google sign-in started in Settings. It now joins and stays open on those versions, and passes that return on to the computer.",
+      "body": "On Android 10, 11 and 12 the Android app closed the moment you joined a computer by its code, link or address. A Google sign-in started in Settings never got the browser's return, and the app closed once that sign-in stopped waiting. It now joins and stays open on those versions, and passes that return on to the computer.",
       "noPicture": "The fix is an app that stays open where it used to close, and a still picture of Home looks the same as before on the versions where joining already worked.",
       "provenance": {
         "origin": "change"

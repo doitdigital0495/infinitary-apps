@@ -16,11 +16,10 @@ import java.util.Collections
 /**
  * The sign-in's return read by the phone's own Android (docs/android.md, "Google in Settings"), for the defect where, on
  * Android 10 to 12, the listener failed as it read the browser's request: the kit called a JDK method that Android has
- * only from Android 13, so the browser got no answer and the return never reached the computer. The kit's JVM tests and
- * the Android 16 journeys both have that method. The `sign-in-return-android-10` part runs this on Android 10
- * (scripts/android-test-plan.ts, `OLDEST_API`). The Google journey reaches the listener the person's way, through
- * Settings, on Android 16 only; on the Android 10 emulator a press in its setup does not take, so this part goes to the
- * listener directly.
+ * only from Android 13, so the browser got no answer, the return never reached the computer, and the app closed once the
+ * sign-in stopped listening. The kit's JVM tests and the Android 16 journeys both have that method. The
+ * `sign-in-return-android-10` part runs this on Android 10 (scripts/android-test-plan.ts, `OLDEST_API`), going to the
+ * listener directly; the Google journey reaches it the person's way, through Settings, on Android 16 only.
  */
 @RunWith(AndroidJUnit4::class)
 class SignInReturnOnDeviceTest {
