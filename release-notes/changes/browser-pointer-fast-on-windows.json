@@ -3,8 +3,8 @@
     {
       "id": "browser-pointer-fast-on-windows",
       "kind": "fix",
-      "title": "On a Windows PC, a crewmate's clicks and hovers reach the page at once in Google Chrome and Microsoft Edge",
-      "body": "On a Windows PC, a crewmate's click, hover, drag or scroll in a task's browser in Google Chrome or Microsoft Edge now reaches the page about as fast as a key press. Before, each click or hover waited two seconds or more just to reach the page. A hover's answer now comes about as soon as a key press's. A click's answer still waits up to two seconds to see whether the page changes. The browser's window stays out of sight as before.",
+      "title": "On a Windows PC, a crewmate's clicks and hovers reach the page at once in Google Chrome",
+      "body": "On a Windows PC, a crewmate's click or hover in a task's browser in Google Chrome now reaches the page about as fast as a key press. A drag, or a scroll up or down, reaches it within a second. Before, each click or hover waited two seconds or more just to reach the page, and a drag much longer. A hover's answer now comes about as soon as a key press's. A click's answer still waits to see whether the page changes: up to two seconds after a button, and up to four after a link or a menu item. The browser's window stays out of sight as before.",
       "area": "crewmates",
       "noPicture": "Nothing on screen changes: the crewmate's click or hover reaches the page sooner, and the browser's window stays minimized.",
       "provenance": { "origin": "change" }

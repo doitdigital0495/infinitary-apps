@@ -819,18 +819,33 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       const counts = async (): Promise<Record<string, number>> =>
         JSON.parse(String(await reading.evaluate("JSON.stringify(window.counts)")));
       const replies: Record<string, number> = {};
-      for (const [action, count, input] of [
-        ["key", "keys", { action: "press", key: "Escape" }],
-        ["hover", "here", { action: "hover", ref }],
-        ["click", "clicks", { action: "click", ref }],
+      for (const [action, count, input, lead] of [
+        ["key", "keys", { action: "press", key: "Escape" }, "Pressed Escape."],
+        ["hover", "here", { action: "hover", ref }, `Hovered over button "Here" [${ref}].`],
+        ["click", "clicks", { action: "click", ref }, `Clicked button "Here" [${ref}].`],
       ] as const) {
         await slowed(reading);
         const before = (await counts())[count] ?? 0;
         const at = performance.now();
-        await browser.act(input);
+        const answer = await browser.act(input);
         replies[action] = Math.round(performance.now() - at);
         const landed = ((await counts())[count] ?? 0) > before;
-        expect({ action, landed }).toEqual({ action, landed: true });
+        // An input can land and its answer still be a refusal, as when the
+        // page cannot be read again after it, so each answer must be the
+        // page read again, where it was.
+        expect({
+          action,
+          landed,
+          refused: answer.refused,
+          did: answer.page?.did,
+          url: answer.page?.url,
+        }).toEqual({
+          action,
+          landed: true,
+          refused: undefined,
+          did: `${lead} The page did not move.`,
+          url: local("/pointer"),
+        });
       }
       // The run's own transcript of each answer's time, read on the computer that ran it.
       console.info(JSON.stringify({ replies }));
