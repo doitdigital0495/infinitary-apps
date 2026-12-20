@@ -7,16 +7,12 @@ import {
   type CustomCapabilityProfile,
   type CustomListedModel,
   type CustomNetworkMode,
-  type CustomStatedReasoning,
   customDefaultCacheRetention,
-  customExactProfile,
   customNetworkLabel,
 } from "@shared/customApi";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useShellStore } from "../app/store";
-import { Button, IconButton, StatusDot, type StatusDotTone } from "../design";
-import { useModalKeys } from "../design/core/modalKeys";
+import { Button, IconButton, StatusDot } from "../design";
 import { focusWithRing } from "../design/focus";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import {
@@ -41,7 +37,7 @@ import {
 } from "./CustomCertificatesField";
 import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
 import { CustomListedModels } from "./CustomModelPicker";
-import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
+import { CustomModelPrice, priceText, typedCost } from "./CustomModelPrice";
 import { CustomProfileSizes, CustomSizeFields } from "./CustomModelSizes";
 import {
   CustomReaderApproval,
@@ -58,6 +54,23 @@ import {
 } from "./CustomReasoningStatus";
 import { type CustomApiClient, hereClient } from "./customApiClient";
 import {
+  addressKey,
+  aroundPart,
+  type Errors,
+  emptyHeader,
+  emptyModel,
+  type Field,
+  type FormHeader,
+  type FormModel,
+  hostOf,
+  PART_MARK,
+  ROW_DOT,
+  type RowError,
+  type RowState,
+  sizesUnknown,
+  withExactProfile,
+} from "./customApiFormModel";
+import {
   checkedFromSource,
   fileModelFacts,
   homeAnchorId,
@@ -68,109 +81,11 @@ import { checkForSave } from "./customSaveChecks";
 import { asPrepared, RemoveFailing, useSavePlan } from "./customSavePlan";
 import { FormInput } from "./FormInput";
 
-type RowState = "run" | "ok" | "bad";
-const emptyModel = (): FormModel => ({ id: "", context: 0, output: 0, uiId: crypto.randomUUID() });
-export type FormModel = {
-  id: string;
-  context: number;
-  output: number;
-  uiId: string;
-  state?: RowState;
-  /**
-   * A check that still stands saw it reason with no reasoning setting sent.
-   * Dropped once the line or the connection's checked settings change.
-   */
-  reasonsOnItsOwn?: boolean;
-  /** Its check that counts is the first mate's computer's; shown only while the line is Checked. */
-  checkedOnHome?: boolean;
-  reasoningProfile?: string;
-  reasoningChoice?: "find" | "own";
-  statedReasoning?: CustomStatedReasoning;
-  /** A person chose this line's profile, or it was saved: an exact ID match never replaces it. */
-  profileChosen?: boolean;
-  cacheRetention?: "none" | "short" | "long";
-  name?: string;
-  prices?: PriceText;
-};
-/** A line nobody chose a profile for takes its exact catalog match, or none. */
-function withExactProfile(
-  row: FormModel,
-  protocol: CustomApiView["protocol"],
-  profiles: readonly CustomCapabilityProfile[],
-): FormModel {
-  if (row.profileChosen) return row;
-  const pick = customExactProfile(profiles, protocol, row.id);
-  if (pick === row.reasoningProfile) return row;
-  return { ...row, reasoningProfile: pick, cacheRetention: customDefaultCacheRetention(protocol) };
-}
-/** `saved`: a secret value the owner already holds; left empty, it is kept at the same address. */
-const emptyHeader = () => ({
-  name: "",
-  value: "",
-  secret: true,
-  saved: false,
-  uiId: crypto.randomUUID(),
-});
-type FormHeader = ReturnType<typeof emptyHeader>;
-type Field =
-  | "name"
-  | "address"
-  | "http"
-  | "key"
-  | "reader"
-  | "headers"
-  | "certificates"
-  | "models"
-  | "budget"
-  | "save";
-type Errors = Partial<Record<Field, string>>;
-type RowError = { text: string; at: "id" | "sizes" | "model" | "price" | "reasoning" };
+export { CustomApiDialog } from "./CustomApiDialog";
+export type { FormModel } from "./customApiFormModel";
+
 /** An approval holds for the address it was given for, and returns with that address. */
 type Approvals = { http?: string; storage?: string; certificates?: string; exception?: string };
-
-const sizesUnknown = () => placeCustomApiFailure("limits", { address: "", stage: "check" }).text;
-const ROW_DOT: Record<RowState | "none", { tone: StatusDotTone; readonly label: string }> = {
-  none: {
-    tone: "ring",
-    get label() {
-      return m.accountsCustomApiRowNotChecked();
-    },
-  },
-  run: {
-    tone: "busy",
-    get label() {
-      return m.accountsCustomApiRowChecking();
-    },
-  },
-  ok: {
-    tone: "ok",
-    get label() {
-      return m.accountsCustomApiRowChecked();
-    },
-  },
-  bad: {
-    tone: "danger",
-    get label() {
-      return m.accountsCustomApiRowFailed();
-    },
-  },
-};
-/** The address as typed, the key an approval is remembered under. */
-const addressKey = (value: string) => value.trim().replace(/\/+$/, "");
-/** The host an address names, as the exception's words call it. */
-const hostOf = (value: string) => {
-  try {
-    return new URL(value).host;
-  } catch {
-    return value;
-  }
-};
-/** Marks where a part drawn in its own type sits in a sentence, so the sentence stays one message. */
-const PART_MARK = "\u0000";
-const aroundPart = (text: string): [string, string] => {
-  const [before = "", after = ""] = text.split(PART_MARK);
-  return [before, after];
-};
 
 /**
  * Add and Edit, in one dialog at every entry point. Save reads the address's
@@ -1753,33 +1668,5 @@ export function CustomApiForm({
         </p>
       )}
     </section>
-  );
-}
-
-/** The same bounded, focus-contained aside at every entry point: first setup, Add and Edit. */
-export function CustomApiDialog({
-  children,
-  label = m.accountsCustomApiDialogLabel(),
-  onClose,
-}: {
-  children: ReactNode;
-  label?: string;
-  onClose: () => void;
-}) {
-  const root = useRef<HTMLDivElement>(null);
-  useModalKeys(root, onClose);
-  return createPortal(
-    <div className="fm-custom-overlay">
-      <div
-        ref={root}
-        className="fm-custom-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-      >
-        {children}
-      </div>
-    </div>,
-    document.body,
   );
 }
