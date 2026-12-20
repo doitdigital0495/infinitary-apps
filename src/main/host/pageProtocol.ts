@@ -594,6 +594,8 @@ export type ProtocolState = {
   frames: PageFrames;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
   picture?: (png: Buffer) => void;
+  /** Pointer inputs under way that keep the page's picture stream running (`whileStreamed`). */
+  streamHolds: number;
 };
 
 /**
@@ -662,6 +664,7 @@ export function protocolState(
       (sessionId) => prepareDocument(page, state, sessionId),
       holdUnprepared,
     ),
+    streamHolds: 0,
   };
   return state;
 }
@@ -804,7 +807,7 @@ export function protocolMessage(
     // the window keeps only the newest picture it has not drawn yet.
     void sendTo("Page.screencastFrameAck", { sessionId: params.sessionId }).catch(() => undefined);
     // Every frame is the picture's until its stream has stopped; streamCapture
-    // starts the watcher's stream again once the page is back at its own size.
+    // starts the page's own stream again once the page is back at its own size.
     if (state.picture) {
       state.picture(Buffer.from(String(params.data ?? ""), "base64"));
       return true;
@@ -974,7 +977,11 @@ export function layOut(send: ProtocolSend, state: ProtocolState): Promise<unknow
  * again once its document is in.
  */
 export function screencast(send: ProtocolSend, state: ProtocolState): void {
-  void send("Page.startScreencast", {
+  void startStream(send, state);
+}
+
+function startStream(send: ProtocolSend, state: ProtocolState): Promise<unknown> {
+  return send("Page.startScreencast", {
     format: "jpeg",
     quality: WATCH_QUALITY,
     maxWidth: state.size.width,
@@ -982,20 +989,64 @@ export function screencast(send: ProtocolSend, state: ProtocolState): void {
   }).catch(() => undefined);
 }
 
+/** Whether the page's own stream runs: a view watches it, or pointer input holds it. */
+function streamWanted(state: ProtocolState): boolean {
+  return state.watcher !== undefined || state.streamHolds > 0;
+}
+
 /**
- * Ask a watched page's picture stream again at the page's size now, as a
- * resize needs. Chrome refuses a second stream while one runs and goes on
- * drawing at the old size, so the running one stops first. A picture being
- * taken holds the stream until it is taken, then starts the watcher's again
- * at the size of that moment.
+ * Ask the page's picture stream again at the page's size now, as a resize
+ * needs. Chrome refuses a second stream while one runs and goes on drawing
+ * at the old size, so the running one stops first. A picture being taken
+ * holds the stream until it is taken, then starts it again at the size of
+ * that moment. A watcher that comes while pointer input holds the stream
+ * gets that stream's frames, so it too runs at the page's size.
  */
 export async function restream(send: ProtocolSend, state: ProtocolState): Promise<void> {
   const watcher = state.watcher;
-  if (!watcher || state.picture) return;
+  if (!streamWanted(state) || state.picture) return;
   await send("Page.stopScreencast").catch(() => undefined);
-  // A watcher that left or came anew during the stop, or a picture begun in
-  // it, already has the stream it needs.
-  if (state.watcher === watcher && !state.picture) screencast(send, state);
+  // A watcher that came anew during the stop, or a picture begun in it,
+  // already has the stream it needs.
+  if (state.picture || (state.watcher && state.watcher !== watcher)) return;
+  if (streamWanted(state)) screencast(send, state);
+}
+
+/**
+ * A view stopped watching the page: its stream stops, unless pointer input
+ * still holds it, which stops it as that input ends.
+ */
+export function streamUnwatched(send: ProtocolSend, state: ProtocolState): void {
+  if (!streamWanted(state)) void send("Page.stopScreencast").catch(() => undefined);
+}
+
+/**
+ * Run pointer input with the page's picture stream on. Chrome on Windows
+ * never draws a minimized window, and Chromium sends a page with more than
+ * three frames left undrawn at most one frame a second; a mouse move, a
+ * wheel and `pageDrawn` each wait for the page's next frame. Chromium draws
+ * a page whose picture is captured, so while the stream runs the page gets
+ * every frame and its window stays minimized. A stream already running, for
+ * a watcher or a picture, is left as it is; one this starts stops once the
+ * last input holding it ends and no view watches.
+ */
+export async function whileStreamed<T>(
+  send: ProtocolSend,
+  state: ProtocolState,
+  run: () => Promise<T>,
+): Promise<T> {
+  state.streamHolds += 1;
+  try {
+    if (state.streamHolds === 1 && !state.watcher && !state.picture) {
+      await startStream(send, state);
+    }
+    return await run();
+  } finally {
+    state.streamHolds -= 1;
+    if (!streamWanted(state) && !state.picture) {
+      await send("Page.stopScreencast").catch(() => undefined);
+    }
+  }
 }
 
 /** How long a wait for the page to draw lasts before it goes on anyway, since a page Chrome stopped drawing never answers. */
@@ -1071,7 +1122,8 @@ async function streamPicture(
  * one frame; an element is cut from one; a whole page is scrolled to its
  * top, laid out at its picture's size for one frame, then put back at its
  * own size and scroll position. Nothing brings the window onto the screen,
- * and a watched page's stream starts again once the page is as it was.
+ * and the page's own stream, for a watcher or held by pointer input, starts
+ * again once the page is as it was.
  */
 export async function streamCapture(
   send: ProtocolSend,
@@ -1099,7 +1151,7 @@ export async function streamCapture(
     // picture's size, and only a frame at that size is taken.
     return answer(await wholePage(send, state, signal));
   } finally {
-    if (state.watcher) screencast(send, state);
+    if (streamWanted(state)) screencast(send, state);
   }
 }
 

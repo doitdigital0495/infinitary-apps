@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "browser-pointer-fast-on-windows",
+      "kind": "fix",
+      "title": "On a Windows PC, a crewmate's clicks and hovers in Google Chrome and Microsoft Edge answer at once",
+      "body": "On a Windows PC, a crewmate clicking, hovering, dragging or scrolling a page in a task's browser in Google Chrome or Microsoft Edge now gets its answer about as fast as a key press. Before, each click or hover could take two seconds or more. The browser's window stays out of sight as before.",
+      "area": "crewmates",
+      "noPicture": "Nothing on screen changes: the crewmate's click or hover answers sooner, and the browser's window stays minimized.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

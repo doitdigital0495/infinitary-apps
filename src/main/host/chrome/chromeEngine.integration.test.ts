@@ -111,6 +111,23 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
   "/show": `<!doctype html><title>Show</title><p id="v"></p><script>document.getElementById("v").textContent = "stored " + localStorage.getItem("session")</script>`,
   "/presses": `<!doctype html><title>Presses</title><style>button,div{display:block;width:200px;height:80px;border:0}</style><button id="press" style="background:#30a46c" onclick="window.clicks += 1">Press</button><div id="onto" role="button" aria-label="Onto" style="background:#e5484d"></div><script>window.clicks = 0; window.drops = 0; let from = ""; addEventListener("mousedown", (event) => { from = event.target.id }); addEventListener("mouseup", (event) => { if (from === "press" && event.target.id === "onto") window.drops += 1; from = "" })</script>`,
+  // A busy page, drawing a frame of its own every frame as a web app's page
+  // does, that counts the input reaching each of its parts: pointer moves
+  // over two spots, clicks on the first, a drag from it to the second, keys,
+  // and the scrolls of a list beside them, whose wheel moves neither spot.
+  "/pointer": `<!doctype html><title>Pointer</title><style>body{margin:0} .spot{width:300px;height:120px;margin:20px;background:#30a46c} #list{position:fixed;left:400px;top:0;width:600px;height:800px;overflow:auto} #list div{height:4000px}</style>
+<div class="spot" id="here" role="button" aria-label="Here"></div><div class="spot" id="there" role="button" aria-label="There"></div><p id="tick"></p><div id="list"><div></div></div>
+<script>
+window.counts = { here: 0, there: 0, clicks: 0, drags: 0, keys: 0, scrolls: 0 };
+let held = false;
+for (const id of ["here", "there"]) document.getElementById(id).addEventListener("mousemove", () => { counts[id]++; });
+document.getElementById("here").addEventListener("click", () => { counts.clicks++; });
+document.getElementById("here").addEventListener("mousedown", () => { held = true; });
+addEventListener("mouseup", (event) => { if (held && event.target.id === "there") counts.drags++; held = false; });
+addEventListener("keydown", () => { counts.keys++; });
+document.getElementById("list").addEventListener("scrollend", () => { counts.scrolls++; });
+let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();
+</script>`,
 };
 
 /**
@@ -648,6 +665,101 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       ok: false,
       code: "ERR_BLOCKED_BY_CLIENT",
     });
+    page.close();
+  });
+
+  // The goal: on Windows a crewmate's click and hover in installed Chrome
+  // answer about as fast as a key press, with the page's window still
+  // minimized. Chrome there never draws a minimized window, so a busy page
+  // soon gets about one frame a second, and the wait for the page to draw,
+  // each mouse move and each wheel wait for its next frame.
+  it("answers a hover, click, drag and wheel on a busy page about as fast as a key press, its window minimized", async () => {
+    const { open } = await opening();
+    const running = engine();
+    const page = await running.open(open);
+    await page.load(local("/pointer"));
+    const reading = running.pages()[0];
+    if (!reading) throw new Error("no page");
+    const counts = async (): Promise<Record<string, number>> =>
+      JSON.parse(String(await reading.evaluate("JSON.stringify(window.counts)")));
+    const centre = async (name: string): Promise<{ x: number; y: number }> => {
+      const box = await page.box(await targetNamed(page, name, "button"));
+      if (!box) throw new Error(`${name} has no box`);
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    // A drag's fourteen moves and a scroll's own end take longer than one move.
+    const bound = (action: string): number =>
+      action === "drag" || action === "scroll" ? 1_000 : 500;
+    /** One input, timed alone: it answers within its bound, the count it should raise rises, and the window stays minimized. */
+    const timed = async (action: string, count: string, run: () => Promise<unknown>) => {
+      const before = (await counts())[count] ?? 0;
+      const at = performance.now();
+      await run();
+      const ms = Math.round(performance.now() - at);
+      const row = {
+        action,
+        ms,
+        landed: ((await counts())[count] ?? 0) > before,
+        shown: await reading.shown(),
+      };
+      // The run's own transcript of each input's time, read on the computer that ran it.
+      console.info(JSON.stringify(row));
+      expect({ action, slow: ms >= bound(action), landed: row.landed }).toEqual({
+        action,
+        slow: false,
+        landed: true,
+      });
+      // On Linux a window manager brings Chrome's minimized window out at the
+      // first mouse press, with or without the picture stream: a defect of its
+      // own, outside the wait this case times.
+      if (process.platform !== "linux")
+        expect({ action, shown: row.shown }).toEqual({ action, shown: false });
+    };
+    // As between a crewmate's commands, the page draws frames nobody sees,
+    // which on Windows holds it to about one frame a second.
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    for (let round = 0; round < 3; round++) {
+      const here = await centre("Here");
+      const there = await centre("There");
+      const from = await targetNamed(page, "Here", "button");
+      const to = await targetNamed(page, "There", "button");
+      await timed("hover", "here", () => page.hover(here));
+      await timed("hover", "there", () => page.hover(there));
+      await timed("click", "clicks", () => page.click(here));
+      await timed("key", "keys", () => page.press("Escape"));
+      await timed("drag", "drags", () => page.drag(from, to));
+      await timed("scroll", "scrolls", () => page.scroll("down"));
+      await timed("scroll", "scrolls", () => page.scroll("up"));
+    }
+    // Chrome drops a pointer event that reaches a new document before its first frame.
+    await page.load(local("/pointer"));
+    const fresh = await centre("Here");
+    await timed("click on a new document", "clicks", () => page.click(fresh));
+    page.close();
+  });
+
+  // While a view watches the page, a crewmate's hover and click leave the
+  // view's stream running at the page's size.
+  it("keeps a watched page's pictures coming through a crewmate's hover and click", async () => {
+    const { open } = await opening();
+    const page = await engine().open(open);
+    await page.load(local("/pointer"));
+    const frames: string[] = [];
+    const stop = page.watch((frame) => {
+      const drawn = jpegSize(Buffer.from(frame.data, "base64"));
+      frames.push(drawn ? `${drawn.width}x${drawn.height}` : "");
+    });
+    await until(() => frames.length > 0 || undefined);
+    const box = await page.box(await targetNamed(page, "Here", "button"));
+    if (!box) throw new Error("Here has no box");
+    const here = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    await page.hover(here);
+    await page.click(here);
+    const after = frames.length;
+    // The busy page draws every frame, so a running stream keeps sending.
+    await until(() => frames.length > after + 2 || undefined);
+    stop();
+    expect(new Set(frames.slice(after))).toEqual(new Set(["1280x800"]));
     page.close();
   });
 
