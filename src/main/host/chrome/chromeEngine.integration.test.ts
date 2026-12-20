@@ -107,7 +107,7 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
   "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
   "/show": `<!doctype html><title>Show</title><p id="v"></p><script>document.getElementById("v").textContent = "stored " + localStorage.getItem("session")</script>`,
-  "/presses": `<!doctype html><title>Presses</title><style>div{width:200px;height:80px}</style><div role="button" aria-label="Press" style="background:#30a46c"></div><div role="button" aria-label="Onto" style="background:#e5484d"></div><script>window.presses = 0; addEventListener("mousedown", () => { window.presses += 1 })</script>`,
+  "/presses": `<!doctype html><title>Presses</title><style>button,div{display:block;width:200px;height:80px;border:0}</style><button id="press" style="background:#30a46c" onclick="window.clicks += 1">Press</button><div id="onto" role="button" aria-label="Onto" style="background:#e5484d"></div><script>window.clicks = 0; window.drops = 0; let from = ""; addEventListener("mousedown", (event) => { from = event.target.id }); addEventListener("mouseup", (event) => { if (from === "press" && event.target.id === "onto") window.drops += 1; from = "" })</script>`,
 };
 
 /**
@@ -402,8 +402,8 @@ async function until<T>(read: () => T | undefined | Promise<T | undefined>): Pro
 
 /**
  * Whether the page's window is out once a press has had time to bring it
- * out: a window manager answers Chrome's ask within a few milliseconds, and
- * Chrome reads its window's state back from the display server later still.
+ * out: the window manager answers Chrome's ask, and Chrome reads its window's
+ * state back from the display server, only after the press has answered.
  */
 async function shownOnceSettled(reading: ChromePageReading): Promise<boolean> {
   await new Promise((resolve) => setTimeout(resolve, 500));
@@ -510,11 +510,13 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     page.close();
   });
 
-  // INA-363's goal: on Linux each press in a page brought Chrome's minimized
-  // window out and gave it the keyboard, as Chrome there asks the window
+  // INA-363's goal: on Linux a press in a page could bring Chrome's minimized
+  // window out and give it the keyboard, as Chrome there asks the window
   // manager at a press; Mac and Windows never did. Each press here is one of
   // the three ways a press reaches a page: a crewmate's click, its drag and
-  // the person's own press while they hold the browser.
+  // the person's own press while they hold the browser. Each still does what
+  // it did: the click and the person's press click the button, and the drag
+  // lets go on the place it was dragged to.
   it("keeps its window minimized through a click, a drag and the person's own press", async () => {
     const { open } = await opening();
     const running = engine();
@@ -524,29 +526,34 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     if (!reading) throw new Error("no page");
     await press(page, "Press");
     expect(await shownOnceSettled(reading)).toBe(false);
+    expect(await reading.evaluate("window.clicks")).toBe(1);
     expect(await page.drag(await targetNamed(page, "Press"), await targetNamed(page, "Onto"))).toBe(
       true,
     );
     expect(await shownOnceSettled(reading)).toBe(false);
-    for (const type of ["down", "up"] as const) {
-      await page.input({
+    expect(await reading.evaluate("[window.drops, window.clicks].join()")).toBe("1,1");
+    const box = await page.box(await targetNamed(page, "Press", "button"));
+    if (!box) throw new Error("Press has no box");
+    const pointer = (type: "down" | "up") =>
+      page.input({
         kind: "pointer",
         type,
-        x: 100,
-        y: 40,
+        x: box.x + box.width / 2,
+        y: box.y + box.height / 2,
         button: "left",
         clickCount: 1,
         modifiers: 0,
       });
-    }
+    // The view sends the release as the person lets go, never waiting for the press's answer.
+    await Promise.all([pointer("down"), pointer("up")]);
     expect(await shownOnceSettled(reading)).toBe(false);
-    expect(await reading.evaluate("window.presses")).toBe(3);
+    expect(await reading.evaluate("window.clicks")).toBe(2);
     page.close();
   });
 
   // The window the host brings out for a passkey's prompt is the person's
   // until the host puts it back: a press there leaves it out. Only Linux
-  // puts a window back after a press.
+  // minimizes a window again after a press.
   it.runIf(process.platform === "linux")(
     "leaves a window the host brought out where it is at a press",
     async () => {
@@ -559,7 +566,7 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
       await page.showWindow?.(true);
       await press(page, "Press");
       expect(await shownOnceSettled(reading)).toBe(true);
-      expect(await reading.evaluate("window.presses")).toBe(1);
+      expect(await reading.evaluate("window.clicks")).toBe(1);
       page.close();
     },
   );

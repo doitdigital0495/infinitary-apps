@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "4d4d99b10c9f6c88"
+    "78b71378192623d3"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -49,7 +49,8 @@ Il démarre vide et déconnecté de tout, séparé de votre propre navigateur, s
 Quand Google Chrome ou Microsoft Edge est installé sur cet ordinateur, le navigateur de la tâche s’exécute dedans, séparé de la même façon ; sinon, il utilise celui d’Infinitary.
 Sur un ordinateur géré par votre organisation, son administrateur peut imposer Chrome ou Edge : chaque navigateur démarre alors avec un profil neuf, sous la stratégie de navigateur de l’organisation, et si aucun n’est utilisable, le navigateur ne s’ouvre pas, et l’équipier et l’onglet Navigateur disent pourquoi.
 Sa fenêtre reste réduite, et les images que l’équipier prend de la page ne l’amènent jamais sur votre écran.
-Elle peut apparaître un instant quand un site ouvre une deuxième page, et sous Linux aussi quand le navigateur s’ouvre et à chaque clic dans la page.
+Elle peut apparaître un instant quand un site ouvre une deuxième page, et sous Linux aussi quand le navigateur s’ouvre.
+Sous Linux, un clic dans la page peut aussi la faire passer au premier plan et lui donner le clavier, et Infinitary demande alors à Chrome de la réduire à nouveau.
 Rien de ce que demande une page ne s’ouvre dans votre propre navigateur ni dans une autre app.
 Une connexion qui tente d’ouvrir une app de votre ordinateur, comme un authentificateur, est refusée elle aussi.
 Quand vous avez le contrôle, la ligne sous la barre d’adresse le dit : connectez-vous autrement, par exemple avec un code.

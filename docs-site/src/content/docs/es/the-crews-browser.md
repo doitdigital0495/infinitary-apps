@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "4d4d99b10c9f6c88"
+    "78b71378192623d3"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -49,7 +49,8 @@ Empieza vacío y sin sesión iniciada en nada, separado de tu propio navegador, 
 Cuando Google Chrome o Microsoft Edge está instalado en esa computadora, el navegador de la tarea se ejecuta en él, separado de la misma forma; si no, usa el de Infinitary.
 En una computadora que administra tu organización, su administrador puede exigir Chrome o Edge: entonces cada navegador empieza con un perfil nuevo bajo la política de navegador de la organización y, si ninguno se puede usar, el navegador no se abre, y el tripulante y la pestaña Navegador dicen por qué.
 Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nunca la traen a tu pantalla.
-Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador y con cada clic en la página.
+Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador.
+En Linux, un clic en la página también puede traerla al frente y darle el teclado, y entonces Infinitary le pide a Chrome que la vuelva a minimizar.
 Nada de lo que pide una página se abre en tu propio navegador ni en otra app.
 También se rechaza un inicio de sesión que intenta abrir una app de tu computadora, como un autenticador.
 Mientras tienes el control, la línea bajo la barra de direcciones lo dice: inicia sesión de otra forma, como con un código.

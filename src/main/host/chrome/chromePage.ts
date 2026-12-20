@@ -141,8 +141,8 @@ export type ChromePageInput = {
   showWindow: (shown: boolean) => Promise<void>;
   /**
    * What runs once Chrome has answered each mouse press in the page, before
-   * the press answers its sender: on Linux, putting back the window the
-   * press brought out (`pressRaisesWindow`).
+   * the press answers its sender: on Linux, asking Chrome to minimize again
+   * the window the press can bring out (`pressRaisesWindow`).
    */
   pressed?: () => Promise<void>;
   /**

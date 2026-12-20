@@ -4,9 +4,9 @@
       "id": "chrome-linux-click-keeps-window-minimized",
       "kind": "fix",
       "area": "crewmates",
-      "title": "On Linux, a click in a task's browser in Google Chrome no longer brings Chrome's window onto the screen",
-      "body": "When a task's browser runs in Google Chrome on Linux, each click in its page, the crewmate's or yours while you have control, brought Chrome's minimized window onto the screen and took the keyboard from the app you were using. The window now goes back as soon as the click reaches the page, so it shows for an instant at most, as it already stayed minimized on Windows and macOS.",
-      "noPicture": "The fix keeps Chrome's own window off the screen; nothing in Infinitary's windows looks different.",
+      "title": "On Linux, Infinitary asks Google Chrome to minimize its window again after a click in a task's browser",
+      "body": "When a task's browser runs in Google Chrome on Linux, a click in its page, the crewmate's or yours while you have control, could bring Chrome's minimized window forward, give it the keyboard and leave it there. Infinitary now asks Chrome to minimize the window again right after each click; the window can still come forward first, and how quickly it goes depends on your desktop. On Windows and macOS the window already stays minimized.",
+      "noPicture": "The change asks Chrome to minimize its own window again; nothing in Infinitary's windows looks different.",
       "docsSite": [
         "the-crews-browser"
       ],
