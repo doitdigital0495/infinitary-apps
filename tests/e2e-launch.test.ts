@@ -1,13 +1,14 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
 import { createQuotaFetcher } from "../src/core/quota/fetchQuota";
-import { QuotaTransportError } from "../src/core/quota/http";
+import { createQuotaHttp, QuotaTransportError } from "../src/core/quota/http";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { copilotUsageUrl } from "../src/core/quota/providers/copilot";
 import { readStandIns } from "../src/core/standIns";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
+import { CLOSED_ORIGIN, closedProvidersScript } from "./e2e/closedProviders";
 import { builtAppDir, hermeticEnv } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -130,6 +131,60 @@ describe("the hermetic environment", () => {
       await read();
 
       expect(asked).toEqual(["http://127.0.0.1:9"]);
+    },
+  );
+});
+
+/**
+ * A packaged launch reads none of the stand-in settings above, so its own
+ * entry moves every provider's address in its process
+ * (`closedProvidersScript`). This task's goal: no allowance read of a
+ * packaged launch reaches the provider on a made-up sign-in.
+ */
+describe("a packaged launch's entry", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it.each(
+    QUOTA_PROVIDERS.filter((provider) => provider.sensed).flatMap((provider) => [
+      [provider.label, "subscription", provider] as const,
+      [provider.label, "key", provider] as const,
+    ]),
+  )(
+    "asks a port nothing listens on for the allowance of a %s %s",
+    async (label, signIn, { quotaId, piId }) => {
+      const asked: string[] = [];
+      vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+        asked.push(new URL(input instanceof Request ? input.url : input).origin);
+        throw new TypeError("fetch failed");
+      });
+      vi.stubGlobal("WebSocket", globalThis.WebSocket);
+      new Function(closedProvidersScript())();
+      const read = createQuotaFetcher({
+        auth: {
+          accounts: () => [
+            {
+              accountId: "acct_seeded",
+              accountLabel: "Personal",
+              quotaId,
+              piId,
+              providerLabel: label,
+            },
+          ],
+          resolve: async () => ({
+            apiKey: "made-up-sign-in",
+            usingOAuth: signIn === "subscription",
+          }),
+        },
+        http: createQuotaHttp(),
+        models: () => [],
+        endpoints: readStandIns(true, process.env).quotaEndpoints,
+      });
+
+      await read();
+
+      expect(asked).toEqual([CLOSED_ORIGIN]);
     },
   );
 });
