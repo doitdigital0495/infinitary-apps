@@ -543,31 +543,23 @@ describe("moving the first mate to a computer that runs work", () => {
     ownRecord(to);
     let stopped = false;
     const afterStop: string[] = [];
-    const { outgoing, progress, handOvers, held } = move(old, to, {
-      quiesce: async () => {
-        stopped = true;
-        throw new Error(HOME_MOVE_WORDS.quotaNotQuiet);
-      },
-      ask: async (_id, channel, args) => {
-        if (stopped) afterStop.push(channel);
-        const answer = await to.incoming.answer(
-          channel as HomeMoveOrderChannel,
-          JSON.parse(JSON.stringify(args)),
-        );
-        return JSON.parse(JSON.stringify(answer));
-      },
-    });
+    const ask = async (_id: string, channel: string, args: unknown) => {
+      if (stopped) afterStop.push(channel);
+      const sent = structuredClone(args);
+      return structuredClone(
+        await to.incoming.answer(channel as HomeMoveOrderChannel, sent as never),
+      );
+    };
+    const quiesce = async () => {
+      stopped = true;
+      throw new Error(HOME_MOVE_WORDS.quotaNotQuiet);
+    };
+    const { outgoing, progress, handOvers, held } = move(old, to, { quiesce, ask });
     await outgoing.start("mini");
-    expect(await finished(progress)).toEqual(
-      expect.objectContaining({
-        stage: "failed",
-        text: HOME_MOVE_WORDS.failedAfterStop("Mac mini", HOME_MOVE_WORDS.quotaNotQuiet),
-      }),
-    );
-    expect(held).toEqual([HOME_MOVE_WORDS.holding("Mac mini")]);
-    expect(handOvers).toEqual([null]);
-    expect(afterStop).not.toContain(HOME_PACK_ORDER);
-    expect(afterStop).not.toContain(HOME_ARRIVE_ORDER);
+    const text = HOME_MOVE_WORDS.failedAfterStop("Mac mini", HOME_MOVE_WORDS.quotaNotQuiet);
+    expect(await finished(progress)).toEqual(expect.objectContaining({ stage: "failed", text }));
+    expect([held, handOvers]).toEqual([[HOME_MOVE_WORDS.holding("Mac mini")], [null]]);
+    expect(afterStop.filter((c) => c === HOME_PACK_ORDER || c === HOME_ARRIVE_ORDER)).toEqual([]);
     expect(readFileSync(join(to.homeData, "firstmate.db"), "utf8")).toBe("the mini's own record");
   });
 
