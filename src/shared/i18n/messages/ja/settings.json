@@ -1978,6 +1978,7 @@
   "settingsSharingRecordsWaitingNewest": "送信待ちの判断記録（{total}件中、最新の{shown}件）",
   "settingsSharingTerms": "規約",
   "settingsSharingUpdateCheck": "診断の設定にかかわらず、アップデートの確認では、このコンピューターの Infinitary が今日と今月すでに確認したかどうかも Infinitary Labs に伝わります。Infinitary を使っているコンピューターの台数を数えるためで、ID は含まれません。",
+  "settingsSharingUpdateCheckOwnFeed": "診断の設定にかかわらず、アップデートの確認が読むのは、一等航海士がいるコンピューターのアップデートフィードだけで、Infinitary Labs のものは読みません。このコンピューターの Infinitary が今日と今月すでに確認したかどうかをそのフィードに伝え、アプリを使っているコンピューターの台数を数えます。ID は含まれません。",
   "settingsSharingWhatWouldLeave": "{place} から送られる内容",
   "settingsSoundAmbientMusic": "アンビエント音楽",
   "settingsSoundAmbientMusicDescription": "あなたのコンピューターで再生しながらプロシージャル生成する穏やかな音楽なので、ループしません。乗組員の動きに合わせて変わり、あなたを待つものがあるとチャイムが鳴ります。",

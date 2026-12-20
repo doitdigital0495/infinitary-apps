@@ -7204,6 +7204,7 @@
     <string name="settingsSharingRecordsWaitingNewest">Entscheidungsaufzeichnungen, die auf das Senden warten (die neuesten %1$s von %2$s)</string>
     <string name="settingsSharingTerms">Die Bedingungen</string>
     <string name="settingsSharingUpdateCheck">Unabhängig von Diagnose teilt die Suche nach Updates Infinitary Labs außerdem mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit Infinitary Labs zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">Unabhängig von Diagnose liest die Suche nach Updates nur den Update-Feed des Computers, auf dem dein erster Offizier lebt, nie den von Infinitary Labs. Sie teilt diesem Feed mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit er zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.</string>
     <string name="settingsSharingWhatWouldLeave">Was %1$s verlassen würde</string>
     <string name="settingsSoundAmbientMusic">Ambient-Musik</string>
     <string name="settingsSoundAmbientMusicDescription">Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.</string>

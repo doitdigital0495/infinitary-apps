@@ -21,7 +21,7 @@ import type { TaskRecord } from "../storage/taskRecordTypes";
 import type { TaskService } from "../tasks/taskService";
 import type { TaskTimeline } from "../tasks/taskTimeline";
 import { readLinuxInstallation } from "../update/linuxInstall";
-import { releaseSource } from "../update/releaseSource";
+import { BRAND_REPOSITORY } from "../../shared/brand";
 import { resolveUpdateChannel } from "../update/updateChannels";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { FeedbackDiagnostics, FeedbackTaskFacts } from "./diagnostics";
@@ -250,7 +250,7 @@ export function startHomeFeedback(parts: {
   const { app } = host;
   const system = thisDeviceSystem();
   return homeFeedbackHost({
-    repository: releaseSource.repository,
+    repository: BRAND_REPOSITORY,
     app: {
       version: app.version,
       channel: () => resolveUpdateChannel(app.userDataDir, app.version),

@@ -2052,6 +2052,7 @@
   "settingsSharingRecordsWaitingNewest": "Registros de decisões aguardando envio (os {shown} mais recentes de {total})",
   "settingsSharingTerms": "Os termos",
   "settingsSharingUpdateCheck": "Seja qual for o Diagnóstico, a verificação de atualizações também informa à Infinitary Labs se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.",
+  "settingsSharingUpdateCheckOwnFeed": "Seja qual for o Diagnóstico, a verificação de atualizações lê apenas o feed de atualizações do computador onde seu imediato mora, nunca o da Infinitary Labs. Ela informa a esse feed se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.",
   "settingsSharingWhatWouldLeave": "O que sairia de {place}",
   "settingsSoundAmbientMusic": "Música ambiente",
   "settingsSoundAmbientMusicDescription": "Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.",

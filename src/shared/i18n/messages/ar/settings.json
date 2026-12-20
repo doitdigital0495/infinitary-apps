@@ -2163,6 +2163,7 @@
   "settingsSharingRecordsWaitingNewest": "سجلات القرارات بانتظار الإرسال (أحدث {shown} من {total})",
   "settingsSharingTerms": "الشروط",
   "settingsSharingUpdateCheck": "أيًّا كان إعداد التشخيص، يُخبر التحقق من وجود تحديثات Infinitary Labs أيضًا بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي تُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.",
+  "settingsSharingUpdateCheckOwnFeed": "أيًّا كان إعداد التشخيص، لا يقرأ التحقق من وجود تحديثات إلا موجز التحديثات على الحاسوب الذي يقيم عليه نائب القبطان، ولا يقرأ موجز Infinitary Labs أبدًا. ويُخبر ذلك الموجز بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.",
   "settingsSharingWhatWouldLeave": "ما الذي سيخرج من {place}",
   "settingsSoundAmbientMusic": "موسيقى هادئة",
   "settingsSoundAmbientMusicDescription": "موسيقى هادئة تُولَّد إجرائيًا على حاسوبك أثناء تشغيلها، فلا تتكرر أبدًا. تتبع الطاقم وترن نغمة عندما ينتظرك شيء.",

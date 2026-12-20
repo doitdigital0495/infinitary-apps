@@ -20,6 +20,7 @@
     ".github/workflows/ci.yml",
     ".github/workflows/claude-managed-tier.yml",
     ".github/workflows/docs-site.yml",
+    ".github/workflows/feedback-labels.yml",
     ".github/workflows/fork-release.yml",
     ".github/workflows/installed-browser-policy.yml",
     ".github/workflows/journeys.yml",

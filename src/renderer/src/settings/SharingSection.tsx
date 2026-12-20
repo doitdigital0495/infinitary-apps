@@ -15,6 +15,7 @@ import {
   type SharingPreview,
   type SharingView,
 } from "@shared/sharing";
+import { BRAND_DETACHED } from "@shared/brand";
 import { PRIVACY_POLICY_PAGE } from "@shared/sitePages";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -166,7 +167,7 @@ export function SharingSectionView({
           data-sharing-update-check
           style={{ margin: 0, fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
         >
-          {m.settingsSharingUpdateCheck()}
+          {BRAND_DETACHED ? m.settingsSharingUpdateCheckOwnFeed() : m.settingsSharingUpdateCheck()}
         </p>
         <div data-sharing-privacy>
           <Button

@@ -1,12 +1,12 @@
 name: Ask a question
-description: How to do something in Infinitary, or why it works the way it does.
+description: How to do something in Miko Crew, or why it works the way it does.
 labels: ["question", "needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        A maintainer usually answers within two working days.
-        The guide at https://docs.getinfinitary.com may already answer it.
+        The maintainer reads each question.
+        The pages under `docs/` in this repository may already answer it.
   - type: textarea
     id: question
     attributes:

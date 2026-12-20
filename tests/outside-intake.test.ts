@@ -17,6 +17,7 @@ import {
 } from "../scripts/waiting-on-author.mjs";
 import { FEEDBACK_FORM } from "../src/core/feedback/diagnostics";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
+import brand from "../packaging/brand.json" with { type: "json" };
 
 // Piece 2 of INF-6358's approved plan (docs/public-ci.md, "Intake"): issue
 // forms sort each arrival, a maintainer's reply mark sets labels and closes,
@@ -542,15 +543,26 @@ describe("the issue forms", () => {
     ]);
   });
 
-  it("turns blank issues off and sends security reports to the private address", () => {
+  it("turns blank issues off and sends security reports to GitHub's private vulnerability reporting", () => {
     const config = loadYamlFile(`${folder}/config.yml`) as {
       blank_issues_enabled: boolean;
-      contact_links: { about: string }[];
+      contact_links: { url: string; about: string }[];
     };
     expect(config.blank_issues_enabled).toBe(false);
-    const address = /help@getinfinitary\.com/;
-    expect(readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8")).toMatch(address);
-    expect(config.contact_links.map((link) => link.about).join("\n")).toMatch(address);
+    const advisories = new RegExp(
+      `^https://github\\.com/${brand.repository}/security/advisories/new$`,
+    );
+    expect(config.contact_links.map((link) => link.url)).toEqual([
+      expect.stringMatching(advisories),
+    ]);
+    const contributing = readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8");
+    expect(contributing).toContain(
+      `https://github.com/${brand.repository}/security/advisories/new`,
+    );
+    // The fork names no mailbox of the project it was made from.
+    expect(contributing + config.contact_links.map((link) => link.about).join("\n")).not.toMatch(
+      /help@getinfinitary\.com/,
+    );
   });
 });
 

@@ -3,37 +3,19 @@ import { describe, expect, it } from "vitest";
 import { readerFormatPage } from "./AllowanceReaderSheet";
 
 /**
- * The allowance reader sheet links the docs site's section on the JSON a
- * reader prints, in the person's language.
- * Each language's page must keep the section, or the link lands at the top
- * of the page: a translated heading names its id as `{#id}`, and an English
- * heading's id is its words in lowercase joined by hyphens.
+ * The allowance reader sheet links the repository's own docs section on the JSON a reader prints (the fork's
+ * captain asked for the one docs link to land on a page in the repository, INA-256): the section must exist
+ * there and show the JSON.
  */
-
-const LANGUAGES = ["en", "ar", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"];
-
 describe("the reader sheet's docs link", () => {
-  it("names the page in the person's language", () => {
-    expect(readerFormatPage("en")).toBe(
-      "https://docs.getinfinitary.com/subscriptions-and-quota/#claude-code-access-through-a-hub",
-    );
-    expect(readerFormatPage("zh-Hans")).toBe(
-      "https://docs.getinfinitary.com/zh-hans/subscriptions-and-quota/#claude-code-access-through-a-hub",
-    );
-  });
-
-  it.each(LANGUAGES)("lands on a section the %s page has, which shows the JSON", (language) => {
-    const address = new URL(readerFormatPage(language));
-    const file = new URL(
-      `../../../../docs-site/src/content/docs${address.pathname.replace(/\/$/, "")}.md`,
-      import.meta.url,
-    );
-    const page = readFileSync(file, "utf8");
+  it("lands on the repository's docs/quota.md section that shows the JSON", () => {
+    const address = new URL(readerFormatPage());
+    expect(address.pathname).toMatch(/\/blob\/main\/docs\/quota\.md$/);
+    const page = readFileSync(new URL("../../../../docs/quota.md", import.meta.url), "utf8");
     const id = address.hash.slice(1);
-    const headings = page.split("\n").filter((line) => line.startsWith("#"));
-    const heading = headings.find(
+    const heading = page.split("\n").find(
       (line) =>
-        line.endsWith(`{#${id}}`) ||
+        /^#{1,3} /.test(line) &&
         line
           .replace(/^#+\s*/, "")
           .toLowerCase()

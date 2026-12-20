@@ -19,6 +19,16 @@ import { catalogFor, ENTRIES, RELEASES } from "./testCatalog";
  * recorded with it.
  */
 
+// The fork's setting (src/shared/brand.ts) detaches the note from the project it was made from; the
+// star ask's own tests run as that project's build, and the fork's words have a describe of their own.
+const brand = vi.hoisted(() => ({ detached: false }));
+vi.mock("@shared/brand", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@shared/brand")>()),
+  get BRAND_DETACHED() {
+    return brand.detached;
+  },
+}));
+
 const RELEASE_TITLE = /^What’s new in |^Your app is updated$|^Your alpha is now stable$/;
 
 function setup(profile: "fresh" | "legacy" = "legacy") {
@@ -290,6 +300,24 @@ describe("the star ask", () => {
     expect(signedIn.top()?.title).toBe("What’s new in stable 0.1.27");
     expect(signedIn.top()?.body).not.toContain(ASK);
     expect(signedIn.tracking().starAsk).toBeUndefined();
+  });
+});
+
+describe("a fork's note", () => {
+  it("asks for no star and names no account on X, however many tasks the crew finished", () => {
+    brand.detached = true;
+    try {
+      const f = setup();
+      f.seed("0.1.25");
+      f.settings.setFirstRun({ ...f.settings.getFirstRun(), thirdCrewmateDoneAt: f.now() });
+      f.launch("0.1.27");
+      expect(f.top()?.title).toBe("What’s new in stable 0.1.27");
+      expect(f.top()?.body).not.toContain('data-star-ask=""');
+      expect(f.top()?.body).not.toContain("x.com/getinfinitary");
+      expect(f.tracking().starAsk).toBeUndefined();
+    } finally {
+      brand.detached = false;
+    }
   });
 });
 

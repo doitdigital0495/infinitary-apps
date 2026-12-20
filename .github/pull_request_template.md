@@ -1,1 +1,1 @@
-<!-- Say why this change is needed, what it changes, and how you checked it. Raise it with Infinitary at the Careful rigor level, which writes its record into this description (CONTRIBUTING.md, "Infinitary's Careful review"). -->
+<!-- Say why this change is needed, what it changes, and how you checked it. See CONTRIBUTING.md for how a change is checked. -->

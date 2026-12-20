@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-own-links",
+      "reason": "Fork-only: the fork's feedback, help and project links go to its own repository and Settings says its update check reads only the home's own feed; the project's own builds and release notes are unchanged."
+    }
+  ]
+}

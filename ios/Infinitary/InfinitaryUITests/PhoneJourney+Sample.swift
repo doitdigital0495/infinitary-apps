@@ -88,7 +88,7 @@ extension PhoneJourney {
         // site, then, once pressed, the whole address, and the page's heading shows it loaded the policy.
         if pad && ProcessInfo.processInfo.environment["INFINITARY_PHONE_SITE_VISIT"] == "1" {
             // src/shared/sitePages.ts, PRIVACY_POLICY_PAGE.
-            let policyPage = "https://getinfinitary.com/privacy/"
+            let policyPage = "https://github.com/doitdigital0495/miko-crew/blob/main/PRIVACY.md"
             app.typeKey("\n", modifierFlags: [])
             let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
             XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 20), "Return on General opens the privacy policy")

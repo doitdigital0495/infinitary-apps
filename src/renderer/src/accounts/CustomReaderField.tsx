@@ -1,5 +1,4 @@
 import { ALLOWANCE_READER_COMMAND_MAX } from "@shared/allowanceReader";
-import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect } from "react";
 import { focusWithRing } from "../design/focus";
@@ -65,9 +64,7 @@ export function CustomReaderField({
           className="fm-custom-link"
           data-custom-reader-format=""
           onClick={() =>
-            void window.infinitary.app
-              .openExternal(readerFormatPage(currentLanguage()))
-              .catch(() => {})
+            void window.infinitary.app.openExternal(readerFormatPage()).catch(() => {})
           }
         >
           {m.settingsReaderFormat()}

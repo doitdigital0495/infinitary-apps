@@ -6525,6 +6525,7 @@ object PhoneMessages {
     fun `settingsSharingRecordsWaitingNewest`(`shown`: String, `total`: String): String = PhoneWords.format("settingsSharingRecordsWaitingNewest", listOf(`shown`, `total`))
     fun `settingsSharingTerms`(): String = PhoneWords.format("settingsSharingTerms", listOf())
     fun `settingsSharingUpdateCheck`(): String = PhoneWords.format("settingsSharingUpdateCheck", listOf())
+    fun `settingsSharingUpdateCheckOwnFeed`(): String = PhoneWords.format("settingsSharingUpdateCheckOwnFeed", listOf())
     fun `settingsSharingWhatWouldLeave`(`place`: String): String = PhoneWords.format("settingsSharingWhatWouldLeave", listOf(`place`))
     fun `settingsSoundAmbientMusic`(): String = PhoneWords.format("settingsSoundAmbientMusic", listOf())
     fun `settingsSoundAmbientMusicDescription`(): String = PhoneWords.format("settingsSoundAmbientMusicDescription", listOf())

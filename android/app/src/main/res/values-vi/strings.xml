@@ -6977,6 +6977,7 @@
     <string name="settingsSharingRecordsWaitingNewest">Bản ghi quyết định đang chờ gửi (%1$s bản ghi mới nhất trong số %2$s)</string>
     <string name="settingsSharingTerms">Điều khoản</string>
     <string name="settingsSharingUpdateCheck">Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật vẫn cho Infinitary Labs biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật chỉ đọc nguồn cấp cập nhật của máy tính nơi thuyền phó của bạn đang chạy, không bao giờ đọc nguồn của Infinitary Labs. Nó cho nguồn cấp đó biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.</string>
     <string name="settingsSharingWhatWouldLeave">Những gì sẽ rời khỏi %1$s</string>
     <string name="settingsSoundAmbientMusic">Nhạc nền</string>
     <string name="settingsSoundAmbientMusicDescription">Nhạc dịu nhẹ, được tạo trực tiếp theo thuật toán trên máy tính của bạn khi phát nên không bao giờ lặp lại. Nhạc đi theo nhịp thủy thủ đoàn và ngân chuông khi có việc chờ bạn.</string>

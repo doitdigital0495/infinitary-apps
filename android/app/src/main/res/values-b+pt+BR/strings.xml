@@ -7431,6 +7431,7 @@
     <string name="settingsSharingRecordsWaitingNewest">Registros de decisões aguardando envio (os %1$s mais recentes de %2$s)</string>
     <string name="settingsSharingTerms">Os termos</string>
     <string name="settingsSharingUpdateCheck">Seja qual for o Diagnóstico, a verificação de atualizações também informa à Infinitary Labs se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">Seja qual for o Diagnóstico, a verificação de atualizações lê apenas o feed de atualizações do computador onde seu imediato mora, nunca o da Infinitary Labs. Ela informa a esse feed se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.</string>
     <string name="settingsSharingWhatWouldLeave">O que sairia de %1$s</string>
     <string name="settingsSoundAmbientMusic">Música ambiente</string>
     <string name="settingsSoundAmbientMusicDescription">Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.</string>

@@ -1,12 +1,12 @@
 name: Feedback from the app
-description: A problem or an idea that /feedback in Infinitary wrote for you.
+description: A problem or an idea that /feedback in Miko Crew wrote for you.
 labels: ["needs triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Infinitary's `/feedback` fills this in. Read it, change anything you like, and submit it.
-        A maintainer usually answers within two working days.
+        Miko Crew's `/feedback` fills this in. Read it, change anything you like, and submit it.
+        The maintainer reads each report.
   - type: textarea
     id: report
     attributes:
