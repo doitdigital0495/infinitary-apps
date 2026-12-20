@@ -285,8 +285,13 @@ async function packPlan(spec: string, workDir: string): Promise<PackPlan> {
   if (major !== undefined && Number(major) >= 11) return { ...base, spec };
   if (reading.type === "file" || reading.type === "remote") return { ...base, spec };
   if (REGISTRY_SPEC_TYPES.has(reading.type ?? "")) {
-    const archive = await registryArchive(running, reading, workDir).catch(() => undefined);
-    if (archive) return { ...base, spec: archive.url, expect: archive.expect };
+    const archive = await registryArchive(running, reading, workDir).catch((error) => {
+      if (error instanceof PluginSourceError) throw error;
+      // The raw failure can carry registry addresses and credentials, so it is not repeated.
+      // i18n-exempt: served to a model, never shown to a person
+      throw new PluginSourceError(`Could not look ${spec} up in its registry.`);
+    });
+    return { ...base, spec: archive.url, expect: archive.expect };
   }
   throw refuse();
 }
@@ -423,10 +428,16 @@ async function registryArchive(
   const url = dist?.tarball;
   const integrity = typeof dist?.integrity === "string" ? dist.integrity : undefined;
   const shasum = typeof dist?.shasum === "string" ? dist.shasum : undefined;
-  if (typeof url !== "string" || (!integrity && !shasum))
-    throw new Error("no archive or integrity");
-  if ((await readSpec(npm, url, workDir)).type !== "remote")
-    throw new Error("not an archive address");
+  if (typeof url !== "string" || (!integrity && !shasum)) {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(`Its registry lists no archive and checksum for ${name}.`);
+  }
+  if ((await readSpec(npm, url, workDir)).type !== "remote") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `Its registry names an address for ${name} that is not a plain archive.`,
+    );
+  }
   return { url, expect: { integrity, shasum } };
 }
 

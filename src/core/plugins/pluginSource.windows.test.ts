@@ -159,7 +159,7 @@ describe("an npm source on Windows", () => {
       npm.specType = "version";
       npm.urlType = "git";
       npm.viewed = manifest(tarball);
-      await expect(fetch("some-spec")).rejects.toThrow(REFUSED);
+      await expect(fetch("some-spec")).rejects.toThrow(/not a plain archive/);
       expect(packed()).toEqual([]);
     });
 
@@ -167,14 +167,23 @@ describe("an npm source on Windows", () => {
       npm.specType = "version";
       npm.urlType = "git";
       npm.viewed = manifest("https://github.com/acme/panel.git");
-      await expect(fetch("some-spec")).rejects.toThrow(REFUSED);
+      await expect(fetch("some-spec")).rejects.toThrow(/not a plain archive/);
       expect(packed()).toEqual([]);
     });
 
     it("never reaches pack when the registry lists neither an archive nor a checksum", async () => {
       npm.specType = "version";
       npm.viewed = manifest("https://r.example/a.tgz", {});
-      await expect(fetch("some-spec")).rejects.toThrow(REFUSED);
+      await expect(fetch("some-spec")).rejects.toThrow(/lists no archive and checksum/);
+      expect(packed()).toEqual([]);
+    });
+
+    it("says the lookup failed, without repeating what the registry said, when it cannot be read", async () => {
+      npm.specType = "version";
+      npm.viewed = "token=secret not json";
+      const failure = fetch("some-spec");
+      await expect(failure).rejects.toThrow(/Could not look some-spec up in its registry/);
+      await expect(failure).rejects.not.toThrow(/secret|folder or git/);
       expect(packed()).toEqual([]);
     });
 
