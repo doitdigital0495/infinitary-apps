@@ -169,7 +169,9 @@ describe("an npm source on Windows", () => {
     it("looks a policy's package up in the policy's registry, scope included", async () => {
       npm.specType = "version";
       npm.viewed = JSON.stringify(archive);
-      await expect(fetch("a", "https://registry.admin.example/")).rejects.toThrow(/Could not unpack/);
+      await expect(fetch("a", "https://registry.admin.example/")).rejects.toThrow(
+        /Could not unpack/,
+      );
       expect(fetched()?.slice(6)).toEqual(["https://registry.admin.example/", ""]);
       npm.viewed = JSON.stringify({ ...archive, name: "@acme/a" });
       npm.calls = [];
