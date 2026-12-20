@@ -1,16 +1,8 @@
 import { randomUUID } from "node:crypto";
-import {
-  appendFileSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
   LOAD_ORDER,
-  type LoadAskSource,
   type LoadDemand,
   type LoadEndedRun,
   type LoadEnding,
@@ -30,11 +22,11 @@ import {
 } from "@shared/resources";
 import { z } from "zod";
 import { type StepRunner, unstepped } from "../freeze/passSteps";
-import type { JobStop } from "../jobs/jobManager";
 import { hostPlatform } from "../platform";
 import { CALLER_ENDED_WHY, isCallerGone, resolveCallers } from "./loadCaller";
 import { ENDED_FILE, EndedRuns, type LineEnded, lineEndedOf } from "./loadEnded";
 import { type LoadJobs, loadGroupExists, stopLoadGroup } from "./loadGroup";
+import { appendJournal, type LoadJournalEntry } from "./loadJournal";
 import { addReading, compareInLine, type InLine, taskHoldings } from "./loadOrder";
 import {
   CANCEL_GRACE_MS,
@@ -46,7 +38,6 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
-  type PeakBasis,
   type PeakRecord,
 } from "./loadRunCalls";
 import {
@@ -62,12 +53,9 @@ import { nextQuietStretch, type QuietStretch } from "./quietStretch";
 import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./resourceCapacity";
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { RunTree, runMeasure } from "./runTree";
+import type { ClaimHold, LoadClaim, LoadClaimAnswer, LoadLarge, TaskLoad } from "./taskLoad";
 import { windowsJobs } from "./windowsProcesses";
 
-/** The journal keeps its newest lines within this size; the oldest half drops. */
-export const JOURNAL_MAX_BYTES = 1024 * 1024;
-/** The line's journal sits beside its saved holds. */
-export const JOURNAL_FILE = "journal.jsonl";
 const CALLER_GONE = "The run's caller has ended, so the run left the line; nothing started.";
 // i18n-exempt: a journal line for reading later, never shown in the window
 const MOVING_WHY = "its task is moving to another computer";
@@ -129,106 +117,16 @@ export const UNCOLLECTED_MS = 2 * 60_000;
  */
 export const ENDED_KEPT_MS = 2 * 60_000;
 
-/** One journal line: what the line did, to which run, and what it compared against. */
-export type LoadJournalEntry = {
-  at: string;
-  event: "wait" | "admit" | "blocked" | "exited" | "lapse" | "release" | "refuse" | "unread";
-  taskId: string;
-  hold?: string;
-  demand?: LoadDemand;
-  /** What the line had left to give when it compared, or null without a fresh normal reading. */
-  capacity?: LoadDemand | null;
-  /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
-  basis?: "capacity" | "installed" | "override";
-  /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS or LARGE_MEMORY_PASSING_WINDOW_MS), closed after it. */
-  passing?: "window" | "closed";
-  pressure?: string;
-  running?: number;
-  ahead?: number;
-  /** The run's task priority when it is not normal (2): 0 urgent, 1 high, 3 low. */
-  priority?: number;
-  /** A passing admission: the hold first in line that it started ahead of. */
-  passed?: string;
-  residentBytes?: number;
-  /** A running hold's highest summed resident memory over the readings that measured it. */
-  peakBytes?: number;
-  /**
-   * What the table pass that set the peak rested on: proportional when every living program of
-   * the run had its figure read, estimate when some had none. Absent when no pass measured the
-   * run's tree. `estimatedReadings` counts the passes that measured the tree without
-   * proportional figures (one every 2 seconds, not programs); a pass with no tree measure is in
-   * neither figure and not in `readings`.
-   */
-  peakBasis?: PeakBasis;
-  estimatedReadings?: number;
-  /** How many readings measured the running hold; 0 when the run ended before the first. */
-  readings?: number;
-  why?: string;
-};
-
-/**
- * `caller` is the wrapper's own caller where the system cannot say who
- * started the leader: on Windows the leader's parent reads as none, so the
- * wrapper names the outer program it was started by (docs/heavy-runs.md, "On Windows").
- */
-export type LoadClaim = {
-  pid: number;
-  demand: { cpu: number; memoryBytes?: number };
-  kind?: string;
-  parent?: string;
-  caller?: number;
-};
-/**
- * A claim's answer: its run, or, when the process table could not be read
- * and the caller holds no verified place, a wait with no hold that the
- * wrapper answers by asking again (INF-3192). It grants nothing.
- */
-export type LoadClaimAnswer =
-  | (LoadRun & {
-      large?: LoadLarge;
-      kind?: string;
-      askSource?: LoadAskSource;
-      suggestedRuns?: number;
-    })
-  | { id?: undefined; state: "waiting"; ahead: number; reason: "unavailable" };
-/**
- * A waiting run whose ask is more than half of what this computer gives one
- * run with nothing else running (INF-10863): that room, for each amount the
- * ask takes over half of. Such a run starts only when the line is nearly
- * empty, and once its passing window ends nothing starts behind it, so its
- * wrapper warns the caller, who alone knows whether the run can use less.
- */
-export type LoadLarge = { cpu?: number; memoryBytes?: number; windowMs?: number };
-/**
- * What lets the line keep a repeated claim until its run changes: `signal`
- * ends the wait early, answering what the claim first found, and
- * `permitted` says whether the task still has its command once the wait ends.
- */
-export type ClaimHold = { signal?: AbortSignal; permitted?: () => boolean };
-/** A task's own run as its shell finds it: its hold, state and group leader's process number. */
-export type LoadGroup = { id: string; state: "waiting" | "running"; pid: number };
-export type TaskLoad = {
-  receipt: (input: LoadReceipt, permitted?: () => boolean) => Promise<void>;
-  claim: (input: LoadClaim, hold?: ClaimHold) => Promise<LoadClaimAnswer>;
-  read: () => LoadSnapshot;
-  groups: () => LoadGroup[];
-  cancel: (hold: string) => Promise<LoadCancel>;
-  /** The peak of this task's run whose recorded caller is this live process. */
-  peak: (caller: number) => Promise<LoadPeak>;
-  /** Learned memory suggestion for a named run kind on this computer, capped to its max; undefined when fewer than 5 runs exist. */
-  suggest?: (kind: string) => (LoadSuggestion & { capped?: boolean }) | undefined;
-  /** Marks holds of this task in the given verified process groups as cancelled before a background-job stop signals them. */
-  markCancelledGroups?: (groups: readonly { id: number; started?: string }[]) => void;
-  /**
-   * Stops one of this task's own background jobs by its id
-   * (`JobManager.stopOwned`), on the computer whose shell runs it; none
-   * when the job is another task's or has ended. Absent where no job
-   * manager runs this task's shell.
-   */
-  stopJob?: (jobId: string) => Promise<JobStop | undefined>;
-};
-
 export { type LoadJobs, loadGroupExists } from "./loadGroup";
+export { JOURNAL_FILE, JOURNAL_MAX_BYTES, type LoadJournalEntry } from "./loadJournal";
+export type {
+  ClaimHold,
+  LoadClaim,
+  LoadClaimAnswer,
+  LoadGroup,
+  LoadLarge,
+  TaskLoad,
+} from "./taskLoad";
 export { CANCEL_GRACE_MS, type LoadCancel, type LoadPeak, type LoadReceipt, PEAK_WAIT_MS };
 
 /**
@@ -1671,22 +1569,8 @@ export class LoadLine {
     this.unkept.kept(ids);
   }
 
-  /** Diagnostic only: a failed journal write never changes admission. */
   private journal(entry: Omit<LoadJournalEntry, "at">): void {
-    try {
-      const file = this.options.journalFile ?? join(dirname(this.options.stateFile), JOURNAL_FILE);
-      const at = new Date(this.wallNow()).toISOString();
-      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
-      appendFileSync(file, `${JSON.stringify({ at, ...entry })}\n`, { mode: 0o600 });
-      if (statSync(file).size <= JOURNAL_MAX_BYTES) return;
-      const text = readFileSync(file);
-      const tail = text.subarray(text.length - JOURNAL_MAX_BYTES / 2);
-      const temporary = `${file}.new`;
-      writeFileSync(temporary, tail.subarray(tail.indexOf(10) + 1), { mode: 0o600 });
-      renameSync(temporary, file);
-    } catch {
-      // The journal is a record for reading later; the line's saved holds remain the truth.
-    }
+    appendJournal(this.options, () => this.wallNow(), entry);
   }
 
   private track(held: Held): void {
