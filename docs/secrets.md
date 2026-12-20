@@ -757,7 +757,7 @@ A computer without the change hears no `inPlace` and keeps today's card.
 The journal (`<userData>/secrets/history.jsonl`) records each use's request, approval, consumption and end, one line per event, synced before the call returns.
 Each line carries a check chained to the line before it, so a forged or edited line ends what is read.
 Consumption is written before the recipient starts; a journal that cannot be written refuses the launch.
-Quitting Infinitary neither waits for a running recipient nor stops it: the program goes on with its values until it ends by itself, so the quit ends as promptly as one with nothing running (the restart journey in `tests/e2e/secrets.spec.ts` quits during a run and asserts it).
+Quitting Infinitary neither waits for a running recipient nor stops it: the program goes on with its values until it ends by itself, so the quit ends as promptly as one with nothing running (the restart journey in `tests/e2e/secrets-crew.spec.ts` quits during a run and asserts it).
 At the next start, a use consumed with no recorded end is `unknown`, because its effect may have happened, and a use still waiting is `invalidated`.
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
