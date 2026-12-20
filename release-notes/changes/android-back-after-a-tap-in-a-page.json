@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "android-back-after-a-tap-in-a-page",
+      "kind": "fix",
+      "area": "devices",
+      "title": "One Back press leaves the Android app after a tap in a panel or a card",
+      "body": "On Android 15 and earlier, after you tapped inside a panel on the Android app's Panels tab or inside a card on Home, the first Back press did nothing and only a second one left the app. One press now leaves the app, as it does when you have not tapped there.",
+      "noPicture": "The fix is one Back press leaving the app where it took two, and a still picture of Home or the Panels tab looks the same before and after.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
