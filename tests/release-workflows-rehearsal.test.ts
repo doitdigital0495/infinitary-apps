@@ -720,6 +720,8 @@ describe("the signed channel workflow", () => {
       "src/core/update/",
       "src/shared/",
       "packaging/mac-installation.json",
+      // src/core/update/ reads the fork's shown name from it.
+      "packaging/brand.json",
     ];
     for (const [job, jobSteps, tooling] of [
       ["release", signingSteps, [...gate, notarizer, zipsReader]],
