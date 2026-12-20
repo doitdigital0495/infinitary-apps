@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   HOME_ABANDON_ORDER,
+  HOME_ARRIVE_ORDER,
   HOME_HOLDS_ORDER,
   HOME_LOCK_ORDER,
   HOME_MOVE_MANIFEST,
@@ -533,13 +534,17 @@ describe("what a later move leaves alone on the destination", () => {
   });
 });
 
-// Intent: the final copy follows the last quota write, and a write that
-// outlasts the stop's wait sends no copy at all (docs/devices.md, "The stop").
+// Intent: no final copy or arrive order leaves before the last quota write, and
+// a write that outlasts the stop's wait sends neither (docs/devices.md, "The stop").
 describe("the move's stop with the real quota drain", () => {
-  /** A move whose stop is the production `quiesce` over a real quota service holding one detached write. */
-  function drained(stopWaitMs: number, writeAfterMs: number) {
+  /**
+   * A move whose stop is the production `quiesce` over a real quota service
+   * holding one detached write that the test finishes with `release`, or never.
+   */
+  function drained(stopWaitMs: number) {
     const events: string[] = [];
     let stopping = false;
+    let release: () => void = () => {};
     const quota = new QuotaService({
       refresh: async () => {
         throw new Error("no reading");
@@ -547,13 +552,7 @@ describe("the move's stop with the real quota drain", () => {
       db: openInMemoryDatabase(),
       broadcast: () => {},
       stopWaitMs,
-      pending: () =>
-        new Promise<void>((resolve) =>
-          setTimeout(() => {
-            events.push("write");
-            resolve();
-          }, writeAfterMs),
-        ),
+      pending: () => new Promise<void>((resolve) => (release = resolve)),
     });
     const services = quiesceServices(() => quota.stop());
     const old = oldHome();
@@ -564,7 +563,8 @@ describe("the move's stop with the real quota drain", () => {
         return quiesce(services, () => {});
       },
       ask: async (_id, channel, args) => {
-        if (stopping && channel === HOME_PACK_ORDER) events.push("copy");
+        if (stopping && channel === HOME_PACK_ORDER) events.push("pack");
+        if (stopping && channel === HOME_ARRIVE_ORDER) events.push("arrive");
         const answer = await to.incoming.answer(
           channel as HomeMoveOrderChannel,
           JSON.parse(JSON.stringify(args)),
@@ -572,25 +572,40 @@ describe("the move's stop with the real quota drain", () => {
         return JSON.parse(JSON.stringify(answer));
       },
     });
-    return { events, outgoing, progress, handOvers };
+    return {
+      events,
+      outgoing,
+      progress,
+      handOvers,
+      stopped: () => stopping,
+      write: () => {
+        events.push("write");
+        release();
+      },
+    };
   }
 
-  it("sends the final copy only after the last quota write", async () => {
-    const { events, outgoing, progress } = drained(60_000, 300);
+  it("sends the first final pack and the arrive order only after the last quota write", async () => {
+    const { events, outgoing, progress, stopped, write } = drained(60_000);
     await outgoing.start("mini");
+    await vi.waitFor(() => expect(stopped()).toBe(true));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(events).toEqual([]);
+    write();
     expect(await finished(progress)).toMatchObject({ stage: "moved" });
-    expect(events.indexOf("write")).toBeGreaterThanOrEqual(0);
-    expect(events.lastIndexOf("copy")).toBeGreaterThan(events.indexOf("write"));
+    expect(events[0]).toBe("write");
+    expect(events).toContain("pack");
+    expect(events).toContain("arrive");
   });
 
-  it("sends no final copy and starts the first mate again here when a write outlasts the wait", async () => {
-    const { events, outgoing, progress, handOvers } = drained(100, 5_000);
+  it("sends no final pack or arrive order and starts the first mate again here when a write outlasts the wait", async () => {
+    const { events, outgoing, progress, handOvers } = drained(100);
     await outgoing.start("mini");
     expect(await finished(progress)).toMatchObject({
       stage: "failed",
       text: expect.stringContaining(HOME_MOVE_WORDS.quotaNotQuiet()),
     });
-    expect(events).not.toContain("copy");
+    expect(events).toEqual([]);
     expect(handOvers).toEqual([null]);
   });
 });
