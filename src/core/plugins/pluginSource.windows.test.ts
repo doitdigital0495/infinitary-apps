@@ -1,19 +1,22 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { delimiter, join, relative } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../platform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../platform")>()),
   hostPlatform: () => "win32" as const,
 }));
 
-// A stand-in for the processes the fetcher starts: no child, no shell, no
-// PATH. `calls` records each one by program and arguments. `npm` is what the
-// running npm says about itself and `viewed` what its registry lookup prints.
+// A stand-in for the processes the fetcher starts: no child and no shell.
+// `calls` records each one by program and arguments, and `verbatim` whether
+// its arguments went to Windows unquoted. A start with npm's locate words is
+// the launcher, answered with what the running npm says about itself;
+// `viewed` is what its registry lookup prints.
 const npm = vi.hoisted(() => ({
   calls: [] as string[][],
   envs: [] as Record<string, string | undefined>[],
+  verbatim: [] as boolean[],
   version: "10.9.9",
   specType: "directory" as string | undefined,
   registryName: "some-spec" as string | undefined,
@@ -27,13 +30,14 @@ vi.mock("node:child_process", async (importOriginal) => ({
   execFile: (
     file: string,
     args: string[],
-    options: { env?: Record<string, string | undefined> },
+    options: { env?: Record<string, string | undefined>; windowsVerbatimArguments?: boolean },
     done: (error: Error | null, result?: { stdout: string; stderr: string }) => void,
   ) => {
     npm.calls.push([file, ...args]);
     npm.envs.push(options.env ?? {});
+    npm.verbatim.push(options.windowsVerbatimArguments === true);
     const answer = (stdout: string) => done(null, { stdout, stderr: "" });
-    if (file === "npm" && args[0] === "run")
+    if (args.join(" ").includes("run where --silent"))
       answer(JSON.stringify({ cli: npm.cli, node: "/stand-in/node" }));
     else if (file === "/stand-in/node" && args[0] === "-e" && args[1]?.includes("npm-package-arg"))
       answer(
@@ -54,9 +58,30 @@ import { configureWindowsGit } from "../windowsGit";
 import { fetchPluginSource } from "./pluginSource";
 
 const roots: string[] = [];
+
+/** A folder holding `files` as programs, under a fresh temporary root. */
+const folder = (path: string[], files: string[]) => {
+  const root = mkdtempSync(join(tmpdir(), "plugin-source-win-path-"));
+  roots.push(root);
+  const dir = join(root, ...path);
+  mkdirSync(dir, { recursive: true });
+  for (const file of files) writeFileSync(join(dir, file), "", { mode: 0o755 });
+  return dir;
+};
+
+// What Node's own installer leaves in its folder: npm's launchers for
+// cmd.exe, PowerShell and a Unix-style shell, beside node.exe.
+const NODE_FOLDER = ["node.exe", "npm", "npm.cmd", "npm.ps1"];
+let nodejs = "";
+beforeEach(() => {
+  nodejs = folder(["Program Files (x86)", "nodejs"], NODE_FOLDER);
+  vi.stubEnv("PATH", nodejs);
+});
+
 afterEach(() => {
   npm.calls = [];
   npm.envs = [];
+  npm.verbatim = [];
   npm.version = "10.9.9";
   npm.specType = "directory";
   npm.registryName = "some-spec";
@@ -247,12 +272,12 @@ describe("an npm source on Windows", () => {
       mkdirSync(cmd, { recursive: true });
       writeFileSync(join(shims, "git.cmd"), "@git.exe %*\r\n", { mode: 0o755 });
       writeFileSync(join(cmd, "git.exe"), "", { mode: 0o755 });
-      vi.stubEnv("PATH", [shims, cmd].join(delimiter));
+      vi.stubEnv("PATH", [nodejs, shims, cmd].join(delimiter));
       expect(await gitOf()).toBe(join(cmd, "git.exe"));
     });
 
     it("as a file in the install's own folder when no git is found, never the bare name", async () => {
-      vi.stubEnv("PATH", "");
+      vi.stubEnv("PATH", nodejs);
       expect(await gitOf()).toMatch(/plugin-source-win-.*work.no-git$/);
     });
   });
@@ -272,4 +297,87 @@ describe("an npm source on Windows", () => {
       expect(packed()).toEqual([]);
     },
   );
+
+  // Node's own installer puts npm.cmd on the search path, and Node starts no
+  // batch file without a shell, so the launcher is found by its full path and
+  // started with npm's fixed locate words only; every later step starts the
+  // node and npm-cli.js it names, never through cmd.exe.
+  describe("the npm launcher it starts", () => {
+    const CMD_LINE = (launcher: string) => `""${launcher}" run where --silent"`;
+
+    it("starts Node's npm.cmd through the system's own cmd.exe, its path quoted whole", async () => {
+      vi.stubEnv("SystemRoot", "D:\\Windows");
+      npm.specType = "file";
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
+      expect(npm.calls[0]).toEqual([
+        "D:\\Windows\\System32\\cmd.exe",
+        "/d",
+        "/s",
+        "/v:off",
+        "/c",
+        CMD_LINE(join(nodejs, "npm.cmd")),
+      ]);
+      expect(npm.verbatim[0]).toBe(true);
+    });
+
+    it("hands a spec holding cmd.exe's special characters to npm as one argument, never to cmd.exe", async () => {
+      const spec = "C:\\Panels\\a & mkdir injected (%USERNAME%) ^x\\acme-panel.tgz";
+      npm.specType = "file";
+      await expect(fetch(spec)).rejects.toThrow(/Could not fetch/);
+      expect(npm.calls.filter((_, at) => npm.verbatim[at])).toEqual([npm.calls[0]]);
+      expect(npm.calls[0]?.join(" ")).not.toContain("injected");
+      expect(packed()).toHaveLength(1);
+      expect(packed()[0]).toContain(spec);
+    });
+
+    it("starts an npm.exe launcher by itself, with no shell", async () => {
+      // Volta's own folder, where node.exe and npm.exe are its shim.
+      const volta = folder(["Program Files", "Volta"], ["node.exe", "npm.exe", "npx.exe"]);
+      vi.stubEnv("PATH", volta);
+      npm.specType = "file";
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
+      expect(npm.calls[0]).toEqual([join(volta, "npm.exe"), "run", "where", "--silent"]);
+      expect(npm.verbatim[0]).toBe(false);
+    });
+
+    it.each([
+      [
+        "holding only npm's PowerShell and shell launchers",
+        () => folder(["Git", "usr", "bin"], ["npm", "npm.ps1"]),
+      ],
+      [
+        "named relative to the working folder",
+        () => relative(process.cwd(), folder(["other"], ["npm.cmd"])),
+      ],
+    ])("passes over a folder %s for the next one's npm.cmd", async (_, earlier) => {
+      vi.stubEnv("PATH", [earlier(), nodejs].join(delimiter));
+      npm.specType = "file";
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
+      expect(npm.calls[0]?.at(-1)).toBe(CMD_LINE(join(nodejs, "npm.cmd")));
+    });
+
+    it("reads a search path folder written in quotes without them", async () => {
+      vi.stubEnv("PATH", `"${nodejs}"`);
+      npm.specType = "file";
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
+      expect(npm.calls[0]?.at(-1)).toBe(CMD_LINE(join(nodejs, "npm.cmd")));
+    });
+
+    it("refuses before anything starts when the search path holds no npm launcher", async () => {
+      vi.stubEnv("PATH", folder(["Git", "usr", "bin"], ["npm", "npm.ps1"]));
+      await expect(fetch("some-spec")).rejects.toThrow(
+        /^Could not add some-spec from npm: no npm was found on this computer's search path\.$/,
+      );
+      expect(npm.calls).toEqual([]);
+    });
+
+    it("refuses before anything starts when cmd.exe would expand part of the launcher's path", async () => {
+      const percent = folder(["Users", "Ann%Lee%", "nodejs"], NODE_FOLDER);
+      vi.stubEnv("PATH", percent);
+      await expect(fetch("some-spec")).rejects.toThrow(
+        `Could not start the npm at ${join(percent, "npm.cmd")}: cmd.exe would not read its path whole.`,
+      );
+      expect(npm.calls).toEqual([]);
+    });
+  });
 });

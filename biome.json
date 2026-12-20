@@ -629,6 +629,7 @@
         "!src/core/personal/workspace.test.ts",
         "!src/core/pi/personalizeTool.test.ts",
         "!src/core/plugins/pluginInstaller.test.ts",
+        "!src/core/plugins/pluginSource.windows.integration.test.ts",
         "!src/core/sql/forkChildProcess.integration.test.ts",
         "!src/core/sql/sqlService.test.ts",
         "!src/core/recordReads/recordReader.integration.test.ts",
