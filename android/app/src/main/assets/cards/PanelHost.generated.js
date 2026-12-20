@@ -90784,7 +90784,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `自動化のラベルの変更`;
       case "ko":
-        return `자동화 라벨 변경`;
+        return `자동화 레이블 변경`;
       case "pt-BR":
         return `Alterar os rótulos de uma automação`;
       case "ru":
@@ -124579,7 +124579,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `このラベルを保存できませんでした。もう一度お試しください。`;
       case "ko":
-        return `이 라벨을 저장하지 못했습니다. 다시 시도해 주세요.`;
+        return `이 레이블을 저장하지 못했습니다. 다시 시도해 주세요.`;
       case "pt-BR":
         return `Não foi possível salvar estes rótulos. Tente novamente.`;
       case "ru":

@@ -2923,7 +2923,7 @@
 "panelChangeAmbientMusic" = "배경 음악";
 "panelChangeAmbientOwnStyle" = "나만의 배경 음악 스타일";
 "panelChangeAutomationEdit" = "자동화 작성 또는 변경";
-"panelChangeAutomationLabels" = "자동화 라벨 변경";
+"panelChangeAutomationLabels" = "자동화 레이블 변경";
 "panelChangeAutomationPauseAll" = "모든 자동화 일시 중지";
 "panelChangeAutomationState" = "자동화 일시 중지 또는 재개";
 "panelChangeCardSize" = "카드 크기";
@@ -4578,7 +4578,7 @@
 "settingsAutomationKindWeekly" = "고른 요일에";
 "settingsAutomationLabelName" = "레이블 이름";
 "settingsAutomationLabels" = "레이블";
-"settingsAutomationLabelsSaveFailed" = "이 라벨을 저장하지 못했습니다. 다시 시도해 주세요.";
+"settingsAutomationLabelsSaveFailed" = "이 레이블을 저장하지 못했습니다. 다시 시도해 주세요.";
 "settingsAutomationLedTo" = "결과";
 "settingsAutomationList" = "자동화";
 "settingsAutomationLocalTimeNote" = "이 자동화는 이 컴퓨터의 시계를 따르므로, 선장님이 이동하면 시각도 바뀌어요. 고정하려면 시간대를 고르세요.";
