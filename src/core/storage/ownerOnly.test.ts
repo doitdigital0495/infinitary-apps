@@ -282,8 +282,8 @@ describe("keeping folders owner-only", () => {
   });
 
   it("reads a list it set with the number the run that read it back answered", async () => {
-    // The built-in Administrator's own new folder: Windows makes the Administrators group the
-    // owner of what an administrator creates, and the folder takes its parent's entries.
+    // A folder the built-in Administrator made: owned by the Administrators group, the owner
+    // Windows gives by default to what an elevated administrator creates, with its parent's entries.
     const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
     const pc = windows(
       { [folder]: `O:BAG:${GROUP}D:(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;LA)` },

@@ -324,10 +324,11 @@ export type AccessRun = (ask: AccessAsk) => Promise<AccessAnswer>;
 
 /**
  * SDDL's two-letter name for this PC's own built-in Administrator (`LA`). Unlike `SHORT_ACCOUNTS`
- * it stands for a number each PC has its own of, so only Windows on the PC can say which; a person
- * signed in as the built-in Administrator reads their own folders as owned by `LA`. The built-in
- * Guest's name (`LG`) is not read: it stays as written, so a Guest's folders read as another
- * account's.
+ * it stands for a number each PC has its own of, so only Windows on the PC can say which. A person
+ * signed in as the built-in Administrator finds `LA` in their own access entries, and as the owner
+ * of folders Windows made for them, such as their temporary folder; a folder they made themselves
+ * may be owned by the Administrators group (`BA`) instead. The built-in Guest's name (`LG`) is not
+ * read: it stays as written, so a Guest's folders read as another account's.
  */
 const LOCAL_NAMES = ["LA"] as const;
 
