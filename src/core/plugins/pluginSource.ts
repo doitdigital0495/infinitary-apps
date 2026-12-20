@@ -155,11 +155,43 @@ async function fetchGit(spec: string, workDir: string, dest: string): Promise<Fe
   };
 }
 
+interface PackedArchive {
+  name: string;
+  version: string;
+  filename: string;
+  integrity?: string;
+}
+
 async function fetchNpm(spec: string, workDir: string, dest: string): Promise<FetchedPlugin> {
   const packed = join(workDir, "packed");
   await mkdir(packed, { recursive: true });
-  let stdout: string;
   const plan = await packPlan(spec, workDir);
+  const { name, version, filename, integrity } = plan.registry
+    ? await downloadRegistryArchive(plan.registry, spec, packed, workDir)
+    : await packWithNpm(plan, spec, packed, workDir);
+  const unpacked = join(workDir, "unpacked");
+  await mkdir(unpacked, { recursive: true });
+  try {
+    await run("tar", ["-xzf", join(packed, basename(filename)), "-C", unpacked], workDir);
+  } catch (error) {
+    throw new PluginSourceError(`Could not unpack ${name}@${version}: ${firstLine(error)}`);
+  }
+  await copyPlainTree(join(unpacked, "package"), dest);
+  return {
+    dir: dest,
+    pinned: `${name}@${version}${integrity ? ` ${integrity}` : ""}`,
+    suggestedId: name.replace(/^@[^/]+\//, ""),
+    identity: name,
+  };
+}
+
+async function packWithNpm(
+  plan: PackPlan,
+  spec: string,
+  packed: string,
+  workDir: string,
+): Promise<PackedArchive> {
+  let stdout: string;
   try {
     // A throwaway cache of its own: nothing this install fetches is read
     // back by any other, and nothing another left behind is trusted here.
@@ -182,18 +214,11 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
   } catch (error) {
     throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
   }
-  const json = stdout.slice(stdout.indexOf("["));
   let entry:
-    | {
-        name?: unknown;
-        version?: unknown;
-        filename?: unknown;
-        integrity?: unknown;
-        shasum?: unknown;
-      }
+    | { name?: unknown; version?: unknown; filename?: unknown; integrity?: unknown }
     | undefined;
   try {
-    [entry] = JSON.parse(json) as NonNullable<typeof entry>[];
+    [entry] = JSON.parse(stdout.slice(stdout.indexOf("["))) as NonNullable<typeof entry>[];
   } catch {
     throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
   }
@@ -201,32 +226,105 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
   if (typeof name !== "string" || typeof version !== "string" || typeof filename !== "string") {
     throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
   }
-  const { expect } = plan;
-  if (expect) {
-    const matches = expect.integrity
-      ? typeof integrity === "string" && expect.integrity.split(" ").includes(integrity)
-      : typeof entry?.shasum === "string" && entry.shasum === expect.shasum;
-    if (!matches) {
-      throw new PluginSourceError(
-        // i18n-exempt: served to a model, never shown to a person
-        `What npm fetched for ${spec} does not match the checksum its registry lists for it.`,
-      );
-    }
-  }
-  const unpacked = join(workDir, "unpacked");
-  await mkdir(unpacked, { recursive: true });
-  try {
-    await run("tar", ["-xzf", join(packed, basename(filename)), "-C", unpacked], workDir);
-  } catch (error) {
-    throw new PluginSourceError(`Could not unpack ${name}@${version}: ${firstLine(error)}`);
-  }
-  await copyPlainTree(join(unpacked, "package"), dest);
   return {
-    dir: dest,
-    pinned: `${name}@${version}${typeof integrity === "string" ? ` ${integrity}` : ""}`,
-    suggestedId: name.replace(/^@[^/]+\//, ""),
-    identity: name,
+    name,
+    version,
+    filename,
+    integrity: typeof integrity === "string" ? integrity : undefined,
   };
+}
+
+/**
+ * Older npm on Windows, registry package: the running npm's own libraries do
+ * what `npm pack` would, in two steps that stop short of its second fetcher
+ * choice. `pacote.manifest` selects the version with npm's own selection and
+ * configuration (registry, tags, credentials) and names the archive and the
+ * registry's checksum for it. Only an archive address that npm's parser
+ * reads as a plain remote archive goes on, and `pacote.tarball.file` saves it
+ * to a file while checking that checksum, with nothing unpacked.
+ * Failures are reported by step, without what the registry said.
+ */
+async function downloadRegistryArchive(
+  registry: { npm: RunningNpm; spec: string },
+  spec: string,
+  packed: string,
+  workDir: string,
+): Promise<PackedArchive> {
+  const script = join(workDir, "fetch-registry.cjs");
+  // i18n-exempt: a script for node to run, not words for a person
+  const source = [
+    "const path = require('path');",
+    "const [root, registrySpec, destDir, cache] = process.argv.slice(2);",
+    "process.argv = [process.argv[0]];",
+    "const report = (error) => { console.log(JSON.stringify({ failed: String((error && error.code) || 'unknown') })); process.exit(0); };",
+    "process.on('uncaughtException', report); process.on('unhandledRejection', report);",
+    "(async () => {",
+    "try {",
+    "const Npm = require(path.join(root, 'lib', 'npm.js'));",
+    "const npm = new Npm(); await npm.load();",
+    "const pacote = require(path.join(root, 'node_modules', 'pacote'));",
+    "const parse = require(path.join(root, 'node_modules', 'npm-package-arg'));",
+    "const opts = { ...npm.flatOptions, cache: path.join(cache, '_cacache') };",
+    "const m = await pacote.manifest(registrySpec, opts);",
+    "const integrity = m._integrity && String(m._integrity);",
+    "if (!integrity) return console.log(JSON.stringify({ refused: 'checksum' }));",
+    "if (typeof m._resolved !== 'string' || parse(m._resolved).type !== 'remote') return console.log(JSON.stringify({ refused: 'address' }));",
+    "const filename = 'registry-archive.tgz';",
+    "const file = path.join(destDir, filename);",
+    "await pacote.tarball.file(m._resolved, file, opts);",
+    "const ssri = require(path.join(root, 'node_modules', 'ssri'));",
+    "await ssri.checkStream(require('fs').createReadStream(file), integrity).catch((error) => { require('fs').rmSync(file, { force: true }); throw error; });",
+    "console.log(JSON.stringify({ name: m.name, version: m.version, filename, integrity }));",
+    "} catch (error) { report(error); }",
+    "})();",
+  ].join("\n");
+  await writeFile(script, source);
+  const failed = () => new PluginSourceError(`Could not look ${spec} up in its registry.`);
+  let answer: {
+    name?: unknown;
+    version?: unknown;
+    filename?: unknown;
+    integrity?: unknown;
+    refused?: unknown;
+    failed?: unknown;
+  };
+  try {
+    answer = JSON.parse(
+      await run(
+        registry.npm.node,
+        [script, registry.npm.folder, registry.spec, packed, join(workDir, "npm-cache")],
+        workDir,
+      ),
+    );
+  } catch {
+    throw failed();
+  }
+  const { name, version, filename, integrity } = answer;
+  if (answer.refused === "address") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `Its registry names an address for ${spec} that is not a plain archive.`,
+    );
+  }
+  if (answer.refused === "checksum") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(`Its registry lists no checksum for ${spec}.`);
+  }
+  if (answer.failed === "EINTEGRITY") {
+    // i18n-exempt: served to a model, never shown to a person
+    throw new PluginSourceError(
+      `What was fetched for ${spec} does not match the checksum its registry lists for it.`,
+    );
+  }
+  if (
+    typeof name !== "string" ||
+    typeof version !== "string" ||
+    typeof filename !== "string" ||
+    typeof integrity !== "string"
+  ) {
+    throw failed();
+  }
+  return { name, version, filename, integrity };
 }
 
 /**
@@ -238,8 +336,8 @@ interface PackPlan {
   prefix: string[];
   spec: string;
   flags: string[];
-  /** What the registry says the archive's bytes are, to be matched before anything is unpacked. */
-  expect?: { integrity?: string; shasum?: string };
+  /** A registry package fetched through the running npm's own libraries, not `npm pack`. */
+  registry?: { npm: RunningNpm; spec: string };
 }
 
 /**
@@ -251,13 +349,12 @@ interface PackPlan {
  *
  * Windows has no such shell to name. There the install finds the one npm
  * that runs, by absolute script and runtime paths, and every later step uses
- * that pair. On npm 11 or newer the flag holds. On an older npm only a ready-made archive is
- * packed as asked; a registry package is first resolved here to the archive
- * address its registry names, and that address is what gets packed. Letting
- * `npm pack` resolve a registry package itself would have it pick a second
- * fetcher for whatever the registry's answer says, a folder or git address
- * included. Anything else, or any answer that cannot be confirmed, is
- * refused before anything is packed.
+ * that pair. On npm 11 or newer the flag holds. On an older npm only a ready-made
+ * archive is packed as asked. A registry package is not handed to `npm pack`,
+ * which would pick a second fetcher for whatever the registry's answer says,
+ * a folder or git address included; see `downloadRegistryArchive`. Anything
+ * else, or any answer that cannot be confirmed, is refused before anything is
+ * packed or fetched.
  */
 async function packPlan(spec: string, workDir: string): Promise<PackPlan> {
   if (hostPlatform() !== "win32") {
@@ -284,14 +381,9 @@ async function packPlan(spec: string, workDir: string): Promise<PackPlan> {
   const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(reading.version)?.[1];
   if (major !== undefined && Number(major) >= 11) return { ...base, spec };
   if (reading.type === "file" || reading.type === "remote") return { ...base, spec };
-  if (REGISTRY_SPEC_TYPES.has(reading.type ?? "")) {
-    const archive = await registryArchive(running, reading, workDir).catch((error) => {
-      if (error instanceof PluginSourceError) throw error;
-      // The raw failure can carry registry addresses and credentials, so it is not repeated.
-      // i18n-exempt: served to a model, never shown to a person
-      throw new PluginSourceError(`Could not look ${spec} up in its registry.`);
-    });
-    return { ...base, spec: archive.url, expect: archive.expect };
+  if (REGISTRY_SPEC_TYPES.has(reading.type ?? "") && reading.name) {
+    const range = reading.range ? `@${reading.range}` : "";
+    return { ...base, spec, registry: { npm: running, spec: `${reading.name}${range}` } };
   }
   throw refuse();
 }
@@ -376,69 +468,6 @@ async function readSpec(npm: RunningNpm, spec: string, workDir: string): Promise
     name: text(answer.name),
     range: text(answer.range),
   };
-}
-
-/**
- * The archive a registry names for a registry spec, chosen the way npm
- * chooses: a tag or exact version is looked up as is, and for a range the
- * running npm's own `npm-pick-manifest` picks among every version the
- * registry lists, with its default tag preferred where that satisfies. The
- * address must be one npm's parser reads as a plain archive address (not a
- * hosted git one that merely starts with https), and the registry's own
- * integrity for it comes back to be checked against what gets packed.
- */
-async function registryArchive(
-  npm: RunningNpm,
-  reading: SpecReading,
-  workDir: string,
-): Promise<{ url: string; expect: { integrity?: string; shasum?: string } }> {
-  const { name, range = "" } = reading;
-  if (!name) throw new Error("no package name");
-  const cache = join(workDir, "npm-cache");
-  const view = async (target: string, ...fields: string[]): Promise<unknown> =>
-    JSON.parse(
-      await run(
-        npm.node,
-        [npm.cli, "view", target, ...fields, "--json", "--cache", cache],
-        workDir,
-      ),
-    );
-  let manifest: unknown;
-  if (reading.type === "range") {
-    const listed = await view(`${name}@*`);
-    const manifests = Array.isArray(listed) ? listed : [listed];
-    const tags = await view(name, "dist-tags");
-    const data = join(workDir, "registry-listing.json");
-    await writeFile(data, JSON.stringify({ name, range, manifests, tags }));
-    // i18n-exempt: a script for node to run, not words for a person
-    const choose = [
-      "const path = require('path'); const fs = require('fs');",
-      "const pick = require(path.join(process.argv[1], 'node_modules', 'npm-pick-manifest'));",
-      "const d = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); const versions = {};",
-      "for (const m of d.manifests) versions[m.version] = m;",
-      "console.log(JSON.stringify(pick({ name: d.name, 'dist-tags': d.tags, versions }, d.range, { defaultTag: 'latest' })));",
-    ].join(" ");
-    manifest = JSON.parse(await run(npm.node, ["-e", choose, npm.folder, data], workDir));
-  } else {
-    manifest = await view(range ? `${name}@${range}` : name);
-  }
-  const { dist } = manifest as {
-    dist?: { tarball?: unknown; integrity?: unknown; shasum?: unknown };
-  };
-  const url = dist?.tarball;
-  const integrity = typeof dist?.integrity === "string" ? dist.integrity : undefined;
-  const shasum = typeof dist?.shasum === "string" ? dist.shasum : undefined;
-  if (typeof url !== "string" || (!integrity && !shasum)) {
-    // i18n-exempt: served to a model, never shown to a person
-    throw new PluginSourceError(`Its registry lists no archive and checksum for ${name}.`);
-  }
-  if ((await readSpec(npm, url, workDir)).type !== "remote") {
-    // i18n-exempt: served to a model, never shown to a person
-    throw new PluginSourceError(
-      `Its registry names an address for ${name} that is not a plain archive.`,
-    );
-  }
-  return { url, expect: { integrity, shasum } };
 }
 
 async function run(file: string, args: string[], cwd: string): Promise<string> {

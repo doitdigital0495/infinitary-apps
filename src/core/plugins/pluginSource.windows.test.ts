@@ -18,10 +18,8 @@ const npm = vi.hoisted(() => ({
   registryName: "some-spec" as string | undefined,
   registryRange: "" as string | undefined,
   urlType: "remote",
-  packed: "" as string,
   cli: "/stand-in/npm/bin/npm-cli.js",
   viewed: "" as string,
-  picked: "" as string,
 }));
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
@@ -44,15 +42,8 @@ vi.mock("node:child_process", async (importOriginal) => ({
           range: npm.registryRange,
         }),
       );
-    else if (file === "/stand-in/node" && args[1] === "view")
-      answer(args[3] === "dist-tags" ? JSON.stringify({ latest: "1.1.0" }) : npm.viewed);
-    else if (
-      file === "/stand-in/node" &&
-      args[0] === "-e" &&
-      args[1]?.includes("npm-pick-manifest")
-    )
-      answer(npm.picked);
-    else if (file === "/stand-in/node" && args.includes("pack") && npm.packed) answer(npm.packed);
+    else if (file === "/stand-in/node" && args[0]?.endsWith("fetch-registry.cjs"))
+      answer(npm.viewed);
     else done(new Error("stand-in npm packs nothing"));
   },
 }));
@@ -67,8 +58,6 @@ afterEach(() => {
   npm.registryName = "some-spec";
   npm.registryRange = "";
   npm.urlType = "remote";
-  npm.packed = "";
-  npm.picked = "";
   npm.cli = "/stand-in/npm/bin/npm-cli.js";
   npm.viewed = "";
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -122,107 +111,63 @@ describe("an npm source on Windows", () => {
   );
 
   describe("a registry package on npm 10", () => {
-    const manifest = (tarball: string, dist: object = { integrity: "sha512-abc" }) =>
-      JSON.stringify({ version: "1.0.0", dist: { tarball, ...dist } });
+    const archive = {
+      name: "a",
+      version: "1.0.0",
+      filename: "registry-archive.tgz",
+      integrity: "sha512-x",
+    };
+    const fetched = () => npm.calls.find((call) => call[1]?.endsWith("fetch-registry.cjs"));
 
-    it.each(["tag", "version"])(
-      "packs the archive address the registry names for a %s spec, never the spec itself",
+    it.each(["tag", "version", "range"])(
+      "downloads a %s spec through npm's own libraries, never through pack",
       async (type) => {
         npm.specType = type;
-        npm.viewed = manifest("https://registry.example/some-spec-1.0.0.tgz");
-        await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
-        expect(packed()).toHaveLength(1);
-        expect(packed()[0]).toContain("https://registry.example/some-spec-1.0.0.tgz");
-        expect(packed()[0]).not.toContain("some-spec");
-        expect(packed()[0]).toContain("--ignore-scripts");
+        npm.viewed = JSON.stringify(archive);
+        await expect(fetch("some-spec")).rejects.toThrow(/Could not unpack/);
+        expect(packed()).toEqual([]);
+        expect(fetched()?.[0]).toBe("/stand-in/node");
+        expect(fetched()?.[3]).toBe("some-spec");
       },
     );
 
-    it("lets npm's own picker choose among every listed version for a range", async () => {
+    it("hands a range to npm's own selection, with the range as the spec says it", async () => {
       npm.specType = "range";
       npm.registryRange = "^1";
-      npm.viewed = JSON.stringify([
-        { version: "1.1.0", dist: { tarball: "https://r.example/a-1.1.0.tgz", shasum: "x" } },
-        { version: "1.2.0", dist: { tarball: "https://r.example/a-1.2.0.tgz", shasum: "y" } },
-      ]);
-      npm.picked = manifest("https://r.example/a-1.1.0.tgz");
-      await expect(fetch("some-spec@^1")).rejects.toThrow(/Could not fetch/);
-      expect(packed()[0]).toContain("https://r.example/a-1.1.0.tgz");
-    });
-
-    it.each([
-      "git+ssh://git@example.com/acme/panel.git",
-      "file:../panel",
-      "github:acme/panel",
-      "not an address",
-    ])("never reaches pack when the registry names %j as the archive", async (tarball) => {
-      npm.specType = "version";
-      npm.urlType = "git";
-      npm.viewed = manifest(tarball);
-      await expect(fetch("some-spec")).rejects.toThrow(/not a plain archive/);
-      expect(packed()).toEqual([]);
-    });
-
-    it("never reaches pack for an https address that npm's parser reads as a git host", async () => {
-      npm.specType = "version";
-      npm.urlType = "git";
-      npm.viewed = manifest("https://github.com/acme/panel.git");
-      await expect(fetch("some-spec")).rejects.toThrow(/not a plain archive/);
-      expect(packed()).toEqual([]);
-    });
-
-    it("never reaches pack when the registry lists neither an archive nor a checksum", async () => {
-      npm.specType = "version";
-      npm.viewed = manifest("https://r.example/a.tgz", {});
-      await expect(fetch("some-spec")).rejects.toThrow(/lists no archive and checksum/);
-      expect(packed()).toEqual([]);
-    });
-
-    it("says the lookup failed, without repeating what the registry said, when it cannot be read", async () => {
-      npm.specType = "version";
-      npm.viewed = "token=secret not json";
-      const failure = fetch("some-spec");
-      await expect(failure).rejects.toThrow(/Could not look some-spec up in its registry/);
-      await expect(failure).rejects.not.toThrow(/secret|folder or git/);
-      expect(packed()).toEqual([]);
-    });
-
-    it("refuses what npm packed when its checksum differs from the registry's, before unpacking", async () => {
-      npm.specType = "version";
-      npm.viewed = manifest("https://r.example/a.tgz", { integrity: "sha512-registry" });
-      npm.packed = JSON.stringify([
-        { name: "a", version: "1.0.0", filename: "a.tgz", integrity: "sha512-other" },
-      ]);
-      await expect(fetch("some-spec")).rejects.toThrow(/does not match the checksum/);
-      expect(npm.calls.some((call) => call[0] === "tar")).toBe(false);
-    });
-
-    it("accepts what npm packed when its checksum is the registry's", async () => {
-      npm.specType = "version";
-      npm.viewed = manifest("https://r.example/a.tgz", { integrity: "sha512-registry" });
-      npm.packed = JSON.stringify([
-        { name: "a", version: "1.0.0", filename: "a.tgz", integrity: "sha512-registry" },
-      ]);
-      await expect(fetch("some-spec")).rejects.toThrow(/Could not unpack/);
-    });
-
-    it("compares the older checksum when the registry lists no integrity", async () => {
-      npm.specType = "version";
-      npm.viewed = manifest("https://r.example/a.tgz", { shasum: "abc123" });
-      npm.packed = JSON.stringify([
-        { name: "a", version: "1.0.0", filename: "a.tgz", shasum: "zzz" },
-      ]);
-      await expect(fetch("some-spec")).rejects.toThrow(/does not match the checksum/);
+      npm.viewed = JSON.stringify(archive);
+      await expect(fetch("some-spec@^1")).rejects.toThrow(/Could not unpack/);
+      expect(fetched()?.[3]).toBe("some-spec@^1");
     });
 
     it("looks an alias up as the package it names", async () => {
       npm.specType = "version";
       npm.registryName = "@acme/real";
       npm.registryRange = "1.0.0";
-      npm.viewed = manifest("https://r.example/real-1.0.0.tgz");
-      await expect(fetch("alias@npm:@acme/real@1.0.0")).rejects.toThrow(/Could not fetch/);
-      expect(npm.calls.find((call) => call[2] === "view")?.[3]).toBe("@acme/real@1.0.0");
-      expect(packed()[0]).toContain("https://r.example/real-1.0.0.tgz");
+      npm.viewed = JSON.stringify(archive);
+      await expect(fetch("alias@npm:@acme/real@1.0.0")).rejects.toThrow(/Could not unpack/);
+      expect(fetched()?.[3]).toBe("@acme/real@1.0.0");
+    });
+
+    it.each([
+      [{ refused: "address" }, /not a plain archive/],
+      [{ refused: "checksum" }, /lists no checksum/],
+      [{ failed: "EINTEGRITY" }, /does not match the checksum/],
+      [{ failed: "E404" }, /Could not look some-spec up in its registry\.$/],
+      [{ name: "a" }, /Could not look some-spec up in its registry\.$/],
+    ])("reports %j by its step, without unpacking or packing", async (answer, message) => {
+      npm.specType = "version";
+      npm.viewed = JSON.stringify(answer);
+      await expect(fetch("some-spec")).rejects.toThrow(message);
+      expect(packed()).toEqual([]);
+      expect(npm.calls.some((call) => call[0] === "tar")).toBe(false);
+    });
+
+    it("says the lookup failed, without repeating what the registry said, when nothing readable comes back", async () => {
+      npm.specType = "version";
+      npm.viewed = "token=secret not json";
+      const failure = fetch("some-spec");
+      await expect(failure).rejects.toThrow(/Could not look some-spec up in its registry/);
+      await expect(failure).rejects.not.toThrow(/secret|folder or git/);
     });
   });
 
