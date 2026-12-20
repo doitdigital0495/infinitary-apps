@@ -382,8 +382,9 @@ fun PhoneWorkspace(
         val overScene = sceneRecord?.takeIf { !wide && shown == PhoneTab.Home }
         val recordShown = record != null && (wide || tab != PhoneTab.Home) || overScene != null
         // An empty stage on a shown Home draws the crew scene under the whole window, as on the iPhone; a card on stage,
-        // or another tab on a compact window, takes its place. A wide window's sidebar keeps its own panel over it.
-        val sceneShown = homeStage.isEmpty() && shown == PhoneTab.Home && overScene == null
+        // or another tab on a compact window, takes its place, and Home's plain background does on a phone whose graphics
+        // could not start the scene. A wide window's sidebar keeps its own panel over it.
+        val sceneShown = scene.draws.value && homeStage.isEmpty() && shown == PhoneTab.Home && overScene == null
         fun over(key: String, radius: androidx.compose.ui.unit.Dp) = if (sceneShown) OverScene(scene, key, radius) else null
         if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(palette.background))

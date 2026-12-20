@@ -2,6 +2,7 @@ package com.getinfinitary.app.scene
 
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.SurfaceTexture
 import android.hardware.HardwareBuffer
 import android.media.ImageReader
 import android.os.Handler
@@ -16,15 +17,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
-/**
- * The approved Android plan's crew scene part (INF-10376): the scene draws on its own render thread with its own
- * Choreographer clock, never the main thread, so a stalled main thread never holds the motion. The renderer draws into
- * an offscreen surface while the main thread sleeps for two seconds; every frame is painted on the render thread and
- * the frames keep coming through the stall at no less than half the slowest moving level's rate.
- */
+/** The crew scene's renderer on the device's own Choreographer and EGL. */
 @RunWith(AndroidJUnit4::class)
 class SceneRendererThreadTest {
+    /**
+     * The approved Android plan's crew scene part (INF-10376): the scene draws on its own render thread with its own
+     * Choreographer clock, never the main thread, so a stalled main thread never holds the motion. The renderer draws
+     * into an offscreen surface while the main thread sleeps for two seconds; every frame is painted on the render thread
+     * and the frames keep coming through the stall at no less than half the slowest moving level's rate.
+     */
     @Test
     fun theSceneKeepsDrawingOffTheMainThreadWhileTheMainThreadStalls() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -68,6 +72,37 @@ class SceneRendererThreadTest {
             renderer.release()
             reader.close()
             drain.quitSafely()
+        }
+    }
+
+    /**
+     * The goal that the crew scene still draws or Home shows without it, and the app never closes, on a phone whose
+     * graphics cannot start the scene. A surface Android already took back is one such start: EGL makes no window on
+     * it. The renderer says the scene cannot start, which is what has Home show without it, and its thread throws
+     * nothing, which would end this test's process as it ends the app's.
+     */
+    @Test
+    fun aSceneThatCannotStartSaysSoAndLeavesTheAppRunning() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val painter = SceneRenderer.ScenePainter { _, _, _, _ -> true }
+        val store = object : SceneRenderer.LevelStore {
+            override fun load(): SceneLevel? = null
+            override fun save(level: SceneLevel) {}
+        }
+        val renderer = SceneRenderer(context, painter, store)
+        val heard = CountDownLatch(1)
+        renderer.onUnavailable = { heard.countDown() }
+        val texture = SurfaceTexture(false)
+        val taken = OffscreenHolder(Surface(texture).apply { release() })
+        try {
+            renderer.setTopRate(60f)
+            renderer.surfaceCreated(taken)
+            renderer.surfaceChanged(taken, PixelFormat.RGBA_8888, WIDTH, HEIGHT)
+            assertTrue("the renderer never said the scene cannot start", heard.await(10, TimeUnit.SECONDS))
+        } finally {
+            renderer.surfaceDestroyed(taken)
+            renderer.release()
+            texture.release()
         }
     }
 

@@ -57,10 +57,14 @@ class CrewSceneHost(context: Context, private val session: PhoneSession) {
     /** The level the scene keeps, read by Compose: the frost holds only while it is Full or Light. */
     val kept = mutableStateOf(renderer.kept)
 
+    /** False once the phone's graphics could not start the scene, which then stays out of Home for as long as Home lives. */
+    val draws = mutableStateOf(true)
+
     private val regions = LinkedHashMap<String, FrostRegion>()
 
     init {
         renderer.onKept = { level -> main.post { kept.value = level } }
+        renderer.onUnavailable = { main.post { draws.value = false } }
     }
 
     /** The keys of the surfaces the scene frosts under now. */
