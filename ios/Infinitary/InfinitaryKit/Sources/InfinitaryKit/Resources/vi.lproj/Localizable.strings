@@ -1649,6 +1649,7 @@
 "devicesMoveProgramMissing" = "%3$@ chạy %2$@, nhưng %1$@ không có chương trình này. Hãy cài nó trên máy đó, hoặc đổi lệnh của máy chủ trong Cài đặt, Tích hợp sau khi chuyển.";
 "devicesMoveProject" = "Đang đóng gói và gửi dự án của bạn sang %1$@.";
 "devicesMoveProjects" = "Đang đóng gói và gửi dự án thứ %3$@ trong số %2$@ sang %1$@.";
+"devicesMoveQuotaNotQuiet" = "Một lần đọc hạn mức không hoàn tất kịp thời, nên không thể sao chép bản ghi một cách an toàn.";
 "devicesMoveReachAt" = "Tại %1$@: %2$@.";
 "devicesMoveReachDeviceNone" = "%2$@ không kết nối được tới %1$@ ở địa chỉ nào nó sẽ đưa cho thiết bị của bạn, nên sau khi chuyển có thể không kết nối được tới thuyền phó ở đó. Chuyển ngay vẫn dùng được.";
 "devicesMoveReachDevices" = "%2$@ đã kết nối được tới %1$@, nên sau khi chuyển vẫn kết nối được tới thuyền phó ở đó.";

@@ -552,11 +552,11 @@ describe("moving the first mate to a computer that runs work", () => {
     };
     const quiesce = async () => {
       stopped = true;
-      throw new Error(HOME_MOVE_WORDS.quotaNotQuiet);
+      throw new Error(HOME_MOVE_WORDS.quotaNotQuiet());
     };
     const { outgoing, progress, handOvers, held } = move(old, to, { quiesce, ask });
     await outgoing.start("mini");
-    const text = HOME_MOVE_WORDS.failedAfterStop("Mac mini", HOME_MOVE_WORDS.quotaNotQuiet);
+    const text = HOME_MOVE_WORDS.failedAfterStop("Mac mini", HOME_MOVE_WORDS.quotaNotQuiet());
     expect(await finished(progress)).toEqual(expect.objectContaining({ stage: "failed", text }));
     expect([held, handOvers]).toEqual([[HOME_MOVE_WORDS.holding("Mac mini")], [null]]);
     expect(afterStop.filter((c) => c === HOME_PACK_ORDER || c === HOME_ARRIVE_ORDER)).toEqual([]);

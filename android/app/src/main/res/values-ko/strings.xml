@@ -1868,6 +1868,7 @@
     <string name="devicesMoveProgramMissing">%3$s은(는) %2$s을(를) 실행하지만 %1$s에는 없어요. 그곳에 설치하거나, 이동 후 설정, 연동에서 서버의 명령을 바꾸세요.</string>
     <string name="devicesMoveProject">프로젝트를 묶어 %1$s에 보내는 중이에요.</string>
     <string name="devicesMoveProjects">프로젝트 %2$s개 중 %3$s번째를 묶어 %1$s에 보내는 중이에요.</string>
+    <string name="devicesMoveQuotaNotQuiet">사용량 한도 읽기가 제시간에 끝나지 않아 기록을 안전하게 복사할 수 없었습니다.</string>
     <string name="devicesMoveReachAt">%1$s: %2$s.</string>
     <string name="devicesMoveReachDeviceNone">%2$s이(가) 기기에 알려 줄 주소 중 어디에서도 %1$s에 연결하지 못해, 옮긴 뒤 그곳의 일등항해사에 연결하지 못할 수 있어요. 지금 옮기기는 그대로 쓸 수 있어요.</string>
     <string name="devicesMoveReachDevices">%2$s이(가) %1$s에 연결했어요. 옮긴 뒤에도 그곳의 일등항해사에 연결할 수 있어요.</string>

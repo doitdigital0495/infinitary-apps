@@ -1868,6 +1868,7 @@
     <string name="devicesMoveProgramMissing">%3$s は %2$s を起動しますが、%1$s にはありません。そこにインストールするか、移動後に 設定、連携 でサーバーのコマンドを変更してください。</string>
     <string name="devicesMoveProject">プロジェクトをまとめて %1$s へ送っています。</string>
     <string name="devicesMoveProjects">プロジェクト %2$s 件中 %3$s 件目をまとめて %1$s へ送っています。</string>
+    <string name="devicesMoveQuotaNotQuiet">利用枠の読み取りが時間内に終わらなかったため、記録を安全にコピーできませんでした。</string>
     <string name="devicesMoveReachAt">%1$s：%2$s。</string>
     <string name="devicesMoveReachDeviceNone">%2$s は、デバイスに渡すどのアドレスでも %1$s に接続できませんでした。そのため、移動後にそこで一等航海士に接続できないかもしれません。今すぐ移すはそのまま使えます。</string>
     <string name="devicesMoveReachDevices">%2$s は %1$s に接続できました。移動後もそこで一等航海士に接続できます。</string>

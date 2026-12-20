@@ -2228,6 +2228,7 @@
     <string name="devicesMoveProgramMissing">يشغّل %3$s البرنامج %2$s، وهو غير موجود على %1$s. ثبّته هناك، أو غيّر أمر الخادم من الإعدادات، التكاملات، بعد النقل.</string>
     <string name="devicesMoveProject">يجري تجميع مشروعك وإرساله إلى %1$s.</string>
     <string name="devicesMoveProjects">يجري تجميع المشروع %3$s من %2$s وإرساله إلى %1$s.</string>
+    <string name="devicesMoveQuotaNotQuiet">لم تكتمل قراءة الحصة في الوقت المناسب، لذا تعذّر نسخ السجل بأمان.</string>
     <string name="devicesMoveReachAt">على %1$s: %2$s.</string>
     <string name="devicesMoveReachDeviceNone">لم يصل %2$s إلى %1$s على أي من العناوين التي سيعطيها لأجهزتك، لذا قد لا يصل إلى نائب القبطان هناك بعد النقل. يبقى «النقل الآن» متاحًا.</string>
     <string name="devicesMoveReachDevices">وصل %2$s إلى %1$s، لذا يمكنها الوصول إلى نائب القبطان هناك بعد النقل.</string>

@@ -215,6 +215,7 @@
   "devicesMoveProgramMissing": "يشغّل {server} البرنامج {program}، وهو غير موجود على {computer}. ثبّته هناك، أو غيّر أمر الخادم من الإعدادات، التكاملات، بعد النقل.",
   "devicesMoveProject": "يجري تجميع مشروعك وإرساله إلى {computer}.",
   "devicesMoveProjects": "يجري تجميع المشروع {index} من {count} وإرساله إلى {computer}.",
+  "devicesMoveQuotaNotQuiet": "لم تكتمل قراءة الحصة في الوقت المناسب، لذا تعذّر نسخ السجل بأمان.",
   "devicesMoveReachAt": "على {address}: {why}.",
   "devicesMoveReachDeviceNone": "لم يصل {device} إلى {computer} على أي من العناوين التي سيعطيها لأجهزتك، لذا قد لا يصل إلى نائب القبطان هناك بعد النقل. يبقى «النقل الآن» متاحًا.",
   "devicesMoveReachDevices": "وصل {devices} إلى {computer}، لذا يمكنها الوصول إلى نائب القبطان هناك بعد النقل.",

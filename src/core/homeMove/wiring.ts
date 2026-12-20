@@ -100,7 +100,7 @@ export async function quiesce(services: CoreServices, stopCopies: () => void): P
   const quotaQuiet = await quotaSettled;
   // A reading still writing past its limit could change the record after the
   // copy: the move fails here, which starts the first mate again whole.
-  if (!quotaQuiet) throw new Error(HOME_MOVE_WORDS.quotaNotQuiet);
+  if (!quotaQuiet) throw new Error(HOME_MOVE_WORDS.quotaNotQuiet());
 }
 
 /**

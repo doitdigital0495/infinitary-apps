@@ -1868,6 +1868,7 @@
     <string name="devicesMoveProgramMissing">%3$s chạy %2$s, nhưng %1$s không có chương trình này. Hãy cài nó trên máy đó, hoặc đổi lệnh của máy chủ trong Cài đặt, Tích hợp sau khi chuyển.</string>
     <string name="devicesMoveProject">Đang đóng gói và gửi dự án của bạn sang %1$s.</string>
     <string name="devicesMoveProjects">Đang đóng gói và gửi dự án thứ %3$s trong số %2$s sang %1$s.</string>
+    <string name="devicesMoveQuotaNotQuiet">Một lần đọc hạn mức không hoàn tất kịp thời, nên không thể sao chép bản ghi một cách an toàn.</string>
     <string name="devicesMoveReachAt">Tại %1$s: %2$s.</string>
     <string name="devicesMoveReachDeviceNone">%2$s không kết nối được tới %1$s ở địa chỉ nào nó sẽ đưa cho thiết bị của bạn, nên sau khi chuyển có thể không kết nối được tới thuyền phó ở đó. Chuyển ngay vẫn dùng được.</string>
     <string name="devicesMoveReachDevices">%2$s đã kết nối được tới %1$s, nên sau khi chuyển vẫn kết nối được tới thuyền phó ở đó.</string>

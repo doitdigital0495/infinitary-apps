@@ -1940,6 +1940,7 @@
     <string name="devicesMoveProgramMissing">%3$s startet %2$s, das auf %1$s fehlt. Installiere es dort oder ändere nach dem Umzug den Befehl des Servers unter Einstellungen, Integrationen.</string>
     <string name="devicesMoveProject">Dein Projekt wird gepackt und an %1$s gesendet.</string>
     <string name="devicesMoveProjects">Projekt %3$s von %2$s wird gepackt und an %1$s gesendet.</string>
+    <string name="devicesMoveQuotaNotQuiet">Eine Kontingentabfrage wurde nicht rechtzeitig fertig, daher konnte der Datensatz nicht sicher kopiert werden.</string>
     <string name="devicesMoveReachAt">Unter %1$s: %2$s.</string>
     <string name="devicesMoveReachDeviceNone">%2$s hat %1$s unter keiner der Adressen erreicht, die er deinen Geräten geben würde, und erreicht deinen ersten Offizier dort nach dem Umzug vielleicht nicht. Jetzt umziehen geht trotzdem.</string>
     <string name="devicesMoveReachDevices">%2$s haben %1$s erreicht und erreichen deinen ersten Offizier dort nach dem Umzug.</string>

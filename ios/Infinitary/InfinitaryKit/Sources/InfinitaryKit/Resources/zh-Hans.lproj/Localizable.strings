@@ -1649,6 +1649,7 @@
 "devicesMoveProgramMissing" = "%3$@ 会启动 %2$@，但 %1$@ 上没有它。请在那里安装，或在迁移后到 设置、集成 中修改该服务器的命令。";
 "devicesMoveProject" = "正在打包你的项目并发送到 %1$@。";
 "devicesMoveProjects" = "正在打包第 %3$@ 个项目（共 %2$@ 个）并发送到 %1$@。";
+"devicesMoveQuotaNotQuiet" = "额度读取未能及时完成，因此无法安全地复制记录。";
 "devicesMoveReachAt" = "%1$@：%2$@。";
 "devicesMoveReachDeviceNone" = "%2$@ 在它会提供给你设备的所有地址上都没能连接到 %1$@，所以搬移后可能无法在那里连接到你的大副。立即搬移仍然可用。";
 "devicesMoveReachDevices" = "%2$@ 已连接到 %1$@，搬移后也能在那里连接到你的大副。";

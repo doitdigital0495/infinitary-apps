@@ -53,6 +53,6 @@ describe("the move's stop", () => {
         services(async () => false),
         () => {},
       ),
-    ).rejects.toThrow(HOME_MOVE_WORDS.quotaNotQuiet);
+    ).rejects.toThrow(HOME_MOVE_WORDS.quotaNotQuiet());
   });
 });
