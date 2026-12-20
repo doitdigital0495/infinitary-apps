@@ -61,7 +61,8 @@
 # lists, packages and mirror list in one folder of the runner's, mounted at
 # UBUNTU_APT, and a case downloads only what an earlier one did not.
 # Environment: IMAGE, NIXPKGS, VERSION (the version the app must report),
-# DISPLAY, RELEASE_SOURCE_UNREACHABLE (true when this run's machines cannot
+# DISPLAY, BRAND (true for a fork build: the shown name is packaging/brand.json's,
+# not "Infinitary"), RELEASE_SOURCE_UNREACHABLE (true when this run's machines cannot
 # reach the release source the packages name; a stand-in answers for it).
 set -euo pipefail
 

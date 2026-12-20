@@ -230,6 +230,12 @@ type ClaudeSeatCut =
   | { class: "refused" };
 
 /**
+ * The persona without its last word, the product's name. A packed fork build
+ * swaps that word for the fork's name (docs/fork-brand.md), so a mock that
+ * matched the whole persona would not know the first mate there.
+ */
+const FIRSTMATE_PERSONA_STEM = FIRSTMATE_PERSONA.slice(0, FIRSTMATE_PERSONA.lastIndexOf(" "));
+/**
  * Orchestrator markers. "commission a crewmate: <title>" makes the mock
  * Firstmate call spawn_crewmate with that title (bound to a registered repo
  * when the title names one from the context block); "answer with a card"
@@ -237,12 +243,6 @@ type ClaudeSeatCut =
  * text that the app does not map to a feed line or a card. A behavior only
  * some journeys need is a scenario under `tests/e2e/scenarios/`.
  */
-/**
- * The persona without its last word, the product's name. A packed fork build
- * swaps that word for the fork's name (docs/fork-brand.md), so a mock that
- * matched the whole persona would not know the first mate there.
- */
-const FIRSTMATE_PERSONA_STEM = FIRSTMATE_PERSONA.slice(0, FIRSTMATE_PERSONA.lastIndexOf(" "));
 // e2e-typed-words: the captain's own words that start a scripted spawn; they only share a phrase with the product's
 export const SPAWN_PROMPT_MARKER = "commission a crewmate:";
 /** The error the mock answers a non-auth failure turn with (`FAIL_PROVIDER_PROMPT_MARKER`). */

@@ -8,13 +8,15 @@ The swap happens as the app is built and packed, only in a fork release build, s
 - `INFINITARY_BRAND=apply` turns the swap on.
   `fork-release.yml` passes `brand: true` to `linux-packages.yml` and `windows.yml`, which set it for `pnpm build` and run the pack step; nothing else sets it.
 - `scripts/brand-vite.ts` is a Vite plugin for main, preload and renderer.
-  It swaps the shown word in each module of `src/` after the other transforms.
+  It swaps the shown word in each module of `src/` after the other transforms, except `src/shared/plugins/frameScript.ts`: a fixed CSP hash pins that script's bytes, so any swap there, even in a comment, keeps the frame realm's bridge from running.
 - `scripts/brand-words.ts` holds the swap: `swapBrand` and the matching `leftovers`.
-- `scripts/brand.ts pack` swaps the text outside the bundles in the build's checkout: `resources/runbooks`, `resources/axi-bin` (messages only, never a comment), `packaging/alpha-notice.txt`, the release notes catalog and the Android strings and label.
+- `scripts/brand.ts pack` swaps the text outside the bundles in the build's checkout: `resources/runbooks`, `resources/axi-bin` (messages only, never a comment), `packaging/alpha-notice.txt`, the Linux launcher (`packaging/linux/launcher/infinitary`, which answers `--version` itself), the secrets policy's prompt words (`packaging/linux/polkit`), the release notes catalog and the Android strings and label.
 - `scripts/brand.ts builder-args win|linux` prints the electron-builder options that name the Windows installer and Start menu entry and the Linux desktop entry.
 - `scripts/brand.ts check --app <resources folder>` reads the packed app's `app.asar` and loose resources and exits 1 naming each shown "Infinitary" the swap skipped.
+  It skips the "before the Infinitary rename" comments of the pinned frame script, which no swap touches.
   It finds only text the swap would still change: a bare name in a file outside `BARE_SHOWN` passes both, so a new bare shown name belongs in `BARE_SHOWN`.
-  The Windows and Linux build jobs run it, so a fork release that leaves one fails.
+  The Windows and Linux build jobs (x64 and ARM64) run it, so a fork release that leaves one fails.
+  The Linux package check (`scripts/check-linux-package.sh`) reads the name from `packaging/brand.json` when `BRAND` is true, and expects it in the `--version` line, the sandbox and running words and the window title.
 
 ## Two kinds of text
 

@@ -274,8 +274,8 @@ describe("packing text outside the bundles", () => {
 });
 
 describe("the Linux workflow's two builds", () => {
-  // Once only the x64 build was branded: the ARM64 package kept
-  // "Infinitary" while the check expected the fork's name.
+  // Both builds ship in a fork release, and the package check on each expects
+  // the fork's name, so a build left out would fail it only on that chip.
   const workflow = readFileSync(
     join(process.cwd(), ".github/workflows/linux-packages.yml"),
     "utf8",
