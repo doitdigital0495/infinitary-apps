@@ -15,9 +15,13 @@ const npm = vi.hoisted(() => ({
   calls: [] as string[][],
   version: "10.9.9",
   specType: "directory" as string | undefined,
-  registrySpec: "some-spec" as string | undefined,
+  registryName: "some-spec" as string | undefined,
+  registryRange: "" as string | undefined,
+  urlType: "remote",
+  packed: "" as string,
   cli: "/stand-in/npm/bin/npm-cli.js",
   viewed: "" as string,
+  picked: "" as string,
 }));
 vi.mock("node:child_process", async (importOriginal) => ({
   ...(await importOriginal<typeof import("node:child_process")>()),
@@ -35,13 +39,20 @@ vi.mock("node:child_process", async (importOriginal) => ({
       answer(
         JSON.stringify({
           version: npm.version,
-          type: npm.specType,
-          registrySpec: npm.registrySpec,
+          type: args[3]?.startsWith("http") ? npm.urlType : npm.specType,
+          name: npm.registryName,
+          range: npm.registryRange,
         }),
       );
-    else if (file === "/stand-in/node" && args[1] === "view") answer(npm.viewed);
-    else if (file === "/stand-in/node" && args[0] === "-e")
-      answer(`${args.slice(3).sort().reverse()[0]}\n`);
+    else if (file === "/stand-in/node" && args[1] === "view")
+      answer(args[3] === "dist-tags" ? JSON.stringify({ latest: "1.1.0" }) : npm.viewed);
+    else if (
+      file === "/stand-in/node" &&
+      args[0] === "-e" &&
+      args[1]?.includes("npm-pick-manifest")
+    )
+      answer(npm.picked);
+    else if (file === "/stand-in/node" && args.includes("pack") && npm.packed) answer(npm.packed);
     else done(new Error("stand-in npm packs nothing"));
   },
 }));
@@ -53,7 +64,11 @@ afterEach(() => {
   npm.calls = [];
   npm.version = "10.9.9";
   npm.specType = "directory";
-  npm.registrySpec = "some-spec";
+  npm.registryName = "some-spec";
+  npm.registryRange = "";
+  npm.urlType = "remote";
+  npm.packed = "";
+  npm.picked = "";
   npm.cli = "/stand-in/npm/bin/npm-cli.js";
   npm.viewed = "";
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
@@ -107,14 +122,14 @@ describe("an npm source on Windows", () => {
   );
 
   describe("a registry package on npm 10", () => {
-    it.each(["tag", "version", "range"])(
+    const manifest = (tarball: string, dist: object = { integrity: "sha512-abc" }) =>
+      JSON.stringify({ version: "1.0.0", dist: { tarball, ...dist } });
+
+    it.each(["tag", "version"])(
       "packs the archive address the registry names for a %s spec, never the spec itself",
       async (type) => {
         npm.specType = type;
-        npm.viewed = JSON.stringify({
-          version: "1.0.0",
-          dist: { tarball: "https://registry.example/some-spec-1.0.0.tgz" },
-        });
+        npm.viewed = manifest("https://registry.example/some-spec-1.0.0.tgz");
         await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
         expect(packed()).toHaveLength(1);
         expect(packed()[0]).toContain("https://registry.example/some-spec-1.0.0.tgz");
@@ -123,14 +138,16 @@ describe("an npm source on Windows", () => {
       },
     );
 
-    it("takes the highest version when a range names several", async () => {
+    it("lets npm's own picker choose among every listed version for a range", async () => {
       npm.specType = "range";
+      npm.registryRange = "^1";
       npm.viewed = JSON.stringify([
-        { version: "1.1.0", dist: { tarball: "https://r.example/a-1.1.0.tgz" } },
-        { version: "1.2.0", dist: { tarball: "https://r.example/a-1.2.0.tgz" } },
+        { version: "1.1.0", dist: { tarball: "https://r.example/a-1.1.0.tgz", shasum: "x" } },
+        { version: "1.2.0", dist: { tarball: "https://r.example/a-1.2.0.tgz", shasum: "y" } },
       ]);
-      await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);
-      expect(packed()[0]).toContain("https://r.example/a-1.2.0.tgz");
+      npm.picked = manifest("https://r.example/a-1.1.0.tgz");
+      await expect(fetch("some-spec@^1")).rejects.toThrow(/Could not fetch/);
+      expect(packed()[0]).toContain("https://r.example/a-1.1.0.tgz");
     });
 
     it.each([
@@ -140,25 +157,60 @@ describe("an npm source on Windows", () => {
       "not an address",
     ])("never reaches pack when the registry names %j as the archive", async (tarball) => {
       npm.specType = "version";
-      npm.viewed = JSON.stringify({ version: "1.0.0", dist: { tarball } });
+      npm.urlType = "git";
+      npm.viewed = manifest(tarball);
       await expect(fetch("some-spec")).rejects.toThrow(REFUSED);
       expect(packed()).toEqual([]);
     });
 
-    it("never reaches pack when the registry lookup shows no version or archive", async () => {
+    it("never reaches pack for an https address that npm's parser reads as a git host", async () => {
       npm.specType = "version";
-      npm.viewed = JSON.stringify({ version: "1.0.0" });
+      npm.urlType = "git";
+      npm.viewed = manifest("https://github.com/acme/panel.git");
       await expect(fetch("some-spec")).rejects.toThrow(REFUSED);
       expect(packed()).toEqual([]);
+    });
+
+    it("never reaches pack when the registry lists neither an archive nor a checksum", async () => {
+      npm.specType = "version";
+      npm.viewed = manifest("https://r.example/a.tgz", {});
+      await expect(fetch("some-spec")).rejects.toThrow(REFUSED);
+      expect(packed()).toEqual([]);
+    });
+
+    it("refuses what npm packed when its checksum differs from the registry's, before unpacking", async () => {
+      npm.specType = "version";
+      npm.viewed = manifest("https://r.example/a.tgz", { integrity: "sha512-registry" });
+      npm.packed = JSON.stringify([
+        { name: "a", version: "1.0.0", filename: "a.tgz", integrity: "sha512-other" },
+      ]);
+      await expect(fetch("some-spec")).rejects.toThrow(/does not match the checksum/);
+      expect(npm.calls.some((call) => call[0] === "tar")).toBe(false);
+    });
+
+    it("accepts what npm packed when its checksum is the registry's", async () => {
+      npm.specType = "version";
+      npm.viewed = manifest("https://r.example/a.tgz", { integrity: "sha512-registry" });
+      npm.packed = JSON.stringify([
+        { name: "a", version: "1.0.0", filename: "a.tgz", integrity: "sha512-registry" },
+      ]);
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not unpack/);
+    });
+
+    it("compares the older checksum when the registry lists no integrity", async () => {
+      npm.specType = "version";
+      npm.viewed = manifest("https://r.example/a.tgz", { shasum: "abc123" });
+      npm.packed = JSON.stringify([
+        { name: "a", version: "1.0.0", filename: "a.tgz", shasum: "zzz" },
+      ]);
+      await expect(fetch("some-spec")).rejects.toThrow(/does not match the checksum/);
     });
 
     it("looks an alias up as the package it names", async () => {
       npm.specType = "version";
-      npm.registrySpec = "@acme/real@1.0.0";
-      npm.viewed = JSON.stringify({
-        version: "1.0.0",
-        dist: { tarball: "https://r.example/real-1.0.0.tgz" },
-      });
+      npm.registryName = "@acme/real";
+      npm.registryRange = "1.0.0";
+      npm.viewed = manifest("https://r.example/real-1.0.0.tgz");
       await expect(fetch("alias@npm:@acme/real@1.0.0")).rejects.toThrow(/Could not fetch/);
       expect(npm.calls.find((call) => call[2] === "view")?.[3]).toBe("@acme/real@1.0.0");
       expect(packed()[0]).toContain("https://r.example/real-1.0.0.tgz");
