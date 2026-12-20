@@ -1,5 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { builderArgs, isMainModule, pack, readAsarText, unescapeText } from "../scripts/brand.ts";
 import { brandApplies, brandPlugin, readBrand } from "../scripts/brand-vite.ts";
@@ -221,6 +221,34 @@ describe("packing text outside the bundles", () => {
     expect(notice).toContain("Miko Crew is in alpha");
     expect(notice).toContain("Infinitary Labs, Inc.");
     expect(notice).toContain("https://github.com/infinitary-labs/infinitary-apps");
+  });
+
+  // The plan's "Android label Miko Crew": the real manifest and an English and a German strings.xml, packed.
+  it("names the Android label and strings, and keeps resource names", () => {
+    const root = scratchDir("inf-brand-android-");
+    const files = [
+      "android/app/src/main/AndroidManifest.xml",
+      "android/app/src/main/res/values/strings.xml",
+      "android/app/src/main/res/values-de/strings.xml",
+    ];
+    for (const file of files) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), readFileSync(join(process.cwd(), file), "utf8"));
+    }
+    expect(pack(root, NAME).sort()).toEqual([...files].sort());
+    const read = (file: string) => readFileSync(join(root, file), "utf8");
+    expect(read(files[0] as string)).toContain(`android:label="${NAME}"`);
+    expect(read(files[0] as string)).not.toContain('android:label="Infinitary"');
+    const english = read(files[1] as string);
+    expect(english).toContain(
+      '<string name="phoneJoinGetInfinitary">Get Miko Crew for your computer</string>',
+    );
+    expect(english).toContain(
+      '<string name="phoneJoinWelcomeTitle">Welcome aboard Miko Crew</string>',
+    );
+    expect(read(files[2] as string)).toContain(
+      '<string name="phoneJoinGetInfinitary">Miko Crew für deinen Computer laden</string>',
+    );
   });
 
   it("starts as the program on a Windows path as well as a POSIX one", () => {

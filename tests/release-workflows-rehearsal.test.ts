@@ -720,7 +720,7 @@ describe("the signed channel workflow", () => {
       "src/core/update/",
       "src/shared/",
       "packaging/mac-installation.json",
-      // src/core/update/ reads the fork's shown name from it.
+      // src/core/update/releaseSource.ts reads the release page addresses through src/shared/brand.ts, which reads this file.
       "packaging/brand.json",
     ];
     for (const [job, jobSteps, tooling] of [
