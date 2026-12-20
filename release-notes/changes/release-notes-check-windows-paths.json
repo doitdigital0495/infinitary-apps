@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "release-notes-check-windows-paths",
-      "reason": "The release-notes check now reads each note and manifest file's name from its folder listing, so it passes on a Windows checkout instead of reporting every manifest as misnamed; it is project tooling, and nothing in the app changes."
+      "reason": "The release-notes check now reads each note and manifest file's name from its folder listing, and a Windows checkout keeps published manifests with the line endings they were pinned with, so the check passes on Windows instead of reporting every manifest as misnamed or changed; it is project tooling, and nothing in the app changes."
     }
   ]
 }

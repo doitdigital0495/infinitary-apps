@@ -33,6 +33,12 @@ resources/axi-bin/*.cmd text eol=crlf
 # file pnpm installs.
 patches/*.patch -text
 
+# release-notes/archive.json pins each published manifest by the SHA-256 of
+# its bytes as committed (docs/release-notes.md). A Windows checkout would
+# write them with CRLF line endings, and the release-notes check then reads
+# every pinned manifest as changed.
+release-notes/releases/*.json -text
+
 # The builtin plugins' scripts and markup are bundled into the app as text
 # (`?raw`), so a Windows checkout would put CRLF into what the app serves.
 src/renderer/src/plugins/builtin/**/*.js text eol=lf
