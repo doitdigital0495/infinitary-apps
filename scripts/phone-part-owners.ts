@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PHONE_PARTS } from "./phone-test-plan.ts";
+import { SHARED, TEST_HOME_PARTS } from "./test-home-parts.ts";
 
 // The approved phone-check cuts: explicit ownership for production files; new files
 // must acquire owners rather than silently dropping out of branch coverage.
@@ -167,17 +168,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryNotifications/NotificationService.swift",
     "ios/Infinitary/NotificationsInfo.plist",
     "ios/Infinitary/SimulatorNotifications.entitlements",
-    "tests/helpers/phonePushRelay.ts",
   ] },
-  // INF-5265: the kept computers, Settings' Your computer page that switches them and the second computer beside the test home.
-  { parts: family("homes"), files: [
-    "tests/helpers/phoneSecondHome.ts",
-    "tests/helpers/phoneSecondHomeProcess.ts",
-  ] },
-  // INF-5608's plan, piece 2: the cards-carried part's card on the test home.
-  { parts: ["cards-carried"], files: ["tests/helpers/phoneCarried.ts"] },
-  // INF-1183: the Mac's own sshd beside the test home, which joining by address signs in to.
-  { parts: ["address"], files: ["tests/helpers/phoneSsh.ts"] },
   // The made-up computer the first screen offers, which only the sample part opens.
   { parts: ["sample"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSample.swift"] },
   // INF-9620 part 2: embedded Tailscale UI section, build script, tests, and stand-in journey.
@@ -187,23 +178,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/PhoneTailscaleTests.swift",
     "scripts/build-phone-tailscale.sh",
   ] },
-  // INF-7521's plan, parts 2 and 3: the sent-rows part's pictures and pastes on the test home.
-  { parts: ["sent-rows"], files: ["tests/helpers/phoneSentRows.ts"] },
-  // INF-2820 pieces 2 and 3: the project-filter parts' three projects on the test home, and south-pier's later cards.
-  { parts: ["project-filter", "project-filter-cards"], files: ["tests/helpers/phoneProjectFilter.ts"] },
-  // INF-7282's plan: the cards-secret-bring part's brings on the test home, and the rest part's Secrets approvals
-  // journey's bring that gives a kept key to its program (part 2).
-  { parts: ["cards-secret-bring", "rest"], files: ["tests/helpers/phoneSecretBrings.ts"] },
-  // INF-7344: the tasks-rest part's resting tasks on the test home.
-  { parts: ["tasks-rest"], files: ["tests/helpers/phoneTasksRest.ts"] },
-  // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
-  { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
-  // INF-6865: the cards-revised-scroll part's long card on the test home.
-  { parts: ["cards-revised-scroll"], files: ["tests/helpers/phoneRevisedCard.ts"] },
-  // INF-7472: the scene-drift part's crew and cards on the test home.
-  { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
-  // The cards-run part's automation run card on the test home.
-  { parts: ["cards-run"], files: ["tests/helpers/phoneRunCard.ts"] },
   { parts: family("cards"), files: [
     "ios/Infinitary/CardRuntime/cardHost.ts",
     "ios/Infinitary/InfinitaryApp/CardAssets/CardHost.generated.js",
@@ -237,15 +211,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   ] },
   // INF-5531 piece 2: the reads a card's page and a panel's page run, and the test home's live card.
   { parts: [...family("cards"), ...family("panels")], files: ["ios/Infinitary/CardRuntime/phoneReads.ts"] },
-  { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
   // A card's sound strip: the cards-media part plays, pauses and leaves a clip, and task-files plays one from a record.
   { parts: ["cards-media", "task-files"], files: ["ios/Infinitary/InfinitaryApp/CardSoundStrip.swift"] },
   // INF-7850 part 2: a card's file rows and their Open, read, checks and copy, which the cards-files part opens and a
   // task record's Files tab (task-files) lists.
-  { parts: ["cards-files", "task-files"], files: [
-    "ios/Infinitary/InfinitaryApp/PhoneCardFileRows.swift",
-    "tests/helpers/phoneCardFiles.ts",
-  ] },
+  { parts: ["cards-files", "task-files"], files: ["ios/Infinitary/InfinitaryApp/PhoneCardFileRows.swift"] },
   // The opening behind a card's file Open, which a task record's Files tab (task-files) also opens files through, and
   // which a panel's files.show reads and keeps its copy with.
   { parts: ["cards-files", "panels-files", "task-files"], files: [
@@ -312,11 +282,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneReachAnother.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneMoveReach.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/ReadOnlySession+MoveReach.swift",
-    "tests/helpers/phoneMoveReach.ts",
   ] },
   { parts: family("take"), files: [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTakeOver.swift",
-    "tests/helpers/phoneTakeOver.ts",
   ] },
   { parts: family("address"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneAddressSheet.swift",
@@ -347,16 +315,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePanels.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsPlace.swift",
   ] },
-  // The test home's panel controls and the fixture panels they copy, owned by the parts whose tests call those
-  // controls: panels seeds every phone-panels fixture and the runbook's reading list, project-filter the tally and the
-  // reading list (panel-seed, panel-runbook-on), and panels-files the reports fixture (panel-reports-seed).
-  { parts: [...family("panels"), "project-filter"], files: ["tests/helpers/phonePanels.ts"] },
-  { parts: ["panels"], files: ["tests/fixtures/phone-panels/"] },
-  { parts: ["panels", "project-filter"], files: [
-    "tests/fixtures/phone-panels/phone-tally/",
-    "tests/fixtures/panel-cards/reading-list/",
-  ] },
-  { parts: ["panels-files"], files: ["tests/fixtures/panel-files/reports/"] },
   // INF-3563: the Settings list reads its five computer rows in the join-read part too, so what answers them is
   // both parts'; each page's own drawing is the settings part's.
   { parts: [...family("settings"), "join-read"], files: [
@@ -376,8 +334,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: family("pick"), files: [
     "ios/Infinitary/InfinitaryApp/PhoneMenuTapProbe.swift",
   ] },
-  // The Files tab journey reads its own fixture, never the task list's.
-  { parts: family("task").filter((part) => part !== "task-files"), files: ["tests/helpers/phoneTaskFixtures.ts"] },
   // INF-9315 part files-place-phone: a task record's Files tab and the list it draws. The same record's Timeline tab
   // is pictured and pressed there too.
   { parts: ["task-files"], files: [
@@ -385,7 +341,6 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneTaskTimeline.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFilesList.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskTime.swift",
-    "tests/helpers/phoneTaskFiles.ts",
   ] },
   { parts: [...family("talk"), "tasks-rest", ...family("task")], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
@@ -412,14 +367,13 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneTextSize.swift",
   ] },
   { parts: family("settings"), files: ["scripts/generate-phone-settings.ts"] },
-  // The test home's appearance commands sit with its settings seeds: the panels part turns the music on, and the
-  // join-read part saves and removes an own theme (INF-7024).
-  { parts: [...family("settings"), ...family("panels"), "join-read"], files: ["tests/helpers/phoneSettings.ts"] },
   // Every native gate runs the Swift package tests before its part. One smoke part owns their inputs; the weak-link
   // part's own package target (INF-4326) is its test code, read in affected-phone.
   { parts: ["join-read"], files: ["ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/"] },
   // The test phone's identity kept in memory is shared by the package tests and the weak-link part's target.
   { parts: ["join-read", "weak-link"], files: ["ios/Infinitary/InfinitaryKit/Tests/PhoneTestIdentity/"] },
+  // What the test home loads or copies, owned by the parts whose tests use it; its shared machinery has no owner.
+  ...TEST_HOME_PARTS.flatMap(({ paths, iphone }) => iphone === SHARED || iphone.length === 0 ? [] : [{ parts: iphone, files: paths }]),
 ];
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),

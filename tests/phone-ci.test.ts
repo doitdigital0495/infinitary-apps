@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
-import { matchesGlob } from "node:path";
+import { dirname, join, matchesGlob, normalize } from "node:path";
 import { data, Evaluator, Lexer, Parser } from "@actions/expressions";
 import { describe, expect, it } from "vitest";
-import { importsOf } from "../scripts/affected-journeys";
+import { dataImportsOf, importsOf } from "../scripts/affected-journeys";
 import {
   chooseRequest,
   GENERATED_CONTRACT,
@@ -14,9 +14,11 @@ import {
   requestStopsEarly,
   smallPhoneCheck,
 } from "../scripts/affected-phone";
+import { journeyReach } from "../scripts/android-test-plan";
 import { legacyJobName } from "../scripts/ci-job-names.mjs";
 import { AFFECTED_REQUEST_TITLE } from "../scripts/phone-last-pass";
 import { PHONE_DEVICES, PHONE_PART_TIMES, PHONE_PARTS } from "../scripts/phone-test-plan";
+import { TEST_HOME_PARTS, testHomeParts } from "../scripts/test-home-parts";
 import { workflowString, workflowValue } from "./helpers/releaseWorkflows";
 
 // INF-79 / INF-136: the captain requested a Mac mini lane for phone changes; since INF-2139 it
@@ -267,8 +269,8 @@ describe("the native gate on an affected request", () => {
   });
   // INF-1242: every module the launcher loads selects the gate, so a change to one alone cannot
   // pass with no phone check. The walk leaves out the app's own code under src/, which alone never
-  // selects the gate (INF-79 / INF-136), and stops at the test home, whose own helpers are chosen
-  // one by one above.
+  // selects the gate (INF-79 / INF-136), and stops at the test home, whose own modules and fixtures
+  // the walk of the test home below holds to their table.
   it("runs the actual workflow condition for every module the launcher loads", () => {
     const read = (file: string) => {
       try {
@@ -651,6 +653,155 @@ describe("the native gate on an affected request", () => {
         expect(ran.filter((name) => VIRTUAL_MAC_STEPS.includes(name))).toEqual([]);
         expect(ran).toContain("Keep the small native command logs");
       }
+  });
+});
+
+// INA-373: a change to a helper or fixture the test home loads or copies selected no phone or Android part unless a
+// hand-kept list named it, so the parts whose tests use it ran only once the batch did. The walk reads what the test
+// home loads when it runs - its control server, the second computer it starts in a process of its own, and the start
+// each Android journey runs - with every data file under tests/ and every fixture those modules name, and holds each
+// to a row of the test home's table that selects a part on an affected phone.yml or android.yml request.
+describe("what the test home loads or copies", () => {
+  const ROOTS = [
+    "tests/helpers/phoneHome.ts",
+    "tests/helpers/phoneSecondHomeProcess.ts",
+    "scripts/phone-test-home.ts",
+  ];
+  const read = (file: string) => {
+    try {
+      return readFileSync(file, "utf8");
+    } catch {
+      return undefined;
+    }
+  };
+  // A type-only import loads nothing when the test home runs, and the app's own code under src/ is never the test
+  // home's (INF-79 / INF-136).
+  const runtimeSource = (source: string) =>
+    source
+      .replace(/^\s*(?:import|export)\s+type\s[^;]*?from\s*["'][^"']+["'];?/gm, "")
+      .replace(/typeof\s+import\s*\(\s*["'][^"']+["']\s*\)/g, "")
+      .replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, "");
+  // A fixture is named by its repository path or a path from the module's own folder, as a whole string or as a
+  // template whose computed part names something in the folder before it, or by a `join` from the module's folder or
+  // the working directory, which names a folder when a computed segment follows its literal ones. Any other string
+  // naming a fixtures folder is one the walk cannot read, which the guard refuses rather than pass a fixture unseen.
+  const fixturesOf = (file: string, source: string) => {
+    const found = new Set<string>();
+    const unread: string[] = [];
+    const from = (base: string, segments: string[]) => normalize(join(base, ...segments));
+    const literal = (part: string) => /^["']([^"']+)["']$/.exec(part)?.[1];
+    const namesFixtures = (text: string) => text.split("/").includes("fixtures");
+    const joins: [number, number][] = [];
+    for (const match of source.matchAll(/\bjoin\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)) {
+      const parts = (match[1] ?? "")
+        .split(",")
+        .map((each) => each.trim())
+        .filter(Boolean);
+      if (!parts.some((part) => namesFixtures(literal(part) ?? ""))) continue;
+      const base =
+        parts[0] === "import.meta.dirname"
+          ? dirname(file)
+          : parts[0] === "process.cwd()"
+            ? ""
+            : undefined;
+      if (base === undefined) continue;
+      const literals: string[] = [];
+      let computed = false;
+      for (const part of parts.slice(1)) {
+        const segment = literal(part);
+        if (segment === undefined) {
+          computed = true;
+          break;
+        }
+        literals.push(segment);
+      }
+      found.add(from(base, literals) + (computed ? "/" : ""));
+      joins.push([match.index, match.index + match[0].length]);
+    }
+    for (const match of source.matchAll(
+      /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g,
+    )) {
+      const text = match[0].slice(1, -1);
+      if (
+        !namesFixtures(text) ||
+        joins.some(([start, end]) => match.index >= start && match.index < end)
+      )
+        continue;
+      // A repository path outside tests/ names no fixture of the test home, such as the Android tests' own resources.
+      const top = text.split("/")[0] ?? "";
+      if (top !== "tests" && top !== ".." && existsSync(top)) continue;
+      const computed = text.indexOf("${");
+      const path = computed < 0 ? text : text.slice(0, text.lastIndexOf("/", computed) + 1);
+      if (/^(?:tests\/|(?:\.\.\/)+)fixtures\//.test(path))
+        found.add(path.startsWith("tests/") ? path : from(dirname(file), [path]));
+      else unread.push(`${file}: ${match[0]}`);
+    }
+    const paths = [...found].map((path) =>
+      path.endsWith("/") || !statSync(path).isDirectory() ? path : `${path}/`,
+    );
+    return { paths, unread };
+  };
+  const modules = new Set<string>();
+  const fixtures = new Set<string>();
+  const unread: string[] = [];
+  const walk = (file: string) => {
+    if (modules.has(file) || file.startsWith("src/")) return;
+    modules.add(file);
+    const source = runtimeSource(read(file) ?? "");
+    const named = fixturesOf(file, source);
+    for (const fixture of named.paths) fixtures.add(fixture);
+    unread.push(...named.unread);
+    // Data the app ships, such as a runbook's panel manifest under resources/, is the app's, not the test home's.
+    for (const data of dataImportsOf(file, source))
+      if (data.startsWith("tests/")) fixtures.add(data);
+    for (const next of importsOf(file, source, (candidate) => read(candidate) !== undefined))
+      walk(next);
+  };
+  for (const root of ROOTS) walk(root);
+  const filesUnder = (folder: string) =>
+    (readdirSync(folder, { recursive: true }) as string[])
+      .map((each) => join(folder, each))
+      .filter((each) => statSync(each).isFile());
+  const files = [
+    ...modules,
+    ...[...fixtures].flatMap((each) => (each.endsWith("/") ? filesUnder(each) : [each])),
+  ];
+
+  it("reaches the helpers each part's commands run, the data they import and the fixtures they copy", () => {
+    expect(modules).toContain("tests/helpers/phoneTalk.ts");
+    expect(modules).toContain("tests/helpers/sshServer.ts");
+    expect(modules).not.toContain("tests/helpers/phoneKeyboard.ts");
+    expect([...fixtures].sort()).toEqual(
+      expect.arrayContaining([
+        "tests/fixtures/app-store/launch/",
+        "tests/fixtures/demo/moving-box.mp4",
+        "tests/fixtures/forge/measurement.zip",
+        "tests/fixtures/panel-cards/reading-list/",
+        "tests/fixtures/phone-panels/",
+        "tests/fixtures/sound/tone.m4a",
+        "tests/fixtures/sound/tone.wav",
+        "tests/helpers/architectureMap.json",
+      ]),
+    );
+  });
+
+  it("refuses a module or fixture with no row, whose row selects no part, or that it cannot read", () => {
+    expect(unread).toEqual([]);
+    const unnamed = files.filter((file) => testHomeParts(file, "iphone") === undefined);
+    const selectsNone = files.filter(
+      (file) => !phoneDecision([file]).run && journeyReach([file]).parts.length === 0,
+    );
+    expect(unnamed).toEqual([]);
+    expect(selectsNone).toEqual([]);
+  });
+
+  it("keeps no row for a path the test home no longer loads or copies", () => {
+    const stale = TEST_HOME_PARTS.flatMap((row) => row.paths).filter(
+      (path) =>
+        !existsSync(path) ||
+        (path.endsWith("/") ? !files.some((file) => file.startsWith(path)) : !files.includes(path)),
+    );
+    expect(stale).toEqual([]);
   });
 });
 

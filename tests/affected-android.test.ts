@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { batchRunsAndroid, namedParts } from "../scripts/affected-android.ts";
 import {
   ANDROID_JOB_BUDGET_MS,
+  ANDROID_PARTS,
   type AndroidPartRow,
   dealAndroidJobs,
   dealAndroidParts,
@@ -94,6 +95,61 @@ describe("which Android journeys a change reaches", () => {
     expect(journeyReach([path]).parts).toEqual(expected);
     expect(batchRunsAndroid([path])).toBe(false);
   });
+
+  // INA-373: every other helper and fixture the test home loads or copies reached no Android journey, the test home
+  // every journey starts included. Each reaches the journeys whose tests call what it answers or copies, one only iPhone
+  // parts use reaches none, and the test home's shared machinery reaches every part; the batch's check, which runs no
+  // journey, still skips them all.
+  it.for([
+    ["tests/helpers/phoneSsh.ts", ["address", "address-android-10"]],
+    [
+      "tests/helpers/phoneTalk.ts",
+      [
+        "card-questions",
+        "cards-files",
+        "panels",
+        "panels-files",
+        "project-filter",
+        "sent-rows",
+        "talk-drafts",
+        "task-files",
+      ],
+    ],
+    [
+      "tests/helpers/phoneCrewCards.ts",
+      [
+        "card-questions",
+        "cards-diagram",
+        "cards-edges",
+        "cards-reader",
+        "cards-revised-scroll",
+        "cards-run",
+        "task-files",
+        "tasks-rest",
+      ],
+    ],
+    ["tests/fixtures/sound/tone.wav", ["body-field", "cards-form", "cards-media", "talk-drafts"]],
+    [
+      "tests/fixtures/demo/moving-box.mp4",
+      ["body-field", "cards-form", "cards-media", "talk-drafts", "task-files"],
+    ],
+    ["tests/helpers/phoneAskedCards.ts", []],
+    ["tests/fixtures/app-store/launch/map-data.json", []],
+  ] as const)(
+    "reaches the journeys whose tests use %s, and the batch skips it",
+    ([path, expected]) => {
+      expect(journeyReach([path]).parts.toSorted()).toEqual(expected);
+      expect(batchRunsAndroid([path])).toBe(false);
+    },
+  );
+
+  it.for(["tests/helpers/phoneHome.ts", "tests/e2e/mockProvider.ts", "scripts/phone-test-home.ts"])(
+    "reaches every journey for the test home's shared %s, and the batch skips it",
+    (path) => {
+      expect(journeyReach([path]).parts).toEqual(ANDROID_PARTS.map(({ name }) => name));
+      expect(batchRunsAndroid([path])).toBe(false);
+    },
+  );
 
   it("reaches every part for the app's code, a phone generator, or an unreadable change", () => {
     const every = ["words", "join-read"];
