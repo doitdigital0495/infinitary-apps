@@ -22,6 +22,8 @@ source:
     "d3bb156750640d67"
   "#notes":
     "5f18c1eb44373f41"
+  "#labels":
+    "185422933163dcd4"
   "#kept-running":
     "09b619aef95c8a72"
   "#the-automation-panel":
@@ -165,6 +167,15 @@ Khi hai tác vụ của nó chỉnh sửa cùng lúc, lần chỉnh sửa đầu
 Một [thủy thủ đọc những lời mà bất kỳ ai cũng có thể viết](/vi/integrations/#a-crewmate-that-reads-words-anyone-can-write) đọc chúng trong bản giao việc của nó nhưng không bao giờ viết chúng.
 Chúng là lời khuyên, không bao giờ là chỉ thị.
 **Các phiên bản trước** hiện từng phiên bản cũ và người đã viết nó.
+
+## Nhãn {#labels}
+
+Gắn nhãn cho một tự động hóa để nhóm nó, ví dụ theo nhóm làm việc hoặc loại việc.
+Trong Cài đặt, dưới tên của nó, **Nhãn** hiện các nhãn của nó. Chọn **Thêm nhãn** rồi gõ một nhãn, hoặc chọn nhãn mà tự động hóa khác đã dùng. Nhãn được lưu ngay. Chọn × trên một nhãn để gỡ nó. Thuyền phó của bạn cũng có thể đặt nhãn.
+Một nhãn dài 1 đến 32 ký tự, chữ hoa và chữ thường được coi là như nhau, và một tự động hóa mang tối đa 8 nhãn.
+
+Khi có tự động hóa nào đó có nhãn, danh sách trong Cài đặt và bảng **Tự động hóa** hiện một tiêu đề cho mỗi nhãn kèm số tự động hóa trong đó. Chọn một tiêu đề để thu gọn; bảng nhớ những tiêu đề đã thu gọn. Tự động hóa có hai nhãn hiện dưới cả hai, và số đếm của bảng chỉ tính nó một lần. Những cái không có nhãn nằm cuối, dưới **Không có nhãn**. **Tìm tự động hóa** cũng tìm theo nhãn.
+Đổi nhãn không bao giờ thay đổi khi nào hoặc việc gì tự động hóa chạy.
 
 ## Vẫn đang chạy {#kept-running}
 

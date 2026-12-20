@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "d6e0eee355680436"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "4d577df58d2aa7ab"
 title: Integrationen
 description: Verbinde GitHub, GitLab, Bitbucket, Google und MCP-Server, damit dein erster Offizier und deine Crew sie erreichen, und lege fest, was jede Integration ohne Rückfrage tun darf.
 ---
@@ -70,6 +72,7 @@ Sie zeigt den Namen der Verbindung, als wer sie angemeldet ist oder wo sie läuf
 Das Menü am Ende einer Zeile enthält:
 
 - **Pausiert**: Solange der Schalter an ist, erreicht sie niemand.
+- **Umbenennen**, verfügbar für eine Bankverbindung.
 - **Jetzt prüfen**: Es prüft, ob die Verbindung noch funktioniert.
 - **Befehl bearbeiten**, verfügbar für einen lokalen MCP-Server.
 - **Abmelden und entfernen**, bei einem MCP-Server **Entfernen**.
@@ -194,6 +197,10 @@ Bankkonten verbinden sich schreibgeschützt über deine eigene kostenlose Enable
 6. Wähle deine Bank (die Liste enthält unter anderem Rabobank, Knab, Revolut und PayPal) und die Kontoart (**Privat** oder **Geschäftlich**) und tippe auf **Weiter zur Bank**.
 7. Genehmige den schreibgeschützten Zugriff in deiner Banking-App oder im Browser. Wenn der Browser auf einer nicht erreichbaren Seite landet, kopiere die vollständige Adresse aus der Adressleiste, füge sie unter **Rückgabeadresse** ein und tippe auf **Verknüpfung abschließen**. Ein zweites Konto bei derselben Bank erhält einen klaren nummerierten Namen (etwa `PayPal 2`); ein zweites PayPal-Konto verknüpfst du am besten in einem privaten Browserfenster, da die PayPal-Anmeldung sonst das erste Konto wiederverwendet.
 
+Um zwei Konten bei derselben Bank auseinanderzuhalten, öffne das Menü am Ende der Zeile, wähle **Umbenennen**, gib einen Namen wie `PayPal business` ein und tippe dann auf **Speichern**.
+Dein erster Offizier und deine Crew verwenden den neuen Namen ebenfalls, und er bleibt, wenn du dich erneut anmeldest.
+Lass den Namen leer, um zu dem Namen zurückzukehren, den Infinitary vergeben hat.
+
 Jede Bankzeile bietet drei Leseaktionen — **accounts**, **balances** und **transactions** — die alle mit **Asks you** starten. In Infinitary existiert kein Zahlungspfad. Lesezugriffe nutzen einen kurzen lokalen Cache (mit Altersangabe) und bleiben innerhalb von 4 Live-Abrufen pro Konto und 24 Stunden. Bankantworten werden als externe Daten (`bank-data`) markiert und nach 30 Tagen oder sofort im Bereich **Data** ersetzt. Einwilligungen gelten höchstens 180 Tage mit Hinweis eine Woche vor Ablauf; beim Entfernen wird die Sitzung bei Enable Banking beendet und der Schlüssel in Secrets vergessen.
 
 Zwischengespeicherte Salden und Umsätze verfallen nach 30 Tagen und werden auch über **Löschen** unter **Daten** am Ende des Tabs geleert (während die 24-Stunden-Zeitstempel des Abruflimits getrennt bleiben).
@@ -288,17 +295,32 @@ Dein erster Offizier kann dir Slack auch auf einer Karte anbieten: ihr **Integra
 
 #### Outlook {#outlook}
 
-**Outlook** neben **Slack** und **MCP-Server** verbindet Microsoft Outlook über einen eingebauten lokalen Lese-und-Entwurfs-Konnektor mit einer öffentlichen Microsoft-Entra-App, die du in deinem eigenen Mandanten oder Microsoft-Konto registrierst.
+**Outlook** neben **Slack** und **MCP-Server** verbindet Microsoft Outlook über einen eingebauten lokalen Konnektor mit einer öffentlichen Microsoft-Entra-App, die du in deinem eigenen Mandanten oder Microsoft-Konto registrierst.
+Alles, was er tun kann, ist eine eigene Aktion mit eigenem Schalter.
 
-1. Drück **Outlook**, um **Outlook verbinden (nur Lesen und Entwürfe)** zu öffnen, und wähle **Geschäftlich oder Schule (Microsoft 365)** oder **Privat (Outlook.com)**.
-2. Drück **Microsoft Entra öffnen** und registriere eine neue öffentliche Client-App mit der Weiterleitungs-URI `http://localhost` unter **Mobile and desktop applications**, deaktiviertem **Allow public client flows** und ohne geheimen Clientschlüssel.
-3. Füge unter **API permissions** nur die delegierten Microsoft-Graph-Berechtigungen `Mail.Read` und `Mail.ReadWrite` hinzu, niemals `Mail.Send`.
-4. Kopiere die **Anwendungs-ID (Client)** und bei Geschäfts- oder Schulkonten die einzelne **Verzeichnis-ID (Mandant)** in die Einrichtung.
-5. Drück **Verbinden**, melde dich im Browser bei Microsoft an und genehmige den Lese- und Entwurfszugriff.
+1. Drück **Outlook**, um **Outlook verbinden** zu öffnen, und wähle **Geschäftlich oder Schule (Microsoft 365)** oder **Privat (Outlook.com)**.
+2. Hake die optionalen Bereiche an, die bei Microsoft angefragt werden sollen, anfangs alle: **Gemeinsame Postfächer** (und liste ihre Adressen auf), **Personen**, **Kalender** und **Postfacheinstellungen**. Ein privates Konto hat keine gemeinsamen Postfächer.
+3. Drück **Microsoft Entra öffnen** und registriere eine neue öffentliche Client-App mit der Weiterleitungs-URI `http://localhost` unter **Mobile and desktop applications**, deaktiviertem **Allow public client flows** und ohne geheimen Clientschlüssel.
+4. Füge unter **API permissions** die delegierten Microsoft-Graph-Berechtigungen hinzu, die die Einrichtung für deine Häkchen auflistet, und niemals `Mail.Send`.
+5. Kopiere die **Anwendungs-ID (Client)** und bei Geschäfts- oder Schulkonten die einzelne **Verzeichnis-ID (Mandant)** in die Einrichtung.
+6. Drück **Verbinden**, melde dich im Browser bei Microsoft an und genehmige die Berechtigungen.
 
 Infinitary bewahrt deine Microsoft-Anmeldung in [Geheimnisse](/de/secrets/) auf, und dein erster Offizier und deine Crew sehen sie nie.
-Der Konnektor bietet nur `list_mail` (Posteingang, Entwürfe und Gesendete Elemente), `read_mail` (Klartext ohne Anhänge) und `create_draft` ohne Empfänger an und lehnt Senden, Antworten, Weiterleiten, Bearbeiten, Löschen, Empfänger, Anhänge und geteilte Postfächer ab.
-Alle drei Aktionen starten mit **Fragt dich**, zurückgegebene E-Mails erreichen Agenten eingezäunt als nicht vertrauenswürdige externe Daten, und die Genehmigungskarte für das Speichern eines Entwurfs bietet nur **Nur dieses Mal** (ohne **Immer erlauben** oder **Für diese Aufgabe erlauben**).
+Die Aktionen sind:
+
+- **Mails lesen:** Mails auflisten, eine Nachricht lesen, Ordner auflisten.
+- **Entwürfe, nie gesendet:** einen Entwurf erstellen (Empfänger erlaubt), eine Nachricht als Entwurf beantworten oder weiterleiten und einen Entwurf aktualisieren.
+- **Organisieren:** Mails verschieben (nie in Gelöschte Elemente), archivieren, als gelesen oder ungelesen markieren, kennzeichnen, kategorisieren und einen Ordner anlegen.
+- **Löschen:** eine Nachricht in Gelöschte Elemente verschieben. Startet ausgeschaltet und fragt jedes Mal.
+- **Personen und Profil:** dein Profil lesen, deine Kontakte, die Personen, mit denen du arbeitest, und das Verzeichnis deiner Organisation durchsuchen.
+- **Kalender, nur Lesen:** Termine auflisten und freie Zeiten finden.
+- **Postfacheinstellungen:** sie lesen; die automatische Antwort setzen, Posteingangsregeln auflisten, anlegen und löschen. Regeländerungen starten ausgeschaltet und fragen jedes Mal, und eine Regel leitet nie Mails weiter oder um.
+
+Mail-, Kontakt- und Kalenderaktionen können ein gemeinsames Postfach aus der Liste nennen, die du in der Einrichtung angegeben hast, und nur diese.
+Infinitary sendet nie Mails, löscht nie endgültig und verweigert `Mail.Send`, das Schreiben von Kalender und Kontakten und jede andere Berechtigung außerhalb dieser Liste.
+Aktionen, deren Berechtigung du nicht angehakt hast, sagen das und verlangen eine neue Anmeldung, nachdem du sie angehakt hast; eine Verbindung aus der Zeit vor diesen Aktionen funktioniert weiter für das, was sie schon durfte.
+Du kannst die angehakten Bereiche und gemeinsamen Postfächer in der Zeile der Verbindung in den Einstellungen ändern.
+Zurückgegebene Mails, Kontakte und Termine erreichen Agenten eingezäunt als nicht vertrauenswürdige Daten von außen, und die Genehmigungskarten für Entwurf, Löschen, automatische Antwort und Regeln bieten nur **Nur dieses Mal**.
 Das Entfernen der Zeile stoppt den lokalen Konnektor, löscht seine gespeicherte Anmeldung aus [Geheimnisse](/de/secrets/) und verweist dich auf die Berechtigungsseite deines Microsoft-Kontos, um die App-Einwilligung auch dort zu widerrufen.
 
 #### Mollie {#mollie}
@@ -474,3 +496,14 @@ Dein eigenes Konto wird noch nicht angeboten: Die Einstellungen lassen diese Wah
 
 Verwende einen schreibgeschützten Service-Account für einen einzelnen dedizierten Tresor.
 Wähle **Token ersetzen** zum Rotieren oder **Trennen**, um das Token zu vergessen und alle verknüpften 1Password-Einträge aus Secrets zu entfernen.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden verbindet deine eigene e-Boekhouden-Administration über deren API, eine Verbindung pro API-Token.
+
+1. Wähle unter **Verbindungen** **e-Boekhouden**.
+2. Füge dein API-Token in das verdeckte Feld ein und wähle **e-Boekhouden verbinden**. Infinitary prüft es mit einer kleinen Leseanfrage und speichert es verborgen in Secrets.
+
+Dein Erster Offizier und die Crew können Datensätze lesen (fragt vorher nach), Relationen, Produkte, Sachkonten, Kostenstellen, Mitglieder, Mutationen und Rechnungen anlegen oder ändern (fragt vorher nach, die Daten werden vor dem Senden geprüft), eine Rechnung per E-Mail an einen Kunden senden (eigene Regel, fragt vorher nach) und Kostenstellen und Produkte löschen (aus, bis du es einschaltest; danach fragt jeder Aufruf nach). Eine Änderung ohne klare Antwort wird nie zweimal gesendet.
+
+Wähle im Menü der Zeile **Token ersetzen**, um das Token zu rotieren, oder **Abmelden und entfernen**, um es zu vergessen.

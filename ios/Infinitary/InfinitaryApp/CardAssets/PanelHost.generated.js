@@ -6557,6 +6557,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panel-collapse": true,
     "automation-edit": true,
     "automation-state": true,
+    "automation-labels": true,
     "automation-pause-all": true,
     "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
     "automation-delete": ["destructive", "Deletes an automation and its run history"],
@@ -78228,6 +78229,595 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Connect ${name}`;
   }
+  function integrationsEboekhoudenActionChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء أو تغيير سجلات e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-Datensätze anlegen oder ändern`;
+      case "es":
+        return `Crear o cambiar registros de e-Boekhouden`;
+      case "fr":
+        return `Créer ou modifier des enregistrements e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden のレコードを作成または変更`;
+      case "ko":
+        return `e-Boekhouden 레코드 만들기 또는 변경`;
+      case "pt-BR":
+        return `Criar ou alterar registros do e-Boekhouden`;
+      case "ru":
+        return `Создавать или менять записи e-Boekhouden`;
+      case "vi":
+        return `Tạo hoặc thay đổi bản ghi e-Boekhouden`;
+      case "zh-Hans":
+        return `创建或更改 e-Boekhouden 记录`;
+      case "zh-Hant":
+        return `建立或變更 e-Boekhouden 記錄`;
+      case "en-XA":
+        return `[Çŕéáţé öŕ çĥáñĝé é-Ɓöéķĥöûðéñ ŕéçöŕðš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create or change e-Boekhouden records‬`;
+    }
+    return `Create or change e-Boekhouden records`;
+  }
+  function integrationsEboekhoudenActionRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة محاسبة e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-Buchhaltung lesen`;
+      case "es":
+        return `Leer la contabilidad de e-Boekhouden`;
+      case "fr":
+        return `Lire la comptabilité e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden の帳簿を読み取る`;
+      case "ko":
+        return `e-Boekhouden 장부 읽기`;
+      case "pt-BR":
+        return `Ler a contabilidade do e-Boekhouden`;
+      case "ru":
+        return `Читать бухгалтерию e-Boekhouden`;
+      case "vi":
+        return `Đọc sổ sách e-Boekhouden`;
+      case "zh-Hans":
+        return `读取 e-Boekhouden 账簿`;
+      case "zh-Hant":
+        return `讀取 e-Boekhouden 帳簿`;
+      case "en-XA":
+        return `[Ŕéáð é-Ɓöéķĥöûðéñ ƀööķķééþîñĝ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read e-Boekhouden bookkeeping‬`;
+    }
+    return `Read e-Boekhouden bookkeeping`;
+  }
+  function integrationsEboekhoudenActionRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف مراكز التكلفة والمنتجات`;
+      case "de":
+        return `Kostenstellen und Produkte löschen`;
+      case "es":
+        return `Eliminar centros de coste y productos`;
+      case "fr":
+        return `Supprimer des centres de coûts et des produits`;
+      case "ja":
+        return `コストセンターと製品を削除`;
+      case "ko":
+        return `원가 센터와 제품 삭제`;
+      case "pt-BR":
+        return `Excluir centros de custo e produtos`;
+      case "ru":
+        return `Удалять центры затрат и товары`;
+      case "vi":
+        return `Xóa trung tâm chi phí và sản phẩm`;
+      case "zh-Hans":
+        return `删除成本中心和产品`;
+      case "zh-Hant":
+        return `刪除成本中心與產品`;
+      case "en-XA":
+        return `[Ðéļéţé çöšţ çéñţéŕš áñð þŕöðûçţš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete cost centers and products‬`;
+    }
+    return `Delete cost centers and products`;
+  }
+  function integrationsEboekhoudenActionSendInvoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء فاتورة وإرسالها بالبريد إلى العميل`;
+      case "de":
+        return `Rechnung per E-Mail an einen Kunden senden`;
+      case "es":
+        return `Enviar una factura por correo a un cliente`;
+      case "fr":
+        return `Envoyer une facture par e-mail à un client`;
+      case "ja":
+        return `請求書を顧客にメール送信`;
+      case "ko":
+        return `청구서를 고객에게 이메일로 보내기`;
+      case "pt-BR":
+        return `Enviar uma fatura por e-mail a um cliente`;
+      case "ru":
+        return `Отправить счёт клиенту по почте`;
+      case "vi":
+        return `Gửi hóa đơn qua email cho khách hàng`;
+      case "zh-Hans":
+        return `通过电子邮件向客户发送发票`;
+      case "zh-Hant":
+        return `透過電子郵件向客戶寄送發票`;
+      case "en-XA":
+        return `[Éɱáîļ áñ îñṽöîçé ţö á çûšţöɱéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Email an invoice to a customer‬`;
+    }
+    return `Email an invoice to a customer`;
+  }
+  function integrationsEboekhoudenCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function integrationsEboekhoudenChip() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden`;
+      case "es":
+        return `e-Boekhouden`;
+      case "fr":
+        return `e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden`;
+      case "ko":
+        return `e-Boekhouden`;
+      case "pt-BR":
+        return `e-Boekhouden`;
+      case "ru":
+        return `e-Boekhouden`;
+      case "vi":
+        return `e-Boekhouden`;
+      case "zh-Hans":
+        return `e-Boekhouden`;
+      case "zh-Hant":
+        return `e-Boekhouden`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden‬`;
+    }
+    return `e-Boekhouden`;
+  }
+  function integrationsEboekhoudenConnect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden verbinden`;
+      case "es":
+        return `Conectar e-Boekhouden`;
+      case "fr":
+        return `Connecter e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden を接続`;
+      case "ko":
+        return `e-Boekhouden 연결`;
+      case "pt-BR":
+        return `Conectar e-Boekhouden`;
+      case "ru":
+        return `Подключить e-Boekhouden`;
+      case "vi":
+        return `Kết nối e-Boekhouden`;
+      case "zh-Hans":
+        return `连接 e-Boekhouden`;
+      case "zh-Hant":
+        return `連線 e-Boekhouden`;
+      case "en-XA":
+        return `[Çöññéçţ é-Ɓöéķĥöûðéñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Connect e-Boekhouden‬`;
+    }
+    return `Connect e-Boekhouden`;
+  }
+  function integrationsEboekhoudenConnecting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الاتصال…`;
+      case "de":
+        return `Verbinde…`;
+      case "es":
+        return `Conectando…`;
+      case "fr":
+        return `Connexion…`;
+      case "ja":
+        return `接続中…`;
+      case "ko":
+        return `연결 중…`;
+      case "pt-BR":
+        return `Conectando…`;
+      case "ru":
+        return `Подключение…`;
+      case "vi":
+        return `Đang kết nối…`;
+      case "zh-Hans":
+        return `正在连接…`;
+      case "zh-Hant":
+        return `正在連線…`;
+      case "en-XA":
+        return `[Çöññéçţîñĝ… ~~~~]`;
+      case "ar-XB":
+        return `‮Connecting…‬`;
+    }
+    return `Connecting…`;
+  }
+  function integrationsEboekhoudenErrorNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحفظ e-Boekhouden رمز API في الأسرار، وهو غير متاح على هذا الكمبيوتر.`;
+      case "de":
+        return `e-Boekhouden speichert seinen API-Token in Secrets, was auf diesem Computer nicht verfügbar ist.`;
+      case "es":
+        return `e-Boekhouden guarda su token de API en Secretos, que no está disponible en este equipo.`;
+      case "fr":
+        return `e-Boekhouden conserve son jeton d'API dans Secrets, indisponible sur cet ordinateur.`;
+      case "ja":
+        return `e-Boekhouden は API トークンをシークレットに保存しますが、このコンピュータでは利用できません。`;
+      case "ko":
+        return `e-Boekhouden은 API 토큰을 보안 저장소에 보관하지만 이 컴퓨터에서는 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O e-Boekhouden guarda seu token de API em Segredos, indisponível neste computador.`;
+      case "ru":
+        return `e-Boekhouden хранит API-токен в Секретах, которые недоступны на этом компьютере.`;
+      case "vi":
+        return `e-Boekhouden lưu mã thông báo API trong Bí mật, nhưng máy tính này không hỗ trợ.`;
+      case "zh-Hans":
+        return `e-Boekhouden 将 API 令牌保存在“密钥”中，此电脑不提供该功能。`;
+      case "zh-Hant":
+        return `e-Boekhouden 會將 API 權杖儲存在「密鑰」中，此電腦未提供該功能。`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ķééþš îţš ÅÞÎ ţöķéñ îñ Šéçŕéţš, ŵĥîçĥ ţĥîš çöɱþûţéŕ ðöéš ñöţ öƒƒéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden keeps its API token in Secrets, which this computer does not offer.‬`;
+    }
+    return `e-Boekhouden keeps its API token in Secrets, which this computer does not offer.`;
+  }
+  function integrationsEboekhoudenErrorNotConnected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتصال e-Boekhouden هذا لم يعد موجودًا.`;
+      case "de":
+        return `Diese e-Boekhouden-Verbindung gibt es nicht mehr.`;
+      case "es":
+        return `Esa conexión de e-Boekhouden ya no existe.`;
+      case "fr":
+        return `Cette connexion e-Boekhouden n'existe plus.`;
+      case "ja":
+        return `その e-Boekhouden の接続はもうありません。`;
+      case "ko":
+        return `그 e-Boekhouden 연결은 더 이상 없습니다.`;
+      case "pt-BR":
+        return `Essa conexão do e-Boekhouden não existe mais.`;
+      case "ru":
+        return `Этого подключения e-Boekhouden больше нет.`;
+      case "vi":
+        return `Kết nối e-Boekhouden đó không còn nữa.`;
+      case "zh-Hans":
+        return `该 e-Boekhouden 连接已不存在。`;
+      case "zh-Hant":
+        return `該 e-Boekhouden 連線已不存在。`;
+      case "en-XA":
+        return `[Ţĥáţ é-Ɓöéķĥöûðéñ çöññéçţîöñ ñö ļöñĝéŕ éẋîšţš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That e-Boekhouden connection no longer exists.‬`;
+    }
+    return `That e-Boekhouden connection no longer exists.`;
+  }
+  function integrationsEboekhoudenErrorRejected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل e-Boekhouden هذا الرمز. تحقق منه في e-Boekhouden ضمن الإعدادات، رموز API.`;
+      case "de":
+        return `e-Boekhouden hat diesen Token nicht akzeptiert. Prüfe ihn in e-Boekhouden unter Einstellungen, API-Token.`;
+      case "es":
+        return `e-Boekhouden no aceptó este token. Compruébalo en e-Boekhouden, en Configuración, tokens de API.`;
+      case "fr":
+        return `e-Boekhouden n'a pas accepté ce jeton. Vérifiez-le dans e-Boekhouden, sous Réglages, jetons d'API.`;
+      case "ja":
+        return `e-Boekhouden はこのトークンを受け付けませんでした。e-Boekhouden の設定、API トークンで確認してください。`;
+      case "ko":
+        return `e-Boekhouden이 이 토큰을 받지 않았습니다. e-Boekhouden 설정의 API 토큰에서 확인하세요.`;
+      case "pt-BR":
+        return `O e-Boekhouden não aceitou este token. Confira no e-Boekhouden, em Configurações, tokens de API.`;
+      case "ru":
+        return `e-Boekhouden не принял этот токен. Проверьте его в e-Boekhouden: Настройки, API-токены.`;
+      case "vi":
+        return `e-Boekhouden không nhận mã thông báo này. Hãy kiểm tra trong e-Boekhouden, mục Cài đặt, mã thông báo API.`;
+      case "zh-Hans":
+        return `e-Boekhouden 不接受此令牌。请在 e-Boekhouden 的设置、API 令牌中检查。`;
+      case "zh-Hant":
+        return `e-Boekhouden 不接受此權杖。請在 e-Boekhouden 的設定、API 權杖中檢查。`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ðîð ñöţ áççéþţ ţĥîš ţöķéñ. Çĥéçķ îţ îñ é-Ɓöéķĥöûðéñ ûñðéŕ Šéţţîñĝš, ÅÞÎ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden did not accept this token. Check it in e-Boekhouden under Settings, API tokens.‬`;
+    }
+    return `e-Boekhouden did not accept this token. Check it in e-Boekhouden under Settings, API tokens.`;
+  }
+  function integrationsEboekhoudenErrorSecretsLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأسرار مقفلة أو غير متاحة. افتحها أو هيّئها أولًا في الإعدادات -> الأسرار.`;
+      case "de":
+        return `Secrets ist gesperrt oder nicht verfügbar. Entsperre oder richte es zuerst unter Einstellungen -> Secrets ein.`;
+      case "es":
+        return `Secretos está bloqueado o no disponible. Desbloquéalo o configúralo primero en Ajustes -> Secretos.`;
+      case "fr":
+        return `Secrets est verrouillé ou indisponible. Déverrouillez-le ou configurez-le d'abord dans Réglages -> Secrets.`;
+      case "ja":
+        return `シークレットがロックされているか利用できません。先に設定 -> シークレットでロック解除または設定してください。`;
+      case "ko":
+        return `보안 저장소가 잠겨 있거나 사용할 수 없습니다. 먼저 설정 -> 보안 저장소에서 잠금을 해제하거나 설정하세요.`;
+      case "pt-BR":
+        return `Segredos está bloqueado ou indisponível. Desbloqueie ou configure primeiro em Configurações -> Segredos.`;
+      case "ru":
+        return `Секреты заблокированы или недоступны. Сначала разблокируйте или настройте их в Настройки -> Секреты.`;
+      case "vi":
+        return `Bí mật đang bị khóa hoặc không khả dụng. Hãy mở khóa hoặc thiết lập trong Cài đặt -> Bí mật trước.`;
+      case "zh-Hans":
+        return `“密钥”已锁定或不可用。请先在“设置 -> 密钥”中解锁或设置。`;
+      case "zh-Hant":
+        return `「密鑰」已鎖定或無法使用。請先在「設定 -> 密鑰」中解鎖或設定。`;
+      case "en-XA":
+        return `[Šéçŕéţš îš ļöçķéð öŕ ûñáṽáîļáƀļé. Ûñļöçķ öŕ šéţ îţ ûþ îñ Šéţţîñĝš -> Šéçŕéţš ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets is locked or unavailable. Unlock or set it up in Settings -> Secrets first.‬`;
+    }
+    return `Secrets is locked or unavailable. Unlock or set it up in Settings -> Secrets first.`;
+  }
+  function integrationsEboekhoudenErrorTokenEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز API الخاص بـ e-Boekhouden.`;
+      case "de":
+        return `Füge einen e-Boekhouden-API-Token ein.`;
+      case "es":
+        return `Pega un token de API de e-Boekhouden.`;
+      case "fr":
+        return `Collez un jeton d'API e-Boekhouden.`;
+      case "ja":
+        return `e-Boekhouden の API トークンを貼り付けてください。`;
+      case "ko":
+        return `e-Boekhouden API 토큰을 붙여넣으세요.`;
+      case "pt-BR":
+        return `Cole um token de API do e-Boekhouden.`;
+      case "ru":
+        return `Вставьте API-токен e-Boekhouden.`;
+      case "vi":
+        return `Hãy dán mã thông báo API của e-Boekhouden.`;
+      case "zh-Hans":
+        return `请粘贴 e-Boekhouden 的 API 令牌。`;
+      case "zh-Hant":
+        return `請貼上 e-Boekhouden 的 API 權杖。`;
+      case "en-XA":
+        return `[Þášţé áñ é-Ɓöéķĥöûðéñ ÅÞÎ ţöķéñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste an e-Boekhouden API token.‬`;
+    }
+    return `Paste an e-Boekhouden API token.`;
+  }
+  function integrationsEboekhoudenErrorUnreachable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر الوصول إلى e-Boekhouden. حاول مرة أخرى بعد قليل.`;
+      case "de":
+        return `e-Boekhouden war nicht erreichbar. Versuche es gleich noch einmal.`;
+      case "es":
+        return `No se pudo contactar con e-Boekhouden. Inténtalo de nuevo en un momento.`;
+      case "fr":
+        return `Impossible de joindre e-Boekhouden. Réessayez dans un instant.`;
+      case "ja":
+        return `e-Boekhouden に接続できませんでした。しばらくしてからもう一度お試しください。`;
+      case "ko":
+        return `e-Boekhouden에 연결할 수 없습니다. 잠시 후 다시 시도하세요.`;
+      case "pt-BR":
+        return `Não foi possível alcançar o e-Boekhouden. Tente de novo em instantes.`;
+      case "ru":
+        return `Не удалось связаться с e-Boekhouden. Попробуйте ещё раз чуть позже.`;
+      case "vi":
+        return `Không kết nối được với e-Boekhouden. Hãy thử lại sau giây lát.`;
+      case "zh-Hans":
+        return `无法连接到 e-Boekhouden，请稍后再试。`;
+      case "zh-Hant":
+        return `無法連線到 e-Boekhouden，請稍後再試。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ é-Ɓöéķĥöûðéñ. Ţŕý áĝáîñ îñ á ɱöɱéñţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach e-Boekhouden. Try again in a moment.‬`;
+    }
+    return `Could not reach e-Boekhouden. Try again in a moment.`;
+  }
+  function integrationsEboekhoudenReplace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال الرمز`;
+      case "de":
+        return `Token ersetzen`;
+      case "es":
+        return `Reemplazar token`;
+      case "fr":
+        return `Remplacer le jeton`;
+      case "ja":
+        return `トークンを置換`;
+      case "ko":
+        return `토큰 교체`;
+      case "pt-BR":
+        return `Substituir token`;
+      case "ru":
+        return `Заменить токен`;
+      case "vi":
+        return `Thay mã thông báo`;
+      case "zh-Hans":
+        return `更换令牌`;
+      case "zh-Hant":
+        return `更換權杖`;
+      case "en-XA":
+        return `[Ŕéþļáçé ţöķéñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Replace token‬`;
+    }
+    return `Replace token`;
+  }
+  function integrationsEboekhoudenSaveToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الرمز`;
+      case "de":
+        return `Token speichern`;
+      case "es":
+        return `Guardar token`;
+      case "fr":
+        return `Enregistrer le jeton`;
+      case "ja":
+        return `トークンを保存`;
+      case "ko":
+        return `토큰 저장`;
+      case "pt-BR":
+        return `Salvar token`;
+      case "ru":
+        return `Сохранить токен`;
+      case "vi":
+        return `Lưu mã thông báo`;
+      case "zh-Hans":
+        return `保存令牌`;
+      case "zh-Hant":
+        return `儲存權杖`;
+      case "en-XA":
+        return `[Šáṽé ţöķéñ ~~~~]`;
+      case "ar-XB":
+        return `‮Save token‬`;
+    }
+    return `Save token`;
+  }
+  function integrationsEboekhoudenToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رمز API`;
+      case "de":
+        return `API-Token`;
+      case "es":
+        return `Token de API`;
+      case "fr":
+        return `Jeton d'API`;
+      case "ja":
+        return `API トークン`;
+      case "ko":
+        return `API 토큰`;
+      case "pt-BR":
+        return `Token de API`;
+      case "ru":
+        return `API-токен`;
+      case "vi":
+        return `Mã thông báo API`;
+      case "zh-Hans":
+        return `API 令牌`;
+      case "zh-Hant":
+        return `API 權杖`;
+      case "en-XA":
+        return `[ÅÞÎ ţöķéñ ~~~]`;
+      case "ar-XB":
+        return `‮API token‬`;
+    }
+    return `API token`;
+  }
+  function integrationsEboekhoudenTokenHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنشئه في e-Boekhouden. يحفظه Infinitary في الأسرار ويستخدمه فقط للوصول إلى إدارتك.`;
+      case "de":
+        return `Erstelle ihn in e-Boekhouden. Infinitary speichert ihn in Secrets und nutzt ihn nur, um deine Administration zu erreichen.`;
+      case "es":
+        return `Créalo en e-Boekhouden. Infinitary lo guarda en Secretos y solo lo usa para acceder a tu administración.`;
+      case "fr":
+        return `Créez-le dans e-Boekhouden. Infinitary le conserve dans Secrets et ne l'utilise que pour joindre votre administration.`;
+      case "ja":
+        return `e-Boekhouden で作成してください。Infinitary はシークレットに保存し、あなたの管理に接続するためだけに使います。`;
+      case "ko":
+        return `e-Boekhouden에서 만드세요. Infinitary는 이를 보안 저장소에 보관하고 관리 항목에 접속할 때만 사용합니다.`;
+      case "pt-BR":
+        return `Crie-o no e-Boekhouden. O Infinitary o guarda em Segredos e o usa só para acessar sua administração.`;
+      case "ru":
+        return `Создайте его в e-Boekhouden. Infinitary хранит его в Секретах и использует только для доступа к вашей администрации.`;
+      case "vi":
+        return `Hãy tạo trong e-Boekhouden. Infinitary lưu nó trong Bí mật và chỉ dùng để truy cập đơn vị của bạn.`;
+      case "zh-Hans":
+        return `在 e-Boekhouden 中创建。Infinitary 将其保存在“密钥”中，仅用于访问你的管理账套。`;
+      case "zh-Hant":
+        return `在 e-Boekhouden 中建立。Infinitary 會將其儲存在「密鑰」中，僅用於存取你的管理帳套。`;
+      case "en-XA":
+        return `[Çŕéáţé îţ îñ é-Ɓöéķĥöûðéñ. Îñƒîñîţáŕý ķééþš îţ îñ Šéçŕéţš áñð ûšéš îţ öñļý ţö ŕéáçĥ ýöûŕ áðɱîñîšţŕáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create it in e-Boekhouden. Infinitary keeps it in Secrets and uses it only to reach your administration.‬`;
+    }
+    return `Create it in e-Boekhouden. Infinitary keeps it in Secrets and uses it only to reach your administration.`;
+  }
+  function integrationsEboekhoudenTokenPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق رمز API الخاص بـ e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-API-Token einfügen`;
+      case "es":
+        return `Pega tu token de API de e-Boekhouden`;
+      case "fr":
+        return `Collez votre jeton d'API e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden の API トークンを貼り付け`;
+      case "ko":
+        return `e-Boekhouden API 토큰 붙여넣기`;
+      case "pt-BR":
+        return `Cole seu token de API do e-Boekhouden`;
+      case "ru":
+        return `Вставьте API-токен e-Boekhouden`;
+      case "vi":
+        return `Dán mã thông báo API của e-Boekhouden`;
+      case "zh-Hans":
+        return `粘贴你的 e-Boekhouden API 令牌`;
+      case "zh-Hant":
+        return `貼上你的 e-Boekhouden API 權杖`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ é-Ɓöéķĥöûðéñ ÅÞÎ ţöķéñ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your e-Boekhouden API token‬`;
+    }
+    return `Paste your e-Boekhouden API token`;
+  }
   function integrationsForgeSignedIn(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -82455,37 +83045,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Warning: this token reaches ${count} vaults. Limiting it to one dedicated vault is safer.`;
   }
+  function integrationsOutlookAreasEdit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير ما يمكن لـ Outlook الوصول إليه`;
+      case "de":
+        return `Ändern, was Outlook erreichen kann`;
+      case "es":
+        return `Cambiar lo que Outlook puede alcanzar`;
+      case "fr":
+        return `Modifier ce qu'Outlook peut atteindre`;
+      case "ja":
+        return `Outlookが届く範囲を変更`;
+      case "ko":
+        return `Outlook이 닿는 범위 변경`;
+      case "pt-BR":
+        return `Alterar o que o Outlook pode acessar`;
+      case "ru":
+        return `Изменить, до чего Outlook может дотянуться`;
+      case "vi":
+        return `Thay đổi phạm vi Outlook có thể truy cập`;
+      case "zh-Hans":
+        return `更改 Outlook 可访问的范围`;
+      case "zh-Hant":
+        return `變更 Outlook 可存取的範圍`;
+      case "en-XA":
+        return `[Çĥáñĝé ŵĥáţ Öûţļööķ çáñ ŕéáçĥ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change what Outlook can reach‬`;
+    }
+    return `Change what Outlook can reach`;
+  }
+  function integrationsOutlookAreasHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يؤدي الحفظ إلى مسح الموافقات الدائمة السابقة. تطلب المنطقة التي تحددها الآن أذوناتها من Microsoft عند تسجيل الدخول مرة أخرى.`;
+      case "de":
+        return `Speichern widerruft frühere dauerhafte Freigaben. Ein neu angehakter Bereich fragt bei Microsoft nach seinen Berechtigungen, sobald du dich erneut anmeldest.`;
+      case "es":
+        return `Al guardar se borran las aprobaciones permanentes anteriores. Un área que marques ahora pide sus permisos a Microsoft cuando vuelvas a iniciar sesión.`;
+      case "fr":
+        return `L'enregistrement efface les autorisations permanentes antérieures. Une zone cochée maintenant demande ses autorisations à Microsoft à la prochaine connexion.`;
+      case "ja":
+        return `保存すると、以前の常時許可は取り消されます。今チェックした領域は、再度サインインするときにMicrosoftへ権限を求めます。`;
+      case "ko":
+        return `저장하면 이전의 상시 승인이 지워집니다. 지금 선택한 영역은 다시 로그인할 때 Microsoft에 권한을 요청합니다.`;
+      case "pt-BR":
+        return `Salvar apaga as aprovações permanentes anteriores. Uma área marcada agora pede suas permissões à Microsoft quando você entrar de novo.`;
+      case "ru":
+        return `Сохранение сбрасывает прежние постоянные разрешения. Отмеченная сейчас область запрашивает свои разрешения у Microsoft при повторном входе.`;
+      case "vi":
+        return `Lưu sẽ xóa các phê duyệt lâu dài trước đó. Khu vực bạn chọn bây giờ sẽ xin quyền từ Microsoft khi bạn đăng nhập lại.`;
+      case "zh-Hans":
+        return `保存会清除之前的长期批准。现在勾选的区域会在你重新登录时向 Microsoft 请求其权限。`;
+      case "zh-Hant":
+        return `儲存會清除先前的長期核准。現在勾選的區域會在你重新登入時向 Microsoft 要求其權限。`;
+      case "en-XA":
+        return `[Šáṽîñĝ çļéáŕš éáŕļîéŕ ļášţîñĝ áþþŕöṽáļš. Åñ áŕéá ýöû ţîçķ ñöŵ ášķš Ṁîçŕöšöƒţ ƒöŕ îţš þéŕɱîššîöñš ŵĥéñ ýöû šîĝñ îñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.‬`;
+    }
+    return `Saving clears earlier lasting approvals. An area you tick now asks Microsoft for its permissions when you sign in again.`;
+  }
   function integrationsOutlookOfferBody(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `يتصل ${name} بـ Microsoft Outlook للقراءة وإنشاء المسودات بلا مستلمين فقط، عبر تطبيق Microsoft Entra تسجّله بنفسك. تسألك إجراءاته على بطاقة أولًا.`;
+        return `يتصل ${name} بـ Microsoft Outlook بمفتاح منفصل لكل إجراء: قراءة البريد، وحفظ مسودات لا تُرسل أبدًا، وتنظيم البريد وحذفه، والبحث عن الأشخاص والتقويم، وإعدادات صندوق البريد. تسجّل تطبيق Microsoft Entra، وتسألك إجراءاته أولًا على بطاقة.`;
       case "de":
-        return `${name} verbindet sich nur zum Lesen und zum Erstellen von Entwürfen ohne Empfänger mit Microsoft Outlook, über eine Microsoft-Entra-App, die du selbst registrierst. Seine Aktionen fragen dich zuerst auf einer Karte.`;
+        return `${name} verbindet sich mit Microsoft Outlook, mit einem eigenen Schalter für jede Aktion: Mails lesen, Entwürfe speichern, die nie gesendet werden, Mails ordnen und löschen, Personen- und Kalenderabfragen sowie Postfacheinstellungen. Du registrierst eine Microsoft-Entra-App, und ihre Aktionen fragen dich zuerst auf einer Karte.`;
       case "es":
-        return `${name} se conecta a Microsoft Outlook solo para leer y crear borradores sin destinatarios, mediante una aplicación de Microsoft Entra que registras tú. Sus acciones te preguntan primero en una tarjeta.`;
+        return `${name} se conecta a Microsoft Outlook con un interruptor propio para cada acción: leer correo, guardar borradores que nunca se envían, organizar y borrar correo, buscar personas y calendario, y la configuración del buzón. Registras una app de Microsoft Entra y sus acciones te preguntan antes en una tarjeta.`;
       case "fr":
-        return `${name} se connecte à Microsoft Outlook uniquement pour lire et créer des brouillons sans destinataire, via une application Microsoft Entra que vous enregistrez vous-même. Ses actions vous demandent d'abord sur une carte.`;
+        return `${name} se connecte à Microsoft Outlook avec un interrupteur distinct pour chaque action : lire le courrier, enregistrer des brouillons qui ne sont jamais envoyés, classer et supprimer le courrier, rechercher des personnes et le calendrier, et les paramètres de la boîte aux lettres. Vous enregistrez une application Microsoft Entra, et ses actions vous demandent d'abord sur une carte.`;
       case "ja":
-        return `${name} は、ご自身で登録した Microsoft Entra アプリを使って、閲覧と宛先なしの下書き作成のみに限定して Microsoft Outlook に接続します。実行前に必ずカードで確認します。`;
+        return `${name} は Microsoft Outlook に接続し、メールの閲覧、送信されない下書きの保存、メールの整理と削除、人物とカレンダーの検索、メールボックスの設定など、操作ごとに個別のスイッチを用意します。ご自身で Microsoft Entra アプリを登録し、実行前に必ずカードで確認します。`;
       case "ko":
-        return `${name}은 직접 등록한 Microsoft Entra 앱을 통해 읽기 및 받는 사람 없는 초안 저장 전용으로 Microsoft Outlook에 연결합니다. 실행 전 항상 카드로 확인합니다.`;
+        return `${name}은(는) Microsoft Outlook에 연결되며 메일 읽기, 전송되지 않는 임시 보관 메일 저장, 메일 정리와 삭제, 사람 및 일정 검색, 사서함 설정까지 동작마다 별도의 스위치를 둡니다. 직접 Microsoft Entra 앱을 등록하며, 동작은 실행 전에 카드로 먼저 묻습니다.`;
       case "pt-BR":
-        return `${name} conecta-se ao Microsoft Outlook apenas para leitura e criação de rascunhos sem destinatários, usando um aplicativo do Microsoft Entra que você registra. Cada ação pergunta antes em um cartão.`;
+        return `${name} se conecta ao Microsoft Outlook com uma chave separada para cada ação: ler e-mails, salvar rascunhos que nunca são enviados, organizar e excluir e-mails, buscar pessoas e agenda, e configurações da caixa de correio. Você registra um app do Microsoft Entra, e suas ações perguntam antes em um cartão.`;
       case "ru":
-        return `${name} подключается к Microsoft Outlook только для чтения и создания черновиков без получателей через приложение Microsoft Entra, которое вы регистрируете сами. Его действия сначала спрашивают вас на карточке.`;
+        return `${name} подключается к Microsoft Outlook с отдельным переключателем для каждого действия: чтение почты, сохранение черновиков, которые никогда не отправляются, упорядочивание и удаление почты, поиск людей и календаря, настройки почтового ящика. Вы регистрируете приложение Microsoft Entra, а его действия сначала спрашивают вас на карточке.`;
       case "vi":
-        return `${name} kết nối tới Microsoft Outlook chỉ để đọc và tạo bản nháp không người nhận, thông qua ứng dụng Microsoft Entra do bạn đăng ký. Các hành động đều hỏi bạn trên thẻ trước.`;
+        return `${name} kết nối với Microsoft Outlook với một công tắc riêng cho từng hành động: đọc thư, lưu thư nháp không bao giờ được gửi, sắp xếp và xóa thư, tra cứu người và lịch, và cài đặt hộp thư. Bạn đăng ký một ứng dụng Microsoft Entra, và các hành động của nó sẽ hỏi bạn trước trên một thẻ.`;
       case "zh-Hans":
-        return `${name} 通过你自行注册的 Microsoft Entra 应用连接到 Microsoft Outlook，仅用于阅读和创建无收件人草稿。每项操作都会先在卡片上询问你。`;
+        return `${name} 连接 Microsoft Outlook，每个操作都有单独的开关：读取邮件、保存永不发送的草稿、整理和删除邮件、查找人员和日历，以及邮箱设置。你需要注册一个 Microsoft Entra 应用，其操作会先在卡片上询问你。`;
       case "zh-Hant":
-        return `${name} 透過你自行註冊的 Microsoft Entra 應用程式連線至 Microsoft Outlook，僅限閱讀與建立無收件者草稿。每項操作都會先在卡片上詢問你。`;
+        return `${name} 連接 Microsoft Outlook，每個動作都有獨立的開關：讀取郵件、儲存永不寄出的草稿、整理與刪除郵件、搜尋人員與行事曆，以及信箱設定。你需要註冊一個 Microsoft Entra 應用程式，其動作會先在卡片上詢問你。`;
       case "en-XA":
-        return `[${name} çöññéçţš ţö Ṁîçŕöšöƒţ Öûţļööķ ƒöŕ ŕéáð áñð ŕéçîþîéñţ-ƒŕéé ðŕáƒţ çŕéáţîöñ öñļý, ûšîñĝ á Ṁîçŕöšöƒţ Éñţŕá áþþ ýöû ŕéĝîšţéŕ. Îţš áçţîöñš ášķ ýöû öñ á çáŕð ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${name} çöññéçţš ţö Ṁîçŕöšöƒţ Öûţļööķ ŵîţĥ á šéþáŕáţé šŵîţçĥ ƒöŕ éáçĥ áçţîöñ: ŕéáðîñĝ ɱáîļ, šáṽîñĝ ðŕáƒţš ţĥáţ áŕé ñéṽéŕ šéñţ, öŕĝáñîžîñĝ áñð ðéļéţîñĝ ɱáîļ, þéöþļé áñð çáļéñðáŕ ļööķûþš, áñð ɱáîļƀöẋ šéţţîñĝš. Ýöû ŕéĝîšţéŕ á Ṁîçŕöšöƒţ Éñţŕá áþþ, áñð îţš áçţîöñš ášķ ýöû öñ á çáŕð ƒîŕšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${name}‮ connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.‬`;
+        return `${name}‮ connects to Microsoft Outlook with a separate switch for each action: reading mail, saving drafts that are never sent, organizing and deleting mail, people and calendar lookups, and mailbox settings. You register a Microsoft Entra app, and its actions ask you on a card first.‬`;
     }
-    return `${name} connects to Microsoft Outlook for read and recipient-free draft creation only, using a Microsoft Entra app you register. Its actions ask you on a card first.`;
+    return `${name} connects to Microsoft Outlook with a separate switch for each action: reading mail, saving drafts that are never sent, organizing and deleting mail, people and calendar lookups, and mailbox settings. You register a Microsoft Entra app, and its actions ask you on a card first.`;
   }
   function integrationsOutlookOfferOpen() {
     switch (currentLanguage()) {
@@ -82611,6 +83263,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Account type‬`;
     }
     return `Account type`;
+  }
+  function integrationsOutlookSetupAreaCalendar() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التقويم: قراءة الأحداث وإيجاد الأوقات الفارغة`;
+      case "de":
+        return `Kalender: Termine lesen und freie Zeiten finden`;
+      case "es":
+        return `Calendario: leer eventos y encontrar horas libres`;
+      case "fr":
+        return `Calendrier : lire les événements et trouver des plages libres`;
+      case "ja":
+        return `カレンダー: 予定を読み取り、空き時間を探す`;
+      case "ko":
+        return `일정: 이벤트 읽기 및 빈 시간 찾기`;
+      case "pt-BR":
+        return `Agenda: ler eventos e encontrar horários livres`;
+      case "ru":
+        return `Календарь: читать события и находить свободное время`;
+      case "vi":
+        return `Lịch: đọc sự kiện và tìm thời gian rảnh`;
+      case "zh-Hans":
+        return `日历：读取事件并查找空闲时间`;
+      case "zh-Hant":
+        return `行事曆：讀取事件並尋找空閒時間`;
+      case "en-XA":
+        return `[Çáļéñðáŕ: ŕéáð éṽéñţš áñð ƒîñð ƒŕéé ţîɱé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Calendar: read events and find free time‬`;
+    }
+    return `Calendar: read events and find free time`;
+  }
+  function integrationsOutlookSetupAreaPeople() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأشخاص: البحث عن الأشخاص ودليل مؤسستك`;
+      case "de":
+        return `Personen: Personen und das Verzeichnis deiner Organisation nachschlagen`;
+      case "es":
+        return `Personas: buscar personas y el directorio de tu organización`;
+      case "fr":
+        return `Personnes : rechercher des personnes et l'annuaire de votre organisation`;
+      case "ja":
+        return `人物: 人物と組織のディレクトリを検索する`;
+      case "ko":
+        return `사람: 사람과 조직 디렉터리 검색`;
+      case "pt-BR":
+        return `Pessoas: buscar pessoas e o diretório da sua organização`;
+      case "ru":
+        return `Люди: искать людей и каталог вашей организации`;
+      case "vi":
+        return `Người: tra cứu người và danh bạ của tổ chức bạn`;
+      case "zh-Hans":
+        return `人员：查找人员和你所在组织的目录`;
+      case "zh-Hant":
+        return `人員：搜尋人員與你所屬組織的目錄`;
+      case "en-XA":
+        return `[Þéöþļé: ļööķ ûþ þéöþļé áñð ýöûŕ öŕĝáñîžáţîöñ'š ðîŕéçţöŕý ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮People: look up people and your organization's directory‬`;
+    }
+    return `People: look up people and your organization's directory`;
+  }
+  function integrationsOutlookSetupAreaSettings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعدادات صندوق البريد: الرد التلقائي وقواعد البريد الوارد`;
+      case "de":
+        return `Postfacheinstellungen: automatische Antwort und Posteingangsregeln`;
+      case "es":
+        return `Configuración del buzón: respuesta automática y reglas de la bandeja de entrada`;
+      case "fr":
+        return `Paramètres de la boîte : réponse automatique et règles de la boîte de réception`;
+      case "ja":
+        return `メールボックスの設定: 自動応答と受信トレイのルール`;
+      case "ko":
+        return `사서함 설정: 자동 회신과 받은 편지함 규칙`;
+      case "pt-BR":
+        return `Configurações da caixa de correio: resposta automática e regras da caixa de entrada`;
+      case "ru":
+        return `Настройки почтового ящика: автоответ и правила входящих`;
+      case "vi":
+        return `Cài đặt hộp thư: trả lời tự động và quy tắc hộp thư đến`;
+      case "zh-Hans":
+        return `邮箱设置：自动回复和收件箱规则`;
+      case "zh-Hant":
+        return `信箱設定：自動回覆與收件匣規則`;
+      case "en-XA":
+        return `[Ṁáîļƀöẋ šéţţîñĝš: áûţöɱáţîç ŕéþļý áñð îñƀöẋ ŕûļéš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mailbox settings: automatic reply and inbox rules‬`;
+    }
+    return `Mailbox settings: automatic reply and inbox rules`;
+  }
+  function integrationsOutlookSetupAreaShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صناديق البريد المشتركة: استخدام الصناديق التي لديك حق الوصول إليها`;
+      case "de":
+        return `Gemeinsame Postfächer: Postfächer nutzen, auf die du Zugriff hast`;
+      case "es":
+        return `Buzones compartidos: usar buzones a los que tienes acceso`;
+      case "fr":
+        return `Boîtes aux lettres partagées : utiliser les boîtes auxquelles vous avez accès`;
+      case "ja":
+        return `共有メールボックス: アクセス権のあるメールボックスを使う`;
+      case "ko":
+        return `공유 사서함: 접근 권한이 있는 사서함 사용`;
+      case "pt-BR":
+        return `Caixas de correio compartilhadas: usar caixas às quais você tem acesso`;
+      case "ru":
+        return `Общие почтовые ящики: использовать ящики, к которым у вас есть доступ`;
+      case "vi":
+        return `Hộp thư dùng chung: dùng các hộp thư bạn có quyền truy cập`;
+      case "zh-Hans":
+        return `共享邮箱：使用你有权访问的邮箱`;
+      case "zh-Hant":
+        return `共用信箱：使用你有權存取的信箱`;
+      case "en-XA":
+        return `[Šĥáŕéð ɱáîļƀöẋéš: ûšé ɱáîļƀöẋéš ýöû ĥáṽé áççéšš ţö ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shared mailboxes: use mailboxes you have access to‬`;
+    }
+    return `Shared mailboxes: use mailboxes you have access to`;
+  }
+  function integrationsOutlookSetupAreas() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اطلب أيضًا`;
+      case "de":
+        return `Zusätzlich anfordern`;
+      case "es":
+        return `Pedir también`;
+      case "fr":
+        return `Demander aussi`;
+      case "ja":
+        return `あわせて要求する`;
+      case "ko":
+        return `추가로 요청`;
+      case "pt-BR":
+        return `Pedir também`;
+      case "ru":
+        return `Запросить также`;
+      case "vi":
+        return `Xin thêm`;
+      case "zh-Hans":
+        return `同时请求`;
+      case "zh-Hant":
+        return `同時要求`;
+      case "en-XA":
+        return `[Åļšö ášķ ƒöŕ ~~~~]`;
+      case "ar-XB":
+        return `‮Also ask for‬`;
+    }
+    return `Also ask for`;
   }
   function integrationsOutlookSetupClientId() {
     switch (currentLanguage()) {
@@ -82739,33 +83546,158 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsOutlookSetupLead() {
     switch (currentLanguage()) {
       case "ar":
-        return `وصّل Microsoft Outlook عبر تسجيل تطبيق في المستأجر الخاص بك أو حساب Microsoft. يطلب Infinitary أذونات القراءة والمسودات فقط، ولا يطلب Mail.Send أبدًا.`;
+        return `اربط Microsoft Outlook عبر تسجيل تطبيق في مستأجرك أو حساب Microsoft الخاص بك. لا يطلب Infinitary أبدًا إذن إرسال البريد، ويحصل كل إجراء بعد ذلك على مفتاحه الخاص.`;
       case "de":
-        return `Verbinde Microsoft Outlook über eine App-Registrierung in deinem eigenen Mandanten oder Microsoft-Konto. Infinitary fordert nur Lese- und Entwurfsrechte an, niemals Mail.Send.`;
+        return `Verbinde Microsoft Outlook über eine App-Registrierung in deinem eigenen Mandanten oder Microsoft-Konto. Infinitary fordert nie die Berechtigung zum Senden von Mails an, und jede Aktion bekommt danach einen eigenen Schalter.`;
       case "es":
-        return `Conecta Microsoft Outlook mediante un registro de aplicación en tu propio inquilino o cuenta de Microsoft. Infinitary solo pide permisos de lectura y borradores, nunca Mail.Send.`;
+        return `Conecta Microsoft Outlook mediante un registro de aplicación en tu propio inquilino o cuenta de Microsoft. Infinitary nunca pide permiso para enviar correo, y después cada acción tiene su propio interruptor.`;
       case "fr":
-        return `Connectez Microsoft Outlook via une inscription d'application dans votre propre locataire ou compte Microsoft. Infinitary demande uniquement les droits de lecture et de brouillon, jamais Mail.Send.`;
+        return `Connectez Microsoft Outlook via un enregistrement d'application dans votre propre locataire ou compte Microsoft. Infinitary ne demande jamais l'autorisation d'envoyer du courrier, et chaque action a ensuite son propre interrupteur.`;
       case "ja":
-        return `ご自身のテナントまたは Microsoft アカウントのアプリ登録を使って Microsoft Outlook に接続します。Infinitary は閲覧と下書きの権限のみを要求し、Mail.Send は決して要求しません。`;
+        return `ご自身のテナントまたは Microsoft アカウントのアプリ登録を使って Microsoft Outlook に接続します。Infinitary はメール送信の権限を決して要求せず、接続後は操作ごとに個別のスイッチがあります。`;
       case "ko":
-        return `본인 테넌트 또는 Microsoft 계정에 등록한 앱을 통해 Microsoft Outlook에 연결합니다. Infinitary는 읽기 및 초안 권한만 요청하며 Mail.Send는 절대 요청하지 않습니다.`;
+        return `본인의 테넌트 또는 Microsoft 계정의 앱 등록으로 Microsoft Outlook에 연결합니다. Infinitary는 메일 전송 권한을 절대 요청하지 않으며, 이후 동작마다 별도의 스위치가 생깁니다.`;
       case "pt-BR":
-        return `Conecte o Microsoft Outlook por meio de um registro de aplicativo no seu próprio locatário ou conta Microsoft. O Infinitary solicita apenas permissões de leitura e rascunho, nunca Mail.Send.`;
+        return `Conecte o Microsoft Outlook por um registro de aplicativo no seu próprio locatário ou conta Microsoft. O Infinitary nunca pede permissão para enviar e-mails, e depois cada ação tem sua própria chave.`;
       case "ru":
-        return `Подключите Microsoft Outlook через регистрацию приложения в вашем арендаторе или учётной записи Microsoft. Infinitary запрашивает только чтение и черновики, но никогда Mail.Send.`;
+        return `Подключите Microsoft Outlook через регистрацию приложения в вашем арендаторе или учётной записи Microsoft. Infinitary никогда не запрашивает разрешение на отправку почты, а у каждого действия потом есть свой переключатель.`;
       case "vi":
-        return `Kết nối Microsoft Outlook qua đăng ký ứng dụng trong tenant hoặc tài khoản Microsoft của riêng bạn. Infinitary chỉ yêu cầu quyền đọc và tạo nháp, không bao giờ yêu cầu Mail.Send.`;
+        return `Kết nối Microsoft Outlook qua một bản đăng ký ứng dụng trong tenant hoặc tài khoản Microsoft của bạn. Infinitary không bao giờ xin quyền gửi thư, và sau đó mỗi hành động có công tắc riêng.`;
       case "zh-Hans":
-        return `通过你自己的租户或 Microsoft 账户中的应用注册连接 Microsoft Outlook。Infinitary 仅请求阅读和草稿权限，绝不请求 Mail.Send。`;
+        return `通过你自己租户或 Microsoft 账户中的应用注册连接 Microsoft Outlook。Infinitary 从不请求发送邮件的权限，连接后每个操作都有自己的开关。`;
       case "zh-Hant":
-        return `透過你自己的租用戶或 Microsoft 帳戶中的應用程式註冊連線 Microsoft Outlook。Infinitary 僅要求閱讀與草稿權限，絕不要求 Mail.Send。`;
+        return `透過你自己租用戶或 Microsoft 帳戶中的應用程式註冊連接 Microsoft Outlook。Infinitary 從不要求寄送郵件的權限，連接後每個動作都有自己的開關。`;
       case "en-XA":
-        return `[Çöññéçţ Ṁîçŕöšöƒţ Öûţļööķ ţĥŕöûĝĥ áñ áþþ ŕéĝîšţŕáţîöñ îñ ýöûŕ öŵñ ţéñáñţ öŕ Ṁîçŕöšöƒţ áççöûñţ. Îñƒîñîţáŕý öñļý ŕéǫûéšţš ŕéáð áñð ðŕáƒţ þéŕɱîššîöñš, ñéṽéŕ Ṁáîļ.Šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Çöññéçţ Ṁîçŕöšöƒţ Öûţļööķ ţĥŕöûĝĥ áñ áþþ ŕéĝîšţŕáţîöñ îñ ýöûŕ öŵñ ţéñáñţ öŕ Ṁîçŕöšöƒţ áççöûñţ. Îñƒîñîţáŕý ñéṽéŕ ášķš ƒöŕ þéŕɱîššîöñ ţö šéñð ɱáîļ, áñð éáçĥ áçţîöñ ĝéţš îţš öŵñ šŵîţçĥ áƒţéŕŵáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Connect Microsoft Outlook through an app registration in your own tenant or Microsoft account. Infinitary only requests read and draft permissions, never Mail.Send.‬`;
+        return `‮Connect Microsoft Outlook through an app registration in your own tenant or Microsoft account. Infinitary never asks for permission to send mail, and each action gets its own switch afterward.‬`;
     }
-    return `Connect Microsoft Outlook through an app registration in your own tenant or Microsoft account. Infinitary only requests read and draft permissions, never Mail.Send.`;
+    return `Connect Microsoft Outlook through an app registration in your own tenant or Microsoft account. Infinitary never asks for permission to send mail, and each action gets its own switch afterward.`;
+  }
+  function integrationsOutlookSetupMailboxes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عناوين صناديق البريد المشتركة`;
+      case "de":
+        return `Adressen gemeinsamer Postfächer`;
+      case "es":
+        return `Direcciones de buzones compartidos`;
+      case "fr":
+        return `Adresses des boîtes aux lettres partagées`;
+      case "ja":
+        return `共有メールボックスのアドレス`;
+      case "ko":
+        return `공유 사서함 주소`;
+      case "pt-BR":
+        return `Endereços de caixas de correio compartilhadas`;
+      case "ru":
+        return `Адреса общих почтовых ящиков`;
+      case "vi":
+        return `Địa chỉ hộp thư dùng chung`;
+      case "zh-Hans":
+        return `共享邮箱地址`;
+      case "zh-Hant":
+        return `共用信箱地址`;
+      case "en-XA":
+        return `[Šĥáŕéð ɱáîļƀöẋ áððŕéššéš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shared mailbox addresses‬`;
+    }
+    return `Shared mailbox addresses`;
+  }
+  function integrationsOutlookSetupMailboxesHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افصل العناوين بفواصل، مثل team@contoso.com. لا تصل الإجراءات إلا إلى هذه.`;
+      case "de":
+        return `Trenne Adressen mit Kommas, zum Beispiel team@contoso.com. Aktionen erreichen nur diese.`;
+      case "es":
+        return `Separa las direcciones con comas, por ejemplo team@contoso.com. Las acciones solo llegan a estos.`;
+      case "fr":
+        return `Séparez les adresses par des virgules, par exemple team@contoso.com. Les actions n'atteignent que celles-ci.`;
+      case "ja":
+        return `アドレスはカンマで区切ります（例: team@contoso.com）。操作はこれらにのみ届きます。`;
+      case "ko":
+        return `주소는 쉼표로 구분하세요(예: team@contoso.com). 동작은 이 사서함에만 닿습니다.`;
+      case "pt-BR":
+        return `Separe os endereços com vírgulas, por exemplo team@contoso.com. As ações alcançam apenas estas.`;
+      case "ru":
+        return `Разделяйте адреса запятыми, например team@contoso.com. Действия достают только до них.`;
+      case "vi":
+        return `Phân tách các địa chỉ bằng dấu phẩy, ví dụ team@contoso.com. Các hành động chỉ truy cập được những hộp thư này.`;
+      case "zh-Hans":
+        return `用逗号分隔地址，例如 team@contoso.com。操作只能访问这些邮箱。`;
+      case "zh-Hant":
+        return `以逗號分隔地址，例如 team@contoso.com。動作只能存取這些信箱。`;
+      case "en-XA":
+        return `[Šéþáŕáţé áððŕéššéš ŵîţĥ çöɱɱáš, ƒöŕ éẋáɱþļé ţéáɱ@çöñţöšö.çöɱ. Åçţîöñš çáñ ŕéáçĥ öñļý ţĥéšé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Separate addresses with commas, for example team@contoso.com. Actions can reach only these.‬`;
+    }
+    return `Separate addresses with commas, for example team@contoso.com. Actions can reach only these.`;
+  }
+  function integrationsOutlookSetupMailboxesInvalid(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل حتى ${max} عنوان بريد إلكتروني مثل team@contoso.com.`;
+      case "de":
+        return `Gib bis zu ${max} E-Mail-Adressen ein, zum Beispiel team@contoso.com.`;
+      case "es":
+        return `Introduce hasta ${max} direcciones de correo, por ejemplo team@contoso.com.`;
+      case "fr":
+        return `Saisissez jusqu'à ${max} adresses e-mail, par exemple team@contoso.com.`;
+      case "ja":
+        return `team@contoso.com のようなメールアドレスを最大 ${max} 件まで入力してください。`;
+      case "ko":
+        return `team@contoso.com 같은 이메일 주소를 최대 ${max}개까지 입력하세요.`;
+      case "pt-BR":
+        return `Informe até ${max} endereços de e-mail, por exemplo team@contoso.com.`;
+      case "ru":
+        return `Введите до ${max} адресов электронной почты, например team@contoso.com.`;
+      case "vi":
+        return `Nhập tối đa ${max} địa chỉ email, ví dụ team@contoso.com.`;
+      case "zh-Hans":
+        return `最多输入 ${max} 个电子邮件地址，例如 team@contoso.com。`;
+      case "zh-Hant":
+        return `最多輸入 ${max} 個電子郵件地址，例如 team@contoso.com。`;
+      case "en-XA":
+        return `[Éñţéŕ ûþ ţö ${max} éɱáîļ áððŕéššéš šûçĥ áš ţéáɱ@çöñţöšö.çöɱ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter up to ‬${max}‮ email addresses such as team@contoso.com.‬`;
+    }
+    return `Enter up to ${max} email addresses such as team@contoso.com.`;
+  }
+  function integrationsOutlookSetupMailboxesMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أضف عنوانًا واحدًا على الأقل، أو أزل تحديد صناديق البريد المشتركة.`;
+      case "de":
+        return `Füge mindestens eine Adresse hinzu oder entferne das Häkchen bei „Gemeinsame Postfächer“.`;
+      case "es":
+        return `Añade al menos una dirección o desmarca los buzones compartidos.`;
+      case "fr":
+        return `Ajoutez au moins une adresse ou décochez les boîtes aux lettres partagées.`;
+      case "ja":
+        return `アドレスを1件以上追加するか、共有メールボックスのチェックを外してください。`;
+      case "ko":
+        return `주소를 하나 이상 추가하거나 공유 사서함 선택을 해제하세요.`;
+      case "pt-BR":
+        return `Adicione pelo menos um endereço ou desmarque as caixas de correio compartilhadas.`;
+      case "ru":
+        return `Добавьте хотя бы один адрес или снимите отметку с общих почтовых ящиков.`;
+      case "vi":
+        return `Thêm ít nhất một địa chỉ hoặc bỏ chọn hộp thư dùng chung.`;
+      case "zh-Hans":
+        return `请至少添加一个地址，或取消勾选共享邮箱。`;
+      case "zh-Hant":
+        return `請至少新增一個地址，或取消勾選共用信箱。`;
+      case "en-XA":
+        return `[Åðð áţ ļéášţ öñé áððŕéšš, öŕ ûñţîçķ Šĥáŕéð ɱáîļƀöẋéš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add at least one address, or untick Shared mailboxes.‬`;
+    }
+    return `Add at least one address, or untick Shared mailboxes.`;
   }
   function integrationsOutlookSetupName() {
     switch (currentLanguage()) {
@@ -82925,33 +83857,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsOutlookSetupStepConnect() {
     switch (currentLanguage()) {
       case "ar":
-        return `اضغط اتصال، وسجّل الدخول إلى Microsoft في متصفحك، ووافق على أذونات القراءة والمسودات.`;
+        return `اضغط اتصال، وسجّل الدخول إلى Microsoft في متصفحك، ووافق على الأذونات المذكورة أعلاه.`;
       case "de":
-        return `Drücke Verbinden, melde dich im Browser bei Microsoft an und genehmige den Lese- und Entwurfszugriff.`;
+        return `Drücke Verbinden, melde dich im Browser bei Microsoft an und genehmige die oben aufgeführten Berechtigungen.`;
       case "es":
-        return `Pulsa Conectar, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.`;
+        return `Pulsa Conectar, inicia sesión en Microsoft en tu navegador y aprueba los permisos indicados arriba.`;
       case "fr":
-        return `Appuyez sur Connecter, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.`;
+        return `Appuyez sur Connecter, connectez-vous à Microsoft dans votre navigateur et approuvez les autorisations listées ci-dessus.`;
       case "ja":
-        return `接続を押してブラウザで Microsoft にサインインし、閲覧と下書きのアクセスを承認します。`;
+        return `接続を押してブラウザで Microsoft にサインインし、上に挙げた権限を承認します。`;
       case "ko":
-        return `연결을 누르고 브라우저에서 Microsoft에 로그인한 뒤 읽기 및 초안 권한을 승인하세요.`;
+        return `연결을 누르고 브라우저에서 Microsoft에 로그인한 뒤 위에 나열된 권한을 승인하세요.`;
       case "pt-BR":
-        return `Pressione Conectar, entre na Microsoft no navegador e aprove o acesso de leitura e rascunho.`;
+        return `Pressione Conectar, entre na Microsoft no navegador e aprove as permissões listadas acima.`;
       case "ru":
-        return `Нажмите «Подключить», войдите в Microsoft в браузере и подтвердите доступ на чтение и создание черновиков.`;
+        return `Нажмите «Подключить», войдите в Microsoft в браузере и подтвердите перечисленные выше разрешения.`;
       case "vi":
-        return `Nhấn Kết nối, đăng nhập Microsoft trong trình duyệt và chấp thuận quyền đọc và tạo bản nháp.`;
+        return `Nhấn Kết nối, đăng nhập Microsoft trong trình duyệt và chấp thuận các quyền liệt kê ở trên.`;
       case "zh-Hans":
-        return `按下连接，在浏览器中登录 Microsoft 并批准阅读和草稿权限。`;
+        return `点击连接，在浏览器中登录 Microsoft，并批准上面列出的权限。`;
       case "zh-Hant":
-        return `按下連線，在瀏覽器中登入 Microsoft 並核准閱讀與草稿權限。`;
+        return `按下連接，在瀏覽器中登入 Microsoft，並核准上方列出的權限。`;
       case "en-XA":
-        return `[Þŕéšš Çöññéçţ, šîĝñ îñ ţö Ṁîçŕöšöƒţ îñ ýöûŕ ƀŕöŵšéŕ, áñð áþþŕöṽé ŕéáð áñð ðŕáƒţ áççéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕéšš Çöññéçţ, šîĝñ îñ ţö Ṁîçŕöšöƒţ îñ ýöûŕ ƀŕöŵšéŕ, áñð áþþŕöṽé ţĥé þéŕɱîššîöñš ļîšţéð áƀöṽé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Press Connect, sign in to Microsoft in your browser, and approve read and draft access.‬`;
+        return `‮Press Connect, sign in to Microsoft in your browser, and approve the permissions listed above.‬`;
     }
-    return `Press Connect, sign in to Microsoft in your browser, and approve read and draft access.`;
+    return `Press Connect, sign in to Microsoft in your browser, and approve the permissions listed above.`;
   }
   function integrationsOutlookSetupStepIds() {
     switch (currentLanguage()) {
@@ -82984,36 +83916,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Copy your Application (client) ID and, for work or school accounts, your Directory (tenant) ID here.`;
   }
-  function integrationsOutlookSetupStepPermissions() {
+  function integrationsOutlookSetupStepPermissions(input2) {
+    const permissions = input2.permissions;
     switch (currentLanguage()) {
       case "ar":
-        return `ضمن API permissions، أضف أذونات Microsoft Graph المفوضة Mail.Read وMail.ReadWrite فقط. لا تضف Mail.Send.`;
+        return `ضمن API permissions، أضف أذونات Microsoft Graph المفوّضة التالية: ${permissions}. لا تضف Mail.Send.`;
       case "de":
-        return `Füge unter API permissions nur die delegierten Microsoft-Graph-Berechtigungen Mail.Read und Mail.ReadWrite hinzu. Füge kein Mail.Send hinzu.`;
+        return `Füge unter API permissions diese delegierten Microsoft-Graph-Berechtigungen hinzu: ${permissions}. Füge kein Mail.Send hinzu.`;
       case "es":
-        return `En API permissions, agrega solo los permisos delegados de Microsoft Graph Mail.Read y Mail.ReadWrite. No agregues Mail.Send.`;
+        return `En API permissions, añade estos permisos delegados de Microsoft Graph: ${permissions}. No añadas Mail.Send.`;
       case "fr":
-        return `Sous API permissions, ajoutez uniquement les autorisations déléguées Microsoft Graph Mail.Read et Mail.ReadWrite. N'ajoutez pas Mail.Send.`;
+        return `Sous API permissions, ajoutez ces autorisations déléguées Microsoft Graph : ${permissions}. N'ajoutez pas Mail.Send.`;
       case "ja":
-        return `API permissions で Microsoft Graph の委任されたアクセス許可 Mail.Read と Mail.ReadWrite のみを追加します。Mail.Send は追加しないでください。`;
+        return `API permissions で、Microsoft Graph の次の委任されたアクセス許可を追加します: ${permissions}。Mail.Send は追加しないでください。`;
       case "ko":
-        return `API permissions에서 Microsoft Graph 위임 권한 Mail.Read와 Mail.ReadWrite만 추가하세요. Mail.Send는 추가하지 마세요.`;
+        return `API permissions에서 다음 Microsoft Graph 위임 권한을 추가하세요: ${permissions}. Mail.Send는 추가하지 마세요.`;
       case "pt-BR":
-        return `Em API permissions, adicione apenas as permissões delegadas do Microsoft Graph Mail.Read e Mail.ReadWrite. Não adicione Mail.Send.`;
+        return `Em API permissions, adicione estas permissões delegadas do Microsoft Graph: ${permissions}. Não adicione Mail.Send.`;
       case "ru":
-        return `В разделе API permissions добавьте только делегированные разрешения Microsoft Graph Mail.Read и Mail.ReadWrite. Не добавляйте Mail.Send.`;
+        return `В разделе API permissions добавьте эти делегированные разрешения Microsoft Graph: ${permissions}. Не добавляйте Mail.Send.`;
       case "vi":
-        return `Trong API permissions, chỉ thêm các quyền ủy quyền Microsoft Graph là Mail.Read và Mail.ReadWrite. Không thêm Mail.Send.`;
+        return `Trong API permissions, thêm các quyền được ủy quyền này của Microsoft Graph: ${permissions}. Đừng thêm Mail.Send.`;
       case "zh-Hans":
-        return `在 API permissions 中仅添加 Microsoft Graph 委托权限 Mail.Read 和 Mail.ReadWrite。不要添加 Mail.Send。`;
+        return `在 API permissions 下，添加这些 Microsoft Graph 委托权限：${permissions}。不要添加 Mail.Send。`;
       case "zh-Hant":
-        return `在 API permissions 中僅新增 Microsoft Graph 委派權限 Mail.Read 與 Mail.ReadWrite。請勿新增 Mail.Send。`;
+        return `在 API permissions 下，新增這些 Microsoft Graph 委派權限：${permissions}。請勿新增 Mail.Send。`;
       case "en-XA":
-        return `[Ûñðéŕ ÅÞÎ þéŕɱîššîöñš, áðð ðéļéĝáţéð Ṁîçŕöšöƒţ Ĝŕáþĥ þéŕɱîššîöñš Ṁáîļ.Ŕéáð áñð Ṁáîļ.ŔéáðŴŕîţé öñļý. Ðö ñöţ áðð Ṁáîļ.Šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ûñðéŕ ÅÞÎ þéŕɱîššîöñš, áðð ţĥéšé ðéļéĝáţéð Ṁîçŕöšöƒţ Ĝŕáþĥ þéŕɱîššîöñš: ${permissions}. Ðö ñöţ áðð Ṁáîļ.Šéñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Under API permissions, add delegated Microsoft Graph permissions Mail.Read and Mail.ReadWrite only. Do not add Mail.Send.‬`;
+        return `‮Under API permissions, add these delegated Microsoft Graph permissions: ‬${permissions}‮. Do not add Mail.Send.‬`;
     }
-    return `Under API permissions, add delegated Microsoft Graph permissions Mail.Read and Mail.ReadWrite only. Do not add Mail.Send.`;
+    return `Under API permissions, add these delegated Microsoft Graph permissions: ${permissions}. Do not add Mail.Send.`;
   }
   function integrationsOutlookSetupStepRegister() {
     switch (currentLanguage()) {
@@ -83142,33 +84075,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsOutlookSetupTitle() {
     switch (currentLanguage()) {
       case "ar":
-        return `توصيل Outlook (قراءة ومسودات فقط)`;
+        return `ربط Outlook`;
       case "de":
-        return `Outlook verbinden (nur Lesen und Entwürfe)`;
+        return `Outlook verbinden`;
       case "es":
-        return `Conectar Outlook (solo lectura y borradores)`;
+        return `Conectar Outlook`;
       case "fr":
-        return `Connecter Outlook (lecture et brouillons uniquement)`;
+        return `Connecter Outlook`;
       case "ja":
-        return `Outlook を接続（閲覧と下書きのみ）`;
+        return `Outlook を接続`;
       case "ko":
-        return `Outlook 연결(읽기 및 초안 전용)`;
+        return `Outlook 연결`;
       case "pt-BR":
-        return `Conectar Outlook (apenas leitura e rascunhos)`;
+        return `Conectar o Outlook`;
       case "ru":
-        return `Подключить Outlook (только чтение и черновики)`;
+        return `Подключить Outlook`;
       case "vi":
-        return `Kết nối Outlook (chỉ đọc và tạo nháp)`;
+        return `Kết nối Outlook`;
       case "zh-Hans":
-        return `连接 Outlook（仅阅读与草稿）`;
+        return `连接 Outlook`;
       case "zh-Hant":
-        return `連線 Outlook（僅閱讀與草稿）`;
+        return `連接 Outlook`;
       case "en-XA":
-        return `[Çöññéçţ Öûţļööķ (ŕéáð áñð ðŕáƒţ öñļý) ~~~~~~~~~~~~~]`;
+        return `[Çöññéçţ Öûţļööķ ~~~~~]`;
       case "ar-XB":
-        return `‮Connect Outlook (read and draft only)‬`;
+        return `‮Connect Outlook‬`;
     }
-    return `Connect Outlook (read and draft only)`;
+    return `Connect Outlook`;
   }
   function integrationsOutlookSetupWork() {
     switch (currentLanguage()) {
@@ -90769,6 +91702,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Write or change an automation‬`;
     }
     return `Write or change an automation`;
+  }
+  function panelChangeAutomationLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير تسميات أتمتة`;
+      case "de":
+        return `Labels einer Automatisierung ändern`;
+      case "es":
+        return `Cambiar las etiquetas de una automatización`;
+      case "fr":
+        return `Modifier les étiquettes d'une automatisation`;
+      case "ja":
+        return `自動化のラベルの変更`;
+      case "ko":
+        return `자동화 레이블 변경`;
+      case "pt-BR":
+        return `Alterar os rótulos de uma automação`;
+      case "ru":
+        return `Изменить метки автоматизации`;
+      case "vi":
+        return `Đổi nhãn của một tự động hóa`;
+      case "zh-Hans":
+        return `更改自动化的标签`;
+      case "zh-Hant":
+        return `變更自動化的標籤`;
+      case "en-XA":
+        return `[Çĥáñĝé áñ áûţöɱáţîöñ'š ļáƀéļš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change an automation's labels‬`;
+    }
+    return `Change an automation's labels`;
   }
   function panelChangeAutomationPauseAll() {
     switch (currentLanguage()) {
@@ -122349,6 +123313,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${percent}% opacity`;
   }
+  function settingsAutomationAddLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة تسمية`;
+      case "de":
+        return `Label hinzufügen`;
+      case "es":
+        return `Añadir una etiqueta`;
+      case "fr":
+        return `Ajouter une étiquette`;
+      case "ja":
+        return `ラベルを追加`;
+      case "ko":
+        return `레이블 추가`;
+      case "pt-BR":
+        return `Adicionar um rótulo`;
+      case "ru":
+        return `Добавить метку`;
+      case "vi":
+        return `Thêm nhãn`;
+      case "zh-Hans":
+        return `添加标签`;
+      case "zh-Hant":
+        return `新增標籤`;
+      case "en-XA":
+        return `[Åðð á ļáƀéļ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a label‬`;
+    }
+    return `Add a label`;
+  }
   function settingsAutomationAddTime() {
     switch (currentLanguage()) {
       case "ar":
@@ -124441,6 +125436,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `On chosen days`;
   }
+  function settingsAutomationLabelName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم التسمية`;
+      case "de":
+        return `Name des Labels`;
+      case "es":
+        return `Nombre de la etiqueta`;
+      case "fr":
+        return `Nom de l’étiquette`;
+      case "ja":
+        return `ラベル名`;
+      case "ko":
+        return `레이블 이름`;
+      case "pt-BR":
+        return `Nome do rótulo`;
+      case "ru":
+        return `Название метки`;
+      case "vi":
+        return `Tên nhãn`;
+      case "zh-Hans":
+        return `标签名称`;
+      case "zh-Hant":
+        return `標籤名稱`;
+      case "en-XA":
+        return `[Ļáƀéļ ñáɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Label name‬`;
+    }
+    return `Label name`;
+  }
+  function settingsAutomationLabels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التسميات`;
+      case "de":
+        return `Labels`;
+      case "es":
+        return `Etiquetas`;
+      case "fr":
+        return `Étiquettes`;
+      case "ja":
+        return `ラベル`;
+      case "ko":
+        return `레이블`;
+      case "pt-BR":
+        return `Rótulos`;
+      case "ru":
+        return `Метки`;
+      case "vi":
+        return `Nhãn`;
+      case "zh-Hans":
+        return `标签`;
+      case "zh-Hant":
+        return `標籤`;
+      case "en-XA":
+        return `[Ļáƀéļš ~~]`;
+      case "ar-XB":
+        return `‮Labels‬`;
+    }
+    return `Labels`;
+  }
+  function settingsAutomationLabelsSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ هذه التسميات. حاول مرة أخرى.`;
+      case "de":
+        return `Diese Labels konnten nicht gespeichert werden. Bitte versuche es erneut.`;
+      case "es":
+        return `No se pudieron guardar estas etiquetas. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’enregistrer ces étiquettes. Réessayez.`;
+      case "ja":
+        return `このラベルを保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `이 레이블을 저장하지 못했습니다. 다시 시도해 주세요.`;
+      case "pt-BR":
+        return `Não foi possível salvar estes rótulos. Tente novamente.`;
+      case "ru":
+        return `Не удалось сохранить эти метки. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể lưu các nhãn này. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法保存这些标签。请重试。`;
+      case "zh-Hant":
+        return `無法儲存這些標籤。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ šáṽé ţĥéšé ļáƀéļš. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not save these labels. Please try again.‬`;
+    }
+    return `Could not save these labels. Please try again.`;
+  }
   function settingsAutomationLedTo() {
     switch (currentLanguage()) {
       case "ar":
@@ -125095,6 +126183,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing connected tells events‬`;
     }
     return `Nothing connected tells events`;
+  }
+  function settingsAutomationNoLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا تسمية`;
+      case "de":
+        return `Ohne Label`;
+      case "es":
+        return `Sin etiqueta`;
+      case "fr":
+        return `Sans étiquette`;
+      case "ja":
+        return `ラベルなし`;
+      case "ko":
+        return `레이블 없음`;
+      case "pt-BR":
+        return `Sem rótulo`;
+      case "ru":
+        return `Без метки`;
+      case "vi":
+        return `Không có nhãn`;
+      case "zh-Hans":
+        return `无标签`;
+      case "zh-Hant":
+        return `無標籤`;
+      case "en-XA":
+        return `[Ñö ļáƀéļ ~~~]`;
+      case "ar-XB":
+        return `‮No label‬`;
+    }
+    return `No label`;
   }
   function settingsAutomationNoMatch() {
     switch (currentLanguage()) {
@@ -126159,6 +127278,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Review my open tasks and suggest this week's priorities.‬`;
     }
     return `Review my open tasks and suggest this week's priorities.`;
+  }
+  function settingsAutomationRemoveLabel(input2) {
+    const label = input2.label;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة التسمية ${label}`;
+      case "de":
+        return `Label ${label} entfernen`;
+      case "es":
+        return `Quitar la etiqueta ${label}`;
+      case "fr":
+        return `Retirer l’étiquette ${label}`;
+      case "ja":
+        return `ラベル「${label}」を削除`;
+      case "ko":
+        return `레이블 ${label} 제거`;
+      case "pt-BR":
+        return `Remover o rótulo ${label}`;
+      case "ru":
+        return `Удалить метку ${label}`;
+      case "vi":
+        return `Gỡ nhãn ${label}`;
+      case "zh-Hans":
+        return `移除标签 ${label}`;
+      case "zh-Hant":
+        return `移除標籤 ${label}`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ţĥé ļáƀéļ ${label} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove the label ‬${label}`;
+    }
+    return `Remove the label ${label}`;
   }
   function settingsAutomationRemoveTime(input2) {
     const time2 = input2.time;
@@ -154104,6 +155255,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `MCP server`;
   }
+  function settingsIntegrationsMenuRename() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة التسمية`;
+      case "de":
+        return `Umbenennen`;
+      case "es":
+        return `Cambiar nombre`;
+      case "fr":
+        return `Renommer`;
+      case "ja":
+        return `名前を変更`;
+      case "ko":
+        return `이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear`;
+      case "ru":
+        return `Переименовать`;
+      case "vi":
+        return `Đổi tên`;
+      case "zh-Hans":
+        return `重命名`;
+      case "zh-Hant":
+        return `重新命名`;
+      case "en-XA":
+        return `[Ŕéñáɱé ~~]`;
+      case "ar-XB":
+        return `‮Rename‬`;
+    }
+    return `Rename`;
+  }
   function settingsIntegrationsPauseDetail() {
     switch (currentLanguage()) {
       case "ar":
@@ -154487,6 +155669,162 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Nothing connected yet.‬`;
     }
     return `Nothing connected yet.`;
+  }
+  function settingsIntegrationsRenameCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отмена`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsIntegrationsRenameForm(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية ${name}`;
+      case "de":
+        return `${name} umbenennen`;
+      case "es":
+        return `Cambiar el nombre de ${name}`;
+      case "fr":
+        return `Renommer ${name}`;
+      case "ja":
+        return `${name} の名前を変更`;
+      case "ko":
+        return `${name} 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear ${name}`;
+      case "ru":
+        return `Переименовать ${name}`;
+      case "vi":
+        return `Đổi tên ${name}`;
+      case "zh-Hans":
+        return `重命名 ${name}`;
+      case "zh-Hant":
+        return `重新命名 ${name}`;
+      case "en-XA":
+        return `[Ŕéñáɱé ${name} ~~~]`;
+      case "ar-XB":
+        return `‮Rename ‬${name}`;
+    }
+    return `Rename ${name}`;
+  }
+  function settingsIntegrationsRenameHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم نائب القبطان والطاقم وكل قائمة في Infinitary هذا الاسم. اتركه فارغًا للعودة إلى الاسم الذي أعطاه له Infinitary.`;
+      case "de":
+        return `Dein erster Offizier, deine Crew und jede Liste in Infinitary verwenden diesen Namen. Lass das Feld leer, um zu dem Namen zurückzukehren, den Infinitary vergeben hat.`;
+      case "es":
+        return `Tu primer oficial, tu tripulación y cada lista de Infinitary usan este nombre. Déjalo vacío para volver al nombre que le dio Infinitary.`;
+      case "fr":
+        return `Votre second, votre équipage et chaque liste d’Infinitary utilisent ce nom. Laissez le champ vide pour revenir au nom donné par Infinitary.`;
+      case "ja":
+        return `一等航海士、乗組員、Infinitary のすべての一覧がこの名前を使います。空欄にすると Infinitary が付けた名前に戻ります。`;
+      case "ko":
+        return `일등항해사와 선원들, Infinitary의 모든 목록이 이 이름을 써요. 비워 두면 Infinitary가 붙인 이름으로 돌아가요.`;
+      case "pt-BR":
+        return `Seu imediato, sua tripulação e todas as listas do Infinitary usam este nome. Deixe vazio para voltar ao nome que o Infinitary deu.`;
+      case "ru":
+        return `Ваш старпом, экипаж и все списки в Infinitary используют это название. Оставьте поле пустым, чтобы вернуть название, которое дал Infinitary.`;
+      case "vi":
+        return `Thuyền phó, thủy thủ đoàn và mọi danh sách trong Infinitary đều dùng tên này. Để trống để quay lại tên Infinitary đã đặt.`;
+      case "zh-Hans":
+        return `大副、船员们和 Infinitary 中的每个列表都使用这个名称。留空即可改回 Infinitary 给它的名称。`;
+      case "zh-Hant":
+        return `大副、船員和 Infinitary 中的每個清單都使用這個名稱。留空即可改回 Infinitary 給它的名稱。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé, ýöûŕ çŕéŵ áñð éṽéŕý ļîšţ îñ Îñƒîñîţáŕý ûšé ţĥîš ñáɱé. Ļéáṽé îţ éɱþţý ţö ĝö ƀáçķ ţö ţĥé ñáɱé Îñƒîñîţáŕý ĝáṽé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate, your crew and every list in Infinitary use this name. Leave it empty to go back to the name Infinitary gave it.‬`;
+    }
+    return `Your first mate, your crew and every list in Infinitary use this name. Leave it empty to go back to the name Infinitary gave it.`;
+  }
+  function settingsIntegrationsRenameLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الاسم`;
+      case "de":
+        return `Name`;
+      case "es":
+        return `Nombre`;
+      case "fr":
+        return `Nom`;
+      case "ja":
+        return `名前`;
+      case "ko":
+        return `이름`;
+      case "pt-BR":
+        return `Nome`;
+      case "ru":
+        return `Название`;
+      case "vi":
+        return `Tên`;
+      case "zh-Hans":
+        return `名称`;
+      case "zh-Hant":
+        return `名稱`;
+      case "en-XA":
+        return `[Ñáɱé ~~]`;
+      case "ar-XB":
+        return `‮Name‬`;
+    }
+    return `Name`;
+  }
+  function settingsIntegrationsRenameSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ`;
+      case "de":
+        return `Speichern`;
+      case "es":
+        return `Guardar`;
+      case "fr":
+        return `Enregistrer`;
+      case "ja":
+        return `保存`;
+      case "ko":
+        return `저장`;
+      case "pt-BR":
+        return `Salvar`;
+      case "ru":
+        return `Сохранить`;
+      case "vi":
+        return `Lưu`;
+      case "zh-Hans":
+        return `保存`;
+      case "zh-Hant":
+        return `儲存`;
+      case "en-XA":
+        return `[Šáṽé ~~]`;
+      case "ar-XB":
+        return `‮Save‬`;
+    }
+    return `Save`;
   }
   function settingsIntegrationsRowCollapsed(input2) {
     const name = input2.name;
@@ -160239,6 +161577,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Replaces the ‬${what}‮ your first mate and crew read with a note, in every saved conversation, on ‬${computer}‮ and on the computers that run your work. It also goes on its own ‬${days}‮ days after it was read.‬`;
     }
     return `Replaces the ${what} your first mate and crew read with a note, in every saved conversation, on ${computer} and on the computers that run your work. It also goes on its own ${days} days after it was read.`;
+  }
+  function settingsOutsideDataEboekhoudenData() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بيانات e-Boekhouden`;
+      case "de":
+        return `e-Boekhouden-Daten`;
+      case "es":
+        return `datos de e-Boekhouden`;
+      case "fr":
+        return `données e-Boekhouden`;
+      case "ja":
+        return `e-Boekhouden のデータ`;
+      case "ko":
+        return `e-Boekhouden 데이터`;
+      case "pt-BR":
+        return `dados do e-Boekhouden`;
+      case "ru":
+        return `данные e-Boekhouden`;
+      case "vi":
+        return `dữ liệu e-Boekhouden`;
+      case "zh-Hans":
+        return `e-Boekhouden 数据`;
+      case "zh-Hant":
+        return `e-Boekhouden 資料`;
+      case "en-XA":
+        return `[é-Ɓöéķĥöûðéñ ðáţá ~~~~~~]`;
+      case "ar-XB":
+        return `‮e-Boekhouden data‬`;
+    }
+    return `e-Boekhouden data`;
   }
   function settingsOutsideDataGoogleContent() {
     switch (currentLanguage()) {
@@ -178154,6 +179523,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary keeps this header for your reporting connection and sends it without asking: saving the connection was your consent. Change or remove it in Settings → Intelligence.`;
   }
+  function settingsSecretsKeptWebLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا لتسجيل دخول موقع أضفته ضمن المواقع المسجَّل الدخول إليها ويكتبه في نموذج تسجيل الدخول لذلك الموقع من أجل مهمة، كما تسمح قاعدتك للموقع. لا يقرأه أي من أفراد الطاقم. أزل الموقع لنسيانه.`;
+      case "de":
+        return `Infinitary bewahrt dies für eine Website-Anmeldung auf, die du unter Angemeldete Websites hinzugefügt hast, und tippt es für eine Aufgabe in das Anmeldeformular dieser Website, wie deine Regel für die Website es erlaubt. Kein Crewmitglied liest es. Entferne die Website, um es zu vergessen.`;
+      case "es":
+        return `Infinitary guarda esto para un inicio de sesión que agregaste en Sitios con sesión iniciada y lo escribe en el formulario de ese sitio para una tarea, como permite tu regla para el sitio. Ningún tripulante lo lee. Quita el sitio para olvidarlo.`;
+      case "fr":
+        return `Infinitary garde ceci pour une connexion que vous avez ajoutée dans Sites connectés et la saisit dans le formulaire de ce site pour une tâche, comme votre règle pour le site le permet. Aucun équipier ne la lit. Retirez le site pour l’oublier.`;
+      case "ja":
+        return `Infinitary は サインイン済みのサイト で追加した Web サイトのログインのためにこれを保管し、そのサイトに対するあなたのルールが許す範囲で、タスクのためにサイトのサインインフォームへ入力します。どのクルーも読めません。忘れるにはサイトを削除してください。`;
+      case "ko":
+        return `Infinitary는 로그인된 사이트에서 추가한 웹사이트 로그인을 위해 이것을 보관하고, 사이트에 대한 규칙이 허용하는 대로 작업을 위해 그 사이트의 로그인 양식에 입력합니다. 어떤 크루도 읽지 못합니다. 잊으려면 사이트를 제거하세요.`;
+      case "pt-BR":
+        return `O Infinitary guarda isto para um login que você adicionou em Sites com login e o digita no formulário de login desse site para uma tarefa, como a sua regra para o site permite. Nenhum tripulante o lê. Remova o site para esquecê-lo.`;
+      case "ru":
+        return `Infinitary хранит это для входа на сайт, который вы добавили в Сайты с выполненным входом, и вводит его в форму входа этого сайта для задачи, как позволяет ваше правило для сайта. Ни один член экипажа его не читает. Удалите сайт, чтобы забыть его.`;
+      case "vi":
+        return `Infinitary giữ mục này cho một thông tin đăng nhập trang web bạn đã thêm trong Trang đã đăng nhập và gõ vào biểu mẫu đăng nhập của trang đó cho một tác vụ, như quy tắc của bạn cho trang cho phép. Không thành viên phi hành đoàn nào đọc nó. Gỡ trang để quên nó.`;
+      case "zh-Hans":
+        return `Infinitary 为你在 已登录的网站 中添加的网站登录保存此项，并按你对该网站设定的规则，为任务输入到该网站的登录表单。没有任何船员能读取。移除该网站即可忘记它。`;
+      case "zh-Hant":
+        return `Infinitary 為你在 已登入的網站 中新增的網站登入保存此項，並依你對該網站設定的規則，為任務輸入到該網站的登入表單。沒有任何船員能讀取。移除該網站即可忘記它。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ƒöŕ á ŵéƀšîţé ļöĝîñ ýöû áððéð ûñðéŕ Šîĝñéð-îñ šîţéš áñð ţýþéš îţ îñţö ţĥáţ šîţé'š šîĝñ-îñ ƒöŕɱ ƒöŕ á ţášķ, áš ýöûŕ ŕûļé ƒöŕ ţĥé šîţé áļļöŵš. Ñö çŕéŵɱáţé ŕéáðš îţ. Ŕéɱöṽé ţĥé šîţé ţö ƒöŕĝéţ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this for a website login you added under Signed-in sites and types it into that site's sign-in form for a task, as your rule for the site allows. No crewmate reads it. Remove the site to forget it.‬`;
+    }
+    return `Infinitary keeps this for a website login you added under Signed-in sites and types it into that site's sign-in form for a task, as your rule for the site allows. No crewmate reads it. Remove the site to forget it.`;
+  }
   function settingsSecretsKeptWebSearch() {
     switch (currentLanguage()) {
       case "ar":
@@ -178499,6 +179899,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Manage in Intelligence‬`;
     }
     return `Manage in Intelligence`;
+  }
+  function settingsSecretsManageInSignedInSites() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإدارة في المواقع المسجَّل الدخول إليها`;
+      case "de":
+        return `In Angemeldete Websites verwalten`;
+      case "es":
+        return `Gestionar en Sitios con sesión iniciada`;
+      case "fr":
+        return `Gérer dans Sites connectés`;
+      case "ja":
+        return `サインイン済みのサイト で管理`;
+      case "ko":
+        return `로그인된 사이트에서 관리`;
+      case "pt-BR":
+        return `Gerenciar em Sites com login`;
+      case "ru":
+        return `Управлять в Сайты с выполненным входом`;
+      case "vi":
+        return `Quản lý trong Trang đã đăng nhập`;
+      case "zh-Hans":
+        return `在 已登录的网站 中管理`;
+      case "zh-Hant":
+        return `在 已登入的網站 中管理`;
+      case "en-XA":
+        return `[Ṁáñáĝé îñ Šîĝñéð-îñ šîţéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Manage in Signed-in sites‬`;
+    }
+    return `Manage in Signed-in sites`;
   }
   function settingsSecretsManagement() {
     switch (currentLanguage()) {
@@ -197239,6 +198670,631 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Version`;
   }
+  function settingsWebLoginAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة تسجيل دخول`;
+      case "de":
+        return `Anmeldung hinzufügen`;
+      case "es":
+        return `Agregar un inicio de sesión`;
+      case "fr":
+        return `Ajouter une connexion`;
+      case "ja":
+        return `ログインを追加`;
+      case "ko":
+        return `로그인 추가`;
+      case "pt-BR":
+        return `Adicionar um login`;
+      case "ru":
+        return `Добавить вход`;
+      case "vi":
+        return `Thêm thông tin đăng nhập`;
+      case "zh-Hans":
+        return `添加登录`;
+      case "zh-Hant":
+        return `新增登入`;
+      case "en-XA":
+        return `[Åðð á ļöĝîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Add a login‬`;
+    }
+    return `Add a login`;
+  }
+  function settingsWebLoginCancel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء`;
+      case "de":
+        return `Abbrechen`;
+      case "es":
+        return `Cancelar`;
+      case "fr":
+        return `Annuler`;
+      case "ja":
+        return `キャンセル`;
+      case "ko":
+        return `취소`;
+      case "pt-BR":
+        return `Cancelar`;
+      case "ru":
+        return `Отменить`;
+      case "vi":
+        return `Hủy`;
+      case "zh-Hans":
+        return `取消`;
+      case "zh-Hant":
+        return `取消`;
+      case "en-XA":
+        return `[Çáñçéļ ~~]`;
+      case "ar-XB":
+        return `‮Cancel‬`;
+    }
+    return `Cancel`;
+  }
+  function settingsWebLoginFailed(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على ${place} حفظ تسجيل الدخول هذا الآن.`;
+      case "de":
+        return `${place} konnte diese Anmeldung gerade nicht speichern.`;
+      case "es":
+        return `${place} no pudo guardar ese inicio de sesión en este momento.`;
+      case "fr":
+        return `${place} n’a pas pu garder cette connexion pour l’instant.`;
+      case "ja":
+        return `${place} は現在そのログインを保管できませんでした。`;
+      case "ko":
+        return `${place}에서 지금 그 로그인을 보관할 수 없었어요.`;
+      case "pt-BR":
+        return `${place} não conseguiu guardar esse login agora.`;
+      case "ru":
+        return `${place} сейчас не может сохранить этот вход.`;
+      case "vi":
+        return `${place} hiện không thể giữ thông tin đăng nhập đó.`;
+      case "zh-Hans":
+        return `${place} 暂时无法保存该登录。`;
+      case "zh-Hant":
+        return `${place} 目前無法保存該登入。`;
+      case "en-XA":
+        return `[${place} çöûļð ñöţ ķééþ ţĥáţ ļöĝîñ ŕîĝĥţ ñöŵ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${place}‮ could not keep that login right now.‬`;
+    }
+    return `${place} could not keep that login right now.`;
+  }
+  function settingsWebLoginHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول إلى موقع`;
+      case "de":
+        return `Website-Anmeldung`;
+      case "es":
+        return `Inicio de sesión en un sitio web`;
+      case "fr":
+        return `Connexion à un site web`;
+      case "ja":
+        return `Web サイトのログイン`;
+      case "ko":
+        return `웹사이트 로그인`;
+      case "pt-BR":
+        return `Login em um site`;
+      case "ru":
+        return `Вход на сайт`;
+      case "vi":
+        return `Đăng nhập trang web`;
+      case "zh-Hans":
+        return `网站登录`;
+      case "zh-Hant":
+        return `網站登入`;
+      case "en-XA":
+        return `[Ŵéƀšîţé ļöĝîñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Website login‬`;
+    }
+    return `Website login`;
+  }
+  function settingsWebLoginHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُحفظان في Secrets ويكتبهما متصفح المهمة في نموذج تسجيل الدخول الخاص بالموقع. لا يقرأ أي من أفراد الطاقم أيًا منهما.`;
+      case "de":
+        return `In Secrets aufbewahrt und vom Browser einer Aufgabe in das Anmeldeformular der Website getippt. Kein Crewmitglied liest eines von beiden.`;
+      case "es":
+        return `Se guarda en Secrets y el navegador de una tarea lo escribe en el formulario de inicio de sesión del propio sitio. Ningún tripulante lee ninguno de los dos.`;
+      case "fr":
+        return `Gardés dans Secrets et saisis par le navigateur d’une tâche dans le formulaire de connexion du site. Aucun équipier ne lit l’un ni l’autre.`;
+      case "ja":
+        return `Secrets に保管され、タスクのブラウザがサイト自身のサインインフォームに入力します。どのクルーも読めません。`;
+      case "ko":
+        return `Secrets에 보관되며 작업의 브라우저가 사이트의 로그인 양식에 직접 입력합니다. 어떤 크루도 둘 다 읽지 못합니다.`;
+      case "pt-BR":
+        return `Guardados em Secrets e digitados pelo navegador de uma tarefa no formulário de login do próprio site. Nenhum tripulante lê nenhum dos dois.`;
+      case "ru":
+        return `Хранятся в Secrets, и браузер задачи вводит их в форму входа самого сайта. Ни один член экипажа их не читает.`;
+      case "vi":
+        return `Được giữ trong Secrets và trình duyệt của một tác vụ gõ vào biểu mẫu đăng nhập của chính trang web. Không thành viên phi hành đoàn nào đọc được cả hai.`;
+      case "zh-Hans":
+        return `保存在 Secrets 中，由任务的浏览器输入到网站自己的登录表单。没有任何船员能读取它们。`;
+      case "zh-Hant":
+        return `保存在 Secrets 中，由任務的瀏覽器輸入到網站自己的登入表單。沒有任何船員能讀取它們。`;
+      case "en-XA":
+        return `[Ķéþţ îñ Šéçŕéţš áñð ţýþéð îñţö ţĥé šîţé'š öŵñ šîĝñ-îñ ƒöŕɱ ƀý á ţášķ'š ƀŕöŵšéŕ. Ñö çŕéŵɱáţé ŕéáðš éîţĥéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Kept in Secrets and typed into the site's own sign-in form by a task's browser. No crewmate reads either.‬`;
+    }
+    return `Kept in Secrets and typed into the site's own sign-in form by a task's browser. No crewmate reads either.`;
+  }
+  function settingsWebLoginKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung speichern`;
+      case "es":
+        return `Guardar inicio de sesión`;
+      case "fr":
+        return `Garder la connexion`;
+      case "ja":
+        return `ログインを保管`;
+      case "ko":
+        return `로그인 보관`;
+      case "pt-BR":
+        return `Guardar login`;
+      case "ru":
+        return `Сохранить вход`;
+      case "vi":
+        return `Giữ thông tin đăng nhập`;
+      case "zh-Hans":
+        return `保存登录`;
+      case "zh-Hant":
+        return `保存登入`;
+      case "en-XA":
+        return `[Ķééþ ļöĝîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Keep login‬`;
+    }
+    return `Keep login`;
+  }
+  function settingsWebLoginPassword() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة المرور`;
+      case "de":
+        return `Passwort`;
+      case "es":
+        return `Contraseña`;
+      case "fr":
+        return `Mot de passe`;
+      case "ja":
+        return `パスワード`;
+      case "ko":
+        return `비밀번호`;
+      case "pt-BR":
+        return `Senha`;
+      case "ru":
+        return `Пароль`;
+      case "vi":
+        return `Mật khẩu`;
+      case "zh-Hans":
+        return `密码`;
+      case "zh-Hant":
+        return `密碼`;
+      case "en-XA":
+        return `[Þáššŵöŕð ~~~]`;
+      case "ar-XB":
+        return `‮Password‬`;
+    }
+    return `Password`;
+  }
+  function settingsWebLoginPasswordLabel(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول إلى ${site}: كلمة المرور`;
+      case "de":
+        return `Anmeldung für ${site}: Passwort`;
+      case "es":
+        return `Inicio de sesión de ${site}: contraseña`;
+      case "fr":
+        return `Connexion à ${site} : mot de passe`;
+      case "ja":
+        return `${site} のログイン：パスワード`;
+      case "ko":
+        return `${site} 로그인: 비밀번호`;
+      case "pt-BR":
+        return `Login de ${site}: senha`;
+      case "ru":
+        return `Вход на ${site}: пароль`;
+      case "vi":
+        return `Đăng nhập ${site}: mật khẩu`;
+      case "zh-Hans":
+        return `${site} 登录：密码`;
+      case "zh-Hant":
+        return `${site} 登入：密碼`;
+      case "en-XA":
+        return `[Ļöĝîñ ƒöŕ ${site}: þáššŵöŕð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Login for ‬${site}‮: password‬`;
+    }
+    return `Login for ${site}: password`;
+  }
+  function settingsWebLoginProblemEmpty() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب اسم المستخدم وكلمة المرور معًا.`;
+      case "de":
+        return `Gib Benutzername und Passwort ein.`;
+      case "es":
+        return `Escribe el nombre de usuario y la contraseña.`;
+      case "fr":
+        return `Saisissez le nom d’utilisateur et le mot de passe.`;
+      case "ja":
+        return `ユーザー名とパスワードの両方を入力してください。`;
+      case "ko":
+        return `사용자 이름과 비밀번호를 모두 입력하세요.`;
+      case "pt-BR":
+        return `Digite o nome de usuário e a senha.`;
+      case "ru":
+        return `Введите и имя пользователя, и пароль.`;
+      case "vi":
+        return `Nhập cả tên người dùng và mật khẩu.`;
+      case "zh-Hans":
+        return `请同时输入用户名和密码。`;
+      case "zh-Hant":
+        return `請同時輸入使用者名稱和密碼。`;
+      case "en-XA":
+        return `[Ţýþé ƀöţĥ ţĥé ûšéŕñáɱé áñð ţĥé þáššŵöŕð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type both the username and the password.‬`;
+    }
+    return `Type both the username and the password.`;
+  }
+  function settingsWebLoginProblemLocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Secrets حفظ تسجيل الدخول الآن. افتح الإعدادات ← Secrets وحاول مرة أخرى.`;
+      case "de":
+        return `Secrets konnte die Anmeldung gerade nicht speichern. Öffne Einstellungen → Secrets und versuche es erneut.`;
+      case "es":
+        return `Secrets no pudo guardar el inicio de sesión ahora. Abre Configuración → Secrets e inténtalo de nuevo.`;
+      case "fr":
+        return `Secrets n’a pas pu garder la connexion pour l’instant. Ouvrez Réglages → Secrets et réessayez.`;
+      case "ja":
+        return `Secrets は今ログインを保管できませんでした。設定 → Secrets を開いてもう一度お試しください。`;
+      case "ko":
+        return `Secrets가 지금 로그인을 보관하지 못했습니다. 설정 → Secrets를 열고 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Secrets não conseguiu guardar o login agora. Abra Ajustes → Secrets e tente de novo.`;
+      case "ru":
+        return `Secrets сейчас не смог сохранить вход. Откройте Настройки → Secrets и повторите.`;
+      case "vi":
+        return `Secrets hiện không thể giữ thông tin đăng nhập. Mở Cài đặt → Secrets rồi thử lại.`;
+      case "zh-Hans":
+        return `Secrets 暂时无法保存登录。请打开设置 → Secrets 后重试。`;
+      case "zh-Hant":
+        return `Secrets 目前無法保存登入。請開啟設定 → Secrets 後重試。`;
+      case "en-XA":
+        return `[Šéçŕéţš çöûļð ñöţ ķééþ ţĥé ļöĝîñ ñöŵ. Öþéñ Šéţţîñĝš → Šéçŕéţš áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Secrets could not keep the login now. Open Settings → Secrets and try again.‬`;
+    }
+    return `Secrets could not keep the login now. Open Settings → Secrets and try again.`;
+  }
+  function settingsWebLoginProblemNoSecrets() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتفظ هذا الكمبيوتر بأي أسرار، لذا لا يمكن حفظ تسجيل دخول هنا.`;
+      case "de":
+        return `Dieser Computer bewahrt keine Geheimnisse auf, daher kann hier keine Anmeldung gespeichert werden.`;
+      case "es":
+        return `Este equipo no guarda secretos, así que aquí no se puede guardar un inicio de sesión.`;
+      case "fr":
+        return `Cet ordinateur ne garde aucun secret : une connexion ne peut pas y être gardée.`;
+      case "ja":
+        return `このコンピュータはシークレットを保管しないため、ここではログインを保管できません。`;
+      case "ko":
+        return `이 컴퓨터는 비밀을 보관하지 않아 여기서는 로그인을 보관할 수 없습니다.`;
+      case "pt-BR":
+        return `Este computador não guarda segredos, então não é possível guardar um login aqui.`;
+      case "ru":
+        return `Этот компьютер не хранит секреты, поэтому вход здесь сохранить нельзя.`;
+      case "vi":
+        return `Máy tính này không giữ bí mật nào, nên không thể giữ thông tin đăng nhập ở đây.`;
+      case "zh-Hans":
+        return `这台电脑不保存机密，因此无法在这里保存登录。`;
+      case "zh-Hant":
+        return `這台電腦不保存機密，因此無法在這裡保存登入。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ķééþš ñö šéçŕéţš, šö á ļöĝîñ çáññöţ ƀé ķéþţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer keeps no secrets, so a login cannot be kept here.‬`;
+    }
+    return `This computer keeps no secrets, so a login cannot be kept here.`;
+  }
+  function settingsWebLoginProblemSite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اكتب اسم الموقع نفسه، مثل example.com.`;
+      case "de":
+        return `Gib den Namen der Website ein, etwa example.com.`;
+      case "es":
+        return `Escribe el nombre del sitio web, como example.com.`;
+      case "fr":
+        return `Saisissez le nom du site, par exemple example.com.`;
+      case "ja":
+        return `example.com のように、Web サイト自身の名前を入力してください。`;
+      case "ko":
+        return `example.com처럼 웹사이트 이름을 입력하세요.`;
+      case "pt-BR":
+        return `Digite o nome do próprio site, como example.com.`;
+      case "ru":
+        return `Введите имя самого сайта, например example.com.`;
+      case "vi":
+        return `Nhập tên của chính trang web, chẳng hạn example.com.`;
+      case "zh-Hans":
+        return `请输入网站自己的名称，例如 example.com。`;
+      case "zh-Hant":
+        return `請輸入網站自己的名稱，例如 example.com。`;
+      case "en-XA":
+        return `[Ţýþé ţĥé ŵéƀšîţé'š öŵñ ñáɱé, šûçĥ áš éẋáɱþļé.çöɱ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type the website's own name, such as example.com.‬`;
+    }
+    return `Type the website's own name, such as example.com.`;
+  }
+  function settingsWebLoginRowTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم حفظ تسجيل الدخول`;
+      case "de":
+        return `Anmeldung gespeichert`;
+      case "es":
+        return `Inicio de sesión guardado`;
+      case "fr":
+        return `Connexion gardée`;
+      case "ja":
+        return `ログイン保管済み`;
+      case "ko":
+        return `로그인 보관됨`;
+      case "pt-BR":
+        return `Login guardado`;
+      case "ru":
+        return `Вход сохранён`;
+      case "vi":
+        return `Đã giữ thông tin đăng nhập`;
+      case "zh-Hans":
+        return `登录已保存`;
+      case "zh-Hant":
+        return `登入已保存`;
+      case "en-XA":
+        return `[Ļöĝîñ ķéþţ ~~~~]`;
+      case "ar-XB":
+        return `‮Login kept‬`;
+    }
+    return `Login kept`;
+  }
+  function settingsWebLoginSite() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الموقع`;
+      case "de":
+        return `Website`;
+      case "es":
+        return `Sitio`;
+      case "fr":
+        return `Site`;
+      case "ja":
+        return `サイト`;
+      case "ko":
+        return `사이트`;
+      case "pt-BR":
+        return `Site`;
+      case "ru":
+        return `Сайт`;
+      case "vi":
+        return `Trang web`;
+      case "zh-Hans":
+        return `网站`;
+      case "zh-Hant":
+        return `網站`;
+      case "en-XA":
+        return `[Šîţé ~~]`;
+      case "ar-XB":
+        return `‮Site‬`;
+    }
+    return `Site`;
+  }
+  function settingsWebLoginSitePlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `example.com`;
+      case "de":
+        return `example.com`;
+      case "es":
+        return `example.com`;
+      case "fr":
+        return `example.com`;
+      case "ja":
+        return `example.com`;
+      case "ko":
+        return `example.com`;
+      case "pt-BR":
+        return `example.com`;
+      case "ru":
+        return `example.com`;
+      case "vi":
+        return `example.com`;
+      case "zh-Hans":
+        return `example.com`;
+      case "zh-Hant":
+        return `example.com`;
+      case "en-XA":
+        return `[éẋáɱþļé.çöɱ ~~~~]`;
+      case "ar-XB":
+        return `‮example.com‬`;
+    }
+    return `example.com`;
+  }
+  function settingsWebLoginUseOperation(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كتابة تسجيل دخولك إلى ${site} في نموذج تسجيل الدخول`;
+      case "de":
+        return `Deine Anmeldung für ${site} in dessen Anmeldeformular tippen`;
+      case "es":
+        return `Escribir tu inicio de sesión de ${site} en su formulario`;
+      case "fr":
+        return `Saisir votre connexion à ${site} dans son formulaire`;
+      case "ja":
+        return `${site} のログインをサインインフォームに入力`;
+      case "ko":
+        return `${site} 로그인을 로그인 양식에 입력`;
+      case "pt-BR":
+        return `Digitar seu login de ${site} no formulário de login`;
+      case "ru":
+        return `Ввести ваш вход на ${site} в его форму входа`;
+      case "vi":
+        return `Gõ thông tin đăng nhập ${site} của bạn vào biểu mẫu đăng nhập`;
+      case "zh-Hans":
+        return `把你的 ${site} 登录输入到它的登录表单`;
+      case "zh-Hant":
+        return `把你的 ${site} 登入輸入到它的登入表單`;
+      case "en-XA":
+        return `[Ţýþé ýöûŕ ${site} ļöĝîñ îñţö îţš šîĝñ-îñ ƒöŕɱ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Type your ‬${site}‮ login into its sign-in form‬`;
+    }
+    return `Type your ${site} login into its sign-in form`;
+  }
+  function settingsWebLoginUseReason(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يكتب Infinitary تسجيل دخولك إلى ${site} في متصفح المهمة، كما تسمح قاعدتك لذلك الموقع.`;
+      case "de":
+        return `Infinitary tippt deine Anmeldung für ${site} in den Browser einer Aufgabe, wie deine Regel für diese Website es erlaubt.`;
+      case "es":
+        return `Infinitary escribe tu inicio de sesión de ${site} en el navegador de una tarea, como permite tu regla para ese sitio.`;
+      case "fr":
+        return `Infinitary saisit votre connexion à ${site} dans le navigateur d’une tâche, comme votre règle pour ce site le permet.`;
+      case "ja":
+        return `Infinitary は、そのサイトに対するあなたのルールが許す範囲で、${site} のログインをタスクのブラウザに入力します。`;
+      case "ko":
+        return `Infinitary는 해당 사이트에 대한 규칙이 허용하는 대로 ${site} 로그인을 작업의 브라우저에 입력합니다.`;
+      case "pt-BR":
+        return `O Infinitary digita seu login de ${site} no navegador de uma tarefa, como a sua regra para esse site permite.`;
+      case "ru":
+        return `Infinitary вводит ваш вход на ${site} в браузере задачи, как позволяет ваше правило для этого сайта.`;
+      case "vi":
+        return `Infinitary gõ thông tin đăng nhập ${site} của bạn vào trình duyệt của một tác vụ, như quy tắc của bạn cho trang đó cho phép.`;
+      case "zh-Hans":
+        return `Infinitary 会按你对该网站设定的规则，把你的 ${site} 登录输入到任务的浏览器中。`;
+      case "zh-Hant":
+        return `Infinitary 會依你對該網站設定的規則，把你的 ${site} 登入輸入到任務的瀏覽器中。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ţýþéš ýöûŕ ļöĝîñ ƒöŕ ${site} îñţö á ţášķ'š ƀŕöŵšéŕ, áš ýöûŕ ŕûļé ƒöŕ ţĥáţ šîţé áļļöŵš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary types your login for ‬${site}‮ into a task's browser, as your rule for that site allows.‬`;
+    }
+    return `Infinitary types your login for ${site} into a task's browser, as your rule for that site allows.`;
+  }
+  function settingsWebLoginUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يعود شيء؛ يكتب المتصفح القيم ولا يقرأها أي من أفراد الطاقم`;
+      case "de":
+        return `Es kommt nichts zurück; der Browser tippt die Werte und kein Crewmitglied liest sie`;
+      case "es":
+        return `No vuelve nada; el navegador escribe los valores y ningún tripulante los lee`;
+      case "fr":
+        return `Rien n’est renvoyé ; le navigateur saisit les valeurs et aucun équipier ne les lit`;
+      case "ja":
+        return `何も返りません。ブラウザが値を入力し、どのクルーも読みません`;
+      case "ko":
+        return `아무것도 돌아오지 않습니다. 브라우저가 값을 입력하며 어떤 크루도 읽지 못합니다`;
+      case "pt-BR":
+        return `Nada volta; o navegador digita os valores e nenhum tripulante os lê`;
+      case "ru":
+        return `Ничего не возвращается: браузер вводит значения, и ни один член экипажа их не читает`;
+      case "vi":
+        return `Không có gì trả về; trình duyệt gõ các giá trị và không thành viên phi hành đoàn nào đọc chúng`;
+      case "zh-Hans":
+        return `不会返回任何内容；浏览器输入这些值，没有任何船员能读取`;
+      case "zh-Hant":
+        return `不會傳回任何內容；瀏覽器輸入這些值，沒有任何船員能讀取`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ çöɱéš ƀáçķ; ţĥé ƀŕöŵšéŕ ţýþéš ţĥé ṽáļûéš áñð ñö çŕéŵɱáţé ŕéáðš ţĥéɱ ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing comes back; the browser types the values and no crewmate reads them‬`;
+    }
+    return `Nothing comes back; the browser types the values and no crewmate reads them`;
+  }
+  function settingsWebLoginUsername() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اسم المستخدم`;
+      case "de":
+        return `Benutzername`;
+      case "es":
+        return `Nombre de usuario`;
+      case "fr":
+        return `Nom d’utilisateur`;
+      case "ja":
+        return `ユーザー名`;
+      case "ko":
+        return `사용자 이름`;
+      case "pt-BR":
+        return `Nome de usuário`;
+      case "ru":
+        return `Имя пользователя`;
+      case "vi":
+        return `Tên người dùng`;
+      case "zh-Hans":
+        return `用户名`;
+      case "zh-Hant":
+        return `使用者名稱`;
+      case "en-XA":
+        return `[Ûšéŕñáɱé ~~~]`;
+      case "ar-XB":
+        return `‮Username‬`;
+    }
+    return `Username`;
+  }
+  function settingsWebLoginUsernameLabel(input2) {
+    const site = input2.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول إلى ${site}: اسم المستخدم`;
+      case "de":
+        return `Anmeldung für ${site}: Benutzername`;
+      case "es":
+        return `Inicio de sesión de ${site}: nombre de usuario`;
+      case "fr":
+        return `Connexion à ${site} : nom d’utilisateur`;
+      case "ja":
+        return `${site} のログイン：ユーザー名`;
+      case "ko":
+        return `${site} 로그인: 사용자 이름`;
+      case "pt-BR":
+        return `Login de ${site}: nome de usuário`;
+      case "ru":
+        return `Вход на ${site}: имя пользователя`;
+      case "vi":
+        return `Đăng nhập ${site}: tên người dùng`;
+      case "zh-Hans":
+        return `${site} 登录：用户名`;
+      case "zh-Hant":
+        return `${site} 登入：使用者名稱`;
+      case "en-XA":
+        return `[Ļöĝîñ ƒöŕ ${site}: ûšéŕñáɱé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Login for ‬${site}‮: username‬`;
+    }
+    return `Login for ${site}: username`;
+  }
   function settingsWebSearchAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -198714,33 +200770,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsWebsiteSignInsStorage() {
     switch (currentLanguage()) {
       case "ar":
-        return `تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي.`;
+        return `تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي. أما تسجيل الدخول الذي تضيفه هنا فيُحفظ في الأسرار.`;
       case "de":
-        return `Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher.`;
+        return `Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher. Ein hier hinzugefügtes Login wird unter Geheimnisse aufbewahrt.`;
       case "es":
-        return `Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido.`;
+        return `Se quedan en el perfil de navegador de esa computadora, no en el almacenamiento protegido. Un acceso que añades aquí se guarda en Secretos.`;
       case "fr":
-        return `Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.`;
+        return `Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé. Un identifiant que vous ajoutez ici est conservé dans Secrets.`;
       case "ja":
-        return `これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。`;
+        return `これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。ここで追加したログインはシークレットに保管されます。`;
       case "ko":
-        return `이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다.`;
+        return `이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다. 여기서 추가한 로그인은 비밀 정보에 보관됩니다.`;
       case "pt-BR":
-        return `Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.`;
+        return `Eles ficam no perfil de navegador desse computador, não no armazenamento protegido. Um login que você adiciona aqui fica guardado em Segredos.`;
       case "ru":
-        return `Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.`;
+        return `Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище. Логин, который вы добавляете здесь, хранится в разделе «Секреты».`;
       case "vi":
-        return `Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.`;
+        return `Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ. Thông tin đăng nhập bạn thêm ở đây được lưu trong Bí mật.`;
       case "zh-Hans":
-        return `它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。`;
+        return `它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。你在此添加的登录信息保存在机密中。`;
       case "zh-Hant":
-        return `它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。`;
+        return `它們保存在那台電腦的瀏覽器設定檔中，不在受保護的儲存空間中。你在此新增的登入資訊保存在機密中。`;
       case "en-XA":
-        return `[Ţĥéý šţáý îñ ţĥáţ çöɱþûţéŕ'š ƀŕöŵšéŕ þŕöƒîļé, ñöţ îñ þŕöţéçţéð šţöŕáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥéý šţáý îñ ţĥáţ çöɱþûţéŕ'š ƀŕöŵšéŕ þŕöƒîļé, ñöţ îñ þŕöţéçţéð šţöŕáĝé. Å ļöĝîñ ýöû áðð ĥéŕé îš ķéþţ îñ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮They stay in that computer's browser profile, not in protected storage.‬`;
+        return `‮They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.‬`;
     }
-    return `They stay in that computer's browser profile, not in protected storage.`;
+    return `They stay in that computer's browser profile, not in protected storage. A login you add here is kept in Secrets.`;
   }
   function settingsWebsiteSignInsUnreachable(input2) {
     const computer = input2.computer;
@@ -223474,6 +225530,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
     integrationsConnectOfferTitle,
+    integrationsEboekhoudenActionChange,
+    integrationsEboekhoudenActionRead,
+    integrationsEboekhoudenActionRemove,
+    integrationsEboekhoudenActionSendInvoice,
+    integrationsEboekhoudenCancel,
+    integrationsEboekhoudenChip,
+    integrationsEboekhoudenConnect,
+    integrationsEboekhoudenConnecting,
+    integrationsEboekhoudenErrorNoSecrets,
+    integrationsEboekhoudenErrorNotConnected,
+    integrationsEboekhoudenErrorRejected,
+    integrationsEboekhoudenErrorSecretsLocked,
+    integrationsEboekhoudenErrorTokenEmpty,
+    integrationsEboekhoudenErrorUnreachable,
+    integrationsEboekhoudenReplace,
+    integrationsEboekhoudenSaveToken,
+    integrationsEboekhoudenToken,
+    integrationsEboekhoudenTokenHint,
+    integrationsEboekhoudenTokenPlaceholder,
     integrationsForgeSignedIn,
     integrationsGoogleAgentOn,
     integrationsGoogleAgentRefused,
@@ -223599,16 +225674,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsOnePasswordTokenPlaceholder,
     integrationsOnePasswordVaults,
     integrationsOnePasswordWarnMultiVault,
+    integrationsOutlookAreasEdit,
+    integrationsOutlookAreasHint,
     integrationsOutlookOfferBody,
     integrationsOutlookOfferOpen,
     integrationsOutlookRemovedNotice,
     integrationsOutlookRevokeOpen,
     integrationsOutlookSetupAccountType,
+    integrationsOutlookSetupAreaCalendar,
+    integrationsOutlookSetupAreaPeople,
+    integrationsOutlookSetupAreaSettings,
+    integrationsOutlookSetupAreaShared,
+    integrationsOutlookSetupAreas,
     integrationsOutlookSetupClientId,
     integrationsOutlookSetupClientInvalid,
     integrationsOutlookSetupConnect,
     integrationsOutlookSetupConnecting,
     integrationsOutlookSetupLead,
+    integrationsOutlookSetupMailboxes,
+    integrationsOutlookSetupMailboxesHint,
+    integrationsOutlookSetupMailboxesInvalid,
+    integrationsOutlookSetupMailboxesMissing,
     integrationsOutlookSetupName,
     integrationsOutlookSetupOpenEntra,
     integrationsOutlookSetupPersonal,
@@ -223859,6 +225945,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeAmbientMusic,
     panelChangeAmbientOwnStyle,
     panelChangeAutomationEdit,
+    panelChangeAutomationLabels,
     panelChangeAutomationPauseAll,
     panelChangeAutomationState,
     panelChangeCardSize,
@@ -224744,6 +226831,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceWash,
     settingsAppearanceWashDescription,
     settingsAppearanceWashValue,
+    settingsAutomationAddLabel,
     settingsAutomationAddTime,
     settingsAutomationBack,
     settingsAutomationBroughtNote,
@@ -224811,6 +226899,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationKindEvery,
     settingsAutomationKindOnce,
     settingsAutomationKindWeekly,
+    settingsAutomationLabelName,
+    settingsAutomationLabels,
+    settingsAutomationLabelsSaveFailed,
     settingsAutomationLedTo,
     settingsAutomationList,
     settingsAutomationLocalTimeNote,
@@ -224832,6 +226923,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationNextRun,
     settingsAutomationNextRuns,
     settingsAutomationNoEvents,
+    settingsAutomationNoLabel,
     settingsAutomationNoMatch,
     settingsAutomationNoProject,
     settingsAutomationNotSpecified,
@@ -224866,6 +226958,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationPrompt,
     settingsAutomationPromptAsSent,
     settingsAutomationPromptPlaceholder,
+    settingsAutomationRemoveLabel,
     settingsAutomationRemoveTime,
     settingsAutomationRemovedProject,
     settingsAutomationRepeatsAtMost,
@@ -225706,6 +227799,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsHomeLineNone,
     settingsIntegrationsIntro,
     settingsIntegrationsMcpAdd,
+    settingsIntegrationsMenuRename,
     settingsIntegrationsPauseDetail,
     settingsIntegrationsPaused,
     settingsIntegrationsPlace,
@@ -225718,6 +227812,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsPlacesLead,
     settingsIntegrationsPlacesTitle,
     settingsIntegrationsQuiet,
+    settingsIntegrationsRenameCancel,
+    settingsIntegrationsRenameForm,
+    settingsIntegrationsRenameHint,
+    settingsIntegrationsRenameLabel,
+    settingsIntegrationsRenameSave,
     settingsIntegrationsRowCollapsed,
     settingsIntegrationsRowExpanded,
     settingsIntegrationsRuleAsker,
@@ -225901,6 +228000,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsOutsideDataDelete,
     settingsOutsideDataDeleteButton,
     settingsOutsideDataDescription,
+    settingsOutsideDataEboekhoudenData,
     settingsOutsideDataGoogleContent,
     settingsPanelsAppOnlyHides,
     settingsPanelsBottom,
@@ -226436,6 +228536,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptLeftOver,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
+    settingsSecretsKeptWebLogin,
     settingsSecretsKeptWebSearch,
     settingsSecretsKeyringChanged,
     settingsSecretsKeyringDiffer,
@@ -226447,6 +228548,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeyringWrong,
     settingsSecretsManageInIntegrations,
     settingsSecretsManageInIntelligence,
+    settingsSecretsManageInSignedInSites,
     settingsSecretsManagement,
     settingsSecretsMove,
     settingsSecretsMoveDraft,
@@ -227013,6 +229115,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsVersionRunning,
     settingsVersionShowMore,
     settingsVersionTitle,
+    settingsWebLoginAdd,
+    settingsWebLoginCancel,
+    settingsWebLoginFailed,
+    settingsWebLoginHeading,
+    settingsWebLoginHint,
+    settingsWebLoginKeep,
+    settingsWebLoginPassword,
+    settingsWebLoginPasswordLabel,
+    settingsWebLoginProblemEmpty,
+    settingsWebLoginProblemLocked,
+    settingsWebLoginProblemNoSecrets,
+    settingsWebLoginProblemSite,
+    settingsWebLoginRowTag,
+    settingsWebLoginSite,
+    settingsWebLoginSitePlaceholder,
+    settingsWebLoginUseOperation,
+    settingsWebLoginUseReason,
+    settingsWebLoginUseResult,
+    settingsWebLoginUsername,
+    settingsWebLoginUsernameLabel,
     settingsWebSearchAdd,
     settingsWebSearchAddExaKey,
     settingsWebSearchAddFailed,
@@ -229854,6 +231976,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
     "integrationsConnectOfferTitle": ["name"],
+    "integrationsEboekhoudenActionChange": [],
+    "integrationsEboekhoudenActionRead": [],
+    "integrationsEboekhoudenActionRemove": [],
+    "integrationsEboekhoudenActionSendInvoice": [],
+    "integrationsEboekhoudenCancel": [],
+    "integrationsEboekhoudenChip": [],
+    "integrationsEboekhoudenConnect": [],
+    "integrationsEboekhoudenConnecting": [],
+    "integrationsEboekhoudenErrorNoSecrets": [],
+    "integrationsEboekhoudenErrorNotConnected": [],
+    "integrationsEboekhoudenErrorRejected": [],
+    "integrationsEboekhoudenErrorSecretsLocked": [],
+    "integrationsEboekhoudenErrorTokenEmpty": [],
+    "integrationsEboekhoudenErrorUnreachable": [],
+    "integrationsEboekhoudenReplace": [],
+    "integrationsEboekhoudenSaveToken": [],
+    "integrationsEboekhoudenToken": [],
+    "integrationsEboekhoudenTokenHint": [],
+    "integrationsEboekhoudenTokenPlaceholder": [],
     "integrationsForgeSignedIn": ["name"],
     "integrationsGoogleAgentOn": [],
     "integrationsGoogleAgentRefused": [],
@@ -229979,16 +232120,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOnePasswordTokenPlaceholder": [],
     "integrationsOnePasswordVaults": ["vaults"],
     "integrationsOnePasswordWarnMultiVault": ["count"],
+    "integrationsOutlookAreasEdit": [],
+    "integrationsOutlookAreasHint": [],
     "integrationsOutlookOfferBody": ["name"],
     "integrationsOutlookOfferOpen": [],
     "integrationsOutlookRemovedNotice": ["name"],
     "integrationsOutlookRevokeOpen": [],
     "integrationsOutlookSetupAccountType": [],
+    "integrationsOutlookSetupAreaCalendar": [],
+    "integrationsOutlookSetupAreaPeople": [],
+    "integrationsOutlookSetupAreaSettings": [],
+    "integrationsOutlookSetupAreaShared": [],
+    "integrationsOutlookSetupAreas": [],
     "integrationsOutlookSetupClientId": [],
     "integrationsOutlookSetupClientInvalid": [],
     "integrationsOutlookSetupConnect": [],
     "integrationsOutlookSetupConnecting": [],
     "integrationsOutlookSetupLead": [],
+    "integrationsOutlookSetupMailboxes": [],
+    "integrationsOutlookSetupMailboxesHint": [],
+    "integrationsOutlookSetupMailboxesInvalid": ["max"],
+    "integrationsOutlookSetupMailboxesMissing": [],
     "integrationsOutlookSetupName": [],
     "integrationsOutlookSetupOpenEntra": [],
     "integrationsOutlookSetupPersonal": [],
@@ -229996,7 +232148,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsOutlookSetupStepConfigure": [],
     "integrationsOutlookSetupStepConnect": [],
     "integrationsOutlookSetupStepIds": [],
-    "integrationsOutlookSetupStepPermissions": [],
+    "integrationsOutlookSetupStepPermissions": ["permissions"],
     "integrationsOutlookSetupStepRegister": [],
     "integrationsOutlookSetupTenantHint": [],
     "integrationsOutlookSetupTenantId": [],
@@ -230239,6 +232391,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeAmbientMusic": [],
     "panelChangeAmbientOwnStyle": [],
     "panelChangeAutomationEdit": [],
+    "panelChangeAutomationLabels": [],
     "panelChangeAutomationPauseAll": [],
     "panelChangeAutomationState": [],
     "panelChangeCardSize": [],
@@ -231124,6 +233277,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceWash": [],
     "settingsAppearanceWashDescription": [],
     "settingsAppearanceWashValue": ["percent"],
+    "settingsAutomationAddLabel": [],
     "settingsAutomationAddTime": [],
     "settingsAutomationBack": [],
     "settingsAutomationBroughtNote": [],
@@ -231191,6 +233345,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationKindEvery": [],
     "settingsAutomationKindOnce": [],
     "settingsAutomationKindWeekly": [],
+    "settingsAutomationLabelName": [],
+    "settingsAutomationLabels": [],
+    "settingsAutomationLabelsSaveFailed": [],
     "settingsAutomationLedTo": [],
     "settingsAutomationList": [],
     "settingsAutomationLocalTimeNote": [],
@@ -231212,6 +233369,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationNextRun": [],
     "settingsAutomationNextRuns": [],
     "settingsAutomationNoEvents": [],
+    "settingsAutomationNoLabel": [],
     "settingsAutomationNoMatch": [],
     "settingsAutomationNoProject": [],
     "settingsAutomationNotSpecified": [],
@@ -231246,6 +233404,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationPrompt": [],
     "settingsAutomationPromptAsSent": [],
     "settingsAutomationPromptPlaceholder": [],
+    "settingsAutomationRemoveLabel": ["label"],
     "settingsAutomationRemoveTime": ["time"],
     "settingsAutomationRemovedProject": [],
     "settingsAutomationRepeatsAtMost": ["minutes"],
@@ -232086,6 +234245,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsHomeLineNone": [],
     "settingsIntegrationsIntro": [],
     "settingsIntegrationsMcpAdd": [],
+    "settingsIntegrationsMenuRename": [],
     "settingsIntegrationsPauseDetail": [],
     "settingsIntegrationsPaused": [],
     "settingsIntegrationsPlace": [],
@@ -232098,6 +234258,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsPlacesLead": [],
     "settingsIntegrationsPlacesTitle": [],
     "settingsIntegrationsQuiet": [],
+    "settingsIntegrationsRenameCancel": [],
+    "settingsIntegrationsRenameForm": ["name"],
+    "settingsIntegrationsRenameHint": [],
+    "settingsIntegrationsRenameLabel": [],
+    "settingsIntegrationsRenameSave": [],
     "settingsIntegrationsRowCollapsed": ["name"],
     "settingsIntegrationsRowExpanded": ["name"],
     "settingsIntegrationsRuleAsker": ["asker"],
@@ -232281,6 +234446,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsOutsideDataDelete": ["what"],
     "settingsOutsideDataDeleteButton": [],
     "settingsOutsideDataDescription": ["computer", "days", "what"],
+    "settingsOutsideDataEboekhoudenData": [],
     "settingsOutsideDataGoogleContent": [],
     "settingsPanelsAppOnlyHides": [],
     "settingsPanelsBottom": [],
@@ -232816,6 +234982,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptLeftOver": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
+    "settingsSecretsKeptWebLogin": [],
     "settingsSecretsKeptWebSearch": [],
     "settingsSecretsKeyringChanged": ["mac"],
     "settingsSecretsKeyringDiffer": [],
@@ -232827,6 +234994,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeyringWrong": ["mac"],
     "settingsSecretsManageInIntegrations": [],
     "settingsSecretsManageInIntelligence": [],
+    "settingsSecretsManageInSignedInSites": [],
     "settingsSecretsManagement": [],
     "settingsSecretsMove": [],
     "settingsSecretsMoveDraft": [],
@@ -233393,6 +235561,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsVersionRunning": ["name"],
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
+    "settingsWebLoginAdd": [],
+    "settingsWebLoginCancel": [],
+    "settingsWebLoginFailed": ["place"],
+    "settingsWebLoginHeading": [],
+    "settingsWebLoginHint": [],
+    "settingsWebLoginKeep": [],
+    "settingsWebLoginPassword": [],
+    "settingsWebLoginPasswordLabel": ["site"],
+    "settingsWebLoginProblemEmpty": [],
+    "settingsWebLoginProblemLocked": [],
+    "settingsWebLoginProblemNoSecrets": [],
+    "settingsWebLoginProblemSite": [],
+    "settingsWebLoginRowTag": [],
+    "settingsWebLoginSite": [],
+    "settingsWebLoginSitePlaceholder": [],
+    "settingsWebLoginUseOperation": ["site"],
+    "settingsWebLoginUseReason": ["site"],
+    "settingsWebLoginUseResult": [],
+    "settingsWebLoginUsername": [],
+    "settingsWebLoginUsernameLabel": ["site"],
     "settingsWebSearchAdd": [],
     "settingsWebSearchAddExaKey": [],
     "settingsWebSearchAddFailed": [],
@@ -244138,8 +246326,8 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       mcpOwnApps: literal(true).optional(),
       /**
-       * The first mate's computer includes the built-in local Outlook
-       * read-and-draft connector (the `outlook-connector` contract change), so
+       * The first mate's computer includes the built-in local
+       * Outlook connector (the `outlook-connector` contract change), so
        * Settings → Integrations offers the Outlook chip (docs/integrations.md,
        * "Outlook").
        */
@@ -251347,7 +253535,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     site: string(),
     savedAt: number(),
     id: string().optional(),
-    automatic: boolean().optional()
+    automatic: boolean().optional(),
+    /** A username and password are kept for the site in Secrets; Settings says so, never what they are. */
+    login: literal(true).optional()
   });
   const computerSignInsSchema = object({
     deviceId: string(),
@@ -252832,6 +255022,17 @@ ${FRAME_KEYBOARD_SCRIPT}
         string().min(1),
         boolean(),
         string().min(1).max(64).optional()
+      ])
+    },
+    // A website login the captain adds in Settings → Secrets: its username and
+    // password go to Secrets as hidden entries and are typed only by the
+    // task browser's signin command (docs/task-browser.md, "A kept login").
+    "inf:browser:sign-ins:add-login": {
+      request: tuple([
+        string().min(1).max(260),
+        string().min(1).max(512),
+        string().min(1).max(1024),
+        boolean()
       ])
     },
     "inf:browser:sign-ins:remove": {

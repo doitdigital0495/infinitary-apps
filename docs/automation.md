@@ -18,7 +18,7 @@ Each tick, and each round of looks an arrival starts at once (`Scheduler.lookNow
 
 Settings and the first mate change a rule through one path: each change channel is a line of the app action catalog (`src/shared/actions.ts`, `docs/orchestrator-contract.md` "App action catalog"), run by the dispatcher.
 The one other path is a ticked From now on on a reader's offer row, which sets only the rule's standing answer for that row's offer (`RuleNotes.keepStandingStart`, "Standing answers to offers to start work" below).
-`automation-edit` is Save in Setup and its Turn on, `automation-state` is Pause and Resume, `automation-pause-all` is Pause all and `automation-delete` is Delete.
+`automation-edit` is Save in Setup and its Turn on, `automation-labels` is a rule's Labels row, `automation-state` is Pause and Resume, `automation-pause-all` is Pause all and `automation-delete` is Delete.
 The first mate runs them with `app_change`, and its `cancel_schedule` is `automation-delete`.
 What it reads of each rule in `app_state` is `automation.list`'s record, as Settings shows it: its last run (`lastFired`) and an event rule's failing mark (`failing`) among the rest, and `automation-edit`'s line names the `automation.history` read for a rule's runs.
 Its context cuts each rule's prompt to 80 characters; the read `automation.rule` answers one rule whole by its id, its full prompt included ("A rule's pointer on a wake").
@@ -55,6 +55,29 @@ A rule `schedule_prompt` makes, and a one-time rule leaving once it ran, say the
   A rule saved before them, or with none, runs once a day as it always did; its saved row keeps them as `HH:MM` in `schedules.also_at`.
 - `card` names a card the rule shows again instead of a prompt ("A rule that shows a card").
 - `brought` marks the rule a runbook's wake brings ("The heartbeat"): read from its reserved id, never saved in a column.
+
+## Labels
+
+A rule may carry labels, which group it in the Automation panel and in Settings → Automation's list.
+A label is a trimmed name of 1 to 32 characters, compared ignoring case, so a rule keeps one spelling per name, the first given; a rule's labels are listed alphabetically and at most 8.
+A name past a limit is refused with the app's words, never cut.
+They are saved as a JSON array in `schedules.labels` (null on every rule saved before them), by `ScheduleStore`, and `automation.list`, the first mate's `app_state` and the rule `inf:automation:save` answers carry them as `labels`, absent when a rule has none.
+Code never reads a name's words for a label: a "Group: name" prefix a person or the first mate wrote stays part of the name until the first mate moves it into a label.
+The one door is `inf:automation:labels` (rule id, the labels it should carry), the catalog line `automation-labels` for the first mate (`asked`), with the Scheduler as the only writer (`Scheduler.setLabels`) and one Activity line naming who changed them.
+A label change is no edit: it never raises the rule's `revision`, takes back no waiting run, and works on a rule from a project file and on the Heartbeat rule, whose text and schedule stay fixed.
+A project file cannot declare labels; like tags, they stay in the app (`docs/project-files.md`).
+`schedule_prompt` takes optional `labels` for the rule it makes.
+`inf:automation:save` never carries labels, so a view from before `automation-labels.md`, which reads the list and the rule each change answers without them (`automationFor`), saves without them and keeps the rule's.
+The Heartbeat rule goes with its runbook's switch and returns without the labels it had.
+
+The panel and the list read the labels through one grouping (`automationGroups`, `src/shared/automationWords.ts`): a heading per label, alphabetical, with its name in mono, its count and a caret, then No label, then, in the panel, Kept running.
+A rule with two labels lists under both, and the panel's header counts each rule once.
+With no label on any rule the panel and the list are flat, as before.
+The panel keeps the folded headings in its own store (`folded-label-groups`); every heading starts open.
+Headings join the panel's one Tab stop: the arrows move between headings and rows, ← folds the heading in focus, → opens it and Enter toggles it.
+Settings' list groups under the same headings, folded for the session; its search matches labels as well as names and prompts.
+Each rule's page has a Labels row under its header: its labels as chips with a remove, and Add a label, which suggests the labels in use and saves at once, like Pause.
+The phone's own Settings page stays as it was; a phone shows the grouped panel through the shared panel code, once its home lists `automation-labels`.
 
 ## A rule that shows a card
 
@@ -403,6 +426,7 @@ An unreadable answer leaves it as it was.
 It starts collapsed; the rail keeps the collapse choice by the panel's id, so it holds when the panel goes and comes back.
 Collapsed, its header counts the running rules as active and, when there are any, the paused ones: "1 active · 2 paused", or "1 active"; a draft or a finished rule is in neither count.
 It adds the jobs kept running when there are any, "1 active · 2 kept", and with no rule saved counts only them: "2 kept".
+Rules that carry labels list under label headings ("Labels" above).
 Each row shows a rule's state, name and next run; a draft reads Draft where a running rule shows its next run.
 A click or Enter opens that rule's page in Settings → Automation through `point.openSettings("automation", id)`, with the keyboard in its Setup; nothing runs, pauses or changes.
 Under Kept running, a row per kept job shows its last check, label and computer; a click or Enter opens Settings → Automation at that job with the keyboard on its Check, through `point.openSettings("automation", "kept:<id>")`.

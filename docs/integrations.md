@@ -398,22 +398,29 @@ A 429 holds that method on that row for its `Retry-After`, or a minute when it g
 
 ## Outlook
 
-Outlook connects through a built-in local read-and-draft MCP connector packaged inside Infinitary (`src/shared/outlook.ts`, `src/core/integrations/providers/mcp/outlook*.ts`, spawned via `createSetAsideProcessSpawner` in `src/main/host/setAsideProcess.ts`).
-An Outlook row is an MCP server row, kind `mcp`, identified by its pinned runs descriptor (`infinitary-outlook-mcp --tenant <tenantId>` for a single work or school Microsoft 365 tenant, or `infinitary-outlook-mcp --personal` for personal `/consumers` accounts): no new integration kind is added, so older views and phone builds keep reading the row as an MCP row, while paired views gate the Outlook setup chip on `thisMac.outlookConnector` (`src/shared/contract-changes/outlook-connector.md`).
-Multi-tenant shortcuts (`common`, `organizations`) and editing the pinned command on an Outlook row are refused, and home move skips built-in Outlook rows when checking external local MCP programs (`localMcpServers` in `src/core/homeMove/wiring.ts`).
+Outlook connects through a built-in local MCP connector with one action per operation, packaged inside Infinitary (`src/shared/outlook.ts`, `src/core/integrations/providers/mcp/outlook*.ts`, spawned via `createSetAsideProcessSpawner` in `src/main/host/setAsideProcess.ts`).
+An Outlook row is an MCP server row, kind `mcp`, identified by its pinned runs descriptor (`infinitary-outlook-mcp --tenant <tenantId>` for a single work or school Microsoft 365 tenant, or `infinitary-outlook-mcp --personal` for personal `/consumers` accounts, each optionally followed by `--areas shared,people,calendar,settings` and `--mailboxes a@x,b@y`): no new integration kind is added, so older views and phone builds keep reading the row as an MCP row, while paired views gate the Outlook setup chip on `thisMac.outlookConnector` (`src/shared/contract-changes/outlook-connector.md`).
+Multi-tenant shortcuts (`common`, `organizations`) are refused, and home move skips built-in Outlook rows when checking external local MCP programs (`localMcpServers` in `src/core/homeMove/wiring.ts`).
+The runs line of an Outlook row is editable only for its areas and shared mailboxes, through the row's own editor (`OutlookAreasEditor`, the setup's ticks and mailbox field): the account type and tenant stay as saved, the edit needs no reconnect, and a new area takes effect after the next sign-in (`mcpIntegration.ts`, `editRuns`).
 
 Settings offers the **Outlook** chip beside **Slack** and **MCP server**, opening `OutlookSetup.tsx` in the MCP form's place with **Work or school (Microsoft 365)** selected by default and **Personal (Outlook.com)** available beside it.
+Setup shows four optional areas, all ticked at first: **shared** mailboxes (with their addresses; work accounts only), **people**, **calendar** and **mailbox settings**; the sign-in asks Microsoft only for the ticked ones (`outlookScopesFor`).
 Sign-in uses Microsoft OAuth 2.0 authorization code flow with PKCE (`S256`) and `state` on a loopback callback (`http://localhost:<port>`, binding both `127.0.0.1` and `::1`), as a public client with no client secret.
-Only `openid`, `profile`, `offline_access`, `Mail.Read` and `Mail.ReadWrite` are requested; any granted `Mail.Send`, `.shared`, `.all` or unexpected scope is refused before saving, and the ID token's tenant (`tid`) and account (`oid` or `sub`) are pinned and re-checked on every renewal.
+The always-asked scopes are `openid`, `profile`, `email`, `offline_access`, `User.Read` and `Mail.ReadWrite`; the areas add `Mail.ReadWrite.Shared` (shared, work only, with `Contacts.Read.Shared` under people and `Calendars.Read.Shared` under calendar), `Contacts.Read`, `People.Read` and `User.ReadBasic.All` (people, the last work only), `Calendars.Read` (calendar) and `MailboxSettings.ReadWrite` (settings).
+Any granted `Mail.Send`, `Calendars.ReadWrite`, `Contacts.ReadWrite`, other `.All` or unexpected scope is refused before saving, and the ID token's tenant (`tid`) and account (`oid` or `sub`) are pinned and re-checked on every renewal.
+Microsoft has no delete-only or move-only permission, so the split between reading, drafting, moving and deleting lives in Infinitary: each action is its own switch (`OUTLOOK_ACTION_SPECS`).
+The recorded sign-in scopes in `outlook-sign-ins.json` decide which actions a row can run: an action whose scope was not granted, or whose area the row's runs line does not tick whatever Microsoft granted (it returns permissions given earlier or tenant-wide), is `unavailable` with words that say which area to tick and to sign in again, and renewal asks for exactly the recorded scopes, so a row made before areas existed keeps working for the mail it already had.
 Non-secret sign-in metadata lives in `userData/integrations/outlook-sign-ins.json` (0600 beside `mcp.json`), the rotating refresh token lives in a hidden Secrets entry renewed in place through the `outlook-sign-in` broker (`signIn: true`), and access tokens stay in memory only.
 Locked Secrets stops calls and marks the row `unavailable` until Secrets is unlocked; revoked consent, scope escalation or an account/tenant mismatch marks the row `needs_reauth` until the person signs in again.
 
 Infinitary spawns the packaged `outlookMcpProcess` child through `HostCapabilities.outlookMcpProcess` (an Electron utility process in desktop builds and Node `fork` in tests) and connects `@modelcontextprotocol/client` over a private kernel IPC transport (`OutlookChildTransport`) that carries both MCP JSON-RPC and the private Graph bridge with no TCP listener, socket file or child credentials.
 If launched without a bound parent IPC channel, the child exits non-zero immediately without accepting tool calls.
-Both the child and the trusted host bridge independently enforce the exact allowlist over fixed Microsoft Graph v1.0 `/me` routes (`redirect: "error"`, `credentials: "omit"`): `list_mail` (`GET /v1.0/me/mailFolders/{inbox|drafts|sentitems}/messages`), `read_mail` (`GET /v1.0/me/messages/{id}` with strict ID validation, bounded plain-text output and HTML script/style stripping, no attachments) and recipient-free `create_draft` (`POST /v1.0/me/messages` with `subject` and plain-text `body` only and empty recipient arrays).
-Send, reply, forward, edit, delete, recipients, attachments, shared mail and arbitrary URLs are rejected at every layer.
-Returned mail reaches agents fenced as untrusted outside data (`outlook-data`), and every in-memory access token is redacted from answers and errors.
-All three actions start at **Asks you**; `create_draft` declares `noLasting: true` so approval cards offer only **Only this time** (refusing **Always allow**, **Allow for this task**, and ask-ahead), `insideJob` screening never auto-passes it, and uncertain draft writes raise `IntegrationOutcomeUnknown` without automatic retry.
+The child validates every call against the shared schemas and forwards it to the trusted host bridge, which holds the tokens and runs `executeOutlookGraph` against fixed Microsoft Graph v1.0 routes (`redirect: "error"`, `credentials: "omit"`) for the 25 actions: `list_mail`, `read_mail`, `list_folders`; `create_draft`, `reply_draft`, `forward_draft`, `update_draft`; `move_mail`, `archive_mail`, `mark_read`, `flag_mail`, `categorize_mail`, `create_folder`; `delete_mail`; `read_profile`, `search_contacts`, `search_people`, `search_directory`; `list_events`, `find_free_time`; `read_mailbox_settings`, `set_auto_reply`, `list_rules`, `create_rule`, `delete_rule`.
+Every mail, contact and calendar action takes an optional `mailbox` (the profile, people, directory, mailbox settings, automatic reply and rule actions take none, since Microsoft has no shared permission for them): a shared mailbox must be on the row's list (the row's `--mailboxes`), and it is the action's place, so a yes covers one mailbox.
+Sending routes are refused before any request (`assertNotASendingRoute`), `move_mail`, `create_rule` and `create_folder` resolve the folder to its id and walk its parents to the top of the mailbox (`msgfolderroot`), refusing Deleted Items and everything under it, every Recoverable Items folder (which sits beside the top, not under it) and a folder the walk cannot trace within Exchange Online's 300-level folder depth, `delete_mail` posts a move to Deleted Items and never a Graph `DELETE`, `update_draft` refuses a message that is not a draft, and a rule never forwards, redirects, copies or deletes (`assertRuleActionsSafe`).
+There is no permanent delete, no send and no attachment action; personal Outlook.com accounts get no shared mailboxes, no `find_free_time` and no `search_directory`.
+Returned mail, contacts and events reach agents fenced as untrusted outside data (`outlook-data`), and every in-memory access token is redacted from answers and errors.
+Reading actions and organizing actions start at **Asks you**; `delete_mail`, `set_auto_reply`, `create_rule` and `delete_rule` start off (`startsOff`), and the draft actions and the four that start off declare `noLasting: true` so approval cards offer only **Only this time**, `insideJob` screening never auto-passes them, and uncertain writes raise `IntegrationOutcomeUnknown` without automatic retry.
 Removing an Outlook row stops the child process, deletes its hidden Secrets entry and saved sign-in record, and shows Microsoft's consent revocation link in Settings (`https://myaccount.microsoft.com` for work/school or `https://account.live.com/consent/Manage` for personal).
 The first mate's `integration-add` with kind `mcp` and `infinitary-outlook-mcp` puts up a card whose click opens Outlook's setup (`settingsItem` `outlook?name=…`), never starting a sign-in directly.
 Unpackaged test runs may set `INFINITARY_OUTLOOK_AUTH_URL` and `INFINITARY_OUTLOOK_GRAPH_URL` to reach a local stand-in server; packaged builds ignore both.
@@ -455,7 +462,7 @@ Once the tools are listed, the row shows four actions in their place, and the cr
 | `remove` | `delete` | changes | Off | none: it asks every time once on (`noLasting`) |
 | `report` | the `report_missing_capability` tool, which sends feedback to Rentman | sends | Off | none: it asks every time once on |
 
-`noLasting` removes an action's lasting and task-wide yeses from its card, which offers only Only this time (Outlook's `create_draft`, Rentman's `remove` and `report`).
+`noLasting` removes an action's lasting and task-wide yeses from its card, which offers only Only this time (Outlook's draft, delete, auto-reply and rule actions, Rentman's `remove` and `report`).
 Where the action also `startsOff` (Rentman's `remove` and `report`, e-Boekhouden's remove) it asks on every call, so Settings refuses Always allowed for it (`checkGrant`, `integrationsNoAlwaysAllowed`), and an Always allow already saved for it is dropped when the connection's grants are reconciled (`reconcileRows`).
 
 `RENTMAN_READ_VERBS` names every verb that reads, and a verb it does not name is not a read: a verb or tool Rentman adds later is a change, except that one beginning `delete` or `remove`, plain or after a named-operation prefix, is held with `remove`, so a lasting yes to `change` never covers a delete.
@@ -623,6 +630,7 @@ Every Enable Banking call runs through the `enable-banking` Secrets broker (`bro
 
 Linking picks a bank from `GET /aspsps?country=NL` (which includes Revolut and PayPal for personal and business alongside traditional Dutch banks, with specific recovery guidance on 403 inactive-app replies) and an account type (`personal` or `business`), opens the bank's authorization page in the person's browser (reporting open failures with a copyable URL and working from a window on another computer), and finishes when the person pastes the returned address containing `code` and `state`; each linking attempt is consumed once before the session exchange, a mismatched state, error parameter, missing/mismatched bank or PSU type, or empty account list is refused and retires any created session (retaining recoverable cleanup if revocation fails), and the paste step offers restarting after an error.
 Linking a second row of the same bank assigns a clean numbered default name (such as `PayPal 2`, `PayPal 3`, kept on `BankConnectionRecord.name`) instead of falling back to the name-clash repair's bracketed id; a second PayPal account links best from a private browser window, since PayPal's login otherwise reuses the first account.
+Each bank row's menu in Settings -> Integrations holds Rename, which opens the row's name in place (`IntegrationRename.tsx`) and saves it as the row's own setting through the service's one rename check ("Names"), so two PayPal rows can read `PayPal personal` and `PayPal business` in Settings, on the phones, in the first mate's roster and in every lookup; an empty name goes back to the default, and the chosen name stays through Sign in again, which keeps the row's id.
 Multi-currency sessions—including Revolut sessions holding separate EUR and USD accounts and PayPal multi-currency wallets whose account currency is `XXX` with EUR and USD balances—preserve each account's, balance's, and transaction's currency.
 Each bank row exposes three read actions, all starting at Asks you: `accounts`, `balances`, and `transactions` (with `date_from`, `date_to`, `status`, `page`, and `page_size`).
 Every answer is fenced as `bank-data` with `kept: { days: 30, what: "bank data" }` (`SavedOutsideData`), since remittance descriptions and counterparty names are words anyone can write; refusal messages carry no bank-supplied text.
@@ -683,6 +691,38 @@ The app's own pull requests, checks and merges on Bitbucket use the same sign-in
 A typed `bitbucket:bitbucket.org` arrival opens its form like GitLab's.
 A Bitbucket Data Center server is a `bitbucket` row named by its host, signed in with an HTTP access token through the same form's address field (`docs/forge.md`, "Bitbucket Data Center").
 Its `read` and `write` take the server's own REST paths, starting with `/rest/`, its page size is `limit`, and Allow for this task covers adds and changes in one repository, with removals and the repository itself asking apart (`projects/{KEY}/repos/{slug}`, or a person's own `~slug`, keyed by their user slug, without case), whichever of the server's APIs a path names (`docs/forge.md`, "On Bitbucket Data Center").
+
+## e-Boekhouden
+
+e-Boekhouden (`eboekhouden`, `src/core/integrations/providers/eboekhouden/`) connects the person's own e-Boekhouden administration through its REST API v1, one row per API token.
+Settings -> Integrations' `+ e-Boekhouden` chip opens a keyboard-reachable form with one `SecretField` for the API token, which is typed nowhere else and never returned to a window.
+Connect keeps the token as a hidden Secrets entry (`e-Boekhouden API token`) and checks it by starting a session and reading one ledger (`GET /v1/ledger?limit=1`) through the broker; `GET /v1/administration` is not used, since e-Boekhouden gives that list only to accountants.
+A token e-Boekhouden refuses, an unreachable API or locked Secrets refuses with words and keeps nothing; a rate limit, an administration not activated (`SECURITY_004` to `006`) or another answer that is not about the token shows e-Boekhouden's own code and words, and neither marks the row as needing a new token.
+Once a session has started, only a 401 on a request marks the row as needing a new token; a 403 there (no permission for the resource, a period the accountant closed) leaves the row alone.
+The row is named after no reserved identity: its default name is `e-Boekhouden`, numbered (`e-Boekhouden 2`) when another connection of any kind holds it, and its `accountIdentity` is the kept token's own hidden entry, so a replaced token is a new identity with no standing yes.
+Two tokens for the same administration are two rows.
+A quick MCP row the person added by hand keeps working beside it until the person switches over.
+
+Every call runs through the `eboekhouden-api` Secrets broker (`broker.ts`), which declares `signIn: true`.
+The broker does the session exchange inside the protected owner (`POST /v1/session` with the API token), keeps the session token in memory only, renews it five minutes before its hour ends, starts a new one once when e-Boekhouden answers 401 to a kept session, and sends only to `https://api.e-boekhouden.nl` on the 37 routes of OpenAPI v1 (`isAllowedEboekhoudenRoute`), refusing redirects.
+Unpackaged runs may point `INFINITARY_EBOEKHOUDEN_URL` at a loopback stand-in (`homeIntegrations.ts`); packaged builds ignore it.
+`openapi.ts` holds the route table and the request-body schemas read from the API's OpenAPI document, and `jsonSchema.ts` checks a body against them.
+
+A row has four actions:
+
+- `read` (reads, Asks you): the 23 GET routes by `resource`, `id`, `filters` (`name[op]` keys the resource lists) and paging (`limit` up to 2000, `offset`).
+- `change` (changes, Asks you; place is the record type): POST or PATCH on a relation, product, ledger, cost center, member, mutation or invoice.
+  The body is checked against the schema before anything is sent, so an unknown or wrongly typed field is refused.
+  A mutation or invoice is created, never updated.
+  An invoice body with `email` is refused here, since e-Boekhouden mails that invoice to the customer at once.
+- `send_invoice` (sends, Asks you; its own rule in Settings and its own yes, place `invoice-email`): creates an invoice with its `email` part, which e-Boekhouden mails to the customer at once.
+- `remove` (changes, starts Off, `noLasting`): DELETE of a cost center or a product.
+  Even once switched on, each call asks, and its card offers no Always allow or task-wide yes.
+
+A change or removal that may have left without a clear answer (no answer, a 5xx) raises `IntegrationOutcomeUnknown` and is never sent again on its own; the answer says to read the record first.
+Answers are fenced `eboekhouden-data` and kept 30 days (`what: "e-Boekhouden data"`), deleted with the row or by Settings -> Integrations -> Data, and the API token and session token are redacted from every answer.
+Replace token validates the new token the same way before swapping the hidden entry; Remove deletes the row, ends the session and forgets the hidden entry.
+Older views that do not list `eboekhouden-integration` get no e-Boekhouden rows or chip (`cardCompatibility.ts`); the phone apps draw its rows like Bank rows.
 
 ## 1Password
 
@@ -752,7 +792,7 @@ Where GitHub CLI is on a computer, one line under that code, and under the GitHu
 
 Connections holds every other connection, from every computer: each row shows its health dot, its name, who it is signed in as or where it runs, and how many actions are on.
 An MCP program's row says it runs on the first mate's computer and an address server's names its host, both from the typed `runsAt` the core sends with the row, never from reading its command; the whole command is one press deeper, in a mono line under its actions in the open row and in Edit command.
-A row's chevron opens its actions, each with what it does, its rule and a switch, then what it can tell, and its menu checks it now, pauses or resumes it, offers Edit command for local MCP servers, or signs out and removes it.
+A row's chevron opens its actions, each with what it does, its rule and a switch, then what it can tell, and its menu checks it now, pauses or resumes it, offers Rename for bank rows and Edit command for local MCP servers, or signs out and removes it.
 Its foot's chips connect a kind not yet connected: the "MCP server" chip is always there, and its form takes a name and what the server runs, and Connect opens the new row on the server's tools, or says in the form why it could not; for a server that asks for a sign-in, Connect opens its page first ("MCP servers that sign in"), and the Notion, Linear, Atlassian, Mollie, Rentman, Slack and Outlook picks beside the chip connect their services ("Mollie", "Rentman", "Slack", "Outlook").
 For Google it shows the setup in the same place while no client of the person's is kept or Google refused the kept one ("Google"), and otherwise Google's notice ("Google's notice"), whose accept opens Google's page in the browser (`inf:integrations:sign-in`); an aside then says to finish there, with Open the page again and Cancel (`inf:integrations:sign-in-cancel`); the new row opens once the browser is back, and a sign-in that did not finish says why in the tab.
 While nothing at all is connected, its one quiet line says so.
@@ -852,6 +892,8 @@ A panel's manifest naming the retired `net` or `secrets` is refused, saying to n
 
 ## Tests
 
+`src/core/integrations/providers/eboekhouden/eboekhoudenIntegration.test.ts` runs the kind against a loopback stand-in of the API (`tests/helpers/eboekhoudenStandIn.ts`) with real Secrets custody: connecting, a wrong token, a clashing name, reads through a session, a checked change, a delete, a write never sent twice after no answer or a 5xx, session renewal, token replacement and removal.
+`tests/e2e/eboekhouden.spec.ts` connects it through Settings against the stand-in, which answers 400 `EP_001` on the administration list as it does for a token that is not an accountant's, refuses a wrong token, sees one session and one ledger read reach the API, and finds the token in no saved file.
 `src/core/integrations/service.test.ts` holds the view drawn from the github.com sign-in, settings that hold across a restart, a paused integration refusing, removal signing out, reserved names while signed out, automatic repairs and their explanations, custom names, case-insensitive conflicts and name-size boundaries, and a sign-in whose page never comes back ending at its limit with words saying it timed out.
 Its INF-950 cases exercise missing reasons, all three choices, grants across restart, existing-connection defaults, Off, account and tool changes, and honest unknown outcomes without a card.
 Transport tests explicitly choose Always allowed for their read fixtures; they do not assume reads bypass approval, and Google's tests that follow a change's card set its changes to Asks you first (`askChanges`, `tests/helpers/integrationApprovals.ts`).

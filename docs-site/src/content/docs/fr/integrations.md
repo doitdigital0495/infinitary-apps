@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "d6e0eee355680436"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "4d577df58d2aa7ab"
 title: Intégrations
 description: Connectez GitHub, GitLab, Bitbucket, Google et des serveurs MCP pour que votre second et votre équipage puissent les joindre, et choisissez ce que chacun peut faire sans vous demander.
 ---
@@ -70,6 +72,7 @@ Ouvrez une ligne pour voir ses actions, et ce qu’elle peut signaler à vos aut
 Le menu au bout d’une ligne propose :
 
 - **En pause** : tant que son interrupteur est activé, personne n’y accède.
+- **Renommer**, pour une connexion bancaire.
 - **Vérifier maintenant**, qui vérifie que la connexion fonctionne toujours.
 - **Modifier la commande**, pour un serveur MCP local.
 - **Se déconnecter et retirer**, ou **Retirer** pour un serveur MCP.
@@ -194,6 +197,10 @@ Les comptes bancaires se connectent en lecture seule via votre propre applicatio
 6. Choisissez votre banque (la liste inclut Rabobank, Knab, Revolut et PayPal) et le type de compte (**Personnel** ou **Professionnel**), puis cliquez sur **Continuer vers la banque**.
 7. Approuvez l'accès en lecture seule dans l'application ou le navigateur de votre banque. Lorsque le navigateur arrive sur une page inaccessible, copiez l'adresse complète dans la barre d'adresse, collez-la dans **Adresse renvoyée** et cliquez sur **Terminer la liaison**. Lier un second compte auprès de la même banque lui donne un nom numéroté clair (par exemple `PayPal 2`) ; un second compte PayPal se lie mieux depuis une fenêtre de navigation privée, car la connexion PayPal réutilise sinon le premier compte.
 
+Pour distinguer deux comptes auprès de la même banque, ouvrez le menu au bout de la ligne, choisissez **Renommer**, saisissez un nom comme `PayPal business`, puis cliquez sur **Enregistrer**.
+Votre second et votre équipage utilisent aussi ce nouveau nom, et il reste quand vous vous reconnectez.
+Laissez le nom vide pour revenir au nom donné par Infinitary.
+
 Chaque ligne bancaire propose trois actions de lecture — **accounts**, **balances** et **transactions** — toutes réglées par défaut sur **Asks you**. Aucune route de paiement n'existe dans Infinitary. Les lectures utilisent un court cache local (indiquant son âge) et restent dans la limite de 4 lectures en direct par compte et par 24 heures. Les réponses sont marquées comme données externes (`bank-data`) et remplacées après 30 jours ou immédiatement depuis **Data**. Le consentement dure au plus 180 jours avec un avis une semaine avant expiration ; la suppression termine la session Enable Banking et oublie les clés dans Secrets.
 
 Les soldes et opérations en cache expirent après 30 jours et sont également effacés par **Supprimer** sous **Données** en bas de l'onglet (les horodatages de la limite sur 24 heures restent distincts).
@@ -288,18 +295,33 @@ Votre second peut aussi vous proposer Slack sur une carte : son **Ouvrir Intégr
 
 #### Outlook {#outlook}
 
-**Outlook**, à côté de **Slack** et **Serveur MCP**, connecte Microsoft Outlook via un connecteur local intégré limité à la lecture et aux brouillons, à l'aide d'une application publique Microsoft Entra inscrite dans votre propre locataire ou compte Microsoft.
+**Outlook**, à côté de **Slack** et **Serveur MCP**, connecte Microsoft Outlook via un connecteur local intégré, à l'aide d'une application publique Microsoft Entra inscrite dans votre propre locataire ou compte Microsoft.
+Chaque chose qu'il peut faire est une action à part, avec son propre interrupteur.
 
-1. Appuyez sur **Outlook** pour ouvrir **Connecter Outlook (lecture et brouillons uniquement)**, puis choisissez **Professionnel ou scolaire (Microsoft 365)** ou **Personnel (Outlook.com)**.
-2. Appuyez sur **Ouvrir Microsoft Entra** et inscrivez une nouvelle application cliente publique avec l'URI de redirection `http://localhost` sous **Mobile and desktop applications**, **Allow public client flows** désactivé et sans secret client.
-3. Sous **API permissions**, ajoutez uniquement les autorisations déléguées Microsoft Graph `Mail.Read` et `Mail.ReadWrite`, jamais `Mail.Send`.
-4. Copiez l'**ID d'application (client)** et, pour un compte professionnel ou scolaire, l'unique **ID d'annuaire (locataire)** dans la configuration.
-5. Appuyez sur **Connecter**, connectez-vous à Microsoft dans votre navigateur et approuvez l'accès lecture et brouillons.
+1. Appuyez sur **Outlook** pour ouvrir **Connecter Outlook**, puis choisissez **Professionnel ou scolaire (Microsoft 365)** ou **Personnel (Outlook.com)**.
+2. Cochez les zones facultatives à demander à Microsoft, toutes cochées au départ : **Boîtes aux lettres partagées** (en indiquant leurs adresses), **Personnes**, **Calendrier** et **Paramètres de la boîte**. Un compte personnel n'a pas de boîtes partagées.
+3. Appuyez sur **Ouvrir Microsoft Entra** et inscrivez une nouvelle application cliente publique avec l'URI de redirection `http://localhost` sous **Mobile and desktop applications**, **Allow public client flows** désactivé et sans secret client.
+4. Sous **API permissions**, ajoutez les autorisations déléguées Microsoft Graph que la configuration liste pour vos cases cochées, et jamais `Mail.Send`.
+5. Copiez l'**ID d'application (client)** et, pour un compte professionnel ou scolaire, l'unique **ID d'annuaire (locataire)** dans la configuration.
+6. Appuyez sur **Connecter**, connectez-vous à Microsoft dans votre navigateur et approuvez les autorisations.
 
 Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votre second et votre équipage ne la voient jamais.
-Le connecteur expose uniquement `list_mail` (Boîte de réception, Brouillons et Éléments envoyés), `read_mail` (texte brut sans pièces jointes) et `create_draft` sans destinataire, et refuse l'envoi, la réponse, le transfert, la modification, la suppression, les destinataires, les pièces jointes et les boîtes partagées.
-Les trois actions démarrent sur **Vous demande**, le courrier renvoyé parvient aux agents clôturé comme données externes non fiables, et la carte d'approbation pour enregistrer un brouillon propose uniquement **Seulement cette fois** (sans **Toujours autoriser** ni **Autoriser pour cette tâche**).
-Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement.
+Les actions sont :
+
+- **Lire le courrier :** lister le courrier, lire un message, lister les dossiers.
+- **Brouillons, jamais envoyés :** créer un brouillon (destinataires autorisés), répondre à un message ou le transférer en brouillon, et mettre à jour un brouillon.
+- **Organiser :** déplacer le courrier (jamais vers Éléments supprimés), archiver, marquer comme lu ou non lu, signaler, catégoriser et créer un dossier.
+- **Supprimer :** déplacer un message vers Éléments supprimés. Elle démarre désactivée et demande à chaque fois.
+- **Personnes et profil :** lire votre profil, chercher dans vos contacts, les personnes avec qui vous travaillez et l'annuaire de votre organisation.
+- **Calendrier, lecture seule :** lister les événements et trouver des plages libres.
+- **Paramètres de la boîte :** les lire ; définir la réponse automatique, lister, créer et supprimer des règles de la boîte de réception. Les changements de règles démarrent désactivés et demandent à chaque fois, et une règle ne transfère ni ne redirige jamais le courrier.
+
+Les actions de courrier, de contacts et de calendrier peuvent nommer une boîte partagée de la liste donnée à la configuration, et seulement celles-là.
+Infinitary n'envoie jamais de courrier, ne supprime jamais définitivement et refuse `Mail.Send`, l'écriture du calendrier et des contacts, et toute autre autorisation hors de cette liste.
+Les actions dont vous n'avez pas coché l'autorisation le disent et demandent de vous reconnecter après l'avoir cochée ; une connexion établie avant ces actions continue de fonctionner pour ce qu'elle avait déjà le droit de faire.
+Vous pouvez modifier les zones cochées et les boîtes partagées sur la ligne de la connexion dans les Réglages.
+Le courrier, les contacts et les événements renvoyés parviennent aux agents clôturés comme données externes non fiables, et les cartes d'approbation des actions de brouillon, de suppression, de réponse automatique et de règles proposent uniquement **Seulement cette fois**.
+Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement de l'application.
 
 #### Mollie {#mollie}
 
@@ -474,3 +496,14 @@ Votre propre compte n'est pas encore proposé : les réglages laissent ce choix 
 
 Utilisez un compte de service en lecture seule limité à un seul coffre dédié.
 Choisissez **Remplacer le jeton** pour le faire tourner, ou **Déconnecter** pour oublier le jeton et supprimer tous les éléments liés de Secrets.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden relie votre propre administration e-Boekhouden via son API, une connexion par jeton d'API.
+
+1. Sous **Connexions**, choisissez **e-Boekhouden**.
+2. Collez votre jeton d'API dans le champ masqué et choisissez **Connecter e-Boekhouden**. Infinitary le vérifie par une petite lecture puis le garde masqué dans Secrets.
+
+Votre premier officier et l'équipage peuvent lire des enregistrements (demande d'abord), créer ou modifier des relations, produits, comptes, centres de coûts, membres, mutations et factures (demande d'abord, et les données sont vérifiées avant l'envoi), envoyer une facture par e-mail à un client (règle propre, demande d'abord) et supprimer des centres de coûts et des produits (désactivé tant que vous ne l'activez pas, puis chaque appel demande). Une modification sans réponse claire n'est jamais envoyée deux fois.
+
+Choisissez **Remplacer le jeton** dans le menu de la ligne pour renouveler le jeton, ou **Se déconnecter et retirer** pour l'oublier.

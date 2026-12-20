@@ -123,6 +123,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | keyring (a Linux secret store's) | chuỗi khóa | The store's own container for secrets, as GNOME Keyring names it. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | Kế hoạch, Nghiên cứu, Tra cứu, Tái hiện, Triển khai, Sửa chữa, Bảo trì, Rà soát, Vận hành, Chưa rõ | Usage's kinds; step label “1 Loại”. |
 | Knowledge (the panel) | Kiến thức | The panel's name: "Mở Kiến thức". |
+| label (a name an automation carries to group it) | nhãn | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | gộp | |
 | Leave (a device) | Rời khỏi | |
 | level (a model's slot) | mức | "slot" is never said: "Mức mô hình", "ở mức {level}". |

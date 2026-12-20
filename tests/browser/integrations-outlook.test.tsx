@@ -112,6 +112,27 @@ test("Outlook setup validates single tenant and client ID, submits without clien
   expect(document.querySelector("[data-integration-outlook-tenant-id]")).toBeNull();
   await userEvent.click(form.getByLabelText("Work or school (Microsoft 365)"));
 
+  // The four optional areas start ticked and are keyboard reachable; shared mailbox addresses are asked for only while shared is ticked.
+  const areaBoxes = Array.from(
+    form.element().querySelectorAll<HTMLInputElement>("[data-integration-outlook-area]"),
+  );
+  expect(areaBoxes.map((box) => [box.dataset.integrationOutlookArea, box.checked])).toEqual([
+    ["shared", true],
+    ["people", true],
+    ["calendar", true],
+    ["settings", true],
+  ]);
+  await userEvent.type(
+    form.getByLabelText("Shared mailbox addresses"),
+    "Team@Contoso.com, not-an-address",
+  );
+  await expect.element(form.getByText(/Enter up to 20 email addresses/)).toBeVisible();
+  await expect.element(connectBtn).toBeDisabled();
+  await userEvent.clear(form.getByLabelText("Shared mailbox addresses"));
+  await userEvent.type(form.getByLabelText("Shared mailbox addresses"), "Team@Contoso.com");
+  await userEvent.click(form.getByLabelText(/^Calendar:/));
+  await expect.element(form.getByText(/Calendars\.Read(?!\.)/)).not.toBeInTheDocument();
+
   // Fill valid single work tenant + client GUID and submit.
   await userEvent.clear(form.getByLabelText("Directory (tenant) ID"));
   await userEvent.type(form.getByLabelText("Directory (tenant) ID"), WORK_TENANT);
@@ -126,7 +147,7 @@ test("Outlook setup validates single tenant and client ID, submits without clien
   ];
   expect(serverArg).toEqual({
     name: "Outlook",
-    runs: `infinitary-outlook-mcp --tenant ${WORK_TENANT}`,
+    runs: `infinitary-outlook-mcp --tenant ${WORK_TENANT} --areas shared,people,settings --mailboxes team@contoso.com`,
   });
   expect(howArg?.signIn).toBe(true);
   expect(howArg?.app).toEqual({ clientId: CLIENT_ID });

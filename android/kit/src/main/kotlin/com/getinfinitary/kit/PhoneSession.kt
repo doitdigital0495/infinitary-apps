@@ -436,6 +436,8 @@ class PhoneSession(
      */
     private var resyncOnReach = false
     private var helloSent: Long? = null
+    /** The current connection's catch-up showed (`settleCatchUp`): only then does the next round dial at once. */
+    private var shownOnConnection = false
     private var held: HeldCatchUp? = null
     private var pause: CompletableDeferred<Unit>? = null
     private var woken = false
@@ -528,7 +530,15 @@ class PhoneSession(
             val dialed = dial(PhoneAddresses.preferred(_mac.value.addresses), current)
             if (!alive(current)) { dialed?.socket?.cancel(); return }
             if (dialed != null) _overTailscale.value = dialed.overTailscale
-            if (dialed != null && serve(dialed.address, dialed.socket, current)) { attempt = 0; continue }
+            if (dialed != null && serve(dialed.address, dialed.socket, current)) {
+                if (shownOnConnection || !alive(current)) { attempt = 0; continue }
+                // In reach whose catch-up never showed, such as a board this phone refuses each time, waits longer
+                // each round as a failed one does, so the refusal never redials at dial speed (#1955).
+                setContact(PhoneReach.Reaching)
+                attempt += 1
+                waitBetweenRounds(wait(attempt, random()))
+                continue
+            }
             if (!alive(current)) return
             setContact(PhoneReach.Lost)
             _homeLost.value = true
@@ -639,7 +649,7 @@ class PhoneSession(
 
     /** Greets the opened socket and reads it until it ends; true when the computer was in reach on it. */
     private suspend fun serve(address: String, socket: PhoneSocket, current: Int): Boolean {
-        this.socket = socket; serving = address; cutting = null; pongsHeard = socket.pongs
+        this.socket = socket; serving = address; cutting = null; pongsHeard = socket.pongs; shownOnConnection = false
         var reached = false
         val opened = now()
         val watchdog = scope.launch {
@@ -1108,6 +1118,7 @@ class PhoneSession(
     /** The catch-up ends once every first read has answered and the replay's last push is shown. */
     private fun settleCatchUp() {
         if (contact != PhoneReach.InReach || !caughtUp || sequence < welcomeSeq || held != null) return
+        shownOnConnection = true
         tellShown()
         _catchingUp.value = null
         settleReach()
@@ -1672,6 +1683,8 @@ class PhoneSession(
             PhoneContract.frameParts, PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts,
             PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown, PhoneContract.removalNotice,
             PhoneContract.planStepsInBody, PhoneContract.sentPictures, PhoneContract.sentFiles, PhoneContract.pastCardFiles,
+            // The shared Automation panel groups by a rule's labels, which a home sends only to a phone that lists them.
+            PhoneContract.automationLabels,
             PhoneContract.secretsAsk, PhoneContract.secretsBring,
             // A panel that reads the computer's settings is sent to a phone that says it reads them.
             PhoneContract.settingsCurrent,

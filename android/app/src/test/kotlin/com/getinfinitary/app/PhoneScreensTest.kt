@@ -81,6 +81,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -625,6 +626,34 @@ class PhoneScreensTest {
                 window.dispatchKeyEvent(android.view.KeyEvent(action, android.view.KeyEvent.KEYCODE_BACK))
         }
         compose.waitForIdle()
+        compose.onNodeWithTag("task-record").assertDoesNotExist()
+        compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
+    }
+
+    /**
+     * The bug behind JoinActivityJourney's failure at the launcher: one Back on a record left the app. Android 16 hands
+     * the window the Back key's down, then gives its up to whichever Back callback is on top by then, so a record gone
+     * before the up gives it to the activity's own, which closes the app.
+     */
+    @Test fun aBackKeyHeldOnARecordStaysInTheApp() {
+        val board = reading("several projects")["board"]!!
+        val task = board["tasks"].list.first { it["activity"].text == "running" && it["waitingCardId"].text == null }
+        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)))
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        compose.onNodeWithTag("task-record").assertIsDisplayed()
+        val activity = (compose as androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>).activity
+        val down = android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK)
+        compose.runOnUiThread { activity.window.decorView.dispatchKeyEvent(down) }
+        compose.waitForIdle()
+        // ViewRootImpl.doOnBackKeyEvent's order: the callback on top, then the up, canceled, to the window.
+        compose.runOnUiThread {
+            activity.onBackPressedDispatcher.onBackPressed()
+            val up = android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_BACK)
+            activity.window.decorView.dispatchKeyEvent(android.view.KeyEvent.changeFlags(up, android.view.KeyEvent.FLAG_CANCELED))
+        }
+        compose.waitForIdle()
+        assertFalse("Back on a record leaves the app", activity.isFinishing)
         compose.onNodeWithTag("task-record").assertDoesNotExist()
         compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
     }

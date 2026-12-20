@@ -7,6 +7,13 @@
 # only then renamed into place (same filesystem, so a rename is atomic). The
 # feed is renamed last, so it never names a release folder that is not there,
 # and anything refused leaves the served folder exactly as it was.
+#
+# A release that carries the Android app (infinitary-<version>-android.apk, a
+# file of its own beside the archive) also replaces android/infinitary.apk, the
+# phone's install address, when it is newer than every version already on disk:
+# the file is checked against SHA256SUMS like the packages and renamed over the
+# one served, taking over from a hand-placed file. A release built before the
+# app joined the releases lists no such file and leaves the served one alone.
 set -euo pipefail
 umask 022
 
@@ -22,6 +29,7 @@ KEEP=3
 BRAND_FILE_STEM=${HOME_FEED_BRAND_FILE_STEM:-Miko-Crew}
 
 ROOT=$BASE/downloads
+ANDROID=$ROOT/android/infinitary.apk
 STAGING=$BASE/staging
 STATE=$BASE/state
 NUM='(0|[1-9][0-9]*)'
@@ -75,6 +83,7 @@ fetch_and_check() {
   base="${PREFIX}${tag}/"
   local archive="infinitary-$v-downloads.tar.gz"
   local deb exe zip
+  local apk="infinitary-$v-android.apk"
   mkdir -p "$work/dl" "$work/tree"
   for name in SHA256SUMS fork-release-manifest.json "$archive"; do
     download "$base$name" "$work/dl/$name" || fail "could not download $name"
@@ -152,7 +161,41 @@ fetch_and_check() {
       and .channels.alpha.systems.windows.x64.exe.sha256 == $exe
       and .channels.alpha.systems.windows.x64.zip.sha256 == $zip' "$feed" >/dev/null \
     || fail "the feed does not match this release"
+  # Only a release whose SHA256SUMS lists the Android file carries it; then the manifest must list it too and
+  # the file must match its line, or the whole release is refused.
+  if [[ -n $(sums_entry "$sums" "$apk") ]]; then
+    jq -e --arg a "$apk" '[.files[].name] | index($a) != null' "$work/dl/fork-release-manifest.json" >/dev/null \
+      || fail "the manifest does not list $apk"
+    download "$base$apk" "$work/dl/$apk" || fail "could not download $apk"
+    [[ $(sha256sum < "$work/dl/$apk" | cut -d' ' -f1) == "$(sums_entry "$sums" "$apk")" ]] \
+      || fail "$apk does not match SHA256SUMS"
+  fi
   chmod -R u=rwX,go=rX "$work/tree"
+}
+
+# Whether $1 sorts after every version on disk, so an older release retried later never replaces a newer file.
+newer_than_installed() {
+  local newest
+  newest=$(installed_versions | tail -n 1)
+  [[ -z $newest || $(printf '%s\n%s\n' "$newest" "$1" | sort_versions | tail -n 1) == "$1" ]]
+}
+
+# Renames the checked Android file and its sidecar over the served ones, the file first. The release's SHA256SUMS
+# is kept in state/ so check.sh reads the served file against the line that vouched for it.
+place_android() { # work version
+  local work=$1 v=$2 apk="infinitary-$2-android.apk" digest
+  digest=$(sums_entry "$work/dl/SHA256SUMS" "$apk")
+  mkdir -p "$ROOT/android"
+  cp "$work/dl/SHA256SUMS" "$STATE/android-sums.new"
+  mv -f "$STATE/android-sums.new" "$STATE/android-sums"
+  printf '%s\n' "$v" > "$STATE/android-version.new"
+  mv -f "$STATE/android-version.new" "$STATE/android-version"
+  mv "$work/dl/$apk" "$STAGING/android.apk.new"
+  printf '%s  infinitary.apk\n' "$digest" > "$STAGING/android.apk.sha256.new"
+  chmod 644 "$STAGING/android.apk.new" "$STAGING/android.apk.sha256.new"
+  mv -f "$STAGING/android.apk.new" "$ANDROID"
+  mv -f "$STAGING/android.apk.sha256.new" "$ANDROID.sha256"
+  log "The Android file now is v$v's"
 }
 
 installed_versions() {
@@ -178,6 +221,9 @@ for VERSION in $TARGETS; do
   [[ -d $ROOT/releases/v$VERSION ]] && continue
   work=$(mktemp -d "$STAGING/v$VERSION.XXXXXX")
   if (fetch_and_check "$work"); then
+    if [[ -f $work/dl/infinitary-$VERSION-android.apk ]] && newer_than_installed "$VERSION"; then
+      place_android "$work" "$VERSION"
+    fi
     cp "$work/tree/feeds/infinitary-builds.json" "$STATE/feed-v$VERSION.json.new"
     mv -f "$STATE/feed-v$VERSION.json.new" "$STATE/feed-v$VERSION.json"
     mv "$work/tree/releases/v$VERSION" "$ROOT/releases/v$VERSION"

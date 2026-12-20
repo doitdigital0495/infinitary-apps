@@ -3,6 +3,7 @@ import { strictestPolicy } from "@shared/managedPolicy";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
+import type { IntegrationKeys } from "../integrations/secrets";
 import type { AppPaths } from "../paths";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { SaidPolicies } from "../policy/computerPolicies";
@@ -33,6 +34,7 @@ export function startHomeBrowsers({
   placed,
   emit,
   audit,
+  keys,
 }: {
   host: Pick<HostCapabilities, "app" | "browser">;
   paths: AppPaths;
@@ -47,6 +49,8 @@ export function startHomeBrowsers({
   emit: CoreEventSink;
   /** The audit stream's sender (docs/audit-stream.md). */
   audit?: HomeBrowserAudit;
+  /** Secrets, where a website login's username and password are kept hidden. */
+  keys?: IntegrationKeys;
 }) {
   const homeBrowserDisabled = () => policy.current().effective.disableBrowser;
   const browserDisabled = (taskId: string) => {
@@ -71,6 +75,7 @@ export function startHomeBrowsers({
     browserPolicyReported: (device: string) => saidPolicies.reportedInContact(device),
     legacyGrant: (task: string) => placed.legacyBrowserGrant(task),
     audit,
+    ...(keys ? { keys } : {}),
   };
   const browserData = createHomeBrowserStores(browserOptions);
   const readBrowsers = () =>

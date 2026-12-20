@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "automation-labels",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Label your automations and see them grouped by label",
+      "body": "Give an automation up to eight labels from its page in Settings. The Automation panel and the Settings list then group the rules under a heading per label, a rule with two labels listed under both, with No label and Kept running below. A heading folds with a click, and the panel remembers which ones you folded.",
+      "picture": {
+        "dark": "automation-labels-dark.webp",
+        "light": "automation-labels-light.webp",
+        "alt": "The Automation panel with rules grouped under label headings, each with its name and a count"
+      },
+      "docsSite": ["automation"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { BANK_DATA_FENCE, BANK_DATA_KEPT } from "@shared/bank";
 import { CLICKUP_DATA_FENCE, CLICKUP_DATA_KEPT } from "@shared/clickup";
+import { EBOEKHOUDEN_DATA_FENCE, EBOEKHOUDEN_DATA_KEPT } from "@shared/eboekhouden";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { GOOGLE_DATA_FENCE } from "../../src/core/integrations";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
@@ -36,13 +37,14 @@ import { commandSearch, pressWindowKey } from "./windowKeys";
 const STABLE = "0.1.30";
 const ALPHA = "0.1.31-alpha.4";
 
-// INF-1106: both builds expose the complete retention scope, even without a Google or Bank sign-in.
+// INF-1106: both builds expose the complete retention scope, even without a Google, Bank or e-Boekhouden sign-in.
 const PURGE_SCOPE = {
   knowledge: true,
   kept: [
     { label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT },
     { label: BANK_DATA_FENCE, ...BANK_DATA_KEPT },
     { label: CLICKUP_DATA_FENCE, ...CLICKUP_DATA_KEPT },
+    { label: EBOEKHOUDEN_DATA_FENCE, ...EBOEKHOUDEN_DATA_KEPT },
   ],
 };
 

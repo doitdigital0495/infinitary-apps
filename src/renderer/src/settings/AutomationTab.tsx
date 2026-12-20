@@ -4,7 +4,10 @@ import {
   type AutomationRule,
 } from "@shared/automation";
 import {
+  type AutomationGroup,
   automationDateWords,
+  automationGroups,
+  automationLabelsInUse,
   automationLooksFailingWords,
   automationNextShort,
   automationRuleTitle,
@@ -19,10 +22,11 @@ import type React from "react";
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
-import { Button, Input, Row, StatusDot } from "../design";
+import { Button, Input, PanelExpandChevron, Row, StatusDot } from "../design";
 import { focusWithRing } from "../design/focus";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { AutomationHistory } from "./AutomationHistory";
+import { AutomationLabels } from "./AutomationLabels";
 import { AutomationNotes } from "./AutomationNotes";
 import { AutomationSetup } from "./AutomationSetup";
 import { messageOf } from "./automationParts";
@@ -120,9 +124,20 @@ export function AutomationTab() {
       (rule) =>
         !needle ||
         `${rule.name ?? ""} ${rule.prompt}`.toLowerCase().includes(needle) ||
+        (rule.labels ?? []).some((label) => label.toLowerCase().includes(needle)) ||
         automationWhenWords(rule.spec, rule.when).toLowerCase().includes(needle),
     );
   }, [rules, search]);
+  const groups = useMemo(() => automationGroups(shown), [shown]);
+  const inUse = useMemo(() => automationLabelsInUse(rules ?? []), [rules]);
+  // Headings folded in this list; every heading starts open.
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const fold = (key: string) =>
+    setFolded((held) => {
+      const next = new Set(held);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   const current = rules?.find((rule) => rule.id === selected);
   const running = (rules ?? []).some((rule) => rule.state === "enabled");
 
@@ -131,6 +146,25 @@ export function AutomationTab() {
     setError(null);
     window.infinitary.automation.pauseAll().catch((caught) => setError(messageOf(caught)));
   };
+
+  const ruleRow = (rule: AutomationRule, group: string | null) => (
+    <li key={`${group}/${rule.id}`} data-automation-row={rule.id}>
+      <Row
+        title={automationRuleTitle(rule)}
+        tone={automationStateTone(rule)}
+        toneLabel={automationStateWords(rule)}
+        trailing={
+          rule.failing ? (
+            <span style={{ color: "var(--danger)" }}>{automationStateWords(rule)}</span>
+          ) : (
+            automationNextShort(rule)
+          )
+        }
+        selected={selected === rule.id}
+        onClick={() => select(rule.id)}
+      />
+    </li>
+  );
 
   return (
     <div data-automation style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}>
@@ -173,24 +207,25 @@ export function AutomationTab() {
               padding: 0,
             }}
           >
-            {shown.map((rule) => (
-              <li key={rule.id} data-automation-row={rule.id}>
-                <Row
-                  title={automationRuleTitle(rule)}
-                  tone={automationStateTone(rule)}
-                  toneLabel={automationStateWords(rule)}
-                  trailing={
-                    rule.failing ? (
-                      <span style={{ color: "var(--danger)" }}>{automationStateWords(rule)}</span>
-                    ) : (
-                      automationNextShort(rule)
-                    )
-                  }
-                  selected={selected === rule.id}
-                  onClick={() => select(rule.id)}
-                />
-              </li>
-            ))}
+            {groups
+              ? groups.map((group) => (
+                  <li key={group.key} data-automation-label-group={group.key}>
+                    <GroupHeading
+                      group={group}
+                      open={!folded.has(group.key)}
+                      onToggle={() => fold(group.key)}
+                    />
+                    {!folded.has(group.key) && (
+                      <ul
+                        aria-label={group.label ?? m.settingsAutomationNoLabel()}
+                        style={{ listStyle: "none", margin: 0, padding: 0 }}
+                      >
+                        {group.rules.map((rule) => ruleRow(rule, group.key))}
+                      </ul>
+                    )}
+                  </li>
+                ))
+              : shown.map((rule) => ruleRow(rule, null))}
           </ul>
           {rules !== null && rules.length === 0 && (
             <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>
@@ -217,6 +252,7 @@ export function AutomationTab() {
               key="new"
               rule={undefined}
               projects={projects}
+              inUse={inUse}
               part="setup"
               onPart={setPart}
               onSaved={(rule) => setSelected(rule.id)}
@@ -228,6 +264,7 @@ export function AutomationTab() {
               key={`${current.id}-${current.revision}-${current.state}`}
               rule={current}
               projects={projects}
+              inUse={inUse}
               part={part}
               onPart={setPart}
               onSaved={(rule) => setSelected(rule.id)}
@@ -247,6 +284,65 @@ export function AutomationTab() {
   );
 }
 
+/** A label's heading in the list: its name, how many rules it holds and a caret that folds it. */
+function GroupHeading({
+  group,
+  open,
+  onToggle,
+}: {
+  group: AutomationGroup<AutomationRule>;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      data-automation-group={group.key}
+      onClick={onToggle}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        width: "100%",
+        margin: "6px 0 2px",
+        padding: "4px 6px",
+        border: 0,
+        borderRadius: "var(--radius-s)",
+        background: "transparent",
+        color: "var(--fg-2)",
+        font: "inherit",
+        textAlign: "start",
+        cursor: "pointer",
+      }}
+    >
+      <span
+        style={
+          group.label === null
+            ? {
+                fontSize: "var(--text-xs)",
+                fontWeight: 500,
+                letterSpacing: "var(--tracking-label)",
+                textTransform: "uppercase",
+                color: "var(--fg-3)",
+              }
+            : { fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)" }
+        }
+      >
+        {group.label ?? m.settingsAutomationNoLabel()}
+      </span>
+      <span
+        style={{ fontFamily: "var(--font-mono)", fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
+      >
+        {group.rules.length}
+      </span>
+      <span style={{ marginInlineStart: "auto", display: "inline-flex" }}>
+        <PanelExpandChevron collapsed={!open} />
+      </span>
+    </button>
+  );
+}
+
 const PART_WORDS: Record<Part, () => string> = {
   setup: () => m.settingsAutomationSetup(),
   history: () => m.settingsAutomationHistory(),
@@ -262,6 +358,7 @@ const PART_WORDS: Record<Part, () => string> = {
 function Sheet({
   rule,
   projects,
+  inUse,
   part,
   onPart,
   onSaved,
@@ -269,6 +366,7 @@ function Sheet({
 }: {
   rule: AutomationRule | undefined;
   projects: readonly ProjectView[];
+  inUse: readonly string[];
   part: Part;
   onPart: (part: Part) => void;
   onSaved: (rule: AutomationRule) => void;
@@ -324,6 +422,7 @@ function Sheet({
       >
         <Header rule={rule} busy={busy} onToggle={() => void toggle()} />
         <SettingError error={error} />
+        {rule && <AutomationLabels rule={rule} inUse={inUse} />}
         <NoteSlot rule={rule} />
       </div>
       {rule ? (

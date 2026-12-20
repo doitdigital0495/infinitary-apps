@@ -572,6 +572,17 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/hostEnv.ts": {
     SHELL_CAP_ENV: record("the operation goes on; the command prints running: and how to read it"),
   },
+  // e-Boekhouden's API takes at most 2000 rows a page and 32-bit whole numbers, and an answer
+  // past the cut is read again in pages (docs/integrations.md, "e-Boekhouden").
+  "src/core/integrations/providers/eboekhouden/actions.ts": {
+    MAX_PAGE: outside("a larger list is read in pages with limit and offset"),
+  },
+  "src/core/integrations/providers/eboekhouden/eboekhoudenIntegration.ts": {
+    ANSWER_LIMIT: physical("the answer says where it was cut; read again with limit and offset or filters"),
+  },
+  "src/core/integrations/providers/eboekhouden/jsonSchema.ts": {
+    INT32_MAX: outside("a body number past 32 bits is refused in words; send a smaller one"),
+  },
   // The approved enterprise controls plan's part "mcp-loopback-ports", applied only under an administrator's
   // restrictLoopbackMcp: an MCP address on this computer names a port from 1024 to 65535.
   "src/core/integrations/providers/mcp/guardedFetch.ts": {
@@ -586,9 +597,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "an older build rejects a sign-ins file holding a longer scope; a longer granted scope is left out of the saved record, and the sign-in is kept and works",
     ),
   },
-  // Built-in local Outlook read-and-draft connector (docs/integrations.md, "Outlook"):
+  // Built-in local Outlook connector (docs/integrations.md, "Outlook"):
   // bounded Microsoft Graph responses, paging, and plain-text message/draft sizes.
   "src/core/integrations/providers/mcp/outlookGraph.ts": {
+    MAX_FOLDER_DEPTH: outside(
+      "a move, a rule or a new folder checks the folder's parents up to 300 levels, Exchange Online's maximum folder hierarchy depth, and refuses one it cannot trace to the top of the mailbox",
+    ),
     GRAPH_MAX_RESPONSE_BYTES: physical(
       "a Microsoft Graph response over 512 KiB is cancelled before buffering whole so one oversized message cannot exhaust memory; request fewer items with limit or read one message",
     ),
@@ -603,6 +617,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/outlook.ts": {
+    OUTLOOK_RECIPIENTS_MAX: outside(
+      "Exchange caps a message at 500 recipients; a draft naming more than 25 in one field is refused in words naming the limit, so the caller splits it",
+    ),
+    OUTLOOK_MAILBOXES_MAX: physical(
+      "setup refuses a shared mailbox list past 20 in words naming the limit; the person keeps the mailboxes the crew needs",
+    ),
+    OUTLOOK_CATEGORIES_MAX: physical(
+      "categorize_mail refuses more than 25 categories on one message; the caller keeps the ones that matter",
+    ),
     OUTLOOK_LIST_LIMIT_MAX: physical(
       "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
     ),
@@ -960,6 +983,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     RULE_NOTES_MAX_CHARS: {
       rests: "consent",
       way: "a longer page is refused in words naming both sizes; the crewmate or the captain removes lines and saves again",
+    },
+    // The approved plan for rule labels: a label is 1 to 32 characters.
+    AUTOMATION_LABEL_MAX_CHARS: {
+      rests: "consent",
+      way: "a longer label is refused in words naming the length; the person or the first mate shortens it and saves again",
+    },
+    // The approved plan for rule labels: several labels per rule, at most 8.
+    AUTOMATION_LABELS_MAX: {
+      rests: "consent",
+      way: "a ninth label is refused in words naming the limit; the person or the first mate removes one and saves again",
     },
   },
   "src/core/tasks/crewActions.ts": {

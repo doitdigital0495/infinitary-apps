@@ -139,6 +139,46 @@ export function standingStartsKept(answers: AutomationStandingStarts | undefined
   return answers && Object.keys(answers).length > 0 ? { standingStarts: { ...answers } } : {};
 }
 
+export const automationLabelsSchema = z.array(z.string());
+
+/** A label's longest name, in characters, and the most labels one rule carries. */
+export const AUTOMATION_LABEL_MAX_CHARS = 32;
+export const AUTOMATION_LABELS_MAX = 8;
+
+/**
+ * A rule's labels as saved (`automation-labels.md`): trimmed names of 1 to 32
+ * characters, one spelling per name whatever its case (the first given
+ * wins), listed alphabetically, at most 8. A name that breaks a limit is
+ * refused with the app's words, never cut, so a label the first mate typed
+ * is the label the panel shows.
+ */
+export function normalizeAutomationLabels(given: readonly string[]): string[] {
+  const kept = new Map<string, string>();
+  for (const raw of given) {
+    const name = raw.trim();
+    if (name.length === 0 || name.length > AUTOMATION_LABEL_MAX_CHARS)
+      throw new Error(
+        `A label is 1 to ${AUTOMATION_LABEL_MAX_CHARS} characters; "${name.slice(0, 40)}" is ${name.length}.`,
+      );
+    const key = name.toLowerCase();
+    if (!kept.has(key)) kept.set(key, name);
+  }
+  if (kept.size > AUTOMATION_LABELS_MAX)
+    throw new Error(
+      `A rule carries at most ${AUTOMATION_LABELS_MAX} labels; this gave ${kept.size}.`,
+    );
+  return [...kept.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, name]) => name);
+}
+
+/** The labels to keep on a record or a list entry: none leaves the field out. */
+export function automationLabelsKept(labels: readonly string[] | undefined): {
+  labels?: string[];
+} {
+  return labels && labels.length > 0 ? { labels: [...labels] } : {};
+}
+
 export const automationRuleSchema = z.strictObject({
   id: z.string(),
   /** Absent when nobody named it. */
@@ -150,6 +190,8 @@ export const automationRuleSchema = z.strictObject({
   projectId: z.string().optional(),
   /** Its standing answers to offers to start work; absent when it has none. */
   standingStarts: automationStandingStartsSchema.optional(),
+  /** Its labels, alphabetical (`normalizeAutomationLabels`); absent when it has none. */
+  labels: automationLabelsSchema.optional(),
   revision: z.number().int(),
   /** The next run; null unless the rule is enabled. */
   nextFire: z.number().nullable(),

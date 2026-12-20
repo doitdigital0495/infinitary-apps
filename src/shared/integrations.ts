@@ -46,6 +46,7 @@ export const integrationKindSchema = z.enum([
   "google",
   "bank",
   "clickup",
+  "eboekhouden",
   "mcp",
   "inbox",
   "onepassword",
@@ -63,6 +64,8 @@ export const INTEGRATION_KIND_NAMES: Record<IntegrationKind, string> = {
   bank: "Bank",
   // i18n-exempt: integration kind name, beside Google and GitHub
   clickup: "ClickUp",
+  // i18n-exempt: integration kind name, a product name
+  eboekhouden: "e-Boekhouden",
   mcp: "MCP server",
   inbox: "Infinitary Inbox",
   onepassword: "1Password",

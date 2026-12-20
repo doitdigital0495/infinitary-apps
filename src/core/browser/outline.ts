@@ -26,6 +26,7 @@
 import { cutText } from "@shared/textCut";
 import { hideKeys } from "../keyFormats";
 import { browserCommand } from "./commandWords";
+import type { DiagnosticsList } from "./diagnostics";
 
 /** One accessibility node, as the host reads it off the page. */
 export type BrowserNode = {
@@ -67,6 +68,15 @@ export function parseRef(ref: string): { book: number; control: number } | undef
   return match ? { book: Number(match[1]), control: Number(match[2]) } : undefined;
 }
 
+/** The parts of a crewmate's answer that can carry a page's words (`BrowserAnswer`). */
+type KeptScrubbable = {
+  text: string;
+  body?: string;
+  page?: { title: string; url: string; did: string };
+  diagnostics?: DiagnosticsList;
+  pages?: { title: string; url: string }[];
+};
+
 /**
  * The refs of one document: the same element keeps its ref across reads,
  * and a new address starts a new book (the caller replaces it, including
@@ -79,6 +89,10 @@ export class RefBook {
   private readonly byRef = new Map<string, RefEntry>();
   /** What the crewmate typed into each element, in this book's time. */
   private readonly typed = new Map<number, string>();
+  /** Elements a kept login's value was typed into, in this book's time. */
+  private readonly kept = new Set<number>();
+  /** A kept login's typed values, held here only to take them out of what a crewmate reads. */
+  private keptValues: string[] = [];
   private next = 1;
   private book: number | undefined;
 
@@ -118,6 +132,79 @@ export class RefBook {
   /** The crewmate typed this into the element, replacing what it held. */
   noteTyped(target: number, text: string): void {
     this.typed.set(target, text);
+  }
+
+  /**
+   * A kept login was typed into the element (`PageActions`, signin): its
+   * value is never read out, whatever it holds, until the page's address
+   * changes and a new book begins.
+   */
+  noteKept(target: number): void {
+    this.kept.add(target);
+  }
+
+  /**
+   * The values a kept login typed into this page. A page may echo one outside
+   * the two fields, so every answer about this page is scrubbed of them
+   * (`scrubKept`) until its book changes. A value of under three characters
+   * is left, since taking it out would garble the words around it.
+   */
+  noteKeptValues(values: readonly string[]): void {
+    this.keptValues = [...this.keptValues, ...values.filter((value) => value.length >= 3)];
+  }
+
+  /**
+   * An answer with this page's kept login values taken out of everything a
+   * crewmate's shell prints: its words and body, the page's title, address
+   * and what was done, the console rows and the network addresses.
+   */
+  scrubKept<T extends KeptScrubbable>(answer: T): T {
+    if (this.keptValues.length === 0) return answer;
+    const clean = (text: string): string =>
+      this.keptValues.reduce(
+        // i18n-exempt: a stand-in for a value in a crewmate's answer, not shown to a person
+        (words, value) => words.split(value).join("[kept login]"),
+        text,
+      );
+    const { page, diagnostics, pages } = answer;
+    return {
+      ...answer,
+      text: clean(answer.text),
+      ...(answer.body ? { body: clean(answer.body) } : {}),
+      ...(page
+        ? {
+            page: { ...page, title: clean(page.title), url: clean(page.url), did: clean(page.did) },
+          }
+        : {}),
+      ...(diagnostics?.show === "console" && diagnostics.rows
+        ? {
+            diagnostics: {
+              ...diagnostics,
+              rows: diagnostics.rows.map((row) => ({ ...row, text: clean(row.text) })),
+            },
+          }
+        : {}),
+      ...(diagnostics?.show === "network"
+        ? {
+            diagnostics: {
+              ...diagnostics,
+              rows: diagnostics.rows.map((row) => ({ ...row, url: clean(row.url) })),
+            },
+          }
+        : {}),
+      ...(pages
+        ? { pages: pages.map((one) => ({ ...one, title: clean(one.title), url: clean(one.url) })) }
+        : {}),
+    };
+  }
+
+  holdsKept(target: number | undefined): boolean {
+    return target !== undefined && this.kept.has(target);
+  }
+
+  /** Whether any element holds a kept login's value, so no picture of the page is taken. */
+  holdsAnyKept(): boolean {
+    return this.kept.size > 0;
   }
 
   /** Whether the element holds just what the crewmate typed into it: then it is the crewmate's to read. */
@@ -359,7 +446,11 @@ export function passageOf(
   const node = options.hideKeys ? (keysHidden([page]).nodes[0] as BrowserNode) : page;
   const value = node.value === undefined ? "" : String(node.value);
   const own = node.target !== undefined && refs.holdsTyped(node.target, value || node.name);
-  if (HIDDEN_VALUE.test(value) || (options.typedOnly && typedInto(node) && !own)) {
+  if (
+    HIDDEN_VALUE.test(value) ||
+    refs.holdsKept(node.target) ||
+    (options.typedOnly && typedInto(node) && !own)
+  ) {
     return { hidden: true };
   }
   const raw = FIELDS.has(node.role) && value ? value : node.name;
@@ -620,7 +711,9 @@ export function outlinePage(
     let line = parts.join(" ");
     if (FIELDS.has(node.role) && value) {
       const own = node.target !== undefined && refs.holdsTyped(node.target, value);
-      if (options.typedOnly && typedInto(node) && !own) {
+      if (refs.holdsKept(node.target)) {
+        line += ` ${HIDDEN_VALUE_WORDS}`;
+      } else if (options.typedOnly && typedInto(node) && !own) {
         withheld.push(line);
         line += ` ${HIDDEN_VALUE_WORDS}`;
       } else {

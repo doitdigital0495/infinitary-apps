@@ -199,11 +199,34 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(row?.account).toBe(world.standIn.account);
     expect(row?.signIn).toBe(true);
     expect(row?.runsAt).toEqual({ kind: "program" });
-    expect(row?.runsRevision).toBeUndefined();
+    expect(row?.runsRevision).toMatch(/^[0-9a-f]{64}$/);
+    // Captain's ask: separate switches for each mail action (atomic actions).
     expect(row?.actions.map((a) => [a.name, a.effect, a.rule])).toEqual([
       ["list_mail", "reads", "ask"],
       ["read_mail", "reads", "ask"],
+      ["list_folders", "reads", "ask"],
       ["create_draft", "changes", "ask"],
+      ["reply_draft", "changes", "ask"],
+      ["forward_draft", "changes", "ask"],
+      ["update_draft", "changes", "ask"],
+      ["move_mail", "changes", "ask"],
+      ["archive_mail", "changes", "ask"],
+      ["mark_read", "changes", "ask"],
+      ["flag_mail", "changes", "ask"],
+      ["categorize_mail", "changes", "ask"],
+      ["create_folder", "changes", "ask"],
+      ["delete_mail", "changes", "never"],
+      ["read_profile", "reads", "ask"],
+      ["search_contacts", "reads", "ask"],
+      ["search_people", "reads", "ask"],
+      ["search_directory", "reads", "ask"],
+      ["list_events", "reads", "ask"],
+      ["find_free_time", "reads", "ask"],
+      ["read_mailbox_settings", "reads", "ask"],
+      ["set_auto_reply", "changes", "never"],
+      ["list_rules", "reads", "ask"],
+      ["create_rule", "changes", "never"],
+      ["delete_rule", "changes", "never"],
     ]);
 
     // Persisted files never store access or refresh tokens.
@@ -357,6 +380,38 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(world.standIn.forbiddenGraphRequests).toEqual([]);
   });
 
+  it("refuses Always allowed and Allow for this task on every draft action and on delete_mail, which asks every time", async () => {
+    const world = await outlookWorld();
+    const added = await world.connectWork();
+    const row = world.integrations.view().integrations.find((entry) => entry.id === added.id);
+    const deleteMail = row?.actions.find((action) => action.name === "delete_mail");
+    expect(deleteMail?.enabled).toBe(false);
+    world.integrations.configure(added.id, {
+      actions: { delete_mail: true },
+      actionTools: { delete_mail: deleteMail?.tool as string },
+    });
+
+    const message = "AAMkInboxMsg001=";
+    const calls: [string, Record<string, unknown>][] = [
+      ["reply_draft", { message_id: message, comment: "Thanks" }],
+      ["forward_draft", { message_id: message, to: ["sam@contoso.example"] }],
+      ["update_draft", { message_id: "AAMkDraftExisting1=", subject: "New subject" }],
+      ["delete_mail", { message_id: message }],
+    ];
+    for (const [action, input] of calls) {
+      for (const choice of ["always", "task"] as const) {
+        await world.integrations
+          .forTask("task-1")
+          .call("Outlook", action, input, undefined, REASON);
+        const ask = world.latestAsk();
+        expect(ask.action, action).toBe(action);
+        expect(ask.always, action).toBe("none");
+        const refused = await world.integrations.sendAsk("task-1", ask.id, choice);
+        expect(refused.ok, `${action} ${choice}`).toBe(false);
+      }
+    }
+  });
+
   it("rotates refresh tokens in Secrets, blocks locked Secrets and account switches, survives restart, recovers via Sign in again, and cleans up on disconnect", async () => {
     const world = await outlookWorld();
     const added = await world.connectWork();
@@ -498,7 +553,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     expect(stdout).toBe("");
   });
 
-  it("enforces exact 3 tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
+  it("enforces exact 25 tools and rejects forbidden tools and arguments inside the bound child before reaching the bridge", async () => {
     const bridgeCalls: { op: string; input: unknown }[] = [];
     const transport = new OutlookChildTransport(
       forkChildProcess(outlookChildBundle),
@@ -511,7 +566,33 @@ describe("Outlook local connector end-to-end lifecycle", () => {
     await client.connect(transport);
     try {
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name)).toEqual(["list_mail", "read_mail", "create_draft"]);
+      expect(tools.map((t) => t.name)).toEqual([
+        "list_mail",
+        "read_mail",
+        "list_folders",
+        "create_draft",
+        "reply_draft",
+        "forward_draft",
+        "update_draft",
+        "move_mail",
+        "archive_mail",
+        "mark_read",
+        "flag_mail",
+        "categorize_mail",
+        "create_folder",
+        "delete_mail",
+        "read_profile",
+        "search_contacts",
+        "search_people",
+        "search_directory",
+        "list_events",
+        "find_free_time",
+        "read_mailbox_settings",
+        "set_auto_reply",
+        "list_rules",
+        "create_rule",
+        "delete_rule",
+      ]);
       expect(tools.find((t) => t.name === "list_mail")?.annotations?.readOnlyHint).toBe(true);
       expect(tools.find((t) => t.name === "read_mail")?.annotations?.readOnlyHint).toBe(true);
       expect(tools.find((t) => t.name === "create_draft")?.annotations?.readOnlyHint).toBe(false);
@@ -521,7 +602,7 @@ describe("Outlook local connector end-to-end lifecycle", () => {
         "send_mail",
         "reply_mail",
         "forward_mail",
-        "delete_mail",
+        "purge_mail",
         "edit_mail",
       ]) {
         const res = await client.callTool({ name: badTool, arguments: {} });

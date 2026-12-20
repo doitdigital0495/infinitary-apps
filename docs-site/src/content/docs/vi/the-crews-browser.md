@@ -16,6 +16,8 @@ source:
     "00899ce5117f2c30"
   "#signed-in-sites":
     "9238972fb5a402e0"
+  "#a-login-you-keep":
+    "139205acdb913027"
   "#private-sites":
     "06be0830f254c7a1"
   "#purchases-and-bookings-are-yours":
@@ -179,6 +181,22 @@ Mỗi trang hiển thị thời điểm bạn đăng nhập, quy tắc **Các t�
 
 Các trang web thỉnh thoảng tự kết thúc đăng nhập của chúng, và khi đó thủy thủ sẽ hỏi lại bạn.
 Nếu một đăng nhập đã giữ không đăng nhập được trang, thẻ tiếp theo đặt **Tôi tự đăng nhập** lên đầu và giữ **Dùng đăng nhập của tôi (lần trước không được)** làm lựa chọn thứ hai.
+
+## Một đăng nhập bạn lưu giữ {#a-login-you-keep}
+
+Một số trang cần một đăng nhập mà thủy thủ đoàn tự dùng được, chẳng hạn một tài khoản riêng bạn lập cho trang kế toán.
+Trong Cài đặt → **Bí mật**, ở mục **Trang đã đăng nhập**, bấm **Thêm thông tin đăng nhập**, nhập trang, tên người dùng và mật khẩu, rồi chọn quy tắc, **Dùng mà không cần hỏi** hoặc **Hỏi tôi mỗi lần**.
+Infinitary giữ cả hai giá trị trong Bí mật, nơi chỉ bạn thấy chúng tồn tại.
+Trên máy điều khiển thuyền phó của bạn từ nơi khác, biểu mẫu này nằm ở Cài đặt → **Chung**, mục **Đăng nhập trang web**.
+
+Khi trình duyệt của một tác vụ ở trang của trang web đó, thành viên yêu cầu Infinitary đăng nhập, và Infinitary gõ tên người dùng cùng mật khẩu vào chính biểu mẫu đăng nhập của trang, kể cả khi biểu mẫu nằm trong một khung của cùng trang web.
+Thành viên không bao giờ đọc giá trị nào: các trường hiện "(value hidden)", không chụp ảnh khi một trường đang chứa giá trị, và Hoạt động của tác vụ ghi mỗi lần đăng nhập của bạn được dùng, không kèm giá trị.
+Infinitary không bao giờ bấm nút của biểu mẫu; thành viên hoặc bạn làm việc đó.
+Mật khẩu chỉ được gõ vào trường mật khẩu, chỉ trên trang của trang web bạn đã lưu, và không bao giờ qua http thường.
+Mã gửi về điện thoại không được hỗ trợ: hãy tự đăng nhập.
+Với **Hỏi tôi mỗi lần**, tác vụ hỏi trước trên thẻ của nó, và **Dùng đăng nhập example.com của tôi** cho phép nó gõ.
+Gỡ trang web sẽ quên luôn đăng nhập.
+Một tác vụ chỉ gõ đăng nhập đã lưu khi trình duyệt của nó chạy trên máy nơi thuyền phó của bạn sống.
 
 ## Trang riêng tư {#private-sites}
 

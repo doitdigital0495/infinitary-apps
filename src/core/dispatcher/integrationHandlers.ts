@@ -70,6 +70,8 @@ export function integrationHandlers(
         secret.fill(0);
       }
     },
+    "inf:integrations:eboekhouden:connect": (input) =>
+      services.integrations.eboekhouden.connect(input),
     "inf:integrations:onepassword:connect": async (input) => {
       if ("desktopAccount" in input) {
         await services.onepassword.connectDesktop(input.desktopAccount);

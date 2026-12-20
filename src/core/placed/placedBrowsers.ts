@@ -40,6 +40,7 @@ import type {
   ProjectPage,
   TaskBrowsers,
 } from "../browser/taskBrowsers";
+import type { WebLoginInput } from "../browser/webLogins";
 import { signInSite } from "../browser/webSignIns";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
@@ -1451,6 +1452,11 @@ export class HomeBrowsers {
     return deviceId
       ? this.there.ruleThere(deviceId, site, id, automatic)
       : this.local.allowAutomaticSignIn(site, id, automatic);
+  }
+
+  /** Add a login in Settings: kept on this Mac, whichever computer the task's browser runs on. */
+  addWebLogin(input: WebLoginInput): Promise<TaskBrowserCommandResult> {
+    return this.local.addWebLogin(input);
   }
 
   /** Remove in Settings: the site goes from this Mac's kept profile, or, with `deviceId`, that computer's. */

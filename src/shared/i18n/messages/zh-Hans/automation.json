@@ -16,6 +16,7 @@
   "automationPanelKeptHeading": "持续运行",
   "automationPanelKeptRow": "{label} · {computer} · 在设置中打开",
   "automationPanelListLabel": "自动化",
+  "automationPanelNoLabel": "无标签",
   "automationPanelPausedCount": {
     "plural": "count",
     "other": "{count} 个已暂停"

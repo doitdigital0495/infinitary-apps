@@ -7,6 +7,7 @@ import {
   INTEGRATIONS_SIGN_IN_HOST,
   type IntegrationView,
 } from "@shared/integrations";
+import { parseOutlookRuns } from "@shared/outlook";
 import { useRef } from "react";
 import { Badge, Button, RowMenu, StatusDot, type StatusDotTone } from "../design";
 import { bankConsentNotice } from "./BankSetup";
@@ -137,6 +138,7 @@ export function IntegrationRow({
   onPause,
   onRemove,
   onEditCommand,
+  onRename,
   place,
 }: {
   integration: IntegrationView;
@@ -157,10 +159,16 @@ export function IntegrationRow({
   onPause: (paused: boolean) => void;
   onRemove: () => void;
   onEditCommand?: ((trigger: HTMLButtonElement) => void) | undefined;
+  /** Offers Rename, whose form hands focus back to the menu's button. */
+  onRename?: ((trigger: HTMLButtonElement) => void) | undefined;
 }) {
   const row = integrationRowView(integration, way);
   const bankEnding = bankConsentNotice(integration);
   const menu = useRef<HTMLSpanElement>(null);
+  const fromMenu = (open: (trigger: HTMLButtonElement) => void) => () => {
+    const trigger = menu.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]');
+    if (trigger) open(trigger);
+  };
   return (
     <div
       className="fm-forges-row"
@@ -289,21 +297,36 @@ export function IntegrationRow({
               onSelect: () => onPause(!integration.paused),
             },
             { separator: true },
+            ...(onRename
+              ? [
+                  {
+                    id: "rename",
+                    label: m.settingsIntegrationsMenuRename(),
+                    onSelect: fromMenu(onRename),
+                  },
+                ]
+              : []),
             ...((integration.kind === "mcp" || integration.kind === "bank") && integration.signIn
               ? [{ id: "sign-in", label: m.settingsIntegrationsSignInAgain(), onSelect: onSignIn }]
+              : []),
+            ...(integration.kind === "eboekhouden"
+              ? [
+                  {
+                    id: "replace-token",
+                    label: m.integrationsEboekhoudenReplace(),
+                    onSelect: onSignIn,
+                  },
+                ]
               : []),
             { id: "check", label: m.settingsIntegrationsCheckNow(), onSelect: onCheck },
             ...(onEditCommand
               ? [
                   {
                     id: "edit-command",
-                    label: m.integrationsMcpEditCommand(),
-                    onSelect: () => {
-                      const trigger = menu.current?.querySelector<HTMLButtonElement>(
-                        'button[aria-haspopup="menu"]',
-                      );
-                      if (trigger) onEditCommand(trigger);
-                    },
+                    label: parseOutlookRuns(integration.runs)
+                      ? m.integrationsOutlookAreasEdit()
+                      : m.integrationsMcpEditCommand(),
+                    onSelect: fromMenu(onEditCommand),
                   },
                 ]
               : []),

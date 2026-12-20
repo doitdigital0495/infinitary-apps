@@ -137,6 +137,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | keyring (a Linux secret store's) | связка ключей | The store's own container for secrets, as GNOME Keyring names it in Russian. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | План, Исследование, Справка, Воспроизведение, Реализация, Исправление, Обслуживание, Ревью, Операция, Неясно | The singular of Usage's kinds; step label «1 Вид». |
 | Knowledge (panel) | Знания | "Открыть Знания" |
+| label (a name an automation carries to group it) | метка | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | Leave (a device) | Покинуть | A line says what happened without a past-tense gender: "{name} больше нет среди ваших устройств". |
 | let go (an update given up) | прервано | "Обновление прервано", "обновление прервётся". |
 | level (premium / high / medium / low) | уровень | Settings → Models places; "model slots" is "уровни моделей", never "слоты". |

@@ -37,8 +37,8 @@ import {
   type IntegrationLook,
   IntegrationOutcomeUnknown,
   integrationNotSent,
+  listedAction,
   type PanelCaller,
-  requiredInputs,
 } from "./binding";
 import {
   type CallApproval,
@@ -66,6 +66,7 @@ import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsk
 import { IntegrationPlaceKeeps } from "./placeKeeps";
 import { type BankServiceOps, createBankServiceOps } from "./providers/bank/serviceOps";
 import { type ClickUpServiceOps, createClickUpServiceOps } from "./providers/clickup/serviceOps";
+import { createEboekhoudenServiceOps } from "./providers/eboekhouden/serviceOps";
 import {
   READER_INTEGRATION_ANSWER_MAX,
   READER_INTEGRATION_FENCE,
@@ -135,12 +136,6 @@ const FENCE_VALUE_BYTES = 8;
 /** What a crewmate hears of an integration ask the captain answered Not now. */
 // i18n-exempt: words served to the crew, which stay English
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
-
-/** One action as a list names it: its rule, and the inputs it requires when it has any. */
-function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
-  const required = requiredInputs(spec);
-  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
-}
 
 export class IntegrationsService {
   /** The sign-in waiting for the person's browser, at most one at a time. */
@@ -1443,6 +1438,10 @@ Do not repeat this call; read ${name} to check what happened first.`
 
   get clickup(): ClickUpServiceOps {
     return createClickUpServiceOps(this.options.bindings, () => this.changed());
+  }
+
+  get eboekhouden() {
+    return createEboekhoudenServiceOps(this.options.bindings, () => this.changed(), this.names);
   }
 
   /**

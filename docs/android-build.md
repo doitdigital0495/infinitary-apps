@@ -65,6 +65,15 @@ Every message reaches Android as a string resource, compiled and checked by Andr
 
 The kit cannot see the app's resources, so it reads words through `PhoneWords.source`, which the app sets to `ResourceWords`; `PhoneMessageFills.generated.tsv` gives each message's fills and count in the order the format numbers them, kept out of Kotlin because a table of every message passes the JVM's limit on one method's size.
 `android/app/src/test/kotlin/com/getinfinitary/app/PhoneMessagesTest.kt` words every message in every language from the compiled resources and holds it to the catalog, reads every message bracketed under `en-XA`, and words every saved fact of the desktop's fixture as the desktop does.
+The kit reads the table by its whole resource name, since the release build's R8 moves `PhoneWords` to another package and leaves the table where it is.
+
+## The release build check
+
+The release build shrinks and renames the app with R8 in full mode, and every other check, the emulator journeys included, runs code with its names kept.
+So `:kit:releaseBuildCheck`, part of `:kit:check` and so of the Android check's `:kit:build`, runs on the JVM with no Android SDK: it puts the kit, its test words and `src/releaseCheck` through the R8 that AGP's builder carries at the pinned AGP version, with the release build's rules, AGP's `proguard-android-optimize.txt` from AGP's own jar and `android/app/proguard-rules.pro`.
+The shrunk `ReleaseBuildCheck` then words every saved fact of `PhoneWords.generated.json` as the desktop does and reads `src/releaseCheck/fixtures/board-with-saved-wait.json`, a board a computer answered with a start wait saved with its fact, as the session reads it.
+A Play build that could not find its fills table refused every such board and showed no line saved with a fact (#1955); this check fails on that build.
+It is not AGP's own R8 run of the app, which also adds the rules libraries ship and those AGP writes for the app's activities and services; only a release build on a device runs that.
 
 ## Frame timing
 

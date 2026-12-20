@@ -17,7 +17,7 @@ import {
   siteNamed,
   siteOf,
 } from "./browserRecord";
-import { browserCommand } from "./commandWords";
+import { browserCommand, keptLoginEndedWords } from "./commandWords";
 import {
   cookiesOfSite,
   namesPage,
@@ -78,6 +78,15 @@ function pageAt(kept: string, page: string, words: string): string {
  */
 export function failedSignInNote(kept: string, page: string): string {
   return `said your sign-in at ${kept} did not sign its page${pageAt(kept, page, " at ")} in`;
+}
+
+/**
+ * What a crewmate is told if the site still asks for a sign-in: for a site
+ * with a kept login, to type it with `signin` rather than ask the captain
+ * for a sign-in card (docs/task-browser.md, "A kept login").
+ */
+function endedWords(record: SignedInSite): string {
+  return record.login ? keptLoginEndedWords(record.site) : SAVED_SIGN_IN_FAILED_WORDS;
 }
 
 /**
@@ -311,7 +320,7 @@ export class SavedSignInGrants {
       browser.passed = undefined;
       return undefined;
     }
-    browser.notices.notice = `The captain lets tasks use the sign-in kept for ${record.site} on ${HERE.this} without asking, so this browser opened it in the kept profile. Take a fresh look; this never authorizes a payment or final submission. ${SAVED_SIGN_IN_FAILED_WORDS}`;
+    browser.notices.notice = `The captain lets tasks use the sign-in kept for ${record.site} on ${HERE.this} without asking, so this browser opened it in the kept profile. Take a fresh look; this never authorizes a payment or final submission. ${endedWords(record)}`;
     this.core.options.note?.(
       taskId,
       `used your sign-in at ${record.site}, as your rule for it allows`,
@@ -438,13 +447,14 @@ export class SavedSignInGrants {
         // i18n-exempt: the notice is served to the crewmate's model, never shown to a person
         notice: resent
           ? `The captain let this task use the sign-in kept for ${record.site} on ${HERE.this}${pageAt(record.site, site, " for its page at ")}. The page answers a form that was sent, so it was not reloaded and may not show the sign-in yet: open the site's address with ${browserCommand("open <url>")} to see it signed in. Refs from before are gone.`
-          : `The captain let this task use the sign-in kept for ${record.site} on ${HERE.this}, and the page${pageAt(record.site, site, " at ")} opened with it: this is a fresh look at the page as it is now, and refs from before are gone. ${SAVED_SIGN_IN_FAILED_WORDS}`,
+          : `The captain let this task use the sign-in kept for ${record.site} on ${HERE.this}, and the page${pageAt(record.site, site, " at ")} opened with it: this is a fresh look at the page as it is now, and refs from before are gone. ${endedWords(record)}`,
         note: `you let it use your sign-in at ${record.site}${pageAt(record.site, site, " on its page at ")}`,
         returned: {
           site,
           ...(record.site === signInSite(site) ? {} : { kept: record.site }),
           ...(after ? { after } : {}),
           saved: true,
+          ...(record.login ? { login: true as const } : {}),
           once: `browser-saved-sign-in:${this.core.session}:${browser.generation}:${signInSite(site)}`,
         },
       });
@@ -513,6 +523,7 @@ export class SavedSignInGrants {
     const key = signInSite(site);
     const store = this.core.options.signIns;
     const removed = store?.remove(key);
+    await this.core.options.logins?.forget(removed?.login);
     // By id too: a browser may hold an entry by a narrower name it had before it folded into this one.
     // Also any browser whose passed-through pages name the site.
     const using = [...this.core.browsers].filter(
@@ -601,7 +612,10 @@ export class SavedSignInGrants {
    */
   async removeAll(): Promise<TaskBrowserCommandResult> {
     const store = this.core.options.signIns;
-    for (const record of store?.records() ?? []) store?.remove(record.site);
+    for (const record of store?.records() ?? []) {
+      store?.remove(record.site);
+      await this.core.options.logins?.forget(record.login);
+    }
     // Every grant goes before anything waits, so no open while the kept
     // profile empties - and none after a failed try - finds its way back in.
     const touched = [...this.core.browsers].filter(

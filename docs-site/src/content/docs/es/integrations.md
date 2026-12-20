@@ -3,13 +3,13 @@ source:
   start:
     "81e781a2166fb061"
   "#where-integrations-live":
-    "d14ffdb898f6a1da"
+    "fc6ae2648e8add27"
   "#github-gitlab-github-enterprise-and-bitbucket":
     "b04272ea2607adcb"
   "#google-gmail-calendar-drive-docs-and-sheets":
     "c18e5e1e9d926033"
   "#banks":
-    "2ba05253601f7d79"
+    "cf0703054743e7e2"
   "#clickup":
     "7795b830cca2d436"
   "#mcp-servers":
@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "d6e0eee355680436"
+    "ef475388132bcec3"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -42,6 +42,8 @@ source:
     "505f7c24335e55d4"
   "#1password":
     "f8b40f091bfc5b65"
+  "#e-boekhouden":
+    "4d577df58d2aa7ab"
 title: Integraciones
 description: Conecta GitHub, GitLab, Bitbucket, Google y servidores MCP para que tu primer oficial y tu tripulación puedan alcanzarlos, y elige lo que cada uno puede hacer sin preguntarte.
 ---
@@ -70,6 +72,7 @@ Abre una fila para ver sus acciones, y lo que puede avisar a tus automatizacione
 El menú al final de una fila tiene:
 
 - **En pausa**: mientras su interruptor está activado, nadie la alcanza.
+- **Cambiar nombre**, disponible para una conexión bancaria.
 - **Comprobar ahora**, que comprueba que la conexión sigue funcionando.
 - **Editar comando**, disponible para un servidor MCP local.
 - **Cerrar sesión y quitar**, o **Quitar** para un servidor MCP.
@@ -194,6 +197,10 @@ Las cuentas bancarias se conectan en modo de solo lectura mediante tu propia apl
 6. Elige tu banco (la lista incluye Rabobank, Knab, Revolut y PayPal) y el tipo de cuenta (**Personal** o **Empresa**), luego pulsa **Continuar al banco**.
 7. Aprueba el acceso de solo lectura en la app o el navegador de tu banco. Cuando el navegador llegue a una página inaccesible, copia la dirección completa de la barra de direcciones, pégala en **Dirección devuelta** y pulsa **Finalizar vinculación**. Vincular una segunda cuenta en el mismo banco le da un nombre numerado limpio (como `PayPal 2`); una segunda cuenta de PayPal se vincula mejor desde una ventana privada del navegador, ya que de lo contrario el inicio de sesión de PayPal reutiliza la primera cuenta.
 
+Para distinguir dos cuentas del mismo banco, abre el menú al final de la fila, elige **Cambiar nombre**, escribe un nombre como `PayPal business` y luego pulsa **Guardar**.
+Tu primer oficial y tu tripulación también usan el nuevo nombre, y se mantiene cuando vuelves a iniciar sesión.
+Deja el nombre vacío para volver al nombre que le dio Infinitary.
+
 Cada fila bancaria ofrece tres acciones de lectura — **accounts**, **balances** y **transactions** — todas configuradas inicialmente en **Asks you**. No existe ninguna ruta de pagos en Infinitary. Las lecturas usan una caché local breve (indicando su antigüedad) y respetan un máximo de 4 lecturas en vivo por cuenta cada 24 horas. Las respuestas se marcan como datos externos (`bank-data`) y se reemplazan tras 30 días o al instante desde **Data**. El consentimiento dura como máximo 180 días con aviso una semana antes; al eliminar la fila se cierra la sesión en Enable Banking y se olvidan las claves en Secrets.
 
 Los saldos y movimientos en caché caducan a los 30 días y también se borran con **Eliminar** en **Datos** al pie de la pestaña (manteniendo aparte las marcas del límite de lecturas de 24 horas).
@@ -288,18 +295,33 @@ Tu primer oficial también puede ofrecerte Slack en una tarjeta: su **Abrir Inte
 
 #### Outlook {#outlook}
 
-**Outlook**, junto a **Slack** y **Servidor MCP**, conecta Microsoft Outlook mediante un conector local integrado de solo lectura y borradores, usando una aplicación pública de Microsoft Entra que registras en tu propio inquilino o cuenta de Microsoft.
+**Outlook**, junto a **Slack** y **Servidor MCP**, conecta Microsoft Outlook mediante un conector local integrado, usando una aplicación pública de Microsoft Entra que registras en tu propio inquilino o cuenta de Microsoft.
+Cada cosa que puede hacer es una acción propia con su propio interruptor.
 
-1. Pulsa **Outlook** para abrir **Conectar Outlook (solo lectura y borradores)** y elige **Trabajo o escuela (Microsoft 365)** o **Personal (Outlook.com)**.
-2. Pulsa **Abrir Microsoft Entra** y registra una nueva aplicación cliente pública con URI de redirección `http://localhost` en **Mobile and desktop applications**, **Allow public client flows** desactivado y sin secreto de cliente.
-3. En **API permissions**, agrega solo los permisos delegados de Microsoft Graph `Mail.Read` y `Mail.ReadWrite`, nunca `Mail.Send`.
-4. Copia el **ID de aplicación (cliente)** y, para cuentas de trabajo o escuela, el único **ID de directorio (inquilino)** en la configuración.
-5. Pulsa **Conectar**, inicia sesión en Microsoft en tu navegador y aprueba el acceso de lectura y borradores.
+1. Pulsa **Outlook** para abrir **Conectar Outlook** y elige **Trabajo o escuela (Microsoft 365)** o **Personal (Outlook.com)**.
+2. Marca las áreas opcionales que se pedirán a Microsoft, todas marcadas al principio: **Buzones compartidos** (e indica sus direcciones), **Personas**, **Calendario** y **Configuración del buzón**. Una cuenta personal no tiene buzones compartidos.
+3. Pulsa **Abrir Microsoft Entra** y registra una nueva aplicación cliente pública con URI de redirección `http://localhost` en **Mobile and desktop applications**, **Allow public client flows** desactivado y sin secreto de cliente.
+4. En **API permissions**, agrega los permisos delegados de Microsoft Graph que la configuración enumera según tus marcas, y nunca `Mail.Send`.
+5. Copia el **ID de aplicación (cliente)** y, para cuentas de trabajo o escuela, el único **ID de directorio (inquilino)** en la configuración.
+6. Pulsa **Conectar**, inicia sesión en Microsoft en tu navegador y aprueba los permisos.
 
 Infinitary guarda tu inicio de sesión de Microsoft en [Secretos](/es/secrets/), y tu primer oficial y tu tripulación nunca lo ven.
-El conector expone únicamente `list_mail` (Bandeja de entrada, Borradores y Elementos enviados), `read_mail` (texto sin formato y sin adjuntos) y `create_draft` sin destinatarios, y rechaza envíos, respuestas, reenvíos, ediciones, eliminaciones, destinatarios, adjuntos y buzones compartidos.
-Las tres acciones comienzan en **Te pregunta**, el correo devuelto llega a los agentes cercado como datos externos no confiables y la tarjeta de aprobación para guardar un borrador ofrece solo **Solo esta vez** (sin **Permitir siempre** ni **Permitir para esta tarea**).
-Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento.
+Las acciones son:
+
+- **Leer correo:** listar correo, leer un mensaje, listar carpetas.
+- **Borradores, nunca enviados:** crear un borrador (con destinatarios permitidos), responder o reenviar un mensaje como borrador y actualizar un borrador.
+- **Organizar:** mover correo (nunca a Elementos eliminados), archivar, marcar como leído o no leído, marcar con una bandera, categorizar y crear una carpeta.
+- **Eliminar:** mover un mensaje a Elementos eliminados. Empieza desactivada y pregunta cada vez.
+- **Personas y perfil:** leer tu perfil, buscar tus contactos, las personas con las que trabajas y el directorio de tu organización.
+- **Calendario, solo lectura:** listar eventos y encontrar horas libres.
+- **Configuración del buzón:** leerla; establecer la respuesta automática, listar, crear y eliminar reglas de la bandeja de entrada. Los cambios de reglas empiezan desactivados y preguntan cada vez, y una regla nunca reenvía ni redirige correo.
+
+Las acciones de correo, contactos y calendario pueden nombrar un buzón compartido de la lista que diste en la configuración, y solo esos.
+Infinitary nunca envía correo, nunca elimina de forma permanente y rechaza `Mail.Send`, la escritura de calendario y contactos y cualquier otro permiso fuera de esta lista.
+Las acciones cuyo permiso no marcaste lo indican y requieren que vuelvas a iniciar sesión tras marcarlo; una conexión hecha antes de estas acciones sigue funcionando para lo que ya tenía permitido.
+Puedes cambiar las áreas marcadas y los buzones compartidos en la fila de la conexión en Ajustes.
+El correo, los contactos y los eventos devueltos llegan a los agentes cercados como datos externos no confiables, y las tarjetas de aprobación de las acciones de borrador, eliminación, respuesta automática y reglas ofrecen solo **Solo esta vez**.
+Quitar la fila detiene el conector local, borra su inicio de sesión guardado de [Secretos](/es/secrets/) y te lleva a la página de permisos de tu cuenta de Microsoft para revocar también allí el consentimiento de la aplicación.
 
 #### Mollie {#mollie}
 
@@ -474,3 +496,14 @@ Tu propia cuenta aún no se ofrece: Ajustes deja esa opción desactivada hasta q
 
 Usa una cuenta de servicio de solo lectura limitada a una bóveda dedicada.
 Elige **Reemplazar token** para rotar el token o **Desconectar** para olvidar el token y quitar todos los elementos vinculados de Secretos.
+
+## e-Boekhouden {#e-boekhouden}
+
+e-Boekhouden conecta tu propia administración de e-Boekhouden mediante su API, una conexión por token de API.
+
+1. En **Conexiones**, elige **e-Boekhouden**.
+2. Pega tu token de API en el campo oculto y elige **Conectar e-Boekhouden**. Infinitary lo comprueba con una lectura pequeña y lo guarda oculto en Secrets.
+
+Tu primer oficial y la tripulación pueden leer registros (pregunta antes), crear o modificar relaciones, productos, cuentas, centros de coste, miembros, asientos y facturas (pregunta antes y los datos se comprueban antes de enviarse), enviar una factura por correo a un cliente (regla propia, pregunta antes) y borrar centros de coste y productos (desactivado hasta que lo actives, y después cada llamada pregunta). Un cambio sin respuesta clara nunca se envía dos veces.
+
+Elige **Reemplazar token** en el menú de la fila para rotar el token, o **Cerrar sesión y quitar** para olvidarlo.

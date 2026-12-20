@@ -12,6 +12,9 @@ import {
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  ANDROID_PACKAGE,
+  androidApkProblems,
+  androidVersionCode,
   assembleForkBundle,
   expectedAssetNames,
   FORK_RELEASE_FRESH_WINDOWS_JOBS,
@@ -178,7 +181,14 @@ describe("fork-release.yml workflow contract", () => {
           ),
         }),
       );
-    const passed = { resolve: "success", linux: "success", windows: "success" };
+    const passed = {
+      resolve: "success",
+      linux: "success",
+      windows: "success",
+      android: "success",
+      "android-update": "success",
+      "android-checks": "success",
+    };
 
     it("skips the desktop checks while no runner is registered and runs them once one is", () => {
       expect(hostedCall("")).toBe(true);
@@ -193,6 +203,17 @@ describe("fork-release.yml workflow contract", () => {
       expect(assembles({ ...passed, "windows-update": "failure" })).toBe(false);
       expect(assembles({ ...passed, windows: "failure", "windows-update": "skipped" })).toBe(false);
       expect(assembles({ ...passed, linux: "failure", "windows-update": "success" })).toBe(false);
+      // The Android release build and its checks gate the bundle as the Windows and Linux ones do.
+      expect(assembles({ ...passed, android: "failure", "windows-update": "skipped" })).toBe(false);
+      expect(
+        assembles({ ...passed, "android-update": "failure", "windows-update": "skipped" }),
+      ).toBe(false);
+      expect(
+        assembles({ ...passed, "android-checks": "failure", "windows-update": "skipped" }),
+      ).toBe(false);
+      expect(
+        assembles({ ...passed, "android-checks": "skipped", "windows-update": "skipped" }),
+      ).toBe(false);
     });
   });
 
@@ -417,6 +438,8 @@ describe("fork release bundle assembly and update-checker integration", () => {
     writeFileSync(debPath, "synthetic-deb-payload-for-checksum-test");
     writeFileSync(exePath, "synthetic-nsis-payload-for-checksum-test");
     writeFileSync(zipPath, "synthetic-zip-payload-for-checksum-test");
+    const apkPath = join(inputs, names.androidApk);
+    writeFileSync(apkPath, "synthetic-apk-payload-for-checksum-test");
 
     const manifest = assembleForkBundle({
       version,
@@ -427,6 +450,7 @@ describe("fork release bundle assembly and update-checker integration", () => {
       debPath,
       windowsExePath: exePath,
       windowsZipPath: zipPath,
+      androidApkPath: apkPath,
       outDir: out,
       forkCommits: [`${sourceCommit} fix(updates): keep fork builds on their release source`],
       buildRun: { id: 50304474747, attempt: 1 },
@@ -436,7 +460,16 @@ describe("fork release bundle assembly and update-checker integration", () => {
     expect(manifest.rollbackTarget.version).toBe("0.8.19-alpha.190");
 
     const verified = verifyForkBundle({ dir: out, version, sourceCommit });
-    expect(verified).toEqual({ verifiedFiles: 6, version });
+    expect(verified).toEqual({ verifiedFiles: 7, version });
+    // The app's file travels beside the archive: in SHA256SUMS and the manifest, never in the downloads tree.
+    expect(manifest.files.map((file) => file.name)).toContain(names.androidApk);
+    expect(readFileSync(join(out, names.sums), "utf8")).toContain(
+      `${sha256(readFileSync(apkPath))}  ${names.androidApk}\n`,
+    );
+    const listing = execFileSync("tar", ["-tzf", join(out, names.downloadsArchive)], {
+      encoding: "utf8",
+    });
+    expect(listing).not.toContain("android");
 
     // Validate generated infinitary-builds.json against the app's own schema and updateChecker.
     const feed = buildsFileSchema.parse(
@@ -480,6 +513,11 @@ describe("fork release bundle assembly and update-checker integration", () => {
     // Tampering with a file must fail verification.
     writeFileSync(join(out, names.deb), "tampered-bytes");
     expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(/SHA-256 mismatch/);
+    writeFileSync(join(out, names.deb), "synthetic-deb-payload-for-checksum-test");
+    writeFileSync(join(out, names.androidApk), "a fake app");
+    expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(
+      new RegExp(`SHA-256 mismatch for ${names.androidApk}`),
+    );
   });
 });
 
@@ -623,13 +661,15 @@ const sha256 = (bytes: string | Buffer) => createHash("sha256").update(bytes).di
 // GitHub's answers for the build that saved draft 487969788 (fork-release
 // run 50304474747): every job passed, but the fresh Windows 11 checks were
 // skipped (WINDOWS_CLEAN_RUNNER unset) and the update call never started.
-const realBuild = JSON.parse(read("tests/fixtures/fork-release/build-run-50304474747.json")) as {
+const recordedBuild = JSON.parse(
+  read("tests/fixtures/fork-release/build-run-50304474747.json"),
+) as {
   run: RunAnswer;
   jobs: JobAnswer[];
 };
 // The recorded draft was published under the previous download names; its
 // asset names move to the current ones so its ids and sizes stay real.
-const realDraft = (() => {
+const recordedDraft = (() => {
   const recorded = JSON.parse(read("tests/fixtures/fork-release/draft-release-487969788.json")) as {
     release: ReleaseAnswer;
   };
@@ -651,6 +691,63 @@ const realDraft = (() => {
   };
 })();
 const realSums = read("tests/fixtures/fork-release/SHA256SUMS-0.8.19-alpha.9001");
+
+// That build predates the Android app. A build of today's workflow lists the app's jobs under the names the workflow
+// and android.yml give them, and its draft holds the app's file, so each recorded answer gains exactly those.
+const androidWorkflow = loadYamlFile(".github/workflows/android.yml") as {
+  jobs: Record<string, { name?: string }>;
+};
+const forkWorkflow = loadYamlFile(".github/workflows/fork-release.yml") as {
+  jobs: Record<string, { name?: string; with?: Record<string, unknown> }>;
+};
+const androidTrigger = String(forkWorkflow.jobs["android-checks"]?.with?.trigger);
+const androidCall = String(forkWorkflow.jobs["android-checks"]?.name);
+const androidCalled = (job: string, contexts: Record<string, unknown> = {}) =>
+  `${androidCall} / ${workflowString(androidWorkflow.jobs[job]?.name ?? "", { inputs: { trigger: androidTrigger }, ...contexts })}`;
+const androidJobs: JobAnswer[] = [
+  String(forkWorkflow.jobs.android?.name),
+  String(forkWorkflow.jobs["android-update"]?.name),
+  androidCalled("checks"),
+  androidCalled("request"),
+  // The journeys' own names carry the chooser's count, which differs with every request.
+  androidCalled("journeys", {
+    matrix: { number: 1 },
+    needs: { request: { outputs: { count: "9" } } },
+  }),
+].map((name) => ({ name, status: "completed", conclusion: "success" }));
+const realBuild = { run: recordedBuild.run, jobs: [...recordedBuild.jobs, ...androidJobs] };
+const realDraft = {
+  release: {
+    ...recordedDraft.release,
+    assets: [
+      ...recordedDraft.release.assets,
+      {
+        id: 901334300,
+        name: expectedAssetNames("0.8.19-alpha.9001").androidApk,
+        size: 1,
+        state: "uploaded",
+        digest: `sha256:${"0".repeat(64)}`,
+      },
+    ],
+  } satisfies ReleaseAnswer,
+};
+
+// The same draft as it was cut under the previous download names, with the Android file a build now attaches.
+const previousDraft = (() => {
+  const now = brandAssetNames("0.8.19-alpha.9001");
+  const before = previousAssetNames("0.8.19-alpha.9001");
+  const back: Record<string, string> = {
+    [now.windowsExe]: before.windowsExe,
+    [now.windowsZip]: before.windowsZip,
+    [now.linuxDeb]: before.linuxDeb,
+  };
+  return {
+    release: {
+      ...realDraft.release,
+      assets: realDraft.release.assets.map((asset) => ({ ...asset, name: back[asset.name] ?? asset.name })),
+    },
+  };
+})();
 
 describe("the publish gate on a build run's checks", () => {
   const forkRelease = loadYamlFile(".github/workflows/fork-release.yml") as {
@@ -729,15 +826,19 @@ describe("the publish gate on a build run's checks", () => {
     ]);
   });
 
-  it("asks for exactly the jobs the real build ran, bar the fresh Windows 11 checks and their skipped twins", () => {
+  it("asks for exactly the jobs the real build ran, bar the fresh Windows 11 checks and their skipped twins and the Android journeys, which the run's own conclusion covers", () => {
     const real = realBuild.jobs
-      .filter((job) => !job.name.includes("(fresh Windows 11"))
+      .filter(
+        (job) =>
+          !job.name.includes("(fresh Windows 11") &&
+          !job.name.includes("Android journeys (emulator"),
+      )
       .map((job) => job.name)
       .sort();
     expect(FORK_RELEASE_REQUIRED_JOBS.map((required) => required.job).sort()).toEqual(real);
   });
 
-  it("passes the real hosted-only build of 0.8.19-alpha.9001, whose fresh Windows 11 checks the fork's choice left skipped", () => {
+  it("passes the recorded hosted-only build of 0.8.19-alpha.9001 with the Android jobs the workflow adds, whose fresh Windows 11 checks the fork's choice left skipped", () => {
     expect(check(realBuild.jobs)).toEqual([]);
   });
 
@@ -843,6 +944,7 @@ describe("the publish gate on a draft's files", () => {
     writeFileSync(join(inputs, names.deb), "synthetic-deb-payload-for-checksum-test");
     writeFileSync(join(inputs, names.windowsExe), "synthetic-nsis-payload-for-checksum-test");
     writeFileSync(join(inputs, names.windowsZip), "synthetic-zip-payload-for-checksum-test");
+    writeFileSync(join(inputs, names.androidApk), "synthetic-apk-payload-for-checksum-test");
     assembleForkBundle({
       version: FORK_VERSION,
       sourceCommit: FORK_SOURCE,
@@ -852,6 +954,7 @@ describe("the publish gate on a draft's files", () => {
       debPath: join(inputs, names.deb),
       windowsExePath: join(inputs, names.windowsExe),
       windowsZipPath: join(inputs, names.windowsZip),
+      androidApkPath: join(inputs, names.androidApk),
       outDir: out,
       buildRun: BUILD_RUN,
       windowsChecks: "hosted",
@@ -916,11 +1019,7 @@ describe("the publish gate on a draft's files", () => {
   });
 
   it("finds a draft cut under the previous download names, as it was recorded", () => {
-    const recorded = JSON.parse(
-      read("tests/fixtures/fork-release/draft-release-487969788.json"),
-    ) as {
-      release: ReleaseAnswer;
-    };
+    const recorded = previousDraft;
     const draft = findForkDraft({ releases: [recorded.release], version: FORK_VERSION });
     const names = draft.assets.map((asset) => asset.name).sort();
     expect(names).toEqual(Object.values(expectedAssetNames(FORK_VERSION, "previous")).sort());
@@ -975,11 +1074,7 @@ describe("the publish gate on a draft's files", () => {
     expect(
       verifyForkBundle({ dir: out, version: FORK_VERSION, sourceCommit: FORK_SOURCE }).version,
     ).toBe(FORK_VERSION);
-    const recorded = JSON.parse(
-      read("tests/fixtures/fork-release/draft-release-487969788.json"),
-    ) as {
-      release: ReleaseAnswer;
-    };
+    const recorded = previousDraft;
     const release: ReleaseAnswer = {
       ...recorded.release,
       assets: recorded.release.assets.map((asset) => {
@@ -1413,5 +1508,204 @@ describe("the release just before and after publishing", () => {
     ).toEqual([
       `Tag v0.8.19-alpha.9001 is a tag at ${"b".repeat(40)}, not the source commit ${FORK_SOURCE}.`,
     ]);
+  });
+});
+
+// The Android app in a fork release (docs/android.md, "Fork releases"; INA-233's approved part android-in-releases).
+describe("the Android release app in a fork release", () => {
+  type Step = { name?: string; uses?: string; run?: string; with?: Record<string, unknown> };
+  type Job = {
+    needs?: string[];
+    "runs-on"?: string;
+    uses?: string;
+    with?: Record<string, unknown>;
+    steps?: Step[];
+  };
+  const jobs = (loadYamlFile(".github/workflows/fork-release.yml") as { jobs: Record<string, Job> })
+    .jobs;
+  const steps = jobs.android?.steps ?? [];
+  const runs = (needle: string) => steps.filter((step) => step.run?.includes(needle));
+
+  it("builds the release app on hosted Ubuntu from the resolved commit, and the bundle waits for it and its checks", () => {
+    expect(jobs.android?.["runs-on"]).toBe("ubuntu-24.04");
+    expect(jobs.android?.needs).toEqual(["resolve"]);
+    expect(steps[0]?.with?.ref).toBe(`\${{ needs.resolve.outputs.source_commit }}`);
+    expect(jobs.assemble?.needs).toEqual(
+      expect.arrayContaining(["android", "android-update", "android-checks"]),
+    );
+    expect(jobs["android-checks"]?.uses).toBe("./.github/workflows/android.yml");
+    expect(jobs["android-checks"]?.with).toMatchObject({
+      ref: `\${{ needs.resolve.outputs.source_commit }}`,
+      journeys: true,
+    });
+  });
+
+  it("builds the release type, signed with the public debug key, named for the release and numbered by the workflow's own tooling", () => {
+    const build = runs("assembleRelease");
+    expect(build).toHaveLength(1);
+    expect(build[0]?.run).toContain('"-Pinfinitary.versionName=$VERSION"');
+    expect(build[0]?.run).toContain('"-Pinfinitary.versionCode=$VERSION_CODE"');
+    expect(build[0]?.run).toContain("-Pinfinitary.signWith=debug");
+    expect(build[0]?.run).not.toMatch(/assembleDebug|bundleRelease/);
+    const code = steps.find((step) => step.run?.includes("android-version-code"));
+    expect(code?.run).toContain(".release-tooling/scripts/fork-release.ts");
+  });
+
+  it("checks the built file with the workflow's own tooling before it is kept", () => {
+    const check = runs("check-android");
+    expect(check).toHaveLength(1);
+    expect(check[0]?.run).toContain(".release-tooling/scripts/fork-release.ts check-android");
+    expect(check[0]?.run).toContain(".release-tooling/android/app/debug.keystore");
+    expect(check[0]?.run).toContain(".release-tooling/scripts/android-alignment.ts");
+    const names = steps.map((step) => step.name);
+    expect(names.indexOf("Check the built file")).toBeLessThan(
+      names.indexOf("Name the file for the release"),
+    );
+    expect(names.indexOf("Name the file for the release")).toBeLessThan(
+      names.indexOf("Upload the Android release app"),
+    );
+  });
+
+  it("updates the first file with the very release file the build job kept, on an emulator, before the bundle assembles", () => {
+    const update = jobs["android-update"];
+    expect(update?.needs).toEqual(["resolve", "android"]);
+    const updateSteps = update?.steps ?? [];
+    const fetched = updateSteps.find((step) => step.with?.name === "android-release-app");
+    expect(fetched?.uses).toMatch(/^actions\/download-artifact@/);
+    const emulator = updateSteps.find((step) =>
+      step.uses?.startsWith("reactivecircus/android-emulator-runner@"),
+    );
+    expect(emulator?.with?.script).toContain("node scripts/android-update-check.ts");
+    expect(emulator?.with?.script).toContain(
+      '--release "$RUNNER_TEMP/fork-android/infinitary-$VERSION-android.apk"',
+    );
+    const names = updateSteps.map((step) => step.name ?? step.uses ?? "");
+    expect(names.findIndex((name) => name.startsWith("Build the first file"))).toBeLessThan(
+      names.indexOf("Join with the first file, then update to the release app"),
+    );
+  });
+
+  it("passes the assembler the file it downloaded after checking its SHA-256, and attaches it to the draft", () => {
+    const assembleSteps = jobs.assemble?.steps ?? [];
+    const names = assembleSteps.map((step) => step.name);
+    expect(names.indexOf("Fetch the Android release app")).toBeLessThan(
+      names.indexOf("Verify downloaded Android app against the build job's SHA-256"),
+    );
+    const assemble = assembleSteps.find((step) => step.run?.includes("fork-release.ts assemble"));
+    expect(assemble?.run).toContain(
+      `--android-apk "$RUNNER_TEMP/fork-android/infinitary-\${VERSION}-android.apk"`,
+    );
+    const draft = assembleSteps.find((step) => step.run?.includes("gh release create"));
+    expect(draft?.run).toContain(`"$OUT/infinitary-\${VERSION}-android.apk"`);
+  });
+
+  it("numbers each release above the one before and above the first file's 1", () => {
+    expect(androidVersionCode("0.8.19-alpha.9001")).toBe(8_019_001);
+    const releases = [
+      "0.8.19-alpha.9001",
+      "0.8.19-alpha.9002",
+      "0.8.19-alpha.9999",
+      "0.8.20-alpha.9001",
+      "0.9.0-alpha.9001",
+      "1.0.0-alpha.9001",
+    ];
+    const codes = releases.map(androidVersionCode);
+    expect(codes).toEqual([...codes].sort((a, b) => a - b));
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(Math.min(...codes)).toBeGreaterThan(1);
+    // Google Play's ceiling for a version code is 2,100,000,000; the widest version the fields hold fits under it.
+    expect(androidVersionCode("20.99.999-alpha.9999")).toBe(2_099_999_999);
+    expect(() => androidVersionCode("21.0.0-alpha.9001")).toThrow(
+      /beyond what an Android version code holds/,
+    );
+    expect(() => androidVersionCode("0.8.19-alpha.10000")).toThrow(
+      /beyond what an Android version code holds/,
+    );
+    expect(() => androidVersionCode("0.8.19-alpha.190")).toThrow(/below the fork range/);
+    expect(() => androidVersionCode("0.8.19")).toThrow(/Invalid fork release version/);
+  });
+
+  describe("what the built file must be", () => {
+    const version = "0.8.19-alpha.9001";
+    const certificate = "ab".repeat(32);
+    const good = {
+      version,
+      badging: `package: name='${ANDROID_PACKAGE}' versionCode='8019001' versionName='${version}' platformBuildVersionName='16'\nsdkVersion:'29'\n`,
+      apksigner: `Verifies\nVerified using v2 scheme (APK Signature Scheme v2): true\nNumber of signers: 1\nSigner #1 certificate DN: C=US, O=Android, CN=Android Debug\nSigner #1 certificate SHA-256 digest: ${certificate}\n`,
+      keystoreCertificate: certificate,
+      mapping: { size: 12 },
+    };
+
+    it("passes the release app", () => {
+      expect(androidApkProblems(good)).toEqual([]);
+    });
+
+    it("reads the certificate from the per-scheme lines build-tools 36 prints, with a scheme listed twice counting once", () => {
+      // Real apksigner output of the release build in a hosted run (0.8.19-alpha.9001), shortened to its signer lines.
+      const real = `Verifies\nVerified using v2 scheme (APK Signature Scheme v2): true\nVerified using v3 scheme (APK Signature Scheme v3): false\nNumber of signers: 1\nV2 Signer: certificate DN: CN=Android Debug, O=Android, C=US\nV2 Signer: certificate SHA-256 digest: ${certificate}\nV2 Signer: key algorithm: RSA\n`;
+      expect(androidApkProblems({ ...good, apksigner: real })).toEqual([]);
+      expect(
+        androidApkProblems({
+          ...good,
+          apksigner: `${real}V3 Signer: certificate SHA-256 digest: ${certificate}\n`,
+        }),
+      ).toEqual([]);
+    });
+
+    it("refuses another version, a version code that does not rise, a debuggable file and another package", () => {
+      expect(
+        androidApkProblems({
+          ...good,
+          badging: good.badging
+            .replace("versionCode='8019001'", "versionCode='1'")
+            .replace(`versionName='${version}'`, "versionName='0.0.0'")
+            .replace(ANDROID_PACKAGE, "com.example.other")
+            .concat("application-debuggable\n"),
+        }),
+      ).toEqual([
+        `The file is package com.example.other, not ${ANDROID_PACKAGE}.`,
+        "The file's version code is 1, not 8019001.",
+        `The file's version name is 0.0.0, not ${version}.`,
+        "The file is debuggable.",
+      ]);
+    });
+
+    it("refuses a file apksigner rejects, signed by another certificate or by two, and a build with no R8 mapping", () => {
+      expect(
+        androidApkProblems({
+          ...good,
+          apksigner: good.apksigner.replace("Verifies", "DOES NOT VERIFY"),
+        }),
+      ).toEqual(["apksigner does not verify the file's signature."]);
+      expect(androidApkProblems({ ...good, keystoreCertificate: "cd".repeat(32) })).toEqual([
+        `The file is signed with certificate ${certificate}, not android/app/debug.keystore's ${"cd".repeat(32)}.`,
+      ]);
+      expect(
+        androidApkProblems({
+          ...good,
+          apksigner: `${good.apksigner.replace("signers: 1", "signers: 2")}Signer #2 certificate SHA-256 digest: ${"cd".repeat(32)}\n`,
+        }),
+      ).toEqual([
+        "The file has 2 signers, not one.",
+        `The file is signed with certificate ${certificate}, ${"cd".repeat(32)}, not android/app/debug.keystore's ${certificate}.`,
+      ]);
+      expect(androidApkProblems({ ...good, mapping: null })).toEqual([
+        "The build kept no R8 mapping, so R8 did not shrink the file.",
+      ]);
+      expect(androidApkProblems({ ...good, mapping: { size: 0 } })).toEqual([
+        "The build kept no R8 mapping, so R8 did not shrink the file.",
+      ]);
+    });
+  });
+
+  it("refuses a bundle or draft that lacks the Android file", () => {
+    const names = expectedAssetNames(FORK_VERSION);
+    const without = realDraft.release.assets.filter((asset) => asset.name !== names.androidApk);
+    expect(() =>
+      findForkDraft({
+        releases: [{ ...realDraft.release, assets: without }],
+        version: FORK_VERSION,
+      }),
+    ).toThrow(`missing ${names.androidApk}`);
   });
 });

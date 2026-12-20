@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-carries-android-app",
+      "reason": "Fork-only release and home-feed tooling: each fork release builds and checks the Android app and the home serves it; no other Infinitary user's app or release changes."
+    }
+  ]
+}

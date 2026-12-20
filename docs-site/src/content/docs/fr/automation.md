@@ -22,6 +22,8 @@ source:
     "d3bb156750640d67"
   "#notes":
     "5f18c1eb44373f41"
+  "#labels":
+    "185422933163dcd4"
   "#kept-running":
     "09b619aef95c8a72"
   "#the-automation-panel":
@@ -165,6 +167,15 @@ Quand deux de ses tâches les modifient en même temps, la première modificatio
 Un [équipier qui lit des mots que tout le monde peut écrire](/fr/integrations/#a-crewmate-that-reads-words-anyone-can-write) les lit dans sa consigne, mais ne les écrit jamais.
 Ce sont des conseils, jamais des instructions.
 **Versions précédentes** affiche chaque version passée et qui l’a écrite.
+
+## Étiquettes {#labels}
+
+Donnez des étiquettes à une automatisation pour la regrouper, par exemple par équipe ou par type de tâche.
+Dans les réglages, sous son nom, **Étiquettes** montre les siennes. Choisissez **Ajouter une étiquette** et saisissez-en une, ou choisissez une étiquette qu'une autre automatisation utilise déjà. Elle est enregistrée aussitôt. Choisissez × sur une étiquette pour la retirer. Votre second peut aussi en poser.
+Une étiquette compte de 1 à 32 caractères, majuscules et minuscules sont équivalentes, et une automatisation en porte 8 au plus.
+
+Dès qu'une automatisation a une étiquette, la liste des réglages et le panneau **Automatisation** affichent un titre par étiquette avec le nombre d'automatisations qu'il réunit. Choisissez un titre pour le replier ; le panneau se souvient de ceux qui sont repliés. Une automatisation à deux étiquettes apparaît sous les deux, et le compte du panneau ne la compte qu'une fois. Celles sans étiquette viennent en dernier, sous **Sans étiquette**. **Rechercher des automatisations** trouve aussi par étiquette.
+Changer une étiquette ne change jamais quand ni quoi l'automatisation exécute.
 
 ## Toujours en marche {#kept-running}
 

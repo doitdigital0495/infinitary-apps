@@ -2,13 +2,23 @@ import type { PanelAutomationRule, PanelKeptJob, PanelProps } from "@infinitary/
 import {
   AUTOMATION_STATE_TONES,
   AUTOMATION_STATE_WORDS,
+  type AutomationGroup,
+  automationGroups,
   automationNextShort,
   automationNextWords,
   automationRuleTitle,
   focusWithRing,
+  PanelExpandChevron,
   Row,
 } from "@infinitary/ui";
-import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import * as m from "./messages.generated";
 import styles from "./panel.css";
 
@@ -34,7 +44,23 @@ import styles from "./panel.css";
  * counts them in its header. A kept job's row opens Settings → Automation
  * at that job, whose Check and Remove act on it; the panel runs nothing.
  * The rules and the kept jobs are one Tab stop between them.
+ *
+ * Once any rule carries a label (docs/automation.md, "Labels"), the rules
+ * list under one heading per label, then No label, then Kept running; a rule
+ * with two labels lists under both, and the header still counts each rule
+ * once. A heading is a stop of the same Tab stop: ← folds it, → opens it and
+ * Enter toggles it. The folded headings are kept in the panel's store, and
+ * every heading starts open. With no label on any rule the list is flat as
+ * it was.
  */
+
+/** The panel store's key for the headings last folded, by their lowercased label. */
+const FOLDED_KEY = "folded-label-groups";
+
+/** The headings saved as folded; anything else saved there is left out. */
+function foldedOf(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((key): key is string => typeof key === "string") : [];
+}
 
 /** The Settings item that opens Kept running at one job (`KEPT_ITEM_PREFIX` in Settings). */
 const KEPT_ITEM = (id: string) => `kept:${id}`;
@@ -45,11 +71,18 @@ const KEPT_TONES = {
   "timed-out": "idle",
   unreachable: "idle",
 } as const;
-export default function AutomationPanel({ reads, rail, asks, point }: PanelProps) {
+/** A rule's stop: a rule under two headings has one stop under each. */
+const ruleStop = (group: string | null, id: string) =>
+  group === null ? `rule:${id}` : `rule:${group}/${id}`;
+
+export default function AutomationPanel({ reads, rail, asks, point, store }: PanelProps) {
   const [rules, setRules] = useState<PanelAutomationRule[] | null>(null);
   const [unreadable, setUnreadable] = useState<string | null>(null);
   const [kept, setKept] = useState<PanelKeptJob[]>([]);
   const [stop, setStop] = useState<string | null>(null);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const foldedNow = useRef(folded);
+  foldedNow.current = folded;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(
@@ -60,6 +93,37 @@ export default function AutomationPanel({ reads, rail, asks, point }: PanelProps
         if (list.state === "ready" || list.rules.length > 0) setRules(list.rules);
       }),
     [reads],
+  );
+
+  // The folds, kept in the panel's store and followed when they change there.
+  useEffect(() => {
+    let live = true;
+    const load = () =>
+      void store
+        .get(FOLDED_KEY)
+        .then((value) => {
+          if (live) setFolded(new Set(foldedOf(value)));
+        })
+        .catch(() => {});
+    load();
+    const stopWatching = store.subscribe((key) => {
+      if (key === FOLDED_KEY) load();
+    });
+    return () => {
+      live = false;
+      stopWatching();
+    };
+  }, [store]);
+  const setFold = useCallback(
+    (key: string, shut: boolean) => {
+      const next = new Set(foldedNow.current);
+      if (shut) next.add(key);
+      else next.delete(key);
+      foldedNow.current = next;
+      setFolded(next);
+      void store.set(FOLDED_KEY, [...next]).catch(() => {});
+    },
+    [store],
   );
 
   // A list of kept jobs that cannot be read keeps the jobs last read.
@@ -106,11 +170,27 @@ export default function AutomationPanel({ reads, rail, asks, point }: PanelProps
   );
 
   const shown = rules ?? [];
-  const stops = [...shown.map((rule) => `rule:${rule.id}`), ...kept.map((job) => `kept:${job.id}`)];
+  const groups = useMemo(() => automationGroups(shown), [shown]);
+  // Every stop in the order it shows: a heading, then its rules while it is open.
+  const stops = [
+    ...(groups
+      ? groups.flatMap((group) => [
+          `group:${group.key}`,
+          ...(folded.has(group.key) ? [] : group.rules.map((rule) => ruleStop(group.key, rule.id))),
+        ])
+      : shown.map((rule) => ruleStop(null, rule.id))),
+    ...kept.map((job) => `kept:${job.id}`),
+  ];
   const current = stops.includes(stop ?? "") ? stop : (stops[0] ?? null);
   const onKey = (event: ReactKeyboardEvent<HTMLElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const at = stops.indexOf(current ?? "");
+    const heading = current?.startsWith("group:") ? current.slice("group:".length) : null;
+    if (heading !== null && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+      event.preventDefault();
+      setFold(heading, event.key === "ArrowLeft");
+      return;
+    }
     const next =
       event.key === "ArrowDown"
         ? Math.min(stops.length - 1, at + 1)
@@ -127,9 +207,59 @@ export default function AutomationPanel({ reads, rail, asks, point }: PanelProps
     if (!id) return;
     setStop(id);
     const row = rootRef.current?.querySelector<HTMLElement>(
-      `[data-automation-stop="${CSS.escape(id)}"] button`,
+      `[data-automation-stop="${CSS.escape(id)}"] button, button[data-automation-stop="${CSS.escape(id)}"]`,
     );
     if (row) focusWithRing(row);
+  };
+  const ruleRow = (rule: PanelAutomationRule, group: string | null) => {
+    const id = ruleStop(group, rule.id);
+    return (
+      <li key={id} data-automation-rule={rule.id} data-automation-stop={id}>
+        <Row
+          title={automationRuleTitle(rule)}
+          tone={AUTOMATION_STATE_TONES[rule.state]}
+          toneLabel={AUTOMATION_STATE_WORDS[rule.state]}
+          trailing={automationNextShort(rule)}
+          tabIndex={id === current ? 0 : -1}
+          ariaLabel={`${automationRuleTitle(rule)} · ${AUTOMATION_STATE_WORDS[rule.state]} · ${automationNextWords(rule)} · Open in Settings`}
+          onFocus={() => setStop(id)}
+          onKeyDown={onKey}
+          onClick={() => void point.openSettings("automation", rule.id).catch(() => false)}
+        />
+      </li>
+    );
+  };
+  const heading = (group: AutomationGroup<PanelAutomationRule>) => {
+    const id = `group:${group.key}`;
+    const open = !folded.has(group.key);
+    const name = group.label ?? m.automationPanelNoLabel();
+    return (
+      <button
+        type="button"
+        className="fm-automation-panel-group"
+        data-automation-group={group.key}
+        data-automation-stop={id}
+        aria-expanded={open}
+        tabIndex={id === current ? 0 : -1}
+        onFocus={() => setStop(id)}
+        onKeyDown={onKey}
+        onClick={() => setFold(group.key, open)}
+      >
+        <span
+          className={
+            group.label === null
+              ? "fm-automation-panel-group-name fm-automation-panel-none"
+              : "fm-automation-panel-group-name"
+          }
+        >
+          {name}
+        </span>
+        <span className="fm-automation-panel-count">{group.rules.length}</span>
+        <span className="fm-automation-panel-caret" aria-hidden="true">
+          <PanelExpandChevron collapsed={!open} />
+        </span>
+      </button>
+    );
   };
 
   return (
@@ -140,23 +270,27 @@ export default function AutomationPanel({ reads, rail, asks, point }: PanelProps
           {unreadable}
         </p>
       )}
-      <ul className="fm-automation-panel-list" aria-label={m.automationPanelListLabel()}>
-        {shown.map((rule) => (
-          <li key={rule.id} data-automation-rule={rule.id} data-automation-stop={`rule:${rule.id}`}>
-            <Row
-              title={automationRuleTitle(rule)}
-              tone={AUTOMATION_STATE_TONES[rule.state]}
-              toneLabel={AUTOMATION_STATE_WORDS[rule.state]}
-              trailing={automationNextShort(rule)}
-              tabIndex={`rule:${rule.id}` === current ? 0 : -1}
-              ariaLabel={`${automationRuleTitle(rule)} · ${AUTOMATION_STATE_WORDS[rule.state]} · ${automationNextWords(rule)} · Open in Settings`}
-              onFocus={() => setStop(`rule:${rule.id}`)}
-              onKeyDown={onKey}
-              onClick={() => void point.openSettings("automation", rule.id).catch(() => false)}
-            />
-          </li>
-        ))}
-      </ul>
+      {groups ? (
+        <div className="fm-automation-panel-groups">
+          {groups.map((group) => (
+            <section key={group.key} data-automation-label-group={group.key}>
+              {heading(group)}
+              {!folded.has(group.key) && (
+                <ul
+                  className="fm-automation-panel-list"
+                  aria-label={group.label ?? m.automationPanelNoLabel()}
+                >
+                  {group.rules.map((rule) => ruleRow(rule, group.key))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      ) : (
+        <ul className="fm-automation-panel-list" aria-label={m.automationPanelListLabel()}>
+          {shown.map((rule) => ruleRow(rule, null))}
+        </ul>
+      )}
       {kept.length > 0 && (
         <section data-automation-kept="" aria-labelledby="automation-panel-kept">
           <h3 id="automation-panel-kept" className="fm-automation-panel-heading">

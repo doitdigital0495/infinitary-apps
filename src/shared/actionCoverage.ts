@@ -79,6 +79,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "Connects ClickUp with a personal API token pasted by the captain in Settings; never a first mate operation, since no token may pass through an agent",
   ],
+  "inf:integrations:eboekhouden:connect": [
+    "credential",
+    "Connects e-Boekhouden with an API token pasted by the captain in Settings; never a first mate operation, since no token may pass through an agent",
+  ],
   "inf:integrations:onepassword:connect": [
     "credential",
     "Connects 1Password with a service-account token pasted by the captain in Settings, or with the account name of their own 1Password app; never a first mate operation, since no token may pass through an agent and 1Password's own prompt is the captain's to answer",
@@ -403,6 +407,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:browser:sign-ins:automatic": [
     "consent",
     "The captain's separate grant or revocation of saved website account access; the first mate never changes it",
+  ],
+  "inf:browser:sign-ins:add-login": [
+    "credential",
+    "The captain's own Add a login of a website's username and password; the first mate never adds one",
   ],
   "inf:browser:sign-ins:remove": [
     "credential",

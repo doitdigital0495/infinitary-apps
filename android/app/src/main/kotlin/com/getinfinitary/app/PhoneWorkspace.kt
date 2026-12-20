@@ -136,6 +136,12 @@ enum class PhoneTab(val tag: String, val key: Key) {
             Activity -> PhoneIcons.activity
             Panels -> PhoneIcons.panels
         }
+
+    /**
+     * Whether this tab, on a compact window, draws the task's record that Tasks and Activity keep. Home and Panels keep
+     * it set but unseen, so Back and Escape there must leave it be; a wide window's sidebar draws it beside any tab.
+     */
+    val drawsRecord: Boolean get() = this == Tasks || this == Activity
 }
 
 /** The sheet over the workspace, one at a time. */
@@ -189,7 +195,7 @@ fun PhoneWorkspace(
     // The Settings page a panel's pointing opened Settings at.
     var settingsAt by remember { mutableStateOf<String?>(null) }
     // Whether the window is wide, as the layout below last measured it: on a compact phone a record stays set while
-    // Home is shown, and Back or Escape there must not close a record nobody can see.
+    // Home or Panels is shown, and Back or Escape there must not close a record nobody can see.
     var wideWindow by remember { mutableStateOf(false) }
     // Compose hands key events only to a focused node and its ancestors, and focuses nothing once the focused node
     // leaves: when the focused field leaves with its tab or record, or any focused control leaves, such as the Tasks
@@ -302,8 +308,28 @@ fun PhoneWorkspace(
         findAsked = true
     }
 
+    /**
+     * Closes the record the window draws, for Escape and Back; null when it draws none or a sheet covers it, so the key
+     * goes on to the system.
+     */
+    fun recordOnTop(): (() -> Unit)? = when {
+        sheet != PhoneSheet.None -> null
+        sceneRecord != null && !wideWindow && tab == PhoneTab.Home -> ({ sceneRecord = null })
+        record != null && (wideWindow || tab.drawsRecord) -> ({ record = null })
+        else -> null
+    }
+
     BoxWithConstraints(
         Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }.onPreviewKeyEvent { event ->
+            // Back on a record is taken here because Compose would spend the down on moving focus out of the record, so
+            // the first press would close nothing. The record closes on the up, never the down: Android 16 gives the up to
+            // whichever Back callback is on top by then, so a record gone sooner would leave that press to close the app.
+            // There the record's own callback has closed it, and the up arrives here canceled.
+            val closeRecord = if (event.key == Key.Back) recordOnTop() else null
+            if (closeRecord != null) {
+                if (event.type == KeyEventType.KeyUp && !event.nativeKeyEvent.isCanceled) closeRecord()
+                return@onPreviewKeyEvent true
+            }
             if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val command = event.isCtrlPressed || event.isMetaPressed
             when {
@@ -332,12 +358,7 @@ fun PhoneWorkspace(
                     CardQuestionKeys.step(back = event.isShiftPressed)
                 // Escape closes what is on top: a record; a sheet closes itself. With nothing open it does nothing,
                 // so the app is never left by Escape.
-                event.key == Key.Escape && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
-                event.key == Key.Escape && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
-                // A Back key reaching Compose while the record holds focus would only move focus out of it (Compose
-                // reads Back as leaving the focused node), so the first Back would close nothing.
-                event.key == Key.Back && sceneRecord != null && !wideWindow && tab == PhoneTab.Home && sheet == PhoneSheet.None -> { sceneRecord = null; true }
-                event.key == Key.Back && record != null && (wideWindow || tab != PhoneTab.Home) && sheet == PhoneSheet.None -> { record = null; true }
+                event.key == Key.Escape -> recordOnTop()?.let { close -> close(); true } ?: false
                 else -> false
             }
         }.onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),
@@ -365,10 +386,11 @@ fun PhoneWorkspace(
             panels.visible = if (wide) rail == PhoneTab.Panels && record == null else shown == PhoneTab.Panels
         }
         val overScene = sceneRecord?.takeIf { !wide && shown == PhoneTab.Home }
-        val recordShown = record != null && (wide || tab != PhoneTab.Home) || overScene != null
+        val recordShown = record != null && (wide || tab.drawsRecord) || overScene != null
         // An empty stage on a shown Home draws the crew scene under the whole window, as on the iPhone; a card on stage,
-        // or another tab on a compact window, takes its place. A wide window's sidebar keeps its own panel over it.
-        val sceneShown = homeStage.isEmpty() && shown == PhoneTab.Home && overScene == null
+        // or another tab on a compact window, takes its place, and Home's plain background does on a phone whose graphics
+        // could not start the scene. A wide window's sidebar keeps its own panel over it.
+        val sceneShown = scene.draws.value && homeStage.isEmpty() && shown == PhoneTab.Home && overScene == null
         fun over(key: String, radius: androidx.compose.ui.unit.Dp) = if (sceneShown) OverScene(scene, key, radius) else null
         if (sceneShown) SceneSurface(scene.renderer, Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(palette.background))
@@ -381,7 +403,7 @@ fun PhoneWorkspace(
         @Composable
         fun side(which: PhoneTab, modifier: Modifier) {
             val open = record
-            if (open != null && (wide || which == PhoneTab.Tasks || which == PhoneTab.Activity)) {
+            if (open != null && (wide || which.drawsRecord)) {
                 RecordPane(session, open, focus, onClose = { record = null }, shows = { recordTask = it }, modifier)
             } else when (which) {
                 PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {
