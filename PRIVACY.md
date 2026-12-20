@@ -11,10 +11,10 @@ This statement covers Miko Crew's release builds from this repository. Miko Crew
 
 ## What this project receives
 
-- **Feedback you publish.** `/feedback` writes a problem or an idea, with the app's diagnostics and no personal details, and shows it to you whole. Your words reach this repository's public issues only when you publish it: through your GitHub sign-in, or by opening the filled-in issue form yourself and submitting it there. Opening the form sends nothing to this project; GitHub receives the text when you submit it.
+- **Feedback you publish.** `/feedback` writes a problem or an idea, with the app's diagnostics and no personal details, and shows it to you whole. With a GitHub sign-in, your words reach this repository's public issues only when you press publish on the draft's card. Without one, the app gives a link to this repository's issue form with the draft already in the link's address, so opening that link sends the draft to GitHub; it becomes a public issue only when you submit the form.
 - **Searching for similar issues.** Before you approve a draft, the crewmate searches this repository's public issues for a few words describing the problem. They go to GitHub, through your sign-in when you have one, and the app first refuses words that name your accounts, computers or projects.
 - **Updates.** A Mac or Linux copy installed from a release asks the release feed of the computer where your first mate lives, and tells it, with no ID, whether the copy already checked today and this month. A Windows copy reads that feed without the mark. A copy run from source or installed through Homebrew sends no mark and checks the update source its way of installing uses.
-- **Diagnostics.** The app has a Diagnostics switch for anonymous usage events. A build sends them only when it was made with a destination for them; Miko Crew's own release builds are meant to have none, and with none nothing leaves.
+- **Diagnostics.** The app has a Diagnostics switch for anonymous usage events. Whether any leave depends on the destination the running app resolves: one set when the build was made, or one set in the app's environment at launch. With no destination, or with the `INFINITARY_TELEMETRY` setting turned off, nothing leaves. Miko Crew's own release builds are meant to have no built-in destination, and Settings, Sharing shows the one in effect.
 
 ## Services that still run on Infinitary's side
 

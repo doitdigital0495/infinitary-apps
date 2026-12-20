@@ -237,7 +237,7 @@ export function ownNotice(text: string, repository: string): string {
     .replace("It sends back two things.", "It can send back two things.")
     .replace(
       "so Infinitary Labs, Inc. can see how many people use the alpha and where setup gets stuck",
-      "so the project can see how many people use the alpha and where setup gets stuck, but only when the build was made with a destination for them; a build made with none sends none",
+      "so the project can see how many people use the alpha and where setup gets stuck, but only when the running app has a destination for them, one set when the build was made or in its environment at launch; with none, nothing is sent",
     )
     .replace(
       "The second goes whatever Diagnostics says: a copy that checks Infinitary\u2019s download server for updates also tells Infinitary Labs, Inc. on that check",

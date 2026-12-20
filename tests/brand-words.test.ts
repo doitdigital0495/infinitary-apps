@@ -107,7 +107,7 @@ describe("the project's own links", () => {
       `The privacy policy is at https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`,
     );
     expect(own).toContain("It can send back two things.");
-    expect(own).toContain("only when the build was made with a destination for them");
+    expect(own).toContain("only when the running app has a destination for them");
     expect(own).toContain(
       "an installed Mac or Linux copy that checks for updates also tells the server it reads",
     );
@@ -253,7 +253,7 @@ describe("packing text outside the bundles", () => {
     const notice = readFileSync(join(root, "packaging/alpha-notice.txt"), "utf8");
     expect(notice).toContain("Miko Crew is in alpha");
     // The diagnostics sentence is conditional: a build configured with a destination still sends them.
-    expect(notice).toContain("only when the build was made with a destination for them");
+    expect(notice).toContain("only when the running app has a destination for them");
     // The project's own links, and no link to the project it was made from (the captain's ask: links go to the fork's repository).
     expect(notice).toContain(`https://github.com/${REPOSITORY}.`);
     expect(notice).toContain(`https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`);

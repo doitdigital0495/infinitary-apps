@@ -1,8 +1,9 @@
 /**
  * The labels that sort outside issues and pull requests (docs/public-ci.md,
  * "Intake"), and the one rule the two required checks share for "waiting on
- * author": a pull request waits on its author while either check fails, and
- * goes back to triage once both pass.
+ * author": a pull request waits on its author while an applicable check fails,
+ * and goes back to triage once every applicable one passes. The agreement
+ * check applies only in AGREEMENT_PROJECT.
  *
  * The workflows that run this (contributor-agreement.yml,
  * careful-review-check.yml) check out only this project's own copy of this
@@ -57,15 +58,15 @@ export async function requiredStates({ github, owner, repo, sha }) {
  * Sets "waiting on author" on an outside pull request from the required
  * statuses on its newest version, after a check wrote its own:
  *
- * - either failed: the label is added;
- * - both passed, the label is on and the event is the author's own (a push,
+ * - an applicable status failed: the label is added;
+ * - every applicable status passed, the label is on and the event is the author's own (a push,
  *   an edit, a reopening or an acceptance): it comes off, and "needs
  *   triage" goes on, so the new version is read again;
- * - otherwise nothing changes: the other check has not written yet, or a
+ * - otherwise nothing changes: another applicable check has not written yet, or a
  *   maintainer's event left the label on.
  *
  * Only the author's own event takes the label off, so a maintainer's reply
- * asking for changes keeps it although both checks pass.
+ * asking for changes keeps it although every applicable check passes.
  *
  * Each check writes its status before calling this, so of two checks running
  * at once the later reader always sees both.
