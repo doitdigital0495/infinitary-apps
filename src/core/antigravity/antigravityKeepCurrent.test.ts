@@ -43,14 +43,19 @@ function world() {
       oneActiveMigrated: [ANTIGRAVITY_PROVIDER_ID],
     }),
   );
-  const state: { next: () => Promise<UsageRead> | UsageRead; reads: number } = {
+  const state: {
+    next: () => Promise<UsageRead> | UsageRead;
+    reads: number;
+    utilization: number;
+  } = {
     reads: 0,
+    utilization: 0.2,
     next: () => ({ status: "ok", windows: [window()] }),
   };
   const window = () => ({
     windowId: "seven_day",
     status: "allowed" as const,
-    utilization: 0.2,
+    utilization: state.utilization,
     resetsAt: RESET_MS,
     at: Date.now(),
   });
@@ -124,6 +129,13 @@ describe("the home's standing Antigravity read on the quota clock", () => {
     failNext = true;
     await vi.advanceTimersByTimeAsync(TICK_MS);
     vi.setSystemTime(Date.now() + 3_000);
+    // The recovering read lands between ticks and its value reaches the broadcast
+    // at once, not on the next ordinary refresh.
+    state.utilization = 0.7;
+    await vi.advanceTimersByTimeAsync(TICK_MS);
+    await vi.advanceTimersByTimeAsync(READ_MS + 1);
+    const latest = published.at(-1)?.providers[0]?.windows.find((w) => w.id === "seven_day");
+    expect(latest?.percentRemaining).toBeCloseTo(30, 5);
     for (let tick = 0; tick < 30; tick++) await vi.advanceTimersByTimeAsync(TICK_MS);
 
     const rows = published

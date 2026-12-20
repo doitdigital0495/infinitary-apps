@@ -374,6 +374,24 @@ describe("the standing Antigravity read", () => {
     expect(world.started).toEqual(["acct_a", "acct_b", "acct_a", "acct_b"]);
   });
 
+  it("joins a working read already reading the active account instead of reading it twice", async () => {
+    let gate = Promise.resolve();
+    let open: () => void = () => {};
+    const world = standing(async () => {
+      await gate;
+      return OK;
+    });
+    gate = new Promise<void>((resolve) => (open = resolve));
+    world.subject.onTurn(true);
+    await vi.waitFor(() => expect(world.started).toEqual(["acct_a"]));
+    world.at(KEEP_CURRENT_AFTER_MS);
+    const due = world.subject.readDue();
+    open();
+    await due;
+    world.subject.onTurn(false);
+    expect(world.started).toEqual(["acct_a", "acct_b"]);
+  });
+
   it("keeps nothing for an account paused or signed out while its read was running", async () => {
     let release: (read: UsageRead) => void = () => {};
     const world = standing(() => new Promise<UsageRead>((resolve) => (release = resolve)));

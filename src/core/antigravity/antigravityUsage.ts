@@ -363,6 +363,7 @@ export class AntigravityAllowance {
   /** The batch reading now (press or due) and the accounts it covers; a later batch joins it for those. */
   private batch: { run: Promise<boolean>; ids: ReadonlySet<string> } | undefined;
   private activeInFlight: Promise<boolean> | undefined;
+  private activeInFlightId: string | undefined;
   private queue: Promise<void> | undefined;
   private lastReadAt: number | undefined;
   private running = 0;
@@ -424,10 +425,20 @@ export class AntigravityAllowance {
   private readBatch(due: (account: AntigravityAccount) => boolean): Promise<boolean> {
     if (this.halted) return Promise.resolve(false);
     const flight = this.batch;
-    const fresh = this.orderedCandidates()
-      .filter(due)
-      .filter((account) => !flight?.ids.has(account.id));
-    if (fresh.length === 0) return flight?.run ?? Promise.resolve(false);
+    const candidates = this.orderedCandidates().filter(due);
+    const joins: Promise<boolean>[] = flight ? [flight.run] : [];
+    // A working read already reading the active account counts as covering it.
+    if (this.activeInFlight && candidates.some((a) => a.id === this.activeInFlightId)) {
+      joins.push(this.activeInFlight);
+    }
+    const fresh = candidates.filter(
+      (account) => !flight?.ids.has(account.id) && account.id !== this.activeInFlightId,
+    );
+    const joined = (): Promise<boolean> =>
+      joins.length === 0
+        ? Promise.resolve(false)
+        : Promise.all(joins).then((results) => results.some(Boolean));
+    if (fresh.length === 0) return joined();
     const activeId = this.activeId();
     const queued = this.enqueue(async () => {
       let keptAny = false;
@@ -443,7 +454,9 @@ export class AntigravityAllowance {
       return keptAny;
     });
     const run = (
-      flight ? Promise.all([flight.run, queued]).then(([joined, own]) => joined || own) : queued
+      joins.length > 0
+        ? Promise.all([...joins, queued]).then((results) => results.some(Boolean))
+        : queued
     ).finally(() => {
       if (this.batch?.run === run) this.batch = undefined;
     });
@@ -549,9 +562,13 @@ export class AntigravityAllowance {
       if (kept) this.lastReadAt = (this.deps.now ?? Date.now)();
       return kept;
     }).finally(() => {
-      if (this.activeInFlight === run) this.activeInFlight = undefined;
+      if (this.activeInFlight === run) {
+        this.activeInFlight = undefined;
+        this.activeInFlightId = undefined;
+      }
     });
     this.activeInFlight = run;
+    this.activeInFlightId = account.id;
     return run;
   }
 
