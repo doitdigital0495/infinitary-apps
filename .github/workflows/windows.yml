@@ -405,8 +405,8 @@ jobs:
       - name: Start MCP servers from Runs as written on Windows
         if: ${{ !steps.reuse.outputs.run }}
         run: pnpm exec vitest run src/core/integrations/providers/mcp/windowsRuns.integration.test.ts
-      # A panel or runbook added from npm through the npm.cmd Node's own
-      # installer puts on the search path (docs/ui-plugins.md, "The one
+      # A panel or runbook added from npm through the npm.cmd that Node's
+      # own installer puts on the search path (docs/ui-plugins.md, "The one
       # plugin vehicle (Phase A)"): started through the real cmd.exe with npm's fixed words
       # only, a spec holding cmd.exe's special characters reaching npm whole,
       # and no package script running. It writes only throwaway files under

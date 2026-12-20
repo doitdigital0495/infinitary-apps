@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "other",
       "title": "Adding a panel or runbook from a package works on Windows",
-      "body": "When your first mate adds a panel or runbook from a package on Windows, it now finds the package tool installed on your computer and uses it. Before, every such add was refused, even with the tool installed the usual way. A package's own scripts still never run before you agree, and when no package tool is installed, your first mate now says so.",
+      "body": "When your first mate adds a panel or runbook from a package on Windows, it now finds the package tool installed on your computer and uses it. Before, with the tool installed the usual way, every such add was refused. A package's own scripts still never run before you agree, and when no package tool is installed, your first mate now says so.",
       "noPicture": "No screen changes: the panel or runbook is offered the same way once it is fetched.",
       "provenance": { "origin": "change" }
     }
