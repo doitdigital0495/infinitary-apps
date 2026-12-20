@@ -8,14 +8,13 @@ vi.mock("../platform", async (importOriginal) => ({
   hostPlatform: () => "win32" as const,
 }));
 
-// A stand-in for the processes the fetcher starts. `calls` records each one
-// by program and arguments, `verbatim` whether its arguments went to Windows
-// unquoted, and `hidden` whether it opens no console window. A start with
-// npm's locate words is the launcher: it runs the locate script as npm runs a
-// script, through the shell in the script's folder, telling it npm's own
-// script and runtime (`cli` and /stand-in/node) while the script's own `node`
-// is this test's, a different runtime. No other start runs anything;
-// `viewed` is what the registry lookup prints.
+// A stand-in for the processes the fetcher starts: no child and no shell.
+// `calls` records each one by program and arguments, `verbatim` whether its
+// arguments went to Windows unquoted, and `hidden` whether it opens no
+// console window. A start with npm's locate words is the launcher, answered
+// with what the running npm says about itself; which runtime that is, the
+// Windows-only pluginSource.windows.integration.test.ts proves with real
+// npm. `viewed` is what its registry lookup prints.
 const npm = vi.hoisted(() => ({
   calls: [] as string[][],
   envs: [] as Record<string, string | undefined>[],
@@ -29,63 +28,39 @@ const npm = vi.hoisted(() => ({
   cli: "/stand-in/npm/bin/npm-cli.js",
   viewed: "" as string,
 }));
-vi.mock("node:child_process", async (importOriginal) => {
-  const real = await importOriginal<typeof import("node:child_process")>();
-  const { readFileSync } = await import("node:fs");
-  const { dirname, join } = await import("node:path");
-  /** What `npm run where --silent` prints in `cwd`. */
-  const runWhere = (cwd: string) => {
-    const pkg = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8")) as {
-      scripts: { where: string };
-    };
-    return real.execSync(pkg.scripts.where, {
-      cwd,
-      encoding: "utf8",
-      env: {
-        PATH: dirname(process.execPath),
-        npm_execpath: npm.cli,
-        npm_node_execpath: "/stand-in/node",
-      },
-    });
-  };
-  return {
-    ...real,
-    execFile: (
-      file: string,
-      args: string[],
-      options: {
-        cwd: string;
-        env?: Record<string, string | undefined>;
-        windowsHide?: boolean;
-        windowsVerbatimArguments?: boolean;
-      },
-      done: (error: Error | null, result?: { stdout: string; stderr: string }) => void,
-    ) => {
-      npm.calls.push([file, ...args]);
-      npm.envs.push(options.env ?? {});
-      npm.verbatim.push(options.windowsVerbatimArguments === true);
-      npm.hidden.push(options.windowsHide === true);
-      const answer = (stdout: string) => done(null, { stdout, stderr: "" });
-      if (args.join(" ").includes("run where --silent")) answer(runWhere(options.cwd));
-      else if (
-        file === "/stand-in/node" &&
-        args[0] === "-e" &&
-        args[1]?.includes("npm-package-arg")
-      )
-        answer(
-          JSON.stringify({
-            version: npm.version,
-            type: args[3]?.startsWith("http") ? npm.urlType : npm.specType,
-            name: npm.registryName,
-            range: npm.registryRange,
-          }),
-        );
-      else if (file === "/stand-in/node" && args[0]?.endsWith("fetch-registry.cjs"))
-        answer(npm.viewed);
-      else done(new Error("stand-in npm packs nothing"));
+vi.mock("node:child_process", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:child_process")>()),
+  execFile: (
+    file: string,
+    args: string[],
+    options: {
+      env?: Record<string, string | undefined>;
+      windowsHide?: boolean;
+      windowsVerbatimArguments?: boolean;
     },
-  };
-});
+    done: (error: Error | null, result?: { stdout: string; stderr: string }) => void,
+  ) => {
+    npm.calls.push([file, ...args]);
+    npm.envs.push(options.env ?? {});
+    npm.verbatim.push(options.windowsVerbatimArguments === true);
+    npm.hidden.push(options.windowsHide === true);
+    const answer = (stdout: string) => done(null, { stdout, stderr: "" });
+    if (args.join(" ").includes("run where --silent"))
+      answer(JSON.stringify({ cli: npm.cli, node: "/stand-in/node" }));
+    else if (file === "/stand-in/node" && args[0] === "-e" && args[1]?.includes("npm-package-arg"))
+      answer(
+        JSON.stringify({
+          version: npm.version,
+          type: args[3]?.startsWith("http") ? npm.urlType : npm.specType,
+          name: npm.registryName,
+          range: npm.registryRange,
+        }),
+      );
+    else if (file === "/stand-in/node" && args[0]?.endsWith("fetch-registry.cjs"))
+      answer(npm.viewed);
+    else done(new Error("stand-in npm packs nothing"));
+  },
+}));
 
 import { configureWindowsGit } from "../windowsGit";
 import { fetchPluginSource } from "./pluginSource";

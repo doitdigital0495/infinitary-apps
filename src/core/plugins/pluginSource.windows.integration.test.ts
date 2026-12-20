@@ -25,9 +25,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
  * npm-cli.js it names, scripts off. Node's folder is reached through a
  * junction whose path has spaces and parentheses, as
  * C:\Program Files (x86)\nodejs has. npm reads only this test's own empty
- * settings files, never the account's. It runs only on Windows, in the
- * Windows check's build job (.github/workflows/windows.yml), and writes only
- * under the account's temporary folder.
+ * settings files and none of the account's npm_config_ variables. It runs
+ * only on Windows, in the Windows check's build job
+ * (.github/workflows/windows.yml), and writes only under the account's
+ * temporary folder.
  */
 
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
@@ -122,6 +123,12 @@ describe.runIf(windows)("a plugin added from npm through Windows' own npm launch
     started.length = 0;
     vi.stubEnv("PATH", [nodejs, process.env.PATH ?? ""].join(delimiter));
     vi.stubEnv("PLUGIN_SOURCE_MARKERS", markers);
+    // npm reads a setting from any variable so named, in any case, such as
+    // NPM_CONFIG_PREFIX choosing another npm or NPM_CONFIG_SCRIPT_SHELL
+    // another shell: none of the account's reaches the fetch or the control.
+    for (const key of Object.keys(process.env)) {
+      if (/^npm_config_/i.test(key)) vi.stubEnv(key, undefined);
+    }
     vi.stubEnv("npm_config_userconfig", join(root, "user.npmrc"));
     vi.stubEnv("npm_config_globalconfig", join(root, "global.npmrc"));
     return () => vi.unstubAllEnvs();
