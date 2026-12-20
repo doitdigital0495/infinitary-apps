@@ -28,7 +28,7 @@ vi.mock("node:child_process", async (importOriginal) => ({
     npm.calls.push([file, ...args]);
     const answer = (stdout: string) => done(null, { stdout, stderr: "" });
     if (args[0] === "--version") answer(npm.version);
-    else if (args[0] === "root") answer("/stand-in/root");
+    else if (args[0] === "run") answer("/stand-in/npm/bin/npm-cli.js\n");
     else if (file === "node")
       answer(JSON.stringify({ type: npm.specType, npm: npm.parserVersion ?? npm.version }));
     else done(new Error("stand-in npm packs nothing"));

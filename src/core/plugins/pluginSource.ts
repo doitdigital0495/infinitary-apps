@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
@@ -231,26 +231,47 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
 const SCRIPT_FREE_SPEC_TYPES = new Set(["tag", "version", "range", "file", "remote"]);
 
 /**
- * npm's own `npm-package-arg` reads `spec`, and the npm it comes from must be
- * the npm that reported `runningVersion`: a global npm folder holding another
- * release than the one the next `npm pack` runs would judge by the wrong
- * parser, so that answers nothing.
+ * The folder of the npm that a next `npm pack` runs: npm names its own script
+ * file to a script it runs (`npm_execpath`), so a global folder that holds a
+ * different release, as on a runner whose global prefix is elsewhere, never
+ * stands in for it. The script is one this install writes, in a folder of its own.
+ */
+async function runningNpmFolder(workDir: string): Promise<string> {
+  const locate = join(workDir, "locate-npm");
+  await mkdir(locate, { recursive: true });
+  // i18n-exempt: a script for npm to run, not words for a person
+  await writeFile(
+    join(locate, "package.json"),
+    JSON.stringify({
+      name: "locate-npm",
+      version: "0.0.0",
+      scripts: { where: "node -p process.env.npm_execpath" },
+    }),
+  );
+  const script = (await run("npm", ["run", "where", "--silent"], locate)).trim();
+  return dirname(dirname(script));
+}
+
+/**
+ * npm's own `npm-package-arg` reads `spec`, and it is the parser of the npm
+ * that reported `runningVersion`: a folder holding another release would
+ * judge by the wrong parser, so that answers nothing.
  */
 async function npmSpecType(
   spec: string,
   workDir: string,
   runningVersion: string,
 ): Promise<string | undefined> {
-  const root = (await run("npm", ["root", "-g"], workDir)).trim();
-  const parser = join(root, "npm", "node_modules", "npm-package-arg");
+  const npmFolder = await runningNpmFolder(workDir);
   // i18n-exempt: a script for node to run, not words for a person
   const read = [
-    "const arg = require(process.argv[1])(process.argv[2], process.argv[3]);",
+    "const path = require('path');",
+    "const arg = require(path.join(process.argv[1], 'node_modules', 'npm-package-arg'))(process.argv[2], process.argv[3]);",
     "const type = arg.type === 'alias' ? arg.subSpec.type : arg.type;",
-    "const npm = require(require('path').join(process.argv[1], '..', '..', 'package.json')).version;",
+    "const npm = require(path.join(process.argv[1], 'package.json')).version;",
     "console.log(JSON.stringify({ type, npm }));",
   ].join(" ");
-  const answer = JSON.parse(await run("node", ["-e", read, parser, spec, workDir], workDir)) as {
+  const answer = JSON.parse(await run("node", ["-e", read, npmFolder, spec, workDir], workDir)) as {
     type?: unknown;
     npm?: unknown;
   };
