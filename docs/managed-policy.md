@@ -423,6 +423,7 @@ An npm package also needs one registry that every such source allows it from.
 `PluginInstaller` judges an add before it fetches anything, and again when the person presses Add it on the consent card, since the policy may have changed in between.
 A git address is judged as written and again as the address the person's git settings send it to (`url.<base>.insteadOf`, read with `git ls-remote --get-url`).
 An npm pack names the chosen registry on its command line, for the package's scope too, so the person's own npm settings cannot send it elsewhere, and a pack that returns another package is refused.
+On Windows with npm older than 11, the lookup runs in npm's own libraries instead of the command line, and it takes the same registry for the package and its scope, over the person's npm settings; the name check holds after either path.
 A refusal names the key and every entry the sources list, in the tool's answer or in a note when the click is refused.
 The registry an npm item was packed from is kept with its record (`plugins.registry`).
 
