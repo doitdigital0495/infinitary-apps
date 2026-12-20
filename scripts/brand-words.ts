@@ -234,9 +234,17 @@ export function ownNotice(text: string, repository: string): string {
     .replace("https://github.com/infinitary-labs/infinitary-apps", () => page)
     .replace("https://getinfinitary.com/privacy", () => `${page}/blob/main/PRIVACY.md`)
     .replace(/ Feedback is welcome on Discord: https:\/\/discord\.gg\/\S+/, () => ` Feedback goes to ${page}/issues.`)
-    .replace("also tells Infinitary Labs, Inc. on that check", "also tells that server on that check")
+    .replace("It sends back two things.", "It can send back two things.")
     .replace(
       "so Infinitary Labs, Inc. can see how many people use the alpha and where setup gets stuck",
-      "so the project could see how many people use the alpha and where setup gets stuck, but release builds from this project are made with no destination for them, so none are sent",
+      "so the project can see how many people use the alpha and where setup gets stuck, but only when the build was made with a destination for them; a build made with none sends none",
+    )
+    .replace(
+      "The second goes whatever Diagnostics says: a copy that checks Infinitary\u2019s download server for updates also tells Infinitary Labs, Inc. on that check",
+      "The second goes whatever Diagnostics says: an installed Mac or Linux copy that checks for updates also tells the server it reads on that check",
+    )
+    .replace(
+      "so it can count the computers using Infinitary.",
+      "so it can count the computers using it; a Windows copy, and a copy run from source or installed with Homebrew, sends no such mark.",
     );
 }

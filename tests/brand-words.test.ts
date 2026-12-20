@@ -106,8 +106,16 @@ describe("the project's own links", () => {
     expect(own).toContain(
       `The privacy policy is at https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`,
     );
-    expect(own).toContain("with no ID, so it can count the computers using Infinitary.");
+    expect(own).toContain("It can send back two things.");
+    expect(own).toContain("only when the build was made with a destination for them");
+    expect(own).toContain(
+      "an installed Mac or Linux copy that checks for updates also tells the server it reads",
+    );
+    expect(own).toContain(
+      "a Windows copy, and a copy run from source or installed with Homebrew, sends no such mark",
+    );
     expect(own).not.toContain("so Infinitary Labs, Inc. can see");
+    expect(own).not.toContain("tells Infinitary Labs");
   });
 });
 
@@ -244,17 +252,15 @@ describe("packing text outside the bundles", () => {
     expect(command).toContain("infinitary-axi");
     const notice = readFileSync(join(root, "packaging/alpha-notice.txt"), "utf8");
     expect(notice).toContain("Miko Crew is in alpha");
-    // The diagnostics sentence says where release builds send them, not that the company reads them.
-    expect(notice).toContain(
-      "release builds from this project are made with no destination for them",
-    );
+    // The diagnostics sentence is conditional: a build configured with a destination still sends them.
+    expect(notice).toContain("only when the build was made with a destination for them");
     // The project's own links, and no link to the project it was made from (the captain's ask: links go to the fork's repository).
     expect(notice).toContain(`https://github.com/${REPOSITORY}.`);
     expect(notice).toContain(`https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`);
     expect(notice).not.toContain("infinitary-labs/infinitary-apps");
     expect(notice).not.toContain("getinfinitary.com");
     expect(notice).not.toContain("discord.gg");
-    expect(notice).toContain("also tells that server on that check");
+    expect(notice).toContain("also tells the server it reads on that check");
   });
 
   // The plan's "Android label Miko Crew": the real manifest and an English and a German strings.xml, packed.

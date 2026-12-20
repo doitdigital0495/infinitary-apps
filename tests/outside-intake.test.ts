@@ -337,6 +337,16 @@ describe("waiting on author from the required checks", () => {
     expect(api.writes()).toBe(0);
   });
 
+  it("waits on no contributor agreement in a fork, which never writes one", async () => {
+    // The fork asks for no agreement (docs/public-ci.md, "The contributor agreement check"); its Careful check alone clears the label.
+    const api = pullWithStatuses([WAITING], [{ context: careful, state: "success" }]);
+    const inFork = { ...pushed(), repo: { owner: "miko", repo: "miko-crew" } };
+    expect(await syncWaiting({ github: api.github, context: inFork })).toBe("back to triage");
+    expect([...api.labels]).toEqual([NEEDS_TRIAGE]);
+    const upstream = pullWithStatuses([WAITING], [{ context: careful, state: "success" }]);
+    expect(await syncWaiting({ github: upstream.github, context: pushed() })).toBe("unchanged");
+  });
+
   it("takes the label off once when both checks clear it at the same time", async () => {
     const api = pullWithStatuses(
       [WAITING, NEEDS_TRIAGE],

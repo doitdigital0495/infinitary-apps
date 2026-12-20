@@ -23,8 +23,8 @@ export const BRAND_REPOSITORY_PAGE = `https://github.com/${BRAND_REPOSITORY}`;
 
 /**
  * Whether this build stands apart from the project it was made from: it asks
- * for no star on it, names none of its social accounts and says its update
- * check reads only the home's own feed (docs/fork-brand.md, "Links").
+ * for no star on it, names none of its social accounts and says which
+ * copies read the home's own update feed and send its mark (docs/fork-brand.md, "Links").
  */
 export const BRAND_DETACHED = true;
 
