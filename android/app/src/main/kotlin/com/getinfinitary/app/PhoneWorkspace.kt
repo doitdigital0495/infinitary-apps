@@ -1,5 +1,6 @@
 package com.getinfinitary.app
 
+import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.PredictiveBackHandler
@@ -75,11 +76,13 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -361,7 +364,7 @@ fun PhoneWorkspace(
                 event.key == Key.Escape -> recordOnTop()?.let { close -> close(); true } ?: false
                 else -> false
             }
-        }.onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),
+        }.backLeavesPastAViewInside(LocalView.current, keys).onFocusChanged { holdsFocus = it.hasFocus }.focusRequester(keys).focusable(),
     ) {
         val wide = PhoneLayout.wide(maxWidth.value.toInt(), maxHeight.value.toInt())
         val shown = if (wide) PhoneTab.Home else tab
@@ -530,6 +533,20 @@ fun PhoneWorkspace(
         PhoneSheet.Filter -> FilterSheet(session, focus, frosted, filterFromKeys, onClose = { sheet = PhoneSheet.None })
         PhoneSheet.Conversation -> ConversationSheet(session, focus, frosted, onClose = { sheet = PhoneSheet.None })
     }
+}
+
+/**
+ * Lets a Back press that nothing took go on to the system while an Android view inside [window] holds the focus, such as
+ * a panel's page or a card's body after a tap, so one press leaves the app as it does before the tap. Compose would spend
+ * the press's down on moving the focus out of that view to [keys] (Back is `FocusDirection.Exit` to it) and leave the
+ * system nothing; with the focus already on [keys], Compose has nowhere further out to move it. The view sees the key
+ * first and keeps one it takes. A Compose field keeps Compose's way: Back leaves the field first.
+ */
+internal fun Modifier.backLeavesPastAViewInside(window: View, keys: FocusRequester): Modifier = onKeyEvent { event ->
+    if (event.key == Key.Back && event.type == KeyEventType.KeyDown && window.findFocus().let { it != null && it !== window }) {
+        keys.requestFocus()
+    }
+    false
 }
 
 /**
