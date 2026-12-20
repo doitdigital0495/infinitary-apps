@@ -1712,3 +1712,31 @@ describe("the Android release app in a fork release", () => {
     ).toThrow(`missing ${names.androidApk}`);
   });
 });
+
+// Each job that runs scripts/fork-release.ts from a sparse checkout of the workflow's own tooling must also
+// check out the files that script imports, or the job stops on a missing module.
+describe("the release tooling checkouts", () => {
+  const workflow = loadYamlFile(".github/workflows/fork-release.yml") as {
+    jobs: Record<string, { steps?: { with?: Record<string, unknown> }[] }>;
+  };
+  const imports = (file: string) =>
+    [...read(file).matchAll(/from "\.\.?\/([^"]+\.ts)"/g)].map((m) => m[1]);
+  it("lists every local file scripts/fork-release.ts imports wherever it lists the script", () => {
+    const wanted = imports("scripts/fork-release.ts");
+    expect(wanted).toContain("src/shared/brand.ts");
+    let seen = 0;
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      for (const step of job.steps ?? []) {
+        const sparse = String(step.with?.["sparse-checkout"] ?? "")
+          .split("\n")
+          .map((l) => l.trim());
+        if (!sparse.includes("scripts/fork-release.ts")) continue;
+        seen += 1;
+        for (const file of [...wanted, "packaging/brand.json"]) {
+          expect(sparse, `${name} checks out ${file}`).toContain(file);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(2);
+  });
+});

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { centreOf, joinedScreenProblems, showsText } from "../scripts/android-update-check.ts";
+import { BRAND_NAME } from "../src/shared/brand.ts";
 
 // scripts/android-update-check.ts reads the updated app through `uiautomator dump` (docs/android.md, "Fork releases").
 // The dumps below have the shape uiautomator writes: one <node> per element, the Compose test tag as its resource id.
@@ -61,5 +62,13 @@ describe("reading the updated app from outside", () => {
       "The app asks to join again.",
       "The app shows no Home tab.",
     ]);
+  });
+
+  // A release built under the name setting shows the setting's name on the first screen.
+  it("refuses a phone that asks to join again under the fork's name too", () => {
+    const branded = dump(
+      node(`text="Welcome aboard ${BRAND_NAME}" resource-id="" bounds="[40,300][1040,380]"`),
+    );
+    expect(joinedScreenProblems(branded)).toContain("The app asks to join again.");
   });
 });

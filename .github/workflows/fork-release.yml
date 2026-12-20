@@ -276,6 +276,8 @@ jobs:
             scripts/android-alignment.ts
             scripts/fork-release.ts
             src/shared/semver.ts
+            src/shared/brand.ts
+            packaging/brand.json
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -296,6 +298,10 @@ jobs:
       - id: code
         name: Work out the version code
         run: echo "version_code=$(node .release-tooling/scripts/fork-release.ts android-version-code --version "$VERSION")" >> "$GITHUB_OUTPUT"
+
+      # The label and strings the Gradle build packs take the name here, in this disposable checkout.
+      - name: Apply the name setting to packed text
+        run: node scripts/brand.ts pack
 
       - name: Build the release app
         working-directory: android

@@ -11,6 +11,7 @@ The swap happens as the app is built and packed, only in a fork release build, s
   It swaps the shown word in each module of `src/` after the other transforms, except `src/shared/plugins/frameScript.ts`: a fixed CSP hash pins that script's bytes, so any swap there, even in a comment, keeps the frame realm's bridge from running.
 - `scripts/brand-words.ts` holds the swap: `swapBrand` and the matching `leftovers`.
 - `scripts/brand.ts pack` swaps the text outside the bundles in the build's checkout: `resources/runbooks`, `resources/axi-bin` (messages only, never a comment), `packaging/alpha-notice.txt`, the Linux launcher (`packaging/linux/launcher/infinitary`, which answers `--version` itself), the secrets policy's prompt words (`packaging/linux/polkit`), the release notes catalog and the Android strings and label.
+- The `android` job of `fork-release.yml` runs the pack step before building the release app, so the launcher label and strings read the setting's name; `scripts/android-update-check.ts` accepts the join screen under either name.
 - `scripts/brand.ts builder-args win|linux` prints the electron-builder options that name the Windows installer and Start menu entry and the Linux desktop entry.
 - `scripts/brand.ts check --app <resources folder>` reads the packed app's `app.asar` and loose resources and exits 1 naming each shown "Infinitary" the swap skipped.
   It skips the "before the Infinitary rename" comments of the pinned frame script, which no swap touches.

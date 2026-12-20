@@ -17,6 +17,7 @@ import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { adb, portsOf, startHome, stopHome } from "./android-journeys.ts";
+import { BRAND_NAME } from "../src/shared/brand.ts";
 import { androidVersionCode } from "./fork-release.ts";
 
 const PACKAGE = "com.getinfinitary.app";
@@ -38,13 +39,20 @@ export function showsText(dump: string, text: string): boolean {
   return (dump.match(/<node [^>]*>/g) ?? []).some((node) => node.includes(`text="${text}"`));
 }
 
+/** The first screen that asks to join, under the source's name or the fork's, since a release may carry either. */
+export function showsJoinScreen(dump: string): boolean {
+  return [...new Set(["Infinitary", BRAND_NAME])].some((name) =>
+    showsText(dump, `Welcome aboard ${name}`),
+  );
+}
+
 /**
  * What a phone that is still joined shows on opening: the tab bar and the computer's cards, never the first screen
  * that asks to join.
  */
 export function joinedScreenProblems(dump: string): string[] {
   const problems: string[] = [];
-  if (showsText(dump, "Welcome aboard Infinitary")) problems.push("The app asks to join again.");
+  if (showsJoinScreen(dump)) problems.push("The app asks to join again.");
   if (!centreOf(dump, "tab-home")) problems.push("The app shows no Home tab.");
   return problems;
 }
@@ -147,7 +155,7 @@ async function main() {
 
     // 3. The updated app opens joined, reads the home's cards and lists its tasks.
     adb("shell", "monkey", "-p", PACKAGE, "-c", "android.intent.category.LAUNCHER", "1");
-    const home = await waitForScreen((dump) => centreOf(dump, "tab-home") !== null || showsText(dump, "Welcome aboard Infinitary"), 90, pictures, "release-home");
+    const home = await waitForScreen((dump) => centreOf(dump, "tab-home") !== null || showsJoinScreen(dump), 90, pictures, "release-home");
     picture(pictures, "release-home");
     const problems = joinedScreenProblems(home);
     if (problems.length > 0) throw new Error(`The updated app lost its join: ${problems.join(" ")}`);
