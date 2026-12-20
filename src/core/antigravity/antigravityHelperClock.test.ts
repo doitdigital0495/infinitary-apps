@@ -65,9 +65,6 @@ async function start() {
     onAllowance: published,
     antigravity: { readUsage, program: () => undefined },
   });
-  // The model-list pass the service starts for a new account writes into the
-  // folder; it finishes before the test's work begins.
-  await accounts.readModels?.("acct_1");
   return { accounts, published, reads: () => reads };
 }
 
@@ -85,7 +82,6 @@ it("reads an Antigravity account on its allowance tick and stops reading once cl
   await accounts.readAllowance("demand");
   expect(reads()).toBe(afterTick);
   expect(published.mock.calls.length).toBe(publishedBefore);
-  await accounts.readModels?.("acct_1");
 });
 
 it("publishes nothing from a read that was running when it closed", async () => {
@@ -104,5 +100,4 @@ it("publishes nothing from a read that was running when it closed", async () => 
   const listed = vi.spyOn(accounts.vault, "list");
   await accounts.readAllowance("pushed");
   expect(listed).not.toHaveBeenCalledWith(ANTIGRAVITY_PROVIDER_ID);
-  await accounts.readModels?.("acct_1");
 });
