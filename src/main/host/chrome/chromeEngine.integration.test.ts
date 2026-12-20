@@ -46,7 +46,9 @@ import { findChrome } from "./findChrome";
  * real: the Chrome installed on this computer, a local site, and the
  * browser's own connection guard. Each case is a promise the plan makes of
  * the engine. A computer without Chrome has nothing to drive, so the file
- * is a probe and its cases say so rather than pass.
+ * is a probe and its cases that drive Chrome say so rather than pass. The
+ * four cases of a Chrome that cannot open the browser run on every computer,
+ * Chrome or not, with stand-ins.
  */
 
 // Each case starts its own Chrome (docs/test-cohorts.md budget).
@@ -60,19 +62,30 @@ vi.setConfig({ testTimeout: 15_000 });
  * so on every computer, so a run anywhere checks the start Windows takes.
  * Every other spawn goes through untouched.
  */
-const standInChromes = vi.hoisted(() => new Set<string>());
+const standInChromes = vi.hoisted(() => ({
+  scripts: new Set<string>(),
+  running: [] as ChildProcess[],
+}));
 vi.mock("node:child_process", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:child_process")>();
   const passOn = actual.spawn as (...args: unknown[]) => ChildProcess;
   return {
     ...actual,
     spawn: (file: string, ...rest: unknown[]): ChildProcess => {
-      if (!standInChromes.has(file)) return passOn(file, ...rest);
+      if (!standInChromes.scripts.has(file)) return passOn(file, ...rest);
       const [args, options] = rest as [readonly string[], SpawnOptions];
-      return actual.spawn(process.execPath, [file, ...args], options);
+      const child = actual.spawn(process.execPath, [file, ...args], options);
+      standInChromes.running.push(child);
+      return child;
     },
   };
 });
+
+/** Once `child` has exited; one already gone has no exit event left to wait for. */
+function exited(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
+  return new Promise((resolve) => child.once("exit", () => resolve()));
+}
 
 /**
  * A stand-in Chrome in `dir` that runs `source` once it has left a `started`
@@ -83,7 +96,7 @@ function standInChrome(dir: string, source: string): string {
   const path = join(dir, "chrome.cjs");
   const started = JSON.stringify(join(dir, "started"));
   writeFileSync(path, `require("node:fs").writeFileSync(${started}, "");\n${source}\n`);
-  standInChromes.add(path);
+  standInChromes.scripts.add(path);
   return path;
 }
 
@@ -330,6 +343,8 @@ const guards: ConnectionGuardHandle[] = [];
 afterEach(async () => {
   // Chrome lets go of its profile only when it exits, before the scratch folder goes.
   await Promise.all(engines.splice(0).map((engine) => engine.stop()));
+  // A stand-in started in its own folder, which Windows keeps while it runs.
+  await Promise.all(standInChromes.running.splice(0).map(exited));
   for (const guard of guards.splice(0)) guard.close();
 });
 
@@ -1315,13 +1330,17 @@ describe("a computer whose Chrome cannot open the browser", () => {
     await expect(none.open(open)).rejects.toMatchObject({ reason: "not-installed" });
   });
 
-  /** A stand-in Chrome that answers its pipe as a Chrome of `product` would, or ends at once. */
+  /**
+   * A stand-in Chrome that answers its pipe as a Chrome of `product` would,
+   * ending at Browser.close as Chrome does, or ends at once.
+   */
   function standIn(dir: string, product: string | undefined): string {
     const answer = product
       ? `const out = require("node:fs").createWriteStream(null, { fd: 4 });
 require("node:fs").createReadStream(null, { fd: 3 }).on("data", (chunk) => {
   for (const text of chunk.toString().split("\\0").filter(Boolean)) {
-    const { id } = JSON.parse(text);
+    const { id, method } = JSON.parse(text);
+    if (method === "Browser.close") process.exit(0);
     out.write(JSON.stringify({ id, result: { product: ${JSON.stringify(product)} } }) + "\\0");
   }
 });`
