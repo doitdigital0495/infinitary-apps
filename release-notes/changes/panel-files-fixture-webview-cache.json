@@ -1,0 +1,7 @@
+{
+  "entries": [],
+  "exclusions": [{
+    "id": "panel-files-fixture-webview-cache",
+    "reason": "Internal: the panel-files test fixture's page and its shelf card swap their root when their Show rows arrive, so the Android 15 emulator's older System WebView no longer keeps those buttons out of the accessibility tree the panel files journey presses them through; nothing a person sees changes."
+  }]
+}

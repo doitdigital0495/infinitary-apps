@@ -56,7 +56,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     A 401 there is the GitHub sign-in itself refused, so it is `auth_required` with `refresh_token_lapsed`, the proof that may say "sign in again", and `fetchQuota.ts` tries no renewal after that reason; a 403 stays `unavailable`.
     An answer with nothing metered is `not_measured` with `COPILOT_NO_WINDOW_DETAIL`; one without `quota_snapshots` is `schema_unrecognized`.
     No typed cut-off is read from Copilot's refusals yet: the meter's reset is the only hold.
-    `INFINITARY_COPILOT_USAGE_URL` is its dev/e2e endpoint override, gated like the others.
+    `INFINITARY_COPILOT_USAGE_URL` is its dev/e2e endpoint override, gated like the others, and `tests/e2e/launch.ts` points it at a port nothing listens on.
 - Quota math (dogfood fix 2026-09-01): `src/shared/quotaSignals.ts` is the ONE home of derived quota math - pace/reserve/burnMultiple, runway projection, spendPriority, per-provider scope bounding.
   `quotaSignals.test.ts` pins constructed readings whose expected values are worked out by hand from those formulas.
   Signals are recomputed from a snapshot's cycle evidence (`resetsAtMs`/`windowSeconds` on windows) at read time, never persisted.

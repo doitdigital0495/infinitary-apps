@@ -347,6 +347,16 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhonePanels.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsPlace.swift",
   ] },
+  // The test home's panel controls and the fixture panels they copy, owned by the parts whose tests call those
+  // controls: panels seeds every phone-panels fixture and the runbook's reading list, project-filter the tally and the
+  // reading list (panel-seed, panel-runbook-on), and panels-files the reports fixture (panel-reports-seed).
+  { parts: [...family("panels"), "project-filter"], files: ["tests/helpers/phonePanels.ts"] },
+  { parts: ["panels"], files: ["tests/fixtures/phone-panels/"] },
+  { parts: ["panels", "project-filter"], files: [
+    "tests/fixtures/phone-panels/phone-tally/",
+    "tests/fixtures/panel-cards/reading-list/",
+  ] },
+  { parts: ["panels-files"], files: ["tests/fixtures/panel-files/reports/"] },
   // INF-3563: the Settings list reads its five computer rows in the join-read part too, so what answers them is
   // both parts'; each page's own drawing is the settings part's.
   { parts: [...family("settings"), "join-read"], files: [

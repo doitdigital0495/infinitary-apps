@@ -1,11 +1,11 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { commitMessage } from "../scripts/batch-regenerate.ts";
 import { stableReleases } from "../scripts/docs-site-whats-new.ts";
-import { run } from "../scripts/release-notes";
+import { ledgerProblems, run } from "../scripts/release-notes";
 import { stableChanges } from "../scripts/x-announcement-draft.ts";
 import { webpBytes } from "./helpers/images";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -908,6 +908,19 @@ describe("published manifests", () => {
     });
     expect(() => f.cli("manifest", "--version", "1.0.0", "--write")).toThrow(/never rewritten/);
     expect(f.cli("validate")).toContain("consistent");
+  });
+
+  // Intent: the manifest name check reads each file's own name on Windows and
+  // POSIX paths alike. The Windows half needs a Windows run; this owns the refusal.
+  it("refuses a manifest file not named for its version, naming it by its ledger path", () => {
+    const { f } = released();
+    renameSync(
+      join(f.dir, "release-notes/releases/1.0.0.json"),
+      join(f.dir, "release-notes/releases/1.0.1.json"),
+    );
+    expect(ledgerProblems(f.dir)).toEqual([
+      "release-notes/releases/1.0.1.json: a manifest is named for its version",
+    ]);
   });
 
   it("refuses a later edit that moves an entry into or out of a published release", () => {

@@ -79,6 +79,22 @@ describe("which Android journeys a change reaches", () => {
     ).toEqual([]);
   });
 
+  // INA-366: a change only to the desk fixture reached no Android journey, so the panels journey that draws it ran
+  // only when its author named the part. The test home's panel controls and the fixture panels they copy reach the
+  // journeys that call those controls; the batch's check, which runs no journey, still skips them.
+  it.for([
+    ["tests/fixtures/phone-panels/phone-desk/panel.tsx", ["panels"]],
+    ["tests/fixtures/phone-panels/phone-desk/manifest.json", ["panels"]],
+    ["tests/fixtures/phone-panels/phone-tally/server.ts", ["panels"]],
+    ["tests/fixtures/phone-panels/phone-shy/panel.tsx", ["panels"]],
+    ["tests/fixtures/panel-cards/reading-list/panel.tsx", ["panels"]],
+    ["tests/fixtures/panel-files/reports/kept.ts", ["panels-files"]],
+    ["tests/helpers/phonePanels.ts", ["panels", "panels-files"]],
+  ] as const)("reaches the journeys that seed %s, and the batch skips it", ([path, expected]) => {
+    expect(journeyReach([path]).parts).toEqual(expected);
+    expect(batchRunsAndroid([path])).toBe(false);
+  });
+
   it("reaches every part for the app's code, a phone generator, or an unreadable change", () => {
     const every = ["words", "join-read"];
     expect(

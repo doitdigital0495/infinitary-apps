@@ -3,7 +3,7 @@ source:
   start:
     "97a4321c6dc93ec5"
   "#a-tasks-own-browser":
-    "d4cc7135831250fe"
+    "78b71378192623d3"
   "#how-it-finds-pages":
     "07592330cd06580f"
   "#watch-it-work":
@@ -50,6 +50,7 @@ Quando o Google Chrome ou o Microsoft Edge está instalado nesse computador, o n
 Em um computador que sua organização gerencia, o administrador pode exigir o Chrome ou o Edge: então cada navegador começa com um perfil novo sob a política de navegador da organização e, se nenhum puder ser usado, o navegador não abre, e o tripulante e a aba Navegador dizem por quê.
 A janela dele continua minimizada, e as imagens que o tripulante tira da página nunca a trazem para a sua tela.
 Ela pode aparecer por um instante quando um site abre uma segunda página, e no Linux também quando o navegador abre.
+No Linux, um clique na página também pode trazê-la para a frente e dar a ela o teclado, e então o Infinitary pede ao Chrome que a minimize de novo.
 Nada que uma página peça se abre no seu próprio navegador ou em outro app.
 Um login que tenta abrir um app do seu computador, como um autenticador, também é recusado.
 Enquanto você tem o controle, a linha abaixo da barra de endereço avisa: faça login de outro jeito, como com um código.

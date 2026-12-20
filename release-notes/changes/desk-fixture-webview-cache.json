@@ -1,0 +1,7 @@
+{
+  "entries": [],
+  "exclusions": [{
+    "id": "desk-fixture-webview-cache",
+    "reason": "Internal: the phone journeys' desk fixture swaps its grid when its Queue button appears, so the Android 15 emulator's older System WebView no longer keeps the button out of the accessibility tree the Panels journey presses it through; nothing a person sees changes."
+  }]
+}

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "panel-lib-test-windows-paths",
+      "reason": "Test-only: the frame scheme's panel and lib host tests read the lib's files from a scratch folder through the handler's own reader, so they also pass on Windows, where joined paths use backslashes; the app itself is unchanged."
+    }
+  ]
+}

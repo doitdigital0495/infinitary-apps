@@ -11,6 +11,7 @@ import {
 import { CODE_STEP_WORDS, COPILOT_PROVIDER_ID } from "../../src/shared/providers";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
+import { startStubCopilot } from "./copilotAllowance";
 import { type LaunchedApp, launchApp } from "./launch";
 import { minimumWindowSize, resizeWindow } from "./layout";
 import { windowShot } from "./pictures";
@@ -236,7 +237,13 @@ test("signing in again to a GitHub Enterprise Copilot account asks nothing it al
     {},
     { mode: 0o600 },
   );
-  const launched = await launchApp({ userDataDir });
+  // The row offers Sign in once its allowance read is refused, and the app
+  // asks as it starts, before `standInGitHub` can answer in its place.
+  const allowance = await startStubCopilot("gho_stand_in");
+  const launched = await launchApp({
+    userDataDir,
+    env: { INFINITARY_COPILOT_USAGE_URL: allowance.url },
+  });
   try {
     const { page } = launched;
     await standInGitHub(launched);
@@ -262,5 +269,6 @@ test("signing in again to a GitHub Enterprise Copilot account asks nothing it al
     expect(stored).toMatchObject({ refresh: "gho_stand_in", enterpriseUrl: ENTERPRISE });
   } finally {
     await launched.close();
+    await new Promise<void>((resolve) => allowance.server.close(() => resolve()));
   }
 });
