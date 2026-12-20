@@ -43,6 +43,11 @@ on:
         required: false
         type: string
         default: '1'
+      brand:
+        description: Build under the name in packaging/brand.json, as the fork's releases do (docs/fork-brand.md); false keeps the source's own name
+        required: false
+        type: boolean
+        default: false
       update_check:
         description: Build two unsigned test versions per channel that read their releases from the clean machine's own feed, and check the app's own update between them there instead of the installer check (docs/windows.md, "The update check")
         required: false
@@ -367,6 +372,8 @@ jobs:
         if: ${{ !steps.reuse.outputs.run }}
         env:
           INFINITARY_RELEASE_VERSION: ${{ inputs.version }}
+          # The shown word is swapped as the bundles are built (scripts/brand-vite.ts).
+          INFINITARY_BRAND: ${{ inputs.brand && 'apply' || '' }}
       # The administrator policy reader against Windows' own registry, reg.exe
       # and PowerShell (docs/managed-policy.md, "Sources"), here because this
       # is the one job that runs the project on Windows whenever a batch
@@ -483,22 +490,34 @@ jobs:
         with:
           go-version-file: tailscale-helper/go.mod
           cache-dependency-path: tailscale-helper/go.sum
+      # The text a bundle never holds takes the name here, in this disposable checkout.
+      - name: Apply the name setting to packed text
+        if: ${{ inputs.brand && !inputs.update_check && !steps.reuse.outputs.run }}
+        run: node scripts/brand.ts pack
       - name: Build the installer
         id: installer
         if: ${{ !inputs.update_check && !steps.reuse.outputs.run }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          BRAND: ${{ inputs.brand }}
         run: |
           node scripts/build-tailscale.ts --target=win32-x64
           node .release-tooling/.github/actions/electron-download/zips.mjs win32 x64
           # The targets and both names come from this workflow, not only the
           # source's electron-builder.win.yml: a release cut from a commit
           # before the zip existed builds and publishes both files too.
+          # The files keep their build names here (the fork release renames them
+          # when it assembles its downloads); the Start menu and installer
+          # carry the name setting's.
+          brand_args=()
+          if [[ "$BRAND" == "true" ]]; then brand_out="$(node scripts/brand.ts builder-args win)"; mapfile -t brand_args <<< "$brand_out"; fi
           pnpm exec electron-builder --win nsis zip --x64 --config electron-builder.win.yml --publish never \
-            -c.extraMetadata.version="$VERSION" \
+            -c.extraMetadata.version="$VERSION" "${brand_args[@]}" \
             -c.nsis.artifactName='Infinitary-${version}-windows-${arch}-setup.${ext}' \
             -c.win.artifactName='Infinitary-${version}-windows-${arch}.zip' \
             -c.electronDownload.cache="$electron_config_cache" -c.electronDownload.isVerifyChecksum=false
+          # A shown "Infinitary" left in the packed app fails the build.
+          if [[ "$BRAND" == "true" ]]; then node scripts/brand.ts check --app dist/win-unpacked/resources; fi
           installer="dist/Infinitary-${VERSION}-windows-x64-setup.exe"
           zip="dist/Infinitary-${VERSION}-windows-x64.zip"
           [[ -f "$installer" && -f "$zip" ]] || { echo 'the build did not produce the installer and the zip' >&2; ls dist >&2; exit 1; }

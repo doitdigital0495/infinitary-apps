@@ -236,6 +236,80 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     expect(check.code).toBe(0);
   });
 
+  it("mirrors a release made before the rename under its Infinitary names, and one made after under the name setting's", async () => {
+    const home = await standIn();
+    const version = "0.8.19-alpha.9001";
+    const now = expectedAssetNames(version);
+    const before = expectedAssetNames(version, "previous");
+    expect(now.windowsExe).toBe(`Miko-Crew-${version}-windows-x64-setup.exe`);
+    expect(now.deb).toBe(`infinitary-${version}-linux-amd64.deb`);
+    home.releases.unshift({ tag_name: `v${version}`, draft: false });
+    const bundle = buildBundle(version);
+    const renamed: [string, string][] = [
+      [now.windowsExe, before.windowsExe],
+      [now.windowsZip, before.windowsZip],
+    ];
+    const rename = (text: string) =>
+      renamed.reduce((out, [from, to]) => out.replaceAll(from, to), text);
+    await repack(bundle, version, (tree) => {
+      const folder = join(tree, "releases", `v${version}`);
+      for (const [from, to] of renamed) {
+        writeFileSync(join(folder, to), readFileSync(join(folder, from)));
+        writeFileSync(
+          join(folder, `${to}.sha256`),
+          rename(String(readFileSync(join(folder, `${from}.sha256`)))),
+        );
+        rmSync(join(folder, from));
+        rmSync(join(folder, `${from}.sha256`));
+      }
+      const feed = join(tree, "feeds/infinitary-builds.json");
+      writeFileSync(feed, rename(String(readFileSync(feed))));
+      bundle.set("infinitary-builds.json", readFileSync(feed));
+    });
+    for (const [from, to] of renamed) {
+      bundle.set(to, bundle.get(from) as Buffer);
+      bundle.delete(from);
+    }
+    const manifest = JSON.parse(rename(String(bundle.get("fork-release-manifest.json"))));
+    bundle.set("fork-release-manifest.json", Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
+    resign(bundle);
+    home.bundles.set(`v${version}`, bundle);
+
+    const synced = await home.sh("sync.sh");
+    expect(synced.out).toContain(`Installed v${version}`);
+    expect(synced.code).toBe(0);
+    expect(readdirSync(join(home.root, "releases", `v${version}`)).sort()).toEqual(
+      [before.deb, before.windowsExe, before.windowsZip]
+        .flatMap((name) => [name, `${name}.sha256`])
+        .sort(),
+    );
+
+    // The same release with a package under one generation's name and the rest under the other's is refused.
+    const mixed = buildBundle("0.8.19-alpha.9002");
+    const mixedNames = expectedAssetNames("0.8.19-alpha.9002", "previous");
+    mixed.set(
+      mixedNames.windowsZip,
+      mixed.get(expectedAssetNames("0.8.19-alpha.9002").windowsZip) as Buffer,
+    );
+    mixed.delete(expectedAssetNames("0.8.19-alpha.9002").windowsZip);
+    mixed.set(
+      "fork-release-manifest.json",
+      Buffer.from(
+        String(mixed.get("fork-release-manifest.json")).replaceAll(
+          expectedAssetNames("0.8.19-alpha.9002").windowsZip,
+          mixedNames.windowsZip,
+        ),
+      ),
+    );
+    resign(mixed);
+    home.releases.unshift({ tag_name: "v0.8.19-alpha.9002", draft: false });
+    home.bundles.set("v0.8.19-alpha.9002", mixed);
+    const refused = await home.sh("sync.sh");
+    expect(refused.code).not.toBe(0);
+    expect(refused.out).toContain("Refused v0.8.19-alpha.9002");
+    expect(readdirSync(join(home.root, "releases"))).toEqual([`v${version}`]);
+  });
+
   // docs/android.md, "Fork releases": the home serves the phone app's file at android/infinitary.apk.
   describe("the Android file", () => {
     const first = "0.8.19-alpha.9001";

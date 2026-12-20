@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { build, type Plugin, type Rollup, runnerImport } from "vite";
+import { brandPlugin } from "./brand-vite";
 import { inlineCatalogPlugin } from "./generate-messages";
 import {
   BUILTIN_FRAME_PANELS,
@@ -70,7 +71,7 @@ export async function buildFrameLib(root: string, outDir: string): Promise<Recor
     // A frame's document speaks its language from its first draw, so the lib
     // keeps every language of the few messages it words, with nothing to load
     // (docs/i18n.md, "The catalog").
-    plugins: [react(), inlineCatalogPlugin(root)],
+    plugins: [react(), inlineCatalogPlugin(root), brandPlugin(root, { chunks: true })],
     // electron-vite dev sets NODE_ENV=development before this build, and
     // Vite then compiles JSX to React's development-only `jsxDEV`, which the
     // production React below leaves undefined: every panel threw. The lib's

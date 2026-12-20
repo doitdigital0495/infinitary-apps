@@ -14,6 +14,7 @@ import {
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { brandAssetNames } from "@shared/brand";
 import type { DeviceChip } from "@shared/devices";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
@@ -93,7 +94,7 @@ const LINUX_ASSET_NAMES: Record<
 > = {
   x64: {
     appimage: (version) => `infinitary-${version}-linux-x86_64.AppImage`,
-    deb: (version) => `infinitary-${version}-linux-amd64.deb`,
+    deb: (version) => brandAssetNames(version).linuxDeb,
   },
   arm64: {
     appimage: (version) => `infinitary-${version}-linux-arm64.AppImage`,
@@ -105,7 +106,7 @@ const LINUX_ASSET_NAMES: Record<
 export function publishedAssetName(version: string, want: PublishedWant): string | null {
   if (want.kind === "zip" && want.system === "macos") return `Infinitary-${version}-universal.zip`;
   if (want.kind === "zip" && want.system === "windows" && want.chip === "x64")
-    return `Infinitary-${version}-windows-x64.zip`;
+    return brandAssetNames(version).windowsZip;
   if (
     want.system === "linux" &&
     (want.chip === "x64" || want.chip === "arm64") &&
