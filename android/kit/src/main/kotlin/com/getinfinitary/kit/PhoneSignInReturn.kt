@@ -82,7 +82,8 @@ class PhoneSignInReturnListener private constructor(
             val read = try { input.read(buffer, 0, minOf(buffer.size, HEAD_BYTES - head.size())) } catch (_: IOException) { return null }
             if (read < 0) return null
             head.write(buffer, 0, read)
-            val text = head.toString(Charsets.UTF_8)
+            // ByteArrayOutputStream.toString(Charset) came in Android 13; the charset's name reads the same on Android 10.
+            val text = head.toString(Charsets.UTF_8.name())
             val end = text.indexOf("\r\n\r\n")
             if (end >= 0) return text.substring(0, end)
         }

@@ -20,7 +20,19 @@ export type AndroidPartRow = {
    * journey starts it, so the runner forwards each port `standby-state` names while the class runs.
    */
   standby?: boolean;
+  /** The emulator's API level, when it is not the check's own `JOURNEY_API`, such as Android 10's `OLDEST_API`. */
+  api?: number;
 };
+
+/** The API level of the check's emulator, Android 16. */
+export const JOURNEY_API = 36;
+
+/**
+ * Android 10, the oldest Android the app supports (`minSdk`). The kit builds against the JDK rather than Android's own
+ * classes, so a JDK method Android added later builds and runs on the newer emulator, then fails on a phone that lacks
+ * it; only an emulator of an older level sees that.
+ */
+export const OLDEST_API = 29;
 
 const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TaskListJourney.kt";
 const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
@@ -98,6 +110,11 @@ export const ANDROID_PARTS = [
   { name: "body-field", test: "com.getinfinitary.app.journeys.BodyFieldJourney", iphone: "body-field", owns: [KEYBOARD_PROBE, CARD_BODY] },
   // The first screen's sample (docs/android.md, "The sample"): its made-up cards, tasks and Activity, and both ways out.
   { name: "sample", test: "com.getinfinitary.app.journeys.SampleJourney", iphone: "sample" },
+  // The ways a phone joins, again on Android 10 (`OLDEST_API`): by its link, by its address, and the sign-in's return
+  // on the phone's own listener, which the Google journey reaches only on Android 16.
+  { name: "join-activity-android-10", test: "com.getinfinitary.app.journeys.JoinActivityJourney", api: OLDEST_API },
+  { name: "address-android-10", test: "com.getinfinitary.app.journeys.AddressJourney", api: OLDEST_API },
+  { name: "sign-in-return-android-10", test: "com.getinfinitary.app.SignInReturnOnDeviceTest", api: OLDEST_API },
 ] as const satisfies readonly AndroidPartRow[];
 
 export type AndroidPart = (typeof ANDROID_PARTS)[number]["name"];
@@ -145,9 +162,10 @@ const jvmTest = (path: string) => /^android\/[^/]+\/src\/test\//.test(path);
 export type JourneyReach = { parts: string[]; why: string[] };
 
 /**
- * The journey parts a change reaches, in `parts` order: a part's own test file reaches that part, a path a part owns
- * reaches the parts that own it, a JVM test reaches none, and any other path `androidPath` reads, such as the app's
- * code, a shared journey helper, the build or a generator, reaches every part. An unreadable change reaches every part.
+ * The journey parts a change reaches, in `parts` order: a part's own test file reaches each part that runs it, a path
+ * a part owns reaches the parts that own it, a JVM test reaches none, and any other path `androidPath` reads, such as
+ * the app's code, a shared journey helper, the build or a generator, reaches every part. An unreadable change reaches
+ * every part.
  */
 export function journeyReach(
   paths: readonly string[] | undefined,
@@ -159,10 +177,10 @@ export function journeyReach(
   const why: string[] = [];
   for (const path of paths) {
     if (!androidPath(path) || jvmTest(path)) continue;
-    const own = parts.find((part) => journeyFile(part) === path);
-    if (own) {
-      reached.add(own.name);
-      why.push(`${path} is the ${own.name} part's test.`);
+    const own = parts.filter((part) => journeyFile(part) === path);
+    if (own.length > 0) {
+      for (const part of own) reached.add(part.name);
+      why.push(`${path} is the test of ${own.map((part) => part.name).join(", ")}.`);
       continue;
     }
     const owners = parts.filter((part) => part.owns?.some((prefix) => path.startsWith(prefix)));
@@ -222,4 +240,24 @@ export function dealAndroidParts(
     .map((job) => job.indices.toSorted((a, b) => a - b))
     .sort((a, b) => a[0]! - b[0]!)
     .map((indices, at) => ({ number: at + 1, parts: indices.map((index) => parts[index]!) }));
+}
+
+export type AndroidEmulatorJob = AndroidDealtJob & { api: number };
+
+/**
+ * Deals parts into emulator jobs as `dealAndroidParts` does, one API level at a time, since a job boots one emulator:
+ * the check's own level first, then each other level in the order its first part comes, numbered on from the jobs
+ * before.
+ */
+export function dealAndroidJobs(
+  parts: readonly string[],
+  times: AndroidPartTimes,
+  rows: readonly AndroidPartRow[] = ANDROID_PARTS,
+  budget = ANDROID_JOB_BUDGET_MS,
+): AndroidEmulatorJob[] {
+  const apiOf = (name: string) => rows.find((row) => row.name === name)?.api ?? JOURNEY_API;
+  const levels = [...new Set([JOURNEY_API, ...parts.map(apiOf)])];
+  return levels
+    .flatMap((api) => dealAndroidParts(parts.filter((part) => apiOf(part) === api), times, budget).map((job) => ({ ...job, api })))
+    .map((job, at) => ({ ...job, number: at + 1 }));
 }
