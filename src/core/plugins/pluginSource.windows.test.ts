@@ -373,6 +373,21 @@ describe("an npm source on Windows", () => {
       expect(npm.calls[0]?.at(-1)).toBe(CMD_LINE(join(nodejs, "npm.cmd")));
     });
 
+    it("unpacks with the system's own tar.exe, never a tar found on the search path", async () => {
+      vi.stubEnv("SystemRoot", "D:\\Windows");
+      // Git for Windows' Unix tools folder, whose GNU tar reads C: as a host.
+      vi.stubEnv("PATH", [folder(["Git", "usr", "bin"], ["tar.exe"]), nodejs].join(delimiter));
+      npm.specType = "version";
+      npm.viewed = JSON.stringify({
+        name: "a",
+        version: "1.0.0",
+        filename: "a-1.0.0.tgz",
+        integrity: "sha512-x",
+      });
+      await expect(fetch("some-spec")).rejects.toThrow(/Could not unpack a@1\.0\.0/);
+      expect(npm.calls.at(-1)?.slice(0, 2)).toEqual(["D:\\Windows\\System32\\tar.exe", "-xzf"]);
+    });
+
     it("opens no console window for any program it starts", async () => {
       npm.specType = "file";
       await expect(fetch("some-spec")).rejects.toThrow(/Could not fetch/);

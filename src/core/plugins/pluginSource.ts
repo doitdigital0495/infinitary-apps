@@ -175,8 +175,12 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
     : await packWithNpm(plan, spec, packed, workDir);
   const unpacked = join(workDir, "unpacked");
   await mkdir(unpacked, { recursive: true });
+  // Windows' own tar.exe, in every Windows 10 since 1803, reads a drive
+  // letter as part of a path; a GNU tar earlier on the search path, such as
+  // Git for Windows' own, reads `C:` as a remote host to connect to.
+  const tar = hostPlatform() === "win32" ? windowsSystemProgram("tar.exe") : "tar";
   try {
-    await run("tar", ["-xzf", join(packed, basename(filename)), "-C", unpacked], workDir);
+    await run(tar, ["-xzf", join(packed, basename(filename)), "-C", unpacked], workDir);
   } catch (error) {
     throw new PluginSourceError(`Could not unpack ${name}@${version}: ${firstLine(error)}`);
   }
@@ -500,9 +504,17 @@ function launcherStart(launcher: string): { file: string; args: string[]; verbat
       `Could not start the npm at ${launcher}: cmd.exe would not read its path whole.`,
     );
   }
-  const cmd = win32.join(process.env.SystemRoot?.trim() || "C:\\Windows", "System32", "cmd.exe");
+  const cmd = windowsSystemProgram("cmd.exe");
   const line = `"${launcher}" ${LOCATE_ARGS.join(" ")}`;
   return { file: cmd, args: ["/d", "/s", "/v:off", "/c", `"${line}"`], verbatim: true };
+}
+
+/**
+ * A program Windows keeps in System32, by its full path, so no program of
+ * the same name on the search path stands in for it.
+ */
+function windowsSystemProgram(name: string): string {
+  return win32.join(process.env.SystemRoot?.trim() || "C:\\Windows", "System32", name);
 }
 
 /**

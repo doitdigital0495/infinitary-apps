@@ -166,6 +166,8 @@ describe.runIf(windows)("a plugin added from npm through Windows' own npm launch
       runtime,
     ]);
     expect(runtime).not.toBe(realpathSync.native(join(otherNode, "node.exe")));
+    // Windows' own tar.exe unpacks it, never a tar the search path finds first.
+    expect(started.find((start) => start[1] === "-xzf")?.[0]).toBe(join(SYSTEM, "tar.exe"));
     expect(readdirSync(markers)).toEqual([]);
   });
 
@@ -191,7 +193,9 @@ describe.runIf(windows)("a plugin added from npm through Windows' own npm launch
     );
     expect(readdirSync(markers)).toEqual([]);
     // The npm the launcher named, by its runtime and folder, as its spec reading was started.
-    const [node = "", , , npmFolder = ""] = started.find((start) => start[1] === "-e") ?? [];
+    const read = started.find((start) => start[1] === "-e");
+    expect(read, "npm's own reading of the spec").toBeDefined();
+    const [node = "", , , npmFolder = ""] = read ?? [];
     const { version } = JSON.parse(readFileSync(join(npmFolder, "package.json"), "utf8")) as {
       version: string;
     };
