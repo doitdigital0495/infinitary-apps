@@ -55,7 +55,22 @@ export type QuotaServiceOptions = {
   /** Times what a reading sets off on landing, for the freeze recorder. */
   step?: StepRunner;
   now?: () => number;
+  /** Called on each tick of the clock (`start`), before its refresh; the standing Antigravity read rides it. */
+  onInterval?: () => void;
+  /** Work a reading detached that still writes (model-list reads); `stop` waits for it too. */
+  pending?: () => Promise<void>;
+  /** The longest `stop` waits for the reading and its detached work; defaults to `STOP_WAIT_MS`. */
+  stopWaitMs?: number;
 };
+
+/**
+ * The longest a stop waits for a reading already inside the sensor. The
+ * slowest bounded work is a Claude renewal (about 90 seconds) or a Recheck
+ * that waits on a Keychain prompt (two minutes); past this `stop` answers
+ * false and the home move fails through its recovery path, sending no final
+ * copy, so a late write never misses one.
+ */
+export const STOP_WAIT_MS = 150_000;
 
 export class QuotaService {
   private latestSnapshot: QuotaSnapshotView | undefined;
@@ -65,6 +80,8 @@ export class QuotaService {
   /** The forced refresh waiting on the one in flight, by reason. */
   private readonly followUps = new Map<string, Promise<QuotaSnapshotView | undefined>>();
   private interval: ReturnType<typeof setInterval> | undefined;
+  /** Set by `stop`: a refresh still running then saves and broadcasts nothing (docs/devices.md, "The stop"). */
+  private stopped = false;
   private readonly now: () => number;
   private readonly snapshots: QuotaSnapshotStore;
 
@@ -119,14 +136,43 @@ export class QuotaService {
   }
 
   start(): void {
+    this.stopped = false;
     this.interval = setInterval(() => {
+      this.options.onInterval?.();
       void this.refresh("interval");
     }, REFRESH_INTERVAL_MS);
     void this.refresh("startup");
   }
 
-  stop(): void {
+  /** True from `stop` until `start`: what a callback that outlives a reading checks before it writes. */
+  get isStopped(): boolean {
+    return this.stopped;
+  }
+
+  /**
+   * Stops the clock and starts no further reading. The promise settles once
+   * a reading already inside the sensor has finished, with its own writes,
+   * callbacks and detached model-list reads, so a caller that must have the
+   * record quiet (the home move's last copy) waits for it. It answers true once
+   * they finished and false after `STOP_WAIT_MS`, so a reading stuck on a prompt
+   * cannot hold a move; the move then sends no copy.
+   */
+  stop(): Promise<boolean> {
+    this.stopped = true;
     if (this.interval) clearInterval(this.interval);
+    const finished = (this.refreshing ?? Promise.resolve())
+      .then(() => this.options.pending?.())
+      .then(
+        () => true,
+        () => true,
+      );
+    return new Promise<boolean>((resolve) => {
+      const limit = setTimeout(() => resolve(false), this.options.stopWaitMs ?? STOP_WAIT_MS);
+      void finished.then(() => {
+        clearTimeout(limit);
+        resolve(true);
+      });
+    });
   }
 
   onWindowFocus(): void {
@@ -166,6 +212,9 @@ export class QuotaService {
    * taken after a request the old login started.
    */
   refresh(reason: string): Promise<QuotaSnapshotView | undefined> {
+    // A stopped service starts no reading, so nothing queued or asked late
+    // reaches the sensor and its writes; one already running cannot be recalled, so `stop` settles when it has finished.
+    if (this.stopped) return Promise.resolve(this.latestSnapshot);
     if (this.refreshing) {
       if (FORCED_REASONS.has(reason) && this.refreshingReason !== reason) {
         let followUp = this.followUps.get(reason);
@@ -184,6 +233,7 @@ export class QuotaService {
     this.refreshing = (async () => {
       try {
         const result = await this.options.refresh(reason);
+        if (this.stopped) return this.latestSnapshot;
         return (this.options.step ?? unstepped)("quota-reading", () => this.keep(result));
       } catch {
         return this.latestSnapshot;

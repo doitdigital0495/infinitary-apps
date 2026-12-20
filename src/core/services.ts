@@ -483,6 +483,7 @@ export async function createServices(
     step,
     copies: () => budgetCopies(),
     computers: () => workComputers(),
+    onInterval: () => void antigravity.tick(),
   });
   const quota = homeQuota.quota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
@@ -1468,6 +1469,8 @@ export async function createServices(
   });
   if (!options.paused) {
     quota.start();
+    // The standing allowance read rides the quota clock's ticks.
+    antigravity.startKeepingCurrent();
     // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
     notifier.start();
   }
@@ -1523,6 +1526,7 @@ export async function createServices(
       stopTailscalePolicy();
       if (!options.policy) policy.stop();
       stopAccountIntervals();
+      antigravity.stopKeepingCurrent();
       // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
       notifier.stop();
       return usageRoutes.stop(() => usage.usageReporter.stop().then(() => org.telemetry.stop()));

@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { keepsOneAccount } from "@shared/providers";
+import { READING_STALE_AFTER_MS } from "@shared/quota";
 import { hostEnv } from "../hostEnv";
 import { killGroup } from "../jobs/jobManager";
 import { windowsJobs } from "../placed/windowsProcesses";
@@ -29,8 +30,9 @@ export { usageEnv };
  * without starting a turn, spending any of the plan or leaving a
  * conversation behind, so it is the one read: it runs every five minutes
  * while a crewmate's turn runs on the program and whenever the person opens
- * Subscriptions or presses Recheck allowance, never while the account is
- * signed out and with the program's own automatic update switched off for
+ * Subscriptions or presses Recheck allowance, and for any account whose reading is
+ * `KEEP_CURRENT_AFTER_MS` old on the quota clock's tick (`readDue`), never while the
+ * account is signed out and with the program's own automatic update switched off for
  * the run. Nothing here reads the program's saved sign-in or calls Google.
  *
  * A read starts nothing of the person's (#716, INF-10041's lab): the
@@ -291,6 +293,14 @@ function endLeftovers(group: RunGroup): void {
 /** How often the allowance is read while work runs on the program. */
 export const WORKING_READ_MS = 5 * 60_000;
 
+/**
+ * How old an account's last good reading gets before the quota clock's next
+ * tick reads it again. Three ticks (`WORKING_READ_MS`) of reading age remain
+ * under `READING_STALE_AFTER_MS` after it, so a first read that fails or runs
+ * long still leaves two more ticks before the reading is stale.
+ */
+export const KEEP_CURRENT_AFTER_MS = 15 * 60_000;
+
 export type AntigravityAccount = {
   id: string;
   enabled: boolean;
@@ -338,6 +348,10 @@ const defaultEvery = (run: () => void, ms: number) => {
  * Reads the Antigravity allowance:
  * - While work runs on the active account, reads the active account alone every
  *   five minutes (and at turn start when five minutes have passed).
+ * - On each tick of the quota clock, reads every account whose last good reading is
+ *   `KEEP_CURRENT_AFTER_MS` old, retrying each tick until the reading is one tick
+ *   past stale: that keeps a reading current across a missed or slow read, not
+ *   across a run of failures longer than that.
  * - On the person's press (opening Intelligence, Refresh, or finishing a
  *   sign-in), reads every enabled signed-in Antigravity account, one at a time.
  * - When the active account runs out (`no_headroom`), reads the other enabled
@@ -346,12 +360,19 @@ const defaultEvery = (run: () => void, ms: number) => {
  * Only one `agy -p /usage` process runs at a time.
  */
 export class AntigravityAllowance {
-  private pressInFlight: Promise<boolean> | undefined;
+  /** The batch reading now (press or due) and the accounts it covers; a later batch joins it for those. */
+  private batch: { run: Promise<boolean>; ids: ReadonlySet<string> } | undefined;
   private activeInFlight: Promise<boolean> | undefined;
+  private activeInFlightId: string | undefined;
   private queue: Promise<void> | undefined;
   private lastReadAt: number | undefined;
   private running = 0;
   private stopTimer: (() => void) | undefined;
+  /** When each account's last good reading was kept, and when it was last tried. */
+  private readonly keptAt = new Map<string, number>();
+  private readonly triedAt = new Map<string, number>();
+  /** Set when the quota clock stops: nothing read after that is kept. */
+  private halted = false;
   /** Active account ids whose current run-out episode already read other accounts. */
   private readonly runOutRead = new Set<string>();
 
@@ -363,13 +384,68 @@ export class AntigravityAllowance {
    * first, sequentially. True when at least one new reading was kept.
    */
   onPress(): Promise<boolean> {
-    if (this.pressInFlight) return this.pressInFlight;
-    const targets = this.orderedCandidates();
-    if (targets.length === 0) return Promise.resolve(false);
+    return this.readBatch(() => true);
+  }
+
+  /**
+   * One tick of the quota clock (every five minutes): reads each enabled
+   * signed-in account whose last good reading is `KEEP_CURRENT_AFTER_MS` old,
+   * through the press path's queue, joining a batch already reading it.
+   * A read that failed leaves the reading's age as it was, so each following
+   * tick tries again until the reading is one tick past stale. After that, and
+   * for an account that never produced a reading, it is tried once per
+   * `KEEP_CURRENT_AFTER_MS`, so a broken account is not read every tick.
+   */
+  readDue(): Promise<boolean> {
+    const now = (this.deps.now ?? Date.now)();
+    return this.readBatch((account) => {
+      const kept = this.keptAt.get(account.id);
+      const age = kept === undefined ? Number.POSITIVE_INFINITY : now - kept;
+      if (age < KEEP_CURRENT_AFTER_MS) return false;
+      if (age < READING_STALE_AFTER_MS + WORKING_READ_MS) return true;
+      const tried = this.triedAt.get(account.id);
+      return tried === undefined || now - tried >= KEEP_CURRENT_AFTER_MS;
+    }).then((kept) => {
+      if (kept && !this.halted) this.deps.onWorkingRead?.();
+      return kept;
+    });
+  }
+
+  /** The quota clock stopped (true) or started again (false): a stopped allowance reads and keeps nothing. */
+  halt(stopped: boolean): void {
+    this.halted = stopped;
+  }
+
+  /**
+   * Reads the accounts `due` picks, one at a time. Accounts a batch already
+   * reading covers are not queued again: the caller joins that batch for them
+   * and reads only the rest, so a press during a due-only batch still reads
+   * every account.
+   */
+  private readBatch(due: (account: AntigravityAccount) => boolean): Promise<boolean> {
+    if (this.halted) return Promise.resolve(false);
+    const flight = this.batch;
+    const candidates = this.orderedCandidates().filter(due);
+    const joins: Promise<boolean>[] = flight ? [flight.run] : [];
+    const joinedIds = new Set(flight?.ids);
+    // A working read already reading the active account counts as covering it,
+    // and stays in this batch's coverage after that read ends.
+    if (this.activeInFlight && candidates.some((a) => a.id === this.activeInFlightId)) {
+      joins.push(this.activeInFlight);
+      if (this.activeInFlightId) joinedIds.add(this.activeInFlightId);
+    }
+    const fresh = candidates.filter(
+      (account) => !flight?.ids.has(account.id) && account.id !== this.activeInFlightId,
+    );
+    const joined = (): Promise<boolean> =>
+      joins.length === 0
+        ? Promise.resolve(false)
+        : Promise.all(joins).then((results) => results.some(Boolean));
+    if (fresh.length === 0) return joined();
     const activeId = this.activeId();
-    const run = this.enqueue(async () => {
+    const queued = this.enqueue(async () => {
       let keptAny = false;
-      for (const account of targets) {
+      for (const account of fresh) {
         const kept = await this.readOne(account);
         if (kept) {
           keptAny = true;
@@ -379,10 +455,15 @@ export class AntigravityAllowance {
         }
       }
       return keptAny;
-    }).finally(() => {
-      if (this.pressInFlight === run) this.pressInFlight = undefined;
     });
-    this.pressInFlight = run;
+    const run = (
+      joins.length > 0
+        ? Promise.all([...joins, queued]).then((results) => results.some(Boolean))
+        : queued
+    ).finally(() => {
+      if (this.batch?.run === run) this.batch = undefined;
+    });
+    this.batch = { run, ids: new Set([...joinedIds, ...fresh.map((a) => a.id)]) };
     return run;
   }
 
@@ -393,7 +474,7 @@ export class AntigravityAllowance {
    * new reading was kept.
    */
   onActiveRunOut(activeAccountId: string): Promise<boolean> {
-    if (this.runOutRead.has(activeAccountId)) return Promise.resolve(false);
+    if (this.halted || this.runOutRead.has(activeAccountId)) return Promise.resolve(false);
     this.runOutRead.add(activeAccountId);
     const others = this.deps
       .accounts()
@@ -474,16 +555,23 @@ export class AntigravityAllowance {
 
   private readActive(): Promise<boolean> {
     if (this.activeInFlight) return this.activeInFlight;
+    if (this.halted) return Promise.resolve(false);
     const account = this.activeCandidate();
     if (!account) return Promise.resolve(false);
+    // A batch already reading this account moves `lastReadAt` itself.
+    if (this.batch?.ids.has(account.id)) return this.batch.run;
     const run = this.enqueue(async () => {
       const kept = await this.readOne(account);
       if (kept) this.lastReadAt = (this.deps.now ?? Date.now)();
       return kept;
     }).finally(() => {
-      if (this.activeInFlight === run) this.activeInFlight = undefined;
+      if (this.activeInFlight === run) {
+        this.activeInFlight = undefined;
+        this.activeInFlightId = undefined;
+      }
     });
     this.activeInFlight = run;
+    this.activeInFlightId = account.id;
     return run;
   }
 
@@ -500,7 +588,25 @@ export class AntigravityAllowance {
     return run;
   }
 
-  private async readOne(account: AntigravityAccount): Promise<boolean> {
+  /** The account when it is enabled and signed in now, from the live list. */
+  private eligible(accountId: string): AntigravityAccount | undefined {
+    return this.deps
+      .accounts()
+      .find((candidate) => candidate.id === accountId && candidate.enabled && !candidate.signedOut);
+  }
+
+  /**
+   * Reads one account if it is still enabled and signed in when its turn in the
+   * queue comes (a pause, disconnect or sign-out may have come while it
+   * waited), and keeps the result only if it still is and the clock has not
+   * stopped. The stop check goes first: the account list consults the vault.
+   */
+  private async readOne(listed: AntigravityAccount): Promise<boolean> {
+    if (this.halted) return false;
+    const account = this.eligible(listed.id);
+    if (!account) return false;
+    const startedAt = (this.deps.now ?? Date.now)();
+    this.triedAt.set(account.id, startedAt);
     if (account.geminiDir && !hasAntigravityTokenFile(account.geminiDir)) {
       this.deps.onSignedOut?.(account.id);
       return false;
@@ -517,7 +623,10 @@ export class AntigravityAllowance {
       // i18n-exempt: a log detail for developers
       (): UsageRead => ({ status: "unreadable", detail: "the read failed" }),
     );
-    if (read.status !== "ok") return false;
+    // The stop check goes first: the account list consults the vault. An
+    // account paused, disconnected or signed out during the read keeps nothing.
+    if (read.status !== "ok" || this.halted || !this.eligible(account.id)) return false;
+    this.keptAt.set(account.id, (this.deps.now ?? Date.now)());
     for (const window of read.windows) this.deps.record(account.id, window);
     this.deps.onReading?.(account.id, read.windows);
     return true;

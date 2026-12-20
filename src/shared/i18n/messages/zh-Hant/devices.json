@@ -200,6 +200,7 @@
   "devicesMoveProgramMissing": "{server} 會啟動 {program}，但 {computer} 上沒有它。請在那裡安裝，或在移動後到 設定、整合 中修改該伺服器的命令。",
   "devicesMoveProject": "正在打包你的專案並傳送到 {computer}。",
   "devicesMoveProjects": "正在打包第 {index} 個專案（共 {count} 個）並傳送到 {computer}。",
+  "devicesMoveQuotaNotQuiet": "額度讀取未能及時完成，因此無法安全地複製紀錄。",
   "devicesMoveReachAt": "{address}：{why}。",
   "devicesMoveReachDeviceNone": "{device} 在它會提供給你裝置的所有位址上都沒能連線到 {computer}，所以搬移後可能無法在那裡連線到你的大副。立即搬移仍然可用。",
   "devicesMoveReachDevices": "{devices} 已連線到 {computer}，搬移後也能在那裡連線到你的大副。",

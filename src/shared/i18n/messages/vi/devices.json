@@ -200,6 +200,7 @@
   "devicesMoveProgramMissing": "{server} chạy {program}, nhưng {computer} không có chương trình này. Hãy cài nó trên máy đó, hoặc đổi lệnh của máy chủ trong Cài đặt, Tích hợp sau khi chuyển.",
   "devicesMoveProject": "Đang đóng gói và gửi dự án của bạn sang {computer}.",
   "devicesMoveProjects": "Đang đóng gói và gửi dự án thứ {index} trong số {count} sang {computer}.",
+  "devicesMoveQuotaNotQuiet": "Một lần đọc hạn mức không hoàn tất kịp thời, nên không thể sao chép bản ghi một cách an toàn.",
   "devicesMoveReachAt": "Tại {address}: {why}.",
   "devicesMoveReachDeviceNone": "{device} không kết nối được tới {computer} ở địa chỉ nào nó sẽ đưa cho thiết bị của bạn, nên sau khi chuyển có thể không kết nối được tới thuyền phó ở đó. Chuyển ngay vẫn dùng được.",
   "devicesMoveReachDevices": "{devices} đã kết nối được tới {computer}, nên sau khi chuyển vẫn kết nối được tới thuyền phó ở đó.",

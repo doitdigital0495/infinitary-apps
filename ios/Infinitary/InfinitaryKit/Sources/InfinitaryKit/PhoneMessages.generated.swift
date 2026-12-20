@@ -1727,6 +1727,7 @@ public enum PhoneMessages {
     public static func `devicesMoveProgramMissing`(`computer`: String, `program`: String, `server`: String) -> String { PhoneWords.format("devicesMoveProgramMissing", [`computer`, `program`, `server`]) }
     public static func `devicesMoveProject`(`computer`: String) -> String { PhoneWords.format("devicesMoveProject", [`computer`]) }
     public static func `devicesMoveProjects`(`computer`: String, `count`: String, `index`: String) -> String { PhoneWords.format("devicesMoveProjects", [`computer`, `count`, `index`]) }
+    public static func `devicesMoveQuotaNotQuiet`() -> String { PhoneWords.format("devicesMoveQuotaNotQuiet", []) }
     public static func `devicesMoveReachAt`(`address`: String, `why`: String) -> String { PhoneWords.format("devicesMoveReachAt", [`address`, `why`]) }
     public static func `devicesMoveReachDeviceNone`(`computer`: String, `device`: String) -> String { PhoneWords.format("devicesMoveReachDeviceNone", [`computer`, `device`]) }
     public static func `devicesMoveReachDevices`(`computer`: String, `devices`: String) -> String { PhoneWords.format("devicesMoveReachDevices", [`computer`, `devices`]) }
@@ -9495,6 +9496,7 @@ extension PhoneWords {
         "devicesMoveProgramMissing": ["computer", "program", "server"],
         "devicesMoveProject": ["computer"],
         "devicesMoveProjects": ["computer", "count", "index"],
+        "devicesMoveQuotaNotQuiet": [],
         "devicesMoveReachAt": ["address", "why"],
         "devicesMoveReachDeviceNone": ["computer", "device"],
         "devicesMoveReachDevices": ["computer", "devices"],

@@ -206,6 +206,7 @@
   "devicesMoveProgramMissing": "{server} inicia {program}, que {computer} no tiene. Instálalo allí o cambia el comando del servidor en Configuración, Integraciones, después de la mudanza.",
   "devicesMoveProject": "Empaquetando y enviando tu proyecto a {computer}.",
   "devicesMoveProjects": "Empaquetando y enviando el proyecto {index} de {count} a {computer}.",
+  "devicesMoveQuotaNotQuiet": "Una lectura de la cuota no terminó a tiempo, así que no se pudo copiar el registro con seguridad.",
   "devicesMoveReachAt": "En {address}: {why}.",
   "devicesMoveReachDeviceNone": "{device} no pudo llegar a {computer} en ninguna de las direcciones que daría a tus dispositivos, así que quizá no llegue a tu primer oficial allí después de la mudanza. Mudar ahora sigue disponible.",
   "devicesMoveReachDevices": "{devices} llegaron a {computer}, así que podrán llegar a tu primer oficial allí después de la mudanza.",

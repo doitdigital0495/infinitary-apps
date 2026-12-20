@@ -206,6 +206,7 @@
   "devicesMoveProgramMissing": "{server} inicia {program}, que não existe em {computer}. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.",
   "devicesMoveProject": "Empacotando e enviando seu projeto para {computer}.",
   "devicesMoveProjects": "Empacotando e enviando o projeto {index} de {count} para {computer}.",
+  "devicesMoveQuotaNotQuiet": "Uma leitura da cota não terminou a tempo, então o registro não pôde ser copiado com segurança.",
   "devicesMoveReachAt": "Em {address}: {why}.",
   "devicesMoveReachDeviceNone": "{device} não alcançou {computer} em nenhum dos endereços que daria aos seus dispositivos, então talvez não alcance seu imediato lá depois da mudança. Mudar agora continua disponível.",
   "devicesMoveReachDevices": "{devices} alcançaram {computer}, então alcançarão seu imediato lá depois da mudança.",

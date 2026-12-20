@@ -1650,6 +1650,7 @@
 "devicesMoveProgramMissing" = "%3$@ inicia %2$@, que não existe em %1$@. Instale-o lá ou mude o comando do servidor em Ajustes, Integrações, depois da mudança.";
 "devicesMoveProject" = "Empacotando e enviando seu projeto para %1$@.";
 "devicesMoveProjects" = "Empacotando e enviando o projeto %3$@ de %2$@ para %1$@.";
+"devicesMoveQuotaNotQuiet" = "Uma leitura da cota não terminou a tempo, então o registro não pôde ser copiado com segurança.";
 "devicesMoveReachAt" = "Em %1$@: %2$@.";
 "devicesMoveReachDeviceNone" = "%2$@ não alcançou %1$@ em nenhum dos endereços que daria aos seus dispositivos, então talvez não alcance seu imediato lá depois da mudança. Mudar agora continua disponível.";
 "devicesMoveReachDevices" = "%2$@ alcançaram %1$@, então alcançarão seu imediato lá depois da mudança.";

@@ -203,6 +203,7 @@
   "devicesMoveProgramMissing": "{server} starts {program}, which {computer} does not have. Install it there, or change the server's command in Settings, Integrations, after the move.",
   "devicesMoveProject": "Packing and sending your project to {computer}.",
   "devicesMoveProjects": "Packing and sending project {index} of {count} to {computer}.",
+  "devicesMoveQuotaNotQuiet": "An allowance reading did not finish in time, so the record could not be copied safely.",
   "devicesMoveReachAt": "At {address}: {why}.",
   "devicesMoveReachDeviceNone": "{device} could not reach {computer} at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.",
   "devicesMoveReachDevices": "{devices} reached {computer}, so they can reach your first mate there after the move.",

@@ -416,7 +416,7 @@ export class AntigravityAuthBackend implements AccountBackend {
    * answer, a session offering no Gemini model included, changes nothing:
    * a background check never runs the program's own sign-in, never opens a
    * browser and never records a sign-out, since sessions and the person's
-   * press stay the only judges of the sign-in. It runs in a folder of the
+   * press and the standing allowance read (`AntigravityAllowance.readDue`) stay the only judges of the sign-in. It runs in a folder of the
    * account's own and never during a sign-in; its one caller,
    * `AntigravityHome.checkOffers`, runs one check at a time.
    */

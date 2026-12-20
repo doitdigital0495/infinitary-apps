@@ -60092,6 +60092,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Packing and sending project ${index} of ${count} to ${computer}.`;
   }
+  function devicesMoveQuotaNotQuiet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تكتمل قراءة الحصة في الوقت المناسب، لذا تعذّر نسخ السجل بأمان.`;
+      case "de":
+        return `Eine Kontingentabfrage wurde nicht rechtzeitig fertig, daher konnte der Datensatz nicht sicher kopiert werden.`;
+      case "es":
+        return `Una lectura de la cuota no terminó a tiempo, así que no se pudo copiar el registro con seguridad.`;
+      case "fr":
+        return `Une lecture du quota ne s'est pas terminée à temps, le dossier n'a donc pas pu être copié en toute sécurité.`;
+      case "ja":
+        return `利用枠の読み取りが時間内に終わらなかったため、記録を安全にコピーできませんでした。`;
+      case "ko":
+        return `사용량 한도 읽기가 제시간에 끝나지 않아 기록을 안전하게 복사할 수 없었습니다.`;
+      case "pt-BR":
+        return `Uma leitura da cota não terminou a tempo, então o registro não pôde ser copiado com segurança.`;
+      case "ru":
+        return `Чтение лимита не завершилось вовремя, поэтому запись нельзя было безопасно скопировать.`;
+      case "vi":
+        return `Một lần đọc hạn mức không hoàn tất kịp thời, nên không thể sao chép bản ghi một cách an toàn.`;
+      case "zh-Hans":
+        return `额度读取未能及时完成，因此无法安全地复制记录。`;
+      case "zh-Hant":
+        return `額度讀取未能及時完成，因此無法安全地複製紀錄。`;
+      case "en-XA":
+        return `[Åñ áļļöŵáñçé ŕéáðîñĝ ðîð ñöţ ƒîñîšĥ îñ ţîɱé, šö ţĥé ŕéçöŕð çöûļð ñöţ ƀé çöþîéð šáƒéļý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An allowance reading did not finish in time, so the record could not be copied safely.‬`;
+    }
+    return `An allowance reading did not finish in time, so the record could not be copied safely.`;
+  }
   function devicesMoveReachAt(input2) {
     const address = input2.address;
     const why = input2.why;
@@ -224985,6 +225016,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveProgramMissing,
     devicesMoveProject,
     devicesMoveProjects,
+    devicesMoveQuotaNotQuiet,
     devicesMoveReachAt,
     devicesMoveReachDeviceNone,
     devicesMoveReachDevices,
@@ -231431,6 +231463,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveProgramMissing": ["computer", "program", "server"],
     "devicesMoveProject": ["computer"],
     "devicesMoveProjects": ["computer", "count", "index"],
+    "devicesMoveQuotaNotQuiet": [],
     "devicesMoveReachAt": ["address", "why"],
     "devicesMoveReachDeviceNone": ["computer", "device"],
     "devicesMoveReachDevices": ["computer", "devices"],

@@ -1869,6 +1869,7 @@
     <string name="devicesMoveProgramMissing">%3$s 会启动 %2$s，但 %1$s 上没有它。请在那里安装，或在迁移后到 设置、集成 中修改该服务器的命令。</string>
     <string name="devicesMoveProject">正在打包你的项目并发送到 %1$s。</string>
     <string name="devicesMoveProjects">正在打包第 %3$s 个项目（共 %2$s 个）并发送到 %1$s。</string>
+    <string name="devicesMoveQuotaNotQuiet">额度读取未能及时完成，因此无法安全地复制记录。</string>
     <string name="devicesMoveReachAt">%1$s：%2$s。</string>
     <string name="devicesMoveReachDeviceNone">%2$s 在它会提供给你设备的所有地址上都没能连接到 %1$s，所以搬移后可能无法在那里连接到你的大副。立即搬移仍然可用。</string>
     <string name="devicesMoveReachDevices">%2$s 已连接到 %1$s，搬移后也能在那里连接到你的大副。</string>

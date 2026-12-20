@@ -206,6 +206,7 @@
   "devicesMoveProgramMissing": "{server} lance {program}, qui n’est pas sur {computer}. Installez-le là-bas, ou modifiez la commande du serveur dans Réglages, Intégrations, après le déplacement.",
   "devicesMoveProject": "Préparation et envoi de votre projet vers {computer}.",
   "devicesMoveProjects": "Préparation et envoi du projet {index} sur {count} vers {computer}.",
+  "devicesMoveQuotaNotQuiet": "Une lecture du quota ne s'est pas terminée à temps, le dossier n'a donc pas pu être copié en toute sécurité.",
   "devicesMoveReachAt": "À {address} : {why}.",
   "devicesMoveReachDeviceNone": "{device} n’a pu joindre {computer} à aucune des adresses qu’il donnerait à vos appareils, et risque de ne pas joindre votre second là-bas après le déplacement. Déplacer maintenant reste possible.",
   "devicesMoveReachDevices": "{devices} ont joint {computer}, et pourront joindre votre second là-bas après le déplacement.",

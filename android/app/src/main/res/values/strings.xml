@@ -1941,6 +1941,7 @@
     <string name="devicesMoveProgramMissing">%3$s starts %2$s, which %1$s does not have. Install it there, or change the server\'s command in Settings, Integrations, after the move.</string>
     <string name="devicesMoveProject">Packing and sending your project to %1$s.</string>
     <string name="devicesMoveProjects">Packing and sending project %3$s of %2$s to %1$s.</string>
+    <string name="devicesMoveQuotaNotQuiet">An allowance reading did not finish in time, so the record could not be copied safely.</string>
     <string name="devicesMoveReachAt">At %1$s: %2$s.</string>
     <string name="devicesMoveReachDeviceNone">%2$s could not reach %1$s at any address it would give your devices, so it may not reach your first mate there after the move. Move now still goes.</string>
     <string name="devicesMoveReachDevices">%2$s reached %1$s, so they can reach your first mate there after the move.</string>

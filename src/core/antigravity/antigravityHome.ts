@@ -34,7 +34,7 @@ export const OFFERS_FRESH_MS = 10 * 60_000;
  * (docs/antigravity-client.md): the program signs in and holds the sign-in
  * (`backend`), its sessions name the models it offers (`offers`, kept for
  * the served list), and its allowance is read every five minutes while
- * work runs and on the person's press (`sessions`, `press`, `opened`; "The
+ * work runs, on the quota clock's tick for a reading that is getting old, and on the person's press (`sessions`, `press`, `opened`; "The
  * allowance"). `connect` wires the allowance once the quota service exists.
  * The background offer check (`checkOffers`) asks the program what it
  * offers the active account with no conversation ("The model list").
@@ -58,6 +58,8 @@ export class AntigravityHome {
       >
     | undefined;
   private stopCutOffWatch: (() => void) | undefined;
+  /** Whether the quota clock runs: the standing read ticks only then. */
+  private keeping = false;
   private served: Pick<ServedModels, "refresh"> | undefined;
   /** The vault's folder of account folders, each account's at `<provider>/<account id>`. */
   private accountsDir: string | undefined;
@@ -170,6 +172,31 @@ export class AntigravityHome {
         this.allowance?.clearRunOut(accountId);
       }
     });
+  }
+
+  /**
+   * The quota clock started: its ticks (`tick`) may read the allowance. The
+   * owner calls it where it starts the clock, so a paused home never reads.
+   */
+  startKeepingCurrent(): void {
+    this.keeping = true;
+    this.allowance?.halt(false);
+  }
+
+  /** The quota clock stopped: no tick reads, and a read already running keeps nothing. */
+  stopKeepingCurrent(): void {
+    this.keeping = false;
+    this.allowance?.halt(true);
+  }
+
+  /**
+   * One tick of the quota clock: reads each account whose last good reading
+   * is getting old (`AntigravityAllowance.readDue`), after the one-account
+   * move has settled.
+   */
+  async tick(): Promise<void> {
+    await this.settling;
+    if (this.keeping) await this.allowance?.readDue();
   }
 
   /**
