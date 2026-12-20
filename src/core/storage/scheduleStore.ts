@@ -409,18 +409,16 @@ function standingStartsColumn(record: ScheduleRecord): string | null {
 }
 
 export class ScheduleStore {
-  constructor(
-    private readonly db: AppDatabase,
-    /**
-     * A rule's labels live in a settings row, never a schedules column, so
-     * they need no migration and an older build ignores them
-     * (docs/saved-data-compatibility.md, "A rule's labels").
-     */
-    private readonly labels: Pick<
-      SettingsStore,
-      "automationLabels" | "setAutomationLabels"
-    > = new SettingsStore(db),
-  ) {}
+  /**
+   * A rule's labels live in a settings row, never a schedules column, so
+   * they need no migration and an older build ignores them
+   * (docs/saved-data-compatibility.md, "A rule's labels").
+   */
+  private readonly labels: SettingsStore;
+
+  constructor(private readonly db: AppDatabase) {
+    this.labels = new SettingsStore(db);
+  }
 
   insert(record: ScheduleRecord): void {
     const source = sourceColumns(record);
@@ -930,9 +928,7 @@ export class ScheduleStore {
   }
 
   clear(): void {
-    for (const id of this.labels.automationLabels().keys()) {
-      this.labels.setAutomationLabels(id, undefined);
-    }
+    this.labels.clearAutomationLabels();
     this.db.prepare("DELETE FROM schedules").run();
     this.db.prepare("DELETE FROM schedule_runs").run();
     this.db.prepare("DELETE FROM schedule_notes").run();

@@ -63,7 +63,7 @@ it("drops a rule's labels when it leaves, so the Heartbeat rule returns without 
   db.close();
 });
 
-it("treats a saved value that is not a list of names as none, and keeps the other rules' labels", () => {
+it("treats a saved value that is not a list of names as none, keeps it as written, and keeps the other rules' labels", () => {
   const db = openDatabase(tmpUserData());
   const store = new ScheduleStore(db);
   store.insert(rule("odd", { labels: ["Personal"] }));
@@ -73,5 +73,12 @@ it("treats a saved value that is not a list of names as none, and keeps the othe
   );
   expect(store.get("odd")?.labels).toBeUndefined();
   expect(store.get("kept")?.labels).toEqual(["Miko"]);
+
+  // An entry in another shape, such as a newer build's, outlives another rule's save.
+  store.saveLabels("kept", ["Miko", "Fleet"]);
+  const saved = db.prepare("SELECT value FROM settings WHERE key = 'automation-labels'").get() as {
+    value: string;
+  };
+  expect(JSON.parse(saved.value)).toEqual({ odd: { Miko: 1 }, kept: ["Miko", "Fleet"] });
   db.close();
 });

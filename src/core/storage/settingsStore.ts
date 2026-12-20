@@ -301,13 +301,23 @@ export class SettingsStore {
     );
   }
 
-  /** A rule's labels replaced; none drops its entry, and the row goes with the last one. */
+  /**
+   * A rule's labels replaced; none drops its entry, and the row goes with the
+   * last one. Only this rule's entry changes: another rule's entry this build
+   * cannot read is kept as written.
+   */
   setAutomationLabels(id: string, labels: readonly string[] | undefined): void {
-    const kept = new Map(this.automationLabels());
+    const saved = z.record(z.string(), z.unknown()).safeParse(this.get("automation-labels"));
+    const kept = new Map(saved.success ? Object.entries(saved.data) : []);
     if (labels && labels.length > 0) kept.set(id, [...labels]);
     else if (!kept.delete(id)) return;
     if (kept.size > 0) this.set("automation-labels", Object.fromEntries(kept));
     else this.remove("automation-labels");
+  }
+
+  /** Every rule's labels dropped, for a store that drops every rule. */
+  clearAutomationLabels(): void {
+    this.remove("automation-labels");
   }
 
   constructor(
