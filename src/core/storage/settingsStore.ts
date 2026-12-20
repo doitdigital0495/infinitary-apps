@@ -5,6 +5,7 @@ import {
 } from "@shared/allowanceReader";
 import { ownStylesSchema } from "@shared/ambientOwn";
 import { type ApprovalMode, approvalModeSchema, DEFAULT_APPROVAL_MODE } from "@shared/approvalMode";
+import { automationLabelsSchema } from "@shared/automation";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import {
@@ -291,6 +292,41 @@ export class SettingsStore {
       ...this.allowanceReaderOffers(),
       [accountId]: { state, at },
     });
+  }
+
+  /**
+   * Each labelled rule's labels by its id (docs/saved-data-compatibility.md,
+   * "A rule's labels"); a rule whose saved value this build cannot read has
+   * none. `ScheduleStore` reads and writes them for its rules.
+   */
+  automationLabels(): ReadonlyMap<string, string[]> {
+    const saved = z.record(z.string(), z.unknown()).safeParse(this.get("automation-labels"));
+    if (!saved.success) return new Map();
+    return new Map(
+      Object.entries(saved.data).flatMap(([id, value]) => {
+        const labels = automationLabelsSchema.safeParse(value);
+        return labels.success && labels.data.length > 0 ? [[id, labels.data] as const] : [];
+      }),
+    );
+  }
+
+  /**
+   * A rule's labels replaced; none drops its entry, and the row goes with the
+   * last one. Only this rule's entry changes: another rule's entry this build
+   * cannot read is kept as written.
+   */
+  setAutomationLabels(id: string, labels: readonly string[] | undefined): void {
+    const saved = z.record(z.string(), z.unknown()).safeParse(this.get("automation-labels"));
+    const kept = new Map(saved.success ? Object.entries(saved.data) : []);
+    if (labels && labels.length > 0) kept.set(id, [...labels]);
+    else if (!kept.delete(id)) return;
+    if (kept.size > 0) this.set("automation-labels", Object.fromEntries(kept));
+    else this.remove("automation-labels");
+  }
+
+  /** Every rule's labels dropped, for a store that drops every rule. */
+  clearAutomationLabels(): void {
+    this.remove("automation-labels");
   }
 
   constructor(

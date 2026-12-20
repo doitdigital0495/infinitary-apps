@@ -4,12 +4,12 @@ import {
   type AutomationStandingStarts,
   automationEventFilterSchema,
   automationLabelsKept,
-  automationLabelsSchema,
   automationStandingStartsSchema,
 } from "@shared/automation";
 import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import type { AppDatabase } from "./db";
 import { indexedBy } from "./indexReadiness";
+import { SettingsStore } from "./settingsStore";
 import { prepared } from "./statements";
 
 /**
@@ -202,8 +202,6 @@ type Row = {
   card_id: string | null;
   task_id: string | null;
   standing_starts: string | null;
-  /** Labels as a JSON array of names; null when none. */
-  labels: string | null;
   source_repo: string | null;
   source_key: string | null;
   source_commit: string | null;
@@ -345,7 +343,7 @@ function specColumns(spec: ScheduleSpec) {
   ] as const;
 }
 
-function fromRow(row: Row): ScheduleRecord {
+function fromRow(row: Row, labels: ReadonlyMap<string, string[]>): ScheduleRecord {
   return {
     id: row.id,
     spec: specOf(row),
@@ -362,7 +360,7 @@ function fromRow(row: Row): ScheduleRecord {
     ...(row.card_id !== null ? { card: row.card_id } : {}),
     ...(row.task_id !== null ? { task: row.task_id } : {}),
     ...standingStartsOf(row.standing_starts),
-    ...labelsOf(row.labels),
+    ...automationLabelsKept(labels.get(row.id)),
     ...(row.id === HEARTBEAT_RULE_ID ? { brought: "heartbeat" as const } : {}),
     ...(row.source_repo && row.source_key && row.source_commit
       ? { source: { repoId: row.source_repo, key: row.source_key, commit: row.source_commit } }
@@ -405,42 +403,29 @@ function sourceColumns(record: ScheduleRecord): {
   };
 }
 
-function labelsOf(column: string | null): { labels?: string[] } {
-  if (!column) return {};
-  try {
-    const parsed = automationLabelsSchema.safeParse(JSON.parse(column));
-    return parsed.success ? automationLabelsKept(parsed.data) : {};
-  } catch {
-    return {};
-  }
-}
-
-/**
- * The labels column is written only for a rule that has labels, so a store
- * over a database migrated to an earlier version still inserts the rest,
- * as the source columns do.
- */
-function labelsColumns(record: ScheduleRecord): { names: string; marks: string; values: string[] } {
-  return record.labels && record.labels.length > 0
-    ? { names: ", labels", marks: ", ?", values: [JSON.stringify(record.labels)] }
-    : { names: "", marks: "", values: [] };
-}
-
 function standingStartsColumn(record: ScheduleRecord): string | null {
   const answers = record.standingStarts;
   return answers && Object.keys(answers).length > 0 ? JSON.stringify(answers) : null;
 }
 
 export class ScheduleStore {
-  constructor(private readonly db: AppDatabase) {}
+  /**
+   * A rule's labels live in a settings row, never a schedules column, so
+   * they need no migration and an older build ignores them
+   * (docs/saved-data-compatibility.md, "A rule's labels").
+   */
+  private readonly labels: SettingsStore;
+
+  constructor(private readonly db: AppDatabase) {
+    this.labels = new SettingsStore(db);
+  }
 
   insert(record: ScheduleRecord): void {
     const source = sourceColumns(record);
-    const labels = labelsColumns(record);
     this.db
       .prepare(
-        `INSERT INTO schedules (id, spec_kind, interval_minutes, hour, minute, at, days, time_zone, event_integration, event_name, event_filter, event_waits_for, also_at, prompt, next_fire, created_at, captain_requested, name, state, revision, project_id, event_cursor, event_connection, card_id, task_id, standing_starts${labels.names}${source.names})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${labels.marks}${source.marks})`,
+        `INSERT INTO schedules (id, spec_kind, interval_minutes, hour, minute, at, days, time_zone, event_integration, event_name, event_filter, event_waits_for, also_at, prompt, next_fire, created_at, captain_requested, name, state, revision, project_id, event_cursor, event_connection, card_id, task_id, standing_starts${source.names})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${source.marks})`,
       )
       .run(
         record.id,
@@ -458,9 +443,9 @@ export class ScheduleStore {
         record.card ?? null,
         record.task ?? null,
         standingStartsColumn(record),
-        ...labels.values,
         ...source.values,
       );
+    this.labels.setAutomationLabels(record.id, record.labels);
   }
 
   save(record: ScheduleRecord): void {
@@ -496,10 +481,7 @@ export class ScheduleStore {
    * this alone, so a save of a record read before a label change cannot undo it.
    */
   saveLabels(id: string, labels: readonly string[] | undefined): void {
-    this.db
-      // i18n-exempt: SQL, never shown to a person
-      .prepare(`UPDATE schedules SET labels = ? WHERE id = ?`)
-      .run(labels && labels.length > 0 ? JSON.stringify(labels) : null, id);
+    this.labels.setAutomationLabels(id, labels);
   }
 
   /**
@@ -782,14 +764,19 @@ export class ScheduleStore {
     this.db.prepare("UPDATE schedules SET next_fire = ? WHERE id = ?").run(nextFire, id);
   }
 
+  private withLabels(rows: Row[]): ScheduleRecord[] {
+    const labels = this.labels.automationLabels();
+    return rows.map((row) => fromRow(row, labels));
+  }
+
   get(id: string): ScheduleRecord | undefined {
     const row = this.db.prepare("SELECT * FROM schedules WHERE id = ?").get(id) as Row | undefined;
-    return row ? fromRow(row) : undefined;
+    return row ? fromRow(row, this.labels.automationLabels()) : undefined;
   }
 
   list(): ScheduleRecord[] {
     const rows = this.db.prepare("SELECT * FROM schedules ORDER BY created_at").all() as Row[];
-    return rows.map(fromRow);
+    return this.withLabels(rows);
   }
 
   /** The rules a repository's project files declare (docs/project-files.md). */
@@ -799,7 +786,7 @@ export class ScheduleStore {
       // i18n-exempt: SQL, never shown to a person
       "SELECT * FROM schedules WHERE source_repo = ? ORDER BY created_at",
     ).all(repoId) as Row[];
-    return rows.map(fromRow);
+    return this.withLabels(rows);
   }
 
   /**
@@ -812,7 +799,7 @@ export class ScheduleStore {
         ? this.db.prepare("SELECT * FROM schedules WHERE task_id IS NOT NULL").all()
         : this.db.prepare("SELECT * FROM schedules WHERE task_id = ?").all(taskId)
     ) as Row[];
-    return rows.map(fromRow);
+    return this.withLabels(rows);
   }
 
   /**
@@ -823,6 +810,7 @@ export class ScheduleStore {
   removeKeepingRuns(id: string): void {
     this.db.transaction(() => {
       this.db.prepare("DELETE FROM schedules WHERE id = ?").run(id);
+      this.labels.setAutomationLabels(id, undefined);
       this.db.prepare("DELETE FROM schedule_notes WHERE schedule_id = ?").run(id);
       // i18n-exempt: SQL, never shown to a person
       this.db.prepare("DELETE FROM schedule_notes_carried WHERE schedule_id = ?").run(id);
@@ -940,6 +928,7 @@ export class ScheduleStore {
   }
 
   clear(): void {
+    this.labels.clearAutomationLabels();
     this.db.prepare("DELETE FROM schedules").run();
     this.db.prepare("DELETE FROM schedule_runs").run();
     this.db.prepare("DELETE FROM schedule_notes").run();
