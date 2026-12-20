@@ -163,6 +163,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "panel-collapse": { unreadable: "layout" },
   "automation-edit": { unreadable: "read" },
   "automation-state": { unreadable: "read" },
+  "automation-labels": { unreadable: "read" },
   "automation-pause-all": { unreadable: "read" },
   "automation-notes": { unreadable: "read" },
   "automation-delete": { unreadable: "read" },

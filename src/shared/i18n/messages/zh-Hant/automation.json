@@ -16,6 +16,7 @@
   "automationPanelKeptHeading": "持續執行",
   "automationPanelKeptRow": "{label} · {computer} · 在設定中開啟",
   "automationPanelListLabel": "自動化",
+  "automationPanelNoLabel": "無標籤",
   "automationPanelPausedCount": {
     "plural": "count",
     "other": "{count} 個已暫停"

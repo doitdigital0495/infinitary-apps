@@ -26,6 +26,7 @@
   "automationPanelKeptHeading": "يستمر في العمل",
   "automationPanelKeptRow": "{label} · {computer} · فتح في الإعدادات",
   "automationPanelListLabel": "عمليات الأتمتة",
+  "automationPanelNoLabel": "بلا تسمية",
   "automationPanelPausedCount": {
     "plural": "count",
     "zero": "موقوفة مؤقتًا: {count}",

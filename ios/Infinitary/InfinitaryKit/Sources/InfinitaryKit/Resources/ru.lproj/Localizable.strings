@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "Продолжают работать";
 "automationPanelKeptRow" = "%2$@ · %1$@ · Открыть в Настройках";
 "automationPanelListLabel" = "Автоматизации";
+"automationPanelNoLabel" = "Без метки";
 "automationPanelUnreadableSummary" = "не удаётся прочитать";
 "automationRunAlsoSkipped" = "пропущено: %1$@";
 "automationRunFound" = "Найдено: %1$@";
@@ -2941,6 +2942,7 @@
 "panelChangeAmbientMusic" = "Фоновая музыка";
 "panelChangeAmbientOwnStyle" = "Ваши стили фоновой музыки";
 "panelChangeAutomationEdit" = "Написать или изменить автоматизацию";
+"panelChangeAutomationLabels" = "Изменить метки автоматизации";
 "panelChangeAutomationPauseAll" = "Поставить на паузу все автоматизации";
 "panelChangeAutomationState" = "Поставить на паузу или возобновить автоматизацию";
 "panelChangeCardSize" = "Размер карточек";
@@ -4525,6 +4527,7 @@
 "settingsAppearanceWash" = "Тонировка окна";
 "settingsAppearanceWashDescription" = "Насколько цвет темы закрывает размытый фон. По умолчанию — 40 %%.";
 "settingsAppearanceWashValue" = "Непрозрачность %1$@ %%";
+"settingsAutomationAddLabel" = "Добавить метку";
 "settingsAutomationAddTime" = "Добавить время";
 "settingsAutomationBack" = "Назад";
 "settingsAutomationBroughtNote" = "Появилась вместе с руководством Heartbeat. Чтобы изменить или удалить её, выключите это руководство в разделе Настройки → Руководства.";
@@ -4592,6 +4595,9 @@
 "settingsAutomationKindEvery" = "Повторяется";
 "settingsAutomationKindOnce" = "Один раз";
 "settingsAutomationKindWeekly" = "В выбранные дни";
+"settingsAutomationLabelName" = "Название метки";
+"settingsAutomationLabels" = "Метки";
+"settingsAutomationLabelsSaveFailed" = "Не удалось сохранить эти метки. Попробуйте ещё раз.";
 "settingsAutomationLedTo" = "Результат";
 "settingsAutomationList" = "Автоматизации";
 "settingsAutomationLocalTimeNote" = "Эта автоматизация идёт по часам этого компьютера, поэтому её время сдвигается, когда вы путешествуете. Выберите часовой пояс, чтобы время не менялось.";
@@ -4613,6 +4619,7 @@
 "settingsAutomationNextRun" = "Следующий запуск";
 "settingsAutomationNextRuns" = "Следующие запуски";
 "settingsAutomationNoEvents" = "Подключённые интеграции не сообщают о событиях";
+"settingsAutomationNoLabel" = "Без метки";
 "settingsAutomationNoMatch" = "Ничего не найдено.";
 "settingsAutomationNoProject" = "Без проекта";
 "settingsAutomationNotSpecified" = "Не указано";
@@ -4647,6 +4654,7 @@
 "settingsAutomationPrompt" = "Сообщение старпому";
 "settingsAutomationPromptAsSent" = "Отправленное сообщение";
 "settingsAutomationPromptPlaceholder" = "Просмотреть мои открытые задачи и предложить приоритеты на эту неделю.";
+"settingsAutomationRemoveLabel" = "Удалить метку %1$@";
 "settingsAutomationRemoveTime" = "Удалить время %1$@";
 "settingsAutomationRemovedProject" = "Удалённый проект";
 "settingsAutomationRepeatsAtMost" = "Повторы запускаются не чаще чем раз в %1$@ мин.";

@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "持续运行";
 "automationPanelKeptRow" = "%2$@ · %1$@ · 在设置中打开";
 "automationPanelListLabel" = "自动化";
+"automationPanelNoLabel" = "无标签";
 "automationPanelUnreadableSummary" = "无法读取";
 "automationRunAlsoSkipped" = "已跳过 %1$@ 个";
 "automationRunFound" = "发现：%1$@";
@@ -2941,6 +2942,7 @@
 "panelChangeAmbientMusic" = "环境音乐";
 "panelChangeAmbientOwnStyle" = "你自己的环境音乐风格";
 "panelChangeAutomationEdit" = "编写或修改自动化";
+"panelChangeAutomationLabels" = "更改自动化的标签";
 "panelChangeAutomationPauseAll" = "暂停所有自动化";
 "panelChangeAutomationState" = "暂停或恢复自动化";
 "panelChangeCardSize" = "卡片大小";
@@ -4525,6 +4527,7 @@
 "settingsAppearanceWash" = "窗口底色";
 "settingsAppearanceWashDescription" = "主题颜色覆盖模糊背景的程度。默认为 40%%。";
 "settingsAppearanceWashValue" = "%1$@%% 不透明度";
+"settingsAutomationAddLabel" = "添加标签";
 "settingsAutomationAddTime" = "添加时间";
 "settingsAutomationBack" = "返回";
 "settingsAutomationBroughtNote" = "随 Heartbeat 操作手册提供。要更改或移除它，请在设置的操作手册中关闭该手册。";
@@ -4592,6 +4595,9 @@
 "settingsAutomationKindEvery" = "重复";
 "settingsAutomationKindOnce" = "一次";
 "settingsAutomationKindWeekly" = "在选定的日子";
+"settingsAutomationLabelName" = "标签名称";
+"settingsAutomationLabels" = "标签";
+"settingsAutomationLabelsSaveFailed" = "无法保存这些标签。请重试。";
 "settingsAutomationLedTo" = "带来了";
 "settingsAutomationList" = "自动化";
 "settingsAutomationLocalTimeNote" = "这项自动化跟随这台电脑的时钟，所以你出行时它会跟着变。选择一个时区可以让它保持固定。";
@@ -4613,6 +4619,7 @@
 "settingsAutomationNextRun" = "下一次运行";
 "settingsAutomationNextRuns" = "接下来的运行";
 "settingsAutomationNoEvents" = "没有已连接的集成会通知事件";
+"settingsAutomationNoLabel" = "无标签";
 "settingsAutomationNoMatch" = "没有匹配项。";
 "settingsAutomationNoProject" = "无项目";
 "settingsAutomationNotSpecified" = "未指定";
@@ -4647,6 +4654,7 @@
 "settingsAutomationPrompt" = "告诉你的大副";
 "settingsAutomationPromptAsSent" = "发送时的提示";
 "settingsAutomationPromptPlaceholder" = "查看我未完成的任务，并建议本周的优先事项。";
+"settingsAutomationRemoveLabel" = "移除标签 %1$@";
 "settingsAutomationRemoveTime" = "移除 %1$@";
 "settingsAutomationRemovedProject" = "已移除的项目";
 "settingsAutomationRepeatsAtMost" = "重复运行的间隔至少为 %1$@ 分钟。";

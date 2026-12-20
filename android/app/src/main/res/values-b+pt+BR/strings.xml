@@ -451,6 +451,7 @@
     <string name="automationPanelKeptHeading">Continua rodando</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · Abrir nos Ajustes</string>
     <string name="automationPanelListLabel">Automações</string>
+    <string name="automationPanelNoLabel">Sem rótulo</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="one">%1$s pausada</item>
         <item quantity="many">%1$s pausadas</item>
@@ -3519,6 +3520,7 @@
     <string name="panelChangeAmbientMusic">Música ambiente</string>
     <string name="panelChangeAmbientOwnStyle">Seus próprios estilos de música ambiente</string>
     <string name="panelChangeAutomationEdit">Escrever ou alterar uma automação</string>
+    <string name="panelChangeAutomationLabels">Alterar os rótulos de uma automação</string>
     <string name="panelChangeAutomationPauseAll">Pausar todas as automações</string>
     <string name="panelChangeAutomationState">Pausar ou retomar uma automação</string>
     <string name="panelChangeCardSize">Tamanho dos cartões</string>
@@ -5488,6 +5490,7 @@
     <string name="settingsAppearanceWash">Véu da janela</string>
     <string name="settingsAppearanceWashDescription">Quanto da cor do tema cobre o fundo desfocado. 40%% é o padrão.</string>
     <string name="settingsAppearanceWashValue">%1$s%% de opacidade</string>
+    <string name="settingsAutomationAddLabel">Adicionar um rótulo</string>
     <string name="settingsAutomationAddTime">Adicionar horário</string>
     <string name="settingsAutomationBack">Voltar</string>
     <string name="settingsAutomationBroughtNote">Vem com o manual Heartbeat. Para alterá-la ou removê-la, desative o manual em Ajustes, Manuais.</string>
@@ -5555,6 +5558,9 @@
     <string name="settingsAutomationKindEvery">Repete</string>
     <string name="settingsAutomationKindOnce">Uma vez</string>
     <string name="settingsAutomationKindWeekly">Nos dias escolhidos</string>
+    <string name="settingsAutomationLabelName">Nome do rótulo</string>
+    <string name="settingsAutomationLabels">Rótulos</string>
+    <string name="settingsAutomationLabelsSaveFailed">Não foi possível salvar estes rótulos. Tente novamente.</string>
     <string name="settingsAutomationLedTo">Resultou em</string>
     <string name="settingsAutomationList">Automações</string>
     <string name="settingsAutomationLocalTimeNote">Esta automação segue o relógio deste computador, então muda quando você viaja. Escolha um fuso horário para mantê-la fixa.</string>
@@ -5576,6 +5582,7 @@
     <string name="settingsAutomationNextRun">Próxima execução</string>
     <string name="settingsAutomationNextRuns">Próximas execuções</string>
     <string name="settingsAutomationNoEvents">Nada conectado avisa sobre eventos</string>
+    <string name="settingsAutomationNoLabel">Sem rótulo</string>
     <string name="settingsAutomationNoMatch">Nada corresponde.</string>
     <string name="settingsAutomationNoProject">Sem projeto</string>
     <string name="settingsAutomationNotSpecified">Não especificado</string>
@@ -5610,6 +5617,7 @@
     <string name="settingsAutomationPrompt">Diga ao seu imediato</string>
     <string name="settingsAutomationPromptAsSent">Pedido como foi enviado</string>
     <string name="settingsAutomationPromptPlaceholder">Revise minhas tarefas abertas e sugira as prioridades desta semana.</string>
+    <string name="settingsAutomationRemoveLabel">Remover o rótulo %1$s</string>
     <string name="settingsAutomationRemoveTime">Remover %1$s</string>
     <string name="settingsAutomationRemovedProject">Um projeto removido</string>
     <string name="settingsAutomationRepeatsAtMost">As repetições rodam no máximo a cada %1$s minutos.</string>

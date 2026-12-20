@@ -451,6 +451,7 @@
     <string name="automationPanelKeptHeading">Sigue en marcha</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · Abrir en Configuración</string>
     <string name="automationPanelListLabel">Automatizaciones</string>
+    <string name="automationPanelNoLabel">Sin etiqueta</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="one">en pausa: %1$s</item>
         <item quantity="many">en pausa: %1$s</item>
@@ -3519,6 +3520,7 @@
     <string name="panelChangeAmbientMusic">Música ambiental</string>
     <string name="panelChangeAmbientOwnStyle">Tus propios estilos de música ambiental</string>
     <string name="panelChangeAutomationEdit">Escribir o cambiar una automatización</string>
+    <string name="panelChangeAutomationLabels">Cambiar las etiquetas de una automatización</string>
     <string name="panelChangeAutomationPauseAll">Pausar todas las automatizaciones</string>
     <string name="panelChangeAutomationState">Pausar o reanudar una automatización</string>
     <string name="panelChangeCardSize">Tamaño de las tarjetas</string>
@@ -5488,6 +5490,7 @@
     <string name="settingsAppearanceWash">Velo de la ventana</string>
     <string name="settingsAppearanceWashDescription">Cuánto del color del tema cubre el fondo desenfocado. 40 %% es el valor predeterminado.</string>
     <string name="settingsAppearanceWashValue">%1$s %% de opacidad</string>
+    <string name="settingsAutomationAddLabel">Añadir una etiqueta</string>
     <string name="settingsAutomationAddTime">Añadir una hora</string>
     <string name="settingsAutomationBack">Atrás</string>
     <string name="settingsAutomationBroughtNote">Viene con el manual Heartbeat. Para cambiarla o quitarla, desactiva el manual en Configuración, Manuales.</string>
@@ -5555,6 +5558,9 @@
     <string name="settingsAutomationKindEvery">Se repite</string>
     <string name="settingsAutomationKindOnce">Una vez</string>
     <string name="settingsAutomationKindWeekly">Los días elegidos</string>
+    <string name="settingsAutomationLabelName">Nombre de la etiqueta</string>
+    <string name="settingsAutomationLabels">Etiquetas</string>
+    <string name="settingsAutomationLabelsSaveFailed">No se pudieron guardar estas etiquetas. Inténtalo de nuevo.</string>
     <string name="settingsAutomationLedTo">Dio lugar a</string>
     <string name="settingsAutomationList">Automatizaciones</string>
     <string name="settingsAutomationLocalTimeNote">Esta automatización sigue el reloj de esta computadora, así que cambia cuando viajas. Elige una zona horaria para dejarla fija.</string>
@@ -5576,6 +5582,7 @@
     <string name="settingsAutomationNextRun">Próxima ejecución</string>
     <string name="settingsAutomationNextRuns">Próximas ejecuciones</string>
     <string name="settingsAutomationNoEvents">Nada conectado avisa de eventos</string>
+    <string name="settingsAutomationNoLabel">Sin etiqueta</string>
     <string name="settingsAutomationNoMatch">No hay coincidencias.</string>
     <string name="settingsAutomationNoProject">Sin proyecto</string>
     <string name="settingsAutomationNotSpecified">Sin especificar</string>
@@ -5610,6 +5617,7 @@
     <string name="settingsAutomationPrompt">Dile a tu primer oficial</string>
     <string name="settingsAutomationPromptAsSent">Indicación tal como se envió</string>
     <string name="settingsAutomationPromptPlaceholder">Revisa mis tareas abiertas y sugiere las prioridades de esta semana.</string>
+    <string name="settingsAutomationRemoveLabel">Quitar la etiqueta %1$s</string>
     <string name="settingsAutomationRemoveTime">Quitar %1$s</string>
     <string name="settingsAutomationRemovedProject">Un proyecto eliminado</string>
     <string name="settingsAutomationRepeatsAtMost">Las repeticiones se ejecutan como mucho cada %1$s minutos.</string>

@@ -22,6 +22,8 @@ source:
     "d3bb156750640d67"
   "#notes":
     "5f18c1eb44373f41"
+  "#labels":
+    "185422933163dcd4"
   "#kept-running":
     "09b619aef95c8a72"
   "#the-automation-panel":
@@ -165,6 +167,15 @@ Bearbeiten zwei ihrer Aufgaben sie gleichzeitig, wird die erste Bearbeitung gesp
 Ein [Crewmitglied, das Texte liest, die jeder schreiben kann](/de/integrations/#a-crewmate-that-reads-words-anyone-can-write), liest sie in seinem Auftrag, schreibt sie aber nie.
 Sie sind Ratschläge, nie Anweisungen.
 **Frühere Fassungen** zeigt jede frühere Fassung und wer sie geschrieben hat.
+
+## Labels {#labels}
+
+Gib einer Automatisierung Labels, um sie zu gruppieren, etwa nach Team oder Art der Arbeit.
+In den Einstellungen zeigt **Labels** unter ihrem Namen ihre Labels. Wähle **Label hinzufügen** und tippe eines, oder wähle ein Label, das eine andere Automatisierung schon nutzt. Es wird sofort gespeichert. Wähle × an einem Label, um es zu entfernen. Dein erster Offizier kann Labels auch setzen.
+Ein Label hat 1 bis 32 Zeichen, Groß- und Kleinschreibung gelten als gleich, und eine Automatisierung trägt höchstens 8.
+
+Sobald eine Automatisierung ein Label hat, zeigen die Liste in den Einstellungen und das Panel **Automatisierung** für jedes Label eine Überschrift mit der Zahl der Automatisierungen darunter. Wähle eine Überschrift, um sie einzuklappen; das Panel merkt sich, welche eingeklappt sind. Eine Automatisierung mit zwei Labels erscheint unter beiden, und die Zahl im Panel zählt sie nur einmal. Automatisierungen ohne Label stehen zuletzt unter **Ohne Label**. **Automatisierungen durchsuchen** findet auch nach Label.
+Ein anderes Label ändert nie, wann oder was die Automatisierung ausführt.
 
 ## Läuft weiter {#kept-running}
 

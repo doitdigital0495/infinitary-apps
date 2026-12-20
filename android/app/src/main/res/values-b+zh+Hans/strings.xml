@@ -431,6 +431,7 @@
     <string name="automationPanelKeptHeading">持续运行</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · 在设置中打开</string>
     <string name="automationPanelListLabel">自动化</string>
+    <string name="automationPanelNoLabel">无标签</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s 个已暂停</item>
     </plurals>
@@ -3289,6 +3290,7 @@
     <string name="panelChangeAmbientMusic">环境音乐</string>
     <string name="panelChangeAmbientOwnStyle">你自己的环境音乐风格</string>
     <string name="panelChangeAutomationEdit">编写或修改自动化</string>
+    <string name="panelChangeAutomationLabels">更改自动化的标签</string>
     <string name="panelChangeAutomationPauseAll">暂停所有自动化</string>
     <string name="panelChangeAutomationState">暂停或恢复自动化</string>
     <string name="panelChangeCardSize">卡片大小</string>
@@ -5104,6 +5106,7 @@
     <string name="settingsAppearanceWash">窗口底色</string>
     <string name="settingsAppearanceWashDescription">主题颜色覆盖模糊背景的程度。默认为 40%%。</string>
     <string name="settingsAppearanceWashValue">%1$s%% 不透明度</string>
+    <string name="settingsAutomationAddLabel">添加标签</string>
     <string name="settingsAutomationAddTime">添加时间</string>
     <string name="settingsAutomationBack">返回</string>
     <string name="settingsAutomationBroughtNote">随 Heartbeat 操作手册提供。要更改或移除它，请在设置的操作手册中关闭该手册。</string>
@@ -5171,6 +5174,9 @@
     <string name="settingsAutomationKindEvery">重复</string>
     <string name="settingsAutomationKindOnce">一次</string>
     <string name="settingsAutomationKindWeekly">在选定的日子</string>
+    <string name="settingsAutomationLabelName">标签名称</string>
+    <string name="settingsAutomationLabels">标签</string>
+    <string name="settingsAutomationLabelsSaveFailed">无法保存这些标签。请重试。</string>
     <string name="settingsAutomationLedTo">带来了</string>
     <string name="settingsAutomationList">自动化</string>
     <string name="settingsAutomationLocalTimeNote">这项自动化跟随这台电脑的时钟，所以你出行时它会跟着变。选择一个时区可以让它保持固定。</string>
@@ -5192,6 +5198,7 @@
     <string name="settingsAutomationNextRun">下一次运行</string>
     <string name="settingsAutomationNextRuns">接下来的运行</string>
     <string name="settingsAutomationNoEvents">没有已连接的集成会通知事件</string>
+    <string name="settingsAutomationNoLabel">无标签</string>
     <string name="settingsAutomationNoMatch">没有匹配项。</string>
     <string name="settingsAutomationNoProject">无项目</string>
     <string name="settingsAutomationNotSpecified">未指定</string>
@@ -5226,6 +5233,7 @@
     <string name="settingsAutomationPrompt">告诉你的大副</string>
     <string name="settingsAutomationPromptAsSent">发送时的提示</string>
     <string name="settingsAutomationPromptPlaceholder">查看我未完成的任务，并建议本周的优先事项。</string>
+    <string name="settingsAutomationRemoveLabel">移除标签 %1$s</string>
     <string name="settingsAutomationRemoveTime">移除 %1$s</string>
     <string name="settingsAutomationRemovedProject">已移除的项目</string>
     <string name="settingsAutomationRepeatsAtMost">重复运行的间隔至少为 %1$s 分钟。</string>

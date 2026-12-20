@@ -431,6 +431,7 @@
     <string name="automationPanelKeptHeading">継続中のジョブ</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · 設定で開く</string>
     <string name="automationPanelListLabel">自動化</string>
+    <string name="automationPanelNoLabel">ラベルなし</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s件が一時停止中</item>
     </plurals>
@@ -3289,6 +3290,7 @@
     <string name="panelChangeAmbientMusic">環境音楽</string>
     <string name="panelChangeAmbientOwnStyle">自分の環境音楽スタイル</string>
     <string name="panelChangeAutomationEdit">自動化を作成・変更</string>
+    <string name="panelChangeAutomationLabels">自動化のラベルの変更</string>
     <string name="panelChangeAutomationPauseAll">すべての自動化を一時停止</string>
     <string name="panelChangeAutomationState">自動化の一時停止と再開</string>
     <string name="panelChangeCardSize">カードのサイズ</string>
@@ -5104,6 +5106,7 @@
     <string name="settingsAppearanceWash">ウインドウの色合い</string>
     <string name="settingsAppearanceWashDescription">ぼかした背景をテーマの色がどれだけ覆うかを設定します。標準は40%%です。</string>
     <string name="settingsAppearanceWashValue">不透明度%1$s%%</string>
+    <string name="settingsAutomationAddLabel">ラベルを追加</string>
     <string name="settingsAutomationAddTime">時刻を追加</string>
     <string name="settingsAutomationBack">戻る</string>
     <string name="settingsAutomationBroughtNote">ランブック「Heartbeat」に付属しています。変更や削除をするには、設定のランブックでこのランブックをオフにしてください。</string>
@@ -5171,6 +5174,9 @@
     <string name="settingsAutomationKindEvery">繰り返し</string>
     <string name="settingsAutomationKindOnce">1回</string>
     <string name="settingsAutomationKindWeekly">選んだ曜日</string>
+    <string name="settingsAutomationLabelName">ラベル名</string>
+    <string name="settingsAutomationLabels">ラベル</string>
+    <string name="settingsAutomationLabelsSaveFailed">このラベルを保存できませんでした。もう一度お試しください。</string>
     <string name="settingsAutomationLedTo">結果</string>
     <string name="settingsAutomationList">自動化</string>
     <string name="settingsAutomationLocalTimeNote">この自動化はこのコンピューターの時計に従うため、移動すると時刻も変わります。固定するにはタイムゾーンを選んでください。</string>
@@ -5192,6 +5198,7 @@
     <string name="settingsAutomationNextRun">次回の実行</string>
     <string name="settingsAutomationNextRuns">次回以降の実行</string>
     <string name="settingsAutomationNoEvents">イベントを知らせる接続済みの連携はありません</string>
+    <string name="settingsAutomationNoLabel">ラベルなし</string>
     <string name="settingsAutomationNoMatch">一致するものはありません。</string>
     <string name="settingsAutomationNoProject">プロジェクトなし</string>
     <string name="settingsAutomationNotSpecified">指定なし</string>
@@ -5226,6 +5233,7 @@
     <string name="settingsAutomationPrompt">一等航海士に伝えること</string>
     <string name="settingsAutomationPromptAsSent">送信したプロンプト</string>
     <string name="settingsAutomationPromptPlaceholder">未完了のタスクを確認して、今週の優先事項を提案してください。</string>
+    <string name="settingsAutomationRemoveLabel">ラベル「%1$s」を削除</string>
     <string name="settingsAutomationRemoveTime">%1$s を削除</string>
     <string name="settingsAutomationRemovedProject">削除されたプロジェクト</string>
     <string name="settingsAutomationRepeatsAtMost">繰り返しの間隔は%1$s分以上です。</string>

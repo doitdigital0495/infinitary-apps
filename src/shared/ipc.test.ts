@@ -547,6 +547,7 @@ describe("ipc contract", () => {
       "inf:automation:kept-check",
       "inf:automation:kept-forget",
       "inf:automation:kept-remove",
+      "inf:automation:labels",
       "inf:automation:list",
       "inf:automation:notes",
       "inf:automation:notes-save",

@@ -441,6 +441,7 @@
     <string name="automationPanelKeptHeading">Kept running</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · Open in Settings</string>
     <string name="automationPanelListLabel">Automations</string>
+    <string name="automationPanelNoLabel">No label</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="one">%1$s paused</item>
         <item quantity="other">%1$s paused</item>
@@ -3404,6 +3405,7 @@
     <string name="panelChangeAmbientMusic">Ambient music</string>
     <string name="panelChangeAmbientOwnStyle">Your own ambient styles</string>
     <string name="panelChangeAutomationEdit">Write or change an automation</string>
+    <string name="panelChangeAutomationLabels">Change an automation\'s labels</string>
     <string name="panelChangeAutomationPauseAll">Pause every automation</string>
     <string name="panelChangeAutomationState">Pause or resume an automation</string>
     <string name="panelChangeCardSize">Card size</string>
@@ -5296,6 +5298,7 @@
     <string name="settingsAppearanceWash">Window wash</string>
     <string name="settingsAppearanceWashDescription">How much of the theme color covers the blurred background. 40%% is the default.</string>
     <string name="settingsAppearanceWashValue">%1$s%% opacity</string>
+    <string name="settingsAutomationAddLabel">Add a label</string>
     <string name="settingsAutomationAddTime">Add a time</string>
     <string name="settingsAutomationBack">Back</string>
     <string name="settingsAutomationBroughtNote">Comes with the Heartbeat runbook. To change or remove it, turn the runbook off in Settings, Runbooks.</string>
@@ -5363,6 +5366,9 @@
     <string name="settingsAutomationKindEvery">Repeats</string>
     <string name="settingsAutomationKindOnce">Once</string>
     <string name="settingsAutomationKindWeekly">On chosen days</string>
+    <string name="settingsAutomationLabelName">Label name</string>
+    <string name="settingsAutomationLabels">Labels</string>
+    <string name="settingsAutomationLabelsSaveFailed">Could not save these labels. Please try again.</string>
     <string name="settingsAutomationLedTo">Led to</string>
     <string name="settingsAutomationList">Automations</string>
     <string name="settingsAutomationLocalTimeNote">This automation follows this computer\'s clock, so it moves when you travel. Pick a time zone to keep it fixed.</string>
@@ -5384,6 +5390,7 @@
     <string name="settingsAutomationNextRun">Next run</string>
     <string name="settingsAutomationNextRuns">Next runs</string>
     <string name="settingsAutomationNoEvents">Nothing connected tells events</string>
+    <string name="settingsAutomationNoLabel">No label</string>
     <string name="settingsAutomationNoMatch">Nothing matches.</string>
     <string name="settingsAutomationNoProject">No project</string>
     <string name="settingsAutomationNotSpecified">Not specified</string>
@@ -5418,6 +5425,7 @@
     <string name="settingsAutomationPrompt">Tell your first mate</string>
     <string name="settingsAutomationPromptAsSent">Prompt as sent</string>
     <string name="settingsAutomationPromptPlaceholder">Review my open tasks and suggest this week\'s priorities.</string>
+    <string name="settingsAutomationRemoveLabel">Remove the label %1$s</string>
     <string name="settingsAutomationRemoveTime">Remove %1$s</string>
     <string name="settingsAutomationRemovedProject">A removed project</string>
     <string name="settingsAutomationRepeatsAtMost">Repeats run at most every %1$s minutes.</string>

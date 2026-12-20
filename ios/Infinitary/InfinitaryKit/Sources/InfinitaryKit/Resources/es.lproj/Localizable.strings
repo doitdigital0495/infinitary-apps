@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "Sigue en marcha";
 "automationPanelKeptRow" = "%2$@ · %1$@ · Abrir en Configuración";
 "automationPanelListLabel" = "Automatizaciones";
+"automationPanelNoLabel" = "Sin etiqueta";
 "automationPanelUnreadableSummary" = "no se puede leer";
 "automationRunAlsoSkipped" = "%1$@ omitidos";
 "automationRunFound" = "Encontrado: %1$@";
@@ -2941,6 +2942,7 @@
 "panelChangeAmbientMusic" = "Música ambiental";
 "panelChangeAmbientOwnStyle" = "Tus propios estilos de música ambiental";
 "panelChangeAutomationEdit" = "Escribir o cambiar una automatización";
+"panelChangeAutomationLabels" = "Cambiar las etiquetas de una automatización";
 "panelChangeAutomationPauseAll" = "Pausar todas las automatizaciones";
 "panelChangeAutomationState" = "Pausar o reanudar una automatización";
 "panelChangeCardSize" = "Tamaño de las tarjetas";
@@ -4525,6 +4527,7 @@
 "settingsAppearanceWash" = "Velo de la ventana";
 "settingsAppearanceWashDescription" = "Cuánto del color del tema cubre el fondo desenfocado. 40 %% es el valor predeterminado.";
 "settingsAppearanceWashValue" = "%1$@ %% de opacidad";
+"settingsAutomationAddLabel" = "Añadir una etiqueta";
 "settingsAutomationAddTime" = "Añadir una hora";
 "settingsAutomationBack" = "Atrás";
 "settingsAutomationBroughtNote" = "Viene con el manual Heartbeat. Para cambiarla o quitarla, desactiva el manual en Configuración, Manuales.";
@@ -4592,6 +4595,9 @@
 "settingsAutomationKindEvery" = "Se repite";
 "settingsAutomationKindOnce" = "Una vez";
 "settingsAutomationKindWeekly" = "Los días elegidos";
+"settingsAutomationLabelName" = "Nombre de la etiqueta";
+"settingsAutomationLabels" = "Etiquetas";
+"settingsAutomationLabelsSaveFailed" = "No se pudieron guardar estas etiquetas. Inténtalo de nuevo.";
 "settingsAutomationLedTo" = "Dio lugar a";
 "settingsAutomationList" = "Automatizaciones";
 "settingsAutomationLocalTimeNote" = "Esta automatización sigue el reloj de esta computadora, así que cambia cuando viajas. Elige una zona horaria para dejarla fija.";
@@ -4613,6 +4619,7 @@
 "settingsAutomationNextRun" = "Próxima ejecución";
 "settingsAutomationNextRuns" = "Próximas ejecuciones";
 "settingsAutomationNoEvents" = "Nada conectado avisa de eventos";
+"settingsAutomationNoLabel" = "Sin etiqueta";
 "settingsAutomationNoMatch" = "No hay coincidencias.";
 "settingsAutomationNoProject" = "Sin proyecto";
 "settingsAutomationNotSpecified" = "Sin especificar";
@@ -4647,6 +4654,7 @@
 "settingsAutomationPrompt" = "Dile a tu primer oficial";
 "settingsAutomationPromptAsSent" = "Indicación tal como se envió";
 "settingsAutomationPromptPlaceholder" = "Revisa mis tareas abiertas y sugiere las prioridades de esta semana.";
+"settingsAutomationRemoveLabel" = "Quitar la etiqueta %1$@";
 "settingsAutomationRemoveTime" = "Quitar %1$@";
 "settingsAutomationRemovedProject" = "Un proyecto eliminado";
 "settingsAutomationRepeatsAtMost" = "Las repeticiones se ejecutan como mucho cada %1$@ minutos.";

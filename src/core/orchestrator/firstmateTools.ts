@@ -675,7 +675,10 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
                 host.authority().origin === "captain-turn",
                 extra.name,
                 project?.id,
-                { draft: extra.draft === true },
+                {
+                  draft: extra.draft === true,
+                  ...(extra.labels ? { labels: extra.labels } : {}),
+                },
               );
               host.turn.replyFacts.app =
                 record.state === "draft"

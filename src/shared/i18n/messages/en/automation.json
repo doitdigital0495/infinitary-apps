@@ -18,6 +18,7 @@
   "automationPanelKeptHeading": "Kept running",
   "automationPanelKeptRow": "{label} · {computer} · Open in Settings",
   "automationPanelListLabel": "Automations",
+  "automationPanelNoLabel": "No label",
   "automationPanelPausedCount": {
     "plural": "count",
     "one": "{count} paused",

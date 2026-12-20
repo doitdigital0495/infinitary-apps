@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "Toujours en marche";
 "automationPanelKeptRow" = "%2$@ · %1$@ · Ouvrir dans les Réglages";
 "automationPanelListLabel" = "Automatisations";
+"automationPanelNoLabel" = "Sans étiquette";
 "automationPanelUnreadableSummary" = "illisible";
 "automationRunAlsoSkipped" = "%1$@ ignoré(s)";
 "automationRunFound" = "Trouvé : %1$@";
@@ -2941,6 +2942,7 @@
 "panelChangeAmbientMusic" = "Musique d’ambiance";
 "panelChangeAmbientOwnStyle" = "Vos propres styles de musique d’ambiance";
 "panelChangeAutomationEdit" = "Écrire ou modifier une automatisation";
+"panelChangeAutomationLabels" = "Modifier les étiquettes d'une automatisation";
 "panelChangeAutomationPauseAll" = "Mettre en pause toutes les automatisations";
 "panelChangeAutomationState" = "Mettre en pause ou reprendre une automatisation";
 "panelChangeCardSize" = "Taille des cartes";
@@ -4525,6 +4527,7 @@
 "settingsAppearanceWash" = "Voile de la fenêtre";
 "settingsAppearanceWashDescription" = "La part de la couleur du thème qui couvre l’arrière-plan flou. 40 %% est la valeur par défaut.";
 "settingsAppearanceWashValue" = "%1$@ %% d’opacité";
+"settingsAutomationAddLabel" = "Ajouter une étiquette";
 "settingsAutomationAddTime" = "Ajouter une heure";
 "settingsAutomationBack" = "Retour";
 "settingsAutomationBroughtNote" = "Fournie par la procédure Heartbeat. Pour la modifier ou la retirer, désactivez la procédure dans Réglages, Procédures.";
@@ -4592,6 +4595,9 @@
 "settingsAutomationKindEvery" = "Se répète";
 "settingsAutomationKindOnce" = "Une fois";
 "settingsAutomationKindWeekly" = "Les jours choisis";
+"settingsAutomationLabelName" = "Nom de l’étiquette";
+"settingsAutomationLabels" = "Étiquettes";
+"settingsAutomationLabelsSaveFailed" = "Impossible d’enregistrer ces étiquettes. Réessayez.";
 "settingsAutomationLedTo" = "A mené à";
 "settingsAutomationList" = "Automatisations";
 "settingsAutomationLocalTimeNote" = "Cette automatisation suit l’horloge de cet ordinateur : elle se décale quand vous voyagez. Choisissez un fuseau horaire pour la garder fixe.";
@@ -4613,6 +4619,7 @@
 "settingsAutomationNextRun" = "Prochaine exécution";
 "settingsAutomationNextRuns" = "Prochaines exécutions";
 "settingsAutomationNoEvents" = "Aucune intégration connectée ne signale d’événements";
+"settingsAutomationNoLabel" = "Sans étiquette";
 "settingsAutomationNoMatch" = "Aucun résultat.";
 "settingsAutomationNoProject" = "Aucun projet";
 "settingsAutomationNotSpecified" = "Non précisé";
@@ -4647,6 +4654,7 @@
 "settingsAutomationPrompt" = "Dites à votre second";
 "settingsAutomationPromptAsSent" = "Consigne telle qu’envoyée";
 "settingsAutomationPromptPlaceholder" = "Passez en revue mes tâches ouvertes et proposez les priorités de cette semaine.";
+"settingsAutomationRemoveLabel" = "Retirer l’étiquette %1$@";
 "settingsAutomationRemoveTime" = "Retirer %1$@";
 "settingsAutomationRemovedProject" = "Un projet retiré";
 "settingsAutomationRepeatsAtMost" = "Les répétitions s’exécutent au plus toutes les %1$@ minutes.";

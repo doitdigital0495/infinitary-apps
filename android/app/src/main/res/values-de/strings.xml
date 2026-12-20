@@ -441,6 +441,7 @@
     <string name="automationPanelKeptHeading">Läuft weiter</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · In den Einstellungen öffnen</string>
     <string name="automationPanelListLabel">Automatisierungen</string>
+    <string name="automationPanelNoLabel">Ohne Label</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="one">%1$s pausiert</item>
         <item quantity="other">%1$s pausiert</item>
@@ -3404,6 +3405,7 @@
     <string name="panelChangeAmbientMusic">Hintergrundmusik</string>
     <string name="panelChangeAmbientOwnStyle">Deine eigenen Hintergrundmusik-Stile</string>
     <string name="panelChangeAutomationEdit">Automatisierung schreiben oder ändern</string>
+    <string name="panelChangeAutomationLabels">Labels einer Automatisierung ändern</string>
     <string name="panelChangeAutomationPauseAll">Alle Automatisierungen pausieren</string>
     <string name="panelChangeAutomationState">Automatisierung pausieren oder fortsetzen</string>
     <string name="panelChangeCardSize">Kartengröße</string>
@@ -5296,6 +5298,7 @@
     <string name="settingsAppearanceWash">Fenstertönung</string>
     <string name="settingsAppearanceWashDescription">Wie stark die Designfarbe den unscharfen Hintergrund überdeckt. 40 %% ist der Standard.</string>
     <string name="settingsAppearanceWashValue">%1$s %% Deckkraft</string>
+    <string name="settingsAutomationAddLabel">Label hinzufügen</string>
     <string name="settingsAutomationAddTime">Uhrzeit hinzufügen</string>
     <string name="settingsAutomationBack">Zurück</string>
     <string name="settingsAutomationBroughtNote">Gehört zum Leitfaden Heartbeat. Um sie zu ändern oder zu entfernen, schalte den Leitfaden unter Einstellungen, Leitfäden aus.</string>
@@ -5363,6 +5366,9 @@
     <string name="settingsAutomationKindEvery">Wiederholt</string>
     <string name="settingsAutomationKindOnce">Einmal</string>
     <string name="settingsAutomationKindWeekly">An gewählten Tagen</string>
+    <string name="settingsAutomationLabelName">Name des Labels</string>
+    <string name="settingsAutomationLabels">Labels</string>
+    <string name="settingsAutomationLabelsSaveFailed">Diese Labels konnten nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="settingsAutomationLedTo">Führte zu</string>
     <string name="settingsAutomationList">Automatisierungen</string>
     <string name="settingsAutomationLocalTimeNote">Diese Automatisierung folgt der Uhr dieses Computers und verschiebt sich daher, wenn du reist. Wähl eine Zeitzone, damit sie fest bleibt.</string>
@@ -5384,6 +5390,7 @@
     <string name="settingsAutomationNextRun">Nächster Lauf</string>
     <string name="settingsAutomationNextRuns">Nächste Läufe</string>
     <string name="settingsAutomationNoEvents">Nichts Verbundenes meldet Ereignisse</string>
+    <string name="settingsAutomationNoLabel">Ohne Label</string>
     <string name="settingsAutomationNoMatch">Nichts gefunden.</string>
     <string name="settingsAutomationNoProject">Kein Projekt</string>
     <string name="settingsAutomationNotSpecified">Nicht angegeben</string>
@@ -5418,6 +5425,7 @@
     <string name="settingsAutomationPrompt">Sag deinem ersten Offizier</string>
     <string name="settingsAutomationPromptAsSent">Nachricht wie gesendet</string>
     <string name="settingsAutomationPromptPlaceholder">Sieh dir meine offenen Aufgaben an und schlag die Prioritäten für diese Woche vor.</string>
+    <string name="settingsAutomationRemoveLabel">Label %1$s entfernen</string>
     <string name="settingsAutomationRemoveTime">%1$s entfernen</string>
     <string name="settingsAutomationRemovedProject">Ein entferntes Projekt</string>
     <string name="settingsAutomationRepeatsAtMost">Wiederholungen laufen höchstens alle %1$s Minuten.</string>

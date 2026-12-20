@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "持續執行";
 "automationPanelKeptRow" = "%2$@ · %1$@ · 在設定中開啟";
 "automationPanelListLabel" = "自動化";
+"automationPanelNoLabel" = "無標籤";
 "automationPanelUnreadableSummary" = "無法讀取";
 "automationRunAlsoSkipped" = "已略過 %1$@ 個";
 "automationRunFound" = "發現：%1$@";
@@ -2941,6 +2942,7 @@
 "panelChangeAmbientMusic" = "環境音樂";
 "panelChangeAmbientOwnStyle" = "你自己的環境音樂風格";
 "panelChangeAutomationEdit" = "撰寫或修改自動化";
+"panelChangeAutomationLabels" = "變更自動化的標籤";
 "panelChangeAutomationPauseAll" = "暫停所有自動化";
 "panelChangeAutomationState" = "暫停或恢復自動化";
 "panelChangeCardSize" = "卡片大小";
@@ -4525,6 +4527,7 @@
 "settingsAppearanceWash" = "視窗底色";
 "settingsAppearanceWashDescription" = "主題顏色覆蓋模糊背景的程度。預設為 40%%。";
 "settingsAppearanceWashValue" = "%1$@%% 不透明度";
+"settingsAutomationAddLabel" = "新增標籤";
 "settingsAutomationAddTime" = "新增時間";
 "settingsAutomationBack" = "返回";
 "settingsAutomationBroughtNote" = "隨 Heartbeat 作業手冊提供。若要變更或移除，請在設定的作業手冊中關閉該手冊。";
@@ -4592,6 +4595,9 @@
 "settingsAutomationKindEvery" = "重複";
 "settingsAutomationKindOnce" = "一次";
 "settingsAutomationKindWeekly" = "在選定的日子";
+"settingsAutomationLabelName" = "標籤名稱";
+"settingsAutomationLabels" = "標籤";
+"settingsAutomationLabelsSaveFailed" = "無法儲存這些標籤。請再試一次。";
 "settingsAutomationLedTo" = "帶來了";
 "settingsAutomationList" = "自動化";
 "settingsAutomationLocalTimeNote" = "這項自動化跟隨這台電腦的時鐘，所以你旅行時它也會跟著變。選擇一個時區就能讓它固定。";
@@ -4613,6 +4619,7 @@
 "settingsAutomationNextRun" = "下一次執行";
 "settingsAutomationNextRuns" = "接下來的執行";
 "settingsAutomationNoEvents" = "沒有已連結的整合會通知事件";
+"settingsAutomationNoLabel" = "無標籤";
 "settingsAutomationNoMatch" = "沒有符合的項目。";
 "settingsAutomationNoProject" = "沒有專案";
 "settingsAutomationNotSpecified" = "未指定";
@@ -4647,6 +4654,7 @@
 "settingsAutomationPrompt" = "告訴你的大副";
 "settingsAutomationPromptAsSent" = "送出時的提示";
 "settingsAutomationPromptPlaceholder" = "看看我未完成的任務，並建議這週的優先事項。";
+"settingsAutomationRemoveLabel" = "移除標籤 %1$@";
 "settingsAutomationRemoveTime" = "移除 %1$@";
 "settingsAutomationRemovedProject" = "已移除的專案";
 "settingsAutomationRepeatsAtMost" = "重複執行的間隔至少為 %1$@ 分鐘。";

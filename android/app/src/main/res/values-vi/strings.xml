@@ -431,6 +431,7 @@
     <string name="automationPanelKeptHeading">Đang giữ chạy</string>
     <string name="automationPanelKeptRow">%2$s · %1$s · Mở trong Cài đặt</string>
     <string name="automationPanelListLabel">Tự động hóa</string>
+    <string name="automationPanelNoLabel">Không có nhãn</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s đang tạm dừng</item>
     </plurals>
@@ -3289,6 +3290,7 @@
     <string name="panelChangeAmbientMusic">Nhạc nền</string>
     <string name="panelChangeAmbientOwnStyle">Phong cách nhạc nền của riêng bạn</string>
     <string name="panelChangeAutomationEdit">Viết hoặc sửa một tự động hóa</string>
+    <string name="panelChangeAutomationLabels">Đổi nhãn của một tự động hóa</string>
     <string name="panelChangeAutomationPauseAll">Tạm dừng mọi tự động hóa</string>
     <string name="panelChangeAutomationState">Tạm dừng hoặc tiếp tục một tự động hóa</string>
     <string name="panelChangeCardSize">Kích thước thẻ</string>
@@ -5104,6 +5106,7 @@
     <string name="settingsAppearanceWash">Lớp phủ cửa sổ</string>
     <string name="settingsAppearanceWashDescription">Mức độ màu chủ đề phủ lên nền mờ. Mặc định là 40%%.</string>
     <string name="settingsAppearanceWashValue">Độ mờ %1$s%%</string>
+    <string name="settingsAutomationAddLabel">Thêm nhãn</string>
     <string name="settingsAutomationAddTime">Thêm giờ</string>
     <string name="settingsAutomationBack">Quay lại</string>
     <string name="settingsAutomationBroughtNote">Đi kèm với quy trình Heartbeat. Để thay đổi hoặc gỡ bỏ, hãy tắt quy trình này trong Cài đặt, Quy trình.</string>
@@ -5171,6 +5174,9 @@
     <string name="settingsAutomationKindEvery">Lặp lại</string>
     <string name="settingsAutomationKindOnce">Một lần</string>
     <string name="settingsAutomationKindWeekly">Vào các ngày đã chọn</string>
+    <string name="settingsAutomationLabelName">Tên nhãn</string>
+    <string name="settingsAutomationLabels">Nhãn</string>
+    <string name="settingsAutomationLabelsSaveFailed">Không thể lưu các nhãn này. Vui lòng thử lại.</string>
     <string name="settingsAutomationLedTo">Dẫn đến</string>
     <string name="settingsAutomationList">Tự động hóa</string>
     <string name="settingsAutomationLocalTimeNote">Tự động hóa này theo đồng hồ của máy tính này, nên giờ chạy sẽ thay đổi khi bạn di chuyển sang múi giờ khác. Chọn một múi giờ cụ thể để giữ cố định.</string>
@@ -5192,6 +5198,7 @@
     <string name="settingsAutomationNextRun">Lần chạy tiếp theo</string>
     <string name="settingsAutomationNextRuns">Các lần chạy tiếp theo</string>
     <string name="settingsAutomationNoEvents">Chưa có kết nối nào báo sự kiện</string>
+    <string name="settingsAutomationNoLabel">Không có nhãn</string>
     <string name="settingsAutomationNoMatch">Không có mục nào khớp.</string>
     <string name="settingsAutomationNoProject">Không thuộc dự án nào</string>
     <string name="settingsAutomationNotSpecified">Chưa chỉ định</string>
@@ -5226,6 +5233,7 @@
     <string name="settingsAutomationPrompt">Yêu cầu gửi thuyền phó</string>
     <string name="settingsAutomationPromptAsSent">Yêu cầu đã gửi</string>
     <string name="settingsAutomationPromptPlaceholder">Xem lại các tác vụ đang mở của tôi và gợi ý ưu tiên cho tuần này.</string>
+    <string name="settingsAutomationRemoveLabel">Gỡ nhãn %1$s</string>
     <string name="settingsAutomationRemoveTime">Xóa %1$s</string>
     <string name="settingsAutomationRemovedProject">Dự án đã bị gỡ bỏ</string>
     <string name="settingsAutomationRepeatsAtMost">Lặp lại tối đa mỗi %1$s phút một lần.</string>

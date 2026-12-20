@@ -398,6 +398,7 @@
 "automationPanelKeptHeading" = "Läuft weiter";
 "automationPanelKeptRow" = "%2$@ · %1$@ · In den Einstellungen öffnen";
 "automationPanelListLabel" = "Automatisierungen";
+"automationPanelNoLabel" = "Ohne Label";
 "automationPanelUnreadableSummary" = "nicht lesbar";
 "automationRunAlsoSkipped" = "%1$@ übersprungen";
 "automationRunFound" = "Gefunden: %1$@";
@@ -2941,6 +2942,7 @@
 "panelChangeAmbientMusic" = "Hintergrundmusik";
 "panelChangeAmbientOwnStyle" = "Deine eigenen Hintergrundmusik-Stile";
 "panelChangeAutomationEdit" = "Automatisierung schreiben oder ändern";
+"panelChangeAutomationLabels" = "Labels einer Automatisierung ändern";
 "panelChangeAutomationPauseAll" = "Alle Automatisierungen pausieren";
 "panelChangeAutomationState" = "Automatisierung pausieren oder fortsetzen";
 "panelChangeCardSize" = "Kartengröße";
@@ -4525,6 +4527,7 @@
 "settingsAppearanceWash" = "Fenstertönung";
 "settingsAppearanceWashDescription" = "Wie stark die Designfarbe den unscharfen Hintergrund überdeckt. 40 %% ist der Standard.";
 "settingsAppearanceWashValue" = "%1$@ %% Deckkraft";
+"settingsAutomationAddLabel" = "Label hinzufügen";
 "settingsAutomationAddTime" = "Uhrzeit hinzufügen";
 "settingsAutomationBack" = "Zurück";
 "settingsAutomationBroughtNote" = "Gehört zum Leitfaden Heartbeat. Um sie zu ändern oder zu entfernen, schalte den Leitfaden unter Einstellungen, Leitfäden aus.";
@@ -4592,6 +4595,9 @@
 "settingsAutomationKindEvery" = "Wiederholt";
 "settingsAutomationKindOnce" = "Einmal";
 "settingsAutomationKindWeekly" = "An gewählten Tagen";
+"settingsAutomationLabelName" = "Name des Labels";
+"settingsAutomationLabels" = "Labels";
+"settingsAutomationLabelsSaveFailed" = "Diese Labels konnten nicht gespeichert werden. Bitte versuche es erneut.";
 "settingsAutomationLedTo" = "Führte zu";
 "settingsAutomationList" = "Automatisierungen";
 "settingsAutomationLocalTimeNote" = "Diese Automatisierung folgt der Uhr dieses Computers und verschiebt sich daher, wenn du reist. Wähl eine Zeitzone, damit sie fest bleibt.";
@@ -4613,6 +4619,7 @@
 "settingsAutomationNextRun" = "Nächster Lauf";
 "settingsAutomationNextRuns" = "Nächste Läufe";
 "settingsAutomationNoEvents" = "Nichts Verbundenes meldet Ereignisse";
+"settingsAutomationNoLabel" = "Ohne Label";
 "settingsAutomationNoMatch" = "Nichts gefunden.";
 "settingsAutomationNoProject" = "Kein Projekt";
 "settingsAutomationNotSpecified" = "Nicht angegeben";
@@ -4647,6 +4654,7 @@
 "settingsAutomationPrompt" = "Sag deinem ersten Offizier";
 "settingsAutomationPromptAsSent" = "Nachricht wie gesendet";
 "settingsAutomationPromptPlaceholder" = "Sieh dir meine offenen Aufgaben an und schlag die Prioritäten für diese Woche vor.";
+"settingsAutomationRemoveLabel" = "Label %1$@ entfernen";
 "settingsAutomationRemoveTime" = "%1$@ entfernen";
 "settingsAutomationRemovedProject" = "Ein entferntes Projekt";
 "settingsAutomationRepeatsAtMost" = "Wiederholungen laufen höchstens alle %1$@ Minuten.";

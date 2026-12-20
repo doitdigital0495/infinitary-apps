@@ -413,6 +413,7 @@ public enum PhoneMessages {
     public static func `automationPanelKeptHeading`() -> String { PhoneWords.format("automationPanelKeptHeading", []) }
     public static func `automationPanelKeptRow`(`computer`: String, `label`: String) -> String { PhoneWords.format("automationPanelKeptRow", [`computer`, `label`]) }
     public static func `automationPanelListLabel`() -> String { PhoneWords.format("automationPanelListLabel", []) }
+    public static func `automationPanelNoLabel`() -> String { PhoneWords.format("automationPanelNoLabel", []) }
     public static func `automationPanelPausedCount`(`count`: Int) -> String { PhoneWords.format("automationPanelPausedCount", [`count`]) }
     public static func `automationPanelUnreadableSummary`() -> String { PhoneWords.format("automationPanelUnreadableSummary", []) }
     public static func `automationRunAlsoSkipped`(`count`: String) -> String { PhoneWords.format("automationRunAlsoSkipped", [`count`]) }
@@ -3061,6 +3062,7 @@ public enum PhoneMessages {
     public static func `panelChangeAmbientMusic`() -> String { PhoneWords.format("panelChangeAmbientMusic", []) }
     public static func `panelChangeAmbientOwnStyle`() -> String { PhoneWords.format("panelChangeAmbientOwnStyle", []) }
     public static func `panelChangeAutomationEdit`() -> String { PhoneWords.format("panelChangeAutomationEdit", []) }
+    public static func `panelChangeAutomationLabels`() -> String { PhoneWords.format("panelChangeAutomationLabels", []) }
     public static func `panelChangeAutomationPauseAll`() -> String { PhoneWords.format("panelChangeAutomationPauseAll", []) }
     public static func `panelChangeAutomationState`() -> String { PhoneWords.format("panelChangeAutomationState", []) }
     public static func `panelChangeCardSize`() -> String { PhoneWords.format("panelChangeCardSize", []) }
@@ -4722,6 +4724,7 @@ public enum PhoneMessages {
     public static func `settingsAppearanceWash`() -> String { PhoneWords.format("settingsAppearanceWash", []) }
     public static func `settingsAppearanceWashDescription`() -> String { PhoneWords.format("settingsAppearanceWashDescription", []) }
     public static func `settingsAppearanceWashValue`(`percent`: String) -> String { PhoneWords.format("settingsAppearanceWashValue", [`percent`]) }
+    public static func `settingsAutomationAddLabel`() -> String { PhoneWords.format("settingsAutomationAddLabel", []) }
     public static func `settingsAutomationAddTime`() -> String { PhoneWords.format("settingsAutomationAddTime", []) }
     public static func `settingsAutomationBack`() -> String { PhoneWords.format("settingsAutomationBack", []) }
     public static func `settingsAutomationBroughtNote`() -> String { PhoneWords.format("settingsAutomationBroughtNote", []) }
@@ -4789,6 +4792,9 @@ public enum PhoneMessages {
     public static func `settingsAutomationKindEvery`() -> String { PhoneWords.format("settingsAutomationKindEvery", []) }
     public static func `settingsAutomationKindOnce`() -> String { PhoneWords.format("settingsAutomationKindOnce", []) }
     public static func `settingsAutomationKindWeekly`() -> String { PhoneWords.format("settingsAutomationKindWeekly", []) }
+    public static func `settingsAutomationLabelName`() -> String { PhoneWords.format("settingsAutomationLabelName", []) }
+    public static func `settingsAutomationLabels`() -> String { PhoneWords.format("settingsAutomationLabels", []) }
+    public static func `settingsAutomationLabelsSaveFailed`() -> String { PhoneWords.format("settingsAutomationLabelsSaveFailed", []) }
     public static func `settingsAutomationLedTo`() -> String { PhoneWords.format("settingsAutomationLedTo", []) }
     public static func `settingsAutomationList`() -> String { PhoneWords.format("settingsAutomationList", []) }
     public static func `settingsAutomationLocalTimeNote`() -> String { PhoneWords.format("settingsAutomationLocalTimeNote", []) }
@@ -4810,6 +4816,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationNextRun`() -> String { PhoneWords.format("settingsAutomationNextRun", []) }
     public static func `settingsAutomationNextRuns`() -> String { PhoneWords.format("settingsAutomationNextRuns", []) }
     public static func `settingsAutomationNoEvents`() -> String { PhoneWords.format("settingsAutomationNoEvents", []) }
+    public static func `settingsAutomationNoLabel`() -> String { PhoneWords.format("settingsAutomationNoLabel", []) }
     public static func `settingsAutomationNoMatch`() -> String { PhoneWords.format("settingsAutomationNoMatch", []) }
     public static func `settingsAutomationNoProject`() -> String { PhoneWords.format("settingsAutomationNoProject", []) }
     public static func `settingsAutomationNotSpecified`() -> String { PhoneWords.format("settingsAutomationNotSpecified", []) }
@@ -4844,6 +4851,7 @@ public enum PhoneMessages {
     public static func `settingsAutomationPrompt`() -> String { PhoneWords.format("settingsAutomationPrompt", []) }
     public static func `settingsAutomationPromptAsSent`() -> String { PhoneWords.format("settingsAutomationPromptAsSent", []) }
     public static func `settingsAutomationPromptPlaceholder`() -> String { PhoneWords.format("settingsAutomationPromptPlaceholder", []) }
+    public static func `settingsAutomationRemoveLabel`(`label`: String) -> String { PhoneWords.format("settingsAutomationRemoveLabel", [`label`]) }
     public static func `settingsAutomationRemoveTime`(`time`: String) -> String { PhoneWords.format("settingsAutomationRemoveTime", [`time`]) }
     public static func `settingsAutomationRemovedProject`() -> String { PhoneWords.format("settingsAutomationRemovedProject", []) }
     public static func `settingsAutomationRepeatsAtMost`(`minutes`: String) -> String { PhoneWords.format("settingsAutomationRepeatsAtMost", [`minutes`]) }
@@ -8162,6 +8170,7 @@ extension PhoneWords {
         "automationPanelKeptHeading": [],
         "automationPanelKeptRow": ["computer", "label"],
         "automationPanelListLabel": [],
+        "automationPanelNoLabel": [],
         "automationPanelPausedCount": ["count"],
         "automationPanelUnreadableSummary": [],
         "automationRunAlsoSkipped": ["count"],
@@ -10810,6 +10819,7 @@ extension PhoneWords {
         "panelChangeAmbientMusic": [],
         "panelChangeAmbientOwnStyle": [],
         "panelChangeAutomationEdit": [],
+        "panelChangeAutomationLabels": [],
         "panelChangeAutomationPauseAll": [],
         "panelChangeAutomationState": [],
         "panelChangeCardSize": [],
@@ -12471,6 +12481,7 @@ extension PhoneWords {
         "settingsAppearanceWash": [],
         "settingsAppearanceWashDescription": [],
         "settingsAppearanceWashValue": ["percent"],
+        "settingsAutomationAddLabel": [],
         "settingsAutomationAddTime": [],
         "settingsAutomationBack": [],
         "settingsAutomationBroughtNote": [],
@@ -12538,6 +12549,9 @@ extension PhoneWords {
         "settingsAutomationKindEvery": [],
         "settingsAutomationKindOnce": [],
         "settingsAutomationKindWeekly": [],
+        "settingsAutomationLabelName": [],
+        "settingsAutomationLabels": [],
+        "settingsAutomationLabelsSaveFailed": [],
         "settingsAutomationLedTo": [],
         "settingsAutomationList": [],
         "settingsAutomationLocalTimeNote": [],
@@ -12559,6 +12573,7 @@ extension PhoneWords {
         "settingsAutomationNextRun": [],
         "settingsAutomationNextRuns": [],
         "settingsAutomationNoEvents": [],
+        "settingsAutomationNoLabel": [],
         "settingsAutomationNoMatch": [],
         "settingsAutomationNoProject": [],
         "settingsAutomationNotSpecified": [],
@@ -12593,6 +12608,7 @@ extension PhoneWords {
         "settingsAutomationPrompt": [],
         "settingsAutomationPromptAsSent": [],
         "settingsAutomationPromptPlaceholder": [],
+        "settingsAutomationRemoveLabel": ["label"],
         "settingsAutomationRemoveTime": ["time"],
         "settingsAutomationRemovedProject": [],
         "settingsAutomationRepeatsAtMost": ["minutes"],

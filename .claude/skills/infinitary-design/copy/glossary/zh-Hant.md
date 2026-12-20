@@ -118,6 +118,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | keyring (a Linux secret store's) | 金鑰圈 | The store's own container for secrets, as GNOME Keyring names it. |
 | kinds of work (Why this model): Plan, Research, Lookup, Reproduce, Build, Fix, Maintenance, Review, Operation, Unclear | 計畫、研究、查詢、重現、實作、修正、維護、審查、維運、不明確 | Usage's kinds; step label「1 類型」. |
 | Knowledge (the panel) | 知識 | The panel's name. |
+| label (a name an automation carries to group it) | 標籤 | The app's word for an automation's group name, shown in Settings → Automation and the Automation panel; kept apart from a task's tag. |
 | land, ship (never said) | 合併 | Never 落地 or 上線. |
 | Leave (a device) | 退出 | As in {name} 已退出. |
 | level (a model's level; also "slot") | 等級 | The Models board's Premium / High / Med / Low; "slot" and "slotted model" say the same thing. |

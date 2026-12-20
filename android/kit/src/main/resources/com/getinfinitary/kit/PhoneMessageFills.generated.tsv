@@ -407,6 +407,7 @@ automationPanelKeptCount	count	count
 automationPanelKeptHeading		
 automationPanelKeptRow	computer,label	
 automationPanelListLabel		
+automationPanelNoLabel		
 automationPanelPausedCount	count	count
 automationPanelUnreadableSummary		
 automationRunAlsoSkipped	count	
@@ -3055,6 +3056,7 @@ panelChangeAmbientAway
 panelChangeAmbientMusic		
 panelChangeAmbientOwnStyle		
 panelChangeAutomationEdit		
+panelChangeAutomationLabels		
 panelChangeAutomationPauseAll		
 panelChangeAutomationState		
 panelChangeCardSize		
@@ -4716,6 +4718,7 @@ settingsAppearanceThemeYoursNote
 settingsAppearanceWash		
 settingsAppearanceWashDescription		
 settingsAppearanceWashValue	percent	
+settingsAutomationAddLabel		
 settingsAutomationAddTime		
 settingsAutomationBack		
 settingsAutomationBroughtNote		
@@ -4783,6 +4786,9 @@ settingsAutomationKindEvent
 settingsAutomationKindEvery		
 settingsAutomationKindOnce		
 settingsAutomationKindWeekly		
+settingsAutomationLabelName		
+settingsAutomationLabels		
+settingsAutomationLabelsSaveFailed		
 settingsAutomationLedTo		
 settingsAutomationList		
 settingsAutomationLocalTimeNote		
@@ -4804,6 +4810,7 @@ settingsAutomationNew
 settingsAutomationNextRun		
 settingsAutomationNextRuns		
 settingsAutomationNoEvents		
+settingsAutomationNoLabel		
 settingsAutomationNoMatch		
 settingsAutomationNoProject		
 settingsAutomationNotSpecified		
@@ -4838,6 +4845,7 @@ settingsAutomationProject
 settingsAutomationPrompt		
 settingsAutomationPromptAsSent		
 settingsAutomationPromptPlaceholder		
+settingsAutomationRemoveLabel	label	
 settingsAutomationRemoveTime	time	
 settingsAutomationRemovedProject		
 settingsAutomationRepeatsAtMost	minutes	
