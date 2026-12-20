@@ -270,7 +270,7 @@ describe("keeping folders owner-only", () => {
     const folder = join(scratchDir("fm-owner-only-"), "InfinitaryWork");
     const pc = windows({ [folder]: AS_BUILT_IN_ADMIN }, [], {
       user: ADMIN,
-      local: { LA: ADMIN, LG: "S-1-5-21-1004336348-1177238915-682003330-501" },
+      local: { LA: ADMIN },
     });
     const first = await keepOwnerOnly([folder], pc.run);
     expect(first.kept).toEqual([{ kind: "owner-only", path: folder, changed: true }]);
@@ -279,6 +279,26 @@ describe("keeping folders owner-only", () => {
 
     const again = await keepOwnerOnly([folder], pc.run);
     expect(again.kept).toEqual([{ kind: "owner-only", path: folder, changed: false }]);
+  });
+
+  it("reads a list it set with the number the run that read it back answered", async () => {
+    // The built-in Administrator's own new folder: Windows makes the Administrators group the
+    // owner of what an administrator creates, and the folder takes its parent's entries.
+    const folder = join(scratchDir("fm-owner-only-"), "Infinitary");
+    const pc = windows(
+      { [folder]: `O:BAG:${GROUP}D:(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;LA)` },
+      [],
+      { user: ADMIN, local: { LA: ADMIN } },
+    );
+    let runs = 0;
+    // The first run's lookup of `LA` failed, which `ACCESS_SCRIPT` answers by leaving it out.
+    const run: AccessRun = async (ask) => {
+      const answer = await pc.run(ask);
+      return runs++ === 0 ? { ...answer, local: {} } : answer;
+    };
+    const { kept } = await keepOwnerOnly([folder], run);
+    expect(kept).toEqual([{ kind: "owner-only", path: folder, changed: true }]);
+    expect(pc.folders[folder]).toBe(`O:BAG:${GROUP}D:PAI(A;OICI;FA;;;LA)`);
   });
 
   it("refuses a folder the built-in Administrator owns to another account", async () => {

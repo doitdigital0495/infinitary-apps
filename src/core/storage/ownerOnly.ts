@@ -323,12 +323,13 @@ export type AccessAnswer = {
 export type AccessRun = (ask: AccessAsk) => Promise<AccessAnswer>;
 
 /**
- * SDDL's two-letter names for this PC's own built-in accounts: its Administrator (`LA`) and Guest
- * (`LG`). Unlike `SHORT_ACCOUNTS` they stand for a number each PC has its own of, so only Windows
- * on the PC can say which; a person signed in as the built-in Administrator reads their own folders
- * as owned by `LA`.
+ * SDDL's two-letter name for this PC's own built-in Administrator (`LA`). Unlike `SHORT_ACCOUNTS`
+ * it stands for a number each PC has its own of, so only Windows on the PC can say which; a person
+ * signed in as the built-in Administrator reads their own folders as owned by `LA`. The built-in
+ * Guest's name (`LG`) is not read: it stays as written, so a Guest's folders read as another
+ * account's.
  */
-const LOCAL_NAMES = ["LA", "LG"] as const;
+const LOCAL_NAMES = ["LA"] as const;
 
 /**
  * Reads a descriptor `ACCESS_SCRIPT` answered (`readAccessList`), with this PC's own names
@@ -364,9 +365,7 @@ $ProgressPreference = 'SilentlyContinue'
 $ask = $env:INFINITARY_ACCESS_ASK | ConvertFrom-Json
 $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $local = @{}
-foreach ($name in @('LA', 'LG')) {
-  try { $local[$name] = (New-Object System.Security.Principal.SecurityIdentifier($name)).Value } catch {}
-}
+try { $local['LA'] = (New-Object System.Security.Principal.SecurityIdentifier('LA')).Value } catch {}
 $sets = New-Object System.Collections.ArrayList
 foreach ($s in @($ask.set)) {
   if ($null -eq $s) { continue }
@@ -565,7 +564,10 @@ export async function keepOwnerOnly(
   const kept = folders.map((path): KeptFolder => {
     const changed = changes.some((each) => each.path === path);
     const read = changed ? after.get(path) : lists.get(path);
-    const verdict = read?.sddl ? ownerOnlyVerdict(judged(read.sddl), user) : null;
+    // A read-back is read with the numbers its own run answered: a run whose lookup of a name
+    // failed answers none for it, and the next run may answer it.
+    const answer = (changed ? second : null) ?? first;
+    const verdict = read?.sddl ? ownerOnlyVerdict(readAnsweredList(read.sddl, answer), user) : null;
     const setError = changed ? setErrors.get(path) : null;
     if (setError) {
       // Windows took the folder's own list but stopped handing it down, so
