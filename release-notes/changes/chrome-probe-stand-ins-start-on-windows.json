@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "chrome-probe-stand-ins-start-on-windows",
+      "reason": "Test-only: the installed Chrome probe starts its stand-in Chromes as Node scripts on every computer, so they run on Windows, with no app behavior change."
+    }
+  ]
+}
