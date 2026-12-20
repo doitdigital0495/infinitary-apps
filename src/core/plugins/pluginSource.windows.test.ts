@@ -13,6 +13,7 @@ vi.mock("../platform", async (importOriginal) => ({
 // running npm says about itself and `viewed` what its registry lookup prints.
 const npm = vi.hoisted(() => ({
   calls: [] as string[][],
+  envs: [] as Record<string, string | undefined>[],
   version: "10.9.9",
   specType: "directory" as string | undefined,
   registryName: "some-spec" as string | undefined,
@@ -26,10 +27,11 @@ vi.mock("node:child_process", async (importOriginal) => ({
   execFile: (
     file: string,
     args: string[],
-    _options: unknown,
+    options: { env?: Record<string, string | undefined> },
     done: (error: Error | null, result?: { stdout: string; stderr: string }) => void,
   ) => {
     npm.calls.push([file, ...args]);
+    npm.envs.push(options.env ?? {});
     const answer = (stdout: string) => done(null, { stdout, stderr: "" });
     if (file === "npm" && args[0] === "run")
       answer(JSON.stringify({ cli: npm.cli, node: "/stand-in/node" }));
@@ -53,6 +55,7 @@ import { fetchPluginSource } from "./pluginSource";
 const roots: string[] = [];
 afterEach(() => {
   npm.calls = [];
+  npm.envs = [];
   npm.version = "10.9.9";
   npm.specType = "directory";
   npm.registryName = "some-spec";
@@ -169,6 +172,22 @@ describe("an npm source on Windows", () => {
       await expect(failure).rejects.toThrow(/Could not look some-spec up in its registry/);
       await expect(failure).rejects.not.toThrow(/secret|folder or git/);
     });
+  });
+
+  it("starts every npm with the install's own cache and log folder, discovery included", async () => {
+    npm.specType = "version";
+    npm.viewed = JSON.stringify({
+      name: "a",
+      version: "1.0.0",
+      filename: "f.tgz",
+      integrity: "sha512-x",
+    });
+    await expect(fetch("some-spec")).rejects.toThrow(/Could not unpack/);
+    expect(npm.envs.length).toBeGreaterThan(3);
+    for (const env of npm.envs) {
+      expect(env.npm_config_logs_dir).toMatch(/plugin-source-win-.*work.npm-logs$/);
+      expect(env.npm_config_cache).toMatch(/plugin-source-win-.*work.npm-cache$/);
+    }
   });
 
   it("packs the spec as given, with scripts off, once the running npm is a whole release of 11 or newer", async () => {

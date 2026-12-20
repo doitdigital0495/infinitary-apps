@@ -240,8 +240,11 @@ async function packWithNpm(
  * choice. `pacote.manifest` selects the version with npm's own selection and
  * configuration (registry, tags, credentials) and names the archive and the
  * registry's checksum for it. Only an archive address that npm's parser
- * reads as a plain remote archive goes on, and `pacote.tarball.file` saves it
- * to a file while checking that checksum, with nothing unpacked.
+ * reads as a plain remote archive goes on: `pacote.tarball.file` saves it to
+ * a file, and only then does `ssri` check the finished file against the
+ * registry's checksum, in whatever form the registry lists it. Nothing is
+ * unpacked before that check passes. The pin is the file's own SHA-512, the
+ * form `npm pack` reports, so an unchanged archive pins the same either way.
  * Failures are reported by step, without what the registry said.
  */
 async function downloadRegistryArchive(
@@ -274,7 +277,8 @@ async function downloadRegistryArchive(
     "await pacote.tarball.file(m._resolved, file, opts);",
     "const ssri = require(path.join(root, 'node_modules', 'ssri'));",
     "await ssri.checkStream(require('fs').createReadStream(file), integrity).catch((error) => { require('fs').rmSync(file, { force: true }); throw error; });",
-    "console.log(JSON.stringify({ name: m.name, version: m.version, filename, integrity }));",
+    "const sha512 = await ssri.fromStream(require('fs').createReadStream(file), { algorithms: ['sha512'] });",
+    "console.log(JSON.stringify({ name: m.name, version: m.version, filename, integrity: String(sha512) }));",
     "} catch (error) { report(error); }",
     "})();",
   ].join("\n");
@@ -419,7 +423,7 @@ async function findRunningNpm(workDir: string): Promise<RunningNpm> {
     join(locate, "package.json"),
     JSON.stringify({ name: "locate-npm", version: "0.0.0", scripts: { where } }),
   );
-  const named = JSON.parse(await run("npm", ["run", "where", "--silent"], locate)) as {
+  const named = JSON.parse(await run("npm", ["run", "where", "--silent"], locate, workDir)) as {
     cli?: unknown;
     node?: unknown;
   };
@@ -470,7 +474,12 @@ async function readSpec(npm: RunningNpm, spec: string, workDir: string): Promise
   };
 }
 
-async function run(file: string, args: string[], cwd: string): Promise<string> {
+async function run(
+  file: string,
+  args: string[],
+  cwd: string,
+  scratch: string = cwd,
+): Promise<string> {
   const command = atUtilityQos(file, args);
   const { stdout } = await execFileAsync(command.file, command.args, {
     cwd,
@@ -481,6 +490,11 @@ async function run(file: string, args: string[], cwd: string): Promise<string> {
       npm_config_ignore_scripts: "true",
       npm_config_audit: "false",
       npm_config_update_notifier: "false",
+      // npm opens its cache and writes a log as it starts, before any option
+      // of ours is read: both belong to this install's own folder.
+      npm_config_cache: join(scratch, "npm-cache"),
+      npm_config_logs_dir: join(scratch, "npm-logs"),
+      npm_config_logs_max: "0",
     }),
     maxBuffer: 16 * 1024 * 1024,
     timeout: FETCH_TIMEOUT_MS,
