@@ -256,6 +256,8 @@ export const HOME_MOVE_WORDS = {
   notStarted: (name: string) => `${name} could not start your first mate.`,
   taskStopped: (handle: string) =>
     `The move of ${handle} stopped before it reached the other computer.`,
+  quotaNotQuiet:
+    "An allowance reading did not finish in time, so the record could not be copied safely.",
   failedAfterStop: (name: string, why: string) =>
     `Your first mate could not move to ${name}. It starts again here with nothing lost. ${why}`,
 };

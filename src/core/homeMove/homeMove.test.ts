@@ -536,6 +536,41 @@ describe("moving the first mate to a computer that runs work", () => {
     expect(filesUnder(join(to.homeData, "work", HOME_ARRIVING_DIR))).toEqual([]);
   });
 
+  it("sends no final copy and starts the first mate again here when an allowance reading was still writing past its wait", async () => {
+    // Intent: a stop that could not wait out a reading must not let the move copy a record that reading can still change.
+    const old = oldHome();
+    const to = destination();
+    ownRecord(to);
+    let stopped = false;
+    const afterStop: string[] = [];
+    const { outgoing, progress, handOvers, held } = move(old, to, {
+      quiesce: async () => {
+        stopped = true;
+        throw new Error(HOME_MOVE_WORDS.quotaNotQuiet);
+      },
+      ask: async (_id, channel, args) => {
+        if (stopped) afterStop.push(channel);
+        const answer = await to.incoming.answer(
+          channel as HomeMoveOrderChannel,
+          JSON.parse(JSON.stringify(args)),
+        );
+        return JSON.parse(JSON.stringify(answer));
+      },
+    });
+    await outgoing.start("mini");
+    expect(await finished(progress)).toEqual(
+      expect.objectContaining({
+        stage: "failed",
+        text: HOME_MOVE_WORDS.failedAfterStop("Mac mini", HOME_MOVE_WORDS.quotaNotQuiet),
+      }),
+    );
+    expect(held).toEqual([HOME_MOVE_WORDS.holding("Mac mini")]);
+    expect(handOvers).toEqual([null]);
+    expect(afterStop).not.toContain(HOME_PACK_ORDER);
+    expect(afterStop).not.toContain(HOME_ARRIVE_ORDER);
+    expect(readFileSync(join(to.homeData, "firstmate.db"), "utf8")).toBe("the mini's own record");
+  });
+
   it("undoes an arrive a restart cut short, where the first mate does not start, when the old home asks again, and then lets it go", async () => {
     const old = oldHome();
     // The destination stops while it starts the first mate: its arrive never answers.

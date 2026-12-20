@@ -143,27 +143,33 @@ export class QuotaService {
     void this.refresh("startup");
   }
 
+  /** True from `stop` until `start`: what a callback that outlives a reading checks before it writes. */
+  get isStopped(): boolean {
+    return this.stopped;
+  }
+
   /**
    * Stops the clock and starts no further reading. The promise settles once
    * a reading already inside the sensor has finished, with its own writes,
    * callbacks and detached model-list reads, so a caller that must have the
-   * record quiet (the home move's last copy) waits for it; it settles anyway
-   * after `STOP_WAIT_MS`, so a reading stuck on a prompt cannot hold a move.
+   * record quiet (the home move's last copy) waits for it. It answers true once
+   * they finished and false after `STOP_WAIT_MS`, so a reading stuck on a prompt
+   * cannot hold a move; the move then sends no copy.
    */
-  stop(): Promise<void> {
+  stop(): Promise<boolean> {
     this.stopped = true;
     if (this.interval) clearInterval(this.interval);
     const finished = (this.refreshing ?? Promise.resolve())
       .then(() => this.options.pending?.())
       .then(
-        () => undefined,
-        () => undefined,
+        () => true,
+        () => true,
       );
-    return new Promise<void>((resolve) => {
-      const limit = setTimeout(resolve, this.options.stopWaitMs ?? STOP_WAIT_MS);
+    return new Promise<boolean>((resolve) => {
+      const limit = setTimeout(() => resolve(false), this.options.stopWaitMs ?? STOP_WAIT_MS);
       void finished.then(() => {
         clearTimeout(limit);
-        resolve();
+        resolve(true);
       });
     });
   }

@@ -61,7 +61,7 @@ export function startHomeAccountUpkeep({
   syncSignInAgain: () => void;
   claudeCards: { signInEnded: (accountId: string) => void };
   ticker: Pick<Ticker, "now">;
-  quota: Pick<QuotaService, "latest" | "recatalog">;
+  quota: Pick<QuotaService, "latest" | "recatalog" | "isStopped">;
   firstmate: Pick<FirstmateAgent, "onQuotaRefreshed">;
   reconcileFirstRun: () => void;
   step: StepRunner;
@@ -128,7 +128,10 @@ export function startHomeAccountUpkeep({
       void reconcileActivation();
       // A settled read moved what an account serves: the catalog routing walks
       // is rebuilt over the last snapshot (no fetch), then the lists and news.
+      // A list read the allowance detached can settle after the quota stop the
+      // home move waits on: nothing it starts writes the record from there.
       const onCatalogSettled = () => {
+        if (quota.isStopped) return;
         quota.recatalog();
         void reconcileActivation();
         reconcileFirstRun();

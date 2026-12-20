@@ -265,7 +265,7 @@ describe("stopping the quota clock", () => {
     release();
     await stopped;
     expect(events).toEqual(["sensor wrote", "stop settled"]);
-    await expect(service.stop()).resolves.toBeUndefined();
+    await expect(service.stop()).resolves.toBe(true);
   });
 });
 
@@ -302,11 +302,16 @@ describe("the stop's wait and its limit", () => {
       });
       void service.refresh("pushed");
       let settled = false;
-      void service.stop().then(() => (settled = true));
+      let answer: boolean | undefined;
+      void service.stop().then((quiet) => {
+        settled = true;
+        answer = quiet;
+      });
       await vi.advanceTimersByTimeAsync(STOP_WAIT_MS - 1);
       expect(settled).toBe(false);
       await vi.advanceTimersByTimeAsync(1);
       expect(settled).toBe(true);
+      expect(answer).toBe(false);
     } finally {
       vi.useRealTimers();
     }
