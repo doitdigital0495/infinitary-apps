@@ -2,7 +2,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
 import { openInMemoryDatabase } from "../storage/db";
 import { claudeAccessOutcome } from "./outcome";
-import { mergeStaleProviders, QuotaService } from "./quotaService";
+import { mergeStaleProviders, QuotaService, STOP_WAIT_MS } from "./quotaService";
 
 const SNAPSHOT: QuotaSnapshotView = {
   generatedAt: "2026-08-13T20:00:00Z",
@@ -240,7 +240,7 @@ describe("QuotaService", () => {
 
 describe("stopping the quota clock", () => {
   it("settles only once a reading already inside the sensor has finished, so the move's last copy waits for its writes", async () => {
-    // Captain's choice on INA-319: wait for pending quota writes before copying.
+    // Intent: a stop waits for a reading already in the sensor before the record is copied.
     const events: string[] = [];
     let release: () => void = () => {};
     const refresh = vi.fn(
@@ -266,6 +266,50 @@ describe("stopping the quota clock", () => {
     await stopped;
     expect(events).toEqual(["sensor wrote", "stop settled"]);
     await expect(service.stop()).resolves.toBeUndefined();
+  });
+});
+
+describe("the stop's wait and its limit", () => {
+  const stuck = () =>
+    new Promise<{ snapshot: QuotaSnapshotView; catalog: typeof CATALOG }>(() => {});
+
+  it("also waits for work the reading detached", async () => {
+    let finishPending: () => void = () => {};
+    const pending = vi.fn(() => new Promise<void>((resolve) => (finishPending = resolve)));
+    const service = new QuotaService({
+      refresh: async () => ({ snapshot: SNAPSHOT, catalog: CATALOG }),
+      db: openInMemoryDatabase(),
+      broadcast: vi.fn(),
+      pending,
+    });
+    await service.refresh("pushed");
+    let settled = false;
+    const stopped = service.stop().then(() => (settled = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(settled).toBe(false);
+    finishPending();
+    await stopped;
+    expect(pending).toHaveBeenCalledTimes(1);
+  });
+
+  it("settles after STOP_WAIT_MS when a reading never finishes, and not before", async () => {
+    vi.useFakeTimers();
+    try {
+      const service = new QuotaService({
+        refresh: stuck,
+        db: openInMemoryDatabase(),
+        broadcast: vi.fn(),
+      });
+      void service.refresh("pushed");
+      let settled = false;
+      void service.stop().then(() => (settled = true));
+      await vi.advanceTimersByTimeAsync(STOP_WAIT_MS - 1);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(settled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

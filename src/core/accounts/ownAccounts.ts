@@ -119,6 +119,12 @@ export type OwnAllowance = {
    * retry started from a push would start itself.
    */
   reading: (refresh: QuotaRefresh) => QuotaRefresh;
+  /**
+   * Settles once every model-list read the allowance started and detached
+   * (a changed plan's list, a deferred retry) has finished and written, so a
+   * stop can wait for them before the record is copied.
+   */
+  settled: () => Promise<void>;
   /** The lowest percent left in the sensor's own latest reading, before a refusal is laid over it. */
   sensedLeft: (accountId: string) => number | undefined;
   sensedRoom: (accountId: string) => SensedRoom | undefined;
@@ -259,6 +265,15 @@ export function ownAllowance(
   const sensedLeft = new Map<string, number>();
   const sensedRoom = new Map<string, SensedRoom>();
   const plans = new PlanWatch();
+  const detached = new Set<Promise<unknown>>();
+  const detach = (work: Promise<unknown>): void => {
+    const tracked = work.then(
+      () => undefined,
+      () => undefined,
+    );
+    detached.add(tracked);
+    void tracked.then(() => detached.delete(tracked));
+  };
   const runReader = claude.reader ?? ((command: string) => runAllowanceReader(command));
   // The last run of each account's reader, served until the Claude ask
   // interval passes, and the one run in flight: one at a time per account.
@@ -518,7 +533,7 @@ export function ownAllowance(
           vault.noteAccepted(accountId);
           // A plan other than the last reading's can change what the account
           // is offered: its list is read now.
-          if (plans.changed(accountId, plan)) void store.readAccount(accountId);
+          if (plans.changed(accountId, plan)) detach(store.readAccount(accountId));
           // More left than when the allowance was refused: credits were
           // added, so the hold ends now.
           const room = sensed(accountId, windows);
@@ -532,8 +547,12 @@ export function ownAllowance(
       try {
         return await refresh(reason);
       } finally {
-        void served.retryDeferred();
+        detach(served.retryDeferred());
       }
+    },
+    settled: async () => {
+      // A read that finishes may start another, so look again until none is left.
+      while (detached.size > 0) await Promise.all([...detached]);
     },
     sensedLeft: (accountId) => sensedLeft.get(accountId),
     sensedRoom: (accountId) => sensedRoom.get(accountId),

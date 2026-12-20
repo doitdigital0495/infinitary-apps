@@ -412,6 +412,7 @@ export function startHomeQuota(options: {
       });
   const quota = new QuotaService({
     refresh: allowance.reading(quotaRefresh),
+    pending: allowance.settled,
     ...(options.onInterval ? { onInterval: options.onInterval } : {}),
     db,
     // The fixture seam (dev/e2e) supplies its own catalog; only the real

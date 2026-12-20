@@ -57,7 +57,19 @@ export type QuotaServiceOptions = {
   now?: () => number;
   /** Called on each tick of the clock (`start`), before its refresh; the standing Antigravity read rides it. */
   onInterval?: () => void;
+  /** Work a reading detached that still writes (model-list reads); `stop` waits for it too. */
+  pending?: () => Promise<void>;
+  /** The longest `stop` waits for the reading and its detached work; defaults to `STOP_WAIT_MS`. */
+  stopWaitMs?: number;
 };
+
+/**
+ * The longest a stop waits for a reading already inside the sensor. The
+ * slowest bounded work is a Claude renewal (about 90 seconds) or a Recheck
+ * that waits on a Keychain prompt (two minutes); past this the move goes on
+ * and the late reading's snapshot is still dropped.
+ */
+export const STOP_WAIT_MS = 150_000;
 
 export class QuotaService {
   private latestSnapshot: QuotaSnapshotView | undefined;
@@ -133,17 +145,27 @@ export class QuotaService {
 
   /**
    * Stops the clock and starts no further reading. The promise settles once
-   * a reading already inside the sensor has finished, with its own writes
-   * and callbacks, so a caller that must have the record quiet (the home
-   * move's last copy) waits for it; the request bounds end it.
+   * a reading already inside the sensor has finished, with its own writes,
+   * callbacks and detached model-list reads, so a caller that must have the
+   * record quiet (the home move's last copy) waits for it; it settles anyway
+   * after `STOP_WAIT_MS`, so a reading stuck on a prompt cannot hold a move.
    */
   stop(): Promise<void> {
     this.stopped = true;
     if (this.interval) clearInterval(this.interval);
-    return (this.refreshing ?? Promise.resolve()).then(
-      () => undefined,
-      () => undefined,
-    );
+    const finished = (this.refreshing ?? Promise.resolve())
+      .then(() => this.options.pending?.())
+      .then(
+        () => undefined,
+        () => undefined,
+      );
+    return new Promise<void>((resolve) => {
+      const limit = setTimeout(resolve, this.options.stopWaitMs ?? STOP_WAIT_MS);
+      void finished.then(() => {
+        clearTimeout(limit);
+        resolve();
+      });
+    });
   }
 
   onWindowFocus(): void {
