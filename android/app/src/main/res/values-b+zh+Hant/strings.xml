@@ -7040,6 +7040,7 @@
     <string name="settingsSharingRecordsWaitingNewest">等待傳送的決定紀錄（共 %2$s 筆，顯示最新 %1$s 筆）</string>
     <string name="settingsSharingTerms">條款</string>
     <string name="settingsSharingUpdateCheck">無論診斷是否開啟，檢查更新時也會告訴 Infinitary Labs 這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。</string>
+    <string name="settingsSharingUpdateCheckOwnFeed">無論診斷是否開啟，在 Mac 或 Linux 上安裝的副本檢查更新時，會讀取你的大副所在那台電腦的更新來源，並告訴它這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。Windows 副本讀取該更新來源時不帶這個標記。從原始碼執行或透過 Homebrew 安裝的副本不會傳送標記，而是檢查其安裝方式所用的更新來源。</string>
     <string name="settingsSharingWhatWouldLeave">會離開 %1$s 的內容</string>
     <string name="settingsSoundAmbientMusic">環境音樂</string>
     <string name="settingsSoundAmbientMusicDescription">在你的電腦上邊播放邊程序化生成的舒緩音樂，因此從不循環。它隨船員的工作變化，有事等你時會輕聲提示。</string>

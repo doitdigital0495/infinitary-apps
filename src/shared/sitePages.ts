@@ -1,12 +1,14 @@
+import { BRAND_RELEASE_PAGE, BRAND_REPOSITORY_PAGE } from "./brand.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 
 /**
- * Pages of the project's website and docs site that the desktop app or the phone opens. The privacy policy is English
- * only: the site serves no translated copy, so a language's own address would not answer.
+ * Pages of the project that the desktop app or the phone opens, all in the fork's own repository (docs/fork-brand.md,
+ * "Links"). The privacy statement is English only: the repository holds one copy, so a language's own address would not
+ * answer.
  */
-export const PRIVACY_POLICY_PAGE = "https://getinfinitary.com/privacy/";
-/** Where a person gets Infinitary for their computer, which the phone's first screen names. */
-export const DOWNLOADS_PAGE = "https://getinfinitary.com/downloads/";
+export const PRIVACY_POLICY_PAGE = `${BRAND_REPOSITORY_PAGE}/blob/main/PRIVACY.md`;
+/** Where a person gets the app for their computer, which the phone's first screen names. */
+export const DOWNLOADS_PAGE = BRAND_RELEASE_PAGE;
 /**
  * Infinitary for iPhone and iPad on the App Store: the phone's General settings open it, the desktop's phone panel
  * draws it as a code for the phone's camera, and `infinitary link --phone` prints it. The address names no country, so
@@ -40,4 +42,11 @@ export const DOCS_SITE = "https://docs.getinfinitary.com";
 export function docsPage(page: string, section: string, language: string): string {
   const segment = language === SOURCE_LANGUAGE ? "" : `${language.toLowerCase()}/`;
   return `${DOCS_SITE}/${segment}${page}/#${section}`;
+}
+/**
+ * A page of the repository's own docs folder and one of its sections. The pages are English only and name the
+ * section by its heading's id.
+ */
+export function repositoryDocsPage(page: string, section: string): string {
+  return `${BRAND_REPOSITORY_PAGE}/blob/main/docs/${page}.md#${section}`;
 }

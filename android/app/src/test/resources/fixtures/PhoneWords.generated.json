@@ -5720,6 +5720,7 @@
   {"said":{"m":"settingsSharingRecordsWaitingNewest","a":{"shown":"‹shown›","total":"‹total›"}},"words":"Decision records waiting to send (newest ‹shown› of ‹total›)"},
   {"said":{"m":"settingsSharingTerms"},"words":"The terms"},
   {"said":{"m":"settingsSharingUpdateCheck"},"words":"Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID."},
+  {"said":{"m":"settingsSharingUpdateCheckOwnFeed"},"words":"Whatever Diagnostics says, an installed Mac or Linux copy's update check reads the update feed of the computer where your first mate lives and tells it whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID. A Windows copy reads that feed without the mark. A copy run from source or installed through Homebrew sends no mark and checks the update source its way of installing uses."},
   {"said":{"m":"settingsSharingWhatWouldLeave","a":{"place":"‹place›"}},"words":"What would leave ‹place›"},
   {"said":{"m":"settingsSoundAmbientMusic"},"words":"Ambient music"},
   {"said":{"m":"settingsSoundAmbientMusicDescription"},"words":"Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you."},

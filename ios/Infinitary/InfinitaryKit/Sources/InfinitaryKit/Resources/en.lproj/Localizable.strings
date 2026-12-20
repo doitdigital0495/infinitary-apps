@@ -6356,6 +6356,7 @@
 "settingsSharingRecordsWaitingNewest" = "Decision records waiting to send (newest %1$@ of %2$@)";
 "settingsSharingTerms" = "The terms";
 "settingsSharingUpdateCheck" = "Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.";
+"settingsSharingUpdateCheckOwnFeed" = "Whatever Diagnostics says, an installed Mac or Linux copy's update check reads the update feed of the computer where your first mate lives and tells it whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID. A Windows copy reads that feed without the mark. A copy run from source or installed through Homebrew sends no mark and checks the update source its way of installing uses.";
 "settingsSharingWhatWouldLeave" = "What would leave %1$@";
 "settingsSoundAmbientMusic" = "Ambient music";
 "settingsSoundAmbientMusicDescription" = "Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.";

@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { posix, win32, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { leftovers, swapBrand } from "./brand-words.ts";
+import { leftovers, ownNotice, swapBrand } from "./brand-words.ts";
 import { readBrand } from "./brand-vite.ts";
 
 const TEXT_FILE = /\.(js|cjs|mjs|html|json|css|md|txt|xml|yml)$/;
@@ -65,13 +65,13 @@ export function packTargets(root: string): { path: string; shell: boolean }[] {
  * checkout a fork release builds from: a working copy's files must keep
  * upstream's word.
  */
-export function pack(root: string, name: string): string[] {
+export function pack(root: string, name: string, repository: string): string[] {
   const changed: string[] = [];
   for (const { path, shell } of packTargets(root)) {
     const text = readFileSync(path, "utf8");
     const swapped = path.endsWith("AndroidManifest.xml")
       ? text.replace(/android:label="Infinitary"/, `android:label="${name}"`)
-      : swapLines(text, name, shell);
+      : swapLines(path.endsWith("alpha-notice.txt") ? ownNotice(text, repository) : text, name, shell);
     if (swapped !== text) {
       writeFileSync(path, swapped);
       changed.push(relative(root, path));
@@ -169,9 +169,9 @@ function main() {
     },
   });
   const root = resolve(values.root ?? process.cwd());
-  const { name } = readBrand(root);
+  const { name, repository } = readBrand(root);
   if (command === "pack") {
-    const changed = pack(root, name);
+    const changed = pack(root, name, repository);
     console.log(`Swapped the shown name to ${name} in ${changed.length} files.`);
     return;
   }

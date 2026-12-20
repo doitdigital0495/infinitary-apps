@@ -58,3 +58,21 @@ The installer keeps the app id, the data folders and the `Infinitary.exe` name, 
 ## After a merge that changes the names
 
 The home computer runs an installed copy of `infra/home-feed/sync.sh`, which `install.sh` copies; run `infra/home-feed/install.sh` there before the first release under new names, or it refuses every such release.
+
+## Links
+
+A fork build sends feedback, help and project links to its own repository, never to the project it was made from.
+`BRAND_REPOSITORY` in `src/shared/brand.ts` (read from `packaging/brand.json`) is the one address they come from.
+
+- `/feedback` addresses `BRAND_REPOSITORY`'s issues (`src/core/feedback/feedbackHost.ts`).
+  The build swap writes "the Miko Crew project" where English words say "Infinitary's maker" (`OWN_PROJECT` in `scripts/brand-words.ts`); the other languages keep their word for the creator beside the name.
+- `src/shared/sitePages.ts` points the privacy page at `PRIVACY.md` in the repository, the downloads page at its releases, and the allowance reader's help at the repository's `docs/quota.md` (`repositoryDocsPage`).
+  The phone's generated contract carries the same two addresses.
+- `BRAND_DETACHED` switches off the release note's star ask and its closing link to the project's X account, and has Settings, General, Sharing say which copies read the home's own feed and send the update check's mark, and which send none (`settingsSharingUpdateCheckOwnFeed`).
+- The first mate's prompt names `BRAND_REPOSITORY_PAGE` as where its source is public.
+- `scripts/brand.ts pack` rewrites the install notice's repository and privacy addresses, drops its Discord line, says the update check's mark goes to the server the copy reads, only from an installed Mac or Linux copy, and says diagnostics are sent only when the running app has a destination, built in or set in its environment at launch, and that a site ID set without a host falls back to Infinitary Labs' diagnostics host (`ownNotice`, `resolveTelemetryConfig`).
+  The mark leaves only from an installed Mac or Linux copy; a Windows copy reads the feed without it, and a source or Homebrew copy sends none (`docs/sharing.md`, "The update check's active mark"), so the Settings line and `PRIVACY.md` say that and promise no more.
+- The repository's own pages (`README.md`, `NOTICE`, `CONTRIBUTING.md`, `PRIVACY.md`, `.github/ISSUE_TEMPLATE`) say the project is based on Infinitary, is MIT-licensed and is not made by Infinitary Labs; a security report goes to GitHub's private vulnerability reporting, and there is no contributor license agreement: `contributor-agreement.yml` runs only in the project it belongs to, and the fork's branch rule requires no such status; the intake scripts ask for the status only in `AGREEMENT_PROJECT` (`docs/public-ci.md`, "The contributor agreement check").
+
+Two services stay with Infinitary for now: the phone alert relay (`PHONE_PUSH_RELAY`) and the GitHub sign-in app (`src/core/forge/providers/github/oauth.ts`).
+The App Store link stays.

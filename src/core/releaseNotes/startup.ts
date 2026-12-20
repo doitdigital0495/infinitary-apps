@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { BRAND_DETACHED } from "@shared/brand";
 import type { CardPicture } from "@shared/cards";
 import type { FirstRunRecord } from "@shared/firstRun";
 import {
@@ -280,13 +281,15 @@ export class ReleaseNotesService {
     const { version, source } = this.identity;
     const { shown, pictures } = this.heroPictures(selection, load);
     const now = this.deps.now();
-    const starAsk = starAskDue({
-      listsChanges: selection.coverage !== "unavailable" && listedEntries(selection).length > 0,
-      thirdCrewmateDoneAt: this.deps.settings.getFirstRun().thirdCrewmateDoneAt,
-      githubSignedIn: this.deps.githubSignedIn(),
-      ask: starAskOf(tracking),
-      now,
-    });
+    const starAsk =
+      !BRAND_DETACHED &&
+      starAskDue({
+        listsChanges: selection.coverage !== "unavailable" && listedEntries(selection).length > 0,
+        thirdCrewmateDoneAt: this.deps.settings.getFirstRun().thirdCrewmateDoneAt,
+        githubSignedIn: this.deps.githubSignedIn(),
+        ask: starAskOf(tracking),
+        now,
+      });
     const note = renderNote({
       mode,
       from: mode === "upgrade" ? (known?.version ?? null) : null,
@@ -294,6 +297,7 @@ export class ReleaseNotesService {
       selection,
       pictures: shown,
       starAsk,
+      followOnX: !BRAND_DETACHED,
     });
     this.deps.createNote({ ...note, ...(pictures.length > 0 ? { pictures } : {}) }, (cardId) => {
       this.deps.settings.setReleaseTracking({

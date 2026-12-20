@@ -346,6 +346,26 @@ describe("the line about the account on X", () => {
     );
   });
 
+  it("is left out of a note for a build that stands apart from the project (followOnX: false)", () => {
+    const selection = selectEntries({
+      catalog: catalogFor("0.1.27", RELEASES, AREA_ENTRIES),
+      from: "0.1.25",
+      to: "0.1.27",
+      delivered: new Set<string>(),
+      unresolved: [],
+      mode: "upgrade",
+    });
+    const { body } = renderNote({
+      mode: "upgrade",
+      from: "0.1.25",
+      to: "0.1.27",
+      selection,
+      followOnX: false,
+    });
+    expect(body).not.toContain("x.com/getinfinitary");
+    expect(all(body, "p").at(-1)).toBe("You can read this again from What’s New in the Help menu.");
+  });
+
   it("is left out of a note with nothing new and one whose notes could not be read", () => {
     const nothingNew = note("0.1.25", "0.1.27", {
       delivered: new Set(["change-b", "change-c", "change-d"]),

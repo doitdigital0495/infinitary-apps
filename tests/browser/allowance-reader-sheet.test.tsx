@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { BRAND_REPOSITORY_PAGE } from "@shared/brand";
 import { CLAUDE_ACCESS_ALLOWANCE_TEXT } from "@shared/claudeAccess";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -16,7 +17,7 @@ import { openSize, openWindow } from "./window";
  * Code access the not-measured line names the reader, command search and
  * the row's menu open the sheet, Check now shows what one run read, and
  * only the person's press on Run it and save, after the whole command is
- * shown, sets it. Its format button opens the docs site's section on the
+ * shown, sets it. Its format button opens the repository's docs section on the
  * JSON a reader prints. Once Settings, Intelligence is open, command search and
  * the row's menu are walked with the arrow keys and picked with Enter, and
  * each button on the sheet is reached with Tab and pressed with Enter. The
@@ -161,9 +162,7 @@ test("a Claude Code access row's allowance reader is checked and saved from the 
   await userEvent.keyboard("{Enter}");
   await expect
     .poll(() => bridge.requests("inf:app:open-external"))
-    .toEqual([
-      ["https://docs.getinfinitary.com/subscriptions-and-quota/#claude-code-access-through-a-hub"],
-    ]);
+    .toEqual([[`${BRAND_REPOSITORY_PAGE}/blob/main/docs/quota.md#an-allowance-reader`]]);
   await userEvent.keyboard("{Escape}");
   await expect.poll(sheet).toBeNull();
   expect(bridge.requests("inf:accounts:allowance-reader")).toHaveLength(1);

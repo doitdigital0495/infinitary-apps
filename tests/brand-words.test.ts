@@ -3,13 +3,14 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { builderArgs, isMainModule, pack, readAsarText, unescapeText } from "../scripts/brand.ts";
 import { brandApplies, brandPlugin, readBrand } from "../scripts/brand-vite.ts";
-import { leftovers, swapBrand } from "../scripts/brand-words.ts";
+import { leftovers, ownNotice, swapBrand } from "../scripts/brand-words.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // The fork's word swap (docs/fork-brand.md): the captain asked for the name
 // Miko Crew everywhere a person reads it, with upstream's words left in the
 // source, and kept the identity names (app id, folders, commands, company).
 const NAME = "Miko Crew";
+const REPOSITORY = "doitdigital0495/miko-crew";
 const CATALOGS = join(process.cwd(), "src/shared/i18n/messages");
 
 function catalogText(tag: string): string {
@@ -83,6 +84,39 @@ describe("swapping the catalogs' words", () => {
   it("keeps the name's particles in Korean and Japanese", () => {
     expect(swapBrand("Infinitary를 업데이트", NAME, "catalog")).toBe("Miko Crew를 업데이트");
     expect(swapBrand("からInfinitaryを起動", NAME, "catalog")).toBe("からMiko Crewを起動");
+  });
+});
+
+describe("the project's own links", () => {
+  it("names the fork's project where the first-person words name the maker", () => {
+    const words =
+      "Turn /feedback into one report for Infinitary's maker. Report it to Infinitary’s maker.";
+    expect(swapBrand(words, NAME, "code")).toBe(
+      "Turn /feedback into one report for the Miko Crew project. Report it to the Miko Crew project.",
+    );
+    expect(swapBrand("Feedback for Infinitary's maker", NAME, "catalog")).toBe(
+      "Feedback for the Miko Crew project",
+    );
+  });
+
+  it("keeps the notice's facts and swaps its links, the Discord line and who the mark goes to", () => {
+    const source = readFileSync(join(process.cwd(), "packaging/alpha-notice.txt"), "utf8");
+    const own = ownNotice(source, REPOSITORY);
+    expect(own).not.toMatch(/infinitary-labs\/infinitary-apps|getinfinitary\.com|discord/);
+    expect(own).toContain(
+      `The privacy policy is at https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`,
+    );
+    expect(own).toContain("It can send back two things.");
+    expect(own).toContain("only when the running app has a destination for them");
+    expect(own).toContain("a site ID set without a host sends them to Infinitary Labs");
+    expect(own).toContain(
+      "an installed Mac or Linux copy that checks for updates also tells the server it reads",
+    );
+    expect(own).toContain(
+      "a Windows copy, and a copy run from source or installed with Homebrew, sends no such mark",
+    );
+    expect(own).not.toContain("so Infinitary Labs, Inc. can see");
+    expect(own).not.toContain("tells Infinitary Labs");
   });
 });
 
@@ -204,7 +238,7 @@ describe("packing text outside the bundles", () => {
       join(root, "packaging/linux/launcher/infinitary"),
       readFileSync(join(process.cwd(), "packaging/linux/launcher/infinitary"), "utf8"),
     );
-    expect(pack(root, NAME).sort()).toEqual([
+    expect(pack(root, NAME, REPOSITORY).sort()).toEqual([
       "packaging/alpha-notice.txt",
       "packaging/linux/launcher/infinitary",
       "resources/axi-bin/infinitary-axi",
@@ -219,8 +253,15 @@ describe("packing text outside the bundles", () => {
     expect(command).toContain("infinitary-axi");
     const notice = readFileSync(join(root, "packaging/alpha-notice.txt"), "utf8");
     expect(notice).toContain("Miko Crew is in alpha");
-    expect(notice).toContain("Infinitary Labs, Inc.");
-    expect(notice).toContain("https://github.com/infinitary-labs/infinitary-apps");
+    // The diagnostics sentence is conditional: a build configured with a destination still sends them.
+    expect(notice).toContain("only when the running app has a destination for them");
+    // The project's own links, and no link to the project it was made from (the captain's ask: links go to the fork's repository).
+    expect(notice).toContain(`https://github.com/${REPOSITORY}.`);
+    expect(notice).toContain(`https://github.com/${REPOSITORY}/blob/main/PRIVACY.md.`);
+    expect(notice).not.toContain("infinitary-labs/infinitary-apps");
+    expect(notice).not.toContain("getinfinitary.com");
+    expect(notice).not.toContain("discord.gg");
+    expect(notice).toContain("also tells the server it reads on that check");
   });
 
   // The plan's "Android label Miko Crew": the real manifest and an English and a German strings.xml, packed.
@@ -235,7 +276,7 @@ describe("packing text outside the bundles", () => {
       mkdirSync(dirname(join(root, file)), { recursive: true });
       writeFileSync(join(root, file), readFileSync(join(process.cwd(), file), "utf8"));
     }
-    expect(pack(root, NAME).sort()).toEqual([...files].sort());
+    expect(pack(root, NAME, REPOSITORY).sort()).toEqual([...files].sort());
     const read = (file: string) => readFileSync(join(root, file), "utf8");
     expect(read(files[0] as string)).toContain(`android:label="${NAME}"`);
     expect(read(files[0] as string)).not.toContain('android:label="Infinitary"');
@@ -248,6 +289,16 @@ describe("packing text outside the bundles", () => {
     );
     expect(read(files[2] as string)).toContain(
       '<string name="phoneJoinGetInfinitary">Miko Crew für deinen Computer laden</string>',
+    );
+    // Android spells the apostrophe as a backslash escape; the feedback words still name the fork's project.
+    expect(english).toContain(
+      '<string name="composerHintFeedback">%1$s: tell the Miko Crew project about a problem or an idea</string>',
+    );
+    expect(english).toContain(
+      '<string name="feedbackTaskTitle">Feedback for the Miko Crew project</string>',
+    );
+    expect(english).toContain(
+      '<string name="settingsRunbookFeedbackDescription">Turns /feedback into an issue for the Miko Crew project that you review before it is published.</string>',
     );
   });
 

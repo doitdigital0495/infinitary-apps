@@ -82,7 +82,7 @@ class SampleJourney {
         key(KeyEvent.KEYCODE_ENTER)
         waitFor("the downloads link to open the browser") { viewer.address != null }
         // src/shared/sitePages.ts, DOWNLOADS_PAGE.
-        assertEquals("https://getinfinitary.com/downloads/", viewer.address)
+        assertEquals("https://github.com/doitdigital0495/miko-crew/releases", viewer.address)
         repeat(3) { key(KeyEvent.KEYCODE_TAB) }
         compose.onNodeWithTag("join-by-address").assertIsFocused()
         key(KeyEvent.KEYCODE_TAB)

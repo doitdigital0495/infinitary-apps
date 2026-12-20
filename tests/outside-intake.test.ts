@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import brand from "../packaging/brand.json" with { type: "json" };
 import {
   ACCEPTED,
   NEEDS_TRIAGE,
@@ -336,6 +337,16 @@ describe("waiting on author from the required checks", () => {
     expect(api.writes()).toBe(0);
   });
 
+  it("waits on no contributor agreement in a fork, which never writes one", async () => {
+    // The fork asks for no agreement (docs/public-ci.md, "The contributor agreement check"); its Careful check alone clears the label.
+    const api = pullWithStatuses([WAITING], [{ context: careful, state: "success" }]);
+    const inFork = { ...pushed(), repo: { owner: "miko", repo: "miko-crew" } };
+    expect(await syncWaiting({ github: api.github, context: inFork })).toBe("back to triage");
+    expect([...api.labels]).toEqual([NEEDS_TRIAGE]);
+    const upstream = pullWithStatuses([WAITING], [{ context: careful, state: "success" }]);
+    expect(await syncWaiting({ github: upstream.github, context: pushed() })).toBe("unchanged");
+  });
+
   it("takes the label off once when both checks clear it at the same time", async () => {
     const api = pullWithStatuses(
       [WAITING, NEEDS_TRIAGE],
@@ -542,15 +553,26 @@ describe("the issue forms", () => {
     ]);
   });
 
-  it("turns blank issues off and sends security reports to the private address", () => {
+  it("turns blank issues off and sends security reports to GitHub's private vulnerability reporting", () => {
     const config = loadYamlFile(`${folder}/config.yml`) as {
       blank_issues_enabled: boolean;
-      contact_links: { about: string }[];
+      contact_links: { url: string; about: string }[];
     };
     expect(config.blank_issues_enabled).toBe(false);
-    const address = /help@getinfinitary\.com/;
-    expect(readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8")).toMatch(address);
-    expect(config.contact_links.map((link) => link.about).join("\n")).toMatch(address);
+    const advisories = new RegExp(
+      `^https://github\\.com/${brand.repository}/security/advisories/new$`,
+    );
+    expect(config.contact_links.map((link) => link.url)).toEqual([
+      expect.stringMatching(advisories),
+    ]);
+    const contributing = readFileSync(new URL("../CONTRIBUTING.md", import.meta.url), "utf8");
+    expect(contributing).toContain(
+      `https://github.com/${brand.repository}/security/advisories/new`,
+    );
+    // The fork names no mailbox of the project it was made from.
+    expect(contributing + config.contact_links.map((link) => link.about).join("\n")).not.toMatch(
+      /help@getinfinitary\.com/,
+    );
   });
 });
 
