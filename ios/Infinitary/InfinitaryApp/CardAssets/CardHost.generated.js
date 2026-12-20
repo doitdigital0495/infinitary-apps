@@ -181946,6 +181946,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Whatever Diagnostics says, the update check also tells Infinitary Labs whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.`;
   }
+  function settingsSharingUpdateCheckOwnFeed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أيًّا كان إعداد التشخيص، لا يقرأ التحقق من وجود تحديثات إلا موجز التحديثات على الحاسوب الذي يقيم عليه نائب القبطان، ولا يقرأ موجز Infinitary Labs أبدًا. ويُخبر ذلك الموجز بما إذا كان Infinitary على هذا الحاسوب قد تحقّق اليوم وهذا الشهر، لكي يُحصي عدد الحواسيب التي تستخدم التطبيق. ولا يحمل أي معرّف.`;
+      case "de":
+        return `Unabhängig von Diagnose liest die Suche nach Updates nur den Update-Feed des Computers, auf dem dein erster Offizier lebt, nie den von Infinitary Labs. Sie teilt diesem Feed mit, ob Infinitary auf diesem Computer heute und in diesem Monat schon gesucht hat, damit er zählen kann, wie viele Computer die App nutzen. Sie enthält keine ID.`;
+      case "es":
+        return `Diga lo que diga Diagnósticos, la búsqueda de actualizaciones solo lee el feed de actualizaciones de la computadora donde vive tu primer oficial, nunca el de Infinitary Labs. Le indica a ese feed si Infinitary en esta computadora ya buscó hoy y este mes, para contar cuántas computadoras usan la app. No lleva ningún ID.`;
+      case "fr":
+        return `Quel que soit le réglage de Diagnostics, la recherche de mises à jour ne lit que le flux de mises à jour de l’ordinateur où vit votre second, jamais celui d’Infinitary Labs. Elle indique à ce flux si Infinitary sur cet ordinateur a déjà vérifié aujourd’hui et ce mois-ci, pour compter combien d’ordinateurs utilisent l’application. Elle ne contient aucun identifiant.`;
+      case "ja":
+        return `診断の設定にかかわらず、アップデートの確認が読むのは、一等航海士がいるコンピューターのアップデートフィードだけで、Infinitary Labs のものは読みません。このコンピューターの Infinitary が今日と今月すでに確認したかどうかをそのフィードに伝え、アプリを使っているコンピューターの台数を数えます。ID は含まれません。`;
+      case "ko":
+        return `진단 설정과 관계없이, 업데이트 확인은 일등항해사가 있는 컴퓨터의 업데이트 피드만 읽고 Infinitary Labs의 피드는 읽지 않아요. 이 컴퓨터의 Infinitary가 오늘과 이번 달에 이미 확인했는지를 그 피드에 알려 앱을 쓰는 컴퓨터 수를 세요. ID는 담기지 않아요.`;
+      case "pt-BR":
+        return `Seja qual for o Diagnóstico, a verificação de atualizações lê apenas o feed de atualizações do computador onde seu imediato mora, nunca o da Infinitary Labs. Ela informa a esse feed se o Infinitary neste computador já verificou hoje e neste mês, para contar quantos computadores usam o app. Ela não leva nenhum ID.`;
+      case "ru":
+        return `Независимо от «Диагностики», проверка обновлений читает только ленту обновлений компьютера, где живёт ваш старпом, и никогда ленту Infinitary Labs. Она сообщает этой ленте, проверяло ли приложение Infinitary на этом компьютере обновления сегодня и в этом месяце, чтобы считать, сколько компьютеров им пользуются. Идентификатора она не передаёт.`;
+      case "vi":
+        return `Dù Chẩn đoán đang bật hay tắt, lần kiểm tra cập nhật chỉ đọc nguồn cấp cập nhật của máy tính nơi thuyền phó của bạn đang chạy, không bao giờ đọc nguồn của Infinitary Labs. Nó cho nguồn cấp đó biết Infinitary trên máy tính này đã kiểm tra trong hôm nay và trong tháng này hay chưa, để đếm số lượng máy tính đang dùng ứng dụng. Lần kiểm tra này không kèm mã nào.`;
+      case "zh-Hans":
+        return `无论诊断是否开启，检查更新时只会读取你的大副所在那台电脑的更新源，绝不会读取 Infinitary Labs 的。它会告诉该更新源这台电脑上的 Infinitary 今天和本月是否已经检查过，以便统计有多少台电脑在使用它。其中不含任何 ID。`;
+      case "zh-Hant":
+        return `無論診斷是否開啟，檢查更新時只會讀取你的大副所在那台電腦的更新來源，絕不會讀取 Infinitary Labs 的。它會告訴該更新來源這台電腦上的 Infinitary 今天和本月是否已經檢查過，以便統計有多少台電腦在使用它。其中不含任何 ID。`;
+      case "en-XA":
+        return `[Ŵĥáţéṽéŕ Ðîáĝñöšţîçš šáýš, ţĥé ûþðáţé çĥéçķ ŕéáðš öñļý ţĥé ûþðáţé ƒééð öƒ ţĥé çöɱþûţéŕ ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ļîṽéš, ñéṽéŕ Îñƒîñîţáŕý Ļáƀš'. Îţ ţéļļš ţĥáţ ƒééð ŵĥéţĥéŕ Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ áļŕéáðý çĥéçķéð ţöðáý áñð ţĥîš ɱöñţĥ, šö îţ çáñ çöûñţ ĥöŵ ɱáñý çöɱþûţéŕš ûšé ţĥé áþþ. Îţ çáŕŕîéš ñö ÎÐ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Whatever Diagnostics says, the update check reads only the update feed of the computer where your first mate lives, never Infinitary Labs'. It tells that feed whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.‬`;
+    }
+    return `Whatever Diagnostics says, the update check reads only the update feed of the computer where your first mate lives, never Infinitary Labs'. It tells that feed whether Infinitary on this computer already checked today and this month, so it can count how many computers use the app. It carries no ID.`;
+  }
   function settingsSharingWhatWouldLeave(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -228385,6 +228416,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingRecordsWaitingNewest,
     settingsSharingTerms,
     settingsSharingUpdateCheck,
+    settingsSharingUpdateCheckOwnFeed,
     settingsSharingWhatWouldLeave,
     settingsSoundAmbientMusic,
     settingsSoundAmbientMusicDescription,
@@ -234831,6 +234863,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingRecordsWaitingNewest": ["shown", "total"],
     "settingsSharingTerms": [],
     "settingsSharingUpdateCheck": [],
+    "settingsSharingUpdateCheckOwnFeed": [],
     "settingsSharingWhatWouldLeave": ["place"],
     "settingsSoundAmbientMusic": [],
     "settingsSoundAmbientMusicDescription": [],

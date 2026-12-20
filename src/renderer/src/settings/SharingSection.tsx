@@ -1,3 +1,4 @@
+import { BRAND_DETACHED } from "@shared/brand";
 import {
   DIAGNOSTIC_EVENT_NAMES,
   DIAGNOSTIC_EVENTS,
@@ -15,7 +16,6 @@ import {
   type SharingPreview,
   type SharingView,
 } from "@shared/sharing";
-import { BRAND_DETACHED } from "@shared/brand";
 import { PRIVACY_POLICY_PAGE } from "@shared/sitePages";
 import type React from "react";
 import { useEffect, useState } from "react";

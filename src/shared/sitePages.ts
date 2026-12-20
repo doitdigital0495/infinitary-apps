@@ -1,4 +1,5 @@
 import { BRAND_RELEASE_PAGE, BRAND_REPOSITORY_PAGE } from "./brand.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 
 /**
  * Pages of the project that the desktop app or the phone opens, all in the fork's own repository (docs/fork-brand.md,
@@ -30,6 +31,17 @@ export function phoneAppStores(
     { store: "app-store", page: APP_STORE_PAGE },
     ...(googlePlay ? [{ store: "google-play" as const, page: googlePlay }] : []),
   ];
+}
+/** Where the docs site is published; its own pages and the app's links to them name it. */
+export const DOCS_SITE = "https://docs.getinfinitary.com";
+/**
+ * A docs site page and one of its sections in the person's language. English keeps the bare address and every other
+ * language lives under its tag in lowercase; a language the site has not shipped yet redirects to the English page.
+ * The section is the English heading's id, which every translated page keeps as `{#id}`.
+ */
+export function docsPage(page: string, section: string, language: string): string {
+  const segment = language === SOURCE_LANGUAGE ? "" : `${language.toLowerCase()}/`;
+  return `${DOCS_SITE}/${segment}${page}/#${section}`;
 }
 /**
  * A page of the repository's own docs folder and one of its sections. The pages are English only and name the

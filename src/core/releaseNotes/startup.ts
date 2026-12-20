@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CardPicture } from "@shared/cards";
 import { BRAND_DETACHED } from "@shared/brand";
+import type { CardPicture } from "@shared/cards";
 import type { FirstRunRecord } from "@shared/firstRun";
 import {
   type ReleaseIdentity,

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import brand from "../packaging/brand.json" with { type: "json" };
 import {
   ACCEPTED,
   NEEDS_TRIAGE,
@@ -17,7 +18,6 @@ import {
 } from "../scripts/waiting-on-author.mjs";
 import { FEEDBACK_FORM } from "../src/core/feedback/diagnostics";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
-import brand from "../packaging/brand.json" with { type: "json" };
 
 // Piece 2 of INF-6358's approved plan (docs/public-ci.md, "Intake"): issue
 // forms sort each arrival, a maintainer's reply mark sets labels and closes,

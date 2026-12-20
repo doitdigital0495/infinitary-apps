@@ -73,4 +73,5 @@ A fork build sends feedback, help and project links to its own repository, never
 - `scripts/brand.ts pack` rewrites the install notice's repository and privacy addresses, drops its Discord line and says the update check's mark goes to the server the copy reads (`ownNotice`).
 - The repository's own pages (`README.md`, `NOTICE`, `CONTRIBUTING.md`, `PRIVACY.md`, `.github/ISSUE_TEMPLATE`) say the project is based on Infinitary, is MIT-licensed and is not made by Infinitary Labs; a security report goes to GitHub's private vulnerability reporting, and there is no contributor license agreement.
 
-Two services stay with Infinitary for now: the phone alert relay (`PHONE_PUSH_RELAY`) and the GitHub sign-in app (`src/core/forge/providers/github/oauth.ts`). The App Store link stays.
+Two services stay with Infinitary for now: the phone alert relay (`PHONE_PUSH_RELAY`) and the GitHub sign-in app (`src/core/forge/providers/github/oauth.ts`).
+The App Store link stays.
