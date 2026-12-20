@@ -30,6 +30,7 @@ import {
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import {
   type ChromeEngine,
+  type ChromePageReading,
   ChromeUnavailable,
   chromeMajor,
   createChromeEngine,
@@ -106,6 +107,7 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
   "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
   "/show": `<!doctype html><title>Show</title><p id="v"></p><script>document.getElementById("v").textContent = "stored " + localStorage.getItem("session")</script>`,
+  "/presses": `<!doctype html><title>Presses</title><style>div{width:200px;height:80px}</style><div role="button" aria-label="Press" style="background:#30a46c"></div><div role="button" aria-label="Onto" style="background:#e5484d"></div><script>window.presses = 0; addEventListener("mousedown", () => { window.presses += 1 })</script>`,
 };
 
 /**
@@ -398,6 +400,16 @@ async function until<T>(read: () => T | undefined | Promise<T | undefined>): Pro
   throw new Error("the page never showed it");
 }
 
+/**
+ * Whether the page's window is out once a press has had time to bring it
+ * out: a window manager answers Chrome's ask within a few milliseconds, and
+ * Chrome reads its window's state back from the display server later still.
+ */
+async function shownOnceSettled(reading: ChromePageReading): Promise<boolean> {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  return reading.shown();
+}
+
 /** The page's own words for one element, read from its accessibility tree. */
 async function textOf(page: HostBrowserPage, words: string): Promise<string | undefined> {
   const nodes = await page.nodes();
@@ -497,6 +509,60 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     expect(green).toMatchObject({ width: 300, height: 120 });
     page.close();
   });
+
+  // INA-363's goal: on Linux each press in a page brought Chrome's minimized
+  // window out and gave it the keyboard, as Chrome there asks the window
+  // manager at a press; Mac and Windows never did. Each press here is one of
+  // the three ways a press reaches a page: a crewmate's click, its drag and
+  // the person's own press while they hold the browser.
+  it("keeps its window minimized through a click, a drag and the person's own press", async () => {
+    const { open } = await opening();
+    const running = engine();
+    const page = await running.open(open);
+    await page.load(local("/presses"));
+    const reading = running.pages()[0];
+    if (!reading) throw new Error("no page");
+    await press(page, "Press");
+    expect(await shownOnceSettled(reading)).toBe(false);
+    expect(await page.drag(await targetNamed(page, "Press"), await targetNamed(page, "Onto"))).toBe(
+      true,
+    );
+    expect(await shownOnceSettled(reading)).toBe(false);
+    for (const type of ["down", "up"] as const) {
+      await page.input({
+        kind: "pointer",
+        type,
+        x: 100,
+        y: 40,
+        button: "left",
+        clickCount: 1,
+        modifiers: 0,
+      });
+    }
+    expect(await shownOnceSettled(reading)).toBe(false);
+    expect(await reading.evaluate("window.presses")).toBe(3);
+    page.close();
+  });
+
+  // The window the host brings out for a passkey's prompt is the person's
+  // until the host puts it back: a press there leaves it out. Only Linux
+  // puts a window back after a press.
+  it.runIf(process.platform === "linux")(
+    "leaves a window the host brought out where it is at a press",
+    async () => {
+      const { open } = await opening();
+      const running = engine();
+      const page = await running.open(open);
+      await page.load(local("/presses"));
+      const reading = running.pages()[0];
+      if (!reading) throw new Error("no page");
+      await page.showWindow?.(true);
+      await press(page, "Press");
+      expect(await shownOnceSettled(reading)).toBe(true);
+      expect(await reading.evaluate("window.presses")).toBe(1);
+      page.close();
+    },
+  );
 
   // #390: a watched page made larger, as a maximized view makes it, kept
   // its pictures at the size the stream was first asked at, because Chrome

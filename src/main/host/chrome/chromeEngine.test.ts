@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { chromeArguments, chromeMajor, chromeTooOld, usesPictureStream } from "./chromeEngine";
+import {
+  chromeArguments,
+  chromeMajor,
+  chromeTooOld,
+  pressRaisesWindow,
+  usesPictureStream,
+} from "./chromeEngine";
 
 describe("installed browser compatibility", () => {
   it("reads the version from either Chromium product response", () => {
@@ -50,5 +56,14 @@ describe("installed browser compatibility", () => {
     expect(usesPictureStream("linux")).toBe(true);
     expect(usesPictureStream("win32")).toBe(true);
     expect(usesPictureStream("darwin")).toBe(false);
+  });
+
+  // INA-363's goal: Chrome on Linux brings its minimized window out at a press
+  // in a page, so only Linux puts the window back after each press; a click on
+  // macOS or Windows sends Chrome nothing more than the press.
+  it("puts the window back after a press only on Linux", () => {
+    expect(pressRaisesWindow("linux")).toBe(true);
+    expect(pressRaisesWindow("win32")).toBe(false);
+    expect(pressRaisesWindow("darwin")).toBe(false);
   });
 });
