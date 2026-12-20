@@ -60,8 +60,9 @@ const INPUTS = [
   "tests/helpers/phoneGoogle.ts",
   // INF-3563: the script the phone's Settings pages are built by, and the test home's accounts, rules and usage.
   "scripts/generate-phone-settings.ts", "tests/helpers/phoneSettings.ts",
-  // INF-3830 piece 2: the test home's fixture panel and the controls the Panels part asks of it.
-  "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/phone-tally/", "tests/fixtures/phone-panels/phone-shy/",
+  // INF-3830 piece 2: the test home's panel controls and the fixture panels they copy: every phone-panels fixture and
+  // the runbook's reading list, which the panels and project-filter parts draw.
+  "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/", "tests/fixtures/panel-cards/reading-list/",
   // The panels-files part's fixture panel, which keeps a file for the phone to show.
   "tests/fixtures/panel-files/reports/",
   // INF-4207 piece 9: the test home's computer that keeps a copy, which the take-over part asks to take over.

@@ -819,6 +819,23 @@ describe("the approved phone-check cuts", () => {
     expect(requestedParts([path], reach).map(({ part }) => part)).toEqual(expected);
   });
 
+  // INA-366: a change only to the desk fixture selected no phone part, so neither panels journey ran before the batch.
+  // The test home's panel controls and each fixture panel they copy select the parts whose tests call those controls.
+  it.for([
+    ["tests/fixtures/phone-panels/phone-desk/panel.tsx", ["panels"]],
+    ["tests/fixtures/phone-panels/phone-desk/manifest.json", ["panels"]],
+    ["tests/fixtures/phone-panels/phone-shy/panel.tsx", ["panels"]],
+    ["tests/fixtures/phone-panels/phone-tally/server.ts", ["project-filter", "panels"]],
+    ["tests/fixtures/panel-cards/reading-list/panel.tsx", ["project-filter", "panels"]],
+    ["tests/fixtures/panel-files/reports/kept.ts", ["panels-files"]],
+    ["tests/helpers/phonePanels.ts", ["project-filter", "panels-files", "panels"]],
+  ] as const)("selects the parts that seed %s", ([path, expected]) => {
+    const { run, reasons } = phoneDecision([path]);
+    expect(run).toBe(true);
+    const reach = partReach(reasons, "", [], () => undefined);
+    expect(requestedParts(reasons, reach).map(({ part }) => part)).toEqual(expected);
+  });
+
   it("keeps the owners of shared production files and refuses missing ownership", () => {
     const shared = "ios/Infinitary/InfinitaryApp/PhoneStyle.swift";
     const file = readFileSync(shared, "utf8");

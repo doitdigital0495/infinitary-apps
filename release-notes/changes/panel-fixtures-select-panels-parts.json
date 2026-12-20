@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "panel-fixtures-select-panels-parts",
+      "reason": "Internal CI: a change to the test home's panel controls or a fixture panel they copy, the desk fixture included, now selects the panels journeys on an affected phone or Android check request instead of only a smoke part or none. No app surface changes."
+    }
+  ]
+}
