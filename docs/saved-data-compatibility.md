@@ -985,11 +985,12 @@ Removing the migration's history row undoes it; the older build then reads `revi
 
 ## A rule's labels
 
-A migration adds the nullable `schedules.labels` column, empty on every row, so a rule saved before it has none (`docs/automation.md`, "Labels").
-It holds a JSON array of names, and a value this build cannot read is treated as none.
-An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
+Labels live in the `automation-labels` settings row, a JSON object of each labelled rule's id and its names, which `ScheduleStore` reads and writes through `SettingsStore` (`docs/automation.md`, "Labels").
+A rule with no entry, every rule saved before labels included, has none, and a value this build cannot read is treated as none.
+No migration adds them, so an older build, such as the release a rollback returns to, opens the profile, ignores the row and shows no labels, and they are back once a build that reads them opens it again.
+A rule that leaves takes its entry along; an entry left behind by a rule an older build deleted is replaced when a rule is saved under that id again.
 A view from before `automation-labels.md` reads the list without labels and saves without them, which keeps them; a phone that does not list the change shows no grouping.
-Dropping the column reverses it and loses only the labels.
+Removing the row reverses it and loses only the labels.
 
 ## A rule's standing answers to offers to start work
 

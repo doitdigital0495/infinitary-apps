@@ -61,7 +61,7 @@ A rule `schedule_prompt` makes, and a one-time rule leaving once it ran, say the
 A rule may carry labels, which group it in the Automation panel and in Settings → Automation's list.
 A label is a trimmed name of 1 to 32 characters, compared ignoring case, so a rule keeps one spelling per name, the first given; a rule's labels are listed alphabetically and at most 8.
 A name past a limit is refused with the app's words, never cut.
-They are saved as a JSON array in `schedules.labels` (null on every rule saved before them), by `ScheduleStore`, and `automation.list`, the first mate's `app_state` and the rule `inf:automation:save` answers carry them as `labels`, absent when a rule has none.
+They are saved in the `automation-labels` settings row under the rule's id, through `ScheduleStore`, with no migration (`docs/saved-data-compatibility.md`, "A rule's labels"), and `automation.list`, the first mate's `app_state` and the rule `inf:automation:save` answers carry them as `labels`, absent when a rule has none.
 Code never reads a name's words for a label: a "Group: name" prefix a person or the first mate wrote stays part of the name until the first mate moves it into a label.
 The one door is `inf:automation:labels` (rule id, the labels it should carry), the catalog line `automation-labels` for the first mate (`asked`), with the Scheduler as the only writer (`Scheduler.setLabels`) and one Activity line naming who changed them.
 A label change is no edit: it never raises the rule's `revision`, takes back no waiting run, and works on a rule from a project file and on the Heartbeat rule, whose text and schedule stay fixed.

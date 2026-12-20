@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "automation-labels-settings-row",
+      "reason": "Moves where automation labels are saved, from a database column with a migration of its own to a settings row, before any release carried them; labels look and behave as before, and the fork's migration list matches upstream's again so its release build no longer refuses."
+    }
+  ]
+}
