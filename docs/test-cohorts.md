@@ -488,7 +488,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/workspace/projectContributions.test.ts` | disposable upstream and fork repositories, real fetch and branch pushes at the run's own priority | 15 s (Linux batch fastest of six runs 2.4 s, a prepared task kept on a detached checkout) |
 | `src/core/forge/signIns.test.ts` | the app's git sign-in helper script | 5 s default |
 | `src/core/pi/personalizeTool.test.ts` | real git | 5 s default |
-| `src/core/plugins/pluginInstaller.test.ts` | real git at the run's own priority, npm pack (a local registry that answers nothing), tar | 10 s on the npm test, 5 s default for the rest |
+| `src/core/plugins/pluginInstaller.test.ts` | real git at the run's own priority, npm pack of a folder and of a git address with a git dependency (a local registry that answers nothing), tar | 10 s on each npm test, 5 s default for the rest |
 | `src/main/host/darwinKeychain.scratch.test.ts` | `security` (opt-in, `INFINITARY_SCRATCH_KEYCHAIN_PROBE=1`) | 120 s on the opt-in unlock test, 5 s default for the rest |
 | `src/main/host/darwinSecretCustody.scratch.test.ts` | `security` on a scratch keychain file (opt-in, `INFINITARY_SCRATCH_KEYCHAIN_PROBE=1`), Secrets custody through the real Security.framework binding | 5 s default (Mac 0.2 s) |
 | `src/main/host/darwinFreshAuthentication.test.ts` | macOS LocalAuthentication with its prompt refused (macOS only) | 5 s default |

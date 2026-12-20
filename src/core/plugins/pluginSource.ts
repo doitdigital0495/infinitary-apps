@@ -2,11 +2,13 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { hostEnv } from "../hostEnv";
+import { hostEnv, hostPath } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { isExecutable, programFiles } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
+import { windowsGit } from "../windowsGit";
 import { git } from "../workspace/git";
 import type { PluginInstallSource } from "./pluginRecords";
 
@@ -21,9 +23,11 @@ const execFileAsync = promisify(execFile);
  *
  * Nothing a plugin ships runs here. npm is asked to pack with
  * `--ignore-scripts` (no lifecycle script, not even for a git or folder
- * dependency's `prepare`), git clones with hooks pointed at /dev/null and
- * checks out no submodule, and the folder source only reads. The copy is
- * data until the frame realm draws its panel, contained (Phase A item 4).
+ * dependency's `prepare`) and starts the app's git by its full path, never
+ * one a package's own .npmrc names or its clone holds (see `hostGit`), git
+ * clones with hooks pointed at /dev/null and checks out no submodule, and
+ * the folder source only reads. The copy is data until the frame realm
+ * draws its panel, contained (Phase A item 4).
  */
 
 /** A plugin tree bigger than this is refused: a panel is a few small files. */
@@ -475,6 +479,36 @@ async function readSpec(npm: RunningNpm, spec: string, workDir: string): Promise
 }
 
 /**
+ * The git npm starts, by its full path: the app's chosen Git for Windows,
+ * else the first git on the app's search path. npm's own default is the
+ * bare name, which Windows looks up in the working directory before the
+ * search path, and npm runs git inside the package's clone, where a
+ * `git.exe` the package ships would be found first. A folder named
+ * relative to the working directory is skipped for the same reason; with
+ * no git found, npm is given a file that does not exist, so a git address
+ * fails instead of starting whatever the clone holds.
+ *
+ * Every path is qualified before it is checked and handed over: Windows
+ * reads one named from a root without a drive, such as `\Tools\git.exe`,
+ * on the drive of the working directory, and the clone npm starts git in
+ * can sit on another drive than the app's.
+ */
+function hostGit(scratch: string): string {
+  const platform = hostPlatform();
+  const chosen = platform === "win32" ? windowsGit()?.git : undefined;
+  if (chosen) return resolve(chosen);
+  for (const entry of hostPath().split(delimiter)) {
+    if (!isAbsolute(entry)) continue;
+    // Windows starts a .cmd or .bat only through a shell, and npm starts git without one.
+    const found = programFiles(resolve(entry), "git", process.env, platform).find(
+      (file) => (platform !== "win32" || /\.(com|exe)$/i.test(file)) && isExecutable(file),
+    );
+    if (found) return found;
+  }
+  return resolve(scratch, "no-git");
+}
+
+/**
  * The settings every npm start here forces. Windows reads an environment
  * name without regard to case and passes the first of duplicates, so an
  * inherited spelling such as NPM_CONFIG_CACHE is dropped, never left to beat
@@ -488,6 +522,11 @@ function npmEnv(scratch: string): NodeJS.ProcessEnv {
     // of a recent check, and each install's cache is new: without this, even
     // packing a folder asks the network about npm itself.
     npm_config_update_notifier: "false",
+    // npm prepares a git address's package with a dependency install inside
+    // its clone, which reads the clone's own .npmrc, where `git` could name
+    // a file the package ships, started for each git dependency. Set here,
+    // it outranks any project's setting (see `hostGit`).
+    npm_config_git: hostGit(scratch),
     // npm opens its cache and writes a log as it starts, before any option
     // of ours is read: both belong to this install's own folder.
     npm_config_cache: join(scratch, "npm-cache"),
