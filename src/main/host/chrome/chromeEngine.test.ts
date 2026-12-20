@@ -70,8 +70,7 @@ describe("installed browser compatibility", () => {
 
   // The goal: on Windows a crewmate's click and hover answer about as fast
   // as a key press. Chrome there never draws a minimized window, so the page
-  // gets about one frame a second, which pointer input waits for; Chrome on
-  // Linux under X11 keeps drawing one.
+  // gets about one frame a second, which pointer input waits for.
   it("holds the page's picture stream through pointer input on Windows only", () => {
     expect(pointerHoldsStream("win32")).toBe(true);
     expect(pointerHoldsStream("linux")).toBe(false);
