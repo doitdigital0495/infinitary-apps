@@ -69,7 +69,7 @@ it("treats a saved value that is not a list of names as none, keeps it as writte
   store.insert(rule("odd", { labels: ["Personal"] }));
   store.insert(rule("kept", { labels: ["Miko"] }));
   db.prepare("UPDATE settings SET value = ? WHERE key = 'automation-labels'").run(
-    '{"odd":{"Miko":1},"kept":["Miko"]}',
+    '{"odd":"Personal","kept":["Miko"]}',
   );
   expect(store.get("odd")?.labels).toBeUndefined();
   expect(store.get("kept")?.labels).toEqual(["Miko"]);
@@ -79,6 +79,6 @@ it("treats a saved value that is not a list of names as none, keeps it as writte
   const saved = db.prepare("SELECT value FROM settings WHERE key = 'automation-labels'").get() as {
     value: string;
   };
-  expect(JSON.parse(saved.value)).toEqual({ odd: { Miko: 1 }, kept: ["Miko", "Fleet"] });
+  expect(JSON.parse(saved.value)).toEqual({ odd: "Personal", kept: ["Miko", "Fleet"] });
   db.close();
 });
