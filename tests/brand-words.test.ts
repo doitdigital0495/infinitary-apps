@@ -108,6 +108,7 @@ describe("the project's own links", () => {
     );
     expect(own).toContain("It can send back two things.");
     expect(own).toContain("only when the running app has a destination for them");
+    expect(own).toContain("a site ID set without a host sends them to Infinitary Labs");
     expect(own).toContain(
       "an installed Mac or Linux copy that checks for updates also tells the server it reads",
     );
