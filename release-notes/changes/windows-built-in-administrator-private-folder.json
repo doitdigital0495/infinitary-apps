@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "windows-built-in-administrator-private-folder",
+      "kind": "fix",
+      "title": "Infinitary opens on a Windows PC signed in as its built-in Administrator",
+      "body": "On a Windows PC signed in as its built-in Administrator account, Infinitary now keeps its folders private and opens. Before, it read that account's own folders as another account's and refused to open with \"Infinitary could not keep this folder private\".",
+      "area": "other",
+      "noPicture": "No screen changes: the app opens instead of showing its refusal window.",
+      "noDocsSite": "The docs site does not name which Windows accounts the app keeps folders private for; this fix makes the built-in Administrator work like any other.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
