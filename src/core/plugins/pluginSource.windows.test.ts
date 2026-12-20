@@ -190,6 +190,26 @@ describe("an npm source on Windows", () => {
     }
   });
 
+  it("drops an inherited spelling of a forced npm setting that differs only by case", async () => {
+    vi.stubEnv("NPM_CONFIG_CACHE", "/elsewhere/cache");
+    vi.stubEnv("Npm_Config_Logs_Dir", "/elsewhere/logs");
+    npm.specType = "version";
+    npm.viewed = JSON.stringify({
+      name: "a",
+      version: "1.0.0",
+      filename: "f.tgz",
+      integrity: "sha512-x",
+    });
+    await expect(fetch("some-spec")).rejects.toThrow(/Could not unpack/);
+    for (const env of npm.envs) {
+      const names = Object.keys(env).map((key) => key.toLowerCase());
+      expect(names.filter((key) => key === "npm_config_cache")).toHaveLength(1);
+      expect(names.filter((key) => key === "npm_config_logs_dir")).toHaveLength(1);
+      expect(env.NPM_CONFIG_CACHE).toBeUndefined();
+    }
+    vi.unstubAllEnvs();
+  });
+
   it("packs the spec as given, with scripts off, once the running npm is a whole release of 11 or newer", async () => {
     npm.version = "11.2.0";
     await expect(fetch("./panel")).rejects.toThrow(/Could not fetch/);

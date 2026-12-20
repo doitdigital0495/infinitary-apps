@@ -474,6 +474,34 @@ async function readSpec(npm: RunningNpm, spec: string, workDir: string): Promise
   };
 }
 
+/**
+ * The settings every npm start here forces. Windows reads an environment
+ * name without regard to case and passes the first of duplicates, so an
+ * inherited spelling such as NPM_CONFIG_CACHE is dropped, never left to beat
+ * the lowercase one.
+ */
+function npmEnv(scratch: string): NodeJS.ProcessEnv {
+  const forced: Record<string, string> = {
+    npm_config_ignore_scripts: "true",
+    npm_config_audit: "false",
+    // npm checks the registry for a newer npm whenever its cache has no note
+    // of a recent check, and each install's cache is new: without this, even
+    // packing a folder asks the network about npm itself.
+    npm_config_update_notifier: "false",
+    // npm opens its cache and writes a log as it starts, before any option
+    // of ours is read: both belong to this install's own folder.
+    npm_config_cache: join(scratch, "npm-cache"),
+    npm_config_logs_dir: join(scratch, "npm-logs"),
+    npm_config_logs_max: "0",
+  };
+  const taken = new Set(Object.keys(forced));
+  const env = hostEnv(forced);
+  for (const key of Object.keys(env)) {
+    if (!taken.has(key) && taken.has(key.toLowerCase())) delete env[key];
+  }
+  return env;
+}
+
 async function run(
   file: string,
   args: string[],
@@ -483,19 +511,7 @@ async function run(
   const command = atUtilityQos(file, args);
   const { stdout } = await execFileAsync(command.file, command.args, {
     cwd,
-    // npm checks the registry for a newer npm whenever its cache has no note
-    // of a recent check, and each install's cache is new: without this, even
-    // packing a folder asks the network about npm itself.
-    env: hostEnv({
-      npm_config_ignore_scripts: "true",
-      npm_config_audit: "false",
-      npm_config_update_notifier: "false",
-      // npm opens its cache and writes a log as it starts, before any option
-      // of ours is read: both belong to this install's own folder.
-      npm_config_cache: join(scratch, "npm-cache"),
-      npm_config_logs_dir: join(scratch, "npm-logs"),
-      npm_config_logs_max: "0",
-    }),
+    env: npmEnv(scratch),
     maxBuffer: 16 * 1024 * 1024,
     timeout: FETCH_TIMEOUT_MS,
   });
