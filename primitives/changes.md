@@ -90,6 +90,7 @@ A remote version the host has not seen pushed carries nothing until it is; a rev
 ## Checks
 
 - [`../src/core/tasks/changeRecords.test.ts`](../src/core/tasks/changeRecords.test.ts): the projection, the versions, the binding by number and the receipt.
+- [`../src/core/tasks/changeRecords.migration.test.ts`](../src/core/tasks/changeRecords.migration.test.ts): the migration of an older release's open changes, one change per open task, read the same by every reader.
 - [`../src/core/tasks/taskDeliveryRecords.test.ts`](../src/core/tasks/taskDeliveryRecords.test.ts): the delivery facts the record is read from.
 - [`../src/core/orchestrator/changeChecks.test.ts`](../src/core/orchestrator/changeChecks.test.ts): the readings and the change a reading names.
 - [`../src/core/orchestrator/changeChecks.watch.test.ts`](../src/core/orchestrator/changeChecks.watch.test.ts): the check watch's side of a reading.
