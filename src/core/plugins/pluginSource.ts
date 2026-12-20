@@ -159,17 +159,18 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
   const packed = join(workDir, "packed");
   await mkdir(packed, { recursive: true });
   let stdout: string;
-  const scriptShell = await noScriptShell(spec, workDir);
+  const plan = await packPlan(spec, workDir);
   try {
     // A throwaway cache of its own: nothing this install fetches is read
     // back by any other, and nothing another left behind is trusted here.
     stdout = await run(
-      "npm",
+      plan.file,
       [
+        ...plan.prefix,
         "pack",
-        spec,
+        plan.spec,
         "--ignore-scripts",
-        ...scriptShell,
+        ...plan.flags,
         "--json",
         "--pack-destination",
         packed,
@@ -211,91 +212,168 @@ async function fetchNpm(spec: string, workDir: string, dest: string): Promise<Fe
 }
 
 /**
+ * What `npm pack` runs, and what it is asked to pack: the program and its
+ * leading arguments, the spec, and the flags that keep scripts off.
+ */
+interface PackPlan {
+  file: string;
+  prefix: string[];
+  spec: string;
+  flags: string[];
+}
+
+/**
  * npm 10 runs a folder's `prepare` on `npm pack` even under
  * `--ignore-scripts` (pacote's folder fetcher ignores the flag; npm 11
  * honours it). Off Windows, the script shell is a do-nothing script this
  * install writes itself and names by absolute path: a bare name would be
- * looked up on a path the package can put its own folders on. Windows has
- * no such shell to name, so there npm must report a whole release of 11 or
- * newer, or else name the spec as a registry package or a ready-made archive
- * by its own parser (`npm-package-arg`, the one `npm pack` reads the spec
- * with); any other answer counts as not confirmed and nothing is packed.
+ * looked up on a path the package can put its own folders on.
+ *
+ * Windows has no such shell to name. There the install finds the one npm
+ * that runs, by absolute script and runtime paths, and every later step uses
+ * that pair. On npm 11 or newer the flag holds. On an older npm only a ready-made archive is
+ * packed as asked; a registry package is first resolved here to the archive
+ * address its registry names, and that address is what gets packed. Letting
+ * `npm pack` resolve a registry package itself would have it pick a second
+ * fetcher for whatever the registry's answer says, a folder or git address
+ * included. Anything else, or any answer that cannot be confirmed, is
+ * refused before anything is packed.
  */
-/**
- * What npm's parser calls a spec whose packing never runs a lifecycle script:
- * a registry name, tag, version or range, a ready-made archive or its URL.
- * pacote reaches such a spec only through its registry and archive fetchers,
- * which unpack nothing and run nothing, so a package a registry names
- * cannot lead on to a folder or git fetch. An alias counts as its target.
- */
-const SCRIPT_FREE_SPEC_TYPES = new Set(["tag", "version", "range", "file", "remote"]);
+async function packPlan(spec: string, workDir: string): Promise<PackPlan> {
+  if (hostPlatform() !== "win32") {
+    const shell = join(workDir, "no-script-shell");
+    // i18n-exempt: a script for the shell to run, not words for a person
+    await writeFile(shell, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    return { file: "npm", prefix: [], spec, flags: ["--script-shell", shell] };
+  }
+  const found = await inspectRunningNpm(spec, workDir).catch(() => undefined);
+  const refuse = () =>
+    new PluginSourceError(
+      // i18n-exempt: served to a model, never shown to a person
+      `Could not add ${spec} from npm: this npm (${found?.version || "version unknown"}) may run package scripts for it; npm 11 or newer is needed for a folder or git address.`,
+    );
+  if (!found) throw refuse();
+  const base = { file: found.node, prefix: [found.cli], flags: [] };
+  const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(found.version)?.[1];
+  if (major !== undefined && Number(major) >= 11) return { ...base, spec };
+  if (found.type === "file" || found.type === "remote") return { ...base, spec };
+  if (REGISTRY_SPEC_TYPES.has(found.type ?? "") && found.registrySpec) {
+    const tarball = await registryTarball(found, workDir).catch(() => undefined);
+    if (tarball) return { ...base, spec: tarball };
+  }
+  throw refuse();
+}
+
+const REGISTRY_SPEC_TYPES = new Set(["tag", "version", "range"]);
+
+interface RunningNpm {
+  node: string;
+  cli: string;
+  folder: string;
+  version: string;
+  type?: string;
+  registrySpec?: string;
+}
 
 /**
- * The folder of the npm that a next `npm pack` runs: npm names its own script
- * file to a script it runs (`npm_execpath`), so a global folder that holds a
- * different release, as on a runner whose global prefix is elsewhere, never
- * stands in for it. The script is one this install writes, in a folder of its own.
+ * The npm that a next run starts, named by itself: npm tells a script it runs
+ * its own script file and the node that runs it, so a global folder or a
+ * program name found on a path never stands in for it. Reading the spec with
+ * that npm's own `npm-package-arg` (the parser `npm pack` reads it with)
+ * gives its type and, for a registry package or an alias of one, the name and
+ * range to ask the registry about.
  */
-async function runningNpmFolder(workDir: string): Promise<string> {
+async function inspectRunningNpm(spec: string, workDir: string): Promise<RunningNpm> {
   const locate = join(workDir, "locate-npm");
   await mkdir(locate, { recursive: true });
   // i18n-exempt: a script for npm to run, not words for a person
+  const where = 'node -p "JSON.stringify({cli:process.env.npm_execpath,node:process.execPath})"';
   await writeFile(
     join(locate, "package.json"),
-    JSON.stringify({
-      name: "locate-npm",
-      version: "0.0.0",
-      scripts: { where: "node -p process.env.npm_execpath" },
-    }),
+    JSON.stringify({ name: "locate-npm", version: "0.0.0", scripts: { where } }),
   );
-  const script = (await run("npm", ["run", "where", "--silent"], locate)).trim();
-  return dirname(dirname(script));
+  const named = JSON.parse(await run("npm", ["run", "where", "--silent"], locate)) as {
+    cli?: unknown;
+    node?: unknown;
+  };
+  const { cli, node } = named;
+  if (
+    typeof cli !== "string" ||
+    typeof node !== "string" ||
+    !isAbsolute(cli) ||
+    !isAbsolute(node) ||
+    basename(cli) !== "npm-cli.js"
+  ) {
+    throw new Error("npm did not name its own script and runtime");
+  }
+  const folder = dirname(dirname(cli));
+  // i18n-exempt: a script for node to run, not words for a person
+  const read = [
+    "const path = require('path'); const out = {};",
+    "out.version = require(path.join(process.argv[1], 'package.json')).version;",
+    "try {",
+    "const arg = require(path.join(process.argv[1], 'node_modules', 'npm-package-arg'))(process.argv[2], process.argv[3]);",
+    "const target = arg.type === 'alias' ? arg.subSpec : arg;",
+    "out.type = target.type;",
+    "if (target.name) out.registrySpec = target.name + (target.rawSpec ? '@' + target.rawSpec : '');",
+    "} catch {}",
+    "console.log(JSON.stringify(out));",
+  ].join(" ");
+  const answer = JSON.parse(await run(node, ["-e", read, folder, spec, workDir], workDir)) as {
+    version?: unknown;
+    type?: unknown;
+    registrySpec?: unknown;
+  };
+  if (typeof answer.version !== "string") throw new Error("npm reported no version");
+  return {
+    node,
+    cli,
+    folder,
+    version: answer.version,
+    type: typeof answer.type === "string" ? answer.type : undefined,
+    registrySpec: typeof answer.registrySpec === "string" ? answer.registrySpec : undefined,
+  };
 }
 
 /**
- * npm's own `npm-package-arg` reads `spec`, and it is the parser of the npm
- * that reported `runningVersion`: a folder holding another release would
- * judge by the wrong parser, so that answers nothing.
+ * The archive address the registry names for a registry spec: the version npm
+ * would take (the highest the spec allows) and its `dist.tarball`, which must
+ * be an http or https address so that packing it is packing an archive.
  */
-async function npmSpecType(
-  spec: string,
-  workDir: string,
-  runningVersion: string,
-): Promise<string | undefined> {
-  const npmFolder = await runningNpmFolder(workDir);
+async function registryTarball(found: RunningNpm, workDir: string): Promise<string> {
+  const viewed = JSON.parse(
+    await run(
+      found.node,
+      [
+        found.cli,
+        "view",
+        found.registrySpec ?? "",
+        "--json",
+        "--cache",
+        join(workDir, "npm-cache"),
+      ],
+      workDir,
+    ),
+  ) as unknown;
+  const entries = (Array.isArray(viewed) ? viewed : [viewed]) as {
+    version?: unknown;
+    dist?: { tarball?: unknown };
+  }[];
+  const versions = entries
+    .map((entry) => entry.version)
+    .filter((v): v is string => typeof v === "string");
+  if (versions.length === 0 || versions.length !== entries.length) throw new Error("no version");
   // i18n-exempt: a script for node to run, not words for a person
-  const read = [
-    "const path = require('path');",
-    "const arg = require(path.join(process.argv[1], 'node_modules', 'npm-package-arg'))(process.argv[2], process.argv[3]);",
-    "const type = arg.type === 'alias' ? arg.subSpec.type : arg.type;",
-    "const npm = require(path.join(process.argv[1], 'package.json')).version;",
-    "console.log(JSON.stringify({ type, npm }));",
+  const highest = [
+    "const path = require('path'); const semver = require(path.join(process.argv[1], 'node_modules', 'semver'));",
+    "console.log(process.argv.slice(2).sort(semver.rcompare)[0]);",
   ].join(" ");
-  const answer = JSON.parse(await run("node", ["-e", read, npmFolder, spec, workDir], workDir)) as {
-    type?: unknown;
-    npm?: unknown;
-  };
-  return answer.npm === runningVersion && typeof answer.type === "string" ? answer.type : undefined;
-}
-
-async function noScriptShell(spec: string, workDir: string): Promise<string[]> {
-  if (hostPlatform() === "win32") {
-    const version = (await run("npm", ["--version"], workDir)).trim();
-    const major = /^(\d+)\.\d+\.\d+(-[\w.-]+)?$/.exec(version)?.[1];
-    if (major !== undefined && Number(major) >= 11) return [];
-    const type = await npmSpecType(spec, workDir, version).catch(() => undefined);
-    if (type === undefined || !SCRIPT_FREE_SPEC_TYPES.has(type)) {
-      throw new PluginSourceError(
-        // i18n-exempt: served to a model, never shown to a person
-        `Could not add ${spec} from npm: this npm (${version || "version unknown"}) may run package scripts for it; npm 11 or newer is needed for a folder or git address.`,
-      );
-    }
-    return [];
-  }
-  const shell = join(workDir, "no-script-shell");
-  // i18n-exempt: a script for the shell to run, not words for a person
-  await writeFile(shell, "#!/bin/sh\nexit 0\n", { mode: 0o755 });
-  return ["--script-shell", shell];
+  const pick = (await run(found.node, ["-e", highest, found.folder, ...versions], workDir)).trim();
+  const tarball = entries.find((entry) => entry.version === pick)?.dist?.tarball;
+  if (typeof tarball !== "string") throw new Error("no archive address");
+  const { protocol } = new URL(tarball);
+  if (protocol !== "https:" && protocol !== "http:") throw new Error("not an archive address");
+  return tarball;
 }
 
 async function run(file: string, args: string[], cwd: string): Promise<string> {
