@@ -15,6 +15,8 @@ export const SPLIT_FROM: Readonly<Record<string, string>> = {
   "src/core/integrations/signInWait.ts": "src/core/integrations/service.ts",
   "src/core/integrations/providers/mcp/mcpLink.ts":
     "src/core/integrations/providers/mcp/mcpIntegration.ts",
+  "src/core/orchestrator/hostMergeQueue.ts": "src/core/orchestrator/changeMerge.ts",
+  "src/core/orchestrator/pullOutcomes.ts": "src/core/orchestrator/changeMerge.ts",
   "src/core/orchestrator/schedulerOptions.ts": "src/core/orchestrator/scheduler.ts",
   "src/core/placed/loadJournal.ts": "src/core/placed/loadLine.ts",
   "src/core/placed/taskLoad.ts": "src/core/placed/loadLine.ts",
@@ -29,6 +31,8 @@ export const SPLIT_FROM: Readonly<Record<string, string>> = {
   "src/shared/secretAskCardWords.ts": "src/shared/secrets.ts",
   "src/core/claude/claudeAuth.workComputer.test.ts": "src/core/claude/claudeAuth.test.ts",
   "src/core/core.panels.test.ts": "src/core/core.projects.test.ts",
+  "src/core/orchestrator/settleOwners.keptMergeAutoMerge.test.ts":
+    "src/core/orchestrator/settleOwners.keptMergeRepairs.test.ts",
   "src/core/forge/providers/github/githubForge.addresses.test.ts":
     "src/core/forge/providers/github/githubForge.test.ts",
   "src/core/helper/helper.sshConnection.test.ts": "src/core/helper/helper.test.ts",

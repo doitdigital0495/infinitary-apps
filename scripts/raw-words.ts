@@ -636,6 +636,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/outageWakes.ts": 16,
   "src/core/orchestrator/ownBatches.ts": 4,
   "src/core/orchestrator/personalRead.ts": 2,
+  "src/core/orchestrator/pullOutcomes.ts": 19,
   "src/core/orchestrator/putOffs.ts": 1,
   "src/core/orchestrator/reasoningHolds.ts": 3,
   "src/core/orchestrator/replyLine.ts": 1,
