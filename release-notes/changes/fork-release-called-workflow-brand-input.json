@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-called-workflow-brand-input",
+      "reason": "The Linux and Windows package workflows declare the brand input for a call as well as a manual run, so the fork's release workflow starts again instead of being refused before any job runs, and a workflow test checks every call's inputs against what the called workflow declares; this changes only how releases are built and checked."
+    }
+  ]
+}

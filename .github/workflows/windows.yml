@@ -87,6 +87,11 @@ on:
         required: false
         type: string
         default: '1'
+      brand:
+        description: Build under the name in packaging/brand.json, as the fork's releases do (docs/fork-brand.md); false keeps the source's own name
+        required: false
+        type: boolean
+        default: false
       update_check:
         description: Build two unsigned test versions per channel that read their releases from the clean machine's own feed, and check the app's own update between them there instead of the installer check (docs/windows.md, "The update check")
         required: false

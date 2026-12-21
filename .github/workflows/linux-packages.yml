@@ -59,6 +59,11 @@ on:
         required: false
         type: boolean
         default: false
+      brand:
+        description: Build under the name in packaging/brand.json, as the fork's releases do (docs/fork-brand.md); false keeps the source's own name
+        required: false
+        type: boolean
+        default: false
       release_source_unreachable:
         description: These machines cannot reach the packages' release source, as GitHub's cannot a fork's tailnet-only address, so each Ubuntu and Fedora check answers for it in its container with a stand-in that relays upstream's published releases (docs/linux-packages.md, "The checks")
         required: false
