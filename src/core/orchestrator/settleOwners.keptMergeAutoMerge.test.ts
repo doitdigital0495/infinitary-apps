@@ -36,7 +36,7 @@ describe("CrewSupervisor", () => {
     // Intent: the captain's ask that a kept merge on a branch with GitHub's
     // merge queue turns on auto-merge instead of re-adding the pull request,
     // and never re-adds one a release train took out of the queue.
-    it("turns on auto-merge on a GitHub merge-queue branch, holds a version the project took out on purpose without sending it again, refuses an answer to it, and closes when the project puts it back and GitHub merges it", async () => {
+    it("turns on auto-merge on a GitHub merge-queue branch, holds a version the project took out on purpose without sending it again, refuses an answer to it, tells it once however often the project takes it out again, and closes when the project puts it back and GitHub merges it", async () => {
       const harness = await approved();
       const ticker = new Ticker({
         now: () => Date.now(),
@@ -107,6 +107,28 @@ describe("CrewSupervisor", () => {
         expect(harness.authorization()?.waiting).toMatchObject({ on: "host-queue" }),
       );
       expect(harness.authorization()?.handed?.held).toBeGreaterThan(0);
+      // The review of this change: the train freezes the queue again, and
+      // the version held out once is not told again.
+      const heldLines = () =>
+        settleLines(harness.tasks, harness.taskId).filter(
+          (line) => line === keptFeedLine("host-held", "GitHub"),
+        );
+      expect(heldLines()).toHaveLength(1);
+      harness.forge.takeOut();
+      vi.setSystemTime((harness.authorization()?.retryAt ?? 0) + 1);
+      ticker.tick();
+      await vi.waitFor(() =>
+        expect(harness.authorization()?.waiting).toMatchObject({ on: "host-held" }),
+      );
+      expect(harness.ops.filter((line) => line.includes(told))).toHaveLength(1);
+      expect(heldLines()).toHaveLength(1);
+      harness.forge.armed = "other";
+      harness.forge.out = undefined;
+      vi.setSystemTime((harness.authorization()?.retryAt ?? 0) + 1);
+      ticker.tick();
+      await vi.waitFor(() =>
+        expect(harness.authorization()?.waiting).toMatchObject({ on: "host-queue" }),
+      );
       harness.forge.queueMerges();
       vi.setSystemTime((harness.authorization()?.retryAt ?? 0) + 1);
       ticker.tick();

@@ -140,7 +140,12 @@ export class KeptApproval {
     return this.host.tasks.get(taskId)?.delivery?.mergeAuthorization?.queueRemovals;
   }
 
-  removeQueueMark(taskId: string, authorization: MergeAuthorization): void {
+  /**
+   * `turnOff` false leaves any auto-merge on: a restart's restored removal must not turn off
+   * one a later merge or a person turned on after the approval ended, and a turn-off that
+   * never finished is still among the durable pending removals boot retries.
+   */
+  removeQueueMark(taskId: string, authorization: MergeAuthorization, turnOff = true): void {
     if (!this.host.removeQueuedApproval) return;
     const top = this.host.tasks.get(taskId)?.delivery?.mergeAuthorization;
     if (!top) return;
@@ -148,7 +153,7 @@ export class KeptApproval {
       head: candidateHead(authorization),
       target: authorization.target,
       ...(authorization.review ? { review: authorization.review } : {}),
-      ...(authorization.handed ? { handed: true as const } : {}),
+      ...(turnOff && authorization.handed ? { handed: true as const } : {}),
     };
     if (!top.queueRemovals?.some((item) => sameRemoval(item, removal))) {
       this.host.tasks.delivery.recordPermissionRecords(taskId, {
@@ -165,10 +170,11 @@ export class KeptApproval {
    */
   restoreQueueMarks(taskId: string, approval: MergeAuthorization): void {
     if (approval.status === "standing" || approval.status === "consumed") return;
-    this.removeQueueMark(taskId, approval);
+    this.removeQueueMark(taskId, approval, false);
     const drop = endsWith(approval);
     if (drop)
-      for (const item of approval.queued ?? []) if (drop(item)) this.removeQueueMark(taskId, item);
+      for (const item of approval.queued ?? [])
+        if (drop(item)) this.removeQueueMark(taskId, item, false);
   }
 
   /**
@@ -1065,6 +1071,10 @@ export class KeptApproval {
     const wait = waitOf(result, current.undecided !== undefined);
     const head = candidateHead(current);
     const changed = current.waiting?.on !== wait || current.waiting.head !== head;
+    // Told once per version, however often the project puts it back and
+    // takes it out again, as a release train that freezes the queue does.
+    const heldAgain =
+      wait === "host-held" && current.handed?.head === head && current.handed.held !== undefined;
     const retries = changed ? 0 : (current.retries ?? 0) + 1;
     const retryAt = retryAfter(wait, retries, now);
     // The host's own merge queue took this version, or was read to have
@@ -1098,7 +1108,7 @@ export class KeptApproval {
             : {}),
       },
     });
-    return { wait, head, changed, issuer: authorization.issuer };
+    return { wait, head, changed: changed && !heldAgain, issuer: authorization.issuer };
   }
 
   /**

@@ -11,6 +11,6 @@ What the first mate and a crewmate are now told:
 - A kept merge whose pull request moved past a version it handed to GitHub's auto-merge, and whose turn-off of that auto-merge failed, stops with a transient refusal naming the failure.
 - The batch line's reason for a held version says its project took it out of the host's merge queue on purpose.
 
-Homes: the kept merge's wake note (`keptNote`, waits `host-queue` and `host-held`), the merge result's text (`hostQueued`, `hostHeld` and the moved stop in `changeMerge.ts`), the answer refusal in `checkRepair.ts`, and the line-behind reason in `lineBehind.ts`.
+Homes: the kept merge's wake note (`keptNote`, waits `host-queue` and `host-held`), the merge result's text (`hostQueued`, `hostHeld` and the moved take-back's stop in `hostMergeQueue.ts`), the answer refusal in `checkRepair.ts`, and the line-behind reason in `lineBehind.ts`.
 The `host-removed` note keeps its words: a removal the host made itself, such as failed queue checks, is still answered as before.
 The fixed context does not grow: every new sentence arrives only with a kept merge's wake, a merge's result or a refused answer, about 80 tokens for the `host-held` note when it fires.
