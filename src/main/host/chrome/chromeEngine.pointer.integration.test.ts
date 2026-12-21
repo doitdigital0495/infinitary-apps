@@ -8,7 +8,7 @@ import { readPicture } from "@core/pictureFormat";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
-import { type ChromeEngine, createChromeEngine } from "./chromeEngine";
+import { type ChromeEngine, createChromeEngine, pressRaisesWindow } from "./chromeEngine";
 import { findChrome } from "./findChrome";
 
 /**
@@ -32,6 +32,12 @@ const chrome =
   process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY
     ? undefined
     : findChrome(process.platform, process.env, homedir());
+/**
+ * Where Chrome holds a minimized window's page back to about one frame a
+ * second, which each pointer input waits for: Chrome on Windows never draws
+ * a minimized window, and Google Chrome on Linux holds its page back too.
+ */
+const HELD_BACK = process.platform === "win32" || process.platform === "linux";
 const site = { server: undefined as Server | undefined, port: 0 };
 /** No page here pastes or copies: an empty clipboard that keeps nothing, so the computer's own is never touched. */
 const NO_CLIPBOARD = {
@@ -162,17 +168,36 @@ async function targetNamed(page: HostBrowserPage, name: string, role?: string): 
 }
 
 /**
- * Wait until Chrome holds the page back again, as after any stretch of
- * frames nobody sees: a frame the page asks for then takes half a second or
- * more.
+ * How a case waits until Chrome holds its page back again, as after any
+ * stretch of frames nobody sees: a frame the page asks for then takes half a
+ * second or more. Chrome on Windows always does. A Linux display whose Chrome
+ * keeps drawing a minimized page has no wait for input to show, so there a
+ * case whose page Chrome never held back skips, saying so, but only while the
+ * window is minimized: a window that was never minimized draws too, and fails.
+ * Once Chrome held the page back, it must again before each later input, so a
+ * stream an input left running still fails the case.
  */
-async function slowed(reading: ReturnType<ChromeEngine["pages"]>[number]): Promise<void> {
-  for (const ends = performance.now() + 8_000; performance.now() < ends; ) {
-    const at = performance.now();
-    await reading.evaluate("new Promise((done) => requestAnimationFrame(() => done(true)))");
-    if (performance.now() - at >= 500) return;
-  }
-  throw new Error("Chrome never held the page back, so no input here shows the wait");
+function holdBack(
+  reading: ReturnType<ChromeEngine["pages"]>[number],
+  skip: (note: string) => never,
+): () => Promise<void> {
+  let held = false;
+  return async () => {
+    for (const ends = performance.now() + 8_000; performance.now() < ends; ) {
+      const at = performance.now();
+      await reading.evaluate("new Promise((done) => requestAnimationFrame(() => done(true)))");
+      if (performance.now() - at >= 500) {
+        held = true;
+        return;
+      }
+    }
+    if (!held && process.platform === "linux" && !(await reading.shown())) {
+      return skip(
+        "Chrome on this Linux display keeps drawing a minimized page, so no input here shows the wait",
+      );
+    }
+    throw new Error("Chrome never held the page back, so no input here shows the wait");
+  };
 }
 
 /**
@@ -195,15 +220,22 @@ async function pointerPage() {
   };
   /**
    * One input, timed alone: it answers within its bound, the count it should
-   * raise rises, and Chrome's window stays minimized before and all through it.
+   * raise rises, and Chrome's window is minimized as it starts and stays so
+   * all through it. On Linux a press brings the window out until the host
+   * minimizes it again (`pressRaisesWindow`), and the window manager acts on
+   * both after the press has answered, so there a click or drag must find the
+   * window minimized again once half a second has passed, as the engine
+   * probe's press case waits.
    */
   const trial = async (
     action: string,
     count: string,
     bound: number,
     run: () => Promise<unknown>,
+    presses = false,
   ): Promise<void> => {
     const before = (await counts())[count] ?? 0;
+    expect({ action, shownBefore: await reading.shown() }).toEqual({ action, shownBefore: false });
     let ended = false;
     let shown = 0;
     const watching = (async () => {
@@ -221,25 +253,31 @@ async function pointerPage() {
     // The run's own transcript of each input's time, read on the computer that ran it.
     console.info(JSON.stringify({ action, ms, landed, shown }));
     expect({ action, slow: ms >= bound, landed }).toEqual({ action, slow: false, landed: true });
-    expect({ action, shown }).toEqual({ action, shown: 0 });
+    if (presses && pressRaisesWindow(process.platform)) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect({ action, shownAfter: await reading.shown() }).toEqual({ action, shownAfter: false });
+    } else {
+      expect({ action, shown }).toEqual({ action, shown: 0 });
+    }
   };
-  return { page, reading, recorded, counts, centre, slowed: () => slowed(reading), trial };
+  return { page, reading, recorded, counts, centre, trial };
 }
 
 describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
-  // The goal: on Windows a crewmate's click and hover in installed Chrome
-  // answer about as fast as a key press, with the page's window still
-  // minimized. Chrome there never draws a minimized window, so a busy page
-  // soon gets about one frame a second, and the wait for the page to draw,
-  // each mouse move and each wheel wait for its next frame. Each input
-  // starts from a page Chrome holds back again, so none rides the frames
-  // the input before it left. Only Windows holds the picture stream through
-  // pointer input (`pointerHoldsStream`), so these cases run there.
-  it.runIf(process.platform === "win32")(
+  // The goal: on Windows and Linux a crewmate's click and hover in installed
+  // Chrome answer about as fast as a key press, with the page's window still
+  // minimized. Chrome there holds a minimized window's busy page back to
+  // about one frame a second, and the wait for the page to draw, each mouse
+  // move and each wheel wait for its next frame. Each input starts from a
+  // page Chrome holds back again, so none rides the frames the input before
+  // it left. Pointer input holds the picture stream there
+  // (`pointerHoldsStream`), so these cases run there.
+  it.runIf(HELD_BACK)(
     "answers each hover on a busy page within half a second, its window minimized",
     { timeout: 30_000 },
-    async () => {
-      const { page, centre, slowed, trial } = await pointerPage();
+    async (ctx) => {
+      const { page, reading, centre, trial } = await pointerPage();
+      const slowed = holdBack(reading, (note) => ctx.skip(note));
       const here = await centre("Here");
       const there = await centre("There");
       for (const [count, point] of [
@@ -254,15 +292,16 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
     },
   );
 
-  it.runIf(process.platform === "win32")(
+  it.runIf(HELD_BACK)(
     "answers each click on a busy page within half a second, as a key press does, its window minimized",
     { timeout: 30_000 },
-    async () => {
-      const { page, centre, slowed, trial } = await pointerPage();
+    async (ctx) => {
+      const { page, reading, centre, trial } = await pointerPage();
+      const slowed = holdBack(reading, (note) => ctx.skip(note));
       const here = await centre("Here");
       for (let round = 0; round < 3; round++) {
         await slowed();
-        await trial("click", "clicks", 500, () => page.click(here));
+        await trial("click", "clicks", 500, () => page.click(here), true);
       }
       await slowed();
       await trial("key", "keys", 500, () => page.press("Escape"));
@@ -271,15 +310,16 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
   );
 
   // A drag's fourteen moves and a scroll's own end take longer than one move.
-  it.runIf(process.platform === "win32")(
+  it.runIf(HELD_BACK)(
     "answers each drag and wheel scroll on a busy page within a second, its window minimized",
     { timeout: 30_000 },
-    async () => {
-      const { page, slowed, trial } = await pointerPage();
+    async (ctx) => {
+      const { page, reading, trial } = await pointerPage();
+      const slowed = holdBack(reading, (note) => ctx.skip(note));
       const from = await targetNamed(page, "Here", "button");
       const to = await targetNamed(page, "There", "button");
       await slowed();
-      await trial("drag", "drags", 1_000, () => page.drag(from, to));
+      await trial("drag", "drags", 1_000, () => page.drag(from, to), true);
       await slowed();
       await trial("scroll", "scrolls", 1_000, () => page.scroll("down"));
       await slowed();
@@ -293,10 +333,10 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
   // two seconds pass with no page change (docs/task-browser.md, "Reading what
   // changed"). Each answer starts from a page Chrome holds back again, where a
   // held-back hover or click would add a second or two of its own.
-  it.runIf(process.platform === "win32")(
+  it.runIf(HELD_BACK)(
     "answers a crewmate's hover about as soon as its key press, and its click within its wait for a page change, its window minimized",
     { timeout: 30_000 },
-    async () => {
+    async (ctx) => {
       const running = engine();
       const evidence = scratchDir("chrome-reply-evidence-");
       const browsers = new TaskBrowsers({
@@ -310,6 +350,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
         if (!ref) throw new Error(`no ref for Here in: ${opened.text}`);
         const reading = running.pages()[0];
         if (!reading) throw new Error("no page");
+        const slowed = holdBack(reading, (note) => ctx.skip(note));
         const counts = async (): Promise<Record<string, number>> =>
           JSON.parse(String(await reading.evaluate("JSON.stringify(window.counts)")));
         const replies: Record<string, number> = {};
@@ -318,7 +359,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
           ["hover", "here", { action: "hover", ref }, `Hovered over button "Here" [${ref}].`],
           ["click", "clicks", { action: "click", ref }, `Clicked button "Here" [${ref}].`],
         ] as const) {
-          await slowed(reading);
+          await slowed();
           const before = (await counts())[count] ?? 0;
           const at = performance.now();
           const answer = await browser.act(input);
@@ -406,14 +447,17 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
     const box = await page.box(await targetNamed(page, "Here", "button"));
     if (!box) throw new Error("Here has no box");
     const here = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const from = frames.length;
     await page.hover(here);
     await page.click(here);
     const after = frames.length;
     // The busy page draws every frame, so a running stream keeps sending.
     await until(() => frames.length > after + 2 || undefined);
     stop();
-    // The view draws JPEG frames, at the page's size.
-    expect(new Set(frames.slice(after))).toEqual(new Set(["JPEG 1280x800"]));
+    // The view draws JPEG frames at the page's size all through the input and
+    // after it. That the input never stops or restarts the view's stream is
+    // pageProtocol.pointer.test.ts's to show.
+    expect(new Set(frames.slice(from))).toEqual(new Set(["JPEG 1280x800"]));
     page.close();
   });
 });

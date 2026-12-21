@@ -79,12 +79,15 @@ export function pressRaisesWindow(platform: NodeJS.Platform): boolean {
 
 /**
  * Whether a click, hover, drag or wheel holds the page's picture stream:
- * Chrome on Windows never draws a minimized window, so its page soon gets
+ * Chrome on Windows never draws a minimized window, and Google Chrome on
+ * Linux holds a minimized window's page back too, so its page soon gets
  * about one frame a second, which each of them waits for (docs/task-browser.md,
- * "Installed browser engines").
+ * "Installed browser engines"). A Google Chrome on Linux that keeps drawing
+ * the page only starts and stops a stream it did not need. Edge on Linux was
+ * never measured, so it keeps its own path.
  */
-export function pointerHoldsStream(platform: NodeJS.Platform): boolean {
-  return platform === "win32";
+export function pointerHoldsStream(platform: NodeJS.Platform, browser: InstalledBrowser): boolean {
+  return platform === "win32" || (platform === "linux" && browser === "chrome");
 }
 
 /** How long Chrome has to start and answer before the built-in engine opens instead. */
@@ -923,7 +926,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         clipboard: options.clipboard,
         grants: context.grants,
         pictureFromStream: usesPictureStream(options.platform),
-        pointerHoldsStream: pointerHoldsStream(options.platform),
+        pointerHoldsStream: pointerHoldsStream(options.platform, browser),
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
         ...(pressRaisesWindow(options.platform)
           ? { pressed: () => redock(state, info.targetId) }
@@ -964,7 +967,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       clipboard: options.clipboard,
       grants: context.grants,
       pictureFromStream: usesPictureStream(options.platform),
-      pointerHoldsStream: pointerHoldsStream(options.platform),
+      pointerHoldsStream: pointerHoldsStream(options.platform, browser),
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
       ...(pressRaisesWindow(options.platform)
         ? { pressed: () => redock(state, info.targetId) }
