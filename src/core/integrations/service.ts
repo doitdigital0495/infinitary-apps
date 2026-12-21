@@ -17,7 +17,6 @@ import {
   integrationNoticeRefusal,
   integrationRenameWords,
   integrationRule,
-  SIGN_IN_WAIT_MS,
 } from "@shared/integrations";
 import { FENCE_VALUE_BYTES, type Fence, fenced, fencedAnswer } from "@shared/outsideData";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
@@ -62,6 +61,7 @@ import { DENIED_TOOL_WORDS, heldFacts } from "./heldWords";
 import { type AskedCall, confirmAgain, keepAsk, keepConfirm, withRan } from "./keptAsks";
 import { mcpPolicyFor, mcpRefusal, mcpToolDenied } from "./mcpLimits";
 import { FIRSTMATE_READER } from "./outsideReads";
+import { panelIntegrationsReach } from "./panelIntegrations";
 import { panelRefusalOf, panelUseOf } from "./panelReach";
 import { chooseAsks, placeAsks, placeAsksWords, reasonRefusal } from "./placeAsks";
 import { IntegrationPlaceKeeps } from "./placeKeeps";
@@ -84,6 +84,7 @@ import {
   type PanelIntegrationsReach,
   type TaskIntegrations,
 } from "./serviceTypes";
+import { IntegrationSignInWait } from "./signInWait";
 import {
   actionEnabled,
   actionToolViewField,
@@ -130,18 +131,7 @@ type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationA
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 
 export class IntegrationsService {
-  /** The sign-in waiting for the person's browser, at most one at a time. */
-  private signingIn: AbortController | undefined;
-  /**
-   * That sign-in's attempt, which Cancel and Open the page again may name so
-   * they act on it alone: the window's own for an MCP server it adds, since
-   * another window or a retry may start one for the same name meanwhile.
-   */
-  private signingInAttempt: string | undefined;
-  /** The page that sign-in opened, when its kind says (an MCP server's), and how to open it again. */
-  private signInPage:
-    | { name: string; attempt: string; page: string; again: () => Promise<void> }
-    | undefined;
+  private readonly signInWait: IntegrationSignInWait;
   private readonly yeses: IntegrationYeses;
   private readonly names: IntegrationConnectionNames;
   private readonly keeps: IntegrationPlaceKeeps;
@@ -151,6 +141,7 @@ export class IntegrationsService {
 
   constructor(private readonly options: IntegrationsServiceOptions) {
     this.mcpPolicy = mcpPolicyFor(options.mcpPolicy);
+    this.signInWait = new IntegrationSignInWait(() => this.changed());
     this.yeses = new IntegrationYeses(options.store, options.asks, options.now ?? Date.now);
     this.keeps = new IntegrationPlaceKeeps(options.store, options.now ?? Date.now);
     this.names = new IntegrationConnectionNames(options.bindings, options.store, () => this.rows());
@@ -185,12 +176,12 @@ export class IntegrationsService {
         name: source.name,
         events: source.events.map(eventView),
       })),
-      ...(this.signInPage
+      ...(this.signInWait.signInPage
         ? {
             signingIn: {
-              name: this.signInPage.name,
-              attempt: this.signInPage.attempt,
-              page: this.signInPage.page,
+              name: this.signInWait.signInPage.name,
+              attempt: this.signInWait.signInPage.attempt,
+              page: this.signInWait.signInPage.page,
             },
           }
         : {}),
@@ -970,98 +961,22 @@ Do not repeat this call; read ${name} to check what happened first.`
    * answers every caller gets, and its calls under each action's own rule.
    */
   forPanel(panel: PanelCaller): PanelIntegrationsReach {
-    const caller: IntegrationCaller = { kind: "panel", panel };
-    const narrowed = (row: Row) => {
-      const use = panelUseOf(panel, row, this.panelNamed);
-      return use
-        ? { actions: new Set(use.actions ?? []), events: new Set(use.events ?? []) }
-        : undefined;
-    };
-    return {
-      list: () =>
-        this.rows().flatMap((row) => {
-          const use = narrowed(row);
-          if (!use) return [];
-          const entry = this.rosterEntry(row);
-          return [
-            {
-              ...entry,
-              actions: (entry.actions as { name: string }[]).filter((action) =>
-                use.actions.has(action.name),
-              ),
-              ...(entry.events
-                ? { events: (entry.events as string[]).filter((event) => use.events.has(event)) }
-                : {}),
-            },
-          ];
-        }),
-      show: (name) => {
-        const row = this.find(name);
-        if (!("connection" in row)) return row;
-        const unnamed = this.panelRefusal(panel, row);
-        if (unnamed) return unnamed;
-        const use = narrowed(row);
-        const shown = this.show(name);
-        if (isIntegrationAnswer(shown) || !use) return shown;
-        const { keys: _keys, ...rest } = shown;
-        return {
-          ...rest,
-          actions: (shown.actions as { name: string }[]).filter((action) =>
-            use.actions.has(action.name),
-          ),
-          ...(shown.events
-            ? {
-                events: (shown.events as { name: string; listen?: string }[])
-                  .filter((event) => use.events.has(event.name))
-                  .map(({ listen: _listen, ...event }) => event),
-              }
-            : {}),
-        };
+    return panelIntegrationsReach(
+      {
+        rows: () => this.rows(),
+        rosterEntry: (row) => this.rosterEntry(row),
+        find: (name) => this.find(name),
+        show: (name) => this.show(name),
+        call: (caller, name, action, input) => this.call(caller, name, action, input),
+        look: (id, event, cursor, filter, connection, reader) =>
+          this.look(id, event, cursor, filter, connection, reader),
+        redact: (text) => this.redact(text),
+        names: this.names,
+        panelRefusal: (panel, row, what) => this.panelRefusal(panel, row, what),
+        panelNamed: this.panelNamed,
       },
-      call: (name, action, input) => this.call(caller, name, action, input),
-      look: async (name, event, cursor) => {
-        const row = this.find(name);
-        if (!("connection" in row)) return row;
-        const unnamed = this.panelRefusal(panel, row, { event });
-        if (unnamed) return unnamed;
-        const read = (failure: string | null) =>
-          panel.reads?.(
-            {
-              kind: "event",
-              integration: row.connection.id,
-              place: this.names.rowName(row),
-              event,
-            },
-            failure,
-            (row.connection.events?.find((spec) => spec.name === event)?.every ?? 0) * 60_000,
-          );
-        try {
-          const look = await this.look(
-            row.connection.id,
-            event,
-            cursor,
-            undefined,
-            row.ref,
-            caller,
-          );
-          read(null);
-          return look;
-        } catch (error) {
-          // The app's own refusal - paused, removed, no such event - is no failed read.
-          if (!(error instanceof IntegrationRefusal))
-            read(this.redact(error instanceof Error ? error.message : String(error)));
-          return {
-            text: this.redact(error instanceof Error ? error.message : String(error)),
-            refused: "refused",
-          };
-        }
-      },
-      every: (name, event) => {
-        const row = this.find(name);
-        if (!("connection" in row) || this.panelRefusal(panel, row, { event })) return undefined;
-        return row.connection.events?.find((spec) => spec.name === event)?.every;
-      },
-    };
+      panel,
+    );
   }
 
   private allowed(row: Row, spec: IntegrationActionSpec): boolean {
@@ -1220,7 +1135,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     this.names.claim(input.name, kind, by);
     // Only Settings' own form signs in, in the person's browser; the first
     // mate's addition of a server that asks for one is refused with words.
-    const waiting = signIn ? this.waitForSignIn(input.name, attempt) : undefined;
+    const waiting = signIn ? this.signInWait.waitForSignIn(input.name, attempt) : undefined;
     let id: string;
     try {
       id = await binding.add(
@@ -1253,7 +1168,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     const row = this.byId(id);
     if (!row.binding.signInAgain || !row.connection.signIn)
       throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
-    const waiting = this.waitForSignIn(this.viewOf(row).name);
+    const waiting = this.signInWait.waitForSignIn(this.viewOf(row).name);
     try {
       await row.binding.signInAgain(row.connection.id, waiting.handle);
     } catch (error) {
@@ -1277,65 +1192,11 @@ Do not repeat this call; read ${name} to check what happened first.`
    * closed it; with `attempt`, only that attempt's page.
    */
   async openSignInPage(attempt?: string): Promise<IntegrationsView> {
-    const page = this.signInPage;
+    const page = this.signInWait.signInPage;
     if (!page || (attempt !== undefined && page.attempt !== attempt))
       throw new IntegrationRefusal(m.integrationsSignInNoneWaiting());
     await page.again();
     return this.view();
-  }
-
-  /**
-   * One sign-in waiting for the person's browser, ending any before it;
-   * the page it opens shows in the view until `done`.
-   */
-  private waitForSignIn(name: string, attempt: string = randomUUID()) {
-    this.signingIn?.abort();
-    this.signInPage = undefined;
-    const controller = new AbortController();
-    this.signingIn = controller;
-    this.signingInAttempt = attempt;
-    // A page that shows an error and never comes back would otherwise hold
-    // the wait, and the form's Connect, until the person cancels.
-    let timedOut = false;
-    const limit = setTimeout(() => {
-      if (this.signingIn !== controller) return;
-      timedOut = true;
-      this.cancelSignIn();
-    }, SIGN_IN_WAIT_MS);
-    limit.unref?.();
-    controller.signal.addEventListener("abort", () => clearTimeout(limit), { once: true });
-    // The wait stops being this sign-in's to end: Cancel, the limit or
-    // another sign-in no longer reach it. False when one already had.
-    const settle = () => {
-      clearTimeout(limit);
-      if (this.signingIn !== controller || controller.signal.aborted) return false;
-      this.signingIn = undefined;
-      this.signingInAttempt = undefined;
-      if (this.signInPage) {
-        this.signInPage = undefined;
-        this.changed();
-      }
-      return true;
-    };
-    return {
-      /** The words an ended wait refuses with, or undefined while it was not ended. */
-      ended: () =>
-        controller.signal.aborted
-          ? timedOut
-            ? m.integrationsSignInTimedOut({ name })
-            : m.integrationsSignInCancelled()
-          : undefined,
-      handle: {
-        signal: controller.signal,
-        opened: (page: { page: string; again: () => Promise<void> }) => {
-          if (this.signingIn !== controller) return;
-          this.signInPage = { name, attempt, ...page };
-          this.changed();
-        },
-      },
-      settle,
-      done: () => void settle(),
-    };
   }
 
   /**
@@ -1379,7 +1240,7 @@ Do not repeat this call; read ${name} to check what happened first.`
             ? `${name} names the app's own ${holder.app} events, so ${kindName} cannot be added under it.`
             : `${name} belongs to your ${holder.reserved} connection, so ${kindName} cannot be added under it.`,
       );
-    const waiting = this.waitForSignIn(name);
+    const waiting = this.signInWait.waitForSignIn(name);
     // The name is held while the browser is open; a sign-in this one ends lets go of its own.
     const by = Symbol(kind);
     this.names.claim(name, kind, by);
@@ -1437,14 +1298,7 @@ Do not repeat this call; read ${name} to check what happened first.`
    * retry started since, under any name.
    */
   cancelSignIn(attempt?: string): void {
-    if (attempt !== undefined && this.signingInAttempt !== attempt) return;
-    this.signingIn?.abort();
-    this.signingIn = undefined;
-    this.signingInAttempt = undefined;
-    if (this.signInPage) {
-      this.signInPage = undefined;
-      this.changed();
-    }
+    this.signInWait.cancelSignIn(attempt);
   }
 
   /**

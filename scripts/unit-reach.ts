@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { basename, dirname, join, normalize, relative, resolve } from "node:path";
 import ts from "typescript";
+import { withFilesLeft, withSplitTests } from "./unit-splits.ts";
 
 /**
  * INF-9437's audit, the captain's pick "4. Capped two-hop reach, replacing reactive rows":
@@ -271,7 +272,7 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   // mcpIntegration.test.ts, which imports it itself: without this row a change
   // to signIn.ts selected none of the sign-in cases.
   {
-    owns: (path, root) => path === MCP_BINDING || mcpBindingImports(root).has(path),
+    owns: (path, root) => MCP_BINDING.includes(path) || mcpBindingImports(root).has(path),
     readers: [
       "src/core/integrations/providers/mcp/mcpIntegration.keys.test.ts",
       "src/core/integrations/providers/mcp/mcpIntegration.signIn.test.ts",
@@ -1386,35 +1387,41 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   },
 ];
 
-const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
+/** The MCP binding and the link it runs each server on, split out of it. */
+const MCP_BINDING = [
+  "src/core/integrations/providers/mcp/mcpIntegration.ts",
+  "src/core/integrations/providers/mcp/mcpLink.ts",
+];
 const bindingImportsCache = new Map<string, ReadonlySet<string>>();
 
 /**
- * The project files the MCP binding imports, type-only imports included as
- * the selector counts them, read from its text so a new import needs no edit
- * here.
+ * The project files the MCP binding's files import, type-only imports
+ * included as the selector counts them, read from their text so a new import
+ * needs no edit here.
  */
 function mcpBindingImports(root: string): ReadonlySet<string> {
   const known = bindingImportsCache.get(root);
   if (known) return known;
   const config = ts.readConfigFile(join(root, "tsconfig.node.json"), ts.sys.readFile);
   const options = ts.convertCompilerOptionsFromJson(config.config.compilerOptions, root).options;
-  const absolute = join(root, MCP_BINDING);
   const files = new Set<string>();
-  const source = ts.createSourceFile(
-    MCP_BINDING,
-    readFileSync(absolute, "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  for (const statement of source.statements) {
-    if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
-    const specifier = statement.moduleSpecifier;
-    if (!specifier || !ts.isStringLiteral(specifier)) continue;
-    const resolved = ts.resolveModuleName(specifier.text, absolute, options, ts.sys).resolvedModule
-      ?.resolvedFileName;
-    const file = resolved === undefined ? undefined : relative(root, resolved);
-    if (file && !file.startsWith("..") && !file.includes("node_modules/")) files.add(file);
+  for (const binding of MCP_BINDING) {
+    const absolute = join(root, binding);
+    const source = ts.createSourceFile(
+      binding,
+      readFileSync(absolute, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    for (const statement of source.statements) {
+      if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) continue;
+      const specifier = statement.moduleSpecifier;
+      if (!specifier || !ts.isStringLiteral(specifier)) continue;
+      const resolved = ts.resolveModuleName(specifier.text, absolute, options, ts.sys)
+        .resolvedModule?.resolvedFileName;
+      const file = resolved === undefined ? undefined : relative(root, resolved);
+      if (file && !file.startsWith("..") && !file.includes("node_modules/")) files.add(file);
+    }
   }
   bindingImportsCache.set(root, files);
   return files;
@@ -1491,9 +1498,13 @@ export function directUnitReach(
   files: readonly string[],
   root: string,
 ): string[] {
+  return withSplitTests(reachOf(changed, files, root), files, changed);
+}
+
+function reachOf(changed: readonly string[], files: readonly string[], root: string): string[] {
   if (changed.length === 0) return [];
   const changedSet = new Set(changed);
-  const subjects = new Set(changed.filter((file) => !VITEST_FILE.test(file)));
+  const subjects = withFilesLeft(changed.filter((file) => !VITEST_FILE.test(file)));
   const matchesContract = (file: string) =>
     CONTRACT_DEPENDENCIES.some(
       ({ owns, readers, includeTests }) =>

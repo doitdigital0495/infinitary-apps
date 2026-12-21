@@ -85,6 +85,14 @@ export async function stub(
   return { seen, forge, base };
 }
 
+export const PULL = {
+  number: 23,
+  html_url: "https://github.com/octo/meter/pull/23",
+  title: "fix: correct meter",
+  body: "Why",
+  head: { sha: "feedbeef", ref: "fm/task-1" },
+};
+
 export const githubCheckRun = (name: string, conclusion: string, app: string, id: number) => ({
   id,
   name,

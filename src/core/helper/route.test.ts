@@ -19,7 +19,7 @@ import { HomeRoute, homeDialOptions, ROUTE_LEASE_MS, SOCKET_PATH_MAX_BYTES } fro
  * The route to a home that reaches this computer through its own SSH
  * connection (docs/helper.md, "Through the home's SSH"), on its own: what a
  * dial reads, on a clock the test moves, and what each connection's
- * generation lets it write. The run dialing through it is helper.test.ts.
+ * generation lets it write. The run dialing through it is helper.sshConnection.test.ts.
  */
 
 const servers: Server[] = [];

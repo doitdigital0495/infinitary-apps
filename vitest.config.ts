@@ -82,6 +82,7 @@ const isolatedUnit = [
   // the SDK writes a process environment variable.
   "src/core/claude/claudeAccess.test.ts",
   "src/core/claude/claudeAuth.test.ts",
+  "src/core/claude/claudeAuth.workComputer.test.ts",
   "src/core/usageReport/reportingSamples.test.ts",
   "src/core/claude/claudeClassifierSession.test.ts",
   "src/core/claude/claudeFirstmateSession.test.ts",
@@ -203,6 +204,7 @@ const isolatedUnit = [
   "src/renderer/src/app/savedCardAnswers.test.ts",
   "src/renderer/src/app/stack.test.ts",
   "src/renderer/src/app/stackActions.test.ts",
+  "src/renderer/src/app/stackActions.panelCards.test.ts",
   "src/renderer/src/app/store.minimize.test.ts",
   "src/renderer/src/app/store.reconnect.test.ts",
   "src/renderer/src/app/store.test.ts",

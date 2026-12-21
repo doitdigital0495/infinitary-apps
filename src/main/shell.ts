@@ -27,7 +27,8 @@ import { runsWorkHere, ShellJoins } from "./shellJoin";
 import { SwitchablePreferences } from "./shellLooks";
 import type { BesideMode, HomeMode, ShellOptions, ViewMode } from "./shellOptions";
 import { ShellTailscale } from "./shellTailscale";
-import { VIEW_PUSHES, ViewBackend, WINDOW_LOOK } from "./view/viewBackend";
+import { WINDOW_LOOK } from "./view/ownAnswers";
+import { VIEW_PUSHES, ViewBackend } from "./view/viewBackend";
 import { sizeCommands } from "./windowSize";
 import { WorkGrant } from "./workGrant";
 

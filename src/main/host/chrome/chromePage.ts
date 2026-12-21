@@ -16,7 +16,6 @@ import {
   type ProtocolPage,
   pageDrawn,
   pageSend,
-  pageStorage,
   prepareProtocolPage,
   protocolCommands,
   protocolMessage,
@@ -28,6 +27,7 @@ import {
   streamUnwatched,
   whileStreamed,
 } from "../pageProtocol";
+import { pageStorage } from "../pageStorage";
 import type { CdpPipe } from "./cdpPipe";
 import { PageFrameIds } from "./pageFrameIds";
 

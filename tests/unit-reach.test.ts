@@ -767,6 +767,51 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": an owner split out of a file to keep it under
+  // the size check's warning line selects the tests that drove its code where it lived, which its
+  // own imports no longer reach.
+  it("keeps the readers of a file's code selected for the owners split out of it", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/secrets/crewUses.ts": [
+        "src/core/secrets/bring.test.ts",
+        "src/core/secrets/protected.test.ts",
+        "src/core/standby/secrets.test.ts",
+      ],
+      "src/core/secrets/useCardDrawing.ts": [
+        "src/core/secrets/asks.test.ts",
+        "src/core/secrets/settings.test.ts",
+      ],
+      "src/shared/secretAskCardWords.ts": [
+        "src/core/secrets/askHow.test.ts",
+        "src/core/secrets/asks.test.ts",
+      ],
+      "src/renderer/src/settings/DevicesTabView.tsx": [
+        "src/renderer/src/settings/SettingsScreen.test.tsx",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+    expect(selectLinuxReach(Object.keys(readers), root).run).toEqual(
+      expect.arrayContaining(Object.values(readers).flat()),
+    );
+  });
+
+  // docs/testing.md, "What a task branch requests": a test split out of a test file is selected
+  // wherever that file is, since its cases ran wherever that file ran. The pairing records row names
+  // helper.test.ts alone, and the SSH connection cases moved out of it import no pairing owner.
+  it("selects a test split out of a file wherever that file is selected", () => {
+    const whole = "src/core/helper/helper.test.ts";
+    const part = "src/core/helper/helper.sshConnection.test.ts";
+    const owner = "src/core/devices/pairingSshRecords.ts";
+    expect(directUnitReach([owner], [part], root)).toEqual([]);
+    expect(directUnitReach([owner], [whole, part], root)).toEqual([part, whole]);
+    expect(directUnitReach([owner, part], [whole, part], root)).toEqual([whole]);
+    expect(directUnitReach(["src/shared/voice.ts"], [whole, part], root)).toEqual([]);
+    expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining([whole, part]));
+  });
+
   // docs/testing.md, "What a task branch requests": the work-mode update owner split out of
   // src/core/helper/run.ts keeps its update, restart and package tests selected through run.ts.
   it("keeps the work-mode update tests selected for runUpdates.ts", () => {
@@ -814,6 +859,9 @@ describe("local direct unit reach", () => {
       "src/core/integrations/providers/mcp/mcpIntegration.ts",
       "src/core/integrations/providers/mcp/signIn.ts",
       "src/core/secrets/programBroker.ts",
+      // The link split out of the binding, and what only the link imports.
+      "src/core/integrations/providers/mcp/mcpLink.ts",
+      "src/core/integrations/providers/mcp/outlookGraph.ts",
     ]) {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));

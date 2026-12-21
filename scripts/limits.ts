@@ -857,7 +857,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a kind label over 64 characters is refused so command text never crosses the load channel; use a short lowercase label",
     ),
   },
-  "src/core/placed/loadLine.ts": {
+  "src/core/placed/loadJournal.ts": {
     JOURNAL_MAX_BYTES: physical(
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
     ),
