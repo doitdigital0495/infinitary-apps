@@ -225,6 +225,7 @@ export const PROBES = [
     why: "the installed Google Chrome as the task browser's second engine, which updates itself",
     files: [
       "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.pointer.integration.test.ts",
       "src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
     ],
     paths: ["src/main/host/chrome/", "src/main/host/pageProtocol.ts", "src/core/browser/connectionGuard.ts"],

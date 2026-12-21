@@ -23,7 +23,10 @@ import {
   protocolState,
   restream,
   screencast,
+  streamAgain,
   streamCapture,
+  streamUnwatched,
+  whileStreamed,
 } from "../pageProtocol";
 import type { CdpPipe } from "./cdpPipe";
 import { PageFrameIds } from "./pageFrameIds";
@@ -156,6 +159,11 @@ export type ChromePageInput = {
    * which Chrome on Linux and Windows never answers for a minimized window.
    */
   pictureFromStream: boolean;
+  /**
+   * A click, hover, drag or wheel runs with the page's picture stream on,
+   * which keeps Chrome drawing the page of a minimized window (`whileStreamed`).
+   */
+  pointerHoldsStream: boolean;
   /** Bring the page's own window forward, or put it back out of sight. */
   showWindow: (shown: boolean) => Promise<void>;
   /**
@@ -269,9 +277,6 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const documents = new Set<string>();
   const requestUrls = new Map<string, string>();
   const loadWaits = new Set<LoadWait>();
-  const watchAgain = (): void => {
-    if (state.watcher) screencast(send, state);
-  };
   const stopped = (): void => {
     loading = false;
     for (const wait of [...loadWaits]) {
@@ -619,7 +624,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       // before a reload are gone.
       lastNav = url;
       events.onNavigated(url);
-      watchAgain();
+      streamAgain(send, state);
       return;
     }
     if (method === "Page.navigatedWithinDocument") {
@@ -639,7 +644,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
     }
     if (method === "Page.loadEventFired") {
       readTitle();
-      watchAgain();
+      streamAgain(send, state);
       return;
     }
     if (method === "Security.certificateError") {
@@ -721,6 +726,8 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
 
   const commands = protocolCommands(shared, state);
   const drawn = (): Promise<unknown> => pageDrawn(send);
+  const pointer = <T>(run: () => Promise<T>): Promise<T> =>
+    input.pointerHoldsStream ? whileStreamed(send, state, run) : run();
   const page: HostBrowserPage = {
     cookies: input.cookies,
     storage: pageStorage(send, true, async (origin) => {
@@ -782,20 +789,29 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       ),
     // Chrome drops a pointer event that reaches a new document before its
     // first frame, so pointer input waits for the page to draw.
-    click: async (point) => {
-      await drawn();
-      inputCame();
-      await commands.click(point);
-    },
-    hover: async (point) => {
-      await drawn();
-      await commands.hover(point);
-    },
-    drag: async (source, destination) => {
-      await drawn();
-      inputCame();
-      return commands.drag(source, destination);
-    },
+    click: (point) =>
+      pointer(async () => {
+        await drawn();
+        inputCame();
+        await commands.click(point);
+      }),
+    hover: (point) =>
+      pointer(async () => {
+        await drawn();
+        await commands.hover(point);
+      }),
+    drag: (source, destination) =>
+      pointer(async () => {
+        await drawn();
+        inputCame();
+        return commands.drag(source, destination);
+      }),
+    // Up and down send a wheel, which waits for the page's next frame as a
+    // mouse move does; top and bottom scroll the document without one.
+    scroll: (direction) =>
+      direction === "up" || direction === "down"
+        ? pointer(() => commands.scroll(direction))
+        : commands.scroll(direction),
     insertText: async (text) => {
       inputCame();
       await commands.insertText(text);
@@ -814,7 +830,7 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       return () => {
         if (state.watcher !== onFrame) return;
         state.watcher = undefined;
-        if (!closed) void send("Page.stopScreencast").catch(() => undefined);
+        if (!closed) streamUnwatched(send, state);
       };
     },
     resize: async (next) => {

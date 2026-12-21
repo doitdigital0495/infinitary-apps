@@ -3,6 +3,7 @@ import {
   chromeArguments,
   chromeMajor,
   chromeTooOld,
+  pointerHoldsStream,
   pressRaisesWindow,
   usesPictureStream,
 } from "./chromeEngine";
@@ -65,5 +66,14 @@ describe("installed browser compatibility", () => {
     expect(pressRaisesWindow("linux")).toBe(true);
     expect(pressRaisesWindow("win32")).toBe(false);
     expect(pressRaisesWindow("darwin")).toBe(false);
+  });
+
+  // The goal: on Windows a crewmate's click and hover answer about as fast
+  // as a key press. Chrome there never draws a minimized window, so the page
+  // gets about one frame a second, which pointer input waits for.
+  it("holds the page's picture stream through pointer input on Windows only", () => {
+    expect(pointerHoldsStream("win32")).toBe(true);
+    expect(pointerHoldsStream("linux")).toBe(false);
+    expect(pointerHoldsStream("darwin")).toBe(false);
   });
 });

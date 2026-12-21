@@ -77,6 +77,16 @@ export function pressRaisesWindow(platform: NodeJS.Platform): boolean {
   return platform === "linux";
 }
 
+/**
+ * Whether a click, hover, drag or wheel holds the page's picture stream:
+ * Chrome on Windows never draws a minimized window, so its page soon gets
+ * about one frame a second, which each of them waits for (docs/task-browser.md,
+ * "Installed browser engines").
+ */
+export function pointerHoldsStream(platform: NodeJS.Platform): boolean {
+  return platform === "win32";
+}
+
 /** How long Chrome has to start and answer before the built-in engine opens instead. */
 const START_MS = 20_000;
 /** How long Chrome has to close on its own before it is ended. */
@@ -913,6 +923,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         clipboard: options.clipboard,
         grants: context.grants,
         pictureFromStream: usesPictureStream(options.platform),
+        pointerHoldsStream: pointerHoldsStream(options.platform),
         showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
         ...(pressRaisesWindow(options.platform)
           ? { pressed: () => redock(state, info.targetId) }
@@ -953,6 +964,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       clipboard: options.clipboard,
       grants: context.grants,
       pictureFromStream: usesPictureStream(options.platform),
+      pointerHoldsStream: pointerHoldsStream(options.platform),
       showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
       ...(pressRaisesWindow(options.platform)
         ? { pressed: () => redock(state, info.targetId) }
