@@ -798,6 +798,20 @@ describe("local direct unit reach", () => {
     );
   });
 
+  // docs/testing.md, "What a task branch requests": a test split out of a test file is selected
+  // wherever that file is, since its cases ran wherever that file ran. The pairing records row names
+  // helper.test.ts alone, and the SSH connection cases moved out of it import no pairing owner.
+  it("selects a test split out of a file wherever that file is selected", () => {
+    const whole = "src/core/helper/helper.test.ts";
+    const part = "src/core/helper/helper.sshConnection.test.ts";
+    const owner = "src/core/devices/pairingSshRecords.ts";
+    expect(directUnitReach([owner], [part], root)).toEqual([]);
+    expect(directUnitReach([owner], [whole, part], root)).toEqual([part, whole]);
+    expect(directUnitReach([owner, part], [whole, part], root)).toEqual([whole]);
+    expect(directUnitReach(["src/shared/voice.ts"], [whole, part], root)).toEqual([]);
+    expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining([whole, part]));
+  });
+
   // docs/testing.md, "What a task branch requests": the work-mode update owner split out of
   // src/core/helper/run.ts keeps its update, restart and package tests selected through run.ts.
   it("keeps the work-mode update tests selected for runUpdates.ts", () => {
