@@ -47,7 +47,6 @@ import {
   unmarkTaskBranch,
 } from "../workspace/taskBranches";
 import {
-  awayCopyRefFor,
   checkedOutRefFor,
   type DependencyInstall,
   KEPT_REF_PREFIX,
@@ -57,6 +56,7 @@ import {
   sourceRefFor,
   type WorktreeAcquisition,
 } from "../workspace/workspaceService";
+import { type AwayCopyHost, dropAwayCopy, keepAwayCopy } from "./placedAwayCopies";
 import {
   type BranchRebuildContext,
   type PlacedRebuildOutcome,
@@ -1058,10 +1058,11 @@ export class PlacedCopies {
           this.options.log(`could not save what ${taskId} left there yet: ${messageOf(caught)}`),
         );
         if (record && TaskService.isClosed(record))
-          await this.dropAwayCopy(deviceId, taskId, folder).catch((caught: unknown) =>
-            this.options.log(
-              `could not remove what ${taskId} left there yet: ${messageOf(caught)}`,
-            ),
+          await dropAwayCopy(this.awayCopyHost(), deviceId, taskId, folder).catch(
+            (caught: unknown) =>
+              this.options.log(
+                `could not remove what ${taskId} left there yet: ${messageOf(caught)}`,
+              ),
           );
         return;
       }
@@ -1087,65 +1088,23 @@ export class PlacedCopies {
     });
   }
 
-  /**
-   * The copy a task left on a computer it moved off while that computer was
-   * out of reach, now that it is back (docs/helper.md, "Moving a task off a
-   * computer that is out of reach"): its conversation there is closed for
-   * good, so that computer stops running the task; what its working copy
-   * holds that never merged is saved there as one commit and brought here,
-   * onto a ref of its own in the task's project (`awayCopyRefFor`); and
-   * the record notes the commit, the ref and the folder there, once. The
-   * working copy and the task's folder there stay as they are.
-   */
-  private async keepAwayCopy(
+  private keepAwayCopy(
     deviceId: string,
     taskId: string,
     left: AwayCopy,
     folder: string | undefined,
   ): Promise<void> {
-    if (left.kept) return;
-    const record = this.options.tasks.get(taskId);
-    if (!record) return;
-    await this.options.closeThere(deviceId, taskId, `left-close:${taskId}:${left.at}`);
-    const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
-    const kept: NonNullable<AwayCopy["kept"]> = { at: this.options.now() };
-    if (status.present) {
-      if (folder) kept.folder = folder;
-      const saved = (
-        await this.ask(deviceId, "inf:working-copy:keep", [
-          { orderId: `left-keep:${taskId}:${left.at}`, task: taskId },
-        ])
-      ).kept;
-      const repoDir = saved ? await this.options.homeRepo(record.repoId ?? null) : undefined;
-      // Work it saved that has nowhere to land here is not kept yet: the next contact tries again.
-      if (saved && !repoDir)
-        throw new Error(`${HERE.this} has no repository for its project to save it in`);
-      if (saved && repoDir) {
-        const ref = awayCopyRefFor(taskId, left.at);
-        const sha = await this.take(deviceId, taskId, repoDir, "kept", ref);
-        if (sha !== saved.sha) throw new Error("The kept work that arrived is not what was kept.");
-        kept.sha = sha;
-        kept.ref = ref;
-      }
-    }
-    const now = this.options.tasks.get(taskId);
-    const entries = now?.shape?.away_copies ?? [];
-    if (!now || !entries.some((entry) => entry.from === deviceId && entry.at === left.at)) return;
-    const name = this.options.deviceName(deviceId);
-    this.options.tasks.placement.setAwayCopies(
-      taskId,
-      entries.map((entry) =>
-        entry.from === deviceId && entry.at === left.at ? { ...entry, kept } : entry,
-      ),
-      {
-        text: kept.sha
-          ? `${name} is back: it stopped running this task, and the working copy it left there stays there; what it held that never merged is saved here at ${kept.ref}`
-          : status.present
-            ? `${name} is back: it stopped running this task, and the working copy it left there stays there; it held nothing that never merged`
-            : `${name} is back and stopped running this task; it holds no working copy of it`,
-      },
-    );
-    this.options.awayCopyKept?.(taskId);
+    return keepAwayCopy(this.awayCopyHost(), deviceId, taskId, left, folder);
+  }
+
+  private awayCopyHost(): AwayCopyHost {
+    return {
+      options: this.options,
+      ask: (deviceId, channel, args) => this.ask(deviceId, channel, args),
+      take: (deviceId, taskId, repoDir, ref, to) => this.take(deviceId, taskId, repoDir, ref, to),
+      keepAwayCopy: (deviceId, taskId, left, folder) =>
+        this.keepAwayCopy(deviceId, taskId, left, folder),
+    };
   }
 
   /**
@@ -1159,51 +1118,8 @@ export class PlacedCopies {
     return this.serial(taskId, async () => {
       if (!this.options.devices.inReach(deviceId))
         throw new Error(`${this.options.deviceName(deviceId)} is out of reach.`);
-      await this.dropAwayCopy(deviceId, taskId, folder);
+      await dropAwayCopy(this.awayCopyHost(), deviceId, taskId, folder);
     });
-  }
-
-  /**
-   * The copy goes once its work is saved here (`keepAwayCopy`, first if it
-   * was not yet) and its conversation's record is brought home, since this
-   * Mac copied it last at a turn's end there and sessions are never pruned:
-   * the working copy is retired there against what was kept, then the
-   * task's folder there is removed, and the record notes when.
-   */
-  private async dropAwayCopy(deviceId: string, taskId: string, folder?: string): Promise<void> {
-    const leftNow = () =>
-      this.options.tasks
-        .get(taskId)
-        ?.shape?.away_copies?.findLast((entry) => entry.from === deviceId);
-    const left = leftNow();
-    if (!left || left.kept?.removed !== undefined) return;
-    if (!left.kept) await this.keepAwayCopy(deviceId, taskId, left, folder);
-    const kept = leftNow()?.kept;
-    if (!kept) throw new Error("what it left there is not saved here yet");
-    await this.options.copyRecordThere(deviceId, taskId);
-    const status = await this.ask(deviceId, "inf:working-copy:status", [{ task: taskId }]);
-    if (status.present)
-      await this.ask(deviceId, "inf:working-copy:retire", [
-        { orderId: `left-retire:${taskId}:${left.at}`, task: taskId, kept: kept.sha ?? null },
-      ]);
-    await this.ask(deviceId, "inf:session:remove", [
-      { orderId: `left-remove:${taskId}:${left.at}`, task: taskId },
-    ]);
-    const entries = this.options.tasks.get(taskId)?.shape?.away_copies ?? [];
-    const name = this.options.deviceName(deviceId);
-    this.options.tasks.placement.setAwayCopies(
-      taskId,
-      entries.map((entry) =>
-        entry.from === deviceId && entry.at === left.at && entry.kept
-          ? { ...entry, kept: { ...entry.kept, removed: this.options.now() } }
-          : entry,
-      ),
-      {
-        text: kept.sha
-          ? `The working copy this task left on ${name} is removed there; what it held that never merged stays saved here at ${kept.ref}`
-          : `The working copy this task left on ${name} is removed there; it held nothing that never merged`,
-      },
-    );
   }
 
   /**
