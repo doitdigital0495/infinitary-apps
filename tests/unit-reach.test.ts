@@ -814,6 +814,9 @@ describe("local direct unit reach", () => {
       "src/core/integrations/providers/mcp/mcpIntegration.ts",
       "src/core/integrations/providers/mcp/signIn.ts",
       "src/core/secrets/programBroker.ts",
+      // The link split out of the binding, and what only the link imports.
+      "src/core/integrations/providers/mcp/mcpLink.ts",
+      "src/core/integrations/providers/mcp/outlookGraph.ts",
     ]) {
       expect(directUnitReach([owner], readers, root)).toEqual(readers);
       expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
