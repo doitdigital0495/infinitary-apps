@@ -34,7 +34,9 @@ const place = (pull: Pull, viewer = "app-signin") => ({
   data: { viewer: { login: viewer }, repository: { pullRequest: pull } },
 });
 const operations = (seen: Seen[]) =>
-  seen.map((request) => /^(?:query|mutation) (\w+)/.exec((request.body as { query: string }).query)?.[1]);
+  seen.map(
+    (request) => /^(?:query|mutation) (\w+)/.exec((request.body as { query: string }).query)?.[1],
+  );
 
 describe("auto-merge on a GitHub branch with a merge queue", () => {
   it("turns on auto-merge pinned to the approved version, and sends nothing when the pull request is already queued or on auto-merge", async () => {
@@ -128,11 +130,20 @@ describe("auto-merge on a GitHub branch with a merge queue", () => {
     const added = { __typename: "AddedToMergeQueueEvent" };
     const armed = { __typename: "AutoMergeEnabledEvent" };
 
-    pull = { ...pull, timelineItems: moves(armed, added, { __typename: "RemovedFromMergeQueueEvent", reason: "manual" }) };
+    pull = {
+      ...pull,
+      timelineItems: moves(armed, added, {
+        __typename: "RemovedFromMergeQueueEvent",
+        reason: "manual",
+      }),
+    };
     expect(await forge.queuePlace(23)).toEqual({ queued: false, out: "taken-out" });
     pull = {
       ...pull,
-      timelineItems: moves(armed, { __typename: "AutoMergeDisabledEvent", reasonCode: "manually_disabled" }),
+      timelineItems: moves(armed, {
+        __typename: "AutoMergeDisabledEvent",
+        reasonCode: "manually_disabled",
+      }),
     };
     expect(await forge.queuePlace(23)).toEqual({ queued: false, out: "taken-out" });
     // GitHub's own removal and the auto-merge it turned off with it, in either order.
@@ -168,7 +179,11 @@ describe("auto-merge on a GitHub branch with a merge queue", () => {
       autoMergeRequest: { enabledBy: { login: "release-bot" } },
     };
     expect(await forge.queuePlace(23)).toEqual({ queued: false, armed: "other" });
-    pull = { ...pull, isInMergeQueue: true, autoMergeRequest: { enabledBy: { login: "app-signin" } } };
+    pull = {
+      ...pull,
+      isInMergeQueue: true,
+      autoMergeRequest: { enabledBy: { login: "app-signin" } },
+    };
     expect(await forge.queuePlace(23)).toEqual({ queued: true, armed: "own" });
   });
 
@@ -177,7 +192,12 @@ describe("auto-merge on a GitHub branch with a merge queue", () => {
       graphql({
         QueuePlace: () => ({
           data: { viewer: { login: "app-signin" }, repository: { pullRequest: null } },
-          errors: [{ type: "NOT_FOUND", message: "Could not resolve to a PullRequest with the number of 23." }],
+          errors: [
+            {
+              type: "NOT_FOUND",
+              message: "Could not resolve to a PullRequest with the number of 23.",
+            },
+          ],
         }),
       }),
     );

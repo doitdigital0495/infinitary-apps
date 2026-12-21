@@ -1010,7 +1010,10 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     await service.merges.merge("ab12cd34", guard());
     const handedAny = { handedAny: () => true };
     forge.offRefusal = new ForgeError("transient", "GitHub answered 502 to POST /graphql");
-    const stuck = await service.merges.merge("ab12cd34", guard({ ...handedAny, head: "olderhead" }));
+    const stuck = await service.merges.merge(
+      "ab12cd34",
+      guard({ ...handedAny, head: "olderhead" }),
+    );
     expect(stuck).toMatchObject({ ok: false, stop: "transient" });
     expect(stuck.text).toContain("could not be turned off yet: GitHub answered 502");
     expect(forge.where.armed).toBe("own");

@@ -118,7 +118,10 @@ export async function startGitHubStub(
   const autoMerged = new Map<number, string>();
   const autoMergeAsks: { number: number; head: string }[] = [];
   /** Each pull request's queue and auto-merge moves, oldest first, as GitHub's timeline names them. */
-  const queueMoves = new Map<number, { __typename: string; reason?: string; reasonCode?: string }[]>();
+  const queueMoves = new Map<
+    number,
+    { __typename: string; reason?: string; reasonCode?: string }[]
+  >();
   const queueMove = (
     number: number,
     move: { __typename: string; reason?: string; reasonCode?: string },

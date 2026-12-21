@@ -86303,37 +86303,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.`;
   }
+  function keptHostHeld(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار مشروعك: أخرج مشروعك هذه النسخة عمدًا من طابور الدمج على ${place}. قرار الدمج محفوظ، ولن يعيد التطبيق إدخال هذه النسخة. ستُدمج إذا أعادها مشروعك.`;
+      case "de":
+        return `Wartet auf dein Projekt: Es hat diese Version auf ${place} absichtlich aus seiner Warteschlange zum Zusammenführen genommen. Dein Zusammenführen bleibt vorgemerkt, und die App fügt diese Version nicht wieder hinzu. Sie wird zusammengeführt, wenn dein Projekt sie zurückstellt.`;
+      case "es":
+        return `Esperando a tu proyecto: sacó a propósito esta versión de su cola de fusión en ${place}. Tu fusión queda pendiente, y la app no vuelve a añadir esta versión. Se fusionará si tu proyecto la vuelve a poner en la cola.`;
+      case "fr":
+        return `En attente de votre projet : il a retiré volontairement cette version de sa file de fusion sur ${place}. Votre fusion est conservée, et l’app ne remet pas cette version dans la file. Elle sera fusionnée si votre projet l’y remet.`;
+      case "ja":
+        return `プロジェクト待ち：プロジェクトがこのバージョンを ${place} のマージキューから意図的に外しました。マージの承認はそのまま残り、アプリがこのバージョンを再びキューに入れることはありません。プロジェクトが戻せばマージされます。`;
+      case "ko":
+        return `프로젝트를 기다려요: 프로젝트에서 ${place}의 병합 대기열에서 이 버전을 일부러 뺐어요. 병합 승인은 유지되고, 앱은 이 버전을 다시 넣지 않아요. 프로젝트가 다시 넣으면 병합돼요.`;
+      case "pt-BR":
+        return `Aguardando seu projeto: ele tirou de propósito esta versão da fila de mesclagem no ${place}. Sua mesclagem está guardada, e o app não coloca esta versão de volta. Ela é mesclada se o seu projeto a colocar de volta.`;
+      case "ru":
+        return `Ожидание проекта: ваш проект намеренно убрал эту версию из очереди слияния на ${place}. Ваше слияние сохранено, и приложение не вернёт эту версию в очередь. Она будет слита, если проект вернёт её.`;
+      case "vi":
+        return `Đang chờ dự án của bạn: dự án đã cố ý gỡ phiên bản này khỏi hàng chờ gộp trên ${place}. Lệnh gộp của bạn được giữ lại, và ứng dụng không đưa phiên bản này vào lại. Phiên bản sẽ được gộp nếu dự án đưa nó trở lại.`;
+      case "zh-Hans":
+        return `正在等待你的项目：项目特意把这个版本移出了 ${place} 上的合并队列。你的合并已保留，应用不会再把这个版本放回队列。项目把它放回后就会合并。`;
+      case "zh-Hant":
+        return `正在等待你的專案：專案特意把這個版本移出了 ${place} 上的合併佇列。你的合併會保留，Infinitary 不會再把這個版本放回佇列。專案把它放回後就會合併。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ýöûŕ þŕöĵéçţ: îţ ţööķ ţĥîš ṽéŕšîöñ öûţ öƒ îţš ɱéŕĝé ǫûéûé öñ ${place} öñ þûŕþöšé. Ýöûŕ ɱéŕĝé îš ķéþţ, áñð ţĥé áþþ ðöéš ñöţ áðð ţĥîš ṽéŕšîöñ áĝáîñ. Îţ ɱéŕĝéš îƒ ýöûŕ þŕöĵéçţ þûţš îţ ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for your project: it took this version out of its merge queue on ‬${place}‮ on purpose. Your merge is kept, and the app does not add this version again. It merges if your project puts it back.‬`;
+    }
+    return `Waiting for your project: it took this version out of its merge queue on ${place} on purpose. Your merge is kept, and the app does not add this version again. It merges if your project puts it back.`;
+  }
   function keptHostQueue(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
       case "ar":
-        return `في انتظار طابور الدمج: أدخل ${place} هذه النسخة في طابور الدمج لمشروعك. قرار الدمج محفوظ. سيدمجها ${place} بعد نجاح فحوصات الطابور.`;
+        return `في انتظار طابور الدمج: هذه النسخة في طابور الدمج لمشروعك على ${place}، أو تدخله عندما تسمح قواعد مشروعك. قرار الدمج محفوظ. سيدمجها ${place} بعد نجاح فحوصات الطابور.`;
       case "de":
-        return `Wartet auf die Warteschlange zum Zusammenführen: ${place} hat diese Version in die Warteschlange zum Zusammenführen deines Projekts aufgenommen. Dein Zusammenführen bleibt vorgemerkt. ${place} führt sie zusammen, sobald die Überprüfungen der Warteschlange erfolgreich sind.`;
+        return `Wartet auf die Warteschlange zum Zusammenführen: Diese Version ist in der Warteschlange zum Zusammenführen deines Projekts auf ${place} oder kommt hinein, sobald die Regeln deines Projekts es erlauben. Dein Zusammenführen bleibt vorgemerkt. ${place} führt sie zusammen, sobald die Überprüfungen der Warteschlange erfolgreich sind.`;
       case "es":
-        return `Esperando la cola de fusión: ${place} puso esta versión en la cola de fusión de tu proyecto. Tu fusión queda pendiente. ${place} la fusionará cuando se superen las comprobaciones de la cola.`;
+        return `Esperando la cola de fusión: esta versión está en la cola de fusión de tu proyecto en ${place}, o entrará en ella cuando las reglas de tu proyecto lo permitan. Tu fusión queda pendiente. ${place} la fusionará cuando se superen las comprobaciones de la cola.`;
       case "fr":
-        return `En attente de la file de fusion : ${place} a placé cette version dans la file de fusion de votre projet. Votre fusion est conservée. ${place} la fusionnera une fois les vérifications de la file réussies.`;
+        return `En attente de la file de fusion : cette version est dans la file de fusion de votre projet sur ${place}, ou y entrera dès que les règles de votre projet le permettront. Votre fusion est conservée. ${place} la fusionnera une fois les vérifications de la file réussies.`;
       case "ja":
-        return `マージキュー待ち：${place} がこのバージョンをプロジェクトのマージキューに入れました。マージの承認はそのまま残ります。キューのチェックに合格すると、${place} がマージします。`;
+        return `マージキュー待ち：このバージョンは ${place} のプロジェクトのマージキューに入っているか、プロジェクトのルールが許せば入ります。マージの承認はそのまま残ります。キューのチェックに合格すると、${place} がマージします。`;
       case "ko":
-        return `병합 대기열을 기다려요: ${place}에서 이 버전을 프로젝트의 병합 대기열에 넣었어요. 병합 승인은 유지돼요. 대기열의 검사를 통과하면 ${place}에서 병합해요.`;
+        return `병합 대기열을 기다려요: 이 버전은 ${place}에서 프로젝트의 병합 대기열에 있거나, 프로젝트 규칙이 허용하면 들어가요. 병합 승인은 유지돼요. 대기열의 검사를 통과하면 ${place}에서 병합해요.`;
       case "pt-BR":
-        return `Aguardando a fila de mesclagem: o ${place} colocou esta versão na fila de mesclagem do seu projeto. Sua mesclagem está guardada. O ${place} vai mesclá-la depois que as verificações da fila passarem.`;
+        return `Aguardando a fila de mesclagem: esta versão está na fila de mesclagem do seu projeto no ${place}, ou entra nela assim que as regras do seu projeto permitirem. Sua mesclagem está guardada. O ${place} vai mesclá-la depois que as verificações da fila passarem.`;
       case "ru":
-        return `Ожидание очереди слияния: эта версия попала в очередь слияния вашего проекта на ${place}. Ваше слияние сохранено. ${place} сольёт её, когда проверки очереди будут пройдены.`;
+        return `Ожидание очереди слияния: эта версия стоит в очереди слияния вашего проекта на ${place} или попадёт туда, когда это разрешат правила проекта. Ваше слияние сохранено. ${place} сольёт её, когда проверки очереди будут пройдены.`;
       case "vi":
-        return `Đang chờ hàng chờ gộp: ${place} đã đưa phiên bản này vào hàng chờ gộp của dự án bạn. Lệnh gộp của bạn được giữ lại. ${place} sẽ gộp sau khi các kiểm tra của hàng chờ đạt.`;
+        return `Đang chờ hàng chờ gộp: phiên bản này đang ở trong hàng chờ gộp của dự án bạn trên ${place}, hoặc sẽ vào khi quy tắc của dự án cho phép. Lệnh gộp của bạn được giữ lại. ${place} sẽ gộp sau khi các kiểm tra của hàng chờ đạt.`;
       case "zh-Hans":
-        return `正在等待合并队列：${place} 已把这个版本放入你项目的合并队列。你的合并已保留。队列的检查通过后，${place} 会合并它。`;
+        return `正在等待合并队列：这个版本已在 ${place} 上你项目的合并队列中，或在项目规则允许时进入队列。你的合并已保留。队列的检查通过后，${place} 会合并它。`;
       case "zh-Hant":
-        return `正在等待合併佇列：${place} 已把這個版本放進你專案的合併佇列。你的合併會保留。佇列的檢查通過後，${place} 會合併它。`;
+        return `正在等待合併佇列：這個版本已在 ${place} 上你專案的合併佇列中，或在專案規則允許時進入佇列。你的合併會保留。佇列的檢查通過後，${place} 會合併它。`;
       case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ ţĥé ɱéŕĝé ǫûéûé: ${place} ţööķ ţĥîš ṽéŕšîöñ îñţö ýöûŕ þŕöĵéçţ'š ɱéŕĝé ǫûéûé. Ýöûŕ ɱéŕĝé îš ķéþţ. ${place} ɱéŕĝéš îţ áƒţéŕ ţĥé ǫûéûé'š çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŵáîţîñĝ ƒöŕ ţĥé ɱéŕĝé ǫûéûé: ţĥîš ṽéŕšîöñ îš îñ ýöûŕ þŕöĵéçţ'š ɱéŕĝé ǫûéûé öñ ${place}, öŕ ĵöîñš îţ öñçé ýöûŕ þŕöĵéçţ'š ŕûļéš áļļöŵ. Ýöûŕ ɱéŕĝé îš ķéþţ. ${place} ɱéŕĝéš îţ áƒţéŕ ţĥé ǫûéûé'š çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Waiting for the merge queue: ‬${place}‮ took this version into your project's merge queue. Your merge is kept. ‬${place}‮ merges it after the queue's checks pass.‬`;
+        return `‮Waiting for the merge queue: this version is in your project's merge queue on ‬${place}‮, or joins it once your project's rules allow. Your merge is kept. ‬${place}‮ merges it after the queue's checks pass.‬`;
     }
-    return `Waiting for the merge queue: ${place} took this version into your project's merge queue. Your merge is kept. ${place} merges it after the queue's checks pass.`;
+    return `Waiting for the merge queue: this version is in your project's merge queue on ${place}, or joins it once your project's rules allow. Your merge is kept. ${place} merges it after the queue's checks pass.`;
   }
   function keptHostRemoved(input2) {
     const place = input2.place;
@@ -227791,6 +227823,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptEndedReasonDeclared,
     keptEvidence,
     keptGuidance,
+    keptHostHeld,
     keptHostQueue,
     keptHostRemoved,
     keptProtected,
@@ -234301,6 +234334,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptEndedReasonDeclared": [],
     "keptEvidence": [],
     "keptGuidance": [],
+    "keptHostHeld": ["place"],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
     "keptProtected": ["place"],

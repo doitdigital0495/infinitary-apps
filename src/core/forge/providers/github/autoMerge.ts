@@ -1,4 +1,4 @@
-import { ForgeError, type HostQueuePlace } from "../../forge";
+import type { ForgeError, HostQueuePlace } from "../../forge";
 
 /**
  * GitHub's auto-merge on a branch with its merge queue (docs/forge.md, "The
@@ -69,31 +69,36 @@ export type QueueEntry =
   | { way: "already" }
   | { way: "arm"; id: string; head: string };
 
-export function queueEntryOf(answer: QueueEntryAnswer, said: string): QueueEntry {
+/**
+ * `unread` makes the error for an answer that does not say, given GitHub's
+ * own messages (empty when it gave none).
+ */
+export function queueEntryOf(
+  answer: QueueEntryAnswer,
+  unread: (messages: string) => ForgeError,
+): QueueEntry {
   if (answer?.errors?.length) {
     // An Enterprise Server from before merge queues knows none of these fields.
     if (answer.errors.every((error) => error?.extensions?.code === "undefinedField"))
       return { way: "merge" };
-    throw new ForgeError("transient", `${said}: ${messagesOf(answer.errors)}`);
+    throw unread(messagesOf(answer.errors));
   }
   const pull = answer?.data?.repository?.pullRequest;
   if (!pull?.id || !pull.headRefOid || typeof pull.isMergeQueueEnabled !== "boolean")
-    throw new ForgeError("transient", said);
+    throw unread("");
   if (!pull.isMergeQueueEnabled) return { way: "merge" };
   if (pull.isInMergeQueue || pull.autoMergeRequest) return { way: "already" };
   return { way: "arm", id: pull.id, head: pull.headRefOid };
 }
 
+/** `unread` as for `queueEntryOf`. */
 export function queuePlaceOf(
   answer: QueuePlaceAnswer,
-  said: string,
+  unread: (messages: string) => ForgeError,
 ): { id: string; place: HostQueuePlace } {
   const pull = answer?.data?.repository?.pullRequest;
   if (answer?.errors?.length || !pull?.id || typeof pull.isInMergeQueue !== "boolean")
-    throw new ForgeError(
-      "transient",
-      answer?.errors?.length ? `${said}: ${messagesOf(answer.errors)}` : said,
-    );
+    throw unread(answer?.errors?.length ? messagesOf(answer.errors) : "");
   const viewer = answer?.data?.viewer?.login;
   const by = pull.autoMergeRequest?.enabledBy?.login;
   const out = outOf((pull.timelineItems?.nodes ?? []).filter((move) => move !== null));

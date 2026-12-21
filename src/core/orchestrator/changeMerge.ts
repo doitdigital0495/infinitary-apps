@@ -50,6 +50,12 @@ import {
 } from "./changeContext";
 import { UNPUSHED_COMMITS_KEPT, unpushedCommits } from "./checkedOutHead";
 import {
+  autoMergeStillApproved,
+  hostQueued,
+  hostQueueStop,
+  takeBackAutoMerge,
+} from "./hostMergeQueue";
+import {
   candidateHead,
   MERGE_CHECKS_HOLD_REASON,
   standingAuthorization,
@@ -309,7 +315,7 @@ export class ChangeMerge {
         };
       }
       if (checked.change.headSha !== guard.head) {
-        const armed = await this.takeBackAutoMerge(checked.forge, checked.change, guard);
+        const armed = await takeBackAutoMerge(checked.forge, checked.change, guard);
         if (armed) return armed;
         return {
           ok: false,
@@ -1083,14 +1089,16 @@ export class ChangeMerge {
    * and open batch, which combines again without it (docs/forge.md,
    * "Batches of your own"). A change that merges as its own pull request
    * holds no place to remove, and a merge already sent cannot be undone,
-   * but auto-merge the approval turned on is turned off (`autoMergeEnded`).
+   * but auto-merge the approval turned on is turned off unless a standing
+   * approval still covers it (`autoMergeStillApproved`).
    * An outside pull request in line is the contributor's branch, not the
    * task's, so it is found by the reviewed version it holds there
    * (docs/forge.md, "An outside pull request in a batch").
    */
   async removeQueuedApproval(taskId: string, removal: QueueApprovalRemoval): Promise<void> {
     const record = this.options.tasks.get(taskId);
-    if (record && removal.handed) await this.autoMergeEnded(record, removal);
+    if (record && removal.handed && !autoMergeStillApproved(record, removal))
+      await this.turnOffAutoMerge(record.id, removal);
     const batches = this.context.batches;
     if (!record || !batches) return;
     const own = this.context.ownBatch(taskId);
@@ -1112,29 +1120,6 @@ export class ChangeMerge {
         place.number === number &&
         (fork === undefined || place.fork === fork),
     );
-  }
-
-  /**
-   * An ended approval that turned on auto-merge on the host's merge queue:
-   * left on, it would merge whatever version the pull request reaches
-   * next, which nobody approved, so the auto-merge the app turned on is
-   * turned off. An approval standing now for the same pull request at the
-   * same version, as a new click on it mints, keeps it.
-   */
-  private async autoMergeEnded(record: TaskRecord, removal: QueueApprovalRemoval): Promise<void> {
-    const number = removal.review?.number ?? removal.target.prNumber;
-    if (number === undefined) return;
-    const standing = standingAuthorization(record.delivery);
-    if (
-      standing &&
-      candidateHead(standing) === removal.head &&
-      (standing.review?.number ?? standing.target.prNumber) === number &&
-      standing.target.host === removal.target.host &&
-      standing.target.owner === removal.target.owner &&
-      standing.target.name === removal.target.name
-    )
-      return;
-    await this.turnOffAutoMerge(record.id, removal);
   }
 
   /**
@@ -1257,67 +1242,17 @@ export class ChangeMerge {
     return repoId === record.repoId ? undefined : repo;
   }
 
-  /**
-   * A version the host's own merge queue took under this approval
-   * (docs/forge.md, "The host's merge queue"), read where it stands before
-   * anything is sent: still queued, or on auto-merge by anyone, waits on;
-   * merged is the merge; out of the queue and open, it was removed. One a
-   * person or the project's own automation took out on purpose waits for
-   * the project to put it back and is never sent again unasked; one the
-   * host removed is sent again only on its crewmate's answer to that
-   * removal. The captain's own click sends either. Undefined when nothing
-   * was handed over, or it is to be sent again.
-   */
+  /** A version the host's own merge queue took under this approval, read where it stands (`hostQueueStop`). */
   async handedOver(
     forge: Forge,
     change: ForgeChange,
     guard: MergeGuard,
   ): Promise<PrOutcome | undefined> {
-    const handed = guard.handed?.();
-    if (!handed || change.number === undefined) return undefined;
-    const place = forge.queuePlace
-      ? await forge.queuePlace(change.number)
-      : forge.inHostQueue
-        ? { queued: await forge.inHostQueue(change.number) }
-        : undefined;
-    if (!place) return undefined;
-    if (place.queued || place.armed) return hostQueued(forge, change);
-    // The host may have merged it between the two reads.
-    const pull = await this.context.pullOf(forge, change.number);
-    if (pull.merged) return alreadyMerged(forge, pull, guard.head);
-    if (pull.state !== "open") return closedUnmerged(forge, pull);
-    if (!guard.unattended) return undefined;
-    if (handed.held || place.out === "taken-out") return hostHeld(forge, change);
-    return handed.answered ? undefined : hostRemoved(forge, change);
-  }
-
-  /**
-   * The approval's version moved: auto-merge the app turned on for it
-   * under this approval would merge the new one, which nobody approved, so
-   * it is turned off first; auto-merge anyone else turned on stays. A
-   * failed attempt stops the run as a hiccup, read again soon, never a
-   * wait that leaves it on.
-   */
-  async takeBackAutoMerge(
-    forge: Forge,
-    change: ForgeChange,
-    guard: MergeGuard,
-  ): Promise<PrOutcome | undefined> {
-    if (!guard.handedAny?.() || !forge.turnOffOwnAutoMerge || change.number === undefined)
-      return undefined;
-    try {
-      await forge.turnOffOwnAutoMerge(change.number);
-      return undefined;
-    } catch (caught) {
-      const message = caught instanceof Error ? caught.message : String(caught);
-      return {
-        ok: false,
-        text: `Cannot merge yet: the pull request moved past ${guard.head}, and the auto-merge the app turned on for that version could not be turned off yet: ${message}`,
-        plain: "it changed after the version you approved",
-        problem: message,
-        stop: "transient",
-      };
-    }
+    return hostQueueStop(forge, change, guard, async (number) => {
+      const pull = await this.context.pullOf(forge, number);
+      if (pull.merged) return alreadyMerged(forge, pull, guard.head);
+      return pull.state === "open" ? undefined : closedUnmerged(forge, pull);
+    });
   }
 
   /** The managed repository a kept approval pinned its pull request in (`pinnedRequestRepo`). */
@@ -1668,51 +1603,6 @@ export class ChangeMerge {
       return { ok: false, text: `Could not close PR: ${message}`, problem: message };
     }
   }
-}
-
-/** The merge already made: the outcome a put-in answers when nothing is left to send. */
-/** What a merge handed to the host's own merge queue says while the host holds it there. */
-export const HOST_QUEUE_WAITING_WORDS = "waiting for the merge queue";
-
-/**
- * The host's own merge queue holds the change, or will once the branch's
- * rules let it (auto-merge on): nothing merged yet, and the host merges or
- * removes it.
- */
-export function hostQueued(forge: Forge, change: ForgeChange): PrOutcome {
-  const place = forge.place ?? "the project's host";
-  return {
-    ok: false,
-    text: `Cannot merge yet - ${HOST_QUEUE_WAITING_WORDS}: ${place} holds ${forge.label(change)} at ${change.headSha} for the branch's merge queue: queued there, or on GitHub's auto-merge, which adds it once the branch's rules let it. It is not merged: ${place} merges it once the queue's own checks pass, or removes it.`,
-    plain: HOST_QUEUE_WAITING_WORDS,
-    stop: "host-queue",
-  };
-}
-
-/** The host removed the change from its own merge queue without merging it: nothing is sent again unasked. */
-export function hostRemoved(forge: Forge, change: ForgeChange): PrOutcome {
-  const place = forge.place ?? "the project's host";
-  return {
-    ok: false,
-    text: `Cannot merge: ${place} removed ${forge.label(change)} from the branch's merge queue without merging it, and its page there says why. Nothing is sent again at ${change.headSha} unasked: a new version goes to the queue once its repair is declared with ${appTool("check_change")} conflictRepair, and this one goes once more on its crewmate's answer to the removal (${appTool("check_change")}'s answered verdict at this version) when nothing in it is left to change.`,
-    plain: "it was removed from the merge queue without merging",
-    stop: "host-removed",
-  };
-}
-
-/**
- * A person or the project's own automation took the change out of the
- * host's merge queue on purpose, or turned off its auto-merge: the project
- * holds it, and nothing is sent again at that version unasked.
- */
-export function hostHeld(forge: Forge, change: ForgeChange): PrOutcome {
-  const place = forge.place ?? "the project's host";
-  return {
-    ok: false,
-    text: `Cannot merge yet: a person or the project's own automation took ${forge.label(change)} out of the branch's merge queue on purpose, or turned off its auto-merge, and ${place}'s page for it says who. The project holds it: nothing is sent again at ${change.headSha} under this approval, and no answer to the removal sends it. It merges if the project puts it back; a new version goes once its repair is declared with ${appTool("check_change")} conflictRepair.`,
-    plain: "the project took it out of the merge queue on purpose",
-    stop: "host-held",
-  };
 }
 
 function closedUnmerged(forge: Forge, pull: ForgePull): PrOutcome {

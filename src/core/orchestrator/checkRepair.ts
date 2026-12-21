@@ -49,9 +49,7 @@ function hostRemoved(task: TaskRecord, headSha: string): boolean {
 function heldOut(task: TaskRecord, headSha: string): boolean {
   const kept = task.delivery?.mergeAuthorization;
   return (
-    kept?.status === "standing" &&
-    kept.handed?.head === headSha &&
-    kept.handed.held !== undefined
+    kept?.status === "standing" && kept.handed?.head === headSha && kept.handed.held !== undefined
   );
 }
 

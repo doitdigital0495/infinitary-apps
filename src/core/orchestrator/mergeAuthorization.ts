@@ -1542,6 +1542,7 @@ export function keptNote(
     case "host-removed":
       return `${kept} ${place} removed ${head} from the merge queue of its branch without merging it, and the host sends nothing again at that version on its own. Steer the crewmate to read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). A fault in the change it fixes in a new version, which the host sends to the queue once its repair is declared; with nothing left to change, it answers the removal with check_change's answered verdict at ${head}, and the host sends that version to the queue once more when its turn ends. ${declare}`;
     case "host-held":
+      // i18n-exempt: served to the first mate, never shown to a person
       return `${kept} A person or the project's own automation took ${head} out of the merge queue of its branch on purpose, or turned off its auto-merge, and the pull request's page says who. The project holds it: the host never sends that version again under this approval, and no answer to the removal does. The host reads it on its own, and the task closes if the project puts it back and ${place} merges it. Nothing is needed from you, the captain or the crewmate, unless the page names a fault in the change: then steer the crewmate to fix it in a new version. ${declare}`;
   }
 }

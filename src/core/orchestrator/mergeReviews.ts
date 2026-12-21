@@ -38,7 +38,6 @@ import {
   BATCH_MERGE_WORDS,
   branchInProject,
   type ChangeMerge,
-  hostQueued,
   MERGE_RETRY_DELAYS_MS,
   type MergeAttempt,
   type MergeGuard,
@@ -53,6 +52,7 @@ import {
   stripAttempt,
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
+import { hostQueued, takeBackAutoMerge } from "./hostMergeQueue";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
@@ -900,7 +900,7 @@ export class MergeReviews {
         const armed =
           "said" in located
             ? undefined
-            : await this.merges.takeBackAutoMerge(
+            : await takeBackAutoMerge(
                 located.forge,
                 {
                   number: review.number,

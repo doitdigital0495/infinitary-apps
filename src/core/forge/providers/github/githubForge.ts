@@ -30,9 +30,9 @@ import {
   type ForgeRuleset,
   type ForgeSkipMerge,
   ForgeWriteError,
+  type HostQueuePlace,
   isFullCommitId,
   isSignInForgeFailure,
-  type HostQueuePlace,
   type MergeAnswer,
   type TeamQueueLeftovers,
 } from "../../forge";
@@ -697,7 +697,11 @@ export class GitHubForge implements Forge {
     try {
       entry = queueEntryOf(
         (await this.pullGraphql(QUEUE_ENTRY_QUERY, number)) as QueueEntryAnswer,
-        `${this.place} did not say whether ${this.label(change)} goes through a merge queue`,
+        (messages) =>
+          new ForgeError(
+            "transient",
+            `${this.place} did not say whether ${this.label(change)} goes through a merge queue${messages ? `: ${messages}` : ""}`,
+          ),
       );
     } catch (caught) {
       // A GitHub that serves no GraphQL answers 404, as one without the
@@ -859,7 +863,11 @@ export class GitHubForge implements Forge {
   private async readQueuePlace(number: number): Promise<{ id: string; place: HostQueuePlace }> {
     return queuePlaceOf(
       (await this.pullGraphql(QUEUE_PLACE_QUERY, number)) as QueuePlaceAnswer,
-      `${this.place} did not say where #${number} stands with its merge queue`,
+      (messages) =>
+        new ForgeError(
+          "transient",
+          `${this.place} did not say where #${number} stands with its merge queue${messages ? `: ${messages}` : ""}`,
+        ),
     );
   }
 
