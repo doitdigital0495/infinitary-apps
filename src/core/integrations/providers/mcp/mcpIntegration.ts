@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import {
   type AuthProvider,
   type CallToolResult,
-  extractWWWAuthenticateParams,
   SdkHttpError,
   StreamableHTTPClientTransport,
   type Transport,
@@ -31,7 +30,6 @@ import { isSlackAddress, SLACK_USER_SCOPES } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { type HttpCredential, httpSecretBroker } from "../../../secrets/httpBroker";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
-import type { UseState } from "../../../secrets/requests";
 import {
   type IntegrationBinding,
   type IntegrationCaller,
