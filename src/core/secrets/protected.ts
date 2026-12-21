@@ -771,7 +771,7 @@ export class ProtectedSecrets implements SecretsBackend {
    * anything. A failure names which check, never a path or a value; an
    * unknown and a hidden secret answer alike. `asker` is the task whose
    * channel asked, so the decision it reads is the one its request would meet.
-   * It refuses what `offerUse` would.
+   * It refuses what `CrewUses.offerUse` would.
    */
   async check(input: UseCheckInput, asker?: UseAsker): Promise<UseCheck> {
     if (this.recovering || this.retired) return { problem: "unavailable" };

@@ -1,7 +1,7 @@
 /**
  * The add-and-edit form's shapes and the pure helpers its body reads, kept
  * beside CustomApiForm.tsx so the component file holds what renders;
- * FormModel is still imported from CustomApiForm.
+ * CustomApiForm.tsx re-exports FormModel for its importers.
  */
 import {
   type CustomApiView,

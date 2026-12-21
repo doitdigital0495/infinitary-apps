@@ -1,7 +1,7 @@
 /**
  * The Devices tab as it draws, from the props the tab's own state hands it
  * (`DevicesTabViewProps`); the state, effects and actions stay in
- * DevicesTab.tsx, which still exports this view.
+ * DevicesTab.tsx, which re-exports this view.
  */
 import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
