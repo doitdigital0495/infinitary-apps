@@ -1028,7 +1028,7 @@ It uses its installed browser identity and does not suppress its automation indi
   A whole-page picture scrolls the page to its top, lays it out at the picture's size through the protocol for one frame, then puts the page back at its own size and scroll position; a page scrolled down sees a scroll to its top and back.
   Every frame belongs to the picture until its stream has stopped, and a watched page's stream starts again once the page is back at its own size, so the view never gets a picture's frame.
   A screenshot that the browser does not answer fails within a bound instead of holding the command queue.
-  On Windows, Chrome never draws a minimized window, so a page soon gets about one frame a second, and the wait for a page to draw, a mouse move and a wheel each wait for its next frame; a click in a frame inside another site's frame is lost there, so a file its button builds is never saved.
+  On Windows, Chrome never draws a minimized window, so a page soon gets about one frame a second, and the wait for a page to draw, a mouse move and a wheel each wait for its next frame; without the picture stream, a crewmate's click in a frame inside another site's frame can be dropped there.
   There a crewmate's click, hover, drag and wheel scroll run with the page's picture stream on, which keeps the page drawn while its window stays minimized (`whileStreamed` in `src/main/host/pageProtocol.ts`); a key press and typed text wait for no frame.
   A stream a view watches runs on after the input, and one the input started stops when it ends.
   When an installed browser stops, its temporary download folder goes too.
