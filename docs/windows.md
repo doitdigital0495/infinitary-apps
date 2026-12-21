@@ -19,6 +19,7 @@ The task commands (`resources/axi-bin/`) are POSIX shell scripts that talk to th
 
 The installer is one click for one person: it asks no question and never asks for administrator rights (`requestedExecutionLevel: asInvoker`, `perMachine: false`).
 It installs under `%LOCALAPPDATA%\Programs`, registers its removal for this person in Windows Settings, and puts an `Infinitary` entry in the person's Start menu, with no desktop shortcut.
+A fork release build names the Start menu entry and the removal entry after the name in `packaging/brand.json` instead; `Infinitary.exe` and the identity below stay as they are (`docs/fork-brand.md`).
 The Start menu entry carries the app's identity (its AppUserModelID), `appId` from `electron-builder.yml`; the app sets the same one at start (`src/main/windowsStartup.ts`), so Windows files its windows and notifications as Infinitary's.
 A run from source takes the development flavor's identity, with `.dev` after it, so it never stands in for the installed app.
 At its end the installer opens the app through that Start menu entry (electron-builder's `runAfterFinish`, a shell open of the shortcut), so Explorer starts the app as the Start menu does, never the installer.
