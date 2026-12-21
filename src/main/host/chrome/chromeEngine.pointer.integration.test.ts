@@ -399,8 +399,8 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
     await page.load(local("/pointer"));
     const frames: string[] = [];
     const stop = page.watch((frame) => {
-      const drawn = readPicture(Buffer.from(frame.data, "base64"))?.size;
-      frames.push(drawn ? `${drawn.width}x${drawn.height}` : "");
+      const drawn = readPicture(Buffer.from(frame.data, "base64"));
+      frames.push(drawn ? `${drawn.format.label} ${drawn.size.width}x${drawn.size.height}` : "");
     });
     await until(() => frames.length > 0 || undefined);
     const box = await page.box(await targetNamed(page, "Here", "button"));
@@ -412,7 +412,8 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
     // The busy page draws every frame, so a running stream keeps sending.
     await until(() => frames.length > after + 2 || undefined);
     stop();
-    expect(new Set(frames.slice(after))).toEqual(new Set(["1280x800"]));
+    // The view draws JPEG frames, at the page's size.
+    expect(new Set(frames.slice(after))).toEqual(new Set(["JPEG 1280x800"]));
     page.close();
   });
 });
