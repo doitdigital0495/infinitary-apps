@@ -1032,9 +1032,10 @@ export function streamUnwatched(send: ProtocolSend, state: ProtocolState): void 
 
 /**
  * Run pointer input with the page's picture stream on. Chrome on Windows
- * never draws a minimized window, and Chromium sends a page with more than
- * three frames left undrawn at most one frame a second; a mouse move, a
- * wheel and `pageDrawn` each wait for the page's next frame. Chromium draws
+ * never draws a minimized window, Google Chrome on Linux holds one's page
+ * back too, and Chromium sends a page with more than three frames left
+ * undrawn at most one frame a second; a mouse move, a wheel and
+ * `pageDrawn` each wait for the page's next frame. Chromium draws
  * a page whose picture is captured, so while the stream runs the page gets
  * every frame and its window stays minimized. A stream already running, for
  * a watcher or a picture, is left as it is; one this starts stops once the

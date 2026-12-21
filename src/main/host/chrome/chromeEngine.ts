@@ -79,12 +79,14 @@ export function pressRaisesWindow(platform: NodeJS.Platform): boolean {
 
 /**
  * Whether a click, hover, drag or wheel holds the page's picture stream:
- * Chrome on Windows never draws a minimized window, so its page soon gets
+ * Chrome on Windows never draws a minimized window, and Google Chrome on
+ * Linux holds a minimized window's page back too, so its page soon gets
  * about one frame a second, which each of them waits for (docs/task-browser.md,
- * "Installed browser engines").
+ * "Installed browser engines"). A Chrome on Linux that keeps drawing the page
+ * only starts and stops a stream it did not need.
  */
 export function pointerHoldsStream(platform: NodeJS.Platform): boolean {
-  return platform === "win32";
+  return platform === "win32" || platform === "linux";
 }
 
 /** How long Chrome has to start and answer before the built-in engine opens instead. */

@@ -8,7 +8,7 @@ import { readPicture } from "@core/pictureFormat";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
-import { type ChromeEngine, createChromeEngine } from "./chromeEngine";
+import { type ChromeEngine, createChromeEngine, pressRaisesWindow } from "./chromeEngine";
 import { findChrome } from "./findChrome";
 
 /**
@@ -32,6 +32,12 @@ const chrome =
   process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY
     ? undefined
     : findChrome(process.platform, process.env, homedir());
+/**
+ * Where Chrome holds a minimized window's page back to about one frame a
+ * second, which each pointer input waits for: Chrome on Windows never draws
+ * a minimized window, and Google Chrome on Linux holds its page back too.
+ */
+const HELD_BACK = process.platform === "win32" || process.platform === "linux";
 const site = { server: undefined as Server | undefined, port: 0 };
 /** No page here pastes or copies: an empty clipboard that keeps nothing, so the computer's own is never touched. */
 const NO_CLIPBOARD = {
@@ -195,13 +201,17 @@ async function pointerPage() {
   };
   /**
    * One input, timed alone: it answers within its bound, the count it should
-   * raise rises, and Chrome's window stays minimized before and all through it.
+   * raise rises, and Chrome's window stays minimized before and all through
+   * it. On Linux a press brings the window out until the host minimizes it
+   * again (`pressRaisesWindow`), which the engine probe's press case owns, so
+   * there a click or drag is not held to that.
    */
   const trial = async (
     action: string,
     count: string,
     bound: number,
     run: () => Promise<unknown>,
+    presses = false,
   ): Promise<void> => {
     const before = (await counts())[count] ?? 0;
     let ended = false;
@@ -221,21 +231,23 @@ async function pointerPage() {
     // The run's own transcript of each input's time, read on the computer that ran it.
     console.info(JSON.stringify({ action, ms, landed, shown }));
     expect({ action, slow: ms >= bound, landed }).toEqual({ action, slow: false, landed: true });
-    expect({ action, shown }).toEqual({ action, shown: 0 });
+    if (!(presses && pressRaisesWindow(process.platform))) {
+      expect({ action, shown }).toEqual({ action, shown: 0 });
+    }
   };
   return { page, reading, recorded, counts, centre, slowed: () => slowed(reading), trial };
 }
 
 describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
-  // The goal: on Windows a crewmate's click and hover in installed Chrome
-  // answer about as fast as a key press, with the page's window still
-  // minimized. Chrome there never draws a minimized window, so a busy page
-  // soon gets about one frame a second, and the wait for the page to draw,
-  // each mouse move and each wheel wait for its next frame. Each input
-  // starts from a page Chrome holds back again, so none rides the frames
-  // the input before it left. Only Windows holds the picture stream through
-  // pointer input (`pointerHoldsStream`), so these cases run there.
-  it.runIf(process.platform === "win32")(
+  // The goal: on Windows and Linux a crewmate's click and hover in installed
+  // Chrome answer about as fast as a key press, with the page's window still
+  // minimized. Chrome there holds a minimized window's busy page back to
+  // about one frame a second, and the wait for the page to draw, each mouse
+  // move and each wheel wait for its next frame. Each input starts from a
+  // page Chrome holds back again, so none rides the frames the input before
+  // it left. Pointer input holds the picture stream there
+  // (`pointerHoldsStream`), so these cases run there.
+  it.runIf(HELD_BACK)(
     "answers each hover on a busy page within half a second, its window minimized",
     { timeout: 30_000 },
     async () => {
@@ -254,7 +266,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
     },
   );
 
-  it.runIf(process.platform === "win32")(
+  it.runIf(HELD_BACK)(
     "answers each click on a busy page within half a second, as a key press does, its window minimized",
     { timeout: 30_000 },
     async () => {
@@ -262,7 +274,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
       const here = await centre("Here");
       for (let round = 0; round < 3; round++) {
         await slowed();
-        await trial("click", "clicks", 500, () => page.click(here));
+        await trial("click", "clicks", 500, () => page.click(here), true);
       }
       await slowed();
       await trial("key", "keys", 500, () => page.press("Escape"));
@@ -271,7 +283,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
   );
 
   // A drag's fourteen moves and a scroll's own end take longer than one move.
-  it.runIf(process.platform === "win32")(
+  it.runIf(HELD_BACK)(
     "answers each drag and wheel scroll on a busy page within a second, its window minimized",
     { timeout: 30_000 },
     async () => {
@@ -279,7 +291,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
       const from = await targetNamed(page, "Here", "button");
       const to = await targetNamed(page, "There", "button");
       await slowed();
-      await trial("drag", "drags", 1_000, () => page.drag(from, to));
+      await trial("drag", "drags", 1_000, () => page.drag(from, to), true);
       await slowed();
       await trial("scroll", "scrolls", 1_000, () => page.scroll("down"));
       await slowed();
@@ -293,7 +305,7 @@ describe.skipIf(!chrome)("a crewmate's pointer input in Google Chrome", () => {
   // two seconds pass with no page change (docs/task-browser.md, "Reading what
   // changed"). Each answer starts from a page Chrome holds back again, where a
   // held-back hover or click would add a second or two of its own.
-  it.runIf(process.platform === "win32")(
+  it.runIf(HELD_BACK)(
     "answers a crewmate's hover about as soon as its key press, and its click within its wait for a page change, its window minimized",
     { timeout: 30_000 },
     async () => {

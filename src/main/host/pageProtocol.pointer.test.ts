@@ -28,7 +28,7 @@ import { cropPng } from "./pngCrop";
  * the protocol as that Chrome does: while the page's picture stream runs,
  * every request waiting for a frame answers at once; otherwise it waits for
  * Chrome's next frame, which no case here lets come. Real Chrome on Windows
- * is driven by chromeEngine.integration.test.ts.
+ * and Linux is driven by chromeEngine.pointer.integration.test.ts.
  */
 
 const SIZE = { width: 640, height: 400 };
