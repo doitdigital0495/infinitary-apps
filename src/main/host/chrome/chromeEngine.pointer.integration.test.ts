@@ -172,9 +172,10 @@ async function targetNamed(page: HostBrowserPage, name: string, role?: string): 
  * stretch of frames nobody sees: a frame the page asks for then takes half a
  * second or more. Chrome on Windows always does. A Linux display whose Chrome
  * keeps drawing a minimized page has no wait for input to show, so there a
- * case whose page Chrome never held back skips, saying so; once Chrome held
- * the page back, it must again before each later input, so a stream an input
- * left running still fails the case.
+ * case whose page Chrome never held back skips, saying so, but only while the
+ * window is minimized: a window that was never minimized draws too, and fails.
+ * Once Chrome held the page back, it must again before each later input, so a
+ * stream an input left running still fails the case.
  */
 function holdBack(
   reading: ReturnType<ChromeEngine["pages"]>[number],
@@ -190,7 +191,7 @@ function holdBack(
         return;
       }
     }
-    if (!held && process.platform === "linux") {
+    if (!held && process.platform === "linux" && !(await reading.shown())) {
       return skip(
         "Chrome on this Linux display keeps drawing a minimized page, so no input here shows the wait",
       );
