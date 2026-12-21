@@ -68,13 +68,17 @@ describe("installed browser compatibility", () => {
     expect(pressRaisesWindow("darwin")).toBe(false);
   });
 
-  // The goal (INA-202, and INA-387 for Linux): on Windows and Linux a
+  // The goal (INA-202 for Windows, INA-387 for Google Chrome on Linux): a
   // crewmate's click and hover answer about as fast as a key press. Chrome
   // there holds a minimized window's page back to about one frame a second,
-  // which pointer input waits for; Chrome on a Mac keeps its own path.
-  it("holds the page's picture stream through pointer input on Windows and Linux", () => {
-    expect(pointerHoldsStream("win32")).toBe(true);
-    expect(pointerHoldsStream("linux")).toBe(true);
-    expect(pointerHoldsStream("darwin")).toBe(false);
+  // which pointer input waits for. Edge on Linux and both browsers on a Mac
+  // keep their own path.
+  it("holds the page's picture stream through pointer input on Windows and in Google Chrome on Linux", () => {
+    expect(pointerHoldsStream("win32", "chrome")).toBe(true);
+    expect(pointerHoldsStream("win32", "edge")).toBe(true);
+    expect(pointerHoldsStream("linux", "chrome")).toBe(true);
+    expect(pointerHoldsStream("linux", "edge")).toBe(false);
+    expect(pointerHoldsStream("darwin", "chrome")).toBe(false);
+    expect(pointerHoldsStream("darwin", "edge")).toBe(false);
   });
 });

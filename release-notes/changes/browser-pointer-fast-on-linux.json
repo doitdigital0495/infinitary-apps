@@ -3,10 +3,10 @@
     {
       "id": "browser-pointer-fast-on-linux",
       "kind": "fix",
-      "title": "On Linux, a crewmate's clicks and hovers reach the page at once in Google Chrome",
-      "body": "On Linux, a crewmate's click or hover in a task's browser in Google Chrome now reaches the page about as fast as a key press. A drag or wheel scroll lands within a second. Before, each click or hover could wait about a second to reach the page, and a drag much longer. A hover's answer now comes about as soon as a key press's. A click's answer still waits to see whether the page changes. Chrome's window stays minimized as before.",
+      "title": "On Linux, a crewmate's clicks and hovers reach the page sooner in Google Chrome",
+      "body": "On Linux, a crewmate's click, hover, drag or wheel scroll in a task's browser in Google Chrome now reaches the page much sooner while the browser's window is minimized. Before, a click or hover could wait about a second to reach the page, and a drag much longer. A hover's answer now comes about as soon as a key press's. A click's answer still waits to see whether the page changes. A click can still bring Chrome's window forward for a moment before Infinitary asks Chrome to minimize it again.",
       "area": "crewmates",
-      "noPicture": "Nothing on screen changes: the crewmate's click or hover reaches the page sooner, and the browser's window stays minimized.",
+      "noPicture": "Nothing on screen changes: the crewmate's input reaches the page sooner, and the browser's window behaves as before.",
       "provenance": { "origin": "change" }
     }
   ],
