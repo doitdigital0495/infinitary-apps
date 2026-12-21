@@ -697,6 +697,10 @@ export type CrewSupervisorOptions = {
     taskId: string,
     removal: import("../storage/taskRecords").QueueApprovalRemoval,
   ) => Promise<void>;
+  turnOffAutoMerge?: (
+    taskId: string,
+    at: import("../storage/taskRecords").QueueApprovalRemoval,
+  ) => Promise<void>;
   /** Close the change where the project lives on discard, injected beside mergePullRequest. */
   closePullRequest?: (taskId: string) => Promise<PrOutcome>;
   /**

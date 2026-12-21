@@ -270,6 +270,20 @@ export type MergeAnswer = {
 };
 
 /**
+ * Where one change stands with the host's own merge queue (`queuePlace`).
+ * `armed` is auto-merge on now, turned on by the app's own sign-in (`own`)
+ * or anyone else (`other`). `out` is how the change last left the queue or
+ * lost its auto-merge, when that is the newest of those moves: `taken-out`
+ * when a person or the project's own automation took it out on purpose,
+ * `host` when the host did, such as for failed checks of the queue's group.
+ */
+export type HostQueuePlace = {
+  queued: boolean;
+  armed?: "own" | "other";
+  out?: "taken-out" | "host";
+};
+
+/**
  * A merge past the rules as the host reports it: merged, failed (nothing
  * merged), or not finished when the app stopped reading - an outcome the
  * app does not know and never sends again.
@@ -556,11 +570,34 @@ export interface Forge {
     beforeSend?: () => void,
   ): Promise<MergeAnswer | undefined>;
   /**
+   * On a branch with the host's own merge queue, turn on the host's
+   * auto-merge for this change, pinned to `headSha` (docs/forge.md, "The
+   * host's merge queue"): the host adds it to the queue once the branch's
+   * rules let it, and a person or the project's own automation can hold it
+   * out. Nothing is sent when it is already queued or on auto-merge.
+   * Answers `queued`; undefined on a branch without a merge queue, which
+   * merges with `putIn`. A merge card's click goes this way, while a
+   * batch's pull request goes to the queue by `putIn`.
+   */
+  autoMerge?(change: ForgeChange, headSha: string): Promise<MergeAnswer | undefined>;
+  /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by
    * a retry. Absent on a host whose branches have no merge queue of their own.
    */
   inHostQueue?(number: number): Promise<boolean>;
+  /**
+   * Where this change stands with the host's own merge queue, auto-merge
+   * included (`HostQueuePlace`). Read, never written. Absent on a host
+   * whose merge queue takes changes only by `add`.
+   */
+  queuePlace?(number: number): Promise<HostQueuePlace>;
+  /**
+   * Turn off the auto-merge the app's own sign-in turned on for this
+   * change; auto-merge anyone else turned on is left as it is. Whether it
+   * turned one off.
+   */
+  turnOffOwnAutoMerge?(number: number): Promise<boolean>;
   /**
    * The merges the project allows, from its own settings and its default
    * branch's rules, as the host answers them now.

@@ -53,11 +53,23 @@ const EVERY_WAIT: Record<MergeWait, true> = {
   queue: true,
   "host-queue": true,
   "host-removed": true,
+  "host-held": true,
   questions: true,
 };
 
-/** The waits the plan names as resting; checks only while none failed. */
-const RESTING: ReadonlySet<MergeWait> = new Set(["queue", "host-queue", "review", "computing"]);
+/**
+ * The waits the plan names as resting; checks only while none failed. A
+ * version the project holds out of the host's merge queue on purpose rests
+ * too: only the project puts it back, never its crewmate (docs/forge.md,
+ * "The host's merge queue").
+ */
+const RESTING: ReadonlySet<MergeWait> = new Set([
+  "queue",
+  "host-queue",
+  "host-held",
+  "review",
+  "computing",
+]);
 
 type Variant = { label: string; facts: WakeFacts };
 

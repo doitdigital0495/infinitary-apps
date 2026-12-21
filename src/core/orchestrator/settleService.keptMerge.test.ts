@@ -10,7 +10,7 @@ import {
   TASK,
 } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import type { MergeAuthorization } from "../storage/taskRecords";
+import type { MergeAuthorization, QueueApprovalRemoval } from "../storage/taskRecords";
 import type { MergeGuard, MergeStop, PrOutcome } from "./changeMerge";
 import { PULL_NOT_THE_TASKS } from "./keptApproval";
 
@@ -609,6 +609,36 @@ describe("removing queue marks when an approval stops", () => {
     expect(removed).toEqual([HEAD]);
     expect(world.log.some((line) => line.startsWith("merge:"))).toBe(false);
   });
+});
+
+// Intent: an ended approval leaves no auto-merge of its own behind on the
+// host's merge queue, which would merge a version nobody approved: its
+// removal says it handed a version over, so the merge owner turns it off.
+it("marks the removal of an ended approval that handed its version to the host's merge queue", async () => {
+  const removals: QueueApprovalRemoval[] = [];
+  const world = settleWorld({
+    removeQueuedApproval: async (_task, removal) => {
+      removals.push(removal);
+    },
+  });
+  seedDelivery(world.tasks, TASK, {
+    mergeAuthorization: standingApproval({ handed: { head: HEAD, at: 1 } }),
+  });
+  world.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it");
+  await world.approvals.queueMarksSettled(TASK);
+  expect(removals).toMatchObject([{ head: HEAD, handed: true }]);
+
+  const never: QueueApprovalRemoval[] = [];
+  const other = settleWorld({
+    removeQueuedApproval: async (_task, removal) => {
+      never.push(removal);
+    },
+  });
+  seedDelivery(other.tasks, TASK, { mergeAuthorization: standingApproval() });
+  other.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it");
+  await other.approvals.queueMarksSettled(TASK);
+  expect(never).toHaveLength(1);
+  expect(never[0]?.handed).toBeUndefined();
 });
 
 // Regression in the F3 implementation: a memory-only removal disappeared when an approval was dropped or its task closed.

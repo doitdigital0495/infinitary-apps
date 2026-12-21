@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "kept-merge-auto-merge",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Your merge on a GitHub merge queue turns on auto-merge",
+      "body": "When a project's branch on GitHub uses a merge queue, Merge the pull request now turns on GitHub's auto-merge for the version you approved, instead of adding the pull request to the queue itself. GitHub adds it once the branch's rules allow and merges it after the queue's checks pass. If your project takes that version out of the queue on purpose, for example while it holds back a release, the app no longer adds it again: Activity says your project took it out, your first mate hears it once, and it merges if your project puts it back. A version with failed checks or a conflict is never sent.",
+      "picture": {
+        "dark": "kept-merge-auto-merge-dark.webp",
+        "light": "kept-merge-auto-merge-light.webp",
+        "alt": "Activity with a task's line cut short, and beside it the line in full: Waiting for your project: it took this version out of its merge queue on GitHub on purpose. Your merge is kept, and the app does not add this version again. Cropped from the window's lower left"
+      },
+      "noDocsSite": "No docs site page describes how a merge reaches GitHub's merge queue; the Projects page names only Bitbucket's queue, which works as before.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

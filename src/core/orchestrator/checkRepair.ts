@@ -42,6 +42,20 @@ function hostRemoved(task: TaskRecord, headSha: string): boolean {
 }
 
 /**
+ * Whether a person or the project's own automation took `headSha` out of
+ * the host's merge queue on purpose under the kept approval, as the
+ * approval recorded it: no answer sends that version again.
+ */
+function heldOut(task: TaskRecord, headSha: string): boolean {
+  const kept = task.delivery?.mergeAuthorization;
+  return (
+    kept?.status === "standing" &&
+    kept.handed?.head === headSha &&
+    kept.handed.held !== undefined
+  );
+}
+
+/**
  * A workflow run's reading on the repair ledger (INF-688), from the
  * crewmate's short read or the run watch: its failed jobs join the raw
  * failure history at the run's version, so a run with no pull request
@@ -120,6 +134,11 @@ export function declareCheckAction(
       };
     if (!declaration.headSha.trim())
       return { read: false, text: "Check declaration refused: name the version." };
+    if (declaration.verdict === "answered" && heldOut(task, declaration.headSha))
+      return {
+        read: false,
+        text: `Answer refused: a person or the project's own automation took ${declaration.headSha} out of the merge queue on purpose, so no answer sends that version again under the kept approval. It merges if the project puts it back; a fault the pull request's page names is fixed in a new version, declared with ${appTool("check_change")} conflictRepair.`,
+      };
     if (declaration.verdict === "answered" && !hostRemoved(task, declaration.headSha))
       // An answer is to the host's own merge queue removing that version, as
       // the kept approval recorded it: a closed fact, never the crew's words.

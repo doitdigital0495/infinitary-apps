@@ -206,7 +206,10 @@ export class KeptMerge {
       return true;
     }
     if (checked) {
-      const wait = this.approvals.markWaiting(taskId, checked.wait);
+      const wait = this.approvals.markWaiting(
+        taskId,
+        await this.offBeforeAssessment(taskId, authorization, checked.wait),
+      );
       if (wait?.changed) {
         this.noteWait(
           taskId,
@@ -279,6 +282,37 @@ export class KeptMerge {
     }
     if (kept.changed) this.noteWait(taskId, title, kept.head, result, kept.wait, kept.issuer);
     return true;
+  }
+
+  /**
+   * A repair waiting on its assessment is a version nobody approved yet,
+   * and auto-merge the app turned on for an earlier version would merge it
+   * once its checks pass, so it is turned off first. A failed attempt waits
+   * as a hiccup, whose timer runs the approval again soon.
+   */
+  private async offBeforeAssessment(
+    taskId: string,
+    authorization: MergeAuthorization,
+    wait: MergeWait,
+  ): Promise<MergeWait> {
+    if (
+      wait !== "evidence" ||
+      !authorization.undecided ||
+      !authorization.handed ||
+      !this.host.turnOffAutoMerge
+    )
+      return wait;
+    try {
+      await this.host.turnOffAutoMerge(taskId, {
+        head: candidateHead(authorization),
+        target: authorization.target,
+        ...(authorization.review ? { review: authorization.review } : {}),
+        handed: true,
+      });
+      return wait;
+    } catch {
+      return "transient";
+    }
   }
 
   /**

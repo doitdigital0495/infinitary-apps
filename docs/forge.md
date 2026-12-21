@@ -1300,27 +1300,48 @@ Bitbucket Cloud's merge queue takes the ordinary merge request itself, with its 
 A merge of a Bitbucket pull request the queue took and no flag shows yet, such as a pending task with no place in the queue, is an outcome not known, never queued, and is not sent again.
 Bitbucket's queue is offered only on paid plans, so the stand-in journey holds it, not a live run.
 
+A merge of one pull request from a merge card's click, kept approval or not, turns on GitHub's auto-merge instead where the branch has a merge queue (`GitHubForge.autoMerge`, `src/core/forge/providers/github/autoMerge.ts`); a batch's pull request still goes by the asynchronous merge above.
+Right before the merge would be sent, one GraphQL read asks whether the branch has a merge queue (`isMergeQueueEnabled`), whether the pull request is in it or already on auto-merge, and its version.
+Without a queue, or on a GitHub whose GraphQL knows no such field (an `undefinedField` error) or answers 404, the asynchronous merge goes as above.
+Already queued, or on auto-merge turned on by anyone, nothing is sent and the answer is `queued`.
+Otherwise `enablePullRequestAutoMerge` goes with `expectedHeadOid`, the approved version, so GitHub refuses it for a pull request that moved; a pull request read at another version is refused before anything is sent.
+GitHub adds the pull request to its queue at once when the branch's rules let it, and later on its own otherwise, and the answer is `queued`.
+It names no merge method: the queue merges its own way.
+Auto-merge is the way a project's own automation and a person on GitHub's page also put a pull request in the queue, so the project can take it out, as a release train does while it freezes the branch, and put it back, and the app's later reads see that instead of fighting it.
+
 A queued answer is no merge.
 The kept approval then waits on `host-queue` (`hostQueued`, `src/core/orchestrator/changeMerge.ts`) and records on itself the version GitHub took and when (`MergeAuthorization.handed`), apart from the wait, which any later stop replaces.
 Activity says "Waiting for the merge queue" in the kept merge's words (`keptHostQueue`); no card goes up, the first mate takes no turn and the crewmate is not woken, because nothing is needed from any of them, and the crewmate's conversation ends at its next idle boundary, until a removal opens a repair conversation or anyone's words open one of the task's own ("A repair of an approved change"; `docs/report-sort.md`, "The idle ladder").
 The app reads the queue again one minute later, then twice as long each time up to five minutes apart (`TIMED_WAITS`, `READ_ONLY_WAITS`, `src/core/orchestrator/mergeAuthorization.ts`), and at every crewmate idle boundary and at start, like any kept approval.
 Five minutes bounds how long a task stays open after GitHub merged it; a read sends nothing, so it costs one question to GitHub.
-Each read asks GitHub whether the pull request is in its queue (`GitHubForge.inHostQueue`, GraphQL's `isInMergeQueue`, which the REST pull request does not carry) before any gate (`ChangeMerge.handedOver`), since the checks and the branch's rules are the queue's to hold once it took the version.
-Still queued, the approval keeps waiting.
+Each read asks GitHub where the pull request stands before any gate (`ChangeMerge.handedOver`), since the checks and the branch's rules are the queue's to hold once it took the version: whether it is in the queue (GraphQL's `isInMergeQueue`, which the REST pull request does not carry), whether auto-merge is on and which account turned it on, and the pull request's ten newest queue and auto-merge moves on its timeline (`GitHubForge.queuePlace`; Bitbucket's read is its `queued` flag, `inHostQueue`).
+Still queued, or on auto-merge by anyone, the approval keeps waiting.
 Merged, the merge is GitHub's: the approval is spent with the commit GitHub made and the task closes as merged, or continues where its card said so.
 Closed without a merge, the approval ends as for any closed pull request.
-Out of the queue and still open, GitHub removed it: the approval waits on `host-removed`, Activity says so once, and the task is sent one `kept-merge-stopped` row, which goes to its open conversation or, with none open, opens a repair conversation at Normal, to read why on the pull request's page; the first mate hears once that it was sent and steers nothing ("A repair of an approved change").
-The host reads no reason for a removal; GitHub's API names none.
+Out of the queue and still open, the moves after its newest entry (added to the queue, or auto-merge turned on) say how it left.
+A move someone chose, a removal with reason `manual` or auto-merge turned off with reason code `manually_disabled`, means a person or the project's own automation took it out on purpose.
+The approval then waits on `host-held` and records when on itself (`handed.held`), Activity says "Waiting for your project" once (`keptHostHeld`), and the first mate hears once that the project holds it; the crewmate is not woken, and the wait rests like the queue's own.
+That version is never sent again under that approval: the reads go on every five to ten minutes and send nothing, the crewmate's `answered` verdict at it is refused, and the task closes as merged when the project puts it back and GitHub merges it.
+A held version stays held when the project puts it back and takes it out again.
+Any other removal is GitHub's own, such as failed checks of the queue's group or a conflict: the approval waits on `host-removed`, Activity says so once, and the task is sent one `kept-merge-stopped` row, which goes to its open conversation or, with none open, opens a repair conversation at Normal, to read why on the pull request's page; the first mate hears once that it was sent and steers nothing ("A repair of an approved change").
+GitHub's schema gives these reasons as plain strings, not a typed list, so the app compares them without case and counts every other reason as GitHub's own.
+Bitbucket names no reason, so every removal there is `host-removed`.
 A merge that keeps no approval is one attempt here too: a first mate's merge card, its `settle_task`, or an offer with no known version (`approvableOffer`).
 Its answer says GitHub took the pull request into the queue, Activity reads "Cannot merge: waiting for the merge queue", the first mate hears the whole answer, and nothing reads the queue for it.
 GitHub's merge is then read as any merge made outside the app is (`SettleService.reconcileExternalMerge`).
 
 Nothing sends a removed version again on its own.
-It goes to the queue again in three ways.
+A version GitHub removed goes to the queue again in three ways, on GitHub by turning auto-merge on once more.
 A new version the crewmate declares with `conflictRepair` carries the approval as any repair does, and is sent once its own checks pass.
 With nothing left to change, the crewmate answers the removal with `check_change`'s `answered` verdict at that version, recorded only while the approval holds a removal of it (`hostRemoved`, `src/core/orchestrator/checkRepair.ts`); an answer declared after the removal was read sends that version once more, and a later removal needs a new answer (`removalAnswer`, `src/shared/checkRepair.ts`).
-The captain's own click on a merge card of that pull request sends it too.
+The captain's own click on a merge card of that pull request sends it too, a held version included: the click is the captain's own decision.
 A version the captain's approval still covers gets no second merge card ("No second card for an approved version", `docs/delivery-rigor.md`), which is why the answer exists.
+
+Auto-merge stays on across a push by an account that can write to the repository, so it would merge a version nobody approved; the app turns off the auto-merge its own sign-in turned on whenever the approval stops covering the pull request's version (`Forge.turnOffOwnAutoMerge`, `disablePullRequestAutoMerge`), and leaves auto-merge any other account turned on alone.
+That happens when a kept merge reads the pull request at a version past the approved one (`ChangeMerge.takeBackAutoMerge`, before the `moved` stop), when a repair declared with an unknown impact waits on its assessment (`KeptMerge.offBeforeAssessment`), and when the approval ends, through the same durable removal a batch's line uses (`removeQueuedApproval` with `handed`), unless an approval standing then covers the same pull request at the same version, as a new click on it does.
+A failed attempt waits as a hiccup and is tried again on the next timed read; a failed removal at the approval's end is kept and tried again (`queueMarksSettled`).
+The kept approval does not run while its crewmate works, so a version pushed in the middle of a turn can enter the queue before the turn ends if its required checks pass first; the take-back runs once the turn ends.
+Because GitHub reads every turn-off by hand as `manually_disabled`, the app's own take-back would read as a project's hold on that version, which is why it happens only once the approval no longer covers that version.
 
 A merge queue merges every pull request its own way and writes the commit words from the project's own settings, and GitHub refuses a request to it that names either.
 So the merge method and the checked title the app sends reach only a direct merge; the pull request's title is still checked before anything is sent.
@@ -1329,7 +1350,7 @@ A queued batch keeps the version GitHub took (`OpenBatch.queued`), each pass rea
 A merge queue set by a rule set names its one merge way (`merge_method` of the `merge_queue` rule), which narrows the merges the project allows (`GitHubForge.branchRules`): a queue that squashes leaves a batch of several no way to keep one commit for each change, so it holds before anything is sent.
 A merge queue set by classic branch protection is not in the rule sets and its way is not read.
 
-Evidence: `providers/github/merge.test.ts` (each answer of the asynchronous merge, the queue's refusal of a merge method and the version sent alone, the fallback, the queue read), `changeMerge.test.ts` and `settleOwners.keptMergeRepairs.test.ts` (the wait, GitHub's merge, a removal, the answer and the captain's click), `src/core/batches/batches.test.ts` and `providers/github/batches.test.ts` (a queued batch, a removed one, the queue's merge way), and the journey `tests/e2e/settle-effects.spec.ts` ("a merge click on a branch with GitHub's merge queue ...").
+Evidence: `providers/github/merge.test.ts` (each answer of the asynchronous merge, the queue's refusal of a merge method and the version sent alone, the fallback, the queue read), `providers/github/autoMerge.test.ts` (auto-merge at a version, nothing sent when queued or on, the fallback, the place and its reasons, the turn-off of only its own), `changeMerge.test.ts` and `settleOwners.keptMergeRepairs.test.ts` (the wait, GitHub's merge, a removal, the answer and the captain's click, a version held out on purpose, a version that needs a rebase, the take-backs), `settleService.keptMerge.test.ts` (the removal an ended approval leaves), `src/core/batches/batches.test.ts` and `providers/github/batches.test.ts` (a queued batch, a removed one, the queue's merge way), and the journey `tests/e2e/settle-effects.spec.ts` ("a merge click on a branch with GitHub's merge queue ...").
 
 ## Batches of your own
 

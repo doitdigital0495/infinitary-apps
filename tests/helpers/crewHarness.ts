@@ -337,6 +337,7 @@ export type SetupExtras = {
   /** The runner that times each part of a task's close (docs/freeze-recorder.md). */
   step?: CrewSupervisorOptions["step"];
   mergePullRequest?: CrewSupervisorOptions["mergePullRequest"];
+  turnOffAutoMerge?: CrewSupervisorOptions["turnOffAutoMerge"];
   mergeReview?: CrewSupervisorOptions["mergeReview"];
   reviewGate?: CrewSupervisorOptions["reviewGate"];
   readPull?: CrewSupervisorOptions["readPull"];
@@ -739,6 +740,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.leftovers ? { leftovers: extras.leftovers } : {}),
     ...(extras.step ? { step: extras.step } : {}),
     ...(extras.mergePullRequest ? { mergePullRequest: extras.mergePullRequest } : {}),
+    ...(extras.turnOffAutoMerge ? { turnOffAutoMerge: extras.turnOffAutoMerge } : {}),
     ...(extras.mergeReview ? { mergeReview: extras.mergeReview } : {}),
     ...(extras.reviewGate ? { reviewGate: extras.reviewGate } : {}),
     ...(extras.closePullRequest ? { closePullRequest: extras.closePullRequest } : {}),

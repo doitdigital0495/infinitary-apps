@@ -2429,7 +2429,8 @@
 "keptEndedReasonDeclared" = "its crewmate said its fix changed the approved work";
 "keptEvidence" = "Cannot merge yet: its crewmate could not tell whether its last change kept the work you approved, so another crewmate is checking. Your merge is kept and runs if that check finds the work is still what you approved.";
 "keptGuidance" = "Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.";
-"keptHostQueue" = "Waiting for the merge queue: %1$@ took this version into your project's merge queue. Your merge is kept. %1$@ merges it after the queue's checks pass.";
+"keptHostHeld" = "Waiting for your project: it took this version out of its merge queue on %1$@ on purpose. Your merge is kept, and the app does not add this version again. It merges if your project puts it back.";
+"keptHostQueue" = "Waiting for the merge queue: this version is in your project's merge queue on %1$@, or joins it once your project's rules allow. Your merge is kept. %1$@ merges it after the queue's checks pass.";
 "keptHostRemoved" = "Cannot merge yet: %1$@ removed this version from your project's merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.";
 "keptProtected" = "Cannot merge yet: %1$@ holds it for a required review or another rule on the main branch. Your merge is kept and runs once %1$@ allows it.";
 "keptQuestions" = "Cannot merge yet: the review is still waiting for your answer. Your merge is kept and runs once you answer it.";

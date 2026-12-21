@@ -2690,7 +2690,8 @@
     <string name="keptEndedReasonDeclared">thủy thủ cho biết bản sửa đã thay đổi công việc đã phê duyệt</string>
     <string name="keptEvidence">Chưa thể gộp: thủy thủ chưa thể xác định thay đổi gần nhất có giữ nguyên công việc bạn đã phê duyệt hay không, nên một thủy thủ khác đang kiểm tra. Lệnh gộp của bạn được giữ lại và sẽ chạy nếu kiểm tra xác nhận công việc vẫn đúng như bạn đã phê duyệt.</string>
     <string name="keptGuidance">Chưa thể gộp: thủy thủ chưa cho biết các lời mới hơn của bạn có làm thay đổi công việc bạn đã phê duyệt hay không. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi thủy thủ xác nhận là không.</string>
-    <string name="keptHostQueue">Đang chờ hàng chờ gộp: %1$s đã đưa phiên bản này vào hàng chờ gộp của dự án bạn. Lệnh gộp của bạn được giữ lại. %1$s sẽ gộp sau khi các kiểm tra của hàng chờ đạt.</string>
+    <string name="keptHostHeld">Đang chờ dự án của bạn: dự án đã cố ý gỡ phiên bản này khỏi hàng chờ gộp trên %1$s. Lệnh gộp của bạn được giữ lại, và ứng dụng không đưa phiên bản này vào lại. Phiên bản sẽ được gộp nếu dự án đưa nó trở lại.</string>
+    <string name="keptHostQueue">Đang chờ hàng chờ gộp: phiên bản này đang ở trong hàng chờ gộp của dự án bạn trên %1$s, hoặc sẽ vào khi quy tắc của dự án cho phép. Lệnh gộp của bạn được giữ lại. %1$s sẽ gộp sau khi các kiểm tra của hàng chờ đạt.</string>
     <string name="keptHostRemoved">Chưa thể gộp: %1$s đã gỡ phiên bản này khỏi hàng chờ gộp của dự án bạn mà chưa gộp. Lệnh gộp của bạn được giữ lại. Phiên bản đã sửa từ thủy thủ sẽ được đưa lại vào hàng chờ.</string>
     <string name="keptProtected">Chưa thể gộp: %1$s đang giữ lại để chờ một lượt rà soát bắt buộc hoặc quy tắc khác trên nhánh chính. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi %1$s cho phép.</string>
     <string name="keptQuestions">Chưa thể gộp: lượt rà soát vẫn đang chờ câu trả lời của bạn. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.</string>

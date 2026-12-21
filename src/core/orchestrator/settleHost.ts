@@ -232,6 +232,12 @@ export type SettleServiceHost = {
    */
   keptStopped?: (taskId: string, wake: import("./wakes").TypedWake) => void;
   removeQueuedApproval?: (taskId: string, removal: QueueApprovalRemoval) => Promise<void>;
+  /**
+   * Turn off the auto-merge the app turned on for a version the approval
+   * handed to the host's own merge queue (docs/forge.md, "The host's merge
+   * queue"), in the pull request the approval pinned.
+   */
+  turnOffAutoMerge?: (taskId: string, at: QueueApprovalRemoval) => Promise<void>;
   closePullRequest?: (taskId: string) => Promise<PrOutcome>;
   /**
    * The pinned pull request by its number, for a kept approval's reconcile

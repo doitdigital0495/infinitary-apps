@@ -74,6 +74,7 @@ function waitOf(result: SettleOutcome, undecided: boolean): MergeWait {
     case "queue":
     case "host-queue":
     case "host-removed":
+    case "host-held":
     case "questions":
       return result.stop;
     default:
@@ -147,6 +148,7 @@ export class KeptApproval {
       head: candidateHead(authorization),
       target: authorization.target,
       ...(authorization.review ? { review: authorization.review } : {}),
+      ...(authorization.handed ? { handed: true as const } : {}),
     };
     if (!top.queueRemovals?.some((item) => sameRemoval(item, removal))) {
       this.host.tasks.delivery.recordPermissionRecords(taskId, {
@@ -903,8 +905,9 @@ export class KeptApproval {
             : undefined;
       },
       // The host's own merge queue took this version under this approval:
-      // its place there is read before anything is sent again, and a
-      // removal is sent again only on its crewmate's answer to it.
+      // its place there is read before anything is sent again, a removal is
+      // sent again only on its crewmate's answer to it, and one someone
+      // took out on purpose never is.
       handed: () => {
         const delivery = this.host.tasks.get(taskId)?.delivery;
         const now = standingAuthorization(delivery);
@@ -914,7 +917,12 @@ export class KeptApproval {
           answered:
             handed.removed !== undefined &&
             removalAnswer(delivery, head, handed.removed) !== undefined,
+          held: handed.held !== undefined,
         };
+      },
+      handedAny: () => {
+        const now = standingAuthorization(this.host.tasks.get(taskId)?.delivery);
+        return now?.id === authorization.id && now.handed !== undefined;
       },
       markUnbound: () => this.markUnbound(taskId, sent),
       beforeDispatch: (dispatchHead, mark) => {
@@ -1060,15 +1068,20 @@ export class KeptApproval {
     const retries = changed ? 0 : (current.retries ?? 0) + 1;
     const retryAt = retryAfter(wait, retries, now);
     // The host's own merge queue took this version, or was read to have
-    // removed it: kept apart from the wait, which any later stop replaces.
+    // removed it, or someone took it out on purpose: kept apart from the
+    // wait, which any later stop replaces. A held version stays held while
+    // the project puts it back and takes it out again.
     const handed =
       wait === "host-queue"
-        ? current.handed?.head === head && current.handed.removed === undefined
+        ? current.handed?.head === head &&
+          (current.handed.removed === undefined || current.handed.held !== undefined)
           ? current.handed
           : { head, at: now }
         : wait === "host-removed" && current.handed?.head === head
           ? { ...current.handed, removed: current.handed.removed ?? now }
-          : current.handed;
+          : wait === "host-held" && current.handed?.head === head
+            ? { ...current.handed, held: current.handed.held ?? now }
+            : current.handed;
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {
         ...current,
