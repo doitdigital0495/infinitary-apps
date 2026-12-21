@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "split-files-near-size-line",
-      "reason": "Twenty-three code and test files at or near the size check's warning line are split along their owners so the warning check passes, and the unit test selector keeps selecting for each split-out file what the file it left selected; code only moves between files, and nothing a person sees or does changes."
+      "reason": "Twenty-four code and test files at or near the size check's warning line are split along their owners so the warning check passes, and the unit test selector keeps selecting for each split-out file what the file it left selected; code only moves between files, and nothing a person sees or does changes."
     }
   ]
 }

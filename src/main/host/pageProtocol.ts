@@ -21,7 +21,6 @@ import {
   type HostBrowserViewport,
   type HostCookie,
   type HostPageEvents,
-  type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
 import { type Holding, holdPage, holdReady, newHolding } from "./pageHold";
@@ -33,8 +32,9 @@ import { type ProtocolSend, wheelScroll } from "./wheelScroll";
  * What a task page does over the browser's own protocol, whichever engine
  * draws it (docs/task-browser.md, "The page itself"): the built-in engine's
  * hidden window (`./taskBrowser.ts`) and Google Chrome's (`./chrome/`) send
- * the same commands for reading, input, pictures and a page's own storage,
- * and hear the same events. Nothing here knows which engine answers.
+ * the same commands for reading, input, pictures and a page's own storage
+ * (`./pageStorage.ts`), and hear the same events. Nothing here knows which
+ * engine answers.
  */
 
 /** The tallest whole-page picture, so one long page cannot make an unreadable one. */
