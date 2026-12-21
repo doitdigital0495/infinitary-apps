@@ -2,10 +2,18 @@ import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
 import { describe, expect, it } from "vitest";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import {
+  approve,
+  askGap,
+  head,
+  plan,
+  review,
+  run,
+  scenario,
+} from "../../../tests/helpers/liveValidationRecord";
 import { pipelineAttestationSection } from "../forge/pipelineAttestation";
 import { presentationMarkdownText } from "../forge/presentationText";
 import { validationCard, validationMarkdown } from "../forge/presentationValidation";
-import { approve, askGap, head, plan, review, run, scenario } from "./liveValidationTestKit";
 
 /**
  * How a recorded live validation reads in public - the pull request's table,

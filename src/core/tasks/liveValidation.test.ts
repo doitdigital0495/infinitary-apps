@@ -12,13 +12,6 @@ import {
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { describe, expect, it } from "vitest";
-import { validationCard, validationMarkdown } from "../forge/presentationValidation";
-import {
-  decideValidation,
-  recordValidation,
-  retiredCheckAsks,
-  validationCodeClearance,
-} from "./liveValidation";
 import {
   approve,
   askGap,
@@ -29,7 +22,14 @@ import {
   review,
   run,
   scenario,
-} from "./liveValidationTestKit";
+} from "../../../tests/helpers/liveValidationRecord";
+import { validationCard, validationMarkdown } from "../forge/presentationValidation";
+import {
+  decideValidation,
+  recordValidation,
+  retiredCheckAsks,
+  validationCodeClearance,
+} from "./liveValidation";
 
 // INF-125's accepted plan: proof is exact-version, while a captain's exception covers the unchanged gap.
 

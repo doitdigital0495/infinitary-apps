@@ -3,7 +3,7 @@ import type {
   LiveValidation,
   ValidationScenario,
 } from "@shared/liveValidation";
-import { decideValidation, recordValidation } from "./liveValidation";
+import { decideValidation, recordValidation } from "../../src/core/tasks/liveValidation";
 
 /**
  * The one-scenario record the live-validation tests share

@@ -1,17 +1,21 @@
 import type { ChangeRecord } from "@shared/change";
 import type { MergeReview } from "@shared/mergeReview";
 import type { WorkShape } from "@shared/routingPolicy";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import {
   type AppDatabase,
   CHANGES_VERSION,
   openDatabase,
   openInMemoryDatabase,
-} from "../storage/db";
-import type { MergeAuthorization, TaskDelivery, TaskStore } from "../storage/taskRecords";
-import { seedTask } from "./seedTask";
-import { TaskService } from "./taskService";
+} from "../../src/core/storage/db";
+import type {
+  MergeAuthorization,
+  TaskDelivery,
+  TaskStore,
+} from "../../src/core/storage/taskRecords";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { scratchDir } from "./scratchDirs";
+import { seedDelivery } from "./taskDelivery";
 
 /**
  * What the change record's tests share (changeRecords.test.ts,

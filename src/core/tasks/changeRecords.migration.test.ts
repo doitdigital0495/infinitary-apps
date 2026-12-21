@@ -1,10 +1,6 @@
 import type { ChangeRecord } from "@shared/change";
 import type { MergeReview } from "@shared/mergeReview";
 import { describe, expect, it } from "vitest";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { CHANGES_VERSION, openDatabase } from "../storage/db";
-import { type TaskDelivery, TaskStore } from "../storage/taskRecords";
 import {
   APPROVED,
   addProject,
@@ -17,7 +13,11 @@ import {
   PLAIN,
   REPAIRED,
   setup,
-} from "./changeRecordsTestKit";
+} from "../../../tests/helpers/changeRecords";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { CHANGES_VERSION, openDatabase } from "../storage/db";
+import { type TaskDelivery, TaskStore } from "../storage/taskRecords";
 import { seedTask } from "./seedTask";
 import type { TaskService } from "./taskService";
 

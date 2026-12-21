@@ -15,6 +15,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { deferred } from "../../../tests/helpers/deferred";
+import {
+  BUILDER,
+  closeOpened,
+  home,
+  join_,
+  person,
+  runs,
+} from "../../../tests/helpers/helperJoinHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { WorkDeviceContact } from "../connection/connection";
 import * as dial from "../devices/dial";
@@ -28,7 +36,6 @@ import { createManagedPolicy } from "../policy/managedPolicy";
 import { writeInstalled } from "./background";
 import { cleanUp, LEFT_CLAUDE_ACCOUNTS } from "./cleanUp";
 import type { Conversations } from "./conversations";
-import { BUILDER, closeOpened, home, join_, person, runs } from "./helperTestKit";
 import { onHomeMac } from "./homePlace";
 import { type HelperIO, homeDialAddress, joinHome } from "./join";
 import { helperStatus, startHelper } from "./run";

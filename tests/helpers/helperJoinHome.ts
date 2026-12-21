@@ -2,23 +2,22 @@ import type { NetworkInterfaceInfo } from "node:os";
 import { join } from "node:path";
 import type { DeviceKind } from "@shared/devices";
 import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
-import { claimedPort } from "../../../tests/helpers/claimedPort";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { SocketForward } from "../../../tests/helpers/socketForward";
-import { type HomeConnection, startConnection } from "../connection/connection";
-import { DevicePairing } from "../devices/pairing";
-import type { CoreDispatch } from "../dispatcher";
-import { CoreEventBus } from "../events";
-import { type HelperIO, joinHome } from "./join";
-import type { HelperRun } from "./run";
+import { type HomeConnection, startConnection } from "../../src/core/connection/connection";
+import { DevicePairing } from "../../src/core/devices/pairing";
+import type { CoreDispatch } from "../../src/core/dispatcher";
+import { CoreEventBus } from "../../src/core/events";
+import { type HelperIO, joinHome } from "../../src/core/helper/join";
+import type { HelperRun } from "../../src/core/helper/run";
+import { claimedPort } from "./claimedPort";
+import { scratchDir } from "./scratchDirs";
+import type { SocketForward } from "./socketForward";
 
 /**
  * What helper.test.ts and helper.sshConnection.test.ts share: a home on the
  * real connection and pairing, a person at Terminal, and the join between
  * them. Each file runs `closeOpened` after each of its tests itself: the unit
  * project shares this module between the files of one worker, so a hook
- * registered here would run only for the first of them. Tests only; no app
- * code imports it.
+ * registered here would run only for the first of them.
  */
 
 export const BUILDER = { name: "builder", uid: 502 };

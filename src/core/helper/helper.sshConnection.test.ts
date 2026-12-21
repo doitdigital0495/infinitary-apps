@@ -9,6 +9,15 @@ import {
   sshMessageLine,
 } from "@shared/sshConnection";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  BUILDER,
+  closeOpened,
+  forwards,
+  home,
+  join_,
+  person,
+  runs,
+} from "../../../tests/helpers/helperJoinHome";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { forwardSocket, type SocketForward } from "../../../tests/helpers/socketForward";
 import type { WorkDeviceContact } from "../connection/connection";
@@ -17,7 +26,6 @@ import { JoinedHome } from "../devices/joinedHome";
 import { type BackgroundContext, separateMac, serviceLabel } from "./background";
 import { connectFromHome } from "./connect";
 import { updateFromHome } from "./fromHome";
-import { BUILDER, closeOpened, forwards, home, join_, person, runs } from "./helperTestKit";
 import { joinHome } from "./join";
 import { HomeRoute, ROUTE_LEASE_MS } from "./route";
 import { startHelper } from "./run";

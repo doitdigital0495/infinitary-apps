@@ -1,10 +1,6 @@
 import type { MergeReview } from "@shared/mergeReview";
 import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it } from "vitest";
-import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { taskPullRequestsOf } from "../storage/changeProjection";
-import { openDatabase } from "../storage/db";
-import { type MergeAuthorization, type TaskDelivery, TaskStore } from "../storage/taskRecords";
 import {
   APPROVED,
   addProject,
@@ -17,7 +13,11 @@ import {
   PLAIN,
   REPAIRED,
   setup,
-} from "./changeRecordsTestKit";
+} from "../../../tests/helpers/changeRecords";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { taskPullRequestsOf } from "../storage/changeProjection";
+import { openDatabase } from "../storage/db";
+import { type MergeAuthorization, type TaskDelivery, TaskStore } from "../storage/taskRecords";
 import { seedTask } from "./seedTask";
 
 // INF-1868 piece 1, the captain's approved plan: the host's typed change
