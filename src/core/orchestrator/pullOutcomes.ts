@@ -1,7 +1,7 @@
 /**
  * What the host's own word on a pull request answers a merge with: merged
- * already, closed, held in or removed from its merge queue, not ready, and
- * a merged version other than the approved one. Kept apart from
+ * already, closed, not ready, and a merged version other than the approved
+ * one. Kept apart from
  * `ChangeMerge` so the kept merge, the settle and the reviewed merges read
  * the same outcomes; `changeMerge.ts` re-exports the ones it exported.
  */
