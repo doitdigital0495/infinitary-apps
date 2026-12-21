@@ -739,6 +739,7 @@ describe("CheckWatcher while a kept merge waits on the branch's rules (#1170)", 
     queue: true,
     "host-queue": true,
     "host-removed": true,
+    "host-held": true,
     questions: true,
   };
   const EVERY_READINESS: (ForgeReadiness | undefined)[] = [

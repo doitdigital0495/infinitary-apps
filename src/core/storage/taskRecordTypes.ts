@@ -250,6 +250,8 @@ export type MergeWait =
   | "host-queue"
   /** The host removed this version from its own merge queue without merging it. */
   | "host-removed"
+  /** A person or the project's automation took this version out of the host's merge queue on purpose. */
+  | "host-held"
   /** The review's questions about the task wait on the captain's answers. */
   | "questions";
 
@@ -354,9 +356,11 @@ export type MergeAuthorization = {
    * The version the host's own merge queue took under this approval: the
    * host merges or removes it, and no later run sends that version again
    * on its own, whatever it stopped on since. `removed` is when the app
-   * first read it out of the queue, still open.
+   * first read it out of the queue, still open; `held` when it first read
+   * that someone took it out on purpose, after which nothing sends that
+   * version again under this approval.
    */
-  handed?: { head: string; at: number; removed?: number };
+  handed?: { head: string; at: number; removed?: number; held?: number };
   /**
    * A declared repair whose impact is unknown: not eligible until its
    * independent assessment decides it (FI3-663).
@@ -424,7 +428,15 @@ export type MergeAuthorization = {
   queueRemovals?: QueueApprovalRemoval[];
 };
 
-export type QueueApprovalRemoval = Pick<MergeAuthorization, "target" | "review"> & { head: string };
+/**
+ * An ended approval's change leaving the line (`removeQueuedApproval`).
+ * `handed` marks one that sent a version to the host's own merge queue,
+ * whose auto-merge is turned off with it.
+ */
+export type QueueApprovalRemoval = Pick<MergeAuthorization, "target" | "review"> & {
+  head: string;
+  handed?: true;
+};
 
 /**
  * A plan card's critique (#426, docs/delivery-rigor.md "Critiquing a plan").

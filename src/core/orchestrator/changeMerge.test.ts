@@ -20,6 +20,8 @@ import {
   type ForgePull,
   type ForgeReadiness,
   ForgeWriteError,
+  type HostQueuePlace,
+  type MergeAnswer,
 } from "../forge";
 import type { MergeAuthorization } from "../storage/taskRecords";
 import type { TaskSeed } from "../tasks/seedTask";
@@ -759,6 +761,35 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     }
   }
 
+  /**
+   * A GitHub branch with a merge queue: a merge click turns on auto-merge for
+   * the version, which the queue then takes, and the pull request's place
+   * reads where it stands and how it last left the queue.
+   */
+  class AutoMergeBranchForge extends PinnedForge {
+    where: HostQueuePlace = { queued: false };
+    /** What turning off the app's own auto-merge meets, once. */
+    offRefusal?: Error;
+    async autoMerge(_change: ForgeChange, headSha: string): Promise<MergeAnswer> {
+      this.calls.push(`autoMerge ${headSha}`);
+      this.where = { queued: true, armed: "own" };
+      return { queued: true };
+    }
+    async queuePlace(): Promise<HostQueuePlace> {
+      this.calls.push("queuePlace");
+      return this.where;
+    }
+    async turnOffOwnAutoMerge(): Promise<boolean> {
+      this.calls.push("turnOffOwnAutoMerge");
+      const refusal = this.offRefusal;
+      this.offRefusal = undefined;
+      if (refusal) throw refusal;
+      if (this.where.armed !== "own") return false;
+      this.where = { queued: false };
+      return true;
+    }
+  }
+
   async function pinned<F extends PinnedForge = PinnedForge>(made?: F) {
     const forge = (made ?? new PinnedForge()) as F;
     const harness = setup({ forge });
@@ -823,10 +854,10 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     const taken = await service.merges.merge("ab12cd34", guard());
     expect(taken).toMatchObject({ ok: false, stop: "host-queue" });
     expect(taken.receipt).toBeUndefined();
-    expect(taken.text).toContain("It is queued, not merged");
+    expect(taken.text).toContain("It is not merged");
     expect(sends()).toBe(1);
     // The approval now stands on that wait: a later run reads the queue and sends nothing.
-    const handed = { handed: () => ({ answered: false }) };
+    const handed = { handed: () => ({ answered: false, held: false }) };
     expect(await service.merges.merge("ab12cd34", guard(handed))).toMatchObject({
       ok: false,
       stop: "host-queue",
@@ -840,7 +871,10 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
     expect(sends()).toBe(1);
     // Its crewmate answered the removal: that version goes to the queue once more.
     expect(
-      await service.merges.merge("ab12cd34", guard({ handed: () => ({ answered: true }) })),
+      await service.merges.merge(
+        "ab12cd34",
+        guard({ handed: () => ({ answered: true, held: false }) }),
+      ),
     ).toMatchObject({ ok: false, stop: "host-queue" });
     expect(sends()).toBe(2);
     // Removed again, the captain's own click sends it too.
@@ -857,6 +891,192 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       receipt: { head: "feedbeef", sha: "squash01", already: true },
     });
     expect(sends()).toBe(3);
+  });
+
+  // Intent: the captain's ask that a kept merge on a branch with GitHub's
+  // merge queue turns on auto-merge instead of adding the pull request to
+  // the queue again, so a version the queue holds is never sent twice.
+  it("turns on auto-merge for the approved version on a merge-queue branch, and sends nothing while it is queued or on auto-merge by anyone", async () => {
+    const { service, forge, guard } = await pinned(new AutoMergeBranchForge());
+    const sent = () => forge.calls.filter((call) => /^(autoMerge|putIn) /.test(call));
+    const taken = await service.merges.merge("ab12cd34", guard());
+    expect(taken).toMatchObject({ ok: false, stop: "host-queue" });
+    expect(sent()).toEqual(["autoMerge feedbeef"]);
+    const handed = { handed: () => ({ answered: false, held: false }) };
+    for (const where of [
+      { queued: true, armed: "own" },
+      { queued: false, armed: "own" },
+      { queued: false, armed: "other" },
+      { queued: true },
+    ] as const) {
+      forge.where = where;
+      expect(await service.merges.merge("ab12cd34", guard(handed))).toMatchObject({
+        ok: false,
+        stop: "host-queue",
+      });
+    }
+    expect(sent()).toEqual(["autoMerge feedbeef"]);
+  });
+
+  // Intent: the captain's ask that the kept merge never re-adds a pull
+  // request a release train took out of the queue: a removal someone chose
+  // holds that version, while one GitHub made goes again only on its
+  // crewmate's answer.
+  it("never sends again a version someone took out of the queue on purpose, and sends one GitHub removed only on an answer", async () => {
+    const { service, forge, guard } = await pinned(new AutoMergeBranchForge());
+    const sent = () => forge.calls.filter((call) => call.startsWith("autoMerge ")).length;
+    await service.merges.merge("ab12cd34", guard());
+    const handed = (answered: boolean, held = false) => ({
+      handed: () => ({ answered, held }),
+    });
+
+    forge.where = { queued: false, out: "host" };
+    expect(await service.merges.merge("ab12cd34", guard(handed(false)))).toMatchObject({
+      ok: false,
+      stop: "host-removed",
+    });
+    expect(sent()).toBe(1);
+    expect(await service.merges.merge("ab12cd34", guard(handed(true)))).toMatchObject({
+      ok: false,
+      stop: "host-queue",
+    });
+    expect(sent()).toBe(2);
+
+    forge.where = { queued: false, out: "taken-out" };
+    for (const answered of [false, true]) {
+      const held = await service.merges.merge("ab12cd34", guard(handed(answered)));
+      expect(held).toMatchObject({ ok: false, stop: "host-held" });
+      expect(held.text).toContain("nothing is sent again at feedbeef under this approval");
+    }
+    // Recorded held, a later removal GitHub made itself still sends nothing.
+    forge.where = { queued: false, out: "host" };
+    expect(await service.merges.merge("ab12cd34", guard(handed(true, true)))).toMatchObject({
+      ok: false,
+      stop: "host-held",
+    });
+    expect(sent()).toBe(2);
+    // The project put it back, by its own hand: the approval waits on the queue.
+    forge.where = { queued: false, armed: "other" };
+    expect(await service.merges.merge("ab12cd34", guard(handed(true, true)))).toMatchObject({
+      ok: false,
+      stop: "host-queue",
+    });
+    expect(sent()).toBe(2);
+    // The captain's own click is theirs to send.
+    forge.where = { queued: false, out: "taken-out" };
+    expect(
+      await service.merges.merge("ab12cd34", guard({ ...handed(false, true), unattended: false })),
+    ).toMatchObject({ ok: false, stop: "host-queue" });
+    expect(sent()).toBe(3);
+    // Merged while held out: the merge is the one already made.
+    forge.where = { queued: false, out: "taken-out" };
+    forge.merged = true;
+    expect(await service.merges.merge("ab12cd34", guard(handed(false, true)))).toMatchObject({
+      ok: true,
+      receipt: { head: "feedbeef", already: true },
+    });
+    expect(sent()).toBe(3);
+  });
+
+  // Intent: the captain's ask that the kept merge never re-adds a pull
+  // request that needs a rebase: an answered removal still meets every
+  // check and GitHub's own reading of the pull request before anything is sent.
+  it("sends nothing for a version that needs a rebase, even after its removal was answered", async () => {
+    const { service, forge, guard } = await pinned(new AutoMergeBranchForge());
+    await service.merges.merge("ab12cd34", guard());
+    const answered = { handed: () => ({ answered: true, held: false }) };
+    forge.where = { queued: false, out: "host" };
+    forge.states = ["success", "failure"];
+    expect(await service.merges.merge("ab12cd34", guard(answered))).toMatchObject({
+      ok: false,
+      stop: "checks",
+    });
+    forge.states = ["success"];
+    forge.readiness = "conflict";
+    expect(await service.merges.merge("ab12cd34", guard(answered))).toMatchObject({
+      ok: false,
+      stop: "conflict",
+    });
+    expect(forge.calls.filter((call) => call.startsWith("autoMerge "))).toEqual([
+      "autoMerge feedbeef",
+    ]);
+  });
+
+  // Intent: auto-merge stays on across a push, so the version a kept
+  // approval turned it on for must be the only one it can merge: a pull
+  // request that moved past it has the app's own auto-merge turned off.
+  it("turns off its own auto-merge once the pull request moves past the approved version, and stops as a hiccup when it cannot", async () => {
+    const { service, forge, guard } = await pinned(new AutoMergeBranchForge());
+    await service.merges.merge("ab12cd34", guard());
+    const handedAny = { handedAny: () => true };
+    forge.offRefusal = new ForgeError("transient", "GitHub answered 502 to POST /graphql");
+    const stuck = await service.merges.merge(
+      "ab12cd34",
+      guard({ ...handedAny, head: "olderhead" }),
+    );
+    expect(stuck).toMatchObject({ ok: false, stop: "transient" });
+    expect(stuck.text).toContain("could not be turned off yet: GitHub answered 502");
+    expect(forge.where.armed).toBe("own");
+    expect(
+      await service.merges.merge("ab12cd34", guard({ ...handedAny, head: "olderhead" })),
+    ).toMatchObject({ ok: false, stop: "moved" });
+    expect(forge.where.armed).toBeUndefined();
+    // An approval that handed nothing over turns nothing off.
+    const before = forge.calls.filter((call) => call === "turnOffOwnAutoMerge").length;
+    await service.merges.merge("ab12cd34", guard({ head: "olderhead" }));
+    expect(forge.calls.filter((call) => call === "turnOffOwnAutoMerge").length).toBe(before);
+  });
+
+  // Intent: an ended approval leaves no auto-merge of its own behind to
+  // merge a version nobody approved; a new click at the same version keeps it.
+  it("turns off its own auto-merge when the approval that turned it on ends, unless a new approval covers the same version", async () => {
+    const { service, forge, tasks, repos, guard } = await pinned(new AutoMergeBranchForge());
+    const record = tasks.get("ab12cd34");
+    repos.configure(record?.repoId as string, { origin: "https://github.com/x/y.git" });
+    await service.merges.merge("ab12cd34", guard());
+    const target = {
+      repoId: record?.repoId as string,
+      host: "github.com",
+      owner: "x",
+      name: "y",
+      prNumber: 23,
+      branch: "fm/task-ab12cd34",
+      delivery: "direct-pr" as const,
+      method: "squash" as const,
+    };
+    const offs = () => forge.calls.filter((call) => call === "turnOffOwnAutoMerge").length;
+    const standing: MergeAuthorization = {
+      version: 1,
+      id: "auth-2",
+      generation: 2,
+      issuer: "captain",
+      at: 2,
+      card: { id: "card-ab12cd34-2", offerId: "offer-2", actionId: "merge" },
+      target,
+      approvedHead: "feedbeef",
+      lineage: [],
+      proceedWithOpen: false,
+      status: "standing",
+    };
+    seedDelivery(tasks, "ab12cd34", { mergeAuthorization: standing });
+    await service.merges.removeQueuedApproval("ab12cd34", {
+      head: "feedbeef",
+      target,
+      handed: true,
+    });
+    expect(offs()).toBe(0);
+    expect(forge.where.armed).toBe("own");
+    // An approval that never handed a version over has nothing to turn off.
+    seedDelivery(tasks, "ab12cd34", { mergeAuthorization: { ...standing, status: "revoked" } });
+    await service.merges.removeQueuedApproval("ab12cd34", { head: "feedbeef", target });
+    expect(offs()).toBe(0);
+    await service.merges.removeQueuedApproval("ab12cd34", {
+      head: "feedbeef",
+      target,
+      handed: true,
+    });
+    expect(offs()).toBe(1);
+    expect(forge.where.armed).toBeUndefined();
   });
 
   it("sends nothing when the approval ended before the request, and stops on a pending check", async () => {

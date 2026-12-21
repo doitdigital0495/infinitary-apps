@@ -185,7 +185,61 @@ export class KeptForge implements Forge {
   }
   queueMerges() {
     this.inQueue = false;
+    this.armed = undefined;
     this.merged = true;
+  }
+  autoMerge?: Forge["autoMerge"];
+  queuePlace?: Forge["queuePlace"];
+  turnOffOwnAutoMerge?: Forge["turnOffOwnAutoMerge"];
+  /** Auto-merge on now, turned on by the app's own sign-in or by anyone else. */
+  armed?: "own" | "other";
+  /** How the change last left the queue or lost its auto-merge. */
+  out?: "taken-out" | "host";
+  /** The versions auto-merge was turned on for. */
+  autoMerges: string[] = [];
+  turnedOff = 0;
+  /** What the next turn-off of the app's own auto-merge meets, once. */
+  offRefusal?: ForgeError;
+  /**
+   * GitHub's branch with a merge queue as a merge click meets it: the click
+   * turns on auto-merge for its version, which the queue takes
+   * (docs/forge.md, "The host's merge queue").
+   */
+  useAutoMerge() {
+    this.hostQueue = true;
+    this.autoMerge = async (_change, headSha) => {
+      this.sends += 1;
+      if (this.inQueue || this.armed) return { queued: true };
+      this.autoMerges.push(headSha);
+      this.armed = "own";
+      this.inQueue = true;
+      this.out = undefined;
+      return { queued: true };
+    };
+    this.queuePlace = async () => {
+      this.queueReads += 1;
+      return {
+        queued: this.inQueue,
+        ...(this.armed ? { armed: this.armed } : {}),
+        ...(this.out ? { out: this.out } : {}),
+      };
+    };
+    this.turnOffOwnAutoMerge = async () => {
+      const refusal = this.offRefusal;
+      this.offRefusal = undefined;
+      if (refusal) throw refusal;
+      if (this.armed !== "own") return false;
+      this.armed = undefined;
+      this.inQueue = false;
+      this.turnedOff += 1;
+      return true;
+    };
+  }
+  /** A person or the project's own automation takes the change out of the queue on purpose. */
+  takeOut() {
+    this.inQueue = false;
+    this.armed = undefined;
+    this.out = "taken-out";
   }
   /** Pull requests that read open whatever the task's own reads (INF-2490). */
   openNumbers = new Set<number>();
@@ -390,6 +444,7 @@ export async function approved(
     checkCi: (id) => service().checks.readForOffer(id),
     mergePullRequest: (id, guard, beforeDispatch) =>
       service().merges.merge(id, guard, beforeDispatch),
+    turnOffAutoMerge: (id, at) => service().merges.turnOffAutoMerge(id, at),
     mergeReview: (id, reviewId, guard) => service().reviews.mergeReview(id, reviewId, guard),
     reviewGate: (id, reviewId) => service().reviews.reviewGate(id, reviewId),
     readPull: (id, prNumber, mergeTask, place) =>

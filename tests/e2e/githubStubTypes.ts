@@ -134,7 +134,8 @@ export type GitHubStub = {
    * Give the default branch a merge queue of GitHub's own, or take it away:
    * with one, GitHub takes an ordinary merge request that names the version
    * alone into the queue instead of merging it, and refuses one that names
-   * a merge method or commit words.
+   * a merge method or commit words; auto-merge turned on at the pull
+   * request's version adds it to the queue at once.
    */
   setMergeQueue: (on: boolean) => void;
   /**
@@ -146,8 +147,15 @@ export type GitHubStub = {
   inMergeQueue: () => number[];
   /** GitHub's queue merges a pull request it holds, as it does once the queue's own checks pass. */
   queueMerges: (number: number) => void;
-  /** GitHub removes a pull request from its queue without merging it. */
+  /** GitHub removes a pull request from its queue without merging it, as for failed checks of the queue's group. */
   queueRemoves: (number: number) => void;
+  /**
+   * A person or the project's own automation takes a pull request out of the
+   * queue on purpose, as a release train does, turning off its auto-merge.
+   */
+  queueTakesOut: (number: number) => void;
+  /** Every request to turn on auto-merge, by pull request and the version it named. */
+  autoMergeRequests: () => { number: number; head: string }[];
   /** Contributor request text and review comments, as the host holds them. */
   requestText: (number: number) => { title: string; description: string } | undefined;
   /** A person changes a pull request's description on GitHub's own page, outside the app. */

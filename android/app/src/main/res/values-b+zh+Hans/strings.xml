@@ -2690,7 +2690,8 @@
     <string name="keptEndedReasonDeclared">它的船员说修复改变了已批准的工作</string>
     <string name="keptEvidence">暂时无法合并：它的船员无法判断最后一次改动是否保持了你批准的工作，所以另一名船员正在核查。你的合并已保留，如果核查发现工作仍是你批准的样子，就会执行。</string>
     <string name="keptGuidance">暂时无法合并：它的船员还没说明你后来的话是否改变了你批准的工作。你的合并已保留，等它说明没有改变后就会执行。</string>
-    <string name="keptHostQueue">正在等待合并队列：%1$s 已把这个版本放入你项目的合并队列。你的合并已保留。队列的检查通过后，%1$s 会合并它。</string>
+    <string name="keptHostHeld">正在等待你的项目：项目特意把这个版本移出了 %1$s 上的合并队列。你的合并已保留，应用不会再把这个版本放回队列。项目把它放回后就会合并。</string>
+    <string name="keptHostQueue">正在等待合并队列：这个版本已在 %1$s 上你项目的合并队列中，或在项目规则允许时进入队列。你的合并已保留。队列的检查通过后，%1$s 会合并它。</string>
     <string name="keptHostRemoved">暂时无法合并：%1$s 没有合并这个版本，并把它移出了你项目的合并队列。你的合并已保留。它的船员修复后的版本会再次进入队列。</string>
     <string name="keptProtected">暂时无法合并：%1$s 因主分支上的必需审查或其他规则而暂缓了它。你的合并已保留，等 %1$s 允许后就会执行。</string>
     <string name="keptQuestions">暂时无法合并：审查还在等你回答。你的合并已保留，你回答后就会执行。</string>

@@ -263,15 +263,16 @@ for (const passing of PASSING) {
 
 /**
  * A branch with GitHub's own merge queue (docs/forge.md, "The host's merge
- * queue"): the journey above, one fact apart. GitHub takes the captain's
- * merge into its queue and merges it later, on its own, so the promise is
- * that one click hands the pull request over, nothing is sent again, no
- * card comes up, and the task closes as merged once GitHub merged it. Its
+ * queue"): the journey above, one fact apart. The captain's merge turns on
+ * GitHub's auto-merge for the approved version, which adds it to the queue,
+ * and GitHub merges it later, on its own, so the promise is that one click
+ * hands the pull request over, nothing is sent again, no card comes up, and
+ * the task closes as merged once GitHub merged it. Its
  * data is the journey above's; its completion signal is the task's own
  * record, read after a restart - a moment the app reads a kept approval
  * again, as it does on its timed look, which a journey never waits out.
  */
-test("a merge click on a branch with GitHub's merge queue hands the pull request to that queue, and the task closes once GitHub merges it", async () => {
+test("a merge click on a branch with GitHub's merge queue turns on auto-merge for the approved version, and the task closes once GitHub merges it", async () => {
   const userDataDir = scratchDir("infinitary-settle-host-queue-");
   const taskId = "queuedtask";
   const repo = seedRepo(userDataDir, taskId);
@@ -337,7 +338,7 @@ test("a merge click on a branch with GitHub's merge queue hands the pull request
   let launched = await launchApp({ userDataDir, env: github.env });
   let key = "";
   try {
-    await test.step("the click hands the pull request to GitHub's queue, and the task waits with no card", async () => {
+    await test.step("the click turns on auto-merge, which hands the pull request to GitHub's queue, and the task waits with no card", async () => {
       const { page } = launched;
       await expect(shownCard(page, READY_CARD_TITLE)).toBeVisible();
       await expandDock(page, "activity");
@@ -351,6 +352,7 @@ test("a merge click on a branch with GitHub's merge queue hands the pull request
       await expect(noteLines(page, key)).toHaveCount(1);
       await page.screenshot({ path: test.info().outputPath("settle-merge-queued.png") });
       expect(github.inMergeQueue()).toEqual([CHANGE.number]);
+      expect(github.autoMergeRequests()).toEqual([{ number: CHANGE.number, head: headSha }]);
       expect(github.merges()).toEqual([]);
       await expect(putInLine(page, key)).toHaveCount(0);
       expect(await detail(page)).toMatchObject({ status: "active", closedReason: null });
@@ -369,11 +371,11 @@ test("a merge click on a branch with GitHub's merge queue hands the pull request
       await expandDock(page, "activity");
       await expect(putInLine(page, key)).toBeVisible({ timeout: 20_000 });
       await page.screenshot({ path: test.info().outputPath("settle-merge-queue-merged.png") });
-      // The click's two requests, ever: the one GitHub's queue refuses for
-      // naming a merge method and commit words, then the version alone. The
-      // app only read after that.
-      const request = `PUT /repos/o/r/pulls/${CHANGE.number}/merge-async`;
-      expect(github.mergeRequests()).toEqual([request, request]);
+      // The click's one request, ever: auto-merge at the approved version.
+      // The app never adds the pull request to the queue itself, and only
+      // read after that.
+      expect(github.autoMergeRequests()).toEqual([{ number: CHANGE.number, head: headSha }]);
+      expect(github.mergeRequests()).toEqual([]);
       expect(github.merges()).toEqual([]);
       expect(await page.evaluate(() => window.infinitary.cards.list())).toEqual([]);
     });

@@ -10,7 +10,7 @@ import {
   TASK,
 } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import type { MergeAuthorization } from "../storage/taskRecords";
+import type { MergeAuthorization, QueueApprovalRemoval } from "../storage/taskRecords";
 import type { MergeGuard, MergeStop, PrOutcome } from "./changeMerge";
 import { PULL_NOT_THE_TASKS } from "./keptApproval";
 
@@ -609,6 +609,69 @@ describe("removing queue marks when an approval stops", () => {
     expect(removed).toEqual([HEAD]);
     expect(world.log.some((line) => line.startsWith("merge:"))).toBe(false);
   });
+});
+
+// Intent: an ended approval leaves no auto-merge of its own behind on the
+// host's merge queue, which would merge a version nobody approved: its
+// removal says it handed a version over, so the merge owner turns it off.
+it("marks the removal of an ended approval that handed its version to the host's merge queue", async () => {
+  const removals: QueueApprovalRemoval[] = [];
+  const world = settleWorld({
+    removeQueuedApproval: async (_task, removal) => {
+      removals.push(removal);
+    },
+  });
+  seedDelivery(world.tasks, TASK, {
+    mergeAuthorization: standingApproval({ handed: { head: HEAD, at: 1 } }),
+  });
+  world.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it");
+  await world.approvals.queueMarksSettled(TASK);
+  expect(removals).toMatchObject([{ head: HEAD, handed: true }]);
+
+  const never: QueueApprovalRemoval[] = [];
+  const other = settleWorld({
+    removeQueuedApproval: async (_task, removal) => {
+      never.push(removal);
+    },
+  });
+  seedDelivery(other.tasks, TASK, { mergeAuthorization: standingApproval() });
+  other.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it");
+  await other.approvals.queueMarksSettled(TASK);
+  expect(never).toHaveLength(1);
+  expect(never[0]?.handed).toBeUndefined();
+});
+
+// Intent: the review of the auto-merge change found that every app start
+// restored an ended approval's removal with its turn-off mark, which turned
+// off auto-merge a later merge or a person had turned on since.
+it("restores an ended approval's removal at a restart without turning off auto-merge, and retries an unfinished turn-off with its mark", async () => {
+  let fail = true;
+  const removals: QueueApprovalRemoval[] = [];
+  const world = settleWorld({
+    removeQueuedApproval: async (_task, removal) => {
+      if (fail) throw new Error("Host temporarily unavailable");
+      removals.push(removal);
+    },
+  });
+  seedDelivery(world.tasks, TASK, {
+    mergeAuthorization: standingApproval({ handed: { head: HEAD, at: 1 } }),
+  });
+  world.approvals.revokeMergeAuthorization(TASK, "the captain withdrew it");
+  await expect(world.approvals.queueMarksSettled(TASK)).rejects.toThrow(
+    "Host temporarily unavailable",
+  );
+  fail = false;
+  const restarted = world.restartSettles();
+  restarted.kept.resumeMergeAuthorizations();
+  await restarted.approvals.queueMarksSettled(TASK);
+  expect(removals).toMatchObject([{ head: HEAD, handed: true }]);
+
+  const again = world.restartSettles();
+  again.kept.resumeMergeAuthorizations();
+  await again.approvals.queueMarksSettled(TASK);
+  expect(removals).toHaveLength(2);
+  expect(removals[1]).toMatchObject({ head: HEAD });
+  expect(removals[1]?.handed).toBeUndefined();
 });
 
 // Regression in the F3 implementation: a memory-only removal disappeared when an approval was dropped or its task closed.

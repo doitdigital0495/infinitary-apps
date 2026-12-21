@@ -92,6 +92,12 @@ export type MergeStop =
   | "host-queue"
   /** The host removed the change from its own merge queue without merging it. */
   | "host-removed"
+  /**
+   * A person or the project's own automation took the change out of the
+   * host's merge queue on purpose, or turned off its auto-merge: nothing is
+   * sent again at that version under the approval.
+   */
+  | "host-held"
   /** The review's questions wait on the captain's answers (INF-5396's audit, finding 2). */
   | "questions"
   | "refused";
@@ -132,8 +138,16 @@ export type MergeGuard = {
    * approval: its place there is read before anything is sent. `answered`
    * is its crewmate's answer to the host removing it, which sends that
    * version once more; without one only the captain's own click does.
+   * `held` is a version someone took out on purpose (`host-held`), which no
+   * answer sends again.
    */
-  handed?: () => { answered: boolean } | undefined;
+  handed?: () => { answered: boolean; held: boolean } | undefined;
+  /**
+   * Whether this approval handed any of its versions to the host's own
+   * merge queue: auto-merge the app turned on then may still stand, and a
+   * pull request that moved past the approved version has it turned off.
+   */
+  handedAny?: () => boolean;
   /**
    * A merge of this pull request sent earlier, from this task or another,
    * whose outcome was never read back: nothing is sent until it is, and the

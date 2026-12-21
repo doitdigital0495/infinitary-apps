@@ -2520,6 +2520,7 @@ object PhoneMessages {
     fun `keptEndedReasonDeclared`(): String = PhoneWords.format("keptEndedReasonDeclared", listOf())
     fun `keptEvidence`(): String = PhoneWords.format("keptEvidence", listOf())
     fun `keptGuidance`(): String = PhoneWords.format("keptGuidance", listOf())
+    fun `keptHostHeld`(`place`: String): String = PhoneWords.format("keptHostHeld", listOf(`place`))
     fun `keptHostQueue`(`place`: String): String = PhoneWords.format("keptHostQueue", listOf(`place`))
     fun `keptHostRemoved`(`place`: String): String = PhoneWords.format("keptHostRemoved", listOf(`place`))
     fun `keptProtected`(`place`: String): String = PhoneWords.format("keptProtected", listOf(`place`))

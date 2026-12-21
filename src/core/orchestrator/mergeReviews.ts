@@ -38,7 +38,6 @@ import {
   BATCH_MERGE_WORDS,
   branchInProject,
   type ChangeMerge,
-  hostQueued,
   MERGE_RETRY_DELAYS_MS,
   type MergeAttempt,
   type MergeGuard,
@@ -53,6 +52,7 @@ import {
   stripAttempt,
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
+import { hostQueued, takeBackAutoMerge } from "./hostMergeQueue";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
 import { approvalOwner } from "./mergeIssuerWords";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
@@ -895,6 +895,25 @@ export class MergeReviews {
           }
         }
       }
+      if (guard && fresh.stop === "moved") {
+        const located = this.context.locate(taskId, "check", review);
+        const armed =
+          "said" in located
+            ? undefined
+            : await takeBackAutoMerge(
+                located.forge,
+                {
+                  number: review.number,
+                  url: null,
+                  branch: review.branch,
+                  headSha: candidate.headSha,
+                  title: review.title,
+                  body: "",
+                },
+                guard,
+              );
+        if (armed) return armed;
+      }
       return {
         ok: false,
         text:
@@ -982,9 +1001,11 @@ export class MergeReviews {
           dispatched = true;
         },
       );
-      const sent = leaving
-        ? await forge.putIn(change, candidate.headSha, way, leaving)
-        : await forge.putIn(change, candidate.headSha, way);
+      const sent =
+        (await forge.autoMerge?.(change, candidate.headSha)) ??
+        (leaving
+          ? await forge.putIn(change, candidate.headSha, way, leaving)
+          : await forge.putIn(change, candidate.headSha, way));
       if (sent?.queued) return hostQueued(forge, change);
       return merged(sent?.sha, sent?.mergedHead);
     } catch (caught) {

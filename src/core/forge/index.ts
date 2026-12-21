@@ -76,6 +76,7 @@ export type {
   ForgeReadiness,
   ForgeRuleset,
   ForgeSkipMerge,
+  HostQueuePlace,
   MergeAnswer,
 } from "./forge";
 export {

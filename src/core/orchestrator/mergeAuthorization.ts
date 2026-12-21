@@ -382,13 +382,15 @@ export function waitingInLine(
 
 /**
  * The waits a kept merge rests on (INF-10951): each moves without its
- * crewmate - the batch line, the host's merge queue, the review the host
- * requires, checks still running, or the host still working out the merge.
+ * crewmate - the batch line, the host's merge queue, a version the project
+ * holds out of that queue, the review the host requires, checks still
+ * running, or the host still working out the merge.
  * Every other wait needs the crewmate or a person.
  */
 const RESTING_WAITS: ReadonlySet<MergeWait> = new Set([
   "queue",
   "host-queue",
+  "host-held",
   "review",
   "checks",
   "computing",
@@ -1432,6 +1434,8 @@ export function keptFeedSaid(
       return said("keptHostQueue", where);
     case "host-removed":
       return said("keptHostRemoved", where);
+    case "host-held":
+      return said("keptHostHeld", where);
     case "questions":
       return said("keptQuestions");
   }
@@ -1531,12 +1535,15 @@ export function keptNote(
     case "queue":
       return `${kept} The project merges approved changes together: ${head} is in line for one batch pull request, as one commit of its own, and the host merges that pull request once its checks pass. A change the batch leaves out, or the only change of a batch whose checks fail, wakes its crewmate; a failed batch of several is told to you once. Nothing is needed from you now. ${declare}`;
     case "host-queue":
-      return `${kept} ${place} took ${head} into the merge queue of its branch: it is queued there, not merged. ${place} merges it once the queue's own checks pass, and the task closes then; the host reads the queue on its own and sends nothing again meanwhile. Nothing is needed from you or the crewmate. ${declare}`;
+      return `${kept} ${place} holds ${head} for the merge queue of its branch, queued there or on GitHub's auto-merge, which adds it once the branch's rules let it: it is not merged. ${place} merges it once the queue's own checks pass, and the task closes then; the host reads the queue on its own and sends nothing again meanwhile. Nothing is needed from you or the crewmate. ${declare}`;
     case "questions":
       // i18n-exempt: a note served to the first mate, not shown to a person
       return `${kept} The review's questions about the task still wait on the captain's answers, and the merge waits for them: the host runs it once they are answered. Nothing is needed from you or the crewmate.`;
     case "host-removed":
       return `${kept} ${place} removed ${head} from the merge queue of its branch without merging it, and the host sends nothing again at that version on its own. Steer the crewmate to read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). A fault in the change it fixes in a new version, which the host sends to the queue once its repair is declared; with nothing left to change, it answers the removal with check_change's answered verdict at ${head}, and the host sends that version to the queue once more when its turn ends. ${declare}`;
+    case "host-held":
+      // i18n-exempt: served to the first mate, never shown to a person
+      return `${kept} A person or the project's own automation took ${head} out of the merge queue of its branch on purpose, or turned off its auto-merge, and the pull request's page says who. The project holds it: the host never sends that version again under this approval, and no answer to the removal does. The host reads it on its own, and the task closes if the project puts it back and ${place} merges it. Nothing is needed from you, the captain or the crewmate, unless the page names a fault in the change: then steer the crewmate to fix it in a new version. ${declare}`;
   }
 }
 
@@ -1572,8 +1579,10 @@ const TIMED_WAITS: Partial<Record<MergeWait, number>> = {
   draft: 10 * 60_000,
   // A change in line is read again here: its place moves with the batch, not with a check of its own.
   queue: 10 * 60_000,
-  // The host's own merge queue tells the app nothing: its place there is read again.
+  // The host's own merge queue tells the app nothing: its place there is read again,
+  // as is a version the project holds out of it, which the project may put back.
   "host-queue": 60_000,
+  "host-held": 5 * 60_000,
   // The check watch stops at its bound, and a resting builder has no turn to
   // read the checks again (INF-10951), so the kept merge reads them itself.
   checks: 10 * 60_000,
@@ -1588,6 +1597,7 @@ const MAX_RETRY_MS = 30 * 60_000;
  */
 const READ_ONLY_WAITS: Partial<Record<MergeWait, number>> = {
   "host-queue": 5 * 60_000,
+  "host-held": 10 * 60_000,
   // An approval where the project lives announces nothing to the app either.
   review: 5 * 60_000,
   // Nor do the branch's rules letting go, which can be moments after the
@@ -1617,6 +1627,7 @@ export function wakesFirstmate(wait: MergeWait): boolean {
     wait === "protected" ||
     wait === "review" ||
     wait === "draft" ||
-    wait === "host-removed"
+    wait === "host-removed" ||
+    wait === "host-held"
   );
 }

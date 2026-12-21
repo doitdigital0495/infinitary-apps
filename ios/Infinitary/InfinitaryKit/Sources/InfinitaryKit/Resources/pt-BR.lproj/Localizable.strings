@@ -2429,7 +2429,8 @@
 "keptEndedReasonDeclared" = "o tripulante disse que a correção mudou o trabalho aprovado";
 "keptEvidence" = "Ainda não é possível mesclar: o tripulante não soube dizer se a última alteração manteve o trabalho que você aprovou, então outro tripulante está conferindo. Sua mesclagem está guardada e acontece se essa conferência mostrar que o trabalho continua sendo o que você aprovou.";
 "keptGuidance" = "Ainda não é possível mesclar: o tripulante ainda não disse se suas palavras mais recentes mudam o trabalho que você aprovou. Sua mesclagem está guardada e acontece assim que ele disser que não mudam.";
-"keptHostQueue" = "Aguardando a fila de mesclagem: o %1$@ colocou esta versão na fila de mesclagem do seu projeto. Sua mesclagem está guardada. O %1$@ vai mesclá-la depois que as verificações da fila passarem.";
+"keptHostHeld" = "Aguardando seu projeto: ele tirou de propósito esta versão da fila de mesclagem no %1$@. Sua mesclagem está guardada, e o app não coloca esta versão de volta. Ela é mesclada se o seu projeto a colocar de volta.";
+"keptHostQueue" = "Aguardando a fila de mesclagem: esta versão está na fila de mesclagem do seu projeto no %1$@, ou entra nela assim que as regras do seu projeto permitirem. Sua mesclagem está guardada. O %1$@ vai mesclá-la depois que as verificações da fila passarem.";
 "keptHostRemoved" = "Ainda não é possível mesclar: o %1$@ tirou esta versão da fila de mesclagem do seu projeto sem mesclá-la. Sua mesclagem está guardada. Uma versão corrigida pelo tripulante volta para a fila.";
 "keptProtected" = "Ainda não é possível mesclar: o %1$@ a retém por uma revisão obrigatória ou outra regra do branch principal. Sua mesclagem está guardada e acontece assim que o %1$@ permitir.";
 "keptQuestions" = "Ainda não é possível mesclar: a revisão ainda aguarda sua resposta. Sua mesclagem está guardada e acontece assim que você responder.";

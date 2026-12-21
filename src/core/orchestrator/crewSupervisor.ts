@@ -537,6 +537,7 @@ export class CrewSupervisor {
       ...(options.removeQueuedApproval
         ? { removeQueuedApproval: options.removeQueuedApproval }
         : {}),
+      ...(options.turnOffAutoMerge ? { turnOffAutoMerge: options.turnOffAutoMerge } : {}),
       ...(options.validateLocalStory ? { validateLocalStory: options.validateLocalStory } : {}),
       ...(options.mergeReview ? { mergeReview: options.mergeReview } : {}),
       keptStopped: (taskId, wake) => {

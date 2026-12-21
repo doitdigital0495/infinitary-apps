@@ -602,6 +602,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/holds.ts": 8,
   "src/core/orchestrator/homeCrew.ts": 1,
   "src/core/orchestrator/hostCards.ts": 36,
+  "src/core/orchestrator/hostMergeQueue.ts": 8,
   "src/core/orchestrator/hostOps.ts": 28,
   "src/core/orchestrator/idleAccountHolds.ts": 2,
   "src/core/orchestrator/idleLadder.ts": 19,
