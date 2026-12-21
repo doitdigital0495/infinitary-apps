@@ -417,6 +417,7 @@
         "!src/core/dispatcher.placement.test.ts",
         "!src/core/core.contract.test.ts",
         "!src/core/core.projects.test.ts",
+        "!src/core/core.panels.test.ts",
         "!src/core/core.projectAccountChoices.integration.test.ts",
         "!src/core/core.settings.doors.test.ts",
         "!src/core/core.settings.test.ts",
