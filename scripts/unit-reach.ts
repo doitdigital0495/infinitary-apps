@@ -1386,6 +1386,32 @@ const CONTRACT_DEPENDENCIES: ReadonlyArray<{
   },
 ];
 
+/**
+ * Owners split out of a file to keep it under the size check's warning line,
+ * each with the file it left: a change to one selects what a change to that
+ * file selects, the tests an edit to its code selected while it lived there,
+ * which its own imports no longer reach once that file is a hub or the tests
+ * reach it three hops away.
+ */
+const SPLIT_FROM: Readonly<Record<string, string>> = {
+  "src/core/integrations/panelIntegrations.ts": "src/core/integrations/service.ts",
+  "src/core/integrations/signInWait.ts": "src/core/integrations/service.ts",
+  "src/core/integrations/providers/mcp/mcpLink.ts":
+    "src/core/integrations/providers/mcp/mcpIntegration.ts",
+  "src/core/orchestrator/pullOutcomes.ts": "src/core/orchestrator/changeMerge.ts",
+  "src/core/orchestrator/schedulerOptions.ts": "src/core/orchestrator/scheduler.ts",
+  "src/core/placed/loadJournal.ts": "src/core/placed/loadLine.ts",
+  "src/core/placed/taskLoad.ts": "src/core/placed/loadLine.ts",
+  "src/core/placed/placedAwayCopies.ts": "src/core/placed/placedCopies.ts",
+  "src/core/secrets/crewUses.ts": "src/core/secrets/protected.ts",
+  "src/core/secrets/useCardDrawing.ts": "src/core/secrets/settings.ts",
+  "src/main/view/ownAnswers.ts": "src/main/view/viewBackend.ts",
+  "src/renderer/src/accounts/CustomApiDialog.tsx": "src/renderer/src/accounts/CustomApiForm.tsx",
+  "src/renderer/src/accounts/customApiFormModel.ts": "src/renderer/src/accounts/CustomApiForm.tsx",
+  "src/renderer/src/settings/DevicesTabView.tsx": "src/renderer/src/settings/DevicesTab.tsx",
+  "src/shared/secretAskCardWords.ts": "src/shared/secrets.ts",
+};
+
 /** The MCP binding and the link it runs each server on, split out of it. */
 const MCP_BINDING = [
   "src/core/integrations/providers/mcp/mcpIntegration.ts",
@@ -1500,6 +1526,10 @@ export function directUnitReach(
   if (changed.length === 0) return [];
   const changedSet = new Set(changed);
   const subjects = new Set(changed.filter((file) => !VITEST_FILE.test(file)));
+  for (const file of [...subjects]) {
+    const left = SPLIT_FROM[file];
+    if (left) subjects.add(left);
+  }
   const matchesContract = (file: string) =>
     CONTRACT_DEPENDENCIES.some(
       ({ owns, readers, includeTests }) =>

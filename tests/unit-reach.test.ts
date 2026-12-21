@@ -767,6 +767,37 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "What a task branch requests": an owner split out of a file to keep it under
+  // the size check's warning line selects the tests that drove its code where it lived, which its
+  // own imports no longer reach.
+  it("keeps the readers of a file's code selected for the owners split out of it", () => {
+    const readers: Record<string, string[]> = {
+      "src/core/secrets/crewUses.ts": [
+        "src/core/secrets/bring.test.ts",
+        "src/core/secrets/protected.test.ts",
+        "src/core/standby/secrets.test.ts",
+      ],
+      "src/core/secrets/useCardDrawing.ts": [
+        "src/core/secrets/asks.test.ts",
+        "src/core/secrets/settings.test.ts",
+      ],
+      "src/shared/secretAskCardWords.ts": [
+        "src/core/secrets/askHow.test.ts",
+        "src/core/secrets/asks.test.ts",
+      ],
+      "src/renderer/src/settings/DevicesTabView.tsx": [
+        "src/renderer/src/settings/SettingsScreen.test.tsx",
+      ],
+    };
+    for (const [owner, read] of Object.entries(readers)) {
+      expect(directUnitReach([owner], read, root)).toEqual(read);
+      expect(directUnitReach(["src/shared/voice.ts"], read, root)).toEqual([]);
+    }
+    expect(selectLinuxReach(Object.keys(readers), root).run).toEqual(
+      expect.arrayContaining(Object.values(readers).flat()),
+    );
+  });
+
   // docs/testing.md, "What a task branch requests": the work-mode update owner split out of
   // src/core/helper/run.ts keeps its update, restart and package tests selected through run.ts.
   it("keeps the work-mode update tests selected for runUpdates.ts", () => {
