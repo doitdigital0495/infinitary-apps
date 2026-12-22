@@ -146,8 +146,9 @@ export function refusalOf(answer: MutationAnswer, field: string): string | undef
 /**
  * The moves without the exits that say nothing of a version not sent yet:
  * those before `since`, and the app's own sign-in turning off auto-merge it
- * had turned on, which GitHub names as a person's own choice. The app does
- * that to an approval it ended, after the next version's commit too.
+ * had turned on, which GitHub names as a person's own choice. The app takes
+ * its auto-merge back when an approval stops covering a version, which can
+ * fall after the next version's commit.
  */
 function exitsSince(moves: QueueMove[], since: number, viewer: string | undefined): QueueMove[] {
   let armedBy: string | undefined;
