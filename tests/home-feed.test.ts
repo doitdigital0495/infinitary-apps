@@ -846,7 +846,7 @@ describe.runIf(process.platform === "linux")("home feed check", () => {
     const check = await home.sh("check.sh");
     expect(check.code).toBe(1);
     expect(check.out).toContain("does not match its sidecar");
-    expect(check.out).not.toContain("holds 3 checked files");
+    expect(check.out).not.toMatch(/holds \d+ checked files/);
   });
 
   it("fails without a served folder", async () => {
