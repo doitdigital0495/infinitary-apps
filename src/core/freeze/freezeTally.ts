@@ -95,10 +95,11 @@ const STOP_WAIT_MS = 2_000;
 /**
  * The tally's thread, run from source as the watchdog is. It reads the file
  * as it starts, before any message, so what the recorder sends counts on top
- * of what earlier runs kept; a file it cannot read, or one whose counts are
- * not numbers, starts it empty. Messages come in the order the main thread
- * sent them. It writes the file whole, through a temporary file renamed over
- * it, only when something changed, and says it stopped through `stopped`.
+ * of what earlier runs kept; a file it cannot read, or one damaged anywhere,
+ * starts it empty, so a summary never passes a list with a hole in it for a
+ * whole one. Messages come in the order the main thread sent them. It writes
+ * the file whole, through a temporary file renamed over it, only when
+ * something changed, and says it stopped through `stopped`.
  *
  * Every thread's JavaScript objects share one 4 GB region in Electron, and
  * V8 ends the whole app when an object finds no unbroken gap there. So the
@@ -134,20 +135,28 @@ function trim(tally, paths, room) {
 }
 
 const QUOTE = 34, BACKSLASH = 92, OPEN_LIST = 91, CLOSE_LIST = 93, OPEN = 123, CLOSE = 125;
+// The most of the file one string may hold, so a damaged file cannot ask for
+// one that finds no gap. A location is about 2 KB, and the outline of a tally
+// of 25,000 locations under 100 KB.
+const PIECE_MAX = 2 ** 20;
 
 // Reads {"versions":[{...,"locations":[{...}, ...],...}, ...]} one location at
-// a time: a list directly inside a version is its locations. Every byte
-// compared is ASCII, which no part of a longer UTF-8 character equals.
+// a time: a list directly inside a version is its locations. The outline is
+// the file with {} for each location read, so one parse of it refuses every
+// fault between them. Every byte compared is ASCII, which no part of a longer
+// UTF-8 character equals.
 function read(bytes) {
-  const VERSION = 3, LOCATIONS = 4, LOCATION = 5;
+  const LIST = 4, LOCATION = 5;
+  const lists = [];
   let depth = 0;
   let quoted = false;
-  let inLocations = false;
+  let inList = false;
   let from = 0;
-  let shell = "";
-  // What left this version while it was read.
-  let over = {};
-  let paths = new Map();
+  let outline = "";
+  const piece = (to) => {
+    if (outline.length + to - from > PIECE_MAX) throw new Error("too long");
+    return bytes.toString("utf8", from, to);
+  };
   for (let at = 0; at < bytes.length; at += 1) {
     const byte = bytes[at];
     if (quoted) {
@@ -156,40 +165,45 @@ function read(bytes) {
     } else if (byte === QUOTE) quoted = true;
     else if (byte === OPEN || byte === OPEN_LIST) {
       depth += 1;
-      if (depth === VERSION && byte === OPEN) {
+      if (depth === LIST && byte === OPEN_LIST) {
+        inList = true;
+        // over takes what leaves the version while it is read.
+        lists.push({ count: 0, over: {}, paths: new Map() });
+      } else if (depth === LOCATION && inList) {
+        outline += piece(at);
         from = at;
-        shell = "";
-        over = {};
-        paths = new Map();
-      } else if (depth === LOCATIONS && byte === OPEN_LIST) {
-        inLocations = true;
-        shell += bytes.toString("utf8", from, at + 1);
-      } else if (depth === LOCATION && inLocations) from = at;
-    } else if (byte === CLOSE || byte === CLOSE_LIST) {
-      if (depth === LOCATION && inLocations) {
-        const location = JSON.parse(bytes.toString("utf8", from, at + 1));
-        if (!Array.isArray(location.frames) || !counts(location, LOCATION_COUNTS)) throw new Error("not a location");
-        paths.set(keyOf(location.frames), location);
-        trim(over, paths, slack);
-      } else if (depth === LOCATIONS && inLocations) {
-        inLocations = false;
-        from = at;
-      } else if (depth === VERSION && byte === CLOSE) {
-        const one = JSON.parse(shell + bytes.toString("utf8", from, at + 1));
-        if (typeof one.version !== "string" || !Array.isArray(one.locations) || !counts(one, VERSION_COUNTS))
-          throw new Error("not a version");
-        if (one.dropped && !counts(one.dropped, DROPPED_COUNTS)) throw new Error("not a version");
-        delete one.locations;
-        if (over.dropped && one.dropped)
-          for (const name of DROPPED_COUNTS) one.dropped[name] += over.dropped[name];
-        else if (over.dropped) one.dropped = over.dropped;
-        versions.set(one.version, one);
-        locations.set(one.version, paths);
       }
+    } else if (byte === CLOSE || byte === CLOSE_LIST) {
+      if (depth === LOCATION && inList) {
+        const list = lists.at(-1);
+        const location = JSON.parse(piece(at + 1));
+        if (!Array.isArray(location.frames) || !counts(location, LOCATION_COUNTS)) throw new Error("not a location");
+        const key = keyOf(location.frames);
+        if (list.paths.has(key)) throw new Error("a location twice");
+        list.paths.set(key, location);
+        list.count += 1;
+        trim(list.over, list.paths, slack);
+        outline += "{}";
+        from = at + 1;
+      } else if (depth === LIST) inList = false;
       depth -= 1;
     }
   }
-  if (depth !== 0 || quoted) throw new Error("cut short");
+  const saved = JSON.parse(outline + piece(bytes.length)).versions;
+  if (!Array.isArray(saved) || saved.length !== lists.length) throw new Error("not a tally");
+  for (const [at, one] of saved.entries()) {
+    const { count, over, paths } = lists[at];
+    if (typeof one?.version !== "string" || !Array.isArray(one.locations) || !counts(one, VERSION_COUNTS))
+      throw new Error("not a version");
+    if (one.locations.length !== count) throw new Error("not a list of locations");
+    if (one.dropped && !counts(one.dropped, DROPPED_COUNTS)) throw new Error("not a version");
+    delete one.locations;
+    if (over.dropped && one.dropped)
+      for (const name of DROPPED_COUNTS) one.dropped[name] += over.dropped[name];
+    else if (over.dropped) one.dropped = over.dropped;
+    versions.set(one.version, one);
+    locations.set(one.version, paths);
+  }
 }
 try {
   read(fs.readFileSync(path));

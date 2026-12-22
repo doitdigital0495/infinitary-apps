@@ -223,6 +223,32 @@ describe("the per-version freeze tally", () => {
     next.stop();
   });
 
+  // A summary says its locations and what was dropped add up to the version's
+  // counts, so a list with a hole in it must not pass for a whole one.
+  it.each([
+    [
+      "an entry that is no location",
+      (list: string) => list.replace('},{"frames', '},null,{"frames'),
+    ],
+    ["no comma between two locations", (list: string) => list.replace('},{"frames', '}{"frames')],
+    ["one location twice", (list: string) => list.replace(/(\{"frames.*?"late":0\})/, "$1,$1")],
+    ["a version that is none", (list: string) => list.replace("[{", "[null,{")],
+    ["bytes after its end", (list: string) => `${list}\0\0`],
+  ])("starts empty from a file with %s", async (_, damage) => {
+    const path = join(scratchDir("infinitary-freeze-tally-damaged-"), "freeze-tally.json");
+    const old = new FreezeTally(path, OLD, build(OLD));
+    old.add(stall(1, FEED, 180));
+    old.add(stall(2, TASK_NAME, 120));
+    old.stop();
+    const whole = readFileSync(path, "utf8");
+    const damaged = damage(whole);
+    expect(damaged).not.toBe(whole);
+    writeFileSync(path, damaged);
+    const next = new FreezeTally(path, NEXT);
+    expect(await next.takeEarlier()).toEqual([]);
+    next.stop();
+  });
+
   // INF-10149, the captain's pick: written whole on the main thread every
   // minute, alpha.131's 8 MB tally held it up to 120 ms on an efficiency core.
   it("leaves the main thread out of writing the tally: its own thread writes each minute's whole file", () => {

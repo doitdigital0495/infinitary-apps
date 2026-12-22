@@ -210,6 +210,7 @@ In Electron every thread's JavaScript objects share one 4 GB region, however muc
 A long-running app's region is split into many small gaps, so a thread that builds a whole large file as one string can end the app from a heap of its own of under 100 MB.
 The tally and the pass record are therefore never one string: each is read as bytes, which live outside the region, and each location or pass is parsed and written on its own, through a temporary file renamed over the old one.
 A large tally an earlier version left is read the same way and cut to the bound as it is read.
+A tally damaged anywhere, such as one with a hole in its list of locations, starts empty, and no piece of it over 1 MB is ever made a string.
 
 ## The first mate's offer
 

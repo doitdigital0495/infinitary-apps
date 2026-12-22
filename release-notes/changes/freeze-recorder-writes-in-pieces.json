@@ -3,10 +3,10 @@
     {
       "id": "freeze-recorder-writes-in-pieces",
       "kind": "fix",
-      "title": "Alpha builds no longer stop by themselves after running for a while",
+      "title": "Saving the record of slow moments no longer closes an alpha build",
       "body": "In an alpha build, the app's own record of slow moments grew without a limit, and saving it could close the whole app after hours of use. The record now stays small and is saved a little at a time.",
       "area": "other",
-      "noPicture": "The app stays open where it used to close by itself; no view looks different.",
+      "noPicture": "The app stays open while it saves this record; no view looks different.",
       "provenance": { "origin": "change" }
     }
   ],

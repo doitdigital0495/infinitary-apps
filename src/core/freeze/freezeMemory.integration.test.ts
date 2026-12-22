@@ -20,6 +20,9 @@ const VERSION = "0.8.19-alpha.9001";
 // Each case writes a file of 27 or 50 MB and starts one Node process; the
 // slower one's fastest measured run is 1.5 s (docs/test-cohorts.md, "Budgets").
 vi.setConfig({ testTimeout: 10_000 });
+// A recorder that never writes its file keeps its process waiting for it: the
+// process ends before the test does, so no process outlives its scratch folder.
+const PROCESS_MS = 8_000;
 
 let dir: string;
 beforeAll(async () => {
@@ -52,18 +55,16 @@ async function runSmall(name: string, source: string, path: string): Promise<str
   const child = spawn(process.execPath, [`--max-old-space-size=${HEAP_MB}`, entry, path], {
     env: hostEnv(),
     stdio: ["ignore", "ignore", "pipe"],
+    timeout: PROCESS_MS,
+    killSignal: "SIGKILL",
   });
   let said = "";
   child.stderr.on("data", (chunk) => {
     said += chunk;
   });
-  try {
-    const [code, signal] = await once(child, "close");
-    const fatal = /FATAL ERROR: .*/.exec(said)?.[0] ?? said;
-    return code === 0 ? "ended well" : `${code ?? signal}: ${fatal}`;
-  } finally {
-    child.kill("SIGKILL");
-  }
+  const [code, signal] = await once(child, "close");
+  const fatal = /FATAL ERROR: .*/.exec(said)?.[0] ?? said;
+  return code === 0 ? "ended well" : `${code ?? signal}: ${fatal}`;
 }
 
 describe("the freeze recorder's files in a heap smaller than they are", () => {
