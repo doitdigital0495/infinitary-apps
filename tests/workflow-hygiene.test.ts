@@ -29,10 +29,16 @@ type Permissions = string | Record<string, string>;
 type Job = {
   steps?: Step[];
   uses?: string;
+  with?: Record<string, unknown>;
   permissions?: Permissions;
   defaults?: { run?: { "working-directory"?: string } };
 };
-type Workflow = { permissions?: Permissions; jobs: Record<string, Job> };
+type Input = { required?: boolean; default?: unknown };
+type Workflow = {
+  on?: { workflow_call?: { inputs?: Record<string, Input> | null } | null } | string | string[];
+  permissions?: Permissions;
+  jobs: Record<string, Job>;
+};
 
 const LEVELS = ["none", "read", "write"];
 // GitHub's token scopes, which `read-all` and `write-all` set together.
@@ -84,6 +90,25 @@ function permissionGaps(grant: Permissions | undefined, callee: Workflow): strin
   return gaps;
 }
 
+/**
+ * Each input a call passes that the called workflow does not declare under
+ * `workflow_call`, and each one it requires that the call leaves out. GitHub
+ * refuses the caller's whole run at startup for either, before any job runs
+ * ("Invalid input, brand is not defined in the referenced workflow"); an input
+ * declared only under `workflow_dispatch` does not count.
+ */
+function inputGaps(passed: Record<string, unknown> | undefined, callee: Workflow): string[] {
+  const on = typeof callee.on === "object" && !Array.isArray(callee.on) ? callee.on : {};
+  const declared = on.workflow_call?.inputs ?? {};
+  const given = Object.keys(passed ?? {});
+  return [
+    ...given.filter((name) => !(name in declared)).map((name) => `passes ${name}, not declared`),
+    ...Object.entries(declared)
+      .filter(([name, input]) => input?.required === true && !given.includes(name))
+      .map(([name]) => `leaves out required ${name}`),
+  ];
+}
+
 const load = (file: string) => loadYamlFile(`.github/workflows/${file}`) as Workflow;
 /**
  * Whether a shell script runs electron-builder to make more than an unpacked
@@ -117,6 +142,7 @@ const calls = workflows.flatMap((file) => {
             caller: `${file}:${id}`,
             callee: job.uses.slice(LOCAL.length),
             grant: job.permissions ?? workflow.permissions,
+            inputs: job.with,
           },
         ]
       : [],
@@ -175,6 +201,35 @@ describe("every workflow", () => {
     );
     for (const { caller, callee, grant } of calls)
       expect(permissionGaps(grant, load(callee)), `${caller} -> ${callee}`).toEqual([]);
+  });
+
+  it("passes every workflow it calls only the inputs that workflow declares for a call", () => {
+    expect(calls.map(({ caller, callee }) => `${caller} -> ${callee}`)).toEqual(
+      expect.arrayContaining([
+        "fork-release.yml:linux -> linux-packages.yml",
+        "fork-release.yml:windows -> windows.yml",
+        "fork-release.yml:android-checks -> android.yml",
+      ]),
+    );
+    const gaps = calls.flatMap(({ caller, callee, inputs }) =>
+      inputGaps(inputs, load(callee)).map((gap) => `${caller} -> ${callee} ${gap}`),
+    );
+    expect(gaps).toEqual([]);
+  });
+
+  it("refuses a call passing an input declared only for a manual run, or leaving out a required one", () => {
+    const callee: Workflow = {
+      on: {
+        workflow_call: { inputs: { ref: { required: true }, hosted: { default: false } } },
+      },
+      jobs: {},
+    };
+    expect(inputGaps({ ref: "abc", hosted: true }, callee)).toEqual([]);
+    expect(inputGaps({ ref: "abc", brand: true }, callee)).toEqual(["passes brand, not declared"]);
+    expect(inputGaps({ hosted: true }, callee)).toEqual(["leaves out required ref"]);
+    expect(inputGaps({ ref: "abc" }, { on: { workflow_call: null }, jobs: {} })).toEqual([
+      "passes ref, not declared",
+    ]);
   });
 
   it("refuses a caller that grants a called job less than it asks for", () => {
