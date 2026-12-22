@@ -699,6 +699,7 @@ A failed batch still needs a repair.
   On a GitHub branch with a merge queue of its own, the attempt turns on GitHub's auto-merge for the approved version, which adds it to that queue instead of merging it, and the approval waits on `host-queue` with no card and no wake.
   The host reads the queue again at most five minutes apart, before any gate above, and sends nothing meanwhile; GitHub's merge spends the approval, and a version GitHub removed waits on `host-removed` until a declared repair, the crewmate's answer to the removal or the captain's click sends one again.
   A version a person or the project's own automation took out on purpose waits on `host-held`, wakes only the first mate, once, and is never sent again under that approval: no answer sends it, and it merges if the project puts it back.
+  Before the first send the host makes on its own, it reads the same facts, so a version the queue already holds is recorded as the queue's and one just taken out is not put back.
   Auto-merge the app turned on is turned off once the approval stops covering the pull request's version ([the forge seam](forge.md), "The host's merge queue").
 - **A review the host requires (INF-8759).**
   When the host holds the approved pull request for a person's review - an approval its rules require, or a reviewer's changes request - the approval waits on `review` in place of the branch-rules wait `protected`, with no card.

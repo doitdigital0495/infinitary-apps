@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "kept-merge-first-queue-read",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "An approved merge no longer goes back into a GitHub merge queue it was just taken out of",
+      "body": "Before the app first sends an approved pull request to GitHub's merge queue on its own, it now reads how that version last left the queue. A version someone took out on purpose waits for your project, and one GitHub removed waits for its crewmate to look. Your own click on a merge card still sends it.",
+      "noPicture": "This changes what the app sends to GitHub, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
