@@ -327,7 +327,8 @@ The artwork source is `packaging/build/dmg-background.svg`, with literal colors 
   Chosen for its thin, even stroke that matches the wireframe character.
   Used sparingly: controls on the voice input (x / check / arrow-up), card actions, settings rows.
 - No icon font, no emoji, no unicode-as-icon (except keybind glyphs ⌥ ⌘ ⇧ in KeyCap, which are legitimate keyboard symbols).
-- **App icon:** `assets/app-icon.svg` — the prompt: a violet speech bubble (`#6f55f0`) holding a white arrow and a green cursor (`#7df0bd`), the sign a terminal shows, on a flat near-black tile (`#121212`). You talk, and code happens.
+- **App icon:** `assets/app-icon.svg` — the prompt: a violet speech bubble (`#6f55f0`) holding a white arrow and a green cursor (`#7df0bd`), the sign a terminal shows, on a flat near-black tile (`#121212`).
+  You talk, and code happens.
   Its lines are bold so it holds at 16–24 px beside other apps: the arrow and cursor are 90 of the 1024 base, and the bubble spans 68% of the tile.
   These colors are the logo's own, never tokens: nothing in the app's window takes them.
   Keep the background a `rect` and the mark flat `path` shapes: `scripts/render-tray-icon.mjs` draws the mark alone for the Linux top bar by dropping everything else.
