@@ -214,12 +214,13 @@ for (const runtime of READER_RUNTIMES) {
     // runs, the notes list set to Always allow still asks, since its server is MCP.
     expect(listed).toContain('"name":"Notes"');
     // The bare list counts each group's actions by rule and names none (docs/integrations.md).
-    const counts = { actions: 1, never: 0, closed: 0 };
+    // The notes server's reads are its two read-only tools and the read of its one resource.
+    const counts = { never: 0, closed: 0 };
     expect(rosterGroups(listed)).toEqual({
-      "Stand-in": [{ group: "read", ...counts, allow: 1, ask: 0 }],
+      "Stand-in": [{ group: "read", actions: 1, ...counts, allow: 1, ask: 0 }],
       Notes: [
-        { group: "read", ...counts, allow: 0, ask: 1 },
-        { group: "change", ...counts, allow: 0, ask: 1 },
+        { group: "read", actions: 3, ...counts, allow: 0, ask: 3 },
+        { group: "change", actions: 1, ...counts, allow: 0, ask: 1 },
       ],
     });
     expect(listed).toContain("this task reads words strangers can write");
