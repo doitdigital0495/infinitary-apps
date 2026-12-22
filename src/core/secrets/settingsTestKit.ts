@@ -140,6 +140,7 @@ export const ask = (
 export function commandElsewhere(f: Fixture, task: string, options: { reachable: boolean }) {
   const context = {
     task,
+    // i18n-exempt: a test computer's stand-in name, never shown to a person
     computer: { id: `computer-of-${task}`, label: "Build Mac", inPlace: true as const },
   };
   return new SecretUsesThere({
