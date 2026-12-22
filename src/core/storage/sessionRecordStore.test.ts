@@ -135,6 +135,42 @@ describe("the Claude seat's transcript copy", () => {
     expect(held.partial.buffer.byteLength).toBeLessThan(Buffer.byteLength(written));
   });
 
+  // Attaching a session parsed its whole transcript to find one line and held
+  // that parse for as long as the session was open: 80 MB for one live task.
+  it("finds the first entry a caller wants by a string it holds, with nothing of the copy held", () => {
+    const { transcripts, source } = setup();
+    const wanted = (entry: { type: string; scope?: unknown }) =>
+      entry.type === "system" && entry.scope !== "local";
+    const find = () => transcripts.find(SESSION, "notice", wanted);
+    expect(find()).toBeUndefined();
+    writeFileSync(
+      source,
+      line({ type: "user", uuid: "a", text: 'It says "notice" — résumé.' }) +
+        '{"type":"system","subtype":"notice", torn\n' +
+        line({ type: "system", subtype: "notice", scope: "local", uuid: "b" }),
+    );
+    transcripts.mirror(SESSION, source);
+    expect(find()).toBeUndefined();
+    // The file is read 1 MiB at a time: these put the entry across the first
+    // read's end, then a line longer than two reads before the next.
+    const reads = 1024 * 1024;
+    const across = { type: "system", subtype: "notice", uuid: "c", text: "é".repeat(200) };
+    const filler = (bytes: number) => {
+      const empty = line({ type: "user", text: "" }).length;
+      return line({ type: "user", text: "x".repeat(bytes - empty) });
+    };
+    const before = readFileSync(source).length;
+    appendFileSync(source, filler(reads - before - 20) + line(across) + filler(2 * reads + 5));
+    appendFileSync(source, line({ ...across, uuid: "d" }));
+    transcripts.mirror(SESSION, source);
+    expect(find()).toEqual(across);
+    expect(
+      transcripts.find(SESSION, "d", (entry) => entry.uuid === "d"),
+      "the entry after the long line",
+    ).toEqual({ ...across, uuid: "d" });
+    expect(transcripts.holdsParsed(SESSION)).toBe(false);
+  });
+
   // INF-2408 (the captain: "File a fix for later"): the seat reads what its
   // copy gained during a turn without holding the main thread, so the turn's
   // close has nothing left to parse. The copy it leaves must be the one a

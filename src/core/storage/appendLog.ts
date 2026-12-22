@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname } from "node:path";
+import { linesHolding } from "./lineScan";
 
 /**
  * One append-only JSON-lines file that a quit or crash may cut mid-line:
@@ -45,18 +46,12 @@ export class AppendLog {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
       throw error;
     }
-    const values: T[] = [];
-    for (const line of text.split("\n")) {
-      if (!line) continue;
-      let value: T | undefined;
-      try {
-        value = parse(JSON.parse(line));
-      } catch {
-        value = undefined;
-      }
-      if (value !== undefined) values.push(value);
-    }
-    return values;
+    return parsedLines(text.split("\n"), parse);
+  }
+
+  /** As `read`, of only the lines that hold `text` as a JSON string; no other line is parsed. */
+  readHolding<T>(text: string, parse: (value: unknown) => T | undefined): T[] {
+    return parsedLines(linesHolding(this.file, JSON.stringify(text)), parse);
   }
 
   /** Appends each value as its own line, synced before it returns. */
@@ -73,6 +68,21 @@ export class AppendLog {
       closeSync(fd);
     }
   }
+}
+
+function parsedLines<T>(lines: Iterable<string>, parse: (value: unknown) => T | undefined): T[] {
+  const values: T[] = [];
+  for (const line of lines) {
+    if (!line) continue;
+    let value: T | undefined;
+    try {
+      value = parse(JSON.parse(line));
+    } catch {
+      value = undefined;
+    }
+    if (value !== undefined) values.push(value);
+  }
+  return values;
 }
 
 /** Whether the file's last byte ends a line short of its newline: a stop cut it. */

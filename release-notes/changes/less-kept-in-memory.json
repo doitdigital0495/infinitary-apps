@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "less-kept-in-memory",
+      "kind": "fix",
+      "title": "The app uses less memory when many tasks are open",
+      "body": "The app kept a copy in memory of every answer it had given to open tasks on your other computers, and could keep the whole conversation of a task running on a Claude account. It now reads what it needs from disk when it needs it.",
+      "area": "other",
+      "noPicture": "The app holds less memory; no view looks different.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

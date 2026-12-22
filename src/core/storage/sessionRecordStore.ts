@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { appendFile, open } from "node:fs/promises";
 import { join } from "node:path";
+import { linesHolding } from "./lineScan";
 import { sidecarPathOf } from "./sessionReader";
 
 /**
@@ -188,6 +189,24 @@ export class SessionRecordStore {
       }
     }
     return copy;
+  }
+
+  /**
+   * The copy's first entry that holds `text` as a whole string and that
+   * `wanted` accepts, found without parsing the other lines or keeping any:
+   * for a session whose entries nothing else reads. A whole parse stays in
+   * memory for as long as its session is open.
+   */
+  find(
+    sessionId: string,
+    text: string,
+    wanted: (entry: SessionRecordEntry) => boolean,
+  ): SessionRecordEntry | undefined {
+    for (const line of linesHolding(this.transcriptPath(sessionId), JSON.stringify(text))) {
+      const entry = parseLines(line).find(wanted);
+      if (entry) return entry;
+    }
+    return undefined;
   }
 
   /**

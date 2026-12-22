@@ -25,8 +25,9 @@ import { followCompletions } from "../session/followCompletions";
 import type { SessionEvent } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
+import { ClaudeSessionRecord } from "./claudeSessionRecord";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
-import { encodeClaudeProjectDir } from "./claudeTranscript";
+import { ClaudeTranscriptLookup, encodeClaudeProjectDir } from "./claudeTranscript";
 import { createClaudeSessionFactory } from "./session";
 
 /**
@@ -244,6 +245,101 @@ describe("the crewmate's record (the session contract's step 6)", () => {
     }
     expect(store.holdsParsed(session.sessionId)).toBe(false);
     expect(store.holdsParsed(first)).toBe(false);
+  });
+  // A crewmate's attached session held its whole parsed transcript for one
+  // line of it, over 80 MB for one live task: it is searched instead.
+  it("resumes a crewmate on the model its client swapped out with nothing of its transcript parsed", async () => {
+    const configDir = scratchDir("infinitary-claude-swapped-client-");
+    const recordDir = scratchDir("infinitary-claude-swapped-record-");
+    const store = new SessionRecordStore(recordDir);
+    const sessionId = "0b7e3a52-5f1c-4c7e-9d3a-2f6b8e1c4a90";
+    const client = join(
+      configDir,
+      "projects",
+      encodeClaudeProjectDir(baseSpec.cwd),
+      `${sessionId}.jsonl`,
+    );
+    mkdirSync(dirname(client), { recursive: true });
+    const notice = (scope: string, originalModel: string) => ({
+      type: "system",
+      subtype: "model_refusal_fallback",
+      uuid: `notice-${scope}`,
+      scope,
+      originalModel,
+      fallbackModel: "claude-opus-4-8",
+    });
+    writeFileSync(
+      client,
+      [
+        { type: "user", uuid: "u1", message: { role: "user", content: "Count the rivets." } },
+        // A subagent's own swap leaves the session's model as it was.
+        notice("local", "claude-haiku-4-5"),
+        notice("session", "claude-opus-5-5"),
+      ]
+        .map((entry) => `${JSON.stringify(entry)}\n`)
+        .join(""),
+    );
+    const { factory, harness } = scriptedQuery({
+      onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+    });
+    const session = await scriptedClaudeFactory({
+      configDir,
+      query: factory,
+      records: () => store,
+    }).open(
+      codingSpec({
+        binding: { backend: "claude", accountId: "acct_claude" },
+        cwd: baseSpec.cwd,
+        recordDir,
+        resume: { backend: "claude", sessionId },
+      }),
+    );
+    try {
+      await session.prompt("Carry on.");
+      expect(harness().options.resume).toBe(sessionId);
+      expect(harness().options.model).toBe("claude-opus-5-5");
+      expect(store.has(sessionId)).toBe(true);
+      expect(store.holdsParsed(sessionId)).toBe(false);
+    } finally {
+      session.dispose();
+      await session.closed();
+    }
+  });
+  it("finds an input a crewmate's transcript recorded with nothing of it parsed", async () => {
+    const configDir = scratchDir("infinitary-claude-input-client-");
+    const store = new SessionRecordStore(scratchDir("infinitary-claude-input-record-"));
+    const transcripts = new ClaudeTranscriptLookup(configDir, baseSpec.cwd);
+    const sessionId = "6c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f";
+    const client = transcripts.expectedPath(sessionId);
+    mkdirSync(dirname(client), { recursive: true });
+    const prompt = "11111111-2222-4333-8444-000000000001";
+    const steer = "11111111-2222-4333-8444-000000000002";
+    const named = "11111111-2222-4333-8444-000000000003";
+    writeFileSync(
+      client,
+      [
+        { type: "user", uuid: prompt, message: { role: "user", content: "Count the rivets." } },
+        { type: "attachment", uuid: "a1", attachment: { source_uuid: steer } },
+        // An entry that only follows a message is not that message.
+        { type: "assistant", uuid: "a2", parentUuid: named },
+      ]
+        .map((entry) => `${JSON.stringify(entry)}\n`)
+        .join(""),
+    );
+    const record = new ClaudeSessionRecord(
+      store,
+      transcripts,
+      { now: () => 0, register: () => () => {} },
+      () => {},
+    );
+    expect(await record.hasRecordedInput(sessionId, prompt)).toBe(true);
+    expect(await record.hasRecordedInput(sessionId, steer)).toBe(true);
+    expect(await record.hasRecordedInput(sessionId, named)).toBe(false);
+    expect(store.holdsParsed(sessionId)).toBe(false);
+    // A seat's entries are held already: the same answers come from them.
+    store.index(sessionId);
+    expect(await record.hasRecordedInput(sessionId, steer)).toBe(true);
+    expect(await record.hasRecordedInput(sessionId, named)).toBe(false);
   });
   it("copies the turn into its task's record, and on each tick the tail the client wrote after it", async () => {
     const configDir = scratchDir("infinitary-claude-coding-record-");
