@@ -151,6 +151,11 @@ export class ObserveService {
     return [(await this.firstmate(usage.get(FIRSTMATE_SESSION_ID), live, true)).summary, ...crew];
   }
 
+  /** The parsed sessions held now, reading nothing; for the memory reading. */
+  heldSessions(): unknown[] {
+    return [...this.reads.values()].map((read) => read.parsed);
+  }
+
   /**
    * Only the selected session needs turns. Its detail supplies the list's
    * metadata too while unchanged; a summary-only cache is upgraded on selection.

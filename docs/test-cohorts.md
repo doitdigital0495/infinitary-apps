@@ -144,6 +144,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 
 | File | Depends on | Budget |
 | --- | --- | --- |
+| `src/core/freeze/heldBytes.integration.test.ts` | a Vite build of the size count, and Electron started as Node parsing 25 MB of transcript copies and forcing its collections | 30 s (Linux fastest case 0.7 s, after the build) |
 | `src/core/freeze/freezeMemory.integration.test.ts` | a Node process with a 40 MB heap running the freeze recorder on a 27 or 50 MB file the test writes, after a Vite build of the recorder | 10 s (Linux fastest per case 0.6 s, 1.5 s for the tally) |
 | `src/core/freeze/freezeRecorder.integration.test.ts` | a worker thread watching the test's own main thread on the real clock, which the test holds busy and waiting, once after loading 30 MB of source | 10 s (Mac fastest per case 1.1 s, 1.4 s with the source) |
 | `tests/scale-check.test.ts` | a record of the captain's size seeded through the app's writers (3,400 closed tasks, then 13,600), and the first mate, the crew's minute pass and the board read over it | 300 s (Mac fastest 33 s, on a loaded host) |

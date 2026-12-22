@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "memory-log-cache-sizes",
+      "reason": "Alpha builds add cache sizes and two heap figures to their local memory log, for finding what fills the app's memory; nobody using the app sees a change."
+    }
+  ]
+}

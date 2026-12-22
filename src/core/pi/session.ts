@@ -162,6 +162,11 @@ export type PiSessionDeps = {
   }) => Promise<BashOutcome>;
   /** A summary request's provider timeout; `SUMMARY_TIMEOUT_MS` unless a test shortens it. */
   summaryTimeoutMs?: number;
+  /**
+   * Filled with every open session, each leaving when it closes, for the
+   * memory reading; absent keeps none.
+   */
+  openSessions?: Set<{ heldEntries(): readonly unknown[] }>;
 };
 
 /** Pi's coding set: the full toolset a crewmate gets - its worktree is the isolation. */
@@ -288,7 +293,10 @@ const PI_PICTURE_NOTE = /^\[Image\b.*\]$/;
 export const PAST_WINDOW_TEXT =
   "This conversation and its next message do not fit the model's context window, even after shortening it, so the request was not sent.";
 
-class PiOneShotSession implements ModelSession {
+/** A Pi session with the entries it holds in memory, for the memory reading. */
+type HoldingSession = ModelSession & { heldEntries(): readonly unknown[] };
+
+class PiOneShotSession implements HoldingSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
   private asked = false;
   private disposed = false;
@@ -391,6 +399,10 @@ class PiOneShotSession implements ModelSession {
     this.markClosed();
   }
 
+  heldEntries(): readonly unknown[] {
+    return this.session.sessionManager.getEntries();
+  }
+
   closed(): Promise<void> {
     return this.closedPromise;
   }
@@ -406,7 +418,7 @@ class PiOneShotSession implements ModelSession {
  * the next prompt. A local binding (the dev local seat) gets bounded
  * compaction and terminal failures, empty answers included.
  */
-class PiRollingSession implements ModelSession {
+class PiRollingSession implements HoldingSession {
   readonly controlProfile = PI_CONTROL_PROFILE;
   /** The failure an `abort(failure)` asked the cut turn to report. */
   private failure: string | undefined;
@@ -1015,6 +1027,10 @@ class PiRollingSession implements ModelSession {
       .catch(this.failClosed);
   }
 
+  heldEntries(): readonly unknown[] {
+    return this.session.sessionManager.getEntries();
+  }
+
   closed(): Promise<void> {
     return this.closedPromise;
   }
@@ -1269,7 +1285,7 @@ async function openOneShot(
   deps: PiSessionDeps,
   spec: SessionSpec,
   runtime: ModelRuntime,
-): Promise<ModelSession> {
+): Promise<HoldingSession> {
   const request = spec.bounds?.request;
   const sessionManager = SessionManager.inMemory(spec.cwd);
   const custom = Boolean(spec.model && isCustomApiProvider(spec.model.provider));
@@ -1416,7 +1432,7 @@ async function openRolling(
   spec: SessionSpec,
   record: Extract<SessionSpec["shape"], { turns: "rolling" }>["record"],
   binding: Extract<SessionSpec["binding"], { backend: "pi" }>,
-): Promise<ModelSession> {
+): Promise<HoldingSession> {
   const local = binding.local === true;
   const custom = Boolean(spec.model && isCustomApiProvider(spec.model.provider));
   const request = spec.bounds?.request;
@@ -1510,7 +1526,7 @@ async function openCoding(
   binding: Extract<SessionSpec["binding"], { backend: "pi" }>,
   staged: string | undefined,
   ownTools: readonly ToolDefinition[] = [],
-): Promise<ModelSession> {
+): Promise<HoldingSession> {
   const request = spec.bounds?.request;
   const sessionFile = record.resume?.backend === "pi" ? record.resume.sessionFile : undefined;
   const sessionManager = sessionFile
@@ -1656,88 +1672,98 @@ async function openCoding(
  * change them together.
  */
 export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
+  const openSession = async (spec: SessionSpec): Promise<HoldingSession> => {
+    if (spec.machine !== LOCAL_MACHINE_ID) {
+      throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);
+    }
+    const originalBinding = spec.binding;
+    // A Codex crewmate's web search runs on its own account's runtime as
+    // it came, so the crewmate's speed choice never rides the search.
+    const searchModel = servesCodexSearch(spec) ? spec.model : undefined;
+    const searchTools =
+      searchModel && originalBinding.backend === "pi"
+        ? [
+            createWebSearchTool((query, signal) =>
+              runCodexSearch(
+                {
+                  open: factory.open,
+                  runtime: originalBinding.runtime,
+                  ...(originalBinding.accountId ? { accountId: originalBinding.accountId } : {}),
+                  machine: spec.machine,
+                  owner: spec.owner,
+                  model: searchModel,
+                  cwd: spec.cwd,
+                },
+                query,
+                signal,
+              ),
+            ),
+          ]
+        : [];
+    if (originalBinding.backend === "pi") {
+      spec = {
+        ...spec,
+        binding: {
+          ...originalBinding,
+          runtime: speedRuntime(
+            originalBinding.runtime,
+            spec,
+            deps.speedCapabilities ?? (() => undefined),
+          ),
+        },
+      };
+    }
+    const binding = spec.binding;
+    if (binding.backend !== "pi") {
+      throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
+    }
+    if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
+      throw new Error("A Pi session cannot steer the way this session needs.");
+    }
+    if (spec.builtins === "coding") {
+      if (spec.shape.turns !== "rolling") {
+        throw new Error("A Pi session serves the coding built-ins on a rolling session only.");
+      }
+      // The runbook skills and the person's plugins are staged in this
+      // session's own folder beside its record, held until it closes
+      // (INF-2054): Pi reads them where it was told they are for as long
+      // as it runs.
+      const staging =
+        spec.runbookSkills || spec.personalResources
+          ? await claimStagingFolder(spec.shape.record.dir)
+          : undefined;
+      try {
+        const session = await openCoding(
+          deps,
+          spec,
+          spec.shape.record,
+          binding,
+          staging?.dir,
+          searchTools,
+        );
+        if (staging) void session.closed().then(staging.release, staging.release);
+        return session;
+      } catch (caught) {
+        staging?.release();
+        throw caught;
+      }
+    }
+    return spec.shape.turns === "rolling"
+      ? openRolling(deps, spec, spec.shape.record, binding)
+      : openOneShot(deps, spec, binding.runtime);
+  };
   const factory: SessionFactory = {
     backend: "pi",
     controlProfile: PI_CONTROL_PROFILE,
     open: async (spec) => {
-      if (spec.machine !== LOCAL_MACHINE_ID) {
-        throw new Error(`A Pi session cannot run on machine ${spec.machine}.`);
+      const session = await openSession(spec);
+      const open = deps.openSessions;
+      if (open) {
+        open.add(session);
+        const leave = () => void open.delete(session);
+        void session.closed().then(leave, leave);
       }
-      const originalBinding = spec.binding;
-      // A Codex crewmate's web search runs on its own account's runtime as
-      // it came, so the crewmate's speed choice never rides the search.
-      const searchModel = servesCodexSearch(spec) ? spec.model : undefined;
-      const searchTools =
-        searchModel && originalBinding.backend === "pi"
-          ? [
-              createWebSearchTool((query, signal) =>
-                runCodexSearch(
-                  {
-                    open: factory.open,
-                    runtime: originalBinding.runtime,
-                    ...(originalBinding.accountId ? { accountId: originalBinding.accountId } : {}),
-                    machine: spec.machine,
-                    owner: spec.owner,
-                    model: searchModel,
-                    cwd: spec.cwd,
-                  },
-                  query,
-                  signal,
-                ),
-              ),
-            ]
-          : [];
-      if (originalBinding.backend === "pi") {
-        spec = {
-          ...spec,
-          binding: {
-            ...originalBinding,
-            runtime: speedRuntime(
-              originalBinding.runtime,
-              spec,
-              deps.speedCapabilities ?? (() => undefined),
-            ),
-          },
-        };
-      }
-      const binding = spec.binding;
-      if (binding.backend !== "pi") {
-        throw new Error(`A Pi session cannot serve a ${binding.backend} binding.`);
-      }
-      if (!admits(PI_CONTROL_PROFILE, spec.needs)) {
-        throw new Error("A Pi session cannot steer the way this session needs.");
-      }
-      if (spec.builtins === "coding") {
-        if (spec.shape.turns !== "rolling") {
-          throw new Error("A Pi session serves the coding built-ins on a rolling session only.");
-        }
-        // The runbook skills and the person's plugins are staged in this
-        // session's own folder beside its record, held until it closes
-        // (INF-2054): Pi reads them where it was told they are for as long
-        // as it runs.
-        const staging =
-          spec.runbookSkills || spec.personalResources
-            ? await claimStagingFolder(spec.shape.record.dir)
-            : undefined;
-        try {
-          const session = await openCoding(
-            deps,
-            spec,
-            spec.shape.record,
-            binding,
-            staging?.dir,
-            searchTools,
-          );
-          if (staging) void session.closed().then(staging.release, staging.release);
-          return session;
-        } catch (caught) {
-          staging?.release();
-          throw caught;
-        }
-      }
-      return spec.shape.turns === "rolling"
-        ? openRolling(deps, spec, spec.shape.record, binding)
-        : openOneShot(deps, spec, binding.runtime);
+      return session;
     },
   };
   return factory;

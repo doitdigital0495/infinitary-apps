@@ -544,6 +544,11 @@ export class SessionFollower {
     return { entries: this.entries(), generation: this.generation, file: { ino, size } };
   }
 
+  /** The entries held now, reading nothing; for the memory reading. */
+  heldEntries(): readonly JsonRecord[] {
+    return this.entries();
+  }
+
   private entries(): readonly JsonRecord[] {
     return this.claude ? this.claude.entries() : this.pi;
   }

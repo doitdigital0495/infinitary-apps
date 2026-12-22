@@ -162,6 +162,14 @@ export class CrewTranscripts {
     return transcript;
   }
 
+  /** The followed sessions' entries and the built transcripts held now, reading nothing. */
+  held(): { followedSessions: unknown[]; builtTranscripts: unknown[] } {
+    return {
+      followedSessions: [...this.followed.values()].map((follower) => follower.heldEntries()),
+      builtTranscripts: [...this.built.values()],
+    };
+  }
+
   /**
    * The transcript `of` just answered, as the lines from the first one that
    * moved since `base`, one of its task's latest few; null when `base` is

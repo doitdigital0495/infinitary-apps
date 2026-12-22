@@ -13,6 +13,29 @@ import { TaskService } from "./taskService";
  */
 
 describe("the task protocol (task-system P3)", () => {
+  // INA-450: the memory reading counts the board's rows and must not rebuild it.
+  it("counts the rows it holds without building or refreshing the board", () => {
+    const posture = vi.fn((): WorkPosture => ({ state: "idle", reason: "captain" }));
+    const f = taskProtocolFixture({ workPosture: posture });
+    try {
+      f.tasks.create({ id: "first", title: "Cut the memory use", prompt: "", repoId: "r1" });
+      posture.mockClear();
+      expect(f.protocol.heldRows()).toBe(0);
+      expect(posture).not.toHaveBeenCalled();
+      f.protocol.board();
+      expect(f.protocol.heldRows()).toBe(1);
+      f.tasks.create({ id: "second", title: "Record the cache sizes", prompt: "", repoId: "r1" });
+      posture.mockClear();
+      expect(f.protocol.heldRows()).toBe(1);
+      expect(posture).not.toHaveBeenCalled();
+      f.protocol.board();
+      expect(f.protocol.heldRows()).toBe(2);
+    } finally {
+      f.protocol.dispose();
+      f.db.close();
+    }
+  });
+
   // INF-2255: projects() rebuilt full task views for counts even after a
   // warm board had already derived exactly those counts.
   it("serves project counts through the current board without rebuilding unchanged views", () => {

@@ -1,4 +1,11 @@
-import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
@@ -78,6 +85,34 @@ function claudeJsonl(sessionId: string, cwd: string): string {
 }
 
 describe("ObserveService", () => {
+  // INA-450: the memory reading sizes the parsed sessions Observe holds and must read nothing.
+  it("hands the memory reading its parsed sessions, reading nothing the session gained since", async () => {
+    const root = scratchDir("infinitary-observe-held-");
+    const file = join(root, "session.jsonl");
+    writeFileSync(file, claudeJsonl("5a1d2c3e-0f00-4bcd-8e11-2a6f0c9d7b10", root));
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true });
+    const settings = new SettingsStore(db);
+    settings.setFirstmateSessionFile(file);
+    const service = new ObserveService({
+      enabled: true,
+      db,
+      tasks,
+      settings,
+      repos: new RepoRegistry(db, join(root, "fleet-unused")),
+    });
+    try {
+      expect(service.heldSessions()).toEqual([]);
+      const { turns } = await service.detail(FIRSTMATE_SESSION_ID);
+      appendFileSync(file, claudeJsonl("5a1d2c3e-0f00-4bcd-8e11-2a6f0c9d7b10", root));
+      const held = service.heldSessions();
+      expect(held).toHaveLength(1);
+      expect(held[0]).toMatchObject({ turns });
+    } finally {
+      db.close();
+    }
+  });
+
   it("lists the orchestrator and every crewmate with usage totals from usage_events", async () => {
     const root = scratchDir("infinitary-observe-");
     const fmDir = join(root, "firstmate", "sessions");

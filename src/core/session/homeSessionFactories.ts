@@ -9,11 +9,13 @@ import {
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { type HeldCaches, heldTranscriptCopies } from "../freeze/heldCaches";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import { claudeStoreDirOf } from "../quota/homeQuota";
+import { sessionRecordStores } from "../storage/sessionRecordStore";
 import { BoundsWatcher, type SessionClock } from "./bounds";
 import type { SessionFactories } from "./session";
 
@@ -44,7 +46,7 @@ export function startHomeSessionFactories({
   addBypassCard,
   resolveWorkSettings,
 }: {
-  paths: Pick<AppPaths, "piAgentDir">;
+  paths: Pick<AppPaths, "piAgentDir" | "firstmateClaudeDir">;
   version: string;
   clock: SessionClock;
   jobs: Pick<JobManager, "run">;
@@ -62,19 +64,31 @@ export function startHomeSessionFactories({
   addBypassCard: () => void;
   /** The Claude settings reader each session's admission and mode read; a journey's stand-in. */
   resolveWorkSettings?: ResolveClaudeSettings;
-}): SessionFactories {
+}): {
+  factories: SessionFactories;
+  /** The transcript copies and Pi sessions these factories hold now, for the memory reading. */
+  held: () => Pick<HeldCaches["caches"], "firstmateTranscripts" | "crewTranscripts" | "piSessions">;
+} {
   const bounds = new BoundsWatcher(clock);
-  return {
+  const records = sessionRecordStores();
+  const openPiSessions = new Set<{ heldEntries(): readonly unknown[] }>();
+  const held = () => ({
+    ...heldTranscriptCopies(records.all(), paths.firstmateClaudeDir),
+    piSessions: [...openPiSessions].map((session) => session.heldEntries()),
+  });
+  const factories: SessionFactories = {
     pi: bounds.factory(
       createPiSessionFactory({
         agentDir: paths.piAgentDir,
         runBash: (input) => jobs.run(input),
+        openSessions: openPiSessions,
         speedCapabilities: (accountId, id) =>
           accountId ? served.speeds(accountId, id) : undefined,
       }),
     ),
     claude: bounds.factory(
       createClaudeSessionFactory({
+        records: records.of,
         configDir: defaultClaudeConfigDir(),
         configDirOf: (accountId) => claudeStoreDirOf(vault, accountId) ?? defaultClaudeConfigDir(),
         loginFolders,
@@ -97,4 +111,5 @@ export function startHomeSessionFactories({
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
     antigravity: bounds.factory(antigravity.sessions(version, served)),
   };
+  return { factories, held };
 }

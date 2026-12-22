@@ -219,6 +219,11 @@ export class SessionRecordStore {
     this.parsed.delete(this.transcriptPath(sessionId));
   }
 
+  /** Each copy's entries as held parsed now, reading nothing; for the memory reading. */
+  heldEntries(): (readonly SessionRecordEntry[])[] {
+    return [...this.parsed.values()].map((copy) => copy.entries);
+  }
+
   holdsParsed(sessionId: string): boolean {
     return this.parsed.has(this.transcriptPath(sessionId));
   }
@@ -321,6 +326,25 @@ export class SessionRecordStore {
   async flushed(): Promise<void> {
     await Promise.all([...this.tails.values()]);
   }
+}
+
+/**
+ * One store per record dir, so every session's stamps on it land in order, with
+ * every store it made, for the memory reading.
+ */
+export function sessionRecordStores() {
+  const stores = new Map<string, SessionRecordStore>();
+  return {
+    of(dir: string): SessionRecordStore {
+      let store = stores.get(dir);
+      if (!store) {
+        store = new SessionRecordStore(dir);
+        stores.set(dir, store);
+      }
+      return store;
+    },
+    all: (): ReadonlyMap<string, SessionRecordStore> => stores,
+  };
 }
 
 function checked(sessionId: string): string {
