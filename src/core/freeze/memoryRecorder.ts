@@ -27,6 +27,10 @@ export const MEMORY_READING_MS = 5 * 60_000;
 /** The record keeps the newest week of readings; older ones drop, so it never grows past this. */
 export const MEMORY_RECORD_MAX_LINES = (7 * 24 * 60 * 60_000) / MEMORY_READING_MS;
 
+const cacheSizeSchema = z
+  .object({ count: z.number().int().nonnegative(), bytes: z.number().int().nonnegative() })
+  .optional();
+
 /**
  * One reading, every figure in bytes. `footprintBytes` is the process's
  * physical footprint as the system counts it, compressed and swapped memory
@@ -41,10 +45,6 @@ export const MEMORY_RECORD_MAX_LINES = (7 * 24 * 60 * 60_000) / MEMORY_READING_M
  * the time since the previous reading and is absent when none ran. `caches` and
  * `boardRows` say what the app's large caches held (`./heldCaches.ts`).
  */
-const cacheSizeSchema = z
-  .object({ count: z.number().int().nonnegative(), bytes: z.number().int().nonnegative() })
-  .optional();
-
 export const memoryLineSchema = z.object({
   at: z.string(),
   pid: z.number().int(),
