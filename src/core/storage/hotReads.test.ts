@@ -231,7 +231,11 @@ it("finds a task's first child activity from the child rows alone, through the p
     expect(result).toEqual([5_000, undefined, undefined]);
     // A child filed before the request and started after it counts from its start.
     clock.now = 4_000;
-    tasks.starts.dispatch("before", { repoDir: "/work", worktreeDir: "/work" });
+    tasks.starts.dispatch("before", {
+      workspace: { repoDir: "/work", worktreeDir: "/work", branch: "inf/part" },
+      accountId: null,
+      assignee: "crewmate",
+    });
     expect(store.firstChildActivityAfter("parent", 3_000)).toBe(4_000);
     expect(plans).toHaveLength(3);
     for (const plan of plans)
