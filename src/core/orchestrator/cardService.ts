@@ -210,7 +210,7 @@ export class CardService {
       addMessage: (...args) => this.addMessage(...args),
       placed: (card) => this.placed(card),
       scheduleBroadcast: () => this.scheduleBroadcast(),
-      broadcastSnapshot: () => this.broadcastSnapshot(),
+      broadcastSnapshot: () => this.broadcastAtOnce(),
       topPriority: (floor) => this.topPriority(floor),
       othersOpen: (taskId, except) => this.othersOpen(taskId, except),
       resolve: (...args) => this.resolve(...args),
@@ -1215,7 +1215,7 @@ export class CardService {
     const cardId = this.runs.showing(shown) ?? shown;
     this.releases.shown(cardId);
     this.setMinimized(cardId, false);
-    this.broadcastSnapshot();
+    this.broadcastAtOnce();
     this.host.broadcastEvent({ type: "open_card_shown", cardId });
   }
 
@@ -1514,6 +1514,12 @@ export class CardService {
       if (!this.cards.has(id) && !this.ended.has(id)) this.threadOffers.delete(id);
   }
 
+  /** Send the stack now, not in the next buffered broadcast; the board still hears what moved. */
+  private broadcastAtOnce(): void {
+    this.comparePresentation();
+    this.broadcastSnapshot();
+  }
+
   scheduleBroadcast(): void {
     this.comparePresentation();
     if (this.broadcastTimer) return;
@@ -1531,17 +1537,31 @@ export class CardService {
    * readings on a record with 34 open cards held the main thread about a
    * quarter of a second (INF-6958). An immediate runs before the board's
    * coalescing timer, so the board push still sees this turn's mark.
+   * This is the one place a card asks for a presentation pass, so a
+   * broadcast that moved nothing asks for none.
    */
   private comparePresentation(): void {
     if (this.presentationCheck) return;
     this.presentationCheck = setImmediate(() =>
       (this.host.step ?? unstepped)("card-presentation", () => {
         this.presentationCheck = undefined;
-        const presentation = JSON.stringify(this.snapshot());
+        const presentation = JSON.stringify([this.snapshot(), this.heldHeads()]);
         if (presentation === this.presentation) return;
         this.presentation = presentation;
         this.host.presentationChanged?.();
       }),
     );
+  }
+
+  /**
+   * What a task's posture reads (`idleCardFacts`) from the newest version of
+   * each card whose stage still shows an earlier one: `snapshot()` carries
+   * only the earlier one, yet a held revision can already make a note a
+   * decision.
+   */
+  private heldHeads() {
+    return [...this.cards.values()]
+      .filter((card) => this.stage.of(card).shown)
+      .map((card) => [card.id, card.taskId, card.reviewTaskId, cardWord(card)]);
   }
 }

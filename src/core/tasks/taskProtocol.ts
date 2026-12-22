@@ -22,7 +22,15 @@ import {
 import type { WorkPosture } from "@shared/workPosture";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { oldestFirst, type TaskRecord } from "../storage/taskRecords";
-import { type BoardCache, type BoardReads, rebuild, rebuildParts, refresh } from "./boardCache";
+import {
+  type BoardCache,
+  type BoardReads,
+  type BoardWindow,
+  rebuild,
+  rebuildParts,
+  refresh,
+  windowHolds,
+} from "./boardCache";
 import { isProvenanceOnly, taskDetailOf } from "./taskDetail";
 import { taskFeedLine } from "./taskFeed";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
@@ -31,6 +39,8 @@ import {
   factsKey,
   graphFor,
   type LiveFacts,
+  type ProjectCounts,
+  projectCounts,
   projectViews,
   replaced,
   reviewBuilderOf,
@@ -68,8 +78,9 @@ export { withMoves } from "./taskView";
  * host fact that moved with no row written (`TaskChange.presentation`) has
  * every row's live facts read again, and the rows they moved on rebuilt,
  * except a card's or a computer's load, whose live rows the presentation
- * pass republishes (`presentationForPass`); a purge or an import rebuilds
- * everything. The cached board equals a build from nothing once the pass
+ * pass republishes (`presentationForPass`), so an update from one of those
+ * that moved no card fact walks no row while no closed row holds a move
+ * (`unmoved`, `boardCache.ts`); a purge or an import rebuilds everything. The cached board equals a build from nothing once the pass
  * a change asked for has run (`taskProtocol.cache.test.ts` pins it after
  * every shape of write, `boardPresentationPass.test.ts` after every order
  * of up to three card, load, project and write changes).
@@ -179,6 +190,10 @@ export class TaskProtocol {
   private readonly statuses = new Map<string, TaskStatus>();
   /** What the last board was built from; absent until the first read. */
   private cache: BoardCache | undefined;
+  /** The last board's project counts, with the rows and the window they were counted in (`countsOf`). */
+  private counted:
+    | { tasks: readonly TaskView[]; window: BoardWindow; counts: ProjectCounts }
+    | undefined;
   /**
    * The rows written or removed since the cache was last brought up to
    * date, each as its last write left it (a removed row has none): the
@@ -382,29 +397,38 @@ export class TaskProtocol {
     this.recheckFacts = false;
     this.recheckMoves = false;
     this.touched.clear();
-    const rows: TaskRecord[] = [];
-    for (const id of cache.shown) {
-      const record = cache.records.get(id);
-      if (record) rows.push(record);
-    }
     // Canonical order (the shared rule), so a client's applied delta and
     // this snapshot are equal as arrays.
     return {
       seq: this.options.tasks.boardSeq(),
       at: now,
-      // The shown rows hold every row a count reads: live work and work
-      // done within the window.
-      projects: projectViews(
-        this.options,
-        rows,
-        now,
-        (record) =>
-          cache.views.get(record.id)?.view ??
-          viewOf(this.options, record, cache.graph, new Map(), this.liveFacts(record)),
-      ),
+      // The projects themselves are read each time: a tag or a repository's
+      // settings can move with no row and no card.
+      projects: projectViews(this.options, this.countsOf(cache, cutoff)),
       tasks: cache.tasks,
       links: cache.linkViews,
     };
+  }
+
+  /**
+   * Each project's counts over the shown rows, which hold every row a count
+   * reads: live work and work done within the window. Counted again only when
+   * a row moved or the clock took one out of the week; a closed parent of
+   * live work leaves the done count that way while its row stays.
+   */
+  private countsOf(cache: BoardCache, cutoff: number): ProjectCounts {
+    const last = this.counted;
+    if (last?.tasks === cache.tasks && windowHolds(last.window, cutoff)) return last.counts;
+    const rows = [...cache.shown].flatMap((id) => cache.records.get(id) ?? []);
+    const counts = projectCounts(
+      rows,
+      cutoff,
+      (record) =>
+        cache.views.get(record.id)?.view ??
+        viewOf(this.options, record, cache.graph, new Map(), this.liveFacts(record)),
+    );
+    this.counted = { tasks: cache.tasks, window: cache.window, counts };
+    return counts;
   }
 
   /**
