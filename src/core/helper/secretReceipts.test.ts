@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { SECRETS_WORDS, type SecretEntryInput } from "@shared/secrets";
 import { describe, expect, it, vi } from "vitest";
+import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { SecretCustody } from "../secrets/custody";
@@ -84,11 +85,11 @@ function workComputer() {
   // A home that restarts cuts the calls it held; this computer's work route
   // then asks the restarted home the same call again.
   let restarted: SecretsSettings | undefined;
-  let cut = Promise.withResolvers<undefined>();
+  let cut = deferred<undefined>();
   const homeRestarted = (settings: SecretsSettings) => {
     restarted = settings;
     cut.resolve(undefined);
-    cut = Promise.withResolvers();
+    cut = deferred();
   };
   const command = (settings: SecretsSettings) => {
     const context = { task: TASK, computer: BUILD_MAC };
