@@ -41,6 +41,7 @@ Korean and Japanese particles stay as written.
 
 A fork release names its downloads from the setting (`src/shared/brand.ts`): `Miko-Crew-<v>-windows-x64-setup.exe` and `Miko-Crew-<v>-windows-x64.zip`.
 The Linux download keeps `infinitary-<v>-linux-amd64.deb`: the password-free updater every installed copy carries builds that name itself, so a renamed package would stop Linux updates.
+The AppImage keeps `infinitary-<v>-linux-x86_64.AppImage` for the same reason: an installed home asks for that name to update a paired computer (`src/core/devices/publishedBuilds.ts`).
 The build jobs still produce the files under their electron-builder names, and `scripts/fork-release.ts assemble` renames them when it assembles the bundle.
 A release made before the rename carries the old names.
 `scripts/fork-release.ts` verifies and `infra/home-feed/sync.sh` mirrors either set, never a mix.

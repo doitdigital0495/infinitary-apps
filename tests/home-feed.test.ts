@@ -44,6 +44,7 @@ function buildBundle(version: string): Bundle {
   const out = join(root, "out");
   mkdirSync(inputs);
   writeFileSync(join(inputs, names.deb), `deb payload ${version}`.repeat(500));
+  writeFileSync(join(inputs, names.appImage), `appimage payload ${version}`.repeat(500));
   writeFileSync(join(inputs, names.windowsExe), `exe payload ${version}`.repeat(500));
   writeFileSync(join(inputs, names.windowsZip), `zip payload ${version}`.repeat(500));
   writeFileSync(join(inputs, names.androidApk), `apk payload ${version}`.repeat(500));
@@ -54,6 +55,7 @@ function buildBundle(version: string): Bundle {
     rollbackTag: "v0.8.19-alpha.190",
     rollbackCommit: ROLLBACK_COMMIT,
     debPath: join(inputs, names.deb),
+    appImagePath: join(inputs, names.appImage),
     windowsExePath: join(inputs, names.windowsExe),
     windowsZipPath: join(inputs, names.windowsZip),
     androidApkPath: join(inputs, names.androidApk),
@@ -218,7 +220,7 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     expect(readdirSync(join(home.root, "releases"))).toEqual(["v0.8.19-alpha.9001"]);
     const names = expectedAssetNames("0.8.19-alpha.9001");
     expect(readdirSync(join(home.root, "releases/v0.8.19-alpha.9001")).sort()).toEqual(
-      [names.deb, names.windowsExe, names.windowsZip]
+      [names.deb, names.appImage, names.windowsExe, names.windowsZip]
         .flatMap((name) => [name, `${name}.sha256`])
         .sort(),
     );
@@ -279,7 +281,7 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     expect(synced.out).toContain(`Installed v${version}`);
     expect(synced.code).toBe(0);
     expect(readdirSync(join(home.root, "releases", `v${version}`)).sort()).toEqual(
-      [before.deb, before.windowsExe, before.windowsZip]
+      [before.deb, before.appImage, before.windowsExe, before.windowsZip]
         .flatMap((name) => [name, `${name}.sha256`])
         .sort(),
     );
@@ -308,6 +310,131 @@ describe.runIf(process.platform === "linux")("home feed sync", () => {
     expect(refused.code).not.toBe(0);
     expect(refused.out).toContain("Refused v0.8.19-alpha.9002");
     expect(readdirSync(join(home.root, "releases"))).toEqual([`v${version}`]);
+  });
+
+  // A paired Linux computer that keeps an AppImage updates from it (docs/alpha.md, "Fork releases").
+  describe("the Linux AppImage", () => {
+    const earlier = "0.8.19-alpha.9001";
+    const later = "0.8.19-alpha.9002";
+    const appImage = (version: string) => expectedAssetNames(version).appImage;
+    const dropFromTree = (version: string) => (tree: string) => {
+      rmSync(join(tree, `releases/v${version}`, appImage(version)));
+      rmSync(join(tree, `releases/v${version}`, `${appImage(version)}.sha256`));
+    };
+    const dropFromFeed = (bundle: Bundle) => (tree: string) => {
+      const path = join(tree, "feeds/infinitary-builds.json");
+      const feed = JSON.parse(readFileSync(path, "utf8"));
+      delete feed.channels.alpha.systems.linux.x64.appimage;
+      writeFileSync(path, `${JSON.stringify(feed, null, 2)}\n`);
+      bundle.set("infinitary-builds.json", readFileSync(path));
+    };
+    const unlist = (bundle: Bundle, version: string) => {
+      const manifest = JSON.parse(String(bundle.get("fork-release-manifest.json")));
+      manifest.files = manifest.files.filter(
+        (file: { name: string }) => file.name !== appImage(version),
+      );
+      bundle.set("fork-release-manifest.json", Buffer.from(JSON.stringify(manifest)));
+      bundle.delete(appImage(version));
+    };
+    // A release as the workflow built it before the AppImage joined.
+    const withoutAppImage = async (bundle: Bundle, version: string) => {
+      unlist(bundle, version);
+      await repack(bundle, version, (tree) => {
+        dropFromTree(version)(tree);
+        dropFromFeed(bundle)(tree);
+      });
+    };
+
+    it("serves the release's AppImage and .sha256 beside a release built before it joined", async () => {
+      const home = await standIn();
+      home.publish(earlier);
+      await withoutAppImage(home.bundles.get(`v${earlier}`) as Bundle, earlier);
+      const first = await home.sh("sync.sh");
+      expect(first.out).toContain(`Installed v${earlier}`);
+      expect(first.code).toBe(0);
+      expect(readdirSync(join(home.root, `releases/v${earlier}`))).toHaveLength(6);
+      expect((await home.sh("check.sh")).out).toContain(`ok:   v${earlier} holds 3 checked files`);
+
+      home.publish(later);
+      expect((await home.sh("sync.sh")).code).toBe(0);
+      const folder = join(home.root, `releases/v${later}`);
+      const bytes = (home.bundles.get(`v${later}`) as Bundle).get(appImage(later)) as Buffer;
+      expect(readFileSync(join(folder, appImage(later)))).toEqual(bytes);
+      expect(readFileSync(join(folder, `${appImage(later)}.sha256`), "utf8")).toBe(
+        `${sha(bytes)}  ${appImage(later)}\n`,
+      );
+      const check = await home.sh("check.sh");
+      expect(check.out).toContain(`ok:   v${earlier} holds 3 checked files`);
+      expect(check.out).toContain(`ok:   v${later} holds 4 checked files`);
+      expect(check.code).toBe(0);
+
+      rmSync(join(folder, appImage(later)));
+      rmSync(join(folder, `${appImage(later)}.sha256`));
+      const missing = await home.sh("check.sh");
+      expect(missing.out).toContain(`FAIL: v${later} has 3 sidecars, expected 4`);
+      expect(missing.code).toBe(1);
+    });
+
+    it.each<[string, (bundle: Bundle) => Promise<void> | void, string]>([
+      [
+        "whose AppImage differs from SHA256SUMS",
+        (bundle) =>
+          repack(bundle, later, (tree) =>
+            writeFileSync(join(tree, `releases/v${later}`, appImage(later)), "changed"),
+          ),
+        `${appImage(later)} does not match SHA256SUMS`,
+      ],
+      [
+        "whose archive lacks the AppImage SHA256SUMS lists",
+        (bundle) => repack(bundle, later, dropFromTree(later)),
+        "the archive holds other paths",
+      ],
+      [
+        "whose archive holds an AppImage SHA256SUMS does not list",
+        (bundle) => {
+          unlist(bundle, later);
+          resign(bundle);
+        },
+        "the archive holds other paths",
+      ],
+      [
+        "whose feed leaves out the AppImage SHA256SUMS lists",
+        (bundle) => repack(bundle, later, dropFromFeed(bundle)),
+        "the feed does not match this release",
+      ],
+      [
+        "whose feed names an AppImage SHA256SUMS does not list",
+        async (bundle) => {
+          unlist(bundle, later);
+          await repack(bundle, later, dropFromTree(later));
+        },
+        "the feed does not match this release",
+      ],
+      [
+        "whose manifest leaves out the AppImage SHA256SUMS lists",
+        (bundle) => {
+          const bytes = bundle.get(appImage(later)) as Buffer;
+          unlist(bundle, later);
+          bundle.set(appImage(later), bytes);
+          resign(bundle);
+        },
+        "the manifest does not list the archive and packages",
+      ],
+    ])(
+      "refuses a release %s and leaves everything served as it was",
+      async (_what, change, why) => {
+        const home = await standIn();
+        home.publish(earlier);
+        expect((await home.sh("sync.sh")).code).toBe(0);
+        const before = treeDigest(home.root);
+        home.publish(later);
+        await change(home.bundles.get(`v${later}`) as Bundle);
+        const refused = await home.sh("sync.sh");
+        expect(refused.out).toContain(`Refused v${later}: ${why}`);
+        expect(refused.code).toBe(1);
+        expect(treeDigest(home.root)).toBe(before);
+      },
+    );
   });
 
   // docs/android.md, "Fork releases": the home serves the phone app's file at android/infinitary.apk.

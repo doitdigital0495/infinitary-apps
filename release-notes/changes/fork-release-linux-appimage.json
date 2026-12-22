@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "fork-release-linux-appimage",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A Debian computer updates with its home again",
+      "body": "A connected x64 Linux computer that keeps its own copy of Infinitary, such as one on Debian, now gets each new version after its home updates. Before, the update stopped because the file it needs was not published. You do not connect the computer again.",
+      "noPicture": "No screen changes: the computer's row in Devices shows the new version once it updates, as any computer's does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -24,7 +24,7 @@ Miko Crew is a free, open source desktop app for macOS, Linux and Windows. You t
 Download Miko Crew from the [releases page](https://github.com/doitdigital0495/miko-crew/releases):
 
 - **Windows** (experimental): the `Miko-Crew-<version>-windows-x64-setup.exe` installer, or the `.zip`. The installer is not signed with a certificate Microsoft verifies, so Windows warns before installing it.
-- **Linux**: the `infinitary-<version>-linux-amd64.deb` package. The package keeps the name it had before the rename, because installed copies look for that name when they update.
+- **Linux**: the `infinitary-<version>-linux-amd64.deb` package. The package keeps the name it had before the rename, because installed copies look for that name when they update. On another x64 Linux system, such as Debian, use `infinitary-<version>-linux-x86_64.AppImage`.
 - **macOS**: build from source below.
 
 What you need:

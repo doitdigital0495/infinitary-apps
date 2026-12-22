@@ -436,6 +436,8 @@ describe("fork release bundle assembly and update-checker integration", () => {
     const exePath = join(inputs, names.windowsExe);
     const zipPath = join(inputs, names.windowsZip);
     writeFileSync(debPath, "synthetic-deb-payload-for-checksum-test");
+    const appImagePath = join(inputs, names.appImage);
+    writeFileSync(appImagePath, "synthetic-appimage-payload-for-checksum-test");
     writeFileSync(exePath, "synthetic-nsis-payload-for-checksum-test");
     writeFileSync(zipPath, "synthetic-zip-payload-for-checksum-test");
     const apkPath = join(inputs, names.androidApk);
@@ -448,6 +450,7 @@ describe("fork release bundle assembly and update-checker integration", () => {
       rollbackTag: "v0.8.19-alpha.190",
       rollbackCommit,
       debPath,
+      appImagePath,
       windowsExePath: exePath,
       windowsZipPath: zipPath,
       androidApkPath: apkPath,
@@ -460,7 +463,7 @@ describe("fork release bundle assembly and update-checker integration", () => {
     expect(manifest.rollbackTarget.version).toBe("0.8.19-alpha.190");
 
     const verified = verifyForkBundle({ dir: out, version, sourceCommit });
-    expect(verified).toEqual({ verifiedFiles: 7, version });
+    expect(verified).toEqual({ verifiedFiles: 8, version });
     // The app's file travels beside the archive: in SHA256SUMS and the manifest, never in the downloads tree.
     expect(manifest.files.map((file) => file.name)).toContain(names.androidApk);
     expect(readFileSync(join(out, names.sums), "utf8")).toContain(
@@ -470,6 +473,8 @@ describe("fork release bundle assembly and update-checker integration", () => {
       encoding: "utf8",
     });
     expect(listing).not.toContain("android");
+    for (const name of [names.appImage, `${names.appImage}.sha256`])
+      expect(listing.split("\n")).toContain(`releases/v${version}/${name}`);
 
     // Validate generated infinitary-builds.json against the app's own schema and updateChecker.
     const feed = buildsFileSchema.parse(
@@ -501,6 +506,25 @@ describe("fork release bundle assembly and update-checker integration", () => {
       url: `${releaseSource.downloadBase}releases/v${version}/${names.deb}`,
       sha256: alpha.systems.linux?.x64?.deb?.sha256,
     });
+    // A home sends a paired Debian computer the AppImage its feed names, or the one beside its .sha256.
+    const appImageDownload = {
+      url: `${releaseSource.downloadBase}releases/v${version}/${names.appImage}`,
+      sha256: sha256(readFileSync(appImagePath)),
+    };
+    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "appimage" })).toEqual(
+      appImageDownload,
+    );
+    const sidecarOnly = new PublishedBuilds({
+      version,
+      dir: join(work, "sidecar-cache"),
+      fetchImpl: async (input) =>
+        String(input) === `${appImageDownload.url}.sha256`
+          ? new Response(`${appImageDownload.sha256}  ${names.appImage}\n`)
+          : new Response("Not Found", { status: 404 }),
+    });
+    expect(
+      await sidecarOnly.downloadFor({ system: "linux", chip: "x64", kind: "appimage" }),
+    ).toEqual(appImageDownload);
     expect(await published.downloadFor({ system: "windows", chip: "x64", kind: "zip" })).toEqual({
       url: `${releaseSource.downloadBase}releases/v${version}/${names.windowsZip}`,
       sha256: alpha.systems.windows?.x64?.zip?.sha256,
@@ -514,6 +538,21 @@ describe("fork release bundle assembly and update-checker integration", () => {
     writeFileSync(join(out, names.deb), "tampered-bytes");
     expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(/SHA-256 mismatch/);
     writeFileSync(join(out, names.deb), "synthetic-deb-payload-for-checksum-test");
+    writeFileSync(join(out, names.appImage), "tampered-bytes");
+    expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(
+      new RegExp(`SHA-256 mismatch for ${names.appImage}`),
+    );
+    writeFileSync(join(out, names.appImage), "synthetic-appimage-payload-for-checksum-test");
+    const feedText = readFileSync(join(out, names.buildsFeed), "utf8");
+    const sumsText = readFileSync(join(out, names.sums), "utf8");
+    const otherFeed = feedText.replace(appImageDownload.sha256, "0".repeat(64));
+    writeFileSync(join(out, names.buildsFeed), otherFeed);
+    writeFileSync(join(out, names.sums), sumsText.replace(sha256(feedText), sha256(otherFeed)));
+    expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(
+      "linux.x64.appimage sha256 does not match SHA256SUMS",
+    );
+    writeFileSync(join(out, names.buildsFeed), feedText);
+    writeFileSync(join(out, names.sums), sumsText);
     writeFileSync(join(out, names.androidApk), "a fake app");
     expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(
       new RegExp(`SHA-256 mismatch for ${names.androidApk}`),
@@ -692,8 +731,9 @@ const recordedDraft = (() => {
 })();
 const realSums = read("tests/fixtures/fork-release/SHA256SUMS-0.8.19-alpha.9001");
 
-// That build predates the Android app. A build of today's workflow lists the app's jobs under the names the workflow
-// and android.yml give them, and its draft holds the app's file, so each recorded answer gains exactly those.
+// That build predates the Android app and the AppImage's place in a release. A build of today's workflow lists the
+// app's jobs under the names the workflow and android.yml give them, and its draft holds both files, so each recorded
+// answer gains exactly those.
 const androidWorkflow = loadYamlFile(".github/workflows/android.yml") as {
   jobs: Record<string, { name?: string }>;
 };
@@ -728,11 +768,18 @@ const realDraft = {
         state: "uploaded",
         digest: `sha256:${"0".repeat(64)}`,
       },
+      {
+        id: 901334301,
+        name: expectedAssetNames("0.8.19-alpha.9001").appImage,
+        size: 1,
+        state: "uploaded",
+        digest: `sha256:${"0".repeat(64)}`,
+      },
     ],
   } satisfies ReleaseAnswer,
 };
 
-// The same draft as it was cut under the previous download names, with the Android file a build now attaches.
+// The same draft as it was cut under the previous download names, with the files a build now attaches.
 const previousDraft = (() => {
   const now = brandAssetNames("0.8.19-alpha.9001");
   const before = previousAssetNames("0.8.19-alpha.9001");
@@ -945,6 +992,7 @@ describe("the publish gate on a draft's files", () => {
     mkdirSync(inputs, { recursive: true });
     const names = expectedAssetNames(FORK_VERSION);
     writeFileSync(join(inputs, names.deb), "synthetic-deb-payload-for-checksum-test");
+    writeFileSync(join(inputs, names.appImage), "synthetic-appimage-payload-for-checksum-test");
     writeFileSync(join(inputs, names.windowsExe), "synthetic-nsis-payload-for-checksum-test");
     writeFileSync(join(inputs, names.windowsZip), "synthetic-zip-payload-for-checksum-test");
     writeFileSync(join(inputs, names.androidApk), "synthetic-apk-payload-for-checksum-test");
@@ -955,6 +1003,7 @@ describe("the publish gate on a draft's files", () => {
       rollbackTag: "v0.8.19-alpha.190",
       rollbackCommit: "6fbe74cf75eea8a6983fefc5abea1c474293f5a7",
       debPath: join(inputs, names.deb),
+      appImagePath: join(inputs, names.appImage),
       windowsExePath: join(inputs, names.windowsExe),
       windowsZipPath: join(inputs, names.windowsZip),
       androidApkPath: join(inputs, names.androidApk),
@@ -1710,6 +1759,42 @@ describe("the Android release app in a fork release", () => {
         version: FORK_VERSION,
       }),
     ).toThrow(`missing ${names.androidApk}`);
+  });
+});
+
+// A paired Linux computer that keeps an AppImage gets its update from the release's own (docs/alpha.md, "Fork
+// releases"), so a release without it leaves that computer behind.
+describe("the Linux AppImage in a fork release", () => {
+  const workflow = loadYamlFile(".github/workflows/fork-release.yml") as {
+    jobs: Record<string, { steps?: { name?: string; run?: string; with?: { path?: string } }[] }>;
+  };
+  const step = (name: string) => {
+    const found = workflow.jobs.assemble?.steps?.find((each) => each.name === name);
+    if (!found) throw new Error(`assemble has no step ${name}`);
+    return found;
+  };
+
+  it("passes the assembler the AppImage from the checked Linux packages and attaches it to the draft", () => {
+    const folder = String(step("Fetch and verify Linux x64 packages").with?.path).replace(
+      "${{ runner.temp }}",
+      "$RUNNER_TEMP",
+    );
+    const name = expectedAssetNames("${VERSION}").appImage;
+    expect(step("Assemble downloads tree, feed, manifest, and SHA256SUMS").run).toContain(
+      `--appimage "${folder}/${name}"`,
+    );
+    expect(step("Create draft GitHub release (build mode only)").run).toContain(`"$OUT/${name}"`);
+  });
+
+  it("refuses a draft that lacks the AppImage", () => {
+    const names = expectedAssetNames(FORK_VERSION);
+    const without = realDraft.release.assets.filter((asset) => asset.name !== names.appImage);
+    expect(() =>
+      findForkDraft({
+        releases: [{ ...realDraft.release, assets: without }],
+        version: FORK_VERSION,
+      }),
+    ).toThrow(`missing ${names.appImage}`);
   });
 });
 

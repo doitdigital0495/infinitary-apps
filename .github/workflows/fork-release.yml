@@ -8,7 +8,7 @@ name: fork-release
 #   windows.yml (hosted: true, which builds and checks the installer and zip
 #   without the fresh Windows 11 desktop checks, unless the repository
 #   variable WINDOWS_CLEAN_RUNNER is set) to build and check the Linux
-#   .deb and Windows x64 NSIS installer and zip, builds the Android release
+#   .deb and AppImage and Windows x64 NSIS installer and zip, builds the Android release
 #   app, updates it from the first file on an emulator, and calls android.yml to check it (journeys included), assembles feeds/ and releases/v<version>/ into
 #   the downloads archive with SHA256SUMS, and uploads the fork-release-bundle
 #   workflow artifact without creating a GitHub release.
@@ -490,7 +490,7 @@ jobs:
         uses: ./.release-tooling/.github/actions/linux-packages
         with:
           sums: ${{ needs.linux.outputs.sums }}
-          path: ${{ runner.temp }}/fork-linux-deb
+          path: ${{ runner.temp }}/fork-linux-packages
 
       - name: Fetch Windows installer artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -551,7 +551,8 @@ jobs:
             --rollback-version "$ROLLBACK_VERSION" \
             --rollback-tag "$ROLLBACK_TAG" \
             --rollback-commit "$ROLLBACK_COMMIT" \
-            --deb "$RUNNER_TEMP/fork-linux-deb/infinitary-${VERSION}-linux-amd64.deb" \
+            --deb "$RUNNER_TEMP/fork-linux-packages/infinitary-${VERSION}-linux-amd64.deb" \
+            --appimage "$RUNNER_TEMP/fork-linux-packages/infinitary-${VERSION}-linux-x86_64.AppImage" \
             --windows-exe "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64-setup.exe" \
             --windows-zip "$RUNNER_TEMP/fork-windows-installer/Infinitary-${VERSION}-windows-x64.zip" \
             --android-apk "$RUNNER_TEMP/fork-android/infinitary-${VERSION}-android.apk" \
@@ -631,6 +632,7 @@ jobs:
             --title "${BRAND_NAME} ${VERSION} (fork)" \
             --notes-file "$NOTES" \
             "$OUT/infinitary-${VERSION}-linux-amd64.deb" \
+            "$OUT/infinitary-${VERSION}-linux-x86_64.AppImage" \
             "$OUT/${BRAND_FILE_STEM}-${VERSION}-windows-x64-setup.exe" \
             "$OUT/${BRAND_FILE_STEM}-${VERSION}-windows-x64.zip" \
             "$OUT/infinitary-${VERSION}-android.apk" \

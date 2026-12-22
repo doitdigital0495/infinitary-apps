@@ -9,7 +9,7 @@
  *       [--main-ref <ref>] [--repo <dir>] [--existing-tags <list>] [--upstream-tags <list>]
  *   node scripts/fork-release.ts assemble --version <v> --source-commit <sha>
  *       --rollback-version <v> --rollback-tag <tag> --rollback-commit <sha>
- *       --deb <path> --windows-exe <path> --windows-zip <path> --android-apk <path> --out <dir>
+ *       --deb <path> --appimage <path> --windows-exe <path> --windows-zip <path> --android-apk <path> --out <dir>
  *       --build-run-id <n> --build-run-attempt <n> --windows-checks fresh|hosted
  *       [--release-source <path>] [--fork-commits-file <path>]
  *   node scripts/fork-release.ts verify-bundle --dir <dir> --version <v> --source-commit <sha>
@@ -358,6 +358,8 @@ export function expectedAssetNames(version: string, generation: "brand" | "previ
   const downloads = generation === "brand" ? brandAssetNames(version) : previousAssetNames(version);
   return {
     deb: downloads.linuxDeb,
+    // The name every installed home asks for (src/core/devices/publishedBuilds.ts), so the brand never renames it.
+    appImage: `infinitary-${version}-linux-x86_64.AppImage`,
     windowsExe: downloads.windowsExe,
     windowsZip: downloads.windowsZip,
     androidApk: `infinitary-${version}-android.apk`,
@@ -507,10 +509,11 @@ export function buildForkFeed(options: {
   sourceCommit: string;
   releaseSource: ReleaseSourceConfig;
   deb: { name: string; sha256: string };
+  appImage: { name: string; sha256: string };
   windowsExe: { name: string; sha256: string };
   windowsZip: { name: string; sha256: string };
 }) {
-  const { version, sourceCommit, releaseSource, deb, windowsExe, windowsZip } = options;
+  const { version, sourceCommit, releaseSource, deb, appImage, windowsExe, windowsZip } = options;
   const prefix = `${releaseSource.downloadBase}releases/v${version}/`;
   return {
     schemaVersion: 1 as const,
@@ -523,6 +526,7 @@ export function buildForkFeed(options: {
           linux: {
             x64: {
               deb: { url: `${prefix}${deb.name}`, sha256: deb.sha256 },
+              appimage: { url: `${prefix}${appImage.name}`, sha256: appImage.sha256 },
             },
           },
           windows: {
@@ -544,6 +548,7 @@ export function assembleForkBundle(options: {
   rollbackTag: string;
   rollbackCommit: string;
   debPath: string;
+  appImagePath: string;
   windowsExePath: string;
   windowsZipPath: string;
   androidApkPath: string;
@@ -585,6 +590,7 @@ export function assembleForkBundle(options: {
   };
 
   const deb = checkInput(options.debPath, built.deb, names.deb);
+  const appImage = checkInput(options.appImagePath, built.appImage, names.appImage);
   const windowsExe = checkInput(options.windowsExePath, built.windowsExe, names.windowsExe);
   const windowsZip = checkInput(options.windowsZipPath, built.windowsZip, names.windowsZip);
   const androidApk = checkInput(options.androidApkPath, names.androidApk, names.androidApk);
@@ -597,6 +603,7 @@ export function assembleForkBundle(options: {
     sourceCommit: options.sourceCommit,
     releaseSource,
     deb,
+    appImage,
     windowsExe,
     windowsZip,
   });
@@ -609,7 +616,7 @@ export function assembleForkBundle(options: {
     mkdirSync(feedsDir, { recursive: true });
     mkdirSync(releaseDir, { recursive: true });
     writeFileSync(join(feedsDir, names.buildsFeed), feedJson);
-    for (const asset of [deb, windowsExe, windowsZip]) {
+    for (const asset of [deb, appImage, windowsExe, windowsZip]) {
       copyFileSync(asset.path, join(releaseDir, asset.name));
       writeFileSync(join(releaseDir, `${asset.name}.sha256`), `${asset.sha256}  ${asset.name}\n`);
     }
@@ -623,6 +630,7 @@ export function assembleForkBundle(options: {
   }
 
   copyFileSync(deb.path, join(outDir, names.deb));
+  copyFileSync(appImage.path, join(outDir, names.appImage));
   copyFileSync(windowsExe.path, join(outDir, names.windowsExe));
   copyFileSync(windowsZip.path, join(outDir, names.windowsZip));
   copyFileSync(androidApk.path, join(outDir, names.androidApk));
@@ -630,6 +638,7 @@ export function assembleForkBundle(options: {
 
   const baseFiles = [
     names.deb,
+    names.appImage,
     names.windowsExe,
     names.windowsZip,
     names.androidApk,
@@ -720,6 +729,7 @@ export function verifyForkBundle(options: {
   const byName = readSums(sumsPath);
   const required = [
     names.deb,
+    names.appImage,
     names.windowsExe,
     names.windowsZip,
     names.androidApk,
@@ -751,7 +761,12 @@ export function verifyForkBundle(options: {
         version?: string;
         sourceCommit?: string;
         systems?: {
-          linux?: { x64?: { deb?: { url?: string; sha256?: string } } };
+          linux?: {
+            x64?: {
+              deb?: { url?: string; sha256?: string };
+              appimage?: { url?: string; sha256?: string };
+            };
+          };
           windows?: {
             x64?: {
               exe?: { url?: string; sha256?: string };
@@ -772,6 +787,7 @@ export function verifyForkBundle(options: {
     );
   }
   const debEntry = alpha.systems?.linux?.x64?.deb;
+  const appImageEntry = alpha.systems?.linux?.x64?.appimage;
   const exeEntry = alpha.systems?.windows?.x64?.exe;
   const zipEntry = alpha.systems?.windows?.x64?.zip;
   if (
@@ -780,6 +796,13 @@ export function verifyForkBundle(options: {
     debEntry.sha256 !== byName.get(names.deb)
   ) {
     throw new Error("infinitary-builds.json linux.x64.deb sha256 does not match SHA256SUMS.");
+  }
+  if (
+    !appImageEntry?.sha256 ||
+    !SHA256_RE.test(appImageEntry.sha256) ||
+    appImageEntry.sha256 !== byName.get(names.appImage)
+  ) {
+    throw new Error("infinitary-builds.json linux.x64.appimage sha256 does not match SHA256SUMS.");
   }
   if (
     !exeEntry?.sha256 ||
@@ -807,7 +830,7 @@ export function verifyForkBundle(options: {
         "downloads archive feeds/infinitary-builds.json does not match top-level feed.",
       );
     }
-    for (const name of [names.deb, names.windowsExe, names.windowsZip]) {
+    for (const name of [names.deb, names.appImage, names.windowsExe, names.windowsZip]) {
       const packedAsset = join(unpackDir, "releases", `v${options.version}`, name);
       if (!existsSync(packedAsset) || sha256File(packedAsset) !== byName.get(name)) {
         throw new Error(
@@ -1060,6 +1083,7 @@ export function readForkDraftProvenance(options: DraftCheck): {
   const sums = readSums(sumsPath);
   const expected = [
     names.deb,
+    names.appImage,
     names.windowsExe,
     names.windowsZip,
     names.androidApk,
@@ -1338,6 +1362,7 @@ function main() {
         "rollback-tag": { type: "string" },
         "rollback-commit": { type: "string" },
         deb: { type: "string" },
+        appimage: { type: "string" },
         "windows-exe": { type: "string" },
         "windows-zip": { type: "string" },
         "android-apk": { type: "string" },
@@ -1356,6 +1381,7 @@ function main() {
       "rollback-tag",
       "rollback-commit",
       "deb",
+      "appimage",
       "windows-exe",
       "windows-zip",
       "android-apk",
@@ -1380,6 +1406,7 @@ function main() {
       rollbackTag: values["rollback-tag"]!,
       rollbackCommit: values["rollback-commit"]!,
       debPath: values.deb!,
+      appImagePath: values.appimage!,
       windowsExePath: values["windows-exe"]!,
       windowsZipPath: values["windows-zip"]!,
       androidApkPath: values["android-apk"]!,

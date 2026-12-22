@@ -14,6 +14,10 @@
 # the file is checked against SHA256SUMS like the packages and renamed over the
 # one served, taking over from a hand-placed file. A release built before the
 # app joined the releases lists no such file and leaves the served one alone.
+#
+# A release whose SHA256SUMS lists the Linux AppImage carries it in the archive
+# with its .sha256, for a paired Linux computer that keeps an AppImage; an
+# earlier release lists none and its archive may hold none.
 set -euo pipefail
 umask 022
 
@@ -82,7 +86,7 @@ fetch_and_check() {
   local work=$1 v=$VERSION tag="v$VERSION" name base
   base="${PREFIX}${tag}/"
   local archive="infinitary-$v-downloads.tar.gz"
-  local deb exe zip
+  local deb exe zip appimage="infinitary-$v-linux-x86_64.AppImage"
   local apk="infinitary-$v-android.apk"
   mkdir -p "$work/dl" "$work/tree"
   for name in SHA256SUMS fork-release-manifest.json "$archive"; do
@@ -115,12 +119,15 @@ fetch_and_check() {
     exe="Infinitary-$v-windows-x64-setup.exe"
     zip="Infinitary-$v-windows-x64.zip"
   fi
+  local packages=("$deb" "$exe" "$zip")
+  [[ -z $(sums_entry "$sums" "$appimage") ]] || packages+=("$appimage")
   # Every package and the archive must be listed, each with a real digest.
-  jq -e --arg a "$archive" --arg d "$deb" --arg e "$exe" --arg z "$zip" '
+  jq -e '
       (.files | type == "array")
       and all(.files[]; (.name | type == "string") and (.sha256 | type == "string" and test("^[0-9a-f]{64}$")))
-      and ([.files[].name] as $n | all([$a, $d, $e, $z][]; . as $want | $n | index($want) != null))' \
-    "$work/dl/fork-release-manifest.json" >/dev/null || fail "the manifest does not list the archive and packages with digests"
+      and ([.files[].name] as $n | all($ARGS.positional[]; . as $want | $n | index($want) != null))' \
+    "$work/dl/fork-release-manifest.json" --args "$archive" "${packages[@]}" >/dev/null \
+    || fail "the manifest does not list the archive and packages with digests"
   local mline
   while IFS= read -r mline; do
     [[ $(sums_entry "$sums" "${mline#* }") == "${mline%% *}" ]] \
@@ -129,9 +136,9 @@ fetch_and_check() {
 
   # Only these paths may unpack: no link, device, absolute or parent path.
   local want got listing types
-  want=$(printf '%s\n' feeds/infinitary-builds.json \
-    "releases/v$v/$deb" "releases/v$v/$deb.sha256" "releases/v$v/$exe" "releases/v$v/$exe.sha256" \
-    "releases/v$v/$zip" "releases/v$v/$zip.sha256" | LC_ALL=C sort)
+  want=$({ echo feeds/infinitary-builds.json
+    for name in "${packages[@]}"; do printf '%s\n' "releases/v$v/$name" "releases/v$v/$name.sha256"; done
+  } | LC_ALL=C sort)
   listing=$(tar -tzf "$work/dl/$archive") || fail "the archive does not list"
   got=$(grep -v '/$' <<< "$listing" | LC_ALL=C sort || true)
   [[ $got == "$want" ]] || fail "the archive holds other paths than feeds/ and releases/v$v/"
@@ -144,7 +151,7 @@ fetch_and_check() {
     || fail "the archive does not unpack"
 
   local file digest feed="$work/tree/feeds/infinitary-builds.json"
-  for file in "$deb" "$exe" "$zip"; do
+  for file in "${packages[@]}"; do
     digest=$(sums_entry "$sums" "$file")
     [[ -n $digest ]] || fail "SHA256SUMS has no entry for $file"
     [[ $(sha256sum < "$work/tree/releases/$tag/$file" | cut -d' ' -f1) == "$digest" ]] \
@@ -155,11 +162,12 @@ fetch_and_check() {
   [[ $(sha256sum < "$feed" | cut -d' ' -f1) == "$(sums_entry "$sums" infinitary-builds.json)" ]] \
     || fail "the feed does not match SHA256SUMS"
   jq -e --arg v "$v" --arg deb "$(sums_entry "$sums" "$deb")" --arg exe "$(sums_entry "$sums" "$exe")" \
-    --arg zip "$(sums_entry "$sums" "$zip")" '
+    --arg zip "$(sums_entry "$sums" "$zip")" --arg appimage "$(sums_entry "$sums" "$appimage")" '
       .schemaVersion == 1 and .channels.alpha.version == $v
       and .channels.alpha.systems.linux.x64.deb.sha256 == $deb
       and .channels.alpha.systems.windows.x64.exe.sha256 == $exe
-      and .channels.alpha.systems.windows.x64.zip.sha256 == $zip' "$feed" >/dev/null \
+      and .channels.alpha.systems.windows.x64.zip.sha256 == $zip
+      and (.channels.alpha.systems.linux.x64.appimage.sha256 // "") == $appimage' "$feed" >/dev/null \
     || fail "the feed does not match this release"
   # Only a release whose SHA256SUMS lists the Android file carries it; then the manifest must list it too and
   # the file must match its line, or the whole release is refused.
