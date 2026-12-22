@@ -1,5 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { promisify } from "node:util";
 import { hostPlatform } from "../platform";
 
 /**
@@ -13,10 +14,10 @@ export const GIT_RUN_ENV = "INFINITARY_GIT_RUN";
  * Ends every process still carrying one of `runs`. Windows shows no other
  * process's environment, and a Mac none of the system's own programs'.
  */
-export function endGitRuns(runs: ReadonlySet<string>): void {
+export async function endGitRuns(runs: ReadonlySet<string>): Promise<void> {
   const platform = hostPlatform();
   if (platform === "win32" || runs.size === 0) return;
-  for (const [pid, run] of platform === "linux" ? fromProc() : fromPs()) {
+  for (const [pid, run] of platform === "linux" ? fromProc() : await fromPs()) {
     if (!runs.has(run)) continue;
     try {
       process.kill(pid, "SIGTERM");
@@ -42,14 +43,14 @@ function* fromProc(): Iterable<[number, string]> {
 }
 
 /** `ps -E` writes each process's environment after its command. */
-function* fromPs(): Iterable<[number, string]> {
-  const table = execFileSync("/bin/ps", ["-Eww", "-A", "-o", "pid=,command="], {
+async function fromPs(): Promise<[number, string][]> {
+  const { stdout } = await promisify(execFile)("/bin/ps", ["-Eww", "-A", "-o", "pid=,command="], {
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
   });
   const mark = new RegExp(` ${GIT_RUN_ENV}=(\\S+)`);
-  for (const line of table.split("\n")) {
+  return stdout.split("\n").flatMap((line): [number, string][] => {
     const run = mark.exec(line)?.[1];
-    if (run) yield [Number.parseInt(line, 10), run];
-  }
+    return run ? [[Number.parseInt(line, 10), run]] : [];
+  });
 }

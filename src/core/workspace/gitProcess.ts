@@ -268,23 +268,28 @@ class GitStarter {
         }
       }
     }
-    try {
-      endGitRuns(new Set(runs.map((run) => run.mark)));
-    } catch (error) {
-      console.warn(`[git] could not look for what its ended process left: ${String(error)}`);
-    }
-    for (const run of runs) {
-      const error = run.signal?.aborted
-        ? abortError(run.signal)
-        : Object.assign(new Error(`Command failed: ${run.cmd}\nThe process running git ended.`), {
-            code: null,
-            killed: run.overdue,
-            signal: run.overdue ? "SIGTERM" : null,
-          });
-      run.reject(Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true }));
-    }
+    const told = () => {
+      for (const run of runs) {
+        const error = run.signal?.aborted
+          ? abortError(run.signal)
+          : Object.assign(new Error(`Command failed: ${run.cmd}\nThe process running git ended.`), {
+              code: null,
+              killed: run.overdue,
+              signal: run.overdue ? "SIGTERM" : null,
+            });
+        run.reject(
+          Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "", interrupted: true }),
+        );
+      }
+    };
+    endGitRuns(new Set(runs.map((run) => run.mark)))
+      .catch((error) => {
+        console.warn(`[git] could not look for what its ended process left: ${String(error)}`);
+      })
+      .then(told);
   }
 }
+
 function errorOf({ name, message, fields }: GitFailure): Error {
   const kinds: Record<string, ErrorConstructor> = { RangeError, TypeError };
   const Kind = kinds[name] ?? Error;
