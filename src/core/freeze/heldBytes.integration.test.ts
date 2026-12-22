@@ -15,23 +15,25 @@ import { hostEnv } from "../hostEnv";
 // A Vite build and one Electron process parsing about 25 MB.
 vi.setConfig({ testTimeout: 30_000 });
 const PROCESS_MS = 25_000;
-/** Copies of the recorded transcript: enough that the heap's own noise is small beside them. */
-const COPIES = 150;
-
-const SESSION = "8c300001-235a-429d-a3ec-f812f73b4e00";
+/**
+ * Recorded sessions of two shapes, one mostly long texts and one mostly small
+ * records, so both a string's size and an object's are held to the 5%.
+ */
+const SESSIONS = [
+  "handoff-approval/crewmates/8c300001/sessions/8c300001-235a-429d-a3ec-f812f73b4e00.jsonl",
+  "fleet-mixed/supervision/sessions/sample.jsonl",
+];
+/** Enough copies of them that the heap's own noise is small beside what they hold. */
+const COPIES = 60;
 
 it("counts parsed transcript copies within 5% of the heap they hold", async () => {
   const root = resolve(__dirname, "../../..");
   const dir = scratchDir("infinitary-held-bytes-");
   const records = join(dir, "sessions");
   mkdirSync(records);
-  const transcript = readFileSync(
-    join(
-      root,
-      `tests/fixtures/replay/handoff-approval/crewmates/8c300001/sessions/${SESSION}.jsonl`,
-    ),
-    "utf8",
-  );
+  const transcript = SESSIONS.map((session) =>
+    readFileSync(join(root, "tests/fixtures/replay", session), "utf8"),
+  ).join("");
   for (let copy = 0; copy < COPIES; copy++) {
     writeFileSync(join(records, `copy-${copy}.jsonl`), transcript);
   }

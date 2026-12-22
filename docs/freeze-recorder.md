@@ -184,11 +184,38 @@ Each line holds, in bytes:
 - `heapTotalBytes` and `heapUsedBytes`: the JavaScript heap, and the live part of it.
 - `externalBytes` and `arrayBuffersBytes`: native memory JavaScript objects still hold, such as buffers, and the part of it in array buffers.
 - `mallocedBytes`: memory V8 itself allocated outside its heap.
+- `largeObjectBytes`: V8's large-object space, part of the used heap, where each big text, file or list sits.
+- `fullCollections`: `count`, the full collections since the previous reading, and `lowestUsedBytes`, the least used heap seen just after one (`src/core/freeze/fullCollections.ts`); absent when none ran.
+- `caches` and `boardRows`: what the app's large caches held ("The caches").
 
 It also holds when it was read, the process id, the process's uptime in seconds, the recording build's source identity and the system's newest memory reading (`system`, "The system's memory").
 The split (`memorySplit`) reads the JavaScript heap, the native memory JavaScript holds (`externalBytes`), and the native memory nothing in JavaScript holds: the footprint less the other two, unknown when the footprint is.
 A growing third part points at native objects the app's code no longer reaches, and a growing second part at buffers it still does.
 It records no values or text, and nothing sends it anywhere.
+A line written before a field was added still reads without it.
+
+### The caches
+
+The reading names what fills the main thread's heap (INA-417): `caches` holds, for each cache, `count`, how many sessions, copies or transcripts it holds, and `bytes`, what their parsed values take.
+
+| Cache | What it holds |
+| --- | --- |
+| `firstmateTranscripts` | the first mate's Claude transcript copies, parsed |
+| `crewTranscripts` | every other record folder's Claude transcript copies, parsed |
+| `followedSessions` | the sessions the Crewmate tab follows |
+| `builtTranscripts` | the Crewmate tab's built transcripts |
+| `observeSessions` | Observe's parsed sessions |
+| `piSessions` | the open Pi sessions' entries |
+
+`boardRows` is the task board's row count alone, about 50 KB a row as measured for INA-417: walking its records would decode their fields.
+The first reading of a run has no `observeSessions`, as Observe starts after the recorder.
+
+`bytes` is counted by walking the values (`src/core/freeze/heldBytes.ts`), never estimated from a file's size, with V8's sizes in Electron, and is within 5% of the heap they take.
+The walk gives the main thread back every 4 ms (`HELD_SLICE_MS`), and every other figure of the line is read before it starts.
+It reads only what is already in memory: it parses no session line and builds no board.
+
+To name the holder, compare `fullCollections.lowestUsedBytes` of a reading some minutes after a start with the caches' sum plus the used heap at the start: a figure near it means no hidden holder, one well above it means something not listed holds memory.
+Use the lowest of several readings: a single figure can be up to a quarter above what was held.
 
 ## The per-version tally
 
