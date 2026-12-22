@@ -281,31 +281,34 @@ function takeEarlier() {
 function flush() {
   if (!dirty) return;
   dirty = false;
-  let file;
+  try {
+    const file = fs.openSync(path + ".next", "w", 0o600);
+    try {
+      writeTo(file);
+    } finally {
+      fs.closeSync(file);
+    }
+    fs.renameSync(path + ".next", path);
+  } catch {}
+}
+
+function writeTo(file) {
   // Unlike writeSync, appendFileSync goes on after a short write.
   const put = (text) => fs.appendFileSync(file, text);
-  try {
-    file = fs.openSync(path + ".next", "w", 0o600);
-    put('{"versions":[');
-    let next = "";
-    for (const [version, tally] of versions) {
-      const { example, ...rest } = tally;
-      put(next + JSON.stringify(rest).slice(0, -1) + ',"locations":[');
-      let comma = "";
-      for (const location of locations.get(version).values()) {
-        put(comma + JSON.stringify(location));
-        comma = ",";
-      }
-      put("]" + (example ? ',"example":' + JSON.stringify(example) : "") + "}");
-      next = ",";
+  put('{"versions":[');
+  let next = "";
+  for (const [version, tally] of versions) {
+    const { example, ...rest } = tally;
+    put(next + JSON.stringify(rest).slice(0, -1) + ',"locations":[');
+    let comma = "";
+    for (const location of locations.get(version).values()) {
+      put(comma + JSON.stringify(location));
+      comma = ",";
     }
-    put("]}");
-    fs.closeSync(file);
-    file = undefined;
-    fs.renameSync(path + ".next", path);
-  } catch {
-    if (file !== undefined) fs.closeSync(file);
+    put("]" + (example ? ',"example":' + JSON.stringify(example) : "") + "}");
+    next = ",";
   }
+  put("]}");
 }
 
 parentPort.on("message", (message) => {

@@ -17,8 +17,9 @@ import { LOCATIONS_KEPT, LOCATIONS_SLACK, type VersionTally } from "./freezeTall
 const HEAP_MB = 40;
 const VERSION = "0.8.19-alpha.9001";
 
-// Each case writes a file of 27 or 48 MB and starts one Node process.
-vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+// Each case writes a file of 27 or 50 MB and starts one Node process; the
+// slower one's fastest measured run is 1.5 s (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 10_000 });
 
 let dir: string;
 beforeAll(async () => {
@@ -135,7 +136,13 @@ describe("the freeze recorder's files in a heap smaller than they are", () => {
       const path = process.argv[2];
       const before = statSync(path).ino;
       let steps;
-      const source = { listen: (listener) => ((steps = listener), () => {}) };
+      let written = false;
+      // The recorder lets go of its steps when it stops, itself or because its watchdog ended.
+      const letGo = () => {
+        if (!written) console.error("the watchdog ended before it wrote the file");
+        process.exit(written ? 0 : 1);
+      };
+      const source = { listen: (listener) => ((steps = listener), letGo) };
       const recorder = new FreezeRecorder({
         recordPath: path + ".freezes",
         onFreeze() {},
@@ -146,6 +153,7 @@ describe("the freeze recorder's files in a heap smaller than they are", () => {
       const reading = setInterval(() => {
         if (statSync(path).ino === before) return;
         clearInterval(reading);
+        written = true;
         recorder.stop();
       }, 20);`,
       path,
