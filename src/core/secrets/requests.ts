@@ -578,6 +578,16 @@ export class SecretRequests {
       : this.track(this.approveNow(request, proof, until, onStarted));
   }
 
+  /**
+   * One press's allowed rows, in the card's order: every proof is spent
+   * before anything is awaited, so no row's start, such as one whose computer
+   * is slow to collect its values, holds a later row past its confirmation.
+   * Answers once every row's effect began or ended.
+   */
+  async approveRows(rows: readonly { request: string; proof: unknown }[]): Promise<void> {
+    await Promise.all(rows.map(({ request, proof }) => this.approve(request, proof, "launched")));
+  }
+
   private async approveNow(
     request: string,
     proof: unknown,
