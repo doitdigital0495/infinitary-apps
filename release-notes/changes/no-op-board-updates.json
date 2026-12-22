@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "no-op-board-updates",
+      "kind": "fix",
+      "area": "other",
+      "title": "Less background work when your task list is long",
+      "body": "Each time a computer's load changed or a card was sent to the window, the app went through every task it lists to see whether anything had moved, even when nothing had. With thousands of tasks, that work held up the window for a moment, many times a minute. The app now skips it unless something a task shows has changed.",
+      "noPicture": "The fix changes how much background work the app does, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app keeps its task list current.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

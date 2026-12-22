@@ -7,6 +7,7 @@ import { ACTIONS } from "@shared/actions";
 import { parsePairingLink } from "@shared/devices";
 import type { FeedLine } from "@shared/feed";
 import { providerLabel } from "@shared/modelSlots";
+import type { TaskBoard } from "@shared/tasks";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { mockModelsJson } from "../../tests/e2e/mockModels";
 import { type MockProviderServer, startMockProvider } from "../../tests/e2e/mockProvider";
@@ -24,6 +25,7 @@ import { JobStore } from "./storage/jobStore";
 import { FIRSTMATE_USAGE_TASK_ID, UsageStore } from "./storage/usageStore";
 import { seedTask } from "./tasks/seedTask";
 import { TaskService } from "./tasks/taskService";
+import { WorkPresentation } from "./tasks/workPresentation";
 
 // The core boots real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -323,6 +325,60 @@ describe("the app wiring's own answers, through the booted core", () => {
       expect(read).not.toHaveBeenCalled();
     } finally {
       read.mockRestore();
+      stop();
+    }
+  }, 15_000);
+
+  // INA-465: the board push sends the card broadcast itself, and that broadcast asked for a
+  // presentation pass whatever it carried: 2,334 passes in five hours of INA-462's record.
+  it("asks for no presentation pass for a broadcast that moved no card, and one when a card is put aside", async () => {
+    await waitFor(() => core.services.tasks.get("build-task")?.activity === "idle", 10_000);
+    const { cards } = core.services.supervisor;
+    const { tasks } = core.services;
+    seedTask(tasks, { id: "route-task", title: "Pick the export route", status: "idle" });
+    const id = cards.emitCrewmateCard(
+      "route-task",
+      {
+        id: "export-route",
+        title: "Which route should the export take?",
+        body: "<p>Both routes work today.</p>",
+        actions: [
+          { id: "queue", label: "Through the queue", default: true },
+          { id: "direct", label: "Directly" },
+        ],
+      },
+      "Pick the export route",
+      "model",
+    );
+    cards.closeOut({ kind: "crewmate", taskId: "route-task" }, "report");
+    const posture = async () => {
+      const board = (await core.dispatch("inf:tasks:board", [])) as TaskBoard;
+      return board.tasks.find((task) => task.id === "route-task")?.workPosture;
+    };
+    await vi.waitFor(async () =>
+      expect(await posture()).toEqual({ state: "idle", reason: "captain" }),
+    );
+    // The stack as the last change left it is compared a turn later.
+    await new Promise((resolve) => setImmediate(resolve));
+
+    const sent: unknown[] = [];
+    const stop = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:cards") sent.push(payload);
+    });
+    const asked = vi.spyOn(WorkPresentation.prototype, "schedule");
+    try {
+      cards.scheduleBroadcast();
+      cards.flushBroadcast();
+      expect(sent).toHaveLength(1);
+      expect(asked).not.toHaveBeenCalled();
+
+      cards.setMinimized(id, true);
+      // The broadcast has gone out; the stack is compared, and the pass asked for, a turn later.
+      expect(sent).toHaveLength(2);
+      expect(asked).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(asked).toHaveBeenCalled());
+    } finally {
+      asked.mockRestore();
       stop();
     }
   }, 15_000);

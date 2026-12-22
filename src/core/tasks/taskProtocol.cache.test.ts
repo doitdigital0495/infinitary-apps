@@ -62,6 +62,69 @@ describe("the task protocol (task-system P3)", () => {
     }
   });
 
+  // INA-465: INA-462 found 4,247 board updates in five hours that a load reading alone set
+  // off, each walking every shown row and project count to find that nothing had moved.
+  it("walks no row for a load or card change that moved nothing a row reads", () => {
+    const f = taskProtocolFixture();
+    const closedCheck = vi.spyOn(TaskService, "isClosed");
+    try {
+      for (const id of ["parser", "exporter", "landed"])
+        f.tasks.create({ id, title: `Fix the ${id}`, prompt: "p", repoId: "r1" });
+      f.tasks.graph.link("parser", "exporter", "blocks", "firstmate");
+      f.tasks.close("landed", { status: "done", reason: "merged", actor: "host" });
+      const first = f.protocol.board();
+      const rows = vi.spyOn(first.tasks, "map");
+      closedCheck.mockClear();
+
+      f.tasks.invalidatePresentation("load-line");
+      f.tasks.invalidatePresentation("computer-loads");
+      f.tasks.invalidatePresentation("cards");
+      const next = f.protocol.board();
+
+      expect(closedCheck).not.toHaveBeenCalled();
+      expect(rows).not.toHaveBeenCalled();
+      expect(next.tasks).toBe(first.tasks);
+      expect(next.links).toBe(first.links);
+      expect(next.seq).toBe(first.seq + 3);
+      expect(next).toEqual(f.fresh());
+    } finally {
+      closedCheck.mockRestore();
+      f.protocol.dispose();
+      f.db.close();
+    }
+  });
+
+  // INA-465: with the counts kept between updates, only the clock says that work done a
+  // week ago no longer counts; its row stays on the board for its live part.
+  it("drops a closed parent from its project's done count as the week passes, with no write", () => {
+    const f = taskProtocolFixture();
+    try {
+      f.tasks.create({ id: "release", title: "Ship the release", prompt: "p", repoId: "r1" });
+      f.tasks.create({
+        id: "notes",
+        title: "Write the release notes",
+        prompt: "p",
+        repoId: "r1",
+        parentId: "release",
+      });
+      f.tasks.close("release", { status: "done", reason: "settled", actor: "host" });
+      const done = () =>
+        f.protocol.board().projects.find((project) => project.name === "nimbus-api")?.counts
+          .doneRecent;
+      const shown = () => f.protocol.board().tasks.map((task) => task.id);
+      expect(done()).toBe(1);
+      f.tick(BOARD_RECENT_MS);
+      expect(done()).toBe(1);
+      f.tick(1);
+      expect(done()).toBe(0);
+      expect(shown().sort()).toEqual(["notes", "release"]);
+      expect(f.protocol.board()).toEqual(f.fresh());
+    } finally {
+      f.protocol.dispose();
+      f.db.close();
+    }
+  });
+
   // INF-2186: unchanged board reads must not repeat blockerCleared work.
   it("does not recheck blocker statuses on unchanged board reads, but sees a blocker finish", () => {
     const f = taskProtocolFixture();

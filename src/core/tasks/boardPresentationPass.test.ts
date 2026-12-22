@@ -1,5 +1,5 @@
 import type { Card } from "@shared/cards";
-import type { TaskBoard } from "@shared/tasks";
+import { BOARD_RECENT_MS, type TaskBoard } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -54,7 +54,8 @@ const decisionCard: Card = {
 function world() {
   vi.useFakeTimers();
   const db = freshDatabase();
-  const tasks = new TaskService({ db, now: () => 10_000 });
+  let now = 10_000;
+  const tasks = new TaskService({ db, now: () => now });
   const host: Host = {
     posture: { state: "active", reason: "turn" },
     job: false,
@@ -135,8 +136,8 @@ function world() {
           }
         : {};
     },
-    // The record's clock, so the closed rows are within the board's week.
-    now: () => 10_000,
+    // The record's clock, so the closed rows are within the board's week until it passes.
+    now: () => now,
     coalesceMs: 40,
   } satisfies Partial<TaskProtocolOptions>;
   const postureReads = vi.fn();
@@ -173,6 +174,9 @@ function world() {
     fresh,
     row,
     postureReads,
+    passWeek: () => {
+      now += BOARD_RECENT_MS + 1;
+    },
     close: () => {
       presentation.dispose();
       protocol.dispose();
@@ -188,7 +192,7 @@ const flip = (posture: WorkPosture): WorkPosture =>
     ? { state: "idle", reason: "captain" }
     : { state: "active", reason: "turn" };
 
-/** Every change a card, a load or a project makes, with no row written, and a task write. */
+/** Every change a card, a load or a project makes, with no row written, a task write and the clock. */
 const CHANGES: Record<string, (w: World) => void> = {
   // A card raised or answered moves the active row's posture and its card facts.
   cards: (w) => {
@@ -217,6 +221,8 @@ const CHANGES: Record<string, (w: World) => void> = {
     w.tasks.invalidatePresentation();
   },
   write: (w) => w.tasks.noteProgress("active", "Wrote the CSV header row."),
+  // Only time: the closed rows leave the board's week, and nothing says so.
+  clock: (w) => w.passWeek(),
 };
 
 /** Every order of up to `length` changes, repeats included. */
@@ -268,7 +274,7 @@ describe("a card or load change's board update (INF-12309)", () => {
     }
   });
 
-  // Bounded check: every order of up to three changes from six kinds (258 orders).
+  // Bounded check: every order of up to three changes from seven kinds (399 orders).
   // Each order builds a fresh world, so on a hosted Linux runner it outlasts vitest's 5 s default.
   it("equals a board built from nothing once the pass has run, after every order of up to three changes", async () => {
     const stale: string[] = [];

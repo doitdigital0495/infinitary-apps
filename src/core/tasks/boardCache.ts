@@ -371,8 +371,7 @@ export function refresh(
   let rows = cache.tasks;
   if (entered.length > 0 || left.length > 0)
     rows = sortBoardTasks([...cache.views.values()].map((cached) => cached.view));
-  else if (moved)
-    rows = cache.tasks.map((view) => cache.views.get(view.id)?.view ?? view);
+  else if (moved) rows = cache.tasks.map((view) => cache.views.get(view.id)?.view ?? view);
   return {
     ...cache,
     shown,

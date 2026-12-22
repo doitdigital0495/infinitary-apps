@@ -5,12 +5,7 @@ import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
-import {
-  type CrewStop,
-  type ProjectView,
-  type TaskPlace,
-  type TaskView,
-} from "@shared/tasks";
+import type { CrewStop, ProjectView, TaskPlace, TaskView } from "@shared/tasks";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
 import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";

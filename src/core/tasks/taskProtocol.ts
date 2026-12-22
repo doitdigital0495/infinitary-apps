@@ -80,10 +80,11 @@ export { withMoves } from "./taskView";
  * except a card's or a computer's load, whose live rows the presentation
  * pass republishes (`presentationForPass`), so an update from one of those
  * that moved no card fact walks no row while no closed row holds a move
- * (`unmoved`, `boardCache.ts`); a purge or an import rebuilds everything. The cached board equals a build from nothing once the pass
- * a change asked for has run (`taskProtocol.cache.test.ts` pins it after
- * every shape of write, `boardPresentationPass.test.ts` after every order
- * of up to three card, load, project and write changes).
+ * (`unmoved`, `boardCache.ts`); a purge or an import rebuilds everything.
+ * The cached board equals a build from nothing once the pass a change asked
+ * for has run (`taskProtocol.cache.test.ts` pins it after every shape of
+ * write, `boardPresentationPass.test.ts` after every order of up to three
+ * card, load, project, write and clock changes).
  *
  * The board is the LIVE set (open, active, closed within BOARD_RECENT_MS,
  * and the parents of those) plus every pinned task whatever its age, which
