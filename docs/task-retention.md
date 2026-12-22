@@ -123,7 +123,7 @@ A folder the task closed to its own account, such as a read-only package cache, 
 Rootless Docker and Podman keep a container user's folders under spare user ids lent to the account (`/etc/subuid`), which the account may not open or empty.
 On Linux the app takes those folders back with no administrator rights: `unshare --map-root-user --map-auto` makes the account root over its lent ids, and there every folder, never a file, changes owner to the account (`src/core/tasks/containerFiles.ts`).
 That needs util-linux 2.38 or later, `newuidmap` (the `uidmap` package on Debian and Ubuntu) and a system that lets an account make user namespaces, which rootless Docker needs too.
-Before that the app reads the system's own list of mounts, since a folder the account may not open can hide one, and takes nothing back while a volume is mounted below.
+Before either step, and before the week-long pass looks, the app reads the system's own list of mounts on Linux and changes nothing while a volume is mounted at the folder or below it: a folder the account may not open can hide a volume, and a folder mounted from the same disk looks like any other.
 If the task folder cannot be verified, the temporary folder is itself a link, a folder in it cannot be read, a volume is still mounted, another account's folders could not be taken back, or the rename fails, the folder stays, the timeline says why, and a later pass tries again.
 Each reason is said once: every pass after a start or a close tries each kept folder again, so it looks for that reason among the task's notes alone and never decodes the rest of its history (`TaskService.hasNoteWith`, INF-5047).
 The app never force-detaches a volume.
@@ -178,7 +178,7 @@ Kept files are not part of the record: the export leaves them out, and nothing r
 A task on another computer keeps its files apart there, at the same moments, when that computer lists `kept-files-there` (`src/shared/contract-changes/kept-files-there.md`).
 Its `inf:session:clean-temp` at the close and its `inf:session:clean-files` after the week carry a `keep`: the task's key, title and close, when the chosen time ends, the home's clock, the person's last Remove and the hand-over files the outside-data ledger names.
 That computer then moves what the order would delete into its own `kept-files/<task key>/` in its work folder, owner-only, beside the same note, through the same `KeptFilesStore` (`docs/helper.md`, "Kept working files").
-The same three things are never kept there: the task folder's own parts, what the app derives (with that computer's background job rows, `jobs.json`), and words from outside, which go first; the home's ledger forgets the files the order named once the computer answers that the temporary folder was kept.
+The same three things are never kept there: the task folder's own parts, what the app derives (with that computer's background job rows, `jobs.json`), and words from outside, which go first; the home's ledger forgets the files the order named once the computer answers that the temporary folder was kept and a moved task's folder left here, which holds the originals of those copies, is dealt with too.
 The timeline says what moved and until when, as for a task here, with the computer's id in the note's data.
 
 The home's clock alone ends kept files there (`KeptFilesElsewhere` in `src/core/tasks/keptFilesElsewhere.ts`).

@@ -39,17 +39,18 @@ export async function takeBackFolders(folder: string): Promise<void> {
 }
 
 /**
- * Whether the kernel lists a mount below this folder, read from its own
- * table since a folder this account may not open hides one from a walk.
- * True when the table cannot be read; no other system needs the answer,
- * because nothing is taken back there.
+ * Whether the kernel lists a mount at this folder or below it. Only its own
+ * table says so for certain: a walk cannot enter another account's folder,
+ * and a folder mounted from the same disk looks like any other to it. True
+ * when the table cannot be read; other systems keep no such table, so a walk
+ * there goes by each folder's device.
  */
 export async function holdsMount(folder: string): Promise<boolean> {
   if (hostPlatform() !== "linux") return false;
   try {
     const inside = `${await realpath(folder)}/`;
     const table = await readFile("/proc/self/mountinfo", "utf8");
-    return table.split("\n").some((line) => mountPointOf(line).startsWith(inside));
+    return table.split("\n").some((line) => `${mountPointOf(line)}/`.startsWith(inside));
   } catch {
     return true;
   }

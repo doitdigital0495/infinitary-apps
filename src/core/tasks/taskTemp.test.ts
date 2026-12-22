@@ -126,8 +126,9 @@ describe("closed tasks' temporary folders", () => {
 });
 
 /**
- * Finished tasks kept their temporary folders for good (INA-415), two of
- * them the folder they began with before they moved to another computer.
+ * Finished tasks still had their temporary folders after the close
+ * (INA-415), two of them the folder they began with before they moved to
+ * another computer.
  * Container storage is `taskTemp.containers.test.ts`.
  */
 describe("a closed task's temporary folder that a plain delete leaves behind", () => {

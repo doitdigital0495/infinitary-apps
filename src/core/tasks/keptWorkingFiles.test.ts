@@ -437,4 +437,56 @@ describe("a closed task's working files kept longer", () => {
       ["files", tasks.get("older")?.key],
     ]);
   });
+
+  // docs/task-retention.md: each file from outside goes when the folder would have gone. A move copies
+  // the hand-over folder, so the ledger's names have to reach the originals here after the copies there.
+  it.each([
+    ["at the close", true],
+    ["a week later, from a folder the app did not provision", false],
+  ])("drop a moved task's files from outside here too, %s", async (_when, provisioned) => {
+    const { paths, tasks, reads, kept, now, pass } = setup("30-days");
+    const { key } = seedTask(tasks, {
+      id: "moved",
+      title: "moved",
+      status: "cancelled",
+      deviceId: "mini",
+    });
+    const folder = join(paths.crewmatesDir, "moved");
+    if (provisioned) provisionTaskTemp(folder);
+    const handover = join(folder, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
+    mkdirSync(handover, { recursive: true });
+    writeFileSync(join(handover, "sheet.csv"), "from outside");
+    writeFileSync(join(handover, "mine.txt"), "from the person");
+    reads.saved("moved", "sheet.csv", "Google Sheets", now());
+    const named: (string[] | undefined)[] = [];
+    const common = { paths, tasks, deleteInBackground: () => {}, now, keep: kept };
+    if (provisioned) {
+      await new TaskTempFiles({
+        ...common,
+        keepsThere: () => true,
+        removePlaced: async (_record, keep) => {
+          named.push(keep?.outside);
+          return { status: "kept", bytes: 1024 };
+        },
+      }).sweep();
+    } else {
+      pass(CLOSED_TASK_FILES_KEPT_MS);
+      await new ClosedTaskFiles({
+        ...common,
+        placed: {
+          inReach: () => true,
+          keepsThere: () => true,
+          remove: async (_record, keep) => {
+            named.push(keep?.outside);
+            return { removedFiles: [], bytes: 0, keptFiles: [TEMP_DIR_NAME], keptBytes: 1024 };
+          },
+        },
+      }).sweep();
+    }
+    expect(named).toEqual([["sheet.csv"]]);
+    expect(readdirSync(join(keptDir(paths, key), TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME))).toEqual([
+      "mine.txt",
+    ]);
+    expect(reads.filesOf("moved")).toEqual([]);
+  });
 });

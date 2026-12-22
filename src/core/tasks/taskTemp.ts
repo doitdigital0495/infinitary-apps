@@ -147,10 +147,11 @@ const OBSTACLE_REASONS = {
 } as const;
 
 /**
- * Looks through a whole folder for the obstacle that matters most, a mount
- * first. Links are not followed. A folder of this account's own that it
- * closed to itself, such as a read-only package cache, is opened on the way:
- * a recursive delete stops at one.
+ * The first obstacle in a folder that `holdsMount` cleared: this walk opens
+ * folders and knows a mount only by its device, which a folder mounted from
+ * the same disk shares. Links are not followed. A folder of this account's
+ * own that it closed to itself, such as a read-only package cache, is opened
+ * on the way: a recursive delete stops at one.
  */
 async function obstacleIn(path: string, stat: Stats, rootDev: number): Promise<Obstacle> {
   if (stat.dev !== rootDev) return "mounted";
@@ -163,22 +164,17 @@ async function obstacleIn(path: string, stat: Stats, rootDev: number): Promise<O
   } catch {
     return own ? "unread" : "foreign";
   }
-  let found: Obstacle =
-    entries.length > 0 && !own && !(await canEmpty(path, stat)) ? "foreign" : null;
+  if (entries.length > 0 && !own && !(await canEmpty(path, stat))) return "foreign";
   for (const entry of entries) {
     const child = join(path, entry);
     const childStat = await lstat(child).catch(() => undefined);
-    if (!childStat) {
-      found ??= own ? "unread" : "foreign";
-      continue;
-    }
+    if (!childStat) return own ? "unread" : "foreign";
     if (childStat.dev !== rootDev && !childStat.isSymbolicLink()) return "mounted";
     if (!childStat.isDirectory()) continue;
     const below = await obstacleIn(child, childStat, rootDev);
-    if (below === "mounted") return below;
-    found ??= below;
+    if (below) return below;
   }
-  return found;
+  return null;
 }
 
 /** Another account's folder whose entries this account may remove all the same. */
@@ -191,11 +187,11 @@ async function canEmpty(path: string, stat: Stats): Promise<boolean> {
   );
 }
 
-/** The obstacle left once container folders are taken back, which is tried only with no mount below. */
+/** The obstacle left once container folders are taken back. */
 async function obstacleLeft(path: string, stat: Stats): Promise<Obstacle> {
+  if (await holdsMount(path)) return "mounted";
   const found = await obstacleIn(path, stat, stat.dev);
   if (found !== "foreign") return found;
-  if (await holdsMount(path)) return "mounted";
   await takeBackFolders(path);
   return obstacleIn(path, stat, stat.dev);
 }
@@ -211,7 +207,8 @@ export async function ownedTempUnsafe(taskFolder: string): Promise<boolean> {
   const stat = await lstat(temp).catch(() => undefined);
   if (!stat?.isDirectory()) return false;
   const root = await lstat(taskFolder).catch(() => undefined);
-  return stat.dev !== root?.dev || (await obstacleIn(temp, stat, stat.dev)) !== null;
+  if (stat.dev !== root?.dev || (await holdsMount(temp))) return true;
+  return (await obstacleIn(temp, stat, stat.dev)) !== null;
 }
 
 /**
@@ -411,26 +408,30 @@ export class TaskTempFiles {
     const deviceId = record.deviceId;
     if (!deviceId)
       return this.noteResult(record.id, closedAt, await this.removeHere(record, closedAt), "last");
-    // The other computer first: keeping the folder here forgets the files
-    // from outside that the order there still has to name.
-    const there = await this.removeThere(record, deviceId);
+    const keep = this.options.keepsThere?.(deviceId)
+      ? (this.options.keep?.keepThere(record.id, closedAt) ?? undefined)
+      : undefined;
+    // Both folders hold the files from outside the ledger names, since a move
+    // copies them: the other computer first, as keeping the folder here
+    // forgets them, and what it kept is told to the ledger only after.
+    const there = await this.removeThere(record, keep);
     if (!this.noteResult(record.id, closedAt, there, "last")) return false;
-    return this.noteResult(record.id, closedAt, await this.removeHere(record, closedAt), "left");
+    const here = await this.removeHere(record, closedAt);
+    if (!this.noteResult(record.id, closedAt, here, "left")) return false;
+    if (keep && there.status === "kept")
+      this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
+    return true;
   }
 
-  private async removeThere(record: TaskRetentionFields, deviceId: string): Promise<TempRemoval> {
+  private async removeThere(
+    record: TaskRetentionFields,
+    keep: KeptFilesKeep | undefined,
+  ): Promise<TempRemoval> {
     // The files its reports handed on stay: a steer after the close still
     // hands them, and they go with its other leftover files a week on, or
     // later while live work builds on it (`closedTaskFiles.ts`).
     if (!this.options.removePlaced) return pending("its computer is out of reach");
-    const keep =
-      record.closedAt !== null && this.options.keepsThere?.(deviceId)
-        ? (this.options.keep?.keepThere(record.id, record.closedAt) ?? undefined)
-        : undefined;
-    const result = await this.options.removePlaced(record, keep);
-    if (keep && result.status === "kept")
-      this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
-    return result;
+    return this.options.removePlaced(record, keep);
   }
 
   private removeHere(record: TaskRetentionFields, closedAt: number): Promise<TempRemoval> {

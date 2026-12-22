@@ -43,9 +43,9 @@ export const NEVER_KEPT_PARTS: ReadonlySet<string> = new Set([
 /**
  * The names in a task's folder that are leftovers, sorted: everything but
  * the parts the app keeps, and never a provisioned temporary folder that
- * still holds a volume, which the close-time pass retries so a recursive
- * delete or a move never enters the volume. Empty when the folder is
- * missing or is itself a link.
+ * still holds a volume or another account's folders, which the close-time
+ * pass retries so a recursive delete or a move never enters one. Empty when
+ * the folder is missing or is itself a link.
  */
 export async function leftoverNames(
   folder: string,
