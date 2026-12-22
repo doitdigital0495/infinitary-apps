@@ -12,8 +12,8 @@ import { describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { INPUT } from "../../../tests/helpers/settingsHome";
-import { ListedTasks } from "../tasks/listedTasks";
 import type { TaskRecord } from "../storage/taskRecords";
+import { ListedTasks } from "../tasks/listedTasks";
 import { httpSecretBroker } from "./httpBroker";
 import { startSecrets } from "./wiring";
 
