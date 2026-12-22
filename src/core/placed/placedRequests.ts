@@ -109,6 +109,10 @@ export class PlacedRequests {
     // A Secrets use there is decided here; its values go once and are never kept
     // in the call ledger (docs/secrets.md, "On a computer that runs work").
     if (channel === "inf:work:secret-use" || channel === "inf:work:secret-take") {
+      // Read before any wait: a computer that came back is in reach on a new
+      // connection, while a call from the one before answers nobody.
+      const device = this.reach.device(deviceId);
+      const contact = device.contact;
       const uses = TaskService.isClosed(record)
         ? this.secretUses.get(asked.task)
         : (await this.live(this.reach.load(asked.task, deviceId))).callbacks?.secretUses;
@@ -117,8 +121,11 @@ export class PlacedRequests {
       const computer = { id: deviceId, label: this.reach.nameOf(deviceId) };
       if (channel === "inf:work:secret-take") {
         const { request: use } = request as InvokeRequest<"inf:work:secret-take">[0];
-        return (await uses.take(computer, use, asked.callId ?? "", () =>
-          this.options.devices.inReach(deviceId),
+        return (await uses.take(
+          computer,
+          use,
+          asked.callId ?? "",
+          () => device.contact === contact && this.options.devices.inReach(deviceId),
         )) as InvokeResponse<C>;
       }
       const { input } = request as InvokeRequest<"inf:work:secret-use">[0];

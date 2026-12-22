@@ -25,6 +25,7 @@ import Database from "better-sqlite3";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StubRequest } from "../../../tests/helpers/anthropicDialect";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { deferred } from "../../../tests/helpers/deferred";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { startGoogleStandIn } from "../../../tests/helpers/googleStandIn";
 import { allowIntegrationReads } from "../../../tests/helpers/integrationApprovals";
@@ -732,76 +733,101 @@ describe("the Secrets command on a computer that runs work", () => {
   // Intent: INA-451, a use asked there "starts its program whenever the
   // captain approves it, or the card says it can no longer start". The
   // computer's call for the values waited here when its connection closed, and
-  // the Allow gave them to it: the use read as under way with nobody told.
-  it("gives an allowed use's values to no call whose computer went out of reach, and says it can no longer start", async () => {
-    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
-    const settings = new SecretsSettings({
-      open: (initialize) =>
-        ProtectedSecrets.open({
-          dir: scratchDir("infinitary-placed-secret-out-of-reach-"),
-          custody: disposableCustody(),
-          initialize,
-          environment: () => ({}),
-          now,
-          authentication: { available: async () => true, confirm: async () => true },
-        }),
-      raise: (card) => {
-        raised.push(card);
-      },
-      withdraw: () => {},
-      changed: () => {},
-      now,
-    });
-    await settings.put({
-      ref: "staging-db",
-      label: "Staging database password",
-      value: "invented-staging-database-password",
-      expectedVersion: 0,
-      expectedRevision: null,
-      environment: "Staging",
-    });
-    const take = vi.spyOn(settings, "take");
-    const at = await world(undefined, {
-      jobs: true,
-      taskChannel: entry,
-      secretRuns: true,
-      secrets: {
-        forTask: (task) => settings.commandFor({ task }),
-        elsewhere: (task) => ({
-          use: (computer, input) => settings.elsewhere({ task, computer }, input),
-          take: (computer, request, call, inReach) =>
-            settings.take({ task, computer }, request, call, inReach),
-          gone: (computer) => settings.elsewhereGone({ task, computer: computer.id }),
-        }),
-      },
-    });
-    model([
-      {
-        tools: [
-          shellCommand(
-            `${SECRETS_COMMAND} inject --env '{"DATABASE_PASSWORD":"staging-db"}' --reason 'Run the staging migration' --id migrate-staging -- /bin/sh -c 'exit 0'`,
-          ),
-        ],
-      },
-      { text: "Asked to run the staging migration." },
-    ]);
-    await at.start("t-away");
-    await expect.poll(() => take.mock.calls.length).toBe(1);
-    await at.stopComputer();
-    await expect.poll(() => at.home().devices.inReach(at.deviceId)).toBe(false);
+  // the Allow gave them to it: the use read as under way with nobody told. An
+  // Allow pressed as that computer came back did the same, until the home had
+  // read that it started again.
+  it.each([
+    { pressed: "while its computer is out of reach", back: false },
+    { pressed: "as its computer comes back, before its restart is read here", back: true },
+  ])(
+    "gives an allowed use's values to no call from a closed connection, pressed $pressed, and says it can no longer start",
+    async ({ back }) => {
+      const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+      const settings = new SecretsSettings({
+        open: (initialize) =>
+          ProtectedSecrets.open({
+            dir: scratchDir("infinitary-placed-secret-out-of-reach-"),
+            custody: disposableCustody(),
+            initialize,
+            environment: () => ({}),
+            now,
+            authentication: { available: async () => true, confirm: async () => true },
+          }),
+        raise: (card) => {
+          raised.push(card);
+        },
+        withdraw: () => {},
+        changed: () => {},
+        now,
+      });
+      await settings.put({
+        ref: "staging-db",
+        label: "Staging database password",
+        value: "invented-staging-database-password",
+        expectedVersion: 0,
+        expectedRevision: null,
+        environment: "Staging",
+      });
+      const take = vi.spyOn(settings, "take");
+      const at = await world(undefined, {
+        jobs: true,
+        taskChannel: entry,
+        secretRuns: true,
+        secrets: {
+          forTask: (task) => settings.commandFor({ task }),
+          elsewhere: (task) => ({
+            use: (computer, input) => settings.elsewhere({ task, computer }, input),
+            take: (computer, request, call, inReach) =>
+              settings.take({ task, computer }, request, call, inReach),
+            gone: (computer) => settings.elsewhereGone({ task, computer: computer.id }),
+          }),
+        },
+      });
+      model([
+        {
+          tools: [
+            shellCommand(
+              `${SECRETS_COMMAND} inject --env '{"DATABASE_PASSWORD":"staging-db"}' --reason 'Run the staging migration' --id migrate-staging -- /bin/sh -c 'exit 0'`,
+            ),
+          ],
+        },
+        { text: "Asked to run the staging migration." },
+      ]);
+      await at.start("t-away");
+      await expect.poll(() => take.mock.calls.length).toBe(1);
+      await at.stopComputer();
+      const { devices } = at.home();
+      await expect.poll(() => devices.inReach(at.deviceId)).toBe(false);
+      // What that computer holds is how the home learns that it started again.
+      const restartRead = deferred<void>();
+      const ask = devices.ask.bind(devices);
+      vi.spyOn(devices, "ask").mockImplementation(async (deviceId, channel, args) => {
+        if (channel === "inf:session:roster") await restartRead.promise;
+        return ask(deviceId, channel, args);
+      });
+      if (back) {
+        await at.restartComputer();
+        await expect.poll(() => devices.inReach(at.deviceId)).toBe(true);
+      }
 
-    const allow = raised.at(-1)?.actions.find(({ label }) => label === SECRETS_WORDS.once)?.effect;
-    if (allow?.kind !== "host" || !allow.arg) throw new Error("No Allow on the card.");
-    const allowed = settings.decide(allow.arg);
-    const states = async () => (await settings.view()).history.map(({ state }) => state);
-    await expect.poll(states).toEqual(["executing"]);
+      const allow = raised
+        .at(-1)
+        ?.actions.find(({ label }) => label === SECRETS_WORDS.once)?.effect;
+      if (allow?.kind !== "host" || !allow.arg) throw new Error("No Allow on the card.");
+      const allowed = settings.decide(allow.arg);
+      const states = async () => (await settings.view()).history.map(({ state }) => state);
+      await expect.poll(states).toEqual(["executing"]);
 
-    // That computer starts again and follows nothing from before, which ends a use it never collected unsent.
-    await at.restartComputer();
-    await allowed;
-    expect(await states()).toEqual(["unavailable"]);
-    await expect.poll(() => raised.at(-1)?.title).toBe(SECRET_APPROVAL_CARD_WORDS.notStartedTitle);
-  });
+      // That computer starts again and follows nothing from before, which ends a use it never collected unsent.
+      if (!back) await at.restartComputer();
+      restartRead.resolve();
+      await allowed;
+      expect(await states()).toEqual(["unavailable"]);
+      await expect
+        .poll(() => raised.at(-1)?.title)
+        .toBe(SECRET_APPROVAL_CARD_WORDS.notStartedTitle);
+    },
+  );
 });
 
 // INF-4239's piece 2: "a crewmate on a computer that runs work can ask for a

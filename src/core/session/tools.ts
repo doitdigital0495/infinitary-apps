@@ -669,7 +669,8 @@ export type SecretUsesElsewhere = {
   use(computer: UseComputer, input: PlacedSecretUseInput): Promise<PlacedSecretUseAnswer>;
   /**
    * `call` is the work call's own id: the same call asked again receives the
-   * same values. `inReach` reads whether that computer is connected now.
+   * same values. `inReach` reads whether the connection it came on is still
+   * that computer's.
    */
   take(
     computer: UseComputer,

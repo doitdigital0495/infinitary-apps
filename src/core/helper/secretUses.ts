@@ -238,8 +238,9 @@ export class SecretUsesThere implements SecretsCommand {
   }
 
   /**
-   * The home's receipt, or this task's kept one when the home no longer
-   * knows the use as this task's here (either side started again since),
+   * The home's receipt, which it still gives after either side started
+   * again. When it has none for this task here, such as for a use an older
+   * home's journal kept without naming this computer, this task's kept one,
    * read as the home's journal reads a use a restart cut off.
    */
   async status(request: string): Promise<UseReceipt | undefined> {

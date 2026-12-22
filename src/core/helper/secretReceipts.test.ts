@@ -172,7 +172,7 @@ describe("a work computer's Secrets receipts across a restart there", () => {
       expect(work.file()).not.toContain(TOKEN);
       expect(work.file()).not.toContain(Buffer.from(TOKEN).toString("base64"));
 
-      // The home started again too, and no longer knows the use as this task's there.
+      // The home started again too, and answers from its journal.
       const restarted = work.command(h.again().settings);
       expect(await restarted.status(asked.request)).toEqual({
         request: asked.request,

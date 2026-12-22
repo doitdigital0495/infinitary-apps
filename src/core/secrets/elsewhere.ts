@@ -191,10 +191,11 @@ export class SecretUsesElsewhere {
    * That computer's take of an approved use's values: once, after the home's
    * last authorization check and that use's start, or the state it reached
    * without them. It waits while the use waits for approval, at most until
-   * the use's own lifetime ends. A call still waiting here after its
-   * computer went out of `inReach` takes nothing: its answer would reach
-   * nobody, and a use marked taken never ends as uncollected. That computer
-   * asks again under the same call id once it is back.
+   * the use's own lifetime ends. A call still waiting here once its own
+   * connection is gone (`inReach`) takes nothing, even with that computer
+   * back on another: its answer would reach nobody, and a use marked taken
+   * never ends as uncollected. That computer asks again under the same call
+   * id once it is back.
    */
   async take(
     context: { task: string; computer: UseComputer },
