@@ -29,7 +29,8 @@ Historical download URLs stay available; the readers retain their exact-version 
 
 ## Fork releases
 
-The fork's repository is `doitdigital0495/miko-crew` (`packaging/release-source.json`). Its releases, Actions and issues live there; the upstream remote is fetch-only, so a sync reads upstream and never writes to it.
+The fork's repository is `doitdigital0495/miko-crew` (`packaging/release-source.json`).
+Its releases, Actions and issues live there; the upstream remote is fetch-only, so a sync reads upstream and never writes to it.
 The feed and the release page it names keep the former address `doitdigital0495/infinitary-apps/releases` until every computer runs a build that reads the new one (`docs/fork-brand.md`, "The release page"); a home that still serves the old feed refuses a feed naming the new page.
 
 A fork cuts reviewed prereleases with the dispatch-only `.github/workflows/fork-release.yml` workflow (`scripts/fork-release.ts`).

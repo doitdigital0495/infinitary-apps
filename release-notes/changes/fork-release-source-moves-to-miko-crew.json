@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-release-source-moves-to-miko-crew",
+      "reason": "Internal fork release work: the release source's repository name and the fork's release tooling move to the new repository, and the release page keeps its old address until every computer runs the first Miko Crew build. Nothing a person sees changes in this change."
+    }
+  ]
+}
