@@ -1,5 +1,6 @@
 import { performance } from "node:perf_hooks";
 import type { AppDatabase } from "./db";
+import { UPDATE_RESUME } from "./inboxStore";
 import {
   clearPendingQueryIndexes,
   hasQueryIndex,
@@ -36,6 +37,7 @@ export const WARM_TABLE_COLUMNS = {
   cards: "rowid",
   card_messages: "rowid",
   task_placement_requests: "value_json",
+  inbox: "payload",
 } as const;
 
 export type WarmableTable = keyof typeof WARM_TABLE_COLUMNS;
@@ -127,6 +129,9 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * their notes name, and a task's run notes in order, which a rule's round
  * reads for each Build row a standing answer files, instead of building
  * every task and reading every timeline (`runTaskIds`, INF-8306 part 1).
+ * The update-resume index holds only the waiting rows of turns an update
+ * stopped, which the devices list reads after every inbox change instead of
+ * reading every waiting message (INA-431).
  * The waiting-run index holds only the automation deliveries still
  * waiting, which the minute tick and each rule's due check read, and the
  * run-inbox index seeks the run a served inbox row carries, which each
@@ -371,6 +376,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "card_messages_at",
     table: "card_messages",
     sql: "CREATE INDEX card_messages_at ON card_messages (at)",
+  },
+  {
+    name: "inbox_update_resume",
+    table: "inbox",
+    sql: `CREATE INDEX inbox_update_resume ON inbox (recipient, id) WHERE ${UPDATE_RESUME}`,
   },
   {
     name: "task_placement_requests_computer_move",

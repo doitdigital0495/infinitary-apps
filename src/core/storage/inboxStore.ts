@@ -4,6 +4,7 @@ import { SERVED_ORIGINS, type ServedOrigin, type ServedWakeOrigin } from "@share
 import type { TypedWake, WakeBody, WakeEnvelope } from "../orchestrator/wakes";
 import { capWithOverflow } from "../overflow";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
 
 /**
@@ -348,6 +349,18 @@ const CUT = "delivered_at = NULL, attempts = MAX(attempts - 1, 0), cuts = cuts +
 const NOT_CRASH_HELD = `NOT EXISTS (SELECT 1 FROM inbox held WHERE held.recipient = inbox.recipient
   AND held.stuck_crashes IS NOT NULL AND held.stuck_at IS NOT NULL
   AND held.delivered_at IS NULL AND held.escalated_at IS NULL)`;
+
+/**
+ * The waiting rows an update left to carry a turn on. The partial index
+ * `inbox_update_resume` holds only these, and SQLite uses it only for a read
+ * that states this same condition. A payload that is not JSON is prose, which
+ * `json_extract` would refuse; CASE keeps it from being asked.
+ */
+// i18n-exempt: SQL, never shown
+export const UPDATE_RESUME = `delivered_at IS NULL AND CASE WHEN json_valid(payload) THEN
+  json_extract(payload, '$.v') = ${WAKE_ENVELOPE_VERSION}
+  AND json_extract(payload, '$.facts.kind') = 'turn-resumed'
+  AND json_extract(payload, '$.facts.stopped') = 'update' END`;
 
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
@@ -1317,6 +1330,23 @@ export class InboxStore {
       "SELECT DISTINCT recipient FROM inbox WHERE delivered_at IS NULL",
     ).all() as { recipient: string }[];
     return rows.map((row) => row.recipient);
+  }
+
+  /**
+   * The lanes holding a turn an update stopped, `namesComputer` when the row
+   * records which computer's update it was. It reads only those rows: the main
+   * thread asks after every inbox change, with any number of other messages
+   * waiting.
+   */
+  stoppedByUpdate(): { recipient: string; namesComputer: boolean }[] {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT recipient, json_type(payload, '$.facts.computer') IS NOT NULL AS named
+       FROM inbox ${indexedBy(this.db, "inbox_update_resume")}
+       WHERE ${UPDATE_RESUME} ORDER BY recipient, id`,
+    ).all() as { recipient: string; named: number }[];
+    return rows.map((row) => ({ recipient: row.recipient, namesComputer: row.named === 1 }));
   }
 
   /** Teardown or reset: the lane's rows go with their owner. */

@@ -906,17 +906,15 @@ export class CrewUpdates {
    * computer's Resuming work.
    */
   resumingByComputer(): Map<string, string[]> {
+    const stopped = new Map<string, Set<string>>();
+    for (const { recipient, namesComputer } of this.options.inbox.stoppedByUpdate()) {
+      const on = stopped.get(recipient) ?? new Set<string>();
+      stopped.set(recipient, on);
+      on.add(namesComputer ? this.host.machineOf(recipient) : LOCAL_MACHINE_ID);
+    }
     const byComputer = new Map<string, string[]>();
-    for (const taskId of this.options.inbox.recipientsWithRows()) {
-      const on = new Set<string>();
-      for (const row of this.options.inbox.allFor(taskId))
-        if (
-          row.deliveredAt === null &&
-          row.facts?.kind === "turn-resumed" &&
-          row.facts.stopped === "update"
-        )
-          on.add(row.facts.computer === undefined ? LOCAL_MACHINE_ID : this.host.machineOf(taskId));
-      const title = on.size > 0 ? this.options.tasks.get(taskId)?.title : undefined;
+    for (const [taskId, on] of stopped) {
+      const title = this.options.tasks.get(taskId)?.title;
       if (title)
         for (const computer of on)
           byComputer.set(computer, [...(byComputer.get(computer) ?? []), title]);
