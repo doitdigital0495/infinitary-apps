@@ -24,7 +24,11 @@ export type StandInMailMessage = {
   hasAttachments: boolean;
   bodyPreview: string;
   body: { contentType: "text" | "html"; content: string };
+  /** Outlook on the web's page for the message; one is made from its id when left out. */
   webLink?: string;
+  replyTo?: { emailAddress: { name: string; address: string } }[];
+  conversationId?: string;
+  internetMessageId?: string;
   flag?: { flagStatus: string };
   categories?: string[];
 };
@@ -234,6 +238,9 @@ export async function startOutlookStandIn(
       from: { emailAddress: { name: "Sam Lee", address: "sam@contoso.example" } },
       toRecipients: [{ emailAddress: { name: "Alex", address: account } }],
       ccRecipients: [{ emailAddress: { name: "Taylor", address: "taylor@contoso.example" } }],
+      replyTo: [{ emailAddress: { name: "Project desk", address: "projects@contoso.example" } }],
+      conversationId: "AAQkAGConversation001=",
+      internetMessageId: "<AM0PR04MB0001@eurprd04.prod.outlook.com>",
       receivedDateTime: "2026-12-16T09:15:00Z",
       sentDateTime: "2026-12-16T09:14:55Z",
       isRead: false,
@@ -624,9 +631,17 @@ export async function startOutlookStandIn(
           totalItemCount: box.messages.filter((msg) => msg.folder === folder.key).length,
         });
         const messageJson = (msg: StandInMailMessage) => ({
+          webLink: `https://outlook.office365.com/owa/?ItemID=${encodeURIComponent(msg.id)}&exvsurl=1&viewmodel=ReadMessageItem`,
           ...msg,
           parentFolderId: folderBy(msg.folder)?.id ?? "",
         });
+        // Graph answers a read with the $select fields alone, and a write with the whole message.
+        const selected = (msg: StandInMailMessage) => {
+          const fields = q.get("$select")?.split(",");
+          return Object.fromEntries(
+            Object.entries(messageJson(msg)).filter(([key]) => !fields || fields.includes(key)),
+          );
+        };
         const addresses = (value: unknown) =>
           (Array.isArray(value) ? value : []).map((entry) => ({
             emailAddress: {
@@ -746,7 +761,7 @@ export async function startOutlookStandIn(
                 !search || `${msg.subject} ${msg.bodyPreview}`.toLowerCase().includes(search),
             )
             .slice(skip, skip + top);
-          sendJson(res, 200, { value: found.map(messageJson) });
+          sendJson(res, 200, { value: found.map(selected) });
           return;
         }
 
@@ -849,7 +864,7 @@ export async function startOutlookStandIn(
               sendJson(res, 404, { error: { code: "ErrorItemNotFound", message: "Not found" } });
               return;
             }
-            sendJson(res, 200, messageJson(found));
+            sendJson(res, 200, selected(found));
             return;
           }
           if (method === "PATCH" && !action) {
