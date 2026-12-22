@@ -238,8 +238,9 @@ it("finds a task's first child activity after a request through the parent index
     });
     expect(store.firstChildActivityAfter("parent", 3_000)).toBe(4_000);
     expect(plans).toHaveLength(3);
+    // The MIN over the two halves is a step of its own, over no table.
     for (const plan of plans)
-      expect(plan.filter((step) => /^(SCAN|SEARCH)/.test(step))).toEqual([
+      expect(plan.filter((step) => /^(SCAN|SEARCH) (?!\(subquery)/.test(step))).toEqual([
         expect.stringMatching(/^SEARCH \w+ USING INDEX tasks_parent_status \(parent_id=\?\)$/),
         expect.stringMatching(/^SEARCH \w+ USING INDEX tasks_parent_status \(parent_id=\?\)$/),
       ]);
