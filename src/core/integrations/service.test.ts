@@ -1339,9 +1339,8 @@ describe("off actions past an older build's count (INF-1407)", () => {
     const offIn = (service: IntegrationsService) => {
       const name = service.roster().find((entry) => entry.id === "mcp-github")?.name;
       if (!name) throw new Error("the GitHub MCP server must stay connected");
-      return (service.show(name as string).actions as { name: string; rule: string }[])
-        .filter((action) => action.rule === "never")
-        .map((action) => action.name);
+      const shown = service.show(name as string) as { actions: { name: string; rule: string }[] };
+      return shown.actions.filter((action) => action.rule === "never").map((action) => action.name);
     };
     return { store, open, offIn };
   }
@@ -1664,7 +1663,7 @@ describe("one action shown whole names its required inputs", () => {
         { name: "get_issue", group: "read", effect: "reads", rule: "ask" },
       ]);
     }
-    expect(service.roster().map((entry) => entry.groups)).toEqual([
+    expect(service.roster().flatMap(({ groups }) => (groups ? [groups] : []))).toEqual([
       expect.arrayContaining([expect.objectContaining({ group: "read" })]),
       [{ group: "read", actions: 1, allow: 0, ask: 1, never: 0 }],
     ]);

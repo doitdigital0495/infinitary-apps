@@ -655,12 +655,23 @@ describe("the infinitary-integrations-axi command", () => {
     return {
       calls,
       list: async () => [
-        { ...github, actions: "read (reads, Allowed), write (changes, Asks you)" },
+        {
+          ...github,
+          groups: [
+            { group: "read", actions: 1, allow: 1, ask: 0, never: 0 },
+            { group: "change", actions: 1, allow: 0, ask: 1, never: 0 },
+          ],
+        },
       ],
-      show: async (name) =>
-        name === "GitHub"
-          ? { integration: "GitHub", actions: [{ name: "read", effect: "reads", rule: "allow" }] }
-          : ({ text: `No integration is named ${name}.`, refused: "refused" } as IntegrationAnswer),
+      show: async (name, _signal, action) => {
+        const read = { name: "read", group: "read", effect: "reads", rule: "allow" };
+        if (name !== "GitHub")
+          return { text: `No integration is named ${name}.`, refused: "refused" };
+        if (action === undefined) return { integration: "GitHub", actions: [read] };
+        return action === "read"
+          ? { integration: "GitHub", action: { ...read, input: { required: ["path"] } } }
+          : { text: `GitHub has no action "${action}".`, refused: "invalid" };
+      },
       call: async (name, action, input) => {
         calls.push([name, action, input]);
         return action === "write"
@@ -687,8 +698,20 @@ describe("the infinitary-integrations-axi command", () => {
     });
     const shown = await run(granted, ["show", "GitHub"]);
     expect(shown.exitCode).toBe(0);
-    expect(shown.stdout).toContain("read");
+    expect(decode(shown.stdout.split("\nhelp")[0] ?? "")).toEqual({
+      integration: "GitHub",
+      actions: [{ name: "read", group: "read", effect: "reads", rule: "allow" }],
+    });
+    // The next step it names is the one that gives an action's input.
+    expect(shown.stdout).toContain("show <name> <action>");
+    const whole = await run(granted, ["show", "GitHub", "read"]);
+    expect(whole.exitCode).toBe(0);
+    expect(decode(whole.stdout.split("\nhelp")[0] ?? "")).toMatchObject({
+      action: { name: "read", input: { required: ["path"] } },
+    });
     expect((await run(granted, ["show", "Gmail"])).exitCode).toBe(1);
+    expect((await run(granted, ["show", "GitHub", "burn"])).exitCode).not.toBe(0);
+    expect((await run(granted, ["show", "GitHub", "read", "extra"])).exitCode).toBe(2);
 
     const read = await run(granted, ["call", "GitHub", "read", '{"path":"/user"}']);
     expect(read.exitCode).toBe(0);

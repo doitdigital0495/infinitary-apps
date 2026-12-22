@@ -11,7 +11,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { regionShot, windowShot } from "./pictures";
+import { heroShot, regionShot, windowShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
   type STAND_IN_NOTES_COMMANDS,
@@ -176,12 +176,11 @@ test("a group's one choice, its search and its actions work by keys alone, and h
     );
     await expect(group("change_notes")).toContainText(m.settingsIntegrationsGroupOff({ count: 2 }));
     if (evidenceDir)
-      for (const theme of ["dark", "light"]) {
-        await page.evaluate((name) => {
-          document.body.dataset.theme = name;
-        }, theme);
-        await windowShot(page, join(evidenceDir, `groups-per-action-${theme}-after.png`));
-      }
+      await heroShot(app, page, {
+        region: actions,
+        anchors: [toggle, tab.locator('[data-connect-chips="connections"]')],
+        name: "integration-action-groups",
+      });
   });
 
   const again = await at.start("split");

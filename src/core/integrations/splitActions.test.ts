@@ -164,6 +164,51 @@ describe("a broad action split into smaller ones", () => {
   });
 });
 
+// The plan's "the first mate's integrations tool and panels read the same", for a manifest written
+// before the split.
+describe("a panel whose manifest names a broad action", () => {
+  it("reaches the actions it covered and no other, each under its own rule", async () => {
+    const f = notes();
+    f.start("broad").setRule("stand-in", "read_notes", true);
+    const service = f.start("split");
+    service.configure("stand-in", { actions: { search_notes: false } });
+    const panel = service.forPanel({
+      key: "workspace:notes",
+      title: "Notes",
+      uses: [{ integration: "stand-in", actions: ["read_notes"], why: "Shows your notes." }],
+    });
+
+    expect(panel.list()[0]?.groups).toEqual([
+      { group: "read_notes", actions: 3, allow: 2, ask: 0, never: 1 },
+    ]);
+    const shown = panel.show("stand-in") as { actions: { name: string }[] };
+    expect(shown.actions.map((action) => action.name)).toEqual([
+      "list_notes",
+      "read_note",
+      "search_notes",
+    ]);
+    expect(panel.show("stand-in", "read_note")).toMatchObject({
+      action: { name: "read_note", input: { required: ["note"] } },
+    });
+    expect(panel.show("stand-in", "rename_note")).toMatchObject({ refused: "refused" });
+
+    await panel.call("stand-in", "read_notes", { note: "Packing" });
+    await panel.call("stand-in", "list_notes", {});
+    expect(await panel.call("stand-in", "read_notes", { search: "passport" })).toMatchObject({
+      refused: "refused",
+      text: expect.stringContaining("search_notes is off"),
+    });
+    for (const name of ["change_notes", "rename_note"])
+      expect(
+        await panel.call("stand-in", name, { do: "rename", note: "Packing", to: "Luggage" }),
+      ).toMatchObject({ refused: "refused" });
+    expect(f.ran()).toEqual([
+      { action: "read_note", input: { note: "Packing" } },
+      { action: "list_notes", input: {} },
+    ]);
+  });
+});
+
 /** A new action may take the broad one's own name, as a planner's `create_task` does. */
 describe("a new action that takes the broad action's name", () => {
   const BROAD = "Create a task, or a subtask under `parent`.";

@@ -54,7 +54,8 @@ export const namedOnly = (specs: readonly IntegrationActionSpec[], lens: ActionL
 export const shownWhole = (spec: IntegrationActionSpec, lens: ActionLens) => ({
   ...facts(spec, lens),
   description: spec.offers ? `${spec.description} ${spec.offers}` : spec.description,
-  input: spec.schema ?? spec.input.toJSONSchema(),
+  // The input side, so a field with a default is not one a caller must give.
+  input: spec.schema ?? spec.input.toJSONSchema({ io: "input" }),
 });
 
 /**
