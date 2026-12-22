@@ -7,11 +7,13 @@
  * edit to a person's own are each read again. Issue #1145 asked the same of
  * listing runbooks and finding a story's sections (INF-12719 reproduced it).
  */
+import { createHash } from "node:crypto";
 import * as fs from "node:fs";
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RISK_DIMENSIONS, type RiskDeclaration } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
+import type { RunbookFacts } from "@shared/runbooks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SHORT_VALIDATION_FILES,
@@ -21,6 +23,7 @@ import {
 } from "../../../tests/helpers/cardSectionRunbook";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { withAppToolWords } from "../axi/appToolWords";
 import { programsWithheld } from "../orchestrator/crewmatePrograms";
 import type { CrewSupervisorOptions } from "../orchestrator/crewSupervisorOptions";
 import { SettleFacts } from "../orchestrator/settleCardFacts";
@@ -308,5 +311,178 @@ describe("the kept runbook scan", () => {
     expect(listed(books.list({ kept: true }))).toBe(false);
     expect(listed(settings["inf:settings:runbooks:get"]())).toBe(true);
     expect(listed(books.list({ kept: true }))).toBe(true);
+  });
+});
+
+/**
+ * Each crew session open read, encoded and hashed every skill file of every
+ * runbook again on the core's main thread: 2% of its measured stalled time and
+ * up to 4.5 s at once. The captain approved keeping them for as long as a
+ * person's edit would be heard.
+ */
+describe("the skill files a crew session is served", () => {
+  const code: RunbookFacts = {
+    kind: "implement",
+    place: "project",
+    delivery: "direct-pr",
+    care: "standard",
+    backend: "pi",
+    project: "desk",
+  };
+  const base64 = (text: string) => Buffer.from(text, "utf8").toString("base64");
+
+  /** A runbook of one skill, as a person adds one: guidance naming an app tool, and a script beside it. */
+  function skillBookAt(dir: string, id: string, words: string): string {
+    const skill = join(dir, "skills", `${id}-skill`);
+    mkdirSync(join(skill, "parts"), { recursive: true });
+    writeFileSync(
+      join(dir, "runbook.json"),
+      JSON.stringify({
+        id,
+        name: id,
+        description: "Release notes the way the studio writes them.",
+        author: "You",
+        version: "1.0.0",
+        skills: "skills",
+      }),
+    );
+    writeFileSync(join(skill, "SKILL.md"), words);
+    writeFileSync(join(skill, "parts", "card.html"), "<p>Release</p>");
+    return join(skill, "SKILL.md");
+  }
+  function served(books: Runbooks, id: string): Record<string, string> | undefined {
+    return books.crew(code).skills.find(({ name }) => name === `${id}-skill`)?.files;
+  }
+  function readsUnder(folder: string): number {
+    return vi.mocked(fs.readFileSync).mock.calls.filter(([path]) => String(path).startsWith(folder))
+      .length;
+  }
+  async function serves(books: Runbooks, words: string): Promise<void> {
+    // The watch hears an edit after the disk does, which a loaded computer delays past waitFor's default second.
+    await vi.waitFor(() => expect(served(books, "notes")?.["SKILL.md"]).toBe(base64(words)), {
+      timeout: 4_000,
+    });
+  }
+
+  it("reads each skill file once for repeated opens, and serves the same text, skills and sha", () => {
+    const home = scratchDir("inf-crew-skills-");
+    const personal = join(home, "runbooks");
+    skillBookAt(join(personal, "notes"), "notes", "End with {{tool:report}}.");
+    const books = runbooksWith(() => [], personal);
+    const first = books.crew(code);
+    expect(first.skills.find(({ name }) => name === "notes-skill")?.files).toEqual({
+      "SKILL.md": base64("End with report."),
+      [join("parts", "card.html")]: base64("<p>Release</p>"),
+    });
+    expect(first.sha).toBe(
+      createHash("sha256")
+        .update(JSON.stringify({ text: first.text, skills: first.skills }))
+        .digest("hex"),
+    );
+    const read = readsUnder(home);
+    expect(read).toBeGreaterThan(0);
+    for (let open = 0; open < 5; open += 1) expect(books.crew(code)).toEqual(first);
+    expect(readsUnder(home)).toBe(read);
+  });
+
+  it("serves each session the app's tools in its own words, whichever opened first", () => {
+    const personal = join(scratchDir("inf-crew-skills-"), "runbooks");
+    skillBookAt(join(personal, "notes"), "notes", "End with {{tool:report}}.");
+    const books = runbooksWith(() => [], personal);
+    const inTools = books.crew(code);
+    const inCommands = withAppToolWords("commands", () => books.crew(code));
+    const words = (crew: typeof inTools) =>
+      crew.skills.find(({ name }) => name === "notes-skill")?.files["SKILL.md"];
+    expect(words(inTools)).toBe(base64("End with report."));
+    expect(words(inCommands)).toBe(base64("End with infinitary-task-axi report."));
+    expect(inCommands.sha).not.toBe(inTools.sha);
+    expect(books.crew(code)).toEqual(inTools);
+  });
+
+  // Linux's recursive watch heard neither the second save by rename nor the swapped folder.
+  it("serves a person's edit however it reached the disk", async () => {
+    const home = scratchDir("inf-crew-skills-");
+    const personal = join(home, "runbooks");
+    const skill = skillBookAt(join(personal, "notes"), "notes", "First.");
+    const books = runbooksWith(() => [], personal);
+    await serves(books, "First.");
+    const saveByRename = (words: string) => {
+      writeFileSync(join(home, "saved.md"), words);
+      renameSync(join(home, "saved.md"), skill);
+    };
+    await listening(books, home, join(personal, "probe.txt"));
+    writeFileSync(skill, "Edited in place.");
+    await serves(books, "Edited in place.");
+    saveByRename("Saved once.");
+    await serves(books, "Saved once.");
+    saveByRename("Saved twice.");
+    await serves(books, "Saved twice.");
+    skillBookAt(join(home, "next"), "notes", "Swapped in.");
+    renameSync(join(personal, "notes"), join(home, "last"));
+    renameSync(join(home, "next"), join(personal, "notes"));
+    await serves(books, "Swapped in.");
+    writeFileSync(skill, "Edited after the swap.");
+    await serves(books, "Edited after the swap.");
+    rmSync(join(personal, "notes"), { recursive: true });
+    await vi.waitFor(() => expect(served(books, "notes")).toBeUndefined(), { timeout: 4_000 });
+  });
+
+  it("serves an added runbook's replaced files after a reread", () => {
+    const home = scratchDir("inf-crew-skills-");
+    const added = join(home, "plugins", "notes");
+    skillBookAt(added, "notes", "First.");
+    const books = runbooksWith(() => [added], join(home, "runbooks"));
+    expect(served(books, "notes")?.["SKILL.md"]).toBe(base64("First."));
+    skillBookAt(added, "notes", "Updated.");
+    books.reread();
+    expect(served(books, "notes")?.["SKILL.md"]).toBe(base64("Updated."));
+  });
+
+  it("reads every open afresh while the personal folder cannot be watched", () => {
+    const personal = join(scratchDir("inf-crew-skills-"), "runbooks");
+    const skill = skillBookAt(join(personal, "notes"), "notes", "First.");
+    // As Linux refuses a watch once its limit is reached.
+    vi.mocked(fs.watch).mockImplementation(() => {
+      throw Object.assign(new Error("System limit for number of file watchers reached"), {
+        code: "ENOSPC",
+      });
+    });
+    try {
+      const books = runbooksWith(() => [], personal);
+      expect(served(books, "notes")?.["SKILL.md"]).toBe(base64("First."));
+      writeFileSync(skill, "Edited.");
+      expect(served(books, "notes")?.["SKILL.md"]).toBe(base64("Edited."));
+    } finally {
+      vi.mocked(fs.watch).mockRestore();
+    }
+  });
+
+  // An update or a removal takes the added folder away before the record of it changes.
+  it("opens a session without an added runbook whose folder is away for a moment", () => {
+    const home = scratchDir("inf-crew-skills-");
+    const added = join(home, "plugins", "notes");
+    skillBookAt(added, "notes", "First.");
+    const manifest = JSON.parse(readFileSync(join(added, "runbook.json"), "utf8"));
+    writeFileSync(join(added, "crew.md"), "Write the studio's release notes.");
+    writeFileSync(
+      join(added, "runbook.json"),
+      JSON.stringify({ ...manifest, crew: { file: "crew.md" } }),
+    );
+    const books = runbooksWith(() => [added], join(home, "runbooks"));
+    expect(books.crewSections(code)).toContain("Write the studio's release notes.");
+    renameSync(added, join(home, "old"));
+    expect(books.crewSections(code)).not.toContain("Write the studio's release notes.");
+    expect(served(books, "notes")).toBeUndefined();
+  });
+
+  it("keeps no walk from before the personal folder was made, once a fresh read found it", () => {
+    const home = scratchDir("inf-crew-skills-");
+    const personal = join(home, "runbooks");
+    const books = runbooksWith(() => [], personal, false);
+    expect(served(books, "notes")).toBeUndefined();
+    skillBookAt(join(personal, "notes"), "notes", "First.");
+    // The first mate's own read finds the folder before the parent's watch reports it.
+    books.firstmate();
+    expect(served(books, "notes")?.["SKILL.md"]).toBe(base64("First."));
   });
 });

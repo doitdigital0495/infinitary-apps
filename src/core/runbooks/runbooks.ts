@@ -3,7 +3,6 @@ import {
   chmodSync,
   cpSync,
   existsSync,
-  type FSWatcher,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -14,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type EffectivePolicy,
@@ -41,8 +40,10 @@ import { renderAppToolMentions } from "../axi/appToolWords";
 import { skillFolders } from "../session/projectResources";
 import type { SettingsStore } from "../storage/settingsStore";
 import { type CardSectionDefinition, readCardSections } from "./cardSections";
+import { CrewSkills } from "./crewSkills";
 import { type ReaderOfferDefinition, readReaderOffers } from "./readerOffers";
 import { checkRunbookFiles } from "./runbookFiles";
+import { watchTree } from "./watchTree";
 
 /**
  * How the runbook guide index opens. It names the read the first mate's
@@ -150,6 +151,19 @@ export type RunbookCrewPart = {
   skills: string[];
 };
 
+/** What a crew session is served from the runbooks that are on. */
+export type CrewServed = {
+  text: string;
+  skills: RunbookSkillFiles[];
+  sha: string;
+  /** The host wakes asked for by the runbooks whose crew sections the facts select. */
+  wakes: string[];
+  /** The card sections the selected crew sections ask for, each as the ids any one of which answers it. */
+  sectionAsks: string[][];
+  /** Each runbook whose text or skills serve, for the computer that runs the session (`sessionPolicy`). */
+  served: ServedRunbook[];
+};
+
 /** Bundled, installed and personal folders supply procedure. SettingsStore alone owns their switches. */
 export class Runbooks {
   private readonly bundled: Entry[];
@@ -158,20 +172,22 @@ export class Runbooks {
   /**
    * The last scan of the added and personal folders, with the added folders
    * it read, which the reads the core asks on its own answer from: the
-   * offers, the wakes, a card section and `list` with
-   * `kept`. A scan walks every file of every runbook synchronously, and
+   * offers, the wakes, a card section, a crew session's guidance and `list`
+   * with `kept`. A scan walks every file of every runbook synchronously, and
    * those are asked on the core's main thread for every project list, every
    * feed line, every pull request read and
    * every story drawn, where a busy disk once held each walk for seconds.
    * Every other read scans afresh and keeps its scan, so a person's edit
-   * reaches Settings and the crew's served guidance at once; the kept scan
-   * is dropped when the added folders differ, after `reread`, and when the
-   * personal folder's watch hears a change (docs/runbooks.md, "Making a
-   * built-in yours").
+   * reaches Settings at once; the kept scan is dropped when the added
+   * folders differ, after `reread`, and when the personal folder's watch
+   * hears a change (docs/runbooks.md, "Making a built-in yours"). It is set
+   * only while such a change would be heard.
    */
   private scanned: { installed: string; scan: Scan } | undefined;
+  /** The crew's skill files, kept while `scanned` is and dropped with it. */
+  private readonly crewSkills = new CrewSkills();
   /** Watches the personal folder, or its parent until the folder exists. */
-  private personalWatch: { watcher: FSWatcher; on: "folder" | "parent" } | undefined;
+  private personalWatch: { close: () => void; on: "folder" | "parent" } | undefined;
   constructor(
     root: string,
     private readonly settings: Pick<SettingsStore, "getRunbookStates" | "setRunbookStates">,
@@ -279,18 +295,19 @@ export class Runbooks {
   /** Reads the added and personal folders again at the next read, as after an added runbook's files are replaced. */
   reread(): void {
     this.scanned = undefined;
+    this.crewSkills.clear();
   }
   private scan(kept = false): Scan {
     const installed = this.installed();
     const key = installed.join("\0");
     if (kept && this.scanned?.installed === key) return this.scanned.scan;
+    if (this.scanned?.installed !== key) this.reread();
     const watched = this.watchPersonal();
     const scan = this.scanFolders(installed);
     const root = this.personalRoot;
     if (root && this.personalWatch && existsSync(root) !== (this.personalWatch.on === "folder")) {
       // The folder was made or removed since its watch began: the next read watches it the other way.
-      this.personalWatch.watcher.close();
-      this.personalWatch = undefined;
+      this.unwatchPersonal();
       return scan;
     }
     // Unwatched, a personal edit would go unseen, so nothing is kept.
@@ -302,36 +319,36 @@ export class Runbooks {
     const root = this.personalRoot;
     if (!root) return true;
     if (this.personalWatch) return true;
-    const dropped = () => {
-      this.personalWatch?.watcher.close();
-      this.personalWatch = undefined;
-      this.scanned = undefined;
-    };
-    // A watch starts listening a moment after it returns; an edit in that moment
-    // is missed until the next fresh read, such as Settings' list or a crew session's sections.
+    const dropped = () => this.unwatchPersonal();
+    // Off Linux a watch starts listening a moment after it returns; an edit in that
+    // moment is missed until the next change or Settings' list.
     try {
-      const watcher = watch(root, { recursive: true }, () => {
-        this.scanned = undefined;
-      });
-      watcher.on("error", dropped);
-      watcher.unref();
-      this.personalWatch = { watcher, on: "folder" };
+      const { close, endsAtChange } = watchTree(
+        root,
+        () => (endsAtChange ? dropped() : this.reread()),
+        dropped,
+      );
+      this.personalWatch = { close, on: "folder" };
       return true;
     } catch {
       // No personal folder yet: its parent hears it made, and the folder's own watch follows at the next read.
     }
     try {
       // Any event: macOS can report a child's making under the watched folder's own name.
-      const watcher = watch(dirname(root), () => {
-        this.scanned = undefined;
-      });
+      const watcher = watch(dirname(root), () => this.reread());
       watcher.on("error", dropped);
       watcher.unref();
-      this.personalWatch = { watcher, on: "parent" };
+      this.personalWatch = { close: () => watcher.close(), on: "parent" };
       return true;
     } catch {
       return false;
     }
+  }
+  /** Ends the watch with everything kept under it; the next read starts another. */
+  private unwatchPersonal(): void {
+    this.personalWatch?.close();
+    this.personalWatch = undefined;
+    this.reread();
   }
   private scanFolders(installed: string[]): Scan {
     const entries = [...this.bundled];
@@ -420,11 +437,8 @@ export class Runbooks {
    * gives way to one on the folder now there.
    */
   private personalMade(): void {
-    if (this.personalWatch?.on === "parent") {
-      this.personalWatch.watcher.close();
-      this.personalWatch = undefined;
-    }
-    this.reread();
+    if (this.personalWatch?.on === "parent") this.unwatchPersonal();
+    else this.reread();
   }
   private personalFolders(strict = false): string[] {
     const root = this.personalRoot;
@@ -482,6 +496,8 @@ export class Runbooks {
    * each crew brief.
    */
   list({ kept = false }: { kept?: boolean } = {}): RunbookView[] {
+    // Settings shows what is on disk now, so the next crew session is served that too.
+    if (!kept) this.reread();
     const { entries, unreadable } = this.scan(kept);
     const states = this.servedStates(entries);
     const blocked = !this.personalAllowed();
@@ -728,7 +744,20 @@ export class Runbooks {
   }
   /** The crew sections the facts select, in runbook then manifest order. */
   crewSections(facts: RunbookFacts, serving: CrewServing = {}): string[] {
-    return this.sectionTexts(this.crewEntries(facts, serving));
+    return this.fromLastWalk((kept) => this.sectionTexts(this.crewEntries(facts, serving, kept)));
+  }
+  /**
+   * Answers from the last walk, and from a fresh one when a file it named is
+   * gone: an added runbook's folder is away for a moment while it is updated
+   * or removed, and a session opening then is served what is left.
+   */
+  private fromLastWalk<T>(read: (kept: boolean) => T): T {
+    try {
+      return read(true);
+    } catch {
+      this.reread();
+      return read(false);
+    }
   }
   private sectionTexts(chosen: ReturnType<Runbooks["crewEntries"]>): string[] {
     return chosen.flatMap(({ entry, sections }) =>
@@ -739,8 +768,9 @@ export class Runbooks {
   private crewEntries(
     facts: RunbookFacts,
     serving: CrewServing,
+    kept: boolean,
   ): { entry: Entry; sections: ReturnType<typeof crewSectionsOf> }[] {
-    return this.active(facts.project, false, serving).map((entry) => ({
+    return this.active(facts.project, kept, serving).map((entry) => ({
       entry,
       sections: crewSectionsOf(entry.manifest).filter((section) =>
         runbookMatches(section.when, facts),
@@ -755,18 +785,11 @@ export class Runbooks {
      * hold beside the home's own.
      */
     serving: CrewServing = {},
-  ): {
-    text: string;
-    skills: RunbookSkillFiles[];
-    sha: string;
-    /** The host wakes asked for by the runbooks whose crew sections the facts select. */
-    wakes: string[];
-    /** The card sections the selected crew sections ask for, each as the ids any one of which answers it. */
-    sectionAsks: string[][];
-    /** Each runbook whose text or skills serve, for the computer that runs the session (`sessionPolicy`). */
-    served: ServedRunbook[];
-  } {
-    const chosen = this.crewEntries(facts, serving);
+  ): CrewServed {
+    return this.fromLastWalk((kept) => this.crewFrom(facts, serving, kept));
+  }
+  private crewFrom(facts: RunbookFacts, serving: CrewServing, kept: boolean): CrewServed {
+    const chosen = this.crewEntries(facts, serving, kept);
     const asks = chosen.flatMap(({ sections }) =>
       sections.flatMap((section) =>
         (section.asks ?? []).map((ask) => (typeof ask === "string" ? [ask] : ask)),
@@ -780,14 +803,15 @@ export class Runbooks {
     const roots = chosen.flatMap(({ entry }) =>
       entry.manifest.skills ? [this.path(entry, entry.manifest.skills)] : [],
     );
-    const skills = skillFolders(roots).map(({ name, dir }) => ({ name, files: textFiles(dir) }));
+    const skillFiles = this.scanned ? this.crewSkills : new CrewSkills();
+    const { skills, sha } = skillFiles.serve(text, roots);
     const served = chosen
       .filter(({ entry, sections }) => sections.length > 0 || entry.manifest.skills)
       .map(({ entry }) => ({ id: entry.manifest.id, source: entry.source }));
     return {
       text,
       skills,
-      sha: createHash("sha256").update(JSON.stringify({ text, skills })).digest("hex"),
+      sha,
       wakes: [...new Set(wakes)],
       sectionAsks,
       served,
@@ -972,25 +996,6 @@ function contained(root: string, file: string): string {
   )
     throw new Error("Runbook files must stay inside their folder.");
   return path;
-}
-function textFiles(root: string, prefix = ""): Record<string, string> {
-  const files: Record<string, string> = {};
-  for (const name of readdirSync(join(root, prefix)).sort()) {
-    const file = join(prefix, name);
-    const stat = lstatSync(join(root, file));
-    if (stat.isSymbolicLink()) throw new Error("A runbook cannot link outside its folder.");
-    if (stat.isDirectory()) Object.assign(files, textFiles(root, file));
-    else if (stat.isFile()) {
-      const full = join(root, file);
-      if (extname(name).toLowerCase() === ".md") {
-        const rendered = renderAppToolMentions(readFileSync(full, "utf8"));
-        files[file] = Buffer.from(rendered, "utf8").toString("base64");
-      } else {
-        files[file] = readFileSync(full).toString("base64");
-      }
-    }
-  }
-  return files;
 }
 
 /** The third skill root is materialized on the computer actually opening the session. */
