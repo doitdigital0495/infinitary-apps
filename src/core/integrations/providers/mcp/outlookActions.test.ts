@@ -245,6 +245,71 @@ describe("Outlook delete and move: Deleted Items is the end of the road", () => 
   });
 });
 
+/** The mail clean-up's ask: tie a message to its thread, open it in Outlook and see where an answer goes. */
+describe("Outlook mail answers its thread, its link and its reply address", () => {
+  const LINK_START = "https://outlook.office365.com/owa/?ItemID=";
+  const LINK_END = "&exvsurl=1&viewmodel=ReadMessageItem";
+  const REFERENCES = {
+    replyTo: ["Project desk <projects@contoso.example>"],
+    conversationId: "AAQkAGConversation001=",
+    internetMessageId: "<AM0PR04MB0001@eurprd04.prod.outlook.com>",
+    webLink: `${LINK_START}AAMkInboxMsg001%3D${LINK_END}`,
+    folderId: folderId("inbox"),
+  };
+
+  it("list_mail and read_mail answer the same thread, link, reply address and folder", async () => {
+    const { run } = await world();
+    const { messages } = await run("list_mail", { folder: "inbox" });
+    expect(messages).toEqual([expect.objectContaining(REFERENCES)]);
+    expect(await run("read_mail", { message_id: INBOX_MESSAGE })).toMatchObject(REFERENCES);
+  });
+
+  it("archive_mail answers the link of the archived copy, not of the message it replaced", async () => {
+    const { run } = await world();
+    const archived = await run("archive_mail", { message_id: INBOX_MESSAGE });
+    expect(archived.id).not.toBe(INBOX_MESSAGE);
+    expect(archived.webLink).toBe(
+      `${LINK_START}${encodeURIComponent(String(archived.id))}${LINK_END}`,
+    );
+  });
+
+  it("leaves out a link that is not Outlook's own, and still answers the rest", async () => {
+    const { standIn, run } = await world();
+    const message = standIn.mailbox.messages.find((m) => m.id === INBOX_MESSAGE);
+    if (!message) throw new Error("the stand-in has no inbox message");
+    message.webLink = "https://outlook.office.com.evil.example/owa/";
+    const { messages } = await run("list_mail", { folder: "inbox" });
+    const answers = [
+      ...(messages as Record<string, unknown>[]),
+      await run("read_mail", { message_id: INBOX_MESSAGE }),
+      await run("archive_mail", { message_id: INBOX_MESSAGE }),
+    ];
+    expect(answers).toHaveLength(3);
+    for (const answer of answers) {
+      expect(answer.id).toBeTruthy();
+      expect(answer).not.toHaveProperty("webLink");
+    }
+  });
+
+  it("move, delete, mark, flag and categorize answer none of them, though Graph returns the whole message", async () => {
+    const { run } = await world();
+    const message_id = INBOX_MESSAGE;
+    const moved = await run("move_mail", { message_id, destination: folderId("projects") });
+    const answers = [
+      moved,
+      await run("mark_read", { message_id: moved.id }),
+      await run("flag_mail", { message_id: moved.id, status: "flagged" }),
+      await run("categorize_mail", { message_id: moved.id, categories: ["Done"] }),
+      await run("delete_mail", { message_id: moved.id }),
+    ];
+    for (const answer of answers) {
+      for (const field of ["replyTo", "conversationId", "internetMessageId", "webLink"]) {
+        expect(answer).not.toHaveProperty(field);
+      }
+    }
+  });
+});
+
 describe("Outlook never sends, forwards or redirects", () => {
   it("refuses sending routes before any request", () => {
     for (const path of ["me/sendMail", "me/messages/x/send", "me/messages/x/forward"]) {

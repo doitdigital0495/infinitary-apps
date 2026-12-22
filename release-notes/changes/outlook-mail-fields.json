@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "outlook-mail-fields",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Outlook mail comes with a link to open it",
+      "body": "When your first mate or a crewmate lists, reads or archives a message in Outlook, it now also gets the link that opens that message in Outlook on the web, so it can give you the link. For a message it lists or reads, it also sees which conversation the message belongs to and which address a reply goes to. Outlook asks for no new permission, and you do not sign in again.",
+      "noPicture": "No view changes: the link and the other details are in what Outlook answers your first mate and crew.",
+      "noDocsSite": "The Outlook section covers connecting it and its switches, which stay the same, and never lists what a message comes with.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

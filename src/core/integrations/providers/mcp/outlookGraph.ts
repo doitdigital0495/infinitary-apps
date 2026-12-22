@@ -259,7 +259,7 @@ export async function verifyOutlookMailboxAccess(
 }
 
 const LIST_SELECT =
-  "id,subject,from,toRecipients,receivedDateTime,sentDateTime,isRead,isDraft,bodyPreview,hasAttachments,parentFolderId,flag,categories";
+  "id,subject,from,toRecipients,receivedDateTime,sentDateTime,isRead,isDraft,bodyPreview,hasAttachments,parentFolderId,flag,categories,conversationId,internetMessageId,webLink,replyTo";
 const FOLDER_SELECT =
   "id,displayName,parentFolderId,childFolderCount,unreadItemCount,totalItemCount";
 const MAX_FOLDER_DEPTH = 300;
@@ -448,6 +448,17 @@ function messageSummary(record: Record<string, unknown>): Record<string, unknown
   };
 }
 
+/** Apart from messageSummary, which mark_read, flag_mail and categorize_mail answer with too. */
+function messageReferences(record: Record<string, unknown>): Record<string, unknown> {
+  const webLink = safeWebLink(record.webLink);
+  return {
+    replyTo: formatRecipients(record.replyTo),
+    ...(str(record.conversationId) ? { conversationId: str(record.conversationId) } : {}),
+    ...(str(record.internetMessageId) ? { internetMessageId: str(record.internetMessageId) } : {}),
+    ...(webLink ? { webLink } : {}),
+  };
+}
+
 function recipientsPayload(addresses: readonly string[]): unknown[] {
   return addresses.map((address) => ({ emailAddress: { address } }));
 }
@@ -618,13 +629,13 @@ export async function executeOutlookGraph(
       });
       const messages = asList(json.value)
         .slice(0, OUTLOOK_LIST_LIMIT_MAX)
-        .map((record) => ({ ...messageSummary(record), folder }));
+        .map((record) => ({ ...messageSummary(record), ...messageReferences(record), folder }));
       return JSON.stringify({ folder, limit, skip, count: messages.length, messages });
     }
 
     case "read_mail": {
       const select =
-        "id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,isRead,isDraft,hasAttachments,body,bodyPreview";
+        "id,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,isRead,isDraft,hasAttachments,body,bodyPreview,parentFolderId,conversationId,internetMessageId,webLink,replyTo";
       const { status, json: record } = await graph.send(
         {
           method: "GET",
@@ -658,6 +669,8 @@ export async function executeOutlookGraph(
         isRead: record.isRead === true,
         isDraft: record.isDraft === true,
         hasAttachments: record.hasAttachments === true,
+        ...(str(record.parentFolderId) ? { folderId: str(record.parentFolderId) } : {}),
+        ...messageReferences(record),
         body: truncated ? cutText(content, OUTLOOK_BODY_MAX_CHARS) : content,
         truncated,
       });
@@ -811,10 +824,12 @@ export async function executeOutlookGraph(
           "Microsoft Graph did not return the moved message's ID. Check the mailbox before trying again.",
         );
       }
+      const webLink = op === "archive_mail" ? safeWebLink(json.webLink) : undefined;
       return JSON.stringify({
         id,
         moved: true,
         ...(op === "delete_mail" ? { deleted: true, folder: "deleteditems" } : { destination }),
+        ...(webLink ? { webLink } : {}),
       });
     }
 
