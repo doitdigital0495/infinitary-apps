@@ -134,6 +134,8 @@ type Placed = PlacedCall & { row: Row; view: IntegrationView; spec: IntegrationA
 // i18n-exempt: words served to the crew, which stay English
 export const NOT_NOW_WHY = "The captain chose Not now. Nothing ran.";
 
+const ACTION_CHANGED = "The action changed since it was asked; call again with a reason.";
+
 export class IntegrationsService {
   private readonly signInWait: IntegrationSignInWait;
   private readonly yeses: IntegrationYeses;
@@ -744,7 +746,7 @@ export class IntegrationsService {
     if (!spec && splitNamed(row.connection, ask.action))
       return done({
         kind: "refused",
-        why: "The action changed since it was asked; call again with a reason.",
+        why: ACTION_CHANGED,
       });
     if (!spec || !this.isEnabled(row, spec))
       return done({ kind: "refused", why: `${view.name}'s action ${ask.action} is off` });
@@ -752,7 +754,7 @@ export class IntegrationsService {
     if (!signature || !signatureHolds(spec, signature))
       return done({
         kind: "refused",
-        why: "The action changed since it was asked; call again with a reason.",
+        why: ACTION_CHANGED,
       });
     const parsed = spec.input.safeParse(JSON.parse(ask.input));
     if (!parsed.success)

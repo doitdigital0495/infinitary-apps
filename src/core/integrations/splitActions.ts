@@ -108,6 +108,7 @@ export function reachedAction(
   if (spec && (!split || spec.input.safeParse(input ?? {}).success)) return { spec, input };
   if (!split)
     return {
+      // i18n-exempt: words served to the crew, which stay English
       text: `${place} has no action "${name}". Its actions: ${connection.actions.map((entry) => entry.name).join(", ")}.`,
       refused: "invalid",
     };
@@ -118,6 +119,7 @@ export function reachedAction(
   }
   if (spec) return { spec, input };
   return {
+    // i18n-exempt: words served to the crew, which stay English
     text: `${splitWords(place, split)} ${
       "refused" in reached
         ? reached.refused

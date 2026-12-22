@@ -388,6 +388,7 @@ export const integrationLines = {
         name: row.name,
         groups: integrationGroups(row.actions).map(({ id, actions }) => ({
           group: id,
+          // i18n-exempt: the setting as the first mate reads it.
           rule: integrationGroupRule(actions) ?? "per action",
         })),
       })),

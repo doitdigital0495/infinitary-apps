@@ -11,10 +11,12 @@ import type { IntegrationActionSpec, IntegrationSplit } from "../binding";
 export type StandInNotes = "broad" | "split";
 
 const note = z.string().min(1);
-const READS = "Read the stand-in's notes: all of them, one by `note`, or those a `search` finds.";
-const CHANGES = "Change the stand-in's notes: `do` says create, rename, move, label or delete.";
-
-const SHARES = "Share the stand-in's notes: a note to someone, or with `say` a comment on it.";
+// i18n-exempt: a stand-in's words, which only a test run shows
+const DOES = {
+  read: "Read the stand-in's notes: all of them, one by `note`, or those a `search` finds.",
+  change: "Change the stand-in's notes: `do` says create, rename, move, label or delete.",
+  share: "Share the stand-in's notes: a note to someone, or with `say` a comment on it.",
+};
 
 const readInput = z.strictObject({ note: note.optional(), search: z.string().optional() });
 const changeInput = z.strictObject({
@@ -24,41 +26,46 @@ const changeInput = z.strictObject({
 });
 const shareInput = z.strictObject({ note, to: note.optional(), say: note.optional() });
 
+// i18n-exempt: a stand-in's words, which only a test run shows
 const BROAD: IntegrationActionSpec[] = [
   {
     name: "read_notes",
     label: "Read notes",
     effect: "reads",
-    description: READS,
+    description: DOES.read,
     input: readInput,
   },
   {
     name: "change_notes",
     label: "Change notes",
     effect: "changes",
-    description: CHANGES,
+    description: DOES.change,
     input: changeInput,
   },
   {
     name: "share_notes",
     label: "Share notes",
     effect: "sends",
-    description: SHARES,
+    description: DOES.share,
     input: shareInput,
   },
 ];
 
-const read = { id: "read_notes", label: "Read notes" };
-const change = { id: "change_notes", label: "Change notes" };
-const share = { id: "share_notes", label: "Share notes" };
+// i18n-exempt: a stand-in's words, which only a test run shows
+const GROUPS = {
+  read: { id: "read_notes", label: "Read notes" },
+  change: { id: "change_notes", label: "Change notes" },
+  share: { id: "share_notes", label: "Share notes" },
+};
 const one = z.strictObject({ note });
 const oneTo = z.strictObject({ note, to: z.string().min(1) });
 
+// i18n-exempt: a stand-in's words, which only a test run shows
 const SPLIT: IntegrationActionSpec[] = [
   {
     name: "list_notes",
     label: "List notes",
-    group: read,
+    group: GROUPS.read,
     effect: "reads",
     description: "Every note's name.",
     input: z.strictObject({}),
@@ -66,7 +73,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "read_note",
     label: "Read a note",
-    group: read,
+    group: GROUPS.read,
     effect: "reads",
     description: "One note whole.",
     input: one,
@@ -74,7 +81,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "search_notes",
     label: "Search notes",
-    group: read,
+    group: GROUPS.read,
     effect: "reads",
     description: "The notes that hold these words.",
     input: z.strictObject({ search: z.string().min(1) }),
@@ -82,7 +89,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "create_note",
     label: "Create a note",
-    group: change,
+    group: GROUPS.change,
     effect: "changes",
     description: "A new note with this name.",
     input: one,
@@ -90,7 +97,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "rename_note",
     label: "Rename a note",
-    group: change,
+    group: GROUPS.change,
     effect: "changes",
     description: "Give a note another name.",
     input: oneTo,
@@ -98,7 +105,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "move_note",
     label: "Move a note",
-    group: change,
+    group: GROUPS.change,
     effect: "changes",
     description: "Put a note in another folder.",
     input: oneTo,
@@ -106,7 +113,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "label_note",
     label: "Label a note",
-    group: change,
+    group: GROUPS.change,
     effect: "changes",
     description: "Put a label on a note.",
     input: oneTo,
@@ -114,7 +121,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "delete_note",
     label: "Delete a note",
-    group: change,
+    group: GROUPS.change,
     effect: "changes",
     startsOff: true,
     description: "Delete a note for good.",
@@ -123,7 +130,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "share_note",
     label: "Share a note",
-    group: share,
+    group: GROUPS.share,
     effect: "sends",
     description: "Send a note to someone.",
     input: oneTo,
@@ -131,7 +138,7 @@ const SPLIT: IntegrationActionSpec[] = [
   {
     name: "comment_note",
     label: "Comment on a note",
-    group: share,
+    group: GROUPS.share,
     effect: "sends",
     description: "Leave a comment everyone with the note reads.",
     input: z.strictObject({ note, say: note }),
@@ -141,10 +148,11 @@ const SPLIT: IntegrationActionSpec[] = [
 export const STAND_IN_SPLITS: IntegrationSplit[] = [
   {
     name: "read_notes",
-    was: { descriptions: [READS], effect: "reads" },
+    was: { descriptions: [DOES.read], effect: "reads" },
     covers: ["list_notes", "read_note", "search_notes"],
     resolve: (input) => {
       const old = readInput.safeParse(input);
+      // i18n-exempt: a stand-in's words, which only a test run shows
       if (!old.success) return { refused: "Give at most a note or a search." };
       const { note: named, search } = old.data;
       if (named !== undefined) return { action: "read_note", input: { note: named } };
@@ -155,10 +163,11 @@ export const STAND_IN_SPLITS: IntegrationSplit[] = [
   },
   {
     name: "change_notes",
-    was: { descriptions: [CHANGES], effect: "changes" },
+    was: { descriptions: [DOES.change], effect: "changes" },
     covers: ["create_note", "rename_note", "move_note", "label_note", "delete_note"],
     resolve: (input) => {
       const old = changeInput.safeParse(input);
+      // i18n-exempt: a stand-in's words, which only a test run shows
       if (!old.success) return { refused: "Say in do what to change, and name the note." };
       const { do: change, ...rest } = old.data;
       return { action: `${change}_note`, input: rest };
@@ -166,10 +175,11 @@ export const STAND_IN_SPLITS: IntegrationSplit[] = [
   },
   {
     name: "share_notes",
-    was: { descriptions: [SHARES], effect: "sends" },
+    was: { descriptions: [DOES.share], effect: "sends" },
     covers: ["share_note", "comment_note"],
     resolve: (input) => {
       const old = shareInput.safeParse(input);
+      // i18n-exempt: a stand-in's words, which only a test run shows
       if (!old.success) return { refused: "Name the note, and who gets it or what to say." };
       return { action: old.data.say === undefined ? "share_note" : "comment_note", input };
     },
