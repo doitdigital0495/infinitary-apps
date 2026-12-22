@@ -219,6 +219,10 @@ it("checks its own source in the built worker beside its other entries", async (
   electronApp.getVersion.mockReturnValue(installed.location.version);
   const mainDir = dirname(await bundleSelfSourceWorker());
   runWorkMode(["run"], mainDir);
+  // The check in this thread would give the same facts, so the thread's own
+  // start and the absence of the fallback's warning tell the two apart.
+  const threads = vi.fn();
+  process.on("worker", threads);
   const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
   try {
     const source = vi.mocked(runCli).mock.lastCall?.[1].source;
@@ -226,9 +230,10 @@ it("checks its own source in the built worker beside its other entries", async (
       availability: "available",
       commit: installed.map.commit,
     });
-    // The check in this thread would give the same facts, after a warning.
+    expect(threads).toHaveBeenCalledOnce();
     expect(warned).not.toHaveBeenCalled();
   } finally {
+    process.off("worker", threads);
     warned.mockRestore();
   }
 });
