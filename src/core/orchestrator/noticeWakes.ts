@@ -609,6 +609,7 @@ function renderFreezeSummary(
       : "";
   const build = ` Version build identity: ${summary.build ? JSON.stringify(summary.build) : "not recorded"}.`;
   const dropped = summary.dropped;
+  // i18n-exempt: a wake served to the first mate, never shown to a person
   const kept = dropped
     ? `The captured locations with the most time, most time first; to keep the record small the others were dropped, with ${dropped.stalls} stalls, ${dropped.stallMs} ms in all, ${dropped.cpuMs} ms processor time that only the version's totals count, so a listed location may have stopped it more often than its line says`
     : "Every captured location, most time first";
