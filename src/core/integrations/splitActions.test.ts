@@ -146,7 +146,10 @@ describe("a broad action split into smaller ones", () => {
     await f.call(before, "change_notes", { do: "create", note: "Packing" });
     const [ask] = f.kept.values();
     const sent = await f.start("split").sendAsk("task-1", ask?.id ?? "", "once");
-    expect(sent.outcome).toMatchObject({ kind: "refused" });
+    expect(sent.outcome).toMatchObject({
+      kind: "refused",
+      why: expect.stringContaining("The action changed since it was asked"),
+    });
     expect(f.ran()).toEqual([]);
   });
 

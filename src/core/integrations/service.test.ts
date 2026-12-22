@@ -17,6 +17,7 @@ import {
 import { APP_EVENTS, TASK_CLOSED_EVENT, TASK_EVENTS_ID, TASK_TAGGED_EVENT } from "./appEvents";
 import type { IntegrationActionSpec, IntegrationBinding } from "./binding";
 import { IntegrationOutcomeUnknown } from "./binding";
+import { bankActions } from "./providers/bank/bankProtocol";
 import { OLDER_BUILD_OFF_MAX } from "./store";
 
 /**
@@ -1618,6 +1619,7 @@ describe("one action shown whole names its required inputs", () => {
       many: true,
       connections: () => [
         { id: "mcp-mail", name: "Mail", account: null, health: "ok", actions: GMAIL_ACTIONS },
+        { id: "mcp-bank", name: "Bank", account: null, health: "ok", actions: bankActions() },
         {
           id: "mcp-github",
           name: "GitHub MCP server",
@@ -1650,9 +1652,12 @@ describe("one action shown whole names its required inputs", () => {
         const shown = (await show(name, action)) as { action: { input: { required?: string[] } } };
         return shown.action.input.required;
       };
+      expect(await required("Mail", "search_mail")).toEqual(["max"]);
       expect(await required("Mail", "send_message")).toEqual(["to", "body"]);
       // read_message takes an id or a thread, neither one required alone.
       expect((await required("Mail", "read_message")) ?? []).toEqual([]);
+      // Its page and page size each have a default, so a caller need give neither.
+      expect((await required("Bank", "transactions")) ?? []).toEqual([]);
       expect(await required("GitHub MCP server", "get_issue")).toEqual([
         "owner",
         "repo",
@@ -1665,6 +1670,7 @@ describe("one action shown whole names its required inputs", () => {
     }
     expect(service.roster().flatMap(({ groups }) => (groups ? [groups] : []))).toEqual([
       expect.arrayContaining([expect.objectContaining({ group: "read" })]),
+      [{ group: "read", actions: 3, allow: 0, ask: 3, never: 0 }],
       [{ group: "read", actions: 1, allow: 0, ask: 1, never: 0 }],
     ]);
   });
