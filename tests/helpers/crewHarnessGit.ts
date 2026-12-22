@@ -190,6 +190,7 @@ export class KeptForge implements Forge {
   }
   autoMerge?: Forge["autoMerge"];
   queuePlace?: Forge["queuePlace"];
+  queuePlaceBeforeSend?: Forge["queuePlaceBeforeSend"];
   turnOffOwnAutoMerge?: Forge["turnOffOwnAutoMerge"];
   /** Auto-merge on now, turned on by the app's own sign-in or by anyone else. */
   armed?: "own" | "other";
@@ -224,6 +225,11 @@ export class KeptForge implements Forge {
         ...(this.out ? { out: this.out } : {}),
       };
     };
+    this.queuePlaceBeforeSend = async () => ({
+      queued: this.inQueue,
+      ...(this.armed ? { armed: this.armed } : {}),
+      ...(this.out ? { out: this.out } : {}),
+    });
     this.turnOffOwnAutoMerge = async () => {
       const refusal = this.offRefusal;
       this.offRefusal = undefined;

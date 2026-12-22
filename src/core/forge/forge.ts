@@ -592,6 +592,19 @@ export interface Forge {
    * whose merge queue takes changes only by `add`.
    */
   queuePlace?(number: number): Promise<HostQueuePlace>;
+
+  /**
+   * `queuePlace` for a version the app has not sent, read before it sends one
+   * on its own, so it never puts back a version just taken out. `out` counts
+   * only exits of `head` from `since` on, never the app's own turn-off of its
+   * own auto-merge. Undefined when the branch has no merge queue or the change
+   * is at another version.
+   */
+  queuePlaceBeforeSend?(
+    number: number,
+    head: string,
+    since?: number,
+  ): Promise<HostQueuePlace | undefined>;
   /**
    * Turn off the auto-merge the app's own sign-in turned on for this
    * change; auto-merge anyone else turned on is left as it is. Whether it

@@ -1077,6 +1077,10 @@ export class KeptApproval {
       wait === "host-held" && current.handed?.head === head && current.handed.held !== undefined;
     const retries = changed ? 0 : (current.retries ?? 0) + 1;
     const retryAt = retryAfter(wait, retries, now);
+    // A removal read before the first send has nothing handed over yet: it is
+    // kept the same way, so the answer to it and the hold find it.
+    const handedHere: NonNullable<MergeAuthorization["handed"]> =
+      current.handed?.head === head ? current.handed : { head, at: now };
     // The host's own merge queue took this version, or was read to have
     // removed it, or someone took it out on purpose: kept apart from the
     // wait, which any later stop replaces. A held version stays held while
@@ -1087,10 +1091,10 @@ export class KeptApproval {
           (current.handed.removed === undefined || current.handed.held !== undefined)
           ? current.handed
           : { head, at: now }
-        : wait === "host-removed" && current.handed?.head === head
-          ? { ...current.handed, removed: current.handed.removed ?? now }
-          : wait === "host-held" && current.handed?.head === head
-            ? { ...current.handed, held: current.handed.held ?? now }
+        : wait === "host-removed"
+          ? { ...handedHere, removed: handedHere.removed ?? now }
+          : wait === "host-held"
+            ? { ...handedHere, held: handedHere.held ?? now }
             : current.handed;
     this.host.tasks.delivery.recordPermissionRecords(taskId, {
       mergeAuthorization: {

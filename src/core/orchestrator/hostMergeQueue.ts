@@ -1,5 +1,5 @@
 import { appTool } from "../axi/appToolWords";
-import type { Forge, ForgeChange, HostQueuePlace } from "../forge";
+import { type Forge, type ForgeChange, type HostQueuePlace, isTransientForgeFailure } from "../forge";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import { candidateHead, standingAuthorization } from "./mergeAuthorization";
 import type { MergeGuard, PrOutcome } from "./mergeOutcome";
@@ -57,17 +57,19 @@ async function hostQueuePlace(forge: Forge, number: number): Promise<HostQueuePl
 }
 
 /**
- * A version the host's own merge queue took under this approval
- * (docs/forge.md, "The host's merge queue"), read where it stands before
- * anything is sent: still queued, or on auto-merge by anyone, waits on;
- * merged is the merge; out of the queue and open, it was removed. One a
- * person or the project's own automation took out on purpose waits for
- * the project to put it back and is never sent again unasked; one the
- * host removed is sent again only on its crewmate's answer to that
- * removal. The captain's own click sends either. Undefined when nothing
- * was handed over, or it is to be sent again. `ended` reads the pull
- * request again, since the host may have merged or closed it between the
- * two reads: that outcome, or undefined while it is open.
+ * Where the approval's version stands with the host's own merge queue
+ * (docs/forge.md, "The host's merge queue"), read before anything is sent:
+ * still queued, or on auto-merge by anyone, waits on; merged is the merge;
+ * out of the queue and open, it was removed. One a person or the project's
+ * own automation took out on purpose waits for the project to put it back and
+ * is never sent unasked; one the host removed is sent only on its crewmate's
+ * answer to that removal. The captain's own click sends either. A version the
+ * approval never handed over is read only before a send the app makes on its
+ * own: an app-given approval minds every exit of that version, the captain's
+ * only those since their click, which decided on the earlier ones. Undefined
+ * when nothing holds the send. `ended` reads the pull request again, since
+ * the host may have merged or closed it between the two reads: that outcome,
+ * or undefined while it is open.
  */
 export async function hostQueueStop(
   forge: Forge,
@@ -76,15 +78,35 @@ export async function hostQueueStop(
   ended: (number: number) => Promise<PrOutcome | undefined>,
 ): Promise<PrOutcome | undefined> {
   const handed = guard.handed?.();
-  if (!handed || change.number === undefined) return undefined;
-  const place = await hostQueuePlace(forge, change.number);
+  if ((!handed && !guard.unattended) || change.number === undefined) return undefined;
+  let place: HostQueuePlace | undefined;
+  try {
+    place = handed
+      ? await hostQueuePlace(forge, change.number)
+      : await forge.queuePlaceBeforeSend?.(
+          change.number,
+          guard.head,
+          guard.issuer === "autonomy" ? undefined : guard.approvedAt,
+        );
+  } catch (caught) {
+    if (!isTransientForgeFailure(caught)) throw caught;
+    const message = caught instanceof Error ? caught.message : String(caught);
+    return {
+      ok: false,
+      text: `Cannot merge yet: ${message}`,
+      problem: message,
+      plain: `${hostPlace(forge)} did not say where it stands with the merge queue`,
+      stop: "transient",
+    };
+  }
   if (!place) return undefined;
   if (place.queued || place.armed) return hostQueued(forge, change);
+  if (!handed && !place.out) return undefined;
   const settled = await ended(change.number);
   if (settled) return settled;
   if (!guard.unattended) return undefined;
-  if (handed.held || place.out === "taken-out") return hostHeld(forge, change);
-  return handed.answered ? undefined : hostRemoved(forge, change);
+  if (handed?.held || place.out === "taken-out") return hostHeld(forge, change);
+  return handed?.answered ? undefined : hostRemoved(forge, change);
 }
 
 /**

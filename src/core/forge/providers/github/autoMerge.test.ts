@@ -11,10 +11,11 @@ const merging = { number: 23, url: null, branch: "b", headSha: "feedbeef", title
 type Pull = {
   id?: string;
   headRefOid?: string;
+  commits?: { nodes: { commit: { committedDate: string } }[] };
   isMergeQueueEnabled?: boolean;
   isInMergeQueue?: boolean;
   autoMergeRequest?: { enabledBy?: { login: string } } | null;
-  timelineItems?: { nodes: Record<string, string>[] };
+  timelineItems?: { nodes: Record<string, unknown>[] };
 };
 
 /** GitHub's GraphQL endpoint answering each operation by the name it carries. */
@@ -185,6 +186,67 @@ describe("auto-merge on a GitHub branch with a merge queue", () => {
       autoMergeRequest: { enabledBy: { login: "app-signin" } },
     };
     expect(await forge.queuePlace(23)).toEqual({ queued: true, armed: "own" });
+  });
+
+  // Intent (the task's goal, from MIKO-1249's two sightings): before the app
+  // sends a version on its own, it reads how the pull request last left the
+  // queue, and only an exit of that very version holds it back.
+  it("reads before a first send only the exits that can be that version's: from its commit and the asked time on, and never the app's own turn-off", async () => {
+    let queued = true;
+    let pull: Pull = {
+      id: "PR_kwDOAbc",
+      headRefOid: "feedbeef",
+      commits: { nodes: [{ commit: { committedDate: "2026-12-22T13:35:00Z" } }] },
+      isInMergeQueue: false,
+      autoMergeRequest: null,
+    };
+    const { forge } = await stub(
+      graphql({
+        QueueEntry: () => entry({ ...pull, isMergeQueueEnabled: queued }),
+        QueuePlace: () => place(pull),
+      }),
+    );
+    const read = async (nodes: Record<string, unknown>[], since?: number) => {
+      pull = { ...pull, timelineItems: { nodes } };
+      return forge.queuePlaceBeforeSend(23, "feedbeef", since);
+    };
+    const at = (time: string) => ({ createdAt: `2026-12-22T${time}Z` });
+    const by = (login: string) => ({ actor: { login } });
+    const armed = (login: string) => ({ __typename: "AutoMergeEnabledEvent", ...by(login) });
+    const off = (login: string, time: string) => ({
+      __typename: "AutoMergeDisabledEvent",
+      reasonCode: "manually_disabled",
+      ...at(time),
+      ...by(login),
+    });
+    const removed = (reason: string, time: string) => ({
+      __typename: "RemovedFromMergeQueueEvent",
+      reason,
+      ...at(time),
+    });
+    const held = { queued: false, out: "taken-out" };
+    const none = { queued: false };
+
+    // #2841: the release train turned its auto-merge off.
+    const train = [armed("release-bot"), off("release-bot", "15:28:37")];
+    expect(await read(train)).toEqual(held);
+    // Before the captain's click, which decided on it; after it, it holds.
+    expect(await read(train, Date.parse("2026-12-22T15:31:07Z"))).toEqual(none);
+    expect(await read(train, Date.parse("2026-12-22T15:00:00Z"))).toEqual(held);
+    // An older version's removal, before this version's commit.
+    expect(await read([removed("manual", "13:00:00")])).toEqual(none);
+    expect(await read([removed("failed_checks", "15:44:28")])).toEqual({
+      queued: false,
+      out: "host",
+    });
+    // The app's own sign-in turning off what it had turned on is its take-back.
+    expect(await read([armed("app-signin"), off("app-signin", "15:00:00")])).toEqual(none);
+    // The same sign-in turning off someone else's is a person's choice.
+    expect(await read([armed("release-bot"), off("app-signin", "15:00:00")])).toEqual(held);
+
+    expect(await forge.queuePlaceBeforeSend(23, "c0ffee00")).toBeUndefined();
+    queued = false;
+    expect(await read(train)).toBeUndefined();
   });
 
   it("never guesses a place from an answer that does not say", async () => {

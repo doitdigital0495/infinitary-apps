@@ -143,6 +143,63 @@ describe("CrewSupervisor", () => {
       harness.supervisor.disposeAll();
     });
 
+    // Intent (the task's goal, from MIKO-1249): a removal read before the
+    // kept approval's first send is kept on the approval, so it waits instead
+    // of re-adding the version, and the crewmate's answer finds it.
+    it.each([
+      { out: "host", wait: "host-removed", kept: "removed", sends: [APPROVED] },
+      { out: "taken-out", wait: "host-held", kept: "held", sends: [] },
+    ] as const)(
+      "waits as $wait on a version removed before its first send, and an answer sends it only after GitHub's own removal",
+      async ({ out, wait, kept, sends }) => {
+        const harness = await approved();
+        const ticker = new Ticker({
+          now: () => Date.now(),
+          timers: { repeat: () => 0, cancel: () => {} },
+        });
+        harness.supervisor.watch.startWatchdog(ticker);
+        harness.forge.useAutoMerge();
+        harness.forge.states = ["pending"];
+        harness.supervisor.cardActions.act(harness.card.id, "merge");
+        await vi.waitFor(() =>
+          expect(harness.authorization()?.waiting).toMatchObject({ on: "checks" }),
+        );
+        harness.forge.states = ["success"];
+        harness.forge.out = out;
+        const next = () => {
+          vi.setSystemTime((harness.authorization()?.retryAt ?? 0) + 1);
+          ticker.tick();
+        };
+        next();
+        await vi.waitFor(() =>
+          expect(harness.authorization()?.waiting).toMatchObject({ on: wait, head: APPROVED }),
+        );
+        expect(harness.authorization()?.handed).toMatchObject({ head: APPROVED });
+        expect(harness.authorization()?.handed?.[kept]).toBeGreaterThan(0);
+        expect(harness.forge.autoMerges).toEqual([]);
+        // The answer is declared after the removal was read.
+        vi.setSystemTime((harness.authorization()?.handed?.at ?? 0) + 1);
+        await repairTurn(harness, async () => {
+          await harness.declare({
+            declaration: {
+              headSha: APPROVED,
+              verdict: "answered",
+              check: "merge queue",
+              evidence: "The queue's group failed on another change; nothing here is at fault.",
+            },
+          });
+        });
+        next();
+        await vi.waitFor(() =>
+          expect(harness.authorization()?.waiting).toMatchObject({
+            on: sends.length ? "host-queue" : wait,
+          }),
+        );
+        expect(harness.forge.autoMerges).toEqual(sends);
+        harness.supervisor.disposeAll();
+      },
+    );
+
     // Intent: auto-merge stays on across a push, so a repair waiting on its
     // assessment, a version nobody approved yet, must not be merged by the
     // auto-merge the app turned on for the approved one.
