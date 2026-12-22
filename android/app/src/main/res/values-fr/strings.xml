@@ -8464,6 +8464,9 @@
     <string name="taskTagsRemovedByFirstMate">Votre second a retiré %1$s de cette tâche.</string>
     <string name="taskTagsRemovedByYou">Vous avez retiré %1$s de cette tâche.</string>
     <string name="taskTagsTagRemoved">L’étiquette %1$s a été retirée de ce projet, donc cette tâche ne la porte plus.</string>
+    <string name="taskTempKept">fichiers temporaires conservés : %1$s</string>
+    <string name="taskTempMovedRemoved">fichiers temporaires d’avant son déplacement supprimés, %1$s</string>
+    <string name="taskTempOtherAccounts">des fichiers à l’intérieur appartiennent à d’autres comptes, comme le stockage de conteneurs, et n’ont pas pu être repris</string>
     <string name="taskTimeDaysHours">%1$s j %2$s h</string>
     <string name="taskTimeHoursMinutes">%1$s h %2$s min</string>
     <string name="taskTimeLaneChecks">Vérifications</string>

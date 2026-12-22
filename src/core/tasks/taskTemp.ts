@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
+import { englishOf, said, saidLine, saidPart } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import type { AppPaths } from "../paths";
 import { access, chmod, constants, lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
@@ -135,11 +136,14 @@ async function sizeOf(path: string): Promise<number> {
  */
 type Obstacle = "mounted" | "unread" | "foreign" | null;
 
+const UNVERIFIED = "the temporary folder could not be verified";
+/** In English, as a computer that runs work sends its reasons to the home, which words this one again. */
+const OTHER_ACCOUNTS = englishOf(said("taskTempOtherAccounts"));
+
 const OBSTACLE_REASONS = {
   mounted: "a volume is still mounted",
-  unread: "the temporary folder could not be verified",
-  foreign:
-    "files inside belong to other accounts, as container storage does, and could not be taken back",
+  unread: UNVERIFIED,
+  foreign: OTHER_ACCOUNTS,
 } as const;
 
 /**
@@ -243,7 +247,7 @@ export async function removeOwnedTempFolder(
     return ABSENT;
   }
   if (stat.isSymbolicLink() || !stat.isDirectory()) {
-    return pending("the temporary folder could not be verified");
+    return pending(UNVERIFIED);
   }
   const obstacle = stat.dev === root.dev ? await obstacleLeft(temp, stat) : "mounted";
   if (obstacle) return pending(OBSTACLE_REASONS[obstacle]);
@@ -300,17 +304,20 @@ export type TaskTempFilesOptions = {
   keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "keptThere">;
 };
 
-/**
- * Which folder a note speaks of: the task's own, or the one it left here
- * before it moved. Each has its note once per close.
- */
-type Part = "" | "Here";
+/** The folder where the task ended, or the one a task that moved left here. */
+type Folder = "last" | "left";
+
+/** What each folder's notes are kept under, so each is noted once per close. */
+const NOTED = {
+  last: { removed: "tempRemoved", kept: "tempKept" },
+  left: { removed: "leftTempRemoved", kept: "leftTempKept" },
+} as const;
 
 /**
  * Removes each closed task's provisioned temporary folder at the close,
  * then retries a removal that could not finish. A task that moved to
- * another computer has one there and the one it began with here. Live work does not hold
- * the folder: a successor reads evidence, not this temporary folder.
+ * another computer has one there and the one it began with here. Live work does
+ * not hold the folder: a successor reads evidence, not this temporary folder.
  * Open and active tasks, including a failure that can resume, are never
  * touched, because their records are not closed.
  */
@@ -390,18 +397,25 @@ export class TaskTempFiles {
       this.retry.add(record.id);
       try {
         await this.options.leftoversSettled?.(record.id);
-        const there = record.deviceId ? await this.removeThere(record, record.deviceId) : null;
-        if (there && !this.noteResult(record.id, record.closedAt, there)) continue;
-        // The other computer first: keeping the folder here forgets the files
-        // from outside that the order there still has to name.
-        const here = await this.removeHere(record, record.closedAt);
-        if (!this.noteResult(record.id, record.closedAt, here, there ? "Here" : "")) continue;
+        if (!(await this.clear(record, record.closedAt))) continue;
         this.cleared.add(key);
         this.retry.delete(record.id);
       } catch (caught) {
         this.notePending(record.id, pendingReason(caught));
       }
     }
+  }
+
+  /** False when a folder has to be tried again. */
+  private async clear(record: TaskRetentionFields, closedAt: number): Promise<boolean> {
+    const deviceId = record.deviceId;
+    if (!deviceId)
+      return this.noteResult(record.id, closedAt, await this.removeHere(record, closedAt), "last");
+    // The other computer first: keeping the folder here forgets the files
+    // from outside that the order there still has to name.
+    const there = await this.removeThere(record, deviceId);
+    if (!this.noteResult(record.id, closedAt, there, "last")) return false;
+    return this.noteResult(record.id, closedAt, await this.removeHere(record, closedAt), "left");
   }
 
   private async removeThere(record: TaskRetentionFields, deviceId: string): Promise<TempRemoval> {
@@ -436,32 +450,36 @@ export class TaskTempFiles {
     taskId: string,
     closedAt: number,
     result: TempRemoval,
-    part: Part = "",
+    folder: Folder,
   ): boolean {
     if (result.status === "pending") {
       this.notePending(taskId, result.reason);
       return false;
     }
     if (result.status === "removed" && result.bytes > 0)
-      this.noteRemoved(taskId, closedAt, result.bytes, part);
-    if (result.status === "kept") this.noteKept(taskId, closedAt, result.bytes, part);
+      this.noteRemoved(taskId, closedAt, result.bytes, folder);
+    if (result.status === "kept") this.noteKept(taskId, closedAt, result.bytes, folder);
     return true;
   }
 
   // Each note is written once: the pass tries every task it could not clear
   // again, so its check reads the task's notes alone, never its history.
-  private noteRemoved(taskId: string, closedAt: number, bytes: number, part: Part): void {
-    const key = `tempRemoved${part}`;
+  private noteRemoved(taskId: string, closedAt: number, bytes: number, folder: Folder): void {
+    const key = NOTED[folder].removed;
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
-    const which = part === "Here" ? "temporary files left from before its move" : "temporary files";
-    this.options.tasks.note(taskId, `${which} removed, ${fileSizeWords(bytes)}`, {
+    const size = fileSizeWords(bytes);
+    const line =
+      folder === "left"
+        ? saidLine(said("taskTempMovedRemoved", { size }))
+        : { text: `temporary files removed, ${size}` };
+    this.options.tasks.note(taskId, line.text, {
       news: false,
-      data: { [key]: closedAt, bytes },
+      data: { ...("said" in line && { said: line.said }), [key]: closedAt, bytes },
     });
   }
 
-  private noteKept(taskId: string, closedAt: number, bytes: number, part: Part): void {
-    const key = `tempKept${part}`;
+  private noteKept(taskId: string, closedAt: number, bytes: number, folder: Folder): void {
+    const key = NOTED[folder].kept;
     if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     const until = this.options.keep?.keptUntil(closedAt) ?? Number.POSITIVE_INFINITY;
     const line = keptTempNote(until, bytes);
@@ -478,9 +496,13 @@ export class TaskTempFiles {
 
   private notePending(taskId: string, reason: string): void {
     if (this.options.tasks.hasNoteWith(taskId, "tempPending", reason)) return;
-    this.options.tasks.note(taskId, `temporary files kept: ${reason}`, {
+    const line =
+      reason === OTHER_ACCOUNTS
+        ? saidLine(said("taskTempKept", { reason: saidPart("taskTempOtherAccounts") }))
+        : { text: `temporary files kept: ${reason}` };
+    this.options.tasks.note(taskId, line.text, {
       news: false,
-      data: { tempPending: reason },
+      data: { ...("said" in line && { said: line.said }), tempPending: reason },
     });
   }
 }

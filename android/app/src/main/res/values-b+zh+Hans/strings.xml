@@ -7972,6 +7972,9 @@
     <string name="taskTagsRemovedByFirstMate">你的大副从这个任务上去掉了 %1$s。</string>
     <string name="taskTagsRemovedByYou">你从这个任务上去掉了 %1$s。</string>
     <string name="taskTagsTagRemoved">标签 %1$s 已从这个项目移除，所以这个任务不再带有它。</string>
+    <string name="taskTempKept">临时文件已保留：%1$s</string>
+    <string name="taskTempMovedRemoved">移动前留下的临时文件已移除，%1$s</string>
+    <string name="taskTempOtherAccounts">其中的文件属于其他账户（例如容器存储），无法收回</string>
     <string name="taskTimeDaysHours">%1$s天 %2$s小时</string>
     <string name="taskTimeHoursMinutes">%1$s小时 %2$s分</string>
     <string name="taskTimeLaneChecks">检查</string>

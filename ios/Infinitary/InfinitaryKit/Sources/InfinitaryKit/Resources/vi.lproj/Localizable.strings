@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "Thuyền phó của bạn đã gỡ nhãn %1$@ khỏi tác vụ này.";
 "taskTagsRemovedByYou" = "Bạn đã gỡ nhãn %1$@ khỏi tác vụ này.";
 "taskTagsTagRemoved" = "Nhãn %1$@ đã bị gỡ khỏi dự án này, nên tác vụ này không còn mang nhãn đó nữa.";
+"taskTempKept" = "đã giữ tệp tạm: %1$@";
+"taskTempMovedRemoved" = "đã xóa tệp tạm còn lại từ trước khi chuyển, %1$@";
+"taskTempOtherAccounts" = "các tệp bên trong thuộc về tài khoản khác, như bộ nhớ của container, và không thể lấy lại";
 "taskTimeDaysHours" = "%1$@ ngày %2$@ giờ";
 "taskTimeHoursMinutes" = "%1$@ giờ %2$@ phút";
 "taskTimeLaneChecks" = "Các kiểm tra";

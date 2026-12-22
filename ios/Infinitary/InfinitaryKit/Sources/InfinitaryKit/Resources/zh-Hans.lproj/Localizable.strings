@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "你的大副从这个任务上去掉了 %1$@。";
 "taskTagsRemovedByYou" = "你从这个任务上去掉了 %1$@。";
 "taskTagsTagRemoved" = "标签 %1$@ 已从这个项目移除，所以这个任务不再带有它。";
+"taskTempKept" = "临时文件已保留：%1$@";
+"taskTempMovedRemoved" = "移动前留下的临时文件已移除，%1$@";
+"taskTempOtherAccounts" = "其中的文件属于其他账户（例如容器存储），无法收回";
 "taskTimeDaysHours" = "%1$@天 %2$@小时";
 "taskTimeHoursMinutes" = "%1$@小时 %2$@分";
 "taskTimeLaneChecks" = "检查";

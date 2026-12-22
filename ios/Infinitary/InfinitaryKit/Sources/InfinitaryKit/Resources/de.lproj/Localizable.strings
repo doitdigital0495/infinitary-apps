@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "Dein erster Offizier hat %1$@ von dieser Aufgabe entfernt.";
 "taskTagsRemovedByYou" = "Du hast %1$@ von dieser Aufgabe entfernt.";
 "taskTagsTagRemoved" = "Das Tag %1$@ wurde aus diesem Projekt entfernt, darum trägt diese Aufgabe es nicht mehr.";
+"taskTempKept" = "temporäre Dateien behalten: %1$@";
+"taskTempMovedRemoved" = "temporäre Dateien aus der Zeit vor dem Umzug entfernt, %1$@";
+"taskTempOtherAccounts" = "Dateien darin gehören anderen Konten, wie bei Containerspeicher, und konnten nicht zurückgeholt werden";
 "taskTimeDaysHours" = "%1$@ T %2$@ Std";
 "taskTimeHoursMinutes" = "%1$@ Std %2$@ Min";
 "taskTimeLaneChecks" = "Überprüfungen";

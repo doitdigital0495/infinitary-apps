@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "Your first mate took %1$@ off this task.";
 "taskTagsRemovedByYou" = "You took %1$@ off this task.";
 "taskTagsTagRemoved" = "The tag %1$@ was removed from this project, so this task no longer carries it.";
+"taskTempKept" = "temporary files kept: %1$@";
+"taskTempMovedRemoved" = "temporary files left from before its move removed, %1$@";
+"taskTempOtherAccounts" = "files inside belong to other accounts, as container storage does, and could not be taken back";
 "taskTimeDaysHours" = "%1$@d %2$@h";
 "taskTimeHoursMinutes" = "%1$@h %2$@m";
 "taskTimeLaneChecks" = "Checks";

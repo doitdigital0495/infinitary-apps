@@ -7972,6 +7972,9 @@
     <string name="taskTagsRemovedByFirstMate">Thuyền phó của bạn đã gỡ nhãn %1$s khỏi tác vụ này.</string>
     <string name="taskTagsRemovedByYou">Bạn đã gỡ nhãn %1$s khỏi tác vụ này.</string>
     <string name="taskTagsTagRemoved">Nhãn %1$s đã bị gỡ khỏi dự án này, nên tác vụ này không còn mang nhãn đó nữa.</string>
+    <string name="taskTempKept">đã giữ tệp tạm: %1$s</string>
+    <string name="taskTempMovedRemoved">đã xóa tệp tạm còn lại từ trước khi chuyển, %1$s</string>
+    <string name="taskTempOtherAccounts">các tệp bên trong thuộc về tài khoản khác, như bộ nhớ của container, và không thể lấy lại</string>
     <string name="taskTimeDaysHours">%1$s ngày %2$s giờ</string>
     <string name="taskTimeHoursMinutes">%1$s giờ %2$s phút</string>
     <string name="taskTimeLaneChecks">Các kiểm tra</string>

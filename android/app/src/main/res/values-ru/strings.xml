@@ -8710,6 +8710,9 @@
     <string name="taskTagsRemovedByFirstMate">Ваш старпом снял с этой задачи метки: %1$s.</string>
     <string name="taskTagsRemovedByYou">Вы сняли с этой задачи метки: %1$s.</string>
     <string name="taskTagsTagRemoved">Метка %1$s удалена из этого проекта, поэтому эта задача её больше не носит.</string>
+    <string name="taskTempKept">временные файлы сохранены: %1$s</string>
+    <string name="taskTempMovedRemoved">временные файлы, оставшиеся до переноса, удалены, %1$s</string>
+    <string name="taskTempOtherAccounts">файлы внутри принадлежат другим учётным записям, как в хранилище контейнеров, и вернуть их не удалось</string>
     <string name="taskTimeDaysHours">%1$s д %2$s ч</string>
     <string name="taskTimeHoursMinutes">%1$s ч %2$s мин</string>
     <string name="taskTimeLaneChecks">Проверки</string>

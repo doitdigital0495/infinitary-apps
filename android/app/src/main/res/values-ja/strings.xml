@@ -7972,6 +7972,9 @@
     <string name="taskTagsRemovedByFirstMate">一等航海士がこのタスクから %1$s を外しました。</string>
     <string name="taskTagsRemovedByYou">あなたがこのタスクから %1$s を外しました。</string>
     <string name="taskTagsTagRemoved">タグ %1$s はこのプロジェクトから削除されたため、このタスクにはもう付いていません。</string>
+    <string name="taskTempKept">一時ファイルを残しました: %1$s</string>
+    <string name="taskTempMovedRemoved">移動前に残っていた一時ファイルを削除しました、%1$s</string>
+    <string name="taskTempOtherAccounts">中のファイルがコンテナの保存データのように別のアカウントのもので、取り戻せませんでした</string>
     <string name="taskTimeDaysHours">%1$s日 %2$s時間</string>
     <string name="taskTimeHoursMinutes">%1$s時間 %2$s分</string>
     <string name="taskTimeLaneChecks">チェック</string>

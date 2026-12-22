@@ -9202,6 +9202,9 @@
     <string name="taskTagsRemovedByFirstMate">أزال نائب القبطان %1$s عن هذه المهمة.</string>
     <string name="taskTagsRemovedByYou">أزلتَ %1$s عن هذه المهمة.</string>
     <string name="taskTagsTagRemoved">أُزيل الوسم %1$s من هذا المشروع، فلم تعد هذه المهمة تحمله.</string>
+    <string name="taskTempKept">احتُفظ بالملفات المؤقتة: %1$s</string>
+    <string name="taskTempMovedRemoved">أُزيلت الملفات المؤقتة المتبقية من قبل نقلها، %1$s</string>
+    <string name="taskTempOtherAccounts">ملفات بداخلها تعود إلى حسابات أخرى، كما في تخزين الحاويات، وتعذّر استردادها</string>
     <string name="taskTimeDaysHours">%1$s ي %2$s س</string>
     <string name="taskTimeHoursMinutes">%1$s س %2$s د</string>
     <string name="taskTimeLaneChecks">الفحوصات</string>

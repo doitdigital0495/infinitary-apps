@@ -7476,6 +7476,9 @@ taskTagsRemovedByDecision	tags
 taskTagsRemovedByFirstMate	tags	
 taskTagsRemovedByYou	tags	
 taskTagsTagRemoved	tag	
+taskTempKept	reason	
+taskTempMovedRemoved	size	
+taskTempOtherAccounts		
 taskTimeDaysHours	days,hours	
 taskTimeHoursMinutes	hours,minutes	
 taskTimeLaneChecks		

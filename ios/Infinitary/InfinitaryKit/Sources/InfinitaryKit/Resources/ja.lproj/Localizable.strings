@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "一等航海士がこのタスクから %1$@ を外しました。";
 "taskTagsRemovedByYou" = "あなたがこのタスクから %1$@ を外しました。";
 "taskTagsTagRemoved" = "タグ %1$@ はこのプロジェクトから削除されたため、このタスクにはもう付いていません。";
+"taskTempKept" = "一時ファイルを残しました: %1$@";
+"taskTempMovedRemoved" = "移動前に残っていた一時ファイルを削除しました、%1$@";
+"taskTempOtherAccounts" = "中のファイルがコンテナの保存データのように別のアカウントのもので、取り戻せませんでした";
 "taskTimeDaysHours" = "%1$@日 %2$@時間";
 "taskTimeHoursMinutes" = "%1$@時間 %2$@分";
 "taskTimeLaneChecks" = "チェック";
