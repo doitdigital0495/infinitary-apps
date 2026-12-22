@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import { getHeapStatistics } from "node:v8";
+import { getHeapSpaceStatistics, getHeapStatistics } from "node:v8";
 import { type SourceIdentity, sourceIdentitySchema } from "@shared/selfSource";
 import { z } from "zod";
+import { type FullCollections, FullCollectionWatch } from "./fullCollections";
+import { cacheSizes, type HeldCaches } from "./heldCaches";
 import { type SystemMemory, systemMemorySchema } from "./systemMemory";
 
 /**
@@ -34,8 +36,15 @@ export const MEMORY_RECORD_MAX_LINES = (7 * 24 * 60 * 60_000) / MEMORY_READING_M
  * JavaScript heap is `heapTotalBytes` (`heapUsedBytes` of it live);
  * `externalBytes` is native memory JavaScript objects still hold, such as
  * buffers, `arrayBuffersBytes` the part of that in array buffers. What lies
- * outside both is native memory no JavaScript object holds.
+ * outside both is native memory no JavaScript object holds. `largeObjectBytes`
+ * is V8's large-object space, part of the used heap. `fullCollections` covers
+ * the time since the previous reading and is absent when none ran. `caches` and
+ * `boardRows` say what the app's large caches held (`./heldCaches.ts`).
  */
+const cacheSizeSchema = z
+  .object({ count: z.number().int().nonnegative(), bytes: z.number().int().nonnegative() })
+  .optional();
+
 export const memoryLineSchema = z.object({
   at: z.string(),
   pid: z.number().int(),
@@ -48,6 +57,24 @@ export const memoryLineSchema = z.object({
   externalBytes: z.number().int().nonnegative(),
   arrayBuffersBytes: z.number().int().nonnegative(),
   mallocedBytes: z.number().int().nonnegative(),
+  largeObjectBytes: z.number().int().nonnegative().optional(),
+  fullCollections: z
+    .object({
+      count: z.number().int().positive(),
+      lowestUsedBytes: z.number().int().nonnegative(),
+    })
+    .optional(),
+  caches: z
+    .object({
+      firstmateTranscripts: cacheSizeSchema,
+      crewTranscripts: cacheSizeSchema,
+      followedSessions: cacheSizeSchema,
+      builtTranscripts: cacheSizeSchema,
+      observeSessions: cacheSizeSchema,
+      piSessions: cacheSizeSchema,
+    })
+    .optional(),
+  boardRows: z.number().int().nonnegative().optional(),
   // The whole computer's newest memory reading, from the freeze recorder's
   // watchdog; absent when no watchdog runs or it has not read one yet.
   system: systemMemorySchema.optional(),
@@ -78,6 +105,8 @@ export async function readMemory(options: {
   footprint?: () => Promise<number | null>;
   build?: SourceIdentity;
   system?: () => SystemMemory | undefined;
+  fullCollections?: () => FullCollections | undefined;
+  held?: () => HeldCaches;
 }): Promise<MemoryLine> {
   let footprint: number | null = null;
   try {
@@ -89,7 +118,11 @@ export async function readMemory(options: {
   const heap = getHeapStatistics();
   const whole = (bytes: number) => Math.max(0, Math.round(bytes));
   const system = options.system?.();
-  return {
+  const largeObjects = getHeapSpaceStatistics().find(
+    (space) => space.space_name === "large_object_space",
+  );
+  const collections = options.fullCollections?.();
+  const line: MemoryLine = {
     at: options.now().toISOString(),
     pid: process.pid,
     uptimeS: Math.floor(process.uptime()),
@@ -103,8 +136,23 @@ export async function readMemory(options: {
     externalBytes: whole(usage.external),
     arrayBuffersBytes: whole(usage.arrayBuffers),
     mallocedBytes: whole(heap.malloced_memory),
+    ...(largeObjects ? { largeObjectBytes: whole(largeObjects.space_used_size) } : {}),
+    ...(collections ? { fullCollections: collections } : {}),
     ...(system ? { system } : {}),
   };
+  // Sized after every figure above: the walk's own allocations would move them.
+  try {
+    const held = options.held?.();
+    if (!held) return line;
+    return {
+      ...line,
+      caches: await cacheSizes(held.caches),
+      ...(held.boardRows === undefined ? {} : { boardRows: held.boardRows }),
+    };
+  } catch {
+    // A cache that cannot be read leaves the line without sizes, never without figures.
+    return line;
+  }
 }
 
 /**
@@ -116,6 +164,7 @@ export class MemoryRecorder {
   private timer: ReturnType<typeof setInterval> | undefined;
   private lines = -1;
   private writing: Promise<void> = Promise.resolve();
+  private readonly collections = new FullCollectionWatch();
 
   constructor(
     private readonly options: {
@@ -123,6 +172,7 @@ export class MemoryRecorder {
       build?: SourceIdentity;
       footprint?: () => Promise<number | null>;
       system?: () => SystemMemory | undefined;
+      held?: () => HeldCaches;
       now?: () => Date;
       maxLines?: number;
     },
@@ -130,6 +180,7 @@ export class MemoryRecorder {
 
   start(): void {
     if (this.timer) return;
+    this.collections.start();
     this.timer = setInterval(() => void this.read(), MEMORY_READING_MS);
     this.timer.unref();
     void this.read();
@@ -138,6 +189,7 @@ export class MemoryRecorder {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = undefined;
+    this.collections.stop();
   }
 
   /** Take one reading now and append it; resolves once it is written. */
@@ -149,6 +201,8 @@ export class MemoryRecorder {
           ...(this.options.footprint ? { footprint: this.options.footprint } : {}),
           ...(this.options.build ? { build: this.options.build } : {}),
           ...(this.options.system ? { system: this.options.system } : {}),
+          ...(this.options.held ? { held: this.options.held } : {}),
+          fullCollections: () => this.collections.take(),
         });
         await this.append(line);
       } catch {

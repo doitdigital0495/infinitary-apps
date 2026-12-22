@@ -6,6 +6,7 @@ import { z } from "zod";
 import releaseConfig from "../../../packaging/release-source.json" with { type: "json" };
 import type { TypedWake } from "../orchestrator/wakes";
 import type { VersionSummary } from "./freezeTally";
+import type { HeldCaches } from "./heldCaches";
 import { MemoryRecorder } from "./memoryRecorder";
 import type { PassSteps, RunEnded } from "./passSteps";
 import { type SystemMemory, systemMemorySchema } from "./systemMemory";
@@ -341,7 +342,12 @@ export class FreezeRecorder {
        * and the work unsettled, and each pass's timing goes to `recordPath`.
        */
       steps?: { source: Pick<PassSteps, "listen">; recordPath: string };
-      memory?: { recordPath: string; footprint?: () => Promise<number | null> };
+      memory?: {
+        recordPath: string;
+        footprint?: () => Promise<number | null>;
+        /** What the app's large caches hold, gathered at each reading. */
+        held?: () => HeldCaches;
+      };
       /** The environment of the watchdog's system memory reading (`hostEnv()`). */
       childEnv?: NodeJS.ProcessEnv;
       /** Monotonic counter of committed task writes, read on each heartbeat to count writes per stall. */
@@ -353,6 +359,7 @@ export class FreezeRecorder {
           recordPath: options.memory.recordPath,
           ...(options.build ? { build: options.build } : {}),
           ...(options.memory.footprint ? { footprint: options.memory.footprint } : {}),
+          ...(options.memory.held ? { held: options.memory.held } : {}),
           system: () => this.system,
         })
       : undefined;

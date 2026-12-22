@@ -52,6 +52,7 @@ import { type JobExit, JobManager } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
+import type { ObserveService } from "./observe/observeService";
 import { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
@@ -531,7 +532,7 @@ export async function createServices(
     ticker,
   });
   const { availableModels, slots, routableModels, router } = homeRouting;
-  const homeFactories = startHomeSessionFactories({
+  const homeSessions = startHomeSessionFactories({
     paths,
     version: host.app.version,
     clock: ticker,
@@ -546,7 +547,7 @@ export async function createServices(
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
   });
-  const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);
+  const sessionFactories: SessionFactories = org.telemetry.factories(homeSessions.factories);
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
   const starter = starterDir ? readStarterSession(starterDir.trim()) : null;
@@ -1292,6 +1293,8 @@ export async function createServices(
   tasks.onChange((change) => {
     if (!change.republish && !change.presentation) taskWriteCount += 1;
   });
+  // Observe starts after the recorder, whose first reading comes before it.
+  let observeForMemory: ObserveService | undefined;
   const freezeRecorder = startHomeFreezeRecorder({
     host,
     paths,
@@ -1300,6 +1303,14 @@ export async function createServices(
     projects: () => repos.list(),
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     taskWrites: () => taskWriteCount,
+    held: () => ({
+      caches: {
+        ...homeSessions.held(),
+        ...crewRecords.crewTranscripts.held(),
+        ...(observeForMemory ? { observeSessions: observeForMemory.heldSessions() } : {}),
+      },
+      boardRows: taskProtocol.heldRows(),
+    }),
   });
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
   if (!options.paused) {
@@ -1466,6 +1477,7 @@ export async function createServices(
     supervisor,
     eventSeam,
   });
+  observeForMemory = observe;
   if (!options.paused) {
     quota.start();
     // The standing allowance read rides the quota clock's ticks.

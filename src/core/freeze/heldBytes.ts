@@ -1,0 +1,63 @@
+/**
+ * The heap bytes a cache's parsed values hold, counted by walking them, so the
+ * memory reading can size each cache without a heap snapshot
+ * (docs/freeze-recorder.md, "The caches"). The sizes are V8's with pointer
+ * compression, as Electron builds it: 4 bytes a tagged field, a string 12 bytes
+ * of header and one or two a character, rounded to 4. A string or object two
+ * values share is counted at each, and a `Map` or class instance counts only
+ * its own enumerable fields, so roots are parsed data.
+ */
+
+/** How long one slice of the walk holds the main thread before it lets other work run. */
+export const HELD_SLICE_MS = 4;
+/** The clock is read once in this many values: reading it costs more than sizing one. */
+const VALUES_PER_CLOCK_READ = 64;
+const TWO_BYTE = /[\u0100-\uffff]/;
+
+function ownBytes(value: unknown, stack: unknown[]): number {
+  if (typeof value === "string") {
+    const width = TWO_BYTE.test(value) ? 2 : 1;
+    return 12 + ((value.length * width + 3) & ~3);
+  }
+  // A small integer lives in the field itself; any other number is its own object.
+  if (typeof value === "number") {
+    return Number.isInteger(value) && Math.abs(value) < 2 ** 30 ? 0 : 12;
+  }
+  if (value === null || typeof value !== "object") return 0;
+  if (Array.isArray(value)) {
+    for (const item of value) stack.push(item);
+    return 24 + 4 * value.length;
+  }
+  let fields = 0;
+  for (const key in value) {
+    fields += 1;
+    stack.push((value as Record<string, unknown>)[key]);
+  }
+  return 12 + 4 * fields;
+}
+
+/**
+ * The bytes `roots` hold, giving the main thread back after every `sliceMs` of
+ * walking. The values must hold no cycle: parsed JSON holds none.
+ */
+export async function heldBytes(
+  roots: readonly unknown[],
+  sliceMs = HELD_SLICE_MS,
+): Promise<number> {
+  const stack: unknown[] = [];
+  let bytes = 0;
+  let values = 0;
+  let sliceStart = performance.now();
+  for (const root of roots) {
+    stack.push(root);
+    while (stack.length > 0) {
+      bytes += ownBytes(stack.pop(), stack);
+      values += 1;
+      if (values % VALUES_PER_CLOCK_READ === 0 && performance.now() - sliceStart >= sliceMs) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        sliceStart = performance.now();
+      }
+    }
+  }
+  return bytes;
+}

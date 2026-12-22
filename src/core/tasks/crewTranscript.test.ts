@@ -112,6 +112,21 @@ const ofKind = <K extends CrewLine["kind"]>(lines: readonly CrewLine[], kind: K)
   lines.filter((line): line is Extract<CrewLine, { kind: K }> => line.kind === kind);
 
 describe("the Crewmate tab's transcript", () => {
+  // INA-450: the memory reading sizes what is held and must load no new session lines.
+  it("hands the memory reading what it holds, reading nothing the session gained since", () => {
+    const { dir, transcripts } = setup();
+    const file = join(dir, `${SESSION}.jsonl`);
+    writeFileSync(file, jsonl([claude.prompt(1, BRIEF)]));
+    expect(transcripts.held()).toEqual({ followedSessions: [], builtTranscripts: [] });
+    const built = transcripts.of(task(), [], false);
+    appendFileSync(file, jsonl([claude.prompt(2, TYPED)]));
+    const held = transcripts.held();
+    expect(held.builtTranscripts).toEqual([built]);
+    expect(held.followedSessions).toHaveLength(1);
+    expect(JSON.stringify(held.followedSessions)).toContain(BRIEF);
+    expect(JSON.stringify(held.followedSessions)).not.toContain(TYPED);
+  });
+
   it("reads a Claude crewmate's session as its brief, words, calls with folded results, and blocks", () => {
     const { dir, transcripts } = setup();
     writeFileSync(

@@ -670,6 +670,11 @@ export class TaskProtocol {
 
   // ---- the row cache (INF-2078; boardCache.ts) ----------------------------
 
+  /** How many records the board holds now, building nothing; for the memory reading. */
+  heldRows(): number {
+    return (this.cache?.records ?? this.warming?.held)?.size ?? 0;
+  }
+
   /**
    * Build the board from nothing a part per turn, then push it (INF-3453).
    * A push from nothing - the first, or the one after rows vanished

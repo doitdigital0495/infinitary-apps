@@ -5,6 +5,7 @@ import type { TypedWake } from "../orchestrator/wakes";
 import type { AppPaths } from "../paths";
 import { FreezeRecorder, freezeWake, infinitaryProject } from "./freezeRecorder";
 import { FreezeTally } from "./freezeTally";
+import type { HeldCaches } from "./heldCaches";
 import type { PassSteps } from "./passSteps";
 import { isFreezeRecorderEnabled } from "./watchdog";
 
@@ -29,6 +30,8 @@ export function startHomeFreezeRecorder(options: {
   notify: (wake: TypedWake) => void;
   /** Monotonic counter of committed task writes, read on each heartbeat. */
   taskWrites?: () => number;
+  /** What the app's large caches hold, gathered at each memory reading. */
+  held?: () => HeldCaches;
 }): FreezeRecorder | null {
   const { host, paths } = options;
   if (
@@ -46,6 +49,7 @@ export function startHomeFreezeRecorder(options: {
     memory: {
       recordPath: paths.memoryRecordPath,
       ...(host.processFootprint ? { footprint: host.processFootprint } : {}),
+      ...(options.held ? { held: options.held } : {}),
     },
     ...(host.windowState ? { windowState: host.windowState } : {}),
     childEnv: hostEnv(),

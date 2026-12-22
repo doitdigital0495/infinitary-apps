@@ -9,7 +9,7 @@ import {
   type SessionFactory,
   type SessionSpec,
 } from "../session/session";
-import { SessionRecordStore } from "../storage/sessionRecordStore";
+import { sessionRecordStores } from "../storage/sessionRecordStore";
 import { assertClaudeWorkSettings } from "./claudeAccess";
 import { ClaudeCostReports } from "./claudeCostReports";
 import { withCrewShell } from "./claudeCrewShell";
@@ -164,18 +164,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       unregisterTick = undefined;
     }
   };
-  // One store per record dir, so every session's stamps on it land in order.
-  const stores = new Map<string, SessionRecordStore>();
-  const records =
-    deps.records ??
-    ((dir: string) => {
-      let store = stores.get(dir);
-      if (!store) {
-        store = new SessionRecordStore(dir);
-        stores.set(dir, store);
-      }
-      return store;
-    });
+  const records = deps.records ?? sessionRecordStores().of;
 
   const openRolling = async (
     spec: SessionSpec,
