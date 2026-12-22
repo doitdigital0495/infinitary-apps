@@ -16,6 +16,6 @@ const plain: typeof NodeFs = process.versions.electron
   ? createRequire(import.meta.url)("original-fs")
   : createRequire(import.meta.url)("node:fs");
 
-export const { createReadStream, statSync } = plain;
-export const { chmod, cp, lstat, mkdir, readdir, readFile, readlink, rename, rm, utimes } =
+export const { constants, createReadStream, statSync } = plain;
+export const { access, chmod, cp, lstat, mkdir, readdir, readFile, readlink, rename, rm, utimes } =
   plain.promises;

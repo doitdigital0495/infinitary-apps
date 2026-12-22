@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -121,5 +122,66 @@ describe("closed tasks' temporary folders", () => {
         .timeline("away")
         .filter((event) => event.text === "temporary files kept: its computer is out of reach"),
     ).toHaveLength(1);
+  });
+});
+
+/**
+ * Finished tasks kept their temporary folders for good (INA-415), two of
+ * them the folder they began with before they moved to another computer.
+ * Container storage is `taskTemp.containers.test.ts`.
+ */
+describe("a closed task's temporary folder that a plain delete leaves behind", () => {
+  it("deletes a folder the task made read-only, such as a package cache", async () => {
+    const root = scratchDir("infinitary-task-temp-read-only-");
+    const folder = join(root, "task");
+    provisionTaskTemp(folder);
+    const cache = join(folder, TEMP_DIR_NAME, "cache", "package");
+    mkdirSync(cache, { recursive: true });
+    writeFileSync(join(cache, "index.js"), "code");
+    chmodSync(cache, 0o555);
+    const trash = join(root, "trash");
+    const deletes: Promise<void>[] = [];
+    const removed = await removeOwnedTempFolder(folder, trash, "task", (dir) =>
+      deletes.push(rm(dir, { recursive: true, force: true })),
+    );
+    expect(removed).toEqual({ status: "removed", bytes: 4 });
+    await Promise.all(deletes);
+    expect(readdirSync(trash)).toEqual([]);
+  });
+
+  it("removes the folder a moved task left here once its last computer has answered", async () => {
+    const paths = appPathsFor(scratchDir("infinitary-task-temp-moved-"));
+    const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => 1_000, strict: true });
+    seedTask(tasks, { id: "moved", title: "moved", status: "cancelled", deviceId: "mini" });
+    const left = join(paths.crewmatesDir, "moved");
+    provisionTaskTemp(left);
+    writeFileSync(join(left, TEMP_DIR_NAME, "clone.tar"), "seven b");
+    let inReach = false;
+    const temp = new TaskTempFiles({
+      paths,
+      tasks,
+      deleteInBackground: () => {},
+      now: () => 2_000,
+      removePlaced: async () =>
+        inReach
+          ? { status: "removed", bytes: 5 }
+          : { status: "pending", bytes: 0, reason: "its computer is out of reach" },
+    });
+    await temp.sweep();
+    expect(existsSync(join(left, TEMP_DIR_NAME))).toBe(true);
+    inReach = true;
+    await temp.sweep();
+    expect(existsSync(join(left, TEMP_DIR_NAME))).toBe(false);
+    await temp.sweep();
+    expect(
+      tasks
+        .timeline("moved")
+        .map((event) => event.text)
+        .filter((text) => text.startsWith("temporary files")),
+    ).toEqual([
+      "temporary files kept: its computer is out of reach",
+      "temporary files removed, 5 B",
+      "temporary files left from before its move removed, 7 B",
+    ]);
   });
 });

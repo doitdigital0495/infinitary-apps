@@ -1,11 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  type Stats,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import type { AppPaths } from "../paths";
-import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
+import { access, chmod, constants, lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
 import type { TaskRetentionFields } from "../storage/taskRecords";
+import { holdsMount, takeBackFolders } from "./containerFiles";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
 
@@ -121,47 +129,94 @@ async function sizeOf(path: string): Promise<number> {
 }
 
 /**
- * True when a directory is a mount, contains one, or cannot be verified.
- * Links are not followed. A missing path is not unsafe.
+ * What keeps a folder from being removed whole: a mounted volume, a folder
+ * that could not be read, or one another account owns, as container storage
+ * holds. `null` when nothing does.
  */
-export async function directoryRemovalUnsafe(path: string): Promise<boolean> {
-  const stat = await lstat(path).catch(() => undefined);
-  if (!stat) return false;
-  if (stat.isSymbolicLink() || !stat.isDirectory()) return false;
-  const parent = await lstat(join(path, "..")).catch(() => undefined);
-  if (!parent?.isDirectory()) return true;
-  if (stat.dev !== parent.dev) return true;
-  return containsMount(path, stat.dev);
-}
+type Obstacle = "mounted" | "unread" | "foreign" | null;
 
-async function containsMount(path: string, rootDev: number): Promise<boolean> {
-  const entries = await readdir(path).catch(() => undefined);
-  if (!entries) return true;
+const OBSTACLE_REASONS = {
+  mounted: "a volume is still mounted",
+  unread: "the temporary folder could not be verified",
+  foreign:
+    "files inside belong to other accounts, as container storage does, and could not be taken back",
+} as const;
+
+/**
+ * Looks through a whole folder for the obstacle that matters most, a mount
+ * first. Links are not followed. A folder of this account's own that it
+ * closed to itself, such as a read-only package cache, is opened on the way:
+ * a recursive delete stops at one.
+ */
+async function obstacleIn(path: string, stat: Stats, rootDev: number): Promise<Obstacle> {
+  if (stat.dev !== rootDev) return "mounted";
+  const own = process.geteuid === undefined || stat.uid === process.geteuid();
+  if (own && process.geteuid && (stat.mode & 0o700) !== 0o700)
+    await chmod(path, (stat.mode & 0o7777) | 0o700).catch(() => undefined);
+  let entries: string[];
+  try {
+    entries = await readdir(path);
+  } catch {
+    return own ? "unread" : "foreign";
+  }
+  let found: Obstacle =
+    entries.length > 0 && !own && !(await canEmpty(path, stat)) ? "foreign" : null;
   for (const entry of entries) {
     const child = join(path, entry);
-    const stat = await lstat(child).catch(() => undefined);
-    if (!stat) return true;
-    if (stat.isSymbolicLink()) continue;
-    if (stat.dev !== rootDev) return true;
-    if (stat.isDirectory() && (await containsMount(child, rootDev))) return true;
+    const childStat = await lstat(child).catch(() => undefined);
+    if (!childStat) {
+      found ??= own ? "unread" : "foreign";
+      continue;
+    }
+    if (childStat.dev !== rootDev && !childStat.isSymbolicLink()) return "mounted";
+    if (!childStat.isDirectory()) continue;
+    const below = await obstacleIn(child, childStat, rootDev);
+    if (below === "mounted") return below;
+    found ??= below;
   }
-  return false;
+  return found;
+}
+
+/** Another account's folder whose entries this account may remove all the same. */
+async function canEmpty(path: string, stat: Stats): Promise<boolean> {
+  // In a sticky folder only the owners remove an entry.
+  if ((stat.mode & 0o1000) !== 0 && process.geteuid?.() !== 0) return false;
+  return access(path, constants.R_OK | constants.W_OK | constants.X_OK).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** The obstacle left once container folders are taken back, which is tried only with no mount below. */
+async function obstacleLeft(path: string, stat: Stats): Promise<Obstacle> {
+  const found = await obstacleIn(path, stat, stat.dev);
+  if (found !== "foreign") return found;
+  if (await holdsMount(path)) return "mounted";
+  await takeBackFolders(path);
+  return obstacleIn(path, stat, stat.dev);
 }
 
 /**
  * The week-long leftover pass must not fall through to a recursive delete
- * of a provisioned temporary folder that still holds a volume.
+ * of a provisioned temporary folder that still holds a volume or another
+ * account's folders. A missing folder, or a link, is not unsafe.
  */
 export async function ownedTempUnsafe(taskFolder: string): Promise<boolean> {
   if (!(await ownedMarker(taskFolder))) return false;
-  return directoryRemovalUnsafe(join(taskFolder, TEMP_DIR_NAME));
+  const temp = join(taskFolder, TEMP_DIR_NAME);
+  const stat = await lstat(temp).catch(() => undefined);
+  if (!stat?.isDirectory()) return false;
+  const root = await lstat(taskFolder).catch(() => undefined);
+  return stat.dev !== root?.dev || (await obstacleIn(temp, stat, stat.dev)) !== null;
 }
 
 /**
  * Removes a provisioned temporary folder only: rename into the trash, then
- * delete in the background. A link, a mount, or a root that cannot be
- * verified stays in place. Never force-detaches a volume and never follows
- * a link. A folder the app did not provision is left for the week-long pass.
+ * delete in the background. A link, a mount, a root that cannot be verified
+ * or another account's folder that could not be taken back stays in place:
+ * in the trash, a delete that stops at one would fail with nobody told.
+ * Never force-detaches a volume and never follows a link. A folder the app
+ * did not provision is left for the week-long pass.
  */
 export async function removeOwnedTempFolder(
   taskFolder: string,
@@ -190,9 +245,8 @@ export async function removeOwnedTempFolder(
   if (stat.isSymbolicLink() || !stat.isDirectory()) {
     return pending("the temporary folder could not be verified");
   }
-  if (stat.dev !== root.dev || (await containsMount(temp, stat.dev))) {
-    return pending("a volume is still mounted");
-  }
+  const obstacle = stat.dev === root.dev ? await obstacleLeft(temp, stat) : "mounted";
+  if (obstacle) return pending(OBSTACLE_REASONS[obstacle]);
   const bytes = await sizeOf(temp);
   const aside = join(trashDir, `${taskId}-temp-${randomUUID().slice(0, 8)}`);
   const moved = keepApart
@@ -247,8 +301,15 @@ export type TaskTempFilesOptions = {
 };
 
 /**
+ * Which folder a note speaks of: the task's own, or the one it left here
+ * before it moved. Each has its note once per close.
+ */
+type Part = "" | "Here";
+
+/**
  * Removes each closed task's provisioned temporary folder at the close,
- * then retries a removal that could not finish. Live work does not hold
+ * then retries a removal that could not finish. A task that moved to
+ * another computer has one there and the one it began with here. Live work does not hold
  * the folder: a successor reads evidence, not this temporary folder.
  * Open and active tasks, including a failure that can resume, are never
  * touched, because their records are not closed.
@@ -328,14 +389,13 @@ export class TaskTempFiles {
       if (this.cleared.has(key)) continue;
       this.retry.add(record.id);
       try {
-        const result = await this.remove(record);
-        if (result.status === "pending") {
-          this.notePending(record.id, result.reason);
-          continue;
-        }
-        if (result.status === "removed" && result.bytes > 0)
-          this.noteRemoved(record.id, record.closedAt, result.bytes);
-        if (result.status === "kept") this.noteKept(record.id, record.closedAt, result.bytes);
+        await this.options.leftoversSettled?.(record.id);
+        const there = record.deviceId ? await this.removeThere(record, record.deviceId) : null;
+        if (there && !this.noteResult(record.id, record.closedAt, there)) continue;
+        // The other computer first: keeping the folder here forgets the files
+        // from outside that the order there still has to name.
+        const here = await this.removeHere(record, record.closedAt);
+        if (!this.noteResult(record.id, record.closedAt, here, there ? "Here" : "")) continue;
         this.cleared.add(key);
         this.retry.delete(record.id);
       } catch (caught) {
@@ -344,26 +404,24 @@ export class TaskTempFiles {
     }
   }
 
-  private async remove(record: TaskRetentionFields): Promise<TempRemoval> {
-    await this.options.leftoversSettled?.(record.id);
+  private async removeThere(record: TaskRetentionFields, deviceId: string): Promise<TempRemoval> {
     // The files its reports handed on stay: a steer after the close still
     // hands them, and they go with its other leftover files a week on, or
     // later while live work builds on it (`closedTaskFiles.ts`).
-    if (record.deviceId) {
-      if (!this.options.removePlaced)
-        return Promise.resolve(pending("its computer is out of reach"));
-      const keep =
-        record.closedAt !== null && this.options.keepsThere?.(record.deviceId)
-          ? (this.options.keep?.keepThere(record.id, record.closedAt) ?? undefined)
-          : undefined;
-      const result = await this.options.removePlaced(record, keep);
-      if (keep && result.status === "kept")
-        this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
-      return result;
-    }
+    if (!this.options.removePlaced) return pending("its computer is out of reach");
+    const keep =
+      record.closedAt !== null && this.options.keepsThere?.(deviceId)
+        ? (this.options.keep?.keepThere(record.id, record.closedAt) ?? undefined)
+        : undefined;
+    const result = await this.options.removePlaced(record, keep);
+    if (keep && result.status === "kept")
+      this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
+    return result;
+  }
+
+  private removeHere(record: TaskRetentionFields, closedAt: number): Promise<TempRemoval> {
     const keep = this.options.keep;
-    const closedAt = record.closedAt;
-    const keeping = keep && closedAt !== null && keep.keptUntil(closedAt) !== null;
+    const keeping = keep && keep.keptUntil(closedAt) !== null;
     return removeOwnedTempFolder(
       join(this.options.paths.crewmatesDir, record.id),
       this.options.paths.worktreeTrashDir,
@@ -373,25 +431,45 @@ export class TaskTempFiles {
     );
   }
 
+  /** Notes how a removal ended; false when it is to be tried again. */
+  private noteResult(
+    taskId: string,
+    closedAt: number,
+    result: TempRemoval,
+    part: Part = "",
+  ): boolean {
+    if (result.status === "pending") {
+      this.notePending(taskId, result.reason);
+      return false;
+    }
+    if (result.status === "removed" && result.bytes > 0)
+      this.noteRemoved(taskId, closedAt, result.bytes, part);
+    if (result.status === "kept") this.noteKept(taskId, closedAt, result.bytes, part);
+    return true;
+  }
+
   // Each note is written once: the pass tries every task it could not clear
   // again, so its check reads the task's notes alone, never its history.
-  private noteRemoved(taskId: string, closedAt: number, bytes: number): void {
-    if (this.options.tasks.hasNoteWith(taskId, "tempRemoved", closedAt)) return;
-    this.options.tasks.note(taskId, `temporary files removed, ${fileSizeWords(bytes)}`, {
+  private noteRemoved(taskId: string, closedAt: number, bytes: number, part: Part): void {
+    const key = `tempRemoved${part}`;
+    if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
+    const which = part === "Here" ? "temporary files left from before its move" : "temporary files";
+    this.options.tasks.note(taskId, `${which} removed, ${fileSizeWords(bytes)}`, {
       news: false,
-      data: { tempRemoved: closedAt, bytes },
+      data: { [key]: closedAt, bytes },
     });
   }
 
-  private noteKept(taskId: string, closedAt: number, bytes: number): void {
-    if (this.options.tasks.hasNoteWith(taskId, "tempKept", closedAt)) return;
+  private noteKept(taskId: string, closedAt: number, bytes: number, part: Part): void {
+    const key = `tempKept${part}`;
+    if (this.options.tasks.hasNoteWith(taskId, key, closedAt)) return;
     const until = this.options.keep?.keptUntil(closedAt) ?? Number.POSITIVE_INFINITY;
     const line = keptTempNote(until, bytes);
     this.options.tasks.note(taskId, line.text, {
       news: false,
       data: {
         said: line.said,
-        tempKept: closedAt,
+        [key]: closedAt,
         bytes,
         keptUntil: Number.isFinite(until) ? until : null,
       },
