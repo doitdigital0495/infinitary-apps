@@ -118,20 +118,25 @@ export async function startGitHubStub(
   const autoMerged = new Map<number, string>();
   const autoMergeAsks: { number: number; head: string }[] = [];
   /** Each pull request's queue and auto-merge moves, oldest first, as GitHub's timeline names them. */
-  const queueMoves = new Map<
-    number,
-    { __typename: string; reason?: string; reasonCode?: string }[]
-  >();
-  const queueMove = (
-    number: number,
-    move: { __typename: string; reason?: string; reasonCode?: string },
-  ) => queueMoves.set(number, [...(queueMoves.get(number) ?? []), move]);
+  type QueueMove = {
+    __typename: string;
+    reason?: string;
+    reasonCode?: string;
+    actor?: { login: string };
+  };
+  const queueMoves = new Map<number, (QueueMove & { createdAt: string })[]>();
+  const queueMove = (number: number, move: QueueMove) =>
+    queueMoves.set(number, [
+      ...(queueMoves.get(number) ?? []),
+      { ...move, createdAt: new Date().toISOString() },
+    ]);
   /** The pull request leaves the queue and loses its auto-merge, for `reason`. */
-  const leaveQueue = (number: number, reason: string, reasonCode: string) => {
+  const leaveQueue = (number: number, reason: string, reasonCode: string, by?: string) => {
     const queued = hostQueue.delete(number);
     const armed = autoMerged.delete(number);
     if (queued) queueMove(number, { __typename: "RemovedFromMergeQueueEvent", reason });
-    if (armed) queueMove(number, { __typename: "AutoMergeDisabledEvent", reasonCode });
+    const actor = by ? { actor: { login: by } } : {};
+    if (armed) queueMove(number, { __typename: "AutoMergeDisabledEvent", reasonCode, ...actor });
     return queued || armed;
   };
   const reviewsHeld = new Map<number, StubReview>();
@@ -518,7 +523,10 @@ export async function startGitHubStub(
               return;
             }
             autoMerged.set(number, vars.head);
-            queueMove(number, { __typename: "AutoMergeEnabledEvent" });
+            queueMove(number, {
+              __typename: "AutoMergeEnabledEvent",
+              actor: { login: STUB_LOGIN },
+            });
             // Its checks passed: GitHub adds it to the queue at once.
             hostQueue.add(number);
             queueMove(number, { __typename: "AddedToMergeQueueEvent" });
@@ -529,13 +537,19 @@ export async function startGitHubStub(
           }
           if (operation === "QueuePlace") {
             const number = vars.number ?? -1;
+            const pull = pullOf(number);
             send(200, {
               data: {
                 viewer: { login: STUB_LOGIN },
                 repository: {
-                  pullRequest: pullOf(number)
+                  pullRequest: pull
                     ? {
                         id: `PR_${number}`,
+                        headRefOid: headOfPull(pull),
+                        // Older than any move here: the stand-in dates no commit.
+                        commits: {
+                          nodes: [{ commit: { committedDate: "2026-01-01T00:00:00Z" } }],
+                        },
                         isInMergeQueue: hostQueue.has(number),
                         autoMergeRequest: autoMerged.has(number)
                           ? { enabledBy: { login: STUB_LOGIN } }
@@ -550,7 +564,7 @@ export async function startGitHubStub(
           }
           if (operation === "NoAutoMerge") {
             const number = numberOfId(vars.id);
-            leaveQueue(number, "manual", "manually_disabled");
+            leaveQueue(number, "manual", "manually_disabled", STUB_LOGIN);
             send(200, {
               data: { disablePullRequestAutoMerge: { pullRequest: { isInMergeQueue: false } } },
             });
@@ -1487,7 +1501,8 @@ export async function startGitHubStub(
       leaveQueue(number, "failed_checks", "merge_queue_removed");
     },
     queueTakesOut: (number) => {
-      if (!leaveQueue(number, "manual", "manually_disabled"))
+      // Never the sign-in's own login, whose turn-off the app reads as its take-back.
+      if (!leaveQueue(number, "manual", "manually_disabled", "release-train"))
         throw new Error(`the merge queue does not hold pull request #${number}`);
     },
     autoMergeRequests: () => [...autoMergeAsks],
