@@ -487,6 +487,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest passes drop so the file on disk stays small; the newest day is kept",
     ),
   },
+  "src/core/freeze/freezeTally.ts": {
+    PIECE_MAX: physical(
+      "a damaged tally that would need a longer string starts empty; the first mate loses that file's counts, never the app",
+    ),
+  },
   "src/core/freeze/memoryRecorder.ts": {
     MEMORY_RECORD_MAX_LINES: physical(
       "the oldest readings drop so the file on disk stays small; the newest week is kept",
