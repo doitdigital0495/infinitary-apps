@@ -5138,6 +5138,12 @@
     <string name="secretsBringNote">Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.</string>
     <string name="secretsBringPicks">Tick each secret to bring</string>
     <string name="secretsBringReplaces">Already in Secrets, version %1$s. Tick to replace it.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="one">Nothing ran, and this request can no longer start.</item>
+        <item quantity="other">Nothing ran, and these %1$s requests can no longer start.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary closed before your Allow was confirmed</string>
+    <string name="secretsCutOffTold">The crew was told and can ask again.</string>
     <string name="secretsDeny">Not now</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s needs Windows Hello before it can approve. On %1$s, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.</string>
     <string name="secretsEnrollConfirmHere">The system will ask you to confirm.</string>

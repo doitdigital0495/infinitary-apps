@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary 会自己运行命令或读取文件，只保存你勾选的内容。这里不会显示任何值。";
 "secretsBringPicks" = "勾选要导入的每项机密";
 "secretsBringReplaces" = "已在机密中，版本 %1$@。勾选即可替换。";
+"secretsCutOffTitle" = "Infinitary 在你的允许得到确认前关闭了";
+"secretsCutOffTold" = "船员已收到通知，可以再次请求。";
 "secretsDeny" = "暂不";
 "secretsDevicesNeedsWindowsHello" = "%1$@ 需要先设置 Windows Hello 才能批准。请在 %1$@ 的 Windows 设置、帐户、登录选项中设置 PIN、指纹或人脸。";
 "secretsEnrollConfirmHere" = "系统会请你确认。";

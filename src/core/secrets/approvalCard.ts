@@ -11,6 +11,7 @@ import {
 } from "@shared/secrets";
 import { escapeCardText } from "../orchestrator/cardText";
 import type { BrokerFacts } from "./brokers";
+import type { HistoryItem } from "./journal";
 import type { ProtectedSecrets } from "./protected";
 import type { RecipientFacts } from "./recipient";
 
@@ -372,6 +373,27 @@ export function secretApprovalBody(
     <p class="inf-muted">${text(`${words.keep(many)} ${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
     }
   </div>`;
+}
+
+/**
+ * The note on an Allow that Infinitary closed on before it was confirmed
+ * (docs/secrets.md, "Journal and reconciliation"): that nothing ran and the
+ * use cannot start any more, then each use as the journal kept it, so the
+ * person knows which one. `told` adds that its crewmate heard.
+ */
+export function secretCutOffBody(
+  uses: readonly Pick<HistoryItem, "request" | "program" | "secrets" | "reason" | "computer">[],
+  identities: SecretIdentities,
+  told: boolean,
+): string {
+  const text = escapeCardText;
+  const words = SECRET_APPROVAL_CARD_WORDS;
+  const rows = uses.map((use) => {
+    const where = use.computer ? ` · ${text(SECRET_ROWS_WORDS.on(use.computer))}` : "";
+    const names = use.secrets.map((ref) => text(secretName(identities, ref))).join(", ");
+    return `<li data-secret-row="${text(use.request)}"><b>${names}</b> · <code>${text(secretProgramName(use.program))}</code>${where}<br><span class="inf-muted">“${text(use.reason)}”</span></li>`;
+  });
+  return `<p>${text(words.cutOffBody(uses.length))}${told ? ` ${text(words.cutOffTold)}` : ""}</p><ul aria-label="${text(words.listRequest)}">${rows.join("")}</ul>`;
 }
 
 /** Who asks and what runs for a use, from the protected owner's own description of it. */

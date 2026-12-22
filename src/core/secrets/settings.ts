@@ -10,6 +10,7 @@ import {
   SECRET_ASK_CARD_WORDS,
   SECRET_COPY_SECONDS,
   SECRET_COPY_WORDS,
+  SECRET_CUT_OFF_CARD,
   SECRET_QUESTION_WORDS,
   SECRET_USE_CARD,
   SECRETS_CREW_OFF_WORDS,
@@ -32,6 +33,7 @@ import {
   type SecretsView,
   type SecretUseAnswer,
   secretProgramName,
+  secretRowReading,
   secretsCrewOff,
 } from "@shared/secrets";
 import type {
@@ -45,7 +47,7 @@ import { askingView, askingViewLists } from "../askedFromAView";
 import type { HostSecretsRecovery } from "../host";
 import { hostPlatform } from "../platform";
 import { withoutKept } from "./answersForUse";
-import { checkedFacts, secretAllowsWhere } from "./approvalCard";
+import { checkedFacts, secretAllowsWhere, secretCutOffBody } from "./approvalCard";
 import { approvalCode, type ChallengeNonce, type RemoteDecision } from "./approvals";
 import { type HiddenEntryInput, SecretAppServices } from "./appServices";
 import type { SecretAskAnswer, SecretAskEnded, SecretAskInput } from "./asks";
@@ -73,6 +75,7 @@ import {
   unlockWithoutPrompt,
 } from "./keyringFromAWindow";
 import type { LinkedSecretSource, LinkedSecretTarget } from "./linkedSource";
+import { SecretPresses } from "./presses";
 import type { ProtectedSecrets, ProtectedSecretsOptions, RecoveryRestore } from "./protected";
 import { receiptView } from "./receiptView";
 import { newReference } from "./references";
@@ -116,7 +119,10 @@ export type SecretsSettingsOptions = {
   clipboard?: SecretClipboard;
   /** How this app was installed, which Settings names as the way out when it cannot confirm the person. */
   install?: SecretsInstall;
-  raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
+  raise: (
+    card: Omit<Card, "author" | "priority" | "status" | "createdAt">,
+    options?: { note?: boolean },
+  ) => void;
   openCard?: (id: string) => Pick<Card, "actions"> | undefined;
   withdraw: (id: string, reason: string) => void;
   changed: () => void;
@@ -135,6 +141,8 @@ export type SecretsSettingsOptions = {
   taskTitle?: (task: string) => string | undefined;
   /** Where the asks waiting for the captain are kept across a restart (`SecretAskBook`); none keeps them in memory. */
   asksFile?: string;
+  /** Where the uses whose Allow is being confirmed are marked (`SecretPresses`); none keeps no mark past this process. */
+  pressesFile?: string;
   /**
    * An ask ended (docs/secrets.md, "Asking to keep a secret"): its asker, a
    * task or the first mate (null), hears once through its inbox, never a value.
@@ -216,6 +224,7 @@ export class SecretsSettings {
   private readonly requesters = new UseRequesters();
   /** Each card choice still running, by its card's group. */
   private readonly deciding = new Map<string, Promise<void>>();
+  private readonly presses: SecretPresses;
   private readonly now: () => number;
   /** Each window's status line, by `askingWindow`: a line said to one window never shows in another. */
   private readonly said = new Map<string, string>();
@@ -242,6 +251,7 @@ export class SecretsSettings {
 
   constructor(private readonly options: SecretsSettingsOptions) {
     this.now = options.now ?? Date.now;
+    this.presses = new SecretPresses(options.pressesFile);
     // Every published change invalidates older async snapshots, including ones
     // that kept the same owner (for example an explicit history deletion).
     this.options = {
@@ -444,15 +454,54 @@ export class SecretsSettings {
       for (const source of this.linkedSources.values())
         opened.protected.registerLinkedSource(source);
       this.owner = opened;
+      this.usesElsewhere.opened(opened.protected.restored());
       const open = (task: string) => this.options.taskOpen?.(task) !== false;
       for (const { task, receipt } of cutOffTasks(opened.protected.cutOff(), open))
         this.options.settled?.(task, receipt, true);
+      await this.tellCutOffPresses(opened, open);
       await this.appServices.sweepUnnamed(opened);
       await this.rejoinLinksOf(opened);
       return this.owner;
     } finally {
       if (this.opening === opening) this.opening = undefined;
     }
+  }
+
+  /**
+   * An Allow Infinitary closed on before it was confirmed: its card closed at
+   * the press, so one note says nothing ran and the use cannot start any more
+   * (docs/secrets.md, "Journal and reconciliation"). Its marks wait for a
+   * store that is locked now. A use that had started ended `unknown` and gets
+   * no such note.
+   */
+  private async tellCutOffPresses(owner: Owner, open: (task: string) => boolean): Promise<void> {
+    const pressed = this.presses.cutOff();
+    if (pressed.length === 0 || owner.protected.availability !== "available") return;
+    const uses = owner.protected
+      .history()
+      .filter((item) => pressed.includes(item.request) && item.state === "invalidated");
+    if (uses.length > 0) {
+      const identities = await savedIdentities(owner);
+      const tasks = uses.map((item) => intentTask(item.intent));
+      const taskId = tasks.every((task) => task === tasks[0]) ? tasks[0] : undefined;
+      const words = SECRET_APPROVAL_CARD_WORDS;
+      this.options.raise(
+        {
+          id: `${SECRET_CUT_OFF_CARD}${uses[0]?.request}`,
+          title: words.cutOffTitle,
+          body: secretCutOffBody(
+            uses,
+            identities,
+            tasks.every((task) => task !== undefined && open(task)),
+          ),
+          meta: (taskId && this.options.taskTitle?.(taskId)) ?? FIRSTMATE_CARD_META,
+          ...(taskId ? { answeredBy: "crewmate" as const, taskId } : {}),
+          actions: [],
+        },
+        { note: true },
+      );
+    }
+    this.presses.told();
   }
 
   private receiptChanged(receipt: UseReceipt): void {
@@ -1402,9 +1451,19 @@ export class SecretsSettings {
     if (this.questions.get(askingWindow())?.group === offer.group)
       this.questions.delete(askingWindow());
     this.message = null;
-    const running = offer.run(proof, answers).catch(() => {
-      this.message = SECRETS_WORDS.unavailable;
-    });
+    // An Allow closes its card before the person confirms it, so its uses are
+    // marked until then: a close meanwhile is told at the next start.
+    const allows =
+      offer.kind && offer.kind !== "deny"
+        ? this.useCards
+            .on(`card-secrets-${offer.group}`)
+            .filter((request) => secretRowReading(answers, request) !== "unticked")
+        : [];
+    const running = this.presses
+      .during(allows, () => offer.run(proof, answers))
+      .catch(() => {
+        this.message = SECRETS_WORDS.unavailable;
+      });
     this.deciding.set(offer.group, running);
     try {
       await running;

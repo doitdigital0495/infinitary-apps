@@ -48,7 +48,8 @@ export type SecretsJourney = {
    * (docs/e2e-contracts.md, "A probe in the main process").
    */
   onTurn: <T>(work: (core: Core) => T) => Promise<Awaited<T>>;
-  confirmation: boolean;
+  /** The confirmation's answer; a promise that never settles stands in for a dialog nobody answers. */
+  confirmation: boolean | Promise<boolean>;
   /**
    * Whether the system can confirm the person at all (`FreshAuthentication.available`):
    * false stands in for a Linux AppImage install, which has no polkit action.

@@ -63,7 +63,10 @@ type SecretsSupervisor = {
     get(id: string): Card | undefined;
     values(): Iterable<Card>;
     hostCards: {
-      raiseHostCard(card: Omit<Card, "author" | "priority" | "status" | "createdAt">): void;
+      raiseHostCard(
+        card: Omit<Card, "author" | "priority" | "status" | "createdAt">,
+        options?: { note?: boolean },
+      ): void;
       withdrawHostCard(id: string, reason: string): void;
     };
   };
@@ -185,13 +188,18 @@ export function startSecrets(options: {
         ...(options.workComputers?.() ?? []),
       ],
     }),
-    raise: (card) => hostCards.raiseHostCard(card),
+    raise: (card, options) => hostCards.raiseHostCard(card, options),
     openCard: (id) => supervisor.cards.get(id),
     withdraw: (id, reason) => hostCards.withdrawHostCard(id, reason),
     started: (task, request) => supervisor.steer.secretsUseStarted(task, request),
     settled: (task, receipt, restarted) =>
       supervisor.steer.secretsUseEnded(task, receipt, restarted),
-    ...(host ? { asksFile: join(userData, "secret-asks.json") } : {}),
+    ...(host
+      ? {
+          asksFile: join(userData, "secret-asks.json"),
+          pressesFile: join(userData, "secret-presses.json"),
+        }
+      : {}),
     asked: (task, ended) => supervisor.steer.secretsAskEnded(task, ended),
     taskOpen,
     taskTitle,

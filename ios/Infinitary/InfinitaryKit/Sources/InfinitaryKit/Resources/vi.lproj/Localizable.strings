@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.";
 "secretsBringPicks" = "Đánh dấu từng bí mật muốn lấy";
 "secretsBringReplaces" = "Đã có trong Bí mật, phiên bản %1$@. Đánh dấu để thay thế.";
+"secretsCutOffTitle" = "Infinitary đã đóng trước khi lượt cho phép của bạn được xác nhận";
+"secretsCutOffTold" = "Thủy thủ đoàn đã được báo và có thể hỏi lại.";
 "secretsDeny" = "Để sau";
 "secretsDevicesNeedsWindowsHello" = "%1$@ cần Windows Hello thì mới duyệt được. Trên %1$@, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
 "secretsEnrollConfirmHere" = "Hệ thống sẽ yêu cầu bạn xác nhận.";

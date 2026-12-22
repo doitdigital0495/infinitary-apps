@@ -2579,6 +2579,20 @@
       <string>비밀 정보 %1$ld개를 추가할까요?</string>
     </dict>
   </dict>
+  <key>secretsCutOffBody</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>아무것도 실행하지 않았고, 요청 %1$ld개는 더 이상 시작할 수 없어요.</string>
+    </dict>
+  </dict>
   <key>secretsMacConfirmRows</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

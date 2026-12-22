@@ -4582,6 +4582,9 @@ secretsBringCannotTooLarge
 secretsBringNote		
 secretsBringPicks		
 secretsBringReplaces	version	
+secretsCutOffBody	count	count
+secretsCutOffTitle		
+secretsCutOffTold		
 secretsDeny		
 secretsDevicesNeedsWindowsHello	name	
 secretsEnrollConfirmHere		

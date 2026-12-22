@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary runs the command or reads the file itself and keeps only what you tick. No value is shown here.";
 "secretsBringPicks" = "Tick each secret to bring";
 "secretsBringReplaces" = "Already in Secrets, version %1$@. Tick to replace it.";
+"secretsCutOffTitle" = "Infinitary closed before your Allow was confirmed";
+"secretsCutOffTold" = "The crew was told and can ask again.";
 "secretsDeny" = "Not now";
 "secretsDevicesNeedsWindowsHello" = "%1$@ needs Windows Hello before it can approve. On %1$@, set up a PIN, fingerprint or face in Windows Settings, Accounts, Sign-in options.";
 "secretsEnrollConfirmHere" = "The system will ask you to confirm.";

@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "يشغّل Infinitary الأمر أو يقرأ الملف بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.";
 "secretsBringPicks" = "حدِّد كل سر تريد جلبه";
 "secretsBringReplaces" = "موجود بالفعل في الأسرار، النسخة %1$@. حدِّده لاستبداله.";
+"secretsCutOffTitle" = "أُغلق Infinitary قبل تأكيد سماحك";
+"secretsCutOffTold" = "أُبلغ الطاقم بذلك ويمكنه أن يطلب مرة أخرى.";
 "secretsDeny" = "ليس الآن";
 "secretsDevicesNeedsWindowsHello" = "يحتاج %1$@ إلى Windows Hello قبل أن يستطيع الموافقة. على %1$@، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.";
 "secretsEnrollConfirmHere" = "سيطلب منك النظام التأكيد.";

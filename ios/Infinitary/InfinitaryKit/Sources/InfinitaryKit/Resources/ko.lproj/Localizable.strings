@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary가 직접 명령을 실행하거나 파일을 읽고, 체크한 것만 보관합니다. 여기에는 값이 표시되지 않습니다.";
 "secretsBringPicks" = "가져올 비밀 정보마다 체크하세요";
 "secretsBringReplaces" = "이미 비밀 정보에 있어요(버전 %1$@). 바꾸려면 체크하세요.";
+"secretsCutOffTitle" = "허용을 확인하기 전에 Infinitary가 종료됐어요";
+"secretsCutOffTold" = "선원에게 알렸고, 선원이 다시 요청할 수 있어요.";
 "secretsDeny" = "나중에";
 "secretsDevicesNeedsWindowsHello" = "%1$@에서 승인하려면 Windows Hello가 필요해요. %1$@의 Windows 설정, 계정, 로그인 옵션에서 PIN, 지문 또는 얼굴 인식을 설정하세요.";
 "secretsEnrollConfirmHere" = "시스템이 확인을 요청해요.";

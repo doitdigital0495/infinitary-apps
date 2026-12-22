@@ -5874,6 +5874,16 @@
     <string name="secretsBringNote">يشغّل Infinitary الأمر أو يقرأ الملف بنفسه ويحتفظ فقط بما تحدده. لا تظهر أي قيمة هنا.</string>
     <string name="secretsBringPicks">حدِّد كل سر تريد جلبه</string>
     <string name="secretsBringReplaces">موجود بالفعل في الأسرار، النسخة %1$s. حدِّده لاستبداله.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="zero">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء %1$s طلب.</item>
+        <item quantity="one">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذا الطلب.</item>
+        <item quantity="two">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذين الطلبين.</item>
+        <item quantity="few">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$s).</item>
+        <item quantity="many">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$s).</item>
+        <item quantity="other">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$s).</item>
+    </plurals>
+    <string name="secretsCutOffTitle">أُغلق Infinitary قبل تأكيد سماحك</string>
+    <string name="secretsCutOffTold">أُبلغ الطاقم بذلك ويمكنه أن يطلب مرة أخرى.</string>
     <string name="secretsDeny">ليس الآن</string>
     <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsEnrollConfirmHere">سيطلب منك النظام التأكيد.</string>

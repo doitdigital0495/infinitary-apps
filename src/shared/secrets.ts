@@ -1352,6 +1352,14 @@ export const SECRET_APPROVAL_CARD_WORDS = {
   get unconfirmed() {
     return m.secretsApprovalUnconfirmed();
   },
+  /** The note on an Allow that Infinitary closed on before it was confirmed (`secretCutOffBody`). */
+  get cutOffTitle() {
+    return m.secretsCutOffTitle();
+  },
+  cutOffBody: (count: number) => m.secretsCutOffBody({ count }),
+  get cutOffTold() {
+    return m.secretsCutOffTold();
+  },
   get changed() {
     return m.secretsApprovalChanged();
   },
@@ -1397,6 +1405,8 @@ export function secretsNamedWords(names: readonly string[]): string {
 export const SECRET_ROW_FIELD = "inf-secret-allow-";
 /** The id every use card starts with (`UseCards` in src/core/secrets/useCards.ts). */
 export const SECRET_USE_CARD = "card-secrets-use-";
+/** The note on an Allow a close cut off: no use card's id, so it stays up through a later restart. */
+export const SECRET_CUT_OFF_CARD = "card-secrets-cut-off-";
 /** The id every code card for setting up an approving device starts with, then its device (`SecretEnrollments`). */
 export const SECRET_ENROLL_CARD = "card-secrets-enroll-";
 export const SECRET_ROW_VALUE = "allow";

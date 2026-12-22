@@ -73,7 +73,7 @@ function home(
       throw new Error("No trusted action with that label.");
     await settings.decide(effect.arg);
   };
-  return { settings, ended, click, again: () => home(dir, custody) };
+  return { settings, cards, ended, click, again: () => home(dir, custody) };
 }
 
 /** That computer's task folder, and its command for the task as the app makes one. */
@@ -81,16 +81,30 @@ function workComputer() {
   const tasks = new PlacedTasks(scratchDir("secret-receipts-work-"));
   tasks.ensure(TASK);
   const runsDir = scratchDir("secret-receipts-runs-");
+  // A home that restarts cuts the calls it held; this computer's work route
+  // then asks the restarted home the same call again.
+  let restarted: SecretsSettings | undefined;
+  let cut = Promise.withResolvers<undefined>();
+  const homeRestarted = (settings: SecretsSettings) => {
+    restarted = settings;
+    cut.resolve(undefined);
+    cut = Promise.withResolvers();
+  };
   const command = (settings: SecretsSettings) => {
     const context = { task: TASK, computer: BUILD_MAC };
+    const at = () => restarted ?? settings;
     let calls = 0;
     return new SecretUsesThere({
       home: {
         list: async () => [],
-        use: (input) => settings.elsewhere(context, structuredClone(input)),
-        take: (request) => {
+        use: (input) => at().elsewhere(context, structuredClone(input)),
+        take: async (request) => {
           calls += 1;
-          return settings.take(context, request, `take-${calls}`);
+          const call = `take-${calls}`;
+          return (
+            (await Promise.race([at().take(context, request, call), cut.promise])) ??
+            at().take(context, request, call)
+          );
         },
       },
       runsDir,
@@ -102,7 +116,7 @@ function workComputer() {
     });
   };
   const file = () => readFileSync(join(tasks.folders(TASK).root, "secret-receipts.json"), "utf8");
-  return { command, file };
+  return { command, homeRestarted, file };
 }
 
 async function program() {
@@ -212,6 +226,39 @@ describe("a work computer's Secrets receipts across a restart there", () => {
         request: asked.request,
         state: "invalidated",
       });
+      expect(await run.received()).toBe("");
+    },
+  );
+
+  // Intent: INA-451, "starts its program whenever the captain approves it, or
+  // the card says it can no longer start". A home that restarted answered this
+  // computer that Secrets was unavailable, told the crewmate nothing, and took
+  // the same request again as a new one.
+  it(
+    "hears the restarted home's ending of a use left waiting, and is not asked twice",
+    BUDGET,
+    async () => {
+      const h = home();
+      await h.settings.put(INPUT);
+      const work = workComputer();
+      const run = await program();
+      const there = work.command(h.settings);
+      const asked = await there.inject(run.use("deploy-home-restarts"));
+      expect(asked.state).toBe("waiting");
+
+      // Only the home started again: this computer still follows the use.
+      const again = h.again();
+      await again.settings.resumeUses();
+      work.homeRestarted(again.settings);
+      const invalidated = { request: asked.request, state: "invalidated" };
+      await vi.waitFor(() => expect(there.receipts()).toEqual([invalidated]), SETTLED);
+      expect(await there.status(asked.request)).toEqual(invalidated);
+      expect(again.ended).toEqual([asked.request]);
+
+      // The same request under the same id gets that receipt and no new card.
+      const later = work.command(again.settings);
+      expect(await later.inject(run.use("deploy-home-restarts"))).toEqual(invalidated);
+      expect(again.cards).toEqual([]);
       expect(await run.received()).toBe("");
     },
   );

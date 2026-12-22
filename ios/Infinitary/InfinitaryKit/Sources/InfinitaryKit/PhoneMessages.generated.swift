@@ -4588,6 +4588,9 @@ public enum PhoneMessages {
     public static func `secretsBringNote`() -> String { PhoneWords.format("secretsBringNote", []) }
     public static func `secretsBringPicks`() -> String { PhoneWords.format("secretsBringPicks", []) }
     public static func `secretsBringReplaces`(`version`: String) -> String { PhoneWords.format("secretsBringReplaces", [`version`]) }
+    public static func `secretsCutOffBody`(`count`: Int) -> String { PhoneWords.format("secretsCutOffBody", [`count`]) }
+    public static func `secretsCutOffTitle`() -> String { PhoneWords.format("secretsCutOffTitle", []) }
+    public static func `secretsCutOffTold`() -> String { PhoneWords.format("secretsCutOffTold", []) }
     public static func `secretsDeny`() -> String { PhoneWords.format("secretsDeny", []) }
     public static func `secretsDevicesNeedsWindowsHello`(`name`: String) -> String { PhoneWords.format("secretsDevicesNeedsWindowsHello", [`name`]) }
     public static func `secretsEnrollConfirmHere`() -> String { PhoneWords.format("secretsEnrollConfirmHere", []) }
@@ -12421,6 +12424,9 @@ extension PhoneWords {
         "secretsBringNote": [],
         "secretsBringPicks": [],
         "secretsBringReplaces": ["version"],
+        "secretsCutOffBody": ["count"],
+        "secretsCutOffTitle": [],
+        "secretsCutOffTold": [],
         "secretsDeny": [],
         "secretsDevicesNeedsWindowsHello": ["name"],
         "secretsEnrollConfirmHere": [],
@@ -15853,6 +15859,7 @@ extension PhoneWords {
         "secretsApprovalRead": "uses",
         "secretsAskReplaceMany": "count",
         "secretsAskTitleMany": "count",
+        "secretsCutOffBody": "count",
         "secretsMacConfirmRows": "count",
         "secretsMacConfirmTask": "count",
         "secretsRowsConfirmAlways": "count",

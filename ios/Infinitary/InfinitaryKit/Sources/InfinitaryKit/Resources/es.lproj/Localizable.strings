@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary ejecuta el comando o lee el archivo por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.";
 "secretsBringPicks" = "Marca cada secreto que quieras traer";
 "secretsBringReplaces" = "Ya está en Secretos, versión %1$@. Márcalo para reemplazarlo.";
+"secretsCutOffTitle" = "Infinitary se cerró antes de que se confirmara tu permiso";
+"secretsCutOffTold" = "La tripulación ya lo sabe y puede volver a pedirlo.";
 "secretsDeny" = "Ahora no";
 "secretsDevicesNeedsWindowsHello" = "%1$@ necesita Windows Hello para poder aprobar. En %1$@, configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión.";
 "secretsEnrollConfirmHere" = "El sistema te pedirá que confirmes.";

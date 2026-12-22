@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary führt den Befehl selbst aus oder liest die Datei selbst und behält nur, was du anhakst. Hier wird kein Wert angezeigt.";
 "secretsBringPicks" = "Hake jedes Geheimnis an, das übernommen werden soll";
 "secretsBringReplaces" = "Schon in Geheimnisse, Version %1$@. Anhaken, um es zu ersetzen.";
+"secretsCutOffTitle" = "Infinitary wurde geschlossen, bevor dein Erlauben bestätigt war";
+"secretsCutOffTold" = "Die Crew weiß Bescheid und kann erneut fragen.";
 "secretsDeny" = "Nicht jetzt";
 "secretsDevicesNeedsWindowsHello" = "%1$@ braucht Windows Hello, bevor er freigeben kann. Richte auf %1$@ eine PIN, einen Fingerabdruck oder die Gesichtserkennung ein: Windows-Einstellungen, Konten, Anmeldeoptionen.";
 "secretsEnrollConfirmHere" = "Das System bittet dich um eine Bestätigung.";

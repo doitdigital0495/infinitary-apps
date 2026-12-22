@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。";
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
+"secretsCutOffTitle" = "許可が確認される前に Infinitary が終了しました";
+"secretsCutOffTold" = "乗組員には伝えてあり、もう一度依頼できます。";
 "secretsDeny" = "今はしない";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsEnrollConfirmHere" = "システムが確認を求めます。";

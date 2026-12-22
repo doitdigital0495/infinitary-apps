@@ -4399,6 +4399,8 @@
 "secretsBringNote" = "Infinitary exécute la commande ou lit le fichier lui-même et ne garde que ce que vous cochez. Aucune valeur n’est affichée ici.";
 "secretsBringPicks" = "Cochez chaque secret à importer";
 "secretsBringReplaces" = "Déjà dans Secrets, version %1$@. Cochez pour le remplacer.";
+"secretsCutOffTitle" = "Infinitary s’est fermé avant la confirmation de votre autorisation";
+"secretsCutOffTold" = "L’équipage a été prévenu et peut redemander.";
 "secretsDeny" = "Pas maintenant";
 "secretsDevicesNeedsWindowsHello" = "%1$@ a besoin de Windows Hello pour pouvoir approuver. Sur %1$@, configurez un code PIN, une empreinte ou la reconnaissance faciale dans Paramètres Windows, Comptes, Options de connexion.";
 "secretsEnrollConfirmHere" = "Le système vous demandera de confirmer.";

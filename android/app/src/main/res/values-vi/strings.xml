@@ -4954,6 +4954,11 @@
     <string name="secretsBringNote">Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.</string>
     <string name="secretsBringPicks">Đánh dấu từng bí mật muốn lấy</string>
     <string name="secretsBringReplaces">Đã có trong Bí mật, phiên bản %1$s. Đánh dấu để thay thế.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="other">Không có gì chạy, và %1$s yêu cầu này không thể bắt đầu nữa.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary đã đóng trước khi lượt cho phép của bạn được xác nhận</string>
+    <string name="secretsCutOffTold">Thủy thủ đoàn đã được báo và có thể hỏi lại.</string>
     <string name="secretsDeny">Để sau</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s cần Windows Hello thì mới duyệt được. Trên %1$s, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.</string>
     <string name="secretsEnrollConfirmHere">Hệ thống sẽ yêu cầu bạn xác nhận.</string>

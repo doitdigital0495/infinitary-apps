@@ -5322,6 +5322,13 @@
     <string name="secretsBringNote">Infinitary ejecuta el comando o lee el archivo por sí mismo y solo guarda lo que marques. Aquí no se muestra ningún valor.</string>
     <string name="secretsBringPicks">Marca cada secreto que quieras traer</string>
     <string name="secretsBringReplaces">Ya está en Secretos, versión %1$s. Márcalo para reemplazarlo.</string>
+    <plurals name="secretsCutOffBody">
+        <item quantity="one">No se ejecutó nada y esta solicitud ya no puede empezar.</item>
+        <item quantity="many">No se ejecutó nada y estas %1$s de solicitudes ya no pueden empezar.</item>
+        <item quantity="other">No se ejecutó nada y estas %1$s solicitudes ya no pueden empezar.</item>
+    </plurals>
+    <string name="secretsCutOffTitle">Infinitary se cerró antes de que se confirmara tu permiso</string>
+    <string name="secretsCutOffTold">La tripulación ya lo sabe y puede volver a pedirlo.</string>
     <string name="secretsDeny">Ahora no</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s necesita Windows Hello para poder aprobar. En %1$s, configura un PIN, una huella o el reconocimiento facial en Configuración de Windows, Cuentas, Opciones de inicio de sesión.</string>
     <string name="secretsEnrollConfirmHere">El sistema te pedirá que confirmes.</string>

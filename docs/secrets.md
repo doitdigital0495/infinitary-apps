@@ -733,7 +733,7 @@ It binds the recipient there, where the program runs, in a private folder of tha
 The home answers through `SecretsSettings.elsewhere`, served by `SecretUsesElsewhere` (`elsewhere.ts`), for the task and computer the work route names, never the request's words.
 `ProtectedSecrets.prepareElsewhere` makes the same checks, journal lines, card, saved decisions and history as a use here, and the card and history name the computer ("On computer", `computer` on a history use).
 A run inside the task's working copy there has two keys (`elsewhereOperations`): its project key first, which Always allow saves and which follows the project to every computer ("A decision that follows the project"), and the computer-bound key second, so a decision saved before keeps matching.
-Any other run has only the computer-bound key, the digest of the computer and the bound facts, so a decision saved for it never covers the same program on another computer, and its intent is named by computer too.
+Any other run has only the computer-bound key, the digest of the computer and the bound facts, so a decision saved for it never covers the same program on another computer, and its intent names the task and that computer (`placedIntent`), in the journal too, so a restarted home knows whose use it ended.
 Once the use starts, the home's last authorization check hands its values to `SecretHandoffs`, and the computer takes them once with `inf:work:secret-take`: the take checks the saved decisions again at that moment, answers the values once, and answers `taken` to any other call after that.
 The work route asks a call cut off by a dropped connection again under the same call id, so that one call receives the same values again until the use ends or its lifetime passes.
 That computer checks its bound files again, starts the program with the values in its environment from its private copies, fills the value buffers with zeros, and reports the exit code or signal with `ended`.
@@ -742,7 +742,8 @@ A program keeps running when its task closes, and a report of how it ended count
 The values cross only the authenticated work route, as base64 strings that JavaScript cannot fill with zeros, and the ledger of work requests keeps neither channel.
 The home must be in reach to start a new use: a take that cannot reach the home starts nothing, and the home ends the use when no take arrives.
 That computer keeps each task's receipts in the task's folder (`secret-receipts.json`, written by `PlacedTasks`, never a value), so its command lists them after it starts again.
-`status` asks the home first, which still answers a use whose conversation there closed or restarted while the home runs; when the home no longer knows it as that task's there, such as after the home started again, the command answers the kept receipt, read as the journal reads a restart (a use still waiting is `invalidated`, one executing is `unknown`), unless this process still follows its program.
+`status` asks the home first, which still answers a use whose conversation there closed or restarted while the home runs, and one its journal held as the home started again; a take that computer asks again after such a restart answers the same ending, so the program never starts and the computer keeps `invalidated`.
+When the home does not know the use as that task's there, the command answers the kept receipt, read as the journal reads a restart (a use still waiting is `invalidated`, one executing is `unknown`), unless this process still follows its program.
 
 Allow for this task reaches a run there too (INF-10598's plan, part 1, for the outside request #532), when that computer lists `secret-task-yes-elsewhere`: the work route marks it (`UseComputer.inPlace`, set by `usesForComputer` in `crewToolHooks.ts` from that computer's listed changes, never from the request), and only then does the card offer the button.
 The press is the same as one for a run here: this computer's own window, its fresh confirmation (`confirmTaskUse`), and an allowance that also binds that computer's device id.
@@ -762,6 +763,12 @@ At the next start, a use consumed with no recorded end is `unknown`, because its
 The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the Settings page does, which reads custody without any dialog; the uses that opening ended (`UseJournal.cutOff`) are told to their tasks then, each once, rather than at the task's next Secrets read.
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
 Where custody is locked at start, they are told when it next opens.
+A use on a computer that runs work that a build before this rule journaled names no task, so its restart is told to nobody.
+An Allow closes its card at the press, before the person confirms it, so the uses it answers are marked in `<userData>/secret-presses.json` until the confirmation ends (`SecretPresses`, request ids only, never a value).
+When Infinitary closes meanwhile, the next opening puts up one note for that press, "Infinitary closed before your Allow was confirmed" (`tellCutOffPresses`): nothing ran, the request can no longer start, and, when each asking task was told, the crew can ask again.
+The note names each use's secrets, program, computer and reason, and stays until the person presses Got it.
+A use nobody pressed ends with no note, since its card comes down as the restart's other cards do, and one that had started ends `unknown`, which the note never claims ran nothing.
+Nothing asks again on its own: a new request comes from the crewmate, on a card with new passes.
 The same intent ID then answers its earlier receipt instead of running again, so a restart never replays a use.
 Private folders a previous process left are removed at start.
 Truncating the journal's last lines is not detected.
