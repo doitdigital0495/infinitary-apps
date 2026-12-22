@@ -841,6 +841,7 @@
         "!tests/intake-scripts.test.ts",
         "!tests/intake-replay-set.test.ts",
         "!tests/intake-owed-items.test.ts",
+        "!tests/fork-release-bundle.test.ts",
         "!tests/fork-release-workflow.test.ts",
         "!tests/home-feed.test.ts"
       ],

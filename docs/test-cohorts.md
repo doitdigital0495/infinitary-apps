@@ -271,6 +271,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/installed-update-fixtures.test.ts` | real ASAR archives, SQLite, scratch saved-work moves, child-command failures and ZIP ticket-byte comparisons; no signing | 5 s default |
 | `tests/installer-packaging.test.ts` | actual packaging commands with a stopping packager stand-in and the executable environment guard; no signing | 5 s default |
 | `tests/detach-disk-image.test.ts` | `scripts/detach-disk-image.sh` with stand-in `hdiutil` and `lsof` replaying a busy unmount | 5 s default |
+| `tests/fork-release-bundle.test.ts` | `tar` over a fork release bundle `scripts/fork-release.ts` assembles from stand-in files, read back by the app's own update readers | 5 s default |
 | `tests/home-feed.test.ts` | `infra/home-feed/sync.sh` and `check.sh` against a loopback server standing in for GitHub's releases API, serving bundles `scripts/fork-release.ts` assembles; tamper, kill and keep-three cases | 30 s on the file (whole file 4 s) |
 | `tests/apt-install.test.ts` | `scripts/apt-install.sh` with stand-in `sudo` and `apt-get` replaying apt's simulated plans | 5 s default |
 | `tests/on-screen.test.ts` | `scripts/on-screen.sh` with stand-in `xvfb-run` and `node` answering the pointer's park | 5 s default |
