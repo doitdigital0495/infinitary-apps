@@ -642,6 +642,12 @@ The optional `schedule_runs_waiting` index on `(schedule_id, id)`, over the runs
 They let the minute tick, each rule's due check and the end of each first mate turn seek their runs (`ScheduleStore.waiting`, `runByInbox`) instead of reading every kept run, whose prompt sits before the delivery columns in each row.
 An older build opens the same database, reads the table as before and keeps the indexes up to date on its own writes.
 
+## The update-resume index
+
+The optional `inbox_update_resume` index on `(recipient, id)`, over the waiting inbox rows of turns an update stopped, is installed on opening the current schema, without a migration version or changed table shape.
+It lets the devices list find the tasks resuming after an update (`InboxStore.stoppedByUpdate`) without reading every waiting message after each inbox change.
+An older build opens the same database, reads the table as before and keeps the index up to date on its own writes.
+
 ## Retired task fields
 
 A work shape's `knowledge_access` and `issue` and the delivery facts' `landedAt` are retired: `knowledge_access` has granted nothing since every crewmate's knowledge became equal (INF-1288 piece 3), nothing read `landedAt`, and `issue`, the outside issue a reader's Build row filed the task for, gave way to the issue's waiting task (INF-6845 piece 3; `docs/agents-reach.md`, "A reader's offer rows").

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "resuming-read-stalls",
+      "kind": "fix",
+      "area": "other",
+      "title": "Fewer pauses when many messages are waiting",
+      "body": "To show which tasks are resuming after an update, the app read every waiting message again each time one was added or handled. With many waiting, this slowed the first mate's answers and the window. It now reads only the messages an update left behind.",
+      "noPicture": "The fix changes how long a background read takes, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app reads waiting messages.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

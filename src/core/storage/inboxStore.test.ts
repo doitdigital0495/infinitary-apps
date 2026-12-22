@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { planDetails } from "../../../tests/helpers/statementPlans";
 import { type FreezeIncident, freezeWake } from "../freeze/freezeRecorder";
 import type { VersionSummary } from "../freeze/freezeTally";
 import { idleStallWays } from "../orchestrator/holds";
@@ -356,6 +357,39 @@ describe("InboxStore", () => {
     expect(inbox.pending("task-1").map((row) => row.text)).toEqual(["a", "b"]);
     inbox.deleteFor("task-1");
     expect(inbox.recipientsWithRows()).toEqual([FIRSTMATE_RECIPIENT]);
+  });
+
+  // INA-431: the devices list asks after every inbox change, so the answer must
+  // come from the update's own rows, never from reading every waiting message.
+  it("finds the turns an update stopped through their own index, among other waiting messages", () => {
+    const { db, inbox } = setup();
+    const stopped = { kind: "turn-resumed", stopped: "update" } as const;
+    inbox.enqueue("task-here", { facts: stopped });
+    inbox.enqueue("task-there", { facts: { ...stopped, computer: "Workstation" } });
+    inbox.enqueue("task-quit", { facts: { kind: "turn-resumed", stopped: "quit" } });
+    inbox.enqueue("task-steer", "Look at the footer again.");
+    inbox.markDelivered([inbox.enqueue("task-served", { facts: stopped })]);
+    // Prose an older build left unwrapped: not JSON, and never an error.
+    db.prepare(
+      "INSERT INTO inbox (recipient, payload, created_at) VALUES ('task-old', 'carry on', 0)",
+    ).run();
+
+    // The statement the store itself prepares, so the plan is its read's.
+    const prepare = db.prepare.bind(db);
+    const reads: string[] = [];
+    db.prepare = (sql: string) => {
+      reads.push(sql);
+      return prepare(sql);
+    };
+    expect(inbox.stoppedByUpdate()).toEqual([
+      { recipient: "task-here", namesComputer: false },
+      { recipient: "task-there", namesComputer: true },
+    ]);
+    db.prepare = prepare;
+    expect(reads.map((sql) => planDetails(db, sql))).toEqual([
+      [expect.stringContaining("inbox_update_resume")],
+    ]);
+    db.close();
   });
 });
 
