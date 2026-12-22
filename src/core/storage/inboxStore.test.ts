@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { planDetails } from "../../../tests/helpers/statementPlans";
 import { type FreezeIncident, freezeWake } from "../freeze/freezeRecorder";
 import type { VersionSummary } from "../freeze/freezeTally";
 import { idleStallWays } from "../orchestrator/holds";
@@ -29,7 +30,6 @@ import {
   InboxStore,
   inboxBackoffMs,
   SUPERVISION_RECIPIENT,
-  UPDATE_RESUME,
 } from "./inboxStore";
 
 /** A store on a clock the test moves (the host's one clock, injected). */
@@ -374,17 +374,20 @@ describe("InboxStore", () => {
       "INSERT INTO inbox (recipient, payload, created_at) VALUES ('task-old', 'carry on', 0)",
     ).run();
 
+    // The statement the store itself prepares, so the plan is its read's.
+    const prepare = db.prepare.bind(db);
+    const reads: string[] = [];
+    db.prepare = (sql: string) => {
+      reads.push(sql);
+      return prepare(sql);
+    };
     expect(inbox.stoppedByUpdate()).toEqual([
       { recipient: "task-here", namesComputer: false },
       { recipient: "task-there", namesComputer: true },
     ]);
-    const plan = db
-      .prepare(
-        `EXPLAIN QUERY PLAN SELECT recipient FROM inbox WHERE ${UPDATE_RESUME} ORDER BY recipient, id`,
-      )
-      .all() as { detail: string }[];
-    expect(plan.map((step) => step.detail)).toEqual([
-      expect.stringContaining("inbox_update_resume"),
+    db.prepare = prepare;
+    expect(reads.map((sql) => planDetails(db, sql))).toEqual([
+      [expect.stringContaining("inbox_update_resume")],
     ]);
     db.close();
   });
