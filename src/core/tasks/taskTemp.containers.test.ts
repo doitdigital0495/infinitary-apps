@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,7 +22,8 @@ describe.runIf(process.platform !== "win32" && process.geteuid?.() !== 0)(
     afterEach(() => {
       vi.restoreAllMocks();
       vi.mocked(takeBackFolders).mockReset();
-      for (const folder of closed.splice(0)) chmodSync(folder, 0o700);
+      // Left closed, a folder stops the sweep of old scratch folders at the next run's start.
+      for (const folder of closed.splice(0)) if (existsSync(folder)) chmodSync(folder, 0o700);
     });
 
     function holdingStorage(mounted: boolean) {
@@ -33,6 +34,7 @@ describe.runIf(process.platform !== "win32" && process.geteuid?.() !== 0)(
       mkdirSync(data, { recursive: true });
       writeFileSync(join(data, "base"), "rows");
       chmodSync(data, 0o000);
+      closed.push(data);
       const own = process.geteuid?.() ?? 0;
       vi.spyOn(process as { geteuid: () => number }, "geteuid").mockReturnValue(own + 1);
       vi.mocked(holdsMount).mockResolvedValue(mounted);
@@ -55,7 +57,6 @@ describe.runIf(process.platform !== "win32" && process.geteuid?.() !== 0)(
 
     it("stays whole and says why when the folder could not be taken back", async () => {
       const task = holdingStorage(false);
-      closed.push(task.data);
       expect(await task.remove()).toEqual({
         status: "pending",
         bytes: 0,
@@ -68,7 +69,6 @@ describe.runIf(process.platform !== "win32" && process.geteuid?.() !== 0)(
 
     it("is not touched while a volume is mounted where this account cannot look", async () => {
       const task = holdingStorage(true);
-      closed.push(task.data);
       expect(await task.remove()).toMatchObject({ reason: "a volume is still mounted" });
       expect(takeBackFolders).not.toHaveBeenCalled();
     });

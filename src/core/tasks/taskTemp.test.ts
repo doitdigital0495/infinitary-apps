@@ -1,7 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { tableRowsReadSettled } from "../../../tests/helpers/tableRowsRead";
 import { appPathsFor } from "../paths";
@@ -140,6 +140,12 @@ describe("a closed task's temporary folder that a plain delete leaves behind", (
     writeFileSync(join(cache, "index.js"), "code");
     chmodSync(cache, 0o555);
     const trash = join(root, "trash");
+    // Left read-only, here or in the trash, it stops the sweep of old scratch folders at the next run's start.
+    onTestFinished(() => {
+      const trashed = existsSync(trash) ? readdirSync(trash) : [];
+      for (const dir of [cache, ...trashed.map((name) => join(trash, name, "cache", "package"))])
+        if (existsSync(dir)) chmodSync(dir, 0o700);
+    });
     const deletes: Promise<void>[] = [];
     const removed = await removeOwnedTempFolder(folder, trash, "task", (dir) =>
       deletes.push(rm(dir, { recursive: true, force: true })),
