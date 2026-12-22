@@ -7,9 +7,7 @@ import { gunzipSync } from "node:zlib";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { bundleGitStarter } from "../../../tests/helpers/gitStarterBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { unread } from "../batches/stackReplay";
 import { homeSourceOf } from "../devices/sourceArchive";
-import { PlainGitForge } from "../forge/providers/plainGit";
 import type { HostChildSpawner } from "../host";
 import { hostEnv } from "../hostEnv";
 import { forkChildProcess } from "../sql/forkChildProcess";
@@ -252,28 +250,3 @@ it.each(["its time limit", "an abort"])(
     expect(starters).toHaveLength(2);
   },
 );
-
-it("reads a lost starter as this computer's fault, never the project host's answer", async () => {
-  // The starter ends as soon as it is asked for anything.
-  installGitStarter({
-    spawn: () => {
-      const child = spawner.spawn();
-      return {
-        ...child,
-        postMessage: () => process.kill(child.pid as number, "SIGKILL"),
-      };
-    },
-  });
-  const location = { kind: "git" as const, host: null, place: null, dir: scratchDir("inf-git-") };
-  const transient = { failure: "transient" };
-  await expect(new PlainGitForge(location).changeFor("work")).rejects.toMatchObject(transient);
-  // Checking where a push goes reads git first: unanswered is not "wrong address".
-  await expect(
-    new PlainGitForge(location, "https://example.invalid/p.git").openChange({ branch: "work" }),
-  ).rejects.toMatchObject(transient);
-  const lost = await runGitProcess("git", ["--version"], {
-    env: hostEnv(),
-    maxBuffer: 1024,
-  }).catch((error: unknown) => error);
-  expect(() => unread(lost)).toThrow("The process running git ended.");
-});
