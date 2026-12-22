@@ -2,7 +2,9 @@ import { appTool } from "../axi/appToolWords";
 import {
   type Forge,
   type ForgeChange,
+  ForgeError,
   type HostQueuePlace,
+  isSignInForgeFailure,
   isTransientForgeFailure,
 } from "../forge";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
@@ -94,14 +96,19 @@ export async function hostQueueStop(
           guard.issuer === "autonomy" ? undefined : guard.approvedAt,
         );
   } catch (caught) {
-    if (!isTransientForgeFailure(caught)) throw caught;
-    const message = caught instanceof Error ? caught.message : String(caught);
+    // A typed stop, never a throw: a reviewed pull request's kept approval
+    // records its wait and its retry only from an answer.
+    if (!(caught instanceof ForgeError)) throw caught;
     return {
       ok: false,
       // i18n-exempt: served to the crewmate in the merge answer, stays English
-      text: `Cannot merge yet: ${message}`,
-      problem: message,
-      stop: "transient",
+      text: `Cannot merge yet: ${caught.message}`,
+      problem: caught.message,
+      stop: isSignInForgeFailure(caught)
+        ? "sign-in"
+        : isTransientForgeFailure(caught)
+          ? "transient"
+          : "refused",
     };
   }
   if (!place) return undefined;

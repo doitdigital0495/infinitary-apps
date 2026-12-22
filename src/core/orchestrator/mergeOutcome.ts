@@ -134,18 +134,20 @@ export type MergeGuard = {
   /** A hold on the approval right now: the merge waits on it and the approval stands. */
   held?: () => string | undefined;
   /**
-   * This version already went to the host's own merge queue under this
-   * approval: its place there is read before anything is sent. `answered`
-   * is its crewmate's answer to the host removing it, which sends that
-   * version once more; without one only the captain's own click does.
+   * This version went to the host's own merge queue under this approval, or
+   * was read to have been removed from it before the approval's first send:
+   * its place there is read before anything is sent. `answered` is its
+   * crewmate's answer to the host removing it, which sends that version;
+   * without one only the captain's own click does.
    * `held` is a version someone took out on purpose (`host-held`), which no
    * answer sends again.
    */
   handed?: () => { answered: boolean; held: boolean } | undefined;
   /**
-   * Whether this approval handed any of its versions to the host's own
-   * merge queue: auto-merge the app turned on then may still stand, and a
-   * pull request that moved past the approved version has it turned off.
+   * Whether this approval keeps any of its versions as the host merge
+   * queue's (`handed`): auto-merge the app turned on for one may still
+   * stand, and a pull request that moved past the approved version has it
+   * turned off.
    */
   handedAny?: () => boolean;
   /**

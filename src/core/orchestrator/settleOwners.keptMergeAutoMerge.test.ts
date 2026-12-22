@@ -11,7 +11,7 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { fakeCrewTimersEachTest, settleLines } from "../../../tests/helpers/crewHarness";
+import { fakeCrewTimersEachTest, settleLines, tick } from "../../../tests/helpers/crewHarness";
 import {
   APPROVED,
   approved,
@@ -143,33 +143,98 @@ describe("CrewSupervisor", () => {
       harness.supervisor.disposeAll();
     });
 
+    /**
+     * A click on a merge card whose checks still run, so the app makes the
+     * first send later on its own. `referenced` is a card naming a reviewed
+     * pull request, which merges by a route of its own (`MergeReviews`).
+     */
+    async function sendLater(harness: Awaited<ReturnType<typeof approved>>) {
+      harness.forge.states = ["pending"];
+      harness.supervisor.cardActions.act(harness.card.id, "merge");
+      await vi.waitFor(() =>
+        expect(harness.authorization()?.waiting).toMatchObject({ on: "checks" }),
+      );
+      // A reviewed pull request's crewmate is still in its turn, which a
+      // kept merge waits out.
+      harness.crewmate.finishPrompt();
+      await tick();
+      harness.forge.states = ["success"];
+      // A checks wait has no timer of its own on every route: the run the
+      // check watch would start is asked for directly.
+      return () => harness.supervisor.settling.kept.runMergeAuthorization(harness.taskId);
+    }
+    const routes = [
+      { route: "the task's own pull request", referenced: false },
+      { route: "a reviewed pull request", referenced: true },
+    ];
+
+    // Intent (the task's goal, from MIKO-1249): a version the queue holds is
+    // recorded as the queue's even while GitHub reads it as computing.
+    it.each(routes)(
+      "records a version already queued as handed over while GitHub reads $route as computing",
+      async ({ referenced }) => {
+        const harness = await approved({ referenced });
+        harness.forge.useAutoMerge();
+        const next = await sendLater(harness);
+        harness.forge.inQueue = true;
+        harness.forge.readiness = "computing";
+        next();
+        await vi.waitFor(() =>
+          expect(harness.authorization()).toMatchObject({
+            waiting: { on: "host-queue", head: APPROVED },
+            handed: { head: APPROVED },
+          }),
+        );
+        expect(harness.forge.autoMerges).toEqual([]);
+        harness.supervisor.disposeAll();
+      },
+    );
+
+    // Intent: a first read that fails leaves the kept approval waiting on a
+    // typed reason with a next try, as any other failed read of the merge does.
+    it.each(
+      routes.flatMap((route) =>
+        (["sign-in", "refused"] as const).map((failure) => ({ ...route, failure })),
+      ),
+    )(
+      "waits on $failure when the first queue read of $route fails that way",
+      async ({ referenced, failure }) => {
+        const harness = await approved({ referenced });
+        harness.forge.useAutoMerge();
+        const next = await sendLater(harness);
+        harness.forge.queuePlaceBeforeSend = async () => {
+          throw new ForgeError(failure, "GitHub did not answer the queue read");
+        };
+        const before = Date.now();
+        next();
+        await vi.waitFor(() =>
+          expect(harness.authorization()?.waiting).toMatchObject({ on: failure }),
+        );
+        expect(harness.authorization()?.retryAt).toBeGreaterThan(before);
+        expect(harness.forge.autoMerges).toEqual([]);
+        harness.supervisor.disposeAll();
+      },
+    );
+
     // Intent (the task's goal, from MIKO-1249): a removal read before the
     // kept approval's first send is kept on the approval, so it waits instead
     // of re-adding the version, and the crewmate's answer finds it.
-    it.each([
-      { out: "host", wait: "host-removed", kept: "removed", sends: [APPROVED] },
-      { out: "taken-out", wait: "host-held", kept: "held", sends: [] },
-    ] as const)(
-      "waits as $wait on a version removed before its first send, and an answer sends it only after GitHub's own removal",
-      async ({ out, wait, kept, sends }) => {
-        const harness = await approved();
-        const ticker = new Ticker({
-          now: () => Date.now(),
-          timers: { repeat: () => 0, cancel: () => {} },
-        });
-        harness.supervisor.watch.startWatchdog(ticker);
+    it.each(
+      routes.flatMap((route) =>
+        (
+          [
+            { out: "host", wait: "host-removed", kept: "removed", sends: [APPROVED] },
+            { out: "taken-out", wait: "host-held", kept: "held", sends: [] },
+          ] as const
+        ).map((removal) => ({ ...route, ...removal })),
+      ),
+    )(
+      "waits as $wait on $route removed before its first send, and an answer sends it only after GitHub's own removal",
+      async ({ referenced, out, wait, kept, sends }) => {
+        const harness = await approved({ referenced });
         harness.forge.useAutoMerge();
-        harness.forge.states = ["pending"];
-        harness.supervisor.cardActions.act(harness.card.id, "merge");
-        await vi.waitFor(() =>
-          expect(harness.authorization()?.waiting).toMatchObject({ on: "checks" }),
-        );
-        harness.forge.states = ["success"];
+        const next = await sendLater(harness);
         harness.forge.out = out;
-        const next = () => {
-          vi.setSystemTime((harness.authorization()?.retryAt ?? 0) + 1);
-          ticker.tick();
-        };
         next();
         await vi.waitFor(() =>
           expect(harness.authorization()?.waiting).toMatchObject({ on: wait, head: APPROVED }),

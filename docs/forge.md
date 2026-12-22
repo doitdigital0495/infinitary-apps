@@ -1326,16 +1326,16 @@ A held version stays held when the project puts it back and takes it out again.
 Any other removal is GitHub's own, such as failed checks of the queue's group or a conflict: the approval waits on `host-removed`, Activity says so once, and the task is sent one `kept-merge-stopped` row, which goes to its open conversation or, with none open, opens a repair conversation at Normal, to read why on the pull request's page; the first mate hears once that it was sent and steers nothing ("A repair of an approved change").
 GitHub's schema gives these reasons as plain strings, not a typed list, so the app compares them without case and counts every other reason as GitHub's own.
 Bitbucket names no reason, so every removal there is `host-removed`.
+A merge that keeps no approval is one attempt here too: a first mate's merge card, its `settle_task`, or an offer with no known version (`approvableOffer`).
+Its answer says GitHub took the pull request into the queue, Activity reads "Cannot merge: waiting for the merge queue", the first mate hears the whole answer, and nothing reads the queue for it.
+GitHub's merge is then read as any merge made outside the app is (`SettleService.reconcileExternalMerge`).
 
 An approval that has handed nothing over reads the same way before the app first sends its version on its own (`Forge.queuePlaceBeforeSend`; GitHub only, on a branch with a merge queue), since the project's own automation may have queued it, or taken it out, before the app ever sent it.
 The read comes before every gate, so a queued version is recorded as the queue's even while GitHub reads the pull request as computing, and a removed one waits on `host-held` or `host-removed`, kept on the approval as after a send, so the hold and the crewmate's answer work the same.
 Only exits that can be that version's count: those from its newest commit's date on, and never a turn-off of auto-merge by the app's own sign-in of auto-merge it had turned on, which is the app taking back an approval that ended.
 An approval the app gave itself (autonomy) holds such a version whether it left before or after the approval, since nobody decided to put it back.
 The captain's approval minds only exits after their click, which decided on the earlier ones; the send the click itself makes reads none.
-A push that itself takes a queued older version out can date that exit after the new commit: the new version then waits, and an answer to the removal or the captain's click sends it.
-A merge that keeps no approval is one attempt here too: a first mate's merge card, its `settle_task`, or an offer with no known version (`approvableOffer`).
-Its answer says GitHub took the pull request into the queue, Activity reads "Cannot merge: waiting for the merge queue", the first mate hears the whole answer, and nothing reads the queue for it.
-GitHub's merge is then read as any merge made outside the app is (`SettleService.reconcileExternalMerge`).
+Any exit between the newest commit's date and its push counts too, such as a push that itself takes a queued older version out: the new version then waits on `host-removed`, which an answer to the removal or the captain's click sends, or, where someone chose that exit, on `host-held`, which no answer sends.
 
 Nothing sends a removed version again on its own.
 A version GitHub removed goes to the queue again in three ways, on GitHub by turning auto-merge on once more.

@@ -910,10 +910,10 @@ export class KeptApproval {
               `the captain's guidance (mark ${hold.setAside}) was set aside before its crewmate read it, and waits for the first mate's next message to put it back on its lane${hold.unfit === "bare" ? "; words of it longer than one order to a computer that runs work can carry stay set aside until the task runs on this computer" : hold.unfit === "context" ? "; words of it too long for the order that would carry them now stay set aside until that order fits, as a steer into a turn running there, a prompt with less beside them, a link that speaks a shorter spelling or this app's restart, which counts its orders from one again, can, or until the task runs on this computer" : ""}`
             : undefined;
       },
-      // The host's own merge queue took this version under this approval:
-      // its place there is read before anything is sent again, a removal is
-      // sent again only on its crewmate's answer to it, and one someone
-      // took out on purpose never is.
+      // The host's own merge queue took this version under this approval, or
+      // a removal of it was read before the first send: its place there is
+      // read before anything is sent, a removed one is sent only on its
+      // crewmate's answer to it, and one someone took out on purpose never is.
       handed: () => {
         const delivery = this.host.tasks.get(taskId)?.delivery;
         const now = standingAuthorization(delivery);
