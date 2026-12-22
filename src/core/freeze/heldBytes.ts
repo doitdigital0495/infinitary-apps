@@ -4,7 +4,7 @@
  * (docs/freeze-recorder.md, "The caches"). The sizes are V8's with pointer
  * compression, as Electron builds it: 4 bytes a tagged field, a string 12 bytes
  * of header and one or two a character, rounded to 4. `JSON.parse` keeps one
- * copy of each string up to `SHARED_STRING_MAX` long, so such a string counts
+ * copy of each string up to `V8_INTERNED_STRING_LENGTH` long, so such a string counts
  * once; a longer string or an object two values share is counted at each, and a `Map` or class instance counts only
  * its own enumerable fields, so roots are parsed data.
  */
@@ -15,11 +15,11 @@ export const HELD_SLICE_MS = 4;
 const VALUES_PER_CLOCK_READ = 64;
 const TWO_BYTE = /[\u0100-\uffff]/;
 /** V8's `kMaxInternalizedStringValueLength`: values this long or shorter are interned by `JSON.parse`. */
-const SHARED_STRING_MAX = 10;
+const V8_INTERNED_STRING_LENGTH = 10;
 
 function ownBytes(value: unknown, stack: unknown[], shared: Set<string>): number {
   if (typeof value === "string") {
-    if (value.length <= SHARED_STRING_MAX) {
+    if (value.length <= V8_INTERNED_STRING_LENGTH) {
       if (shared.has(value)) return 0;
       shared.add(value);
     }
