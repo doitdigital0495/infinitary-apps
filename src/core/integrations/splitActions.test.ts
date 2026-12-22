@@ -4,7 +4,6 @@ import type { IntegrationAsk } from "@shared/writeAsk";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { IntegrationBinding, IntegrationConnection } from "./binding";
 import { standInIntegration } from "./providers/standIn";
 import { IntegrationsService } from "./service";
 import { IntegrationSettingsStore } from "./store";
@@ -54,11 +53,11 @@ function notes() {
   return { start, ran, call, kept, settings };
 }
 
-const rules = (service: IntegrationsService, id = "stand-in") =>
+const rules = (service: IntegrationsService) =>
   Object.fromEntries(
     service
       .view()
-      .integrations.find((row) => row.id === id)
+      .integrations.find((row) => row.id === "stand-in")
       ?.actions.map((action) => [action.name, action.rule]) ?? [],
   );
 
@@ -212,102 +211,46 @@ describe("a panel whose manifest names a broad action", () => {
   });
 });
 
-/** A new action may take the broad one's own name, as a planner's `create_task` does. */
-describe("a new action that takes the broad action's name", () => {
-  const BROAD = "Create a task, or a subtask under `parent`.";
-  function planner() {
+// The plan's "Off stays Off": one name for both would leave an old Off with two meanings.
+describe("a new action that keeps the broad action's name", () => {
+  it("is refused before any saved choice is read", () => {
     const root = join(scratchDir("fm-split-shared-"), "integrations");
-    const ran: string[] = [];
-    const strict = z.strictObject({ title: z.string() });
-    const broad: Partial<IntegrationConnection> & Pick<IntegrationConnection, "actions"> = {
-      actions: [
+    const service = new IntegrationsService({
+      bindings: [
         {
-          name: "create_task",
-          label: "Create a task",
-          effect: "changes",
-          description: BROAD,
-          input: z.strictObject({ title: z.string(), parent: z.string().optional() }),
+          kind: "stand-in",
+          connections: () => [
+            {
+              id: "planner",
+              account: "sam",
+              health: "ok",
+              actions: [
+                {
+                  name: "create_task",
+                  label: "Create a task",
+                  effect: "changes",
+                  description: "Create a task.",
+                  input: z.strictObject({ title: z.string() }),
+                },
+              ],
+              splits: [
+                {
+                  name: "create_task",
+                  was: { descriptions: ["Create a task or a subtask."], effect: "changes" },
+                  covers: ["create_task"],
+                  resolve: (input) => ({ action: "create_task", input }),
+                },
+              ],
+            },
+          ],
+          check: async () => {},
+          remove: () => {},
+          call: async () => ({ text: "Ran." }),
         },
       ],
-    };
-    const split: typeof broad = {
-      actions: [
-        {
-          name: "create_task",
-          label: "Create a task",
-          effect: "changes",
-          description: "Create a task.",
-          input: strict,
-        },
-        {
-          name: "create_subtask",
-          label: "Create a subtask",
-          effect: "changes",
-          description: "Create a subtask under a task.",
-          input: strict.extend({ parent: z.string() }),
-        },
-      ],
-      splits: [
-        {
-          name: "create_task",
-          was: { descriptions: [BROAD], effect: "changes" },
-          covers: ["create_task", "create_subtask"],
-          resolve: (input) =>
-            (input as { parent?: string }).parent === undefined
-              ? { action: "create_task", input }
-              : { action: "create_subtask", input },
-        },
-      ],
-    };
-    const start = (offers: typeof broad) => {
-      const binding: IntegrationBinding = {
-        kind: "stand-in",
-        connections: () => [
-          { id: "planner", name: "Planner", account: "sam", health: "ok", ...offers },
-        ],
-        check: async () => {},
-        remove: () => {},
-        call: async (_id, action) => {
-          ran.push(action);
-          return { text: `Ran ${action}.` };
-        },
-      };
-      return new IntegrationsService({
-        bindings: [binding],
-        store: new IntegrationSettingsStore(root),
-      });
-    };
-    return { broad: () => start(broad), split: () => start(split), ran };
-  }
-
-  it("holds an old Off on both until the captain turns one on, which stays on alone", () => {
-    const f = planner();
-    f.broad().configure("planner", { actions: { create_task: false } });
-    expect(rules(f.split(), "planner")).toEqual({ create_task: "never", create_subtask: "never" });
-    f.split().configure("planner", { actions: { create_task: true } });
-    expect(rules(f.split(), "planner")).toEqual({ create_task: "ask", create_subtask: "never" });
-  });
-
-  it("never reaches the subtask, which is off, through the name they shared", async () => {
-    const f = planner();
-    const service = f.split();
-    service.configure("planner", { actions: { create_subtask: false } });
-    service.setRule("planner", "create_task", true);
-    const call = (input: unknown) =>
-      service.forTask("task-1").call("Planner", "create_task", input, undefined, "Asked.");
-    expect(await call({ title: "Book a hotel", parent: "Trip" })).toMatchObject({
-      refused: "refused",
-      text: expect.stringContaining("create_subtask is off"),
+      store: new IntegrationSettingsStore(root),
     });
-    expect(f.ran).toEqual([]);
-    await call({ title: "Book a hotel" });
-    expect(f.ran).toEqual(["create_task"]);
-  });
-
-  it("asks again for the new action when the broad one of that name was always allowed", () => {
-    const f = planner();
-    f.broad().setRule("planner", "create_task", true);
-    expect(rules(f.split(), "planner")).toEqual({ create_task: "ask", create_subtask: "ask" });
+    expect(() => service.view()).toThrow(/create_task was split/);
   });
 });
 

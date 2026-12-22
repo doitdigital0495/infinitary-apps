@@ -149,7 +149,10 @@ export type IntegrationActionSpec = {
  * (docs/integrations.md, "Splitting an action"; `splitActions.ts`).
  */
 export type IntegrationSplit = {
-  /** The broad action's name, which saved choices, scripts and panels still use. */
+  /**
+   * The broad action's name, which saved choices, scripts and panels still
+   * use, so no action may keep it (`checkSplits`).
+   */
   name: string;
   /**
    * What a yes kept for it was bound to (`actionSignature`): every

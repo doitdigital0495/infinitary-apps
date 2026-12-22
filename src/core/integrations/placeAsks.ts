@@ -4,7 +4,7 @@ import type {
   IntegrationBinding,
   IntegrationConnection,
 } from "./binding";
-import { carriedNames, settledNames } from "./splitActions";
+import { carriedNames, keptNames } from "./splitActions";
 import type { IntegrationSettingsStore } from "./store";
 
 /**
@@ -21,14 +21,8 @@ type PlaceRow = {
 };
 
 /** The row's Asks you list, an old broad name standing for the actions it was split into. */
-const chosenHere = (
-  store: IntegrationSettingsStore,
-  row: PlaceRow,
-  names: readonly string[] = [],
-): string[] =>
-  row.connection.splits
-    ? carriedNames(names, row.connection, store.splitSettled()[row.ref]?.asks)
-    : [...names];
+const chosenHere = (row: PlaceRow, names: readonly string[] = []): string[] =>
+  carriedNames(names, row.connection);
 
 /**
  * The action starts at Always allowed with the place asking instead, and
@@ -42,7 +36,7 @@ export function placeAsks(
 ): boolean {
   if (!row.binding.asksItself?.effects.includes(spec.effect)) return false;
   const chosen = store.chosenAsks();
-  return chosen !== undefined && !chosenHere(store, row, chosen[row.ref]).includes(spec.name);
+  return chosen !== undefined && !chosenHere(row, chosen[row.ref]).includes(spec.name);
 }
 
 /** Keep or drop the person's own Asks you on actions that would start at the place asking. */
@@ -60,7 +54,7 @@ export function chooseAsks(
   // An unreadable record asks before every such action, so rewriting it keeps them all asking.
   const names = new Set(
     read
-      ? chosenHere(store, row, all[row.ref])
+      ? chosenHere(row, all[row.ref])
       : row.connection.actions
           .filter((action) => effects.includes(action.effect))
           .map((action) => action.name),
@@ -69,11 +63,10 @@ export function chooseAsks(
   for (const name of chosen)
     if (asks) names.add(name);
     else names.delete(name);
-  const next = settledNames([...names], row.connection, chosen);
-  if (next.names.length > 0) all[row.ref] = next.names;
+  const next = keptNames([...names], row.connection);
+  if (next.length > 0) all[row.ref] = next;
   else delete all[row.ref];
   store.writeChosenAsks(all);
-  store.settleSplits(row.ref, "asks", next.settled);
 }
 
 /**

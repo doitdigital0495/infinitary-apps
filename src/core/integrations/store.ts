@@ -11,7 +11,6 @@ import {
 import type { IntegrationPlaceGrant } from "@shared/writeAsk";
 import { z } from "zod";
 import { IntegrationRefusal } from "./serviceTypes";
-import type { SplitChoice } from "./splitActions";
 
 /**
  * The integrations' own settings (docs/integrations.md, "Where it lives"):
@@ -33,18 +32,6 @@ const COMMAND_RECOVERY_FILE = "command-recovery.json";
 const PLACES_FILE = "place-approvals.json";
 const PLACE_KEEPS_FILE = "place-keeps.json";
 const CHOSEN_ASKS_FILE = "chosen-asks.json";
-const SPLIT_SETTLED_FILE = "split-settled.json";
-
-/**
- * By connection reference, the split actions whose old name a new action took
- * and whose choice the person has made again since (`splitActions.ts`): the
- * name in the off list, or in the Asks you list, is then the new action's own.
- */
-const splitSettledSchema = z.record(
-  z.string(),
-  z.strictObject({ off: z.array(z.string()).optional(), asks: z.array(z.string()).optional() }),
-);
-export type SplitSettled = z.infer<typeof splitSettledSchema>;
 
 /**
  * One Always choice the app sent to a place's question for the captain
@@ -548,33 +535,6 @@ export class IntegrationSettingsStore {
 
   writeChosenAsks(value: Record<string, string[]>): void {
     this.writeFile(CHOSEN_ASKS_FILE, value);
-  }
-
-  /** Unreadable reads as none, so each old choice stands for its new actions again. */
-  splitSettled(): SplitSettled {
-    try {
-      return splitSettledSchema.parse(
-        JSON.parse(readFileSync(join(this.root, SPLIT_SETTLED_FILE), "utf8")),
-      );
-    } catch {
-      return {};
-    }
-  }
-
-  settleSplits(ref: string, choice: SplitChoice, names: readonly string[]): void {
-    if (names.length === 0) return;
-    const all = this.splitSettled();
-    const kept = all[ref]?.[choice] ?? [];
-    const next = [...new Set([...kept, ...names])].sort();
-    if (next.length === kept.length) return;
-    this.writeFile(SPLIT_SETTLED_FILE, { ...all, [ref]: { ...all[ref], [choice]: next } });
-  }
-
-  /** Forget the markers of connections removed or replaced. */
-  pruneSplitSettled(known: ReadonlySet<string>): void {
-    const all = this.splitSettled();
-    const kept = Object.fromEntries(Object.entries(all).filter(([ref]) => known.has(ref)));
-    this.pruneGrants(all, kept, () => this.writeFile(SPLIT_SETTLED_FILE, kept));
   }
 
   /** Write whole, never readable by anyone else even mid-write. */

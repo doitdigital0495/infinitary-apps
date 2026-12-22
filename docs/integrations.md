@@ -168,8 +168,8 @@ Nothing saved is moved or rewritten: each start reads the old choices against th
   A place Always allow here kept and a task's allowance named the broad action, so they are asked once more, and a card still open on it is refused as changed.
 - **A choice made since wins.**
   The old name leaves the off list once the person turns one of its actions on, and the others stay off by their own names.
-  Where a new action takes the broad one's own name, `split-settled.json` says, by connection reference, that the person has chosen since, so the name then speaks for the new action alone; a missing or unreadable file lets the old choice stand, which refuses or asks more, never less.
-  That new action needs a strict input schema, so an input for one of its siblings fails it and is resolved.
+- **No new action keeps the old name.**
+  A saved choice under that name could then mean either action, so the service refuses such a kind when it reads its connections (`checkSplits`).
 - **A panel keeps its reach.**
   An old name in a panel's manifest stands for every action it covered and nothing more (`namedActions`).
 

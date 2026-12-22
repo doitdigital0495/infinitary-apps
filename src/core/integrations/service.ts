@@ -88,7 +88,7 @@ import {
   type TaskIntegrations,
 } from "./serviceTypes";
 import { IntegrationSignInWait } from "./signInWait";
-import { reachedAction, settledNames, splitNamed, splitWords } from "./splitActions";
+import { keptNames, reachedAction, splitNamed, splitWords } from "./splitActions";
 import {
   actionEnabled,
   actionToolViewField,
@@ -1520,7 +1520,6 @@ Do not repeat this call; read ${name} to check what happened first.`
       if (patch.paused) next.paused = true;
       else delete next.paused;
     }
-    let settled: string[] = [];
     if (patch.actions) {
       // The list as it holds now, an old broad name standing for what it was split into.
       if (row.settings.off) next.off = row.settings.off;
@@ -1532,10 +1531,9 @@ Do not repeat this call; read ${name} to check what happened first.`
         patch.actions,
         patch.actionTools,
       );
-      const list = settledNames(next.off ?? [], row.connection, Object.keys(patch.actions));
-      if (list.names.length > 0) next.off = list.names;
+      const off = keptNames(next.off ?? [], row.connection);
+      if (off.length > 0) next.off = off;
       else delete next.off;
-      settled = list.settled;
       this.grantAll(
         row,
         row.connection.actions.filter((spec) => flipped.includes(spec.name)),
@@ -1545,8 +1543,6 @@ Do not repeat this call; read ${name} to check what happened first.`
     if (Object.keys(next).length > 0) all[id] = next;
     else delete all[id];
     this.options.store.write(all);
-    // After the list, so stopping between the two leaves an action off, never on.
-    this.options.store.settleSplits(row.ref, "off", settled);
     const view = this.changed();
     // Only once the switch is saved, since a redrawn question reads it (`actionRule`).
     if (patch.actions) this.options.ruleChanged?.();

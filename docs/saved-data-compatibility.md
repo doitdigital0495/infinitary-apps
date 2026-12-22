@@ -913,8 +913,6 @@ An Asks you chosen on an older build is not kept, since that build writes no rec
 
 A broad action split into smaller ones moves nothing saved (`docs/integrations.md`, "Splitting an action"): the old name's choice is read against the new actions at each start, so `settings.json`, `action-approvals.json` and `chosen-asks.json` keep their shape and no migration runs.
 The old name stays in the off list until the person turns one of its actions on, so an older build opened before that still finds the broad action off.
-`split-settled.json`, in the integrations folder, names by connection reference the splits whose old name a new action shares and whose choice was made again since; an older build never reads it.
-Turning a shared name off on an older build after that turns off only the new action of that name back on this build, since the file already says the name is the new action's own.
 A view that predates `integration-action-groups` is sent no group and no starts-off mark, so it draws one flat list.
 
 ## Always allow here

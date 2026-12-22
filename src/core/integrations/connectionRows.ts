@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
-import { carriedNames, carriedReads } from "./splitActions";
+import { carriedNames, carriedReads, checkSplits } from "./splitActions";
 import {
   actionEnabled,
   type IntegrationConnectionRefs,
@@ -61,6 +61,7 @@ function recoverCommands(
  * such as one signed out: their yeses stay, for when they come back.
  */
 export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionRow[]): string[] {
+  for (const row of rows) checkSplits(row.connection);
   const refs = store.connections();
   recoverCommands(store, refs, rows);
   let changed = false;
@@ -84,13 +85,11 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
 
   // An action off under a broad name it was split from is off under its own, before any yes is
   // carried or read.
-  store.pruneSplitSettled(known);
-  const settled = store.splitSettled();
   for (const row of rows)
     if (row.connection.splits && row.settings.off)
       row.settings = {
         ...row.settings,
-        off: carriedNames(row.settings.off, row.connection, settled[row.ref]?.off),
+        off: carriedNames(row.settings.off, row.connection),
       };
 
   // Forget invalidated grants, not just ignore them: changing a tool back must ask again.
