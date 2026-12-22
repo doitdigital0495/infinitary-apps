@@ -117,6 +117,7 @@ Its sum against the stall's `wallMs` is the share of the stall the steps account
 
 The pass record is `minute-passes.jsonl` in the app's data folder (`AppPaths.passRecordPath`), written only by the watchdog, off its watching timer so a large file never looks like the computer slept.
 It keeps the newest day of passes (`PASS_RECORD_MAX_LINES`) and drops older ones.
+The watchdog holds the passes as bytes and writes them one by one, for the reason in "One shared region of JavaScript memory" below.
 Each line is one pass: when it began, the build identity, and every step run from its start to the next pass's start, board pushes and refreshes the crew set off included, each with when it started after the pass began (`startMs`), its synchronous time (`syncMs`), the main thread's own processor time in that (`cpuMs`), any `triggers` that set it off, and, for a step that returned a promise, when it settled after the step started (`workMs`), or `unsettled` when it had not by the next pass.
 A pass's line is written when the next pass starts, so a run's last pass is never written.
 A step that runs many times a minute is tallied: its runs within the pass are added up per name in the line's `tallied`, each with its runs, synchronous time, processor time and longest run (`maxSyncMs`), instead of listed one by one, and its promise is not followed.
@@ -194,18 +195,29 @@ It records no values or text, and nothing sends it anywhere.
 Beside the record, the recorder keeps every stall each installed version had, over every run of it on this computer (INF-3044's plan, the captain's ask that the once-per-version summary "cover all freezses that happened from that app version").
 The tally is `freeze-tally.json` in the app's data folder (`AppPaths.freezeTallyPath`, `src/core/freeze/freezeTally.ts`), kept and written only by a worker thread of its own, and the record's 500-line bound does not cut it short.
 The main thread only posts each run, minute and stall to it: writing the whole tally on the main thread held it up to 120 ms once the tally reached 8 MB on an efficiency core (INF-10149).
-For each version it holds the runs the recorder started, the time those runs were awake on the monotonic clock, which a sleeping computer stops, the completed stalls with their time between heartbeats and processor time in all, the unfinished ones, and every captured location with its count, time, processor time, longest stall, first and last seen and how many of its stalls were marked `waited` or `late`.
+For each version it holds the runs the recorder started, the time those runs were awake on the monotonic clock, which a sleeping computer stops, the completed stalls with their time between heartbeats and processor time in all, the unfinished ones, and the captured locations, each with its count, time, processor time, longest stall, first and last seen and how many of its stalls were marked `waited` or `late`.
 A location is the exact captured call path; a stall with no frames captured has a location of its own.
+A version keeps the 2,000 locations with the most stall time (`LOCATIONS_KEPT`): once it is 500 past that (`LOCATIONS_SLACK`), those with the least time leave, and `dropped` adds up the stalls, time and processor time they held.
+The version's own counts still hold every stall, so only the list of locations is cut short; a location seen again after it left starts from nothing.
+With no bound, one version's tally reached 25,000 locations and 48 MB in three days; its first 2,000 held 84% of the stall time in 3.5 MB.
 It also keeps the longest completed stall whole, or the newest unfinished one when none completed, as the summary's example.
 Each stall counts toward the version in its own build identity, so an unfinished stall recovered at the next start counts for the version that had it.
 The tally's thread writes it every minute (`TALLY_WRITE_MS`) and when the recorder stops, which waits up to 2 seconds for that last write (`STOP_WAIT_MS`); a run that is force-quit loses the completed stalls of its last minute from the tally, while its unfinished stall is recovered from the record.
+
+### One shared region of JavaScript memory
+
+In Electron every thread's JavaScript objects share one 4 GB region, however much memory the computer has free, and V8 ends the whole app with "JavaScript heap out of memory" when an object finds no unbroken gap there.
+A long-running app's region is split into many small gaps, so a thread that builds a whole large file as one string can end the app from a heap of its own of under 100 MB.
+The tally and the pass record are therefore never one string: each is read as bytes, which live outside the region, and each location or pass is parsed and written on its own, through a temporary file renamed over the old one.
+A large tally an earlier version left is read the same way and cut to the bound as it is read.
+A tally damaged anywhere, such as one with a hole in its list of locations, starts empty, and no piece of it over 1 MB is ever made a string.
 
 ## The first mate's offer
 
 Each completed or recovered interrupted incident is handed to the core and counted in the tally.
 When the app first starts on a new version, the watchdog first recovers the previous runs' unfinished stalls and says so (`{ recovered: true }`); the recorder then takes every earlier version out of the tally and hands each that had a stall to the core as that version's summary (`onVersionsEnded`).
 When one of the captain's projects lives at Infinitary's own source on GitHub (`INFINITARY_SOURCE`, matched by where the project lives, not its name), the first mate hears each summary as a `freeze-recorded` wake, at most once per installed app version through the durable inbox's once-identity.
-The wake says how many runs and minutes awake the version had, how many times the main thread stopped and about how many a minute, their time and processor time in all and any that never finished, then every location, most time first, each with its count, time, processor time, longest, first and last seen and uncertain marks, and the longest stall's identity and capture timing.
+The wake says how many runs and minutes awake the version had, how many times the main thread stopped and about how many a minute, their time and processor time in all and any that never finished, then every location kept, most time first, each with its count, time, processor time, longest, first and last seen and uncertain marks, what the dropped ones held when any were, and the longest stall's identity and capture timing.
 A list of locations too long for one message spills whole to a file (`capWithOverflow`), and the wake names it.
 Different call paths, restart, acknowledgement or dismissal do not reset that identity; another installed version has its own allowance.
 A version that ends while no such project is on the list is taken out of the tally and never summarized, and one kept for days sends nothing until the next version starts.

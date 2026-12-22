@@ -467,8 +467,23 @@ function persist(line) {
   });
 }
 
+// Each line's bytes with its newline; a last line cut short is left out.
+function linesOf(bytes) {
+  const found = [];
+  let from = 0;
+  for (let end = bytes.indexOf(10); end >= 0; end = bytes.indexOf(10, from)) {
+    if (end > from) found.push(bytes.subarray(from, end + 1));
+    from = end + 1;
+  }
+  return found;
+}
+
 // The pass record is written off this thread's timer, in turn, so a large
 // file never holds the watch long enough to look like the computer slept.
+// Its lines are kept as bytes, outside the 4 GB region every thread's
+// JavaScript objects share in Electron, and written one by one: as one
+// string, a day of passes, 27 MB, needed one unbroken gap that large there,
+// and V8 ends the whole app when there is none (./freezeTally.ts too).
 function writePass(pass) {
   const line = { at: pass.at, steps: pass.steps };
   if (pass.tallied && pass.tallied.length) line.tallied = pass.tallied;
@@ -476,15 +491,15 @@ function writePass(pass) {
   passWriting = passWriting.then(async () => {
     if (passLines === null) {
       try {
-        passLines = (await fs.promises.readFile(record.passPath, "utf8")).split("\n").filter(Boolean);
+        passLines = linesOf(await fs.promises.readFile(record.passPath));
       } catch {
         passLines = [];
       }
     }
-    passLines.push(JSON.stringify(line));
+    passLines.push(Buffer.from(JSON.stringify(line) + "\n"));
     passLines = passLines.slice(-record.passMaxLines);
     try {
-      await fs.promises.writeFile(record.passPath + ".next", passLines.join("\n") + "\n", { mode: 0o600 });
+      await fs.promises.writeFile(record.passPath + ".next", passLines, { mode: 0o600 });
       await fs.promises.rename(record.passPath + ".next", record.passPath);
     } catch {}
   });

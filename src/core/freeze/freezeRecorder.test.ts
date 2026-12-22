@@ -124,6 +124,17 @@ describe("the first mate's wake about a version's freezes", () => {
     expect(text).not.toContain("marked waited");
   });
 
+  // SCR-1391's cap on call paths: the summary must not call a cut list whole.
+  it("says what the dropped locations held when a version had more than the tally keeps", async () => {
+    const kept = await summaryOf([OPEN_MESSAGES]);
+    const dropped = { stalls: 3, stallMs: 300, cpuMs: 270 };
+    const text = renderWake(freezeWake({ ...kept, dropped }, own));
+    expect(text).toContain(
+      "the others were dropped, with 3 stalls, 300 ms in all, 270 ms processor time",
+    );
+    expect(text).not.toContain("Every captured location");
+  });
+
   it("reports interruption without invented duration, CPU time or names (INF-2205)", async () => {
     const text = renderWake(
       freezeWake(
