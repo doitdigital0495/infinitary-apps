@@ -132,6 +132,12 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * The update-resume index holds only the waiting rows of turns an update
  * stopped, which the devices list reads after every inbox change instead of
  * reading every waiting message (INA-431).
+ * The lanes index covers what each recipient's rows not set aside say of
+ * its lane, which the presentation pass reads for every lane at once
+ * (`InboxStore.readProjection`, INA-462), so that read never touches a
+ * message's payload. Its times come before the columns the one-lane reads
+ * match by equality, so those keep the recipient index, whose rows come in
+ * id order.
  * The waiting-run index holds only the automation deliveries still
  * waiting, which the minute tick and each rule's due check read, and the
  * run-inbox index seeks the run a served inbox row carries, which each
@@ -381,6 +387,13 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "inbox_update_resume",
     table: "inbox",
     sql: `CREATE INDEX inbox_update_resume ON inbox (recipient, id) WHERE ${UPDATE_RESUME}`,
+  },
+  {
+    name: "inbox_lanes",
+    table: "inbox",
+    sql: `CREATE INDEX inbox_lanes ON inbox (recipient, created_at, last_attempt_at, next_attempt_at,
+      delivered_at, stuck_at, stuck_crashes, refusals, failures, failing_since)
+      WHERE escalated_at IS NULL`,
   },
   {
     name: "task_placement_requests_computer_move",

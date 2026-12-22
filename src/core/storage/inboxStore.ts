@@ -3,6 +3,7 @@ import type { CrewResponse, ResponseRequest, SavedCrewResponse } from "@shared/c
 import { SERVED_ORIGINS, type ServedOrigin, type ServedWakeOrigin } from "@shared/servedFrame";
 import type { TypedWake, WakeBody, WakeEnvelope } from "../orchestrator/wakes";
 import { capWithOverflow } from "../overflow";
+import { BatchedReads } from "./batchedReads";
 import type { AppDatabase } from "./db";
 import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
@@ -362,6 +363,21 @@ export const UPDATE_RESUME = `delivered_at IS NULL AND CASE WHEN json_valid(payl
   AND json_extract(payload, '$.facts.kind') = 'turn-resumed'
   AND json_extract(payload, '$.facts.stopped') = 'update' END`;
 
+/** When a row was last created, tried or due. */
+// i18n-exempt: SQL, never shown
+const LAST_MOVED = "MAX(created_at, COALESCE(last_attempt_at, 0), COALESCE(next_attempt_at, 0))";
+
+/** What one recipient's rows not set aside say of its lane: `stuck`, `outage` and whether any row waits. */
+type Lane = {
+  stuck_since: number | null;
+  stuck_refusals: number | null;
+  stuck_crashes: number | null;
+  failures: number | null;
+  failing_since: number | null;
+  /** The newest a waiting row was created, tried or due; null when none waits. */
+  freshest: number | null;
+};
+
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
 
@@ -401,12 +417,59 @@ export class InboxStore {
   }
   private changed(): void {
     this.seq += 1;
+    this.projection?.clear();
     if (this.changeQueued || this.changeListeners.size === 0) return;
     this.changeQueued = true;
     queueMicrotask(() => {
       this.changeQueued = false;
       for (const listener of this.changeListeners) listener();
     });
+  }
+
+  private projection: BatchedReads<Lane> | undefined;
+
+  /**
+   * A synchronous read of many lanes reads them once: posture asks `stuck`,
+   * `outage` and `deliverable` of every active task on each presentation
+   * pass. A write inside it starts the reading over.
+   */
+  readProjection<T>(read: () => T): T {
+    if (this.projection) return read();
+    this.projection = new BatchedReads();
+    try {
+      return read();
+    } finally {
+      this.projection = undefined;
+    }
+  }
+
+  /**
+   * The recipient's lane from the projection's one read of them all, `null`
+   * for one with no row; undefined when the caller reads its own rows. Never
+   * inside a transaction, whose rollback would leave the reading wrong.
+   */
+  private lane(recipient: string): Lane | null | undefined {
+    if (!this.projection || this.db.inTransaction) return undefined;
+    const lanes = this.projection.forKey(recipient, () => this.lanes());
+    return lanes && (lanes.get(recipient) ?? null);
+  }
+
+  private lanes(): Map<string, Lane> {
+    const waiting = "delivered_at IS NULL AND stuck_at IS NULL";
+    const stuck = "delivered_at IS NULL AND stuck_at IS NOT NULL";
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT recipient, MIN(stuck_at) FILTER (WHERE ${stuck}) AS stuck_since,
+         MAX(refusals) FILTER (WHERE ${stuck}) AS stuck_refusals,
+         MAX(stuck_crashes) FILTER (WHERE ${stuck}) AS stuck_crashes,
+         MAX(failures) FILTER (WHERE failures > 0) AS failures,
+         MIN(failing_since) FILTER (WHERE failures > 0) AS failing_since,
+         MAX(${LAST_MOVED}) FILTER (WHERE ${waiting}) AS freshest
+       FROM inbox ${indexedBy(this.db, "inbox_lanes")} WHERE escalated_at IS NULL
+       GROUP BY recipient`,
+    ).all() as (Lane & { recipient: string })[];
+    return new Map(rows.map((row) => [row.recipient, row]));
   }
 
   /**
@@ -846,17 +909,22 @@ export class InboxStore {
    * unexpected ends of the app under its turn; undefined while it is neither.
    */
   stuck(recipient: string): { since: number; refusals: number; crashes?: number } | undefined {
-    const row = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown
-      `SELECT MIN(stuck_at) AS since, MAX(refusals) AS refusals, MAX(stuck_crashes) AS crashes FROM inbox
-       WHERE recipient = ? AND stuck_at IS NOT NULL AND delivered_at IS NULL AND escalated_at IS NULL`,
-    ).get(recipient) as { since: number | null; refusals: number | null; crashes: number | null };
-    if (row.since === null) return undefined;
+    const known = this.lane(recipient);
+    if (known === null) return undefined;
+    const row =
+      known ??
+      (prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        `SELECT MIN(stuck_at) AS stuck_since, MAX(refusals) AS stuck_refusals,
+           MAX(stuck_crashes) AS stuck_crashes FROM inbox
+         WHERE recipient = ? AND stuck_at IS NOT NULL AND delivered_at IS NULL AND escalated_at IS NULL`,
+      ).get(recipient) as Pick<Lane, "stuck_since" | "stuck_refusals" | "stuck_crashes">);
+    if (row.stuck_since === null) return undefined;
     return {
-      since: row.since,
-      refusals: row.refusals ?? 0,
-      ...(row.crashes !== null ? { crashes: row.crashes } : {}),
+      since: row.stuck_since,
+      refusals: row.stuck_refusals ?? 0,
+      ...(row.stuck_crashes !== null ? { crashes: row.stuck_crashes } : {}),
     };
   }
 
@@ -917,13 +985,17 @@ export class InboxStore {
    * failures means the lane is not in an outage.
    */
   outage(recipient: string): { failures: number; since: number | null } {
-    // Every posture read asks it, so it is compiled once (INF-683).
-    const row = prepared(
-      this.db,
-      `SELECT MAX(failures) AS failures, MIN(failing_since) AS since FROM inbox
-       WHERE recipient = ? AND escalated_at IS NULL AND failures > 0`,
-    ).get(recipient) as { failures: number | null; since: number | null };
-    return { failures: row.failures ?? 0, since: row.since };
+    const known = this.lane(recipient);
+    if (known === null) return { failures: 0, since: null };
+    const row =
+      known ??
+      (prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        `SELECT MAX(failures) AS failures, MIN(failing_since) AS failing_since FROM inbox
+         WHERE recipient = ? AND escalated_at IS NULL AND failures > 0`,
+      ).get(recipient) as Pick<Lane, "failures" | "failing_since">);
+    return { failures: row.failures ?? 0, since: row.failing_since };
   }
 
   /**
@@ -980,9 +1052,13 @@ export class InboxStore {
    * witness, and only those created, last tried or due after `since`: the
    * presentation refresh asks for every started task's lane, and decoding
    * each leftover's payload only to drop it was a measured share of the
-   * refresh's time on a long-lived record (INF-10903).
+   * refresh's time on a long-lived record (INF-10903). In a projection's
+   * read of every lane, only a lane with a waiting row that fresh is read.
    */
   deliverable(recipient: string, maxAttempts: number, since?: number): InboxRow[] {
+    const lane = this.lane(recipient);
+    if (lane === null || lane?.freshest === null) return [];
+    if (lane && since !== undefined && lane.freshest <= since) return [];
     const rows =
       since === undefined
         ? prepared(
@@ -998,7 +1074,7 @@ export class InboxStore {
             `SELECT * FROM inbox
              WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
                AND ${NOT_CRASH_HELD} AND attempts < ?
-               AND MAX(created_at, COALESCE(last_attempt_at, 0), COALESCE(next_attempt_at, 0)) > ?
+               AND ${LAST_MOVED} > ?
              ORDER BY id`,
           ).all(recipient, maxAttempts, since);
     return (rows as Row[]).map(fromRow);

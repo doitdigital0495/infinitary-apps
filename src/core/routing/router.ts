@@ -722,7 +722,7 @@ export class Router {
    * routed or the row's slot is not one.
    */
   servedChoice(taskId: string): { model: PiModelRef; slot: Slot; named: boolean } | undefined {
-    const row = this.options.decisions.latestChosenSlots([taskId])[0];
+    const row = this.options.decisions.latestChosen(taskId);
     const slot = slotSchema.safeParse(row?.served ?? row?.bucket);
     if (!row?.provider || !row.model || !slot.success) return undefined;
     return {

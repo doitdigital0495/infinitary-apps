@@ -186,6 +186,9 @@ export const ORIGIN_EVENT = `(kind = 'ask' OR (kind = 'note'
   AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.origin') END = 'object') OR (kind = 'note'
   AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.startedFromCard') END = 'object'))`;
 
+/** A task's newest report: when it was given, and its declared work wait as JSON text. */
+export type ReportWait = { at: number; workWait: string | null };
+
 export class TaskEventStore {
   private identities: boolean | undefined;
   constructor(private readonly db: AppDatabase) {}
@@ -316,12 +319,11 @@ export class TaskEventStore {
 
   /** The first real first-mate effect after a request, not its decided/read receipt. */
   firstFirstmateActAfter(taskId: string, since: number): number | undefined {
-    const row = this.db
-      .prepare(
-        `SELECT at FROM task_events WHERE task_id = ? AND actor = 'firstmate'
+    const row = prepared(
+      this.db,
+      `SELECT at FROM task_events WHERE task_id = ? AND actor = 'firstmate'
        AND kind <> 'decided' AND at > ? ORDER BY at, id LIMIT 1`,
-      )
-      .get(taskId, since) as { at: number } | undefined;
+    ).get(taskId, since) as { at: number } | undefined;
     return row?.at;
   }
 
@@ -339,17 +341,37 @@ export class TaskEventStore {
 
   /**
    * The newest report's time and the work wait its data stored, as JSON
-   * text, without its words: posture reads it for every active task on each
-   * presentation pass, and a report's words run to thousands of characters.
-   * Data that is not valid JSON stores no wait, as `fromRow` reads it.
+   * text, without its words, which run to thousands of characters. Data
+   * that is not valid JSON stores no wait, as `fromRow` reads it.
    */
-  newestReportWait(taskId: string): { at: number; workWait: string | null } | undefined {
+  newestReportWait(taskId: string): ReportWait | undefined {
     return prepared(
       this.db,
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT at, CASE WHEN json_valid(data_json) THEN data_json -> '$.workWait' END AS workWait
        FROM task_events WHERE task_id = ? AND kind = 'report' ORDER BY at DESC, id DESC LIMIT 1`,
-    ).get(taskId) as { at: number; workWait: string | null } | undefined;
+    ).get(taskId) as ReportWait | undefined;
+  }
+
+  /**
+   * `newestReportWait` of every active task in one statement, null for one
+   * that never reported: posture asks it of each on every presentation pass.
+   */
+  activeReportWaits(): Map<string, ReportWait | null> {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: a SQL statement, read by the database and never by a person
+      `SELECT task.id AS taskId, report.at AS at,
+         CASE WHEN json_valid(report.data_json) THEN report.data_json -> '$.workWait' END AS workWait
+       FROM tasks AS task LEFT JOIN task_events AS report ON report.id = (
+         SELECT id FROM task_events WHERE task_id = task.id AND kind = 'report'
+         ORDER BY at DESC, id DESC LIMIT 1
+       )
+       WHERE task.status = 'active'`,
+    ).all() as { taskId: string; at: number | null; workWait: string | null }[];
+    return new Map(
+      rows.map(({ taskId, at, workWait }) => [taskId, at === null ? null : { at, workWait }]),
+    );
   }
 
   /**
