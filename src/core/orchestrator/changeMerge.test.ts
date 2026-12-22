@@ -13,6 +13,7 @@ import {
 } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import {
+  type Forge,
   ForgeBaseMoved,
   type ForgeChange,
   type ForgeCheckState,
@@ -768,6 +769,7 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
    */
   class AutoMergeBranchForge extends PinnedForge {
     where: HostQueuePlace = { queued: false };
+    queuePlaceBeforeSend?: Forge["queuePlaceBeforeSend"];
     /** What turning off the app's own auto-merge meets, once. */
     offRefusal?: Error;
     async autoMerge(_change: ForgeChange, headSha: string): Promise<MergeAnswer> {
@@ -976,6 +978,50 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
       receipt: { head: "feedbeef", already: true },
     });
     expect(sent()).toBe(3);
+  });
+
+  // Intent (the task's goal): before a kept merge's first send the app makes
+  // on its own, a version already in the queue is recorded as the queue's
+  // even while GitHub reads it as computing, and one just removed waits
+  // instead of going back; the captain's own click still sends.
+  it("reads the queue before a first send of its own: waits on a queued version that reads computing, holds or waits on a removed one, and sends on the captain's click", async () => {
+    const { service, forge, guard } = await pinned(new AutoMergeBranchForge());
+    const sent = () => forge.calls.filter((call) => /^(autoMerge|putIn) /.test(call));
+    const asked: (number | undefined)[] = [];
+    let unread: Error | undefined;
+    forge.queuePlaceBeforeSend = async (_number, _head, since) => {
+      asked.push(since);
+      if (unread) throw unread;
+      return forge.where;
+    };
+    const merge = (overrides: Partial<MergeGuard> = {}) =>
+      service.merges.merge("ab12cd34", guard({ approvedAt: 5_000, ...overrides }));
+
+    forge.readiness = "computing";
+    forge.where = { queued: true };
+    expect(await merge({ issuer: "autonomy" })).toMatchObject({ stop: "host-queue" });
+    forge.where = { queued: false, armed: "other" };
+    expect(await merge({ issuer: "captain" })).toMatchObject({ stop: "host-queue" });
+    // The app's own approval minds every exit; the captain's only later ones.
+    expect(asked).toEqual([undefined, 5_000]);
+
+    forge.readiness = "clean";
+    forge.where = { queued: false, out: "taken-out" };
+    expect(await merge()).toMatchObject({ ok: false, stop: "host-held" });
+    forge.where = { queued: false, out: "host" };
+    expect(await merge()).toMatchObject({ ok: false, stop: "host-removed" });
+    unread = new ForgeError("transient", "GitHub answered 502 to POST /graphql");
+    expect(await merge()).toMatchObject({ ok: false, stop: "transient" });
+    expect(sent()).toEqual([]);
+
+    unread = undefined;
+    forge.where = { queued: false, out: "taken-out" };
+    expect(await merge({ unattended: false })).toMatchObject({ stop: "host-queue" });
+    expect(sent()).toEqual(["autoMerge feedbeef"]);
+    // Merged between the two reads: the merge already made, not a removal.
+    forge.where = { queued: false, out: "host" };
+    forge.merged = true;
+    expect(await merge()).toMatchObject({ ok: true, receipt: { already: true } });
   });
 
   // Intent: the captain's ask that the kept merge never re-adds a pull

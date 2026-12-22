@@ -692,26 +692,8 @@ export class GitHubForge implements Forge {
    */
   async autoMerge(change: ForgeChange, headSha: string): Promise<MergeAnswer | undefined> {
     this.requireMaintainer();
-    const number = numbered(change);
-    let entry: ReturnType<typeof queueEntryOf>;
-    try {
-      entry = queueEntryOf(
-        (await this.pullGraphql(QUEUE_ENTRY_QUERY, number)) as QueueEntryAnswer,
-        (messages) =>
-          new ForgeError(
-            "transient",
-            `${this.place} did not say whether ${this.label(change)} goes through a merge queue${messages ? `: ${messages}` : ""}`,
-          ),
-      );
-    } catch (caught) {
-      // A GitHub that serves no GraphQL answers 404, as one without the
-      // asynchronous merge does (`asyncMerge`).
-      if (caught instanceof ForgeError && caught.failure === "not-found") return undefined;
-      // Only a read failed: nothing was sent, so the outcome is known.
-      if (caught instanceof ForgeError) throw new ForgeError(caught.failure, caught.message, true);
-      throw caught;
-    }
-    if (entry.way === "merge") return undefined;
+    const entry = await this.readQueueEntry(numbered(change), this.label(change));
+    if (!entry || entry.way === "merge") return undefined;
     if (entry.way === "already") return { queued: true };
     if (entry.head !== headSha)
       throw new ForgeError(
@@ -729,6 +711,27 @@ export class GitHubForge implements Forge {
         `GitHub did not turn on auto-merge for ${this.label(change)}${refused ? `: ${refused}` : ""}`,
       );
     return { queued: true };
+  }
+
+  /** `queueEntryOf` of the pull request; undefined from a GitHub that serves no GraphQL. */
+  private async readQueueEntry(number: number, label: string) {
+    try {
+      return queueEntryOf(
+        (await this.pullGraphql(QUEUE_ENTRY_QUERY, number)) as QueueEntryAnswer,
+        (messages) =>
+          new ForgeError(
+            "transient",
+            `${this.place} did not say whether ${label} goes through a merge queue${messages ? `: ${messages}` : ""}`,
+          ),
+      );
+    } catch (caught) {
+      // A GitHub that serves no GraphQL answers 404, as one without the
+      // asynchronous merge does (`asyncMerge`).
+      if (caught instanceof ForgeError && caught.failure === "not-found") return undefined;
+      // Only a read failed: nothing was sent, so the outcome is known.
+      if (caught instanceof ForgeError) throw new ForgeError(caught.failure, caught.message, true);
+      throw caught;
+    }
   }
 
   /** The direct merge (`PUT .../merge`), for a GitHub without the asynchronous one. */
@@ -845,6 +848,17 @@ export class GitHubForge implements Forge {
     return (await this.readQueuePlace(number)).place;
   }
 
+  async queuePlaceBeforeSend(
+    number: number,
+    head: string,
+    since = 0,
+  ): Promise<HostQueuePlace | undefined> {
+    const entry = await this.readQueueEntry(number, `#${number}`);
+    if (!entry || entry.way === "merge") return undefined;
+    const read = await this.readQueuePlace(number, since);
+    return read.head === head ? read.place : undefined;
+  }
+
   async turnOffOwnAutoMerge(number: number): Promise<boolean> {
     const { id, place } = await this.readQueuePlace(number);
     if (place.armed !== "own") return false;
@@ -860,7 +874,7 @@ export class GitHubForge implements Forge {
     return true;
   }
 
-  private async readQueuePlace(number: number): Promise<{ id: string; place: HostQueuePlace }> {
+  private async readQueuePlace(number: number, since?: number) {
     return queuePlaceOf(
       (await this.pullGraphql(QUEUE_PLACE_QUERY, number)) as QueuePlaceAnswer,
       (messages) =>
@@ -868,6 +882,7 @@ export class GitHubForge implements Forge {
           "transient",
           `${this.place} did not say where #${number} stands with its merge queue${messages ? `: ${messages}` : ""}`,
         ),
+      since,
     );
   }
 

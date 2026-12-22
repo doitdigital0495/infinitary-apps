@@ -353,9 +353,10 @@ export type MergeAuthorization = {
    */
   sentBack?: { head: string; at: number; answered?: number };
   /**
-   * The version the host's own merge queue took under this approval: the
-   * host merges or removes it, and no later run sends that version again
-   * on its own, whatever it stopped on since. `removed` is when the app
+   * The version the host's own merge queue took under this approval, or
+   * was read to have removed before the approval's first send: the host
+   * merges or removes it, and no later run sends that version again on its
+   * own, whatever it stopped on since. `removed` is when the app
    * first read it out of the queue, still open; `held` when it first read
    * that someone took it out on purpose, after which nothing sends that
    * version again under this approval.

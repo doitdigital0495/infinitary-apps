@@ -341,9 +341,10 @@ export class ChangeMerge {
     const unpushed =
       checked && (await this.unpushedPast(taskId, guard?.head ?? checked.change.headSha, guard));
     if (unpushed) return unpushed;
-    // The host's own merge queue took this version: its place there is read
-    // before any gate, since the checks and the branch's rules are the
-    // queue's to hold now (docs/forge.md, "The host's merge queue").
+    // The version's place in the host's own merge queue is read before any
+    // gate: once it is there the checks and the branch's rules are the queue's
+    // to hold, and GitHub may read a queued pull request as computing
+    // (docs/forge.md, "The host's merge queue").
     const handed =
       guard && checked ? await this.handedOver(checked.forge, checked.change, guard) : undefined;
     if (handed) return handed;
@@ -1254,7 +1255,7 @@ export class ChangeMerge {
     return repoId === record.repoId ? undefined : repo;
   }
 
-  /** A version the host's own merge queue took under this approval, read where it stands (`hostQueueStop`). */
+  /** The approval's version read where it stands with the host's own merge queue (`hostQueueStop`). */
   async handedOver(
     forge: Forge,
     change: ForgeChange,

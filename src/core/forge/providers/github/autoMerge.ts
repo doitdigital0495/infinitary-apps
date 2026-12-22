@@ -27,7 +27,7 @@ export const DISABLE_AUTO_MERGE =
  * Ten moves always reach back past the newest entry: each exit follows one.
  */
 export const QUEUE_PLACE_QUERY =
-  "query QueuePlace($owner: String!, $name: String!, $number: Int!) { viewer { login } repository(owner: $owner, name: $name) { pullRequest(number: $number) { id isInMergeQueue autoMergeRequest { enabledBy { login } } timelineItems(last: 10, itemTypes: [ADDED_TO_MERGE_QUEUE_EVENT, REMOVED_FROM_MERGE_QUEUE_EVENT, AUTO_MERGE_ENABLED_EVENT, AUTO_MERGE_DISABLED_EVENT]) { nodes { __typename ... on RemovedFromMergeQueueEvent { reason } ... on AutoMergeDisabledEvent { reasonCode } } } } } }";
+  "query QueuePlace($owner: String!, $name: String!, $number: Int!) { viewer { login } repository(owner: $owner, name: $name) { pullRequest(number: $number) { id headRefOid commits(last: 1) { nodes { commit { committedDate } } } isInMergeQueue autoMergeRequest { enabledBy { login } } timelineItems(last: 10, itemTypes: [ADDED_TO_MERGE_QUEUE_EVENT, REMOVED_FROM_MERGE_QUEUE_EVENT, AUTO_MERGE_ENABLED_EVENT, AUTO_MERGE_DISABLED_EVENT]) { nodes { __typename ... on RemovedFromMergeQueueEvent { createdAt reason } ... on AutoMergeEnabledEvent { actor { login } } ... on AutoMergeDisabledEvent { createdAt reasonCode actor { login } } } } } } }";
 
 type GraphqlError = { message?: string; extensions?: { code?: string } | null } | null;
 
@@ -50,6 +50,8 @@ export type QueuePlaceAnswer = Answer<{
   repository?: {
     pullRequest?: {
       id?: string;
+      headRefOid?: string;
+      commits?: { nodes?: ({ commit?: { committedDate?: string } | null } | null)[] | null } | null;
       isInMergeQueue?: boolean;
       autoMergeRequest?: { enabledBy?: { login?: string } | null } | null;
       timelineItems?: { nodes?: (QueueMove | null)[] | null } | null;
@@ -59,7 +61,13 @@ export type QueuePlaceAnswer = Answer<{
 
 export type MutationAnswer = Answer<Record<string, { pullRequest?: object | null } | null>>;
 
-type QueueMove = { __typename?: string; reason?: string | null; reasonCode?: string | null };
+type QueueMove = {
+  __typename?: string;
+  createdAt?: string;
+  actor?: { login?: string } | null;
+  reason?: string | null;
+  reasonCode?: string | null;
+};
 
 /** What a merge card's click does on this branch, from `QUEUE_ENTRY_QUERY`'s answer. */
 export type QueueEntry =
@@ -91,19 +99,31 @@ export function queueEntryOf(
   return { way: "arm", id: pull.id, head: pull.headRefOid };
 }
 
-/** `unread` as for `queueEntryOf`. */
+/**
+ * `unread` as for `queueEntryOf`. `since` reads for a version the app has not
+ * sent: only the exits that can be that version's count, those from `since`
+ * and from its newest commit on.
+ */
 export function queuePlaceOf(
   answer: QueuePlaceAnswer,
   unread: (messages: string) => ForgeError,
-): { id: string; place: HostQueuePlace } {
+  since?: number,
+): { id: string; head?: string; place: HostQueuePlace } {
   const pull = answer?.data?.repository?.pullRequest;
   if (answer?.errors?.length || !pull?.id || typeof pull.isInMergeQueue !== "boolean")
     throw unread(answer?.errors?.length ? messagesOf(answer.errors) : "");
   const viewer = answer?.data?.viewer?.login;
   const by = pull.autoMergeRequest?.enabledBy?.login;
-  const out = outOf((pull.timelineItems?.nodes ?? []).filter((move) => move !== null));
+  let moves = (pull.timelineItems?.nodes ?? []).filter((move) => move !== null);
+  if (since !== undefined) {
+    const committed = Date.parse(pull.commits?.nodes?.[0]?.commit?.committedDate ?? "");
+    if (!pull.headRefOid || Number.isNaN(committed)) throw unread("");
+    moves = exitsSince(moves, Math.max(since, committed), viewer);
+  }
+  const out = outOf(moves);
   return {
     id: pull.id,
+    ...(pull.headRefOid ? { head: pull.headRefOid } : {}),
     place: {
       queued: pull.isInMergeQueue,
       ...(pull.autoMergeRequest
@@ -121,6 +141,26 @@ export function queuePlaceOf(
 export function refusalOf(answer: MutationAnswer, field: string): string | undefined {
   if (answer?.errors?.length) return messagesOf(answer.errors);
   return answer?.data?.[field]?.pullRequest ? undefined : "";
+}
+
+/**
+ * The moves without the exits that say nothing of a version not sent yet:
+ * those before `since`, and the app's own sign-in turning off auto-merge it
+ * had turned on, which GitHub names as a person's own choice. The app takes
+ * its auto-merge back when an approval stops covering a version, which can
+ * fall after the next version's commit.
+ */
+function exitsSince(moves: QueueMove[], since: number, viewer: string | undefined): QueueMove[] {
+  let armedBy: string | undefined;
+  return moves.filter((move) => {
+    if (move.__typename === "AutoMergeEnabledEvent") armedBy = move.actor?.login;
+    const takenBack =
+      move.__typename === "AutoMergeDisabledEvent" &&
+      viewer !== undefined &&
+      move.actor?.login === viewer &&
+      armedBy === viewer;
+    return !takenBack && !(move.createdAt && Date.parse(move.createdAt) < since);
+  });
 }
 
 /**

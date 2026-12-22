@@ -839,10 +839,10 @@ export class MergeReviews {
         ),
       };
     if (batched) return batched;
-    // The host's own merge queue took this version: its place there is read
-    // before any gate (docs/forge.md, "The host's merge queue"). One it
-    // merged is read as merged just below.
-    if (guard?.handed?.()) {
+    // The version's place in the host's own merge queue is read before any
+    // gate (docs/forge.md, "The host's merge queue"). One it merged is read
+    // as merged just below.
+    if (guard) {
       const located = this.context.locate(taskId, "check", review);
       const handed =
         "said" in located
