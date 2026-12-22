@@ -655,6 +655,12 @@ The optional `inbox_update_resume` index on `(recipient, id)`, over the waiting 
 It lets the devices list find the tasks resuming after an update (`InboxStore.stoppedByUpdate`) without reading every waiting message after each inbox change.
 An older build opens the same database, reads the table as before and keeps the index up to date on its own writes.
 
+## The inbox lanes index
+
+The optional `inbox_lanes` index on `inbox`, over the rows not set aside, holds each row's recipient, times, stuck and failure columns, and is installed on opening the current schema, without a migration version or changed table shape.
+It lets the presentation pass read what every inbox lane says of itself in one statement (`InboxStore.readProjection`) without reading a message's payload.
+An older build opens the same database, reads the table as before and keeps the index up to date on its own writes.
+
 ## Retired task fields
 
 A work shape's `knowledge_access` and `issue` and the delivery facts' `landedAt` are retired: `knowledge_access` has granted nothing since every crewmate's knowledge became equal (INF-1288 piece 3), nothing read `landedAt`, and `issue`, the outside issue a reader's Build row filed the task for, gave way to the issue's waiting task (INF-6845 piece 3; `docs/agents-reach.md`, "A reader's offer rows").

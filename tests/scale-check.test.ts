@@ -228,9 +228,16 @@ async function buildRecord() {
   const db = freshDatabase();
   const now = () => Date.now();
   const repos = new RepoRegistry(db, paths.fleetDir);
-  const tasks = new TaskService({ db, repos, strict: true, now });
-  const cardStore = new CardStore(db);
   const inbox = new InboxStore(db, { now });
+  // The lanes join the task projection as services.ts wires them.
+  const tasks = new TaskService({
+    db,
+    repos,
+    strict: true,
+    now,
+    readFacts: (read) => inbox.readProjection(read),
+  });
+  const cardStore = new CardStore(db);
   const settings = new SettingsStore(db);
   const taskEvents = new TaskEventStore(db);
   const scheduler = new Scheduler({

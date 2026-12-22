@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "presentation-read-stalls",
+      "kind": "fix",
+      "area": "other",
+      "title": "Shorter pauses with many open tasks",
+      "body": "With hundreds of open tasks, the app paused each time it worked out what every task was doing, because it asked its record about them one by one and read long saved details it did not need. It now reads those facts for all tasks at once, so the window and the first mate stay responsive.",
+      "noPicture": "The fix changes how long a background read takes, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app reads its own record.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

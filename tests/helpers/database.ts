@@ -64,3 +64,28 @@ export function rowsRead(db: Database.Database, read: () => void): number {
   }
   return rows;
 }
+
+/** The text of each read `read` ran, once per run, in order. */
+export function statementsRun(db: Database.Database, read: () => void): string[] {
+  const statement = Object.getPrototypeOf(db.prepare("SELECT 1")) as {
+    all: (...args: unknown[]) => unknown[];
+    get: (...args: unknown[]) => unknown;
+  };
+  const { all, get } = statement;
+  const ran: string[] = [];
+  statement.all = function (this: { source: string }, ...args: unknown[]) {
+    ran.push(this.source);
+    return all.apply(this, args);
+  };
+  statement.get = function (this: { source: string }, ...args: unknown[]) {
+    ran.push(this.source);
+    return get.apply(this, args);
+  };
+  try {
+    read();
+  } finally {
+    statement.all = all;
+    statement.get = get;
+  }
+  return ran;
+}
