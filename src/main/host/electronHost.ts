@@ -73,6 +73,8 @@ export type ElectronHostOptions = {
   keychainProcessPath?: string | undefined;
   /** The built `sqlProcess` entry: the query process behind the `sql` read. */
   sqlProcessPath?: string | undefined;
+  /** The built `gitStarterProcess` entry: the process that starts git. */
+  gitProcessPath?: string | undefined;
   diskVolumeProcessPath?: string | undefined;
   recordProcessPath?: string | undefined;
   /** The built `selfSourceWorker` entry: the thread that checks the app's own source. */
@@ -196,6 +198,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     isolatedUserDataDir,
     keychainProcessPath,
     sqlProcessPath,
+    gitProcessPath,
     diskVolumeProcessPath,
     recordProcessPath,
     selfSourceWorkerPath,
@@ -389,6 +392,12 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     ...(recordProcessPath ? { recordProcess: createSqlProcessSpawner(recordProcessPath) } : {}),
     ...(selfSourceWorkerPath ? { selfSourceWorkerPath } : {}),
     ...(sqlProcessPath ? { sqlProcess: createSqlProcessSpawner(sqlProcessPath) } : {}),
+    ...(gitProcessPath
+      ? {
+          // i18n-exempt: Electron utility process service name
+          gitProcess: createSetAsideProcessSpawner(gitProcessPath, "Infinitary Git"),
+        }
+      : {}),
     ...(axiProcessPath ? { axiProcess: createAxiProcessSpawner(axiProcessPath) } : {}),
     ...(programProcessPath
       ? { programProcess: createProgramProcessSpawner(programProcessPath) }

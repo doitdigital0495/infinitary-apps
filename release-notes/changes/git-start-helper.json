@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "git-start-helper",
+      "kind": "fix",
+      "area": "other",
+      "title": "The app pauses less while the crew works with git",
+      "body": "Starting each git command held up clicks and typing for a moment, longer the more memory the app used. A small background process now starts git, so those pauses are gone. Other causes of pauses remain.",
+      "noPicture": "Nothing on screen changes; the app pauses less.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

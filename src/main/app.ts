@@ -930,6 +930,7 @@ export async function startApp(
         frameLib,
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
+        gitProcessPath: join(mainDir, "gitStarterProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         selfSourceWorkerPath: join(mainDir, "selfSourceWorker.js"),

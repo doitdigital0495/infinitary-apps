@@ -228,6 +228,9 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   `PROTOCOL_VERSION` and the home's `capabilities` ride `inf:app:healthcheck` so a client can refuse or degrade on a mismatch; every core shape is published as JSON Schema in `docs/contract.json` with the version rule (`docs/contract.md`).
   Effects the core needs from the shell - the browser, Notification Center, the login item, the dock, voice-model status/download, build identity, the userData root, the host Keychain read, and a task browser's pages - are named once in `HostCapabilities` (`src/core/host.ts`) and composed by the desktop host in `src/main/host/electronHost.ts` and `src/main/app.ts`.
   Policy stays with the caller: the open-external allowlist decides what may be opened, the host only opens it.
+  Git starts in one long-lived utility process (`src/core/workspace/gitStarterProcess.ts`), on the home and on a computer that runs work: a start copies the starting process's memory map and waits for the child to begin, so from the main process it held every click and key longer the more memory the app held.
+  `runGitProcess` (`src/core/workspace/gitProcess.ts`) is the one way to it; a run in flight when that process ends fails, its git is stopped and it is never started again, and the next run starts a new process.
+  A core with no such host capability, as in tests, starts git itself.
   The Keychain capability runs every native lookup in a disposable utility process (`src/main/host/keychainProcessMain.ts`), including startup lock status, presence, access rules, values and explicit unlocks.
   INF-2308's approved full slim supersedes CD-5=B's in-process-first reader: an unlocked Claude item uses Apple's tool first when its exact access rules already permit that tool, with Security.framework as the guarded fallback.
   INF-2321's accepted amendment retains the exact-item permission check; Apple-first alone cannot guarantee a silent background read.

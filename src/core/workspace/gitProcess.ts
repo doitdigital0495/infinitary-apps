@@ -1,5 +1,7 @@
-import { spawn } from "node:child_process";
+import type { HostChildProcess, HostChildSpawner } from "../host";
 import { hostPlatform } from "../platform";
+import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
+import { type GitRunOptions, startGit } from "./gitRun";
 
 /**
  * One git process the host runs (`git.ts`), and its output: the whole of
@@ -16,7 +18,11 @@ import { hostPlatform } from "../platform";
  * connection until the host dropped it, two more for every stopped attempt
  * (INF-3158). A program that put itself in a session of its own, as git's
  * detached maintenance does, is not stopped. Windows has no process group
- * to signal: there a stop ends git alone, as before.
+ * to signal: there a stop ends git alone.
+ *
+ * Where the host installed a starter (`installGitStarter`), one long-lived
+ * process of its own starts every git (`gitStarterProcess.ts`), so no start
+ * holds this thread; with none, git starts from this process.
  */
 export function runGitProcess(
   file: string,
@@ -28,77 +34,142 @@ export function runGitProcess(
     signal?: AbortSignal;
   },
 ): Promise<string> {
-  const { maxBuffer, timeoutMs, signal } = options;
+  const { env, maxBuffer, timeoutMs, signal } = options;
   const cmd = [file, ...args].join(" ");
   const ownGroup = (Boolean(timeoutMs) || signal !== undefined) && hostPlatform() !== "win32";
+  const run = { env, maxBuffer, ownGroup, ...(timeoutMs ? { timeoutMs } : {}) };
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(Object.assign(abortError(signal), { cmd, stdout: "", stderr: "" }));
       return;
     }
-    const child = spawn(file, args, { env: options.env, detached: ownGroup });
-    const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
-    const bytes = { stdout: 0, stderr: 0 };
-    let failure: Error | undefined;
-    let killed = false;
-    let settled = false;
-    const stop = (why?: Error): void => {
-      if (killed || child.exitCode !== null || child.signalCode !== null) return;
-      killed = true;
-      failure ??= why;
-      // Its helpers hold these pipes too: the run ends when git does.
-      child.stdout.destroy();
-      child.stderr.destroy();
-      try {
-        if (ownGroup && child.pid !== undefined) process.kill(-child.pid, "SIGTERM");
-        else child.kill("SIGTERM");
-      } catch {
-        child.kill("SIGTERM");
-      }
-    };
-    const timer = timeoutMs ? setTimeout(() => stop(), timeoutMs) : undefined;
-    const onAbort = () => stop(signal ? abortError(signal) : undefined);
-    signal?.addEventListener("abort", onAbort, { once: true });
-    const settle = (code: number | null, ended: NodeJS.Signals | null): void => {
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      signal?.removeEventListener("abort", onAbort);
-      const stdout = Buffer.concat(output.stdout).toString("utf8");
-      const stderr = Buffer.concat(output.stderr).toString("utf8");
-      if (!failure && code === 0 && ended === null) {
-        resolve(stdout);
-        return;
-      }
-      const error =
-        failure ??
-        Object.assign(new Error(`Command failed: ${cmd}\n${stderr}`), {
-          code,
-          killed,
-          signal: ended,
-        });
-      reject(Object.assign(error, { cmd, stdout, stderr }));
-    };
-    for (const stream of ["stdout", "stderr"] as const) {
-      child[stream].on("data", (chunk: Buffer) => {
-        const room = maxBuffer - bytes[stream];
-        bytes[stream] += chunk.length;
-        output[stream].push(chunk.length > room ? chunk.subarray(0, Math.max(room, 0)) : chunk);
-        if (bytes[stream] > maxBuffer) {
-          const overflow = new RangeError(`${stream} maxBuffer length exceeded`);
-          failure ??= Object.assign(overflow, { code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" });
-          stop();
-        }
-      });
+    if (starter) {
+      starter.run(file, args, run, signal).then(resolve, reject);
+      return;
     }
-    child.on("error", (caught) => {
-      failure ??= caught;
-      child.stdout.destroy();
-      child.stderr.destroy();
-      settle(null, null);
-    });
-    child.once("close", settle);
+    const git = startGit(file, args, run);
+    const onAbort = () => git.stop(signal ? abortError(signal) : undefined);
+    signal?.addEventListener("abort", onAbort, { once: true });
+    git.done.finally(() => signal?.removeEventListener("abort", onAbort)).then(resolve, reject);
   });
+}
+
+/**
+ * Hands every later start to a process `spawner` makes, started with the
+ * first of them and again with the first after it ends; `undefined` starts
+ * git from this process.
+ */
+export function installGitStarter(spawner: HostChildSpawner | undefined): void {
+  starter?.close();
+  starter = spawner ? new GitStarter(spawner) : undefined;
+}
+
+let starter: GitStarter | undefined;
+
+type Pending = {
+  cmd: string;
+  ownGroup: boolean;
+  signal: AbortSignal | undefined;
+  onAbort: () => void;
+  pid: number | undefined;
+  resolve: (stdout: string) => void;
+  reject: (error: Error) => void;
+};
+
+/** One starter process and the runs it holds; a later process shares none of them. */
+type Child = { process: HostChildProcess; runs: Map<number, Pending> };
+
+class GitStarter {
+  private child: Child | undefined;
+  private nextId = 0;
+
+  constructor(private readonly spawner: HostChildSpawner) {}
+
+  run(
+    file: string,
+    args: readonly string[],
+    options: GitRunOptions,
+    signal: AbortSignal | undefined,
+  ): Promise<string> {
+    return new Promise((resolve, reject) => {
+      this.child ??= this.spawn();
+      const child = this.child;
+      const id = ++this.nextId;
+      const send = (message: GitParentMessage) => child.process.postMessage(message);
+      const onAbort = () => send({ type: "abort", id });
+      send({ type: "run", id, file, args, ...options });
+      child.runs.set(id, {
+        cmd: [file, ...args].join(" "),
+        ownGroup: options.ownGroup,
+        signal,
+        onAbort,
+        pid: undefined,
+        resolve,
+        reject,
+      });
+      signal?.addEventListener("abort", onAbort, { once: true });
+    });
+  }
+
+  close(): void {
+    this.child?.process.kill();
+  }
+
+  private spawn(): Child {
+    const child: Child = { process: this.spawner.spawn(), runs: new Map() };
+    child.process.onMessage((message) => this.answer(child, message as GitChildMessage));
+    child.process.onExit(() => this.ended(child));
+    return child;
+  }
+
+  private answer(child: Child, message: GitChildMessage): void {
+    const run = child.runs.get(message.id);
+    if (!run) return;
+    if (message.type === "started") {
+      run.pid = message.pid;
+      return;
+    }
+    child.runs.delete(message.id);
+    run.signal?.removeEventListener("abort", run.onAbort);
+    if (message.type === "done") run.resolve(message.stdout);
+    else if (message.aborted && run.signal)
+      run.reject(Object.assign(abortError(run.signal), message.error.fields));
+    else run.reject(errorOf(message.error));
+  }
+
+  /**
+   * A run in flight fails and is never started again, since git may already
+   * have acted. Its git outlived the process that could stop it, so it is
+   * ended here.
+   */
+  private ended(child: Child): void {
+    if (this.child === child) this.child = undefined;
+    for (const run of child.runs.values()) {
+      run.signal?.removeEventListener("abort", run.onAbort);
+      if (run.pid !== undefined) {
+        try {
+          process.kill(run.ownGroup ? -run.pid : run.pid, "SIGTERM");
+        } catch {
+          // ESRCH: it has already ended.
+        }
+      }
+      const error = run.signal?.aborted
+        ? abortError(run.signal)
+        : Object.assign(new Error(`Command failed: ${run.cmd}\nThe process running git ended.`), {
+            code: null,
+            killed: false,
+            signal: null,
+          });
+      run.reject(Object.assign(error, { cmd: run.cmd, stdout: "", stderr: "" }));
+    }
+    child.runs.clear();
+  }
+}
+
+function errorOf({ name, message, fields }: GitFailure): Error {
+  const kinds: Record<string, ErrorConstructor> = { RangeError, TypeError };
+  const Kind = kinds[name] ?? Error;
+  return Object.assign(new Kind(message), fields);
 }
 
 function abortError(signal: AbortSignal): Error {

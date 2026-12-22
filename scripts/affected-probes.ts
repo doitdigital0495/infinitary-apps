@@ -46,6 +46,16 @@ export const LANE = [
 /** The probe files, by what they reach outside the code, with the paths each group watches. */
 export const PROBES = [
   {
+    why: "how long this runner's thread takes to start git: a timing reading",
+    files: ["src/core/workspace/gitProcess.cost.test.ts"],
+    paths: [
+      "src/core/workspace/gitProcess.ts",
+      "src/core/workspace/gitRun.ts",
+      "src/core/workspace/gitStarterProcess.ts",
+      "tests/helpers/gitStarterBundle.ts",
+    ],
+  },
+  {
     why: "work on another Mac: SSH, Remote Login and dns-sd stand-ins, the relay and the connection listener",
     files: [
       "src/core/devices/computerUpdate.test.ts",

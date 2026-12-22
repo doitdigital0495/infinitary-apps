@@ -11,6 +11,7 @@ import { fseventsdHelperPath } from "@core/placed/fseventsdAutoRestart";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { keepDataFolderPrivate } from "@core/storage/ownerOnly";
 import { configureWindowsGit, findWindowsGit } from "@core/windowsGit";
+import { installGitStarter } from "@core/workspace/gitProcess";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
@@ -228,6 +229,12 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
       "Infinitary Confirmation Check",
     ),
   );
+  // Git starts in a process of its own here too (`gitProcess.ts`).
+  installGitStarter(
+    // i18n-exempt: Electron utility process service name
+    createSetAsideProcessSpawner(join(mainDir, "gitStarterProcess.js"), "Infinitary Git"),
+  );
+
   const standbyLock = isolated
     ? undefined
     : nativeStandbyLock({

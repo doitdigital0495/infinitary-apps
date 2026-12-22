@@ -87,6 +87,9 @@ export default defineConfig({
           // The query process behind the `sql` read, also a utility process:
           // a runaway statement is stopped by killing it (src/core/sql/).
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),
+          // The process that starts git, so no start holds the main thread
+          // (src/core/workspace/gitProcess.ts).
+          gitStarterProcess: resolve(__dirname, "src/core/workspace/gitStarterProcess.ts"),
           diskVolumeProcess: resolve(__dirname, "src/core/placed/diskVolumeProcess.ts"),
           recordProcess: resolve(__dirname, "src/core/recordReads/recordProcess.ts"),
           // A worker thread, not a process: it checks the app's own source
