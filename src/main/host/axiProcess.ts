@@ -2,8 +2,8 @@ import type { HostChildProcess, HostChildSpawner } from "@core/host";
 import { utilityProcess } from "electron";
 
 /**
- * The process that runs one task command (`infinitary-browser-axi`,
- * docs/axi-commands.md "The channel"), as a utility process: axi-sdk-js
+ * A process that runs task commands (`infinitary-browser-axi`,
+ * docs/axi-commands.md "The command process"), one at a time, as a utility process: axi-sdk-js
  * writes `process.exitCode`, so it never runs in the app's own process, and
  * the packaged app's run-as-node fuse is off, so Node's own `fork` would
  * start the whole app. The entry is the built `axiProcess`

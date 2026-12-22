@@ -418,6 +418,21 @@ describe("the published views", () => {
     expect(order(view as typeof feed)).toEqual(order(feed));
   });
 
+  // INA-462: joining the composed task record, and the account names a query
+  // never asked for, took a week's usage past the 250 ms a panel's query has.
+  it("reads for a usage query only the usage rows, their tasks, and the names it asks for", () => {
+    const db = migratedFixture();
+    const tablesRead = (sql: string) =>
+      all<{ detail: string }>(db, `EXPLAIN QUERY PLAN ${sql}`)
+        .map((step) => /^(?:SCAN|SEARCH) (\S+)/.exec(step.detail)?.[1])
+        .filter((name) => name !== undefined);
+    expect(tablesRead("SELECT key, title, status, input FROM v_usage_v1")).toEqual(["u", "t"]);
+    expect(tablesRead("SELECT key, text FROM v_task_events_v1").sort()).toEqual(
+      ["e", "quota_snapshots", "quota_snapshots", "t"].sort(),
+    );
+    expect(tablesRead("SELECT account_label FROM v_usage_v1")).toContain("q");
+  });
+
   it("puts a view back on open when it drifted from views.ts", () => {
     const dir = tempDir();
     const first = openDatabase(dir);

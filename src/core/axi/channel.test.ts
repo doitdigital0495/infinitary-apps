@@ -19,6 +19,7 @@ import type { BrowsersCore } from "../browser/browserRecord";
 import type { BrowserAnswer } from "../browser/crewmateCommands";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { TaskFiles } from "../files/taskFiles";
+import type { HostChildSpawner } from "../host";
 import type { IntegrationAnswer, TaskIntegrations } from "../integrations";
 import { JobManager } from "../jobs/jobManager";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
@@ -98,6 +99,30 @@ function fetchRun(port: number, headers: Record<string, string>): Promise<string
     request.on("error", fail);
     request.end("tool=infinitary-browser-axi&arg=snapshot");
   });
+}
+
+/** The real command processes, with the id of each one started. */
+function countedSpawner(): HostChildSpawner & { started: (number | undefined)[] } {
+  const native = forkChildProcess(fixture.entry);
+  const started: (number | undefined)[] = [];
+  return {
+    started,
+    spawn: () => {
+      const child = native.spawn();
+      started.push(child.pid);
+      return child;
+    },
+  };
+}
+
+function alive(pid: number | undefined): boolean {
+  if (pid === undefined) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 describe("the task channel and the infinitary-browser-axi launcher", () => {
@@ -432,22 +457,10 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
 
   // INF-8835: a command process per ask cost waiting runs about four processors.
   // The wrapper's claims, receipts and peak requests are answered by the app itself; its other
-  // commands still run in a process of their own.
+  // commands still run in a command process.
   it("answers load claims, receipts and peak requests without a command process, with the words one would print", async () => {
-    let spawns = 0;
-    const native = forkChildProcess(fixture.entry);
-    const channel = await AxiChannel.open({
-      spawner: {
-        spawn: () => {
-          spawns++;
-          return native.spawn();
-        },
-      },
-      binDir: BIN_DIR,
-      version: "9.9.9-test",
-      keysDir: join(scratchDir("infinitary-axi-load-"), "task-channel"),
-    });
-    channels.push(channel);
+    const processes = countedSpawner();
+    const channel = await openChannel(undefined, undefined, processes);
     const claims: unknown[] = [];
     const receipts: unknown[] = [];
     const peaks: number[] = [];
@@ -548,12 +561,77 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
       "peak memory 3994 MiB measured of 512 MiB declared (estimated resident memory of the programs the run started, highest of 41 readings, one every 2 seconds)\n",
     );
     expect(peaks).toEqual([4242]);
-    expect(spawns).toBe(0);
+    expect(processes.started).toHaveLength(0);
     // The bare command, its help and anything else still run in a command process.
     const help = await load(["claim", "--help"]);
     expect(help.exitCode).toBe(0);
     expect(decode(help.stdout)).toMatchObject({ command: "claim" });
-    expect(spawns).toBe(1);
+    expect(processes.started).toHaveLength(1);
+  });
+
+  // INA-462: starting and ending a process per command held up the app's own thread.
+  it("runs commands one after another in one process, each reaching only its own task", async () => {
+    const processes = countedSpawner();
+    const channel = await openChannel(undefined, undefined, processes);
+    const first = standIn("First task");
+    const second = standIn("Second task");
+    const a = channel.grant("task-a", { browser: first });
+    const b = channel.grant("task-b", { browser: second });
+    const malformed = await shell(a, ["click"]);
+    expect(malformed.exitCode).toBe(2);
+    const opened = await shell(b, ["snapshot"]);
+    expect(opened.exitCode).toBe(0);
+    expect(opened.stdout).toContain("Second task");
+    expect(opened.stdout).not.toContain("VALIDATION_ERROR");
+    expect((await shell(a, ["snapshot"])).stdout).toContain("First task");
+    expect(first.calls.map((call) => call.op)).toEqual(["inspect"]);
+    expect(second.calls.map((call) => call.op)).toEqual(["inspect"]);
+    expect(processes.started).toHaveLength(1);
+  });
+
+  it("gives commands that run at once a process each, and stops every one when it closes", async () => {
+    const processes = countedSpawner();
+    const channel = await openChannel(undefined, undefined, processes);
+    const entered = [deferred<void>(), deferred<void>()];
+    const held = deferred<void>();
+    const running = ["First task", "Second task"].map((title, at) => {
+      const browser = standIn(title);
+      browser.inspect = async () => {
+        entered[at]?.resolve();
+        await held.promise;
+        return page(title, "Read the page.");
+      };
+      return shell(channel.grant(`task-${at}`, { browser }), ["snapshot"]);
+    });
+    await Promise.all(entered.map((command) => command.promise));
+    held.resolve();
+    const [a, b] = await Promise.all(running);
+    expect(a?.stdout).toContain("First task");
+    expect(b?.stdout).toContain("Second task");
+    expect(processes.started).toHaveLength(2);
+    channel.close();
+    for (const pid of processes.started) await expect.poll(() => alive(pid)).toBe(false);
+  });
+
+  it("ends the process of a command that ran out its time, and gives the next command a new one", async () => {
+    const processes = countedSpawner();
+    const channel = await openChannel(undefined, undefined, processes);
+    const entered = deferred<void>();
+    const never = standIn("Late task");
+    never.inspect = () => {
+      entered.resolve();
+      return new Promise(() => undefined);
+    };
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const late = shell(channel.grant("task-a", { browser: never }), ["snapshot"]);
+    await entered.promise;
+    vi.advanceTimersByTime(60_000);
+    vi.useRealTimers();
+    expect((await late).exitCode).toBe(1);
+    await expect.poll(() => alive(processes.started[0])).toBe(false);
+    const next = channel.grant("task-b", { browser: standIn("Next task") });
+    expect((await shell(next, ["snapshot"])).stdout).toContain("Next task");
+    expect(processes.started).toHaveLength(2);
   });
 
   it("counts the shell's limit from when the shell started, while that shell can still answer", async () => {

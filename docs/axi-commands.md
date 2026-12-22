@@ -43,11 +43,14 @@ Pi's own shell (`jobs/jobManager.ts`) and the Claude client, and so every comman
 A request names its task by its key alone: the app looks the key up by its digest, and a command reaches only the tools of the task whose key it holds; nothing in its arguments names a task.
 Anything on this Mac can reach a loopback port, a web page among them, so a request that names another host (a name rebound to this Mac) or carries an origin is refused before its key is read; the launcher sends neither.
 A task granted again keeps its key, so a shell already given it still answers, and the task's close revokes it and deletes its file.
-The app's quit stops every running command process and removes the keys; a heavy program already admitted by the native load wrapper is not a command process and keeps its group reservation.
+The app's quit stops every command process, running or waiting, and removes the keys; a heavy program already admitted by the native load wrapper is not a command process and keeps its group reservation.
 
 ## The command process
 
-axi-sdk-js writes `process.exitCode` and reads `process.argv`, so each command runs in a process of its own, never the app's: the host starts one per request (`src/core/axi/axiProcess.ts`, a utility process in the app through `HostCapabilities.axiProcess`, a plain `fork` in tests).
+axi-sdk-js writes `process.exitCode` and reads `process.argv`, so each command runs in a command process, never the app's, and alone in it while it runs (`src/core/axi/axiProcess.ts`, a utility process in the app through `HostCapabilities.axiProcess`, a plain `fork` in tests).
+A process that ended its command itself waits for the next one, whichever task's, because starting and ending a process holds up the app's own thread (`src/core/axi/commandProcesses.ts`): at most four wait, each for two minutes, and commands that run at once each get their own.
+A process that was stopped, or that ended before its command did, never runs another, and a command handed to a process that had ended while it waited starts once more in a new one.
+A process belongs to no task: every message names its run, so what one command asks for late is dropped instead of answered for the next command's task.
 The load wrapper's own `claim`, `receipt` and `peak` are the one exception: the host answers them itself with `answerTaskAxiCommand` (`src/core/axi/cli.ts`), which runs the same command table and prints the same words and exit codes without the SDK's dispatcher, because waiting runs ask often and a process per ask cost the processors the line was waiting for (INF-8835), and every started run asks for its peak as it ends.
 Their help, and every other command, still runs in a command process.
 It runs `runTaskAxiCli` (`src/core/axi/cli.ts`) over the command's table with what the shell passed, its home view naming the path the shell ran it from, and sends back what the command printed and its exit code.
@@ -189,7 +192,7 @@ It never sends anything itself.
 It uses the same launcher, but it enters through the connection's local door (`docs/connection.md`, "The local door"), never the task channel: the launcher reads the door's `address`, `pin` and `key` from `local-door/` in the data folder, `INFINITARY_DATA` or else the release's own (`~/Library/Application Support/infinitary` on a Mac, `$XDG_CONFIG_HOME/infinitary` or `~/.config/infinitary` on Linux), and posts to the door's `/command` path over TLS 1.3 with curl pinned to the door's key, the door's key in a header read from a file only this user can read.
 No door files mean the app is closed: it prints `NO_CHANNEL` and exits 1.
 A task's shell, which carries `INFINITARY_AXI_KEY`, is refused at once, and the door refuses the crew's programs even with that variable cleared: the command is never for the crew ("Never the crew's" below).
-The connection answers the path by the door's key alone, never from a web page, and the door runs each request in a command process of its own as the captain, the actor the window on this computer has (`AxiChannel.person`).
+The connection answers the path by the door's key alone, never from a web page, and the door runs each request in a command process as the captain, the actor the window on this computer has (`AxiChannel.person`).
 It sends no shell limit, start or id, so no answer is kept for a later command.
 The inbox's switch in Settings, Integrations, is the command's: off, every verb is refused with exit 1 and the notes stay (`docs/integrations.md`, "The inbox").
 

@@ -349,6 +349,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "watch answers what it has with its cursor; the next watch --after reads on",
     ),
   },
+  "src/core/axi/commandProcesses.ts": {
+    WAITING_MAX: physical(
+      "bounds idle memory alone, never a command: one past it still runs, and only its process ends with it",
+    ),
+  },
   "src/core/axi/channel.ts": {
     CAP_MARGIN_MS: physical("the op keeps running; the shell's next command gets its kept answer"),
     REQUEST_MAX: physical("refused in words: arguments too long; the 1 MiB bound is not named"),

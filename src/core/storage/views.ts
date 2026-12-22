@@ -53,11 +53,29 @@ const FIRSTMATE_TASK_ID = "firstmate";
 
 const SLOT_VALUES = "('premium', 'high', 'medium', 'low')";
 
+/**
+ * The task as its record holds it, written in place of this marker when the
+ * views are made: the composed record where the specification left the task
+ * row, or that row before then. Only a view reading a column that moved out
+ * of `tasks` names it: the composed record evaluates every task's shape and
+ * joins three more tables per row, so every other view reads `tasks` itself.
+ */
+// i18n-exempt: SQL, never shown
+const TASK_RECORD = "/* task record */";
+
 const LATEST_SNAPSHOT = "(SELECT MAX(id) FROM quota_snapshots)";
 
 /** What `fm_panel_names` reads: the latest quota reading's `panelSignInNames`. */
 // i18n-exempt: SQL, never shown to a person
 const PANEL_SIGN_IN_NAMES = `(SELECT json_extract(json, '$.panelSignInNames') FROM quota_snapshots WHERE id = ${LATEST_SNAPSHOT})`;
+
+/** Each account the latest quota reading names, once, by the name a panel reads. */
+// i18n-exempt: SQL, never shown to a person
+const ACCOUNT_LABELS = `  SELECT json_extract(p.value, '$.accountId') AS account_id,
+         MAX(json_extract(p.value, '$.panelAccountLabel')) AS label
+  FROM quota_snapshots q, json_each(q.json, '$.providers') p
+  WHERE q.id = ${LATEST_SNAPSHOT} AND json_extract(p.value, '$.accountId') IS NOT NULL
+  GROUP BY json_extract(p.value, '$.accountId')`;
 
 /**
  * `v_tasks_v1.basis`, written in place of this marker when the views are
@@ -197,7 +215,7 @@ export const PUBLISHED_VIEWS: readonly PublishedView[] = [
   t.started_at AS started_at,
   t.closed_at AS closed_at,
   ${BASIS_COLUMN} AS basis
-FROM tasks t
+FROM ${TASK_RECORD} t
 LEFT JOIN projects p ON p.id = t.project_id
 LEFT JOIN repos r ON r.id = t.repo_id
 LEFT JOIN routing_decisions d ON d.id = (
@@ -251,12 +269,12 @@ WHERE e.kind <> 'decided'`,
       "cache_write",
       "cost",
     ],
+    // The names are a scalar subquery over one materialized list: a query
+    // that never reads `account_label` builds no list and visits it for no
+    // row, which a join would, and one that does reads the quota reading
+    // once, never once per row.
     select: `WITH labels AS MATERIALIZED (
-  SELECT json_extract(p.value, '$.accountId') AS account_id,
-         MAX(json_extract(p.value, '$.panelAccountLabel')) AS label
-  FROM quota_snapshots q, json_each(q.json, '$.providers') p
-  WHERE q.id = ${LATEST_SNAPSHOT} AND json_extract(p.value, '$.accountId') IS NOT NULL
-  GROUP BY json_extract(p.value, '$.accountId')
+${ACCOUNT_LABELS}
 )
 SELECT
   u.id AS id,
@@ -268,15 +286,14 @@ SELECT
   t.activity AS activity,
   u.provider AS provider,
   u.model AS model,
-  l.label AS account_label,
+  (SELECT l.label FROM labels l WHERE l.account_id = u.account_id) AS account_label,
   u.input AS input,
   u.output AS output,
   u.cache_read AS cache_read,
   u.cache_write AS cache_write,
   u.cost AS cost
 FROM usage_events u
-LEFT JOIN tasks t ON t.id = u.task_id
-LEFT JOIN labels l ON l.account_id = u.account_id`,
+LEFT JOIN tasks t ON t.id = u.task_id`,
   },
   {
     // What `feed.recent` renders: the feed-worthy timeline rows, authored
@@ -293,7 +310,7 @@ LEFT JOIN labels l ON l.account_id = u.account_id`,
     ${PANEL_SIGN_IN_NAMES}) AS text,
   t.key AS task_key
 FROM task_events e
-JOIN tasks t ON t.id = e.task_id
+JOIN ${TASK_RECORD} t ON t.id = e.task_id
 WHERE e.feed = 1
 UNION ALL
 SELECT a.at AS at, a.kind AS kind, fm_panel_names(a.text, ${PANEL_SIGN_IN_NAMES}) AS text,
@@ -395,6 +412,49 @@ JOIN tasks t ON t.id = k.task_id
 LEFT JOIN projects p ON p.id = t.project_id`,
   },
 ];
+
+/** `v_usage_v1`'s columns that hold a usage row's own values. */
+const USAGE_LEDGER_COLUMNS: ReadonlySet<string> = new Set([
+  "id",
+  "at",
+  "task_id",
+  "provider",
+  "model",
+  "input",
+  "output",
+  "cache_read",
+  "cache_write",
+  "cost",
+]);
+
+/** `v_usage_v1`'s columns that hold the task row's value of the same name. */
+const USAGE_TASK_COLUMNS: ReadonlySet<string> = new Set(["key", "title", "status", "activity"]);
+
+/**
+ * A query answering one row that stays the same for as long as `v_usage_v1`
+ * answers these columns the same, far cheaper than the ledger's own scan; the
+ * query engine keeps an answer by it across commits that wrote something else
+ * (../sql/sqlEngine.ts). Undefined for a column it does not know, whose
+ * answers are then kept only until the next commit.
+ *
+ * The ledger is read by its newest id alone because its rows are only ever
+ * added (`UsageStore.record`): a writer that edits or deletes one must change
+ * this too.
+ */
+export function usageViewState(columns: ReadonlySet<string>): string | undefined {
+  const ofTask: string[] = [];
+  let labels = false;
+  for (const column of columns) {
+    if (USAGE_TASK_COLUMNS.has(column)) ofTask.push(column);
+    else if (column === "account_label") labels = true;
+    // A row count reads no column, which SQLite reports as an empty name.
+    else if (column !== "" && !USAGE_LEDGER_COLUMNS.has(column)) return undefined;
+  }
+  // i18n-exempt: SQL, never shown to a person
+  return `SELECT (SELECT MAX(id) FROM usage_events) AS ledger,
+  ${ofTask.length > 0 ? `(SELECT json_group_array(json_array(id, ${ofTask.sort().join(", ")})) FROM tasks)` : "NULL"} AS tasks,
+  ${labels ? `(SELECT json_group_array(json_array(account_id, label)) FROM (${ACCOUNT_LABELS}))` : "NULL"} AS labels`;
+}
 
 /**
  * The decision ledger's three old names (the primitives review, P6;
@@ -586,14 +646,7 @@ function publishedViews(db: SchemaReader): PublishedView[] {
   return PUBLISHED_VIEWS.map((view) => ({
     ...view,
     select: view.select
-      .replaceAll(
-        "FROM tasks t",
-        hasTable(db, "task_specifications") ? "FROM task_records t" : "FROM tasks t",
-      )
-      .replaceAll(
-        "JOIN tasks t",
-        hasTable(db, "task_specifications") ? "JOIN task_records t" : "JOIN tasks t",
-      )
+      .replace(TASK_RECORD, hasTable(db, "task_specifications") ? "task_records" : "tasks")
       .replace(BASIS_COLUMN, basis)
       .replace(
         DELIVERABLE_COLUMN,

@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import { constants, DatabaseSync, type StatementSync } from "node:sqlite";
 import type { SqlAnswer, SqlParam, SqlRefusal, SqlValue } from "@shared/personal/contracts";
 import { isPublishedView, SQL_LIMITS, type SqlRequest, sqlRefusal } from "@shared/sql";
-import { registerViewFunctions } from "../storage/views";
+import { registerViewFunctions, usageViewState } from "../storage/views";
 
 /**
  * The query engine behind the `sql` read (plugin data surface, Phase B). It
@@ -34,7 +35,10 @@ import { registerViewFunctions } from "../storage/views";
  * Liveness: an answer is kept per (views, sql, params) until `PRAGMA
  * data_version` moves - i.e. until any other connection commits - so the
  * re-read a subscriber's host runs after every app event costs a pragma
- * when nothing changed.
+ * when nothing changed. A query of `v_usage_v1` alone, whose scan of the
+ * ledger is the longest a panel runs, is kept past such a commit while what
+ * it reads is unchanged (`usageViewState`): the app commits about once a
+ * second, nearly always to something else.
  */
 
 const JSON_TABLE_FUNCTIONS: ReadonlySet<string> = new Set(["json_each", "json_tree"]);
@@ -47,6 +51,28 @@ const READ_ACTIONS: ReadonlySet<number> = new Set([
   constants.SQLITE_RECURSIVE,
 ]);
 
+/**
+ * What makes the same query over the same rows answer differently: such a
+ * query is kept only until the next commit, as a panel whose window moves
+ * with the clock relies on.
+ */
+const VARYING_FUNCTIONS: ReadonlySet<string> = new Set([
+  "current_date",
+  "current_time",
+  "current_timestamp",
+  "date",
+  "datetime",
+  "julianday",
+  "random",
+  "randomblob",
+  "strftime",
+  "time",
+  "timediff",
+  "unixepoch",
+]);
+
+const USAGE_VIEW = "v_usage_v1";
+
 const CACHE_ENTRIES = 64;
 
 const NOT_READONLY = sqlRefusal("sql_not_readonly", "only a read (one SELECT) is run");
@@ -56,13 +82,25 @@ type Denial = { kind: "write" } | { kind: "undeclared"; name: string };
 
 type Scratch = { db: DatabaseSync; declared: ReadonlySet<string> };
 
+/** What the scratch compile saw a query read: each view's columns, and whether it can vary by itself. */
+type Reads = { views: Map<string, Set<string>>; varies: boolean };
+
+type Kept = {
+  answer: SqlAnswer;
+  /** The data version this answer was last known to hold at. */
+  version: number;
+  /** The query that reads the state it holds for, and that state. */
+  state?: { sql: string; digest: string };
+};
+
 export class SqlEngine {
   private readonly db: DatabaseSync;
   /** While true the real connection's authorizer admits the engine's own statements. */
   private internal = true;
   private denial: Denial | null = null;
-  private dataVersion: number | null = null;
-  private readonly answers = new Map<string, SqlAnswer>();
+  private reads: Reads = { views: new Map(), varies: false };
+  /** Oldest use first. */
+  private readonly answers = new Map<string, Kept>();
   private readonly scratches = new Map<string, Scratch>();
   private readonly columnsOf = new Map<string, string[]>();
   private readonly now: () => number;
@@ -100,20 +138,41 @@ export class SqlEngine {
     const declared = [...new Set(request.views)].sort();
     const params = request.params ?? [];
     const version = this.pragmaDataVersion();
-    if (version !== this.dataVersion) {
-      this.dataVersion = version;
-      this.answers.clear();
-    }
     const key = JSON.stringify([declared, request.sql, params]);
     const kept = this.answers.get(key);
-    if (kept) return kept;
-    const answer = this.run(request.sql, params, declared);
+    this.answers.delete(key);
+    if (kept && this.holds(kept, version)) {
+      kept.version = version;
+      this.answers.set(key, kept);
+      return kept.answer;
+    }
+    const ran = this.run(request.sql, params, declared);
+    for (const [other, entry] of this.answers)
+      if (!entry.state && entry.version !== version) this.answers.delete(other);
     if (this.answers.size >= CACHE_ENTRIES) {
       const oldest = this.answers.keys().next().value;
       if (oldest !== undefined) this.answers.delete(oldest);
     }
-    this.answers.set(key, answer);
-    return answer;
+    this.answers.set(key, { ...ran, version });
+    return ran.answer;
+  }
+
+  private holds(kept: Kept, version: number): boolean {
+    if (kept.version === version) return true;
+    return kept.state !== undefined && this.digestOf(kept.state.sql) === kept.state.digest;
+  }
+
+  private digestOf(stateSql: string): string {
+    this.internal = true;
+    const row = this.db.prepare(stateSql).get();
+    return createHash("sha256").update(JSON.stringify(row)).digest("base64");
+  }
+
+  /** The state query the proven query's answer can be kept by, where it has one. */
+  private stateSql(): string | undefined {
+    const { views, varies } = this.reads;
+    const columns = views.get(USAGE_VIEW);
+    return columns && views.size === 1 && !varies ? usageViewState(columns) : undefined;
   }
 
   private pragmaDataVersion(): number {
@@ -122,17 +181,23 @@ export class SqlEngine {
     return row.data_version;
   }
 
-  private run(sql: string, params: SqlParam[], declared: string[]): SqlAnswer {
+  private run(sql: string, params: SqlParam[], declared: string[]): Pick<Kept, "answer" | "state"> {
     const started = this.now();
     const proof = this.prove(sql, declared);
-    if (proof) return proof;
+    if (proof) return { answer: proof };
+
+    // Read before the rows: a commit between the two then leaves an older
+    // state beside newer rows, which only runs the query once more. The other
+    // way round would keep older rows under the newer state.
+    const stateSql = this.stateSql();
+    const state = stateSql ? { sql: stateSql, digest: this.digestOf(stateSql) } : undefined;
 
     // Armed from compile through the last row: SQLite re-compiles a
     // statement mid-step when the schema moved, and asks again when it does.
     this.internal = false;
     this.denial = null;
     try {
-      return this.execute(sql, params, declared, started);
+      return { answer: this.execute(sql, params, declared, started), ...(state ? { state } : {}) };
     } finally {
       this.internal = true;
     }
@@ -207,6 +272,7 @@ export class SqlEngine {
   private prove(sql: string, declared: string[]): SqlRefusal | null {
     const scratch = this.scratchFor(declared);
     this.denial = null;
+    this.reads = { views: new Map(), varies: false };
     try {
       // A read answers with columns. A statement with none - VACUUM is one,
       // and it never meets the authorizer - is not a read, whatever it is.
@@ -248,17 +314,26 @@ export class SqlEngine {
       db.exec(`CREATE TABLE ${quoted(name)} (${columns})`);
     }
     const allowed: ReadonlySet<string> = new Set(published);
-    db.setAuthorizer((action, table, _column, database) => {
+    db.setAuthorizer((action, table, column, database) => {
       if (action === constants.SQLITE_READ) {
         // A read with no schema is of the query's own CTE (`count(*)` over
         // one reports it); a table always belongs to a schema.
         if (database === null) return constants.SQLITE_OK;
-        if (table !== null && (allowed.has(table) || JSON_TABLE_FUNCTIONS.has(table))) {
+        if (table !== null && allowed.has(table)) {
+          const columns = this.reads.views.get(table) ?? new Set();
+          this.reads.views.set(table, columns.add(column ?? ""));
           return constants.SQLITE_OK;
         }
+        if (table !== null && JSON_TABLE_FUNCTIONS.has(table)) return constants.SQLITE_OK;
         this.denial ??= { kind: "undeclared", name: table ?? "?" };
         return constants.SQLITE_DENY;
       }
+      // A function's name comes where a read's column does.
+      if (
+        action === constants.SQLITE_FUNCTION &&
+        VARYING_FUNCTIONS.has(column?.toLowerCase() ?? "")
+      )
+        this.reads.varies = true;
       if (READ_ACTIONS.has(action)) return constants.SQLITE_OK;
       this.denial ??= { kind: "write" };
       return constants.SQLITE_DENY;

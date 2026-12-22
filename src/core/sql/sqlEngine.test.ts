@@ -4,6 +4,8 @@ import { SQL_LIMITS, type SqlRequest } from "@shared/sql";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AppDatabase, openDatabase } from "../storage/db";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import { SqlEngine } from "./sqlEngine";
 
 /**
@@ -49,6 +51,28 @@ function rows(answer: SqlAnswer): SqlRows {
 
 function refusal(answer: SqlAnswer): string {
   return "refused" in answer ? answer.refused : "answered";
+}
+
+/** A task that spent on an account the latest quota reading names. */
+function seedUsageTask(): void {
+  const tasks = new TaskService({ db: core, repos: { get: () => undefined }, strict: true });
+  seedTask(tasks, { id: "t-build", title: "Build the export", status: "completed" });
+  nameAccount("Account 1");
+  recordUsage(40);
+}
+
+function recordUsage(input: number): void {
+  core
+    .prepare(
+      "INSERT INTO usage_events (task_id, account_id, provider, model, input, output, at) VALUES ('t-build', 'acct_7f3', 'anthropic', 'claude-fable-5-1', ?, 1, 3000)",
+    )
+    .run(input);
+}
+
+function nameAccount(panelAccountLabel: string): void {
+  core
+    .prepare("INSERT INTO quota_snapshots (generated_at, fetched_at, json) VALUES ('x', 1, ?)")
+    .run(JSON.stringify({ providers: [{ accountId: "acct_7f3", panelAccountLabel }] }));
 }
 
 describe("the sql engine", () => {
@@ -173,5 +197,65 @@ describe("the sql engine", () => {
     const after = ask(sql);
     expect(after).not.toBe(first);
     expect(rows(after).rows).toEqual([{ n: 3 }]);
+  });
+
+  // INA-462: the app commits about once a second, nearly always to something
+  // else, and each commit made every usage panel scan the whole ledger again.
+  it("keeps a usage answer across commits that change nothing it reads", () => {
+    seedUsageTask();
+    const sql = "SELECT title, account_label, SUM(input) AS input FROM v_usage_v1 GROUP BY id";
+    const first = ask(sql);
+    expect(rows(first).rows).toContainEqual({
+      title: "Build the export",
+      account_label: "Account 1",
+      input: 40,
+    });
+    core.prepare("UPDATE cards SET title = 'Other' WHERE id = 'c1'").run();
+    expect(ask(sql)).toBe(first);
+    core.prepare("UPDATE tasks SET activity = 'running' WHERE id = 't-build'").run();
+    expect(ask(sql)).toBe(first);
+  });
+
+  it("answers a usage query afresh once anything it reads changed", () => {
+    seedUsageTask();
+    const sql =
+      "SELECT title, status, activity, account_label, input FROM v_usage_v1 WHERE task_id = 't-build'";
+    const read = () => rows(ask(sql)).rows;
+    const row = {
+      title: "Build the export",
+      status: "active",
+      activity: "idle",
+      account_label: "Account 1",
+      input: 40,
+    };
+    expect(read()).toEqual([row]);
+    core.prepare("UPDATE tasks SET title = 'Ship the export' WHERE id = 't-build'").run();
+    expect(read()).toEqual([{ ...row, title: "Ship the export" }]);
+    core.prepare("UPDATE tasks SET activity = 'running' WHERE id = 't-build'").run();
+    const running = { ...row, title: "Ship the export", activity: "running" };
+    expect(read()).toEqual([running]);
+    nameAccount("Account 2");
+    expect(read()).toEqual([{ ...running, account_label: "Account 2" }]);
+    recordUsage(5);
+    expect(read()).toEqual([
+      { ...running, account_label: "Account 2" },
+      { ...running, account_label: "Account 2", input: 5 },
+    ]);
+  });
+
+  it("runs a query that reads the clock, or another view, again after any commit", () => {
+    seedUsageTask();
+    const varying = [
+      "SELECT COUNT(*) AS n FROM v_usage_v1 WHERE at < unixepoch() * 1000",
+      "SELECT COUNT(*) AS n FROM v_usage_v1 WHERE at < strftime('%s', 'now') * 1000",
+      "SELECT COUNT(*) AS n, CURRENT_TIMESTAMP AS t FROM v_usage_v1",
+      "SELECT u.input, t.status FROM v_usage_v1 u JOIN v_tasks_v1 t ON t.task_id = u.task_id",
+    ];
+    const first = varying.map((sql) => ask(sql, ["v_usage_v1", "v_tasks_v1"]));
+    for (const answer of first) rows(answer);
+    core.prepare("UPDATE cards SET title = 'Other' WHERE id = 'c1'").run();
+    varying.forEach((sql, at) => {
+      expect(ask(sql, ["v_usage_v1", "v_tasks_v1"]), sql).not.toBe(first[at]);
+    });
   });
 });
