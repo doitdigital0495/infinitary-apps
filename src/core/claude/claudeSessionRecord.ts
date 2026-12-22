@@ -218,20 +218,16 @@ export class ClaudeSessionRecord {
 
   private inputEntry(sessionId: string, uuid: string): SessionRecordEntry | undefined {
     const { entries, byUuid } = this.store.index(sessionId);
-    return (
-      byUuid.get(uuid) ??
-      entries.findLast(
-        (entry) =>
-          entry.type === "attachment" &&
-          (entry.attachment as { source_uuid?: unknown } | undefined)?.source_uuid === uuid,
-      )
-    );
+    return byUuid.get(uuid) ?? entries.findLast((entry) => attaches(entry, uuid));
   }
 
   async hasRecordedInput(sessionId: string, uuid: string): Promise<boolean> {
     try {
       await this.bringUp(sessionId);
-      return this.inputEntry(sessionId, uuid) !== undefined;
+      // Only a seat's entries are held parsed (`readAhead`); any other session's copy is searched.
+      if (this.store.holdsParsed(sessionId)) return this.inputEntry(sessionId, uuid) !== undefined;
+      const names = (entry: SessionRecordEntry) => entry.uuid === uuid || attaches(entry, uuid);
+      return this.store.find(sessionId, uuid, names) !== undefined;
     } catch (caught) {
       this.note(String(caught));
       return false;
@@ -284,15 +280,15 @@ export class ClaudeSessionRecord {
    * when the session never fell back.
    */
   swappedFrom(sessionId: string): string | undefined {
-    const entry = this.store
-      .entries(sessionId)
-      .find(
-        (each) =>
-          each.type === "system" &&
-          each.subtype === "model_refusal_fallback" &&
-          each.scope !== "local" &&
-          typeof each.originalModel === "string",
-      );
+    const entry = this.store.find(
+      sessionId,
+      "model_refusal_fallback",
+      (each) =>
+        each.type === "system" &&
+        each.subtype === "model_refusal_fallback" &&
+        each.scope !== "local" &&
+        typeof each.originalModel === "string",
+    );
     return entry ? (entry.originalModel as string) : undefined;
   }
 
@@ -323,6 +319,14 @@ export class ClaudeSessionRecord {
       this.note(`the transcript copy failed: ${String(caught)}`);
     }
   }
+}
+
+/** Whether an entry records a steer folded into a running turn, sent under `uuid`. */
+function attaches(entry: SessionRecordEntry, uuid: string): boolean {
+  return (
+    entry.type === "attachment" &&
+    (entry.attachment as { source_uuid?: unknown } | undefined)?.source_uuid === uuid
+  );
 }
 
 export function sha256(text: string): string {

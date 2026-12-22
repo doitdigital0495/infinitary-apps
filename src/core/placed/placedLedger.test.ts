@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -55,6 +55,56 @@ describe("a placed task's kept answers", () => {
     writeFileSync(calls, `${JSON.stringify(answered)}\n`);
     expect(ledger.answered(answered.callId)).toEqual(answered);
     expect(ledger.lines()).toEqual([answered]);
+  });
+
+  // The home held every live task's kept answers in memory, over 400 MB of
+  // them; an answer now stays in its file until its call is asked again.
+  it("answers a call asked again from its file, whichever way that file was left", () => {
+    const dir = scratchDir("placed-ledger-");
+    const calls = join(dir, "calls.jsonl");
+    const read: CallLine = {
+      callId: 'read "footer"\n',
+      channel: "inf:work:tasks",
+      after: 5,
+      // It names another call the way its own line does, and is longer than one read of the file.
+      answer: { callId: answered.callId, text: "Naïve résumé — ✓ ".repeat(80_000) },
+    };
+    const report: CallLine = {
+      callId: "report-1",
+      channel: "inf:work:report",
+      after: 6,
+      answer: null,
+      report: { text: "The footer holds.", summary: "Held." },
+    };
+    writeFileSync(calls, `${JSON.stringify(refused)}\n{"callId":"cut","chan`);
+    const ledger = new PlacedLedger(dir);
+    for (const line of [read, answered, report]) ledger.keep(line);
+    // Another run kept one more, and a stop cut that line's newline alone.
+    appendFileSync(calls, JSON.stringify({ ...report, callId: "report-2" }));
+    for (const each of [ledger, new PlacedLedger(dir)]) {
+      expect(each.answered(read.callId)).toEqual(read);
+      // Kept twice, a call has its newest answer.
+      expect(each.answered(answered.callId)).toEqual(answered);
+      expect(each.answered(report.callId)).toEqual(report);
+      expect(each.answered("cut")).toBeUndefined();
+    }
+    expect(new PlacedLedger(dir).answered("report-2")).toEqual({ ...report, callId: "report-2" });
+    // Only its file holds an answer: what the file says now is what a call gets.
+    const cleared = { ...answered, answer: { ok: false } };
+    writeFileSync(calls, `${JSON.stringify(cleared)}\n`);
+    expect(ledger.answered(answered.callId)).toEqual(cleared);
+  });
+
+  // Read as never answered, the call would be done a second time.
+  it("fails a call it knows it answered when its file no longer holds the answer", () => {
+    const dir = scratchDir("placed-ledger-");
+    const ledger = new PlacedLedger(dir);
+    ledger.keep(answered);
+    rmSync(join(dir, "calls.jsonl"));
+    expect(() => ledger.answered(answered.callId)).toThrow(
+      "can no longer read the answer it kept for this call",
+    );
+    expect(ledger.answered("never-asked")).toBeUndefined();
   });
 
   // Windows has no write-only file, and root reads any file.

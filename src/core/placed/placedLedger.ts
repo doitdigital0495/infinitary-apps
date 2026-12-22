@@ -53,8 +53,12 @@ const callLineSchema = z.object({
 export type BrowserRevocation = { device: string; token: string; pageUnknown?: true };
 
 export class PlacedLedger {
-  /** `calls.jsonl` by call id, read once at first use. */
-  private calls: Map<string, CallLine> | undefined;
+  /**
+   * The call ids `calls.jsonl` answers, read once at first use. The answers
+   * stay on disk: held in memory, those of every live task took hundreds of
+   * megabytes of the main thread's heap.
+   */
+  private answeredIds: Set<string> | undefined;
   /** `begun.jsonl`, read once at the first change. */
   private begun: Set<string> | undefined;
   private readonly callLog: AppendLog;
@@ -150,25 +154,35 @@ export class PlacedLedger {
       : undefined;
   }
 
+  /** The answer kept for a call, read from `calls.jsonl` each time it is asked for. */
   answered(callId: string): CallLine | undefined {
-    return this.read().get(callId);
+    if (!this.ids().has(callId)) return undefined;
+    const line = this.callLog
+      .readHolding(callId, callLineOf)
+      .findLast((each) => each.callId === callId);
+    // Read as never answered, the call would be done a second time.
+    if (!line) throw new Error(`${HOME.The} can no longer read the answer it kept for this call.`);
+    return line;
   }
 
   /** Every answer kept, in the order they were first kept. */
   lines(): CallLine[] {
-    return [...this.read().values()];
+    const calls = new Map(this.callLog.read(callLineOf).map((line) => [line.callId, line]));
+    this.answeredIds = new Set(calls.keys());
+    return [...calls.values()];
   }
 
   /** Kept before it is returned, so a callback asked again is answered from here. */
   keep(line: CallLine): void {
-    const calls = this.read();
+    // Read before the append: a file that cannot be read takes no line.
+    const ids = this.ids();
     this.callLog.append([line]);
-    calls.set(line.callId, line);
+    ids.add(line.callId);
   }
 
-  /** `calls.jsonl` was rewritten in place: it is read again at its next use. */
+  /** `calls.jsonl` was rewritten in place: its ids are read again at their next use. */
   reread(): void {
-    this.calls = undefined;
+    this.answeredIds = undefined;
   }
 
   /** Synced before a non-repeatable change; a cut answer must never repeat its effect. */
@@ -195,17 +209,15 @@ export class PlacedLedger {
     this.begun.add(callId);
   }
 
-  private read(): Map<string, CallLine> {
-    if (this.calls) return this.calls;
-    const calls = new Map<string, CallLine>();
-    for (const call of this.callLog.read((value) => {
-      const parsed = callLineSchema.safeParse(value);
-      return parsed.success ? (parsed.data as CallLine) : undefined;
-    }))
-      calls.set(call.callId, call);
-    this.calls = calls;
-    return calls;
+  private ids(): Set<string> {
+    this.answeredIds ??= new Set(this.callLog.read((value) => callLineOf(value)?.callId));
+    return this.answeredIds;
   }
+}
+
+function callLineOf(value: unknown): CallLine | undefined {
+  const parsed = callLineSchema.safeParse(value);
+  return parsed.success ? (parsed.data as CallLine) : undefined;
 }
 
 /** The words of a report, kept with its answer so a restart here gives its turn them again. */
