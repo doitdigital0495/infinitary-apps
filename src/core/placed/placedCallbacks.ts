@@ -5,6 +5,7 @@ import type { InvokeRequest, WorkInvokeChannel } from "@shared/ipc";
 import { withAppToolWords } from "../axi/appToolWords";
 import { type FilePiece, writePiece } from "../files/pieces";
 import { isIntegrationAnswer } from "../integrations";
+import { shownToOlder } from "../integrations/listedActions";
 import { cardMutationText } from "../orchestrator/cardMutationText";
 import { type AppPaths, crewmateCardPicturesDir, crewmateHandoverDir } from "../paths";
 import { keepContentFile } from "../pi/cardImages";
@@ -202,7 +203,9 @@ async function answerInWords(
       const { input } = request as InvokeRequest<"inf:work:integrations">[0];
       const integrations = callbacks?.integrations ?? missing();
       if (input.name === undefined) return { data: { integrations: await integrations.list() } };
-      const shown = await integrations.show(input.name);
+      const shown = input.short
+        ? await integrations.show(input.name, undefined, input.action)
+        : await shownToOlder(integrations, input.name);
       return isIntegrationAnswer(shown) ? shown : { data: shown };
     }
     case "inf:work:use-integration": {

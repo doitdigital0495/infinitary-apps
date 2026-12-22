@@ -6148,6 +6148,8 @@
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s 个操作</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">查找操作</string>
+    <string name="settingsIntegrationsActionNoMatch">没有与“%1$s”匹配的操作。</string>
     <string name="settingsIntegrationsActionsLabel">%1$s 的操作</string>
     <string name="settingsIntegrationsAs">以 %1$s 身份</string>
     <string name="settingsIntegrationsAskerLine">%1$s 询问：Infinitary 不再询问；在读取或更改他人拥有或可见的内容之前，%1$s 会询问你。</string>
@@ -6160,6 +6162,17 @@
     <string name="settingsIntegrationsConnectionsTitle">连接</string>
     <string name="settingsIntegrationsCopying">正在复制...</string>
     <string name="settingsIntegrationsData">数据</string>
+    <string name="settingsIntegrationsGroupChange">更改</string>
+    <string name="settingsIntegrationsGroupChoice">%1$s 中所有操作的规则</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="other">%2$s，%1$s 个操作</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">按操作</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="other">%1$s 项已关闭</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">读取</string>
+    <string name="settingsIntegrationsGroupSend">发送</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">大副所在的电脑。每台电脑上的大副和船员都通过这里的登录访问 %2$s。</item>
     </plurals>
@@ -6186,7 +6199,10 @@
     <string name="settingsIntegrationsRenameSave">保存</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s，已折叠</string>
     <string name="settingsIntegrationsRowExpanded">%1$s，已展开</string>
+    <string name="settingsIntegrationsRuleAllowed">始终允许</string>
     <string name="settingsIntegrationsRuleAsker">%1$s 询问</string>
+    <string name="settingsIntegrationsRuleAsks">询问你</string>
+    <string name="settingsIntegrationsRuleNever">关闭</string>
     <string name="settingsIntegrationsRuleNote">选择“询问你”或“始终允许”</string>
     <string name="settingsIntegrationsRuleNoteAsker">选择“询问你”或“%1$s 询问”</string>
     <string name="settingsIntegrationsRuleOff">打开此操作后才能更改它的批准方式</string>

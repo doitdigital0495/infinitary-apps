@@ -76,7 +76,7 @@ function isAmbiguousShutdownExit(code: number | null): boolean {
  */
 export type PanelRuntimeIntegrations = {
   list: () => Promise<unknown>;
-  show: (name: string) => Promise<unknown>;
+  show: (name: string, action?: string) => Promise<unknown>;
   call: (name: string, action: string, input: unknown) => Promise<unknown>;
 };
 
@@ -500,7 +500,11 @@ class Runtime implements PanelRuntime {
             return;
           }
           if (op === "integrations.list") reply(true, await reach.list());
-          else if (op === "integrations.show") reply(true, await reach.show(String(first)));
+          else if (op === "integrations.show")
+            reply(
+              true,
+              await reach.show(String(first), typeof second === "string" ? second : undefined),
+            );
           else reply(true, await reach.call(String(first), String(second), input[2] ?? {}));
           return;
         }

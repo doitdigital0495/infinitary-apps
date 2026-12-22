@@ -7203,6 +7203,8 @@
         <item quantity="many">%1$s إجراءً</item>
         <item quantity="other">%1$s إجراء</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">العثور على إجراء</string>
+    <string name="settingsIntegrationsActionNoMatch">لا يطابق أي إجراء «%1$s».</string>
     <string name="settingsIntegrationsActionsLabel">إجراءات %1$s</string>
     <string name="settingsIntegrationsAs">باسم %1$s</string>
     <string name="settingsIntegrationsAskerLine">يسأل %1$s: لا يسأل Infinitary؛ يسأل %1$s قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.</string>
@@ -7215,6 +7217,27 @@
     <string name="settingsIntegrationsConnectionsTitle">الاتصالات</string>
     <string name="settingsIntegrationsCopying">جارٍ النسخ...</string>
     <string name="settingsIntegrationsData">البيانات</string>
+    <string name="settingsIntegrationsGroupChange">تغيير</string>
+    <string name="settingsIntegrationsGroupChoice">القاعدة لكل إجراءات %1$s</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="zero">%2$s، %1$s إجراء</item>
+        <item quantity="one">%2$s، %1$s إجراء</item>
+        <item quantity="two">%2$s، %1$s إجراءان</item>
+        <item quantity="few">%2$s، %1$s إجراءات</item>
+        <item quantity="many">%2$s، %1$s إجراءً</item>
+        <item quantity="other">%2$s، %1$s إجراء</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">لكل إجراء</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="zero">%1$s متوقفة</item>
+        <item quantity="one">%1$s متوقف</item>
+        <item quantity="two">%1$s متوقفان</item>
+        <item quantity="few">%1$s متوقفة</item>
+        <item quantity="many">%1$s متوقفًا</item>
+        <item quantity="other">%1$s متوقف</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">قراءة</string>
+    <string name="settingsIntegrationsGroupSend">إرسال</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="zero">حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$s عبر تسجيلات الدخول هذه.</item>
         <item quantity="one">حاسوب نائب القبطان. يصل نائب القبطان والطاقم على كل حاسوب إلى %2$s عبر تسجيل الدخول هذا.</item>
@@ -7246,7 +7269,10 @@
     <string name="settingsIntegrationsRenameSave">حفظ</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s، مطوي</string>
     <string name="settingsIntegrationsRowExpanded">%1$s، موسَّع</string>
+    <string name="settingsIntegrationsRuleAllowed">مسموح دائمًا</string>
     <string name="settingsIntegrationsRuleAsker">يسأل %1$s</string>
+    <string name="settingsIntegrationsRuleAsks">يسألك</string>
+    <string name="settingsIntegrationsRuleNever">متوقف</string>
     <string name="settingsIntegrationsRuleNote">اختر «يسألك» أو «مسموح دائمًا»</string>
     <string name="settingsIntegrationsRuleNoteAsker">اختر «يسألك» أو «يسأل %1$s»</string>
     <string name="settingsIntegrationsRuleOff">شغّل الإجراء لتغيير موافقته</string>

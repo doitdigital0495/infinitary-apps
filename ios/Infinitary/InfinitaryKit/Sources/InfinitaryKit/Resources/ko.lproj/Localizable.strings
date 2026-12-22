@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "이미지 생성";
 "settingsImageGenerationIntro" = "선원은 아이콘, 스프라이트, 일러스트처럼 작업에 그림이 필요할 때 이 목록으로 그림을 만들어요.";
 "settingsImageGenerationSaveFailed" = "이미지 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.";
+"settingsIntegrationsActionFind" = "동작 찾기";
+"settingsIntegrationsActionNoMatch" = "“%1$@”와(과) 일치하는 동작이 없어요.";
 "settingsIntegrationsActionsLabel" = "%1$@ 동작";
 "settingsIntegrationsAs" = "%1$@ 계정으로";
 "settingsIntegrationsAskerLine" = "%1$@에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 %1$@에서 물어봐요.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "연결";
 "settingsIntegrationsCopying" = "복사 중...";
 "settingsIntegrationsData" = "데이터";
+"settingsIntegrationsGroupChange" = "변경";
+"settingsIntegrationsGroupChoice" = "%1$@의 모든 동작에 대한 규칙";
+"settingsIntegrationsGroupMixed" = "동작별";
+"settingsIntegrationsGroupRead" = "읽기";
+"settingsIntegrationsGroupSend" = "보내기";
 "settingsIntegrationsHomeLineNone" = "일등항해사의 컴퓨터예요.";
 "settingsIntegrationsIntro" = "일등항해사와 선원들이 프로젝트 밖에서 닿을 수 있는 곳, 그리고 각 컴퓨터가 프로젝트가 있는 곳에 닿는 방법이에요.";
 "settingsIntegrationsMcpAdd" = "MCP 서버";
@@ -5547,9 +5554,12 @@
 "settingsIntegrationsRenameSave" = "저장";
 "settingsIntegrationsRowCollapsed" = "%1$@, 접힘";
 "settingsIntegrationsRowExpanded" = "%1$@, 펼쳐짐";
+"settingsIntegrationsRuleAllowed" = "항상 허용됨";
 "settingsIntegrationsRuleAsker" = "%1$@에서 물어봄";
-"settingsIntegrationsRuleNote" = "“매번 물어봄” 또는 “항상 허용” 중에서 고르세요";
-"settingsIntegrationsRuleNoteAsker" = "“매번 물어봄” 또는 “%1$@에서 물어봄” 중에서 고르세요";
+"settingsIntegrationsRuleAsks" = "묻기";
+"settingsIntegrationsRuleNever" = "꺼짐";
+"settingsIntegrationsRuleNote" = "“묻기” 또는 “항상 허용됨” 중에서 고르세요";
+"settingsIntegrationsRuleNoteAsker" = "“묻기” 또는 “%1$@에서 물어봄” 중에서 고르세요";
 "settingsIntegrationsRuleOff" = "승인 방식을 바꾸려면 동작을 켜세요";
 "settingsIntegrationsRunsAt" = "%1$@ 실행";
 "settingsIntegrationsSignInAgain" = "다시 로그인";

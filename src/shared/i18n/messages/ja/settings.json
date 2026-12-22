@@ -1097,6 +1097,8 @@
     "plural": "count",
     "other": "{count}件の操作"
   },
+  "settingsIntegrationsActionFind": "操作を探す",
+  "settingsIntegrationsActionNoMatch": "「{query}」に一致する操作はありません。",
   "settingsIntegrationsActionsLabel": "{name} の操作",
   "settingsIntegrationsAs": "{account} として",
   "settingsIntegrationsAskerLine": "{asker} が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に {asker} が確認します。",
@@ -1109,6 +1111,19 @@
   "settingsIntegrationsConnectionsTitle": "接続",
   "settingsIntegrationsCopying": "コピー中...",
   "settingsIntegrationsData": "データ",
+  "settingsIntegrationsGroupChange": "変更",
+  "settingsIntegrationsGroupChoice": "{group} のすべての操作のルール",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "other": "{group}、{count} 件の操作"
+  },
+  "settingsIntegrationsGroupMixed": "操作ごと",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "other": "{count} 件オフ"
+  },
+  "settingsIntegrationsGroupRead": "読み取り",
+  "settingsIntegrationsGroupSend": "送信",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "一等航海士のコンピュータです。どのコンピュータの一等航海士と乗組員も、このサインインで {hosts} に届きます。"
@@ -1136,7 +1151,10 @@
   "settingsIntegrationsRenameSave": "保存",
   "settingsIntegrationsRowCollapsed": "{name}、折りたたみ",
   "settingsIntegrationsRowExpanded": "{name}、展開",
+  "settingsIntegrationsRuleAllowed": "常に許可",
   "settingsIntegrationsRuleAsker": "{asker} が確認",
+  "settingsIntegrationsRuleAsks": "確認する",
+  "settingsIntegrationsRuleNever": "オフ",
   "settingsIntegrationsRuleNote": "「確認する」か「常に許可」を選択",
   "settingsIntegrationsRuleNoteAsker": "「確認する」か「{asker} が確認」を選択",
   "settingsIntegrationsRuleOff": "承認方法を変更するには、操作をオンにしてください",

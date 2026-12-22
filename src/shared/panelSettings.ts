@@ -123,6 +123,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "delete-outside": { unreadable: "names" },
   "integration-settings": { unreadable: "names" },
   "integration-action-rule": { unreadable: "names" },
+  "integration-action-rules": { unreadable: "names" },
   hooks: { unreadable: "names" },
   "integration-key": { unreadable: "act" },
   "integration-check": { unreadable: "names" },

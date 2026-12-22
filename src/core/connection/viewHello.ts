@@ -22,6 +22,7 @@ import {
   EBOEKHOUDEN_INTEGRATION,
   FORGE_COMMIT_IDENTITY,
   HOME_ADDED_ADDRESSES,
+  INTEGRATION_ACTION_GROUPS,
   INTEGRATION_RUNS_AT,
   MCP_COMMAND_EDIT,
   MOLLIE_CONNECTOR,
@@ -172,6 +173,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
     // Original MCP tool identity on startsOff actions, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, MOLLIE_CONNECTOR) ? [] : ["actionTool"]),
+    // An action's group and that it starts off, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, INTEGRATION_ACTION_GROUPS) ? [] : ["actionGroup"]),
     // The read-only Bank integration kind, which an older desktop view's closed kind list cannot read.
     // Phones decode `kind` as an open string and only list phone-specific changes in `hello.changes`.
     ...(isPhoneSystem(hello.system) || listsChange(hello.changes, BANK_INTEGRATION)

@@ -1,4 +1,10 @@
-import type { IntegrationActionSpec, IntegrationAnswer, IntegrationBinding } from "./binding";
+import type {
+  IntegrationActionSpec,
+  IntegrationAnswer,
+  IntegrationBinding,
+  IntegrationConnection,
+} from "./binding";
+import { carriedNames, settledNames } from "./splitActions";
 import type { IntegrationSettingsStore } from "./store";
 
 /**
@@ -11,8 +17,18 @@ import type { IntegrationSettingsStore } from "./store";
 type PlaceRow = {
   ref: string;
   binding: Pick<IntegrationBinding, "asksItself">;
-  connection: { actions: readonly IntegrationActionSpec[] };
+  connection: Pick<IntegrationConnection, "actions" | "splits">;
 };
+
+/** The row's Asks you list, an old broad name standing for the actions it was split into. */
+const chosenHere = (
+  store: IntegrationSettingsStore,
+  row: PlaceRow,
+  names: readonly string[] = [],
+): string[] =>
+  row.connection.splits
+    ? carriedNames(names, row.connection, store.splitSettled()[row.ref]?.asks)
+    : [...names];
 
 /**
  * The action starts at Always allowed with the place asking instead, and
@@ -26,34 +42,38 @@ export function placeAsks(
 ): boolean {
   if (!row.binding.asksItself?.effects.includes(spec.effect)) return false;
   const chosen = store.chosenAsks();
-  return chosen !== undefined && !chosen[row.ref]?.includes(spec.name);
+  return chosen !== undefined && !chosenHere(store, row, chosen[row.ref]).includes(spec.name);
 }
 
-/** Keep or drop the person's own Asks you on an action that would start at the place asking. */
+/** Keep or drop the person's own Asks you on actions that would start at the place asking. */
 export function chooseAsks(
   store: IntegrationSettingsStore,
   row: PlaceRow,
-  spec: IntegrationActionSpec,
+  specs: readonly IntegrationActionSpec[],
   asks: boolean,
 ): void {
   const effects = row.binding.asksItself?.effects;
-  if (!effects?.includes(spec.effect)) return;
+  const chosen = specs.filter((spec) => effects?.includes(spec.effect)).map((spec) => spec.name);
+  if (!effects || chosen.length === 0) return;
   const read = store.chosenAsks();
   const all = read ?? {};
   // An unreadable record asks before every such action, so rewriting it keeps them all asking.
   const names = new Set(
     read
-      ? (all[row.ref] ?? [])
+      ? chosenHere(store, row, all[row.ref])
       : row.connection.actions
           .filter((action) => effects.includes(action.effect))
           .map((action) => action.name),
   );
-  if (read && names.has(spec.name) === asks) return;
-  if (asks) names.add(spec.name);
-  else names.delete(spec.name);
-  if (names.size > 0) all[row.ref] = [...names].sort();
+  if (read && chosen.every((name) => names.has(name) === asks)) return;
+  for (const name of chosen)
+    if (asks) names.add(name);
+    else names.delete(name);
+  const next = settledNames([...names], row.connection, chosen);
+  if (next.names.length > 0) all[row.ref] = next.names;
   else delete all[row.ref];
   store.writeChosenAsks(all);
+  store.settleSplits(row.ref, "asks", next.settled);
 }
 
 /**

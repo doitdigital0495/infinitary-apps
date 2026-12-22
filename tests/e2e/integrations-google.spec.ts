@@ -42,6 +42,7 @@ import {
 } from "../helpers/googleStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
+import { openActionGroups } from "./integrationActions";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { readSavedData } from "./savedData";
 import {
@@ -533,6 +534,7 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
     await expect(row).toContainText(`as ${STAND_IN_ACCOUNT}`);
     await expect(tab.locator('[data-integration-signing-in="google"]')).toHaveCount(0);
     const actions = tab.locator('[data-integration-actions="google"]');
+    await openActionGroups(actions);
     // INF-10361, the captain's answer "Reads and changes: Infinitary asks only before sends":
     // Gmail's reads and changes start at Google asks, under the line saying Infinitary does not
     // ask there, and its send stays at Asks you.
@@ -777,6 +779,7 @@ test("a sign-in that leaves Drive out keeps the row, says so quietly, and Sign i
     await expect(state).toHaveAttribute("data-tone", "quiet");
     await expect(detail).toHaveText(m.integrationsGoogleWithoutDriveDetail());
     const actions = tab.locator('[data-integration-actions="google"]');
+    await openActionGroups(actions);
     // INF-7010: Docs' and Sheets' actions are on the row, waiting for Drive; they are reads and
     // changes, which start at Google asks (INF-10361).
     for (const name of [
@@ -853,6 +856,7 @@ test("Calendar shares the Google row and a calendar selected by keys fires Autom
   await acceptGoogleNotice(connections);
   await expect(connections.locator('[data-integration-row="google"]')).toHaveCount(1);
   const actions = connections.locator('[data-integration-actions="google"]');
+  await openActionGroups(actions);
   for (const action of CALENDAR_ACTIONS) {
     await expect(
       actions.locator(`[data-integration-action="${action.name}"] [data-integration-rule]`),

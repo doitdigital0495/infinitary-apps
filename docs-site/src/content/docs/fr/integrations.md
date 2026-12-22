@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "64dc297720ffd6c9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -386,6 +386,11 @@ Appuyez sur sa règle pour passer de **Vous demande** à **Toujours autorisée**
 Vous seul pouvez changer une règle.
 Sous une action, chaque endroit pour lequel vous avez choisi **Toujours autoriser ici** a un bouton **Retirer**, et les tâches ouvertes pour lesquelles vous avez choisi **Autoriser pour cette tâche** sont listées par tâche.
 L’interrupteur à côté d’une action la désactive, et plus personne ne peut alors l’exécuter.
+
+Les actions sont réparties en groupes nommés, comme **Lire** et **Modifier**, et chaque groupe a un seul choix pour toutes ses actions : **Vous demande**, **Toujours autorisée** ou **Désactivée**.
+Il affiche **Par action** tant que ses actions diffèrent.
+**Vous demande** et **Toujours autorisée** laissent telle quelle une action désactivée au départ : vous activez donc une suppression séparément.
+Une ligne de plus de huit actions s’ouvre avec ses groupes fermés ; ouvrez le groupe voulu, ou écrivez dans **Trouver une action**.
 
 Quand votre second ou un équipier utilise une action qui vous demande, Infinitary affiche sa propre carte d’approbation.
 La carte montre exactement ce qui s’exécuterait, et la raison qui a été donnée.

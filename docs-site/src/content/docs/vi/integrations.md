@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "64dc297720ffd6c9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -386,6 +386,11 @@ Nhấn vào quy tắc của nó để chuyển giữa **Hỏi bạn** và **Luô
 Chỉ bạn mới có thể thay đổi một quy tắc.
 Dưới một thao tác, mỗi nơi bạn đã chọn **Luôn cho phép tại đây** có một nút **Gỡ bỏ**, và các tác vụ đang mở mà bạn đã chọn **Cho phép trong tác vụ này** được liệt kê theo tác vụ.
 Công tắc bên cạnh một thao tác sẽ tắt thao tác đó, và khi đó không ai chạy được nó.
+
+Các thao tác nằm trong những nhóm có tên, chẳng hạn **Đọc** và **Thay đổi**, và mỗi nhóm có một lựa chọn chung cho mọi thao tác của nó: **Hỏi bạn**, **Luôn cho phép** hoặc **Tắt**.
+Lựa chọn đó hiển thị **Theo từng thao tác** khi các thao tác trong nhóm khác nhau.
+**Hỏi bạn** và **Luôn cho phép** giữ nguyên thao tác vốn bắt đầu ở trạng thái tắt, nên bạn bật riêng từng thao tác xóa.
+Một hàng có hơn tám thao tác sẽ mở ra với các nhóm đang đóng; hãy mở nhóm bạn cần, hoặc gõ vào **Tìm một thao tác**.
 
 Khi thuyền phó hoặc một thủy thủ dùng một thao tác cần hỏi bạn, Infinitary đưa ra thẻ phê duyệt riêng của nó.
 Thẻ hiển thị chính xác những gì sẽ chạy, và lý do đã được đưa ra.

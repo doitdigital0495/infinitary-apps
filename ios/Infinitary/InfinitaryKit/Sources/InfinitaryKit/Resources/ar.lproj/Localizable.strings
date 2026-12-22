@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "إنشاء الصور";
 "settingsImageGenerationIntro" = "يصنع أفراد الطاقم الصور بهذه المصادر عندما يحتاج عملهم إلى صورة، مثل أيقونة أو رسم لشخصية أو رسم توضيحي.";
 "settingsImageGenerationSaveFailed" = "تعذّر حفظ قائمة إنشاء الصور. حاول مرة أخرى.";
+"settingsIntegrationsActionFind" = "العثور على إجراء";
+"settingsIntegrationsActionNoMatch" = "لا يطابق أي إجراء «%1$@».";
 "settingsIntegrationsActionsLabel" = "إجراءات %1$@";
 "settingsIntegrationsAs" = "باسم %1$@";
 "settingsIntegrationsAskerLine" = "يسأل %1$@: لا يسأل Infinitary؛ يسأل %1$@ قبل قراءة ما يملكه الآخرون أو يرونه أو تغييره.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "الاتصالات";
 "settingsIntegrationsCopying" = "جارٍ النسخ...";
 "settingsIntegrationsData" = "البيانات";
+"settingsIntegrationsGroupChange" = "تغيير";
+"settingsIntegrationsGroupChoice" = "القاعدة لكل إجراءات %1$@";
+"settingsIntegrationsGroupMixed" = "لكل إجراء";
+"settingsIntegrationsGroupRead" = "قراءة";
+"settingsIntegrationsGroupSend" = "إرسال";
 "settingsIntegrationsHomeLineNone" = "حاسوب نائب القبطان.";
 "settingsIntegrationsIntro" = "ما يصل إليه نائب القبطان وطاقمك خارج مشاريعك، وكيف يصل كل حاسوب إلى حيث تُستضاف مشاريعك.";
 "settingsIntegrationsMcpAdd" = "خادم MCP";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "حفظ";
 "settingsIntegrationsRowCollapsed" = "%1$@، مطوي";
 "settingsIntegrationsRowExpanded" = "%1$@، موسَّع";
+"settingsIntegrationsRuleAllowed" = "مسموح دائمًا";
 "settingsIntegrationsRuleAsker" = "يسأل %1$@";
+"settingsIntegrationsRuleAsks" = "يسألك";
+"settingsIntegrationsRuleNever" = "متوقف";
 "settingsIntegrationsRuleNote" = "اختر «يسألك» أو «مسموح دائمًا»";
 "settingsIntegrationsRuleNoteAsker" = "اختر «يسألك» أو «يسأل %1$@»";
 "settingsIntegrationsRuleOff" = "شغّل الإجراء لتغيير موافقته";

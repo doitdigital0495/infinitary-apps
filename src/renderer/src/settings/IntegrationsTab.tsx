@@ -4,7 +4,6 @@ import type { ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
-  INTEGRATION_EFFECT_WORDS,
   INTEGRATION_KIND_NAMES,
   INTEGRATION_NOTICES,
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
@@ -19,6 +18,7 @@ import {
   type IntegrationSignInConsent,
   type IntegrationsView,
   type IntegrationView,
+  integrationGroupsSettable,
   integrationRenameWords,
   MCP_SIGN_IN_PICKS,
   NOTICE_ACCEPTED,
@@ -29,9 +29,9 @@ import { RENTMAN_MCP_ADDRESS, RENTMAN_NAME, showsRentmanChip } from "@shared/ren
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import type { ThisMac } from "@shared/thisMac";
-import { type FormEvent, Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useId, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
-import { Badge, Button, Input, Switch } from "../design";
+import { Button, Input } from "../design";
 import { focusWithRing } from "../design/focus";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
 import {
@@ -40,7 +40,6 @@ import {
   RETURN_PASTE_WORDS,
   type ViewMac,
 } from "../devices/viewWords";
-import { integrationEventLabel } from "./automationParts";
 import { CommitsAs } from "./CommitsAs";
 import { ComputerGroup } from "./ComputerGroup";
 import { landOnForge } from "./forgeLanding";
@@ -55,11 +54,10 @@ import { EboekhoudenChip, EboekhoudenForm } from "./EboekhoudenSetup";
 import { ForgeSignInStep, HostChip, plusIcon, useForgeHostSignIn } from "./ForgeSection";
 import { GoogleClientSetup, googleClientState, useGoogleReturnCheck } from "./GoogleClientSetup";
 import { InboxDeleteRow, InboxSection } from "./InboxSection";
+import { IntegrationActions } from "./IntegrationActions";
 import { IntegrationKeys } from "./IntegrationKeys";
 import { IntegrationNoticeAside } from "./IntegrationNoticeAside";
-import { ActionPlaceKept, ActionPlaces, TaskYeses } from "./IntegrationPlaces";
 import { IntegrationRename } from "./IntegrationRename";
-import { ActionRule, AskerLine } from "./IntegrationRule";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { OnePasswordSetup } from "./OnePasswordSetup";
 import { OutlookAreasEditor } from "./OutlookAreasEditor";
@@ -922,6 +920,12 @@ export function IntegrationsTab(
                 window.infinitary.integrations.rule(integration.id, name, allowed, expected),
               );
             }}
+            onRules={
+              integrationGroupsSettable(thisMac)
+                ? (choice) =>
+                    change(() => window.infinitary.integrations.rules(integration.id, choice))
+                : undefined
+            }
             onAction={(name, enabled) => {
               const tool = integration.actions.find((action) => action.name === name)?.tool;
               configure(integration.id, {
@@ -1434,79 +1438,5 @@ function ReturnPaste({ mac, id, name }: { mac: ViewMac; id: string; name: string
         </div>
       )}
     </form>
-  );
-}
-
-/**
- * An open row's actions: what each does, its rule, and its switch; then
- * what it can tell - an MCP server's "A resource changed" - which a rule
- * in Automation listens to.
- */
-function IntegrationActions({
-  integration,
-  places,
-  onForget,
-  onAction,
-  onRule,
-}: {
-  integration: IntegrationView;
-  places: IntegrationPlacesView;
-  onForget: (action: string, scope: string) => void;
-  onAction: (name: string, enabled: boolean) => void;
-  onRule: (name: string, allowed: boolean) => void;
-}) {
-  const asker = integration.asker;
-  return (
-    <>
-      <AskerLine integration={integration} />
-      <ul
-        className="fm-integrations-actions"
-        aria-label={m.settingsIntegrationsActionsLabel({ name: integration.name })}
-        data-integration-actions={integration.id}
-      >
-        {integration.actions.map((action) => (
-          <Fragment key={action.name}>
-            <li data-integration-action={action.name}>
-              <span className="fm-integrations-action-label">
-                {action.label}
-                {action.blocked && (
-                  <span
-                    className="fm-integrations-action-blocked"
-                    data-integration-action-blocked={action.name}
-                  >
-                    {m.integrationsMcpBlocked()}
-                  </span>
-                )}
-              </span>
-              <Badge tone="outline">{INTEGRATION_EFFECT_WORDS[action.effect]}</Badge>
-              <ActionRule action={action} asker={asker} onRule={onRule} />
-              <Switch
-                checked={action.enabled}
-                aria-label={`${action.label} on`}
-                onChange={(enabled) => onAction(action.name, enabled)}
-              />
-            </li>
-            <ActionPlaceKept action={action} asker={asker} />
-            <ActionPlaces
-              integration={integration}
-              action={action.name}
-              places={places.places}
-              onForget={onForget}
-            />
-          </Fragment>
-        ))}
-        {integration.events?.map((event) => (
-          <li key={`event-${event.name}`} data-integration-event={event.name}>
-            <span className="fm-integrations-action-label">
-              {integrationEventLabel(integration, event)}
-            </span>
-            <Badge tone="outline">{INTEGRATIONS_MCP_WORDS.events}</Badge>
-            <span />
-            <span />
-          </li>
-        ))}
-      </ul>
-      <TaskYeses integration={integration} tasks={places.tasks} />
-    </>
   );
 }

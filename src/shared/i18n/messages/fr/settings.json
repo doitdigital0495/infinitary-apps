@@ -1139,6 +1139,8 @@
     "many": "{count} actions",
     "other": "{count} actions"
   },
+  "settingsIntegrationsActionFind": "Trouver une action",
+  "settingsIntegrationsActionNoMatch": "Aucune action ne correspond à « {query} ».",
   "settingsIntegrationsActionsLabel": "Actions de {name}",
   "settingsIntegrationsAs": "en tant que {account}",
   "settingsIntegrationsAskerLine": "{asker} demande : Infinitary ne demande pas ; {asker} demande avant de lire ou de modifier ce que d’autres possèdent ou voient.",
@@ -1151,6 +1153,23 @@
   "settingsIntegrationsConnectionsTitle": "Connexions",
   "settingsIntegrationsCopying": "Copie...",
   "settingsIntegrationsData": "Données",
+  "settingsIntegrationsGroupChange": "Modifier",
+  "settingsIntegrationsGroupChoice": "Règle pour toutes les actions de {group}",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "one": "{group}, {count} action",
+    "many": "{group}, {count} actions",
+    "other": "{group}, {count} actions"
+  },
+  "settingsIntegrationsGroupMixed": "Par action",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "one": "{count} désactivée",
+    "many": "{count} désactivées",
+    "other": "{count} désactivées"
+  },
+  "settingsIntegrationsGroupRead": "Lire",
+  "settingsIntegrationsGroupSend": "Envoyer",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent {hosts} par cette connexion.",
@@ -1180,7 +1199,10 @@
   "settingsIntegrationsRenameSave": "Enregistrer",
   "settingsIntegrationsRowCollapsed": "{name}, replié",
   "settingsIntegrationsRowExpanded": "{name}, développé",
+  "settingsIntegrationsRuleAllowed": "Toujours autorisée",
   "settingsIntegrationsRuleAsker": "{asker} demande",
+  "settingsIntegrationsRuleAsks": "Vous demande",
+  "settingsIntegrationsRuleNever": "Désactivée",
   "settingsIntegrationsRuleNote": "Choisissez « Vous demande » ou « Toujours autorisée »",
   "settingsIntegrationsRuleNoteAsker": "Choisissez « Vous demande » ou « {asker} demande »",
   "settingsIntegrationsRuleOff": "Activez l’action pour modifier son approbation",

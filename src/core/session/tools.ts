@@ -18,6 +18,7 @@ import type {
   WebSearchChoice,
   WebSearchPlanRow,
 } from "@shared/webSearch";
+import type { IntegrationsShownInput } from "@shared/workIntegrations";
 import type {
   PlacedSecretAskAnswer,
   PlacedSecretAskInput,
@@ -582,7 +583,7 @@ export type CrewmateToolDelegate = {
    * which has no shell for `infinitary-integrations-axi`
    * (docs/agents-reach.md, "An unsafe data reader"): list or show, and call.
    */
-  onIntegrations?: (input: { name?: string }, signal?: AbortSignal) => Promise<string>;
+  onIntegrations?: (input: IntegrationsShownInput, signal?: AbortSignal) => Promise<string>;
   onUseIntegration?: (
     input: {
       name: string;

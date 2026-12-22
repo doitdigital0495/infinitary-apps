@@ -346,6 +346,11 @@ Only you can change a rule.
 Under an action, each place you chose **Always allow here** for has a **Remove** button, and the open tasks you chose **Allow for this task** for are listed by task.
 The switch beside an action turns it off, and then nobody can run it.
 
+Actions sit in named groups, such as **Read** and **Change**, and each group has one choice for all of its actions: **Asks you**, **Always allowed** or **Off**.
+It reads **Per action** while its actions differ.
+**Asks you** and **Always allowed** leave an action that starts off as it is, so you turn a delete on by itself.
+A row with more than eight actions opens with its groups closed; open the group you want, or type in **Find an action**.
+
 When your first mate or a crewmate uses an action that asks you, Infinitary puts up its own approval card.
 The card shows exactly what would run, and the reason it was given.
 

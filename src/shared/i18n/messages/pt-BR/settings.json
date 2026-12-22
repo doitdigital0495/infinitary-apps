@@ -1139,6 +1139,8 @@
     "many": "{count} ações",
     "other": "{count} ações"
   },
+  "settingsIntegrationsActionFind": "Encontrar uma ação",
+  "settingsIntegrationsActionNoMatch": "Nenhuma ação corresponde a “{query}”.",
   "settingsIntegrationsActionsLabel": "Ações de {name}",
   "settingsIntegrationsAs": "como {account}",
   "settingsIntegrationsAskerLine": "{asker} pergunta: o Infinitary não pergunta; o {asker} pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.",
@@ -1151,6 +1153,23 @@
   "settingsIntegrationsConnectionsTitle": "Conexões",
   "settingsIntegrationsCopying": "Copiando...",
   "settingsIntegrationsData": "Dados",
+  "settingsIntegrationsGroupChange": "Mudar",
+  "settingsIntegrationsGroupChoice": "Regra para todas as ações de {group}",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "one": "{group}, {count} ação",
+    "many": "{group}, {count} ações",
+    "other": "{group}, {count} ações"
+  },
+  "settingsIntegrationsGroupMixed": "Por ação",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "one": "{count} desativada",
+    "many": "{count} desativadas",
+    "other": "{count} desativadas"
+  },
+  "settingsIntegrationsGroupRead": "Ler",
+  "settingsIntegrationsGroupSend": "Enviar",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "O computador do imediato. Seu imediato e sua tripulação em todos os computadores chegam ao {hosts} por este login.",
@@ -1180,7 +1199,10 @@
   "settingsIntegrationsRenameSave": "Salvar",
   "settingsIntegrationsRowCollapsed": "{name}, recolhido",
   "settingsIntegrationsRowExpanded": "{name}, expandido",
+  "settingsIntegrationsRuleAllowed": "Sempre permitida",
   "settingsIntegrationsRuleAsker": "{asker} pergunta",
+  "settingsIntegrationsRuleAsks": "Pergunta a você",
+  "settingsIntegrationsRuleNever": "Desativada",
   "settingsIntegrationsRuleNote": "Escolha “Pergunta a você” ou “Sempre permitida”",
   "settingsIntegrationsRuleNoteAsker": "Escolha “Pergunta a você” ou “{asker} pergunta”",
   "settingsIntegrationsRuleOff": "Ative a ação para mudar a aprovação dela",

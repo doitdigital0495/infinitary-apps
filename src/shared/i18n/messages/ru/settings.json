@@ -1160,6 +1160,8 @@
     "many": "{count} действий",
     "other": "{count} действия"
   },
+  "settingsIntegrationsActionFind": "Найти действие",
+  "settingsIntegrationsActionNoMatch": "Ни одно действие не подходит под запрос «{query}».",
   "settingsIntegrationsActionsLabel": "Действия {name}",
   "settingsIntegrationsAs": "как {account}",
   "settingsIntegrationsAskerLine": "{asker} спрашивает: Infinitary не спрашивает; {asker} спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.",
@@ -1172,6 +1174,25 @@
   "settingsIntegrationsConnectionsTitle": "Подключения",
   "settingsIntegrationsCopying": "Копирование…",
   "settingsIntegrationsData": "Данные",
+  "settingsIntegrationsGroupChange": "Изменение",
+  "settingsIntegrationsGroupChoice": "Правило для всех действий в группе «{group}»",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "one": "{group}, {count} действие",
+    "few": "{group}, {count} действия",
+    "many": "{group}, {count} действий",
+    "other": "{group}, {count} действия"
+  },
+  "settingsIntegrationsGroupMixed": "По действиям",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "one": "{count} выключено",
+    "few": "{count} выключено",
+    "many": "{count} выключено",
+    "other": "{count} выключено"
+  },
+  "settingsIntegrationsGroupRead": "Чтение",
+  "settingsIntegrationsGroupSend": "Отправка",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в {hosts} через этот вход.",
@@ -1202,7 +1223,10 @@
   "settingsIntegrationsRenameSave": "Сохранить",
   "settingsIntegrationsRowCollapsed": "{name}, свёрнуто",
   "settingsIntegrationsRowExpanded": "{name}, развёрнуто",
+  "settingsIntegrationsRuleAllowed": "Всегда разрешено",
   "settingsIntegrationsRuleAsker": "Спрашивает {asker}",
+  "settingsIntegrationsRuleAsks": "Спрашивает вас",
+  "settingsIntegrationsRuleNever": "Выключено",
   "settingsIntegrationsRuleNote": "Выберите «Спрашивает вас» или «Всегда разрешено»",
   "settingsIntegrationsRuleNoteAsker": "Выберите «Спрашивает вас» или «Спрашивает {asker}»",
   "settingsIntegrationsRuleOff": "Включите действие, чтобы изменить его одобрение",

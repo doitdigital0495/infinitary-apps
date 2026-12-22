@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "圖像生成";
 "settingsImageGenerationIntro" = "當工作需要圖片時，例如圖示、精靈圖或插圖，船員用這些來源生成圖片。";
 "settingsImageGenerationSaveFailed" = "無法儲存圖像生成清單。請再試一次。";
+"settingsIntegrationsActionFind" = "尋找動作";
+"settingsIntegrationsActionNoMatch" = "沒有與「%1$@」相符的動作。";
 "settingsIntegrationsActionsLabel" = "%1$@ 的動作";
 "settingsIntegrationsAs" = "以 %1$@ 身分";
 "settingsIntegrationsAskerLine" = "%1$@ 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$@ 會詢問你。";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "連線";
 "settingsIntegrationsCopying" = "複製中…";
 "settingsIntegrationsData" = "資料";
+"settingsIntegrationsGroupChange" = "變更";
+"settingsIntegrationsGroupChoice" = "%1$@ 中所有動作的規則";
+"settingsIntegrationsGroupMixed" = "依動作";
+"settingsIntegrationsGroupRead" = "讀取";
+"settingsIntegrationsGroupSend" = "傳送";
 "settingsIntegrationsHomeLineNone" = "大副所在的電腦。";
 "settingsIntegrationsIntro" = "你的大副和船員能在你的專案之外存取的內容，以及每台電腦如何存取專案所在處。";
 "settingsIntegrationsMcpAdd" = "MCP 伺服器";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "儲存";
 "settingsIntegrationsRowCollapsed" = "%1$@，已收合";
 "settingsIntegrationsRowExpanded" = "%1$@，已展開";
+"settingsIntegrationsRuleAllowed" = "一律允許";
 "settingsIntegrationsRuleAsker" = "%1$@ 詢問";
+"settingsIntegrationsRuleAsks" = "詢問你";
+"settingsIntegrationsRuleNever" = "關閉";
 "settingsIntegrationsRuleNote" = "選擇「詢問你」或「一律允許」";
 "settingsIntegrationsRuleNoteAsker" = "選擇「詢問你」或「%1$@ 詢問」";
 "settingsIntegrationsRuleOff" = "開啟這個動作後才能變更它的核准方式";

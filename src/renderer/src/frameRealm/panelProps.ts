@@ -120,8 +120,10 @@ function frameIntegrations(
       ask({ op: "list" }).then((rows) =>
         Array.isArray(rows) ? (rows as Record<string, unknown>[]) : [],
       ),
-    show: (name) =>
-      ask({ op: "show", name }) as Promise<Record<string, unknown> | PanelIntegrationAnswer>,
+    show: (name, action) =>
+      ask({ op: "show", name, ...(action === undefined ? {} : { action }) }) as Promise<
+        Record<string, unknown> | PanelIntegrationAnswer
+      >,
     call: (name, action, input) =>
       ask({
         op: "call",

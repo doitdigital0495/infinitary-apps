@@ -108,6 +108,16 @@ export function isPlaceAlwaysChoice(value: string): boolean {
   return value !== PLACE_ALLOW_ONCE && value !== PLACE_DENY_ONCE;
 }
 
+/**
+ * The named group an action sits in (docs/integrations.md, "Groups"): the
+ * lowercase English word the crew reads, and the person's words for it.
+ */
+export const integrationActionGroupSchema = z.strictObject({
+  id: integrationActionNameSchema,
+  label: z.string().min(1).max(64),
+});
+export type IntegrationActionGroup = z.infer<typeof integrationActionGroupSchema>;
+
 export const integrationActionViewSchema = z
   .object({
     name: integrationActionNameSchema,
@@ -134,9 +144,96 @@ export const integrationActionViewSchema = z
      * Always-allow grants cannot cross an authorization or tool definition change.
      */
     tool: z.string().min(1).max(256).optional(),
+    /** The group its kind put it in; absent, it is grouped by its `effect` (`integrationGroups`). */
+    group: integrationActionGroupSchema.optional(),
+    /** It starts off until the person turns it on themselves, so a group's choice leaves it off. */
+    startsOff: z.literal(true).optional(),
   })
   .strict();
 export type IntegrationActionView = z.infer<typeof integrationActionViewSchema>;
+
+/** The group of an action whose kind named none: what it does to the world. */
+const EFFECT_GROUPS: Record<IntegrationEffect, () => IntegrationActionGroup> = {
+  reads: () => ({ id: "read", label: m.settingsIntegrationsGroupRead() }),
+  changes: () => ({ id: "change", label: m.settingsIntegrationsGroupChange() }),
+  sends: () => ({ id: "send", label: m.settingsIntegrationsGroupSend() }),
+};
+
+/** The group an action sits in, its kind's or the one its effect gives. */
+export function integrationActionGroup(action: {
+  group?: IntegrationActionGroup;
+  effect: IntegrationEffect;
+}): IntegrationActionGroup {
+  return action.group ?? EFFECT_GROUPS[action.effect]();
+}
+
+/**
+ * A connection's actions in their groups, in the order the kind lists them.
+ * Every surface groups with this: Settings, the crew's list and a panel's.
+ */
+export function integrationGroups<
+  T extends { group?: IntegrationActionGroup; effect: IntegrationEffect },
+>(actions: readonly T[]): (IntegrationActionGroup & { actions: T[] })[] {
+  const groups = new Map<string, IntegrationActionGroup & { actions: T[] }>();
+  for (const action of actions) {
+    const { id, label } = integrationActionGroup(action);
+    const group = groups.get(id);
+    if (group) group.actions.push(action);
+    else groups.set(id, { id, label, actions: [action] });
+  }
+  return [...groups.values()];
+}
+
+/**
+ * The actions of a group its choice of Asks you or Always allowed sets, and
+ * whose shared rule it shows. An action that starts off is turned on one by
+ * one, so only a group of nothing else hands them to its choice; Off reaches
+ * every action.
+ */
+export function integrationGroupChosen<T extends Pick<IntegrationActionView, "startsOff">>(
+  actions: readonly T[],
+): T[] {
+  const chosen = actions.filter((action) => !action.startsOff);
+  return chosen.length > 0 ? chosen : [...actions];
+}
+
+/** The one rule a group's choice shows, or null where its actions differ and each keeps its own. */
+export function integrationGroupRule(
+  actions: readonly Pick<IntegrationActionView, "rule" | "startsOff">[],
+): IntegrationRule | null {
+  const [first, ...rest] = integrationGroupChosen(actions).map((action) => action.rule);
+  if (first === undefined || rest.some((rule) => rule !== first)) return null;
+  // Off says that nothing in the group runs, so one left on makes it differ.
+  return first === "never" && actions.some((action) => action.rule !== "never") ? null : first;
+}
+
+/**
+ * Whether the first mate's computer takes one rule for a whole group: this
+ * computer when it is the home, or a home whose welcome lists
+ * `integration-action-groups`.
+ */
+export function integrationGroupsSettable(
+  thisMac: { role: string; integrationGroups?: true } | null | undefined,
+): boolean {
+  return (
+    thisMac?.role === "home" || (thisMac?.role === "view" && thisMac.integrationGroups === true)
+  );
+}
+
+/**
+ * One choice for a group's actions at once (`inf:integrations:rules`, the
+ * `integration-action-groups` contract change): the rule, the actions it
+ * sets by name, and what Settings showed of them - an MCP server's command
+ * revision, or an action's own consent token - so a choice never lands on a
+ * definition the person did not see.
+ */
+export const integrationRulesChoiceSchema = z.strictObject({
+  rule: integrationRuleSchema,
+  actions: z.array(integrationActionNameSchema).min(1).max(512),
+  expected: z.string().length(64).optional(),
+  tools: z.record(integrationActionNameSchema, z.string().min(1).max(256)).optional(),
+});
+export type IntegrationRulesChoice = z.infer<typeof integrationRulesChoiceSchema>;
 
 /**
  * Something an integration can tell (docs/integrations.md, "What an integration can tell"): an

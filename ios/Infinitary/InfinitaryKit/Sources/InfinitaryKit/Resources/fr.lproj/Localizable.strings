@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "Génération d’images";
 "settingsImageGenerationIntro" = "Les équipiers créent des images avec ces sources quand leur travail en demande une, comme une icône, un sprite ou une illustration.";
 "settingsImageGenerationSaveFailed" = "La liste de génération d’images n’a pas pu être enregistrée. Réessayez.";
+"settingsIntegrationsActionFind" = "Trouver une action";
+"settingsIntegrationsActionNoMatch" = "Aucune action ne correspond à « %1$@ ».";
 "settingsIntegrationsActionsLabel" = "Actions de %1$@";
 "settingsIntegrationsAs" = "en tant que %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ demande : Infinitary ne demande pas ; %1$@ demande avant de lire ou de modifier ce que d’autres possèdent ou voient.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "Connexions";
 "settingsIntegrationsCopying" = "Copie...";
 "settingsIntegrationsData" = "Données";
+"settingsIntegrationsGroupChange" = "Modifier";
+"settingsIntegrationsGroupChoice" = "Règle pour toutes les actions de %1$@";
+"settingsIntegrationsGroupMixed" = "Par action";
+"settingsIntegrationsGroupRead" = "Lire";
+"settingsIntegrationsGroupSend" = "Envoyer";
 "settingsIntegrationsHomeLineNone" = "L’ordinateur du second.";
 "settingsIntegrationsIntro" = "Ce que votre second et votre équipage atteignent en dehors de vos projets, et comment chaque ordinateur atteint là où vos projets sont hébergés.";
 "settingsIntegrationsMcpAdd" = "Serveur MCP";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "Enregistrer";
 "settingsIntegrationsRowCollapsed" = "%1$@, replié";
 "settingsIntegrationsRowExpanded" = "%1$@, développé";
+"settingsIntegrationsRuleAllowed" = "Toujours autorisée";
 "settingsIntegrationsRuleAsker" = "%1$@ demande";
+"settingsIntegrationsRuleAsks" = "Vous demande";
+"settingsIntegrationsRuleNever" = "Désactivée";
 "settingsIntegrationsRuleNote" = "Choisissez « Vous demande » ou « Toujours autorisée »";
 "settingsIntegrationsRuleNoteAsker" = "Choisissez « Vous demande » ou « %1$@ demande »";
 "settingsIntegrationsRuleOff" = "Activez l’action pour modifier son approbation";

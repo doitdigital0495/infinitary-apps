@@ -747,7 +747,7 @@ describe("per-action approval (INF-950)", () => {
     service.setRule("mcp-notes", "add_note", false);
     expect(service.view().integrations[0]?.actions[1]?.rule).toBe("ask");
     service.configure("mcp-notes", { actions: { add_note: false } });
-    expect(service.roster()[0]).toMatchObject({
+    expect(service.show("Notes")).toMatchObject({
       actions: [
         { name: "list_notes", rule: "allow" },
         { name: "add_note", rule: "never" },
@@ -1337,9 +1337,9 @@ describe("off actions past an older build's count (INF-1407)", () => {
         store,
       });
     const offIn = (service: IntegrationsService) => {
-      const row = service.roster().find((entry) => entry.id === "mcp-github");
-      if (!row) throw new Error("the GitHub MCP server must stay connected");
-      return (row.actions as { name: string; rule: string }[])
+      const name = service.roster().find((entry) => entry.id === "mcp-github")?.name;
+      if (!name) throw new Error("the GitHub MCP server must stay connected");
+      return (service.show(name as string).actions as { name: string; rule: string }[])
         .filter((action) => action.rule === "never")
         .map((action) => action.name);
     };
@@ -1495,9 +1495,14 @@ describe("a panel is one more caller (INF-2334 piece 1)", () => {
     const f = fixture();
     const listed = f.panel.list();
     expect(listed.map((entry) => entry.id)).toEqual(["mcp-notes"]);
-    expect(listed[0]?.actions).toEqual([expect.objectContaining({ name: "list_notes" })]);
+    // The connection has two actions; the panel's counts hold only the one it names.
+    expect(listed[0]?.groups).toEqual([{ group: "read", actions: 1, allow: 0, ask: 1, never: 0 }]);
     const shown = f.panel.show("Notes") as { actions: { name: string }[] };
     expect(shown.actions.map((action) => action.name)).toEqual(["list_notes"]);
+    expect(f.panel.show("Notes", "add_note")).toEqual({
+      text: undeclaredIntegrationMessage("Notes", { action: "add_note" }),
+      refused: "refused",
+    });
     const refused = await f.panel.call("Notes", "add_note", { text: "Pay the electric bill" });
     expect(refused).toEqual({
       text: undeclaredIntegrationMessage("Notes", { action: "add_note" }),
@@ -1590,7 +1595,8 @@ describe("a panel is one more caller (INF-2334 piece 1)", () => {
 });
 
 // Source: INF-10198, finding 5, the captain's pick to build it.
-describe("the integrations list names each action's required inputs", () => {
+// Since the groups, the list counts and `show` with an action carries the inputs (INA-433).
+describe("one action shown whole names its required inputs", () => {
   it("reads them from the input schema each action declares, Gmail's and an MCP server's own", async () => {
     const getIssue: IntegrationActionSpec = {
       name: "get_issue",
@@ -1633,29 +1639,34 @@ describe("the integrations list names each action's required inputs", () => {
         join(scratchDir("fm-integration-required-"), "integrations"),
       ),
     });
-    const actionsOf = (list: Record<string, unknown>[], id: string) =>
-      list.find((entry) => entry.id === id)?.actions as Record<string, unknown>[];
-    for (const list of [
-      service.roster(),
-      await service.forTask("task-1").list(),
-      await service.forReader("reader").list(),
+    // The bare list counts and a show names; what an action needs is one more step away, for every caller.
+    const reader = service.forReader("reader");
+    const task = service.forTask("task-1");
+    for (const show of [
+      async (name: string, action?: string) => service.show(name, action),
+      (name: string, action?: string) => task.show(name, undefined, action),
+      (name: string, action?: string) => reader.show(name, undefined, action),
     ]) {
-      const mail = actionsOf(list, "mcp-mail");
-      expect(mail.find((action) => action.name === "search_mail")).toMatchObject({
-        required: ["max"],
-      });
-      expect(mail.find((action) => action.name === "send_message")).toMatchObject({
-        required: ["to", "body"],
-      });
+      const required = async (name: string, action: string) => {
+        const shown = (await show(name, action)) as { action: { input: { required?: string[] } } };
+        return shown.action.input.required;
+      };
+      expect(await required("Mail", "send_message")).toEqual(["to", "body"]);
       // read_message takes an id or a thread, neither one required alone.
-      expect(mail.find((action) => action.name === "read_message")).not.toHaveProperty("required");
-      expect(actionsOf(list, "mcp-github")).toEqual([
-        {
-          name: "get_issue",
-          rule: expect.any(String),
-          required: ["owner", "repo", "issue_number"],
-        },
+      expect((await required("Mail", "read_message")) ?? []).toEqual([]);
+      expect(await required("GitHub MCP server", "get_issue")).toEqual([
+        "owner",
+        "repo",
+        "issue_number",
+      ]);
+      const named = (await show("GitHub MCP server")) as { actions: unknown[] };
+      expect(named.actions).toEqual([
+        { name: "get_issue", group: "read", effect: "reads", rule: "ask" },
       ]);
     }
+    expect(service.roster().map((entry) => entry.groups)).toEqual([
+      expect.arrayContaining([expect.objectContaining({ group: "read" })]),
+      [{ group: "read", actions: 1, allow: 0, ask: 1, never: 0 }],
+    ]);
   });
 });

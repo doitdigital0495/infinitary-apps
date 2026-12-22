@@ -107,6 +107,8 @@ export const MCP_OWN_APPS = contractChange("mcp-own-app");
 export const OUTLOOK_CONNECTOR = contractChange("outlook-connector");
 /** Built-in read-only Mollie connector (`mollie-connector.md`). */
 export const MOLLIE_CONNECTOR = contractChange("mollie-connector");
+/** An action's group and that it starts off, and one rule for a group (`integration-action-groups.md`). */
+export const INTEGRATION_ACTION_GROUPS = contractChange("integration-action-groups");
 /** Built-in Rentman connector with four effect actions (`rentman-connector.md`). */
 export const RENTMAN_CONNECTOR = contractChange("rentman-connector");
 
@@ -482,10 +484,13 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
           (dropClickUp && field === "clickup") ||
           (dropOnePassword && field === "onepassword"),
       );
-      const dropActionTool = unread.includes("actionTool");
+      const actionFields = [
+        ...(unread.includes("actionTool") ? ["tool"] : []),
+        ...(unread.includes("actionGroup") ? ["group", "startsOff"] : []),
+      ];
       const dropDesktop = unread.includes("onepasswordDesktop") && !dropOnePassword;
       const rows =
-        rowFields.length > 0 || dropActionTool || dropDesktop
+        rowFields.length > 0 || actionFields.length > 0 || dropDesktop
           ? {
               ...(unread.includes("runsRevision")
                 ? (without(filtered, ["refreshPending"]) as object)
@@ -499,11 +504,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
                   dropDesktop && base.onepassword && typeof base.onepassword === "object"
                     ? { ...base, onepassword: without(base.onepassword, ["mode", "account"]) }
                     : base;
-                if (!dropActionTool || !Array.isArray(stripped.actions)) return stripped;
+                if (actionFields.length === 0 || !Array.isArray(stripped.actions)) return stripped;
                 return {
                   ...stripped,
                   actions: stripped.actions.map((action: Record<string, unknown>) =>
-                    without(action, ["tool"]),
+                    without(action, actionFields),
                   ),
                 };
               }),
@@ -586,6 +591,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("runsAt") ||
       unread.includes("signInAttempt") ||
       unread.includes("actionTool") ||
+      unread.includes("actionGroup") ||
       unread.includes("bankIntegration") ||
       unread.includes("clickupIntegration") ||
       unread.includes("eboekhoudenIntegration") ||

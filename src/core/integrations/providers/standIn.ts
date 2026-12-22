@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import type {
@@ -7,6 +7,7 @@ import type {
   IntegrationEventItem,
   IntegrationEventSpec,
 } from "../binding";
+import { STAND_IN_SPLITS, type StandInNotes, standInNotes } from "./standInNotes";
 
 /**
  * A stand-in integration for a development or end-to-end run
@@ -16,7 +17,9 @@ import type {
  * read; a cursor past the file's end - the file was cut short - is lost,
  * and the look starts again from now. Its one action, `count_items`,
  * reads how many items the file holds, so a run can ask for and approve a
- * call (docs/integrations.md, "Panels"). It has no sign-in.
+ * call (docs/integrations.md, "Panels"). Its folder's `notes.txt` adds the
+ * notes' actions (`standInNotes.ts`), and each of those that runs is a line
+ * in `ran.jsonl`. It has no sign-in.
  * The composition root connects it only in an unpackaged run that names
  * the folder in `INFINITARY_STAND_IN_INTEGRATION`.
  */
@@ -31,6 +34,8 @@ export const STAND_IN_EVENT: IntegrationEventSpec = {
   every: 1,
 };
 const ITEMS_FILE = "items.jsonl";
+const NOTES_FILE = "notes.txt";
+const RAN_FILE = "ran.jsonl";
 
 export const STAND_IN_COUNT: IntegrationActionSpec = {
   name: "count_items",
@@ -58,6 +63,19 @@ export function standInIntegration(options: StandInIntegrationOptions): Integrat
       .filter((line) => line.trim())
       .map((line) => JSON.parse(line) as IntegrationEventItem);
   };
+  const notes = (): StandInNotes | undefined => {
+    let text: string;
+    try {
+      text = readFileSync(join(options.dir, NOTES_FILE), "utf8").trim();
+    } catch {
+      return undefined;
+    }
+    return text === "broad" || text === "split" ? text : undefined;
+  };
+  const noteActions = () => {
+    const offered = notes();
+    return offered ? standInNotes(offered) : [];
+  };
   return {
     kind: "stand-in",
     connections: () => [
@@ -65,7 +83,8 @@ export function standInIntegration(options: StandInIntegrationOptions): Integrat
         id: STAND_IN_ID,
         account: "stand-in",
         health: "ok",
-        actions: [STAND_IN_COUNT],
+        actions: [STAND_IN_COUNT, ...noteActions()],
+        ...(notes() === "split" ? { splits: STAND_IN_SPLITS } : {}),
         events: [STAND_IN_EVENT],
       },
     ],
@@ -79,7 +98,11 @@ export function standInIntegration(options: StandInIntegrationOptions): Integrat
     },
     check: async () => {},
     remove: () => {},
-    call: async (_id, action) => {
+    call: async (_id, action, input) => {
+      if (noteActions().some((spec) => spec.name === action)) {
+        appendFileSync(join(options.dir, RAN_FILE), `${JSON.stringify({ action, input })}\n`);
+        return { text: `The stand-in ran ${action}.` };
+      }
       if (action !== STAND_IN_COUNT.name)
         return { text: `The stand-in has no action "${action}".`, refused: "invalid" };
       const count = read().length;

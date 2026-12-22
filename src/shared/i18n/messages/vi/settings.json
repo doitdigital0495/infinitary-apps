@@ -1097,6 +1097,8 @@
     "plural": "count",
     "other": "{count} thao tác"
   },
+  "settingsIntegrationsActionFind": "Tìm một thao tác",
+  "settingsIntegrationsActionNoMatch": "Không có thao tác nào khớp với “{query}”.",
   "settingsIntegrationsActionsLabel": "Các thao tác của {name}",
   "settingsIntegrationsAs": "dưới tên {account}",
   "settingsIntegrationsAskerLine": "{asker} hỏi: Infinitary không hỏi; {asker} hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.",
@@ -1109,6 +1111,19 @@
   "settingsIntegrationsConnectionsTitle": "Kết nối",
   "settingsIntegrationsCopying": "Đang sao chép…",
   "settingsIntegrationsData": "Dữ liệu",
+  "settingsIntegrationsGroupChange": "Thay đổi",
+  "settingsIntegrationsGroupChoice": "Quy tắc cho mọi thao tác trong {group}",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "other": "{group}, {count} thao tác"
+  },
+  "settingsIntegrationsGroupMixed": "Theo từng thao tác",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "other": "{count} đang tắt"
+  },
+  "settingsIntegrationsGroupRead": "Đọc",
+  "settingsIntegrationsGroupSend": "Gửi",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "Máy tính của thuyền phó. Thuyền phó và thủy thủ đoàn trên mọi máy tính truy cập {hosts} qua đăng nhập này."
@@ -1136,7 +1151,10 @@
   "settingsIntegrationsRenameSave": "Lưu",
   "settingsIntegrationsRowCollapsed": "{name}, đang thu gọn",
   "settingsIntegrationsRowExpanded": "{name}, đang mở rộng",
+  "settingsIntegrationsRuleAllowed": "Luôn cho phép",
   "settingsIntegrationsRuleAsker": "{asker} hỏi",
+  "settingsIntegrationsRuleAsks": "Hỏi bạn",
+  "settingsIntegrationsRuleNever": "Tắt",
   "settingsIntegrationsRuleNote": "Chọn Hỏi bạn hoặc Luôn cho phép",
   "settingsIntegrationsRuleNoteAsker": "Chọn Hỏi bạn hoặc {asker} hỏi",
   "settingsIntegrationsRuleOff": "Bật thao tác này để thay đổi chế độ duyệt",

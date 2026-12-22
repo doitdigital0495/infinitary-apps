@@ -6148,6 +6148,8 @@
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s thao tác</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">Tìm một thao tác</string>
+    <string name="settingsIntegrationsActionNoMatch">Không có thao tác nào khớp với “%1$s”.</string>
     <string name="settingsIntegrationsActionsLabel">Các thao tác của %1$s</string>
     <string name="settingsIntegrationsAs">dưới tên %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s hỏi: Infinitary không hỏi; %1$s hỏi trước khi đọc hoặc thay đổi những gì người khác sở hữu hoặc nhìn thấy.</string>
@@ -6160,6 +6162,17 @@
     <string name="settingsIntegrationsConnectionsTitle">Kết nối</string>
     <string name="settingsIntegrationsCopying">Đang sao chép…</string>
     <string name="settingsIntegrationsData">Dữ liệu</string>
+    <string name="settingsIntegrationsGroupChange">Thay đổi</string>
+    <string name="settingsIntegrationsGroupChoice">Quy tắc cho mọi thao tác trong %1$s</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="other">%2$s, %1$s thao tác</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">Theo từng thao tác</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="other">%1$s đang tắt</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">Đọc</string>
+    <string name="settingsIntegrationsGroupSend">Gửi</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">Máy tính của thuyền phó. Thuyền phó và thủy thủ đoàn trên mọi máy tính truy cập %2$s qua đăng nhập này.</item>
     </plurals>
@@ -6186,7 +6199,10 @@
     <string name="settingsIntegrationsRenameSave">Lưu</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, đang thu gọn</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, đang mở rộng</string>
+    <string name="settingsIntegrationsRuleAllowed">Luôn cho phép</string>
     <string name="settingsIntegrationsRuleAsker">%1$s hỏi</string>
+    <string name="settingsIntegrationsRuleAsks">Hỏi bạn</string>
+    <string name="settingsIntegrationsRuleNever">Tắt</string>
     <string name="settingsIntegrationsRuleNote">Chọn Hỏi bạn hoặc Luôn cho phép</string>
     <string name="settingsIntegrationsRuleNoteAsker">Chọn Hỏi bạn hoặc %1$s hỏi</string>
     <string name="settingsIntegrationsRuleOff">Bật thao tác này để thay đổi chế độ duyệt</string>

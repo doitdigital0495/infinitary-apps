@@ -6148,6 +6148,8 @@
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">%1$s 個動作</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">尋找動作</string>
+    <string name="settingsIntegrationsActionNoMatch">沒有與「%1$s」相符的動作。</string>
     <string name="settingsIntegrationsActionsLabel">%1$s 的動作</string>
     <string name="settingsIntegrationsAs">以 %1$s 身分</string>
     <string name="settingsIntegrationsAskerLine">%1$s 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$s 會詢問你。</string>
@@ -6160,6 +6162,17 @@
     <string name="settingsIntegrationsConnectionsTitle">連線</string>
     <string name="settingsIntegrationsCopying">複製中…</string>
     <string name="settingsIntegrationsData">資料</string>
+    <string name="settingsIntegrationsGroupChange">變更</string>
+    <string name="settingsIntegrationsGroupChoice">%1$s 中所有動作的規則</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="other">%2$s，%1$s 個動作</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">依動作</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="other">%1$s 項已關閉</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">讀取</string>
+    <string name="settingsIntegrationsGroupSend">傳送</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">大副所在的電腦。每台電腦上的大副和船員都透過這裡的登入存取 %2$s。</item>
     </plurals>
@@ -6186,7 +6199,10 @@
     <string name="settingsIntegrationsRenameSave">儲存</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s，已收合</string>
     <string name="settingsIntegrationsRowExpanded">%1$s，已展開</string>
+    <string name="settingsIntegrationsRuleAllowed">一律允許</string>
     <string name="settingsIntegrationsRuleAsker">%1$s 詢問</string>
+    <string name="settingsIntegrationsRuleAsks">詢問你</string>
+    <string name="settingsIntegrationsRuleNever">關閉</string>
     <string name="settingsIntegrationsRuleNote">選擇「詢問你」或「一律允許」</string>
     <string name="settingsIntegrationsRuleNoteAsker">選擇「詢問你」或「%1$s 詢問」</string>
     <string name="settingsIntegrationsRuleOff">開啟這個動作後才能變更它的核准方式</string>

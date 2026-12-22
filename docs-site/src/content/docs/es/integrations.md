@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "64dc297720ffd6c9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -386,6 +386,11 @@ Presiona su regla para alternar entre **Te pregunta** y **Siempre permitida**, q
 Solo tú puedes cambiar una regla.
 Bajo una acción, cada lugar para el que elegiste **Permitir siempre aquí** tiene un botón **Quitar**, y las tareas abiertas para las que elegiste **Permitir para esta tarea** aparecen por tarea.
 El interruptor junto a una acción la desactiva, y entonces nadie puede ejecutarla.
+
+Las acciones están en grupos con nombre, como **Leer** y **Cambiar**, y cada grupo tiene una sola opción para todas sus acciones: **Te pregunta**, **Siempre permitida** o **Desactivada**.
+Dice **Por acción** mientras sus acciones no coincidan.
+**Te pregunta** y **Siempre permitida** dejan como está una acción que empieza desactivada, así que cada acción de eliminar se activa por separado.
+Una fila con más de ocho acciones se abre con los grupos cerrados; abre el grupo que quieras o escribe en **Buscar una acción**.
 
 Cuando tu primer oficial o un tripulante usa una acción que te pregunta, Infinitary pone su propia tarjeta de aprobación.
 La tarjeta muestra exactamente lo que se ejecutaría, y el motivo que se dio.

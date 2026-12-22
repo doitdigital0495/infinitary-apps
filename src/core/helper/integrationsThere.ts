@@ -1,6 +1,7 @@
 import { HOME } from "@shared/deviceNames";
 import { workRequests } from "@shared/work";
 import type { TaskIntegrations } from "../integrations";
+import type { IntegrationAnswer } from "../integrations/binding";
 
 const integrationAnswerSchema = workRequests["inf:work:use-integration"].response;
 type IntegrationWireAnswer = ReturnType<typeof integrationAnswerSchema.parse>;
@@ -11,6 +12,31 @@ export type AskHomeForIntegrations = (
   input: object,
   signal?: AbortSignal,
 ) => Promise<unknown>;
+
+/**
+ * What an older home answered, every action whole, as this computer asked
+ * for it: the actions without what they do and take, or the one it named.
+ */
+function narrowed(
+  shown: Record<string, unknown>,
+  action: string | undefined,
+): Record<string, unknown> | IntegrationAnswer {
+  const { actions, ...rest } = shown;
+  if (!Array.isArray(actions)) return shown;
+  if (action === undefined)
+    return {
+      ...rest,
+      actions: actions.map(({ description: _does, input: _input, ...named }) => named),
+    };
+  const one = actions.find((entry) => entry.name === action);
+  return one
+    ? { integration: rest.integration, connection: rest.connection, action: one }
+    : {
+        // i18n-exempt: words served to the crew, which stay English
+        text: `${rest.integration} has no action "${action}". Show it without an action for its names.`,
+        refused: "invalid",
+      };
+}
 
 /**
  * The integrations a task's command reaches on a computer that runs work
@@ -46,9 +72,13 @@ export function integrationsAskedOfHome(
       if (!Array.isArray(rows)) throw new Error(words(answer).text);
       return rows as Record<string, unknown>[];
     },
-    show: async (name, signal) => {
-      const answer = await asked("inf:work:integrations", { name }, signal);
-      return answer.data ?? words(answer);
+    show: async (name, signal, action) => {
+      const answer = await asked(
+        "inf:work:integrations",
+        { name, short: true, ...(action === undefined ? {} : { action }) },
+        signal,
+      );
+      return answer.data ? narrowed(answer.data, action) : words(answer);
     },
     call: async (name, action, input, signal, reason) =>
       words(

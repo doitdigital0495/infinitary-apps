@@ -15,9 +15,12 @@ import {
   type IntegrationsView,
   integrationActionNameSchema,
   integrationConfigureSchema,
+  integrationGroupRule,
+  integrationGroups,
   integrationIdSchema,
   integrationKindSchema,
   integrationMcpAddSchema,
+  integrationRulesChoiceSchema,
 } from "./integrations";
 import { isOutlookCommandPrefix } from "./outlook";
 import { isSlackAddress } from "./slack";
@@ -369,6 +372,42 @@ export const integrationLines = {
     settlesAs: (v) => ({ target: `${v.id}/${v.action}`, from: v.was, to: v.rule }),
     done: (v) =>
       `Changed approval for ${v.name}'s ${v.action} to ${INTEGRATION_RULE_WORDS[v.rule as IntegrationRule]}`,
+  },
+  "integration-action-rules": {
+    area: "integrations",
+    tier: "yours",
+    change: "inf:integrations:rules",
+    current: "inf:integrations:list",
+    value: z.strictObject({ id: integrationIdSchema, choice: integrationRulesChoiceSchema }),
+    // i18n-exempt: instructions served to the first mate.
+    line: "Only the captain sets one rule for a group of an integration's actions, in Settings.",
+    toRequest: (v) => [v.id, v.choice],
+    readValue: (c) => ({
+      integrations: (c as IntegrationsView).integrations.map((row) => ({
+        id: row.id,
+        name: row.name,
+        groups: integrationGroups(row.actions).map(({ id, actions }) => ({
+          group: id,
+          rule: integrationGroupRule(actions) ?? "per action",
+        })),
+      })),
+    }),
+    // The actions the choice moved, read from the rows before and after, as one line.
+    trailOf: ([id, choice], result, before) => {
+      const { rule, actions } = integrationRulesChoiceSchema.parse(choice);
+      const rowIn = (view: unknown) =>
+        (view as IntegrationsView).integrations.find((entry) => entry.id === id);
+      const old = new Map(rowIn(before)?.actions.map((entry) => [entry.name, entry.rule]));
+      const row = rowIn(result);
+      const moved = actions.filter((name) => {
+        const now = row?.actions.find((entry) => entry.name === name)?.rule;
+        return now !== undefined && now !== old.get(name);
+      });
+      return row && moved.length > 0 ? { id, name: row.name, actions: moved, rule } : null;
+    },
+    // i18n-exempt: the action trail's outcome line, English as the first mate reads it.
+    done: (v) =>
+      `Changed approval for ${(v.actions as string[]).length} of ${v.name}'s actions to ${INTEGRATION_RULE_WORDS[v.rule as IntegrationRule]}`,
   },
   "forge-commit-identity": {
     area: "projects",

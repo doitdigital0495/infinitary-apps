@@ -11,6 +11,7 @@ import {
 import type { IntegrationPlaceGrant } from "@shared/writeAsk";
 import { z } from "zod";
 import { IntegrationRefusal } from "./serviceTypes";
+import type { SplitChoice } from "./splitActions";
 
 /**
  * The integrations' own settings (docs/integrations.md, "Where it lives"):
@@ -32,6 +33,18 @@ const COMMAND_RECOVERY_FILE = "command-recovery.json";
 const PLACES_FILE = "place-approvals.json";
 const PLACE_KEEPS_FILE = "place-keeps.json";
 const CHOSEN_ASKS_FILE = "chosen-asks.json";
+const SPLIT_SETTLED_FILE = "split-settled.json";
+
+/**
+ * By connection reference, the split actions whose old name a new action took
+ * and whose choice the person has made again since (`splitActions.ts`): the
+ * name in the off list, or in the Asks you list, is then the new action's own.
+ */
+const splitSettledSchema = z.record(
+  z.string(),
+  z.strictObject({ off: z.array(z.string()).optional(), asks: z.array(z.string()).optional() }),
+);
+export type SplitSettled = z.infer<typeof splitSettledSchema>;
 
 /**
  * One Always choice the app sent to a place's question for the captain
@@ -151,21 +164,21 @@ export function actionToolViewField(
   return id ? { tool: startsOffConsentToken(ref, id) } : {};
 }
 
-/** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
-export function saveActionSwitches(
-  store: IntegrationSettingsStore,
-  row: {
-    ref: string;
-    startsOffOn?: readonly string[];
-    connection: {
-      actions: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[];
-    };
-  },
+type SwitchedRow = {
+  ref: string;
+  startsOffOn?: readonly string[];
+  connection: {
+    actions: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[];
+  };
+};
+
+/** Refuse a switch of an action the row does not have, or of one Settings showed otherwise. */
+export function checkActionSwitches(
+  row: SwitchedRow,
   rowName: string,
-  next: IntegrationSettings,
   patch: Record<string, boolean>,
   actionTools?: Record<string, string>,
-): string[] {
+): void {
   const known = new Set(row.connection.actions.map((spec) => spec.name));
   const unknown = Object.keys(patch).filter((name) => !known.has(name));
   if (unknown.length > 0)
@@ -182,6 +195,18 @@ export function saveActionSwitches(
         `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,
       );
   }
+}
+
+/** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
+export function saveActionSwitches(
+  store: IntegrationSettingsStore,
+  row: SwitchedRow,
+  rowName: string,
+  next: IntegrationSettings,
+  patch: Record<string, boolean>,
+  actionTools?: Record<string, string>,
+): string[] {
+  checkActionSwitches(row, rowName, patch, actionTools);
   const { flipped, startsOffOn } = applyActionSwitches(
     next,
     row.connection.actions,
@@ -523,6 +548,33 @@ export class IntegrationSettingsStore {
 
   writeChosenAsks(value: Record<string, string[]>): void {
     this.writeFile(CHOSEN_ASKS_FILE, value);
+  }
+
+  /** Unreadable reads as none, so each old choice stands for its new actions again. */
+  splitSettled(): SplitSettled {
+    try {
+      return splitSettledSchema.parse(
+        JSON.parse(readFileSync(join(this.root, SPLIT_SETTLED_FILE), "utf8")),
+      );
+    } catch {
+      return {};
+    }
+  }
+
+  settleSplits(ref: string, choice: SplitChoice, names: readonly string[]): void {
+    if (names.length === 0) return;
+    const all = this.splitSettled();
+    const kept = all[ref]?.[choice] ?? [];
+    const next = [...new Set([...kept, ...names])].sort();
+    if (next.length === kept.length) return;
+    this.writeFile(SPLIT_SETTLED_FILE, { ...all, [ref]: { ...all[ref], [choice]: next } });
+  }
+
+  /** Forget the markers of connections removed or replaced. */
+  pruneSplitSettled(known: ReadonlySet<string>): void {
+    const all = this.splitSettled();
+    const kept = Object.fromEntries(Object.entries(all).filter(([ref]) => known.has(ref)));
+    this.pruneGrants(all, kept, () => this.writeFile(SPLIT_SETTLED_FILE, kept));
   }
 
   /** Write whole, never readable by anyone else even mid-write. */

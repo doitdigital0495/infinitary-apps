@@ -909,6 +909,14 @@ A file that cannot be read leaves every such action at Asks you.
 An older build never reads the file and finds no grant, so those actions ask there, as they did; back on this build they are at Google asks again, unless the person chose Asks you on this build or Always allowed on either.
 An Asks you chosen on an older build is not kept, since that build writes no record of it; an Asks you chosen on a build before this one is not kept either (the captain's answer on INF-10361's plan, "Reads and changes", starts those actions over, as INF-950 did).
 
+## Split integration actions
+
+A broad action split into smaller ones moves nothing saved (`docs/integrations.md`, "Splitting an action"): the old name's choice is read against the new actions at each start, so `settings.json`, `action-approvals.json` and `chosen-asks.json` keep their shape and no migration runs.
+The old name stays in the off list until the person turns one of its actions on, so an older build opened before that still finds the broad action off.
+`split-settled.json`, in the integrations folder, names by connection reference the splits whose old name a new action shares and whose choice was made again since; an older build never reads it.
+Turning a shared name off on an older build after that turns off only the new action of that name back on this build, since the file already says the name is the new action's own.
+A view that predates `integration-action-groups` is sent no group and no starts-off mark, so it draws one flat list.
+
 ## Always allow here
 
 Always allow here's places live in their own file, `place-approvals.json`, beside `action-approvals.json` in the integrations folder (`docs/integrations.md`, "The rules"), so the older strict files keep their shape and no migration runs.

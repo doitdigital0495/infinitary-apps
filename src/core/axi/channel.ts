@@ -1058,8 +1058,12 @@ export class AxiChannel {
         case "integrations.list":
           return { data: { integrations: await integrations.list(signal) } };
         case "integrations.show": {
-          const { name } = (message.input ?? {}) as IntegrationOpInput["integrations.show"];
-          const shown = await integrations.show(String(name ?? ""), signal);
+          const { name, action } = (message.input ?? {}) as IntegrationOpInput["integrations.show"];
+          const shown = await integrations.show(
+            String(name ?? ""),
+            signal,
+            action === undefined ? undefined : String(action),
+          );
           return isIntegrationAnswer(shown) ? shown : { data: shown };
         }
         case "integrations.call": {

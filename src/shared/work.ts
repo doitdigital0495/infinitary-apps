@@ -50,6 +50,7 @@ import {
   placedTaskIdSchema,
   workOrderIdSchema,
 } from "./workIdentity";
+import { integrationsShownInputSchema } from "./workIntegrations";
 import { secretWorkRequests } from "./workSecretRequests";
 import { HANDOVER_FILE_NAME, workRequestsOfTools } from "./workTools";
 import { updateSaveOrders } from "./workUpdate";
@@ -618,7 +619,7 @@ export const workRequests = {
    */
   "inf:work:integrations": {
     effect: "read",
-    request: asked({ input: z.object({ name: z.string().optional() }) }),
+    request: asked({ input: integrationsShownInputSchema }),
     response: integrationAnswerSchema,
   },
   /**

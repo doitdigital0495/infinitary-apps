@@ -5722,6 +5722,8 @@ settingsImageGenerationHeading
 settingsImageGenerationIntro		
 settingsImageGenerationSaveFailed		
 settingsIntegrationsActionCount	count	count
+settingsIntegrationsActionFind		
+settingsIntegrationsActionNoMatch	query	
 settingsIntegrationsActionsLabel	name	
 settingsIntegrationsAs	account	
 settingsIntegrationsAskerLine	asker	
@@ -5734,6 +5736,13 @@ settingsIntegrationsConnectionsLead
 settingsIntegrationsConnectionsTitle		
 settingsIntegrationsCopying		
 settingsIntegrationsData		
+settingsIntegrationsGroupChange		
+settingsIntegrationsGroupChoice	group	
+settingsIntegrationsGroupLabel	count,group	count
+settingsIntegrationsGroupMixed		
+settingsIntegrationsGroupOff	count	count
+settingsIntegrationsGroupRead		
+settingsIntegrationsGroupSend		
 settingsIntegrationsHomeLine	count,hosts	count
 settingsIntegrationsHomeLineNone		
 settingsIntegrationsIntro		
@@ -5758,7 +5767,10 @@ settingsIntegrationsRenameLabel
 settingsIntegrationsRenameSave		
 settingsIntegrationsRowCollapsed	name	
 settingsIntegrationsRowExpanded	name	
+settingsIntegrationsRuleAllowed		
 settingsIntegrationsRuleAsker	asker	
+settingsIntegrationsRuleAsks		
+settingsIntegrationsRuleNever		
 settingsIntegrationsRuleNote		
 settingsIntegrationsRuleNoteAsker	asker	
 settingsIntegrationsRuleOff		

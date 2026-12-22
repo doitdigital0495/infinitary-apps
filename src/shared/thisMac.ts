@@ -217,6 +217,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * offers the Rentman chip (docs/integrations.md, "Rentman").
      */
     rentmanConnector: z.literal(true).optional(),
+    /**
+     * The first mate's computer takes one rule for a group of an
+     * integration's actions (the `integration-action-groups` contract
+     * change), so Settings → Integrations offers a group's choice
+     * (docs/integrations.md, "Groups").
+     */
+    integrationGroups: z.literal(true).optional(),
     homeUsageTaskSort: z.literal(true).optional(),
     /**
      * What this Mac's cards ask of the first mate there, read from its latest

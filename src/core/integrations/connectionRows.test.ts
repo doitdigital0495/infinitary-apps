@@ -40,13 +40,13 @@ it("keeps the original grant off a replacement across recovery, as required for 
     ]) {
       const root = scratchDir("mcp-command-grant-");
       const store = new IntegrationSettingsStore(root);
-      const original = { connection, ref: "" };
+      const original = { connection, ref: "", settings: {} };
       reconcileRows(store, [original]);
       store.writeApprovals({ [original.ref]: { [read.name]: actionSignature(read) } });
       const rotated = replaceCommand(store, original, () => {});
 
       const restarted = new IntegrationSettingsStore(root);
-      const row = { connection: { ...connection, runs: replacement }, ref: "" };
+      const row = { connection: { ...connection, runs: replacement }, ref: "", settings: {} };
       reconcileRows(restarted, [row]);
       expect(restarted.approvals()[row.ref]?.[read.name], replacement).toBeUndefined();
       expect(row.ref, replacement).toBe(rotated);

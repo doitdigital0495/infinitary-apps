@@ -1,5 +1,5 @@
 import { SERVER_INTEGRATION_KINDS } from "@shared/forgeKinds";
-import type { IntegrationKind, IntegrationRule } from "@shared/integrations";
+import { type IntegrationKind, integrationRuleSchema } from "@shared/integrations";
 import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 
 /**
@@ -39,7 +39,8 @@ export const READER_INTEGRATION_ANSWER_MAX = ANSWER_WHOLE_MAX_CHARACTERS;
  * to a reader (INF-6749 finding 2: a reader that read "never" took it for
  * the captain's Never setting).
  */
-export type ReaderRule = IntegrationRule | "closed";
+export const READER_RULES = [...integrationRuleSchema.options, "closed"] as const;
+export type ReaderRule = (typeof READER_RULES)[number];
 
 export const READER_WORDS = {
   // i18n-exempt: served only to the reader's model.

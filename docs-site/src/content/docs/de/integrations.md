@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "64dc297720ffd6c9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -386,6 +386,11 @@ Drück auf ihre Regel, um zwischen **Fragt dich** und **Immer erlaubt** zu wechs
 Nur du kannst eine Regel ändern.
 Unter einer Aktion hat jeder Ort, für den du **Hier immer erlauben** gewählt hast, einen Knopf **Entfernen**, und die offenen Aufgaben, für die du **Für diese Aufgabe erlauben** gewählt hast, stehen nach Aufgabe darunter.
 Der Schalter neben einer Aktion schaltet sie aus, und dann kann niemand sie ausführen.
+
+Aktionen stehen in benannten Gruppen, etwa **Lesen** und **Ändern**, und jede Gruppe hat eine Auswahl für alle ihre Aktionen: **Fragt dich**, **Immer erlaubt** oder **Aus**.
+Sie zeigt **Pro Aktion**, solange sich ihre Aktionen unterscheiden.
+**Fragt dich** und **Immer erlaubt** lassen eine Aktion, die ausgeschaltet beginnt, wie sie ist, darum schaltest du eine Löschaktion einzeln ein.
+Eine Zeile mit mehr als acht Aktionen öffnet sich mit geschlossenen Gruppen; öffne die gewünschte Gruppe oder tippe in **Eine Aktion finden**.
 
 Wenn dein erster Offizier oder ein Crewmitglied eine Aktion nutzt, die dich fragt, zeigt Infinitary eine eigene Genehmigungskarte.
 Die Karte zeigt genau, was ausgeführt würde, und den Grund, der dafür genannt wurde.

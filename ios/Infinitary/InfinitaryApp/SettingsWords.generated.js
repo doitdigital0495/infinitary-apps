@@ -21517,6 +21517,13 @@ ${events}` : prompt;
        * offers the Rentman chip (docs/integrations.md, "Rentman").
        */
       rentmanConnector: literal(true).optional(),
+      /**
+       * The first mate's computer takes one rule for a group of an
+       * integration's actions (the `integration-action-groups` contract
+       * change), so Settings → Integrations offers a group's choice
+       * (docs/integrations.md, "Groups").
+       */
+      integrationGroups: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

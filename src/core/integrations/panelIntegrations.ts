@@ -6,6 +6,7 @@ import {
   isIntegrationAnswer,
   type PanelIntegrationsReach,
 } from "./serviceTypes";
+import { namedActions } from "./splitActions";
 
 /**
  * A panel's reach (`IntegrationsService.forPanel`), built over what the
@@ -14,9 +15,13 @@ import {
  */
 export type PanelReachHost = {
   rows: () => Row[];
-  rosterEntry: (row: Row) => Record<string, unknown>;
+  rosterEntry: (row: Row, only: ReadonlySet<string>) => Record<string, unknown>;
   find: (name: string) => Row | IntegrationAnswer;
-  show: (name: string) => Record<string, unknown> | IntegrationAnswer;
+  show: (
+    name: string,
+    action: string | undefined,
+    only: ReadonlySet<string>,
+  ) => Record<string, unknown> | IntegrationAnswer;
   call: (
     caller: IntegrationCaller,
     name: string,
@@ -49,7 +54,10 @@ export function panelIntegrationsReach(
   const narrowed = (row: Row) => {
     const use = panelUseOf(panel, row, host.panelNamed);
     return use
-      ? { actions: new Set(use.actions ?? []), events: new Set(use.events ?? []) }
+      ? {
+          actions: namedActions(row.connection, use.actions ?? []),
+          events: new Set(use.events ?? []),
+        }
       : undefined;
   };
   return {
@@ -57,33 +65,27 @@ export function panelIntegrationsReach(
       host.rows().flatMap((row) => {
         const use = narrowed(row);
         if (!use) return [];
-        const entry = host.rosterEntry(row);
+        const entry = host.rosterEntry(row, use.actions);
         return [
           {
             ...entry,
-            actions: (entry.actions as { name: string }[]).filter((action) =>
-              use.actions.has(action.name),
-            ),
             ...(entry.events
               ? { events: (entry.events as string[]).filter((event) => use.events.has(event)) }
               : {}),
           },
         ];
       }),
-    show: (name) => {
+    show: (name, action) => {
       const row = host.find(name);
       if (!("connection" in row)) return row;
-      const unnamed = host.panelRefusal(panel, row);
+      const unnamed = host.panelRefusal(panel, row, action === undefined ? undefined : { action });
       if (unnamed) return unnamed;
       const use = narrowed(row);
-      const shown = host.show(name);
+      const shown = host.show(name, action, use?.actions ?? new Set());
       if (isIntegrationAnswer(shown) || !use) return shown;
       const { keys: _keys, ...rest } = shown;
       return {
         ...rest,
-        actions: (shown.actions as { name: string }[]).filter((action) =>
-          use.actions.has(action.name),
-        ),
         ...(shown.events
           ? {
               events: (shown.events as { name: string; listen?: string }[])

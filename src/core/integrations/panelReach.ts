@@ -2,6 +2,7 @@ import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import { undeclaredIntegrationMessage } from "@shared/personal/manifest";
 import type { IntegrationAnswer, PanelCaller } from "./binding";
 import type { IntegrationRow as Row } from "./connectionNames";
+import { namedActions } from "./splitActions";
 
 /**
  * The entry of a panel's manifest that names this row: the connection it
@@ -33,7 +34,7 @@ export function panelRefusalOf(
 ): IntegrationAnswer | undefined {
   const use = panelUseOf(panel, row, named);
   if (!use) return { text: undeclaredIntegrationMessage(name), refused: "refused" };
-  if (what && "action" in what && !use.actions?.includes(what.action))
+  if (what && "action" in what && !namedActions(row.connection, use.actions ?? []).has(what.action))
     return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };
   if (what && "event" in what && !use.events?.includes(what.event))
     return { text: undeclaredIntegrationMessage(name, what), refused: "refused" };

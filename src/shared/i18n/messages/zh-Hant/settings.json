@@ -1097,6 +1097,8 @@
     "plural": "count",
     "other": "{count} 個動作"
   },
+  "settingsIntegrationsActionFind": "尋找動作",
+  "settingsIntegrationsActionNoMatch": "沒有與「{query}」相符的動作。",
   "settingsIntegrationsActionsLabel": "{name} 的動作",
   "settingsIntegrationsAs": "以 {account} 身分",
   "settingsIntegrationsAskerLine": "{asker} 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，{asker} 會詢問你。",
@@ -1109,6 +1111,19 @@
   "settingsIntegrationsConnectionsTitle": "連線",
   "settingsIntegrationsCopying": "複製中…",
   "settingsIntegrationsData": "資料",
+  "settingsIntegrationsGroupChange": "變更",
+  "settingsIntegrationsGroupChoice": "{group} 中所有動作的規則",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "other": "{group}，{count} 個動作"
+  },
+  "settingsIntegrationsGroupMixed": "依動作",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "other": "{count} 項已關閉"
+  },
+  "settingsIntegrationsGroupRead": "讀取",
+  "settingsIntegrationsGroupSend": "傳送",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "大副所在的電腦。每台電腦上的大副和船員都透過這裡的登入存取 {hosts}。"
@@ -1136,7 +1151,10 @@
   "settingsIntegrationsRenameSave": "儲存",
   "settingsIntegrationsRowCollapsed": "{name}，已收合",
   "settingsIntegrationsRowExpanded": "{name}，已展開",
+  "settingsIntegrationsRuleAllowed": "一律允許",
   "settingsIntegrationsRuleAsker": "{asker} 詢問",
+  "settingsIntegrationsRuleAsks": "詢問你",
+  "settingsIntegrationsRuleNever": "關閉",
   "settingsIntegrationsRuleNote": "選擇「詢問你」或「一律允許」",
   "settingsIntegrationsRuleNoteAsker": "選擇「詢問你」或「{asker} 詢問」",
   "settingsIntegrationsRuleOff": "開啟這個動作後才能變更它的核准方式",
