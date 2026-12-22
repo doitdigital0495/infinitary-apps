@@ -149,7 +149,10 @@ class CardQuestionsJourney : TalkJourney() {
         for (shift in listOf(false, true)) {
             pressCtrl(KeyEvent.KEYCODE_J, shift)
             fact("A settings-only shortcut leaves focus in the reply (shift $shift)") {
-                requireThat(device.findObject(By.res("card-reply"))?.isFocused == true, "Ctrl${if (shift) "+Shift" else ""}+J moved focus out of the reply")
+                // The field can be missing from the screen tree while the keyboard slides in, so wait for the field, never for
+                // its focus, which a shortcut that moved it could give back.
+                val field = requireVisible(By.res("card-reply"), "the card's reply field after the shortcut")
+                requireThat(field.isFocused, "Ctrl${if (shift) "+Shift" else ""}+J moved focus out of the reply")
             }
         }
         back()

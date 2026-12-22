@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "android-card-questions-focus-check-waits",
+      "reason": "An Android emulator journey now waits for the reply field before reading its focus; it changes only how the Android app is checked."
+    }
+  ]
+}
