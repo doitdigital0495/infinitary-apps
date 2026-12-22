@@ -25,7 +25,7 @@ import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretsSettings } from "../secrets/settings";
-import { readSelfSourceAsync, type SelfSourceFacts, selfSourceStamp } from "../selfSource/resolve";
+import { type SelfSourceFacts, selfSourceStamp } from "../selfSource/resolve";
 import type { SessionFactories } from "../session/session";
 import type { SharingService } from "../sharing/sharingService";
 import type { DecisionStore } from "../storage/decisionStore";
@@ -97,6 +97,7 @@ export function startHomeFirstmate({
   selfSourceDir,
   source,
   sourceLocation,
+  readSource,
   noteCutOff,
   recordUsage,
   ledger,
@@ -158,7 +159,9 @@ export function startHomeFirstmate({
   keptJobs: Pick<KeptJobs, "list">;
   selfSourceDir: string;
   source: () => SelfSourceFacts;
-  sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
+  sourceLocation: Parameters<typeof selfSourceStamp>[0];
+  /** The app's source facts, through the one reader the crew shares. */
+  readSource: () => Promise<SelfSourceFacts>;
   noteCutOff: HomeQuota["noteCutOff"];
   recordUsage: HomeUsage["recordUsage"];
   ledger: Pick<DecisionStore, "recent" | "flagMissedEscalation">;
@@ -259,7 +262,7 @@ export function startHomeFirstmate({
     broadcastEvent,
     selfSourceDir,
     selfSourceFacts: source,
-    selfSourceFactsAsync: () => readSelfSourceAsync(sourceLocation),
+    selfSourceFactsAsync: readSource,
     selfSourceStamp: () => selfSourceStamp(sourceLocation),
     noteCutOff,
     // The orchestrator's own burn is tracked under the conversation surface.

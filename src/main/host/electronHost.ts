@@ -75,6 +75,8 @@ export type ElectronHostOptions = {
   sqlProcessPath?: string | undefined;
   diskVolumeProcessPath?: string | undefined;
   recordProcessPath?: string | undefined;
+  /** The built `selfSourceWorker` entry: the thread that checks the app's own source. */
+  selfSourceWorkerPath?: string | undefined;
   /** The built `axiProcess` entry: the process that runs one task command. */
   axiProcessPath?: string | undefined;
   /** The built `programProcess` entry: the process that runs one program's script. */
@@ -196,6 +198,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     sqlProcessPath,
     diskVolumeProcessPath,
     recordProcessPath,
+    selfSourceWorkerPath,
     axiProcessPath,
     programProcessPath,
     panelProcessPath,
@@ -384,6 +387,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     }),
     ...(diskVolumeProcessPath ? { diskDiscovery: diskDiscovery(diskVolumeProcessPath) } : {}),
     ...(recordProcessPath ? { recordProcess: createSqlProcessSpawner(recordProcessPath) } : {}),
+    ...(selfSourceWorkerPath ? { selfSourceWorkerPath } : {}),
     ...(sqlProcessPath ? { sqlProcess: createSqlProcessSpawner(sqlProcessPath) } : {}),
     ...(axiProcessPath ? { axiProcess: createAxiProcessSpawner(axiProcessPath) } : {}),
     ...(programProcessPath

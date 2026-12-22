@@ -103,6 +103,7 @@ import { openHomeWebSearch } from "./search/openHomeWebSearch";
 import type { SecretBroker } from "./secrets/brokers";
 import { startHomeSecrets } from "./secrets/homeSecrets";
 import type { SecretsSettings } from "./secrets/settings";
+import { readSelfSourceOffThread } from "./selfSource/offThreadRead";
 import { readSelfSource, readSelfSourceIdentity, resolveSelfSourceDir } from "./selfSource/resolve";
 import { SessionBinder } from "./session/binding";
 import { JobEnds, type Told } from "./session/conversationRules";
@@ -674,6 +675,7 @@ export async function createServices(
     ...(starter && !starter.edited ? { sourceCommit: starter.commit } : {}),
   };
   const source = () => readSelfSource(sourceLocation);
+  const readSource = () => readSelfSourceOffThread(sourceLocation, host.selfSourceWorkerPath);
   const selfSourceDir = runbookSource;
   const { workflowEvidence, batches, changeDelivery, githubGateway } = startHomeChangeDelivery({
     step,
@@ -930,7 +932,7 @@ export async function createServices(
     settings,
     ...homeOwn,
     runbooks,
-    sourceLocation,
+    readSource,
     sessionFactories,
     placed,
     takesNoWorkUntilUpdated,
@@ -1250,6 +1252,7 @@ export async function createServices(
     selfSourceDir,
     source,
     sourceLocation,
+    readSource,
     noteCutOff,
     recordUsage,
     ledger,

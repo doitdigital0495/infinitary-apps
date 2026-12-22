@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "source-check-off-main-thread",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Starting a crewmate no longer makes the app stutter while it checks its own files",
+      "body": "Each time a crewmate started or the first mate took a turn, the app checked thousands of its own files in the same place that answers your clicks and typing. That check now runs in the background, and crewmates that start together share one.",
+      "noPicture": "The fix changes where the app does its checking, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
