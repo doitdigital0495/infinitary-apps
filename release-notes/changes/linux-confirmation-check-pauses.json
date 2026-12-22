@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-confirmation-check-pauses",
+      "kind": "fix",
+      "area": "other",
+      "title": "Fewer short freezes on Linux",
+      "body": "On a Linux computer, checking whether it can ask you to confirm the use of a secret no longer pauses the window. Every use still asks you as before.",
+      "noPicture": "Nothing on screen changes; the window only pauses less often.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -232,6 +232,7 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   INF-2308's approved full slim supersedes CD-5=B's in-process-first reader: an unlocked Claude item uses Apple's tool first when its exact access rules already permit that tool, with Security.framework as the guarded fallback.
   INF-2321's accepted amendment retains the exact-item permission check; Apple-first alone cannot guarantee a silent background read.
   The core never shells out to `/usr/bin/security`, and no credential reaches the reader process’s stdout, logs or the renderer.
+  On Linux, the readings of whether polkit could confirm the person run their commands in a utility process that stays (`src/main/host/linuxPolkitProcess.ts`), and main itself starts one only to confirm, or for a reading that process could not take (`docs/secrets.md`, "Trusted approvals").
 - **First mate filesystem jail**: the seat does not roam, and it does not read.
   `seatSessionSpec` (`src/core/orchestrator/seat.ts`) sets `builtins: "none"`; Pi maps that to `noTools: "builtin"` and serves only the spec's typed tools (`openRolling` in `src/core/pi/session.ts`), and the Claude seat passes `tools: []` (`claudeSessionOptions` in `src/core/claude/claudeSessionOptions.ts`).
   There is no `read`, `grep`, `find`, or `ls`.

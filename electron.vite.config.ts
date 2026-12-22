@@ -81,6 +81,9 @@ export default defineConfig({
           // Its own entry: it runs in a utility process, never in main
           // (src/main/host/keychainProcessMain.ts).
           keychainProcessMain: resolve(__dirname, "src/main/host/keychainProcessMain.ts"),
+          // The process that reads what polkit and logind answer, so no such
+          // read holds the main thread (src/main/host/linuxPolkitHelper.ts).
+          linuxPolkitProcess: resolve(__dirname, "src/main/host/linuxPolkitProcess.ts"),
           // The query process behind the `sql` read, also a utility process:
           // a runaway statement is stopped by killing it (src/core/sql/).
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),

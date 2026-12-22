@@ -20,6 +20,7 @@ import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
 import { hostProbes } from "./host/hostProbes";
+import { installPolkitHelper } from "./host/linuxFreshAuthentication";
 import { nativeStandbyLock } from "./host/nativeSecrets";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
@@ -219,6 +220,13 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     watchRunStop(place.dataDir, new Date(), () => stop());
 
   const isolated = !app.isPackaged && Boolean(settingFrom(process.env, "HELPER_DATA_DIR")?.trim());
+  installPolkitHelper(
+    createSetAsideProcessSpawner(
+      join(mainDir, "linuxPolkitProcess.js"),
+      // i18n-exempt: Electron utility process service name
+      "Infinitary Confirmation Check",
+    ),
+  );
   const standbyLock = isolated
     ? undefined
     : nativeStandbyLock({

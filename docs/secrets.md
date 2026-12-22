@@ -783,6 +783,12 @@ The computer counts as able to confirm (`available`) only where `pkaction` lists
 On exit 2 the computer also needs an authentication agent in that session, because polkit asks for the password only through one and answers a press in a session without one with exit 2 again.
 Nothing in polkit says whether an agent is registered, but it refuses a second agent for a session with fixed words, so `available` asks it, through a root-owned `busctl`, to register one for logind's `auto` session (the caller's own, else the user's display session, as polkit finds a process's session): refused with "An authentication agent already exists", there is an agent; accepted, there is none, and the registration ends a moment later when `busctl` exits, having served nothing.
 Any other answer, or no `busctl` (a system without systemd), leaves the session counted as able to confirm.
+Those readings, and the one of why the desktop is out of polkit's reach (`linuxDesktop`), run their commands from a small process of their own ([`../src/main/host/linuxPolkitHelper.ts`](../src/main/host/linuxPolkitHelper.ts)), because starting a program from the app's main process holds its thread longer the more memory it has.
+That process starts with the first reading and stays, finds the trusted programs itself ([`../src/main/host/linuxPolkitProbe.ts`](../src/main/host/linuxPolkitProbe.ts)), and hears only which process polkit is asked about.
+When it cannot start, ends or does not answer, the main process takes that reading by the same rules, and the next reading starts a new one.
+A reading's command has ten seconds to answer.
+Everyone who asks while a reading is under way shares it, and its answer is kept for five seconds, whichever way it went (`READING_KEPT_MS`).
+A confirmation is never shared or kept: the main process asks polkit for each one, with no time limit while the person types, and one that does not confirm makes the next reading ask again, even where an earlier reading is still on its way.
 The trusted app card names the exact use; the native dialog uses the installed policy's fixed message because polkit refuses request details from an ordinary app process.
 The app does not acquire root privileges or grant itself action-owner authority to supply those details.
 The [Linux packages](linux-packages.md#secrets-confirmation) carry the polkit policy, whose active-session default is `auth_self`, with inactive and other sessions refused.

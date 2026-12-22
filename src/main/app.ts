@@ -90,6 +90,7 @@ import {
   startAtLoginFor,
 } from "./host/electronHost";
 import { createElectronKeychainFile } from "./host/electronKeychain";
+import { installPolkitHelper } from "./host/linuxFreshAuthentication";
 import {
   approverCustodyForMoves,
   nativeApproverForView,
@@ -98,6 +99,7 @@ import {
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
 import { sessionScreen } from "./host/sessionScreen";
+import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { broadcast, registerIpc } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
@@ -846,6 +848,13 @@ export async function startApp(
       // out/main), which the shell serves its own frames and the first mate
       // answers a phone (docs/view.md, "Panels on the phone").
       const frameLib = { dir: join(mainDir, "../frame-lib"), pins: frameLibPins };
+      installPolkitHelper(
+        createSetAsideProcessSpawner(
+          join(mainDir, "linuxPolkitProcess.js"),
+          // i18n-exempt: Electron utility process service name
+          "Infinitary Confirmation Check",
+        ),
+      );
       const ownSecrets = nativeSecrets({
         platform: hostPlatform(),
         choice: userDataChoice,
