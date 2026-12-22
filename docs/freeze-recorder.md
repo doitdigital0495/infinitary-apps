@@ -208,7 +208,6 @@ The reading names what fills the main thread's heap (INA-417): `caches` holds, f
 | `piSessions` | the open Pi sessions' entries |
 
 `boardRows` is the task board's row count alone, about 50 KB a row as measured for INA-417: walking its records would decode their fields.
-The first reading of a run has no `observeSessions`, as Observe starts after the recorder.
 
 `bytes` is counted by walking the values (`src/core/freeze/heldBytes.ts`), never estimated from a file's size, with V8's sizes in Electron, and is within 5% of the heap they take.
 The walk gives the main thread back every 4 ms (`HELD_SLICE_MS`), and every other figure of the line is read before it starts.

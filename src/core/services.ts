@@ -1293,7 +1293,7 @@ export async function createServices(
   tasks.onChange((change) => {
     if (!change.republish && !change.presentation) taskWriteCount += 1;
   });
-  // Observe starts after the recorder, whose first reading comes before it.
+  // Late-bound: Observe is built further down.
   let observeForMemory: ObserveService | undefined;
   const freezeRecorder = startHomeFreezeRecorder({
     host,

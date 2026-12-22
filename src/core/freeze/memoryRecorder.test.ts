@@ -4,7 +4,6 @@ import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { FullCollectionWatch } from "./fullCollections";
 import { MemoryRecorder, memorySplit, readMemoryRecord } from "./memoryRecorder";
 
 // INF-2392: the main process held 9 GB, 6.6 GB of it native and cold, and an
@@ -134,26 +133,34 @@ describe("the freeze recorder's memory reading", () => {
   });
 
   // INA-450: what a full collection left, read from V8's own collections, absent when none ran.
-  it("says the least a full collection left, and nothing when none ran", async () => {
+  it("records the least a full collection left, and nothing once it stops watching", async () => {
     setFlagsFromString("--expose_gc");
     const collect = runInNewContext("gc") as () => void;
-    const watch = new FullCollectionWatch();
-    watch.start();
+    // V8 reports a collection on a later turn of the event loop.
+    const collected = async () => {
+      collect();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    };
+    const recordPath = join(scratchDir("infinitary-memory-collections-"), "memory.jsonl");
+    const recorder = new MemoryRecorder({ recordPath });
+    recorder.start();
     try {
-      let held: string[] | undefined = Array.from({ length: 200_000 }, (_, at) => `kept ${at} `);
-      collect();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await recorder.read();
+      const held = Array.from({ length: 200_000 }, (_, at) => `kept ${at} `);
+      await collected();
       const usedWhileHeld = process.memoryUsage().heapUsed;
-      held = undefined;
-      collect();
-      await new Promise((resolve) => setTimeout(resolve, 20));
-      const taken = watch.take();
+      expect(held).toHaveLength(200_000);
+      held.length = 0;
+      await collected();
+      await recorder.read();
+      const taken = readMemoryRecord(recordPath).at(-1)?.fullCollections;
       expect(taken?.count).toBeGreaterThanOrEqual(2);
       expect(taken?.lowestUsedBytes).toBeLessThan(usedWhileHeld - 4 * 1024 * 1024);
-      expect(held).toBeUndefined();
-      expect(watch.take()).toBeUndefined();
     } finally {
-      watch.stop();
+      recorder.stop();
     }
+    await collected();
+    await recorder.read();
+    expect(readMemoryRecord(recordPath).at(-1)?.fullCollections).toBeUndefined();
   });
 });
