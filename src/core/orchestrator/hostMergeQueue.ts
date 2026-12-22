@@ -1,5 +1,10 @@
 import { appTool } from "../axi/appToolWords";
-import { type Forge, type ForgeChange, type HostQueuePlace, isTransientForgeFailure } from "../forge";
+import {
+  type Forge,
+  type ForgeChange,
+  type HostQueuePlace,
+  isTransientForgeFailure,
+} from "../forge";
 import type { QueueApprovalRemoval, TaskRecord } from "../storage/taskRecords";
 import { candidateHead, standingAuthorization } from "./mergeAuthorization";
 import type { MergeGuard, PrOutcome } from "./mergeOutcome";
@@ -93,9 +98,9 @@ export async function hostQueueStop(
     const message = caught instanceof Error ? caught.message : String(caught);
     return {
       ok: false,
+      // i18n-exempt: served to the crewmate in the merge answer, stays English
       text: `Cannot merge yet: ${message}`,
       problem: message,
-      plain: `${hostPlace(forge)} did not say where it stands with the merge queue`,
       stop: "transient",
     };
   }

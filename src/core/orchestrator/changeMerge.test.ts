@@ -13,6 +13,7 @@ import {
 } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import {
+  type Forge,
   ForgeBaseMoved,
   type ForgeChange,
   type ForgeCheckState,
@@ -768,6 +769,7 @@ describe("a merge under the captain's kept approval (FI3-304)", () => {
    */
   class AutoMergeBranchForge extends PinnedForge {
     where: HostQueuePlace = { queued: false };
+    queuePlaceBeforeSend?: Forge["queuePlaceBeforeSend"];
     /** What turning off the app's own auto-merge meets, once. */
     offRefusal?: Error;
     async autoMerge(_change: ForgeChange, headSha: string): Promise<MergeAnswer> {
