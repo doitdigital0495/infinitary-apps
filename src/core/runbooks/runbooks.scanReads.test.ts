@@ -331,7 +331,7 @@ describe("the skill files a crew session is served", () => {
   };
   const base64 = (text: string) => Buffer.from(text, "utf8").toString("base64");
 
-  /** A runbook of one skill, as a person adds one: guidance naming an app tool, and a script beside it. */
+  /** A runbook of one skill, as a person adds one: guidance naming an app tool, and an HTML part beside it. */
   function skillBookAt(dir: string, id: string, words: string): string {
     const skill = join(dir, "skills", `${id}-skill`);
     mkdirSync(join(skill, "parts"), { recursive: true });
