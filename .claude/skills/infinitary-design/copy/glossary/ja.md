@@ -61,6 +61,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | conflict (avoided) | 食い違い | Vocabulary rule: the word conflict is not restored. |
 | connection (between concepts) | つながり | Plain word for a graph link. |
 | connection file | 接続ファイル | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| container (Docker, Podman) | コンテナ | |
 | conversation | 会話 | Replaces session and transcript. |
 | could not start (the Tasks count) | 開始できず | 「1件が開始できず」: short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps its longer words. |
 | credits (a provider's, paid past the allowance) | クレジット | ChatGPT's Codex credits; Claude's are called extra usage. |

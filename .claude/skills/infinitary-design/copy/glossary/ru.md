@@ -71,6 +71,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | concept / finding | понятие / вывод | |
 | configuration profile (Mac) | профиль конфигурации | As macOS and the app's policy row name it; its settings payload is the «полезная нагрузка настроек». |
 | connection file | файл подключений | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| container (Docker, Podman) | контейнер | |
 | conversation | разговор | Replaces session and transcript. |
 | could not start (the Tasks count) | сбой запуска | "1 сбой запуска": short enough for the collapsed Tasks header at the narrowest rail; a task's own status keeps "Не удалось запустить". |
 | credits (a provider's, paid past the allowance) | кредиты | ChatGPT's Codex credits; Claude's are called extra usage. |

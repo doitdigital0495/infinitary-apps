@@ -63,6 +63,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | configuration profile (Mac) | hồ sơ cấu hình | As macOS and the app's policy row name it; its settings payload is the "phần cài đặt". |
 | connection (to a server) | kết nối | Statuses: "Sẵn sàng", "Đã kiểm tra", "Tạm dừng". |
 | connection file | tệp kết nối | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| container (Docker, Podman) | container | |
 | conversation | cuộc trò chuyện | Never "phiên" or "bản ghi" for a crewmate's notes. |
 | cost limit | giới hạn chi phí | A project's estimated-dollar cap; kept apart from the plan's allowance ("hạn mức"). |
 | could not start (the Tasks count) | không khởi chạy được | Short enough for the collapsed Tasks header; a task's own status keeps its full wording. |
