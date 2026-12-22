@@ -135,7 +135,6 @@ import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
-import { installGitStarter } from "./workspace/gitProcess";
 import { sshHostName } from "./workspace/sshHostName";
 
 /**
@@ -272,8 +271,6 @@ export async function createServices(
     databasePath: join(paths.userData, "firstmate.db"),
     log: (message) => console.warn(`[infinitary] sql: ${message}`),
   });
-  // Before the first git of this core: starts leave this thread (docs/architecture.md section 4).
-  installGitStarter(host.gitProcess);
   // The person's own-server hosts the app knows (GitHub Enterprise), read from the sign-ins below.
   let knownForgeHosts: () => KnownForgeHost[] = () => [];
   const knownHosts = () => knownForgeHosts();

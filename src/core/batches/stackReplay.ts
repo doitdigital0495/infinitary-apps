@@ -3,6 +3,7 @@ import { rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { BatchChange } from "@shared/batches";
 import { APP_GIT_IDENTITY, generatedPaths, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
+import { isGitInterrupted } from "../workspace/gitProcess";
 
 const CONFLICT = 1;
 type Endpoint = { head: string; base: string };
@@ -215,7 +216,7 @@ export async function verifiedStackReplay(
  * so the next pass reads again without leaving a change out for a slow remote.
  */
 export function unread(caught: unknown): null {
-  if ((caught as { killed?: unknown }).killed === true) throw caught;
+  if ((caught as { killed?: unknown }).killed === true || isGitInterrupted(caught)) throw caught;
   return null;
 }
 

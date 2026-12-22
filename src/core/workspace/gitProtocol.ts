@@ -2,11 +2,21 @@
 import type { GitRunOptions } from "./gitRun";
 
 export type GitParentMessage =
-  | ({ type: "run"; id: number; file: string; args: readonly string[] } & GitRunOptions)
-  | { type: "abort"; id: number };
+  | ({
+      type: "run";
+      id: number;
+      file: string;
+      args: readonly string[];
+      /** Stdout comes back in `chunk` messages, one for each `more`. */
+      streamed: boolean;
+    } & GitRunOptions)
+  | { type: "abort"; id: number }
+  | { type: "more"; id: number };
 
 export type GitChildMessage =
   | { type: "started"; id: number; pid: number | undefined }
+  /** A Buffer as the port carries it: bytes under Electron, its JSON form under `fork`. */
+  | { type: "chunk"; id: number; chunk: Uint8Array }
   | { type: "done"; id: number; stdout: string }
   /** `aborted`: the parent's abort is what failed it, so the parent words that error. */
   | { type: "failed"; id: number; aborted: boolean; error: GitFailure };

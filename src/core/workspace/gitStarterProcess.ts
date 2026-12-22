@@ -47,6 +47,8 @@ function parentPort(): Port {
 
 const port = parentPort();
 const running = new Map<number, GitRun>();
+/** A streamed run's `more`, until the app asks for the next chunk. */
+const waiting = new Map<number, () => void>();
 /** One for each abort: its run writes the command's output onto it. */
 class AbortedByApp extends Error {}
 
@@ -56,13 +58,21 @@ const failureOf = (error: unknown): GitFailure => {
 };
 
 port.listen((message) => {
+  if (message.type === "more") {
+    waiting.get(message.id)?.();
+    return;
+  }
   if (message.type === "abort") {
     running.get(message.id)?.stop(new AbortedByApp());
     return;
   }
-  const { id, file, args } = message;
-  const failed = (error: unknown): void => {
+  const { id, file, args, streamed } = message;
+  const ended = () => {
     running.delete(id);
+    waiting.delete(id);
+  };
+  const failed = (error: unknown): void => {
+    ended();
     port.send({
       type: "failed",
       id,
@@ -72,7 +82,17 @@ port.listen((message) => {
   };
   let run: GitRun;
   try {
-    run = startGit(file, args, message);
+    run = startGit(
+      file,
+      args,
+      message,
+      streamed
+        ? (chunk, more) => {
+            waiting.set(id, more);
+            port.send({ type: "chunk", id, chunk });
+          }
+        : undefined,
+    );
   } catch (error) {
     failed(error);
     return;
@@ -80,7 +100,7 @@ port.listen((message) => {
   running.set(id, run);
   port.send({ type: "started", id, pid: run.pid });
   run.done.then((stdout) => {
-    running.delete(id);
+    ended();
     port.send({ type: "done", id, stdout });
   }, failed);
 });

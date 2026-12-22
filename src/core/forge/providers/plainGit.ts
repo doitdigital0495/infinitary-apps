@@ -1,5 +1,6 @@
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import { git } from "../../workspace/git";
+import { isGitInterrupted } from "../../workspace/gitProcess";
 import { type Forge, type ForgeChange, ForgeError, type ForgeLocation } from "../forge";
 
 /**
@@ -123,7 +124,11 @@ export class PlainGitForge implements Forge {
       this.run(["config", "--get-all", "remote.origin.url"]),
       this.run(["remote", "get-url", "--all", "origin"]),
       this.run(["remote", "get-url", "--push", "--all", "origin"]),
-    ]).catch(() => undefined);
+    ]).catch((caught) => {
+      // A read that never answered says nothing about the addresses.
+      if (caught instanceof ForgeError && caught.failure === "transient") throw caught;
+      return undefined;
+    });
     if (
       !checked ||
       checked[0] !== this.approvedOrigin ||
@@ -155,6 +160,9 @@ const TRANSIENT =
   /Could not resolve host|Failed to connect|Connection timed out|Connection refused|Operation timed out|The remote end hung up unexpectedly/i;
 
 function gitFailure(caught: unknown): ForgeError {
+  // This computer's own fault, whatever git had done: never the host's verdict.
+  if (isGitInterrupted(caught))
+    return new ForgeError("transient", "git was interrupted on this computer before it answered");
   const stderr = (caught as { stderr?: unknown }).stderr;
   const killed = (caught as { killed?: unknown }).killed === true;
   const message =

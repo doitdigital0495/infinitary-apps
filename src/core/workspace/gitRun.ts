@@ -6,7 +6,11 @@ export type GitRunOptions = {
   timeoutMs?: number;
   /** Whether git leads a process group of its own, which a stop ends whole. */
   ownGroup: boolean;
+  cwd?: string;
 };
+
+/** Takes stdout as it arrives; git is read no further until `more` is called. */
+export type GitSink = (chunk: Buffer, more: () => void) => void;
 
 export type GitRun = {
   /** Unset when the program did not start. */
@@ -18,10 +22,16 @@ export type GitRun = {
 };
 
 /** Runs git on the calling thread's own process (`gitProcess.ts` picks which). */
-export function startGit(file: string, args: readonly string[], options: GitRunOptions): GitRun {
-  const { maxBuffer, timeoutMs, ownGroup } = options;
+export function startGit(
+  file: string,
+  args: readonly string[],
+  options: GitRunOptions,
+  /** With one, stdout goes to it whole, however large, and `done` answers "". */
+  sink?: GitSink,
+): GitRun {
+  const { maxBuffer, timeoutMs, ownGroup, cwd } = options;
   const cmd = [file, ...args].join(" ");
-  const child = spawn(file, args, { env: options.env, detached: ownGroup });
+  const child = spawn(file, args, { env: options.env, cwd, detached: ownGroup });
   const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
   const bytes = { stdout: 0, stderr: 0 };
   let failure: Error | undefined;
@@ -62,7 +72,13 @@ export function startGit(file: string, args: readonly string[], options: GitRunO
         });
       reject(Object.assign(error, { cmd, stdout, stderr }));
     };
-    for (const stream of ["stdout", "stderr"] as const) {
+    if (sink) {
+      child.stdout.on("data", (chunk: Buffer) => {
+        child.stdout.pause();
+        sink(chunk, () => child.stdout.resume());
+      });
+    }
+    for (const stream of sink ? (["stderr"] as const) : (["stdout", "stderr"] as const)) {
       child[stream].on("data", (chunk: Buffer) => {
         const room = maxBuffer - bytes[stream];
         bytes[stream] += chunk.length;
