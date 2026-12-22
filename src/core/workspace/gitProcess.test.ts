@@ -204,26 +204,32 @@ it("fails a run whose starter ends, ends its git, and starts a new one for the n
   expect(starters[1]).not.toBe(starters[0]);
 });
 
-it("ends what git started when the starter ends before its process id is heard", async () => {
-  // The starter dies between starting git and its report arriving.
-  installGitStarter({
-    spawn: () => {
-      const child = spawner.spawn();
-      return {
-        ...child,
-        onMessage: (listener) =>
-          child.onMessage((message) => {
-            if ((message as { type: string }).type !== "started") listener(message);
-          }),
-      };
-    },
-  });
-  // No limit and no signal: git has no process group to end it by.
-  const hung = await hangingGit({});
-  process.kill(starters[0] as number, "SIGKILL");
-  await expect(hung.failure).resolves.toMatchObject(INTERRUPTED);
-  await hung.closed;
-});
+// A Mac shows no environment of its own programs, Apple's git among them (`gitOrphans.ts`).
+const namesEveryProcess = process.platform === "linux";
+
+it.runIf(namesEveryProcess)(
+  "ends what git started when the starter ends before its process id is heard",
+  async () => {
+    // The starter dies between starting git and its report arriving.
+    installGitStarter({
+      spawn: () => {
+        const child = spawner.spawn();
+        return {
+          ...child,
+          onMessage: (listener) =>
+            child.onMessage((message) => {
+              if ((message as { type: string }).type !== "started") listener(message);
+            }),
+        };
+      },
+    });
+    // No limit and no signal: git has no process group to end it by.
+    const hung = await hangingGit({});
+    process.kill(starters[0] as number, "SIGKILL");
+    await expect(hung.failure).resolves.toMatchObject(INTERRUPTED);
+    await hung.closed;
+  },
+);
 
 it.each(["its time limit", "an abort"])(
   "kills a starter that stays silent past %s, so the run never outwaits it",
