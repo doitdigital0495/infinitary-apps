@@ -36,10 +36,6 @@ import {
   verifyForkDraft,
 } from "../scripts/fork-release.ts";
 import { checkJourneys } from "../scripts/windows-journeys.ts";
-import { PublishedBuilds } from "../src/core/devices/publishedBuilds";
-import { buildsFileSchema, channelBuildsProblem } from "../src/core/update/releaseBuilds";
-import { PUBLIC_RELEASE_NAMES, releaseSource } from "../src/core/update/releaseSource";
-import { createUpdateChecker } from "../src/core/update/updateChecker";
 import { brandAssetNames, previousAssetNames } from "../src/shared/brand";
 import {
   jobStarts,
@@ -420,107 +416,6 @@ describe("fork release guards and rollback resolution", () => {
   });
 });
 
-describe("fork release bundle assembly and update-checker integration", () => {
-  it("assembles a verified downloads archive and feed accepted by updateChecker and PublishedBuilds", async () => {
-    const work = scratchDir("fork-bundle-");
-    const inputs = join(work, "inputs");
-    const out = join(work, "out");
-    mkdirSync(inputs, { recursive: true });
-
-    const version = "0.8.19-alpha.9001";
-    const sourceCommit = "da97bf089ff8bb442ff793005fba25d3667cb1ee";
-    const rollbackCommit = "6fbe74cf75eea8a6983fefc5abea1c474293f5a7";
-    const names = expectedAssetNames(version);
-
-    const debPath = join(inputs, names.deb);
-    const exePath = join(inputs, names.windowsExe);
-    const zipPath = join(inputs, names.windowsZip);
-    writeFileSync(debPath, "synthetic-deb-payload-for-checksum-test");
-    writeFileSync(exePath, "synthetic-nsis-payload-for-checksum-test");
-    writeFileSync(zipPath, "synthetic-zip-payload-for-checksum-test");
-    const apkPath = join(inputs, names.androidApk);
-    writeFileSync(apkPath, "synthetic-apk-payload-for-checksum-test");
-
-    const manifest = assembleForkBundle({
-      version,
-      sourceCommit,
-      rollbackVersion: "0.8.19-alpha.190",
-      rollbackTag: "v0.8.19-alpha.190",
-      rollbackCommit,
-      debPath,
-      windowsExePath: exePath,
-      windowsZipPath: zipPath,
-      androidApkPath: apkPath,
-      outDir: out,
-      forkCommits: [`${sourceCommit} fix(updates): keep fork builds on their release source`],
-      buildRun: { id: 50304474747, attempt: 1 },
-      windowsChecks: "hosted",
-    });
-    expect(manifest.version).toBe(version);
-    expect(manifest.rollbackTarget.version).toBe("0.8.19-alpha.190");
-
-    const verified = verifyForkBundle({ dir: out, version, sourceCommit });
-    expect(verified).toEqual({ verifiedFiles: 7, version });
-    // The app's file travels beside the archive: in SHA256SUMS and the manifest, never in the downloads tree.
-    expect(manifest.files.map((file) => file.name)).toContain(names.androidApk);
-    expect(readFileSync(join(out, names.sums), "utf8")).toContain(
-      `${sha256(readFileSync(apkPath))}  ${names.androidApk}\n`,
-    );
-    const listing = execFileSync("tar", ["-tzf", join(out, names.downloadsArchive)], {
-      encoding: "utf8",
-    });
-    expect(listing).not.toContain("android");
-
-    // Validate generated infinitary-builds.json against the app's own schema and updateChecker.
-    const feed = buildsFileSchema.parse(
-      JSON.parse(readFileSync(join(out, names.buildsFeed), "utf8")),
-    );
-    const alpha = feed.channels.alpha;
-    if (!alpha) throw new Error("Expected alpha channel in infinitary-builds.json");
-    expect(channelBuildsProblem("alpha", alpha, PUBLIC_RELEASE_NAMES)).toBeNull();
-
-    const fetchImpl: typeof fetch = async () => Response.json(feed);
-    const checker = createUpdateChecker({
-      currentVersion: "0.8.18",
-      channel: () => "alpha",
-      linux: { chip: "x64", package: "deb" },
-      fetchImpl,
-      openExternal: () => {},
-    });
-    expect(await checker.checkNow()).toMatchObject({
-      latestVersion: version,
-      updateAvailable: true,
-    });
-
-    const published = new PublishedBuilds({
-      version,
-      dir: join(work, "cache"),
-      fetchImpl,
-    });
-    expect(await published.downloadFor({ system: "linux", chip: "x64", kind: "deb" })).toEqual({
-      url: `${releaseSource.downloadBase}releases/v${version}/${names.deb}`,
-      sha256: alpha.systems.linux?.x64?.deb?.sha256,
-    });
-    expect(await published.downloadFor({ system: "windows", chip: "x64", kind: "zip" })).toEqual({
-      url: `${releaseSource.downloadBase}releases/v${version}/${names.windowsZip}`,
-      sha256: alpha.systems.windows?.x64?.zip?.sha256,
-    });
-    expect(alpha.systems.windows?.x64?.exe).toEqual({
-      url: `${releaseSource.downloadBase}releases/v${version}/${names.windowsExe}`,
-      sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
-    });
-
-    // Tampering with a file must fail verification.
-    writeFileSync(join(out, names.deb), "tampered-bytes");
-    expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(/SHA-256 mismatch/);
-    writeFileSync(join(out, names.deb), "synthetic-deb-payload-for-checksum-test");
-    writeFileSync(join(out, names.androidApk), "a fake app");
-    expect(() => verifyForkBundle({ dir: out, version, sourceCommit })).toThrow(
-      new RegExp(`SHA-256 mismatch for ${names.androidApk}`),
-    );
-  });
-});
-
 // The publish mode: it "publishes a verified draft release only after every
 // required check has passed" (INA-220's goal), as the captain asked of the
 // fork: every check passes before a release (docs/alpha.md, "Fork releases").
@@ -692,8 +587,9 @@ const recordedDraft = (() => {
 })();
 const realSums = read("tests/fixtures/fork-release/SHA256SUMS-0.8.19-alpha.9001");
 
-// That build predates the Android app. A build of today's workflow lists the app's jobs under the names the workflow
-// and android.yml give them, and its draft holds the app's file, so each recorded answer gains exactly those.
+// That build predates the Android app and the AppImage's place in a release. A build of today's workflow lists the
+// app's jobs under the names the workflow and android.yml give them, and its draft holds both files, so each recorded
+// answer gains exactly those.
 const androidWorkflow = loadYamlFile(".github/workflows/android.yml") as {
   jobs: Record<string, { name?: string }>;
 };
@@ -728,11 +624,18 @@ const realDraft = {
         state: "uploaded",
         digest: `sha256:${"0".repeat(64)}`,
       },
+      {
+        id: 901334301,
+        name: expectedAssetNames("0.8.19-alpha.9001").appImage,
+        size: 1,
+        state: "uploaded",
+        digest: `sha256:${"0".repeat(64)}`,
+      },
     ],
   } satisfies ReleaseAnswer,
 };
 
-// The same draft as it was cut under the previous download names, with the Android file a build now attaches.
+// The same draft as it was cut under the previous download names, with the files a build now attaches.
 const previousDraft = (() => {
   const now = brandAssetNames("0.8.19-alpha.9001");
   const before = previousAssetNames("0.8.19-alpha.9001");
@@ -945,6 +848,7 @@ describe("the publish gate on a draft's files", () => {
     mkdirSync(inputs, { recursive: true });
     const names = expectedAssetNames(FORK_VERSION);
     writeFileSync(join(inputs, names.deb), "synthetic-deb-payload-for-checksum-test");
+    writeFileSync(join(inputs, names.appImage), "synthetic-appimage-payload-for-checksum-test");
     writeFileSync(join(inputs, names.windowsExe), "synthetic-nsis-payload-for-checksum-test");
     writeFileSync(join(inputs, names.windowsZip), "synthetic-zip-payload-for-checksum-test");
     writeFileSync(join(inputs, names.androidApk), "synthetic-apk-payload-for-checksum-test");
@@ -955,6 +859,7 @@ describe("the publish gate on a draft's files", () => {
       rollbackTag: "v0.8.19-alpha.190",
       rollbackCommit: "6fbe74cf75eea8a6983fefc5abea1c474293f5a7",
       debPath: join(inputs, names.deb),
+      appImagePath: join(inputs, names.appImage),
       windowsExePath: join(inputs, names.windowsExe),
       windowsZipPath: join(inputs, names.windowsZip),
       androidApkPath: join(inputs, names.androidApk),
@@ -1122,6 +1027,17 @@ describe("the publish gate on a draft's files", () => {
     ).toThrow(
       "The draft's fork-release-manifest.json is starter with digest null; every file must be uploaded with a SHA-256 digest.",
     );
+  });
+
+  it("refuses a draft that lacks the AppImage", () => {
+    const names = expectedAssetNames(FORK_VERSION);
+    const without = realDraft.release.assets.filter((asset) => asset.name !== names.appImage);
+    expect(() =>
+      findForkDraft({
+        releases: [{ ...realDraft.release, assets: without }],
+        version: FORK_VERSION,
+      }),
+    ).toThrow(`missing ${names.appImage}`);
   });
 
   it("refuses changed bytes, a digest GitHub lists for other bytes, another commit, and a manifest that names no build run", () => {

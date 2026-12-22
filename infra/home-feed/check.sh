@@ -57,6 +57,10 @@ else
     count=$((count + 1))
     files=0
     folder_ok=1
+    # A release built with the Linux AppImage holds a fourth file, which the feed names for the newest one.
+    expected=3
+    if compgen -G "$d/*.AppImage*" >/dev/null || { [[ $(basename "$d") == "v$version" ]] \
+      && jq -e '.channels.alpha.systems.linux.x64.appimage' "$feed" >/dev/null; }; then expected=4; fi
     for sidecar in "$d"/*.sha256; do
       [[ -f $sidecar ]] || continue
       files=$((files + 1))
@@ -65,8 +69,8 @@ else
         folder_ok=0
       fi
     done
-    if (( files != 3 )); then no "$(basename "$d") has $files sidecars, expected 3"; folder_ok=0; fi
-    (( folder_ok )) && ok "$(basename "$d") holds 3 checked files"
+    if (( files != expected )); then no "$(basename "$d") has $files sidecars, expected $expected"; folder_ok=0; fi
+    (( folder_ok )) && ok "$(basename "$d") holds $expected checked files"
   done
   (( count >= 1 && count <= 3 )) && ok "$count release folders" || no "$count release folders, expected 1 to 3"
   leftovers=$(find "$ROOT" -name '.*' | head -n 1)
