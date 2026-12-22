@@ -17,7 +17,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `vocabulary.md`: the code side of the plain-language words; the rule and table are the design skill's `copy/Vocabulary.prompt.md`.
 - `i18n.md`: the language fact, the message catalog, the shipped languages and translating every new word in the same change.
 - `contract.md`: the published contract `contract.json`, its version rule and the scripted client.
-- `fork-brand.md`: the fork's name setting, how a fork release build swaps the shown word, what keeps the old name and the download names.
+- `fork-brand.md`: the fork's name setting, how a fork release build swaps the shown word, what keeps the old name, the download names and the logo.
 - `infinitary-rename.md`: the names the rename from Firstmate 3000 writes and still reads, and the old-name ledger.
 - `saved-data-compatibility.md`: where state lives for each build, and how saved data stays readable across versions.
 

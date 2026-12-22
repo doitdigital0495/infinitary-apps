@@ -29,7 +29,7 @@ object CharacterPainter {
         (i + 1 until 16).filter { j -> Integer.bitCount(i xor j) == 1 }.map { i to it }
     }
 
-    /** The listening form: two hexagons standing in the app icon's pose, and the inner square's vertices sinking to the centre. */
+    /** The listening form: two hexagons standing in their rest pose, and the inner square's vertices sinking to the centre. */
     private val rings = listOf(listOf(0, 1, 5, 4, 12, 8), listOf(9, 11, 10, 14, 15, 13), listOf(2, 3, 7, 6))
 
     private class Slot(val ring: Int, val k: Int, val n: Int)
@@ -184,7 +184,7 @@ object CharacterPainter {
                     point.x += (c - point.x) * f; point.y += (c - point.y) * f
                     continue
                 }
-                // The rings stand still in the app icon's pose: listening never spins.
+                // The rings stand still in their rest pose: listening never spins.
                 val angle = CharacterCalm.rest[slot.ring] + slot.k.toDouble() / slot.n * 2 * PI - PI / 2
                 val radius = (if (slot.ring == 0) 1.0 else 0.62) * rf
                 point.x += (c + cos(angle) * radius - point.x) * f

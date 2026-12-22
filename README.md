@@ -1,4 +1,9 @@
-<h1 align="center">Miko Crew</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".claude/skills/infinitary-design/assets/miko-crew-lockup-dark.svg" />
+    <img alt="Miko Crew" src=".claude/skills/infinitary-design/assets/miko-crew-lockup-light.svg" width="412" />
+  </picture>
+</h1>
 
 <p align="center">
   <a href="https://github.com/doitdigital0495/miko-crew/releases/latest"

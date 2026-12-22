@@ -1,7 +1,7 @@
 import { clamp01, easeInOut } from "./face";
 
 // The preserved crystal animation: the character lifts the
-// listening form's two hexagon rings - the app icon's geometry - into a
+// listening form's two hexagon rings into a
 // standing hexagonal bipyramid. The outer ring becomes the equator, the inner
 // ring a twisted ring inside it, two of the retired square's vertices become
 // the apexes and the other two sink away. While the crystal waits, a band of

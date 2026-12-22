@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "miko-crew-logo",
+      "kind": "improvement",
+      "title": "Miko Crew has its own logo",
+      "body": "The app's icon is now a violet speech bubble with a command prompt inside: a white arrow and a green cursor on near black. It shows in the Windows taskbar and Start menu, in the Linux dock, app menu and top bar, and on the Android home screen, where it also follows the phone's themed icons. Nothing inside the app's window changes.",
+      "area": "other",
+      "noPicture": "The icon shows in the taskbar, the dock and the phone's home screen, outside the app's window, where the app's picture tools cannot photograph it.",
+      "noDocsSite": "No docs site page describes the app icon; the site's tab icon changes with this same change.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

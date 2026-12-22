@@ -1,11 +1,10 @@
 // Renders the top-bar icon a desktop without a Dock shows while Firstmate
 // runs with its window closed (design skill readme, "Linux desktop
 // conventions"): the app icon's mark from the skill's app-icon.svg - the
-// outer ring with its corner dots, the inner ring turned 30 degrees and the
-// centre dot - at the icon's own line weights, without its background, glow
-// or rounded body. Writes src/main/assets/trayIcon.png (64x64), which the
-// main bundle carries (src/main/trayIcon.ts). Regenerate after any change
-// to the skill's icon:
+// speech bubble with its arrow and cursor - in the icon's own colors, without
+// its background or rounded body. Writes src/main/assets/trayIcon.png
+// (64x64), which the main bundle carries (src/main/trayIcon.ts). Regenerate
+// after any change to the skill's icon:
 //   pnpm exec electron scripts/render-tray-icon.mjs
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -19,15 +18,15 @@ const outPath = join(root, "src", "main", "assets", "trayIcon.png");
 
 app.whenReady().then(async () => {
   const source = readFileSync(svgPath, "utf8");
-  // The mark alone: every shape except the background and glow, which are
-  // the only ones painted with a gradient.
+  // The mark alone: every shape except the background, a rect, and anything
+  // painted with a gradient.
   const mark = [...source.matchAll(/<(polygon|line|circle|path)\b[^>]*?(?:\/>|>(?:<\/\1>)?)/g)]
     .map(([element]) => element)
     .filter((element) => !element.includes("url(#"))
     .join("");
-  // Cropped just outside the outer ring's corner dots, which reach from 86
-  // to 938 of the icon's 1024, so the mark fills the top bar's square.
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" style="display:block" viewBox="80 80 864 864"><g stroke-linecap="round">${mark}</g></svg>`;
+  // Cropped just outside the bubble, which reaches from 164 to 860 of the
+  // icon's 1024, so the mark fills the top bar's square.
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" style="display:block" viewBox="156 156 712 712"><g stroke-linecap="round">${mark}</g></svg>`;
   const win = new BrowserWindow({
     show: false,
     width: SIZE,

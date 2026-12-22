@@ -16,6 +16,7 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/no_backup"
+        android:icon="@mipmap/ic_launcher"
         android:label="Infinitary"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"

@@ -205,7 +205,7 @@ The sheet closes the standard way, with no close mark; while it is open the scen
 While the sheet is open, or Browse crew selects a crewmate, every crewmate of another project keeps a quarter of its light on every computer, as the desktop's open summary lights it (`components/mate/Crewmate.prompt.md`); nothing moves, and the light eases over `--dur-med`, a cut under Reduce Motion.
 Shift-Command-C, Browse crew, starts browsing, drawing an accent outline around its viewport; arrow keys pan it, Tab selects and reveals a crewmate, and Space opens that crewmate's summary.
 The selected crewmate has an accent outline and a selected accessibility value; Escape, editing, a preview or leaving Home ends browsing.
-The native character moves as the Mac's does: idle drifts slowly with eyes that blink and wander, listening holds two hexagons still in the app icon's pose while their light breathes slowly, and working speeds up with the ember, shimmer and halo.
+The native character moves as the Mac's does: idle drifts slowly with eyes that blink and wander, listening holds two hexagons still in their rest pose while their light breathes slowly, and working speeds up with the ember, shimmer and halo.
 It greets once when the app opens or joins a computer, plays the Mac's full reaction and fidget repertoire, and holds a reply reaction until the real conversational turn finishes.
 Animation follows permitted display callbacks, requesting up to 120 frames a second, without claiming that a device delivers that rate.
 Every state stops its clock off-screen or in the background and shows a settled still pose under Reduce Motion.

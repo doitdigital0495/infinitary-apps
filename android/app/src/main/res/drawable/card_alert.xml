@@ -1,21 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app icon's two hexagons and centre in one colour: Android draws an alert's small icon from its shape alone. -->
+<!-- The app icon's bubble in one colour with its arrow and cursor cut out: Android draws an alert's small icon from its shape alone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="1024"
     android:viewportHeight="1024">
-    <path
-        android:pathData="M512,130 L842.8,321 L842.8,703 L512,894 L181.2,703 L181.2,321 Z"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="90"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M716,512 L614,688.7 L410,688.7 L308,512 L410,335.3 L614,335.3 Z"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="70"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M512,452 a60,60 0 1,0 0.1,0 Z"
-        android:fillColor="#FFFFFFFF" />
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="1.2"
+        android:scaleY="1.2">
+        <path
+            android:fillType="evenOdd"
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M327.7,163.8 L696.3,163.8 A163.8,163.8 0 0 1 860.2,327.7 L860.2,553 A163.8,163.8 0 0 1 696.3,716.8 L471,716.8 L327.7,860.2 L327.7,716.8 A163.8,163.8 0 0 1 163.8,553 L163.8,327.7 A163.8,163.8 0 0 1 327.7,163.8 Z M355.5,275.3 L488.6,408.4 A45,45 0 0 1 488.6,472.2 L355.5,605.3 A45,45 0 0 1 291.7,541.5 L393,440.3 L291.7,339.1 A45,45 0 0 1 355.5,275.3 Z M557.1,524.3 L692.2,524.3 A45,45 0 0 1 692.2,614.3 L557.1,614.3 A45,45 0 0 1 557.1,524.3 Z" />
+    </group>
 </vector>

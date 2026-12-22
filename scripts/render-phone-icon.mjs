@@ -1,4 +1,6 @@
-// INF-80: the captain's existing square asset, flat, opaque and 1024px for iOS.
+// INF-80: the design skill's square asset, flat, opaque and 1024px for iOS.
+// The committed phone icon is Infinitary's own, not this asset (docs/ios.md,
+// "Generated and bundled assets"), so a run replaces it.
 // Run with HOME=CFFIXED_USER_HOME=INFINITARY_ICON_HOME set to a scratch folder.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -47,6 +49,6 @@ app.whenReady().then(async () => {
   const image = (await window.webContents.capturePage({ x: 0, y: 0, width: 1024, height: 1024 })).resize({ width: 1024, height: 1024 });
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, rgbPng(image));
-  console.log("Rendered the existing Infinitary square asset as an opaque 1024px phone icon.");
+  console.log("Rendered the design skill's square asset as an opaque 1024px phone icon.");
   app.exit(0);
 }).catch((error) => { console.error(error); app.exit(1); });
