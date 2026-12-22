@@ -95,16 +95,41 @@ describe.skipIf(process.platform === "win32")("the process that reads polkit", (
     expect(await probes.desktop()).toBe("remote");
   });
 
-  it("stops a process that never answers and reads from the app", async () => {
-    const polkit = polkitStandIns();
-    const kill = vi.fn();
-    const mute: HostChildProcess = {
+  /** A process that takes no notice of anything and, having just ended, cannot be stopped either. */
+  function gone(postMessage: () => void) {
+    const kill = vi.fn(() => {
+      throw new Error("it has ended");
+    });
+    const child: HostChildProcess = {
       pid: undefined,
-      postMessage: () => {},
+      postMessage,
       onMessage: () => {},
       onExit: () => {},
       kill,
     };
+    return { child, kill };
+  }
+
+  it("answers from the app when the process cannot be asked, and asks a new one next", async () => {
+    const { child } = gone(() => {
+      throw new Error("it has ended");
+    });
+    const spawn = vi.fn(() => child);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const probes = helperPolkit({ spawn }, systemPolkit(polkitStandIns().programs));
+      expect(await probes.available(SUBJECT)).toBe(true);
+      expect(await probes.desktop()).toBe("remote");
+      expect(spawn).toHaveBeenCalledTimes(2);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stops a process that never answers and reads from the app", async () => {
+    const polkit = polkitStandIns();
+    const { child: mute, kill } = gone(() => {});
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const probes = helperPolkit({ spawn: () => mute }, systemPolkit(polkit.programs));

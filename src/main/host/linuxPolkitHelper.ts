@@ -66,8 +66,8 @@ type Helper = {
 };
 
 /**
- * A reading whose process could not start, ended or got stuck is taken by
- * `here` instead, and the next one starts a new process.
+ * A reading whose process could not start or be asked, ended or got stuck is
+ * taken by `here` instead, and the next one starts a new process.
  */
 export function helperPolkit(spawner: HostChildSpawner, here: PolkitProbes): PolkitProbes {
   let helper: Helper | undefined;
@@ -76,6 +76,14 @@ export function helperPolkit(spawner: HostChildSpawner, here: PolkitProbes): Pol
   const lose = (lost: Helper) => {
     if (helper === lost) helper = undefined;
     for (const settle of [...lost.waiting.values()]) settle(undefined);
+  };
+  const drop = (dropped: Helper) => {
+    lose(dropped);
+    try {
+      dropped.process.kill();
+    } catch {
+      // It ended on its own; its readings are already the app's to take.
+    }
   };
   const start = (): Helper => {
     const started: Helper = { process: spawner.spawn(), waiting: new Map() };
@@ -96,16 +104,17 @@ export function helperPolkit(spawner: HostChildSpawner, here: PolkitProbes): Pol
         return;
       }
       const id = ++last;
-      const stuck = setTimeout(() => {
-        asked.process.kill();
-        lose(asked);
-      }, HELPER_WITHIN_MS);
+      const stuck = setTimeout(() => drop(asked), HELPER_WITHIN_MS);
       asked.waiting.set(id, (answer) => {
         clearTimeout(stuck);
         asked.waiting.delete(id);
         resolve(answer);
       });
-      asked.process.postMessage({ id, ...question });
+      try {
+        asked.process.postMessage({ id, ...question });
+      } catch {
+        drop(asked);
+      }
     });
 
   return {

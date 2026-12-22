@@ -333,8 +333,11 @@ describe.skipIf(process.platform !== "linux")("Linux fresh authentication", () =
     for (const name of ["pkcheck", "pkaction", "busctl"])
       symlinkSync("/usr/bin/true", join(dir, name));
     vi.stubEnv("PATH", `${dir}:${process.env.PATH ?? ""}`);
-    for (const [name, path] of Object.entries((await systemPolkit().programs()) ?? {}))
-      expect(path ?? `/usr/bin/${name}`).toMatch(new RegExp(`^/(usr/bin|nix/store/.+)/${name}$`));
+    // A computer may have no polkit, or no busctl; whatever it has is the system's.
+    const elsewhere = Object.entries((await systemPolkit().programs()) ?? {}).filter(
+      ([name, path]) => path && !new RegExp(`^/(usr/bin|nix/store/.+)/${name}$`).test(path),
+    );
+    expect(elsewhere).toEqual([]);
   });
 
   it("never runs a polkit command from the person's search path", async () => {
