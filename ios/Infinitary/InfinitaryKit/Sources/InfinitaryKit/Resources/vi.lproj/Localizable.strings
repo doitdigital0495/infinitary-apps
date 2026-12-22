@@ -4399,8 +4399,7 @@
 "secretsBringNote" = "Infinitary tự chạy lệnh hoặc đọc tệp và chỉ lưu giữ những mục bạn đánh dấu. Không có giá trị nào được hiển thị ở đây.";
 "secretsBringPicks" = "Đánh dấu từng bí mật muốn lấy";
 "secretsBringReplaces" = "Đã có trong Bí mật, phiên bản %1$@. Đánh dấu để thay thế.";
-"secretsCutOffTitle" = "Infinitary đã đóng trước khi lượt cho phép của bạn được xác nhận";
-"secretsCutOffTold" = "Thủy thủ đoàn đã được báo và có thể hỏi lại.";
+"secretsCutOffTitle" = "Infinitary đã đóng trước khi chương trình bạn cho phép kịp bắt đầu";
 "secretsDeny" = "Để sau";
 "secretsDevicesNeedsWindowsHello" = "%1$@ cần Windows Hello thì mới duyệt được. Trên %1$@, hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập.";
 "secretsEnrollConfirmHere" = "Hệ thống sẽ yêu cầu bạn xác nhận.";
@@ -4465,6 +4464,9 @@
 "secretsMoveWaitingBody" = "Bí mật của bạn đã chuyển sang cùng thuyền phó, được niêm phong để chỉ máy tính này mới mở được. Chuỗi khóa của máy đang bị khóa hoặc bận nên chúng chưa được mở. Hãy mở khóa trên máy tính này rồi nhấn Thử lại.";
 "secretsMoveWaitingRetry" = "Thử lại";
 "secretsMoveWaitingTitle" = "Bí mật của bạn đang chờ chuỗi khóa của máy tính này";
+"secretsNotStartedAskAgain" = "Thủy thủ đoàn có thể hỏi lại.";
+"secretsNotStartedBody" = "Chương trình trên %1$@ không nhận được bí mật của mình, nên không có gì chạy.";
+"secretsNotStartedTitle" = "Một chương trình bạn đã cho phép không thể bắt đầu nữa";
 "secretsPcCode" = "Máy tính này hiện mã %1$@.";
 "secretsPcNoHello" = "Máy tính này chưa thể duyệt việc dùng bí mật cho đến khi Windows Hello được thiết lập trên nó. Hãy thiết lập mã PIN, vân tay hoặc khuôn mặt trong Cài đặt Windows, Tài khoản, Tùy chọn đăng nhập, hoặc cho phép lần dùng này trên %1$@.";
 "secretsPcNotConfirmed" = "Không có gì được cho phép. Windows Hello không xác nhận được bạn.";

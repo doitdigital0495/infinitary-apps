@@ -4590,7 +4590,6 @@ public enum PhoneMessages {
     public static func `secretsBringReplaces`(`version`: String) -> String { PhoneWords.format("secretsBringReplaces", [`version`]) }
     public static func `secretsCutOffBody`(`count`: Int) -> String { PhoneWords.format("secretsCutOffBody", [`count`]) }
     public static func `secretsCutOffTitle`() -> String { PhoneWords.format("secretsCutOffTitle", []) }
-    public static func `secretsCutOffTold`() -> String { PhoneWords.format("secretsCutOffTold", []) }
     public static func `secretsDeny`() -> String { PhoneWords.format("secretsDeny", []) }
     public static func `secretsDevicesNeedsWindowsHello`(`name`: String) -> String { PhoneWords.format("secretsDevicesNeedsWindowsHello", [`name`]) }
     public static func `secretsEnrollConfirmHere`() -> String { PhoneWords.format("secretsEnrollConfirmHere", []) }
@@ -4657,6 +4656,9 @@ public enum PhoneMessages {
     public static func `secretsMoveWaitingBody`() -> String { PhoneWords.format("secretsMoveWaitingBody", []) }
     public static func `secretsMoveWaitingRetry`() -> String { PhoneWords.format("secretsMoveWaitingRetry", []) }
     public static func `secretsMoveWaitingTitle`() -> String { PhoneWords.format("secretsMoveWaitingTitle", []) }
+    public static func `secretsNotStartedAskAgain`() -> String { PhoneWords.format("secretsNotStartedAskAgain", []) }
+    public static func `secretsNotStartedBody`(`computer`: String) -> String { PhoneWords.format("secretsNotStartedBody", [`computer`]) }
+    public static func `secretsNotStartedTitle`() -> String { PhoneWords.format("secretsNotStartedTitle", []) }
     public static func `secretsPcCode`(`code`: String) -> String { PhoneWords.format("secretsPcCode", [`code`]) }
     public static func `secretsPcNoHello`(`home`: String) -> String { PhoneWords.format("secretsPcNoHello", [`home`]) }
     public static func `secretsPcNotConfirmed`() -> String { PhoneWords.format("secretsPcNotConfirmed", []) }
@@ -12426,7 +12428,6 @@ extension PhoneWords {
         "secretsBringReplaces": ["version"],
         "secretsCutOffBody": ["count"],
         "secretsCutOffTitle": [],
-        "secretsCutOffTold": [],
         "secretsDeny": [],
         "secretsDevicesNeedsWindowsHello": ["name"],
         "secretsEnrollConfirmHere": [],
@@ -12493,6 +12494,9 @@ extension PhoneWords {
         "secretsMoveWaitingBody": [],
         "secretsMoveWaitingRetry": [],
         "secretsMoveWaitingTitle": [],
+        "secretsNotStartedAskAgain": [],
+        "secretsNotStartedBody": ["computer"],
+        "secretsNotStartedTitle": [],
         "secretsPcCode": ["code"],
         "secretsPcNoHello": ["home"],
         "secretsPcNotConfirmed": [],

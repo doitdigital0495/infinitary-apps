@@ -135,9 +135,14 @@ export const ask = (
 /**
  * A task's command on a computer that runs work. Its uses are asked and wait
  * like any other; with `reachable: false` its take never arrives, as from a
- * computer that went out of reach once it had asked.
+ * computer that went out of reach as it asked. `inReach` is what the home
+ * reads of its connection while a take that did arrive waits.
  */
-export function commandElsewhere(f: Fixture, task: string, options: { reachable: boolean }) {
+export function commandElsewhere(
+  f: Fixture,
+  task: string,
+  options: { reachable: boolean; inReach?: () => boolean },
+) {
   const context = {
     task,
     // i18n-exempt: a test computer's stand-in name, never shown to a person
@@ -149,7 +154,7 @@ export function commandElsewhere(f: Fixture, task: string, options: { reachable:
       use: (input) => f.settings.elsewhere(context, structuredClone(input)),
       take: (request) =>
         options.reachable
-          ? f.settings.take(context, request, `take-${request}`)
+          ? f.settings.take(context, request, `take-${request}`, options.inReach)
           : new Promise(() => {}),
     },
     runsDir: scratchDir("secrets-shared-card-elsewhere-"),

@@ -667,8 +667,16 @@ export type CrewmateToolDelegate = {
  */
 export type SecretUsesElsewhere = {
   use(computer: UseComputer, input: PlacedSecretUseInput): Promise<PlacedSecretUseAnswer>;
-  /** `call` is the work call's own id: the same call asked again receives the same values. */
-  take(computer: UseComputer, request: string, call: string): Promise<PlacedSecretTakeAnswer>;
+  /**
+   * `call` is the work call's own id: the same call asked again receives the
+   * same values. `inReach` reads whether that computer is connected now.
+   */
+  take(
+    computer: UseComputer,
+    request: string,
+    call: string,
+    inReach: () => boolean,
+  ): Promise<PlacedSecretTakeAnswer>;
   /** Its conversation there closed for good or restarted: programs it started tell nothing more. */
   gone(computer: UseComputer): void;
   /**

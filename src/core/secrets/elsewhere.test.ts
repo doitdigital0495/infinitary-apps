@@ -5,6 +5,7 @@ import type { Card } from "@shared/cards";
 import {
   SECRET_APPROVAL_CARD_WORDS,
   SECRET_DEVICE_WORDS,
+  SECRET_NOT_STARTED_CARD,
   SECRETS_WORDS,
   type SecretEntryInput,
 } from "@shared/secrets";
@@ -299,6 +300,8 @@ describe("Secrets used from a computer that runs work", () => {
       expect(
         (await h.settings.view()).history.find((one) => one.request === asked.request)?.state,
       ).toBe("unknown");
+      // It may have run, so no note says nothing did.
+      expect(h.cards.filter(({ id }) => id.startsWith(SECRET_NOT_STARTED_CARD))).toEqual([]);
     },
   );
 

@@ -5882,8 +5882,7 @@
         <item quantity="many">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$s).</item>
         <item quantity="other">لم يُشغَّل أي شيء، ولم يعد بالإمكان بدء هذه الطلبات (%1$s).</item>
     </plurals>
-    <string name="secretsCutOffTitle">أُغلق Infinitary قبل تأكيد سماحك</string>
-    <string name="secretsCutOffTold">أُبلغ الطاقم بذلك ويمكنه أن يطلب مرة أخرى.</string>
+    <string name="secretsCutOffTitle">أُغلق Infinitary قبل أن يبدأ ما سمحت به</string>
     <string name="secretsDeny">ليس الآن</string>
     <string name="secretsDevicesNeedsWindowsHello">يحتاج %1$s إلى Windows Hello قبل أن يستطيع الموافقة. على %1$s، اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول.</string>
     <string name="secretsEnrollConfirmHere">سيطلب منك النظام التأكيد.</string>
@@ -5964,6 +5963,9 @@
     <string name="secretsMoveWaitingBody">وصلت أسرارك مع نائب القبطان مختومة بحيث لا يفتحها إلا هذا الحاسوب. كانت سلسلة مفاتيحه مقفلة أو مشغولة، لذا لم تُفتح بعد. افتحها على هذا الحاسوب، ثم اضغط «إعادة المحاولة».</string>
     <string name="secretsMoveWaitingRetry">إعادة المحاولة</string>
     <string name="secretsMoveWaitingTitle">أسرارك تنتظر سلسلة مفاتيح هذا الحاسوب</string>
+    <string name="secretsNotStartedAskAgain">يمكن للطاقم أن يطلب مرة أخرى.</string>
+    <string name="secretsNotStartedBody">لم يحصل البرنامج على %1$s على أسراره، لذلك لم يُشغَّل أي شيء.</string>
+    <string name="secretsNotStartedTitle">لم يعد بالإمكان بدء برنامج سمحت به</string>
     <string name="secretsPcCode">يعرض هذا الحاسوب الرمز %1$s.</string>
     <string name="secretsPcNoHello">لا يستطيع هذا الحاسوب الموافقة على استخدام الأسرار حتى يُضبط Windows Hello عليه. اضبط رقم PIN أو بصمة أو الوجه من إعدادات Windows، الحسابات، خيارات تسجيل الدخول، أو اسمح بهذا الاستخدام على %1$s.</string>
     <string name="secretsPcNotConfirmed">لم يُسمح بشيء. لم يؤكد Windows Hello أنك أنت.</string>

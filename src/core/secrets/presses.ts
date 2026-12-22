@@ -5,15 +5,16 @@ import { z } from "zod";
 const fileSchema = z.object({ requests: z.array(z.string()) });
 
 /**
- * The uses whose Allow is being confirmed, kept beside Secrets in one small
- * file (`<userData>/secret-presses.json`) while it is: a press closes its
- * card at once, so if Infinitary closes before the confirmation is answered,
- * the next start says nothing ran (docs/secrets.md, "Journal and
- * reconciliation"). It holds request ids only, never a value, and grants
- * nothing. `SecretsSettings` is its one writer.
+ * The uses an Allow is being answered for, kept beside Secrets in one small
+ * file (`<userData>/secret-presses.json`) from the press until its answer is
+ * done, which for a one-use card is when its program ends: a press closes its
+ * card at once, so if Infinitary closes before the use starts, the next start
+ * says nothing ran (docs/secrets.md, "An allowed use that never started"). It
+ * holds request ids only, never a value, and grants nothing. `SecretsSettings`
+ * is its one writer.
  */
 export class SecretPresses {
-  private readonly confirming = new Set<string>();
+  private readonly answering = new Set<string>();
   private left: string[] = [];
 
   constructor(private readonly file?: string) {
@@ -29,17 +30,22 @@ export class SecretPresses {
   /** Marks these uses for as long as `answer` runs. */
   async during(requests: readonly string[], answer: () => Promise<void>): Promise<void> {
     if (requests.length === 0) return answer();
-    for (const request of requests) this.confirming.add(request);
+    for (const request of requests) this.answering.add(request);
     this.save();
     try {
       await answer();
     } finally {
-      for (const request of requests) this.confirming.delete(request);
+      for (const request of requests) this.answering.delete(request);
       this.save();
     }
   }
 
-  /** The uses an earlier run was confirming when it closed, until `told`. */
+  /** Whether an Allow on this use is still being answered. */
+  has(request: string): boolean {
+    return this.answering.has(request);
+  }
+
+  /** The uses an earlier run was answering when it closed, until `told`. */
   cutOff(): readonly string[] {
     return this.left;
   }
@@ -52,7 +58,7 @@ export class SecretPresses {
 
   private save(): void {
     if (!this.file) return;
-    const requests = [...new Set([...this.left, ...this.confirming])];
+    const requests = [...new Set([...this.left, ...this.answering])];
     try {
       if (requests.length === 0) {
         rmSync(this.file, { force: true });

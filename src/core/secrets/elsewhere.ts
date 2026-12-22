@@ -4,7 +4,7 @@ import type {
   PlacedSecretUseInput,
 } from "@shared/workSecrets";
 import { secretAllowsWhere } from "./approvalCard";
-import { SecretHandoffs } from "./handoffs";
+import { SecretHandoffs, type TakeAnswer } from "./handoffs";
 import type { ProtectedSecrets } from "./protected";
 import type { RecipientFacts } from "./recipient";
 import { intentPlace, placedIntent, type UseRequesters } from "./requesters";
@@ -191,12 +191,16 @@ export class SecretUsesElsewhere {
    * That computer's take of an approved use's values: once, after the home's
    * last authorization check and that use's start, or the state it reached
    * without them. It waits while the use waits for approval, at most until
-   * the use's own lifetime ends.
+   * the use's own lifetime ends. A call still waiting here after its
+   * computer went out of `inReach` takes nothing: its answer would reach
+   * nobody, and a use marked taken never ends as uncollected. That computer
+   * asks again under the same call id once it is back.
    */
   async take(
     context: { task: string; computer: UseComputer },
     request: string,
     call: string,
+    inReach: () => boolean = () => true,
   ): Promise<PlacedSecretTakeAnswer> {
     const owner = await this.host.ready();
     if (!owner) return { state: "unavailable" };
@@ -212,7 +216,7 @@ export class SecretUsesElsewhere {
         return { state: ended?.state ?? "unavailable" };
       }
       // The work route asks a cut-off call again under its own id: that call receives the same values.
-      const given = this.handoffs.take(request, call);
+      const given: TakeAnswer = inReach() ? this.handoffs.take(request, call) : { none: "wait" };
       if ("values" in given) return given;
       if (given.none === "taken") return { state: "taken" };
       if (given.none === "changed") return { state: "invalidated" };

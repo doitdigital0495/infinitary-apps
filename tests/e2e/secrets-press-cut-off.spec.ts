@@ -102,7 +102,7 @@ test("an Allow the home's stop cut off says nothing ran, and the crewmate asks a
   const note = shownCard(again.page, cutOff);
   const body = cardBody(again.page, cutOff);
   await expect(body.locator("p")).toHaveText(
-    `${SECRET_APPROVAL_CARD_WORDS.cutOffBody(1)} ${SECRET_APPROVAL_CARD_WORDS.cutOffTold}`,
+    `${SECRET_APPROVAL_CARD_WORDS.cutOffBody(1)} ${SECRET_APPROVAL_CARD_WORDS.notStartedAskAgain}`,
   );
   await expect(body.locator("li")).toContainText([ENTRY.label]);
   await expect(body.locator("li")).toContainText([MINI]);

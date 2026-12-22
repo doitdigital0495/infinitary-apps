@@ -736,6 +736,8 @@ A run inside the task's working copy there has two keys (`elsewhereOperations`):
 Any other run has only the computer-bound key, the digest of the computer and the bound facts, so a decision saved for it never covers the same program on another computer, and its intent names the task and that computer (`placedIntent`), in the journal too, so a restarted home knows whose use it ended.
 Once the use starts, the home's last authorization check hands its values to `SecretHandoffs`, and the computer takes them once with `inf:work:secret-take`: the take checks the saved decisions again at that moment, answers the values once, and answers `taken` to any other call after that.
 The work route asks a call cut off by a dropped connection again under the same call id, so that one call receives the same values again until the use ends or its lifetime passes.
+A call still waiting at the home after its computer went out of reach takes nothing, since its answer would reach nobody and a use whose values count as taken never ends as uncollected; the same call, asked again once that computer is back, takes them within the request's lifetime.
+The home learns of a connection that died without closing at its next missed heartbeat, so an Allow before that still marks the values taken, and the use ends once the home hears from that computer again.
 That computer checks its bound files again, starts the program with the values in its environment from its private copies, fills the value buffers with zeros, and reports the exit code or signal with `ended`.
 A change before the start ends the use `invalidated`, values never taken within the request's lifetime end it `unavailable`, and a start that failed or was lost after the take ends it `unknown`.
 A program keeps running when its task closes, and a report of how it ended counts only until the home hears that its conversation there is gone, so a program that outlives its task almost always records `unknown`; once the home hears that computer closed the task's conversation for good, or that computer restarted, a use whose values were taken and that has not reported ends `unknown`, one started but not taken ends `unavailable`, one still waiting is cancelled, and a take still waiting from before answers `unavailable`.
@@ -764,11 +766,6 @@ The app opens Secrets once as it starts (`SecretsSettings.resumeUses`), as the S
 A Settings refresh reads the journal history once and uses that snapshot to supply details for restored receipts.
 Where custody is locked at start, they are told when it next opens.
 A use on a computer that runs work that a build before this rule journaled names no task, so its restart is told to nobody.
-An Allow closes its card at the press, before the person confirms it, so the uses it answers are marked in `<userData>/secret-presses.json` until the confirmation ends (`SecretPresses`, request ids only, never a value).
-When Infinitary closes meanwhile, the next opening puts up one note for that press, "Infinitary closed before your Allow was confirmed" (`tellCutOffPresses`): nothing ran, the request can no longer start, and, when each asking task was told, the crew can ask again.
-The note names each use's secrets, program, computer and reason, and stays until the person presses Got it.
-A use nobody pressed ends with no note, since its card comes down as the restart's other cards do, and one that had started ends `unknown`, which the note never claims ran nothing.
-Nothing asks again on its own: a new request comes from the crewmate, on a card with new passes.
 The same intent ID then answers its earlier receipt instead of running again, so a restart never replays a use.
 Private folders a previous process left are removed at start.
 Truncating the journal's last lines is not detected.
@@ -778,6 +775,20 @@ It writes the result to `history.jsonl.folding`, syncs it and renames it over th
 A fold that cannot be written leaves the journal as it was and is not tried again until the journal next opens, while uses go on being journaled.
 A counted use no longer answers its intent ID after a restart, and none needs to: an app service names each use with a new ID.
 A `counted` line names no request, so a build that predates it reads past it and lists only the whole uses; the counts come back when a build with them opens the journal again.
+
+### An allowed use that never started
+
+A card closes at the press, so an allowed use that can no longer start says so on a note of its own, which names the use's secrets, program, computer and reason and stays until the person presses Got it.
+Nothing asks again on its own: the note adds that the crew can ask again when every asking task is still open, since each hears the ending, one on a computer out of reach once it is back; its new request comes on a card with new passes.
+
+A use on a computer that runs work gets the note "A program you allowed can no longer start" when it ends `unavailable`, `invalidated` or `cancelled` before its program began (`tellNotStarted`), such as when that computer collects nothing for 300 seconds.
+Only a use the person allowed gets it: one the journal holds as approved here or by a device, or one whose press is still being answered; a run a saved decision or a task's allowance covered had no card to close.
+A use that ended `unknown` gets none, because its program may have run.
+
+The uses an Allow pressed on this computer answers are marked in `<userData>/secret-presses.json` from the press until its answer is done (`SecretPresses`, request ids only, never a value), which for Only this time and Allow for this task on a one-use card is when the program ends.
+When Infinitary closes meanwhile, the next opening puts up one note, "Infinitary closed before what you allowed could start" (`tellCutOffPresses`), for each marked use, and each use its journal holds as approved, that this restart ended `invalidated`.
+A use that ended before the restart is not on it, and one that had started ends `unknown`, which the note never claims ran nothing.
+A use nobody pressed ends with no note, since its card comes down as the restart's other cards do.
 
 ## Trusted approvals
 

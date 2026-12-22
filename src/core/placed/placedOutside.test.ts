@@ -19,7 +19,7 @@ import { AHEAD_CARD_WORDS, GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/int
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { secretBringRows } from "@shared/secretBring";
-import { secretKeepFields } from "@shared/secrets";
+import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS, secretKeepFields } from "@shared/secrets";
 import { decode } from "@toon-format/toon";
 import Database from "better-sqlite3";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -727,6 +727,80 @@ describe("the Secrets command on a computer that runs work", () => {
     expect(filesHolding(at.dataDir, value)).toEqual([]);
     expect(custody.slots.size).toBeGreaterThan(0);
     for (const bytes of custody.slots.values()) expect(filesHolding(at.dataDir, bytes)).toEqual([]);
+  });
+
+  // Intent: INA-451, a use asked there "starts its program whenever the
+  // captain approves it, or the card says it can no longer start". The
+  // computer's call for the values waited here when its connection closed, and
+  // the Allow gave them to it: the use read as under way with nobody told.
+  it("gives an allowed use's values to no call whose computer went out of reach, and says it can no longer start", async () => {
+    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+    const settings = new SecretsSettings({
+      open: (initialize) =>
+        ProtectedSecrets.open({
+          dir: scratchDir("infinitary-placed-secret-out-of-reach-"),
+          custody: disposableCustody(),
+          initialize,
+          environment: () => ({}),
+          now,
+          authentication: { available: async () => true, confirm: async () => true },
+        }),
+      raise: (card) => {
+        raised.push(card);
+      },
+      withdraw: () => {},
+      changed: () => {},
+      now,
+    });
+    await settings.put({
+      ref: "staging-db",
+      label: "Staging database password",
+      value: "invented-staging-database-password",
+      expectedVersion: 0,
+      expectedRevision: null,
+      environment: "Staging",
+    });
+    const take = vi.spyOn(settings, "take");
+    const at = await world(undefined, {
+      jobs: true,
+      taskChannel: entry,
+      secretRuns: true,
+      secrets: {
+        forTask: (task) => settings.commandFor({ task }),
+        elsewhere: (task) => ({
+          use: (computer, input) => settings.elsewhere({ task, computer }, input),
+          take: (computer, request, call, inReach) =>
+            settings.take({ task, computer }, request, call, inReach),
+          gone: (computer) => settings.elsewhereGone({ task, computer: computer.id }),
+        }),
+      },
+    });
+    model([
+      {
+        tools: [
+          shellCommand(
+            `${SECRETS_COMMAND} inject --env '{"DATABASE_PASSWORD":"staging-db"}' --reason 'Run the staging migration' --id migrate-staging -- /bin/sh -c 'exit 0'`,
+          ),
+        ],
+      },
+      { text: "Asked to run the staging migration." },
+    ]);
+    await at.start("t-away");
+    await expect.poll(() => take.mock.calls.length).toBe(1);
+    await at.stopComputer();
+    await expect.poll(() => at.home().devices.inReach(at.deviceId)).toBe(false);
+
+    const allow = raised.at(-1)?.actions.find(({ label }) => label === SECRETS_WORDS.once)?.effect;
+    if (allow?.kind !== "host" || !allow.arg) throw new Error("No Allow on the card.");
+    const allowed = settings.decide(allow.arg);
+    const states = async () => (await settings.view()).history.map(({ state }) => state);
+    await expect.poll(states).toEqual(["executing"]);
+
+    // That computer starts again and follows nothing from before, which ends a use it never collected unsent.
+    await at.restartComputer();
+    await allowed;
+    expect(await states()).toEqual(["unavailable"]);
+    await expect.poll(() => raised.at(-1)?.title).toBe(SECRET_APPROVAL_CARD_WORDS.notStartedTitle);
   });
 });
 

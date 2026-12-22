@@ -117,7 +117,9 @@ export class PlacedRequests {
       const computer = { id: deviceId, label: this.reach.nameOf(deviceId) };
       if (channel === "inf:work:secret-take") {
         const { request: use } = request as InvokeRequest<"inf:work:secret-take">[0];
-        return (await uses.take(computer, use, asked.callId ?? "")) as InvokeResponse<C>;
+        return (await uses.take(computer, use, asked.callId ?? "", () =>
+          this.options.devices.inReach(deviceId),
+        )) as InvokeResponse<C>;
       }
       const { input } = request as InvokeRequest<"inf:work:secret-use">[0];
       return (await uses.use(computer, input)) as InvokeResponse<C>;

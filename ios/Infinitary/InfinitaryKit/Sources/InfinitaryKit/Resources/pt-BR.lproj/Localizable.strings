@@ -4399,8 +4399,7 @@
 "secretsBringNote" = "O Infinitary executa o comando ou lê o arquivo por conta própria e guarda só o que você marcar. Nenhum valor aparece aqui.";
 "secretsBringPicks" = "Marque cada segredo que deseja trazer";
 "secretsBringReplaces" = "Já está em Segredos, versão %1$@. Marque para substituí-lo.";
-"secretsCutOffTitle" = "O Infinitary fechou antes de sua permissão ser confirmada";
-"secretsCutOffTold" = "A tripulação foi avisada e pode pedir de novo.";
+"secretsCutOffTitle" = "O Infinitary fechou antes que o que você permitiu pudesse começar";
 "secretsDeny" = "Agora não";
 "secretsDevicesNeedsWindowsHello" = "%1$@ precisa do Windows Hello para poder aprovar. Em %1$@, configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada.";
 "secretsEnrollConfirmHere" = "O sistema vai pedir que você confirme.";
@@ -4465,6 +4464,9 @@
 "secretsMoveWaitingBody" = "Seus Segredos chegaram com seu imediato, selados para que só este computador possa abri-los. O chaveiro dele estava bloqueado ou ocupado, então eles ainda não foram abertos. Desbloqueie-o neste computador e toque em Tentar de novo.";
 "secretsMoveWaitingRetry" = "Tentar de novo";
 "secretsMoveWaitingTitle" = "Seus Segredos esperam o chaveiro deste computador";
+"secretsNotStartedAskAgain" = "A tripulação pode pedir de novo.";
+"secretsNotStartedBody" = "O programa em %1$@ não recebeu seus segredos, então nada foi executado.";
+"secretsNotStartedTitle" = "Um programa que você permitiu não pode mais começar";
 "secretsPcCode" = "Este PC mostra o código %1$@.";
 "secretsPcNoHello" = "Este PC não pode aprovar usos de segredos até que o Windows Hello esteja configurado nele. Configure um PIN, uma digital ou o reconhecimento facial em Configurações do Windows, Contas, Opções de entrada, ou permita este uso em %1$@.";
 "secretsPcNotConfirmed" = "Nada foi permitido. O Windows Hello não confirmou que é você.";

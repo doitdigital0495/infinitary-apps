@@ -118170,64 +118170,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsCutOffTitle() {
     switch (currentLanguage()) {
       case "ar":
-        return `أُغلق Infinitary قبل تأكيد سماحك`;
+        return `أُغلق Infinitary قبل أن يبدأ ما سمحت به`;
       case "de":
-        return `Infinitary wurde geschlossen, bevor dein Erlauben bestätigt war`;
+        return `Infinitary wurde geschlossen, bevor das Erlaubte starten konnte`;
       case "es":
-        return `Infinitary se cerró antes de que se confirmara tu permiso`;
+        return `Infinitary se cerró antes de que pudiera empezar lo que permitiste`;
       case "fr":
-        return `Infinitary s’est fermé avant la confirmation de votre autorisation`;
+        return `Infinitary s’est fermé avant que ce que vous avez autorisé puisse démarrer`;
       case "ja":
-        return `許可が確認される前に Infinitary が終了しました`;
+        return `許可したプログラムが始まる前に Infinitary が終了しました`;
       case "ko":
-        return `허용을 확인하기 전에 Infinitary가 종료됐어요`;
+        return `허용한 프로그램이 시작되기 전에 Infinitary가 종료됐어요`;
       case "pt-BR":
-        return `O Infinitary fechou antes de sua permissão ser confirmada`;
+        return `O Infinitary fechou antes que o que você permitiu pudesse começar`;
       case "ru":
-        return `Infinitary закрылся до подтверждения вашего разрешения`;
+        return `Infinitary закрылся до запуска того, что вы разрешили`;
       case "vi":
-        return `Infinitary đã đóng trước khi lượt cho phép của bạn được xác nhận`;
+        return `Infinitary đã đóng trước khi chương trình bạn cho phép kịp bắt đầu`;
       case "zh-Hans":
-        return `Infinitary 在你的允许得到确认前关闭了`;
+        return `Infinitary 在你允许的程序开始前关闭了`;
       case "zh-Hant":
-        return `Infinitary 在你的允許得到確認前關閉了`;
+        return `Infinitary 在你允許的程式開始前關閉了`;
       case "en-XA":
-        return `[Îñƒîñîţáŕý çļöšéð ƀéƒöŕé ýöûŕ Åļļöŵ ŵáš çöñƒîŕɱéð ~~~~~~~~~~~~~~~~~]`;
+        return `[Îñƒîñîţáŕý çļöšéð ƀéƒöŕé ŵĥáţ ýöû áļļöŵéð çöûļð šţáŕţ ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Infinitary closed before your Allow was confirmed‬`;
+        return `‮Infinitary closed before what you allowed could start‬`;
     }
-    return `Infinitary closed before your Allow was confirmed`;
-  }
-  function secretsCutOffTold() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أُبلغ الطاقم بذلك ويمكنه أن يطلب مرة أخرى.`;
-      case "de":
-        return `Die Crew weiß Bescheid und kann erneut fragen.`;
-      case "es":
-        return `La tripulación ya lo sabe y puede volver a pedirlo.`;
-      case "fr":
-        return `L’équipage a été prévenu et peut redemander.`;
-      case "ja":
-        return `乗組員には伝えてあり、もう一度依頼できます。`;
-      case "ko":
-        return `선원에게 알렸고, 선원이 다시 요청할 수 있어요.`;
-      case "pt-BR":
-        return `A tripulação foi avisada e pode pedir de novo.`;
-      case "ru":
-        return `Экипаж знает об этом и может запросить снова.`;
-      case "vi":
-        return `Thủy thủ đoàn đã được báo và có thể hỏi lại.`;
-      case "zh-Hans":
-        return `船员已收到通知，可以再次请求。`;
-      case "zh-Hant":
-        return `船員已收到通知，可以再次請求。`;
-      case "en-XA":
-        return `[Ţĥé çŕéŵ ŵáš ţöļð áñð çáñ ášķ áĝáîñ. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The crew was told and can ask again.‬`;
-    }
-    return `The crew was told and can ask again.`;
+    return `Infinitary closed before what you allowed could start`;
   }
   function secretsDeny() {
     switch (currentLanguage()) {
@@ -120466,6 +120435,100 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your Secrets wait for this computer's keychain‬`;
     }
     return `Your Secrets wait for this computer's keychain`;
+  }
+  function secretsNotStartedAskAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن للطاقم أن يطلب مرة أخرى.`;
+      case "de":
+        return `Die Crew kann erneut fragen.`;
+      case "es":
+        return `La tripulación puede volver a pedirlo.`;
+      case "fr":
+        return `L’équipage peut redemander.`;
+      case "ja":
+        return `乗組員はもう一度依頼できます。`;
+      case "ko":
+        return `선원이 다시 요청할 수 있어요.`;
+      case "pt-BR":
+        return `A tripulação pode pedir de novo.`;
+      case "ru":
+        return `Экипаж может запросить снова.`;
+      case "vi":
+        return `Thủy thủ đoàn có thể hỏi lại.`;
+      case "zh-Hans":
+        return `船员可以再次请求。`;
+      case "zh-Hant":
+        return `船員可以再次請求。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ çáñ ášķ áĝáîñ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew can ask again.‬`;
+    }
+    return `The crew can ask again.`;
+  }
+  function secretsNotStartedBody(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يحصل البرنامج على ${computer} على أسراره، لذلك لم يُشغَّل أي شيء.`;
+      case "de":
+        return `Das Programm auf ${computer} hat seine Geheimnisse nicht bekommen, deshalb lief nichts.`;
+      case "es":
+        return `El programa en ${computer} no recibió sus secretos, así que no se ejecutó nada.`;
+      case "fr":
+        return `Le programme sur ${computer} n’a pas reçu ses secrets, donc rien n’a été exécuté.`;
+      case "ja":
+        return `${computer} のプログラムにシークレットが届かなかったため、何も実行されませんでした。`;
+      case "ko":
+        return `${computer}의 프로그램이 비밀 정보를 받지 못해 아무것도 실행하지 않았어요.`;
+      case "pt-BR":
+        return `O programa em ${computer} não recebeu seus segredos, então nada foi executado.`;
+      case "ru":
+        return `Программа на компьютере ${computer} не получила свои секреты, поэтому ничего не запущено.`;
+      case "vi":
+        return `Chương trình trên ${computer} không nhận được bí mật của mình, nên không có gì chạy.`;
+      case "zh-Hans":
+        return `${computer} 上的程序没有收到所需机密，因此没有运行任何内容。`;
+      case "zh-Hant":
+        return `${computer} 上的程式沒有收到所需機密，因此沒有執行任何內容。`;
+      case "en-XA":
+        return `[Ţĥé þŕöĝŕáɱ öñ ${computer} ðîð ñöţ ĝéţ îţš šéçŕéţš, šö ñöţĥîñĝ ŕáñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The program on ‬${computer}‮ did not get its secrets, so nothing ran.‬`;
+    }
+    return `The program on ${computer} did not get its secrets, so nothing ran.`;
+  }
+  function secretsNotStartedTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد بالإمكان بدء برنامج سمحت به`;
+      case "de":
+        return `Ein von dir erlaubtes Programm kann nicht mehr starten`;
+      case "es":
+        return `Un programa que permitiste ya no puede empezar`;
+      case "fr":
+        return `Un programme que vous avez autorisé ne peut plus démarrer`;
+      case "ja":
+        return `許可したプログラムはもう開始できません`;
+      case "ko":
+        return `허용한 프로그램을 더 이상 시작할 수 없어요`;
+      case "pt-BR":
+        return `Um programa que você permitiu não pode mais começar`;
+      case "ru":
+        return `Разрешённая вами программа больше не может запуститься`;
+      case "vi":
+        return `Một chương trình bạn đã cho phép không thể bắt đầu nữa`;
+      case "zh-Hans":
+        return `你允许的一个程序已无法再开始`;
+      case "zh-Hant":
+        return `你允許的一個程式已無法再開始`;
+      case "en-XA":
+        return `[Å þŕöĝŕáɱ ýöû áļļöŵéð çáñ ñö ļöñĝéŕ šţáŕţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A program you allowed can no longer start‬`;
+    }
+    return `A program you allowed can no longer start`;
   }
   function secretsPcCode(input2) {
     const code = input2.code;
@@ -228903,7 +228966,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsBringReplaces,
     secretsCutOffBody,
     secretsCutOffTitle,
-    secretsCutOffTold,
     secretsDeny,
     secretsDevicesNeedsWindowsHello,
     secretsEnrollConfirmHere,
@@ -228970,6 +229032,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsMoveWaitingBody,
     secretsMoveWaitingRetry,
     secretsMoveWaitingTitle,
+    secretsNotStartedAskAgain,
+    secretsNotStartedBody,
+    secretsNotStartedTitle,
     secretsPcCode,
     secretsPcNoHello,
     secretsPcNotConfirmed,
@@ -235417,7 +235482,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsBringReplaces": ["version"],
     "secretsCutOffBody": ["count"],
     "secretsCutOffTitle": [],
-    "secretsCutOffTold": [],
     "secretsDeny": [],
     "secretsDevicesNeedsWindowsHello": ["name"],
     "secretsEnrollConfirmHere": [],
@@ -235484,6 +235548,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsMoveWaitingBody": [],
     "secretsMoveWaitingRetry": [],
     "secretsMoveWaitingTitle": [],
+    "secretsNotStartedAskAgain": [],
+    "secretsNotStartedBody": ["computer"],
+    "secretsNotStartedTitle": [],
     "secretsPcCode": ["code"],
     "secretsPcNoHello": ["home"],
     "secretsPcNotConfirmed": [],

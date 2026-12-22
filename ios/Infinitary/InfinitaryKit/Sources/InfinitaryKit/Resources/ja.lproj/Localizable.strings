@@ -4399,8 +4399,7 @@
 "secretsBringNote" = "Infinitary が自分でコマンドを実行するかファイルを読み、チェックしたものだけを保管します。ここに値は表示されません。";
 "secretsBringPicks" = "取り込むシークレットにチェックを入れてください";
 "secretsBringReplaces" = "すでにシークレットにあります（バージョン %1$@）。置き換えるにはチェックを入れてください。";
-"secretsCutOffTitle" = "許可が確認される前に Infinitary が終了しました";
-"secretsCutOffTold" = "乗組員には伝えてあり、もう一度依頼できます。";
+"secretsCutOffTitle" = "許可したプログラムが始まる前に Infinitary が終了しました";
 "secretsDeny" = "今はしない";
 "secretsDevicesNeedsWindowsHello" = "%1$@で承認するには Windows Hello が必要です。%1$@の Windows の設定、アカウント、サインイン オプションで、PIN、指紋、または顔認証を設定してください。";
 "secretsEnrollConfirmHere" = "システムが確認を求めます。";
@@ -4465,6 +4464,9 @@
 "secretsMoveWaitingBody" = "シークレットは、このコンピューターだけが開けるように封をして一等航海士と一緒に届きました。キーチェーンがロック中か使用中だったため、まだ開いていません。このコンピューターでロックを解除してから「もう一度試す」を押してください。";
 "secretsMoveWaitingRetry" = "もう一度試す";
 "secretsMoveWaitingTitle" = "シークレットはこのコンピューターのキーチェーンを待っています";
+"secretsNotStartedAskAgain" = "乗組員はもう一度依頼できます。";
+"secretsNotStartedBody" = "%1$@ のプログラムにシークレットが届かなかったため、何も実行されませんでした。";
+"secretsNotStartedTitle" = "許可したプログラムはもう開始できません";
 "secretsPcCode" = "この PC にはコード %1$@ が表示されています。";
 "secretsPcNoHello" = "この PC で Windows Hello を設定するまで、シークレットの使用は承認できません。Windows の設定、アカウント、サインイン オプションで PIN、指紋、または顔認証を設定するか、%1$@でこの使用を許可してください。";
 "secretsPcNotConfirmed" = "何も許可されませんでした。Windows Hello でご本人を確認できませんでした。";

@@ -376,24 +376,22 @@ export function secretApprovalBody(
 }
 
 /**
- * The note on an Allow that Infinitary closed on before it was confirmed
- * (docs/secrets.md, "Journal and reconciliation"): that nothing ran and the
- * use cannot start any more, then each use as the journal kept it, so the
- * person knows which one. `told` adds that its crewmate heard.
+ * A note on allowed uses that can no longer start (docs/secrets.md, "An
+ * allowed use that never started"): `says`, then each use as the journal kept
+ * it, so the person knows which one.
  */
-export function secretCutOffBody(
+export function secretNotStartedBody(
+  says: string,
   uses: readonly Pick<HistoryItem, "request" | "program" | "secrets" | "reason" | "computer">[],
   identities: SecretIdentities,
-  told: boolean,
 ): string {
   const text = escapeCardText;
-  const words = SECRET_APPROVAL_CARD_WORDS;
   const rows = uses.map((use) => {
     const where = use.computer ? ` · ${text(SECRET_ROWS_WORDS.on(use.computer))}` : "";
     const names = use.secrets.map((ref) => text(secretName(identities, ref))).join(", ");
     return `<li data-secret-row="${text(use.request)}"><b>${names}</b> · <code>${text(secretProgramName(use.program))}</code>${where}<br><span class="inf-muted">“${text(use.reason)}”</span></li>`;
   });
-  return `<p>${text(words.cutOffBody(uses.length))}${told ? ` ${text(words.cutOffTold)}` : ""}</p><ul aria-label="${text(words.listRequest)}">${rows.join("")}</ul>`;
+  return `<p>${text(says)}</p><ul aria-label="${text(SECRET_APPROVAL_CARD_WORDS.listRequest)}">${rows.join("")}</ul>`;
 }
 
 /** Who asks and what runs for a use, from the protected owner's own description of it. */

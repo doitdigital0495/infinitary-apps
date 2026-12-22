@@ -5512,8 +5512,7 @@
         <item quantity="many">Ничего не запущено, и %1$s запросов больше не могут начаться.</item>
         <item quantity="other">Ничего не запущено, и %1$s запроса больше не могут начаться.</item>
     </plurals>
-    <string name="secretsCutOffTitle">Infinitary закрылся до подтверждения вашего разрешения</string>
-    <string name="secretsCutOffTold">Экипаж знает об этом и может запросить снова.</string>
+    <string name="secretsCutOffTitle">Infinitary закрылся до запуска того, что вы разрешили</string>
     <string name="secretsDeny">Не сейчас</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s сможет одобрять только после настройки Windows Hello. На %1$s настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа.</string>
     <string name="secretsEnrollConfirmHere">Система попросит подтвердить.</string>
@@ -5590,6 +5589,9 @@
     <string name="secretsMoveWaitingBody">Ваши Секреты переехали вместе со старпомом в запечатанном виде: открыть их может только этот компьютер. Его связка ключей была заблокирована или занята, поэтому они ещё не открыты. Разблокируйте её на этом компьютере, затем нажмите «Повторить».</string>
     <string name="secretsMoveWaitingRetry">Повторить</string>
     <string name="secretsMoveWaitingTitle">Ваши Секреты ждут доступа к связке ключей этого компьютера</string>
+    <string name="secretsNotStartedAskAgain">Экипаж может запросить снова.</string>
+    <string name="secretsNotStartedBody">Программа на компьютере %1$s не получила свои секреты, поэтому ничего не запущено.</string>
+    <string name="secretsNotStartedTitle">Разрешённая вами программа больше не может запуститься</string>
     <string name="secretsPcCode">Этот ПК показывает код %1$s.</string>
     <string name="secretsPcNoHello">Этот ПК не может одобрять использование секретов, пока на нём не настроен Windows Hello. Настройте PIN-код, отпечаток пальца или распознавание лица в разделе Параметры Windows → Учётные записи → Варианты входа или разрешите это использование на %1$s.</string>
     <string name="secretsPcNotConfirmed">Ничего не разрешено. Windows Hello не подтвердил, что это вы.</string>

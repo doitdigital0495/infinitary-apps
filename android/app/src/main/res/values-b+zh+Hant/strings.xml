@@ -4957,8 +4957,7 @@
     <plurals name="secretsCutOffBody">
         <item quantity="other">沒有執行任何內容，這 %1$s 個請求已無法再開始。</item>
     </plurals>
-    <string name="secretsCutOffTitle">Infinitary 在你的允許得到確認前關閉了</string>
-    <string name="secretsCutOffTold">船員已收到通知，可以再次請求。</string>
+    <string name="secretsCutOffTitle">Infinitary 在你允許的程式開始前關閉了</string>
     <string name="secretsDeny">暫時不要</string>
     <string name="secretsDevicesNeedsWindowsHello">%1$s 需要先設定 Windows Hello 才能核准。請在 %1$s 的 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識。</string>
     <string name="secretsEnrollConfirmHere">系統會請你確認。</string>
@@ -5029,6 +5028,9 @@
     <string name="secretsMoveWaitingBody">你的機密隨大副一起到達，已密封，只有這台電腦能開啟。它的鑰匙圈當時已鎖定或正忙，所以還沒有開啟。請在這台電腦上解鎖，然後按「再試一次」。</string>
     <string name="secretsMoveWaitingRetry">再試一次</string>
     <string name="secretsMoveWaitingTitle">你的機密正在等待這台電腦的鑰匙圈</string>
+    <string name="secretsNotStartedAskAgain">船員可以再次請求。</string>
+    <string name="secretsNotStartedBody">%1$s 上的程式沒有收到所需機密，因此沒有執行任何內容。</string>
+    <string name="secretsNotStartedTitle">你允許的一個程式已無法再開始</string>
     <string name="secretsPcCode">這台電腦顯示的代碼是 %1$s。</string>
     <string name="secretsPcNoHello">在這台電腦上設定 Windows Hello 之前，它無法核准使用機密。請在 Windows 設定、帳戶、登入選項中設定 PIN、指紋或臉部辨識，或在 %1$s 上允許這次使用。</string>
     <string name="secretsPcNotConfirmed">沒有允許任何內容。Windows Hello 未能確認你本人。</string>

@@ -548,8 +548,8 @@ export function startHomeCrew({
             elsewhere: (taskId: string) => ({
               use: (computer, input) =>
                 later.secrets().elsewhere({ task: taskId, computer }, input),
-              take: (computer, request, call) =>
-                later.secrets().take({ task: taskId, computer }, request, call),
+              take: (computer, request, call, inReach) =>
+                later.secrets().take({ task: taskId, computer }, request, call, inReach),
               gone: (computer) => {
                 later.secrets().elsewhereGone({ task: taskId, computer: computer.id });
                 later.secretBrings().gone(taskId, computer);
