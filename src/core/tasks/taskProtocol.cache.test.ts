@@ -96,7 +96,7 @@ describe("the task protocol (task-system P3)", () => {
 
   // INA-465: with the counts kept between updates, only the clock says that work done a
   // week ago no longer counts; its row stays on the board for its live part.
-  it("drops a closed parent from its project's done count as the week passes, with no write", () => {
+  it("drops a closed parent from its project's done count as the week passes, and counts it again when the clock is set back", () => {
     const f = taskProtocolFixture();
     try {
       f.tasks.create({ id: "release", title: "Ship the release", prompt: "p", repoId: "r1" });
@@ -119,6 +119,8 @@ describe("the task protocol (task-system P3)", () => {
       expect(done()).toBe(0);
       expect(shown().sort()).toEqual(["notes", "release"]);
       expect(f.protocol.board()).toEqual(f.fresh());
+      f.tick(-1);
+      expect(done()).toBe(1);
     } finally {
       f.protocol.dispose();
       f.db.close();

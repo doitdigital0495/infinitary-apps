@@ -331,7 +331,7 @@ describe("the app wiring's own answers, through the booted core", () => {
 
   // INA-465: the board push sends the card broadcast itself, and that broadcast asked for a
   // presentation pass whatever it carried: INA-462's record names it in 2,334 passes in five hours.
-  it("asks for no presentation pass for a broadcast that moved no card, and one when a card is put aside", async () => {
+  it("asks for no presentation pass for a broadcast that moved no card, and tells the board when a card is put aside", async () => {
     await waitFor(() => core.services.tasks.get("build-task")?.activity === "idle", 10_000);
     const { cards } = core.services.supervisor;
     const { tasks } = core.services;
@@ -366,6 +366,7 @@ describe("the app wiring's own answers, through the booted core", () => {
       if (channel === "inf:cards") sent.push(payload);
     });
     const asked = vi.spyOn(WorkPresentation.prototype, "schedule");
+    const told = vi.spyOn(tasks, "invalidatePresentation");
     try {
       cards.scheduleBroadcast();
       cards.flushBroadcast();
@@ -373,11 +374,13 @@ describe("the app wiring's own answers, through the booted core", () => {
       expect(asked).not.toHaveBeenCalled();
 
       cards.setMinimized(id, true);
-      // The broadcast has gone out; the stack is compared, and the pass asked for, a turn later.
+      // The broadcast has gone out; the stack is compared, and the board told, a turn later.
       expect(sent).toHaveLength(2);
       expect(asked).not.toHaveBeenCalled();
-      await vi.waitFor(() => expect(asked).toHaveBeenCalled());
+      await vi.waitFor(() => expect(told).toHaveBeenCalledWith("cards"));
+      expect(asked).toHaveBeenCalled();
     } finally {
+      told.mockRestore();
       asked.mockRestore();
       stop();
     }
