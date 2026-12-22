@@ -5,7 +5,7 @@
       "kind": "feature",
       "area": "settings",
       "title": "Set a whole group of an integration's actions at once",
-      "body": "In Settings → Integrations, a connection's actions now sit in named groups, such as Read and Change. Each group has one choice for all of its actions: Asks you, Always allowed or Off. It reads Per action when they differ, and you can still set each action by itself. The choice never turns on a delete that starts off. A connection with more than eight actions opens with its groups closed and a field to find an action. The three choices now also read in your own language.",
+      "body": "In Settings → Integrations, a connection's actions now sit in named groups, such as Read and Change. Each group has one choice for all of them: Asks you, Always allowed or Off. You can still set each action by itself, and the choice never turns on a delete that starts off. More than eight actions open with their groups closed and a field to find one. The choices now also read in your own language. For your own panels: list() now counts an integration's actions per group, show(name) names them with their rules, and show(name, action) gives one action's full input.",
       "picture": {
         "dark": "integration-action-groups-dark.webp",
         "light": "integration-action-groups-light.webp",

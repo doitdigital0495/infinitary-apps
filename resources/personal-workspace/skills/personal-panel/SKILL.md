@@ -133,9 +133,10 @@ one sentence the captain reads on the approval card:
 ]
 ```
 
-`props.integrations` in the panel and `context.integrations` in `server.ts` have `list()`,
-`show(name)` (the actions it names, each with its input's JSON Schema) and
-`call(name, action, input)`, answering `{ text }` or `{ text, refused }` exactly as the agents'
+`props.integrations` in the panel and `context.integrations` in `server.ts` have `list()`
+(each integration's `groups`, counting its actions by rule), `show(name)` (its `actions` by
+name, each with its group, effect and rule), `show(name, action)` (that one `action` whole,
+with its input's JSON Schema as `input`) and `call(name, action, input)`, answering `{ text }` or `{ text, refused }` exactly as the agents'
 calls do (`PanelIntegrations`); a call the manifest does not name is refused, and the
 compiler refuses a literal one. Each action follows its own rule in Settings: an action that
 asks the captain answers that it waits on the approval card, and the window draws a line
