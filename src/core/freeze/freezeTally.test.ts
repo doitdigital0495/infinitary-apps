@@ -1,9 +1,9 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { FreezeIncident, FreezeLine } from "./freezeRecorder";
-import { FreezeTally } from "./freezeTally";
+import { FreezeTally, LOCATIONS_KEPT, LOCATIONS_SLACK, type VersionTally } from "./freezeTally";
 
 // INF-3044, the captain's ask: "i want the "once per version" alert to cover
 // all freezses that happened from that app version". Their chosen plan: one
@@ -126,6 +126,98 @@ describe("the per-version freeze tally", () => {
     const quiet = new FreezeTally(path, OLD, build(OLD));
     quiet.startRun();
     quiet.stop();
+    const next = new FreezeTally(path, NEXT);
+    expect(await next.takeEarlier()).toEqual([]);
+    next.stop();
+  });
+
+  // SCR-1391: with no bound, one version's tally reached 25,000 call paths and
+  // 48 MB, and rewriting it ended the app with "JavaScript heap out of memory".
+  // The old app's file is one line of JSON holding every path.
+  it("cuts a large tally an earlier app left to the paths with the most time, and still counts every stall", async () => {
+    const path = join(scratchDir("infinitary-freeze-tally-large-"), "freeze-tally.json");
+    const paths = LOCATIONS_KEPT + LOCATIONS_SLACK * 3;
+    // A name with quotes, brackets and a longer character, as a computed method's can have.
+    const name = 'get ["a]}\\"] é';
+    const at = "2026-12-22T07:00:00.000Z";
+    const locations = Array.from({ length: paths }, (_, index) => ({
+      frames: [{ name, file: "index.js", line: index, column: 1 }],
+      stalls: 1,
+      stallMs: 50 + index,
+      cpuMs: 40,
+      longestMs: 50 + index,
+      firstAt: at,
+      lastAt: at,
+      waited: 0,
+      late: 0,
+    }));
+    const stallMs = locations.reduce((sum, location) => sum + location.stallMs, 0);
+    const counts = { runs: 2, runningMs: 60_000, stalls: paths, stallMs, cpuMs: paths * 40 };
+    const example = stall(1, TASK_NAME, 49 + paths);
+    writeFileSync(
+      path,
+      JSON.stringify({
+        versions: [
+          { version: OLD, ...counts, interrupted: 0, locations, build: build(OLD), example },
+          { version: "0.6.3-alpha.279", ...counts, interrupted: 0, locations: [], example },
+        ],
+      }),
+    );
+
+    const next = new FreezeTally(path, NEXT);
+    const [summary, bare] = await next.takeEarlier();
+    next.stop();
+
+    expect(summary).toMatchObject({ version: OLD, ...counts, build: build(OLD), example });
+    expect(summary?.locations.map((location) => location.stallMs)).toEqual(
+      Array.from({ length: LOCATIONS_KEPT }, (_, index) => 49 + paths - index),
+    );
+    expect(summary?.locations[0]?.frames).toEqual([
+      { name, file: "index.js", line: paths - 1, column: 1 },
+    ]);
+    const left = paths - LOCATIONS_KEPT;
+    expect(summary?.dropped).toEqual({
+      stalls: left,
+      stallMs: left * 50 + (left * (left - 1)) / 2,
+      cpuMs: left * 40,
+    });
+    expect(bare).toMatchObject({ version: "0.6.3-alpha.279", locations: [] });
+    expect(bare?.dropped).toBeUndefined();
+  });
+
+  it("keeps the bound and the dropped counts over restarts of one version", async () => {
+    const path = join(scratchDir("infinitary-freeze-tally-bound-"), "freeze-tally.json");
+    const each = LOCATIONS_KEPT + LOCATIONS_SLACK + 1;
+    for (const run of [0, 1]) {
+      const tally = new FreezeTally(path, OLD, build(OLD));
+      for (let n = 0; n < each; n += 1)
+        tally.add(
+          stall(n, [{ name: "poll", file: "index.js", line: run * each + n, column: 1 }], 60),
+        );
+      tally.stop();
+      const saved = JSON.parse(readFileSync(path, "utf8")) as { versions: VersionTally[] };
+      expect(saved.versions[0]?.locations.length).toBeLessThanOrEqual(
+        LOCATIONS_KEPT + LOCATIONS_SLACK,
+      );
+    }
+    const next = new FreezeTally(path, NEXT);
+    const [summary] = await next.takeEarlier();
+    next.stop();
+    expect(summary).toMatchObject({ stalls: each * 2, stallMs: each * 2 * 60 });
+    expect(summary?.locations).toHaveLength(LOCATIONS_KEPT);
+    expect(summary?.dropped).toEqual({
+      stalls: each * 2 - LOCATIONS_KEPT,
+      stallMs: (each * 2 - LOCATIONS_KEPT) * 60,
+      cpuMs: (each * 2 - LOCATIONS_KEPT) * 50,
+    });
+  });
+
+  it("starts empty from a file cut short", async () => {
+    const path = join(scratchDir("infinitary-freeze-tally-cut-"), "freeze-tally.json");
+    const old = new FreezeTally(path, OLD, build(OLD));
+    old.add(stall(0, FEED, 180));
+    old.stop();
+    writeFileSync(path, readFileSync(path, "utf8").slice(0, -2));
     const next = new FreezeTally(path, NEXT);
     expect(await next.takeEarlier()).toEqual([]);
     next.stop();
