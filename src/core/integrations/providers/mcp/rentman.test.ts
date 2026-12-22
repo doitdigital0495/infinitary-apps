@@ -460,7 +460,7 @@ describe("Rentman row against a stand-in Rentman", () => {
     const world = await rentmanWorld();
     await world.add();
     const crew = world.service.forTask("task-1");
-    const shown = JSON.stringify(await crew.show(RENTMAN_NAME));
+    const shown = JSON.stringify(await crew.show(RENTMAN_NAME, undefined, "change"));
     expect(shown).toContain("projects (create, update, create_:setStatus)");
     expect(shown).toContain("contacts (update)");
 

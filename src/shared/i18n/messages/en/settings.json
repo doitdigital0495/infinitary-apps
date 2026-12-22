@@ -1118,6 +1118,8 @@
     "one": "{count} action",
     "other": "{count} actions"
   },
+  "settingsIntegrationsActionFind": "Find an action",
+  "settingsIntegrationsActionNoMatch": "No action matches \"{query}\".",
   "settingsIntegrationsActionsLabel": "{name} actions",
   "settingsIntegrationsAs": "as {account}",
   "settingsIntegrationsAskerLine": "{asker} asks: Infinitary does not ask; {asker} asks before reading or changing what others own or see.",
@@ -1130,6 +1132,21 @@
   "settingsIntegrationsConnectionsTitle": "Connections",
   "settingsIntegrationsCopying": "Copying...",
   "settingsIntegrationsData": "Data",
+  "settingsIntegrationsGroupChange": "Change",
+  "settingsIntegrationsGroupChoice": "Rule for every action in {group}",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "one": "{group}, {count} action",
+    "other": "{group}, {count} actions"
+  },
+  "settingsIntegrationsGroupMixed": "Per action",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "one": "{count} off",
+    "other": "{count} off"
+  },
+  "settingsIntegrationsGroupRead": "Read",
+  "settingsIntegrationsGroupSend": "Send",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "The first mate’s computer. Your first mate and your crew on every computer reach {hosts} through this sign-in.",
@@ -1158,7 +1175,10 @@
   "settingsIntegrationsRenameSave": "Save",
   "settingsIntegrationsRowCollapsed": "{name}, collapsed",
   "settingsIntegrationsRowExpanded": "{name}, expanded",
+  "settingsIntegrationsRuleAllowed": "Always allowed",
   "settingsIntegrationsRuleAsker": "{asker} asks",
+  "settingsIntegrationsRuleAsks": "Asks you",
+  "settingsIntegrationsRuleNever": "Off",
   "settingsIntegrationsRuleNote": "Choose Asks you or Always allowed",
   "settingsIntegrationsRuleNoteAsker": "Choose Asks you or {asker} asks",
   "settingsIntegrationsRuleOff": "Turn the action on to change its approval",

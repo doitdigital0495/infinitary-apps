@@ -6570,6 +6570,8 @@
         <item quantity="many">%1$s de acciones</item>
         <item quantity="other">%1$s acciones</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">Buscar una acción</string>
+    <string name="settingsIntegrationsActionNoMatch">Ninguna acción coincide con «%1$s».</string>
     <string name="settingsIntegrationsActionsLabel">Acciones de %1$s</string>
     <string name="settingsIntegrationsAs">como %1$s</string>
     <string name="settingsIntegrationsAskerLine">Pregunta %1$s: Infinitary no pregunta; %1$s pregunta antes de leer o cambiar lo que otros poseen o ven.</string>
@@ -6582,6 +6584,21 @@
     <string name="settingsIntegrationsConnectionsTitle">Conexiones</string>
     <string name="settingsIntegrationsCopying">Copiando...</string>
     <string name="settingsIntegrationsData">Datos</string>
+    <string name="settingsIntegrationsGroupChange">Cambiar</string>
+    <string name="settingsIntegrationsGroupChoice">Regla para todas las acciones de %1$s</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="one">%2$s, %1$s acción</item>
+        <item quantity="many">%2$s, %1$s acciones</item>
+        <item quantity="other">%2$s, %1$s acciones</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">Por acción</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="one">%1$s desactivada</item>
+        <item quantity="many">%1$s desactivadas</item>
+        <item quantity="other">%1$s desactivadas</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">Leer</string>
+    <string name="settingsIntegrationsGroupSend">Enviar</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">La computadora del primer oficial. Tu primer oficial y tu tripulación en cada computadora llegan a %2$s con este inicio de sesión.</item>
         <item quantity="many">La computadora del primer oficial. Tu primer oficial y tu tripulación en cada computadora llegan a %2$s con estos inicios de sesión.</item>
@@ -6610,7 +6627,10 @@
     <string name="settingsIntegrationsRenameSave">Guardar</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, contraído</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expandido</string>
+    <string name="settingsIntegrationsRuleAllowed">Siempre permitida</string>
     <string name="settingsIntegrationsRuleAsker">Pregunta %1$s</string>
+    <string name="settingsIntegrationsRuleAsks">Te pregunta</string>
+    <string name="settingsIntegrationsRuleNever">Desactivada</string>
     <string name="settingsIntegrationsRuleNote">Elige «Te pregunta» o «Siempre permitida»</string>
     <string name="settingsIntegrationsRuleNoteAsker">Elige «Te pregunta» o «Pregunta %1$s»</string>
     <string name="settingsIntegrationsRuleOff">Activa la acción para cambiar su aprobación</string>

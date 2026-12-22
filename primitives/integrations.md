@@ -37,7 +37,7 @@ An integration keeps a key it signs in with, and each key an MCP server's Runs l
 - Identity: each connection has an id, a name of the person's choosing, who it is signed in as, its health, and a stable reference (`c-` and a random id) kept in `userData/integrations/connections.json`.
 - A reference survives a rename, a renewal, a restart and a sign-in as the same account; removal, or a sign-in as another account, gives the next connection a new one (INF-947).
 - The service owns every name and id (INF-946): names compare ignoring case and spaces, one compared form has one holder, and a clash is repaired with an explanation rather than resolved by list order.
-- Discovery: `roster`, `show` and `view` list connections, each action with its effect, rule and input schema, and each event with its filters; a caller may name a connection by name, id or reference, and an ambiguous name is refused with candidates.
+- Discovery: `roster` counts each connection's actions per group and rule, `show` with a name lists that connection's actions with their group, effect and rule and its events with their filters, and `show` with an action too gives that one action whole with its input schema; `view` gives Settings every action with its group, effect and rule; a caller may name a connection by name, id or reference, and an ambiguous name is refused with candidates.
 - Reads, changes and sends: each action declares its effect, `reads`, `changes` or `sends`, in its binding, never read off its name.
 - `call` checks the input against the action's schema and runs an Always allowed action; an action at Asks you needs a reason and is kept as an ask ("Authority").
 - Events: a connection may declare events (`IntegrationEventSpec`) with a `look` that answers what arrived since a cursor, `resynced` when a cursor was lost, and items as an id plus a one-line summary, never a body.
@@ -53,6 +53,7 @@ An integration keeps a key it signs in with, and each key an MCP server's Runs l
 - The click consumes the ask before the call and delivers its outcome once through `write-answered`.
 - Grants live per connection reference and action in `action-approvals.json`, beside the older strict settings file, and Always allow here's places in `place-approvals.json`; both end on Settings changes, connection replacement, another account or a changed MCP description/read-only mark, and a place also on its Remove in Settings.
 - The captain-only `integration-action-rule` catalog line changes Asks you or Always allowed; the existing switch remains Off.
+- The captain-only `integration-action-rules` line sets the actions named, such as a whole group, to Asks you, Always allowed or Off in one choice, checked whole before anything is written; Settings leaves an action that starts off out of a group's Asks you or Always allowed.
 - The first mate's held call waits on the row the host files for its approval card, and its outcome wakes it once.
 - A panel's held call waits the same way, marked `by: "panel"`, with its manifest's why as its reason; one stands per panel and action at a time (`PanelAsks`), and its outcome wakes nobody: the panel's line offers Ask again.
 - A panel reaches only the connections, actions and events its manifest names; anything else is refused in one wording (`undeclaredIntegrationMessage`), and its calls spend no task's or seat's allowance.

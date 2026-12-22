@@ -1714,10 +1714,17 @@ declare module "@infinitary/contracts" {
    * manifest names. A panel sees only the connections its manifest names.
    */
   export type PanelIntegrations = {
-    /** The connections its manifest names, with their health and the rules of the actions it uses. */
+    /** The connections its manifest names, with their health and how many of the actions it uses stand at each rule, by group. */
     list: () => Promise<Record<string, unknown>[]>;
-    /** One connection's actions it uses, what each does and its input's JSON Schema; a refusal when unnamed. */
-    show: (name: string) => Promise<Record<string, unknown> | PanelIntegrationAnswer>;
+    /**
+     * One connection's actions it uses by name, each with its group, effect and
+     * rule; with \`action\`, that one whole: what it does and its input's JSON
+     * Schema. A refusal when its manifest names neither.
+     */
+    show: (
+      name: string,
+      action?: string,
+    ) => Promise<Record<string, unknown> | PanelIntegrationAnswer>;
     /** Run one action it names; the answer or a refusal, never a throw for the place's own refusal. */
     call: (name: string, action: string, input?: unknown) => Promise<PanelIntegrationAnswer>;
     /**

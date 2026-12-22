@@ -6359,6 +6359,8 @@
         <item quantity="one">%1$s action</item>
         <item quantity="other">%1$s actions</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">Find an action</string>
+    <string name="settingsIntegrationsActionNoMatch">No action matches \"%1$s\".</string>
     <string name="settingsIntegrationsActionsLabel">%1$s actions</string>
     <string name="settingsIntegrationsAs">as %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s asks: Infinitary does not ask; %1$s asks before reading or changing what others own or see.</string>
@@ -6371,6 +6373,19 @@
     <string name="settingsIntegrationsConnectionsTitle">Connections</string>
     <string name="settingsIntegrationsCopying">Copying...</string>
     <string name="settingsIntegrationsData">Data</string>
+    <string name="settingsIntegrationsGroupChange">Change</string>
+    <string name="settingsIntegrationsGroupChoice">Rule for every action in %1$s</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="one">%2$s, %1$s action</item>
+        <item quantity="other">%2$s, %1$s actions</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">Per action</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="one">%1$s off</item>
+        <item quantity="other">%1$s off</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">Read</string>
+    <string name="settingsIntegrationsGroupSend">Send</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">The first mate’s computer. Your first mate and your crew on every computer reach %2$s through this sign-in.</item>
         <item quantity="other">The first mate’s computer. Your first mate and your crew on every computer reach %2$s through these sign-ins.</item>
@@ -6398,7 +6413,10 @@
     <string name="settingsIntegrationsRenameSave">Save</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, collapsed</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, expanded</string>
+    <string name="settingsIntegrationsRuleAllowed">Always allowed</string>
     <string name="settingsIntegrationsRuleAsker">%1$s asks</string>
+    <string name="settingsIntegrationsRuleAsks">Asks you</string>
+    <string name="settingsIntegrationsRuleNever">Off</string>
     <string name="settingsIntegrationsRuleNote">Choose Asks you or Always allowed</string>
     <string name="settingsIntegrationsRuleNoteAsker">Choose Asks you or %1$s asks</string>
     <string name="settingsIntegrationsRuleOff">Turn the action on to change its approval</string>

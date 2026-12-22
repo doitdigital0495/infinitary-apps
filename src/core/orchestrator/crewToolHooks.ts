@@ -23,6 +23,7 @@ import type {
   ReadWorkflowInput,
 } from "../forge";
 import { hostEnv } from "../hostEnv";
+import { shownToOlder } from "../integrations/listedActions";
 import { knowledgeBinding } from "../knowledge/knowledgeTools";
 import {
   crewmateCardBodiesDir,
@@ -306,9 +307,11 @@ export class CrewToolHooks {
     const reach = this.core.options.integrations?.forReader?.(task.id);
     if (!reach) return {};
     return {
-      onIntegrations: async ({ name }) => {
+      onIntegrations: async ({ name, action, short }) => {
         if (name === undefined) return JSON.stringify({ integrations: await reach.list() });
-        const shown = await reach.show(name);
+        const shown = short
+          ? await reach.show(name, undefined, action)
+          : await shownToOlder(reach, name);
         return "refused" in shown ? String(shown.text) : JSON.stringify(shown);
       },
       onUseIntegration: async (input) =>

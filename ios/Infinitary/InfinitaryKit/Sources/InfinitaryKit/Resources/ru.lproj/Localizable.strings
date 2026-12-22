@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "Создание изображений";
 "settingsImageGenerationIntro" = "Члены экипажа создают с их помощью изображения, когда работе нужно, например, значок, спрайт или иллюстрация.";
 "settingsImageGenerationSaveFailed" = "Не удалось сохранить список создания изображений. Попробуйте ещё раз.";
+"settingsIntegrationsActionFind" = "Найти действие";
+"settingsIntegrationsActionNoMatch" = "Ни одно действие не подходит под запрос «%1$@».";
 "settingsIntegrationsActionsLabel" = "Действия %1$@";
 "settingsIntegrationsAs" = "как %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ спрашивает: Infinitary не спрашивает; %1$@ спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "Подключения";
 "settingsIntegrationsCopying" = "Копирование…";
 "settingsIntegrationsData" = "Данные";
+"settingsIntegrationsGroupChange" = "Изменение";
+"settingsIntegrationsGroupChoice" = "Правило для всех действий в группе «%1$@»";
+"settingsIntegrationsGroupMixed" = "По действиям";
+"settingsIntegrationsGroupRead" = "Чтение";
+"settingsIntegrationsGroupSend" = "Отправка";
 "settingsIntegrationsHomeLineNone" = "Компьютер старпома.";
 "settingsIntegrationsIntro" = "Что ваш старпом и экипаж используют за пределами ваших проектов и как каждый компьютер попадает туда, где размещены ваши проекты.";
 "settingsIntegrationsMcpAdd" = "Сервер MCP";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "Сохранить";
 "settingsIntegrationsRowCollapsed" = "%1$@, свёрнуто";
 "settingsIntegrationsRowExpanded" = "%1$@, развёрнуто";
+"settingsIntegrationsRuleAllowed" = "Всегда разрешено";
 "settingsIntegrationsRuleAsker" = "Спрашивает %1$@";
+"settingsIntegrationsRuleAsks" = "Спрашивает вас";
+"settingsIntegrationsRuleNever" = "Выключено";
 "settingsIntegrationsRuleNote" = "Выберите «Спрашивает вас» или «Всегда разрешено»";
 "settingsIntegrationsRuleNoteAsker" = "Выберите «Спрашивает вас» или «Спрашивает %1$@»";
 "settingsIntegrationsRuleOff" = "Включите действие, чтобы изменить его одобрение";

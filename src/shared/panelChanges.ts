@@ -90,6 +90,7 @@ export const PANEL_CHANGES = {
   "delete-outside": ["destructive", "Deletes saved Google content"],
   "integration-settings": true,
   "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+  "integration-action-rules": ["consent", "A group's allowance is the captain's consent"],
   hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
   "integration-key": ["credential", "An integration's key"],
   "integration-check": true,

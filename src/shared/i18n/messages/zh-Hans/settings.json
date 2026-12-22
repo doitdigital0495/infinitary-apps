@@ -1097,6 +1097,8 @@
     "plural": "count",
     "other": "{count} 个操作"
   },
+  "settingsIntegrationsActionFind": "查找操作",
+  "settingsIntegrationsActionNoMatch": "没有与“{query}”匹配的操作。",
   "settingsIntegrationsActionsLabel": "{name} 的操作",
   "settingsIntegrationsAs": "以 {account} 身份",
   "settingsIntegrationsAskerLine": "{asker} 询问：Infinitary 不再询问；在读取或更改他人拥有或可见的内容之前，{asker} 会询问你。",
@@ -1109,6 +1111,19 @@
   "settingsIntegrationsConnectionsTitle": "连接",
   "settingsIntegrationsCopying": "正在复制...",
   "settingsIntegrationsData": "数据",
+  "settingsIntegrationsGroupChange": "更改",
+  "settingsIntegrationsGroupChoice": "{group} 中所有操作的规则",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "other": "{group}，{count} 个操作"
+  },
+  "settingsIntegrationsGroupMixed": "按操作",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "other": "{count} 项已关闭"
+  },
+  "settingsIntegrationsGroupRead": "读取",
+  "settingsIntegrationsGroupSend": "发送",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "大副所在的电脑。每台电脑上的大副和船员都通过这里的登录访问 {hosts}。"
@@ -1136,7 +1151,10 @@
   "settingsIntegrationsRenameSave": "保存",
   "settingsIntegrationsRowCollapsed": "{name}，已折叠",
   "settingsIntegrationsRowExpanded": "{name}，已展开",
+  "settingsIntegrationsRuleAllowed": "始终允许",
   "settingsIntegrationsRuleAsker": "{asker} 询问",
+  "settingsIntegrationsRuleAsks": "询问你",
+  "settingsIntegrationsRuleNever": "关闭",
   "settingsIntegrationsRuleNote": "选择“询问你”或“始终允许”",
   "settingsIntegrationsRuleNoteAsker": "选择“询问你”或“{asker} 询问”",
   "settingsIntegrationsRuleOff": "打开此操作后才能更改它的批准方式",

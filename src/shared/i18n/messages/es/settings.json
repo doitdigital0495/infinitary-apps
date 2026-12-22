@@ -1139,6 +1139,8 @@
     "many": "{count} de acciones",
     "other": "{count} acciones"
   },
+  "settingsIntegrationsActionFind": "Buscar una acción",
+  "settingsIntegrationsActionNoMatch": "Ninguna acción coincide con «{query}».",
   "settingsIntegrationsActionsLabel": "Acciones de {name}",
   "settingsIntegrationsAs": "como {account}",
   "settingsIntegrationsAskerLine": "Pregunta {asker}: Infinitary no pregunta; {asker} pregunta antes de leer o cambiar lo que otros poseen o ven.",
@@ -1151,6 +1153,23 @@
   "settingsIntegrationsConnectionsTitle": "Conexiones",
   "settingsIntegrationsCopying": "Copiando...",
   "settingsIntegrationsData": "Datos",
+  "settingsIntegrationsGroupChange": "Cambiar",
+  "settingsIntegrationsGroupChoice": "Regla para todas las acciones de {group}",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "one": "{group}, {count} acción",
+    "many": "{group}, {count} acciones",
+    "other": "{group}, {count} acciones"
+  },
+  "settingsIntegrationsGroupMixed": "Por acción",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "one": "{count} desactivada",
+    "many": "{count} desactivadas",
+    "other": "{count} desactivadas"
+  },
+  "settingsIntegrationsGroupRead": "Leer",
+  "settingsIntegrationsGroupSend": "Enviar",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "La computadora del primer oficial. Tu primer oficial y tu tripulación en cada computadora llegan a {hosts} con este inicio de sesión.",
@@ -1180,7 +1199,10 @@
   "settingsIntegrationsRenameSave": "Guardar",
   "settingsIntegrationsRowCollapsed": "{name}, contraído",
   "settingsIntegrationsRowExpanded": "{name}, expandido",
+  "settingsIntegrationsRuleAllowed": "Siempre permitida",
   "settingsIntegrationsRuleAsker": "Pregunta {asker}",
+  "settingsIntegrationsRuleAsks": "Te pregunta",
+  "settingsIntegrationsRuleNever": "Desactivada",
   "settingsIntegrationsRuleNote": "Elige «Te pregunta» o «Siempre permitida»",
   "settingsIntegrationsRuleNoteAsker": "Elige «Te pregunta» o «Pregunta {asker}»",
   "settingsIntegrationsRuleOff": "Activa la acción para cambiar su aprobación",

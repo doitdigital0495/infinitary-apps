@@ -29,7 +29,7 @@ source:
   "#a-server-that-needs-an-app-of-your-own":
     "6c3a81ca5eb21447"
   "#what-each-action-may-do-without-asking-you":
-    "505f8c1832278ac2"
+    "64dc297720ffd6c9"
   "#a-crewmate-that-reads-words-anyone-can-write":
     "0e9db82c221cf93e"
   "#what-an-integration-can-tell":
@@ -386,6 +386,11 @@ Aperte a regra dela para alternar entre **Pergunta a você** e **Sempre permitid
 Só você pode mudar uma regra.
 Sob uma ação, cada lugar para o qual você escolheu **Sempre permitir aqui** tem um botão **Remover**, e as tarefas abertas para as quais você escolheu **Permitir nesta tarefa** aparecem por tarefa.
 A chave ao lado de uma ação a desativa, e aí ninguém pode executá-la.
+
+As ações ficam em grupos com nome, como **Ler** e **Mudar**, e cada grupo tem uma única escolha para todas as suas ações: **Pergunta a você**, **Sempre permitida** ou **Desativada**.
+Ela mostra **Por ação** enquanto as ações do grupo forem diferentes.
+**Pergunta a você** e **Sempre permitida** deixam como está uma ação que começa desativada, então cada exclusão é ativada separadamente.
+Uma linha com mais de oito ações abre com os grupos fechados; abra o grupo que quiser ou digite em **Encontrar uma ação**.
 
 Quando seu imediato ou um tripulante usa uma ação que pergunta a você, o Infinitary mostra um cartão de aprovação próprio.
 O cartão mostra exatamente o que seria executado e o motivo informado.

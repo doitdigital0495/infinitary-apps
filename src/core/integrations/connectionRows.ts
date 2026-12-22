@@ -2,8 +2,11 @@ import { createHash, randomUUID } from "node:crypto";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationConnection } from "./binding";
 import { IntegrationRefusal } from "./serviceTypes";
+import { carriedNames, carriedReads, checkSplits } from "./splitActions";
 import {
+  actionEnabled,
   type IntegrationConnectionRefs,
+  type IntegrationSettings,
   type IntegrationSettingsStore,
   startsOffConsentToken,
 } from "./store";
@@ -12,6 +15,7 @@ import { actionSignature, signatureHolds } from "./yeses";
 type ConnectionRow = {
   connection: IntegrationConnection;
   ref: string;
+  settings: IntegrationSettings;
   startsOffOn?: readonly string[];
 };
 
@@ -57,6 +61,7 @@ function recoverCommands(
  * such as one signed out: their yeses stay, for when they come back.
  */
 export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionRow[]): string[] {
+  for (const row of rows) checkSplits(row.connection);
   const refs = store.connections();
   recoverCommands(store, refs, rows);
   let changed = false;
@@ -78,13 +83,25 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
   const read = new Set(rows.map((row) => row.ref));
   const away = [...known].filter((ref) => !read.has(ref));
 
+  // An action off under a broad name it was split from is off under its own, before any yes is
+  // carried or read.
+  for (const row of rows)
+    if (row.connection.splits && row.settings.off)
+      row.settings = {
+        ...row.settings,
+        off: carriedNames(row.settings.off, row.connection),
+      };
+
   // Forget invalidated grants, not just ignore them: changing a tool back must ask again.
   const all = store.approvals();
   const valid: Record<string, Record<string, string>> = {};
   // A connection only signed out, as after a move, has no actions to check its yes against
   // yet; it keeps it until it is back, and a removed or replaced one has no reference left.
   for (const ref of away) if (all[ref]) valid[ref] = all[ref];
-  for (const row of rows)
+  for (const row of rows) {
+    for (const spec of carriedReads(row.connection, all[row.ref] ?? {}))
+      if (actionEnabled(row.settings, spec))
+        valid[row.ref] = { ...valid[row.ref], [spec.name]: actionSignature(spec) };
     for (const spec of row.connection.actions) {
       const kept = all[row.ref]?.[spec.name];
       // A yes kept under the action's earlier wording is saved again under its current one.
@@ -95,6 +112,7 @@ export function reconcileRows(store: IntegrationSettingsStore, rows: ConnectionR
         valid[row.ref] = actions;
       }
     }
+  }
   store.pruneGrants(all, valid, () => store.writeApprovals(valid));
 
   // A removed or replaced connection's Asks you choices go with it: a new one starts over.

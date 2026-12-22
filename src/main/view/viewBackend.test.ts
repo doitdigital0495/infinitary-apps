@@ -7,6 +7,7 @@ import { withAnythingElse } from "@shared/cards";
 import { customApiConnectInputSchema } from "@shared/customApi";
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import { integrationGroupsSettable } from "@shared/integrations";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { MOLLIE_MCP_ADDRESS, showsMollieChip } from "@shared/mollie";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
@@ -1470,6 +1471,18 @@ it("gates thisMac.rentmanConnector and the Rentman chip on homeChanges listing r
   changes = ["mollie-connector", "rentman-connector"];
   expect(view.thisMac()).toMatchObject({ rentmanConnector: true });
   expect(showsRentmanChip(view.thisMac(), [])).toBe(true);
+});
+
+// Source: AGENTS.md, "A new feature works in every setup": a home from before the groups refuses
+// one rule for a group, so its window offers none.
+it("offers a group's choice only against a home that lists integration-action-groups", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-integration-groups-", () => changes, vi.fn());
+  expect(integrationGroupsSettable(view.thisMac())).toBe(false);
+  changes = ["mollie-connector", "rentman-connector"];
+  expect(integrationGroupsSettable(view.thisMac())).toBe(false);
+  changes = ["rentman-connector", "integration-action-groups"];
+  expect(integrationGroupsSettable(view.thisMac())).toBe(true);
 });
 
 // INF-12012: a Linux package app viewing a home elsewhere installs its own update, and the tick

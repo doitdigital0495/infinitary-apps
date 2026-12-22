@@ -6570,6 +6570,8 @@
         <item quantity="many">%1$s actions</item>
         <item quantity="other">%1$s actions</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">Trouver une action</string>
+    <string name="settingsIntegrationsActionNoMatch">Aucune action ne correspond à « %1$s ».</string>
     <string name="settingsIntegrationsActionsLabel">Actions de %1$s</string>
     <string name="settingsIntegrationsAs">en tant que %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s demande : Infinitary ne demande pas ; %1$s demande avant de lire ou de modifier ce que d’autres possèdent ou voient.</string>
@@ -6582,6 +6584,21 @@
     <string name="settingsIntegrationsConnectionsTitle">Connexions</string>
     <string name="settingsIntegrationsCopying">Copie...</string>
     <string name="settingsIntegrationsData">Données</string>
+    <string name="settingsIntegrationsGroupChange">Modifier</string>
+    <string name="settingsIntegrationsGroupChoice">Règle pour toutes les actions de %1$s</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="one">%2$s, %1$s action</item>
+        <item quantity="many">%2$s, %1$s actions</item>
+        <item quantity="other">%2$s, %1$s actions</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">Par action</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="one">%1$s désactivée</item>
+        <item quantity="many">%1$s désactivées</item>
+        <item quantity="other">%1$s désactivées</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">Lire</string>
+    <string name="settingsIntegrationsGroupSend">Envoyer</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$s par cette connexion.</item>
         <item quantity="many">L’ordinateur du second. Votre second et votre équipage, sur chaque ordinateur, atteignent %2$s par ces connexions.</item>
@@ -6610,7 +6627,10 @@
     <string name="settingsIntegrationsRenameSave">Enregistrer</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, replié</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, développé</string>
+    <string name="settingsIntegrationsRuleAllowed">Toujours autorisée</string>
     <string name="settingsIntegrationsRuleAsker">%1$s demande</string>
+    <string name="settingsIntegrationsRuleAsks">Vous demande</string>
+    <string name="settingsIntegrationsRuleNever">Désactivée</string>
     <string name="settingsIntegrationsRuleNote">Choisissez « Vous demande » ou « Toujours autorisée »</string>
     <string name="settingsIntegrationsRuleNoteAsker">Choisissez « Vous demande » ou « %1$s demande »</string>
     <string name="settingsIntegrationsRuleOff">Activez l’action pour modifier son approbation</string>

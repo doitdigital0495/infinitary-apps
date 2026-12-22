@@ -1097,6 +1097,8 @@
     "plural": "count",
     "other": "동작 {count}개"
   },
+  "settingsIntegrationsActionFind": "동작 찾기",
+  "settingsIntegrationsActionNoMatch": "“{query}”와(과) 일치하는 동작이 없어요.",
   "settingsIntegrationsActionsLabel": "{name} 동작",
   "settingsIntegrationsAs": "{account} 계정으로",
   "settingsIntegrationsAskerLine": "{asker}에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 {asker}에서 물어봐요.",
@@ -1109,6 +1111,19 @@
   "settingsIntegrationsConnectionsTitle": "연결",
   "settingsIntegrationsCopying": "복사 중...",
   "settingsIntegrationsData": "데이터",
+  "settingsIntegrationsGroupChange": "변경",
+  "settingsIntegrationsGroupChoice": "{group}의 모든 동작에 대한 규칙",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "other": "{group}, 동작 {count}개"
+  },
+  "settingsIntegrationsGroupMixed": "동작별",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "other": "{count}개 꺼짐"
+  },
+  "settingsIntegrationsGroupRead": "읽기",
+  "settingsIntegrationsGroupSend": "보내기",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "other": "일등항해사의 컴퓨터예요. 모든 컴퓨터의 일등항해사와 선원들이 이 로그인으로 {hosts}에 닿아요."
@@ -1136,9 +1151,12 @@
   "settingsIntegrationsRenameSave": "저장",
   "settingsIntegrationsRowCollapsed": "{name}, 접힘",
   "settingsIntegrationsRowExpanded": "{name}, 펼쳐짐",
+  "settingsIntegrationsRuleAllowed": "항상 허용됨",
   "settingsIntegrationsRuleAsker": "{asker}에서 물어봄",
-  "settingsIntegrationsRuleNote": "“매번 물어봄” 또는 “항상 허용” 중에서 고르세요",
-  "settingsIntegrationsRuleNoteAsker": "“매번 물어봄” 또는 “{asker}에서 물어봄” 중에서 고르세요",
+  "settingsIntegrationsRuleAsks": "묻기",
+  "settingsIntegrationsRuleNever": "꺼짐",
+  "settingsIntegrationsRuleNote": "“묻기” 또는 “항상 허용됨” 중에서 고르세요",
+  "settingsIntegrationsRuleNoteAsker": "“묻기” 또는 “{asker}에서 물어봄” 중에서 고르세요",
   "settingsIntegrationsRuleOff": "승인 방식을 바꾸려면 동작을 켜세요",
   "settingsIntegrationsRunsAt": "{where} 실행",
   "settingsIntegrationsSignInAgain": "다시 로그인",

@@ -53,6 +53,7 @@ import {
   integrationMcpAddSchema,
   integrationPlaceScopeSchema,
   integrationPlacesViewSchema,
+  integrationRulesChoiceSchema,
   integrationSecretNameSchema,
   integrationSecretValueSchema,
   integrationSignInAttemptSchema,
@@ -523,6 +524,15 @@ export const signInChannels = {
       z.boolean(),
       z.string().length(64).optional(),
     ]),
+    response: integrationsViewSchema,
+  },
+  // One rule for several actions at once, Settings' choice on a group
+  // (`integration-action-groups.md`): all of them change, or none.
+  "inf:integrations:rules": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([integrationIdSchema, integrationRulesChoiceSchema]),
     response: integrationsViewSchema,
   },
   // Always allow here's saved places and open tasks' yeses (INF-7339 piece

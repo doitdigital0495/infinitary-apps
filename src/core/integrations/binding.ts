@@ -1,5 +1,6 @@
 import type { ForgeSignInState } from "@shared/forges";
 import type {
+  IntegrationActionGroup,
   IntegrationClientView,
   IntegrationDoorView,
   IntegrationEffect,
@@ -61,6 +62,13 @@ export type IntegrationActionSpec = {
   name: string;
   /** A few plain words for the Settings row ("Read from GitHub"). */
   label: string;
+  /**
+   * The named group it sits in, in Settings and in the crew's list
+   * (docs/integrations.md, "Groups"): `id` is the lowercase English word the
+   * crew reads, `label` the person's, in their language. An action that
+   * declares none is grouped by what it does (`integrationGroups`).
+   */
+  group?: IntegrationActionGroup;
   /** What it does to the world: the binding's own word, never read off its name. */
   effect: IntegrationEffect;
   /** What it does and how to call it, for the first mate and the crew. */
@@ -137,25 +145,28 @@ export type IntegrationActionSpec = {
 };
 
 /**
- * The input names an action's schema requires at its top level, for the
- * integrations list beside each action's rule: a caller that never opened
- * the integration still learns them before its first call (INF-10198,
- * finding 5). The full shape stays `show`'s. Read on the input side, so a
- * field with a default is not one a caller must give.
+ * A broad action a kind once had and split into smaller ones
+ * (docs/integrations.md, "Splitting an action"; `splitActions.ts`).
  */
-export function requiredInputs(spec: IntegrationActionSpec): string[] {
-  const schema = spec.schema ?? spec.input.toJSONSchema({ io: "input" });
-  const required = (schema as { required?: unknown }).required;
-  return Array.isArray(required)
-    ? required.filter((name): name is string => typeof name === "string")
-    : [];
-}
-
-/** One action as a list names it: its rule, and the inputs it requires when it has any. */
-export function listedAction(spec: IntegrationActionSpec, rule: string): Record<string, unknown> {
-  const required = requiredInputs(spec);
-  return { name: spec.name, rule, ...(required.length > 0 ? { required } : {}) };
-}
+export type IntegrationSplit = {
+  /**
+   * The broad action's name, which saved choices, scripts and panels still
+   * use, so no action may keep it (`checkSplits`).
+   */
+  name: string;
+  /**
+   * What a yes kept for it was bound to (`actionSignature`): every
+   * description it was shipped with, what it did, and its `consentId`.
+   */
+  was: { descriptions: readonly string[]; effect: IntegrationEffect; consentId?: string };
+  /** Every new action that does part of what it did. */
+  covers: readonly string[];
+  /**
+   * The one new action an input written for it means, and that action's own
+   * input, checked again by its schema; or words saying what to call instead.
+   */
+  resolve: (input: unknown) => { action: string; input: unknown } | { refused: string };
+};
 
 /**
  * Something a connection can tell (docs/integrations.md, "What an integration can tell"): a rule
@@ -232,6 +243,8 @@ export type IntegrationConnection = {
   runsAt?: IntegrationView["runsAt"];
   canEditRuns?: true;
   actions: readonly IntegrationActionSpec[];
+  /** The broad actions `actions` were split from, by their old names. */
+  splits?: readonly IntegrationSplit[];
   events?: readonly IntegrationEventSpec[];
   /** The inbox's door, for Settings alone (`IntegrationView.door`). */
   door?: IntegrationDoorView;

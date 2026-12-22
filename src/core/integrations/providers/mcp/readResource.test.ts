@@ -145,9 +145,8 @@ describe("Read a resource on an MCP server", () => {
     let offered = [NOTES_URI];
     const notes = await notesServer(root, () => offered);
     const described = () =>
-      (
-        notes.service.show("Notes") as { actions: { name: string; description: string }[] }
-      ).actions.find((action) => action.name === MCP_READ_RESOURCE)?.description;
+      (notes.service.show("Notes", MCP_READ_RESOURCE) as { action: { description: string } }).action
+        .description;
     expect(described()).toBe(
       "Read one of the server's resources by its address. Its resources now: notes://all (All notes).",
     );
@@ -288,7 +287,7 @@ describe("Read a resource's Always allow over generated listings", () => {
     ]);
     return binding(root)
       .connections()
-      .map((connection) => ({ connection, ref: "" }));
+      .map((connection) => ({ connection, ref: "", settings: {} }));
   }
 
   it("holds a yes through every listing and carries the earlier wording only for a listing worded alike", () => {

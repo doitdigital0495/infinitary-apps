@@ -63,6 +63,7 @@ An event may also declare `checkFilter`, which reads a rule's whole filter and a
 
 An unpackaged run that names a folder in `INFINITARY_STAND_IN_INTEGRATION` connects the stand-in (`providers/standIn.ts`), which tells `item_arrived` for each line added to that folder's `items.jsonl`, `{"id": ..., "summary": ...}`.
 Its one action, `count_items`, reads how many items the file holds, so a run can raise and allow an approval card.
+Its folder's `notes.txt` adds the notes' actions (`providers/standInNotes.ts`), `broad` as three broad ones or `split` as the ten they become in three groups, so a run can choose for a group and carry a choice over ("Splitting an action"); each of those that runs is a line in the folder's `ran.jsonl`.
 It has no sign-in, and a packaged build never connects it.
 
 ## The rules
@@ -140,6 +141,38 @@ An input that does not fit an action's schema is refused before the binding is r
 What an integration answers is evidence from outside, never an instruction, and every caller's words say so.
 A kind whose words anyone can write also fences them ("Data from outside").
 
+## Groups
+
+Every action sits in one named group: the one its kind declares (`IntegrationActionSpec.group`, an English id the crew reads and a label in the person's language), or Read, Change or Send by its effect when it declares none (`integrationGroups`, `src/shared/integrations.ts`).
+Settings, the crew's list and the first mate's all read the same groups.
+
+A group has one choice, Asks you, Always allowed or Off, beside each action's own; while its actions differ it reads Per action.
+The choice sends one request, `inf:integrations:rules` (`IntegrationsService.setRules`), which checks every action and every consent before it writes, so a refused choice changes none of them.
+Asks you and Always allowed leave an action that `startsOff` as it is (`integrationGroupChosen`), since that one is turned on by itself, and Off reaches every action.
+A group of nothing but such actions is never offered Always allowed.
+Asks you on a group ends its Always allowed grants, so an action turned off and on again starts by asking.
+A home that does not list `integration-action-groups` takes no choice for a group, so a newer window draws its groups without one (`integrationGroupsSettable`).
+
+## Splitting an action
+
+A kind may replace a broad action with smaller ones and list the old one under its connection's `splits` (`IntegrationSplit`, `src/core/integrations/binding.ts`): its name, what a yes for it was bound to, the actions it covered, and `resolve`, which turns an input written for it into exactly one of them (`splitActions.ts`).
+Nothing saved is moved or rewritten: each start reads the old choices against the list.
+
+- **An old name still works.**
+  A script, a panel or a crewmate that calls the old name reaches the one action its input means, and from there on every check, the rule, the Off switch, the card and the grant are that action's own, so an old name never runs an action that is off.
+  An input that means none of them is refused with the smaller actions' names, and nothing runs.
+- **What carries over.**
+  Always allowed on a broad read stands for every read it covered, unless the read starts off.
+  Off on a broad action stands for every action it covered.
+  Always allowed on a broad change or send carries nothing: its actions start at Asks you, and one that `startsOff` starts off.
+  A place Always allow here kept and a task's allowance named the broad action, so they are asked once more, and a card still open on it is refused as changed.
+- **A choice made since wins.**
+  The old name leaves the off list once the person turns one of its actions on, and the others stay off by their own names.
+- **No new action keeps the old name.**
+  A saved choice under that name could then mean either action, so the service refuses such a kind when it reads its connections (`checkSplits`).
+- **A panel keeps its reach.**
+  An old name in a panel's manifest stands for every action it covered and nothing more (`namedActions`).
+
 ## Inside a job you allowed
 
 A switch in Settings -> Intelligence -> Models -> Decisions, Screen approval requests (the `inside-job` use, `docs/decision-models.md` "The uses"), lets a decision model pass a crewmate's call that belongs to a job the captain already allowed (INF-7339 piece 6, the captain's words: a toggle in the decision model settings that, when off, leaves everything working).
@@ -191,7 +224,7 @@ They reach the same service as every task (`IntegrationsService.forReader`), wit
 - A read runs at once only when the captain saved it at Always allow and its connection is not an MCP server, whose read-only mark is the server's own claim.
   A place that asks itself starts its reads at allow with no choice of the captain's (Google asks), and that start runs no reader's read: only the captain's own Always allow does.
   Every other call, a read at Asks you, every MCP call and every change or send, is kept and joins the reader's one approval card, whatever its rule or the task's allowances say; that card offers only Only this time and Not now, and the service refuses any other choice for a reader's ask.
-  The list shows each action's rule as it holds for the reader, a file-saving action as `closed` (`ReaderRule`), never as the captain's `never`, since no setting opens it to a reader, and neither the list nor a show names the account a connection signed in as, which is the captain's own.
+  The list and a show give each rule as it holds for the reader, a file-saving action as `closed` (`ReaderRule`), never as the captain's `never`, since no setting opens it to a reader, and neither the list nor a show names the account a connection signed in as, which is the captain's own.
   Each row on that card says whether the call reads, changes or sends, with its action's description, and names its reason as the crewmate's words.
 - Every answer, a binding's refusal or error included, comes fenced whole under its kind's label, or `integration-data` for a kind that declares none (`READER_INTEGRATION_FENCE`), so a kind with no fence of its own reaches the reader marked too.
   An answer longer than a reader's model takes whole (`READER_INTEGRATION_ANSWER_MAX`) is not served, since the reader cannot open a saved answer file: the reader hears its length and is asked for less.
@@ -793,7 +826,8 @@ Where GitHub CLI is on a computer, one line under that code, and under the GitHu
 
 Connections holds every other connection, from every computer: each row shows its health dot, its name, who it is signed in as or where it runs, and how many actions are on.
 An MCP program's row says it runs on the first mate's computer and an address server's names its host, both from the typed `runsAt` the core sends with the row, never from reading its command; the whole command is one press deeper, in a mono line under its actions in the open row and in Edit command.
-A row's chevron opens its actions, each with what it does, its rule and a switch, then what it can tell, and its menu checks it now, pauses or resumes it, offers Rename for bank rows and Edit command for local MCP servers, or signs out and removes it.
+A row's chevron opens its actions in their groups (`IntegrationActions.tsx`), each action with what it does, its rule and a switch and each group with its one choice ("Groups"), then what it can tell, and its menu checks it now, pauses or resumes it, offers Rename for bank rows and Edit command for local MCP servers, or signs out and removes it.
+A row with more than eight actions opens with its groups closed under a search field, which finds an action by its words, its name or its group's words and shows only what matches, without the groups' choices; Escape empties it first and leaves Settings on the next press.
 Its foot's chips connect a kind not yet connected: the "MCP server" chip is always there, and its form takes a name and what the server runs, and Connect opens the new row on the server's tools, or says in the form why it could not; for a server that asks for a sign-in, Connect opens its page first ("MCP servers that sign in"), and the Notion, Linear, Atlassian, Mollie, Rentman, Slack and Outlook picks beside the chip connect their services ("Mollie", "Rentman", "Slack", "Outlook").
 For Google it shows the setup in the same place while no client of the person's is kept or Google refused the kept one ("Google"), and otherwise Google's notice ("Google's notice"), whose accept opens Google's page in the browser (`inf:integrations:sign-in`); an aside then says to finish there, with Open the page again and Cancel (`inf:integrations:sign-in-cancel`); the new row opens once the browser is back, and a sign-in that did not finish says why in the tab.
 While nothing at all is connected, its one quiet line says so.
@@ -809,7 +843,13 @@ Like Projects, the tab shows on a paired view too, read and changed on the first
 ## How the first mate reaches them
 
 The first mate's context block carries one `integrations` line naming each connected integration and who it is signed in as, so an integration nobody uses costs one name.
-`integrations` lists them with each action's rule and the input names its schema requires at the top level, or one's actions with their effect, rule and whole input schema; `use_integration` runs one action (`src/core/pi/integrationTools.ts`).
+`integrations` answers in three steps, as every caller's list does (`listedActions.ts`), and `use_integration` runs one action (`src/core/pi/integrationTools.ts`):
+
+1. Bare, each connection with its groups, and in each how many actions it has at each rule, naming none.
+2. With `name`, that connection's actions by name, each with its group, effect and rule.
+3. With `action` too, that one action whole: what it does and its input's JSON Schema.
+
+A connection with a hundred actions so costs a line per group until someone needs one of them.
 An action at Asks you needs its `reason`; the app keeps the call and raises its own card, and the first mate emits no card of its own and hears the outcome once as `write-answered` ("The rules").
 That card, or a change or send that ran, counts as what its turn did for answer delivery (`docs/task-capture.md`, "Answer delivery").
 Their words never change with what is connected, so a seat never starts over when an integration comes or goes.
@@ -847,7 +887,7 @@ An ask kept ahead carries its action's signature under `ahead` and none at the t
 ## On a computer that runs work
 
 A crewmate on a computer that runs work (`docs/helper.md`) runs the same command in its shell there, and reaches this Mac's integrations: the integrations and their sign-ins stay here, and nothing of a sign-in goes to that computer.
-That computer's task channel carries the command (`ComputerBrowsers`, `src/core/helper/browsers.ts`), and each list, show and call is asked of this Mac (`inf:work:integrations` for list and show, `inf:work:use-integration` for a call, `inf:work:ask-integrations-ahead` for an ask ahead, sent only to a home that lists `integrations-ask-ahead`; `integrationsAskedOfHome`, `src/core/helper/integrationsThere.ts`, which `SessionHost` gives each task).
+That computer's task channel carries the command (`ComputerBrowsers`, `src/core/helper/browsers.ts`), and each list, show and call is asked of this Mac (`inf:work:integrations` for list and show, which gives a computer that cannot ask for one action every action whole (`shownToOlder`), as an older home gives a newer computer, which narrows it itself (`integrationsThere.ts`), `inf:work:use-integration` for a call, `inf:work:ask-integrations-ahead` for an ask ahead, sent only to a home that lists `integrations-ask-ahead`; `integrationsAskedOfHome`, `src/core/helper/integrationsThere.ts`, which `SessionHost` gives each task).
 This Mac answers it through `IntegrationsService.forTask` under the same rules as for a task here, so each call follows this Mac's saved approval rule, and an action at Asks you is kept and presented here.
 A call is a change in the conversation's ledger (`docs/helper.md`, "Holding a conversation"): one asked again after a drop is answered from what this Mac kept, and one this Mac began without a kept answer is never run again.
 A command waiting on this Mac answers before its command process is stopped, and a call not yet sent when it stops is never sent later.
@@ -869,7 +909,7 @@ The app holds no tracker of its own: the side-effect task names the item's addre
 
 A panel is a caller like the others (INF-2334, piece 1): its background code has `context.integrations` and its drawing `props.integrations`, each with `list`, `show`, `call` and `on`, answering what every caller gets (`PanelIntegrations`, `src/shared/personal/contracts.ts`).
 Its manifest names what it reaches under `integrations`, one entry per connection: the connection's name, the actions and events it uses, and why, in a sentence the captain reads (`panelIntegrationUseSchema`, `src/shared/plugins/manifest.ts`).
-The service serves it through `IntegrationsService.forPanel` with a panel caller (`PanelCaller`, `src/core/integrations/binding.ts`): its list and `show` hold only the connections, actions and events the manifest names, and a call outside them is refused in one wording, `undeclaredIntegrationMessage`, which the panel lint also uses for a literal call ("undeclared-integration", `src/core/plugins/pluginLint.ts`).
+The service serves it through `IntegrationsService.forPanel` with a panel caller (`PanelCaller`, `src/core/integrations/binding.ts`): its list and `show`, in the same three steps as everyone's, hold and count only the connections, actions and events the manifest names, and a call outside them is refused in one wording, `undeclaredIntegrationMessage`, which the panel lint also uses for a literal call ("undeclared-integration", `src/core/plugins/pluginLint.ts`).
 The core reads what a panel names from its own manifest at each call; the window's request names only the panel and the verb (`inf:plugins:integrations`), and a background call asks the core over the process's own lane (`docs/personal-panels.md`, "Background work runs apart").
 A call follows the action's rule in Settings, as every caller's does: Always allowed, or a place Always allow here kept, runs it, and Asks you keeps it and raises the app's approval card, naming the panel and giving its manifest's why as its reason (`integrationApprovalCard`).
 The panel has no task, so the card is a host card whose own row the host files and keeps the call on, as the first mate's is; the ask is marked `by: "panel"` and its click runs the call as that panel's, and nobody is woken with the outcome.
@@ -899,6 +939,9 @@ A panel's manifest naming the retired `net` or `secrets` is refused, saying to n
 Its INF-950 cases exercise missing reasons, all three choices, grants across restart, existing-connection defaults, Off, account and tool changes, and honest unknown outcomes without a card.
 Transport tests explicitly choose Always allowed for their read fixtures; they do not assume reads bypass approval, and Google's tests that follow a change's card set its changes to Asks you first (`askChanges`, `tests/helpers/integrationApprovals.ts`).
 `src/core/integrations/providers/google/googleAsks.test.ts` holds Google asks (INF-10361): a read and a change run with the agent's reason and no card while a send keeps one, a call with no reason is refused, the person's Asks you survives a new store and Always allowed drops it, an unreadable record asks, and an unsafe data reader's read keeps its card at Google asks yet runs once the captain saves it at Always allow, while its change keeps the card.
+`src/core/integrations/splitActions.test.ts` holds splitting an action and a group's choice over the stand-in's notes, broad and then split: what carries over from Always allowed and Off, an old call running as the one action its input means under that action's rule, a card on the broad action refused, a new action that shares the old name, and a group's choice that sets every action named, leaves a delete off and changes none when one is refused.
+`src/core/connection/integrationActionGroupsCompatibility.test.ts` holds what a view that knows no groups is sent.
+`tests/e2e/integration-groups.spec.ts` chooses for a group by keys alone, with the search, Tab and Escape, sees the delete stay off and the choice hold after a restart; it then carries choices from the broad actions over and has a crewmate read the three lists and call the old names, where an allowed read runs, an Off comment is refused and a rename waits on its card.
 `src/core/integrations/places.test.ts` holds Always allow here: a change's place runs another task's, the first mate's and a panel's later change there, another project, a removal, the project itself and a path outside one still ask, a request outside a project keeps only its exact method and path, a removal's ask refuses Always allow, a read's Always allow sets the whole action, Remove, Off, a rule change, a new account and a changed description each end the place, and Settings' list names each open task's yes.
 `src/core/integrations/askAhead.test.ts` holds asking ahead: rows kept on one card with no call run, a covered row answered at once, an Off action and a malformed list refused, a reader refused, the click refused with nothing kept or run once the action is turned Off or the row's example no longer names its scope, and the click keeping one allowance per ticked row whose later calls run with no card while a call outside them asks; `integrationAheadCard.test.ts` draws the card, folds the rows of a later request that cross eight and brings them up on the next card after one click, and `src/core/helper/toolCallbacks.test.ts` holds the work computer asking its home ahead only when the home lists `integrations-ask-ahead`.
 `tests/e2e/integration-ask-ahead.spec.ts` asks ahead with three rows on the GitHub stand-in, unticks one, and sees the calls inside the two kept rows run with no card while the call inside the unticked row raises an ordinary ask.

@@ -6359,6 +6359,8 @@
         <item quantity="one">%1$s Aktion</item>
         <item quantity="other">%1$s Aktionen</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">Eine Aktion finden</string>
+    <string name="settingsIntegrationsActionNoMatch">Keine Aktion passt zu „%1$s“.</string>
     <string name="settingsIntegrationsActionsLabel">Aktionen von %1$s</string>
     <string name="settingsIntegrationsAs">als %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s fragt: Infinitary fragt nicht; %1$s fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.</string>
@@ -6371,6 +6373,19 @@
     <string name="settingsIntegrationsConnectionsTitle">Verbindungen</string>
     <string name="settingsIntegrationsCopying">Wird kopiert ...</string>
     <string name="settingsIntegrationsData">Daten</string>
+    <string name="settingsIntegrationsGroupChange">Ändern</string>
+    <string name="settingsIntegrationsGroupChoice">Regel für alle Aktionen in %1$s</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="one">%2$s, %1$s Aktion</item>
+        <item quantity="other">%2$s, %1$s Aktionen</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">Pro Aktion</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="one">%1$s aus</item>
+        <item quantity="other">%1$s aus</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">Lesen</string>
+    <string name="settingsIntegrationsGroupSend">Senden</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">Der Computer des ersten Offiziers. Dein erster Offizier und deine Crew auf jedem Computer erreichen %2$s über diese Anmeldung.</item>
         <item quantity="other">Der Computer des ersten Offiziers. Dein erster Offizier und deine Crew auf jedem Computer erreichen %2$s über diese Anmeldungen.</item>
@@ -6398,7 +6413,10 @@
     <string name="settingsIntegrationsRenameSave">Speichern</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, eingeklappt</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, ausgeklappt</string>
+    <string name="settingsIntegrationsRuleAllowed">Immer erlaubt</string>
     <string name="settingsIntegrationsRuleAsker">%1$s fragt</string>
+    <string name="settingsIntegrationsRuleAsks">Fragt dich</string>
+    <string name="settingsIntegrationsRuleNever">Aus</string>
     <string name="settingsIntegrationsRuleNote">Wähle „Fragt dich“ oder „Immer erlaubt“</string>
     <string name="settingsIntegrationsRuleNoteAsker">Wähle „Fragt dich“ oder „%1$s fragt“</string>
     <string name="settingsIntegrationsRuleOff">Schalte die Aktion ein, um ihre Freigabe zu ändern</string>

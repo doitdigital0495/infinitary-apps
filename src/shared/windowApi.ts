@@ -113,6 +113,7 @@ import type {
   IntegrationKind,
   IntegrationMcpAdd,
   IntegrationPlacesView,
+  IntegrationRulesChoice,
   IntegrationSignInConsent,
   IntegrationsView,
   OnePasswordConnectInput,
@@ -1491,6 +1492,8 @@ export type FirstmateApi = {
       allowed: boolean,
       expected?: string,
     ) => Promise<IntegrationsView>;
+    /** One rule for a group's actions at once; a refused choice changes none of them. */
+    rules: (id: string, choice: IntegrationRulesChoice) => Promise<IntegrationsView>;
     /** Always allow here's saved places and open tasks' yeses (INF-7339 piece 2). */
     places: () => Promise<IntegrationPlacesView>;
     /** The captain's Remove on one saved place; the next call there asks. */

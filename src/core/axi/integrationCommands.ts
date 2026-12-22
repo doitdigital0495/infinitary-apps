@@ -13,8 +13,8 @@ import type {
 /**
  * `infinitary-integrations-axi`, the integrations' command (docs/axi-commands.md,
  * "The integrations command"; docs/integrations.md): discover, then call.
- * The bare command lists what this task may reach, `show` lists one
- * integration's actions, and `call` runs one. Every decision - a paused
+ * The bare command lists what this task may reach, `show` names one
+ * integration's actions or gives one of them whole, and `call` runs one. Every decision - a paused
  * integration, an action turned off, a write that asks the captain -
  * stays `IntegrationsService`'s, reached through the task's channel.
  */
@@ -31,12 +31,13 @@ export type IntegrationsConnection = {
 const DESCRIPTION =
   "The integrations this task may reach outside its project, such as GitHub, signed in as the captain: list them, read one's actions, and run one.";
 
+const SHOW_USAGE = "show <name> [<action>]";
 const CALL_USAGE = "call <name> <action> ['<json input>'] --reason 'why it is needed'";
 // i18n-exempt: words served to the crew, which stay English
 const AHEAD_USAGE = `ask-ahead '[{"name","action","input","reason"}, ...]'`;
 
 const HOME_HELP = [
-  `Run \`${INTEGRATIONS_COMMAND} show <name>\` for one integration's actions and their input`,
+  `Run \`${INTEGRATIONS_COMMAND} show <name>\` for one integration's actions by name, then \`${INTEGRATIONS_COMMAND} show <name> <action>\` for one action's input`,
   `Run \`${INTEGRATIONS_COMMAND} ${CALL_USAGE}\` to run one`,
   // i18n-exempt: words served to the crew, which stay English
   `When the job's calls are known, run \`${INTEGRATIONS_COMMAND} ${AHEAD_USAGE}\` first to ask the captain once for them`,
@@ -132,19 +133,26 @@ function rowsArg(raw: string | undefined): unknown[] {
 
 const COMMANDS: Record<string, AxiCommand<IntegrationsConnection>> = {
   show: {
-    usage: "show <name>",
+    usage: SHOW_USAGE,
     description:
-      "One integration's actions: what each does, its rule, and its input's JSON Schema.",
+      "One integration's actions by name, each with its group, effect and rule; with an action, that one whole: what it does and its input's JSON Schema.",
     run: async (args: AxiArguments, connection) => {
-      const [name, extra] = args.positional;
+      const [name, action, extra] = args.positional;
       if (!name || extra !== undefined)
-        invalid("show takes one integration's name", [
-          `Usage: ${INTEGRATIONS_COMMAND} show <name>`,
+        invalid("show takes one integration's name and at most one of its actions", [
+          `Usage: ${INTEGRATIONS_COMMAND} ${SHOW_USAGE}`,
         ]);
       return renderIntegrationReply(
         "show",
-        await connection.call("show", "integrations.show", { name }),
-        [`Run \`${INTEGRATIONS_COMMAND} ${CALL_USAGE}\` to run one of its actions`],
+        await connection.call("show", "integrations.show", {
+          name,
+          ...(action === undefined ? {} : { action }),
+        }),
+        action === undefined
+          ? [
+              `Run \`${INTEGRATIONS_COMMAND} show <name> <action>\` for what one action does and its input's JSON Schema`,
+            ]
+          : [`Run \`${INTEGRATIONS_COMMAND} ${CALL_USAGE}\` to run it`],
       );
     },
   },
@@ -213,7 +221,7 @@ export function integrationsAxi(
     version,
     commands: COMMANDS,
     // i18n-exempt: served to the crew in English
-    bare: "each integration with who it is signed in as and its actions",
+    bare: "each integration with who it is signed in as and how many actions each of its groups has at each rule",
     home,
     connect,
   };

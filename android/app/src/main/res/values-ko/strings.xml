@@ -6148,6 +6148,8 @@
     <plurals name="settingsIntegrationsActionCount">
         <item quantity="other">동작 %1$s개</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">동작 찾기</string>
+    <string name="settingsIntegrationsActionNoMatch">“%1$s”와(과) 일치하는 동작이 없어요.</string>
     <string name="settingsIntegrationsActionsLabel">%1$s 동작</string>
     <string name="settingsIntegrationsAs">%1$s 계정으로</string>
     <string name="settingsIntegrationsAskerLine">%1$s에서 물어봄: Infinitary는 묻지 않아요. 다른 사람이 소유하거나 볼 수 있는 것을 읽거나 바꾸기 전에는 %1$s에서 물어봐요.</string>
@@ -6160,6 +6162,17 @@
     <string name="settingsIntegrationsConnectionsTitle">연결</string>
     <string name="settingsIntegrationsCopying">복사 중...</string>
     <string name="settingsIntegrationsData">데이터</string>
+    <string name="settingsIntegrationsGroupChange">변경</string>
+    <string name="settingsIntegrationsGroupChoice">%1$s의 모든 동작에 대한 규칙</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="other">%2$s, 동작 %1$s개</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">동작별</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="other">%1$s개 꺼짐</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">읽기</string>
+    <string name="settingsIntegrationsGroupSend">보내기</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="other">일등항해사의 컴퓨터예요. 모든 컴퓨터의 일등항해사와 선원들이 이 로그인으로 %2$s에 닿아요.</item>
     </plurals>
@@ -6186,9 +6199,12 @@
     <string name="settingsIntegrationsRenameSave">저장</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, 접힘</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, 펼쳐짐</string>
+    <string name="settingsIntegrationsRuleAllowed">항상 허용됨</string>
     <string name="settingsIntegrationsRuleAsker">%1$s에서 물어봄</string>
-    <string name="settingsIntegrationsRuleNote">“매번 물어봄” 또는 “항상 허용” 중에서 고르세요</string>
-    <string name="settingsIntegrationsRuleNoteAsker">“매번 물어봄” 또는 “%1$s에서 물어봄” 중에서 고르세요</string>
+    <string name="settingsIntegrationsRuleAsks">묻기</string>
+    <string name="settingsIntegrationsRuleNever">꺼짐</string>
+    <string name="settingsIntegrationsRuleNote">“묻기” 또는 “항상 허용됨” 중에서 고르세요</string>
+    <string name="settingsIntegrationsRuleNoteAsker">“묻기” 또는 “%1$s에서 물어봄” 중에서 고르세요</string>
     <string name="settingsIntegrationsRuleOff">승인 방식을 바꾸려면 동작을 켜세요</string>
     <string name="settingsIntegrationsRunsAt">%1$s 실행</string>
     <string name="settingsIntegrationsSignInAgain">다시 로그인</string>

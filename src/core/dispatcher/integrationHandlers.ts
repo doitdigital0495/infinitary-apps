@@ -48,6 +48,7 @@ export function integrationHandlers(
         : services.integrations.configure(id, patch),
     "inf:integrations:rule": (id, action, allowed, expected) =>
       services.integrations.setRule(id, action, allowed, expected),
+    "inf:integrations:rules": (id, choice) => services.integrations.setRules(id, choice),
     "inf:integrations:places": () => services.integrations.places(),
     "inf:integrations:forget-place": (id, action, scope) =>
       services.integrations.forgetPlace(id, action, scope),

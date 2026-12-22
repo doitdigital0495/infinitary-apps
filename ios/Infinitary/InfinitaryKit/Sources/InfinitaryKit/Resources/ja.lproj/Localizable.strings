@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "画像生成";
 "settingsImageGenerationIntro" = "乗組員は、アイコンやスプライト、イラストなど、作業に画像が必要なときにこれらで画像を作ります。";
 "settingsImageGenerationSaveFailed" = "画像生成のリストを保存できませんでした。もう一度お試しください。";
+"settingsIntegrationsActionFind" = "操作を探す";
+"settingsIntegrationsActionNoMatch" = "「%1$@」に一致する操作はありません。";
 "settingsIntegrationsActionsLabel" = "%1$@ の操作";
 "settingsIntegrationsAs" = "%1$@ として";
 "settingsIntegrationsAskerLine" = "%1$@ が確認：Infinitary は確認しません。ほかの人が所有する、または見られるものを読む前や変更する前に %1$@ が確認します。";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "接続";
 "settingsIntegrationsCopying" = "コピー中...";
 "settingsIntegrationsData" = "データ";
+"settingsIntegrationsGroupChange" = "変更";
+"settingsIntegrationsGroupChoice" = "%1$@ のすべての操作のルール";
+"settingsIntegrationsGroupMixed" = "操作ごと";
+"settingsIntegrationsGroupRead" = "読み取り";
+"settingsIntegrationsGroupSend" = "送信";
 "settingsIntegrationsHomeLineNone" = "一等航海士のコンピュータです。";
 "settingsIntegrationsIntro" = "一等航海士と乗組員がプロジェクトの外で届く先と、各コンピュータがプロジェクトの保管先に届く方法です。";
 "settingsIntegrationsMcpAdd" = "MCP サーバー";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "保存";
 "settingsIntegrationsRowCollapsed" = "%1$@、折りたたみ";
 "settingsIntegrationsRowExpanded" = "%1$@、展開";
+"settingsIntegrationsRuleAllowed" = "常に許可";
 "settingsIntegrationsRuleAsker" = "%1$@ が確認";
+"settingsIntegrationsRuleAsks" = "確認する";
+"settingsIntegrationsRuleNever" = "オフ";
 "settingsIntegrationsRuleNote" = "「確認する」か「常に許可」を選択";
 "settingsIntegrationsRuleNoteAsker" = "「確認する」か「%1$@ が確認」を選択";
 "settingsIntegrationsRuleOff" = "承認方法を変更するには、操作をオンにしてください";

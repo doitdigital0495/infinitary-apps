@@ -613,7 +613,11 @@ export type PersonalInvokeOptions = z.infer<typeof personalInvokeOptionsSchema>;
  */
 export const panelIntegrationsRequestSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("list") }),
-  z.object({ op: z.literal("show"), name: z.string().min(1).max(200) }),
+  z.object({
+    op: z.literal("show"),
+    name: z.string().min(1).max(200),
+    action: z.string().min(1).max(200).optional(),
+  }),
   z.object({
     op: z.literal("call"),
     name: z.string().min(1).max(200),

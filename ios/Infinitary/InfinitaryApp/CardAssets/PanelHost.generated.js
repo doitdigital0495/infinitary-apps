@@ -6476,6 +6476,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "delete-outside": ["destructive", "Deletes saved Google content"],
     "integration-settings": true,
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    "integration-action-rules": ["consent", "A group's allowance is the captain's consent"],
     hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
@@ -155968,6 +155969,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} actions`;
     }
   }
+  function settingsIntegrationsActionFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `العثور على إجراء`;
+      case "de":
+        return `Eine Aktion finden`;
+      case "es":
+        return `Buscar una acción`;
+      case "fr":
+        return `Trouver une action`;
+      case "ja":
+        return `操作を探す`;
+      case "ko":
+        return `동작 찾기`;
+      case "pt-BR":
+        return `Encontrar uma ação`;
+      case "ru":
+        return `Найти действие`;
+      case "vi":
+        return `Tìm một thao tác`;
+      case "zh-Hans":
+        return `查找操作`;
+      case "zh-Hant":
+        return `尋找動作`;
+      case "en-XA":
+        return `[Ƒîñð áñ áçţîöñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Find an action‬`;
+    }
+    return `Find an action`;
+  }
+  function settingsIntegrationsActionNoMatch(input2) {
+    const query = input2.query;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يطابق أي إجراء «${query}».`;
+      case "de":
+        return `Keine Aktion passt zu „${query}“.`;
+      case "es":
+        return `Ninguna acción coincide con «${query}».`;
+      case "fr":
+        return `Aucune action ne correspond à « ${query} ».`;
+      case "ja":
+        return `「${query}」に一致する操作はありません。`;
+      case "ko":
+        return `“${query}”와(과) 일치하는 동작이 없어요.`;
+      case "pt-BR":
+        return `Nenhuma ação corresponde a “${query}”.`;
+      case "ru":
+        return `Ни одно действие не подходит под запрос «${query}».`;
+      case "vi":
+        return `Không có thao tác nào khớp với “${query}”.`;
+      case "zh-Hans":
+        return `没有与“${query}”匹配的操作。`;
+      case "zh-Hant":
+        return `沒有與「${query}」相符的動作。`;
+      case "en-XA":
+        return `[Ñö áçţîöñ ɱáţçĥéš "${query}". ~~~~~~~]`;
+      case "ar-XB":
+        return `‮No action matches "‬${query}‮".‬`;
+    }
+    return `No action matches "${query}".`;
+  }
   function settingsIntegrationsActionsLabel(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -156343,6 +156407,383 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Data‬`;
     }
     return `Data`;
+  }
+  function settingsIntegrationsGroupChange() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير`;
+      case "de":
+        return `Ändern`;
+      case "es":
+        return `Cambiar`;
+      case "fr":
+        return `Modifier`;
+      case "ja":
+        return `変更`;
+      case "ko":
+        return `변경`;
+      case "pt-BR":
+        return `Mudar`;
+      case "ru":
+        return `Изменение`;
+      case "vi":
+        return `Thay đổi`;
+      case "zh-Hans":
+        return `更改`;
+      case "zh-Hant":
+        return `變更`;
+      case "en-XA":
+        return `[Çĥáñĝé ~~]`;
+      case "ar-XB":
+        return `‮Change‬`;
+    }
+    return `Change`;
+  }
+  function settingsIntegrationsGroupChoice(input2) {
+    const group = input2.group;
+    switch (currentLanguage()) {
+      case "ar":
+        return `القاعدة لكل إجراءات ${group}`;
+      case "de":
+        return `Regel für alle Aktionen in ${group}`;
+      case "es":
+        return `Regla para todas las acciones de ${group}`;
+      case "fr":
+        return `Règle pour toutes les actions de ${group}`;
+      case "ja":
+        return `${group} のすべての操作のルール`;
+      case "ko":
+        return `${group}의 모든 동작에 대한 규칙`;
+      case "pt-BR":
+        return `Regra para todas as ações de ${group}`;
+      case "ru":
+        return `Правило для всех действий в группе «${group}»`;
+      case "vi":
+        return `Quy tắc cho mọi thao tác trong ${group}`;
+      case "zh-Hans":
+        return `${group} 中所有操作的规则`;
+      case "zh-Hant":
+        return `${group} 中所有動作的規則`;
+      case "en-XA":
+        return `[Ŕûļé ƒöŕ éṽéŕý áçţîöñ îñ ${group} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Rule for every action in ‬${group}`;
+    }
+    return `Rule for every action in ${group}`;
+  }
+  function settingsIntegrationsGroupLabel(input2) {
+    const count = formatNumber(input2.count);
+    const group = input2.group;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${group}، ${count} إجراء`;
+          case "one":
+            return `${group}، ${count} إجراء`;
+          case "two":
+            return `${group}، ${count} إجراءان`;
+          case "few":
+            return `${group}، ${count} إجراءات`;
+          case "many":
+            return `${group}، ${count} إجراءً`;
+          default:
+            return `${group}، ${count} إجراء`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${group}, ${count} Aktion`;
+          default:
+            return `${group}, ${count} Aktionen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${group}, ${count} acción`;
+          case "many":
+            return `${group}, ${count} acciones`;
+          default:
+            return `${group}, ${count} acciones`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${group}, ${count} action`;
+          case "many":
+            return `${group}, ${count} actions`;
+          default:
+            return `${group}, ${count} actions`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${group}、${count} 件の操作`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${group}, 동작 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${group}, ${count} ação`;
+          case "many":
+            return `${group}, ${count} ações`;
+          default:
+            return `${group}, ${count} ações`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${group}, ${count} действие`;
+          case "few":
+            return `${group}, ${count} действия`;
+          case "many":
+            return `${group}, ${count} действий`;
+          default:
+            return `${group}, ${count} действия`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${group}, ${count} thao tác`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${group}，${count} 个操作`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${group}，${count} 個動作`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${group}, ${count} áçţîöñ ~~~]`;
+          default:
+            return `[${group}, ${count} áçţîöñš ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${group}‮, ‬${count}‮ action‬`;
+          default:
+            return `${group}‮, ‬${count}‮ actions‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${group}, ${count} action`;
+      default:
+        return `${group}, ${count} actions`;
+    }
+  }
+  function settingsIntegrationsGroupMixed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لكل إجراء`;
+      case "de":
+        return `Pro Aktion`;
+      case "es":
+        return `Por acción`;
+      case "fr":
+        return `Par action`;
+      case "ja":
+        return `操作ごと`;
+      case "ko":
+        return `동작별`;
+      case "pt-BR":
+        return `Por ação`;
+      case "ru":
+        return `По действиям`;
+      case "vi":
+        return `Theo từng thao tác`;
+      case "zh-Hans":
+        return `按操作`;
+      case "zh-Hant":
+        return `依動作`;
+      case "en-XA":
+        return `[Þéŕ áçţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Per action‬`;
+    }
+    return `Per action`;
+  }
+  function settingsIntegrationsGroupOff(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} متوقفة`;
+          case "one":
+            return `${count} متوقف`;
+          case "two":
+            return `${count} متوقفان`;
+          case "few":
+            return `${count} متوقفة`;
+          case "many":
+            return `${count} متوقفًا`;
+          default:
+            return `${count} متوقف`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} aus`;
+          default:
+            return `${count} aus`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} desactivada`;
+          case "many":
+            return `${count} desactivadas`;
+          default:
+            return `${count} desactivadas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} désactivée`;
+          case "many":
+            return `${count} désactivées`;
+          default:
+            return `${count} désactivées`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 件オフ`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}개 꺼짐`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} desativada`;
+          case "many":
+            return `${count} desativadas`;
+          default:
+            return `${count} desativadas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} выключено`;
+          case "few":
+            return `${count} выключено`;
+          case "many":
+            return `${count} выключено`;
+          default:
+            return `${count} выключено`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} đang tắt`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 项已关闭`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 項已關閉`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} öƒƒ ~~]`;
+          default:
+            return `[${count} öƒƒ ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ off‬`;
+          default:
+            return `${count}‮ off‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} off`;
+      default:
+        return `${count} off`;
+    }
+  }
+  function settingsIntegrationsGroupRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة`;
+      case "de":
+        return `Lesen`;
+      case "es":
+        return `Leer`;
+      case "fr":
+        return `Lire`;
+      case "ja":
+        return `読み取り`;
+      case "ko":
+        return `읽기`;
+      case "pt-BR":
+        return `Ler`;
+      case "ru":
+        return `Чтение`;
+      case "vi":
+        return `Đọc`;
+      case "zh-Hans":
+        return `读取`;
+      case "zh-Hant":
+        return `讀取`;
+      case "en-XA":
+        return `[Ŕéáð ~~]`;
+      case "ar-XB":
+        return `‮Read‬`;
+    }
+    return `Read`;
+  }
+  function settingsIntegrationsGroupSend() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال`;
+      case "de":
+        return `Senden`;
+      case "es":
+        return `Enviar`;
+      case "fr":
+        return `Envoyer`;
+      case "ja":
+        return `送信`;
+      case "ko":
+        return `보내기`;
+      case "pt-BR":
+        return `Enviar`;
+      case "ru":
+        return `Отправка`;
+      case "vi":
+        return `Gửi`;
+      case "zh-Hans":
+        return `发送`;
+      case "zh-Hant":
+        return `傳送`;
+      case "en-XA":
+        return `[Šéñð ~~]`;
+      case "ar-XB":
+        return `‮Send‬`;
+    }
+    return `Send`;
   }
   function settingsIntegrationsHomeLine(input2) {
     formatNumber(input2.count);
@@ -157183,6 +157624,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name}, expanded`;
   }
+  function settingsIntegrationsRuleAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسموح دائمًا`;
+      case "de":
+        return `Immer erlaubt`;
+      case "es":
+        return `Siempre permitida`;
+      case "fr":
+        return `Toujours autorisée`;
+      case "ja":
+        return `常に許可`;
+      case "ko":
+        return `항상 허용됨`;
+      case "pt-BR":
+        return `Sempre permitida`;
+      case "ru":
+        return `Всегда разрешено`;
+      case "vi":
+        return `Luôn cho phép`;
+      case "zh-Hans":
+        return `始终允许`;
+      case "zh-Hant":
+        return `一律允許`;
+      case "en-XA":
+        return `[Åļŵáýš áļļöŵéð ~~~~~]`;
+      case "ar-XB":
+        return `‮Always allowed‬`;
+    }
+    return `Always allowed`;
+  }
   function settingsIntegrationsRuleAsker(input2) {
     const asker = input2.asker;
     switch (currentLanguage()) {
@@ -157215,6 +157687,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${asker} asks`;
   }
+  function settingsIntegrationsRuleAsks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسألك`;
+      case "de":
+        return `Fragt dich`;
+      case "es":
+        return `Te pregunta`;
+      case "fr":
+        return `Vous demande`;
+      case "ja":
+        return `確認する`;
+      case "ko":
+        return `묻기`;
+      case "pt-BR":
+        return `Pergunta a você`;
+      case "ru":
+        return `Спрашивает вас`;
+      case "vi":
+        return `Hỏi bạn`;
+      case "zh-Hans":
+        return `询问你`;
+      case "zh-Hant":
+        return `詢問你`;
+      case "en-XA":
+        return `[Åšķš ýöû ~~~]`;
+      case "ar-XB":
+        return `‮Asks you‬`;
+    }
+    return `Asks you`;
+  }
+  function settingsIntegrationsRuleNever() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوقف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivada`;
+      case "fr":
+        return `Désactivée`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `꺼짐`;
+      case "pt-BR":
+        return `Desativada`;
+      case "ru":
+        return `Выключено`;
+      case "vi":
+        return `Tắt`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
   function settingsIntegrationsRuleNote() {
     switch (currentLanguage()) {
       case "ar":
@@ -157228,7 +157762,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `「確認する」か「常に許可」を選択`;
       case "ko":
-        return `“매번 물어봄” 또는 “항상 허용” 중에서 고르세요`;
+        return `“묻기” 또는 “항상 허용됨” 중에서 고르세요`;
       case "pt-BR":
         return `Escolha “Pergunta a você” ou “Sempre permitida”`;
       case "ru":
@@ -157260,7 +157794,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `「確認する」か「${asker} が確認」を選択`;
       case "ko":
-        return `“매번 물어봄” 또는 “${asker}에서 물어봄” 중에서 고르세요`;
+        return `“묻기” 또는 “${asker}에서 물어봄” 중에서 고르세요`;
       case "pt-BR":
         return `Escolha “Pergunta a você” ou “${asker} pergunta”`;
       case "ru":
@@ -229869,6 +230403,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsImageGenerationIntro,
     settingsImageGenerationSaveFailed,
     settingsIntegrationsActionCount,
+    settingsIntegrationsActionFind,
+    settingsIntegrationsActionNoMatch,
     settingsIntegrationsActionsLabel,
     settingsIntegrationsAs,
     settingsIntegrationsAskerLine,
@@ -229881,6 +230417,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsConnectionsTitle,
     settingsIntegrationsCopying,
     settingsIntegrationsData,
+    settingsIntegrationsGroupChange,
+    settingsIntegrationsGroupChoice,
+    settingsIntegrationsGroupLabel,
+    settingsIntegrationsGroupMixed,
+    settingsIntegrationsGroupOff,
+    settingsIntegrationsGroupRead,
+    settingsIntegrationsGroupSend,
     settingsIntegrationsHomeLine,
     settingsIntegrationsHomeLineNone,
     settingsIntegrationsIntro,
@@ -229905,7 +230448,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsRenameSave,
     settingsIntegrationsRowCollapsed,
     settingsIntegrationsRowExpanded,
+    settingsIntegrationsRuleAllowed,
     settingsIntegrationsRuleAsker,
+    settingsIntegrationsRuleAsks,
+    settingsIntegrationsRuleNever,
     settingsIntegrationsRuleNote,
     settingsIntegrationsRuleNoteAsker,
     settingsIntegrationsRuleOff,
@@ -236380,6 +236926,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsImageGenerationIntro": [],
     "settingsImageGenerationSaveFailed": [],
     "settingsIntegrationsActionCount": ["count"],
+    "settingsIntegrationsActionFind": [],
+    "settingsIntegrationsActionNoMatch": ["query"],
     "settingsIntegrationsActionsLabel": ["name"],
     "settingsIntegrationsAs": ["account"],
     "settingsIntegrationsAskerLine": ["asker"],
@@ -236392,6 +236940,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsConnectionsTitle": [],
     "settingsIntegrationsCopying": [],
     "settingsIntegrationsData": [],
+    "settingsIntegrationsGroupChange": [],
+    "settingsIntegrationsGroupChoice": ["group"],
+    "settingsIntegrationsGroupLabel": ["count", "group"],
+    "settingsIntegrationsGroupMixed": [],
+    "settingsIntegrationsGroupOff": ["count"],
+    "settingsIntegrationsGroupRead": [],
+    "settingsIntegrationsGroupSend": [],
     "settingsIntegrationsHomeLine": ["count", "hosts"],
     "settingsIntegrationsHomeLineNone": [],
     "settingsIntegrationsIntro": [],
@@ -236416,7 +236971,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsRenameSave": [],
     "settingsIntegrationsRowCollapsed": ["name"],
     "settingsIntegrationsRowExpanded": ["name"],
+    "settingsIntegrationsRuleAllowed": [],
     "settingsIntegrationsRuleAsker": ["asker"],
+    "settingsIntegrationsRuleAsks": [],
+    "settingsIntegrationsRuleNever": [],
     "settingsIntegrationsRuleNote": [],
     "settingsIntegrationsRuleNoteAsker": ["asker"],
     "settingsIntegrationsRuleOff": [],
@@ -240698,7 +241256,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   object({ draft: draftFlag });
   discriminatedUnion("op", [
     object({ op: literal("list") }),
-    object({ op: literal("show"), name: string().min(1).max(200) }),
+    object({
+      op: literal("show"),
+      name: string().min(1).max(200),
+      action: string().min(1).max(200).optional()
+    }),
     object({
       op: literal("call"),
       name: string().min(1).max(200),
@@ -248551,6 +249113,13 @@ ${FRAME_KEYBOARD_SCRIPT}
        * offers the Rentman chip (docs/integrations.md, "Rentman").
        */
       rentmanConnector: literal(true).optional(),
+      /**
+       * The first mate's computer takes one rule for a group of an
+       * integration's actions (the `integration-action-groups` contract
+       * change), so Settings → Integrations offers a group's choice
+       * (docs/integrations.md, "Groups").
+       */
+      integrationGroups: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest

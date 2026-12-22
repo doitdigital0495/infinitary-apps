@@ -498,7 +498,7 @@ In the frame realm: a sandboxed frame at a host of its own, loading the app's ow
 | `keys` | the keys its own commands have now, by command id, drawn as this computer draws them with their `aria-keyshortcuts`, for the controls that do the same (`docs/keyboard.md`, "A panel's commands"); none in a crewmate's draft | the same, pushed as view state again whenever a key changes |
 | `tasks` | its moves, when its manifest asks | the moves the captain agreed to, the same way |
 | `settings` | `change` for the settings its manifest's `actions` names, while the captain's click or key is in the panel; this computer's own window only | the settings the captain agreed to, the same way |
-| `integrations` | `list`, `show`, `call` and `on` over the integrations its manifest names, each action under its rule in Settings | the integrations the captain agreed to, the same way |
+| `integrations` | `list` (counts per group), `show` (an integration's actions by name, or one action whole when named), `call` and `on` over the integrations its manifest names, each action under its rule in Settings | the integrations the captain agreed to, the same way |
 | `rail` (the panel itself) | whether it is collapsed, what it says it holds, and with `presence` `{ "code": true }` whether it shows and, off its rail, why | the same, its page running while collapsed or off its rail |
 
 Nothing else is reachable, and the frame proves it rather than asks for it: no network (fetch, beacons, sockets, images or frames from a host), no `window.infinitary`, no parent page, no storage, no top-level navigation or popups, no `eval` or `new Function`, no module that is not its own or the lib's (`docs/live-prototype-security.md`, "The frame realm").

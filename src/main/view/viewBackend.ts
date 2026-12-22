@@ -4,6 +4,7 @@ import type { BrowserViewer } from "@core/browser/browserViews";
 import { AUTOMATION_SEVERAL_TIMES, previewArgsFor } from "@core/connection/automationCompatibility";
 import {
   HOME_ADDED_ADDRESSES,
+  INTEGRATION_ACTION_GROUPS,
   MCP_OWN_APPS,
   MOLLIE_CONNECTOR,
   OUTLOOK_CONNECTOR,
@@ -833,6 +834,9 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, RENTMAN_CONNECTOR)
         ? { rentmanConnector: true as const }
+        : {}),
+      ...(listsChange(state.homeChanges, INTEGRATION_ACTION_GROUPS)
+        ? { integrationGroups: true as const }
         : {}),
       ...(listsChange(state.homeChanges, USAGE_TASK_SORT)
         ? { homeUsageTaskSort: true as const }

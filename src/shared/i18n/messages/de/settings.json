@@ -1118,6 +1118,8 @@
     "one": "{count} Aktion",
     "other": "{count} Aktionen"
   },
+  "settingsIntegrationsActionFind": "Eine Aktion finden",
+  "settingsIntegrationsActionNoMatch": "Keine Aktion passt zu „{query}“.",
   "settingsIntegrationsActionsLabel": "Aktionen von {name}",
   "settingsIntegrationsAs": "als {account}",
   "settingsIntegrationsAskerLine": "{asker} fragt: Infinitary fragt nicht; {asker} fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.",
@@ -1130,6 +1132,21 @@
   "settingsIntegrationsConnectionsTitle": "Verbindungen",
   "settingsIntegrationsCopying": "Wird kopiert ...",
   "settingsIntegrationsData": "Daten",
+  "settingsIntegrationsGroupChange": "Ändern",
+  "settingsIntegrationsGroupChoice": "Regel für alle Aktionen in {group}",
+  "settingsIntegrationsGroupLabel": {
+    "plural": "count",
+    "one": "{group}, {count} Aktion",
+    "other": "{group}, {count} Aktionen"
+  },
+  "settingsIntegrationsGroupMixed": "Pro Aktion",
+  "settingsIntegrationsGroupOff": {
+    "plural": "count",
+    "one": "{count} aus",
+    "other": "{count} aus"
+  },
+  "settingsIntegrationsGroupRead": "Lesen",
+  "settingsIntegrationsGroupSend": "Senden",
   "settingsIntegrationsHomeLine": {
     "plural": "count",
     "one": "Der Computer des ersten Offiziers. Dein erster Offizier und deine Crew auf jedem Computer erreichen {hosts} über diese Anmeldung.",
@@ -1158,7 +1175,10 @@
   "settingsIntegrationsRenameSave": "Speichern",
   "settingsIntegrationsRowCollapsed": "{name}, eingeklappt",
   "settingsIntegrationsRowExpanded": "{name}, ausgeklappt",
+  "settingsIntegrationsRuleAllowed": "Immer erlaubt",
   "settingsIntegrationsRuleAsker": "{asker} fragt",
+  "settingsIntegrationsRuleAsks": "Fragt dich",
+  "settingsIntegrationsRuleNever": "Aus",
   "settingsIntegrationsRuleNote": "Wähle „Fragt dich“ oder „Immer erlaubt“",
   "settingsIntegrationsRuleNoteAsker": "Wähle „Fragt dich“ oder „{asker} fragt“",
   "settingsIntegrationsRuleOff": "Schalte die Aktion ein, um ihre Freigabe zu ändern",

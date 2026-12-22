@@ -1,9 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import {
-  INTEGRATION_RULE_WORDS,
-  type IntegrationActionView,
-  type IntegrationView,
-} from "@shared/integrations";
+import type { IntegrationActionView, IntegrationView } from "@shared/integrations";
 import { Button } from "../design";
 
 /**
@@ -12,9 +8,9 @@ import { Button } from "../design";
  * allowed reads as that place asking, such as Google asks.
  */
 export function ruleWords(rule: IntegrationActionView["rule"], asker?: string): string {
-  return asker && rule === "allow"
-    ? m.settingsIntegrationsRuleAsker({ asker })
-    : INTEGRATION_RULE_WORDS[rule];
+  if (rule === "ask") return m.settingsIntegrationsRuleAsks();
+  if (rule === "never") return m.settingsIntegrationsRuleNever();
+  return asker ? m.settingsIntegrationsRuleAsker({ asker }) : m.settingsIntegrationsRuleAllowed();
 }
 
 /** The line over such a connection's actions: Infinitary does not ask there, the place does. */

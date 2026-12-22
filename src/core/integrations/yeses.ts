@@ -23,8 +23,14 @@ import type { IntegrationSettingsStore } from "./store";
  * of either ends it.
  */
 
+/** What a yes is bound to: an action's own, or a split broad action's as it was (`IntegrationSplit.was`). */
+export type Signed = Pick<
+  IntegrationActionSpec,
+  "description" | "effect" | "consentId" | "earlier"
+>;
+
 /** Bind a yes to what the tool says it does, including MCP's read-only mark and any explicit consentId fingerprint. */
-export function actionSignature(spec: IntegrationActionSpec): string {
+export function actionSignature(spec: Signed): string {
   return spec.consentId !== undefined
     ? JSON.stringify([spec.description, spec.effect, spec.consentId])
     : JSON.stringify([spec.description, spec.effect]);
@@ -35,7 +41,7 @@ export function actionSignature(spec: IntegrationActionSpec): string {
  * one its `earlier` description gave with the same effect, which a yes
  * saved before the action was reworded holds.
  */
-export function signatureHolds(spec: IntegrationActionSpec, signature: string): boolean {
+export function signatureHolds(spec: Signed, signature: string): boolean {
   return (
     signature === actionSignature(spec) ||
     (spec.earlier !== undefined && signature === JSON.stringify([spec.earlier, spec.effect]))

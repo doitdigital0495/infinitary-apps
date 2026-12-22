@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "Geração de imagens";
 "settingsImageGenerationIntro" = "Os tripulantes criam imagens com estas fontes quando o trabalho precisa de uma, como um ícone, um sprite ou uma ilustração.";
 "settingsImageGenerationSaveFailed" = "Não foi possível salvar a lista de geração de imagens. Tente de novo.";
+"settingsIntegrationsActionFind" = "Encontrar uma ação";
+"settingsIntegrationsActionNoMatch" = "Nenhuma ação corresponde a “%1$@”.";
 "settingsIntegrationsActionsLabel" = "Ações de %1$@";
 "settingsIntegrationsAs" = "como %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ pergunta: o Infinitary não pergunta; o %1$@ pergunta antes de ler ou mudar o que outras pessoas possuem ou veem.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "Conexões";
 "settingsIntegrationsCopying" = "Copiando...";
 "settingsIntegrationsData" = "Dados";
+"settingsIntegrationsGroupChange" = "Mudar";
+"settingsIntegrationsGroupChoice" = "Regra para todas as ações de %1$@";
+"settingsIntegrationsGroupMixed" = "Por ação";
+"settingsIntegrationsGroupRead" = "Ler";
+"settingsIntegrationsGroupSend" = "Enviar";
 "settingsIntegrationsHomeLineNone" = "O computador do imediato.";
 "settingsIntegrationsIntro" = "O que seu imediato e sua tripulação alcançam fora dos seus projetos, e como cada computador chega aonde seus projetos ficam.";
 "settingsIntegrationsMcpAdd" = "Servidor MCP";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "Salvar";
 "settingsIntegrationsRowCollapsed" = "%1$@, recolhido";
 "settingsIntegrationsRowExpanded" = "%1$@, expandido";
+"settingsIntegrationsRuleAllowed" = "Sempre permitida";
 "settingsIntegrationsRuleAsker" = "%1$@ pergunta";
+"settingsIntegrationsRuleAsks" = "Pergunta a você";
+"settingsIntegrationsRuleNever" = "Desativada";
 "settingsIntegrationsRuleNote" = "Escolha “Pergunta a você” ou “Sempre permitida”";
 "settingsIntegrationsRuleNoteAsker" = "Escolha “Pergunta a você” ou “%1$@ pergunta”";
 "settingsIntegrationsRuleOff" = "Ative a ação para mudar a aprovação dela";

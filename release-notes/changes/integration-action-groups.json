@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "integration-action-groups",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Set a whole group of an integration's actions at once",
+      "body": "In Settings → Integrations, a connection's actions now sit in named groups, such as Read and Change. Each group has one choice for all of them: Asks you, Always allowed or Off. You can still set each action by itself, and the choice never turns on a delete that starts off. More than eight actions open with their groups closed and a field to find one. The choices now also read in your own language. For your own panels: list() now counts an integration's actions per group, show(name) names them with their rules, and show(name, action) gives one action's full input.",
+      "picture": {
+        "dark": "integration-action-groups-dark.webp",
+        "light": "integration-action-groups-light.webp",
+        "alt": "An open connection in Settings, Integrations: a Find an action field over the groups Read, Read notes, Change notes and Share notes, each with one choice at its right; Change notes is open and reads Per action, with its five actions, their rules and switches, one turned off and Delete a note off"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

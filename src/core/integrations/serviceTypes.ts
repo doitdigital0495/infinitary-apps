@@ -121,9 +121,11 @@ export type IntegrationsServiceOptions = {
  */
 export type TaskIntegrations = {
   list: (signal?: AbortSignal) => Promise<Record<string, unknown>[]>;
+  /** One integration's action names, or with `action` that one action whole. */
   show: (
     name: string,
     signal?: AbortSignal,
+    action?: string,
   ) => Promise<Record<string, unknown> | IntegrationAnswer>;
   call: (
     name: string,
@@ -143,7 +145,7 @@ export type TaskIntegrations = {
  */
 export type PanelIntegrationsReach = {
   list: () => Record<string, unknown>[];
-  show: (name: string) => Record<string, unknown> | IntegrationAnswer;
+  show: (name: string, action?: string) => Record<string, unknown> | IntegrationAnswer;
   call: (name: string, action: string, input: unknown) => Promise<IntegrationAnswer>;
   look: (
     name: string,

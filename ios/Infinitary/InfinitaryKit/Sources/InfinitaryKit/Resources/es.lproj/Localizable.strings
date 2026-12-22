@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "Generación de imágenes";
 "settingsImageGenerationIntro" = "Los tripulantes crean imágenes con estas fuentes cuando su trabajo necesita una, como un icono, un sprite o una ilustración.";
 "settingsImageGenerationSaveFailed" = "No se pudo guardar la lista de generación de imágenes. Inténtalo de nuevo.";
+"settingsIntegrationsActionFind" = "Buscar una acción";
+"settingsIntegrationsActionNoMatch" = "Ninguna acción coincide con «%1$@».";
 "settingsIntegrationsActionsLabel" = "Acciones de %1$@";
 "settingsIntegrationsAs" = "como %1$@";
 "settingsIntegrationsAskerLine" = "Pregunta %1$@: Infinitary no pregunta; %1$@ pregunta antes de leer o cambiar lo que otros poseen o ven.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "Conexiones";
 "settingsIntegrationsCopying" = "Copiando...";
 "settingsIntegrationsData" = "Datos";
+"settingsIntegrationsGroupChange" = "Cambiar";
+"settingsIntegrationsGroupChoice" = "Regla para todas las acciones de %1$@";
+"settingsIntegrationsGroupMixed" = "Por acción";
+"settingsIntegrationsGroupRead" = "Leer";
+"settingsIntegrationsGroupSend" = "Enviar";
 "settingsIntegrationsHomeLineNone" = "La computadora del primer oficial.";
 "settingsIntegrationsIntro" = "Lo que tu primer oficial y tu tripulación alcanzan fuera de tus proyectos, y cómo cada computadora llega a donde se alojan tus proyectos.";
 "settingsIntegrationsMcpAdd" = "Servidor MCP";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "Guardar";
 "settingsIntegrationsRowCollapsed" = "%1$@, contraído";
 "settingsIntegrationsRowExpanded" = "%1$@, expandido";
+"settingsIntegrationsRuleAllowed" = "Siempre permitida";
 "settingsIntegrationsRuleAsker" = "Pregunta %1$@";
+"settingsIntegrationsRuleAsks" = "Te pregunta";
+"settingsIntegrationsRuleNever" = "Desactivada";
 "settingsIntegrationsRuleNote" = "Elige «Te pregunta» o «Siempre permitida»";
 "settingsIntegrationsRuleNoteAsker" = "Elige «Te pregunta» o «Pregunta %1$@»";
 "settingsIntegrationsRuleOff" = "Activa la acción para cambiar su aprobación";

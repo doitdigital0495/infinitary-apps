@@ -628,7 +628,7 @@ export class PersonalExtensions {
     }
     const panel = reach(this.panelCaller(entry));
     if (request.op === "list") return panel.list();
-    if (request.op === "show") return panel.show(request.name);
+    if (request.op === "show") return panel.show(request.name, request.action);
     return panel.call(request.name, request.action, request.input ?? {});
   }
 
@@ -1401,7 +1401,12 @@ export class PersonalExtensions {
       // without its background code restarting.
       integrations: {
         list: async () => this.slicedIntegrations(slice, { op: "list" }),
-        show: async (name) => this.slicedIntegrations(slice, { op: "show", name }),
+        show: async (name, action) =>
+          this.slicedIntegrations(slice, {
+            op: "show",
+            name,
+            ...(action === undefined ? {} : { action }),
+          }),
         call: async (name, action, input) =>
           this.slicedIntegrations(slice, { op: "call", name, action, input }),
       },

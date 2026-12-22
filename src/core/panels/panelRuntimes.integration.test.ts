@@ -356,6 +356,8 @@ describe("a panel's background work reaches its integrations", () => {
   writes: (_input, { integrations }) =>
     integrations.call("github", "write", { method: "POST", path: "/user/repos", body: "{}" }),
   lists: (_input, { integrations }) => integrations.list(),
+  names: (_input, { integrations }) => integrations.show("github"),
+  one: (_input, { integrations }) => integrations.show("github", "read"),
 };`,
     );
     const runtime = await runtimes.start(
@@ -365,7 +367,7 @@ describe("a panel's background work reaches its integrations", () => {
         ...servicesFor("pr-checks"),
         integrations: {
           list: async () => reach.list(),
-          show: async (name) => reach.show(name),
+          show: async (name, action) => reach.show(name, action),
           call: (name, action, input) => reach.call(name, action, input),
         },
       },
@@ -380,8 +382,16 @@ describe("a panel's background work reaches its integrations", () => {
       refused: "refused",
     });
     expect(sent).toHaveLength(1);
-    const listed = (await runtime.invoke("lists", null)) as { actions: { name: string }[] }[];
-    expect(listed.map((entry) => entry.actions.map((action) => action.name))).toEqual([["read"]]);
+    const listed = (await runtime.invoke("lists", null)) as { groups: unknown }[];
+    expect(listed.map((entry) => entry.groups)).toEqual([
+      [{ group: "read", actions: 1, allow: 1, ask: 0, never: 0 }],
+    ]);
+    // Names in one step and the input in the next, each through the panel's own process.
+    const read = { name: "read", group: "read", effect: "reads", rule: "allow" };
+    expect(await runtime.invoke("names", null)).toMatchObject({ actions: [read] });
+    expect(await runtime.invoke("one", null)).toMatchObject({
+      action: { ...read, input: { required: ["path"] } },
+    });
   });
 
   it("answers every call of a panel whose host serves it no integrations in one wording", async () => {

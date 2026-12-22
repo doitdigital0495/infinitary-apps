@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "Bilderzeugung";
 "settingsImageGenerationIntro" = "Crewmitglieder erstellen hiermit Bilder, wenn ihre Arbeit eines braucht, etwa ein Symbol, ein Sprite oder eine Illustration.";
 "settingsImageGenerationSaveFailed" = "Die Liste für die Bilderzeugung konnte nicht gespeichert werden. Versuch es noch einmal.";
+"settingsIntegrationsActionFind" = "Eine Aktion finden";
+"settingsIntegrationsActionNoMatch" = "Keine Aktion passt zu „%1$@“.";
 "settingsIntegrationsActionsLabel" = "Aktionen von %1$@";
 "settingsIntegrationsAs" = "als %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ fragt: Infinitary fragt nicht; %1$@ fragt, bevor gelesen oder geändert wird, was anderen gehört oder was andere sehen.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "Verbindungen";
 "settingsIntegrationsCopying" = "Wird kopiert ...";
 "settingsIntegrationsData" = "Daten";
+"settingsIntegrationsGroupChange" = "Ändern";
+"settingsIntegrationsGroupChoice" = "Regel für alle Aktionen in %1$@";
+"settingsIntegrationsGroupMixed" = "Pro Aktion";
+"settingsIntegrationsGroupRead" = "Lesen";
+"settingsIntegrationsGroupSend" = "Senden";
 "settingsIntegrationsHomeLineNone" = "Der Computer des ersten Offiziers.";
 "settingsIntegrationsIntro" = "Was dein erster Offizier und deine Crew außerhalb deiner Projekte erreichen, und wie jeder Computer erreicht, wo deine Projekte liegen.";
 "settingsIntegrationsMcpAdd" = "MCP-Server";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "Speichern";
 "settingsIntegrationsRowCollapsed" = "%1$@, eingeklappt";
 "settingsIntegrationsRowExpanded" = "%1$@, ausgeklappt";
+"settingsIntegrationsRuleAllowed" = "Immer erlaubt";
 "settingsIntegrationsRuleAsker" = "%1$@ fragt";
+"settingsIntegrationsRuleAsks" = "Fragt dich";
+"settingsIntegrationsRuleNever" = "Aus";
 "settingsIntegrationsRuleNote" = "Wähle „Fragt dich“ oder „Immer erlaubt“";
 "settingsIntegrationsRuleNoteAsker" = "Wähle „Fragt dich“ oder „%1$@ fragt“";
 "settingsIntegrationsRuleOff" = "Schalte die Aktion ein, um ihre Freigabe zu ändern";

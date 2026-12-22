@@ -65,6 +65,15 @@ import { pressKey } from "./windowKeys";
 const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString().trim();
 const NOTES_STAND_IN = join(process.cwd(), "tests", "helpers", "mcpStandIn.ts");
 
+/** Each connection's group counts in the reader's own list, read out of its report. */
+function rosterGroups(listed: string): Record<string, unknown> {
+  const from = listed.indexOf('{"integrations":');
+  const roster = JSON.parse(listed.slice(from, listed.indexOf("\n", from))) as {
+    integrations: { name: string; groups: unknown }[];
+  };
+  return Object.fromEntries(roster.integrations.map((entry) => [entry.name, entry.groups]));
+}
+
 let launched: LaunchedApp | undefined;
 let stopGitHub: (() => Promise<void>) | undefined;
 test.afterEach(async () => {
@@ -204,10 +213,16 @@ for (const runtime of READER_RUNTIMES) {
     // Its list gives each rule as it holds for the reader: the allowed count
     // runs, the notes list set to Always allow still asks, since its server is MCP.
     expect(listed).toContain('"name":"Notes"');
-    expect(listed).toContain('{"name":"count_items","rule":"allow"}');
-    expect(listed).toContain('{"name":"list_notes","rule":"ask"}');
-    // An action names the inputs its schema requires beside its rule (docs/integrations.md).
-    expect(listed).toContain(`{"name":"${NOTES_ADD_TOOL}","rule":"ask","required":["text"]}`);
+    // The bare list counts each group's actions by rule and names none (docs/integrations.md).
+    // The notes server's reads are its two read-only tools and the read of its one resource.
+    const counts = { never: 0, closed: 0 };
+    expect(rosterGroups(listed)).toEqual({
+      "Stand-in": [{ group: "read", actions: 1, ...counts, allow: 1, ask: 0 }],
+      Notes: [
+        { group: "read", actions: 3, ...counts, allow: 0, ask: 3 },
+        { group: "change", actions: 1, ...counts, allow: 0, ask: 1 },
+      ],
+    });
     expect(listed).toContain("this task reads words strangers can write");
     // The allowed count answered before any click, and the host recorded the hold.
     expect(listed).toContain("The stand-in holds 2 items.");

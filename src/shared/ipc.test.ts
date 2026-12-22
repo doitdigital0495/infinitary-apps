@@ -707,6 +707,7 @@ describe("ipc contract", () => {
       "inf:integrations:places",
       "inf:integrations:remove",
       "inf:integrations:rule",
+      "inf:integrations:rules",
       "inf:integrations:secret",
       "inf:integrations:sign-in",
       "inf:integrations:sign-in-again",

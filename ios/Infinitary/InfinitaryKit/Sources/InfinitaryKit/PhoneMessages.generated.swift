@@ -5728,6 +5728,8 @@ public enum PhoneMessages {
     public static func `settingsImageGenerationIntro`() -> String { PhoneWords.format("settingsImageGenerationIntro", []) }
     public static func `settingsImageGenerationSaveFailed`() -> String { PhoneWords.format("settingsImageGenerationSaveFailed", []) }
     public static func `settingsIntegrationsActionCount`(`count`: Int) -> String { PhoneWords.format("settingsIntegrationsActionCount", [`count`]) }
+    public static func `settingsIntegrationsActionFind`() -> String { PhoneWords.format("settingsIntegrationsActionFind", []) }
+    public static func `settingsIntegrationsActionNoMatch`(`query`: String) -> String { PhoneWords.format("settingsIntegrationsActionNoMatch", [`query`]) }
     public static func `settingsIntegrationsActionsLabel`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsActionsLabel", [`name`]) }
     public static func `settingsIntegrationsAs`(`account`: String) -> String { PhoneWords.format("settingsIntegrationsAs", [`account`]) }
     public static func `settingsIntegrationsAskerLine`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsAskerLine", [`asker`]) }
@@ -5740,6 +5742,13 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsConnectionsTitle`() -> String { PhoneWords.format("settingsIntegrationsConnectionsTitle", []) }
     public static func `settingsIntegrationsCopying`() -> String { PhoneWords.format("settingsIntegrationsCopying", []) }
     public static func `settingsIntegrationsData`() -> String { PhoneWords.format("settingsIntegrationsData", []) }
+    public static func `settingsIntegrationsGroupChange`() -> String { PhoneWords.format("settingsIntegrationsGroupChange", []) }
+    public static func `settingsIntegrationsGroupChoice`(`group`: String) -> String { PhoneWords.format("settingsIntegrationsGroupChoice", [`group`]) }
+    public static func `settingsIntegrationsGroupLabel`(`count`: Int, `group`: String) -> String { PhoneWords.format("settingsIntegrationsGroupLabel", [`count`, `group`]) }
+    public static func `settingsIntegrationsGroupMixed`() -> String { PhoneWords.format("settingsIntegrationsGroupMixed", []) }
+    public static func `settingsIntegrationsGroupOff`(`count`: Int) -> String { PhoneWords.format("settingsIntegrationsGroupOff", [`count`]) }
+    public static func `settingsIntegrationsGroupRead`() -> String { PhoneWords.format("settingsIntegrationsGroupRead", []) }
+    public static func `settingsIntegrationsGroupSend`() -> String { PhoneWords.format("settingsIntegrationsGroupSend", []) }
     public static func `settingsIntegrationsHomeLine`(`count`: Int, `hosts`: String) -> String { PhoneWords.format("settingsIntegrationsHomeLine", [`count`, `hosts`]) }
     public static func `settingsIntegrationsHomeLineNone`() -> String { PhoneWords.format("settingsIntegrationsHomeLineNone", []) }
     public static func `settingsIntegrationsIntro`() -> String { PhoneWords.format("settingsIntegrationsIntro", []) }
@@ -5764,7 +5773,10 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsRenameSave`() -> String { PhoneWords.format("settingsIntegrationsRenameSave", []) }
     public static func `settingsIntegrationsRowCollapsed`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRowCollapsed", [`name`]) }
     public static func `settingsIntegrationsRowExpanded`(`name`: String) -> String { PhoneWords.format("settingsIntegrationsRowExpanded", [`name`]) }
+    public static func `settingsIntegrationsRuleAllowed`() -> String { PhoneWords.format("settingsIntegrationsRuleAllowed", []) }
     public static func `settingsIntegrationsRuleAsker`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsRuleAsker", [`asker`]) }
+    public static func `settingsIntegrationsRuleAsks`() -> String { PhoneWords.format("settingsIntegrationsRuleAsks", []) }
+    public static func `settingsIntegrationsRuleNever`() -> String { PhoneWords.format("settingsIntegrationsRuleNever", []) }
     public static func `settingsIntegrationsRuleNote`() -> String { PhoneWords.format("settingsIntegrationsRuleNote", []) }
     public static func `settingsIntegrationsRuleNoteAsker`(`asker`: String) -> String { PhoneWords.format("settingsIntegrationsRuleNoteAsker", [`asker`]) }
     public static func `settingsIntegrationsRuleOff`() -> String { PhoneWords.format("settingsIntegrationsRuleOff", []) }
@@ -13561,6 +13573,8 @@ extension PhoneWords {
         "settingsImageGenerationIntro": [],
         "settingsImageGenerationSaveFailed": [],
         "settingsIntegrationsActionCount": ["count"],
+        "settingsIntegrationsActionFind": [],
+        "settingsIntegrationsActionNoMatch": ["query"],
         "settingsIntegrationsActionsLabel": ["name"],
         "settingsIntegrationsAs": ["account"],
         "settingsIntegrationsAskerLine": ["asker"],
@@ -13573,6 +13587,13 @@ extension PhoneWords {
         "settingsIntegrationsConnectionsTitle": [],
         "settingsIntegrationsCopying": [],
         "settingsIntegrationsData": [],
+        "settingsIntegrationsGroupChange": [],
+        "settingsIntegrationsGroupChoice": ["group"],
+        "settingsIntegrationsGroupLabel": ["count", "group"],
+        "settingsIntegrationsGroupMixed": [],
+        "settingsIntegrationsGroupOff": ["count"],
+        "settingsIntegrationsGroupRead": [],
+        "settingsIntegrationsGroupSend": [],
         "settingsIntegrationsHomeLine": ["count", "hosts"],
         "settingsIntegrationsHomeLineNone": [],
         "settingsIntegrationsIntro": [],
@@ -13597,7 +13618,10 @@ extension PhoneWords {
         "settingsIntegrationsRenameSave": [],
         "settingsIntegrationsRowCollapsed": ["name"],
         "settingsIntegrationsRowExpanded": ["name"],
+        "settingsIntegrationsRuleAllowed": [],
         "settingsIntegrationsRuleAsker": ["asker"],
+        "settingsIntegrationsRuleAsks": [],
+        "settingsIntegrationsRuleNever": [],
         "settingsIntegrationsRuleNote": [],
         "settingsIntegrationsRuleNoteAsker": ["asker"],
         "settingsIntegrationsRuleOff": [],
@@ -15880,6 +15904,8 @@ extension PhoneWords {
         "settingsGeneralResetOpenTasks": "count",
         "settingsGeneralTasksPurged": "count",
         "settingsIntegrationsActionCount": "count",
+        "settingsIntegrationsGroupLabel": "count",
+        "settingsIntegrationsGroupOff": "count",
         "settingsIntegrationsHomeLine": "count",
         "settingsPhonePauseAllAsk": "count",
         "settingsProjectsBatchGapHours": "count",

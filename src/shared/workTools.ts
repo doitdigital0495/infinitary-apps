@@ -11,6 +11,7 @@ import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema } from "./requiredActions";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
 import { asked } from "./workIdentity";
+import { integrationsShownInputSchema } from "./workIntegrations";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
 
 /**
@@ -411,7 +412,7 @@ export const WORK_TOOL_REQUESTS = {
     slot: "onIntegrations",
     carries: ["input"],
     effect: "read",
-    request: asked({ input: z.object({ name: z.string().optional() }) }),
+    request: asked({ input: integrationsShownInputSchema }),
     response: toolTextSchema,
   },
   "inf:work:reader-use-integration": {

@@ -6781,6 +6781,8 @@
         <item quantity="many">%1$s действий</item>
         <item quantity="other">%1$s действия</item>
     </plurals>
+    <string name="settingsIntegrationsActionFind">Найти действие</string>
+    <string name="settingsIntegrationsActionNoMatch">Ни одно действие не подходит под запрос «%1$s».</string>
     <string name="settingsIntegrationsActionsLabel">Действия %1$s</string>
     <string name="settingsIntegrationsAs">как %1$s</string>
     <string name="settingsIntegrationsAskerLine">%1$s спрашивает: Infinitary не спрашивает; %1$s спрашивает, прежде чем читать или изменять то, чем владеют или что видят другие.</string>
@@ -6793,6 +6795,23 @@
     <string name="settingsIntegrationsConnectionsTitle">Подключения</string>
     <string name="settingsIntegrationsCopying">Копирование…</string>
     <string name="settingsIntegrationsData">Данные</string>
+    <string name="settingsIntegrationsGroupChange">Изменение</string>
+    <string name="settingsIntegrationsGroupChoice">Правило для всех действий в группе «%1$s»</string>
+    <plurals name="settingsIntegrationsGroupLabel">
+        <item quantity="one">%2$s, %1$s действие</item>
+        <item quantity="few">%2$s, %1$s действия</item>
+        <item quantity="many">%2$s, %1$s действий</item>
+        <item quantity="other">%2$s, %1$s действия</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupMixed">По действиям</string>
+    <plurals name="settingsIntegrationsGroupOff">
+        <item quantity="one">%1$s выключено</item>
+        <item quantity="few">%1$s выключено</item>
+        <item quantity="many">%1$s выключено</item>
+        <item quantity="other">%1$s выключено</item>
+    </plurals>
+    <string name="settingsIntegrationsGroupRead">Чтение</string>
+    <string name="settingsIntegrationsGroupSend">Отправка</string>
     <plurals name="settingsIntegrationsHomeLine">
         <item quantity="one">Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$s через этот вход.</item>
         <item quantity="few">Компьютер старпома. Старпом и экипаж на каждом компьютере попадают в %2$s через эти входы.</item>
@@ -6822,7 +6841,10 @@
     <string name="settingsIntegrationsRenameSave">Сохранить</string>
     <string name="settingsIntegrationsRowCollapsed">%1$s, свёрнуто</string>
     <string name="settingsIntegrationsRowExpanded">%1$s, развёрнуто</string>
+    <string name="settingsIntegrationsRuleAllowed">Всегда разрешено</string>
     <string name="settingsIntegrationsRuleAsker">Спрашивает %1$s</string>
+    <string name="settingsIntegrationsRuleAsks">Спрашивает вас</string>
+    <string name="settingsIntegrationsRuleNever">Выключено</string>
     <string name="settingsIntegrationsRuleNote">Выберите «Спрашивает вас» или «Всегда разрешено»</string>
     <string name="settingsIntegrationsRuleNoteAsker">Выберите «Спрашивает вас» или «Спрашивает %1$s»</string>
     <string name="settingsIntegrationsRuleOff">Включите действие, чтобы изменить его одобрение</string>

@@ -5512,6 +5512,8 @@
 "settingsImageGenerationHeading" = "Image generation";
 "settingsImageGenerationIntro" = "Crewmates make pictures with these when their work needs one, such as an icon, a sprite or an illustration.";
 "settingsImageGenerationSaveFailed" = "The Image generation list could not be saved. Try again.";
+"settingsIntegrationsActionFind" = "Find an action";
+"settingsIntegrationsActionNoMatch" = "No action matches \"%1$@\".";
 "settingsIntegrationsActionsLabel" = "%1$@ actions";
 "settingsIntegrationsAs" = "as %1$@";
 "settingsIntegrationsAskerLine" = "%1$@ asks: Infinitary does not ask; %1$@ asks before reading or changing what others own or see.";
@@ -5524,6 +5526,11 @@
 "settingsIntegrationsConnectionsTitle" = "Connections";
 "settingsIntegrationsCopying" = "Copying...";
 "settingsIntegrationsData" = "Data";
+"settingsIntegrationsGroupChange" = "Change";
+"settingsIntegrationsGroupChoice" = "Rule for every action in %1$@";
+"settingsIntegrationsGroupMixed" = "Per action";
+"settingsIntegrationsGroupRead" = "Read";
+"settingsIntegrationsGroupSend" = "Send";
 "settingsIntegrationsHomeLineNone" = "The first mate’s computer.";
 "settingsIntegrationsIntro" = "What your first mate and your crew reach outside your projects, and how each computer reaches where your projects live.";
 "settingsIntegrationsMcpAdd" = "MCP server";
@@ -5547,7 +5554,10 @@
 "settingsIntegrationsRenameSave" = "Save";
 "settingsIntegrationsRowCollapsed" = "%1$@, collapsed";
 "settingsIntegrationsRowExpanded" = "%1$@, expanded";
+"settingsIntegrationsRuleAllowed" = "Always allowed";
 "settingsIntegrationsRuleAsker" = "%1$@ asks";
+"settingsIntegrationsRuleAsks" = "Asks you";
+"settingsIntegrationsRuleNever" = "Off";
 "settingsIntegrationsRuleNote" = "Choose Asks you or Always allowed";
 "settingsIntegrationsRuleNoteAsker" = "Choose Asks you or %1$@ asks";
 "settingsIntegrationsRuleOff" = "Turn the action on to change its approval";

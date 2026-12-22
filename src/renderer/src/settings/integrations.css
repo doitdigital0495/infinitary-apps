@@ -38,13 +38,82 @@
   overflow-wrap: anywhere;
 }
 
-.fm-integrations-actions {
-  list-style: none;
-  margin: 0;
+/* An open row's actions in named groups: a disclosure, how many are off, and one choice for the group. */
+.fm-integrations-groups {
   padding: 4px var(--space-4) 10px calc(var(--space-4) + 20px);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.fm-integrations-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 36px;
+}
+
+.fm-integrations-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--text-sm);
+  text-align: start;
+}
+
+.fm-integrations-group-label {
+  font-weight: 500;
+  color: var(--fg-1);
+}
+
+.fm-integrations-group-count,
+.fm-integrations-group-off {
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+
+.fm-integrations-toggle.fm-integrations-group-title:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.fm-integrations-group-choice {
+  margin-inline-start: auto;
+}
+
+.fm-integrations-group-choice:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.fm-integrations-actions-none {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--fg-3);
+}
+
+.fm-integrations-actions-none:empty {
+  display: none;
+}
+
+.fm-integrations-actions {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fm-integrations-actions[hidden] {
+  display: none;
+}
+
+/* A group's actions sit under its words, past its chevron. */
+[data-integration-group] > .fm-integrations-actions {
+  padding-inline-start: calc(12px + var(--space-2));
 }
 
 .fm-integrations-actions > li {

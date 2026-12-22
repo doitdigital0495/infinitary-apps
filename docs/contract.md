@@ -308,7 +308,7 @@ A `device_update` event may carry `copy` and `run`, a computer's `otherVersion` 
 A task's browser on a computer that runs work (`docs/task-browser.md`, "On another computer") uses the `browserOrders`, the `inf:work:browser`, `inf:work:browser-frame` and `inf:work:browser-event` requests, the roster's `browsers`, the placed spec's `browser`, and a placed card's `browserButton` and `browserHandoff`.
 The home gives a task there a browser only when that computer's roster says `browsers`.
 
-A crewmate there runs the integrations command (`docs/integrations.md`, "On a computer that runs work") over the `inf:work:integrations` read, its list and show, and the `inf:work:use-integration` change, its call, and the placed spec's `integrations`.
+A crewmate there runs the integrations command (`docs/integrations.md`, "On a computer that runs work") over the `inf:work:integrations` read, its list and show, which names one `action` and says `short` where the asking computer can (`integration-action-groups`), and the `inf:work:use-integration` change, its call, and the placed spec's `integrations`.
 The home sends `integrations` only to a computer that runs the current contract major and reports `taskCommands`.
 When that field is absent, the home uses the older `browsers` flag for both capabilities.
 A worker that predates browser policy cannot revoke just one capability from an existing key; the home revokes that key and holds browser-capable sessions until it can enforce the policy.

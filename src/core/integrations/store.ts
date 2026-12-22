@@ -151,21 +151,21 @@ export function actionToolViewField(
   return id ? { tool: startsOffConsentToken(ref, id) } : {};
 }
 
-/** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
-export function saveActionSwitches(
-  store: IntegrationSettingsStore,
-  row: {
-    ref: string;
-    startsOffOn?: readonly string[];
-    connection: {
-      actions: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[];
-    };
-  },
+type SwitchedRow = {
+  ref: string;
+  startsOffOn?: readonly string[];
+  connection: {
+    actions: readonly { name: string; startsOff?: true; tool?: string; consentId?: string }[];
+  };
+};
+
+/** Refuse a switch of an action the row does not have, or of one Settings showed otherwise. */
+export function checkActionSwitches(
+  row: SwitchedRow,
   rowName: string,
-  next: IntegrationSettings,
   patch: Record<string, boolean>,
   actionTools?: Record<string, string>,
-): string[] {
+): void {
   const known = new Set(row.connection.actions.map((spec) => spec.name));
   const unknown = Object.keys(patch).filter((name) => !known.has(name));
   if (unknown.length > 0)
@@ -182,6 +182,18 @@ export function saveActionSwitches(
         `${rowName}'s action ${name} changed since Settings showed it. Refresh and try again.`,
       );
   }
+}
+
+/** Apply and persist action switches for `row`, returning action names whose enabled state changed. */
+export function saveActionSwitches(
+  store: IntegrationSettingsStore,
+  row: SwitchedRow,
+  rowName: string,
+  next: IntegrationSettings,
+  patch: Record<string, boolean>,
+  actionTools?: Record<string, string>,
+): string[] {
+  checkActionSwitches(row, rowName, patch, actionTools);
   const { flipped, startsOffOn } = applyActionSwitches(
     next,
     row.connection.actions,

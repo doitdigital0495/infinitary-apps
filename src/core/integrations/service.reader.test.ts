@@ -208,21 +208,22 @@ describe("an unsafe data reader's integrations", () => {
     expect(shown).not.toHaveProperty("account");
     expect(shown).toHaveProperty("integration", "Notes");
     expect(f.service.show("Notes")).toHaveProperty("account", "sam");
-    expect(listed.map((entry) => [entry.name, entry.actions])).toEqual([
+    expect(listed.map((entry) => [entry.name, entry.groups])).toEqual([
       [
         "Notes",
         [
-          { name: "list_notes", rule: "ask" },
-          { name: "add_note", rule: "ask", required: ["text"] },
+          { group: "read", actions: 1, allow: 0, ask: 1, never: 0, closed: 0 },
+          { group: "change", actions: 1, allow: 0, ask: 1, never: 0, closed: 0 },
         ],
       ],
-      [
-        "Stand-in",
-        [
-          { name: "count_items", rule: "allow" },
-          { name: "fetch_file", rule: "closed" },
-        ],
-      ],
+      ["Stand-in", [{ group: "read", actions: 2, allow: 1, ask: 0, never: 0, closed: 1 }]],
+    ]);
+    const standIn = (await f.service.forReader("reader").show("Stand-in")) as {
+      actions: { name: string; rule: string }[];
+    };
+    expect(standIn.actions.map(({ name, rule }) => [name, rule])).toEqual([
+      ["count_items", "allow"],
+      ["fetch_file", "closed"],
     ]);
   });
 
