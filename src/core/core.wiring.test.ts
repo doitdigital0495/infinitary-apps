@@ -330,7 +330,7 @@ describe("the app wiring's own answers, through the booted core", () => {
   }, 15_000);
 
   // INA-465: the board push sends the card broadcast itself, and that broadcast asked for a
-  // presentation pass whatever it carried: 2,334 passes in five hours of INA-462's record.
+  // presentation pass whatever it carried: INA-462's record names it in 2,334 passes in five hours.
   it("asks for no presentation pass for a broadcast that moved no card, and one when a card is put aside", async () => {
     await waitFor(() => core.services.tasks.get("build-task")?.activity === "idle", 10_000);
     const { cards } = core.services.supervisor;
