@@ -159,7 +159,17 @@ describe("the per-version freeze tally", () => {
       JSON.stringify({
         versions: [
           { version: OLD, ...counts, interrupted: 0, locations, build: build(OLD), example },
-          { version: "0.6.3-alpha.279", ...counts, interrupted: 0, locations: [], example },
+          {
+            version: "0.6.3-alpha.279",
+            runs: 1,
+            runningMs: 60_000,
+            stalls: 0,
+            stallMs: 0,
+            cpuMs: 0,
+            interrupted: 1,
+            locations: [],
+            example: { incidentId: "fz-unfinished", status: "interrupted", at },
+          },
         ],
       }),
     );
@@ -234,6 +244,7 @@ describe("the per-version freeze tally", () => {
     ["one location twice", (list: string) => list.replace(/(\{"frames.*?"late":0\})/, "$1,$1")],
     ["a version that is none", (list: string) => list.replace("[{", "[null,{")],
     ["bytes after its end", (list: string) => `${list}\0\0`],
+    ["a stall no location holds", (list: string) => list.replace('"stalls":2', '"stalls":3')],
   ])("starts empty from a file with %s", async (_, damage) => {
     const path = join(scratchDir("infinitary-freeze-tally-damaged-"), "freeze-tally.json");
     const old = new FreezeTally(path, OLD, build(OLD));
@@ -244,6 +255,29 @@ describe("the per-version freeze tally", () => {
     const damaged = damage(whole);
     expect(damaged).not.toBe(whole);
     writeFileSync(path, damaged);
+    const next = new FreezeTally(path, NEXT);
+    expect(await next.takeEarlier()).toEqual([]);
+    next.stop();
+  });
+
+  it("starts empty from a file listing a location again after the bound cut it", async () => {
+    const path = join(scratchDir("infinitary-freeze-tally-again-"), "freeze-tally.json");
+    const paths = LOCATIONS_KEPT + LOCATIONS_SLACK;
+    const old = new FreezeTally(path, OLD, build(OLD));
+    for (let n = 0; n < paths; n += 1)
+      old.add(stall(n, [{ name: "poll", file: "index.js", line: n, column: 1 }], 60 + n));
+    old.stop();
+    const saved = JSON.parse(readFileSync(path, "utf8")) as { versions: VersionTally[] };
+    const [version] = saved.versions;
+    const [least] = version?.locations ?? [];
+    if (!version || !least) throw new Error("the tally kept no location");
+    // One path more than the bound cuts the least one, which then comes again.
+    const more = { ...least, frames: OTHER, stallMs: 60 + paths };
+    version.stalls += 1;
+    version.stallMs += more.stallMs;
+    version.cpuMs += more.cpuMs;
+    version.locations.push(more, least);
+    writeFileSync(path, JSON.stringify(saved));
     const next = new FreezeTally(path, NEXT);
     expect(await next.takeEarlier()).toEqual([]);
     next.stop();

@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { build } from "vite";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { PASS_RECORD_MAX_LINES } from "./freezeRecorder";
@@ -58,11 +58,17 @@ async function runSmall(name: string, source: string, path: string): Promise<str
     timeout: PROCESS_MS,
     killSignal: "SIGKILL",
   });
+  const closed = once(child, "close");
+  // A slow setup can end the test before the deadline above does.
+  onTestFinished(async () => {
+    child.kill("SIGKILL");
+    await closed;
+  });
   let said = "";
   child.stderr.on("data", (chunk) => {
     said += chunk;
   });
-  const [code, signal] = await once(child, "close");
+  const [code, signal] = await closed;
   const fatal = /FATAL ERROR: .*/.exec(said)?.[0] ?? said;
   return code === 0 ? "ended well" : `${code ?? signal}: ${fatal}`;
 }

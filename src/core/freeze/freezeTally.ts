@@ -196,11 +196,18 @@ function read(bytes) {
     if (typeof one?.version !== "string" || !Array.isArray(one.locations) || !counts(one, VERSION_COUNTS))
       throw new Error("not a version");
     if (one.locations.length !== count) throw new Error("not a list of locations");
-    if (one.dropped && !counts(one.dropped, DROPPED_COUNTS)) throw new Error("not a version");
+    if (one.dropped !== undefined && !counts(one.dropped, DROPPED_COUNTS)) throw new Error("not a version");
     delete one.locations;
     if (over.dropped && one.dropped)
       for (const name of DROPPED_COUNTS) one.dropped[name] += over.dropped[name];
     else if (over.dropped) one.dropped = over.dropped;
+    // Every completed stall is in one location or among the dropped, so a
+    // location lost, or read again after trim let it go, shows here.
+    for (const name of DROPPED_COUNTS) {
+      let sum = one.dropped?.[name] ?? 0;
+      for (const location of paths.values()) sum += location[name];
+      if (sum !== one[name]) throw new Error("counts that do not add up");
+    }
     versions.set(one.version, one);
     locations.set(one.version, paths);
   }
