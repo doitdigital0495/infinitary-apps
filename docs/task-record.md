@@ -28,7 +28,7 @@ A tasks listing composes its page in one such projection, and each idle ladder p
 The ready sweep (`CrewWatch.sweepGates`, after every close and every minute) reads its synchronous stretch in one too, which is the whole sweep unless it starts a task or drives a move; what runs after such an await reads afresh.
 A posture's blocker reads (`liveBlocks`, `waitingOn`, `blockersHoldingClose`) select the blockers in the statuses they need before composing records, leaving finished blockers' retained payloads unread (`TaskStore.getAmong`).
 The unanswered-request witness seeks the first real first-mate action and child activity times instead of decoding the task's timeline or its children's records.
-It takes the child times from the task rows themselves, never the `task_records` view, which composes every child's shape to answer them.
+It takes the child times from the task rows themselves, not the `task_records` view, since both are the row's own columns and some SQLite builds compose every child's shape to read them through it.
 Task writes suspend the task and relationship reads and clear them, including derived facts, on success or rollback.
 Completing the synchronous projection drops its shared facts and derived facts; the task records it built stay in the kept copy below.
 Recent supervision outcomes seek the newest sort ids through their ledger index before reading payloads, rather than sorting the retained history.

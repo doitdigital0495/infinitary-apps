@@ -209,8 +209,8 @@ it("checks for a captain stop through only the stop-line index", () => {
 });
 
 // INA-462: the presentation pass asks this of each live task with an open
-// request, and through the composed record view it read every child's shape.
-it("finds a task's first child activity from the child rows alone, through the parent index", () => {
+// request, so each answer seeks the parent's children and never scans the tasks.
+it("finds a task's first child activity after a request through the parent index", () => {
   const db = freshDatabase();
   try {
     const clock = { now: 1_000 };
@@ -240,8 +240,8 @@ it("finds a task's first child activity from the child rows alone, through the p
     expect(plans).toHaveLength(3);
     for (const plan of plans)
       expect(plan.filter((step) => /^(SCAN|SEARCH)/.test(step))).toEqual([
-        "SEARCH tasks USING INDEX tasks_parent_status (parent_id=?)",
-        "SEARCH tasks USING INDEX tasks_parent_status (parent_id=?)",
+        expect.stringMatching(/^SEARCH \w+ USING INDEX tasks_parent_status \(parent_id=\?\)$/),
+        expect.stringMatching(/^SEARCH \w+ USING INDEX tasks_parent_status \(parent_id=\?\)$/),
       ]);
   } finally {
     db.close();

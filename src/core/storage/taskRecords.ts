@@ -1469,8 +1469,8 @@ export class TaskStore {
   /**
    * Earliest child creation or start after a request, without composing child
    * records. Both times are the task row's own columns, so it reads that table:
-   * the `task_records` view composes every child's shape to answer them, for
-   * each live task on each presentation pass (INA-462).
+   * some SQLite builds compose every child's shape when asked for them through
+   * the `task_records` view, on each presentation pass (INA-462).
    */
   firstChildActivityAfter(parentId: string, since: number): number | undefined {
     const row = prepared(
