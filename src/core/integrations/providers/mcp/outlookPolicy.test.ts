@@ -210,6 +210,35 @@ describe("Outlook under the organization's MCP server policy", () => {
     );
   });
 
+  // INA-426: an Off can never be bypassed, so a denial written before an action was split holds
+  // for every action that took part of its work.
+  it("holds a denied tool's name for the actions split from it, on the row and in every call", async () => {
+    const setup = await world();
+    const id = await setup.add();
+    await setup.setHome({
+      ...NO_MCP_POLICY,
+      deniedMcpTools: entries({ serverCommand: setup.command, tools: ["mark_read"] }),
+    });
+    const blocked = setup.row()?.actions.filter((action) => action.blocked);
+    expect(blocked?.map((action) => action.name)).toEqual(["mark_read", "mark_unread"]);
+
+    const before = setup.standIn.graphRequests.length;
+    const message = { message_id: "AAMkInboxMsg001=" };
+    const crew = setup.integrations.forTask(task.taskId);
+    for (const [name, input] of [
+      ["mark_unread", message],
+      ["mark_read", { ...message, is_read: false }],
+    ] as const)
+      expect(await crew.call("Outlook", name, input, undefined, REASON)).toMatchObject({
+        refused: "refused",
+        text: toolDeniedWords("Outlook", "mark_unread"),
+      });
+    expect(await setup.binding.call(id, "mark_unread", message, task)).toMatchObject({
+      refused: "refused",
+    });
+    expect(setup.standIn.graphRequests.length).toBe(before);
+  });
+
   it("holds a task's call to the task's own policy", async () => {
     const setup = await world();
     const id = await setup.add();

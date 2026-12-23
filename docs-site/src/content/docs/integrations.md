@@ -273,17 +273,17 @@ Each thing it can do is its own action with its own switch.
 Infinitary keeps your Microsoft sign-in in [Secrets](/secrets/), and your first mate and your crew never see it.
 The actions are:
 
-- **Read mail:** list mail, read a message, list folders.
-- **Drafts, never sent:** create a draft (recipients allowed), reply to or forward a message as a draft, and update a draft.
-- **Organize:** move mail (never into Deleted Items), archive, mark read or unread, flag, categorize, and create a folder.
-- **Delete:** move a message to Deleted Items. It starts off and asks every time.
-- **People and profile:** read your profile, search your contacts, the people you work with and your organization's directory.
-- **Calendar, read only:** list events and find free time.
-- **Mailbox settings:** read them; set the automatic reply, list, create and delete inbox rules. Rule changes start off and ask every time, and a rule never forwards or redirects mail.
+- **Read mail:** list a folder's mail, search mail, read a message or a whole conversation, list folders, drafts, attachments and categories, and save an attachment for a crewmate to use.
+- **Drafts, never sent:** create a draft (recipients allowed), reply, reply to everyone or forward as a draft, edit a draft, and discard one. Discarding moves the draft to Deleted Items; it starts off and asks every time.
+- **Tidy mail:** move mail (never into Deleted Items), archive it, mark it read or unread, set, complete or clear a flag, set or clear categories, and create or rename a folder. Moving a message to Deleted Items is its own action; it starts off and asks every time.
+- **People:** read your profile, search and read your contacts, and search the people you work with and your organization's directory.
+- **Read calendar:** list your calendars and events, read an event, and find free time.
+- **Settings and rules:** read the automatic reply, your working hours, and your language and time zone, and list inbox rules. Turning the automatic reply on or off, and creating, changing or deleting a rule, start off and ask every time, and a rule never forwards or redirects mail.
 
 Mail, contact and calendar actions can name a shared mailbox from the list you gave in setup, and only those.
 Infinitary never sends mail, never deletes permanently, and refuses `Mail.Send`, calendar and contact writing, and every other permission outside this list.
 Actions whose permission you did not tick say so and need you to sign in again after ticking them; a connection made before these actions keeps working for what it was already allowed.
+If you connected Outlook before it had these actions, what you turned off stays off and what you always allowed for reading stays allowed, while a change that is now its own action asks you first.
 You can change the ticked areas and shared mailboxes on the connection's row in Settings.
 Returned mail, contacts and events reach agents fenced as untrusted data from outside, and the approval cards for the draft, delete, automatic reply and rule actions offer only **Only this time**.
 Removing the row stops the local connector, clears its saved sign-in from [Secrets](/secrets/), and points you to Microsoft's account permissions page to revoke app consent there too.

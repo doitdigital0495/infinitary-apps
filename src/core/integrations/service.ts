@@ -569,7 +569,9 @@ export class IntegrationsService {
     if (!("spec" in reached)) return reached;
     const { spec } = reached;
     if (caller.kind === "panel") {
-      const unnamed = this.panelRefusal(caller.panel, row, { action: spec.name });
+      // A panel that names a narrowed action keeps the calls that action once took.
+      const named = splitNamed(row.connection, action)?.keeps ? action : spec.name;
+      const unnamed = this.panelRefusal(caller.panel, row, { action: named });
       if (unnamed) return unnamed;
     }
     if (!this.isEnabled(row, spec))

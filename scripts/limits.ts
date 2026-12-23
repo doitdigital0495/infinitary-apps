@@ -626,6 +626,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     GRAPH_MAX_RESPONSE_BYTES: physical(
       "a Microsoft Graph response over 512 KiB is cancelled before buffering whole so one oversized message cannot exhaust memory; request fewer items with limit or read one message",
     ),
+    GRAPH_MAX_THREAD_BYTES: physical(
+      "read_thread cancels a page of a conversation over 8 MiB before buffering it whole; request fewer messages with limit or read one message",
+    ),
+    EVENT_ATTENDEES_MAX: physical(
+      "read_event returns the first 100 people invited and how many there are; the person reads the full list in Outlook",
+    ),
     PREVIEW_MAX_CHARS: physical(
       "list_mail trims each bodyPreview to 500 characters so folder listings stay bounded; call read_mail with the message_id for the full plain-text body",
     ),
@@ -647,19 +653,25 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "categorize_mail refuses more than 25 categories on one message; the caller keeps the ones that matter",
     ),
     OUTLOOK_LIST_LIMIT_MAX: physical(
-      "list_mail refuses limit past 25 in words naming 1 to 25; page through more messages with skip",
+      "a list refuses limit past 25 in words naming 1 to 25; page through more with skip",
     ),
     OUTLOOK_LIST_LIMIT_DEFAULT: physical(
-      "default list_mail page size (10) when limit is omitted; pass limit (1 to 25) and skip to read more",
+      "the default page size (10) of a list when limit is omitted; pass limit (1 to 25) and skip to read more",
     ),
     OUTLOOK_LIST_SKIP_MAX: physical(
-      "list_mail refuses skip past 500 in words naming 0 to 500 so paging stays bounded; check another folder or ask the person to look up older mail in Outlook",
+      "a list refuses skip past 500 in words naming 0 to 500 so paging stays bounded; search_mail with words finds older mail, or ask the person to look up older mail in Outlook",
     ),
     OUTLOOK_SUBJECT_MAX_CHARS: outside(
       "Exchange and Microsoft Graph cap message subjects at 255 characters; create_draft refuses longer subjects so the caller shortens it",
     ),
     OUTLOOK_BODY_MAX_CHARS: physical(
       "read_mail returns the first 32,000 characters with truncated: true, and create_draft refuses longer plain-text bodies in words naming the limit",
+    ),
+    OUTLOOK_THREAD_BODY_MAX_CHARS: physical(
+      "read_thread returns the first 4,000 characters of each message with truncated: true; read_mail returns one message at more length",
+    ),
+    OUTLOOK_ATTACHMENT_MAX_BYTES: physical(
+      "save_attachment refuses a file over 25 MiB in words naming the limit; the person saves it from Outlook",
     ),
     OUTLOOK_MESSAGE_ID_MAX_CHARS: outside(
       "Microsoft Graph REST message IDs fit well under 512 characters; read_mail refuses longer IDs and asks for a message_id returned by list_mail",

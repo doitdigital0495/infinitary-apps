@@ -5,18 +5,11 @@ import type {
   Resource,
   Tool,
 } from "@modelcontextprotocol/client";
-import {
-  OUTLOOK_ACTION_SPECS,
-  OUTLOOK_MCP_TOOLS,
-  type OutlookAccess,
-  type OutlookActionSpec,
-  outlookUnavailable,
-} from "@shared/outlook";
 import { cutText, cutTextEnd } from "@shared/textCut";
-import type { IntegrationScope } from "@shared/writeAsk";
 import { z } from "zod";
 import type { IntegrationActionSpec, IntegrationAnswer, IntegrationEventSpec } from "../../binding";
 import { mollieEffect, mollieStartsOff, mollieToolIdentity } from "./mollie";
+import { type OutlookRowFacts, outlookActions } from "./outlookActions";
 import { rentmanActions } from "./rentman";
 import { slackChannelScope, slackEffect, slackScoped } from "./slack";
 import { SLACK_EVENTS } from "./slackEvents";
@@ -142,61 +135,6 @@ export const looseInput = z.record(z.string(), z.unknown());
  * and Outlook's built-in connector, which lists its own table of actions. At Rentman's address (`./rentman.ts`) the tools
  * give way to four actions that file each call by its verb.
  */
-/** What an Outlook row's sign-in lets its actions reach, read from its saved sign-in. */
-export type OutlookRowFacts = Pick<OutlookAccess, "mailboxType" | "scopes" | "areas">;
-
-/**
- * An Outlook action's place is its mailbox, so Allow for this task and Always
- * allow here cover one mailbox: the signed-in one, or a shared one by address.
- * A move adds its destination folder.
- */
-function outlookScope(spec: OutlookActionSpec) {
-  return (input: unknown): IntegrationScope => {
-    const fields = (input ?? {}) as Record<string, unknown>;
-    const mailbox =
-      typeof fields.mailbox === "string" && fields.mailbox.trim() !== ""
-        ? fields.mailbox.trim().toLowerCase()
-        : undefined;
-    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
-    const into =
-      spec.name === "move_mail" && typeof fields.destination === "string"
-        ? ` to folder ${fields.destination}`
-        : "";
-    // i18n-exempt: a scope's key, only compared, and its English words, served to the crew
-    return {
-      key: `mailbox ${mailbox ?? "own"}${into}`,
-      words: `${spec.title.toLowerCase()}${into} in ${mailbox ? `the shared mailbox ${mailbox}` : "the signed-in Outlook mailbox"}`,
-    };
-  };
-}
-
-const OUTLOOK_SCHEMAS = new Map(OUTLOOK_MCP_TOOLS.map((tool) => [tool.name, tool.inputSchema]));
-
-/**
- * Outlook's actions come from the connector's own table, not the tool list
- * the row saved, so a row made before an action existed lists it too, marked
- * unavailable until its sign-in grants the permission.
- */
-function outlookActions(row: OutlookRowFacts): IntegrationActionSpec[] {
-  return OUTLOOK_ACTION_SPECS.map((spec) => {
-    const unavailable = outlookUnavailable(spec, row);
-    return {
-      name: spec.name,
-      tool: spec.name,
-      mcpTool: spec.name,
-      label: clip(spec.title, 64),
-      effect: spec.effect,
-      description: spec.description,
-      input: spec.input,
-      schema: OUTLOOK_SCHEMAS.get(spec.name) as Record<string, unknown>,
-      ...(spec.mailbox ? { scope: outlookScope(spec) } : {}),
-      ...(spec.noLasting ? { noLasting: true as const } : {}),
-      ...(spec.startsOff ? { startsOff: true as const } : {}),
-      ...(unavailable ? { unavailable } : {}),
-    };
-  });
-}
-
 export function actionsOf(
   server: McpSavedServer,
   slack: boolean,

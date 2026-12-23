@@ -41,6 +41,7 @@ import {
 } from "../../binding";
 import { serverBlockedWords, toolDeniedWords } from "../../heldWords";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
+import { namesOf } from "../../splitActions";
 import {
   guardedMcpFetch,
   guardedSignInFetch,
@@ -81,6 +82,7 @@ import {
   signedOutByAuth,
   signInAuthKey,
 } from "./mollie";
+import { OUTLOOK_SPLITS, outlookFile } from "./outlookActions";
 import { OutlookBridge, type OutlookPendingSignIn } from "./outlookBridge";
 import { addClient, exchangeForm, ownAppOf } from "./ownApp";
 import { findProgram } from "./program";
@@ -1182,6 +1184,7 @@ export function mcpIntegration(
         isMollie,
         isRentman,
       ),
+      ...(isOutlook ? { splits: OUTLOOK_SPLITS } : {}),
       ...(about ? { about } : {}),
       ...eventsOf(server, isSlack),
       ...(signIns.some((entry) => entry.id === server.id) ||
@@ -1582,7 +1585,8 @@ export function mcpIntegration(
       const toolInput = routed?.arguments ?? (input as Record<string, unknown>);
       if (!tool) return { text: `${server.name} has no action ${action}.`, refused: "invalid" };
       const facts = serverFacts(server.runs);
-      if (facts && toolDenied(policy.deniedMcpTools, facts, tool.tool))
+      const names = outlookTool ? namesOf({ splits: OUTLOOK_SPLITS }, action) : [tool.tool];
+      if (facts && names.some((name) => toolDenied(policy.deniedMcpTools, facts, name)))
         return { text: toolDeniedWords(server.name, tool.tool), refused: "refused" };
       const slack = isSlackAddress(server.runs.trim());
       const waiting = slack ? slackWaits.refusal(id, tool.tool) : undefined;
@@ -1615,7 +1619,8 @@ export function mcpIntegration(
         // The call left for the server: whether its tool acted is not known.
         throw new IntegrationOutcomeUnknown(error instanceof Error ? error.message : String(error));
       }
-      return toolAnswer(result);
+      const answer = toolAnswer(result);
+      return outlookTool && outlookSpecOf(action)?.delivers ? outlookFile(answer) : answer;
     },
 
     look: async (id, event, cursor, filter): Promise<IntegrationLook> => {

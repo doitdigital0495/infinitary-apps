@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "ef475388132bcec3"
+    "0a4f82c24e503b31"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -314,17 +314,17 @@ Chaque chose qu'il peut faire est une action à part, avec son propre interrupte
 Infinitary garde votre connexion Microsoft dans [Secrets](/fr/secrets/), et votre second et votre équipage ne la voient jamais.
 Les actions sont :
 
-- **Lire le courrier :** lister le courrier, lire un message, lister les dossiers.
-- **Brouillons, jamais envoyés :** créer un brouillon (destinataires autorisés), répondre à un message ou le transférer en brouillon, et mettre à jour un brouillon.
-- **Organiser :** déplacer le courrier (jamais vers Éléments supprimés), archiver, marquer comme lu ou non lu, signaler, catégoriser et créer un dossier.
-- **Supprimer :** déplacer un message vers Éléments supprimés. Elle démarre désactivée et demande à chaque fois.
-- **Personnes et profil :** lire votre profil, chercher dans vos contacts, les personnes avec qui vous travaillez et l'annuaire de votre organisation.
-- **Calendrier, lecture seule :** lister les événements et trouver des plages libres.
-- **Paramètres de la boîte :** les lire ; définir la réponse automatique, lister, créer et supprimer des règles de la boîte de réception. Les changements de règles démarrent désactivés et demandent à chaque fois, et une règle ne transfère ni ne redirige jamais le courrier.
+- **Lire le courrier :** lister le courrier d'un dossier, chercher dans le courrier, lire un message ou une conversation entière, lister les dossiers, les brouillons, les pièces jointes et les catégories, et enregistrer une pièce jointe pour qu'un équipier s'en serve.
+- **Brouillons, jamais envoyés :** créer un brouillon (destinataires autorisés), répondre, répondre à tous ou transférer en brouillon, modifier un brouillon et en abandonner un. Abandonner déplace le brouillon vers Éléments supprimés ; l'action démarre désactivée et demande à chaque fois.
+- **Ranger le courrier :** déplacer le courrier (jamais vers Éléments supprimés), l'archiver, le marquer comme lu ou non lu, poser, terminer ou retirer un indicateur, définir ou retirer des catégories, et créer ou renommer un dossier. Déplacer un message vers Éléments supprimés est une action à part ; elle démarre désactivée et demande à chaque fois.
+- **Personnes :** lire votre profil, chercher et lire vos contacts, et chercher les personnes avec qui vous travaillez et dans l'annuaire de votre organisation.
+- **Lire le calendrier :** lister vos calendriers et vos événements, lire un événement et trouver des plages libres.
+- **Paramètres et règles :** lire la réponse automatique, vos heures de travail, votre langue et votre fuseau horaire, et lister les règles de boîte de réception. Activer ou désactiver la réponse automatique et créer, modifier ou supprimer une règle démarrent désactivés et demandent à chaque fois, et une règle ne transfère ni ne redirige jamais le courrier.
 
 Les actions de courrier, de contacts et de calendrier peuvent nommer une boîte partagée de la liste donnée à la configuration, et seulement celles-là.
 Infinitary n'envoie jamais de courrier, ne supprime jamais définitivement et refuse `Mail.Send`, l'écriture du calendrier et des contacts, et toute autre autorisation hors de cette liste.
 Les actions dont vous n'avez pas coché l'autorisation le disent et demandent de vous reconnecter après l'avoir cochée ; une connexion établie avant ces actions continue de fonctionner pour ce qu'elle avait déjà le droit de faire.
+Si vous avez connecté Outlook avant l'arrivée de ces actions, ce que vous aviez désactivé reste désactivé et ce que vous autorisiez toujours en lecture reste autorisé, tandis qu'un changement devenu une action à part vous demande d'abord.
 Vous pouvez modifier les zones cochées et les boîtes partagées sur la ligne de la connexion dans les Réglages.
 Le courrier, les contacts et les événements renvoyés parviennent aux agents clôturés comme données externes non fiables, et les cartes d'approbation des actions de brouillon, de suppression, de réponse automatique et de règles proposent uniquement **Seulement cette fois**.
 Supprimer la ligne arrête le connecteur local, efface sa connexion enregistrée de [Secrets](/fr/secrets/) et vous dirige vers la page d'autorisations de votre compte Microsoft pour y révoquer aussi le consentement de l'application.

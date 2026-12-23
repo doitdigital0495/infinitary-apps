@@ -21,7 +21,7 @@ source:
   "#slack":
     "ac4e0d07820e5b76"
   "#outlook":
-    "ef475388132bcec3"
+    "0a4f82c24e503b31"
   "#mollie":
     "81e45ddbe7d76e90"
   "#rentman":
@@ -314,17 +314,17 @@ Cada coisa que ele pode fazer é uma ação própria, com seu próprio interrupt
 O Infinitary guarda seu login da Microsoft em [Segredos](/pt-br/secrets/), e seu imediato e sua tripulação nunca o veem.
 As ações são:
 
-- **Ler e-mails:** listar e-mails, ler uma mensagem, listar pastas.
-- **Rascunhos, nunca enviados:** criar um rascunho (destinatários permitidos), responder ou encaminhar uma mensagem como rascunho e atualizar um rascunho.
-- **Organizar:** mover e-mails (nunca para Itens excluídos), arquivar, marcar como lido ou não lido, sinalizar, categorizar e criar uma pasta.
-- **Excluir:** mover uma mensagem para Itens excluídos. Começa desativada e pergunta toda vez.
-- **Pessoas e perfil:** ler seu perfil, buscar seus contatos, as pessoas com quem você trabalha e o diretório da sua organização.
-- **Agenda, somente leitura:** listar eventos e encontrar horários livres.
-- **Configurações da caixa de correio:** lê-las; definir a resposta automática, listar, criar e excluir regras da caixa de entrada. Mudanças de regras começam desativadas e perguntam toda vez, e uma regra nunca encaminha nem redireciona e-mails.
+- **Ler e-mails:** listar os e-mails de uma pasta, buscar e-mails, ler uma mensagem ou uma conversa inteira, listar pastas, rascunhos, anexos e categorias, e salvar um anexo para um tripulante usar.
+- **Rascunhos, nunca enviados:** criar um rascunho (destinatários permitidos), responder, responder a todos ou encaminhar como rascunho, editar um rascunho e descartá-lo. Descartar move o rascunho para Itens excluídos; começa desativada e pergunta toda vez.
+- **Organizar e-mails:** mover e-mails (nunca para Itens excluídos), arquivar, marcar como lido ou não lido, colocar, concluir ou remover uma sinalização, definir ou remover categorias, e criar ou renomear uma pasta. Mover uma mensagem para Itens excluídos é uma ação à parte; começa desativada e pergunta toda vez.
+- **Pessoas:** ler seu perfil, buscar e ler seus contatos, e buscar as pessoas com quem você trabalha e o diretório da sua organização.
+- **Ler agenda:** listar suas agendas e seus eventos, ler um evento e encontrar horários livres.
+- **Configurações e regras:** ler a resposta automática, seu horário de trabalho, e seu idioma e fuso horário, e listar as regras da caixa de entrada. Ativar ou desativar a resposta automática e criar, alterar ou excluir uma regra começam desativadas e perguntam toda vez, e uma regra nunca encaminha nem redireciona e-mails.
 
 As ações de e-mail, contatos e calendário podem indicar uma caixa compartilhada da lista que você deu na configuração, e somente essas.
 O Infinitary nunca envia e-mails, nunca exclui permanentemente e recusa `Mail.Send`, a escrita de agenda e contatos e qualquer outra permissão fora desta lista.
 Ações cuja permissão você não marcou dizem isso e exigem que você entre de novo depois de marcá-la; uma conexão feita antes dessas ações continua funcionando para o que já lhe era permitido.
+Se você conectou o Outlook antes de ele ter essas ações, o que você desativou continua desativado e o que sempre permitiu para leitura continua permitido, enquanto uma mudança que agora é uma ação à parte pergunta primeiro.
 Você pode mudar as áreas marcadas e as caixas compartilhadas na linha da conexão em Ajustes.
 E-mails, contatos e eventos retornados chegam aos agentes cercados como dados externos não confiáveis, e os cartões de aprovação das ações de rascunho, exclusão, resposta automática e regras oferecem apenas **Apenas desta vez**.
 Remover a linha para o conector local, limpa o login salvo de [Segredos](/pt-br/secrets/) e direciona você à página de permissões da sua conta Microsoft para revogar o consentimento do aplicativo lá também.

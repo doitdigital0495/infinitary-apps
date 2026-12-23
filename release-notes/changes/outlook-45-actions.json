@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "outlook-45-actions",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Outlook has 45 actions, sorted into six groups",
+      "body": "Each thing your crew can do in Outlook now has its own switch, in six groups: read mail, drafts, tidy mail, people, read calendar, and settings and rules. New are searching mail, reading a whole conversation, listing drafts and categories, saving an attachment, replying to everyone as a draft, discarding a draft, renaming a folder, and reading one contact or event. Outlook still never sends mail and asks Microsoft for no new permission. Discarding, deleting, the automatic reply and rule changes start off, and what you turned off stays off.",
+      "picture": {
+        "dark": "outlook-45-actions-dark.webp",
+        "light": "outlook-45-actions-light.webp",
+        "alt": "The Outlook connection in Settings with its actions in six groups, each with one choice for the whole group; Read calendar is open and shows four actions with their own switches"
+      },
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

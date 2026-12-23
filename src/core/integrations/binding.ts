@@ -151,9 +151,16 @@ export type IntegrationActionSpec = {
 export type IntegrationSplit = {
   /**
    * The broad action's name, which saved choices, scripts and panels still
-   * use, so no action may keep it (`checkSplits`).
+   * use, so no action may keep it (`checkSplits`) unless `keeps` says so.
    */
   name: string;
+  /**
+   * An action of `actions` still has the broad one's name and does less than
+   * it did (Outlook's `mark_read`, which once marked unread too): `covers`
+   * names only the actions that took the rest, and `resolve` answers the
+   * same name for an input the narrower action still takes.
+   */
+  keeps?: true;
   /**
    * What a yes kept for it was bound to (`actionSignature`): every
    * description it was shipped with, what it did, and its `consentId`.
