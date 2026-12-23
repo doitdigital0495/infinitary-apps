@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "أزال نائب القبطان %1$@ عن هذه المهمة.";
 "taskTagsRemovedByYou" = "أزلتَ %1$@ عن هذه المهمة.";
 "taskTagsTagRemoved" = "أُزيل الوسم %1$@ من هذا المشروع، فلم تعد هذه المهمة تحمله.";
+"taskTempKept" = "احتُفظ بالملفات المؤقتة: %1$@";
+"taskTempMovedRemoved" = "أُزيلت الملفات المؤقتة المتبقية من قبل نقلها، %1$@";
+"taskTempOtherAccounts" = "ملفات بداخلها تعود إلى حسابات أخرى، كما في تخزين الحاويات، وتعذّر استردادها";
 "taskTimeDaysHours" = "%1$@ ي %2$@ س";
 "taskTimeHoursMinutes" = "%1$@ س %2$@ د";
 "taskTimeLaneChecks" = "الفحوصات";

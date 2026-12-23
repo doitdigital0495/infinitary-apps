@@ -8218,6 +8218,9 @@
     <string name="taskTagsRemovedByFirstMate">Dein erster Offizier hat %1$s von dieser Aufgabe entfernt.</string>
     <string name="taskTagsRemovedByYou">Du hast %1$s von dieser Aufgabe entfernt.</string>
     <string name="taskTagsTagRemoved">Das Tag %1$s wurde aus diesem Projekt entfernt, darum trägt diese Aufgabe es nicht mehr.</string>
+    <string name="taskTempKept">temporäre Dateien behalten: %1$s</string>
+    <string name="taskTempMovedRemoved">temporäre Dateien aus der Zeit vor dem Umzug entfernt, %1$s</string>
+    <string name="taskTempOtherAccounts">Dateien darin gehören anderen Konten, wie bei Containerspeicher, und konnten nicht zurückgeholt werden</string>
     <string name="taskTimeDaysHours">%1$s T %2$s Std</string>
     <string name="taskTimeHoursMinutes">%1$s Std %2$s Min</string>
     <string name="taskTimeLaneChecks">Überprüfungen</string>

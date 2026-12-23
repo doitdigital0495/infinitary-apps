@@ -7482,6 +7482,9 @@ public enum PhoneMessages {
     public static func `taskTagsRemovedByFirstMate`(`tags`: String) -> String { PhoneWords.format("taskTagsRemovedByFirstMate", [`tags`]) }
     public static func `taskTagsRemovedByYou`(`tags`: String) -> String { PhoneWords.format("taskTagsRemovedByYou", [`tags`]) }
     public static func `taskTagsTagRemoved`(`tag`: String) -> String { PhoneWords.format("taskTagsTagRemoved", [`tag`]) }
+    public static func `taskTempKept`(`reason`: String) -> String { PhoneWords.format("taskTempKept", [`reason`]) }
+    public static func `taskTempMovedRemoved`(`size`: String) -> String { PhoneWords.format("taskTempMovedRemoved", [`size`]) }
+    public static func `taskTempOtherAccounts`() -> String { PhoneWords.format("taskTempOtherAccounts", []) }
     public static func `taskTimeDaysHours`(`days`: String, `hours`: String) -> String { PhoneWords.format("taskTimeDaysHours", [`days`, `hours`]) }
     public static func `taskTimeHoursMinutes`(`hours`: String, `minutes`: String) -> String { PhoneWords.format("taskTimeHoursMinutes", [`hours`, `minutes`]) }
     public static func `taskTimeLaneChecks`() -> String { PhoneWords.format("taskTimeLaneChecks", []) }
@@ -15327,6 +15330,9 @@ extension PhoneWords {
         "taskTagsRemovedByFirstMate": ["tags"],
         "taskTagsRemovedByYou": ["tags"],
         "taskTagsTagRemoved": ["tag"],
+        "taskTempKept": ["reason"],
+        "taskTempMovedRemoved": ["size"],
+        "taskTempOtherAccounts": [],
         "taskTimeDaysHours": ["days", "hours"],
         "taskTimeHoursMinutes": ["hours", "minutes"],
         "taskTimeLaneChecks": [],

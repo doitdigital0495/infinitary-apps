@@ -64,6 +64,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | concept / finding | مفهوم / نتيجة | As the card references already say; "نتيجة" is feminine. |
 | configuration profile (Mac) | ملف تعريف التهيئة | As Settings names its source; its settings payload is "حمولة الإعدادات". |
 | connection file | ملف الاتصالات | The file in Pi's models.json format that Settings → Intelligence reads custom connections from. |
+| container (Docker, Podman) | حاوية | |
 | conversation | المحادثة | Also said for a crewmate's session ("محادثة فرد الطاقم"), never "جلسة". |
 | credits (a provider's, paid past the allowance) | الاعتمادات | ChatGPT's Codex credits; Claude's are called extra usage. |
 | crew | الطاقم | |

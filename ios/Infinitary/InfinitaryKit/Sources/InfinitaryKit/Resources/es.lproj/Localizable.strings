@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "Tu primer oficial quitó %1$@ de esta tarea.";
 "taskTagsRemovedByYou" = "Quitaste %1$@ de esta tarea.";
 "taskTagsTagRemoved" = "La etiqueta %1$@ se quitó de este proyecto, así que esta tarea ya no la lleva.";
+"taskTempKept" = "archivos temporales conservados: %1$@";
+"taskTempMovedRemoved" = "archivos temporales de antes de su traslado eliminados, %1$@";
+"taskTempOtherAccounts" = "los archivos que contiene pertenecen a otras cuentas, como ocurre con el almacenamiento de contenedores, y no se pudieron recuperar";
 "taskTimeDaysHours" = "%1$@ d %2$@ h";
 "taskTimeHoursMinutes" = "%1$@ h %2$@ min";
 "taskTimeLaneChecks" = "Comprobaciones";

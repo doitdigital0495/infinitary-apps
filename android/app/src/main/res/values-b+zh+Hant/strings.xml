@@ -7972,6 +7972,9 @@
     <string name="taskTagsRemovedByFirstMate">你的大副從這項任務上拿掉了 %1$s。</string>
     <string name="taskTagsRemovedByYou">你從這項任務上拿掉了 %1$s。</string>
     <string name="taskTagsTagRemoved">標籤 %1$s 已從這個專案移除，所以這項任務不再帶有它。</string>
+    <string name="taskTempKept">暫存檔案已保留：%1$s</string>
+    <string name="taskTempMovedRemoved">移動前留下的暫存檔案已移除，%1$s</string>
+    <string name="taskTempOtherAccounts">其中的檔案屬於其他帳號（例如容器儲存空間），無法收回</string>
     <string name="taskTimeDaysHours">%1$s天 %2$s小時</string>
     <string name="taskTimeHoursMinutes">%1$s小時 %2$s分</string>
     <string name="taskTimeLaneChecks">檢查</string>

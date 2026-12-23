@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "Ваш старпом снял с этой задачи метки: %1$@.";
 "taskTagsRemovedByYou" = "Вы сняли с этой задачи метки: %1$@.";
 "taskTagsTagRemoved" = "Метка %1$@ удалена из этого проекта, поэтому эта задача её больше не носит.";
+"taskTempKept" = "временные файлы сохранены: %1$@";
+"taskTempMovedRemoved" = "временные файлы, оставшиеся до переноса, удалены, %1$@";
+"taskTempOtherAccounts" = "файлы внутри принадлежат другим аккаунтам, как в хранилище контейнеров, и вернуть их не удалось";
 "taskTimeDaysHours" = "%1$@ д %2$@ ч";
 "taskTimeHoursMinutes" = "%1$@ ч %2$@ мин";
 "taskTimeLaneChecks" = "Проверки";

@@ -1,3 +1,4 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -67,6 +68,40 @@ describe("a closed task's folders holding an Electron app, inside Electron", () 
     });
     for (const part of [TEMP_MARKER_NAME, "evidence", TEMP_DIR_NAME])
       expect(existsSync(join(task.root, part))).toBe(false);
+    expect(readdirSync(join(task.dataDir, "worktree-trash"))).toEqual([]);
+  });
+});
+
+const AS_CONTAINER_ROOT = ["--map-root-user", "--map-auto", "--"];
+/**
+ * Whether this account can act as a container's root over its lent ids, as
+ * rootless Docker does. It has to try a change of owner: Ubuntu 24.04 lets an
+ * ordinary program enter a user namespace and refuses it every right there.
+ */
+const lendsIds =
+  process.platform === "linux" &&
+  process.geteuid?.() !== 0 &&
+  spawnSync("unshare", [
+    ...AS_CONTAINER_ROOT,
+    ...["sh", "-c", 'f=$(mktemp) && { chown 999 "$f"; tried=$?; rm "$f"; exit $tried; }'],
+  ]).status === 0;
+
+/** INA-415: a closed task kept about 36 GB of rootless Docker storage, whose folders its account may not open. */
+describe.runIf(lendsIds)("a closed task's rootless container storage", () => {
+  it("goes with the temporary folder at the close, a container user's private folder included", () => {
+    const task = closedTaskHolding(TEMP_DIR_NAME);
+    const data = join(task.root, TEMP_DIR_NAME, "volumes", "db");
+    mkdirSync(data, { recursive: true });
+    writeFileSync(join(data, "base"), "rows");
+    execFileSync("unshare", [
+      ...AS_CONTAINER_ROOT,
+      ...["sh", "-c", 'chown -R 999:999 "$1" && chmod 700 "$1"', "sh", data],
+    ]);
+    expect(() => readdirSync(data)).toThrow("EACCES");
+    const removed = inElectron("temp", task.dataDir, "task");
+    expect(removed.status, removed.stderr).toBe(0);
+    expect(JSON.parse(removed.stdout)).toEqual({ status: "removed", bytes: task.bytes + 4 });
+    expect(existsSync(join(task.root, TEMP_DIR_NAME))).toBe(false);
     expect(readdirSync(join(task.dataDir, "worktree-trash"))).toEqual([]);
   });
 });

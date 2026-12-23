@@ -224,6 +224,7 @@ export class ClosedTaskFiles {
       }
       this.retry.add(record.id);
       try {
+        let keptThere: (() => void) | undefined;
         if (record.deviceId) {
           if (!placed) continue;
           const keep =
@@ -233,7 +234,7 @@ export class ClosedTaskFiles {
           const result = await placed.remove(record, keep);
           const there = { deviceId: record.deviceId, closedAt: record.closedAt };
           if (keep) {
-            this.options.keep?.keptThere(record.id, keep, result.keptFiles ?? []);
+            keptThere = () => this.options.keep?.keptThere(record.id, keep, result.keptFiles ?? []);
             this.noteKeptThere(
               record.id,
               keep,
@@ -245,6 +246,8 @@ export class ClosedTaskFiles {
           this.noteRemoved(record.id, result.removedFiles, result.bytes, there);
         }
         await this.remove(record);
+        // After the folder here, whose own copies of the files from outside the ledger still has to name.
+        keptThere?.();
         this.cleared.add(key);
         this.retry.delete(record.id);
       } catch (caught) {

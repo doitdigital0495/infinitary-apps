@@ -213433,6 +213433,101 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The tag ${tag} was removed from this project, so this task no longer carries it.`;
   }
+  function taskTempKept(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `احتُفظ بالملفات المؤقتة: ${reason}`;
+      case "de":
+        return `temporäre Dateien behalten: ${reason}`;
+      case "es":
+        return `archivos temporales conservados: ${reason}`;
+      case "fr":
+        return `fichiers temporaires conservés : ${reason}`;
+      case "ja":
+        return `一時ファイルを残しました: ${reason}`;
+      case "ko":
+        return `임시 파일을 보관함: ${reason}`;
+      case "pt-BR":
+        return `arquivos temporários mantidos: ${reason}`;
+      case "ru":
+        return `временные файлы сохранены: ${reason}`;
+      case "vi":
+        return `đã giữ tệp tạm: ${reason}`;
+      case "zh-Hans":
+        return `临时文件已保留：${reason}`;
+      case "zh-Hant":
+        return `暫存檔案已保留：${reason}`;
+      case "en-XA":
+        return `[ţéɱþöŕáŕý ƒîļéš ķéþţ: ${reason} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮temporary files kept: ‬${reason}`;
+    }
+    return `temporary files kept: ${reason}`;
+  }
+  function taskTempMovedRemoved(input2) {
+    const size = input2.size;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيلت الملفات المؤقتة المتبقية من قبل نقلها، ${size}`;
+      case "de":
+        return `temporäre Dateien aus der Zeit vor dem Umzug entfernt, ${size}`;
+      case "es":
+        return `archivos temporales de antes de su traslado eliminados, ${size}`;
+      case "fr":
+        return `fichiers temporaires d’avant son déplacement supprimés, ${size}`;
+      case "ja":
+        return `移動前に残っていた一時ファイルを削除しました、${size}`;
+      case "ko":
+        return `이동 전에 남은 임시 파일을 삭제함, ${size}`;
+      case "pt-BR":
+        return `arquivos temporários de antes da mudança removidos, ${size}`;
+      case "ru":
+        return `временные файлы, оставшиеся до переноса, удалены, ${size}`;
+      case "vi":
+        return `đã xóa tệp tạm còn lại từ trước khi chuyển, ${size}`;
+      case "zh-Hans":
+        return `移动前留下的临时文件已移除，${size}`;
+      case "zh-Hant":
+        return `移動前留下的暫存檔案已移除，${size}`;
+      case "en-XA":
+        return `[ţéɱþöŕáŕý ƒîļéš ļéƒţ ƒŕöɱ ƀéƒöŕé îţš ɱöṽé ŕéɱöṽéð, ${size} ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮temporary files left from before its move removed, ‬${size}`;
+    }
+    return `temporary files left from before its move removed, ${size}`;
+  }
+  function taskTempOtherAccounts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات بداخلها تعود إلى حسابات أخرى، كما في تخزين الحاويات، وتعذّر استردادها`;
+      case "de":
+        return `Dateien darin gehören anderen Konten, wie bei Containerspeicher, und konnten nicht zurückgeholt werden`;
+      case "es":
+        return `los archivos que contiene pertenecen a otras cuentas, como ocurre con el almacenamiento de contenedores, y no se pudieron recuperar`;
+      case "fr":
+        return `des fichiers à l’intérieur appartiennent à d’autres comptes, comme le stockage de conteneurs, et n’ont pas pu être repris`;
+      case "ja":
+        return `中のファイルがコンテナの保存データのように別のアカウントのもので、取り戻せませんでした`;
+      case "ko":
+        return `안의 파일이 컨테이너 저장소처럼 다른 계정의 것이어서 되찾지 못함`;
+      case "pt-BR":
+        return `arquivos dentro pertencem a outras contas, como no armazenamento de contêineres, e não puderam ser recuperados`;
+      case "ru":
+        return `файлы внутри принадлежат другим аккаунтам, как в хранилище контейнеров, и вернуть их не удалось`;
+      case "vi":
+        return `các tệp bên trong thuộc về tài khoản khác, như bộ nhớ của container, và không thể lấy lại`;
+      case "zh-Hans":
+        return `其中的文件属于其他账户（例如容器存储），无法收回`;
+      case "zh-Hant":
+        return `其中的檔案屬於其他帳號（例如容器儲存空間），無法收回`;
+      case "en-XA":
+        return `[ƒîļéš îñšîðé ƀéļöñĝ ţö öţĥéŕ áççöûñţš, áš çöñţáîñéŕ šţöŕáĝé ðöéš, áñð çöûļð ñöţ ƀé ţáķéñ ƀáçķ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮files inside belong to other accounts, as container storage does, and could not be taken back‬`;
+    }
+    return `files inside belong to other accounts, as container storage does, and could not be taken back`;
+  }
   function taskTimeDaysHours(input2) {
     const days = input2.days;
     const hours = input2.hours;
@@ -231919,6 +232014,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTagsRemovedByFirstMate,
     taskTagsRemovedByYou,
     taskTagsTagRemoved,
+    taskTempKept,
+    taskTempMovedRemoved,
+    taskTempOtherAccounts,
     taskTimeDaysHours,
     taskTimeHoursMinutes,
     taskTimeLaneChecks,
@@ -238442,6 +238540,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTagsRemovedByFirstMate": ["tags"],
     "taskTagsRemovedByYou": ["tags"],
     "taskTagsTagRemoved": ["tag"],
+    "taskTempKept": ["reason"],
+    "taskTempMovedRemoved": ["size"],
+    "taskTempOtherAccounts": [],
     "taskTimeDaysHours": ["days", "hours"],
     "taskTimeHoursMinutes": ["hours", "minutes"],
     "taskTimeLaneChecks": [],

@@ -7231,6 +7231,9 @@
 "taskTagsRemovedByFirstMate" = "Seu imediato tirou %1$@ desta tarefa.";
 "taskTagsRemovedByYou" = "Você tirou %1$@ desta tarefa.";
 "taskTagsTagRemoved" = "A etiqueta %1$@ foi removida deste projeto, então esta tarefa não a leva mais.";
+"taskTempKept" = "arquivos temporários mantidos: %1$@";
+"taskTempMovedRemoved" = "arquivos temporários de antes da mudança removidos, %1$@";
+"taskTempOtherAccounts" = "arquivos dentro pertencem a outras contas, como no armazenamento de contêineres, e não puderam ser recuperados";
 "taskTimeDaysHours" = "%1$@ d %2$@ h";
 "taskTimeHoursMinutes" = "%1$@ h %2$@ min";
 "taskTimeLaneChecks" = "Verificações";
