@@ -23,7 +23,13 @@ if [ "${1:-}" = _receipt ]; then
   }
   trap cancel_receipt TERM INT HUP
   trap finish_receipt EXIT
-  answerFile=$(mktemp) || exit 1
+  # A stop reaches the whole group, mktemp included, and one that ended it
+  # between making the file and printing its name would leave a file nothing
+  # can remove. mktemp ignores the stop, and the stop waits for the name.
+  request=starting
+  answerFile=$(trap '' TERM INT HUP; exec mktemp) || exit 1
+  request=
+  [ -z "$canceled" ] || finish_receipt
   birth=
   if [ -r "/proc/$payload/stat" ]; then
     IFS= read -r stat < "/proc/$payload/stat"

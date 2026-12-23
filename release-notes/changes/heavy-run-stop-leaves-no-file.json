@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "heavy-run-stop-leaves-no-file",
+      "reason": "A heavy run stopped while its launcher creates a temporary file no longer leaves that empty file behind. A person sees no difference in the app."
+    }
+  ]
+}
