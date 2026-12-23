@@ -52,6 +52,11 @@ export function appToolWordsMode(): AppToolWordsMode {
   return mode === "kept" || mode === undefined ? "tools" : mode;
 }
 
+/** What `renderAppToolMentions` writes now, for a caller that keeps rendered text: `"kept"` leaves placeholders. */
+export function appToolWordsServed(): AppToolWordsMode | "kept" {
+  return currentMode.getStore() ?? "tools";
+}
+
 /** All 22 bridged crewmate app tool names, in registry order. */
 export const BRIDGED_APP_TOOL_NAMES: readonly BridgedAppToolName[] = APP_TOOL_COMMANDS.flatMap(
   (entry) => entry.verbs.map((verb) => verb.tool),

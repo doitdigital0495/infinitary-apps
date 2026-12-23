@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-skill-files-kept",
+      "kind": "fix",
+      "area": "other",
+      "title": "Fewer short pauses when a crewmate starts, if you have runbooks with skills",
+      "body": "Each time a crewmate's conversation opened, the app read every skill file of every runbook again, which held the window for a moment and on a busy computer for up to seconds. It now reads them once and again only after one of them changes, so an edit you make still reaches the next conversation.",
+      "noPicture": "The fix changes how often the app reads runbook files, not how any view looks.",
+      "noDocsSite": "No docs site page describes how the app reads runbook files.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

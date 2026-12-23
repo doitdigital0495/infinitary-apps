@@ -126,9 +126,12 @@ Existing ids and folders are never overwritten, and a linked personal runbooks r
 
 Edit the copy's files in the personal workspace, directly or through a crewmate working there.
 The global reader validates these plain folders through the same guidance-only boundary used for installed runbooks.
-The reads the core asks on its own main thread answer from the last walk: the offers, asked for every project list; the runbook list behind the app panels' gates and the Programs switch, asked on every feed line, every project event and every crew brief; the wakes, asked on every pull request read; and a card section ("Card sections"), asked for each open card each time the fact strip is drawn again and for each section each time a story is drawn.
+The reads the core asks on its own main thread answer from the last walk: the offers, asked for every project list; the runbook list behind the app panels' gates and the Programs switch, asked on every feed line, every project event and every crew brief; the wakes, asked on every pull request read; a card section ("Card sections"), asked for each open card each time the fact strip is drawn again and for each section each time a story is drawn; and the crew's sections and skills, asked each time a crew session opens.
 The last walk is dropped when the added runbooks differ, after an added runbook's files are replaced (`Runbooks.reread`), and when the watch of the personal folder hears a change; where that watch cannot start, nothing is kept and each of those reads walks afresh.
-Every other read walks them afresh and keeps its walk, so Settings → Runbooks, where a person looks right after editing a runbook by hand, shows the edit at once.
+The skill files a crew session is served, and the fingerprint of its text and skills, are kept with that walk and dropped with it (`CrewSkills`, `src/core/runbooks/crewSkills.ts`), once for each wording of the app's tools, so a session open reads no skill file twice.
+On Linux the watch holds one watcher for each folder and starts again after each change (`watchTree`, `src/core/runbooks/watchTree.ts`), because Node's recursive watch there misses a swapped folder and a second save by rename.
+A crew session that finds a file of the last walk gone, as while an added runbook is updated, walks afresh and is served what is there.
+Every other read walks them afresh and keeps its walk, so Settings → Runbooks, where a person looks right after editing a runbook by hand, shows the edit at once, and drops the kept skill files, so the next crew session is served what it showed.
 Unlike an installer snapshot, the personal folder is the served source: edits reach the next idle boundary or new crew conversation without reinstalling.
 The app never rewrites personal copies on startup or update.
 
