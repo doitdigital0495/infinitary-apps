@@ -39,7 +39,6 @@ const { realpathSync } = fs;
 fs.realpathSync = (path, ...rest) => {
   if (path === ${JSON.stringify(file)}) {
     Atomics.store(workerData.held, 0, 1);
-    Atomics.notify(workerData.held, 0);
     Atomics.wait(workerData.held, 1, 0);
   }
   return realpathSync(path, ...rest);
@@ -52,7 +51,7 @@ await import(${JSON.stringify(pathToFileURL(worker).href)});
   return {
     entry,
     held,
-    reached: () => Atomics.waitAsync(held, 0, 0).value,
+    reached: () => vi.waitFor(() => expect(Atomics.load(held, 0)).toBe(1), { timeout: 4_000 }),
     goOn: () => {
       Atomics.store(held, 1, 1);
       Atomics.notify(held, 1);
