@@ -4,7 +4,7 @@
       "id": "closed-task-container-data",
       "kind": "fix",
       "title": "Closed tasks give back container storage",
-      "body": "On Linux, a closed task's temporary folder now goes even when rootless Docker or Podman left data in it. If a system tool it needs is missing, the task's activity says why the folder stayed. A task that moved to another computer no longer leaves its first folder behind.",
+      "body": "On Linux, a closed task's temporary folder now goes even when rootless Docker or Podman left data in it. Where the system does not allow that, the task's activity says why the folder stayed. A task that moved to another computer no longer leaves its first folder behind.",
       "area": "tasks",
       "noPicture": "The cleanup runs on its own after a task closes; only a line of the task's activity differs.",
       "provenance": {

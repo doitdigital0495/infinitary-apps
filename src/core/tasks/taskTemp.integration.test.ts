@@ -73,11 +73,18 @@ describe("a closed task's folders holding an Electron app, inside Electron", () 
 });
 
 const AS_CONTAINER_ROOT = ["--map-root-user", "--map-auto", "--"];
-/** Whether this account can act as a container's root over its lent ids, as rootless Docker does. */
+/**
+ * Whether this account can act as a container's root over its lent ids, as
+ * rootless Docker does. It has to try a change of owner: Ubuntu 24.04 lets an
+ * ordinary program enter a user namespace and refuses it every right there.
+ */
 const lendsIds =
   process.platform === "linux" &&
   process.geteuid?.() !== 0 &&
-  spawnSync("unshare", [...AS_CONTAINER_ROOT, "true"]).status === 0;
+  spawnSync("unshare", [
+    ...AS_CONTAINER_ROOT,
+    ...["sh", "-c", 'f=$(mktemp) && { chown 999 "$f"; tried=$?; rm "$f"; exit $tried; }'],
+  ]).status === 0;
 
 /** INA-415: a closed task kept about 36 GB of rootless Docker storage, whose folders its account may not open. */
 describe.runIf(lendsIds)("a closed task's rootless container storage", () => {
