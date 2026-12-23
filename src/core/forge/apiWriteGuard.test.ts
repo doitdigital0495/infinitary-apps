@@ -41,7 +41,7 @@ describe("guardApiWrite working branch", () => {
   });
 });
 
-type Call = readonly [method: string, below: string, body?: unknown];
+type Call = [method: string, below: string, body?: unknown];
 
 const PLACE: Record<ApiDialect, { project: string; route: (call: Call) => ApiRoute }> = {
   github: {
