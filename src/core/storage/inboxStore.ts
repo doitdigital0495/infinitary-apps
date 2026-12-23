@@ -3,8 +3,9 @@ import type { CrewResponse, ResponseRequest, SavedCrewResponse } from "@shared/c
 import { SERVED_ORIGINS, type ServedOrigin, type ServedWakeOrigin } from "@shared/servedFrame";
 import type { TypedWake, WakeBody, WakeEnvelope } from "../orchestrator/wakes";
 import { capWithOverflow } from "../overflow";
+import { BatchedReads } from "./batchedReads";
 import type { AppDatabase } from "./db";
-import { indexedBy } from "./indexReadiness";
+import { hasQueryIndex, indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
 
 /**
@@ -362,6 +363,37 @@ export const UPDATE_RESUME = `delivered_at IS NULL AND CASE WHEN json_valid(payl
   AND json_extract(payload, '$.facts.kind') = 'turn-resumed'
   AND json_extract(payload, '$.facts.stopped') = 'update' END`;
 
+/** When a row was last created, tried or due. */
+// i18n-exempt: SQL, never shown
+const LAST_MOVED = "MAX(created_at, COALESCE(last_attempt_at, 0), COALESCE(next_attempt_at, 0))";
+
+/** What one recipient's rows not set aside say of its lane: `stuck` and `outage`. */
+type Lane = {
+  stuck_since: number | null;
+  stuck_refusals: number | null;
+  stuck_crashes: number | null;
+  failures: number | null;
+  failing_since: number | null;
+};
+
+/** What a waiting row says, without its delivery state. */
+export type FreshGuidance = Pick<InboxRow, "id" | "facts" | "text">;
+
+/** One row `freshGuidance` reads: its message, and when it moved. */
+type FreshRow = { id: number; recipient: string; payload: string; moved: number };
+
+/** One lane's `freshGuidance` rows, or every lane's but those named, a JSON list. */
+const freshRows = (of: "one" | "every") =>
+  // i18n-exempt: SQL, never shown
+  `SELECT id, recipient, payload, ${LAST_MOVED} AS moved
+   FROM inbox ${
+     of === "every"
+       ? "INDEXED BY inbox_lanes WHERE recipient NOT IN (SELECT value FROM json_each(?))"
+       : "WHERE recipient = ?"
+}
+     AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
+     AND attempts < ? AND ${LAST_MOVED} > ? AND ${NOT_CRASH_HELD}`;
+
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
 
@@ -401,12 +433,80 @@ export class InboxStore {
   }
   private changed(): void {
     this.seq += 1;
+    this.projection?.lanes.clear();
+    this.projection?.fresh.clear();
     if (this.changeQueued || this.changeListeners.size === 0) return;
     this.changeQueued = true;
     queueMicrotask(() => {
       this.changeQueued = false;
       for (const listener of this.changeListeners) listener();
     });
+  }
+
+  private projection:
+    | {
+        lanes: BatchedReads<Lane>;
+        fresh: BatchedReads<FreshRow[]>;
+        /** What the shared fresh rows were read with. */
+        freshOf: { maxAttempts: number; since: number };
+      }
+    | undefined;
+
+  /**
+   * A synchronous read of many lanes reads them once: posture asks `stuck`,
+   * `outage` and `deliverable` of every active task on each presentation
+   * pass. A write inside it starts the reading over.
+   */
+  readProjection<T>(read: () => T): T {
+    if (this.projection) return read();
+    this.projection = {
+      lanes: new BatchedReads(),
+      fresh: new BatchedReads(),
+      freshOf: { maxAttempts: 0, since: 0 },
+    };
+    try {
+      return read();
+    } finally {
+      this.projection = undefined;
+    }
+  }
+
+  /**
+   * The projection, when its reads may be shared. Never inside a transaction,
+   * whose rollback would leave them wrong, nor while an update's deferred
+   * `inbox_lanes` is still being built: without it each shared read walks
+   * the whole inbox, messages included, where one lane's own read seeks.
+   */
+  private sharing() {
+    return this.db.inTransaction || !hasQueryIndex(this.db, "inbox_lanes")
+      ? undefined
+      : this.projection;
+  }
+
+  /**
+   * The recipient's lane from the projection's one read of them all, `null`
+   * for one with no row; undefined when the caller reads its own rows.
+   */
+  private lane(recipient: string): Lane | null | undefined {
+    const lanes = this.sharing()?.lanes.forKey(recipient, () => this.lanes());
+    return lanes && (lanes.get(recipient) ?? null);
+  }
+
+  private lanes(): Map<string, Lane> {
+    // i18n-exempt: SQL, never shown
+    const stuck = "delivered_at IS NULL AND stuck_at IS NOT NULL";
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT recipient, MIN(stuck_at) FILTER (WHERE ${stuck}) AS stuck_since,
+         MAX(refusals) FILTER (WHERE ${stuck}) AS stuck_refusals,
+         MAX(stuck_crashes) FILTER (WHERE ${stuck}) AS stuck_crashes,
+         MAX(failures) FILTER (WHERE failures > 0) AS failures,
+         MIN(failing_since) FILTER (WHERE failures > 0) AS failing_since
+       FROM inbox INDEXED BY inbox_lanes WHERE escalated_at IS NULL
+       GROUP BY recipient`,
+    ).all() as (Lane & { recipient: string })[];
+    return new Map(rows.map((row) => [row.recipient, row]));
   }
 
   /**
@@ -846,17 +946,22 @@ export class InboxStore {
    * unexpected ends of the app under its turn; undefined while it is neither.
    */
   stuck(recipient: string): { since: number; refusals: number; crashes?: number } | undefined {
-    const row = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown
-      `SELECT MIN(stuck_at) AS since, MAX(refusals) AS refusals, MAX(stuck_crashes) AS crashes FROM inbox
-       WHERE recipient = ? AND stuck_at IS NOT NULL AND delivered_at IS NULL AND escalated_at IS NULL`,
-    ).get(recipient) as { since: number | null; refusals: number | null; crashes: number | null };
-    if (row.since === null) return undefined;
+    const known = this.lane(recipient);
+    if (known === null) return undefined;
+    const row =
+      known ??
+      (prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        `SELECT MIN(stuck_at) AS stuck_since, MAX(refusals) AS stuck_refusals,
+           MAX(stuck_crashes) AS stuck_crashes FROM inbox
+         WHERE recipient = ? AND stuck_at IS NOT NULL AND delivered_at IS NULL AND escalated_at IS NULL`,
+      ).get(recipient) as Pick<Lane, "stuck_since" | "stuck_refusals" | "stuck_crashes">);
+    if (row.stuck_since === null) return undefined;
     return {
-      since: row.since,
-      refusals: row.refusals ?? 0,
-      ...(row.crashes !== null ? { crashes: row.crashes } : {}),
+      since: row.stuck_since,
+      refusals: row.stuck_refusals ?? 0,
+      ...(row.stuck_crashes !== null ? { crashes: row.stuck_crashes } : {}),
     };
   }
 
@@ -917,13 +1022,17 @@ export class InboxStore {
    * failures means the lane is not in an outage.
    */
   outage(recipient: string): { failures: number; since: number | null } {
-    // Every posture read asks it, so it is compiled once (INF-683).
-    const row = prepared(
-      this.db,
-      `SELECT MAX(failures) AS failures, MIN(failing_since) AS since FROM inbox
-       WHERE recipient = ? AND escalated_at IS NULL AND failures > 0`,
-    ).get(recipient) as { failures: number | null; since: number | null };
-    return { failures: row.failures ?? 0, since: row.since };
+    const known = this.lane(recipient);
+    if (known === null) return { failures: 0, since: null };
+    const row =
+      known ??
+      (prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        `SELECT MAX(failures) AS failures, MIN(failing_since) AS failing_since FROM inbox
+         WHERE recipient = ? AND escalated_at IS NULL AND failures > 0`,
+      ).get(recipient) as Pick<Lane, "failures" | "failing_since">);
+    return { failures: row.failures ?? 0, since: row.failing_since };
   }
 
   /**
@@ -975,33 +1084,56 @@ export class InboxStore {
   /**
    * The lane's guidance that will still be delivered, oldest first: not in
    * flight, not set aside, not stuck at its provider, budget not spent -
-   * due now or waiting out its grace or backoff. `CrewFacts.servesTurn`
-   * reads which of them a turn would serve for the idle ladder's "moving"
-   * witness, and only those created, last tried or due after `since`: the
-   * presentation refresh asks for every started task's lane, and decoding
-   * each leftover's payload only to drop it was a measured share of the
-   * refresh's time on a long-lived record (INF-10903).
+   * due now or waiting out its grace or backoff.
+   *
+   * With `since`, only what those created, last tried or due after it say,
+   * in no order. `CrewFacts.servesTurn` reads which of them a turn would
+   * serve for the idle ladder's "moving" witness: the presentation refresh
+   * asks for every started task's lane, and decoding each leftover's payload
+   * only to drop it was a measured share of the refresh's time on a
+   * long-lived record (INF-10903). A projection reads every task's at once.
    */
-  deliverable(recipient: string, maxAttempts: number, since?: number): InboxRow[] {
+  deliverable(recipient: string, maxAttempts: number): InboxRow[];
+  deliverable(recipient: string, maxAttempts: number, since: number): FreshGuidance[];
+  deliverable(recipient: string, maxAttempts: number, since?: number): FreshGuidance[] {
+    if (since !== undefined) return this.freshGuidance(recipient, maxAttempts, since);
+    const rows = prepared(
+      this.db,
+      `SELECT * FROM inbox
+       WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
+         AND ${NOT_CRASH_HELD} AND attempts < ?
+       ORDER BY id`,
+    ).all(recipient, maxAttempts) as Row[];
+    return rows.map(fromRow);
+  }
+
+  private freshGuidance(recipient: string, maxAttempts: number, since: number): FreshGuidance[] {
+    // The shared rows leave the service lanes out, so one of those reads its own.
+    const shared = this.isServiceRecipient(recipient) ? undefined : this.sharing();
+    const every = shared?.fresh.forKey(recipient, () => {
+      shared.freshOf = { maxAttempts, since };
+      return this.everyFreshRow(maxAttempts, since);
+    });
+    // The clock moves on during a pass, so a later asker's `since` is later and its rows are among
+    // the shared ones. One that asks further back, or with another limit, reads its own.
     const rows =
-      since === undefined
-        ? prepared(
-            this.db,
-            `SELECT * FROM inbox
-             WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-               AND ${NOT_CRASH_HELD} AND attempts < ?
-             ORDER BY id`,
-          ).all(recipient, maxAttempts)
-        : prepared(
-            this.db,
-            // i18n-exempt: SQL, never shown
-            `SELECT * FROM inbox
-             WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-               AND ${NOT_CRASH_HELD} AND attempts < ?
-               AND MAX(created_at, COALESCE(last_attempt_at, 0), COALESCE(next_attempt_at, 0)) > ?
-             ORDER BY id`,
-          ).all(recipient, maxAttempts, since);
-    return (rows as Row[]).map(fromRow);
+      every && shared?.freshOf.maxAttempts === maxAttempts && since >= shared.freshOf.since
+        ? (every.get(recipient) ?? []).filter((row) => row.moved > since)
+        : (prepared(this.db, freshRows("one")).all(recipient, maxAttempts, since) as FreshRow[]);
+    return rows.map((row) => ({ id: row.id, ...decodeWake(row.payload) }));
+  }
+
+  /** Every task's fresh rows: a pass over the crew never asks for a service's, so none is copied. */
+  private everyFreshRow(maxAttempts: number, since: number): Map<string, FreshRow[]> {
+    const lanes = new Map<string, FreshRow[]>();
+    const services = JSON.stringify([...this.serviceRecipients]);
+    const read = prepared(this.db, freshRows("every"));
+    for (const row of read.all(services, maxAttempts, since) as FreshRow[]) {
+      const lane = lanes.get(row.recipient);
+      if (lane) lane.push(row);
+      else lanes.set(row.recipient, [row]);
+    }
+    return lanes;
   }
 
   /**

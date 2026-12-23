@@ -45,3 +45,29 @@ it("reads only the latest chosen slot per requested task, not its routing histor
     db.close();
   }
 });
+
+// INA-462: a routing row's saved facts run past 100 KB, and parsing each
+// shown task's to answer its slot was a third of a second on a long record.
+// Facts that no longer parse show a read that opened them: it throws.
+it("answers a slot without opening the row's saved facts", () => {
+  const db = freshDatabase();
+  const decisions = new DecisionStore(db);
+  try {
+    decisions.recordRouting({
+      taskId: "waits",
+      provider: "openai-codex",
+      model: "gpt-6.1-sol",
+      bucket: "high",
+      served: "medium",
+      rule: "R8",
+      reasons: ["Serve the task at its available slot."],
+    });
+    db.prepare(
+      "UPDATE decisions SET facts_json = '{\"candidates\":[' WHERE task_id = 'waits'",
+    ).run();
+    expect(() => decisions.latestChosen("waits")).toThrow("malformed JSON");
+    expect(servedSlots(decisions, ["waits"])).toEqual(new Map([["waits", "medium"]]));
+  } finally {
+    db.close();
+  }
+});

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "presentation-read-stalls",
+      "kind": "fix",
+      "area": "other",
+      "title": "Shorter pauses with many open tasks",
+      "body": "With hundreds of open tasks, the app pauses each time it works out what every task is doing. Those pauses are now shorter: it reads several of the facts it needs for all tasks at once, and no longer reads long saved details it does not use.",
+      "noPicture": "The fix shortens a pause while the app reads its record, and changes no view.",
+      "noDocsSite": "No docs site page describes how the app reads its own record.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

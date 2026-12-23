@@ -28,10 +28,24 @@ A tasks listing composes its page in one such projection, and each idle ladder p
 The ready sweep (`CrewWatch.sweepGates`, after every close and every minute) reads its synchronous stretch in one too, which is the whole sweep unless it starts a task or drives a move; what runs after such an await reads afresh.
 A posture's blocker reads (`liveBlocks`, `waitingOn`, `blockersHoldingClose`) select the blockers in the statuses they need before composing records, leaving finished blockers' retained payloads unread (`TaskStore.getAmong`).
 The unanswered-request witness seeks the first real first-mate action and child activity times instead of decoding the task's timeline or its children's records.
+It takes the child times from the task rows themselves, not the `task_records` view, since both are the row's own columns and some SQLite builds compose every child's shape to read them through it.
 Task writes suspend the task and relationship reads and clear them, including derived facts, on success or rollback.
 Completing the synchronous projection drops its shared facts and derived facts; the task records it built stay in the kept copy below.
 Recent supervision outcomes seek the newest sort ids through their ledger index before reading payloads, rather than sorting the retained history.
 The former public `recordDelivery` field bag is private; fixture injection of older mixed records lives only in the test helper.
+
+### Reads made once for every task
+
+A pass over many tasks asks the same few facts of each, so inside one projection these are read for all of them in one statement (`BatchedReads`, `src/core/storage/batchedReads.ts`, INA-462):
+
+- what each inbox lane says of itself, stuck or in an outage (`InboxStore.readProjection`);
+- the guidance each task's lane still has to deliver that moved in the last while (`InboxStore.deliverable` with `since`), its messages alone, never those of a service's own lane;
+- the live parts of each parent (`TaskStore.listLiveChildren`);
+- each active task's newest report time and declared wait (`TaskTurns.newestReportWait`).
+
+The first task asked is read alone and the second one asked reads them all, so a projection about a single task never pays for the rest.
+A write to the inbox or a task inside the projection clears what that write could have moved, and the next task asked starts over; the inbox is never read from a shared reading inside a transaction, whose rollback would leave it wrong, nor while an update's `inbox_lanes` index is still being built, since without it each shared reading walks the whole inbox.
+The board's slot lookup (`DecisionStore.latestChosenSlots`) leaves each routing row's saved facts unread, since they run past 100 KB a row, so it does not say whether a model was named; the choice a reopened task starts from (`DecisionStore.latestChosen`) does.
 
 ## The kept copy
 

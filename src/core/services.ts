@@ -608,7 +608,9 @@ export async function createServices(
     settings.readProjection(() =>
       repos.readProjection(() =>
         devices.readProjection(() =>
-          deviceSignIns.readProjection(() => computerLoads.readProjection(read)),
+          deviceSignIns.readProjection(() =>
+            computerLoads.readProjection(() => inbox.readProjection(read)),
+          ),
         ),
       ),
     );

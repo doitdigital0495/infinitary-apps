@@ -16,6 +16,7 @@ import type {
 
 export type * from "./taskRecordTypes";
 
+import { BatchedReads } from "./batchedReads";
 import { isHostRaisedShape } from "./changeProjection";
 import { ChangeStore } from "./changeStore";
 import type { AppDatabase } from "./db";
@@ -197,6 +198,8 @@ export class TaskStore {
         records: Map<string, TaskRecord | undefined>;
         lists: Map<string, TaskRecord[]>;
         coverage: Map<string, TaskCoverageFields | undefined>;
+        /** The live children's ids by parent, for `listLiveChildren`. */
+        liveChildIds: BatchedReads<string[]>;
         /** The kept copy was found current once in this projection (`keeping`). */
         current?: boolean;
       }
@@ -205,7 +208,12 @@ export class TaskStore {
   /** A synchronous derived view composes each task once, including nested readers. */
   readProjection<T>(read: () => T, known: readonly TaskRecord[] = []): T {
     const outer = this.projection;
-    this.projection ??= { records: new Map(), lists: new Map(), coverage: new Map() };
+    this.projection ??= {
+      records: new Map(),
+      lists: new Map(),
+      coverage: new Map(),
+      liveChildIds: new BatchedReads(),
+    };
     try {
       // The board's row-cache owner already has these current records.
       // Prefer a row this projection read itself when one is present.
@@ -227,6 +235,7 @@ export class TaskStore {
       projection?.records.clear();
       projection?.lists.clear();
       projection?.coverage.clear();
+      projection?.liveChildIds.clear();
       if (projection) projection.current = false;
       this.projection = projection;
     }
@@ -1457,14 +1466,19 @@ export class TaskStore {
     return this.getMany(ids);
   }
 
-  /** Earliest child creation or start after a request, without composing child records. */
+  /**
+   * Earliest child creation or start after a request, without composing child
+   * records. Both times are the task row's own columns, so it reads that table:
+   * some SQLite builds compose every child's shape when asked for them through
+   * the `task_records` view, on each presentation pass (INA-462).
+   */
   firstChildActivityAfter(parentId: string, since: number): number | undefined {
     const row = prepared(
       this.db,
       `SELECT MIN(at) AS at FROM (
-        SELECT created_at AS at FROM ${this.readTable()} WHERE parent_id = ? AND created_at > ?
+        SELECT created_at AS at FROM tasks WHERE parent_id = ? AND created_at > ?
         UNION ALL
-        SELECT started_at AS at FROM ${this.readTable()} WHERE parent_id = ? AND started_at > ?
+        SELECT started_at AS at FROM tasks WHERE parent_id = ? AND started_at > ?
       )`,
     ).get(parentId, since, parentId, since) as { at: number | null };
     return row.at ?? undefined;
@@ -1516,6 +1530,34 @@ export class TaskStore {
     return row.at ?? undefined;
   }
 
+  private liveChildIds(parentId: string): string[] {
+    const every = this.projection?.liveChildIds.forKey(parentId, () => this.everyLiveChildId());
+    if (every) return every.get(parentId) ?? [];
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT id FROM tasks WHERE parent_id = ? AND status IN ('open', 'active')",
+    )
+      .pluck()
+      .all(parentId) as string[];
+  }
+
+  private everyLiveChildId(): Map<string, string[]> {
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT parent_id, id FROM tasks
+       WHERE status IN ('open', 'active') AND parent_id IS NOT NULL`,
+    ).all() as { parent_id: string; id: string }[];
+    const children = new Map<string, string[]>();
+    for (const { parent_id, id } of rows) {
+      const siblings = children.get(parent_id);
+      if (siblings) siblings.push(id);
+      else children.set(parent_id, [id]);
+    }
+    return children;
+  }
+
   /** Live children for review witnesses; closed children's payloads are not read. */
   listLiveChildren(parentId: string): TaskRecord[] {
     const key = `live-children:${parentId}`;
@@ -1524,16 +1566,7 @@ export class TaskStore {
     const kept = this.keeping();
     const records = oldestFirst(
       kept
-        ? this.readIds(
-            prepared(
-              this.db,
-              // i18n-exempt: SQL, never shown to a person
-              "SELECT id FROM tasks WHERE parent_id = ? AND status IN ('open', 'active')",
-            )
-              .pluck()
-              .all(parentId) as string[],
-            kept,
-          )
+        ? this.readIds(this.liveChildIds(parentId), kept)
         : this.read(
             prepared(
               this.db,

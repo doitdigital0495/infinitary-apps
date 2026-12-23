@@ -286,9 +286,9 @@ export const REVERSE_MIGRATION_50 = `
  * older inbox tests queue only prose, so `$.text` is all there is.
  */
 const REVERSE_MIGRATION_48_PROSE = "UPDATE inbox SET payload = json_extract(payload, '$.text');";
-/** The unexpected-end count (`addCrashCounts`), undone: its two `inbox` columns. */
+/** The unexpected-end count (`addCrashCounts`), undone: its two `inbox` columns, and the query index that covers them. */
 export const REVERSE_CRASH_COUNTS =
-  "ALTER TABLE inbox DROP COLUMN crashes; ALTER TABLE inbox DROP COLUMN stuck_crashes;";
+  "DROP INDEX IF EXISTS inbox_lanes; ALTER TABLE inbox DROP COLUMN crashes; ALTER TABLE inbox DROP COLUMN stuck_crashes;";
 /** The provider refusal count (`addProviderRefusals`), undone (the unexpected-end count's first): its three `inbox` columns. */
 export const REVERSE_PROVIDER_REFUSALS = `${REVERSE_CRASH_COUNTS} ALTER TABLE inbox DROP COLUMN refusal; ALTER TABLE inbox DROP COLUMN refusals; ALTER TABLE inbox DROP COLUMN stuck_at;`;
 /** Migration 74's cut count, undone (the refusal count's first): the `inbox` column. */

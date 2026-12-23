@@ -7,6 +7,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { ScheduleStore } from "./scheduleStore";
 import { TaskEventStore } from "./taskEventStore";
+import { TaskStore } from "./taskRecords";
 
 function seekPlans<T>(db: Database.Database, table: string, read: () => T) {
   const prototype = Object.getPrototypeOf(db.prepare("SELECT 1")) as {
@@ -202,6 +203,47 @@ it("checks for a captain stop through only the stop-line index", () => {
       data: { startPolicy: "on-request" },
     });
     expect(idleRead()).toEqual([false, at]);
+  } finally {
+    db.close();
+  }
+});
+
+// INA-462: the presentation pass asks this of each live task with an open
+// request, so each answer seeks the parent's children and never scans the tasks.
+it("finds a task's first child activity after a request through the parent index", () => {
+  const db = freshDatabase();
+  try {
+    const clock = { now: 1_000 };
+    const tasks = new TaskService({ db, now: () => clock.now });
+    seedTask(tasks, { id: "parent", title: "Ship the export", status: "running" });
+    const child = (id: string, at: number, status: "queued" | "running") => {
+      clock.now = at;
+      seedTask(tasks, { id, title: `Part ${id}`, status, parentId: "parent" });
+    };
+    child("before", 2_000, "queued");
+    child("after", 5_000, "queued");
+    const store = new TaskStore(db);
+    const { result, plans } = seekPlans(db, "tasks", () => [
+      store.firstChildActivityAfter("parent", 3_000),
+      store.firstChildActivityAfter("parent", 5_000),
+      store.firstChildActivityAfter("before", 0),
+    ]);
+    expect(result).toEqual([5_000, undefined, undefined]);
+    // A child filed before the request and started after it counts from its start.
+    clock.now = 4_000;
+    tasks.starts.dispatch("before", {
+      workspace: { repoDir: "/work", worktreeDir: "/work", branch: "inf/part" },
+      accountId: null,
+      assignee: "crewmate",
+    });
+    expect(store.firstChildActivityAfter("parent", 3_000)).toBe(4_000);
+    expect(plans).toHaveLength(3);
+    // The MIN over the two halves is a step of its own, over no table.
+    for (const plan of plans)
+      expect(plan.filter((step) => /^(SCAN|SEARCH) (?!\(subquery)/.test(step))).toEqual([
+        expect.stringMatching(/^SEARCH \w+ USING INDEX tasks_parent_status \(parent_id=\?\)$/),
+        expect.stringMatching(/^SEARCH \w+ USING INDEX tasks_parent_status \(parent_id=\?\)$/),
+      ]);
   } finally {
     db.close();
   }

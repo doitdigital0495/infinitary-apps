@@ -263,9 +263,9 @@ type RoutingRow = {
   served: string | null;
   at: number;
   /**
-   * `latestChosenSlots` only: the facts' named flag, as SQLite reads a JSON
-   * boolean; a row from before it was written reads its selection's
-   * `named`, and one with neither is null.
+   * The facts' named flag, as SQLite reads a JSON boolean; a row from
+   * before it was written reads its selection's `named`, and one with
+   * neither is null. Absent from a read that leaves the facts unparsed.
    */
   named?: number | null;
 };
@@ -349,8 +349,9 @@ function fromRoutingRow(row: RoutingRow): RoutingDecision {
 const SORT_COLUMNS = `id, task_id, wake, verdict, summary, at, rule, card_id, model, prompt_sha,
   tools_sha, steered, wake_kind, missed_escalation, missed_note, missed_at, facts_json`;
 
-// `named` reads as `latestChosenSlots` reads it, so a routing row says whether
-// the model its task named was the one routing resolved and chose.
+// `named` says whether the model its task named was the one routing resolved
+// and chose. It parses the row's saved facts, which run past 100 KB each, so
+// a read over many tasks leaves it out (`latestChosenSlots`, INA-462).
 const ROUTING_COLUMNS = `id, task_id, provider, model, bucket, rule, served, at,
   COALESCE(json_extract(facts_json, '$.named'),
     json_extract(facts_json, '$.selection.decidedBy') = 'named') AS named`;
@@ -592,17 +593,16 @@ export class DecisionStore {
 
   /**
    * Each task's newest routing decision that chose a model (by `at`, then
-   * id) - the board's slot facts and a reopen's choice - seeking once per
-   * task rather than reading its history. A task none chose for is absent.
+   * id) - the board's slot facts - seeking once per task rather than reading
+   * its history, and never its saved facts, so it does not say whether the
+   * model was `named` (`latestChosen` does). A task none chose for is absent.
    */
-  latestChosenSlots(taskIds: readonly string[]): RoutingDecision[] {
+  latestChosenSlots(taskIds: readonly string[]): Omit<RoutingDecision, "named">[] {
     if (taskIds.length === 0) return [];
     const rows = prepared(
       this.db,
       `SELECT latest.id, latest.task_id, latest.provider, latest.model, latest.bucket,
-         latest.rule, latest.served, latest.at,
-         COALESCE(json_extract(latest.facts_json, '$.named'),
-           json_extract(latest.facts_json, '$.selection.decidedBy') = 'named') AS named
+         latest.rule, latest.served, latest.at
        FROM json_each(?) AS asked CROSS JOIN decisions AS latest
        WHERE latest.id = (
          SELECT id FROM decisions WHERE kind = 'routing' AND task_id = asked.value
@@ -610,6 +610,21 @@ export class DecisionStore {
        )`,
     ).all(JSON.stringify(taskIds)) as RoutingRow[];
     return rows.map(fromRoutingRow);
+  }
+
+  /**
+   * The row `latestChosenSlots` answers for one task, with whether its model
+   * was the one the task named: a reopen's choice. Undefined when none chose.
+   */
+  latestChosen(taskId: string): RoutingDecision | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT ${ROUTING_COLUMNS} FROM decisions
+       WHERE kind = 'routing' AND task_id = ? AND provider IS NOT NULL
+       ORDER BY at DESC, id DESC LIMIT 1`,
+    ).get(taskId) as RoutingRow | undefined;
+    return row ? fromRoutingRow(row) : undefined;
   }
 
   /**

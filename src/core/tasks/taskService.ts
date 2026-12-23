@@ -23,6 +23,7 @@ import type { TaskTime } from "@shared/taskTime";
 import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
+import { BatchedReads } from "../storage/batchedReads";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -433,6 +434,7 @@ export class TaskService {
       facts: new Map(),
       attributions: new Map(),
       originEvents: new Map(),
+      reportWaits: new BatchedReads(),
     };
     try {
       return run();

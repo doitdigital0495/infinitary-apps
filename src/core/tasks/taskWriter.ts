@@ -4,12 +4,14 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { TaskTime } from "@shared/taskTime";
 import { askedFromTheCommand, THROUGH_THE_COMMAND } from "../askedFromTheCommand";
 import { AskStore } from "../storage/askStore";
+import type { BatchedReads } from "../storage/batchedReads";
 import { currentChange, placeStories, storyLedgers } from "../storage/changeProjection";
 import type { AppDatabase } from "../storage/db";
 import { ProjectStore } from "../storage/projectStore";
 import {
   type AskAttribution,
   type InsertTaskEvent,
+  type ReportWait,
   type TaskConcern,
   type TaskConcernRelation,
   type TaskEvent,
@@ -175,6 +177,8 @@ export class TaskWriter {
         attributions: Map<string, AskAttribution[]>;
         /** Each task's origin events, read ahead for the thread walk. */
         originEvents: Map<string, TaskEvent[]>;
+        /** The active tasks' newest reports, for `TaskTurns.newestReportWait`. */
+        reportWaits: BatchedReads<ReportWait | null>;
       }
     | undefined;
   readonly events: TaskEventStore;
