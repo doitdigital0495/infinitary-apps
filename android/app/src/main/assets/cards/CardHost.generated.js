@@ -77337,98 +77337,439 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${user} · ${workspace}`;
   }
-  function integrationsClickUpActionChange() {
+  function integrationsClickUpAddChecklistItem() {
     switch (currentLanguage()) {
       case "ar":
-        return `تغيير ClickUp`;
+        return `إضافة عنصر إلى قائمة تحقق`;
       case "de":
-        return `ClickUp ändern`;
+        return `Einen Checklistenpunkt hinzufügen`;
       case "es":
-        return `Cambiar ClickUp`;
+        return `Añadir un punto a una lista de comprobación`;
       case "fr":
-        return `Modifier ClickUp`;
+        return `Ajouter un élément à une checklist`;
       case "ja":
-        return `ClickUp を変更`;
+        return `チェックリストに項目を追加`;
       case "ko":
-        return `ClickUp 변경`;
+        return `체크리스트 항목 추가`;
       case "pt-BR":
-        return `Alterar o ClickUp`;
+        return `Adicionar um item a uma checklist`;
       case "ru":
-        return `Изменить ClickUp`;
+        return `Добавить пункт чек-листа`;
       case "vi":
-        return `Thay đổi ClickUp`;
+        return `Thêm mục vào danh sách kiểm tra`;
       case "zh-Hans":
-        return `更改 ClickUp`;
+        return `添加清单项`;
       case "zh-Hant":
-        return `變更 ClickUp`;
+        return `新增檢查清單項目`;
       case "en-XA":
-        return `[Çĥáñĝé ÇļîçķÛþ ~~~~~]`;
+        return `[Åðð á çĥéçķļîšţ îţéɱ ~~~~~~~]`;
       case "ar-XB":
-        return `‮Change ClickUp‬`;
+        return `‮Add a checklist item‬`;
     }
-    return `Change ClickUp`;
+    return `Add a checklist item`;
   }
-  function integrationsClickUpActionComment() {
+  function integrationsClickUpAddDependency() {
     switch (currentLanguage()) {
       case "ar":
-        return `التعليق في ClickUp`;
+        return `جعل مهمة تنتظر أخرى`;
       case "de":
-        return `In ClickUp kommentieren`;
+        return `Eine Aufgabe auf eine andere warten lassen`;
       case "es":
-        return `Comentar en ClickUp`;
+        return `Hacer que una tarea espere a otra`;
       case "fr":
-        return `Commenter dans ClickUp`;
+        return `Faire attendre une tâche après une autre`;
       case "ja":
-        return `ClickUp にコメント`;
+        return `タスクを別のタスク待ちにする`;
       case "ko":
-        return `ClickUp에 댓글 달기`;
+        return `작업이 다른 작업을 기다리게 하기`;
       case "pt-BR":
-        return `Comentar no ClickUp`;
+        return `Fazer uma tarefa esperar por outra`;
       case "ru":
-        return `Комментировать в ClickUp`;
+        return `Сделать задачу зависимой от другой`;
       case "vi":
-        return `Bình luận trong ClickUp`;
+        return `Cho tác vụ chờ tác vụ khác`;
       case "zh-Hans":
-        return `在 ClickUp 中评论`;
+        return `让任务等待另一个任务`;
       case "zh-Hant":
-        return `在 ClickUp 中留言`;
+        return `讓任務等待另一個任務`;
       case "en-XA":
-        return `[Çöɱɱéñţ îñ ÇļîçķÛþ ~~~~~~]`;
+        return `[Ṁáķé á ţášķ ŵáîţ öñ áñöţĥéŕ ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Comment in ClickUp‬`;
+        return `‮Make a task wait on another‬`;
     }
-    return `Comment in ClickUp`;
+    return `Make a task wait on another`;
   }
-  function integrationsClickUpActionRead() {
+  function integrationsClickUpAddTag() {
     switch (currentLanguage()) {
       case "ar":
-        return `قراءة ClickUp`;
+        return `إضافة وسم إلى مهمة`;
       case "de":
-        return `ClickUp lesen`;
+        return `Einen Tag zu einer Aufgabe hinzufügen`;
       case "es":
-        return `Leer ClickUp`;
+        return `Añadir una etiqueta a una tarea`;
       case "fr":
-        return `Lire ClickUp`;
+        return `Ajouter une étiquette à une tâche`;
       case "ja":
-        return `ClickUp を読み取る`;
+        return `タスクにタグを追加`;
       case "ko":
-        return `ClickUp 읽기`;
+        return `작업에 태그 추가`;
       case "pt-BR":
-        return `Ler o ClickUp`;
+        return `Adicionar uma etiqueta a uma tarefa`;
       case "ru":
-        return `Прочитать ClickUp`;
+        return `Добавить метку к задаче`;
       case "vi":
-        return `Đọc ClickUp`;
+        return `Thêm nhãn vào tác vụ`;
       case "zh-Hans":
-        return `读取 ClickUp`;
+        return `为任务添加标签`;
       case "zh-Hant":
-        return `讀取 ClickUp`;
+        return `為任務加上標籤`;
       case "en-XA":
-        return `[Ŕéáð ÇļîçķÛþ ~~~~]`;
+        return `[Åðð á ţáĝ ţö á ţášķ ~~~~~~~]`;
       case "ar-XB":
-        return `‮Read ClickUp‬`;
+        return `‮Add a tag to a task‬`;
     }
-    return `Read ClickUp`;
+    return `Add a tag to a task`;
+  }
+  function integrationsClickUpAddTaskToList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة مهمة إلى قائمة أخرى`;
+      case "de":
+        return `Eine Aufgabe zu einer weiteren Liste hinzufügen`;
+      case "es":
+        return `Añadir una tarea a otra lista`;
+      case "fr":
+        return `Ajouter une tâche à une autre liste`;
+      case "ja":
+        return `タスクを別のリストにも追加`;
+      case "ko":
+        return `작업을 다른 리스트에도 추가`;
+      case "pt-BR":
+        return `Adicionar uma tarefa a outra lista`;
+      case "ru":
+        return `Добавить задачу ещё в один список`;
+      case "vi":
+        return `Thêm tác vụ vào danh sách khác`;
+      case "zh-Hans":
+        return `将任务添加到另一个列表`;
+      case "zh-Hant":
+        return `將任務加入另一個清單`;
+      case "en-XA":
+        return `[Åðð á ţášķ ţö áñöţĥéŕ Ļîšţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a task to another List‬`;
+    }
+    return `Add a task to another List`;
+  }
+  function integrationsClickUpAppendDocPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإضافة إلى صفحة في مستند`;
+      case "de":
+        return `Eine Doc-Seite ergänzen`;
+      case "es":
+        return `Añadir texto a una página de un Doc`;
+      case "fr":
+        return `Compléter une page d’un Doc`;
+      case "ja":
+        return `ドキュメントのページに追記`;
+      case "ko":
+        return `문서 페이지에 덧붙이기`;
+      case "pt-BR":
+        return `Acrescentar a uma página de um Doc`;
+      case "ru":
+        return `Дополнить страницу документа`;
+      case "vi":
+        return `Viết thêm vào trang tài liệu`;
+      case "zh-Hans":
+        return `补充文档页面`;
+      case "zh-Hant":
+        return `補充文件頁面`;
+      case "en-XA":
+        return `[Åðð ţö á Ðöç þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Add to a Doc page‬`;
+    }
+    return `Add to a Doc page`;
+  }
+  function integrationsClickUpAppendListDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإضافة إلى وصف قائمة`;
+      case "de":
+        return `Beschreibung einer Liste ergänzen`;
+      case "es":
+        return `Añadir a la descripción de una lista`;
+      case "fr":
+        return `Compléter la description d’une liste`;
+      case "ja":
+        return `リストの説明に追記`;
+      case "ko":
+        return `리스트 설명에 덧붙이기`;
+      case "pt-BR":
+        return `Acrescentar à descrição de uma lista`;
+      case "ru":
+        return `Дополнить описание списка`;
+      case "vi":
+        return `Viết thêm vào mô tả danh sách`;
+      case "zh-Hans":
+        return `补充列表的说明`;
+      case "zh-Hant":
+        return `補充清單的說明`;
+      case "en-XA":
+        return `[Åðð ţö á Ļîšţ'š ðéšçŕîþţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add to a List's description‬`;
+    }
+    return `Add to a List's description`;
+  }
+  function integrationsClickUpAppendTaskDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإضافة إلى وصف مهمة`;
+      case "de":
+        return `Beschreibung einer Aufgabe ergänzen`;
+      case "es":
+        return `Añadir a la descripción de una tarea`;
+      case "fr":
+        return `Compléter la description d’une tâche`;
+      case "ja":
+        return `タスクの説明に追記`;
+      case "ko":
+        return `작업 설명에 덧붙이기`;
+      case "pt-BR":
+        return `Acrescentar à descrição de uma tarefa`;
+      case "ru":
+        return `Дополнить описание задачи`;
+      case "vi":
+        return `Viết thêm vào mô tả tác vụ`;
+      case "zh-Hans":
+        return `补充任务的说明`;
+      case "zh-Hant":
+        return `補充任務的說明`;
+      case "en-XA":
+        return `[Åðð ţö á ţášķ'š ðéšçŕîþţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add to a task's description‬`;
+    }
+    return `Add to a task's description`;
+  }
+  function integrationsClickUpArchiveTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أرشفة مهمة`;
+      case "de":
+        return `Eine Aufgabe archivieren`;
+      case "es":
+        return `Archivar una tarea`;
+      case "fr":
+        return `Archiver une tâche`;
+      case "ja":
+        return `タスクをアーカイブ`;
+      case "ko":
+        return `작업 보관`;
+      case "pt-BR":
+        return `Arquivar uma tarefa`;
+      case "ru":
+        return `Архивировать задачу`;
+      case "vi":
+        return `Lưu trữ tác vụ`;
+      case "zh-Hans":
+        return `归档任务`;
+      case "zh-Hant":
+        return `封存任務`;
+      case "en-XA":
+        return `[Åŕçĥîṽé á ţášķ ~~~~~]`;
+      case "ar-XB":
+        return `‮Archive a task‬`;
+    }
+    return `Archive a task`;
+  }
+  function integrationsClickUpAssignComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إسناد تعليق إلى شخص`;
+      case "de":
+        return `Einen Kommentar zuweisen`;
+      case "es":
+        return `Asignar un comentario a alguien`;
+      case "fr":
+        return `Attribuer un commentaire à quelqu’un`;
+      case "ja":
+        return `コメントを誰かに割り当てる`;
+      case "ko":
+        return `댓글을 누군가에게 할당`;
+      case "pt-BR":
+        return `Atribuir um comentário a alguém`;
+      case "ru":
+        return `Назначить комментарий кому-нибудь`;
+      case "vi":
+        return `Giao bình luận cho ai đó`;
+      case "zh-Hans":
+        return `将评论分配给某人`;
+      case "zh-Hant":
+        return `將留言指派給某人`;
+      case "en-XA":
+        return `[Åššîĝñ á çöɱɱéñţ ţö šöɱéöñé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Assign a comment to someone‬`;
+    }
+    return `Assign a comment to someone`;
+  }
+  function integrationsClickUpAttachFileToTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرفاق ملف بمهمة`;
+      case "de":
+        return `Eine Datei an eine Aufgabe anhängen`;
+      case "es":
+        return `Adjuntar un archivo a una tarea`;
+      case "fr":
+        return `Joindre un fichier à une tâche`;
+      case "ja":
+        return `タスクにファイルを添付`;
+      case "ko":
+        return `작업에 파일 첨부`;
+      case "pt-BR":
+        return `Anexar um arquivo a uma tarefa`;
+      case "ru":
+        return `Прикрепить файл к задаче`;
+      case "vi":
+        return `Đính kèm tệp vào tác vụ`;
+      case "zh-Hans":
+        return `为任务附加文件`;
+      case "zh-Hant":
+        return `為任務附加檔案`;
+      case "en-XA":
+        return `[Åţţáçĥ á ƒîļé ţö á ţášķ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Attach a file to a task‬`;
+    }
+    return `Attach a file to a task`;
+  }
+  function integrationsClickUpClearCustomField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إفراغ حقل مخصص`;
+      case "de":
+        return `Ein benutzerdefiniertes Feld leeren`;
+      case "es":
+        return `Vaciar un campo personalizado`;
+      case "fr":
+        return `Vider un champ personnalisé`;
+      case "ja":
+        return `カスタムフィールドを空にする`;
+      case "ko":
+        return `사용자 지정 필드 비우기`;
+      case "pt-BR":
+        return `Limpar um campo personalizado`;
+      case "ru":
+        return `Очистить настраиваемое поле`;
+      case "vi":
+        return `Xóa trống trường tùy chỉnh`;
+      case "zh-Hans":
+        return `清空自定义字段`;
+      case "zh-Hant":
+        return `清空自訂欄位`;
+      case "en-XA":
+        return `[Çļéáŕ á çûšţöɱ ƒîéļð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Clear a custom field‬`;
+    }
+    return `Clear a custom field`;
+  }
+  function integrationsClickUpCommentOnList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق على قائمة`;
+      case "de":
+        return `Eine Liste kommentieren`;
+      case "es":
+        return `Comentar una lista`;
+      case "fr":
+        return `Commenter une liste`;
+      case "ja":
+        return `リストにコメント`;
+      case "ko":
+        return `리스트에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar em uma lista`;
+      case "ru":
+        return `Оставить комментарий к списку`;
+      case "vi":
+        return `Bình luận về danh sách`;
+      case "zh-Hans":
+        return `评论列表`;
+      case "zh-Hant":
+        return `在清單留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ öñ á Ļîšţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment on a List‬`;
+    }
+    return `Comment on a List`;
+  }
+  function integrationsClickUpCommentOnTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق على مهمة`;
+      case "de":
+        return `Eine Aufgabe kommentieren`;
+      case "es":
+        return `Comentar una tarea`;
+      case "fr":
+        return `Commenter une tâche`;
+      case "ja":
+        return `タスクにコメント`;
+      case "ko":
+        return `작업에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar em uma tarefa`;
+      case "ru":
+        return `Оставить комментарий к задаче`;
+      case "vi":
+        return `Bình luận về tác vụ`;
+      case "zh-Hans":
+        return `评论任务`;
+      case "zh-Hant":
+        return `在任務留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ öñ á ţášķ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment on a task‬`;
+    }
+    return `Comment on a task`;
+  }
+  function integrationsClickUpCommentOnView() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليق في عرض محادثة`;
+      case "de":
+        return `In einer Chat-Ansicht kommentieren`;
+      case "es":
+        return `Comentar en una vista de chat`;
+      case "fr":
+        return `Commenter dans une vue de chat`;
+      case "ja":
+        return `チャットビューにコメント`;
+      case "ko":
+        return `채팅 보기에 댓글 달기`;
+      case "pt-BR":
+        return `Comentar em uma visualização de chat`;
+      case "ru":
+        return `Оставить комментарий в представлении чата`;
+      case "vi":
+        return `Bình luận trong chế độ xem trò chuyện`;
+      case "zh-Hans":
+        return `在聊天视图中评论`;
+      case "zh-Hant":
+        return `在聊天檢視中留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţ îñ á çĥáţ ṽîéŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Comment in a chat view‬`;
+    }
+    return `Comment in a chat view`;
   }
   function integrationsClickUpConnect() {
     switch (currentLanguage()) {
@@ -77460,6 +77801,502 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Connect ClickUp‬`;
     }
     return `Connect ClickUp`;
+  }
+  function integrationsClickUpCreateChecklist() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء قائمة تحقق`;
+      case "de":
+        return `Eine Checkliste erstellen`;
+      case "es":
+        return `Crear una lista de comprobación`;
+      case "fr":
+        return `Créer une checklist`;
+      case "ja":
+        return `チェックリストを作成`;
+      case "ko":
+        return `체크리스트 만들기`;
+      case "pt-BR":
+        return `Criar uma checklist`;
+      case "ru":
+        return `Создать чек-лист`;
+      case "vi":
+        return `Tạo danh sách kiểm tra`;
+      case "zh-Hans":
+        return `创建清单`;
+      case "zh-Hant":
+        return `建立檢查清單`;
+      case "en-XA":
+        return `[Çŕéáţé á çĥéçķļîšţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a checklist‬`;
+    }
+    return `Create a checklist`;
+  }
+  function integrationsClickUpCreateDoc() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مستند`;
+      case "de":
+        return `Ein Doc erstellen`;
+      case "es":
+        return `Crear un Doc`;
+      case "fr":
+        return `Créer un Doc`;
+      case "ja":
+        return `ドキュメントを作成`;
+      case "ko":
+        return `문서 만들기`;
+      case "pt-BR":
+        return `Criar um Doc`;
+      case "ru":
+        return `Создать документ`;
+      case "vi":
+        return `Tạo tài liệu`;
+      case "zh-Hans":
+        return `创建文档`;
+      case "zh-Hant":
+        return `建立文件`;
+      case "en-XA":
+        return `[Çŕéáţé á Ðöç ~~~~]`;
+      case "ar-XB":
+        return `‮Create a Doc‬`;
+    }
+    return `Create a Doc`;
+  }
+  function integrationsClickUpCreateDocPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء صفحة في مستند`;
+      case "de":
+        return `Eine Doc-Seite erstellen`;
+      case "es":
+        return `Crear una página en un Doc`;
+      case "fr":
+        return `Créer une page dans un Doc`;
+      case "ja":
+        return `ドキュメントにページを作成`;
+      case "ko":
+        return `문서 페이지 만들기`;
+      case "pt-BR":
+        return `Criar uma página em um Doc`;
+      case "ru":
+        return `Создать страницу документа`;
+      case "vi":
+        return `Tạo trang tài liệu`;
+      case "zh-Hans":
+        return `创建文档页面`;
+      case "zh-Hant":
+        return `建立文件頁面`;
+      case "en-XA":
+        return `[Çŕéáţé á Ðöç þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a Doc page‬`;
+    }
+    return `Create a Doc page`;
+  }
+  function integrationsClickUpCreateFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مجلد`;
+      case "de":
+        return `Einen Ordner erstellen`;
+      case "es":
+        return `Crear una carpeta`;
+      case "fr":
+        return `Créer un dossier`;
+      case "ja":
+        return `フォルダを作成`;
+      case "ko":
+        return `폴더 만들기`;
+      case "pt-BR":
+        return `Criar uma pasta`;
+      case "ru":
+        return `Создать папку`;
+      case "vi":
+        return `Tạo thư mục`;
+      case "zh-Hans":
+        return `创建文件夹`;
+      case "zh-Hant":
+        return `建立資料夾`;
+      case "en-XA":
+        return `[Çŕéáţé á ƒöļðéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Create a folder‬`;
+    }
+    return `Create a folder`;
+  }
+  function integrationsClickUpCreateList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء قائمة`;
+      case "de":
+        return `Eine Liste erstellen`;
+      case "es":
+        return `Crear una lista`;
+      case "fr":
+        return `Créer une liste`;
+      case "ja":
+        return `リストを作成`;
+      case "ko":
+        return `리스트 만들기`;
+      case "pt-BR":
+        return `Criar uma lista`;
+      case "ru":
+        return `Создать список`;
+      case "vi":
+        return `Tạo danh sách`;
+      case "zh-Hans":
+        return `创建列表`;
+      case "zh-Hant":
+        return `建立清單`;
+      case "en-XA":
+        return `[Çŕéáţé á Ļîšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Create a List‬`;
+    }
+    return `Create a List`;
+  }
+  function integrationsClickUpCreateSpaceTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء وسم في مساحة`;
+      case "de":
+        return `Einen Tag in einem Space erstellen`;
+      case "es":
+        return `Crear una etiqueta en un Space`;
+      case "fr":
+        return `Créer une étiquette dans un Space`;
+      case "ja":
+        return `スペースにタグを作成`;
+      case "ko":
+        return `스페이스에 태그 만들기`;
+      case "pt-BR":
+        return `Criar uma etiqueta em um Space`;
+      case "ru":
+        return `Создать метку в Space`;
+      case "vi":
+        return `Tạo nhãn trong Space`;
+      case "zh-Hans":
+        return `在空间中创建标签`;
+      case "zh-Hant":
+        return `在空間中建立標籤`;
+      case "en-XA":
+        return `[Çŕéáţé á ţáĝ îñ á Šþáçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a tag in a Space‬`;
+    }
+    return `Create a tag in a Space`;
+  }
+  function integrationsClickUpCreateSubtask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مهمة فرعية`;
+      case "de":
+        return `Eine Unteraufgabe erstellen`;
+      case "es":
+        return `Crear una subtarea`;
+      case "fr":
+        return `Créer une sous-tâche`;
+      case "ja":
+        return `サブタスクを作成`;
+      case "ko":
+        return `하위 작업 만들기`;
+      case "pt-BR":
+        return `Criar uma subtarefa`;
+      case "ru":
+        return `Создать подзадачу`;
+      case "vi":
+        return `Tạo tác vụ con`;
+      case "zh-Hans":
+        return `创建子任务`;
+      case "zh-Hant":
+        return `建立子任務`;
+      case "en-XA":
+        return `[Çŕéáţé á šûƀţášķ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a subtask‬`;
+    }
+    return `Create a subtask`;
+  }
+  function integrationsClickUpCreateTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مهمة`;
+      case "de":
+        return `Eine Aufgabe erstellen`;
+      case "es":
+        return `Crear una tarea`;
+      case "fr":
+        return `Créer une tâche`;
+      case "ja":
+        return `タスクを作成`;
+      case "ko":
+        return `작업 만들기`;
+      case "pt-BR":
+        return `Criar uma tarefa`;
+      case "ru":
+        return `Создать задачу`;
+      case "vi":
+        return `Tạo tác vụ`;
+      case "zh-Hans":
+        return `创建任务`;
+      case "zh-Hant":
+        return `建立任務`;
+      case "en-XA":
+        return `[Çŕéáţé á ţášķ ~~~~~]`;
+      case "ar-XB":
+        return `‮Create a task‬`;
+    }
+    return `Create a task`;
+  }
+  function integrationsClickUpCreateTaskFromTemplate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء مهمة من قالب`;
+      case "de":
+        return `Eine Aufgabe aus einer Vorlage erstellen`;
+      case "es":
+        return `Crear una tarea desde una plantilla`;
+      case "fr":
+        return `Créer une tâche à partir d’un modèle`;
+      case "ja":
+        return `テンプレートからタスクを作成`;
+      case "ko":
+        return `템플릿으로 작업 만들기`;
+      case "pt-BR":
+        return `Criar uma tarefa a partir de um modelo`;
+      case "ru":
+        return `Создать задачу по шаблону`;
+      case "vi":
+        return `Tạo tác vụ từ mẫu`;
+      case "zh-Hans":
+        return `从模板创建任务`;
+      case "zh-Hant":
+        return `從範本建立任務`;
+      case "en-XA":
+        return `[Çŕéáţé á ţášķ ƒŕöɱ á ţéɱþļáţé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create a task from a template‬`;
+    }
+    return `Create a task from a template`;
+  }
+  function integrationsClickUpCreateTimeEntry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل وقت`;
+      case "de":
+        return `Zeit erfassen`;
+      case "es":
+        return `Registrar tiempo`;
+      case "fr":
+        return `Enregistrer du temps`;
+      case "ja":
+        return `作業時間を記録`;
+      case "ko":
+        return `시간 기록하기`;
+      case "pt-BR":
+        return `Registrar tempo`;
+      case "ru":
+        return `Записать время`;
+      case "vi":
+        return `Ghi thời gian`;
+      case "zh-Hans":
+        return `记录时间`;
+      case "zh-Hant":
+        return `記錄時間`;
+      case "en-XA":
+        return `[Ŕéçöŕð ţîɱé ~~~~]`;
+      case "ar-XB":
+        return `‮Record time‬`;
+    }
+    return `Record time`;
+  }
+  function integrationsClickUpDeleteChecklist() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف قائمة تحقق`;
+      case "de":
+        return `Eine Checkliste löschen`;
+      case "es":
+        return `Eliminar una lista de comprobación`;
+      case "fr":
+        return `Supprimer une checklist`;
+      case "ja":
+        return `チェックリストを削除`;
+      case "ko":
+        return `체크리스트 삭제`;
+      case "pt-BR":
+        return `Excluir uma checklist`;
+      case "ru":
+        return `Удалить чек-лист`;
+      case "vi":
+        return `Xóa danh sách kiểm tra`;
+      case "zh-Hans":
+        return `删除清单`;
+      case "zh-Hant":
+        return `刪除檢查清單`;
+      case "en-XA":
+        return `[Ðéļéţé á çĥéçķļîšţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a checklist‬`;
+    }
+    return `Delete a checklist`;
+  }
+  function integrationsClickUpDeleteChecklistItem() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف عنصر من قائمة تحقق`;
+      case "de":
+        return `Einen Checklistenpunkt löschen`;
+      case "es":
+        return `Eliminar un punto de una lista de comprobación`;
+      case "fr":
+        return `Supprimer un élément de checklist`;
+      case "ja":
+        return `チェックリストの項目を削除`;
+      case "ko":
+        return `체크리스트 항목 삭제`;
+      case "pt-BR":
+        return `Excluir um item de uma checklist`;
+      case "ru":
+        return `Удалить пункт чек-листа`;
+      case "vi":
+        return `Xóa mục khỏi danh sách kiểm tra`;
+      case "zh-Hans":
+        return `删除清单项`;
+      case "zh-Hant":
+        return `刪除檢查清單項目`;
+      case "en-XA":
+        return `[Ðéļéţé á çĥéçķļîšţ îţéɱ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a checklist item‬`;
+    }
+    return `Delete a checklist item`;
+  }
+  function integrationsClickUpDeleteTimeEntry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حذف إدخال وقت`;
+      case "de":
+        return `Einen Zeiteintrag löschen`;
+      case "es":
+        return `Eliminar un registro de tiempo`;
+      case "fr":
+        return `Supprimer une saisie de temps`;
+      case "ja":
+        return `作業時間の記録を削除`;
+      case "ko":
+        return `시간 기록 삭제`;
+      case "pt-BR":
+        return `Excluir um registro de tempo`;
+      case "ru":
+        return `Удалить запись времени`;
+      case "vi":
+        return `Xóa mục thời gian`;
+      case "zh-Hans":
+        return `删除时间记录`;
+      case "zh-Hant":
+        return `刪除時間記錄`;
+      case "en-XA":
+        return `[Ðéļéţé á ţîɱé éñţŕý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Delete a time entry‬`;
+    }
+    return `Delete a time entry`;
+  }
+  function integrationsClickUpEditChatMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل إحدى رسائلك في المحادثة`;
+      case "de":
+        return `Eine eigene Chat-Nachricht bearbeiten`;
+      case "es":
+        return `Editar uno de tus mensajes de chat`;
+      case "fr":
+        return `Modifier un de vos messages de chat`;
+      case "ja":
+        return `自分のチャットメッセージを編集`;
+      case "ko":
+        return `내 채팅 메시지 편집`;
+      case "pt-BR":
+        return `Editar uma das suas mensagens de chat`;
+      case "ru":
+        return `Изменить своё сообщение в чате`;
+      case "vi":
+        return `Sửa tin nhắn trò chuyện của bạn`;
+      case "zh-Hans":
+        return `编辑你的聊天消息`;
+      case "zh-Hant":
+        return `編輯你的聊天訊息`;
+      case "en-XA":
+        return `[Éðîţ öñé öƒ ýöûŕ çĥáţ ɱéššáĝéš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edit one of your chat messages‬`;
+    }
+    return `Edit one of your chat messages`;
+  }
+  function integrationsClickUpEditChecklistItem() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل عنصر في قائمة تحقق`;
+      case "de":
+        return `Einen Checklistenpunkt bearbeiten`;
+      case "es":
+        return `Editar un punto de una lista de comprobación`;
+      case "fr":
+        return `Modifier un élément de checklist`;
+      case "ja":
+        return `チェックリストの項目を編集`;
+      case "ko":
+        return `체크리스트 항목 편집`;
+      case "pt-BR":
+        return `Editar um item de uma checklist`;
+      case "ru":
+        return `Изменить пункт чек-листа`;
+      case "vi":
+        return `Sửa mục trong danh sách kiểm tra`;
+      case "zh-Hans":
+        return `编辑清单项`;
+      case "zh-Hant":
+        return `編輯檢查清單項目`;
+      case "en-XA":
+        return `[Éðîţ á çĥéçķļîšţ îţéɱ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edit a checklist item‬`;
+    }
+    return `Edit a checklist item`;
+  }
+  function integrationsClickUpEditComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعديل أحد تعليقاتك`;
+      case "de":
+        return `Einen eigenen Kommentar bearbeiten`;
+      case "es":
+        return `Editar uno de tus comentarios`;
+      case "fr":
+        return `Modifier un de vos commentaires`;
+      case "ja":
+        return `自分のコメントを編集`;
+      case "ko":
+        return `내 댓글 편집`;
+      case "pt-BR":
+        return `Editar um dos seus comentários`;
+      case "ru":
+        return `Изменить свой комментарий`;
+      case "vi":
+        return `Sửa bình luận của bạn`;
+      case "zh-Hans":
+        return `编辑你的评论`;
+      case "zh-Hant":
+        return `編輯你的留言`;
+      case "en-XA":
+        return `[Éðîţ öñé öƒ ýöûŕ çöɱɱéñţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Edit one of your comments‬`;
+    }
+    return `Edit one of your comments`;
   }
   function integrationsClickUpErrorBadToken() {
     switch (currentLanguage()) {
@@ -77679,6 +78516,2114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `ClickUp could not be reached.`;
   }
+  function integrationsClickUpFilterTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تصفية المهام في مساحة العمل`;
+      case "de":
+        return `Aufgaben im ganzen Workspace filtern`;
+      case "es":
+        return `Filtrar tareas de todo el espacio de trabajo`;
+      case "fr":
+        return `Filtrer les tâches de l’espace de travail`;
+      case "ja":
+        return `ワークスペース全体のタスクを絞り込む`;
+      case "ko":
+        return `워크스페이스 전체 작업 필터링`;
+      case "pt-BR":
+        return `Filtrar tarefas de todo o espaço de trabalho`;
+      case "ru":
+        return `Отобрать задачи рабочего пространства`;
+      case "vi":
+        return `Lọc tác vụ trong cả không gian làm việc`;
+      case "zh-Hans":
+        return `筛选整个工作区的任务`;
+      case "zh-Hant":
+        return `篩選整個工作區的任務`;
+      case "en-XA":
+        return `[Ƒîļţéŕ ţášķš áçŕöšš ţĥé ŵöŕķšþáçé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Filter tasks across the workspace‬`;
+    }
+    return `Filter tasks across the workspace`;
+  }
+  function integrationsClickUpGetChannel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة قناة محادثة`;
+      case "de":
+        return `Einen Chat-Kanal lesen`;
+      case "es":
+        return `Leer un canal de chat`;
+      case "fr":
+        return `Lire un canal de chat`;
+      case "ja":
+        return `チャットのチャンネルを読み取る`;
+      case "ko":
+        return `채팅 채널 읽기`;
+      case "pt-BR":
+        return `Ler um canal de chat`;
+      case "ru":
+        return `Прочитать сведения о канале чата`;
+      case "vi":
+        return `Đọc một kênh trò chuyện`;
+      case "zh-Hans":
+        return `读取聊天频道`;
+      case "zh-Hant":
+        return `讀取聊天頻道`;
+      case "en-XA":
+        return `[Ŕéáð á çĥáţ çĥáññéļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a chat channel‬`;
+    }
+    return `Read a chat channel`;
+  }
+  function integrationsClickUpGetCurrentUser() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة صاحب الحساب`;
+      case "de":
+        return `Eigenes Konto lesen`;
+      case "es":
+        return `Leer de quién es la cuenta`;
+      case "fr":
+        return `Lire à qui est le compte`;
+      case "ja":
+        return `アカウントの持ち主を読み取る`;
+      case "ko":
+        return `계정 소유자 읽기`;
+      case "pt-BR":
+        return `Ler de quem é a conta`;
+      case "ru":
+        return `Прочитать, чья это учётная запись`;
+      case "vi":
+        return `Đọc tài khoản này của ai`;
+      case "zh-Hans":
+        return `读取此账户的所有者`;
+      case "zh-Hant":
+        return `讀取此帳號的擁有者`;
+      case "en-XA":
+        return `[Ŕéáð ŵĥöšé áççöûñţ ţĥîš îš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read whose account this is‬`;
+    }
+    return `Read whose account this is`;
+  }
+  function integrationsClickUpGetDoc() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تفاصيل مستند`;
+      case "de":
+        return `Angaben zu einem Doc lesen`;
+      case "es":
+        return `Leer los datos de un Doc`;
+      case "fr":
+        return `Lire les détails d’un Doc`;
+      case "ja":
+        return `ドキュメントの詳細を読み取る`;
+      case "ko":
+        return `문서 세부 정보 읽기`;
+      case "pt-BR":
+        return `Ler os detalhes de um Doc`;
+      case "ru":
+        return `Прочитать сведения о документе`;
+      case "vi":
+        return `Đọc thông tin của tài liệu`;
+      case "zh-Hans":
+        return `读取文档的详细信息`;
+      case "zh-Hant":
+        return `讀取文件的詳細資訊`;
+      case "en-XA":
+        return `[Ŕéáð á Ðöç'š ðéţáîļš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a Doc's details‬`;
+    }
+    return `Read a Doc's details`;
+  }
+  function integrationsClickUpGetFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مجلد`;
+      case "de":
+        return `Einen Ordner lesen`;
+      case "es":
+        return `Leer una carpeta`;
+      case "fr":
+        return `Lire un dossier`;
+      case "ja":
+        return `フォルダを読み取る`;
+      case "ko":
+        return `폴더 읽기`;
+      case "pt-BR":
+        return `Ler uma pasta`;
+      case "ru":
+        return `Прочитать папку`;
+      case "vi":
+        return `Đọc một thư mục`;
+      case "zh-Hans":
+        return `读取文件夹`;
+      case "zh-Hant":
+        return `讀取資料夾`;
+      case "en-XA":
+        return `[Ŕéáð á ƒöļðéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Read a folder‬`;
+    }
+    return `Read a folder`;
+  }
+  function integrationsClickUpGetGoal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة هدف`;
+      case "de":
+        return `Ein Ziel lesen`;
+      case "es":
+        return `Leer un objetivo`;
+      case "fr":
+        return `Lire un objectif`;
+      case "ja":
+        return `目標を読み取る`;
+      case "ko":
+        return `목표 읽기`;
+      case "pt-BR":
+        return `Ler uma meta`;
+      case "ru":
+        return `Прочитать цель`;
+      case "vi":
+        return `Đọc một mục tiêu`;
+      case "zh-Hans":
+        return `读取目标`;
+      case "zh-Hant":
+        return `讀取目標`;
+      case "en-XA":
+        return `[Ŕéáð á ĝöáļ ~~~~]`;
+      case "ar-XB":
+        return `‮Read a goal‬`;
+    }
+    return `Read a goal`;
+  }
+  function integrationsClickUpGetList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة قائمة`;
+      case "de":
+        return `Eine Liste lesen`;
+      case "es":
+        return `Leer una lista`;
+      case "fr":
+        return `Lire une liste`;
+      case "ja":
+        return `リストを読み取る`;
+      case "ko":
+        return `리스트 읽기`;
+      case "pt-BR":
+        return `Ler uma lista`;
+      case "ru":
+        return `Прочитать список`;
+      case "vi":
+        return `Đọc một danh sách`;
+      case "zh-Hans":
+        return `读取列表`;
+      case "zh-Hant":
+        return `讀取清單`;
+      case "en-XA":
+        return `[Ŕéáð á Ļîšţ ~~~~]`;
+      case "ar-XB":
+        return `‮Read a List‬`;
+    }
+    return `Read a List`;
+  }
+  function integrationsClickUpGetRunningTimer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة المؤقت الجاري`;
+      case "de":
+        return `Den laufenden Timer lesen`;
+      case "es":
+        return `Leer el temporizador en marcha`;
+      case "fr":
+        return `Lire le minuteur en cours`;
+      case "ja":
+        return `動作中のタイマーを読み取る`;
+      case "ko":
+        return `실행 중인 타이머 읽기`;
+      case "pt-BR":
+        return `Ler o temporizador em andamento`;
+      case "ru":
+        return `Прочитать запущенный таймер`;
+      case "vi":
+        return `Đọc bộ đếm giờ đang chạy`;
+      case "zh-Hans":
+        return `读取正在运行的计时器`;
+      case "zh-Hant":
+        return `讀取執行中的計時器`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ŕûññîñĝ ţîɱéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the running timer‬`;
+    }
+    return `Read the running timer`;
+  }
+  function integrationsClickUpGetSpace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مساحة`;
+      case "de":
+        return `Einen Space lesen`;
+      case "es":
+        return `Leer un Space`;
+      case "fr":
+        return `Lire un Space`;
+      case "ja":
+        return `スペースを読み取る`;
+      case "ko":
+        return `스페이스 읽기`;
+      case "pt-BR":
+        return `Ler um Space`;
+      case "ru":
+        return `Прочитать Space`;
+      case "vi":
+        return `Đọc một Space`;
+      case "zh-Hans":
+        return `读取空间`;
+      case "zh-Hant":
+        return `讀取空間`;
+      case "en-XA":
+        return `[Ŕéáð á Šþáçé ~~~~]`;
+      case "ar-XB":
+        return `‮Read a Space‬`;
+    }
+    return `Read a Space`;
+  }
+  function integrationsClickUpGetTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة مهمة`;
+      case "de":
+        return `Eine Aufgabe lesen`;
+      case "es":
+        return `Leer una tarea`;
+      case "fr":
+        return `Lire une tâche`;
+      case "ja":
+        return `タスクを読み取る`;
+      case "ko":
+        return `작업 읽기`;
+      case "pt-BR":
+        return `Ler uma tarefa`;
+      case "ru":
+        return `Прочитать задачу`;
+      case "vi":
+        return `Đọc một tác vụ`;
+      case "zh-Hans":
+        return `读取任务`;
+      case "zh-Hant":
+        return `讀取任務`;
+      case "en-XA":
+        return `[Ŕéáð á ţášķ ~~~~]`;
+      case "ar-XB":
+        return `‮Read a task‬`;
+    }
+    return `Read a task`;
+  }
+  function integrationsClickUpGetTimeEntry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة إدخال وقت`;
+      case "de":
+        return `Einen Zeiteintrag lesen`;
+      case "es":
+        return `Leer un registro de tiempo`;
+      case "fr":
+        return `Lire une saisie de temps`;
+      case "ja":
+        return `作業時間の記録を読み取る`;
+      case "ko":
+        return `시간 기록 읽기`;
+      case "pt-BR":
+        return `Ler um registro de tempo`;
+      case "ru":
+        return `Прочитать запись времени`;
+      case "vi":
+        return `Đọc một mục thời gian`;
+      case "zh-Hans":
+        return `读取时间记录`;
+      case "zh-Hant":
+        return `讀取時間記錄`;
+      case "en-XA":
+        return `[Ŕéáð á ţîɱé éñţŕý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a time entry‬`;
+    }
+    return `Read a time entry`;
+  }
+  function integrationsClickUpGetTimeInStatus() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة وقت مهمة في كل حالة`;
+      case "de":
+        return `Zeit einer Aufgabe je Status lesen`;
+      case "es":
+        return `Leer cuánto lleva una tarea en cada estado`;
+      case "fr":
+        return `Lire le temps d’une tâche dans chaque statut`;
+      case "ja":
+        return `タスクの各ステータスの期間を読み取る`;
+      case "ko":
+        return `작업의 상태별 시간 읽기`;
+      case "pt-BR":
+        return `Ler o tempo de uma tarefa em cada status`;
+      case "ru":
+        return `Прочитать время задачи в каждом статусе`;
+      case "vi":
+        return `Đọc thời gian tác vụ ở từng trạng thái`;
+      case "zh-Hans":
+        return `读取任务在各状态的时长`;
+      case "zh-Hant":
+        return `讀取任務在各狀態的時間`;
+      case "en-XA":
+        return `[Ŕéáð á ţášķ'š ţîɱé îñ éáçĥ šţáţûš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a task's time in each status‬`;
+    }
+    return `Read a task's time in each status`;
+  }
+  function integrationsClickUpGetView() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة إعدادات طريقة عرض`;
+      case "de":
+        return `Einstellungen einer Ansicht lesen`;
+      case "es":
+        return `Leer los ajustes de una vista`;
+      case "fr":
+        return `Lire les réglages d’une vue`;
+      case "ja":
+        return `ビューの設定を読み取る`;
+      case "ko":
+        return `보기 설정 읽기`;
+      case "pt-BR":
+        return `Ler os ajustes de uma visualização`;
+      case "ru":
+        return `Прочитать настройки представления`;
+      case "vi":
+        return `Đọc cài đặt của chế độ xem`;
+      case "zh-Hans":
+        return `读取视图的设置`;
+      case "zh-Hant":
+        return `讀取檢視的設定`;
+      case "en-XA":
+        return `[Ŕéáð á ṽîéŵ'š šéţţîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a view's settings‬`;
+    }
+    return `Read a view's settings`;
+  }
+  function integrationsClickUpGroupChat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحادثة`;
+      case "de":
+        return `Chat`;
+      case "es":
+        return `Chat`;
+      case "fr":
+        return `Chat`;
+      case "ja":
+        return `チャット`;
+      case "ko":
+        return `채팅`;
+      case "pt-BR":
+        return `Chat`;
+      case "ru":
+        return `Чат`;
+      case "vi":
+        return `Trò chuyện`;
+      case "zh-Hans":
+        return `聊天`;
+      case "zh-Hant":
+        return `聊天`;
+      case "en-XA":
+        return `[Çĥáţ ~~]`;
+      case "ar-XB":
+        return `‮Chat‬`;
+    }
+    return `Chat`;
+  }
+  function integrationsClickUpGroupComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التعليقات`;
+      case "de":
+        return `Kommentare`;
+      case "es":
+        return `Comentarios`;
+      case "fr":
+        return `Commentaires`;
+      case "ja":
+        return `コメント`;
+      case "ko":
+        return `댓글`;
+      case "pt-BR":
+        return `Comentários`;
+      case "ru":
+        return `Комментарии`;
+      case "vi":
+        return `Bình luận`;
+      case "zh-Hans":
+        return `评论`;
+      case "zh-Hant":
+        return `留言`;
+      case "en-XA":
+        return `[Çöɱɱéñţš ~~~]`;
+      case "ar-XB":
+        return `‮Comments‬`;
+    }
+    return `Comments`;
+  }
+  function integrationsClickUpGroupCreateTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء المهام ونقلها`;
+      case "de":
+        return `Aufgaben erstellen und verschieben`;
+      case "es":
+        return `Crear y mover tareas`;
+      case "fr":
+        return `Créer et déplacer des tâches`;
+      case "ja":
+        return `タスクの作成と移動`;
+      case "ko":
+        return `작업 만들기와 이동`;
+      case "pt-BR":
+        return `Criar e mover tarefas`;
+      case "ru":
+        return `Создание и перемещение задач`;
+      case "vi":
+        return `Tạo và chuyển tác vụ`;
+      case "zh-Hans":
+        return `创建和移动任务`;
+      case "zh-Hant":
+        return `建立與移動任務`;
+      case "en-XA":
+        return `[Çŕéáţé áñð ɱöṽé ţášķš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Create and move tasks‬`;
+    }
+    return `Create and move tasks`;
+  }
+  function integrationsClickUpGroupDocs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستندات`;
+      case "de":
+        return `Docs`;
+      case "es":
+        return `Docs`;
+      case "fr":
+        return `Docs`;
+      case "ja":
+        return `ドキュメント`;
+      case "ko":
+        return `문서`;
+      case "pt-BR":
+        return `Docs`;
+      case "ru":
+        return `Документы`;
+      case "vi":
+        return `Tài liệu`;
+      case "zh-Hans":
+        return `文档`;
+      case "zh-Hant":
+        return `文件`;
+      case "en-XA":
+        return `[Ðöçš ~~]`;
+      case "ar-XB":
+        return `‮Docs‬`;
+    }
+    return `Docs`;
+  }
+  function integrationsClickUpGroupFoldersLists() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير المجلدات والقوائم`;
+      case "de":
+        return `Ordner und Listen ändern`;
+      case "es":
+        return `Cambiar carpetas y listas`;
+      case "fr":
+        return `Modifier les dossiers et les listes`;
+      case "ja":
+        return `フォルダとリストを変更`;
+      case "ko":
+        return `폴더와 리스트 변경`;
+      case "pt-BR":
+        return `Alterar pastas e listas`;
+      case "ru":
+        return `Изменение папок и списков`;
+      case "vi":
+        return `Thay đổi thư mục và danh sách`;
+      case "zh-Hans":
+        return `更改文件夹和列表`;
+      case "zh-Hant":
+        return `變更資料夾與清單`;
+      case "en-XA":
+        return `[Çĥáñĝé ƒöļðéŕš áñð Ļîšţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change folders and Lists‬`;
+    }
+    return `Change folders and Lists`;
+  }
+  function integrationsClickUpGroupReadTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة المهام`;
+      case "de":
+        return `Aufgaben lesen`;
+      case "es":
+        return `Leer tareas`;
+      case "fr":
+        return `Lire les tâches`;
+      case "ja":
+        return `タスクを読み取る`;
+      case "ko":
+        return `작업 읽기`;
+      case "pt-BR":
+        return `Ler tarefas`;
+      case "ru":
+        return `Чтение задач`;
+      case "vi":
+        return `Đọc tác vụ`;
+      case "zh-Hans":
+        return `读取任务`;
+      case "zh-Hant":
+        return `讀取任務`;
+      case "en-XA":
+        return `[Ŕéáð ţášķš ~~~~]`;
+      case "ar-XB":
+        return `‮Read tasks‬`;
+    }
+    return `Read tasks`;
+  }
+  function integrationsClickUpGroupTagsLinksChecklists() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوسوم والروابط وقوائم التحقق`;
+      case "de":
+        return `Tags, Verknüpfungen und Checklisten`;
+      case "es":
+        return `Etiquetas, vínculos y listas de comprobación`;
+      case "fr":
+        return `Étiquettes, liens et checklists`;
+      case "ja":
+        return `タグ、リンク、チェックリスト`;
+      case "ko":
+        return `태그, 연결, 체크리스트`;
+      case "pt-BR":
+        return `Etiquetas, vínculos e checklists`;
+      case "ru":
+        return `Метки, связи и чек-листы`;
+      case "vi":
+        return `Nhãn, liên kết và danh sách kiểm tra`;
+      case "zh-Hans":
+        return `标签、关联和清单`;
+      case "zh-Hant":
+        return `標籤、連結與檢查清單`;
+      case "en-XA":
+        return `[Ţáĝš, ļîñķš áñð çĥéçķļîšţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tags, links and checklists‬`;
+    }
+    return `Tags, links and checklists`;
+  }
+  function integrationsClickUpGroupTaskFields() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير حقول المهام`;
+      case "de":
+        return `Aufgabenfelder ändern`;
+      case "es":
+        return `Cambiar campos de tareas`;
+      case "fr":
+        return `Modifier les champs des tâches`;
+      case "ja":
+        return `タスクの項目を変更`;
+      case "ko":
+        return `작업 필드 변경`;
+      case "pt-BR":
+        return `Alterar campos de tarefas`;
+      case "ru":
+        return `Изменение полей задач`;
+      case "vi":
+        return `Thay đổi trường của tác vụ`;
+      case "zh-Hans":
+        return `更改任务字段`;
+      case "zh-Hant":
+        return `變更任務欄位`;
+      case "en-XA":
+        return `[Çĥáñĝé ţášķ ƒîéļðš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Change task fields‬`;
+    }
+    return `Change task fields`;
+  }
+  function integrationsClickUpGroupTime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتبع الوقت`;
+      case "de":
+        return `Zeiterfassung`;
+      case "es":
+        return `Control de tiempo`;
+      case "fr":
+        return `Suivi du temps`;
+      case "ja":
+        return `作業時間`;
+      case "ko":
+        return `시간 추적`;
+      case "pt-BR":
+        return `Controle de tempo`;
+      case "ru":
+        return `Учёт времени`;
+      case "vi":
+        return `Theo dõi thời gian`;
+      case "zh-Hans":
+        return `时间跟踪`;
+      case "zh-Hant":
+        return `時間追蹤`;
+      case "en-XA":
+        return `[Ţîɱé ţŕáçķîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Time tracking‬`;
+    }
+    return `Time tracking`;
+  }
+  function integrationsClickUpGroupViewsGoals() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرق العرض والأهداف`;
+      case "de":
+        return `Ansichten und Ziele`;
+      case "es":
+        return `Vistas y objetivos`;
+      case "fr":
+        return `Vues et objectifs`;
+      case "ja":
+        return `ビューと目標`;
+      case "ko":
+        return `보기와 목표`;
+      case "pt-BR":
+        return `Visualizações e metas`;
+      case "ru":
+        return `Представления и цели`;
+      case "vi":
+        return `Chế độ xem và mục tiêu`;
+      case "zh-Hans":
+        return `视图和目标`;
+      case "zh-Hant":
+        return `檢視與目標`;
+      case "en-XA":
+        return `[Ṽîéŵš áñð ĝöáļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Views and goals‬`;
+    }
+    return `Views and goals`;
+  }
+  function integrationsClickUpGroupWorkspace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مساحة العمل والقوائم`;
+      case "de":
+        return `Workspace und Listen`;
+      case "es":
+        return `Espacio de trabajo y listas`;
+      case "fr":
+        return `Espace de travail et listes`;
+      case "ja":
+        return `ワークスペースとリスト`;
+      case "ko":
+        return `워크스페이스와 리스트`;
+      case "pt-BR":
+        return `Espaço de trabalho e listas`;
+      case "ru":
+        return `Рабочее пространство и списки`;
+      case "vi":
+        return `Không gian làm việc và danh sách`;
+      case "zh-Hans":
+        return `工作区和列表`;
+      case "zh-Hant":
+        return `工作區與清單`;
+      case "en-XA":
+        return `[Ŵöŕķšþáçé áñð Ļîšţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Workspace and Lists‬`;
+    }
+    return `Workspace and Lists`;
+  }
+  function integrationsClickUpLinkTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ربط مهمتين`;
+      case "de":
+        return `Zwei Aufgaben verknüpfen`;
+      case "es":
+        return `Vincular dos tareas`;
+      case "fr":
+        return `Lier deux tâches`;
+      case "ja":
+        return `2つのタスクをリンク`;
+      case "ko":
+        return `두 작업 연결`;
+      case "pt-BR":
+        return `Vincular duas tarefas`;
+      case "ru":
+        return `Связать две задачи`;
+      case "vi":
+        return `Liên kết hai tác vụ`;
+      case "zh-Hans":
+        return `关联两个任务`;
+      case "zh-Hant":
+        return `連結兩個任務`;
+      case "en-XA":
+        return `[Ļîñķ ţŵö ţášķš ~~~~~]`;
+      case "ar-XB":
+        return `‮Link two tasks‬`;
+    }
+    return `Link two tasks`;
+  }
+  function integrationsClickUpListChannelMembers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أعضاء قناة`;
+      case "de":
+        return `Mitglieder eines Kanals auflisten`;
+      case "es":
+        return `Listar los miembros de un canal`;
+      case "fr":
+        return `Lister les membres d’un canal`;
+      case "ja":
+        return `チャンネルのメンバーを一覧表示`;
+      case "ko":
+        return `채널 구성원 목록 보기`;
+      case "pt-BR":
+        return `Listar os membros de um canal`;
+      case "ru":
+        return `Показать участников канала`;
+      case "vi":
+        return `Liệt kê thành viên của kênh`;
+      case "zh-Hans":
+        return `列出频道成员`;
+      case "zh-Hant":
+        return `列出頻道成員`;
+      case "en-XA":
+        return `[Ļîšţ á çĥáññéļ'š ɱéɱƀéŕš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a channel's members‬`;
+    }
+    return `List a channel's members`;
+  }
+  function integrationsClickUpListChannelMessages() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة رسائل قناة`;
+      case "de":
+        return `Nachrichten eines Kanals lesen`;
+      case "es":
+        return `Leer los mensajes de un canal`;
+      case "fr":
+        return `Lire les messages d’un canal`;
+      case "ja":
+        return `チャンネルのメッセージを読み取る`;
+      case "ko":
+        return `채널 메시지 읽기`;
+      case "pt-BR":
+        return `Ler as mensagens de um canal`;
+      case "ru":
+        return `Прочитать сообщения канала`;
+      case "vi":
+        return `Đọc tin nhắn của kênh`;
+      case "zh-Hans":
+        return `读取频道消息`;
+      case "zh-Hant":
+        return `讀取頻道訊息`;
+      case "en-XA":
+        return `[Ŕéáð á çĥáññéļ'š ɱéššáĝéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a channel's messages‬`;
+    }
+    return `Read a channel's messages`;
+  }
+  function integrationsClickUpListChannels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قنوات المحادثة`;
+      case "de":
+        return `Chat-Kanäle auflisten`;
+      case "es":
+        return `Listar canales de chat`;
+      case "fr":
+        return `Lister les canaux de chat`;
+      case "ja":
+        return `チャットのチャンネルを一覧表示`;
+      case "ko":
+        return `채팅 채널 목록 보기`;
+      case "pt-BR":
+        return `Listar canais de chat`;
+      case "ru":
+        return `Показать каналы чата`;
+      case "vi":
+        return `Liệt kê kênh trò chuyện`;
+      case "zh-Hans":
+        return `列出聊天频道`;
+      case "zh-Hant":
+        return `列出聊天頻道`;
+      case "en-XA":
+        return `[Ļîšţ çĥáţ çĥáññéļš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List chat channels‬`;
+    }
+    return `List chat channels`;
+  }
+  function integrationsClickUpListCommentReplies() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الردود على تعليق`;
+      case "de":
+        return `Antworten auf einen Kommentar lesen`;
+      case "es":
+        return `Leer las respuestas a un comentario`;
+      case "fr":
+        return `Lire les réponses à un commentaire`;
+      case "ja":
+        return `コメントへの返信を読み取る`;
+      case "ko":
+        return `댓글의 답글 읽기`;
+      case "pt-BR":
+        return `Ler as respostas a um comentário`;
+      case "ru":
+        return `Прочитать ответы на комментарий`;
+      case "vi":
+        return `Đọc trả lời của một bình luận`;
+      case "zh-Hans":
+        return `读取评论的回复`;
+      case "zh-Hant":
+        return `讀取留言的回覆`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ŕéþļîéš ţö á çöɱɱéñţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the replies to a comment‬`;
+    }
+    return `Read the replies to a comment`;
+  }
+  function integrationsClickUpListCustomFields() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الحقول المخصصة`;
+      case "de":
+        return `Benutzerdefinierte Felder auflisten`;
+      case "es":
+        return `Listar campos personalizados`;
+      case "fr":
+        return `Lister les champs personnalisés`;
+      case "ja":
+        return `カスタムフィールドを一覧表示`;
+      case "ko":
+        return `사용자 지정 필드 목록 보기`;
+      case "pt-BR":
+        return `Listar campos personalizados`;
+      case "ru":
+        return `Показать настраиваемые поля`;
+      case "vi":
+        return `Liệt kê trường tùy chỉnh`;
+      case "zh-Hans":
+        return `列出自定义字段`;
+      case "zh-Hant":
+        return `列出自訂欄位`;
+      case "en-XA":
+        return `[Ļîšţ çûšţöɱ ƒîéļðš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List custom fields‬`;
+    }
+    return `List custom fields`;
+  }
+  function integrationsClickUpListDocPages() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض صفحات مستند`;
+      case "de":
+        return `Seiten eines Doc auflisten`;
+      case "es":
+        return `Listar las páginas de un Doc`;
+      case "fr":
+        return `Lister les pages d’un Doc`;
+      case "ja":
+        return `ドキュメントのページを一覧表示`;
+      case "ko":
+        return `문서의 페이지 목록 보기`;
+      case "pt-BR":
+        return `Listar as páginas de um Doc`;
+      case "ru":
+        return `Показать страницы документа`;
+      case "vi":
+        return `Liệt kê trang của tài liệu`;
+      case "zh-Hans":
+        return `列出文档的页面`;
+      case "zh-Hant":
+        return `列出文件的頁面`;
+      case "en-XA":
+        return `[Ļîšţ á Ðöç'š þáĝéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List a Doc's pages‬`;
+    }
+    return `List a Doc's pages`;
+  }
+  function integrationsClickUpListDocs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المستندات`;
+      case "de":
+        return `Docs auflisten`;
+      case "es":
+        return `Listar Docs`;
+      case "fr":
+        return `Lister les Docs`;
+      case "ja":
+        return `ドキュメントを一覧表示`;
+      case "ko":
+        return `문서 목록 보기`;
+      case "pt-BR":
+        return `Listar Docs`;
+      case "ru":
+        return `Показать документы`;
+      case "vi":
+        return `Liệt kê tài liệu`;
+      case "zh-Hans":
+        return `列出文档`;
+      case "zh-Hant":
+        return `列出文件`;
+      case "en-XA":
+        return `[Ļîšţ Ðöçš ~~~]`;
+      case "ar-XB":
+        return `‮List Docs‬`;
+    }
+    return `List Docs`;
+  }
+  function integrationsClickUpListFolders() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المجلدات`;
+      case "de":
+        return `Ordner auflisten`;
+      case "es":
+        return `Listar carpetas`;
+      case "fr":
+        return `Lister les dossiers`;
+      case "ja":
+        return `フォルダを一覧表示`;
+      case "ko":
+        return `폴더 목록 보기`;
+      case "pt-BR":
+        return `Listar pastas`;
+      case "ru":
+        return `Показать папки`;
+      case "vi":
+        return `Liệt kê thư mục`;
+      case "zh-Hans":
+        return `列出文件夹`;
+      case "zh-Hant":
+        return `列出資料夾`;
+      case "en-XA":
+        return `[Ļîšţ ƒöļðéŕš ~~~~]`;
+      case "ar-XB":
+        return `‮List folders‬`;
+    }
+    return `List folders`;
+  }
+  function integrationsClickUpListGoals() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الأهداف`;
+      case "de":
+        return `Ziele auflisten`;
+      case "es":
+        return `Listar objetivos`;
+      case "fr":
+        return `Lister les objectifs`;
+      case "ja":
+        return `目標を一覧表示`;
+      case "ko":
+        return `목표 목록 보기`;
+      case "pt-BR":
+        return `Listar metas`;
+      case "ru":
+        return `Показать цели`;
+      case "vi":
+        return `Liệt kê mục tiêu`;
+      case "zh-Hans":
+        return `列出目标`;
+      case "zh-Hant":
+        return `列出目標`;
+      case "en-XA":
+        return `[Ļîšţ ĝöáļš ~~~~]`;
+      case "ar-XB":
+        return `‮List goals‬`;
+    }
+    return `List goals`;
+  }
+  function integrationsClickUpListListComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تعليقات قائمة`;
+      case "de":
+        return `Kommentare einer Liste lesen`;
+      case "es":
+        return `Leer los comentarios de una lista`;
+      case "fr":
+        return `Lire les commentaires d’une liste`;
+      case "ja":
+        return `リストのコメントを読み取る`;
+      case "ko":
+        return `리스트의 댓글 읽기`;
+      case "pt-BR":
+        return `Ler os comentários de uma lista`;
+      case "ru":
+        return `Прочитать комментарии к списку`;
+      case "vi":
+        return `Đọc bình luận của danh sách`;
+      case "zh-Hans":
+        return `读取列表的评论`;
+      case "zh-Hant":
+        return `讀取清單的留言`;
+      case "en-XA":
+        return `[Ŕéáð á Ļîšţ'š çöɱɱéñţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a List's comments‬`;
+    }
+    return `Read a List's comments`;
+  }
+  function integrationsClickUpListListMembers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض من يمكنه رؤية قائمة`;
+      case "de":
+        return `Anzeigen, wer eine Liste sieht`;
+      case "es":
+        return `Ver quién puede ver una lista`;
+      case "fr":
+        return `Voir qui a accès à une liste`;
+      case "ja":
+        return `リストを見られる人を一覧表示`;
+      case "ko":
+        return `리스트를 볼 수 있는 사람 보기`;
+      case "pt-BR":
+        return `Ver quem pode ver uma lista`;
+      case "ru":
+        return `Показать, кто видит список`;
+      case "vi":
+        return `Liệt kê ai xem được danh sách`;
+      case "zh-Hans":
+        return `列出谁能查看列表`;
+      case "zh-Hant":
+        return `列出誰能檢視清單`;
+      case "en-XA":
+        return `[Ļîšţ ŵĥö çáñ šéé á Ļîšţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List who can see a List‬`;
+    }
+    return `List who can see a List`;
+  }
+  function integrationsClickUpListLists() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قوائم مجلد أو مساحة`;
+      case "de":
+        return `Listen eines Ordners oder Space auflisten`;
+      case "es":
+        return `Ver las listas de una carpeta o un Space`;
+      case "fr":
+        return `Voir les listes d’un dossier ou d’un Space`;
+      case "ja":
+        return `フォルダやスペースのリストを一覧表示`;
+      case "ko":
+        return `폴더나 스페이스의 리스트 보기`;
+      case "pt-BR":
+        return `Ver as listas de uma pasta ou um Space`;
+      case "ru":
+        return `Показать списки папки или Space`;
+      case "vi":
+        return `Liệt kê danh sách của thư mục hoặc Space`;
+      case "zh-Hans":
+        return `列出文件夹或空间的列表`;
+      case "zh-Hant":
+        return `列出資料夾或空間的清單`;
+      case "en-XA":
+        return `[Ļîšţ á ƒöļðéŕ'š öŕ Šþáçé'š Ļîšţš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a folder's or Space's Lists‬`;
+    }
+    return `List a folder's or Space's Lists`;
+  }
+  function integrationsClickUpListMessageReplies() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الردود على رسالة`;
+      case "de":
+        return `Antworten auf eine Nachricht lesen`;
+      case "es":
+        return `Leer las respuestas a un mensaje`;
+      case "fr":
+        return `Lire les réponses à un message`;
+      case "ja":
+        return `メッセージへの返信を読み取る`;
+      case "ko":
+        return `메시지의 답글 읽기`;
+      case "pt-BR":
+        return `Ler as respostas a uma mensagem`;
+      case "ru":
+        return `Прочитать ответы на сообщение`;
+      case "vi":
+        return `Đọc trả lời của một tin nhắn`;
+      case "zh-Hans":
+        return `读取消息的回复`;
+      case "zh-Hant":
+        return `讀取訊息的回覆`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ŕéþļîéš ţö á ɱéššáĝé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the replies to a message‬`;
+    }
+    return `Read the replies to a message`;
+  }
+  function integrationsClickUpListSpaceTags() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض وسوم مساحة`;
+      case "de":
+        return `Tags eines Space auflisten`;
+      case "es":
+        return `Listar las etiquetas de un Space`;
+      case "fr":
+        return `Lister les étiquettes d’un Space`;
+      case "ja":
+        return `スペースのタグを一覧表示`;
+      case "ko":
+        return `스페이스의 태그 목록 보기`;
+      case "pt-BR":
+        return `Listar as etiquetas de um Space`;
+      case "ru":
+        return `Показать метки Space`;
+      case "vi":
+        return `Liệt kê nhãn của một Space`;
+      case "zh-Hans":
+        return `列出空间的标签`;
+      case "zh-Hant":
+        return `列出空間的標籤`;
+      case "en-XA":
+        return `[Ļîšţ á Šþáçé'š ţáĝš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a Space's tags‬`;
+    }
+    return `List a Space's tags`;
+  }
+  function integrationsClickUpListSpaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المساحات`;
+      case "de":
+        return `Spaces auflisten`;
+      case "es":
+        return `Listar Spaces`;
+      case "fr":
+        return `Lister les Spaces`;
+      case "ja":
+        return `スペースを一覧表示`;
+      case "ko":
+        return `스페이스 목록 보기`;
+      case "pt-BR":
+        return `Listar Spaces`;
+      case "ru":
+        return `Показать пространства Space`;
+      case "vi":
+        return `Liệt kê Space`;
+      case "zh-Hans":
+        return `列出空间`;
+      case "zh-Hant":
+        return `列出空間`;
+      case "en-XA":
+        return `[Ļîšţ Šþáçéš ~~~~]`;
+      case "ar-XB":
+        return `‮List Spaces‬`;
+    }
+    return `List Spaces`;
+  }
+  function integrationsClickUpListSubtasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المهام الفرعية لمهمة`;
+      case "de":
+        return `Unteraufgaben einer Aufgabe auflisten`;
+      case "es":
+        return `Listar las subtareas de una tarea`;
+      case "fr":
+        return `Lister les sous-tâches d’une tâche`;
+      case "ja":
+        return `タスクのサブタスクを一覧表示`;
+      case "ko":
+        return `작업의 하위 작업 보기`;
+      case "pt-BR":
+        return `Listar as subtarefas de uma tarefa`;
+      case "ru":
+        return `Показать подзадачи задачи`;
+      case "vi":
+        return `Liệt kê tác vụ con`;
+      case "zh-Hans":
+        return `列出任务的子任务`;
+      case "zh-Hant":
+        return `列出任務的子任務`;
+      case "en-XA":
+        return `[Ļîšţ á ţášķ'š šûƀţášķš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a task's subtasks‬`;
+    }
+    return `List a task's subtasks`;
+  }
+  function integrationsClickUpListTaskAttachments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مرفقات مهمة`;
+      case "de":
+        return `Anhänge einer Aufgabe auflisten`;
+      case "es":
+        return `Listar los adjuntos de una tarea`;
+      case "fr":
+        return `Lister les pièces jointes d’une tâche`;
+      case "ja":
+        return `タスクの添付ファイルを一覧表示`;
+      case "ko":
+        return `작업의 첨부 파일 보기`;
+      case "pt-BR":
+        return `Listar os anexos de uma tarefa`;
+      case "ru":
+        return `Показать вложения задачи`;
+      case "vi":
+        return `Liệt kê tệp đính kèm của tác vụ`;
+      case "zh-Hans":
+        return `列出任务的附件`;
+      case "zh-Hant":
+        return `列出任務的附件`;
+      case "en-XA":
+        return `[Ļîšţ á ţášķ'š áţţáçĥɱéñţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a task's attachments‬`;
+    }
+    return `List a task's attachments`;
+  }
+  function integrationsClickUpListTaskComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تعليقات مهمة`;
+      case "de":
+        return `Kommentare einer Aufgabe lesen`;
+      case "es":
+        return `Leer los comentarios de una tarea`;
+      case "fr":
+        return `Lire les commentaires d’une tâche`;
+      case "ja":
+        return `タスクのコメントを読み取る`;
+      case "ko":
+        return `작업의 댓글 읽기`;
+      case "pt-BR":
+        return `Ler os comentários de uma tarefa`;
+      case "ru":
+        return `Прочитать комментарии к задаче`;
+      case "vi":
+        return `Đọc bình luận của tác vụ`;
+      case "zh-Hans":
+        return `读取任务的评论`;
+      case "zh-Hant":
+        return `讀取任務的留言`;
+      case "en-XA":
+        return `[Ŕéáð á ţášķ'š çöɱɱéñţš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a task's comments‬`;
+    }
+    return `Read a task's comments`;
+  }
+  function integrationsClickUpListTaskLists() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض القوائم التي تضم مهمة`;
+      case "de":
+        return `Listen einer Aufgabe auflisten`;
+      case "es":
+        return `Ver en qué listas está una tarea`;
+      case "fr":
+        return `Voir les listes où figure une tâche`;
+      case "ja":
+        return `タスクが入っているリストを表示`;
+      case "ko":
+        return `작업이 있는 리스트 보기`;
+      case "pt-BR":
+        return `Ver em quais listas está uma tarefa`;
+      case "ru":
+        return `Показать списки, где есть задача`;
+      case "vi":
+        return `Liệt kê danh sách chứa tác vụ`;
+      case "zh-Hans":
+        return `列出任务所在的列表`;
+      case "zh-Hant":
+        return `列出任務所在的清單`;
+      case "en-XA":
+        return `[Ļîšţ ţĥé Ļîšţš á ţášķ îš îñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List the Lists a task is in‬`;
+    }
+    return `List the Lists a task is in`;
+  }
+  function integrationsClickUpListTaskMembers() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض من يمكنه رؤية مهمة`;
+      case "de":
+        return `Anzeigen, wer eine Aufgabe sieht`;
+      case "es":
+        return `Ver quién puede ver una tarea`;
+      case "fr":
+        return `Voir qui a accès à une tâche`;
+      case "ja":
+        return `タスクを見られる人を一覧表示`;
+      case "ko":
+        return `작업을 볼 수 있는 사람 보기`;
+      case "pt-BR":
+        return `Ver quem pode ver uma tarefa`;
+      case "ru":
+        return `Показать, кто видит задачу`;
+      case "vi":
+        return `Liệt kê ai xem được tác vụ`;
+      case "zh-Hans":
+        return `列出谁能查看任务`;
+      case "zh-Hant":
+        return `列出誰能檢視任務`;
+      case "en-XA":
+        return `[Ļîšţ ŵĥö çáñ šéé á ţášķ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List who can see a task‬`;
+    }
+    return `List who can see a task`;
+  }
+  function integrationsClickUpListTaskTags() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض وسوم مهمة`;
+      case "de":
+        return `Tags einer Aufgabe auflisten`;
+      case "es":
+        return `Listar las etiquetas de una tarea`;
+      case "fr":
+        return `Lister les étiquettes d’une tâche`;
+      case "ja":
+        return `タスクのタグを一覧表示`;
+      case "ko":
+        return `작업의 태그 보기`;
+      case "pt-BR":
+        return `Listar as etiquetas de uma tarefa`;
+      case "ru":
+        return `Показать метки задачи`;
+      case "vi":
+        return `Liệt kê nhãn của tác vụ`;
+      case "zh-Hans":
+        return `列出任务的标签`;
+      case "zh-Hant":
+        return `列出任務的標籤`;
+      case "en-XA":
+        return `[Ļîšţ á ţášķ'š ţáĝš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List a task's tags‬`;
+    }
+    return `List a task's tags`;
+  }
+  function integrationsClickUpListTaskTemplates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض قوالب المهام`;
+      case "de":
+        return `Aufgabenvorlagen auflisten`;
+      case "es":
+        return `Listar plantillas de tareas`;
+      case "fr":
+        return `Lister les modèles de tâche`;
+      case "ja":
+        return `タスクのテンプレートを一覧表示`;
+      case "ko":
+        return `작업 템플릿 목록 보기`;
+      case "pt-BR":
+        return `Listar modelos de tarefa`;
+      case "ru":
+        return `Показать шаблоны задач`;
+      case "vi":
+        return `Liệt kê mẫu tác vụ`;
+      case "zh-Hans":
+        return `列出任务模板`;
+      case "zh-Hant":
+        return `列出任務範本`;
+      case "en-XA":
+        return `[Ļîšţ ţášķ ţéɱþļáţéš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List task templates‬`;
+    }
+    return `List task templates`;
+  }
+  function integrationsClickUpListTaskTypes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض أنواع المهام`;
+      case "de":
+        return `Aufgabentypen auflisten`;
+      case "es":
+        return `Listar tipos de tarea`;
+      case "fr":
+        return `Lister les types de tâche`;
+      case "ja":
+        return `タスクの種類を一覧表示`;
+      case "ko":
+        return `작업 유형 목록 보기`;
+      case "pt-BR":
+        return `Listar tipos de tarefa`;
+      case "ru":
+        return `Показать типы задач`;
+      case "vi":
+        return `Liệt kê loại tác vụ`;
+      case "zh-Hans":
+        return `列出任务类型`;
+      case "zh-Hant":
+        return `列出任務類型`;
+      case "en-XA":
+        return `[Ļîšţ ţášķ ţýþéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List task types‬`;
+    }
+    return `List task types`;
+  }
+  function integrationsClickUpListTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مهام قائمة`;
+      case "de":
+        return `Aufgaben einer Liste auflisten`;
+      case "es":
+        return `Ver las tareas de una lista`;
+      case "fr":
+        return `Voir les tâches d’une liste`;
+      case "ja":
+        return `リストのタスクを一覧表示`;
+      case "ko":
+        return `리스트의 작업 보기`;
+      case "pt-BR":
+        return `Ver as tarefas de uma lista`;
+      case "ru":
+        return `Показать задачи списка`;
+      case "vi":
+        return `Liệt kê tác vụ của danh sách`;
+      case "zh-Hans":
+        return `列出列表中的任务`;
+      case "zh-Hant":
+        return `列出清單中的任務`;
+      case "en-XA":
+        return `[Ļîšţ á Ļîšţ'š ţášķš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮List a List's tasks‬`;
+    }
+    return `List a List's tasks`;
+  }
+  function integrationsClickUpListTimeEntries() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض إدخالات الوقت`;
+      case "de":
+        return `Zeiteinträge auflisten`;
+      case "es":
+        return `Listar registros de tiempo`;
+      case "fr":
+        return `Lister les saisies de temps`;
+      case "ja":
+        return `作業時間の記録を一覧表示`;
+      case "ko":
+        return `시간 기록 목록 보기`;
+      case "pt-BR":
+        return `Listar registros de tempo`;
+      case "ru":
+        return `Показать записи времени`;
+      case "vi":
+        return `Liệt kê mục thời gian`;
+      case "zh-Hans":
+        return `列出时间记录`;
+      case "zh-Hant":
+        return `列出時間記錄`;
+      case "en-XA":
+        return `[Ļîšţ ţîɱé éñţŕîéš ~~~~~~]`;
+      case "ar-XB":
+        return `‮List time entries‬`;
+    }
+    return `List time entries`;
+  }
+  function integrationsClickUpListViewComments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة تعليقات عرض محادثة`;
+      case "de":
+        return `Kommentare einer Chat-Ansicht lesen`;
+      case "es":
+        return `Leer los comentarios de una vista de chat`;
+      case "fr":
+        return `Lire les commentaires d’une vue de chat`;
+      case "ja":
+        return `チャットビューのコメントを読み取る`;
+      case "ko":
+        return `채팅 보기의 댓글 읽기`;
+      case "pt-BR":
+        return `Ler os comentários de uma visualização de chat`;
+      case "ru":
+        return `Прочитать комментарии в представлении чата`;
+      case "vi":
+        return `Đọc bình luận của chế độ xem trò chuyện`;
+      case "zh-Hans":
+        return `读取聊天视图的评论`;
+      case "zh-Hant":
+        return `讀取聊天檢視的留言`;
+      case "en-XA":
+        return `[Ŕéáð á çĥáţ ṽîéŵ'š çöɱɱéñţš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read a chat view's comments‬`;
+    }
+    return `Read a chat view's comments`;
+  }
+  function integrationsClickUpListViewTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المهام في طريقة عرض`;
+      case "de":
+        return `Aufgaben einer Ansicht auflisten`;
+      case "es":
+        return `Listar las tareas de una vista`;
+      case "fr":
+        return `Lister les tâches d’une vue`;
+      case "ja":
+        return `ビューのタスクを一覧表示`;
+      case "ko":
+        return `보기의 작업 목록 보기`;
+      case "pt-BR":
+        return `Listar as tarefas de uma visualização`;
+      case "ru":
+        return `Показать задачи представления`;
+      case "vi":
+        return `Liệt kê tác vụ trong chế độ xem`;
+      case "zh-Hans":
+        return `列出视图中的任务`;
+      case "zh-Hant":
+        return `列出檢視中的任務`;
+      case "en-XA":
+        return `[Ļîšţ ţĥé ţášķš îñ á ṽîéŵ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List the tasks in a view‬`;
+    }
+    return `List the tasks in a view`;
+  }
+  function integrationsClickUpListViews() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض طرق العرض`;
+      case "de":
+        return `Ansichten auflisten`;
+      case "es":
+        return `Listar vistas`;
+      case "fr":
+        return `Lister les vues`;
+      case "ja":
+        return `ビューを一覧表示`;
+      case "ko":
+        return `보기 목록 보기`;
+      case "pt-BR":
+        return `Listar visualizações`;
+      case "ru":
+        return `Показать представления`;
+      case "vi":
+        return `Liệt kê chế độ xem`;
+      case "zh-Hans":
+        return `列出视图`;
+      case "zh-Hant":
+        return `列出檢視`;
+      case "en-XA":
+        return `[Ļîšţ ṽîéŵš ~~~~]`;
+      case "ar-XB":
+        return `‮List views‬`;
+    }
+    return `List views`;
+  }
+  function integrationsClickUpListWorkspaceLists() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض كل قوائم مساحة العمل`;
+      case "de":
+        return `Alle Listen des Workspace auflisten`;
+      case "es":
+        return `Ver todas las listas del espacio de trabajo`;
+      case "fr":
+        return `Voir toutes les listes de l’espace de travail`;
+      case "ja":
+        return `ワークスペースの全リストを一覧表示`;
+      case "ko":
+        return `워크스페이스의 모든 리스트 보기`;
+      case "pt-BR":
+        return `Ver todas as listas do espaço de trabalho`;
+      case "ru":
+        return `Показать все списки рабочего пространства`;
+      case "vi":
+        return `Liệt kê mọi danh sách trong không gian làm việc`;
+      case "zh-Hans":
+        return `列出工作区的所有列表`;
+      case "zh-Hant":
+        return `列出工作區的所有清單`;
+      case "en-XA":
+        return `[Ļîšţ éṽéŕý Ļîšţ îñ ţĥé ŵöŕķšþáçé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮List every List in the workspace‬`;
+    }
+    return `List every List in the workspace`;
+  }
+  function integrationsClickUpListWorkspaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض مساحات العمل`;
+      case "de":
+        return `Workspaces auflisten`;
+      case "es":
+        return `Listar espacios de trabajo`;
+      case "fr":
+        return `Lister les espaces de travail`;
+      case "ja":
+        return `ワークスペースを一覧表示`;
+      case "ko":
+        return `워크스페이스 목록 보기`;
+      case "pt-BR":
+        return `Listar espaços de trabalho`;
+      case "ru":
+        return `Показать рабочие пространства`;
+      case "vi":
+        return `Liệt kê không gian làm việc`;
+      case "zh-Hans":
+        return `列出工作区`;
+      case "zh-Hant":
+        return `列出工作區`;
+      case "en-XA":
+        return `[Ļîšţ ŵöŕķšþáçéš ~~~~~]`;
+      case "ar-XB":
+        return `‮List workspaces‬`;
+    }
+    return `List workspaces`;
+  }
+  function integrationsClickUpMoveTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقل مهمة إلى قائمة أخرى`;
+      case "de":
+        return `Eine Aufgabe in eine andere Liste verschieben`;
+      case "es":
+        return `Mover una tarea a otra lista`;
+      case "fr":
+        return `Déplacer une tâche vers une autre liste`;
+      case "ja":
+        return `タスクを別のリストに移動`;
+      case "ko":
+        return `작업을 다른 리스트로 이동`;
+      case "pt-BR":
+        return `Mover uma tarefa para outra lista`;
+      case "ru":
+        return `Переместить задачу в другой список`;
+      case "vi":
+        return `Chuyển tác vụ sang danh sách khác`;
+      case "zh-Hans":
+        return `将任务移到另一个列表`;
+      case "zh-Hant":
+        return `將任務移到另一個清單`;
+      case "en-XA":
+        return `[Ṁöṽé á ţášķ ţö áñöţĥéŕ Ļîšţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move a task to another List‬`;
+    }
+    return `Move a task to another List`;
+  }
+  function integrationsClickUpOpenDirectMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح رسالة مباشرة`;
+      case "de":
+        return `Eine Direktnachricht öffnen`;
+      case "es":
+        return `Abrir un mensaje directo`;
+      case "fr":
+        return `Ouvrir un message direct`;
+      case "ja":
+        return `ダイレクトメッセージを開く`;
+      case "ko":
+        return `다이렉트 메시지 열기`;
+      case "pt-BR":
+        return `Abrir uma mensagem direta`;
+      case "ru":
+        return `Открыть личную переписку`;
+      case "vi":
+        return `Mở tin nhắn trực tiếp`;
+      case "zh-Hans":
+        return `打开私信`;
+      case "zh-Hant":
+        return `開啟私人訊息`;
+      case "en-XA":
+        return `[Öþéñ á ðîŕéçţ ɱéššáĝé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open a direct message‬`;
+    }
+    return `Open a direct message`;
+  }
+  function integrationsClickUpReactToMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التفاعل مع رسالة`;
+      case "de":
+        return `Auf eine Nachricht reagieren`;
+      case "es":
+        return `Reaccionar a un mensaje`;
+      case "fr":
+        return `Réagir à un message`;
+      case "ja":
+        return `メッセージにリアクション`;
+      case "ko":
+        return `메시지에 반응하기`;
+      case "pt-BR":
+        return `Reagir a uma mensagem`;
+      case "ru":
+        return `Поставить реакцию на сообщение`;
+      case "vi":
+        return `Bày tỏ cảm xúc với tin nhắn`;
+      case "zh-Hans":
+        return `对消息作出回应`;
+      case "zh-Hant":
+        return `對訊息加上回應`;
+      case "en-XA":
+        return `[Ŕéáçţ ţö á ɱéššáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮React to a message‬`;
+    }
+    return `React to a message`;
+  }
+  function integrationsClickUpReadDocPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة صفحة من مستند`;
+      case "de":
+        return `Eine Doc-Seite lesen`;
+      case "es":
+        return `Leer una página de un Doc`;
+      case "fr":
+        return `Lire une page d’un Doc`;
+      case "ja":
+        return `ドキュメントのページを読み取る`;
+      case "ko":
+        return `문서 페이지 하나 읽기`;
+      case "pt-BR":
+        return `Ler uma página de um Doc`;
+      case "ru":
+        return `Прочитать страницу документа`;
+      case "vi":
+        return `Đọc một trang tài liệu`;
+      case "zh-Hans":
+        return `读取一个文档页面`;
+      case "zh-Hant":
+        return `讀取一個文件頁面`;
+      case "en-XA":
+        return `[Ŕéáð öñé Ðöç þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read one Doc page‬`;
+    }
+    return `Read one Doc page`;
+  }
+  function integrationsClickUpReadDocPages() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة كل صفحات مستند`;
+      case "de":
+        return `Alle Seiten eines Doc lesen`;
+      case "es":
+        return `Leer todas las páginas de un Doc`;
+      case "fr":
+        return `Lire toutes les pages d’un Doc`;
+      case "ja":
+        return `ドキュメントの全ページを読み取る`;
+      case "ko":
+        return `문서의 모든 페이지 읽기`;
+      case "pt-BR":
+        return `Ler todas as páginas de um Doc`;
+      case "ru":
+        return `Прочитать все страницы документа`;
+      case "vi":
+        return `Đọc mọi trang của tài liệu`;
+      case "zh-Hans":
+        return `读取文档的所有页面`;
+      case "zh-Hant":
+        return `讀取文件的所有頁面`;
+      case "en-XA":
+        return `[Ŕéáð áļļ öƒ á Ðöç'š þáĝéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read all of a Doc's pages‬`;
+    }
+    return `Read all of a Doc's pages`;
+  }
+  function integrationsClickUpRemoveDependency() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلغاء انتظار مهمة لأخرى`;
+      case "de":
+        return `Warten einer Aufgabe auf eine andere aufheben`;
+      case "es":
+        return `Hacer que una tarea deje de esperar a otra`;
+      case "fr":
+        return `Ne plus faire attendre une tâche`;
+      case "ja":
+        return `タスクの待ち関係を解除`;
+      case "ko":
+        return `작업의 대기 관계 해제`;
+      case "pt-BR":
+        return `Fazer uma tarefa deixar de esperar por outra`;
+      case "ru":
+        return `Убрать зависимость задачи`;
+      case "vi":
+        return `Bỏ việc tác vụ chờ tác vụ khác`;
+      case "zh-Hans":
+        return `取消任务之间的等待`;
+      case "zh-Hant":
+        return `取消任務之間的等待`;
+      case "en-XA":
+        return `[Šţöþ á ţášķ ŵáîţîñĝ öñ áñöţĥéŕ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop a task waiting on another‬`;
+    }
+    return `Stop a task waiting on another`;
+  }
+  function integrationsClickUpRemoveTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة وسم من مهمة`;
+      case "de":
+        return `Einen Tag von einer Aufgabe entfernen`;
+      case "es":
+        return `Quitar una etiqueta de una tarea`;
+      case "fr":
+        return `Retirer une étiquette d’une tâche`;
+      case "ja":
+        return `タスクからタグを外す`;
+      case "ko":
+        return `작업에서 태그 제거`;
+      case "pt-BR":
+        return `Remover uma etiqueta de uma tarefa`;
+      case "ru":
+        return `Убрать метку у задачи`;
+      case "vi":
+        return `Bỏ nhãn khỏi tác vụ`;
+      case "zh-Hans":
+        return `移除任务的标签`;
+      case "zh-Hant":
+        return `移除任務的標籤`;
+      case "en-XA":
+        return `[Ŕéɱöṽé á ţáĝ ƒŕöɱ á ţášķ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove a tag from a task‬`;
+    }
+    return `Remove a tag from a task`;
+  }
+  function integrationsClickUpRemoveTaskFromList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إخراج مهمة من قائمة إضافية`;
+      case "de":
+        return `Eine Aufgabe aus einer weiteren Liste nehmen`;
+      case "es":
+        return `Sacar una tarea de una lista adicional`;
+      case "fr":
+        return `Retirer une tâche d’une liste supplémentaire`;
+      case "ja":
+        return `追加したリストからタスクを外す`;
+      case "ko":
+        return `추가 리스트에서 작업 빼기`;
+      case "pt-BR":
+        return `Tirar uma tarefa de uma lista adicional`;
+      case "ru":
+        return `Убрать задачу из дополнительного списка`;
+      case "vi":
+        return `Bỏ tác vụ khỏi danh sách phụ`;
+      case "zh-Hans":
+        return `将任务移出附加列表`;
+      case "zh-Hant":
+        return `將任務移出附加清單`;
+      case "en-XA":
+        return `[Ţáķé á ţášķ öûţ öƒ áñ éẋţŕá Ļîšţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Take a task out of an extra List‬`;
+    }
+    return `Take a task out of an extra List`;
+  }
+  function integrationsClickUpRenameChecklist() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية قائمة تحقق`;
+      case "de":
+        return `Eine Checkliste umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una lista de comprobación`;
+      case "fr":
+        return `Renommer une checklist`;
+      case "ja":
+        return `チェックリストの名前を変更`;
+      case "ko":
+        return `체크리스트 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma checklist`;
+      case "ru":
+        return `Переименовать чек-лист`;
+      case "vi":
+        return `Đổi tên danh sách kiểm tra`;
+      case "zh-Hans":
+        return `重命名清单`;
+      case "zh-Hant":
+        return `重新命名檢查清單`;
+      case "en-XA":
+        return `[Ŕéñáɱé á çĥéçķļîšţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a checklist‬`;
+    }
+    return `Rename a checklist`;
+  }
+  function integrationsClickUpRenameDocPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية صفحة في مستند`;
+      case "de":
+        return `Eine Doc-Seite umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una página de un Doc`;
+      case "fr":
+        return `Renommer une page d’un Doc`;
+      case "ja":
+        return `ドキュメントのページの名前を変更`;
+      case "ko":
+        return `문서 페이지 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma página de um Doc`;
+      case "ru":
+        return `Переименовать страницу документа`;
+      case "vi":
+        return `Đổi tên trang tài liệu`;
+      case "zh-Hans":
+        return `重命名文档页面`;
+      case "zh-Hant":
+        return `重新命名文件頁面`;
+      case "en-XA":
+        return `[Ŕéñáɱé á Ðöç þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a Doc page‬`;
+    }
+    return `Rename a Doc page`;
+  }
+  function integrationsClickUpRenameFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية مجلد`;
+      case "de":
+        return `Einen Ordner umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una carpeta`;
+      case "fr":
+        return `Renommer un dossier`;
+      case "ja":
+        return `フォルダの名前を変更`;
+      case "ko":
+        return `폴더 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma pasta`;
+      case "ru":
+        return `Переименовать папку`;
+      case "vi":
+        return `Đổi tên thư mục`;
+      case "zh-Hans":
+        return `重命名文件夹`;
+      case "zh-Hant":
+        return `重新命名資料夾`;
+      case "en-XA":
+        return `[Ŕéñáɱé á ƒöļðéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a folder‬`;
+    }
+    return `Rename a folder`;
+  }
+  function integrationsClickUpRenameList() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية قائمة`;
+      case "de":
+        return `Eine Liste umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una lista`;
+      case "fr":
+        return `Renommer une liste`;
+      case "ja":
+        return `リストの名前を変更`;
+      case "ko":
+        return `리스트 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma lista`;
+      case "ru":
+        return `Переименовать список`;
+      case "vi":
+        return `Đổi tên danh sách`;
+      case "zh-Hans":
+        return `重命名列表`;
+      case "zh-Hant":
+        return `重新命名清單`;
+      case "en-XA":
+        return `[Ŕéñáɱé á Ļîšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a List‬`;
+    }
+    return `Rename a List`;
+  }
+  function integrationsClickUpRenameTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تسمية مهمة`;
+      case "de":
+        return `Eine Aufgabe umbenennen`;
+      case "es":
+        return `Cambiar el nombre de una tarea`;
+      case "fr":
+        return `Renommer une tâche`;
+      case "ja":
+        return `タスクの名前を変更`;
+      case "ko":
+        return `작업 이름 바꾸기`;
+      case "pt-BR":
+        return `Renomear uma tarefa`;
+      case "ru":
+        return `Переименовать задачу`;
+      case "vi":
+        return `Đổi tên tác vụ`;
+      case "zh-Hans":
+        return `重命名任务`;
+      case "zh-Hant":
+        return `重新命名任務`;
+      case "en-XA":
+        return `[Ŕéñáɱé á ţášķ ~~~~~]`;
+      case "ar-XB":
+        return `‮Rename a task‬`;
+    }
+    return `Rename a task`;
+  }
   function integrationsClickUpReplace() {
     switch (currentLanguage()) {
       case "ar":
@@ -77710,6 +80655,564 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Replace token`;
   }
+  function integrationsClickUpReplyToChannelMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد على رسالة في قناة`;
+      case "de":
+        return `Auf eine Kanalnachricht antworten`;
+      case "es":
+        return `Responder a un mensaje de un canal`;
+      case "fr":
+        return `Répondre à un message d’un canal`;
+      case "ja":
+        return `チャンネルのメッセージに返信`;
+      case "ko":
+        return `채널 메시지에 답글 달기`;
+      case "pt-BR":
+        return `Responder a uma mensagem de um canal`;
+      case "ru":
+        return `Ответить на сообщение в канале`;
+      case "vi":
+        return `Trả lời tin nhắn trong kênh`;
+      case "zh-Hans":
+        return `回复频道消息`;
+      case "zh-Hant":
+        return `回覆頻道訊息`;
+      case "en-XA":
+        return `[Ŕéþļý ţö á çĥáññéļ ɱéššáĝé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to a channel message‬`;
+    }
+    return `Reply to a channel message`;
+  }
+  function integrationsClickUpReplyToComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الرد على تعليق`;
+      case "de":
+        return `Auf einen Kommentar antworten`;
+      case "es":
+        return `Responder a un comentario`;
+      case "fr":
+        return `Répondre à un commentaire`;
+      case "ja":
+        return `コメントに返信`;
+      case "ko":
+        return `댓글에 답글 달기`;
+      case "pt-BR":
+        return `Responder a um comentário`;
+      case "ru":
+        return `Ответить на комментарий`;
+      case "vi":
+        return `Trả lời bình luận`;
+      case "zh-Hans":
+        return `回复评论`;
+      case "zh-Hant":
+        return `回覆留言`;
+      case "en-XA":
+        return `[Ŕéþļý ţö á çöɱɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reply to a comment‬`;
+    }
+    return `Reply to a comment`;
+  }
+  function integrationsClickUpResolveComment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حل تعليق أو إعادة فتحه`;
+      case "de":
+        return `Einen Kommentar erledigen oder wieder öffnen`;
+      case "es":
+        return `Resolver o reabrir un comentario`;
+      case "fr":
+        return `Résoudre ou rouvrir un commentaire`;
+      case "ja":
+        return `コメントを解決または再開`;
+      case "ko":
+        return `댓글 해결 또는 다시 열기`;
+      case "pt-BR":
+        return `Resolver ou reabrir um comentário`;
+      case "ru":
+        return `Закрыть или снова открыть комментарий`;
+      case "vi":
+        return `Giải quyết hoặc mở lại bình luận`;
+      case "zh-Hans":
+        return `解决或重新打开评论`;
+      case "zh-Hant":
+        return `解決或重新開啟留言`;
+      case "en-XA":
+        return `[Ŕéšöļṽé öŕ ŕéöþéñ á çöɱɱéñţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resolve or reopen a comment‬`;
+    }
+    return `Resolve or reopen a comment`;
+  }
+  function integrationsClickUpSaveTaskAttachment() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ مرفق مهمة كملف`;
+      case "de":
+        return `Anhang einer Aufgabe als Datei sichern`;
+      case "es":
+        return `Guardar un adjunto de una tarea como archivo`;
+      case "fr":
+        return `Enregistrer une pièce jointe dans un fichier`;
+      case "ja":
+        return `タスクの添付ファイルを保存`;
+      case "ko":
+        return `작업의 첨부 파일 저장`;
+      case "pt-BR":
+        return `Salvar um anexo de uma tarefa como arquivo`;
+      case "ru":
+        return `Сохранить вложение задачи в файл`;
+      case "vi":
+        return `Lưu tệp đính kèm của tác vụ`;
+      case "zh-Hans":
+        return `将任务的附件保存为文件`;
+      case "zh-Hant":
+        return `將任務的附件儲存為檔案`;
+      case "en-XA":
+        return `[Šáṽé á ţášķ'š áţţáçĥɱéñţ áš á ƒîļé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Save a task's attachment as a file‬`;
+    }
+    return `Save a task's attachment as a file`;
+  }
+  function integrationsClickUpSearchSpaces() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في المساحات`;
+      case "de":
+        return `Spaces durchsuchen`;
+      case "es":
+        return `Buscar Spaces`;
+      case "fr":
+        return `Rechercher des Spaces`;
+      case "ja":
+        return `スペースを検索`;
+      case "ko":
+        return `스페이스 검색`;
+      case "pt-BR":
+        return `Buscar Spaces`;
+      case "ru":
+        return `Искать Space`;
+      case "vi":
+        return `Tìm Space`;
+      case "zh-Hans":
+        return `搜索空间`;
+      case "zh-Hant":
+        return `搜尋空間`;
+      case "en-XA":
+        return `[Šéáŕçĥ Šþáçéš ~~~~~]`;
+      case "ar-XB":
+        return `‮Search Spaces‬`;
+    }
+    return `Search Spaces`;
+  }
+  function integrationsClickUpSearchTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث في المهام`;
+      case "de":
+        return `Aufgaben durchsuchen`;
+      case "es":
+        return `Buscar tareas`;
+      case "fr":
+        return `Rechercher des tâches`;
+      case "ja":
+        return `タスクを検索`;
+      case "ko":
+        return `작업 검색`;
+      case "pt-BR":
+        return `Buscar tarefas`;
+      case "ru":
+        return `Искать задачи`;
+      case "vi":
+        return `Tìm tác vụ`;
+      case "zh-Hans":
+        return `搜索任务`;
+      case "zh-Hant":
+        return `搜尋任務`;
+      case "en-XA":
+        return `[Šéáŕçĥ ţášķš ~~~~]`;
+      case "ar-XB":
+        return `‮Search tasks‬`;
+    }
+    return `Search tasks`;
+  }
+  function integrationsClickUpSendChannelMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال رسالة إلى قناة`;
+      case "de":
+        return `Eine Nachricht an einen Kanal senden`;
+      case "es":
+        return `Enviar un mensaje a un canal`;
+      case "fr":
+        return `Envoyer un message dans un canal`;
+      case "ja":
+        return `チャンネルにメッセージを送信`;
+      case "ko":
+        return `채널에 메시지 보내기`;
+      case "pt-BR":
+        return `Enviar uma mensagem a um canal`;
+      case "ru":
+        return `Отправить сообщение в канал`;
+      case "vi":
+        return `Gửi tin nhắn đến kênh`;
+      case "zh-Hans":
+        return `向频道发送消息`;
+      case "zh-Hant":
+        return `傳送訊息到頻道`;
+      case "en-XA":
+        return `[Šéñð á ɱéššáĝé ţö á çĥáññéļ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send a message to a channel‬`;
+    }
+    return `Send a message to a channel`;
+  }
+  function integrationsClickUpSetCustomField() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين حقل مخصص`;
+      case "de":
+        return `Ein benutzerdefiniertes Feld festlegen`;
+      case "es":
+        return `Fijar un campo personalizado`;
+      case "fr":
+        return `Définir un champ personnalisé`;
+      case "ja":
+        return `カスタムフィールドを設定`;
+      case "ko":
+        return `사용자 지정 필드 설정`;
+      case "pt-BR":
+        return `Definir um campo personalizado`;
+      case "ru":
+        return `Задать настраиваемое поле`;
+      case "vi":
+        return `Đặt trường tùy chỉnh`;
+      case "zh-Hans":
+        return `设置自定义字段`;
+      case "zh-Hant":
+        return `設定自訂欄位`;
+      case "en-XA":
+        return `[Šéţ á çûšţöɱ ƒîéļð ~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a custom field‬`;
+    }
+    return `Set a custom field`;
+  }
+  function integrationsClickUpSetListDetails() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين تاريخ قائمة وأولويتها والمسؤول عنها`;
+      case "de":
+        return `Termin, Priorität und Zuständige einer Liste festlegen`;
+      case "es":
+        return `Fijar fecha, prioridad y responsable de una lista`;
+      case "fr":
+        return `Régler date, priorité et responsable d’une liste`;
+      case "ja":
+        return `リストの期限、優先度、担当者を設定`;
+      case "ko":
+        return `리스트의 날짜, 우선순위, 담당자 설정`;
+      case "pt-BR":
+        return `Definir data, prioridade e responsável de uma lista`;
+      case "ru":
+        return `Задать срок, приоритет и ответственного списка`;
+      case "vi":
+        return `Đặt ngày, mức ưu tiên và người phụ trách danh sách`;
+      case "zh-Hans":
+        return `设置列表的日期、优先级和负责人`;
+      case "zh-Hant":
+        return `設定清單的日期、優先順序與負責人`;
+      case "en-XA":
+        return `[Šéţ á Ļîšţ'š ðáţéš, þŕîöŕîţý áñð öŵñéŕ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a List's dates, priority and owner‬`;
+    }
+    return `Set a List's dates, priority and owner`;
+  }
+  function integrationsClickUpSetTaskAssignees() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين المسؤولين عن مهمة`;
+      case "de":
+        return `Zuständige einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar los responsables de una tarea`;
+      case "fr":
+        return `Définir les responsables d’une tâche`;
+      case "ja":
+        return `タスクの担当者を設定`;
+      case "ko":
+        return `작업 담당자 설정`;
+      case "pt-BR":
+        return `Definir os responsáveis por uma tarefa`;
+      case "ru":
+        return `Задать исполнителей задачи`;
+      case "vi":
+        return `Đặt người phụ trách tác vụ`;
+      case "zh-Hans":
+        return `设置任务负责人`;
+      case "zh-Hant":
+        return `設定任務負責人`;
+      case "en-XA":
+        return `[Šéţ ŵĥö á ţášķ îš áššîĝñéð ţö ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set who a task is assigned to‬`;
+    }
+    return `Set who a task is assigned to`;
+  }
+  function integrationsClickUpSetTaskDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال وصف مهمة`;
+      case "de":
+        return `Beschreibung einer Aufgabe ersetzen`;
+      case "es":
+        return `Reemplazar la descripción de una tarea`;
+      case "fr":
+        return `Remplacer la description d’une tâche`;
+      case "ja":
+        return `タスクの説明を置き換える`;
+      case "ko":
+        return `작업 설명 교체`;
+      case "pt-BR":
+        return `Substituir a descrição de uma tarefa`;
+      case "ru":
+        return `Заменить описание задачи`;
+      case "vi":
+        return `Thay mô tả của tác vụ`;
+      case "zh-Hans":
+        return `替换任务的说明`;
+      case "zh-Hant":
+        return `取代任務的說明`;
+      case "en-XA":
+        return `[Ŕéþļáçé á ţášķ'š ðéšçŕîþţîöñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace a task's description‬`;
+    }
+    return `Replace a task's description`;
+  }
+  function integrationsClickUpSetTaskDueDate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين تاريخ استحقاق مهمة`;
+      case "de":
+        return `Fälligkeitsdatum einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar la fecha límite de una tarea`;
+      case "fr":
+        return `Définir l’échéance d’une tâche`;
+      case "ja":
+        return `タスクの期限を設定`;
+      case "ko":
+        return `작업 마감일 설정`;
+      case "pt-BR":
+        return `Definir o prazo de uma tarefa`;
+      case "ru":
+        return `Задать срок задачи`;
+      case "vi":
+        return `Đặt hạn của tác vụ`;
+      case "zh-Hans":
+        return `设置任务截止日期`;
+      case "zh-Hant":
+        return `設定任務截止日期`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š ðûé ðáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's due date‬`;
+    }
+    return `Set a task's due date`;
+  }
+  function integrationsClickUpSetTaskParent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين المهمة الأصل`;
+      case "de":
+        return `Übergeordnete Aufgabe festlegen`;
+      case "es":
+        return `Fijar la tarea principal`;
+      case "fr":
+        return `Définir la tâche parente`;
+      case "ja":
+        return `タスクの親を設定`;
+      case "ko":
+        return `상위 작업 설정`;
+      case "pt-BR":
+        return `Definir a tarefa principal`;
+      case "ru":
+        return `Задать родительскую задачу`;
+      case "vi":
+        return `Đặt tác vụ cha`;
+      case "zh-Hans":
+        return `设置父任务`;
+      case "zh-Hant":
+        return `設定父任務`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š þáŕéñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's parent‬`;
+    }
+    return `Set a task's parent`;
+  }
+  function integrationsClickUpSetTaskPriority() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين أولوية مهمة`;
+      case "de":
+        return `Priorität einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar la prioridad de una tarea`;
+      case "fr":
+        return `Définir la priorité d’une tâche`;
+      case "ja":
+        return `タスクの優先度を設定`;
+      case "ko":
+        return `작업 우선순위 설정`;
+      case "pt-BR":
+        return `Definir a prioridade de uma tarefa`;
+      case "ru":
+        return `Задать приоритет задачи`;
+      case "vi":
+        return `Đặt mức ưu tiên của tác vụ`;
+      case "zh-Hans":
+        return `设置任务优先级`;
+      case "zh-Hant":
+        return `設定任務優先順序`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š þŕîöŕîţý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's priority‬`;
+    }
+    return `Set a task's priority`;
+  }
+  function integrationsClickUpSetTaskStartDate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين تاريخ بدء مهمة`;
+      case "de":
+        return `Startdatum einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar la fecha de inicio de una tarea`;
+      case "fr":
+        return `Définir la date de début d’une tâche`;
+      case "ja":
+        return `タスクの開始日を設定`;
+      case "ko":
+        return `작업 시작일 설정`;
+      case "pt-BR":
+        return `Definir a data de início de uma tarefa`;
+      case "ru":
+        return `Задать дату начала задачи`;
+      case "vi":
+        return `Đặt ngày bắt đầu của tác vụ`;
+      case "zh-Hans":
+        return `设置任务开始日期`;
+      case "zh-Hant":
+        return `設定任務開始日期`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š šţáŕţ ðáţé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's start date‬`;
+    }
+    return `Set a task's start date`;
+  }
+  function integrationsClickUpSetTaskStatus() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين حالة مهمة`;
+      case "de":
+        return `Status einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar el estado de una tarea`;
+      case "fr":
+        return `Définir le statut d’une tâche`;
+      case "ja":
+        return `タスクのステータスを設定`;
+      case "ko":
+        return `작업 상태 설정`;
+      case "pt-BR":
+        return `Definir o status de uma tarefa`;
+      case "ru":
+        return `Задать статус задачи`;
+      case "vi":
+        return `Đặt trạng thái tác vụ`;
+      case "zh-Hans":
+        return `设置任务状态`;
+      case "zh-Hant":
+        return `設定任務狀態`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š šţáţûš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's status‬`;
+    }
+    return `Set a task's status`;
+  }
+  function integrationsClickUpSetTaskTimeEstimate() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين الوقت المقدر لمهمة`;
+      case "de":
+        return `Zeitschätzung einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar el tiempo estimado de una tarea`;
+      case "fr":
+        return `Définir le temps estimé d’une tâche`;
+      case "ja":
+        return `タスクの見積もり時間を設定`;
+      case "ko":
+        return `작업 예상 시간 설정`;
+      case "pt-BR":
+        return `Definir o tempo estimado de uma tarefa`;
+      case "ru":
+        return `Задать оценку времени задачи`;
+      case "vi":
+        return `Đặt thời gian ước tính của tác vụ`;
+      case "zh-Hans":
+        return `设置任务的预估时间`;
+      case "zh-Hant":
+        return `設定任務的預估時間`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š ţîɱé éšţîɱáţé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's time estimate‬`;
+    }
+    return `Set a task's time estimate`;
+  }
+  function integrationsClickUpSetTaskType() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعيين نوع مهمة`;
+      case "de":
+        return `Typ einer Aufgabe festlegen`;
+      case "es":
+        return `Fijar el tipo de una tarea`;
+      case "fr":
+        return `Définir le type d’une tâche`;
+      case "ja":
+        return `タスクの種類を設定`;
+      case "ko":
+        return `작업 유형 설정`;
+      case "pt-BR":
+        return `Definir o tipo de uma tarefa`;
+      case "ru":
+        return `Задать тип задачи`;
+      case "vi":
+        return `Đặt loại tác vụ`;
+      case "zh-Hans":
+        return `设置任务类型`;
+      case "zh-Hant":
+        return `設定任務類型`;
+      case "en-XA":
+        return `[Šéţ á ţášķ'š ţýþé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Set a task's type‬`;
+    }
+    return `Set a task's type`;
+  }
   function integrationsClickUpSetupLead() {
     switch (currentLanguage()) {
       case "ar":
@@ -77740,6 +81243,99 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Paste a personal API token from ClickUp (your avatar, Settings, Apps). Infinitary keeps it in Secrets, hidden from your crew, and sends it only to api.clickup.com. Connecting adds one row for each workspace the token reaches.‬`;
     }
     return `Paste a personal API token from ClickUp (your avatar, Settings, Apps). Infinitary keeps it in Secrets, hidden from your crew, and sends it only to api.clickup.com. Connecting adds one row for each workspace the token reaches.`;
+  }
+  function integrationsClickUpStartTimer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدء مؤقتك`;
+      case "de":
+        return `Deinen Timer starten`;
+      case "es":
+        return `Iniciar tu temporizador`;
+      case "fr":
+        return `Démarrer votre minuteur`;
+      case "ja":
+        return `自分のタイマーを開始`;
+      case "ko":
+        return `내 타이머 시작`;
+      case "pt-BR":
+        return `Iniciar seu temporizador`;
+      case "ru":
+        return `Запустить свой таймер`;
+      case "vi":
+        return `Bắt đầu bộ đếm giờ của bạn`;
+      case "zh-Hans":
+        return `启动你的计时器`;
+      case "zh-Hant":
+        return `啟動你的計時器`;
+      case "en-XA":
+        return `[Šţáŕţ ýöûŕ ţîɱéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Start your timer‬`;
+    }
+    return `Start your timer`;
+  }
+  function integrationsClickUpStopTimer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف مؤقتك`;
+      case "de":
+        return `Deinen Timer stoppen`;
+      case "es":
+        return `Detener tu temporizador`;
+      case "fr":
+        return `Arrêter votre minuteur`;
+      case "ja":
+        return `自分のタイマーを停止`;
+      case "ko":
+        return `내 타이머 중지`;
+      case "pt-BR":
+        return `Parar seu temporizador`;
+      case "ru":
+        return `Остановить свой таймер`;
+      case "vi":
+        return `Dừng bộ đếm giờ của bạn`;
+      case "zh-Hans":
+        return `停止你的计时器`;
+      case "zh-Hant":
+        return `停止你的計時器`;
+      case "en-XA":
+        return `[Šţöþ ýöûŕ ţîɱéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮Stop your timer‬`;
+    }
+    return `Stop your timer`;
+  }
+  function integrationsClickUpTickChecklistItem() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديد عنصر في قائمة تحقق أو إلغاؤه`;
+      case "de":
+        return `Einen Checklistenpunkt abhaken oder wieder öffnen`;
+      case "es":
+        return `Marcar o desmarcar un punto de una lista`;
+      case "fr":
+        return `Cocher ou décocher un élément de checklist`;
+      case "ja":
+        return `チェックリストの項目をオンまたはオフ`;
+      case "ko":
+        return `체크리스트 항목 체크 또는 해제`;
+      case "pt-BR":
+        return `Marcar ou desmarcar um item de uma checklist`;
+      case "ru":
+        return `Отметить пункт чек-листа или снять отметку`;
+      case "vi":
+        return `Đánh dấu hoặc bỏ dấu mục kiểm tra`;
+      case "zh-Hans":
+        return `勾选或取消勾选清单项`;
+      case "zh-Hant":
+        return `勾選或取消勾選檢查清單項目`;
+      case "en-XA":
+        return `[Ţîçķ öŕ ûñţîçķ á çĥéçķļîšţ îţéɱ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tick or untick a checklist item‬`;
+    }
+    return `Tick or untick a checklist item`;
   }
   function integrationsClickUpToken() {
     switch (currentLanguage()) {
@@ -77802,6 +81398,161 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Paste your ClickUp API token‬`;
     }
     return `Paste your ClickUp API token`;
+  }
+  function integrationsClickUpUnarchiveTask() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استعادة مهمة مؤرشفة`;
+      case "de":
+        return `Eine archivierte Aufgabe zurückholen`;
+      case "es":
+        return `Recuperar una tarea archivada`;
+      case "fr":
+        return `Rétablir une tâche archivée`;
+      case "ja":
+        return `アーカイブしたタスクを戻す`;
+      case "ko":
+        return `보관한 작업 되돌리기`;
+      case "pt-BR":
+        return `Recuperar uma tarefa arquivada`;
+      case "ru":
+        return `Вернуть задачу из архива`;
+      case "vi":
+        return `Khôi phục tác vụ đã lưu trữ`;
+      case "zh-Hans":
+        return `恢复已归档的任务`;
+      case "zh-Hant":
+        return `還原已封存的任務`;
+      case "en-XA":
+        return `[Ɓŕîñĝ ƀáçķ áñ áŕçĥîṽéð ţášķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Bring back an archived task‬`;
+    }
+    return `Bring back an archived task`;
+  }
+  function integrationsClickUpUnlinkTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فك ربط مهمتين`;
+      case "de":
+        return `Verknüpfung zweier Aufgaben lösen`;
+      case "es":
+        return `Desvincular dos tareas`;
+      case "fr":
+        return `Délier deux tâches`;
+      case "ja":
+        return `2つのタスクのリンクを解除`;
+      case "ko":
+        return `두 작업 연결 해제`;
+      case "pt-BR":
+        return `Desvincular duas tarefas`;
+      case "ru":
+        return `Убрать связь двух задач`;
+      case "vi":
+        return `Bỏ liên kết hai tác vụ`;
+      case "zh-Hans":
+        return `取消关联两个任务`;
+      case "zh-Hant":
+        return `取消連結兩個任務`;
+      case "en-XA":
+        return `[Ûñļîñķ ţŵö ţášķš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Unlink two tasks‬`;
+    }
+    return `Unlink two tasks`;
+  }
+  function integrationsClickUpUpdateDocPage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة كتابة صفحة في مستند`;
+      case "de":
+        return `Eine Doc-Seite neu schreiben`;
+      case "es":
+        return `Reescribir una página de un Doc`;
+      case "fr":
+        return `Réécrire une page d’un Doc`;
+      case "ja":
+        return `ドキュメントのページを書き直す`;
+      case "ko":
+        return `문서 페이지 다시 쓰기`;
+      case "pt-BR":
+        return `Reescrever uma página de um Doc`;
+      case "ru":
+        return `Переписать страницу документа`;
+      case "vi":
+        return `Viết lại trang tài liệu`;
+      case "zh-Hans":
+        return `重写文档页面`;
+      case "zh-Hant":
+        return `重寫文件頁面`;
+      case "en-XA":
+        return `[Ŕéŵŕîţé á Ðöç þáĝé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Rewrite a Doc page‬`;
+    }
+    return `Rewrite a Doc page`;
+  }
+  function integrationsClickUpUpdateListDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استبدال وصف قائمة`;
+      case "de":
+        return `Beschreibung einer Liste ersetzen`;
+      case "es":
+        return `Reemplazar la descripción de una lista`;
+      case "fr":
+        return `Remplacer la description d’une liste`;
+      case "ja":
+        return `リストの説明を置き換える`;
+      case "ko":
+        return `리스트 설명 교체`;
+      case "pt-BR":
+        return `Substituir a descrição de uma lista`;
+      case "ru":
+        return `Заменить описание списка`;
+      case "vi":
+        return `Thay mô tả của danh sách`;
+      case "zh-Hans":
+        return `替换列表的说明`;
+      case "zh-Hant":
+        return `取代清單的說明`;
+      case "en-XA":
+        return `[Ŕéþļáçé á Ļîšţ'š ðéšçŕîþţîöñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Replace a List's description‬`;
+    }
+    return `Replace a List's description`;
+  }
+  function integrationsClickUpUpdateTimeEntry() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير إدخال وقت`;
+      case "de":
+        return `Einen Zeiteintrag ändern`;
+      case "es":
+        return `Cambiar un registro de tiempo`;
+      case "fr":
+        return `Modifier une saisie de temps`;
+      case "ja":
+        return `作業時間の記録を変更`;
+      case "ko":
+        return `시간 기록 변경`;
+      case "pt-BR":
+        return `Alterar um registro de tempo`;
+      case "ru":
+        return `Изменить запись времени`;
+      case "vi":
+        return `Thay đổi mục thời gian`;
+      case "zh-Hans":
+        return `更改时间记录`;
+      case "zh-Hant":
+        return `變更時間記錄`;
+      case "en-XA":
+        return `[Çĥáñĝé á ţîɱé éñţŕý ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Change a time entry‬`;
+    }
+    return `Change a time entry`;
   }
   function integrationsClientFileNotTaken(input2) {
     const name = input2.name;
@@ -241516,10 +245267,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsBankTypeLabel,
     integrationsBankTypePersonal,
     integrationsClickUpAccount,
-    integrationsClickUpActionChange,
-    integrationsClickUpActionComment,
-    integrationsClickUpActionRead,
+    integrationsClickUpAddChecklistItem,
+    integrationsClickUpAddDependency,
+    integrationsClickUpAddTag,
+    integrationsClickUpAddTaskToList,
+    integrationsClickUpAppendDocPage,
+    integrationsClickUpAppendListDescription,
+    integrationsClickUpAppendTaskDescription,
+    integrationsClickUpArchiveTask,
+    integrationsClickUpAssignComment,
+    integrationsClickUpAttachFileToTask,
+    integrationsClickUpClearCustomField,
+    integrationsClickUpCommentOnList,
+    integrationsClickUpCommentOnTask,
+    integrationsClickUpCommentOnView,
     integrationsClickUpConnect,
+    integrationsClickUpCreateChecklist,
+    integrationsClickUpCreateDoc,
+    integrationsClickUpCreateDocPage,
+    integrationsClickUpCreateFolder,
+    integrationsClickUpCreateList,
+    integrationsClickUpCreateSpaceTag,
+    integrationsClickUpCreateSubtask,
+    integrationsClickUpCreateTask,
+    integrationsClickUpCreateTaskFromTemplate,
+    integrationsClickUpCreateTimeEntry,
+    integrationsClickUpDeleteChecklist,
+    integrationsClickUpDeleteChecklistItem,
+    integrationsClickUpDeleteTimeEntry,
+    integrationsClickUpEditChatMessage,
+    integrationsClickUpEditChecklistItem,
+    integrationsClickUpEditComment,
     integrationsClickUpErrorBadToken,
     integrationsClickUpErrorNoSecrets,
     integrationsClickUpErrorNoWorkspaces,
@@ -241527,10 +245305,104 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsClickUpErrorRequestFailed,
     integrationsClickUpErrorSecretsLocked,
     integrationsClickUpErrorUnreachable,
+    integrationsClickUpFilterTasks,
+    integrationsClickUpGetChannel,
+    integrationsClickUpGetCurrentUser,
+    integrationsClickUpGetDoc,
+    integrationsClickUpGetFolder,
+    integrationsClickUpGetGoal,
+    integrationsClickUpGetList,
+    integrationsClickUpGetRunningTimer,
+    integrationsClickUpGetSpace,
+    integrationsClickUpGetTask,
+    integrationsClickUpGetTimeEntry,
+    integrationsClickUpGetTimeInStatus,
+    integrationsClickUpGetView,
+    integrationsClickUpGroupChat,
+    integrationsClickUpGroupComments,
+    integrationsClickUpGroupCreateTasks,
+    integrationsClickUpGroupDocs,
+    integrationsClickUpGroupFoldersLists,
+    integrationsClickUpGroupReadTasks,
+    integrationsClickUpGroupTagsLinksChecklists,
+    integrationsClickUpGroupTaskFields,
+    integrationsClickUpGroupTime,
+    integrationsClickUpGroupViewsGoals,
+    integrationsClickUpGroupWorkspace,
+    integrationsClickUpLinkTasks,
+    integrationsClickUpListChannelMembers,
+    integrationsClickUpListChannelMessages,
+    integrationsClickUpListChannels,
+    integrationsClickUpListCommentReplies,
+    integrationsClickUpListCustomFields,
+    integrationsClickUpListDocPages,
+    integrationsClickUpListDocs,
+    integrationsClickUpListFolders,
+    integrationsClickUpListGoals,
+    integrationsClickUpListListComments,
+    integrationsClickUpListListMembers,
+    integrationsClickUpListLists,
+    integrationsClickUpListMessageReplies,
+    integrationsClickUpListSpaceTags,
+    integrationsClickUpListSpaces,
+    integrationsClickUpListSubtasks,
+    integrationsClickUpListTaskAttachments,
+    integrationsClickUpListTaskComments,
+    integrationsClickUpListTaskLists,
+    integrationsClickUpListTaskMembers,
+    integrationsClickUpListTaskTags,
+    integrationsClickUpListTaskTemplates,
+    integrationsClickUpListTaskTypes,
+    integrationsClickUpListTasks,
+    integrationsClickUpListTimeEntries,
+    integrationsClickUpListViewComments,
+    integrationsClickUpListViewTasks,
+    integrationsClickUpListViews,
+    integrationsClickUpListWorkspaceLists,
+    integrationsClickUpListWorkspaces,
+    integrationsClickUpMoveTask,
+    integrationsClickUpOpenDirectMessage,
+    integrationsClickUpReactToMessage,
+    integrationsClickUpReadDocPage,
+    integrationsClickUpReadDocPages,
+    integrationsClickUpRemoveDependency,
+    integrationsClickUpRemoveTag,
+    integrationsClickUpRemoveTaskFromList,
+    integrationsClickUpRenameChecklist,
+    integrationsClickUpRenameDocPage,
+    integrationsClickUpRenameFolder,
+    integrationsClickUpRenameList,
+    integrationsClickUpRenameTask,
     integrationsClickUpReplace,
+    integrationsClickUpReplyToChannelMessage,
+    integrationsClickUpReplyToComment,
+    integrationsClickUpResolveComment,
+    integrationsClickUpSaveTaskAttachment,
+    integrationsClickUpSearchSpaces,
+    integrationsClickUpSearchTasks,
+    integrationsClickUpSendChannelMessage,
+    integrationsClickUpSetCustomField,
+    integrationsClickUpSetListDetails,
+    integrationsClickUpSetTaskAssignees,
+    integrationsClickUpSetTaskDescription,
+    integrationsClickUpSetTaskDueDate,
+    integrationsClickUpSetTaskParent,
+    integrationsClickUpSetTaskPriority,
+    integrationsClickUpSetTaskStartDate,
+    integrationsClickUpSetTaskStatus,
+    integrationsClickUpSetTaskTimeEstimate,
+    integrationsClickUpSetTaskType,
     integrationsClickUpSetupLead,
+    integrationsClickUpStartTimer,
+    integrationsClickUpStopTimer,
+    integrationsClickUpTickChecklistItem,
     integrationsClickUpToken,
     integrationsClickUpTokenPlaceholder,
+    integrationsClickUpUnarchiveTask,
+    integrationsClickUpUnlinkTasks,
+    integrationsClickUpUpdateDocPage,
+    integrationsClickUpUpdateListDescription,
+    integrationsClickUpUpdateTimeEntry,
     integrationsClientFileNotTaken,
     integrationsConfirmKeeps,
     integrationsConfirmNotNow,
@@ -248477,10 +252349,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsBankTypeLabel": [],
     "integrationsBankTypePersonal": [],
     "integrationsClickUpAccount": ["user", "workspace"],
-    "integrationsClickUpActionChange": [],
-    "integrationsClickUpActionComment": [],
-    "integrationsClickUpActionRead": [],
+    "integrationsClickUpAddChecklistItem": [],
+    "integrationsClickUpAddDependency": [],
+    "integrationsClickUpAddTag": [],
+    "integrationsClickUpAddTaskToList": [],
+    "integrationsClickUpAppendDocPage": [],
+    "integrationsClickUpAppendListDescription": [],
+    "integrationsClickUpAppendTaskDescription": [],
+    "integrationsClickUpArchiveTask": [],
+    "integrationsClickUpAssignComment": [],
+    "integrationsClickUpAttachFileToTask": [],
+    "integrationsClickUpClearCustomField": [],
+    "integrationsClickUpCommentOnList": [],
+    "integrationsClickUpCommentOnTask": [],
+    "integrationsClickUpCommentOnView": [],
     "integrationsClickUpConnect": [],
+    "integrationsClickUpCreateChecklist": [],
+    "integrationsClickUpCreateDoc": [],
+    "integrationsClickUpCreateDocPage": [],
+    "integrationsClickUpCreateFolder": [],
+    "integrationsClickUpCreateList": [],
+    "integrationsClickUpCreateSpaceTag": [],
+    "integrationsClickUpCreateSubtask": [],
+    "integrationsClickUpCreateTask": [],
+    "integrationsClickUpCreateTaskFromTemplate": [],
+    "integrationsClickUpCreateTimeEntry": [],
+    "integrationsClickUpDeleteChecklist": [],
+    "integrationsClickUpDeleteChecklistItem": [],
+    "integrationsClickUpDeleteTimeEntry": [],
+    "integrationsClickUpEditChatMessage": [],
+    "integrationsClickUpEditChecklistItem": [],
+    "integrationsClickUpEditComment": [],
     "integrationsClickUpErrorBadToken": [],
     "integrationsClickUpErrorNoSecrets": [],
     "integrationsClickUpErrorNoWorkspaces": [],
@@ -248488,10 +252387,104 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsClickUpErrorRequestFailed": ["status"],
     "integrationsClickUpErrorSecretsLocked": [],
     "integrationsClickUpErrorUnreachable": [],
+    "integrationsClickUpFilterTasks": [],
+    "integrationsClickUpGetChannel": [],
+    "integrationsClickUpGetCurrentUser": [],
+    "integrationsClickUpGetDoc": [],
+    "integrationsClickUpGetFolder": [],
+    "integrationsClickUpGetGoal": [],
+    "integrationsClickUpGetList": [],
+    "integrationsClickUpGetRunningTimer": [],
+    "integrationsClickUpGetSpace": [],
+    "integrationsClickUpGetTask": [],
+    "integrationsClickUpGetTimeEntry": [],
+    "integrationsClickUpGetTimeInStatus": [],
+    "integrationsClickUpGetView": [],
+    "integrationsClickUpGroupChat": [],
+    "integrationsClickUpGroupComments": [],
+    "integrationsClickUpGroupCreateTasks": [],
+    "integrationsClickUpGroupDocs": [],
+    "integrationsClickUpGroupFoldersLists": [],
+    "integrationsClickUpGroupReadTasks": [],
+    "integrationsClickUpGroupTagsLinksChecklists": [],
+    "integrationsClickUpGroupTaskFields": [],
+    "integrationsClickUpGroupTime": [],
+    "integrationsClickUpGroupViewsGoals": [],
+    "integrationsClickUpGroupWorkspace": [],
+    "integrationsClickUpLinkTasks": [],
+    "integrationsClickUpListChannelMembers": [],
+    "integrationsClickUpListChannelMessages": [],
+    "integrationsClickUpListChannels": [],
+    "integrationsClickUpListCommentReplies": [],
+    "integrationsClickUpListCustomFields": [],
+    "integrationsClickUpListDocPages": [],
+    "integrationsClickUpListDocs": [],
+    "integrationsClickUpListFolders": [],
+    "integrationsClickUpListGoals": [],
+    "integrationsClickUpListListComments": [],
+    "integrationsClickUpListListMembers": [],
+    "integrationsClickUpListLists": [],
+    "integrationsClickUpListMessageReplies": [],
+    "integrationsClickUpListSpaceTags": [],
+    "integrationsClickUpListSpaces": [],
+    "integrationsClickUpListSubtasks": [],
+    "integrationsClickUpListTaskAttachments": [],
+    "integrationsClickUpListTaskComments": [],
+    "integrationsClickUpListTaskLists": [],
+    "integrationsClickUpListTaskMembers": [],
+    "integrationsClickUpListTaskTags": [],
+    "integrationsClickUpListTaskTemplates": [],
+    "integrationsClickUpListTaskTypes": [],
+    "integrationsClickUpListTasks": [],
+    "integrationsClickUpListTimeEntries": [],
+    "integrationsClickUpListViewComments": [],
+    "integrationsClickUpListViewTasks": [],
+    "integrationsClickUpListViews": [],
+    "integrationsClickUpListWorkspaceLists": [],
+    "integrationsClickUpListWorkspaces": [],
+    "integrationsClickUpMoveTask": [],
+    "integrationsClickUpOpenDirectMessage": [],
+    "integrationsClickUpReactToMessage": [],
+    "integrationsClickUpReadDocPage": [],
+    "integrationsClickUpReadDocPages": [],
+    "integrationsClickUpRemoveDependency": [],
+    "integrationsClickUpRemoveTag": [],
+    "integrationsClickUpRemoveTaskFromList": [],
+    "integrationsClickUpRenameChecklist": [],
+    "integrationsClickUpRenameDocPage": [],
+    "integrationsClickUpRenameFolder": [],
+    "integrationsClickUpRenameList": [],
+    "integrationsClickUpRenameTask": [],
     "integrationsClickUpReplace": [],
+    "integrationsClickUpReplyToChannelMessage": [],
+    "integrationsClickUpReplyToComment": [],
+    "integrationsClickUpResolveComment": [],
+    "integrationsClickUpSaveTaskAttachment": [],
+    "integrationsClickUpSearchSpaces": [],
+    "integrationsClickUpSearchTasks": [],
+    "integrationsClickUpSendChannelMessage": [],
+    "integrationsClickUpSetCustomField": [],
+    "integrationsClickUpSetListDetails": [],
+    "integrationsClickUpSetTaskAssignees": [],
+    "integrationsClickUpSetTaskDescription": [],
+    "integrationsClickUpSetTaskDueDate": [],
+    "integrationsClickUpSetTaskParent": [],
+    "integrationsClickUpSetTaskPriority": [],
+    "integrationsClickUpSetTaskStartDate": [],
+    "integrationsClickUpSetTaskStatus": [],
+    "integrationsClickUpSetTaskTimeEstimate": [],
+    "integrationsClickUpSetTaskType": [],
     "integrationsClickUpSetupLead": [],
+    "integrationsClickUpStartTimer": [],
+    "integrationsClickUpStopTimer": [],
+    "integrationsClickUpTickChecklistItem": [],
     "integrationsClickUpToken": [],
     "integrationsClickUpTokenPlaceholder": [],
+    "integrationsClickUpUnarchiveTask": [],
+    "integrationsClickUpUnlinkTasks": [],
+    "integrationsClickUpUpdateDocPage": [],
+    "integrationsClickUpUpdateListDescription": [],
+    "integrationsClickUpUpdateTimeEntry": [],
     "integrationsClientFileNotTaken": ["name"],
     "integrationsConfirmKeeps": ["asker"],
     "integrationsConfirmNotNow": [],
