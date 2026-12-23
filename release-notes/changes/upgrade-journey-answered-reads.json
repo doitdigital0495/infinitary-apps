@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "upgrade-journey-answered-reads",
+      "reason": "Internal: the scripted first mate in the upgrade journeys now ends each read with a nod, so the journey no longer pays an answer retry per read and fits its time limit; nothing a person sees changes."
+    }
+  ]
+}
