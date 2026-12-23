@@ -539,7 +539,7 @@ registerHooks({
 // Intent: the diagnosis of the system ending the app for lack
 // of memory. Each new event of one look started a client of its own at once.
 describe("the event screen on the real Claude client", () => {
-  it("runs at most four clients for one look's events, and asks about each once", async () => {
+  it("asks about at most four of one look's events at once, and about each once", async () => {
     const b = box();
     const first = api.requests.length;
     const held: (() => void)[] = [];
