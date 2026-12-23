@@ -43,7 +43,7 @@ source:
   "#1password":
     "f8b40f091bfc5b65"
   "#e-boekhouden":
-    "4d577df58d2aa7ab"
+    "3c04d89a9258d568"
 title: 集成
 description: 连接 GitHub、GitLab、Bitbucket、Google 和 MCP 服务器，让你的大副和船员能够访问它们，并选择每一项可以不经询问就做什么。
 ---

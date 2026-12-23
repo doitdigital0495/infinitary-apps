@@ -122,6 +122,7 @@ export const EBOEKHOUDEN_WRITE_PATHS: Record<EboekhoudenWriteRecord, string> = {
  * What each mutation type is, in the API's own words (`typeName` on a booking), and the one action
  * that books it (docs/integrations.md, "e-Boekhouden").
  */
+// i18n-exempt: e-Boekhouden's own type names, served to the crew, which stay English
 export const EBOEKHOUDEN_MUTATION_TYPES = {
   "1": { name: "Invoice received", action: "book_purchase_invoice" },
   "2": { name: "Invoice sent", action: "book_sales_invoice" },

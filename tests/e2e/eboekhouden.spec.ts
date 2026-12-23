@@ -62,7 +62,10 @@ test("e-Boekhouden: a wrong token is refused, a right one adds a row of grouped 
     expect(standIn.requests.some((r) => r.method === "GET" && r.path === "/v1/ledger")).toBe(true);
     expect(standIn.requests.some((r) => r.path === "/v1/administration")).toBe(false);
 
-    await page.keyboard.press("Escape");
+    const cancel = tab
+      .locator("[data-eboekhouden-setup]")
+      .getByRole("button", { name: m.integrationsEboekhoudenCancel(), exact: true });
+    await pressKey(cancel, "Enter");
     await expect(tab.locator("[data-eboekhouden-setup]")).toHaveCount(0);
     await resizeWindow(app, page, { width: 1280, height: 1000 });
     const actions = tab.locator('[data-integration-actions="eboekhouden"]');
@@ -97,14 +100,15 @@ test("e-Boekhouden: a wrong token is refused, a right one adds a row of grouped 
     await expect.poll(async () => (await rules()).allow).toEqual(allowed);
     expect((await rules()).never).toEqual(["delete_product", "delete_cost_center"]);
 
-    await pressKey(group("book").getByRole("button", { expanded: false }), "Enter");
-    await expect(group("book").locator("[data-integration-action]")).toHaveCount(7);
     if (process.env.INFINITARY_TASK_EVIDENCE_DIR)
       await heroShot(app, page, {
         region: actions,
         anchors: [toggle],
         name: "eboekhouden-named-actions",
       });
+
+    await pressKey(group("book").getByRole("button", { expanded: false }), "Enter");
+    await expect(group("book").locator("[data-integration-action]")).toHaveCount(7);
 
     for (const file of filesUnder(userDataDir)) {
       expect(readFileSync(file).includes(API_TOKEN), file).toBe(false);

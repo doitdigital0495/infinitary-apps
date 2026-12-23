@@ -184,6 +184,7 @@ export const EBOEKHOUDEN_WRITES: readonly Write[] = [
         name: `create_${record}`,
         label: create,
         method: "POST",
+        // i18n-exempt: words served to the crew, which stay English
         description: ["Create one", `${words}.`, fields, UNCLEAR].filter(Boolean).join(" "),
       },
       {
@@ -191,6 +192,7 @@ export const EBOEKHOUDEN_WRITES: readonly Write[] = [
         name: `update_${record}`,
         label: update,
         method: "PATCH",
+        // i18n-exempt: words served to the crew, which stay English
         description: [
           "Change one",
           `${words}, by id. body holds only the fields to change${needsName ? ", and always name" : ""}.`,
