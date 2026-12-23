@@ -791,6 +791,11 @@ export class WorkingCopies {
     });
   }
 
+  /** Removes a move pack left behind after a move out did not finish (`SessionHost.deleteOutside`). */
+  clearMovePack(task: string): Promise<void> {
+    return this.serial(task, () => rm(this.bundleFile(task, "move"), { force: true }));
+  }
+
   /**
    * The working copy of a task that moves here (`inf:working-copy:move-in`):
    * the commits a bundle may leave out first; then the branch's commits

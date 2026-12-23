@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { computerMoveLine } from "@shared/recordBar";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import { describe, expect, it, vi } from "vitest";
 import { computerMoveHome, MINI, REAL_GIT_WAIT } from "../../../tests/helpers/computerMoveHome";
@@ -324,6 +325,40 @@ describe("a started task moves to another computer (INF-1713, real git)", {
     );
     expect(h.retireMoved).toHaveBeenCalledTimes(1);
     await h.supervisor.disposeAll();
+  });
+
+  // INA-532 (review finding move-pack-outlives-name): a crash or cut-off quit mid-crossing leaves
+  // crewmates/<task>/move/move-*.pack; restart undo must remove that folder even before the
+  // destination computer's removal finishes.
+  it("removes a leftover home move pack when restart undo runs for a cut-off move", async () => {
+    const removing = deferred<void>();
+    const h = await startedHere({ retire: () => removing.promise });
+    const moveDir = join(h.paths.crewmatesDir, h.taskId, "move");
+    mkdirSync(moveDir, { recursive: true });
+    writeFileSync(join(moveDir, "move-1.pack"), "cut-off-pack");
+    h.tasks.placement.setComputerMove(h.taskId, {
+      from: RUNS_ON_THIS_MAC,
+      to: MINI,
+      by: "captain",
+      at: Date.now(),
+      phase: "moving",
+    });
+    await h.supervisor.disposeAll();
+
+    const { fresh } = relaunched(h);
+    const sweeping = fresh.watch.sweepGates(Date.now());
+    try {
+      await vi.waitFor(() => expect(h.retireMoved).toHaveBeenCalledTimes(1), REAL_GIT_WAIT);
+      expect(existsSync(moveDir)).toBe(false);
+    } finally {
+      removing.resolve();
+      await sweeping;
+    }
+    await vi.waitFor(
+      () => expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined(),
+      REAL_GIT_WAIT,
+    );
+    await fresh.disposeAll();
   });
 
   it("hands the builder its review's findings and steers while the move waits for that review, then moves once it passes", async () => {

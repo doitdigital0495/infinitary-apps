@@ -1115,9 +1115,12 @@ export class SessionHost {
   ): Promise<WorkOrderResponse<"inf:session:delete-outside">> {
     if (held.removed) return { status: "unchanged", files: [] };
     const folders = this.options.tasks.folders(held.task);
-    // Files from outside in its hand-over folder go first, whatever its conversation is doing.
-    for (const file of asked.files ?? [])
+    // Files from outside in its hand-over folder go first, whatever its conversation is doing,
+    // along with any move pack left behind from an unfinished move out.
+    const dueFiles = asked.files ?? [];
+    for (const file of dueFiles)
       await rm(join(folders.temp, HANDOVER_IN_DIR_NAME, file), { force: true });
+    if (dueFiles.length > 0) await this.options.copies?.clearMovePack(held.task);
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const rule = dueRule(asked.kinds);
     const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;

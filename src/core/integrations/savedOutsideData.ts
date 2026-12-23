@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { ComputerMove } from "@shared/placement";
@@ -61,18 +61,37 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Whether a computer move still holds another copy of the task's hand-over
  * folder that this pass cannot clear:
  * - `moving`: work is crossing while the record still names `from`.
- * - `retiring`: a remote `from` keeps its folder until `retireMoved` removes it
- *   (`away` and `joined` leave no copy for the move to retire; `this-mac` goes in this pass).
- * - `undoing`: a failed move may have unpacked files on a remote `to` until
- *   `undoMovedDestination` removes it.
+ * - `retiring`: a remote `from` still on the computer list keeps its folder
+ *   until `retireMoved` removes it (`away` and `joined` leave no copy for the
+ *   move to retire; `this-mac` goes in this pass).
+ * - `undoing`: a failed move may have unpacked files on a remote `to` still on
+ *   the computer list until `undoMovedDestination` removes it.
  */
-function moveHoldsAnotherCopy(move: ComputerMove | undefined): boolean {
+function moveHoldsAnotherCopy(
+  move: ComputerMove | undefined,
+  computers?: readonly string[],
+): boolean {
   if (!move) return false;
   if (move.phase === "moving") return true;
   if (move.phase === "retiring")
-    return move.from !== RUNS_ON_THIS_MAC && !move.away && !move.joined;
-  if (move.phase === "undoing") return move.to !== RUNS_ON_THIS_MAC;
+    return (
+      move.from !== RUNS_ON_THIS_MAC &&
+      !move.away &&
+      !move.joined &&
+      (!computers || computers.includes(move.from))
+    );
+  if (move.phase === "undoing")
+    return move.to !== RUNS_ON_THIS_MAC && (!computers || computers.includes(move.to));
   return false;
+}
+
+function hasMovePack(moveDir: string): boolean {
+  if (!existsSync(moveDir)) return false;
+  try {
+    return readdirSync(moveDir).some((name) => name.endsWith(".pack"));
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -129,6 +148,8 @@ export type SavedOutsideDataOptions = {
     due: OutsideDue,
     files: readonly string[],
   ) => Promise<PlacedOutsideVisit>;
+  /** Computers currently on the Devices list; a retiring or undoing computer removed from it holds nothing. */
+  computers?: () => readonly string[];
   /** The rules' runs: their prompts and events, rewritten by their one writer. */
   runs: { rewrite: (scrub: (text: string, at: number) => Scrubbed<string>) => number };
   /** The first mate's messages no turn was handed yet, rewritten by their one writer. */
@@ -153,10 +174,12 @@ export type SavedOutsideDataOptions = {
 /** A conversation that follows once its computer is back in reach, or updated. */
 type Later = { computer: string; until: "reach" | "update" };
 
-type Visit = "changed" | "unchanged" | "waiting" | "gone" | Later;
+type Visit = "changed" | "unchanged" | "waiting" | "held" | "gone" | Later;
 
 export class SavedOutsideData {
   private pass: Promise<unknown> = Promise.resolve();
+  /** Move holds whose reachable copies are already cleaned, keyed by task id (`moveHoldKey`). */
+  private readonly heldMove = new Map<string, string>();
 
   constructor(private readonly options: SavedOutsideDataOptions) {}
 
@@ -190,7 +213,7 @@ export class SavedOutsideData {
       }
       return {
         conversations: visits.filter((visit) => visit === "changed").length,
-        waiting: visits.filter((visit) => visit === "waiting").length,
+        waiting: visits.filter((visit) => visit === "waiting" || visit === "held").length,
         ...(later.size > 0 ? { elsewhere: [...later.values()] } : {}),
       };
     });
@@ -200,10 +223,11 @@ export class SavedOutsideData {
   sweep(): Promise<void> {
     return this.queue(async () => {
       this.options.onSweep?.();
+      const cutoffs = this.cutoffs();
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
       this.panelsDo(() => this.options.panels?.sweep(this.panelCutoffs()));
-      const readers = this.options.reads.due(cutoff);
+      const readers = this.options.reads.due(cutoff, cutoffs);
       if (readers.length) await this.visitAll(readers, { full: false });
     });
   }
@@ -291,7 +315,7 @@ export class SavedOutsideData {
         );
         visit = "waiting";
       }
-      if (visit === "changed" || visit === "unchanged") {
+      if (visit === "changed" || visit === "unchanged" || visit === "held") {
         // Only settle shared ledger hours on an all-provider pass so a scoped
         // provider removal never hides older data from other providers.
         if (!mode.onlyLabel) this.options.reads.settle(reader, cutoff);
@@ -299,6 +323,7 @@ export class SavedOutsideData {
       // A conversation still working, one this pass could not finish, and
       // one whose computer it could not ask are read again, whole, on the next sweep.
       else this.options.reads.retry(reader);
+      if (visit !== "held") this.heldMove.delete(reader);
       visits.push(visit);
     }
     return visits;
@@ -315,7 +340,7 @@ export class SavedOutsideData {
     const rule = dueRule(due.kinds);
     const legacy = due.legacy;
     let records = 0;
-    let holdForMove = false;
+    let holdKey: string | undefined;
     let files: string[];
     if (reader === FIRSTMATE_READER) {
       // A rule's events reach the first mate: its runs, and its messages still waiting.
@@ -344,6 +369,18 @@ export class SavedOutsideData {
         crewmateTempDir(this.options.paths, record.id),
         HANDOVER_IN_DIR_NAME,
       );
+      // On later sweeps under the same move hold, skip rereading conversations or
+      // ordering the active computer once every reachable copy is already cleaned.
+      if (
+        !full &&
+        !onlyLabel &&
+        this.holdsMoveCopy(record, dueSaved, handoverDir) &&
+        !dueSaved.some((file) => existsSync(join(handoverDir, file))) &&
+        this.options.reads.earliestDue(reader, cutoff) === undefined &&
+        this.heldMove.get(reader) === this.moveHoldKey(record, dueSaved)
+      ) {
+        return "held";
+      }
       if (dueSaved.length > 0) {
         // Here for a task on another computer too: one that moved left the originals here.
         for (const file of dueSaved) await rm(join(handoverDir, file), { force: true });
@@ -362,27 +399,29 @@ export class SavedOutsideData {
         if (typeof there === "object") return there;
         current = this.options.task(reader);
         if (!current) return "gone";
-        const move = current.shape?.computer_move;
         if (
           current.deviceId !== record.deviceId ||
-          move?.phase === "moving" ||
-          (dueSaved.length > 0 &&
-            (moveHoldsAnotherCopy(move) ||
-              dueSaved.some((file) => existsSync(join(handoverDir, file)))))
+          current.shape?.computer_move?.phase === "moving"
         )
           return "waiting";
+        if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
+          if (there === "changed" || there === "unchanged") {
+            if (!onlyLabel) this.heldMove.set(reader, this.moveHoldKey(current, dueSaved));
+            return "held";
+          }
+          return "waiting";
+        }
         if (there !== "gone") {
           this.options.reads.removed(reader, dueSaved);
           return there;
         }
         // That computer is no longer on the list, so this Mac's copy is all that is left.
       } else {
-        const move = current.shape?.computer_move;
-        holdForMove =
-          dueSaved.length > 0 &&
-          (moveHoldsAnotherCopy(move) ||
-            dueSaved.some((file) => existsSync(join(handoverDir, file))));
-        if (!holdForMove) this.options.reads.removed(reader, dueSaved);
+        if (this.holdsMoveCopy(current, dueSaved, handoverDir)) {
+          holdKey = this.moveHoldKey(current, dueSaved);
+        } else {
+          this.options.reads.removed(reader, dueSaved);
+        }
       }
       files = conversationFiles(
         {
@@ -408,8 +447,33 @@ export class SavedOutsideData {
       if (this.options.conversations.held(reader)) return "waiting";
       for (const found of dueFiles) changed += rewriteDue(found, rule, legacy);
     }
-    if (holdForMove) return "waiting";
+    if (holdKey !== undefined) {
+      if (!onlyLabel) this.heldMove.set(reader, holdKey);
+      return "held";
+    }
     return changed ? "changed" : "unchanged";
+  }
+
+  private holdsMoveCopy(
+    record: TaskRecord,
+    dueSaved: readonly string[],
+    handoverDir: string,
+  ): boolean {
+    if (dueSaved.length === 0) return false;
+    const move = record.shape?.computer_move;
+    if (moveHoldsAnotherCopy(move, this.options.computers?.())) return true;
+    if (
+      move?.phase === "undoing" &&
+      hasMovePack(join(this.options.paths.crewmatesDir, record.id, "move"))
+    )
+      return true;
+    return dueSaved.some((file) => existsSync(join(handoverDir, file)));
+  }
+
+  private moveHoldKey(record: TaskRecord, dueSaved: readonly string[]): string {
+    const move = record.shape?.computer_move;
+    const movePart = move ? `${move.phase}:${move.from}:${move.to}:${move.at}` : "local";
+    return `${record.deviceId ?? RUNS_ON_THIS_MAC}|${movePart}|${dueSaved.join("\0")}`;
   }
 
   private firstmateFiles(claude: ClaudeFiles): string[] {

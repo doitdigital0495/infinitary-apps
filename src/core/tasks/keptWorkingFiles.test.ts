@@ -564,4 +564,21 @@ describe("a closed task's working files kept longer", () => {
     for (const dir of [keptDir(paths, key), join(there.kept.dir, key)])
       expect(readdirSync(join(dir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME))).toEqual(["mine.txt"]);
   });
+
+  // INA-532 (review finding move-pack-outlives-name): a leftover move pack folder is derived
+  // app state and must be removed at the week pass rather than copied into Kept working files.
+  it("never keeps a leftover move pack folder in Kept working files", async () => {
+    const { paths, workspace, leftovers, pass, closed } = setup("30-days");
+    const task = closed("kept-move");
+    const moveDir = join(paths.crewmatesDir, "kept-move", "move");
+    mkdirSync(moveDir, { recursive: true });
+    writeFileSync(join(moveDir, "move-1.pack"), "packed-outside-file");
+
+    pass(CLOSED_TASK_FILES_KEPT_MS);
+    await leftovers.sweep();
+    await workspace.deletionsSettled();
+
+    expect(existsSync(moveDir)).toBe(false);
+    expect(existsSync(join(keptDir(paths, task.key), "move"))).toBe(false);
+  });
 });

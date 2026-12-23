@@ -90,15 +90,16 @@ export class OutsideReads {
     this.write();
   }
 
-  /** Every conversation holding an hour whose words were all read by `cutoff`, or a file saved before it. */
-  due(cutoff: number): string[] {
+  /** Every conversation holding an hour whose words were all read by `cutoff`, or a file saved before its kind's cutoff. */
+  due(cutoff: number, cutoffs?: ReadonlyMap<string, number>): string[] {
     const readers = new Set(
       Object.entries(this.state.hours)
         .filter(([, hours]) => hours.some((hour) => (hour + 1) * READ_HOUR_MS <= cutoff))
         .map(([reader]) => reader),
     );
     for (const [reader, files] of Object.entries(this.state.files))
-      if (files.some((entry) => entry.at <= cutoff)) readers.add(reader);
+      if (files.some((entry) => entry.at <= (cutoffs?.get(entry.label) ?? cutoff)))
+        readers.add(reader);
     return [...readers];
   }
 

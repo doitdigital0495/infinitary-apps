@@ -29,8 +29,8 @@ export const APP_KEPT_PARTS: ReadonlySet<string> = new Set([
 /**
  * What the app itself derives in a task's folder and never keeps past the
  * week, whatever the person chose: the completions journal its follower
- * reads (with SQLite's sidecars), the task browser's last page and the
- * registered stops. Nobody reads them as working files.
+ * reads (with SQLite's sidecars), the task browser's last page, the
+ * registered stops and temporary move packs. Nobody reads them as working files.
  */
 export const NEVER_KEPT_PARTS: ReadonlySet<string> = new Set([
   "completions.sqlite",
@@ -38,6 +38,7 @@ export const NEVER_KEPT_PARTS: ReadonlySet<string> = new Set([
   "completions.sqlite-shm",
   "browser.json",
   "stops.json",
+  "move",
 ]);
 
 /**
