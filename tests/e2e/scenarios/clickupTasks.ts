@@ -7,7 +7,9 @@ import { calledTool, providerMessages } from "../providerRequest";
 /**
  * A crewmate reads ClickUp's short list, reads one task and archives it,
  * first naming a List the task is not in (`integrations-clickup.spec.ts`),
- * all in one shell whose output goes to the file the brief names.
+ * all in one shell whose output goes to the file the brief names. The shell
+ * runs in the background: a waiting one answers within three seconds, and a
+ * command past that keeps its answer for the next command, which never comes.
  */
 export const CLICKUP_TASKS_MARKER = "put the finished ClickUp task away and write what you read to";
 
@@ -36,7 +38,7 @@ export const clickupTasks: Scenario =
     if (isFirstmate || !wantsStream || !file) return undefined;
     if (calledTool(body, "report")) return { text: "The task is archived." };
     if (!calledTool(body, "bash"))
-      return { calls: [{ name: "bash", args: { command: script(file) } }] };
+      return { calls: [{ name: "bash", args: { command: script(file), background: true } }] };
     if (browserShellMessages(providerMessages(body)).pending)
       return { text: "The integrations command is still running." };
     return {
