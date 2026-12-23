@@ -575,8 +575,9 @@ export function startHomeCrew({
     broadcastEvent,
     crewCountsPass: () => crewCountsPass(),
     presentationChanged: () => tasks.invalidatePresentation("cards"),
+    // Asks for no presentation pass: `presentationChanged` asks for it when
+    // a card moved, and the board push sends this broadcast itself.
     broadcastCards: (cards) => {
-      scheduleWorkPresentation();
       notifier.observe(cards);
       emit(
         "inf:cards",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   applyTaskBoardDelta,
   diffTaskBoards,
@@ -202,6 +202,35 @@ describe("the board delta (task-system P5)", () => {
     expect(moved.links).toEqual({ added: [], removed: [] });
     expect(serialized).toEqual(["b"]);
     expect(applyTaskBoardDelta(prev, moved)).toEqual(next);
+  });
+
+  // INA-465: 4,247 of the board pushes INA-462 recorded in five hours came from a load
+  // reading alone, and each walked all 3,326 rows twice to find that none had moved.
+  it("walks no row when both boards carry the same row array, and still sends moved edges and counts", () => {
+    const rows = [view("a", 1), view("b", 2)];
+    const walked = vi.fn();
+    Object.defineProperty(rows, Symbol.iterator, {
+      value: () => {
+        walked();
+        return Array.prototype[Symbol.iterator].call(rows);
+      },
+    });
+    const map = vi.spyOn(rows, "map");
+    const filter = vi.spyOn(rows, "filter");
+    const link: TaskLinkView = { fromId: "a", toId: "b", type: "blocks" };
+    const prev = { ...board(1, [], [], 2), tasks: rows };
+    const next = { ...board(2, [], [link], 1), tasks: rows };
+
+    const delta = diffTaskBoards(prev, next);
+
+    expect(delta.upserts).toEqual([]);
+    expect(delta.removed).toEqual([]);
+    expect([walked, map, filter].map((read) => read.mock.calls.length)).toEqual([0, 0, 0]);
+    expect(delta.links).toEqual({ added: [link], removed: [] });
+    expect(delta.projects).toEqual(next.projects);
+    const applied = applyTaskBoardDelta(prev, delta);
+    expect(applied?.tasks.map((task) => task.id)).toEqual(["a", "b"]);
+    expect(applied?.links).toEqual([link]);
   });
 
   it("returns the board unchanged for a stale delta and null on a gap", () => {

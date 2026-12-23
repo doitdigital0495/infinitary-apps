@@ -5,13 +5,7 @@ import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
-import {
-  BOARD_RECENT_MS,
-  type CrewStop,
-  type ProjectView,
-  type TaskPlace,
-  type TaskView,
-} from "@shared/tasks";
+import type { CrewStop, ProjectView, TaskPlace, TaskView } from "@shared/tasks";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
 import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";
@@ -432,19 +426,19 @@ export function viewOf(
   });
 }
 
+/** Each project's counts, by its id. */
+export type ProjectCounts = ReadonlyMap<string, ProjectView["counts"]>;
+
 /**
- * Each project's counts (the project index); `viewed` answers each live
- * row's view, from the views already built for this read where it can.
+ * Each project's counts over these rows; `viewed` answers each live row's
+ * view, from the views already built for this read where it can.
  */
-export function projectViews(
-  options: Pick<TaskProtocolOptions, "tasks" | "repos">,
+export function projectCounts(
   all: readonly TaskRecord[],
-  now: number,
+  cutoff: number,
   viewed: (record: TaskRecord) => TaskView,
-): ProjectView[] {
-  const cutoff = now - BOARD_RECENT_MS;
+): ProjectCounts {
   const counts = new Map<string, ProjectView["counts"]>();
-  const tags = options.tasks.projects.tags.views();
   for (const record of all) {
     const entry = counts.get(record.projectId) ?? {
       needsYou: 0,
@@ -465,6 +459,15 @@ export function projectViews(
     if (view.answerNoteId || view.waitingCardId || (view.requiredAction && view.status === "open"))
       entry.waitingOnYou += 1;
   }
+  return counts;
+}
+
+/** The project index: every project as it stands now, with its counts. */
+export function projectViews(
+  options: Pick<TaskProtocolOptions, "tasks" | "repos">,
+  counts: ProjectCounts,
+): ProjectView[] {
+  const tags = options.tasks.projects.tags.views();
   // Scratch first, then repo projects oldest first: a stable order a
   // panel can rely on (the store orders by creation, where Scratch and a
   // repo registered in the same millisecond would tie).
@@ -486,7 +489,7 @@ function tagsOf<T>(tags: readonly T[]): { tags?: T[] } {
 function projectView(
   options: Pick<TaskProtocolOptions, "tasks" | "repos">,
   project: ProjectRecord,
-  counts: Map<string, ProjectView["counts"]>,
+  counts: ProjectCounts,
   tags: readonly ProjectTagView[],
 ): ProjectView {
   const repos = options.tasks.projects.repositoriesOf(project.id).flatMap((member) => {

@@ -1139,21 +1139,25 @@ export function sortBoardLinks(links: readonly TaskLinkView[]): TaskLinkView[] {
  * view differs, so a derived-flag change with no write of its own (a
  * blocker closing, a card leaving the stack) travels like any other. A row
  * that is the same object on both boards is the same row, compared without
- * serializing it, and so is the edge array: a core that keeps an untouched
- * row's view between pushes (`TaskProtocol`'s row cache) pays here for the
- * rows it rebuilt, not for the board.
+ * serializing it, and so are the row array and the edge array, which then
+ * are not walked: a core that keeps an untouched row's view between pushes
+ * (`TaskProtocol`'s row cache) pays here for the rows it rebuilt, not for
+ * the board.
  */
 export function diffTaskBoards(prev: TaskBoard, next: TaskBoard): TaskBoardDelta {
-  const before = new Map(prev.tasks.map((task) => [task.id, task]));
   const upserts: TaskView[] = [];
-  const seen = new Set<string>();
-  for (const task of next.tasks) {
-    seen.add(task.id);
-    const was = before.get(task.id);
-    if (was === task) continue;
-    if (was === undefined || JSON.stringify(was) !== JSON.stringify(task)) upserts.push(task);
+  let removed: string[] = [];
+  if (prev.tasks !== next.tasks) {
+    const before = new Map(prev.tasks.map((task) => [task.id, task]));
+    const seen = new Set<string>();
+    for (const task of next.tasks) {
+      seen.add(task.id);
+      const was = before.get(task.id);
+      if (was === task) continue;
+      if (was === undefined || JSON.stringify(was) !== JSON.stringify(task)) upserts.push(task);
+    }
+    removed = prev.tasks.filter((task) => !seen.has(task.id)).map((task) => task.id);
   }
-  const removed = prev.tasks.filter((task) => !seen.has(task.id)).map((task) => task.id);
   let added: TaskLinkView[] = [];
   let removedLinks: TaskLinkView[] = [];
   if (prev.links !== next.links) {
