@@ -541,13 +541,52 @@ describe("one request that would do two actions' work", () => {
     );
   });
 
-  // Each spelling is one GitLab's own parser reads as the same field.
-  it.each(["state_event=close", "[state_event]=close", "state_event[=close"])(
+  it.each(["state_event=close", "state_event[]=close"])(
     "is seen where a GitLab query says %s",
     (query) => {
       expect(
         through("gitlab", "edit_issue", callOf(`PUT /projects/7/issues/1?${query}`)),
       ).toContain("is close_issue, not edit_issue");
+    },
+  );
+
+  // GitLab reads these four as a /merge, a close, a commit to main and a default-branch move.
+  // The last gives it one field in two shapes.
+  it.each([
+    [
+      "comment_on_merge_request",
+      "POST /projects/7/merge_requests/5/notes?body=%2Fmerge&body[=hi",
+      undefined,
+      "Write body[ in the path as a plain field name",
+    ],
+    [
+      "reopen_issue",
+      "PUT /projects/7/issues/1?state_event=close&state_event[=reopen",
+      undefined,
+      "Write state_event[ in the path as a plain field name",
+    ],
+    [
+      "commit_files",
+      "POST /projects/7/repository/commits?branch=dial&[branch]=main",
+      { commit_message: "Add", actions: [{ action: "create", file_path: "a", content: "x" }] },
+      "Write [branch] in the path as a plain field name",
+    ],
+    [
+      "update_project_settings",
+      "PUT /projects/7?[default_branch]=dial",
+      undefined,
+      "Write [default_branch] in the path as a plain field name",
+    ],
+    [
+      "comment_on_merge_request",
+      "POST /projects/7/merge_requests/5/notes?body=%2Fmerge&body[]=hi",
+      undefined,
+      "body is in the path both with and without brackets",
+    ],
+  ] as const)(
+    "%s cannot hide a field behind another spelling in %s",
+    (action, call, body, words) => {
+      expect(through("gitlab", action, callOf(call, body))).toContain(words);
     },
   );
 
@@ -609,7 +648,8 @@ describe("a merge or a default-branch move", () => {
     ["gitlab", "PUT /projects/7/merge_requests/5/merge"],
     ["gitlab", "PUT /projects/7/merge_requests/5/merge.json"],
     ["gitlab", 'PUT /projects/7 {"default_branch":"dial"}'],
-    ["gitlab", "PUT /projects/7?[default_branch]=dial"],
+    ["gitlab", "PUT /projects/7?default_branch=dial"],
+    ["gitlab", "PUT /projects/7?default_branch[]=dial"],
     ["bitbucket", "POST /repositories/octo/meterlab/pullrequests/5/merge"],
     ["bitbucket", 'PUT /repositories/octo/meterlab {"mainbranch":{"name":"dial"}}'],
     [

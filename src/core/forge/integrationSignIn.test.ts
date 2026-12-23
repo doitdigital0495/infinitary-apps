@@ -371,7 +371,7 @@ describe("an action that is Off", () => {
       "commit_files",
       "/repository/commits?[actions][][action]=delete&[actions][][file_path]=readings.csv",
       { branch: "readings", commit_message: "Drop" },
-      "Give actions as a list in the JSON body",
+      "Write [actions][][action] in the path as a plain field name",
     ],
     [
       "github",

@@ -251,7 +251,21 @@ function fieldsOf(
   body?: string,
 ): { fields: Fields; inQuery: ReadonlySet<string> } | { refused: string } {
   const fields = new Map<string, unknown>();
-  for (const [name, value] of new URLSearchParams(query)) fields.set(queryFieldName(name), value);
+  const bracketed = new Map<string, boolean>();
+  for (const [name, value] of new URLSearchParams(query)) {
+    // GitLab's parser reads `[branch]` as `branch` but `branch[` as a field of its own, so only
+    // `branch` and `branch[...]`, which every reader takes alike, are judged.
+    const [, field, brackets] = /^([^[\]]+)((?:\[[^[\]]*\])*)$/.exec(name) ?? [];
+    if (field === undefined)
+      // i18n-exempt: words served to the crew, which stay English
+      return { refused: `Write ${name} in the path as a plain field name. Nothing was sent.` };
+    const hasBrackets = brackets !== "";
+    if ((bracketed.get(field) ?? hasBrackets) !== hasBrackets)
+      // i18n-exempt: words served to the crew, which stay English
+      return { refused: `${field} is in the path both with and without brackets. Give it once.` };
+    bracketed.set(field, hasBrackets);
+    fields.set(field, value);
+  }
   const inQuery = new Set(fields.keys());
   if (body === undefined) return { fields, inQuery };
   let parsed: unknown;
@@ -276,13 +290,4 @@ function fieldsOf(
     }
   }
   return { fields, inQuery };
-}
-
-/**
- * A query's field as GitLab's own parser reads it: `assignee_ids[]` is
- * `assignee_ids`, and a bracket left open or put first still names the field,
- * so `[state_event]` and `actions[][action` are `state_event` and `actions`.
- */
-function queryFieldName(name: string): string {
-  return /^[[\]]*([^[\]]+)/.exec(name)?.[1] ?? name;
 }
