@@ -60,8 +60,7 @@ export class SecretPrompts {
 
   /** Ends each prompt none of whose uses still waits. */
   settle(): void {
-    for (const [end, { requests }] of this.open)
-      if (!requests.some(this.host.waits)) end.abort();
+    for (const [end, { requests }] of this.open) if (!requests.some(this.host.waits)) end.abort();
   }
 
   stop(): void {

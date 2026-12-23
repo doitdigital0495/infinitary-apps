@@ -80,9 +80,7 @@ export function createWindowsFreshAuthentication(
     available: async () => true,
     confirm: (reason, signal) => {
       // A wait that ended while an earlier dialog was up opens none of its own.
-      const turn = queue
-        .then(() => !signal?.aborted && confirmOnce(reason))
-        .catch(() => false);
+      const turn = queue.then(() => !signal?.aborted && confirmOnce(reason)).catch(() => false);
       queue = turn;
       return turn;
     },

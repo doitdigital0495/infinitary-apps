@@ -93,8 +93,7 @@ export class LocalApprovals {
       const ended = new Promise<false>((resolve) => {
         end.addEventListener("abort", () => resolve(false), { once: true });
       });
-      confirmed =
-        (await Promise.race([this.authentication.confirm(reason, end), ended])) === true;
+      confirmed = (await Promise.race([this.authentication.confirm(reason, end), ended])) === true;
     } catch {
       // A failed or cancelled confirmation reveals nothing and approves nothing.
     } finally {
