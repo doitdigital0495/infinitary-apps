@@ -149,10 +149,11 @@ describe("ClickUp integration over a stand-in ClickUp with real Secrets custody"
     };
   }
   const firstmate = { kind: "firstmate" } as const;
-  /** Every action starts at Asks you; these tests press Always allow on each. */
+  /** Every action these tests reach starts at Asks you; they press Always allow on each. */
   function allowAll(service: IntegrationsService) {
     for (const row of service.view().integrations.filter((entry) => entry.kind === "clickup"))
-      for (const action of ["read", "change", "comment"]) service.setRule(row.id, action, true);
+      for (const action of row.actions)
+        if (!action.startsOff) service.setRule(row.id, action.name, true);
   }
 
   it("checks the token, keeps it hidden, and adds one row per workspace with numbered names", async () => {

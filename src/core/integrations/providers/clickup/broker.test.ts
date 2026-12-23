@@ -90,6 +90,54 @@ describe("clickup-api Secrets broker", () => {
     });
   });
 
+  const file = {
+    name: "plan 1.txt",
+    type: "text/plain",
+    base64: Buffer.from("the plan").toString("base64"),
+  };
+
+  it("sends a file as the form field ClickUp reads it from, with the token", async () => {
+    seen.length = 0;
+    await run({ keyRef: "k", method: "POST", path: "/v2/task/abc/attachment", file });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({
+      method: "POST",
+      url: "/api/v2/task/abc/attachment",
+      auth: "pk_test_token",
+    });
+    expect(seen[0]?.body).toContain(
+      'Content-Disposition: form-data; name="attachment"; filename="plan 1.txt"',
+    );
+    expect(seen[0]?.body).toContain("the plan");
+  });
+
+  it("takes a file on the attachment route alone, and nothing else there", async () => {
+    seen.length = 0;
+    const attach = { keyRef: "k", method: "POST", path: "/v2/task/abc/attachment" };
+    expect(await run({ ...attach, path: "/v2/task/abc/comment", file })).toBeUndefined();
+    expect(await run({ ...attach })).toBeUndefined();
+    expect(await run({ ...attach, body: { a: 1 } })).toBeUndefined();
+    expect(await run({ ...attach, body: { a: 1 }, file })).toBeUndefined();
+    expect(await run({ ...attach, file: { ...file, name: "" } })).toBeUndefined();
+    expect(seen).toHaveLength(0);
+  });
+
+  it("names the file a use sends by its contents, so another file is another use", async () => {
+    const broker = clickUpSecretBroker({ now: () => 0 });
+    const digest = async (words: string) => {
+      const base64 = Buffer.from(words).toString("base64");
+      const prepared = await broker.prepare({
+        keyRef: "k",
+        method: "POST",
+        path: "/v2/task/abc/attachment",
+        file: { ...file, base64 },
+      });
+      return prepared?.facts.inputDigest;
+    };
+    expect(await digest("the plan")).toBeDefined();
+    expect(await digest("the plan")).not.toBe(await digest("another plan"));
+  });
+
   it("refuses a route off the allow-list without calling out", async () => {
     seen.length = 0;
     expect(await run({ keyRef: "k", method: "DELETE", path: "/v2/task/abc" })).toBeUndefined();

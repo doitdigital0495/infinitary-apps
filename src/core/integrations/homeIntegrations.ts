@@ -94,6 +94,12 @@ export function startHomeIntegrations(options: {
   panelOutside: Pick<PanelOutsideData, "noted">;
   /** The crew, built after the integrations and read only once an ask comes. */
   crew: () => IntegrationsCrew;
+  /** Reads a file of a task on the computer it runs on (`FileRouter.readForTask`), built after the integrations. */
+  taskFile: (
+    taskId: string,
+    path: string,
+    most: number,
+  ) => Promise<{ name: string; bytes: Buffer; sha256: string }>;
   /** The delete of words from outside, built after the integrations (`IntegrationsServiceOptions.deleteOutside`). */
   deleteOutside: (label?: string) => Promise<unknown>;
   /** This computer's administrator policy (docs/managed-policy.md): MCP servers run here, on the home. */
@@ -208,6 +214,7 @@ export function startHomeIntegrations(options: {
     root: paths.integrationsDir,
     keys: options.keys,
     ...(clickupStandInUrl ? { baseUrl: clickupStandInUrl, allowLoopbackBaseUrl: true } : {}),
+    localFile: options.taskFile,
     namesHeld: () => namesHeld(),
     now,
     changed: () => integrationsChanged(),

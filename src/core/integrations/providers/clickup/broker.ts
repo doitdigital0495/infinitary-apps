@@ -1,7 +1,7 @@
 import { CLICKUP_API_URL } from "@shared/clickup";
 import type { BrokerInput, SecretBroker } from "../../../secrets/brokers";
 import { canonical, sha256 } from "../../../secrets/custody";
-import { matchClickUpRoute } from "./routes";
+import { type ClickUpMethod, matchClickUpRoute } from "./routes";
 
 /**
  * ClickUp Secrets broker (docs/integrations.md, "ClickUp"):
@@ -15,6 +15,9 @@ import { matchClickUpRoute } from "./routes";
 
 export const CLICKUP_BROKER = "clickup-api";
 const REQUEST_TIMEOUT_MS = 30_000;
+/** A file of 25 MB takes a slow connection longer than an ordinary request. */
+const UPLOAD_TIMEOUT_MS = 180_000;
+const METHODS: readonly string[] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 /** ClickUp answers a rate limit with the second its allowance resets in `X-RateLimit-Reset`. */
 const RATE_RESET_HEADER = "x-ratelimit-reset";
 
@@ -28,12 +31,18 @@ export type ClickUpBrokerResponse = {
 
 type ClickUpBrokerRequest = {
   keyRef: string;
-  method: "GET" | "POST" | "PUT" | "DELETE";
+  method: ClickUpMethod;
   /** After `/api`, without a query: `/v2/user`. */
   path: string;
   query?: [string, string][];
   body?: BrokerInput;
+  /** The one file of an attachment's form, in place of a JSON body. */
+  file?: { name: string; type: string; base64: string };
 };
+
+/** The field ClickUp's attachment route reads the file from. */
+const FILE_FIELD = "attachment";
+const FILE_ROUTE = "/v2/task/{task}/attachment";
 
 function isLoopbackHost(hostname: string): boolean {
   return hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]";
@@ -55,11 +64,11 @@ export function isAllowedClickUpBaseUrl(raw: string, allowLoopback = false): boo
 
 function parseRequest(input: BrokerInput): ClickUpBrokerRequest | undefined {
   if (!input || typeof input !== "object" || Array.isArray(input)) return undefined;
-  const { keyRef, method, path, query, body } = input as Record<string, BrokerInput>;
+  const { keyRef, method, path, query, body, file } = input as Record<string, BrokerInput>;
   if (typeof keyRef !== "string" || !keyRef.trim()) return undefined;
-  if (method !== "GET" && method !== "POST" && method !== "PUT" && method !== "DELETE")
-    return undefined;
-  if (typeof path !== "string" || !matchClickUpRoute(method, path)) return undefined;
+  if (typeof method !== "string" || !isMethod(method) || typeof path !== "string") return undefined;
+  const match = matchClickUpRoute(method, path);
+  if (!match) return undefined;
   let pairs: [string, string][] | undefined;
   if (query !== undefined) {
     if (!Array.isArray(query)) return undefined;
@@ -72,14 +81,26 @@ function parseRequest(input: BrokerInput): ClickUpBrokerRequest | undefined {
     }
   }
   if (body !== undefined && method === "GET") return undefined;
+  const takesFile = match.route.method === "POST" && match.route.template === FILE_ROUTE;
+  if (takesFile !== (file !== undefined) || (file !== undefined && body !== undefined))
+    return undefined;
+  const { name, type, base64 } = (file ?? {}) as Record<string, BrokerInput>;
+  if (
+    file !== undefined &&
+    (typeof name !== "string" || !name || typeof type !== "string" || typeof base64 !== "string")
+  )
+    return undefined;
   return {
     keyRef,
     method,
     path,
     ...(pairs ? { query: pairs } : {}),
     ...(body !== undefined ? { body } : {}),
+    ...(file !== undefined ? { file: file as ClickUpBrokerRequest["file"] } : {}),
   };
 }
+
+const isMethod = (value: string): value is ClickUpMethod => METHODS.includes(value);
 
 export function clickUpSecretBroker(
   options: {
@@ -119,7 +140,14 @@ export function clickUpSecretBroker(
           destination: url.origin,
           operation: `${req.method} /api${req.path}`,
           inputDigest: sha256(
-            canonical({ url: url.href, method: req.method, body: req.body ?? null }),
+            canonical({
+              url: url.href,
+              method: req.method,
+              body: req.body ?? null,
+              ...(req.file
+                ? { file: { name: req.file.name, sha256: sha256(req.file.base64) } }
+                : {}),
+            }),
           ),
           read: req.method === "GET",
           // i18n-exempt: internal Secrets broker result description
@@ -140,11 +168,18 @@ export function clickUpSecretBroker(
             headers,
             redirect: "error",
             credentials: "omit",
-            signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+            signal: AbortSignal.timeout(req.file ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS),
           };
           if (req.body !== undefined) {
             headers["Content-Type"] = "application/json";
             init.body = JSON.stringify(req.body);
+          }
+          if (req.file) {
+            // fetch writes the form's own Content-Type, with the boundary it chose.
+            const form = new FormData();
+            const bytes = new Uint8Array(Buffer.from(req.file.base64, "base64"));
+            form.append(FILE_FIELD, new Blob([bytes], { type: req.file.type }), req.file.name);
+            init.body = form;
           }
           const response = await send(url.href, init);
           if (response.redirected) throw new Error("Redirected credential request refused.");

@@ -745,6 +745,7 @@ export async function createServices(
     tasks,
     panelOutside,
     crew: () => supervisor,
+    taskFile: (taskId, path, most) => files.readForTask(taskId, path, most),
     decisions: () => decisions,
     deleteOutside: (label) => savedOutsideData.deleteNow(label),
     policy: { home: policy, on: devicePolicy },

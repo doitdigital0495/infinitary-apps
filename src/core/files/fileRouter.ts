@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, open, rm } from "node:fs/promises";
+import { mkdir, open, readFile, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { HOME } from "@shared/deviceNames";
 import {
@@ -143,11 +143,11 @@ export class FileRouter {
     if (!computer) throw new Refused("The computer that keeps this file is no longer on the list.");
     if (!computer.inReach)
       throw new Refused(
-        `${computer.name} keeps this file and is out of reach now; save it again once it is back.`,
+        `${computer.name} keeps this file and is out of reach now; ask for it again once it is back.`,
       );
     if (!computer.answers)
       throw new Refused(
-        `Infinitary on ${computer.name} must be updated before this file can be saved.`,
+        `Infinitary on ${computer.name} must be updated before this file can be read.`,
       );
     return fileSnapshotSchema.parse(
       await this.options.ask(machine, "inf:files:snapshot", [{ path }]),
@@ -164,6 +164,41 @@ export class FileRouter {
 
   async releaseThere(machine: string, id: string): Promise<void> {
     await this.options.ask(machine, "inf:files:release", [{ id }]).catch(() => undefined);
+  }
+
+  /**
+   * One file on the computer a task runs on, whole, for an integration to
+   * send where the task names it (docs/files.md, "A file an integration
+   * sends"). It is read as that computer reads it for the command, so the
+   * app's own sign-ins and keys are refused here too. Throws in words.
+   */
+  async readForTask(
+    taskId: string,
+    path: string,
+    most: number,
+  ): Promise<{ name: string; bytes: Buffer; sha256: string }> {
+    const machine = this.options.machineOf(taskId);
+    const local = machine === LOCAL_MACHINE_ID;
+    const snapshot = local
+      ? await this.options.here.snapshot(path)
+      : await this.setAsideThere(machine, path);
+    let fetched: string | undefined;
+    try {
+      if (snapshot.size > most)
+        throw new Refused(
+          `${path} is ${sizeWords(snapshot.size)}, over the ${sizeWords(most)} that can be sent.`,
+        );
+      if (!local) {
+        const name = this.options.computers().find((one) => one.id === machine)?.name ?? machine;
+        fetched = await this.fetch({ id: machine, name }, snapshot);
+      }
+      const bytes = await readFile(fetched ?? this.options.here.stagedPath(snapshot.id));
+      return { name: basename(snapshot.path), bytes, sha256: snapshot.sha256 };
+    } finally {
+      if (fetched) await rm(fetched, { force: true });
+      if (local) await this.options.here.release(snapshot.id).catch(() => undefined);
+      else await this.releaseThere(machine, snapshot.id);
+    }
   }
 
   private async answer(run: () => Promise<FilesAnswer>): Promise<FilesAnswer> {

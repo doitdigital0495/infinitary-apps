@@ -1,133 +1,136 @@
 /**
  * The ClickUp routes the app can reach (docs/integrations.md, "ClickUp"),
- * the only list the `clickup-api` broker, the binding and the crew's help
- * read. No route deletes a task, list, comment or doc: the only DELETEs
- * clear a custom field's value or take a tag off a task.
+ * the only list the `clickup-api` broker sends to. No route deletes a task,
+ * a List, a folder, a comment or a Doc: a DELETE empties a custom field,
+ * takes a tag, a dependency or a link off a task, takes a task out of a
+ * second List, or removes a checklist, a line of one or a time entry.
  */
 
-export type ClickUpEffect = "reads" | "changes" | "sends";
-export type ClickUpMethod = "GET" | "POST" | "PUT" | "DELETE";
-
-/**
- * Where a change or a send lands, so one Allow covers one place: the
- * ClickUp List (`list`, or `task` with the List the task is in, checked at
- * the call), a task's move between two Lists, a workspace's time entries, one
- * Doc, a chat channel, or the chat message a reply answers.
- */
-export type ClickUpPlace =
-  | "none"
-  | "list"
-  | "task"
-  | "move"
-  | "time"
-  | "doc"
-  | "channel"
-  | "message";
+export type ClickUpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type ClickUpRoute = {
-  effect: ClickUpEffect;
   method: ClickUpMethod;
   /** The path after `/api`, with `{name}` for each id the path carries. */
   template: string;
-  place: ClickUpPlace;
 };
 
 export type ClickUpMatch = { route: ClickUpRoute; params: Record<string, string> };
 
-const read = (template: string): ClickUpRoute => ({
-  effect: "reads",
-  method: "GET",
-  template,
-  place: "none",
-});
-const change = (
-  method: ClickUpMethod,
-  template: string,
-  place: Exclude<ClickUpPlace, "none">,
-): ClickUpRoute => ({ effect: "changes", method, template, place });
-const send = (template: string, place: Exclude<ClickUpPlace, "none">): ClickUpRoute => ({
-  effect: "sends",
-  method: "POST",
-  template,
-  place,
-});
+const ROUTES: readonly (readonly [ClickUpMethod, string])[] = [
+  // Reads.
+  ["GET", "/v2/user"],
+  ["GET", "/v2/team"],
+  ["GET", "/v2/team/{team}/space"],
+  ["GET", "/v2/space/{space}"],
+  ["GET", "/v2/space/{space}/folder"],
+  ["GET", "/v2/folder/{folder}"],
+  ["GET", "/v2/folder/{folder}/list"],
+  ["GET", "/v2/space/{space}/list"],
+  ["GET", "/v2/list/{list}"],
+  ["GET", "/v2/list/{list}/task"],
+  ["GET", "/v2/task/{task}"],
+  ["GET", "/v2/team/{team}/task"],
+  ["GET", "/v2/task/{task}/time_in_status"],
+  ["GET", "/v2/team/{team}/view"],
+  ["GET", "/v2/space/{space}/view"],
+  ["GET", "/v2/folder/{folder}/view"],
+  ["GET", "/v2/list/{list}/view"],
+  ["GET", "/v2/view/{view}"],
+  ["GET", "/v2/view/{view}/task"],
+  ["GET", "/v2/list/{list}/field"],
+  ["GET", "/v2/folder/{folder}/field"],
+  ["GET", "/v2/space/{space}/field"],
+  ["GET", "/v2/team/{team}/field"],
+  ["GET", "/v2/space/{space}/tag"],
+  ["GET", "/v2/task/{task}/member"],
+  ["GET", "/v2/list/{list}/member"],
+  ["GET", "/v2/task/{task}/comment"],
+  ["GET", "/v2/list/{list}/comment"],
+  ["GET", "/v2/view/{view}/comment"],
+  ["GET", "/v2/comment/{comment}/reply"],
+  ["GET", "/v2/team/{team}/time_entries"],
+  ["GET", "/v2/team/{team}/time_entries/current"],
+  ["GET", "/v2/team/{team}/time_entries/{entry}"],
+  ["GET", "/v3/workspaces/{workspace}/docs"],
+  ["GET", "/v3/workspaces/{workspace}/docs/{doc}"],
+  ["GET", "/v3/workspaces/{workspace}/docs/{doc}/page_listing"],
+  ["GET", "/v3/workspaces/{workspace}/docs/{doc}/pages"],
+  ["GET", "/v3/workspaces/{workspace}/docs/{doc}/pages/{page}"],
+  ["GET", "/v3/workspaces/{workspace}/chat/channels"],
+  ["GET", "/v3/workspaces/{workspace}/chat/channels/{channel}"],
+  ["GET", "/v3/workspaces/{workspace}/chat/channels/{channel}/members"],
+  ["GET", "/v3/workspaces/{workspace}/chat/channels/{channel}/messages"],
+  ["GET", "/v3/workspaces/{workspace}/chat/messages/{message}/replies"],
+  ["GET", "/v3/workspaces/{workspace}/tasks/{task}/lists"],
+  ["GET", "/v3/workspaces/{workspace}/tasks/{task}/tags"],
+  ["GET", "/v2/team/{team}/custom_item"],
+  ["GET", "/v2/team/{team}/taskTemplate"],
+  ["GET", "/v2/team/{team}/goal"],
+  ["GET", "/v2/goal/{goal}"],
+  ["GET", "/v3/workspaces/{workspace}/chat/messages/{message}"],
 
-export const CLICKUP_ROUTES: readonly ClickUpRoute[] = [
-  // The person and their workspaces.
-  read("/v2/user"),
-  read("/v2/team"),
-  // Spaces, folders, lists.
-  read("/v2/team/{team}/space"),
-  read("/v2/space/{space}"),
-  read("/v2/space/{space}/folder"),
-  read("/v2/folder/{folder}"),
-  read("/v2/folder/{folder}/list"),
-  read("/v2/space/{space}/list"),
-  read("/v2/list/{list}"),
-  // Tasks and views.
-  read("/v2/list/{list}/task"),
-  read("/v2/task/{task}"),
-  read("/v2/team/{team}/task"),
-  read("/v2/task/{task}/time_in_status"),
-  read("/v2/team/{team}/view"),
-  read("/v2/space/{space}/view"),
-  read("/v2/folder/{folder}/view"),
-  read("/v2/list/{list}/view"),
-  read("/v2/view/{view}"),
-  read("/v2/view/{view}/task"),
-  // Custom fields, tags, members.
-  read("/v2/list/{list}/field"),
-  read("/v2/folder/{folder}/field"),
-  read("/v2/space/{space}/field"),
-  read("/v2/team/{team}/field"),
-  read("/v2/space/{space}/tag"),
-  read("/v2/task/{task}/member"),
-  read("/v2/list/{list}/member"),
+  // Folders and Lists.
+  ["POST", "/v2/space/{space}/folder"],
+  ["PUT", "/v2/folder/{folder}"],
+  ["POST", "/v2/folder/{folder}/list"],
+  ["POST", "/v2/space/{space}/list"],
+  ["PUT", "/v2/list/{list}"],
+
+  // Tasks, the Lists they are in and their files.
+  ["POST", "/v2/list/{list}/task"],
+  ["POST", "/v2/list/{list}/taskTemplate/{template}"],
+  ["PUT", "/v2/task/{task}"],
+  ["PUT", "/v3/workspaces/{workspace}/tasks/{task}/home_list/{target}"],
+  ["POST", "/v2/list/{list}/task/{task}"],
+  ["DELETE", "/v2/list/{list}/task/{task}"],
+  ["POST", "/v2/task/{task}/attachment"],
+  ["POST", "/v2/task/{task}/field/{field}"],
+  ["DELETE", "/v2/task/{task}/field/{field}"],
+
+  // Tags, dependencies, links and checklists.
+  ["POST", "/v2/space/{space}/tag"],
+  ["POST", "/v2/task/{task}/tag/{tag}"],
+  ["DELETE", "/v2/task/{task}/tag/{tag}"],
+  ["POST", "/v2/task/{task}/dependency"],
+  ["DELETE", "/v2/task/{task}/dependency"],
+  ["POST", "/v2/task/{task}/link/{target}"],
+  ["DELETE", "/v2/task/{task}/link/{target}"],
+  ["POST", "/v2/task/{task}/checklist"],
+  ["PUT", "/v2/checklist/{checklist}"],
+  ["DELETE", "/v2/checklist/{checklist}"],
+  ["POST", "/v2/checklist/{checklist}/checklist_item"],
+  ["PUT", "/v2/checklist/{checklist}/checklist_item/{item}"],
+  ["DELETE", "/v2/checklist/{checklist}/checklist_item/{item}"],
+
   // Comments.
-  read("/v2/task/{task}/comment"),
-  read("/v2/list/{list}/comment"),
-  read("/v2/view/{view}/comment"),
-  read("/v2/comment/{comment}/reply"),
+  ["POST", "/v2/task/{task}/comment"],
+  ["POST", "/v2/list/{list}/comment"],
+  ["POST", "/v2/view/{view}/comment"],
+  ["POST", "/v2/comment/{comment}/reply"],
+  ["PUT", "/v2/comment/{comment}"],
+
   // Time entries.
-  read("/v2/team/{team}/time_entries"),
-  read("/v2/team/{team}/time_entries/current"),
-  read("/v2/team/{team}/time_entries/{entry}"),
+  ["POST", "/v2/team/{team}/time_entries"],
+  ["POST", "/v2/team/{team}/time_entries/start"],
+  ["POST", "/v2/team/{team}/time_entries/stop"],
+  ["PUT", "/v2/team/{team}/time_entries/{entry}"],
+  ["DELETE", "/v2/team/{team}/time_entries/{entry}"],
+
   // Docs and chat (API v3).
-  read("/v3/workspaces/{workspace}/docs"),
-  read("/v3/workspaces/{workspace}/docs/{doc}"),
-  read("/v3/workspaces/{workspace}/docs/{doc}/page_listing"),
-  read("/v3/workspaces/{workspace}/docs/{doc}/pages"),
-  read("/v3/workspaces/{workspace}/docs/{doc}/pages/{page}"),
-  read("/v3/workspaces/{workspace}/chat/channels"),
-  read("/v3/workspaces/{workspace}/chat/channels/{channel}"),
-  read("/v3/workspaces/{workspace}/chat/channels/{channel}/members"),
-  read("/v3/workspaces/{workspace}/chat/channels/{channel}/messages"),
-  read("/v3/workspaces/{workspace}/chat/messages/{message}/replies"),
-  read("/v3/workspaces/{workspace}/tasks/{task}/lists"),
-  read("/v3/workspaces/{workspace}/tasks/{task}/tags"),
-
-  // Changes: tasks, custom fields, tags, lists, time entries, doc pages.
-  change("POST", "/v2/list/{list}/task", "list"),
-  change("PUT", "/v2/task/{task}", "task"),
-  change("POST", "/v2/task/{task}/field/{field}", "task"),
-  change("DELETE", "/v2/task/{task}/field/{field}", "task"),
-  change("POST", "/v2/task/{task}/tag/{tag}", "task"),
-  change("DELETE", "/v2/task/{task}/tag/{tag}", "task"),
-  change("PUT", "/v3/workspaces/{workspace}/tasks/{task}/home_list/{target}", "move"),
-  change("PUT", "/v2/list/{list}", "list"),
-  change("POST", "/v2/team/{team}/time_entries", "time"),
-  change("PUT", "/v2/team/{team}/time_entries/{entry}", "time"),
-  change("POST", "/v2/team/{team}/time_entries/start", "time"),
-  change("POST", "/v2/team/{team}/time_entries/stop", "time"),
-  change("POST", "/v3/workspaces/{workspace}/docs/{doc}/pages", "doc"),
-  change("PUT", "/v3/workspaces/{workspace}/docs/{doc}/pages/{page}", "doc"),
-
-  // Sends: they post as the person and can notify people.
-  send("/v2/task/{task}/comment", "task"),
-  send("/v2/list/{list}/comment", "list"),
-  send("/v3/workspaces/{workspace}/chat/channels/{channel}/messages", "channel"),
-  send("/v3/workspaces/{workspace}/chat/messages/{message}/replies", "message"),
+  ["POST", "/v3/workspaces/{workspace}/docs"],
+  ["POST", "/v3/workspaces/{workspace}/docs/{doc}/pages"],
+  ["PUT", "/v3/workspaces/{workspace}/docs/{doc}/pages/{page}"],
+  ["POST", "/v3/workspaces/{workspace}/chat/channels/direct_message"],
+  ["POST", "/v3/workspaces/{workspace}/chat/channels/{channel}/messages"],
+  ["POST", "/v3/workspaces/{workspace}/chat/messages/{message}/replies"],
+  ["POST", "/v3/workspaces/{workspace}/chat/messages/{message}/reactions"],
+  ["PATCH", "/v3/workspaces/{workspace}/chat/messages/{message}"],
 ];
+
+export const CLICKUP_ROUTES: readonly ClickUpRoute[] = ROUTES.map(([method, template]) => ({
+  method,
+  template,
+}));
 
 const ID = "[A-Za-z0-9_-]{1,64}";
 /** A tag's name as the caller percent-encoded it: any characters but a path break. */
