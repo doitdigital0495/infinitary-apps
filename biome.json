@@ -701,6 +701,7 @@
         "!src/main/host/chrome/installedBrowserPolicy.integration.test.ts",
         "!src/main/host/linuxSecretCustody.thread.test.ts",
         "!src/main/host/linuxFreshAuthentication.test.ts",
+        "!src/main/host/linuxPolkitHelper.integration.test.ts",
         "!src/main/host/claudeKeychainAccess.integration.test.ts",
         "!src/main/host/keychainProcess.integration.test.ts",
         "!src/main/faultSignals.integration.test.ts",

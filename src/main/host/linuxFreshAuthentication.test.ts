@@ -1,14 +1,19 @@
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { polkitStandIns } from "../../../tests/helpers/polkitStandIns";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   createLinuxFreshAuthentication,
   linuxDesktop,
+  READING_KEPT_MS,
+} from "./linuxFreshAuthentication";
+import {
   POLKIT_ACTION,
   type PolkitPrograms,
+  systemPolkit,
   trustedProgram,
-} from "./linuxFreshAuthentication";
+} from "./linuxPolkitProbe";
 
 // Intent: INF-1105 - fresh system authentication for a human Allow on Linux
 // (docs/secrets.md, "Trusted approvals"): only polkit's own yes confirms, and
@@ -221,6 +226,118 @@ describe.skipIf(process.platform !== "linux")("Linux fresh authentication", () =
       expect(await createLinuxFreshAuthentication(withBus)?.available()).toBe(true);
       expect(existsSync(`${withBus.busctl}.args`)).toBe(false);
     });
+  });
+
+  // Intent: INA-466 - a reading is shared and kept for a moment, so a view's
+  // many reads start polkit's commands once, while a confirmation is asked of
+  // polkit every time and a refused one makes every reading new.
+  describe("readings and confirmations", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["performance"] });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function app() {
+      const polkit = polkitStandIns();
+      const system = createLinuxFreshAuthentication(polkit.programs);
+      if (!system) throw new Error("no confirmation on Linux");
+      return { polkit, system };
+    }
+
+    it("shares one reading among everyone who asks meanwhile", async () => {
+      const { polkit, system } = app();
+      const answers = await Promise.all([
+        system.available(),
+        system.available(),
+        system.available(),
+        system.desktop(),
+        system.desktop(),
+      ]);
+      expect(answers).toEqual([true, true, true, "remote", "remote"]);
+      expect(polkit.runs("pkaction")).toHaveLength(1);
+      expect(polkit.runs("pkcheck")).toHaveLength(1);
+      expect(polkit.runs("busctl")).toHaveLength(3);
+    });
+
+    it.each([
+      { from: "able", first: 0, later: 1 },
+      { from: "unable", first: 1, later: 0 },
+    ])("keeps an answer for five seconds only: $from to confirm", async ({ first, later }) => {
+      expect(READING_KEPT_MS).toBe(5_000);
+      const { polkit, system } = app();
+      polkit.answer("pkcheck", first);
+      expect(await system.available()).toBe(first === 0);
+      expect(await system.desktop()).toBe("remote");
+      polkit.answer("pkcheck", later);
+      polkit.answer("Remote", 0, "b false\n");
+      vi.advanceTimersByTime(4_999);
+      expect(await system.available()).toBe(first === 0);
+      expect(await system.desktop()).toBe("remote");
+      expect(polkit.runs("pkcheck")).toHaveLength(1);
+      vi.advanceTimersByTime(1);
+      expect(await system.available()).toBe(later === 0);
+      expect(await system.desktop()).toBeUndefined();
+      expect(polkit.runs("pkcheck")).toHaveLength(2);
+    });
+
+    it("asks polkit for every confirmation, whatever it or a reading answered before", async () => {
+      const { polkit, system } = app();
+      expect(await system.available()).toBe(true);
+      expect(await Promise.all([system.confirm("One"), system.confirm("Two")])).toEqual([
+        true,
+        true,
+      ]);
+      polkit.answer("pkcheck", 1);
+      expect(await system.confirm("Three")).toBe(false);
+      const asked = polkit
+        .runs("pkcheck")
+        .filter((run) => run.args.endsWith("--allow-user-interaction"));
+      expect(asked).toHaveLength(3);
+    });
+
+    it("reads again after a refused confirmation, and not after a granted one", async () => {
+      const { polkit, system } = app();
+      await Promise.all([system.available(), system.desktop()]);
+      expect(await system.confirm("Use a secret")).toBe(true);
+      await Promise.all([system.available(), system.desktop()]);
+      expect(polkit.runs("pkaction")).toHaveLength(1);
+      expect(polkit.runs("busctl")).toHaveLength(3);
+      polkit.answer("pkcheck", 1);
+      polkit.answer("Remote", 0, "b false\n");
+      expect(await system.confirm("Use a secret")).toBe(false);
+      expect(await system.available()).toBe(false);
+      expect(await system.desktop()).toBeUndefined();
+    });
+
+    it("keeps no reading that was on its way when a confirmation was refused", async () => {
+      const { polkit, system } = app();
+      const release = polkit.hold("pkaction");
+      const early = system.available();
+      await vi.waitFor(() => expect(polkit.runs("pkaction")).toHaveLength(1));
+      polkit.answer("pkcheck", 1);
+      expect(await system.confirm("Use a secret")).toBe(false);
+      release();
+      expect(await early).toBe(false);
+      polkit.answer("pkcheck", 0);
+      expect(await system.available()).toBe(true);
+      expect(polkit.runs("pkaction")).toHaveLength(2);
+    });
+  });
+
+  it("finds polkit's commands only in a system folder, whatever the search path says", async () => {
+    // Root owns `true` and this user cannot change it, so only the folder tells
+    // a link to it from polkit's own command, and as pkcheck it would say yes.
+    const dir = scratchDir("polkit-linked-");
+    for (const name of ["pkcheck", "pkaction", "busctl"])
+      symlinkSync("/usr/bin/true", join(dir, name));
+    vi.stubEnv("PATH", `${dir}:${process.env.PATH ?? ""}`);
+    // A computer may have no polkit, or no busctl; whatever it has is the system's.
+    const elsewhere = Object.entries((await systemPolkit().programs()) ?? {}).filter(
+      ([name, path]) => path && !new RegExp(`^/(usr/bin|nix/store/.+)/${name}$`).test(path),
+    );
+    expect(elsewhere).toEqual([]);
   });
 
   it("never runs a polkit command from the person's search path", async () => {
