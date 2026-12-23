@@ -67,8 +67,13 @@ done
 
 export PATH="$stage/root/usr/bin:$PATH"
 # Extracting the packages does not run update-alternatives for node-gyp's compiler names.
-command -v cc >/dev/null || ln -s "$(command -v gcc)" "$stage/root/usr/bin/cc"
-command -v c++ >/dev/null || ln -s "$(command -v g++)" "$stage/root/usr/bin/c++"
+# A staged compiler takes its name even where another is on PATH, so C and C++ come from one tree.
+for pair in gcc:cc g++:c++; do
+  driver=${pair%:*} name=${pair#*:}
+  if [[ -x "$stage/root/usr/bin/$driver" ]] || ! command -v "$name" >/dev/null; then
+    ln -s "$(command -v "$driver")" "$stage/root/usr/bin/$name"
+  fi
+done
 # The extracted assembler and linker load their libraries from the staged tree.
 export LD_LIBRARY_PATH="$stage/root/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 "$@"
