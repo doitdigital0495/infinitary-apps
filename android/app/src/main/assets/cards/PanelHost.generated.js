@@ -130377,6 +130377,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopped sharing from 1Password.`;
   }
+  function secretsWaitingBody(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجب عن المطالبة التي فتحها نظامك على ${computer}. تُغلق بعد 5 دقائق على الأكثر.`;
+      case "de":
+        return `Beantworte die Abfrage, die dein System auf ${computer} geöffnet hat. Sie schließt sich nach höchstens 5 Minuten.`;
+      case "es":
+        return `Responde al aviso que tu sistema abrió en ${computer}. Se cierra como máximo a los 5 minutos.`;
+      case "fr":
+        return `Répondez à la demande que votre système a ouverte sur ${computer}. Elle se ferme au bout de 5 minutes au plus.`;
+      case "ja":
+        return `${computer}でシステムが開いた確認画面に応答してください。画面は遅くとも5分で閉じます。`;
+      case "ko":
+        return `${computer}에서 시스템이 연 확인 창에 응답하세요. 창은 늦어도 5분 뒤에 닫힙니다.`;
+      case "pt-BR":
+        return `Responda ao aviso que o sistema abriu em ${computer}. Ele se fecha em no máximo 5 minutos.`;
+      case "ru":
+        return `Ответьте на запрос, который система открыла на компьютере «${computer}». Он закроется не позднее чем через 5 минут.`;
+      case "vi":
+        return `Trả lời hộp thoại mà hệ thống đã mở trên ${computer}. Hộp thoại đóng sau tối đa 5 phút.`;
+      case "zh-Hans":
+        return `请回应系统在${computer}上打开的确认窗口。该窗口最多 5 分钟后关闭。`;
+      case "zh-Hant":
+        return `請回應系統在${computer}上開啟的確認視窗。該視窗最多 5 分鐘後關閉。`;
+      case "en-XA":
+        return `[Åñšŵéŕ ţĥé þŕöɱþţ ýöûŕ šýšţéɱ öþéñéð öñ ${computer}. Îţ çļöšéš áƒţéŕ áţ ɱöšţ 5 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answer the prompt your system opened on ‬${computer}‮. It closes after at most 5 minutes.‬`;
+    }
+    return `Answer the prompt your system opened on ${computer}. It closes after at most 5 minutes.`;
+  }
+  function secretsWaitingTitle(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في انتظار كلمة مرورك على ${computer}`;
+      case "de":
+        return `Warten auf dein Passwort auf ${computer}`;
+      case "es":
+        return `Esperando tu contraseña en ${computer}`;
+      case "fr":
+        return `En attente de votre mot de passe sur ${computer}`;
+      case "ja":
+        return `${computer}でパスワードの入力を待っています`;
+      case "ko":
+        return `${computer}에서 암호를 기다리는 중`;
+      case "pt-BR":
+        return `Aguardando sua senha em ${computer}`;
+      case "ru":
+        return `Ожидается ваш пароль на компьютере «${computer}»`;
+      case "vi":
+        return `Đang chờ mật khẩu của bạn trên ${computer}`;
+      case "zh-Hans":
+        return `正在等待你在${computer}上输入密码`;
+      case "zh-Hant":
+        return `正在等待你在${computer}上輸入密碼`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ýöûŕ þáššŵöŕð öñ ${computer} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for your password on ‬${computer}`;
+    }
+    return `Waiting for your password on ${computer}`;
+  }
   function secretsWindowAdded(input2) {
     const computer = input2.computer;
     const secret = input2.secret;
@@ -238624,6 +238688,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsStopSharingBody,
     secretsStopSharingTitle,
     secretsStoppedSharing,
+    secretsWaitingBody,
+    secretsWaitingTitle,
     secretsWindowAdded,
     secretsWindowApprover,
     secretsWindowCancelled,
@@ -245434,6 +245500,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsStopSharingBody": [],
     "secretsStopSharingTitle": ["name"],
     "secretsStoppedSharing": [],
+    "secretsWaitingBody": ["computer"],
+    "secretsWaitingTitle": ["computer"],
     "secretsWindowAdded": ["computer", "secret"],
     "secretsWindowApprover": ["computer", "device"],
     "secretsWindowCancelled": ["computer", "secret"],

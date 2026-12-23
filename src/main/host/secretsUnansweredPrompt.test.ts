@@ -12,11 +12,11 @@ import { SECRET_APPROVAL_CARD_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { createLinuxFreshAuthentication } from "../../main/host/linuxFreshAuthentication";
-import { asAView } from "../askedFromAView";
-import { SecretUsesThere } from "../helper/secretUses";
-import { ListedTasks } from "../tasks/listedTasks";
-import { startSecrets } from "./wiring";
+import { asAView } from "../../core/askedFromAView";
+import { SecretUsesThere } from "../../core/helper/secretUses";
+import { startSecrets } from "../../core/secrets/wiring";
+import { ListedTasks } from "../../core/tasks/listedTasks";
+import { createLinuxFreshAuthentication } from "./linuxFreshAuthentication";
 
 const MIN = 60_000;
 const HOME_NAME = "Study PC";
@@ -96,7 +96,7 @@ async function home() {
       homeName: () => HOME_NAME,
       supervisor: {
         cards: {
-          get: (id: string) => stack.get(id),
+          get: (id: string) => stack.get(id) as Card | undefined,
           values: () =>
             [...stack.values()].map((card) => ({ ...card, author: "host" })) as never as Card[],
           hostCards: {

@@ -4,7 +4,7 @@ import { SECRET_APPROVAL_CARD_WORDS, SECRET_PROMPT_CARD } from "@shared/secrets"
 import { escapeCardText } from "../orchestrator/cardText";
 
 /** Why the waiting card leaves, as the task record reads it. */
-const PROMPT_CLOSED = "The system's password prompt closed.";
+const PROMPT_CLOSED = "prompt-closed";
 
 /** Asks the person for the uses `requests`, with `signal` ending the prompt. */
 export type SecretPrompting = <T>(
