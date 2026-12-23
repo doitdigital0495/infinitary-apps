@@ -3,9 +3,11 @@ import { build } from "vite";
 import { scratchDir } from "./scratchDirs";
 
 /**
- * The source check's worker entry (src/core/selfSource/selfSourceWorker.ts)
- * built as the app builds it, its imports inlined, so a test runs the real
- * thread: Node's type stripping does not resolve the source's own imports.
+ * A test-only bundle of the source check's real worker entry
+ * (src/core/selfSource/selfSourceWorker.ts), so a test runs the real thread:
+ * Node's type stripping does not resolve the source's own imports. It inlines
+ * Zod, which the shipping build leaves to load from the app's own modules, so
+ * it does not show that the packaged worker can load it.
  */
 export async function bundleSelfSourceWorker(): Promise<string> {
   const root = resolve(__dirname, "../..");
