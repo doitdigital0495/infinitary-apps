@@ -140,7 +140,7 @@ jobs:
       # The hash is written beside it so a copy can be checked after download. android/app/debug.keystore signs it,
       # the certificate the app's card alerts depend on.
       - name: Keep the installable app and its SHA-256
-        if: ${{ github.workflow == 'android' && github.event_name == 'workflow_dispatch' && github.repository == 'doitdigital0495/infinitary-apps' }}
+        if: ${{ github.workflow == 'android' && github.event_name == 'workflow_dispatch' && github.repository == 'doitdigital0495/miko-crew' }}
         run: |
           mkdir -p "$RUNNER_TEMP/android-apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/android-apk/app-debug.apk"
@@ -148,7 +148,7 @@ jobs:
       # A rerun of this job keeps its run id, and the action refuses a name the run already holds; replacing keeps one
       # android-apk to find by name.
       - name: Upload the installable app
-        if: ${{ github.workflow == 'android' && github.event_name == 'workflow_dispatch' && github.repository == 'doitdigital0495/infinitary-apps' }}
+        if: ${{ github.workflow == 'android' && github.event_name == 'workflow_dispatch' && github.repository == 'doitdigital0495/miko-crew' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: android-apk

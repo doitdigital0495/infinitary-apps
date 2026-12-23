@@ -547,6 +547,13 @@ describe("fork-release.yml publish mode, read as GitHub does", () => {
 });
 
 const FORK_REPOSITORY = "doitdigital0495/infinitary-apps";
+// The release source the recorded 0.8.19-alpha.9001 build was cut under, as
+// packaging/release-source.json read before it moved to doitdigital0495/miko-crew.
+const BUILD_RELEASE_SOURCE = {
+  repository: "doitdigital0495/infinitary-apps",
+  downloadBase: "https://infinitary-vm.tail1dbb2d.ts.net/",
+  releasePage: "https://github.com/doitdigital0495/infinitary-apps/releases",
+};
 const FORK_VERSION = "0.8.19-alpha.9001";
 const FORK_SOURCE = "45f8f37c243582e04279f32afe76087cef34ecd7";
 const BUILD_RUN = { id: 50304474747, attempt: 1 };
@@ -841,11 +848,13 @@ describe("the publish gate on a draft's files", () => {
   // A bundle the real assembler makes, attached to a release shaped like the
   // real draft 487969788: GitHub's ids, with each file's digest as GitHub
   // reports it for these bytes.
-  const assembled = () => {
+  const assembled = (releaseSource: Record<string, string> = BUILD_RELEASE_SOURCE) => {
     const work = scratchDir("fork-draft-");
     const inputs = join(work, "inputs");
     const out = join(work, "out");
+    const releaseSourcePath = join(work, "release-source.json");
     mkdirSync(inputs, { recursive: true });
+    writeFileSync(releaseSourcePath, JSON.stringify(releaseSource));
     const names = expectedAssetNames(FORK_VERSION);
     writeFileSync(join(inputs, names.deb), "synthetic-deb-payload-for-checksum-test");
     writeFileSync(join(inputs, names.appImage), "synthetic-appimage-payload-for-checksum-test");
@@ -864,6 +873,7 @@ describe("the publish gate on a draft's files", () => {
       windowsZipPath: join(inputs, names.windowsZip),
       androidApkPath: join(inputs, names.androidApk),
       outDir: out,
+      releaseSourcePath,
       buildRun: BUILD_RUN,
       windowsChecks: "hosted",
     });
@@ -1180,9 +1190,13 @@ describe("the publish gate on a draft's files", () => {
       editedAfterVerifying?: boolean;
       noTagAfterPublish?: boolean;
       jobs?: JobAnswer[];
+      // The repository the run is in, and the release source the build was cut under.
+      repository?: string;
+      releaseSource?: Record<string, string>;
       tamper?: (out: string, names: ReturnType<typeof expectedAssetNames>) => void;
     }) => {
-      const { out, names, release } = assembled();
+      const repository = options.repository ?? FORK_REPOSITORY;
+      const { out, names, release } = assembled(options.releaseSource);
       options.tamper?.(out, names);
       const stand = scratchDir("fork-stand-in-");
       const temp = scratchDir("fork-runner-temp-");
@@ -1210,7 +1224,7 @@ describe("the publish gate on a draft's files", () => {
         "release-after.json": JSON.stringify(published),
         "refs-before.json": "[]",
         "refs-after.json": JSON.stringify(options.noTagAfterPublish ? [] : tagRef),
-        "run.json": JSON.stringify(realBuild.run),
+        "run.json": JSON.stringify({ ...realBuild.run, repository: { full_name: repository } }),
         "jobs.ndjson": (
           options.jobs ?? [
             ...realBuild.jobs,
@@ -1256,7 +1270,7 @@ esac
         GITHUB_REF: `refs/heads/${options.branch ?? "main"}`,
         DEFAULT_BRANCH: "main",
         SINGLE_WRITER: options.singleWriter ?? "enforced",
-        REPOSITORY: FORK_REPOSITORY,
+        REPOSITORY: repository,
         VERSION: FORK_VERSION,
         TAG: `v${FORK_VERSION}`,
         INPUT_COMMIT: "",
@@ -1323,6 +1337,33 @@ esac
       expect(run.failedAt).toBeNull();
       expect(run.patches).toEqual([
         `api -X PATCH repos/${FORK_REPOSITORY}/releases/487969788 -F draft=false`,
+      ]);
+    });
+
+    // Synthetic: no miko-crew build or run is recorded. Its inputs are a release
+    // source naming miko-crew and a run in miko-crew, with the recorded draft's ids.
+    const MIKO_CREW = "doitdigital0495/miko-crew";
+    // The release page is the one packaging/release-source.json keeps for installed copies.
+    const MIKO_CREW_SOURCE = {
+      repository: MIKO_CREW,
+      downloadBase: BUILD_RELEASE_SOURCE.downloadBase,
+      releasePage: BUILD_RELEASE_SOURCE.releasePage,
+    };
+
+    it("refuses a build whose release source names another repository than the run is in", () => {
+      const run = publishRun({ releaseSource: MIKO_CREW_SOURCE });
+      expect(run.failedAt).toBe("Find the draft and read its build provenance");
+      expect(run.stderr).toContain(
+        `The draft's manifest names ${MIKO_CREW}, not ${FORK_REPOSITORY}.`,
+      );
+      expect(run.patches).toEqual([]);
+    });
+
+    it("publishes a build whose release source names the repository its run is in (synthetic miko-crew input)", () => {
+      const run = publishRun({ releaseSource: MIKO_CREW_SOURCE, repository: MIKO_CREW });
+      expect(run.failedAt).toBeNull();
+      expect(run.patches).toEqual([
+        `api -X PATCH repos/${MIKO_CREW}/releases/487969788 -F draft=false`,
       ]);
     });
 
