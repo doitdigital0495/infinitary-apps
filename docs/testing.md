@@ -589,6 +589,12 @@ Ten minutes is over twice the one outage seen, and fits inside every job's time 
 The wait's script is the same text in every file.
 `tests/workflow-hygiene.test.ts` holds every catalog fetch of `main.yml`, `release.yml` and the workflows they call to the three steps, and `tests/artifact-fetch-patience.test.ts` runs the wait against a stand-in for the results service that drops the connection first.
 
+## A Linux computer without a C compiler
+
+Test files that build a native helper (`scripts/load-supervisor.c`, `scripts/git-launcher.c`) call `cc` from PATH, and fail to load where there is none.
+Where you are no administrator on a Debian or Ubuntu computer, run `sh scripts/linux-user-cc.sh` once: it unpacks the distribution's own gcc into `~/.local/share/user-cc` and writes `~/.local/bin/cc`, which must be on PATH.
+System updates never reach that copy; delete both and run the script again to renew it.
+
 ## Tests that need a Mac
 
 The captain's principle of 2026-10-28 (`docs/principles.md`): a test runs on the Mac only when it needs a Mac, and Linux runs every test it can.

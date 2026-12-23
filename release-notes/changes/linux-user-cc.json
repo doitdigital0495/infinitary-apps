@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "linux-user-cc",
+      "reason": "A setup script and testing page for contributors' Linux computers without a C compiler; the app is unchanged."
+    }
+  ]
+}
