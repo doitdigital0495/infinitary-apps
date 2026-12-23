@@ -230,7 +230,8 @@ Each gets a ref like any control's:
 The outline stays short, so these get none (`clickablesOf`):
 
 - a wrapper of a control, of a field or of another clickable element: only the innermost one gets a ref, and its click reaches the handlers around it too;
-- an element with only a handler that holds more than one short piece of text, such as a list or a whole app: it listens for clicks on what it holds. Neither does an app's root right under the page's body, nor the page itself;
+- an element with only a handler that holds more than one short piece of text, such as a list or a whole app: it listens for clicks on what it holds.
+  Neither does an app's root right under the page's body, nor the page itself;
 - a label whose field is on the page, since that field has a ref; a label of a hidden field, such as a checkbox the page draws itself, gets one;
 - an element that is hidden, has no size or takes no pointer input, and a part of the page someone types in.
 

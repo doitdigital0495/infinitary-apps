@@ -341,6 +341,7 @@ const NAMED_FRAMES = new Set(["group", "region"]);
 
 /** What a clickable element with no role of its own reads as: on its line, and where a ref is named. */
 const CLICKABLE = "clickable";
+// i18n-exempt: served to a crewmate model, beside the role names Chromium gives in English
 const CLICKABLE_ENTRY = "clickable element";
 
 /** Nodes that never say anything a reader needs. */
