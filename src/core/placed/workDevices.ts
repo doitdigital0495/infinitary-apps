@@ -22,11 +22,10 @@ export const FOLLOWS_PROJECT_ADDRESS = contractChange("placed-project-address");
  * `onWorkDevice`, held in one place the core's parts read, with which Macs
  * that control this Firstmate are connected now (`onViewDevice`), which
  * Settings -> Devices says (docs/devices.md, "Settings -> Devices"). The
- * connection starts after the core, so the shell attaches it here once it
- * listens and the window opened; until then every ask is refused as out of
- * reach and no device is ever in reach. The attach hears every device the
- * connection welcomed meanwhile, so one that reconnected while the home
- * started is in reach at once.
+ * connection starts after the core, so the shell attaches it here as soon as
+ * it starts, before it welcomes anyone; until then every ask is refused as
+ * out of reach and no device is ever in reach. An attach that comes later
+ * hears every device the connection welcomed meanwhile.
  */
 
 /** What the core needs of the home's connection. */
@@ -89,9 +88,8 @@ export class WorkDevices {
       stopListening?.();
       stopSent?.();
     };
-    // A device the connection welcomed before this attach - while the
-    // window opened, say - is heard now, its version before its contact,
-    // as its welcome tells them.
+    // A device the connection welcomed before this attach is heard now, its
+    // version before its contact, as its welcome tells them.
     const welcomed = link.welcomedNow?.();
     for (const [deviceId, version] of welcomed?.versions ?? []) this.heard(deviceId, version);
     for (const deviceId of welcomed?.work ?? []) this.hear({ deviceId, contact: "in-reach" });

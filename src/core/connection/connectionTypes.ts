@@ -389,8 +389,7 @@ export type HomeConnection = {
    * What the three listeners above were told and still holds: each
    * connected computer's version, the computers in reach and the Macs that
    * control this Firstmate. One that starts listening after devices were
-   * welcomed reads it once, so none is missed: the home attaches its
-   * connection only once its window opened (`WorkDevices.attach`).
+   * welcomed reads it once, so none is missed (`WorkDevices.attach`).
    */
   welcomedNow(): WelcomedNow;
   /**

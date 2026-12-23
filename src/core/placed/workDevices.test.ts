@@ -36,9 +36,8 @@ describe("the hold a moving first mate puts on its connection", () => {
 });
 
 describe("a computer welcomed before the connection is attached", () => {
-  // The home attaches its connection only once its window opened (src/main/shell.ts);
-  // a computer that reconnected meanwhile read in reach on its own side while the
-  // home's Devices row said out of reach and every part refused it orders.
+  // Missed, such a computer read in reach on its own side while the home's
+  // Devices row said out of reach and every part refused it orders.
   it("is in reach with its version, takes orders, and still goes, once attached", async () => {
     const at = await home();
     const workGrant = await at.join("work", "Mac mini");
