@@ -8,6 +8,7 @@
  * Pure, as the outline is.
  */
 
+import { cutText } from "@shared/textCut";
 import type { BrowserNode } from "./outline";
 import type { PageSnapshot } from "./reading";
 
@@ -19,13 +20,16 @@ export const CLICK_STYLES = ["cursor", "visibility", "pointer-events"];
  * the person looking; a `handler` alone may only be listening for clicks on
  * what the element holds.
  */
-type ClickMark = { by: "pointer" | "handler"; classes?: string; hidden: boolean };
+type ClickMark = { by: "pointer" | "handler"; classes?: string };
 
 /** Characters of class names a line shows for an icon that has no words. */
 const CLASSES_SHOWN = 80;
 
 /** Elements within a clickable one whose class names are read for that. */
 const CLASSED_READ = 20;
+
+/** Elements a label right under the page's body is drawn with, at most; an app's root holds more. */
+const LABEL_HOLDS = 20;
 
 /** Characters of text a clickable element shows on its own line, as its name. */
 const NAME_SHOWN = 200;
@@ -35,7 +39,16 @@ const ICON_CHARACTERS = /[\u{E000}-\u{F8FF}\u{F0000}-\u{10FFFD}]/gu;
 
 const LABELABLE = new Set(["INPUT", "SELECT", "TEXTAREA", "BUTTON", "METER", "OUTPUT", "PROGRESS"]);
 
+/** The elements a label is drawn with: plain boxes, words and pictures. */
+const LABEL_PARTS = new Set(["DIV", "SPAN", "B", "STRONG", "I", "EM", "SMALL", "BR", "IMG", "SVG"]);
+
+const FRAME_ELEMENTS = new Set(["IFRAME", "FRAME"]);
+
 const ELEMENT = /^[^#:]/;
+
+/** Whether a node owns another document, whose site its line names and whose check its refs carry. */
+export const isFrame = ({ role }: BrowserNode): boolean =>
+  role === "Iframe" || role === "IframePresentational";
 
 const flat = (text: string): string => text.replace(/\s+/g, " ").trim();
 
@@ -71,13 +84,20 @@ function clicksFromSnapshot(
       }
       return "";
     };
-    // The cursor is inherited, so it says something only where it starts. A
-    // parent with no box of its own (`display: contents`) passes it on.
-    const inheritsPointer = (index: number): boolean => {
+    const isPage = (name: string | undefined): boolean => name === "HTML" || name === "BODY";
+    // The cursor is inherited, so it says something only where it starts, and
+    // nothing of any one element where the whole page starts it. A parent
+    // with no box of its own (`display: contents`) passes it on. A parent is
+    // listed before what it holds.
+    const pointers = new Map<number, "starts" | "inherited" | "page">();
+    ids.forEach((_, index) => {
+      if (style(index, 0) !== "pointer") return;
       let above = parents[index] ?? -1;
       while (above >= 0 && !laidOut.has(above)) above = parents[above] ?? -1;
-      return above >= 0 && style(above, 0) === "pointer";
-    };
+      const from = pointers.get(above);
+      if (isPage(names[index]) || from === "page") pointers.set(index, "page");
+      else pointers.set(index, from ? "inherited" : "starts");
+    });
     const held = new Map<number, number[]>();
     parents.forEach((parent, index) => {
       const beside = held.get(parent);
@@ -119,38 +139,44 @@ function clicksFromSnapshot(
       }
       return classes.join(" ") || undefined;
     };
-
-    const isPage = (name: string): boolean => name === "HTML" || name === "BODY";
-    // A pointer cursor over the whole page says nothing of any one element.
-    const everywhere = names.some((name, index) => isPage(name) && style(index, 0) === "pointer");
+    // An app's own root, right under the page's body, listens for every click
+    // on the page it draws. A box there that is one control holds its label only.
+    const isRoot = (index: number): boolean => {
+      if (names[parents[index] ?? -1] !== "BODY") return false;
+      let holds = 0;
+      for (const child of within(index)) {
+        const name = names[child] ?? "";
+        if (!ELEMENT.test(name)) continue;
+        holds += 1;
+        if (holds > LABEL_HOLDS || !LABEL_PARTS.has(name)) return true;
+      }
+      return false;
+    };
 
     ids.forEach((id, index) => {
       const name = names[index] ?? "";
-      const pointer = !everywhere && style(index, 0) === "pointer";
-      if (!pointer && !handled.has(index)) return;
+      const cursor = pointers.get(index);
+      const own = handled.has(index);
+      if (!own && cursor !== "starts") return;
       if (!ELEMENT.test(name) || isPage(name)) return;
+      // A click on a frame lands in its document, whose own refs carry its human check.
+      if (FRAME_ELEMENTS.has(name)) return;
       const at = laidOut.get(index);
       const [, , width = 0, height = 0] = document.layout?.bounds?.[at ?? -1] ?? [];
       if (at === undefined || width < 1 || height < 1) return;
       if (style(index, 1) !== "visible" || style(index, 2) === "none") return;
-      const own = handled.has(index);
-      if (!own && inheritsPointer(index)) return;
+      const pointer = cursor === "starts" || cursor === "inherited";
       if (name === "LABEL") {
         // Chromium calls every label clickable; one that stands for nothing does nothing.
         const field = labelled(index);
         if (field === undefined || named.has(ids[field] ?? -1)) return;
-      } else if (!pointer && names[parents[index] ?? -1] === "BODY") {
-        // An app's own root listens for every click on the page it draws.
-        if ((held.get(index) ?? []).some((child) => ELEMENT.test(names[child] ?? ""))) return;
-      }
-      const classes = classesOf(index);
+      } else if (!pointer && isRoot(index)) return;
+      // Inside a part the page hides, as when a dialog covers it, a person cannot click either.
       let above = parents[index] ?? -1;
       while (above >= 0 && attribute(above, "aria-hidden") !== "true") above = parents[above] ?? -1;
-      marks.set(id, {
-        by: pointer ? "pointer" : "handler",
-        ...(classes ? { classes } : {}),
-        hidden: above >= 0,
-      });
+      if (above >= 0) return;
+      const classes = classesOf(index);
+      marks.set(id, { by: pointer ? "pointer" : "handler", ...(classes ? { classes } : {}) });
     });
   }
   return marks;
@@ -182,8 +208,7 @@ export function applyClicks(nodes: readonly BrowserNode[], snapshot: PageSnapsho
  * The tree with a node for each marked element Chromium leaves out of it: an
  * inline box that says nothing itself, or an icon drawn as a background or
  * marked `aria-hidden`. Each stands where the page has it, around the nodes it
- * holds. What lies inside a part the page hides stays out, as when a dialog
- * covers the page.
+ * holds.
  */
 function withUnread(
   nodes: readonly BrowserNode[],
@@ -195,7 +220,7 @@ function withUnread(
     if (node.target !== undefined && !byTarget.has(node.target)) byTarget.set(node.target, node);
   }
   const unread = new Set<number>();
-  for (const [id, mark] of marks) if (!byTarget.has(id) && !mark.hidden) unread.add(id);
+  for (const id of marks.keys()) if (!byTarget.has(id)) unread.add(id);
   if (unread.size === 0) return [...nodes];
 
   // Snapshot nodes are listed in the page's own order.
@@ -285,10 +310,12 @@ function withUnread(
 
 /** What the outline writes for one clickable element. */
 export type Clickable = {
-  /** Its own name, or the text it holds. */
+  /** Its own name, or the text it holds, cut at `NAME_SHOWN` characters. */
   name: string;
   /** Whether its line says all it holds, so nothing is read beneath it. */
   whole: boolean;
+  /** Whether its line quotes the name: not while the lines beneath say the same words. */
+  quotes: boolean;
 };
 
 export type ClickableRules = {
@@ -298,20 +325,36 @@ export type ClickableRules = {
   shape: (node: BrowserNode) => boolean;
 };
 
+/** What lies beneath a node, in a size that does not grow with the page. */
 type Held = {
   /** A control, a clickable element or a frame. */
   control: boolean;
   shape: boolean;
-  texts: string[];
-  /** The time and tooltip each text's own line would show. */
-  marks: string[];
+  /** The text's first characters, and whether there is more. */
+  text: string;
+  more: boolean;
+  /** The time and tooltip the text's own line would show, and whether two pieces differ. */
+  mark?: string;
+  mixed: boolean;
   title?: string;
 };
 
-const nothing = (): Held => ({ control: false, shape: false, texts: [], marks: [] });
+const nothing = (): Held => ({ control: false, shape: false, text: "", more: false, mixed: false });
 
 const markOf = ({ properties }: BrowserNode): string =>
   JSON.stringify([properties.datetime, properties.title]);
+
+const say = (held: Held, text: string, more = false): void => {
+  if (held.more || !text) return;
+  const joined = held.text ? `${held.text} ${text}` : text;
+  held.text = cutText(joined, NAME_SHOWN);
+  held.more = more || joined.length > NAME_SHOWN;
+};
+
+const spaceless = (text: string): string => text.replace(/\s+/g, "");
+
+const words = (node: BrowserNode): string =>
+  node.ignored ? "" : flat(node.name.replace(ICON_CHARACTERS, ""));
 
 /**
  * The clickable elements that get a ref: the innermost ones only, so a
@@ -321,24 +364,20 @@ const markOf = ({ properties }: BrowserNode): string =>
  * clicks.
  */
 export function clickablesOf(
-  nodes: readonly BrowserNode[],
+  byId: ReadonlyMap<string, BrowserNode>,
+  roots: readonly BrowserNode[],
   rules: ClickableRules,
 ): Map<string, Clickable> {
-  const byId = new Map(nodes.map((node) => [node.id, node]));
-  const children = new Set(nodes.flatMap((node) => node.childIds));
   const found = new Map<string, Clickable>();
   const seen = new Set<string>();
-  const words = (node: BrowserNode): string =>
-    node.ignored ? "" : flat(node.name.replace(ICON_CHARACTERS, ""));
   const visit = (id: string): Held => {
     const node = byId.get(id);
     const held = nothing();
     if (!node || seen.has(id)) return held;
     seen.add(id);
-    const own = words(node);
     if (node.role === "StaticText") {
-      if (own) held.texts.push(own);
-      held.marks.push(markOf(node));
+      say(held, words(node));
+      held.mark = markOf(node);
       return held;
     }
     if (rules.control(node)) return { ...held, control: true };
@@ -346,28 +385,54 @@ export function clickablesOf(
       const one = visit(child);
       held.control ||= one.control;
       held.shape ||= one.shape;
-      held.texts.push(...one.texts);
-      held.marks.push(...one.marks);
+      say(held, one.text, one.more);
+      held.mixed ||=
+        one.mixed || (held.mark !== undefined && one.mark !== undefined && held.mark !== one.mark);
+      held.mark ??= one.mark;
       held.title ??= one.title;
+    }
+    if (isFrame(node)) return { ...nothing(), control: true };
+    const own = words(node);
+    // A picture's line says its name, never the words drawn in it.
+    if (own && (!held.text || node.role === "image" || node.role === "img")) {
+      held.text = "";
+      held.more = false;
+      say(held, own);
     }
     const title = typeof node.properties.title === "string" ? node.properties.title : undefined;
     const by = node.properties.clickable;
     if (by !== undefined && node.target !== undefined && !held.control) {
-      // A tooltip of its own is named on its line; one from within names an icon.
-      const name = own || held.texts.join(" ") || (title ? "" : flat(held.title ?? ""));
-      const small = !held.shape && name.length <= NAME_SHOWN;
+      const small = !held.shape && !held.more;
       if (by === "pointer" || small) {
-        const marked = held.texts.length > 0 && held.marks.some((mark) => mark !== markOf(node));
-        found.set(id, { name, whole: small && !marked });
+        // A tooltip of its own is named on its line; one from within names an icon.
+        const tip = title ? "" : cutText(flat(held.title ?? ""), NAME_SHOWN);
+        const text = held.more ? `${held.text}…` : held.text;
+        const marked = held.mixed || (held.mark !== undefined && held.mark !== markOf(node));
+        const whole = small && !marked && (!own || spaceless(own) === spaceless(held.text));
+        found.set(id, { name: own || text || tip, whole, quotes: whole || own !== "" });
         held.control = true;
       }
     }
-    held.control ||= node.role === "Iframe" || node.role === "IframePresentational";
     held.shape ||= rules.shape(node);
-    if (held.texts.length === 0 && own) held.texts.push(own);
     held.title ??= title;
     return held;
   };
-  for (const node of nodes) if (!children.has(node.id)) visit(node.id);
+  for (const root of roots) visit(root.id);
   return found;
+}
+
+/** Every word a clickable element holds, for a crewmate that reads its line in full. */
+export function wordsWithin(node: BrowserNode, byId: ReadonlyMap<string, BrowserNode>): string {
+  const said: string[] = [];
+  const visit = (at: BrowserNode): void => {
+    const before = said.length;
+    for (const id of at.childIds) {
+      const child = byId.get(id);
+      if (child) visit(child);
+    }
+    const own = said.length === before ? words(at) : "";
+    if (own) said.push(own);
+  };
+  visit(node);
+  return said.join(" ");
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyClicks } from "./clickable";
-import { type BrowserNode, outlinePage, RefBook } from "./outline";
+import { type BrowserNode, HUMAN_CHECK_WORDS, outlinePage, RefBook } from "./outline";
 import type { PageSnapshot } from "./reading";
 
 /**
@@ -18,11 +18,13 @@ type El = {
   name?: string;
   attributes?: Record<string, string>;
   handler?: true;
-  cursor?: "pointer";
+  cursor?: "pointer" | "auto";
   /** Not laid out, so not in the accessibility tree either. */
   gone?: true;
   /** Laid out, and left out of the accessibility tree: what it holds reads in its place. */
   unread?: true;
+  /** In the accessibility tree as a node that says nothing. */
+  ignored?: true;
   size?: [number, number];
   visibility?: "hidden";
   events?: "none";
@@ -34,6 +36,10 @@ type El = {
 const el = (tag: string, more: Omit<El, "tag"> = {}): El => ({ tag, ...more });
 
 function read(...body: (El | string)[]): BrowserNode[] {
+  return readPage(el("BODY", { held: body }));
+}
+
+function readPage(body: El): BrowserNode[] {
   const nodes: BrowserNode[] = [];
   const strings: string[] = [];
   const at = (word: string): number => {
@@ -74,7 +80,7 @@ function read(...body: (El | string)[]): BrowserNode[] {
       id: String(index),
       role: typeof one === "string" ? "StaticText" : (spec.role ?? "generic"),
       name: typeof one === "string" ? one : (spec.name ?? ""),
-      ignored: false,
+      ignored: spec.ignored === true,
       childIds: [],
       target: index + 1,
       properties: spec.properties ?? {},
@@ -85,14 +91,18 @@ function read(...body: (El | string)[]): BrowserNode[] {
     node.childIds = (spec.held ?? []).flatMap((child) => visit(child, index, hand, away));
     return absent ? [...node.childIds] : [node.id];
   };
-  visit(el("HTML", { role: "RootWebArea", held: [el("BODY", { held: body })] }), -1, "auto", false);
+  visit(el("HTML", { role: "RootWebArea", held: [body] }), -1, "auto", false);
   const snapshot: PageSnapshot = { documents: [{ nodes: dom, layout }], strings };
   return applyClicks(nodes, snapshot);
 }
 
 /** The outline's lines, with each ref's number left out. */
 function lines(...body: (El | string)[]): string[] {
-  const { text } = outlinePage(read(...body), new RefBook(() => 1));
+  return linesOf(read(...body));
+}
+
+function linesOf(nodes: BrowserNode[]): string[] {
+  const { text } = outlinePage(nodes, new RefBook(() => 1));
   return text.replace(/\[g1:e\d+\]/g, "[ref]").split("\n");
 }
 
@@ -141,6 +151,11 @@ describe("clickable elements with no control role", () => {
         ),
         // The page behind an open dialog: a person cannot click it either.
         el("DIV", { unread: true, attributes: { "aria-hidden": "true" }, held: [icon("behind")] }),
+        el("DIV", {
+          ignored: true,
+          attributes: { "aria-hidden": "true" },
+          held: [el("DIV", { ignored: true, cursor: "pointer", held: [icon("under")] })],
+        }),
       ),
     ).toEqual([
       "clickable [ref] (class: first)",
@@ -195,15 +210,54 @@ describe("clickable elements with no control role", () => {
       held: [el("LI", { role: "listitem", held: ["One"] })],
     });
     expect(lines(app(list))).toEqual(["list", "  listitem", '    text "One"']);
-    // An app's own root, right under the body, and a page all in the pointer cursor.
+    // An app's own root, right under the body.
     expect(lines(el("DIV", { handler: true, held: [el("P", { held: ["Saved."] })] }))).toEqual([
       'text "Saved."',
     ]);
     expect(lines(app(el("DIV", { handler: true, held: ["word ".repeat(60)] })))).toEqual([
       `text "${"word ".repeat(60).trim()}"`,
     ]);
-    // A box right under the body that holds its own words is one.
-    expect(lines(el("DIV", { handler: true, held: ["Open"] }))).toEqual(['clickable "Open" [ref]']);
+  });
+
+  it("gives a box right under the page's body a ref, whether or not another box holds its label", () => {
+    for (const label of ["Open", el("SPAN", { held: ["Open"] }), el("DIV", { held: ["Open"] })]) {
+      expect(lines(el("DIV", { handler: true, held: [label] }))).toEqual([
+        'clickable "Open" [ref]',
+      ]);
+    }
+  });
+
+  it("counts a pointer cursor where it starts, and never the whole page's own", () => {
+    const words = el("P", { held: ["Only text."] });
+    const reset = el("DIV", {
+      cursor: "auto",
+      held: ["Menu", el("SPAN", { cursor: "pointer", held: ["Copy"] })],
+    });
+    expect(linesOf(readPage(el("BODY", { cursor: "pointer", held: [app(words, reset)] })))).toEqual(
+      ['text "Only text."', 'text "Menu"', 'clickable "Copy" [ref]'],
+    );
+    // With the page's own cursor, a large listener is still only a listener.
+    const listener = el("DIV", { handler: true, held: ["word ".repeat(60)] });
+    expect(linesOf(readPage(el("BODY", { cursor: "pointer", held: [app(listener)] })))).toEqual([
+      `text "${"word ".repeat(60).trim()}"`,
+    ]);
+  });
+
+  it("keeps the words a person sees when the box carries another name", () => {
+    const box = (name: string): El =>
+      el("DIV", { handler: true, name, held: [el("SPAN", { held: ["Factuur 1001"] })] });
+    expect(lines(app(box("Kies")))).toEqual(['clickable "Kies" [ref]', '  text "Factuur 1001"']);
+    expect(lines(app(box("Factuur 1001")))).toEqual(['clickable "Factuur 1001" [ref]']);
+    const drawn = el("SVG", { role: "img", name: "Totals", held: ["12"] });
+    expect(lines(app(el("DIV", { handler: true, held: [drawn, "Open"] })))).toEqual([
+      'clickable "Totals Open" [ref]',
+    ]);
+  });
+
+  it("reads a page with more text in one box than a call takes arguments", () => {
+    const many = Array.from({ length: 150_000 }, () => "word");
+    const nodes = read(app(el("DIV", { cursor: "pointer", held: many })));
+    expect(linesOf(nodes).slice(0, 2)).toEqual(["clickable [ref]", '  text "word"']);
   });
 
   it("reads what a larger clickable box holds beneath its line, and a row's on the row's own", () => {
@@ -227,6 +281,7 @@ describe("clickable elements with no control role", () => {
             held: [el("SPAN", { handler: true, held: ["More"] })],
           }),
           el("IMG", { role: "image", name: "Map", cursor: "pointer" }),
+          el("IMG", { role: "image", cursor: "pointer", attributes: { class: "zoom" } }),
         ),
       ),
     ).toEqual([
@@ -239,6 +294,7 @@ describe("clickable elements with no control role", () => {
       'heading "More" (level 3)',
       '  clickable "More" [ref]',
       'image "Map" [ref]',
+      "image [ref] (class: zoom)",
     ]);
   });
 
@@ -274,24 +330,41 @@ describe("clickable elements with no control role", () => {
   });
 
   it("carries the human check on a clickable element inside one, and not in another frame", () => {
-    const frame = (frameUrl: string, words: string): El =>
+    const frame = (frameUrl: string, words: string, more: Omit<El, "tag"> = {}): El =>
       el("IFRAME", {
         role: "Iframe",
         frameUrl,
-        held: [el("DIV", { held: [el("DIV", { cursor: "pointer", held: [words] })] })],
+        held: [el("DIV", { held: [el("DIV", { handler: true, held: [words] })] })],
+        ...more,
       });
+    const check = "https://challenges.cloudflare.com/x";
     const refs = new RefBook(() => 1);
     const { text } = outlinePage(
       read(
-        frame("https://pay.example/form", "Pay"),
-        frame("https://challenges.cloudflare.com/x", "I am human"),
+        app(
+          frame("https://pay.example/form", "Pay"),
+          // The frame's own element answers clicks too, and one stands in a heading.
+          frame(check, "I am human", { cursor: "pointer", handler: true }),
+          el("H2", { role: "heading", name: "Prove it", held: [frame(check, "Press here")] }),
+          el("IFRAME", { unread: true, cursor: "pointer", attributes: { class: "covered" } }),
+        ),
       ),
       refs,
     );
+    expect(text.replace(/\[g1:e\d+\]/g, "[ref]").split("\n")).toEqual([
+      "frame from pay.example",
+      '  clickable "Pay" [ref]',
+      `frame from challenges.cloudflare.com: ${HUMAN_CHECK_WORDS}`,
+      '  clickable "I am human" [ref]',
+      'heading "Prove it"',
+      `  frame from challenges.cloudflare.com: ${HUMAN_CHECK_WORDS}`,
+      '    clickable "Press here" [ref]',
+    ]);
     const entry = (words: string) =>
       refs.resolve(new RegExp(`"${words}" \\[(.+?)\\]`).exec(text)?.[1] ?? "");
     expect(entry("Pay")).toMatchObject({ role: "clickable element", name: "Pay" });
     expect(entry("Pay")?.check).toBeUndefined();
     expect(entry("I am human")?.check).toBe("challenges.cloudflare.com");
+    expect(entry("Press here")?.check).toBe("challenges.cloudflare.com");
   });
 });

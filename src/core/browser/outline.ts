@@ -27,7 +27,13 @@
 
 import { cutText } from "@shared/textCut";
 import { hideKeys } from "../keyFormats";
-import { type Clickable, clickablesOf } from "./clickable";
+import {
+  type Clickable,
+  type ClickableRules,
+  clickablesOf,
+  isFrame,
+  wordsWithin,
+} from "./clickable";
 import { browserCommand } from "./commandWords";
 import type { DiagnosticsList } from "./diagnostics";
 
@@ -344,6 +350,18 @@ const CLICKABLE = "clickable";
 // i18n-exempt: served to a crewmate model, beside the role names Chromium gives in English
 const CLICKABLE_ENTRY = "clickable element";
 
+const framed = (node: BrowserNode): boolean =>
+  FRAMES.has(node.role) || (NAMED_FRAMES.has(node.role) && node.name !== "");
+
+const CLICKABLE_RULES: ClickableRules = {
+  control: (node) =>
+    Boolean(node.properties.editable) ||
+    (!node.ignored && node.target !== undefined && CONTROLS.has(node.role)),
+  shape: (node) =>
+    !node.ignored &&
+    (framed(node) || (LEAVES.has(node.role) && node.role !== "image" && node.role !== "img")),
+};
+
 /** Nodes that never say anything a reader needs. */
 const SILENT = new Set(["InlineTextBox", "ListMarker", "LineBreak", "MenuListPopup"]);
 
@@ -654,6 +672,18 @@ export type Outline = {
 };
 
 /**
+ * The words a clickable element holds, which its own node does not name;
+ * nothing for any other node, or for one that no longer gets a ref.
+ */
+export function clickableText(nodes: readonly BrowserNode[], node: BrowserNode): string {
+  if (node.properties.clickable === undefined) return "";
+  const byId = new Map(nodes.map((one) => [one.id, one]));
+  const children = new Set(nodes.flatMap((one) => one.childIds));
+  const roots = nodes.filter((one) => !children.has(one.id));
+  return clickablesOf(byId, roots, CLICKABLE_RULES).has(node.id) ? wordsWithin(node, byId) : "";
+}
+
+/**
  * Fold the tree into the crewmate's outline, giving each reachable control
  * a ref from `refs`. The root is the node no other node names as a child.
  */
@@ -673,20 +703,16 @@ export function outlinePage(
   let linkKeys = false;
   const seen = new Set<string>();
   const marks = marksById(nodes);
-  const framed = (node: BrowserNode): boolean =>
-    FRAMES.has(node.role) || (NAMED_FRAMES.has(node.role) && node.name !== "");
-  const clickables = clickablesOf(nodes, {
-    control: (node) =>
-      Boolean(node.properties.editable) ||
-      (!node.ignored && node.target !== undefined && CONTROLS.has(node.role)),
-    shape: (node) =>
-      !node.ignored &&
-      (framed(node) || (LEAVES.has(node.role) && node.role !== "image" && node.role !== "img")),
-  });
-  /** A clickable element's ref as its line carries it. */
+  const clickables = nodes.some(({ properties }) => properties.clickable !== undefined)
+    ? clickablesOf(byId, roots, CLICKABLE_RULES)
+    : new Map<string, Clickable>();
+  /** A clickable element's ref as its line carries it, with its class names when it has no words. */
   const clickRef = (node: BrowserNode, clickable: Clickable, check: string | undefined): string => {
     const role = LEAVES.has(node.role) || framed(node) ? node.role : CLICKABLE_ENTRY;
-    return `[${refs.refFor(node.target as number, role, squash(clickable.name), check)}]`;
+    const ref = `[${refs.refFor(node.target as number, role, squash(clickable.name), check)}]`;
+    const { classes } = node.properties;
+    const hint = classes && !clickable.name && !marks.get(node.id)?.title;
+    return hint ? `${ref} (class: ${classes})` : ref;
   };
 
   const emit = (
@@ -782,12 +808,16 @@ export function outlinePage(
     return text;
   };
 
-  /** The clickable elements beneath a node that reads as one line. */
+  /**
+   * The clickable elements beneath a node that reads as one line. Those in a
+   * frame read under the frame's own line, which carries its human check.
+   */
   const clickablesIn = (node: BrowserNode): string[] =>
     node.childIds.flatMap((id) => {
       if (clickables.has(id)) return [id];
       const child = byId.get(id);
-      return child ? clickablesIn(child) : [];
+      const inside = child ? clickablesIn(child) : [];
+      return child && isFrame(child) && inside.length > 0 ? [id] : inside;
     });
 
   // `check` is the human check a node sits in, whose controls only the captain uses.
@@ -836,17 +866,14 @@ export function outlinePage(
     }
     const clickable = clickables.get(node.id);
     if (clickable && (node.ignored || !(LEAVES.has(node.role) || framed(node)))) {
-      const { name, whole } = clickable;
+      const { name, whole, quotes } = clickable;
       let line = CLICKABLE;
-      if (whole && name) line += ` ${quoted(name)}`;
+      if (quotes && name) line += ` ${quoted(squash(name))}`;
       line += ` ${clickRef(node, clickable, check)}`;
-      if (!name && !marks.get(node.id)?.title && node.properties.classes) {
-        line += ` (class: ${node.properties.classes})`;
-      }
       const states = stateWords(node);
       if (states.length > 0) line += ` (${states.join(", ")})`;
       emit(depth, line + annotation(node, marks), CLICKABLE, onScreen);
-      if (whole && name) words.push(name);
+      if (quotes && name) words.push(name);
       for (const child of node.childIds) {
         if (whole) fold(child);
         else walk(child, depth + 1, onScreen, check);
@@ -873,14 +900,14 @@ export function outlinePage(
       );
       if (node.role === "combobox" || node.role === "listbox") return;
       // A heading may hold what the page makes clickable: each is a line of its own.
-      if (!CONTROLS.has(node.role)) {
+      if (clickables.size > 0 && !CONTROLS.has(node.role)) {
         for (const id of clickablesIn(node)) walk(id, depth + 1, onScreen, check);
       }
       // A control's own text is its name; mark the rest read so it is not repeated.
       for (const child of node.childIds) fold(child);
       return;
     }
-    if (node.role === "Iframe" || node.role === "IframePresentational") {
+    if (isFrame(node)) {
       // A frame's own document, which the host read beneath it, reads under
       // a line naming its site; a human check's controls are the captain's.
       const host = frameHost(node.frameUrl);

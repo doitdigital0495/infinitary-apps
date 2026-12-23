@@ -123,8 +123,6 @@ async function withActions(
     await use({ app: launched.app, url, evidence, call });
   } finally {
     writeFileSync(info.outputPath("actions-transcript.txt"), transcript.join("\n\n"));
-    if (process.env.FM_ACTION_EVIDENCE)
-      writeFileSync(join(evidence, "after-transcript.txt"), transcript.join("\n\n"));
     await launched.app.evaluate(() =>
       (globalThis as typeof globalThis & { __actionProbe: TaskBrowsers }).__actionProbe.closeAll(),
     );
@@ -210,40 +208,36 @@ test("clicks boxes and icons that only a click handler or a pointer cursor makes
     const { app, url, call } = bench;
     const opened = (await call("navigate", { url })).text;
     await call("capture", { name: "clickables" });
-    const lines = opened.slice(opened.indexOf('heading "Factuurbetaling"')).split("\n");
+    const refs = opened.split("\n").flatMap((line) => {
+      const found = /\[(g\d+:e\d+)\]/.exec(line)?.[1];
+      const words = /"([^"]+)"/.exec(line)?.[1] ?? /\(class: ([^)]+)\)/.exec(line)?.[1] ?? "";
+      return found ? [{ ref: found, words }] : [];
+    });
     const ref = (words: string) => {
-      const found = lines.find((line) => line.includes(words))?.match(/\[(g\d+:e\d+)\]/)?.[1];
+      const found = refs.find((one) => one.words === words)?.ref;
       if (!found) throw new Error(`No ref for ${words}: ${opened}`);
       return found;
     };
     // Each control once, and nothing else: no root, wrapper, label, hidden box or plain text.
-    expect(lines.map((line) => line.replace(/\[g\d+:e\d+\]/, "[ref]"))).toEqual([
-      'heading "Factuurbetaling" (level 1)',
-      'text "Kies de post die bij deze betaling hoort."',
-      'clickable "Selecteer een open post" [ref]',
-      "clickable [ref] (class: eb-icon-search hand)",
-      'text "Gekozen:"',
-      'text "niets"',
-      'clickable "Handmatig invoeren" [ref]',
-      'clickable "Geselecteerde regels wegboeken" [ref]',
-      'clickable "Ongedaan maken" [ref]',
-      'text "of"',
-      "clickable [ref] (class: hand icon-bin)",
-      'button "Opslaan" [ref]',
-      "clickable [ref]",
-      '  heading "Bankregel" (level 2)',
-      '  text "Voorbeeld BV, 12,50 af"',
-      'text "Lees de uitleg"',
-      'link "Uitleg" [ref] → /#uitleg',
-      'textbox "Notitie" [ref]',
-      'clickable "Akkoord" [ref]',
-      'text "Alleen tekst."',
+    expect(refs.map((one) => one.words)).toEqual([
+      "Selecteer een open post",
+      "eb-icon-search hand",
+      "Handmatig invoeren",
+      "Geselecteerde regels wegboeken",
+      "Ongedaan maken",
+      "hand icon-bin",
+      "Opslaan",
+      // The bank line's box, whose words read beneath it.
+      "",
+      "Uitleg",
+      "Notitie",
+      "Akkoord",
     ]);
 
     // The box opens the picker, whose choice comes back to the form.
     for (const [control, id] of [
       ["Selecteer een open post", "picker"],
-      ["eb-icon-search", "icon"],
+      ["eb-icon-search hand", "icon"],
     ] as const) {
       const picker = (await call("act", { action: "click", ref: ref(control) })).text;
       const choose = /button "Factuur 1001" \[(g\d+:e\d+)\]/.exec(picker)?.[1];
@@ -257,7 +251,8 @@ test("clicks boxes and icons that only a click handler or a pointer cursor makes
       ["Geselecteerde regels wegboeken", "book"],
       // Neither of these is in the accessibility tree.
       ["Ongedaan maken", "undo"],
-      ["icon-bin", "bin"],
+      ["hand icon-bin", "bin"],
+      ["", "card"],
     ] as const) {
       await call("act", { action: "click", ref: ref(control) });
       expect(await pageSays(app, url, "log")).toBe(`${id} met echte invoer`);

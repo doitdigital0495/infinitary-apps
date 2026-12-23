@@ -26,6 +26,7 @@ import type { DiagnosticsList } from "./diagnostics";
 import { crewmateEngineRefusal } from "./engineRefusal";
 import { captureFileName, writePicture } from "./evidenceFiles";
 import {
+  clickableText,
   HIDDEN_VALUE_WORDS,
   keysHidden,
   marksById,
@@ -885,7 +886,8 @@ export class CrewmateCommands {
         `${labelOf(entry)} is not on the page now (hidden or removed); run ${browserCommand("snapshot")} to see the page as it is.`,
       );
     }
-    const passage = passageOf(node, browser.current.refs, options);
+    const read = node.name ? node : { ...node, name: clickableText(nodes, node) };
+    const passage = passageOf(read, browser.current.refs, options);
     if (passage.hidden) {
       return answer(browser, `${labelOf(entry)} ${HIDDEN_VALUE_WORDS}.`, {
         kind: "around",
@@ -900,8 +902,7 @@ export class CrewmateCommands {
     const more = passage.omitted > 0 ? `\n(${passage.omitted} more characters not shown.)` : "";
     const lead = [
       `Full text of ${labelOf(entry)}:`,
-      // A clickable element's words are what it holds, which only its ref names.
-      passage.text || entry.name || "(This line has no text.)",
+      passage.text || "(This line has no text.)",
       ...extra,
     ].join("\n");
     return answer(browser, `${lead}${more}`, { kind: "around", ref: entry.ref });
