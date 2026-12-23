@@ -247,7 +247,11 @@ describe("closed tasks' ephemeral session folders", () => {
       leftoversSettled: async (taskId) => {
         // Simulate a task being reopened before close-time cleanup deletes its session folders.
         if (taskId === "reopened-task") {
-          tasks.reopen("reopened-task", { actor: "captain", reason: "continue" });
+          tasks.starts.dispatch("reopened-task", {
+            workspace: { repoDir: "", worktreeDir: "", branch: "" },
+            accountId: null,
+            assignee: "crewmate",
+          });
         }
       },
     });

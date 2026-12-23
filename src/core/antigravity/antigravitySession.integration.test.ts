@@ -1126,7 +1126,7 @@ describe("an Antigravity crewmate", () => {
     rmSync(join(run.recordDir, "antigravity"), { recursive: true, force: true });
     expect(existsSync(join(run.recordDir, "antigravity"))).toBe(false);
 
-    const reopened = await run.start({ mode: "resume", sessionId: firstId });
+    const reopened = await run.start({ backend: "antigravity", sessionId: firstId });
     await reopened.prompt("Continue after reopen.");
     expect(reopened.sessionId).toBeTruthy();
     expect(existsSync(join(run.recordDir, "antigravity"))).toBe(true);

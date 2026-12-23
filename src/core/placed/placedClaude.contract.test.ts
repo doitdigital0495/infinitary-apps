@@ -949,7 +949,9 @@ it("reads the same from disk for a step of a placed Claude turn however many cal
 // from work computers, so a step's copy makes zero reads under record:staged.
 it("reads none of the record's staged skills for a step of a placed Claude turn", async () => {
   const step = await homeReadsOverOneStep(1);
-  expect(Object.entries(step.reads).filter(([read]) => read.endsWith(" record:staged"))).toEqual([]);
+  expect(Object.entries(step.reads).filter(([read]) => read.endsWith(" record:staged"))).toEqual(
+    [],
+  );
 });
 
 function filesOf(dir: string): Record<string, string> {

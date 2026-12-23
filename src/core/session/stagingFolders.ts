@@ -187,12 +187,7 @@ export async function removeClosedSessionFolders(
   }
 
   for (const name of SHARED_STAGING) {
-    await trashRealDir(
-      join(sessionsDir, name),
-      trashDir,
-      `${taskId}-${name}`,
-      deleteInBackground,
-    );
+    await trashRealDir(join(sessionsDir, name), trashDir, `${taskId}-${name}`, deleteInBackground);
   }
 
   const antigravityDir = join(sessionsDir, ANTIGRAVITY_FOLDER);
