@@ -15,6 +15,7 @@ import * as platform from "../platform";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { git, writeGitBlob } from "./git";
 import { installGitStarter, runGitProcess, STARTER_GRACE_MS, streamGitProcess } from "./gitProcess";
+import { monotonicMs, startGit } from "./gitRun";
 
 // The intent (INA-427): git starts from a process of its own, behaves as one
 // started by the app did, and that process is started again if it ends.
@@ -164,6 +165,12 @@ it.skipIf(process.platform === "win32")(
   },
 );
 
+/** Moves the elapsed clock this process reads `ms` past where it is. */
+function elapse(ms: number): void {
+  const later = process.hrtime.bigint() + BigInt(ms) * 1_000_000n;
+  vi.spyOn(process.hrtime, "bigint").mockReturnValue(later);
+}
+
 /** A starter that answers a run, once told to, that nothing can hold it back. */
 function ungating() {
   let answer: (message: unknown) => void = () => {};
@@ -188,20 +195,19 @@ function ungating() {
 // INA-427: a run has one time limit, wherever it ends up starting.
 it("spends on a start from the app only what the wait for the starter left of the limit", async () => {
   const marker = join(scratchDir("infinitary-git-late-"), "ran");
-  const clock = vi.spyOn(Date, "now").mockReturnValue(1_000);
   const late = ungating();
   const expired = failureOf(
     run(["-c", `alias.mark=!touch '${marker}'`, "mark"], { timeoutMs: 60_000 }),
   );
-  clock.mockReturnValue(61_000);
+  elapse(60_000);
   late.reply();
   await expect(expired).resolves.toMatchObject({ killed: true, signal: "SIGTERM", code: null });
   expect(existsSync(marker)).toBe(false);
 
-  clock.mockReturnValue(1_000);
+  vi.restoreAllMocks();
   const slow = ungating();
   const shortened = failureOf(run(["-c", "alias.wait=!sleep 30", "wait"], { timeoutMs: 60_000 }));
-  clock.mockReturnValue(60_500);
+  elapse(59_500);
   slow.reply();
   await expect(shortened).resolves.toMatchObject({ killed: true, signal: "SIGTERM" });
 });
@@ -215,8 +221,11 @@ function lateReady(ms: number): HostChildSpawner {
         ...child,
         onMessage: (listener) =>
           child.onMessage((message) => {
-            if ((message as { type: string }).type === "started")
-              vi.spyOn(Date, "now").mockReturnValue(Date.now() + ms);
+            if ((message as { type: string }).type === "started") {
+              elapse(ms);
+              // A wall clock set back meanwhile gives the run no more time.
+              vi.spyOn(Date, "now").mockReturnValue(Date.now() - 3_600_000);
+            }
             listener(message);
           }),
       };
@@ -258,15 +267,75 @@ it("starts nothing in the starter for a run it reads after the run's deadline", 
     maxBuffer: 1024,
     ownGroup: true,
     timeoutMs: 60_000,
-    deadline: Date.now() - 1,
+    deadline: monotonicMs() - 1,
     gate,
   });
   await expect(answer).resolves.toMatchObject({
     type: "failed",
-    error: { fields: { killed: true, signal: "SIGTERM" } },
+    error: { fields: { killed: true, signal: "SIGTERM", unsent: true } },
   });
   expect(existsSync(marker)).toBe(false);
   child.kill();
+});
+
+// INA-427: a push that never started must not read as one that may have arrived.
+it.skipIf(process.platform === "win32").each([
+  ["go is read past the limit", 60_000, true],
+  ["the limit passes before any go", 50, false],
+])("calls a held git unsent where %s", async (_, timeoutMs, go) => {
+  const marker = join(scratchDir("infinitary-git-unsent-"), "ran");
+  const held = startGit("git", ["-c", `alias.mark=!touch '${marker}'`, "mark"], {
+    env: hostEnv(),
+    maxBuffer: 1024,
+    ownGroup: true,
+    timeoutMs,
+    deadline: monotonicMs() + timeoutMs,
+    gate,
+  });
+  const failure = failureOf(held.done);
+  if (go) {
+    elapse(timeoutMs);
+    held.go();
+  }
+  await expect(failure).resolves.toMatchObject({ killed: true, unsent: true });
+  expect(existsSync(marker)).toBe(false);
+});
+
+// INA-427: a starter that goes silent once a run is refused is still replaced.
+it("retires a starter that never answers the refusal of its late run", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const kills: number[] = [];
+  let spawned = 0;
+  installGitStarter({
+    spawn: () => {
+      spawned++;
+      let answer: (message: unknown) => void = () => {};
+      return {
+        pid: undefined,
+        postMessage: (message) => {
+          const { type, id } = message as { type: string; id: number };
+          if (type !== "run") return;
+          queueMicrotask(() => {
+            elapse(60_000);
+            answer({ type: "started", id, pid: undefined });
+          });
+        },
+        onMessage: (listener) => {
+          answer = listener;
+        },
+        onExit: () => {},
+        kill: () => kills.push(spawned),
+      };
+    },
+  });
+  await expect(failureOf(run(["--version"], { timeoutMs: 60_000 }))).resolves.toMatchObject({
+    killed: true,
+    unsent: true,
+  });
+  vi.advanceTimersByTime(STARTER_GRACE_MS);
+  expect(kills).toEqual([1]);
+  run(["--version"]).catch(() => {});
+  expect(spawned).toBe(2);
 });
 
 // INA-427: the same error fields, whichever process meets the failed start.
@@ -483,7 +552,7 @@ it("starts no git where the starter cannot be put in a job", async () => {
   let answer: (message: unknown) => void = () => {};
   installGitStarter({
     spawn: () => ({
-      pid: 1,
+      pid: 2 ** 30,
       // A starter on Windows, which starts nothing until it is told to.
       postMessage: (message) => {
         const { type, id } = message as { type: string; id: number };

@@ -29,8 +29,10 @@ beforeAll(async () => {
         onMessage: (listener) =>
           child.onMessage((message) => {
             const { type, id } = message as { type: string; id: number };
-            if (late && type === "started" && pushes.has(id))
-              vi.spyOn(Date, "now").mockReturnValue(Date.now() + 24 * 60 * 60_000);
+            if (late && type === "started" && pushes.has(id)) {
+              const nextDay = process.hrtime.bigint() + 24n * 60n * 60n * 1_000_000_000n;
+              vi.spyOn(process.hrtime, "bigint").mockReturnValue(nextDay);
+            }
             listener(message);
           }),
         postMessage: (message) => {

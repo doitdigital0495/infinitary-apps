@@ -233,7 +233,7 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   A run in flight when that process ends fails as interrupted and is never started again, and the next run starts a new process; a process silent five seconds past a run's time limit or abort is killed as stuck, and its runs fail without waiting for its exit.
   A time limit runs from submission: neither process starts a git, or lets a held one go, once it has passed.
   No git starts before the app can end it (`go`, `src/core/workspace/gitProtocol.ts`): on a Mac and Linux a small program of the app's (`scripts/git-gate.c`, shipped in `load-bin`) holds the run's place in a process group of its own until the app has its process id, handing git its environment unchanged and reporting a start the system refuses as that error rather than an exit code, and on Windows the process is put in a job before its first git, which it starts none without.
-  Where that program is missing, or git would not start, the app starts it itself.
+  Where that program is missing, or the check before a start finds git would not start, the app starts it itself; a start the system refuses behind that program fails the run and is not tried again.
   Before the failure is told, what the run started is ended by that group or job; a program that put itself in a session of its own is not.
   A core with no such host capability, as in tests, starts git itself.
   The Keychain capability runs every native lookup in a disposable utility process (`src/main/host/keychainProcessMain.ts`), including startup lock status, presence, access rules, values and explicit unlocks.

@@ -4,7 +4,14 @@ import type { HostChildProcess, HostChildSpawner } from "../host";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
-import { type GitRunOptions, type GitSink, pastDeadline, startGit, timedOut } from "./gitRun";
+import {
+  type GitRunOptions,
+  type GitSink,
+  monotonicMs,
+  pastDeadline,
+  startGit,
+  timedOut,
+} from "./gitRun";
 
 /**
  * One git process the host runs (`git.ts`), and its output: the whole of
@@ -163,6 +170,11 @@ type Pending = {
   here: () => void;
   /** Set when this run's own time limit is what found the starter stuck. */
   overdue: boolean;
+  /**
+   * Fails the run now and tells the starter to drop it, which it has the grace
+   * to answer as for an abort: until then the run and its clocks stay.
+   */
+  refuse: (error: Error) => void;
   /** Stops listening for the abort and clears the run's clocks. */
   release: () => void;
   resolve: (stdout: string) => void;
@@ -195,7 +207,7 @@ class GitStarter {
   ): Promise<string> {
     return new Promise((resolve, reject) => {
       const cmd = [file, ...args].join(" ");
-      const submitted = Date.now();
+      const submitted = monotonicMs();
       let child: Child;
       try {
         this.child ??= this.spawn();
@@ -242,9 +254,7 @@ class GitStarter {
             return;
           }
           // The one time limit runs from submission, the wait for the starter included.
-          const rest = deadline.deadline
-            ? { ...options, timeoutMs: deadline.deadline - Date.now() }
-            : options;
+          const rest = { ...options, ...deadline };
           // Inside a promise, so a start that throws fails this run.
           new Promise<string>((done) => done(startHere(file, args, rest, signal, sink).done)).then(
             resolve,
@@ -255,6 +265,10 @@ class GitStarter {
         pid: undefined,
         sink,
         overdue: false,
+        refuse: (error) => {
+          reject(error);
+          onAbort();
+        },
         release: () => {
           signal?.removeEventListener("abort", onAbort);
           for (const clock of clocks) clearTimeout(clock);
@@ -284,20 +298,14 @@ class GitStarter {
     if (message.type === "started") {
       run.pid = message.pid;
       if (!this.own(child)) {
-        child.runs.delete(message.id);
-        run.release();
-        child.process.postMessage({ type: "abort", id: message.id } satisfies GitParentMessage);
         // i18n-exempt: an error's detail, beside git's own words
-        run.reject(
+        run.refuse(
           interrupted(run, "The process that starts git could not be put in a job; no git ran."),
         );
         return;
       }
       if (pastDeadline(run)) {
-        child.runs.delete(message.id);
-        run.release();
-        child.process.postMessage({ type: "abort", id: message.id } satisfies GitParentMessage);
-        run.reject(Object.assign(timedOut(run.cmd), { unsent: true }));
+        run.refuse(timedOut(run.cmd));
         return;
       }
       run.sent = true;
@@ -321,11 +329,7 @@ class GitStarter {
     if (message.type === "done") run.resolve(message.stdout);
     else if (message.aborted && run.signal)
       run.reject(Object.assign(abortError(run.signal), message.error.fields));
-    else {
-      // Never told to go and out of time: nothing ran, so nothing was sent.
-      const held = !run.sent && pastDeadline(run) ? { unsent: true } : {};
-      run.reject(Object.assign(errorOf(message.error), held));
-    }
+    else run.reject(errorOf(message.error));
   }
 
   /**

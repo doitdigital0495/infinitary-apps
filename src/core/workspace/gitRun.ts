@@ -9,7 +9,7 @@ export type GitRunOptions = {
   maxBuffer: number;
   timeoutMs?: number;
   /**
-   * When the time limit ends, as `Date.now()` counts: the one `timeoutMs` set
+   * When the time limit ends, as `monotonicMs` counts: the one `timeoutMs` set
    * as the run was submitted, so no wait to be started adds to it.
    */
   deadline?: number;
@@ -53,14 +53,23 @@ export function gateFor(
   return startable(gate, path, cwd);
 }
 
+/**
+ * The system's elapsed clock, which the app and the starter read alike and no
+ * correction of the wall clock moves.
+ */
+export function monotonicMs(): number {
+  return Number(process.hrtime.bigint() / 1_000_000n);
+}
+
 export function pastDeadline({ deadline }: Pick<GitRunOptions, "deadline">): boolean {
-  return deadline !== undefined && Date.now() >= deadline;
+  return deadline !== undefined && monotonicMs() >= deadline;
 }
 
 /** The failure of a run whose limit passed before anything could start it. */
 export function timedOut(cmd: string): Error {
   const fields = { cmd, stdout: "", stderr: "", code: null, killed: true, signal: "SIGTERM" };
-  return Object.assign(new Error(`Command failed: ${cmd}\n`), fields);
+  // Nothing ran, so nothing was sent anywhere.
+  return Object.assign(new Error(`Command failed: ${cmd}\n`), fields, { unsent: true });
 }
 
 /**
@@ -141,14 +150,19 @@ export function startGit(
       child.kill("SIGTERM");
     }
   };
+  let letGo = gate === undefined;
+  const limit = (): void => stop(letGo ? undefined : timedOut(cmd));
   const go = (): void => {
     // Heard late, as by a process that was stuck: the limit's own timer may not have run yet.
-    if (pastDeadline(options)) stop();
-    else if (gate) child.stdin.write("\n");
+    if (pastDeadline(options)) limit();
+    else if (gate) {
+      letGo = true;
+      child.stdin.write("\n");
+    }
   };
   const done = new Promise<string>((resolve, reject) => {
-    const left = options.deadline === undefined ? timeoutMs : options.deadline - Date.now();
-    const timer = timeoutMs ? setTimeout(() => stop(), left) : undefined;
+    const left = options.deadline === undefined ? timeoutMs : options.deadline - monotonicMs();
+    const timer = timeoutMs ? setTimeout(limit, left) : undefined;
     const settle = (code: number | null, ended: NodeJS.Signals | null): void => {
       if (settled) return;
       settled = true;
