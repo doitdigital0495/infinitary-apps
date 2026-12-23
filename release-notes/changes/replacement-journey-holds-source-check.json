@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "replacement-journey-holds-source-check",
+      "reason": "Only a test changes: the journey for a message sent while the model changes holds the app's source check where it now runs, so people using the app see nothing different."
+    }
+  ]
+}
