@@ -95,3 +95,5 @@ Marked list from `node scripts/served-sentences.ts --base 4e204419f1` at a706cd0
 75. moved (correction-case guide): On offer, answer a wording reply on the same ordinary card.
 76. moved (correction-case guide): The actual latestWrittenSource.messageId from inspect that your reply answers.
 77. moved (correction-case guide): On recover, latestWrittenSource.sourceId from inspect, when the captain's words explicitly keep the offered instruction.
+
+Growth over the preceding fourteen days, measured with `node scripts/prompt-budget.ts` at both ends of the window: the commit on main from before 10 December (557b55ae6e) reads the first mate's core at 19,812 tokens; the base 4e204419f1 reads 21,629. That is 1,817 tokens of net growth in the window, about 130 a day. The older commit ran under an earlier budget and hard line (19,772 and 24,715), so the two readings are a trend, not a tested number. At 130 a day the room this change leaves lasts about seventeen days to the budget (2,275 tokens), and under a day to the 90% target (93 tokens).
