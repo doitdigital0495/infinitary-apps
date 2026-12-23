@@ -1,6 +1,13 @@
 import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
-import { type GitRun, type GitRunOptions, gateFor, startGit } from "./gitRun";
+import {
+  type GitRun,
+  type GitRunOptions,
+  gateFor,
+  pastDeadline,
+  startGit,
+  timedOut,
+} from "./gitRun";
 
 /**
  * The entry of the process that starts git for the app (`gitProcess.ts`).
@@ -90,6 +97,10 @@ port.listen((message) => {
     });
   };
   const begin = (options: GitRunOptions): GitRun | undefined => {
+    if (pastDeadline(options)) {
+      failed(timedOut([file, ...args].join(" ")));
+      return undefined;
+    }
     let run: GitRun;
     try {
       run = startGit(

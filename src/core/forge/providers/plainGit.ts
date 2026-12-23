@@ -206,7 +206,12 @@ function gitFailure(caught: unknown): ForgeError {
   const message =
     (typeof stderr === "string" && stderr.trim()) ||
     (caught instanceof Error ? caught.message : String(caught));
-  if (killed) return new ForgeError("transient", `the project's host did not answer: ${message}`);
+  if (killed)
+    return new ForgeError(
+      "transient",
+      `the project's host did not answer: ${message}`,
+      unsent(caught),
+    );
   if (SIGN_IN.test(message)) return new ForgeError("sign-in", message);
   if (TRANSIENT.test(message)) return new ForgeError("transient", message);
   // Everything else is the host's verdict on the push itself: a default

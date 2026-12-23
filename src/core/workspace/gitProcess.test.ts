@@ -206,6 +206,84 @@ it("spends on a start from the app only what the wait for the starter left of th
   await expect(shortened).resolves.toMatchObject({ killed: true, signal: "SIGTERM" });
 });
 
+/** A starter whose word that a run is ready reaches the app only after `ms` of its clock. */
+function lateReady(ms: number): HostChildSpawner {
+  return {
+    spawn: () => {
+      const child = spawner.spawn();
+      return {
+        ...child,
+        onMessage: (listener) =>
+          child.onMessage((message) => {
+            if ((message as { type: string }).type === "started")
+              vi.spyOn(Date, "now").mockReturnValue(Date.now() + ms);
+            listener(message);
+          }),
+      };
+    },
+  };
+}
+
+// INA-427: the time limit runs from submission, so readiness heard past it starts nothing.
+it("starts no git for a run whose starter is ready only after the time limit", async () => {
+  installGitStarter(lateReady(60_000), gate);
+  const marker = join(scratchDir("infinitary-git-late-"), "ran");
+  const failure = failureOf(
+    run(["-c", `alias.mark=!touch '${marker}'`, "mark"], { timeoutMs: 60_000 }),
+  );
+  await expect(failure).resolves.toMatchObject({
+    killed: true,
+    signal: "SIGTERM",
+    code: null,
+    unsent: true,
+  });
+  vi.restoreAllMocks();
+  // Answered by the same starter, after it has dealt with the run above.
+  await run(["--version"]);
+  expect(existsSync(marker)).toBe(false);
+});
+
+// INA-427: a starter that was stuck may read a run after its limit has passed.
+it("starts nothing in the starter for a run it reads after the run's deadline", async () => {
+  const child = spawner.spawn();
+  const answer = new Promise((resolve) => child.onMessage(resolve));
+  const marker = join(scratchDir("infinitary-git-stale-"), "ran");
+  child.postMessage({
+    type: "run",
+    id: 1,
+    file: "git",
+    args: ["-c", `alias.mark=!touch '${marker}'`, "mark"],
+    streamed: false,
+    env: hostEnv(),
+    maxBuffer: 1024,
+    ownGroup: true,
+    timeoutMs: 60_000,
+    deadline: Date.now() - 1,
+    gate,
+  });
+  await expect(answer).resolves.toMatchObject({
+    type: "failed",
+    error: { fields: { killed: true, signal: "SIGTERM" } },
+  });
+  expect(existsSync(marker)).toBe(false);
+  child.kill();
+});
+
+// INA-427: the same error fields, whichever process meets the failed start.
+it.skipIf(process.platform === "win32")(
+  "words a start that fails behind the gate as a direct start does",
+  async () => {
+    // Executable to every check, and refused only by the system's own start of it.
+    const broken = join(scratchDir("infinitary-git-broken-"), "git");
+    writeFileSync(broken, "#!/infinitary-no-such-interpreter\n", { mode: 0o755 });
+    const behindGate = await failureOf(run(["status"], {}, broken));
+    expect(starters).toHaveLength(1);
+    installGitStarter(undefined);
+    expect(behindGate).toEqual(await failureOf(run(["status"], {}, broken)));
+    expect(behindGate).toMatchObject({ code: "ENOENT", syscall: `spawn ${broken}` });
+  },
+);
+
 // INA-427: a start the system refuses outright, as one with too many arguments.
 it("fails the run where the start from the app throws", async () => {
   const starter = ungating();

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { buildTestGitGate, bundleGitStarter } from "../../../../tests/helpers/gitStarterBundle";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { unread } from "../../batches/stackReplay";
@@ -14,6 +14,8 @@ import { PlainGitForge } from "./plainGit";
 // a push cut off may have arrived; one cut off before git was let go was not sent.
 
 let cut: "every run" | "the push unasked" | "the push" | "nothing" = "every run";
+/** The push's process id is heard only once its time limit has passed. */
+let late = false;
 
 beforeAll(async () => {
   const forked = forkChildProcess(await bundleGitStarter());
@@ -24,6 +26,13 @@ beforeAll(async () => {
       const pushes = new Set<number>();
       return {
         ...child,
+        onMessage: (listener) =>
+          child.onMessage((message) => {
+            const { type, id } = message as { type: string; id: number };
+            if (late && type === "started" && pushes.has(id))
+              vi.spyOn(Date, "now").mockReturnValue(Date.now() + 24 * 60 * 60_000);
+            listener(message);
+          }),
         postMessage: (message) => {
           const { type, id, args } = message as { type: string; id: number; args?: string[] };
           if (type === "run" && args?.includes("push")) pushes.add(id);
@@ -90,4 +99,8 @@ it("calls a push cut off uncertain, and one git never made unsent", async () => 
   await expect(forge.putIn(change, headSha)).rejects.toMatchObject(unsent);
   cut = "every run";
   await expect(forge.putIn(change, headSha)).rejects.toMatchObject({ beforeSend: true });
+  cut = "nothing";
+  late = true;
+  await expect(forge.putIn(change, headSha)).rejects.toMatchObject(unsent);
+  vi.restoreAllMocks();
 });

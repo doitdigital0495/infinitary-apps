@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, resolve as resolvePath } from "node:path";
+import type { Readable } from "node:stream";
+import { getSystemErrorName } from "node:util";
 
 export type GitRunOptions = {
   env: NodeJS.ProcessEnv;
   maxBuffer: number;
   timeoutMs?: number;
+  /**
+   * When the time limit ends, as `Date.now()` counts: the one `timeoutMs` set
+   * as the run was submitted, so no wait to be started adds to it.
+   */
+  deadline?: number;
   /** Whether git leads a process group of its own, which a stop ends whole. */
   ownGroup: boolean;
   cwd?: string;
@@ -46,6 +53,32 @@ export function gateFor(
   return startable(gate, path, cwd);
 }
 
+export function pastDeadline({ deadline }: Pick<GitRunOptions, "deadline">): boolean {
+  return deadline !== undefined && Date.now() >= deadline;
+}
+
+/** The failure of a run whose limit passed before anything could start it. */
+export function timedOut(cmd: string): Error {
+  const fields = { cmd, stdout: "", stderr: "", code: null, killed: true, signal: "SIGTERM" };
+  return Object.assign(new Error(`Command failed: ${cmd}\n`), fields);
+}
+
+/**
+ * The error a direct spawn gives for the `errno` the gate's own start of the
+ * program met: Node words these five one way, every other as `spawn E...`.
+ */
+function launchError(errno: number, file: string, args: readonly string[]): Error {
+  const code = getSystemErrorName(-errno);
+  const named = ["EACCES", "EAGAIN", "EMFILE", "ENFILE", "ENOENT"].includes(code);
+  const syscall = named ? `spawn ${file}` : "spawn";
+  const fields = { errno: -errno, code, syscall };
+  return Object.assign(
+    new Error(`${syscall} ${code}`),
+    fields,
+    named ? { path: file, spawnargs: [...args] } : {},
+  );
+}
+
 /** Takes stdout as it arrives; git is read no further until `more` is called. */
 export type GitSink = (chunk: Buffer, more: () => void) => void;
 
@@ -72,14 +105,20 @@ export function startGit(
   const cmd = [file, ...args].join(" ");
   const group = ownGroup || gate !== undefined;
   const spawned = { env: options.env, cwd, windowsHide: true };
+  // The gate says on a fourth pipe why it could not become the program.
   const child = gate
-    ? spawn(gate, [file, ...args], { ...spawned, detached: true })
-    : spawn(file, args, { ...spawned, detached: ownGroup });
+    ? spawn(gate, [file, ...args], {
+        ...spawned,
+        detached: true,
+        stdio: ["pipe", "pipe", "pipe", "pipe"],
+      })
+    : spawn(file, args, { ...spawned, detached: ownGroup, stdio: "pipe" });
+  let errno = "";
+  (child.stdio[3] as Readable | undefined)?.on("data", (chunk: Buffer) => {
+    errno += chunk.toString("utf8");
+  });
   // A run that ended before its byte leaves the write nowhere to go.
   child.stdin.on("error", () => {});
-  const go = (): void => {
-    if (gate) child.stdin.write("\n");
-  };
   const output = { stdout: [] as Buffer[], stderr: [] as Buffer[] };
   const bytes = { stdout: 0, stderr: 0 };
   let failure: Error | undefined;
@@ -101,12 +140,19 @@ export function startGit(
       child.kill("SIGTERM");
     }
   };
+  const go = (): void => {
+    // Heard late, as by a process that was stuck: the limit's own timer may not have run yet.
+    if (pastDeadline(options)) stop();
+    else if (gate) child.stdin.write("\n");
+  };
   const done = new Promise<string>((resolve, reject) => {
-    const timer = timeoutMs ? setTimeout(() => stop(), timeoutMs) : undefined;
+    const left = options.deadline === undefined ? timeoutMs : options.deadline - Date.now();
+    const timer = timeoutMs ? setTimeout(() => stop(), left) : undefined;
     const settle = (code: number | null, ended: NodeJS.Signals | null): void => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (errno) failure ??= launchError(Number(errno), file, args);
       const stdout = Buffer.concat(output.stdout).toString("utf8");
       const stderr = Buffer.concat(output.stderr).toString("utf8");
       if (!failure && !killed && code === 0 && ended === null) {

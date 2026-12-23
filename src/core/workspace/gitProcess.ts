@@ -4,7 +4,7 @@ import type { HostChildProcess, HostChildSpawner } from "../host";
 import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { GitChildMessage, GitFailure, GitParentMessage } from "./gitProtocol";
-import { type GitRunOptions, type GitSink, startGit } from "./gitRun";
+import { type GitRunOptions, type GitSink, pastDeadline, startGit, timedOut } from "./gitRun";
 
 /**
  * One git process the host runs (`git.ts`), and its output: the whole of
@@ -155,6 +155,7 @@ type Pending = {
   cmd: string;
   signal: AbortSignal | undefined;
   pid: number | undefined;
+  deadline?: number;
   sink: GitSink | undefined;
   /** Whether the starter was told to start it: before that, no git ran. */
   sent: boolean;
@@ -208,6 +209,7 @@ class GitStarter {
       }
       const id = ++this.nextId;
       const send = (message: GitParentMessage) => child.process.postMessage(message);
+      const deadline = options.timeoutMs ? { deadline: submitted + options.timeoutMs } : {};
       const clocks: NodeJS.Timeout[] = [];
       const answerBy = (ms: number, overdue: boolean) =>
         clocks.push(setTimeout(() => this.stuck(child, id, overdue), ms));
@@ -222,10 +224,12 @@ class GitStarter {
         args,
         streamed: sink !== undefined,
         ...options,
+        ...deadline,
         ...(this.gate && hostPlatform() !== "win32" ? { gate: this.gate } : {}),
       });
       child.runs.set(id, {
         cmd,
+        ...deadline,
         sent: false,
         here: () => {
           const failed = { cmd, stdout: "", stderr: "" };
@@ -233,15 +237,14 @@ class GitStarter {
             reject(Object.assign(abortError(signal), failed));
             return;
           }
-          const { timeoutMs } = options;
-          // The one time limit runs from submission, the wait for the starter included.
-          const left = timeoutMs ? timeoutMs - (Date.now() - submitted) : undefined;
-          if (left !== undefined && left <= 0) {
-            const late = new Error(`Command failed: ${cmd}\n`);
-            reject(Object.assign(late, failed, { code: null, killed: true, signal: "SIGTERM" }));
+          if (pastDeadline(deadline)) {
+            reject(timedOut(cmd));
             return;
           }
-          const rest = left === undefined ? options : { ...options, timeoutMs: left };
+          // The one time limit runs from submission, the wait for the starter included.
+          const rest = deadline.deadline
+            ? { ...options, timeoutMs: deadline.deadline - Date.now() }
+            : options;
           // Inside a promise, so a start that throws fails this run.
           new Promise<string>((done) => done(startHere(file, args, rest, signal, sink).done)).then(
             resolve,
@@ -290,6 +293,13 @@ class GitStarter {
         );
         return;
       }
+      if (pastDeadline(run)) {
+        child.runs.delete(message.id);
+        run.release();
+        child.process.postMessage({ type: "abort", id: message.id } satisfies GitParentMessage);
+        run.reject(Object.assign(timedOut(run.cmd), { unsent: true }));
+        return;
+      }
       run.sent = true;
       child.process.postMessage({ type: "go", id: message.id } satisfies GitParentMessage);
       return;
@@ -311,7 +321,11 @@ class GitStarter {
     if (message.type === "done") run.resolve(message.stdout);
     else if (message.aborted && run.signal)
       run.reject(Object.assign(abortError(run.signal), message.error.fields));
-    else run.reject(errorOf(message.error));
+    else {
+      // Never told to go and out of time: nothing ran, so nothing was sent.
+      const held = !run.sent && pastDeadline(run) ? { unsent: true } : {};
+      run.reject(Object.assign(errorOf(message.error), held));
+    }
   }
 
   /**
